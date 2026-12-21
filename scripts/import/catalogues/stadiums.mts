@@ -43,6 +43,12 @@ export const LEAGUES: Record<string, string> = {
   Q570246: "Morocco",
 };
 
+/** Clubs whose ground is out of date on Wikidata: club id to current ground id. Remove once fixed there. */
+const GROUND_CORRECTIONS: Record<string, string> = {
+  Q19571: "Q4961609", // Brentford left Griffin Park in 2020
+};
+
+const SEASON_OF_A_CLUB = "Q1539532";
 const MIN_GROUNDS_PER_LEAGUE = 8;
 
 /** One query per league: several in one query can take longer than Wikidata allows. */
@@ -50,17 +56,25 @@ async function findClubs(): Promise<string[]> {
   const clubs: string[] = [];
   for (const id of Object.keys(LEAGUES)) {
     const rows = await wd.sparql(
-      `SELECT DISTINCT ?club WHERE { ?club wdt:P118 wd:${id} ; wdt:P115 ?venue . }`,
+      `SELECT DISTINCT ?club WHERE {
+        ?club wdt:P118 wd:${id} ; wdt:P115 ?venue .
+        MINUS { ?club wdt:P31 wd:${SEASON_OF_A_CLUB} }
+      }`,
     );
     clubs.push(...rows.map((row) => row.club));
   }
   return clubs;
 }
 
+function groundsOf(club: wd.Item): string[] {
+  const corrected = GROUND_CORRECTIONS[club.id];
+  return corrected ? [corrected] : wd.values(club, "P115");
+}
+
 export async function buildStadiums(): Promise<Bundle> {
   const clubs = await wd.fetchItems(await findClubs(), ["P115", "P118", ...wd.END_PROPERTIES]);
   const venues = await wd.fetchItems(
-    [...clubs.values()].flatMap((club) => wd.values(club, "P115")),
+    [...clubs.values()].flatMap(groundsOf),
     ["P17", "P625", "P1083", ...wd.END_PROPERTIES],
   );
   const codes = await wd.isoCodes([...venues.values()].flatMap((venue) => wd.values(venue, "P17")));
@@ -81,7 +95,7 @@ export function stadiumsBundle(
     const leagueId = wd.values(club, "P118").find((id) => groundsByLeague.has(id));
     if (!club.name || !leagueId || wd.hasEnded(club)) continue;
 
-    const venueIds = wd.values(club, "P115");
+    const venueIds = groundsOf(club);
     if (venueIds.length > 1) {
       const names = venueIds.map((id) => venues.get(id)?.name ?? id);
       review.push(`${club.name}: ${venueIds.length} current grounds: ${names.join(", ")}`);

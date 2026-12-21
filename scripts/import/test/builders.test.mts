@@ -71,3 +71,14 @@ test("a shared ground appears once, and clubs that left the league do not count"
   assert.deepEqual(bundle.entities.map((e) => e.name), ["Big Ground"]);
   assert.deepEqual(bundle.entities[0].attributes.clubs, ["Home FC", "Tenant FC"]);
 });
+
+test("a club with an outdated ground on Wikidata gets the corrected one", () => {
+  const venue = { P17: now("Q145") };
+  const bundle = stadiumsBundle(
+    { Q9448: "England" },
+    mapOf(item("Q19571", "Brentford F.C.", { P115: now("Q1546623"), P118: now("Q9448") })),
+    mapOf(item("Q1546623", "Griffin Park", venue), item("Q4961609", "Brentford Community Stadium", venue)),
+    new Map([["Q145", "GB"]]),
+  );
+  assert.deepEqual(bundle.entities.map((e) => e.name), ["Brentford Community Stadium"]);
+});

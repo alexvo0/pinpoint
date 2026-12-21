@@ -173,10 +173,13 @@ export function hasEnded(item: Item): boolean {
   return END_PROPERTIES.some((property) => (item.claims[property] ?? []).length > 0);
 }
 
+/** Wikidata puts "NL" on the Kingdom of the Netherlands, but places there point at the Netherlands. */
+const CODES_NOT_ON_WIKIDATA = { Q55: "NL" };
+
 /** Maps country items to ISO codes. Former states and items without a code are left out. */
 export async function isoCodes(countryIds: Iterable<string>): Promise<Map<string, string>> {
   const countries = await fetchItems(countryIds, ["P297", ...END_PROPERTIES]);
-  const codes = new Map<string, string>();
+  const codes = new Map<string, string>(Object.entries(CODES_NOT_ON_WIKIDATA));
   for (const country of countries.values()) {
     const code = values(country, "P297")[0];
     if (code && !hasEnded(country)) codes.set(country.id, code);
