@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { capitalsBundle } from "../catalogues/capitals.mts";
+import { nationalParksBundle } from "../catalogues/national-parks.mts";
+import { stadiumsBundle } from "../catalogues/stadiums.mts";
+import { toItems, values, type Claim, type Item } from "../wikidata.mts";
+
+const now = (...texts: string[]): Claim[] => texts.map((value) => ({ value, preferred: false }));
+const item = (id: string, name: string | null, claims: Record<string, Claim[]> = {}): Item => ({
+  id,
+  name,
+  aliases: [],
+  claims,
+});
+const mapOf = (...items: Item[]) => new Map(items.map((i) => [i.id, i]));
+
+test("rows become items: old claims dropped, preferred values win, English name first", () => {
+  const rank = (name: string) => `http://wikiba.se/ontology#${name}Rank`;
+  const row = (value: string, r = "Normal", ended = "false") => ({ item: "Q1", property: "P36", value, rank: rank(r), ended });
+  const [result] = toItems(
+    [
+      { item: "Q1", kind: "label", text: "Neutral", lang: "mul" },
+      { item: "Q1", kind: "label", text: "English", lang: "en" },
+      { item: "Q1", kind: "alias", text: "english", lang: "en" },
+      { item: "Q1", kind: "alias", text: "Other", lang: "en" },
+      { item: "Q1", kind: "alias", text: "\u041f\u0430\u0440\u043a", lang: "mul" },
+    ],
+    [row("Q10", "Normal", "true"), row("Q11", "Deprecated"), row("Q12"), row("Q13", "Preferred")],
+  );
+  assert.equal(result.name, "English");
+  assert.deepEqual(result.aliases, ["Other", "Neutral"]);
+  assert.deepEqual(result.claims.P36.map((c) => c.value), ["Q12", "Q13"]);
+  assert.deepEqual(values(result, "P36"), ["Q13"]);
+});
+
+test("a country with several capitals keeps them all and is flagged", () => {
+  const bundle = capitalsBundle(
+    mapOf(item("Q258", "South Africa", { P297: now("ZA"), P36: now("Q3926", "Q5465") })),
+    mapOf(item("Q3926", "Pretoria", { P625: now("Point(28.2 -25.7)") }), item("Q5465", "Cape Town")),
+  );
+  assert.deepEqual(bundle.entities.map((e) => [e.name, e.countries]), [["Pretoria", ["ZA"]], ["Cape Town", ["ZA"]]]);
+  assert.equal(bundle.review.length, 1);
+});
+
+test("closed parks and parks without a current country are left out and listed for review", () => {
+  const bundle = nationalParksBundle(
+    mapOf(
+      item("Q1", "Open Park", { P17: now("Q55"), P625: now("Point(5 52)"), P757: now("314rev-002") }),
+      item("Q2", "Closed Park", { P17: now("Q55"), P576: now("1990-01-01") }),
+      item("Q3", "Lost Park", { P17: now("Q999") }),
+    ),
+    new Map([["Q55", "NL"]]),
+  );
+  assert.deepEqual(bundle.entities.map((e) => e.name), ["Open Park"]);
+  assert.deepEqual(bundle.entities[0].attributes, { whs_refs: ["314-002"] });
+  assert.equal(bundle.review.length, 3);
+});
+
+test("a shared ground appears once, and clubs that left the league do not count", () => {
+  const ground = { P115: now("Q80"), P118: now("Q70") };
+  const bundle = stadiumsBundle(
+    { Q70: "Netherlands" },
+    mapOf(
+      item("Q1", "Home FC", ground),
+      item("Q2", "Tenant FC", ground),
+      item("Q3", "Relegated FC", { P115: now("Q81"), P118: now("Q71") }),
+    ),
+    mapOf(item("Q80", "Big Ground", { P17: now("Q55") }), item("Q81", "Small Ground", { P17: now("Q55") })),
+    new Map([["Q55", "NL"]]),
+  );
+  assert.deepEqual(bundle.entities.map((e) => e.name), ["Big Ground"]);
+  assert.deepEqual(bundle.entities[0].attributes.clubs, ["Home FC", "Tenant FC"]);
+});

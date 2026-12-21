@@ -1,0 +1,38 @@
+# Catalogue imports
+
+Builds lists from open data and loads them into Supabase.
+
+| Name | What is on the list | Source |
+| --- | --- | --- |
+| `capitals` | Current capital of every country in the database | Wikidata, CC0 |
+| `national-parks` | Everything Wikidata calls a national park that still exists | Wikidata, CC0 |
+| `stadiums` | Grounds of the clubs in the men's top leagues listed in `catalogues/stadiums.mts` | Wikidata, CC0 |
+
+The Formula 1 lists are not here. Jolpica, the source in the build plan, only allows non-commercial use, and no other source has been chosen.
+
+## Running an import
+
+```bash
+npm run import -- build capitals          # download, writes .import/capitals.json
+npm run import -- load capitals           # dry run against DATABASE_URL, rolled back
+npm run import -- load capitals --apply   # keep the result
+```
+
+Read the `review` part of the built file before loading. It names what was left out and what looks doubtful. Behind a proxy, set `NODE_USE_ENV_PROXY=1` for the build.
+
+`DATABASE_URL` needs a role that owns the tables, such as `postgres`. Never commit it.
+
+## What a load does
+
+- Runs in one transaction, ending with the closure, the list places and one progress recompute per affected person.
+- Matches on `(source, natural_key)`, where the natural key is the Wikidata id. A country or World Heritage site with the same id in `attributes.wikidata` is reused, not copied, and keeps its own name and geography.
+- Never matches on names. Similar names close together are printed as `possibleDuplicates` for a person to check.
+- Never creates catalogues, entity types or topics. They must exist first, with the keys that the scripts name.
+- Leaves out anything whose country is not in the database, and prints it as `skipped`.
+- Keeps entities that have gone from the source on the list and prints them as `stale`. `--remove-stale` takes them off the list. The entities and their logs always stay.
+
+Parks inside a World Heritage site get no edge to it. Those pairs are in the review notes until there is an edge kind for them.
+
+## Tests
+
+`npm test` runs without a database. To run the loader tests too, set `TEST_DATABASE_URL` to a local Postgres with PostGIS. They create and drop a database called `import_test`.

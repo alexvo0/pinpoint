@@ -28,6 +28,8 @@ Never commit `.env.local` or the secret key.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no output |
 | `npm run build` | Production build |
+| `npm test` | Import tests |
+| `npm run import` | Builds and loads catalogues, see [scripts/import](scripts/import/README.md) |
 
 ## Database
 
