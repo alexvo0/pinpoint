@@ -180,30 +180,15 @@ test("ranks follow the source, and a list can keep things outside the known coun
   assert.deepEqual(rows.map((r) => r.canonical_name), ["B", "A"]);
 });
 
-test("a log on a race also reaches its circuit, country and season, once each", options, async () => {
-  const own = (importKey: string, extra: Partial<EntityInput> = {}) => park("Q1", importKey, { qid: null, importKey, ...extra });
-  const parents: EntityInput["parents"] = [{ key: "circuit/a", kind: "geographic" }, { key: "season/2021", kind: "temporal" }];
-  const races: Bundle = {
-    ...bundleOf(own("race/1", { parents }), own("race/2", { parents })),
-    source: "f1db",
-    containers: { entityTypeKey: "whs", items: [{ key: "season/2021", qid: "Q9", name: "2021 season", attributes: {} }] },
-  };
-  await assert.rejects(load(races), /Load these first.*circuit\/a/);
-
-  await load({ ...bundleOf(own("circuit/a")), source: "f1db", catalogueKey: "unesco" });
-  const report = await load(races);
-  assert.deepEqual([report.inserted, report.membersTotal, report.possibleDuplicates], [2, 2, []]);
-  const again = await load(races);
-  assert.deepEqual([again.inserted, again.updated, again.membersAdded], [0, 0, 0]);
-  assert.equal(await count("public.list_members lm join public.entities e on e.id = lm.entity_id where e.natural_key = 'season/2021'"), 0);
-
-  // The country follows from the circuit, so a race has no country edge of its own.
-  assert.equal(await count("public.containment_edges x join public.entities e on e.id = x.child_id where e.natural_key like 'race/%'"), 4);
-  const { rows } = await db.query(`
-    select a.natural_key as key from public.containment_closure cc
-    join public.entities a on a.id = cc.ancestor_id join public.entities d on d.id = cc.descendant_id
-    where d.natural_key = 'race/1' and cc.depth > 0 order by a.natural_key collate "C"`);
-  assert.deepEqual(rows.map((r) => r.key), ["NL", "circuit/a", "season/2021"]);
+test("a track on two lists is one entity, whichever list is loaded first", options, async () => {
+  const track = park("Q1", "Circuit");
+  const unnumbered = park("Q2", "Airfield", { qid: null, importKey: "circuit/airfield" });
+  const all = { ...bundleOf(track, unnumbered, park("Q3", "Other", { lat: 51 })), source: "f1db" };
+  await load(all);
+  const report = await load({ ...bundleOf(track, unnumbered), source: "f1db", catalogueKey: "unesco" });
+  assert.deepEqual([report.inserted, report.updated, report.membersAdded], [0, 0, 2]);
+  assert.equal(await count("public.entities where source = 'f1db' and natural_key = 'circuit/airfield'"), 1);
+  assert.equal(await count("public.containment_edges"), 3);
 });
 
 test("a missing catalogue stops the load", options, async () => {

@@ -7,7 +7,7 @@ const ARCHIVE_URL = "https://github.com/f1db/f1db/releases/latest/download/f1db-
 
 /** The licence asks for this credit, and for a note that the data was changed. */
 export const F1DB_CREDIT: Credit = {
-  attribution: "F1DB (f1db.com), adapted. Identifiers and some coordinates from Wikidata",
+  attribution: "Formula 1 circuits from F1DB (f1db.com), adapted. Other tracks, identifiers and some coordinates from Wikidata (CC0)",
   licence: "CC BY 4.0",
   sourceUrl: "https://github.com/f1db/f1db",
 };
@@ -17,7 +17,6 @@ export type Row = Record<string, string>;
 export type F1Data = {
   circuits: Row[];
   countries: Row[];
-  grandsPrix: Row[];
   /** Only races that have been run: the archive can hold the coming ones too. */
   races: Row[];
 };
@@ -36,7 +35,6 @@ export async function downloadF1Data(): Promise<F1Data> {
   return {
     circuits: read("circuits"),
     countries: read("countries"),
-    grandsPrix: read("grands-prix"),
     races: read("races").filter((race) => withResults.has(race.id)),
   };
 }

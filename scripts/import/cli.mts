@@ -4,8 +4,8 @@ import { parseArgs } from "node:util";
 import { Client } from "pg";
 import { buildCapitals } from "./catalogues/capitals.mts";
 import { CURATED_BUILDERS } from "./catalogues/curated.mts";
-import { buildCircuits, buildGrandsPrix } from "./catalogues/formula-1.mts";
 import { buildNationalParks } from "./catalogues/national-parks.mts";
+import { buildF1Circuits, buildRaceTracks } from "./catalogues/race-tracks.mts";
 import { buildStadiums } from "./catalogues/stadiums.mts";
 import { loadBundle } from "./load.mts";
 import type { Builder, Bundle } from "./types.mts";
@@ -15,8 +15,8 @@ const BUILDERS: Record<string, Builder> = {
   capitals: buildCapitals,
   "national-parks": buildNationalParks,
   stadiums: buildStadiums,
-  "f1-circuits": buildCircuits,
-  "f1-grands-prix": buildGrandsPrix,
+  "f1-circuits": buildF1Circuits,
+  "race-tracks": buildRaceTracks,
   ...CURATED_BUILDERS,
 };
 const OUTPUT_DIR = ".import";
