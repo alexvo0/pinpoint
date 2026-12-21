@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { Client } from "pg";
 import { buildCapitals } from "./catalogues/capitals.mts";
+import { CURATED_BUILDERS } from "./catalogues/curated.mts";
 import { buildNationalParks } from "./catalogues/national-parks.mts";
 import { buildStadiums } from "./catalogues/stadiums.mts";
 import { loadBundle } from "./load.mts";
@@ -13,6 +14,7 @@ const BUILDERS: Record<string, Builder> = {
   capitals: buildCapitals,
   "national-parks": buildNationalParks,
   stadiums: buildStadiums,
+  ...CURATED_BUILDERS,
 };
 const OUTPUT_DIR = ".import";
 const USAGE = `Usage:

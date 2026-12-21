@@ -24,6 +24,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "csv-parse": "^7.0.3",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "pg": "^8.23.1",

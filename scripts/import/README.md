@@ -7,6 +7,9 @@ Builds lists from open data and loads them into Supabase.
 | `capitals` | Current capital of every country in the database | Wikidata, CC0 |
 | `national-parks` | Everything Wikidata calls a national park that still exists | Wikidata, CC0 |
 | `stadiums` | Grounds of the clubs in the men's top leagues listed in `catalogues/stadiums.mts` | Wikidata, CC0 |
+| `climbs`, `festivals`, `wonders`, `restaurants` | Hand-picked lists | [Review sheet](https://claude.ai/artifact/V6XfrfKAuDsjaushdCvCBG), copied into `curated/` |
+
+To update a hand-picked list, edit the sheet, download that tab as CSV and replace the file in `curated/`. Only rows marked "Keep" are loaded.
 
 The Formula 1 lists are not here. Jolpica, the source in the build plan, only allows non-commercial use, and no other source has been chosen.
 
@@ -25,10 +28,11 @@ Read the `review` part of the built file before loading. It names what was left 
 ## What a load does
 
 - Runs in one transaction, ending with the closure, the list places and one progress recompute per affected person.
-- Matches on `(source, natural_key)`, where the natural key is the Wikidata id. A country or World Heritage site with the same id in `attributes.wikidata` is reused, not copied, and keeps its own name and geography.
+- Matches on `(source, natural_key)`: the Wikidata id, or the import key of a hand-picked thing that has its own. A country or World Heritage site with the same id in `attributes.wikidata` is reused, not copied, and keeps its own name and geography.
 - Never matches on names. Similar names close together are printed as `possibleDuplicates` for a person to check.
 - Never creates catalogues, entity types or topics. They must exist first, with the keys that the scripts name.
-- Leaves out anything whose country is not in the database, and prints it as `skipped`.
+- Leaves out anything whose country is not in the database, and prints it as `skipped`. Hand-picked lists keep such things without a country, printed as `withoutCountry`.
+- Reuses the World Heritage site for a wonder marked "Same place", and stops if that site is missing.
 - Keeps entities that have gone from the source on the list and prints them as `stale`. `--remove-stale` takes them off the list. The entities and their logs always stay.
 
 Parks inside a World Heritage site get no edge to it. Those pairs are in the review notes until there is an edge kind for them.

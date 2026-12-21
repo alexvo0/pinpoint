@@ -153,6 +153,33 @@ test("unknown countries are skipped and near-identical neighbours are reported",
   assert.equal(report.possibleDuplicates.length, 1);
 });
 
+test("a hand-picked thing uses its own key, and its QID only finds countries and heritage sites", options, async () => {
+  await load(bundleOf(park("Q7", "Mountain Park")));
+  const climb = park("Q7", "Mountain Climb", { importKey: "climb/mountain" });
+  const report = await load(bundleOf(climb));
+  assert.deepEqual([report.inserted, report.reused], [1, []]);
+  assert.equal(await count("public.entities where source = 'curated' and natural_key = 'climb/mountain'"), 1);
+});
+
+test("a World Heritage number reuses that site, and a missing site stops the load", options, async () => {
+  const report = await load(bundleOf(park("Q8", "Wonder", { whsRef: "28" })));
+  assert.deepEqual([report.inserted, report.reused.length], [0, 1]);
+  assert.equal(await count("public.list_members where list_id = 1 and entity_id = 2"), 1);
+  await assert.rejects(load(bundleOf(park("Q9", "Lost", { whsRef: "999" }))), /not in the database: Lost/);
+});
+
+test("ranks follow the source, and a list can keep things outside the known countries", options, async () => {
+  const ranked = (first: number, second: number): Bundle => ({
+    ...bundleOf(park("Q1", "A", { rank: first }), park("Q2", "B", { rank: second, countries: ["HK"] })),
+    keepWithoutCountry: true,
+  });
+  const report = await load(ranked(1, 2));
+  assert.deepEqual([report.withoutCountry, report.skipped, report.membersTotal], [["B (HK)"], [], 2]);
+  await load(ranked(2, 1));
+  const { rows } = await db.query("select e.canonical_name, lm.rank from public.list_members lm join public.entities e on e.id = lm.entity_id where lm.list_id = 1 order by lm.rank");
+  assert.deepEqual(rows.map((r) => r.canonical_name), ["B", "A"]);
+});
+
 test("a missing catalogue stops the load", options, async () => {
   await assert.rejects(load({ ...bundleOf(park("Q1", "Veluwe")), catalogueKey: "nope" }), /official list/);
 });

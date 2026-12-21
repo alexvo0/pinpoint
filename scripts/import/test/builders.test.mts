@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { capitalsBundle } from "../catalogues/capitals.mts";
+import { CURATED_BUILDERS } from "../catalogues/curated.mts";
 import { nationalParksBundle } from "../catalogues/national-parks.mts";
 import { stadiumsBundle } from "../catalogues/stadiums.mts";
+import { validateBundle } from "../validate.mts";
 import { toItems, values, type Claim, type Item } from "../wikidata.mts";
 
 const now = (...texts: string[]): Claim[] => texts.map((value) => ({ value, preferred: false }));
@@ -81,4 +83,17 @@ test("a club with an outdated ground on Wikidata gets the corrected one", () => 
     new Map([["Q145", "GB"]]),
   );
   assert.deepEqual(bundle.entities.map((e) => e.name), ["Brentford Community Stadium"]);
+});
+
+test("every hand-picked list builds without problems", async () => {
+  for (const [name, build] of Object.entries(CURATED_BUILDERS)) {
+    assert.deepEqual(validateBundle(await build()), [], name);
+  }
+});
+
+test("a climb on a nearby mountain's Wikidata id does not claim to be that mountain", async () => {
+  const { entities } = await CURATED_BUILDERS.climbs();
+  const alpe = entities.find((e) => e.importKey === "climb/alpe-dhuez");
+  assert.equal(alpe?.qid, null);
+  assert.equal(alpe?.attributes.nearby_wikidata, "Q214364");
 });

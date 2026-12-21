@@ -11,10 +11,12 @@ export function validateBundle(bundle: Bundle): string[] {
 
   const seen = new Set<string>();
   for (const e of bundle.entities) {
-    const label = `${e.name || "(no name)"} [${e.qid}]`;
-    if (!/^Q\d+$/.test(e.qid)) problems.push(`${label}: not a Wikidata id`);
-    if (seen.has(e.qid)) problems.push(`${label}: listed twice`);
-    seen.add(e.qid);
+    const key = e.importKey ?? e.qid ?? "";
+    const label = `${e.name || "(no name)"} [${key}]`;
+    if (e.qid !== null && !/^Q\d+$/.test(e.qid)) problems.push(`${label}: not a Wikidata id`);
+    if (!key) problems.push(`${label}: no key`);
+    if (seen.has(key)) problems.push(`${label}: listed twice`);
+    seen.add(key);
 
     if (!e.name.trim() || /^Q\d+$/.test(e.name)) problems.push(`${label}: no usable name`);
     if (e.countries.length === 0) problems.push(`${label}: no country`);

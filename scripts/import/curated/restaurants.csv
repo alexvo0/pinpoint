@@ -1,0 +1,51 @@
+Decision,Rank 2026,Restaurant,City,Country,Address,Note,Website,Latitude,Longitude,Point from,Country code,Wikidata ID,Import key
+Keep,1,Asador Etxebarri,Atxondo,Spain,"San Juan Plaza 1, 48291 Axpe, Bizkaia",,https://www.asadoretxebarri.com/,43.11589,-2.59842,Wikidata,ES,Q4803285,Q4803285
+Keep,2,Gaggan,Bangkok,Thailand,"68 Sukhumvit 31, Watthana, Bangkok 10110","Wikidata still has the old address, so the point was moved.",http://gaggananand.com/,13.7385,100.566,Placed by hand,TH,Q22080814,Q22080814
+Keep,3,Alchemist,Copenhagen,Denmark,"Refshalevej 173C, 1432 Copenhagen",,https://alchemist.dk/,55.6937,12.61383,Wikidata,DK,Q85092826,Q85092826
+Keep,4,Quintonil,Mexico City,Mexico,"Newton 55, Polanco, 11560 Mexico City",,https://quintonil.com/,19.43089,-99.19178,Wikidata,MX,Q124130266,Q124130266
+Keep,5,Wing,Hong Kong,Hong Kong,"29/F The Wellington, 198 Wellington St, Central",,http://wingrestaurant.hk/,22.2847,114.1525,Placed by hand,HK,,restaurant/wing-hong-kong
+Keep,6,The Chairman,Hong Kong,Hong Kong,"3/F The Wellington, 198 Wellington St, Central",,http://thechairmangroup.com/,22.2847,114.1525,Placed by hand,HK,,restaurant/the-chairman-hong-kong
+Keep,7,Kjolle,Lima,Peru,"Av. Pedro de Osma 301, Barranco, 15063 Lima",,https://kjolle.com/,-12.1525,-77.0222,Placed by hand,PE,Q140206610,Q140206610
+Keep,8,Kadeau,Copenhagen,Denmark,"Wildersgade 10B, 1408 Copenhagen",,https://www.kadeau.dk/copenhagen/,55.6723,12.58892,Wikidata,DK,Q23010103,Q23010103
+Keep,9,DiverXO,Madrid,Spain,"NH Eurobuilding, C. del Padre Damián 23, 28036 Madrid",,https://diverxo.com/,40.4579,-3.6859,Wikidata,ES,Q84140290,Q84140290
+Keep,10,Plénitude,Paris,France,"Cheval Blanc Paris, 8 Quai du Louvre, 75001 Paris",,https://www.chevalblanc.com/fr/maison/paris/restaurants-et-bars/plenitude/,48.8588,2.342,Placed by hand,FR,,restaurant/plenitude-paris
+Keep,11,Atomix,New York,United States,"104 E 30th St, New York, NY 10016",,https://www.atomixnyc.com/,40.74431,-73.98281,Wikidata,US,Q121461419,Q121461419
+Keep,12,Sorn,Bangkok,Thailand,"56 Soi Sukhumvit 26, Khlong Toei, Bangkok 10110",,https://www.instagram.com/sornfinesouthern/,13.7231,100.5685,Wikidata,TH,Q95588600,Q95588600
+Keep,13,Mérito,Lima,Peru,"Av. 28 de Julio 206, Barranco, 15063 Lima",,https://www.meritorestaurante.com/,-12.148,-77.0205,Placed by hand,PE,,restaurant/merito-lima
+Keep,14,Sühring,Bangkok,Thailand,"10 Yen Akat Soi 3, Yannawa, Bangkok 10120",,https://restaurantsuhring.com/,13.7108,100.5455,Wikidata,TH,Q95588029,Q95588029
+Keep,15,Odette,Singapore,Singapore,"1 St Andrew's Rd, #01-04 National Gallery, 178957",,https://www.odetterestaurant.com/,1.2899,103.8515,Wikidata,SG,Q84955194,Q84955194
+Keep,16,Tuju,São Paulo,Brazil,"R. Frei Galvão 135, Jardim Paulistano, 01454-060 São Paulo","Wikidata still has the old address, so the point was moved.",https://www.instagram.com/tuju_sp/,-23.576,-46.685,Placed by hand,BR,Q89926434,Q89926434
+Keep,17,Mingles,Seoul,South Korea,"19 Dosan-daero 67-gil, Gangnam-gu, Seoul",,http://www.restaurant-mingles.com/,37.5253,127.0441,Wikidata,KR,Q130244123,Q130244123
+Keep,18,Nusara,Bangkok,Thailand,"336 Maha Rat Rd, Phra Nakhon, Bangkok 10200",,https://www.nusarabkk.com/,13.7455,100.4915,Placed by hand,TH,,restaurant/nusara-bangkok
+Keep,19,Jan,Munich,Germany,"Luisenstraße 27, 80333 Munich",,https://jan-hartwig.com/en/,48.143,11.566,Placed by hand,DE,,restaurant/jan-munich
+Keep,20,Piazza Duomo,Alba,Italy,"Piazza Risorgimento 4, 12051 Alba",,https://www.piazzaduomoalba.it/,44.7005,8.0359,Wikidata,IT,Q84264548,Q84264548
+Keep,21,Meet the Bund,Shanghai,China,"S301, 3F South Mall, Bund Finance Center, 600 Zhongshan Dong Er Rd, Shanghai",,https://www.instagram.com/meetthebund_sh/,31.227,121.496,Placed by hand,CN,,restaurant/meet-the-bund-shanghai
+Keep,22,Boragó,Santiago,Chile,"San José María Escrivá de Balaguer 5970, 7640804 Santiago",,https://borago.cl/en/welcome/,-33.3905,-70.572,Placed by hand,CL,,restaurant/borago-santiago
+Keep,23,Vyn,Skillinge,Sweden,"Höga vägen 72, 272 92 Simrishamn",,https://vynrestaurant.se/,55.487,14.279,Placed by hand,SE,,restaurant/vyn-skillinge
+Keep,24,Al Gatto Verde,Modena,Italy,Not listed by the ranking; check on the website,,https://ristorantealgattoverde.com/,44.62,10.995,Placed by hand,IT,,restaurant/al-gatto-verde-modena
+Keep,25,Lasai,Rio de Janeiro,Brazil,"Largo dos Leões 35, Humaitá, 22260-210 Rio de Janeiro",,https://lasai.com.br/,-22.9541,-43.1956,Wikidata,BR,Q89921326,Q89921326
+Keep,26,Masque,Mumbai,India,"Unit G3, Shree Laxmi Woollen Mills, Mahalakshmi, Mumbai 400018",,https://www.masquerestaurant.com/,18.98982,72.82562,Wikidata,IN,Q115978654,Q115978654
+Keep,27,Reale,Castel di Sangro,Italy,"Piana Santa Liberata, 67031 Castel di Sangro",,http://www.nikoromito.com/,41.7802,14.0949,Wikidata,IT,Q84176931,Q84176931
+Keep,28,Trèsind Studio,Dubai,United Arab Emirates,"St. Regis Gardens, Entrance B, Palm Jumeirah, Dubai",,https://tresindstudio.com/,25.114,55.139,Placed by hand,AE,Q130336365,Q130336365
+Keep,29,Enigma,Barcelona,Spain,"Carrer de Sepúlveda 38, 08015 Barcelona",,https://enigmaconcept.es/,41.3765,2.152,Placed by hand,ES,,restaurant/enigma-barcelona
+Keep,30,Steirereck,Vienna,Austria,"Am Heumarkt 2A, Stadtpark, 1030 Vienna",,https://www.steirereck.at/,48.20446,16.38138,Wikidata (the building),AT,,restaurant/steirereck-vienna
+Keep,31,Celele,Cartagena,Colombia,"Calle del Espíritu Santo, Cr 10C # 29-200, Getsemaní, Cartagena",,https://celelerestaurante.com/,10.4225,-75.545,Placed by hand,CO,,restaurant/celele-cartagena
+Keep,32,Potong,Bangkok,Thailand,"422 Vanich Rd, Samphanthawong, Bangkok 10100",,https://www.restaurantpotong.com/,13.7405,100.508,Placed by hand,TH,,restaurant/potong-bangkok
+Keep,33,Elkano,Getaria,Spain,"Herrerieta Kalea 2, 20808 Getaria",,https://www.restauranteelkano.com/,43.3035,-2.204,Placed by hand,ES,,restaurant/elkano-getaria
+Keep,34,Le Coquillage,Saint-Méloir-des-Ondes,France,"Le Buot, 35350 Saint-Méloir-des-Ondes",,https://www.maisons-de-bricourt.com/en/page/le-coquillage,48.6431,-1.8711,Wikidata,FR,Q85343488,Q85343488
+Keep,35,La Colombe,Cape Town,South Africa,"Silvermist Wine Estate, Main Rd, Constantia Nek, Cape Town 7806",,https://www.lacolombe.restaurant/la-colombe,-34.015,18.404,Placed by hand,ZA,,restaurant/la-colombe-cape-town
+Keep,36,Ru Yuan,Hangzhou,China,"11 Yuquan Road, Xihu, Hangzhou",,https://www.instagram.com/ruyuan_hangzhou/,30.256,120.117,Placed by hand,CN,,restaurant/ru-yuan-hangzhou
+Keep,37,Nuema,Quito,Ecuador,"Bello Horizonte E11-12, 170517 Quito",,https://nuema.ec/,-0.1945,-78.48,Placed by hand,EC,,restaurant/nuema-quito
+Keep,38,Atelier Moessmer Norbert Niederkofler,Brunico,Italy,"Via Walther von der Vogelweide, 39031 Brunico",,https://ateliernorbertniederkofler.com/en/,46.7945,11.93,Placed by hand,IT,,restaurant/atelier-moessmer-norbert-niederkofler-brunico
+Keep,39,Schloss Schauenstein,Fürstenau,Switzerland,"Obergass 15, 7414 Fürstenau",,https://www.schauenstein.ch/,46.72132,9.44609,Wikidata (the building),CH,,restaurant/schloss-schauenstein-furstenau
+Keep,40,Jordnær,Copenhagen,Denmark,"Gentoftegade 29, 2820 Gentofte",,https://restaurantjordnaer.dk/,55.749,12.549,Placed by hand,DK,,restaurant/jordnr-copenhagen
+Keep,41,Onjium,Seoul,South Korea,"4F, 49 Hyoja-ro, Jongno-gu, Seoul",,https://www.instagram.com/onjium_restaurant/,37.5804,126.9733,Wikidata,KR,Q130251358,Q130251358
+Keep,42,Bozar Restaurant,Brussels,Belgium,"Rue Baron Horta 3, 1000 Brussels",,https://www.bozar.be/en/bozar-restaurant,50.84417,4.35778,Wikidata,BE,Q66382933,Q66382933
+Keep,43,Le Calandre,Rubano,Italy,"Via Liguria 1, 35030 Rubano",,https://alajmo.it/en/pages/homepage-le-calandre,45.4217,11.80957,Wikidata,IT,Q6506629,Q6506629
+Keep,44,Don Julio,Buenos Aires,Argentina,"Guatemala 4691, Palermo Viejo, Buenos Aires",,https://www.parrilladonjulio.com/,-34.5863,-58.4243,Wikidata,AR,Q131419956,Q131419956
+Keep,45,Mayta,Lima,Peru,"Av. Mariscal La Mar 1285, Miraflores, 15027 Lima",,https://www.maytalima.com/,-12.1105,-77.051,Placed by hand,PE,,restaurant/mayta-lima
+Keep,46,El Chato,Bogotá,Colombia,"Cl. 65 #4-76, Chapinero Alto, Bogotá",,https://www.elchato.co/,4.648,-74.056,Placed by hand,CO,,restaurant/el-chato-bogota
+Keep,47,Le Louis XV – Alain Ducasse,Monte Carlo,Monaco,"Hôtel de Paris, Place du Casino, 98000 Monaco",,https://www.montecarlosbm.com/fr/restaurant-monaco/le-louis-xv-alain-ducasse-hotel-de-paris,43.73911,7.42734,Wikidata,MC,Q6507158,Q6507158
+Keep,48,Ikoyi,London,United Kingdom,"180 The Strand, London WC2R 1EA",,https://ikoyilondon.com/,51.51241,-0.11505,Wikidata,GB,Q125847338,Q125847338
+Keep,49,Naar,Kasauli,India,"Amaya, VPO Darwa, Kasauli, Himachal Pradesh 173236",Point is only to the nearest town.,https://restaurantnaar.com/,30.9,76.97,Placed by hand,IN,,restaurant/naar-kasauli
+Keep,50,Saint Peter,Sydney,Australia,"161 Underwood St, Paddington NSW 2021",,https://www.saintpeter.com.au/,-33.885,151.231,Placed by hand,AU,,restaurant/saint-peter-sydney

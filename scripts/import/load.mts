@@ -1,5 +1,5 @@
 import type { Client } from "pg";
-import { LICENCE, SOURCE, type Bundle } from "./types.mts";
+import { CURATED, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
 
 /** Sources whose entities may be reused when they carry the same Wikidata id. */
 const MATCHED_SOURCES = ["iso3166", "unesco"];
@@ -16,8 +16,10 @@ export type LoadReport = {
   updated: number;
   /** Things already loaded from another source, such as a park that is itself a World Heritage site. */
   reused: string[];
-  /** Left out because none of their countries is in the database. */
+  /** None of their countries is in the database, so they were left out. */
   skipped: string[];
+  /** The same, but loaded without a country because the list asks for that. */
+  withoutCountry: string[];
   membersAdded: number;
   membersTotal: number;
   /** On the list but no longer in the source. */
@@ -52,18 +54,22 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
 
   await db.query(`
     create temp table incoming (
-      qid text primary key, name text not null, lat float8, lng float8,
+      source text not null, key text not null, qid text, whs_ref text, rank int,
+      name text not null, lat float8, lng float8,
       aliases text[] not null, attributes jsonb not null, countries text[] not null,
-      entity_id bigint, is_new boolean not null default false, is_ours boolean not null default false
+      entity_id bigint, is_new boolean not null default false, is_ours boolean not null default false,
+      primary key (source, key)
     ) on commit drop`);
   await db.query(
-    `insert into incoming (qid, name, lat, lng, aliases, attributes, countries)
-     select x.qid, x.name, x.lat, x.lng,
-            array(select jsonb_array_elements_text(x.aliases)), x.attributes,
+    `insert into incoming (source, key, qid, whs_ref, rank, name, lat, lng, aliases, attributes, countries)
+     select case when x."importKey" is null then $2 else $3 end, coalesce(x."importKey", x.qid),
+            x.qid, x."whsRef", x.rank, x.name, x.lat, x.lng,
+            array(select jsonb_array_elements_text(x.aliases)),
+            x.attributes || case when x.qid is null then '{}' else jsonb_build_object('wikidata', x.qid) end,
             array(select jsonb_array_elements_text(x.countries))
      from jsonb_to_recordset($1::jsonb)
-       as x(qid text, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb)`,
-    [JSON.stringify(bundle.entities)],
+       as x(qid text, "importKey" text, "whsRef" text, rank int, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb)`,
+    [JSON.stringify(bundle.entities), WIKIDATA, CURATED],
   );
 
   await db.query(`
@@ -74,17 +80,32 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     where t.key = 'country' and e.source = 'iso3166'`);
   const countries = await db.query("select from country_ids");
   if (countries.rowCount === 0) throw new Error("No countries in the database, load those first");
-  const skipped = await names(`
-    delete from incoming i
-    where not exists (select 1 from country_ids c where c.iso2 = any(i.countries))
-    returning i.name || ' (' || array_to_string(i.countries, ', ') || ')' as label`);
+  const unknownCountry = "not exists (select 1 from country_ids c where c.iso2 = any(i.countries))";
+  const label = "i.name || ' (' || array_to_string(i.countries, ', ') || ')' as label";
+  const withoutCountry = bundle.keepWithoutCountry
+    ? await names(`select ${label} from incoming i where ${unknownCountry}`)
+    : [];
+  const skipped = bundle.keepWithoutCountry
+    ? []
+    : await names(`delete from incoming i where ${unknownCountry} returning ${label}`);
 
-  // 1. Already loaded from Wikidata.
-  await db.query(
-    `update incoming i set entity_id = e.id, is_ours = true
-     from public.entities e where e.source = $1 and e.natural_key = i.qid`,
-    [SOURCE],
+  // 0. Said to be a World Heritage site, by its number.
+  const reusedByRef = await names(`
+    update incoming i set entity_id = e.id
+    from public.entities e
+    where e.source = 'unesco' and e.natural_key = i.whs_ref
+    returning i.name || ' is already unesco ' || i.whs_ref as label`);
+  const missingSites = await names(
+    "select name || ' (' || whs_ref || ')' as label from incoming where whs_ref is not null and entity_id is null",
   );
+  if (missingSites.length > 0) {
+    throw new Error(`World Heritage sites not in the database: ${missingSites.join("; ")}`);
+  }
+  // 1. Already loaded by an import.
+  await db.query(`
+    update incoming i set entity_id = e.id, is_ours = true
+    from public.entities e
+    where i.entity_id is null and e.source = i.source and e.natural_key = i.key`);
   // 2. The same thing loaded as a country or a World Heritage site, which keeps its Wikidata id in
   //    its attributes. Other sources are not matched: a cycling climb, for one, may carry the id of
   //    the mountain it is on, and hiking the mountain must not count as cycling the climb.
@@ -98,7 +119,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   if (ambiguous.length > 0) {
     throw new Error(`Several entities share one Wikidata id, merge them first: ${ambiguous.join("; ")}`);
   }
-  const reused = await names(
+  const reusedByQid = await names(
     `update incoming i set entity_id = e.id
      from public.entities e
      where i.entity_id is null and e.attributes->>'wikidata' = i.qid
@@ -110,39 +131,38 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   const inserted = await db.query(
     `with added as (
        insert into public.entities (entity_type_id, canonical_name, slug, source, source_ref, natural_key, lat, lng, attributes)
-       select $1, i.name, public.slugify(i.name), $2, 'https://www.wikidata.org/wiki/' || i.qid, i.qid,
-              i.lat, i.lng, i.attributes || jsonb_build_object('wikidata', i.qid)
+       select $1, i.name, public.slugify(i.name), i.source, 'https://www.wikidata.org/wiki/' || i.qid, i.key,
+              i.lat, i.lng, i.attributes
        from incoming i where i.entity_id is null
-       returning id, natural_key
+       returning id, source, natural_key
      )
      update incoming i set entity_id = a.id, is_new = true, is_ours = true
-     from added a where a.natural_key = i.qid`,
-    [typeId, SOURCE],
+     from added a where a.source = i.source and a.natural_key = i.key`,
+    [typeId],
   );
   // The entity's own type and status are left alone: another catalogue may have loaded it first.
   const updated = await db.query(`
     update public.entities e
     set canonical_name = i.name, slug = public.slugify(i.name), lat = i.lat, lng = i.lng,
-        attributes = e.attributes || i.attributes || jsonb_build_object('wikidata', i.qid), updated_at = now()
+        attributes = e.attributes || i.attributes, updated_at = now()
     from incoming i
     where e.id = i.entity_id and i.is_ours and not i.is_new
       and (e.canonical_name, e.lat, e.lng, e.attributes)
-        is distinct from (i.name, i.lat, i.lng, e.attributes || i.attributes || jsonb_build_object('wikidata', i.qid))`);
+        is distinct from (i.name, i.lat, i.lng, e.attributes || i.attributes)`);
 
   // From here on, work with the surviving entity where one was merged into another.
   await db.query(
-    `update incoming i set entity_id = survivor.id, is_ours = survivor.source = $1
+    `update incoming i set entity_id = survivor.id, is_ours = survivor.source in ($1, $2)
      from public.entities survivor where survivor.id = public.resolve_entity(i.entity_id)`,
-    [SOURCE],
+    [WIKIDATA, CURATED],
   );
 
   await db.query(
     `insert into public.entity_aliases (entity_id, alias, locale, source)
-     select distinct on (i.entity_id, lower(a.alias)) i.entity_id, a.alias, 'en', $1
+     select distinct on (i.entity_id, lower(a.alias)) i.entity_id, a.alias, 'en', i.source
      from incoming i cross join unnest(i.aliases) as a(alias)
      where i.is_ours
      on conflict do nothing`,
-    [SOURCE],
   );
   // Entities from another source keep the geography that source gave them. A serial World
   // Heritage property must have no location edges at all.
@@ -171,9 +191,15 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   }
   // An existing row wins, so an entity that an editor excluded stays excluded.
   const added = await db.query(
-    `insert into public.list_members (list_id, entity_id)
-     select distinct $1::bigint, i.entity_id from incoming i
+    `insert into public.list_members (list_id, entity_id, rank)
+     select $1::bigint, i.entity_id, min(i.rank) from incoming i group by i.entity_id
      on conflict do nothing`,
+    [listId],
+  );
+  await db.query(
+    `update public.list_members lm set rank = i.rank
+     from incoming i
+     where lm.list_id = $1 and lm.entity_id = i.entity_id and lm.rank is distinct from i.rank`,
     [listId],
   );
   const total = await db.query<{ n: number }>(
@@ -181,21 +207,22 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [listId],
   );
 
+  const credit = bundle.credit ?? WIKIDATA_CREDIT;
   await db.query(
     `update public.catalogues set attribution = $2, licence = $3, source_url = $4, last_synced_at = now()
      where key = $1`,
-    [bundle.catalogueKey, LICENCE.attribution, LICENCE.licence, LICENCE.sourceUrl],
+    [bundle.catalogueKey, credit.attribution, credit.licence, credit.sourceUrl],
   );
 
   const possibleDuplicates = await names(`
-    select distinct i.name || ' [' || i.qid || '] and ' || e.canonical_name || ' [' || e.source || ' ' || coalesce(e.natural_key, '?') || ']' as label
+    select distinct i.name || ' [' || i.key || '] and ' || e.canonical_name || ' [' || e.source || ' ' || coalesce(e.natural_key, '?') || ']' as label
     from incoming i
     join public.entities n on n.id = i.entity_id
     join public.entities e on e.id <> n.id and e.status = 'active'
       and extensions.st_dwithin(e.geog, n.geog, 2000)
       and extensions.similarity(lower(e.canonical_name), lower(n.canonical_name)) > 0.5
     where i.is_new and not exists (
-      select 1 from incoming other where other.entity_id = e.id and other.is_new and other.qid < i.qid)
+      select 1 from incoming other where other.entity_id = e.id and other.is_new and other.entity_id < i.entity_id)
     order by 1`);
 
   await db.query("select public.rebuild_containment_closure()");
@@ -205,8 +232,9 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   return {
     inserted: inserted.rowCount ?? 0,
     updated: updated.rowCount ?? 0,
-    reused,
+    reused: [...reusedByRef, ...reusedByQid],
     skipped,
+    withoutCountry,
     membersAdded: added.rowCount ?? 0,
     membersTotal: total.rows[0].n,
     stale,

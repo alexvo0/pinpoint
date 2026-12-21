@@ -1,0 +1,112 @@
+Decision,Climb,Country,Area,Known for,Height (m),Note,Latitude,Longitude,Point from,Country code,Wikidata ID,Wikidata item is,Import key
+Keep,Alpe d'Huez,France,Alps,Tour de France,1860,,45.09,6.07,Wikidata,FR,Q214364,"Nearby mountain, resort or place",climb/alpe-dhuez
+Keep,Col du Galibier,France,Alps,Tour de France,2642,,45.064,6.408,Wikidata,FR,Q732143,The climb or pass itself,climb/col-du-galibier
+Keep,Col du Télégraphe,France,Alps,Tour de France,1566,,45.2025,6.44444,Wikidata,FR,Q1107529,The climb or pass itself,climb/col-du-telegraphe
+Keep,Col de la Madeleine,France,Alps,Tour de France,1993,,45.43639,6.37528,Wikidata,FR,Q1107475,The climb or pass itself,climb/col-de-la-madeleine
+Keep,Col de la Croix de Fer,France,Alps,Tour de France,2068,,45.228,6.2027,Wikidata,FR,Q581865,The climb or pass itself,climb/col-de-la-croix-de-fer
+Keep,Col du Glandon,France,Alps,Tour de France,1924,,45.24,6.175,Wikidata,FR,Q1107488,The climb or pass itself,climb/col-du-glandon
+Keep,Col de la Loze,France,Alps,Tour de France,2304,,45.40509,6.6016,Wikidata,FR,Q86666408,The climb or pass itself,climb/col-de-la-loze
+Keep,Col de l'Iseran,France,Alps,Tour de France,2764,,45.41694,7.03083,Wikidata,FR,Q547474,The climb or pass itself,climb/col-de-liseran
+Keep,Col d'Izoard,France,Alps,Tour de France,2361,,44.82,6.7352,Wikidata,FR,Q1107545,The climb or pass itself,climb/col-dizoard
+Keep,Cime de la Bonette,France,Alps,Tour de France,2715,"Height is the pass (2,715 m). The loop road around the summit goes higher.",44.32667,6.80722,Wikidata,FR,Q1107424,The climb or pass itself,climb/cime-de-la-bonette
+Spare,Col de Vars,France,Alps,Tour de France,2109,,44.5388,6.70284,Wikidata,FR,Q265759,The climb or pass itself,climb/col-de-vars
+Keep,Col du Granon,France,Alps,Tour de France,2413,,44.96278,6.61111,Wikidata,FR,Q1107359,The climb or pass itself,climb/col-du-granon
+Keep,Col de Joux Plane,France,Alps,Tour de France,1712,,46.13278,6.71139,Wikidata,FR,Q1107373,The climb or pass itself,climb/col-de-joux-plane
+Keep,Col de la Colombière,France,Alps,Tour de France,1613,,45.9923,6.4758,Wikidata,FR,Q868223,The climb or pass itself,climb/col-de-la-colombiere
+Keep,Cormet de Roselend,France,Alps,Tour de France,1968,,45.69135,6.69065,Wikidata,FR,Q1133080,The climb or pass itself,climb/cormet-de-roselend
+Keep,La Plagne,France,Alps,Tour de France,,,45.5064,6.67722,Wikidata,FR,Q969723,"Nearby mountain, resort or place",climb/la-plagne
+Keep,Lacets de Montvernier,France,Alps,Tour de France,,,45.31785,6.33953,Wikidata,FR,Q20205102,The climb or pass itself,climb/lacets-de-montvernier
+Keep,Col de Turini,France,Alps,"Paris-Nice, Tour de France",1604,,43.97694,7.39194,Wikidata,FR,Q1107405,The climb or pass itself,climb/col-de-turini
+Spare,Col de la Couillole,France,Alps,"Paris-Nice, Tour de France",1678,,44.10026,7.02299,Wikidata,FR,Q2084625,The climb or pass itself,climb/col-de-la-couillole
+Keep,Mont Ventoux,France,Provence,Tour de France,1910,,44.16667,5.28333,Wikidata,FR,Q209064,"Nearby mountain, resort or place",climb/mont-ventoux
+Spare,Mont du Chat,France,Jura,Tour de France,,,45.65556,5.82111,Wikidata,FR,Q3322225,"Nearby mountain, resort or place",climb/mont-du-chat
+Keep,Grand Colombier,France,Jura,Tour de France,1498,,45.90346,5.76165,Wikidata,FR,Q2049244,The climb or pass itself,climb/grand-colombier
+Keep,Puy de Dôme,France,Massif Central,Tour de France,1465,,45.772,2.9624,Wikidata,FR,Q607372,"Nearby mountain, resort or place",climb/puy-de-dome
+Keep,Pas de Peyrol (Puy Mary),France,Massif Central,Tour de France,1589,,45.11389,2.67194,Wikidata,FR,Q3367147,The climb or pass itself,climb/pas-de-peyrol-puy-mary
+Keep,La Planche des Belles Filles,France,Vosges,Tour de France,1148,,47.7672,6.77417,Wikidata,FR,Q2098121,"Nearby mountain, resort or place",climb/la-planche-des-belles-filles
+Keep,Ballon d'Alsace,France,Vosges,Tour de France,1247,,47.82222,6.84528,Wikidata,FR,Q1334057,"Nearby mountain, resort or place",climb/ballon-dalsace
+Keep,Mûr-de-Bretagne,France,Brittany,Tour de France,,"Wikidata holds a second, duplicate item (Q141947823).",48.2103,-2.99393,Wikidata,FR,Q135273226,The climb or pass itself,climb/mur-de-bretagne
+Keep,Col du Tourmalet,France,Pyrenees,Tour de France,2115,,42.90694,0.14806,Wikidata,FR,Q942322,The climb or pass itself,climb/col-du-tourmalet
+Keep,Col d'Aubisque,France,Pyrenees,Tour de France,1709,,42.97671,-0.33976,Wikidata,FR,Q1107555,The climb or pass itself,climb/col-daubisque
+Keep,Col d'Aspin,France,Pyrenees,Tour de France,1489,,42.94233,0.32738,Wikidata,FR,Q1107533,The climb or pass itself,climb/col-daspin
+Keep,Col de Peyresourde,France,Pyrenees,Tour de France,1569,,42.80222,0.46278,Wikidata,FR,Q1107397,The climb or pass itself,climb/col-de-peyresourde
+Keep,Col de Portet d'Aspet,France,Pyrenees,Tour de France,1069,,42.94472,0.85417,Wikidata,FR,Q1107409,The climb or pass itself,climb/col-de-portet-daspet
+Keep,Col de Marie-Blanque,France,Pyrenees,Tour de France,1035,,43.07047,-0.50755,Wikidata,FR,Q1107371,The climb or pass itself,climb/col-de-marie-blanque
+Keep,Col du Portet,France,Pyrenees,Tour de France,2215,,42.8332,0.2368,Wikidata,FR,Q42178369,The climb or pass itself,climb/col-du-portet
+Keep,Luz Ardiden,France,Pyrenees,Tour de France,,,42.88396,-0.06416,Wikidata,FR,Q1450764,"Nearby mountain, resort or place",climb/luz-ardiden
+Keep,Hautacam,France,Pyrenees,Tour de France,,,42.97222,-0.00806,Wikidata,FR,Q645628,"Nearby mountain, resort or place",climb/hautacam
+Keep,Superbagnères,France,Pyrenees,Tour de France,,,42.768,0.577,Wikidata,FR,Q844809,"Nearby mountain, resort or place",climb/superbagneres
+Keep,Plateau de Beille,France,Pyrenees,Tour de France,,,42.72533,1.69087,Wikidata,FR,Q764281,The climb or pass itself,climb/plateau-de-beille
+Spare,Port de Balès,France,Pyrenees,Tour de France,1755,,42.87417,0.50083,Wikidata,FR,Q2031519,The climb or pass itself,climb/port-de-bales
+Keep,Port de Pailhères,France,Pyrenees,Tour de France,2001,,42.73365,1.99265,Wikidata,FR,Q1263405,The climb or pass itself,climb/port-de-pailheres
+Keep,Stelvio Pass,Italy,Alps,Giro d'Italia,2758,,46.53,10.454,Wikidata,IT,Q1334855,The climb or pass itself,climb/stelvio-pass
+Keep,Mortirolo Pass,Italy,Alps,Giro d'Italia,1852,,46.24791,10.29838,Wikidata,IT,Q1633178,The climb or pass itself,climb/mortirolo-pass
+Keep,Gavia Pass,Italy,Alps,Giro d'Italia,2618,,46.34361,10.48806,Wikidata,IT,Q1008597,The climb or pass itself,climb/gavia-pass
+Keep,Monte Zoncolan,Italy,Alps,Giro d'Italia,,,46.5,12.91667,Wikidata,IT,Q1468844,"Nearby mountain, resort or place",climb/monte-zoncolan
+Keep,Tre Cime di Lavaredo,Italy,Dolomites,Giro d'Italia,2333,"Point is Rifugio Auronzo, where the road ends.",46.61222,12.29417,Wikidata,IT,Q681466,"Nearby mountain, resort or place",climb/tre-cime-di-lavaredo
+Keep,Colle delle Finestre,Italy,Alps,Giro d'Italia,2178,,45.0836,7.0597,Wikidata,IT,Q1108944,The climb or pass itself,climb/colle-delle-finestre
+Keep,Colle dell'Agnello,Italy,Alps,"Giro d'Italia, Tour de France",2744,,44.68389,6.97944,Wikidata,IT,Q511182,The climb or pass itself,climb/colle-dellagnello
+Keep,Colle del Nivolet,Italy,Alps,Giro d'Italia,2567,"The 2019 Giro stage finished lower down, at Lago Serrù.",45.4803,7.1421,Wikidata,IT,Q1061556,The climb or pass itself,climb/colle-del-nivolet
+Spare,Colle Fauniera,Italy,Alps,Giro d'Italia,2481,,44.38571,7.12189,Wikidata,IT,Q1108936,The climb or pass itself,climb/colle-fauniera
+Keep,Pordoi Pass,Italy,Dolomites,Giro d'Italia,2239,,46.48772,11.81358,Wikidata,IT,Q1193166,The climb or pass itself,climb/pordoi-pass
+Keep,Sella Pass,Italy,Dolomites,Giro d'Italia,2218,,46.50667,11.75722,Wikidata,IT,Q595382,The climb or pass itself,climb/sella-pass
+Keep,Giau Pass,Italy,Dolomites,Giro d'Italia,2236,,46.48417,12.05167,Wikidata,IT,Q1975137,The climb or pass itself,climb/giau-pass
+Keep,Fedaia Pass (Marmolada),Italy,Dolomites,Giro d'Italia,2057,,46.45667,11.87972,Wikidata,IT,Q2056132,The climb or pass itself,climb/fedaia-pass-marmolada
+Keep,Monte Grappa,Italy,Venetian Prealps,Giro d'Italia,1776,,45.87333,11.79917,Wikidata,IT,Q701820,"Nearby mountain, resort or place",climb/monte-grappa
+Spare,Monte Bondone,Italy,Alps,Giro d'Italia,,,45.98806,11.03083,Wikidata,IT,Q1478747,"Nearby mountain, resort or place",climb/monte-bondone
+Keep,Plan de Corones,Italy,Dolomites,Giro d'Italia,2275,,46.73806,11.96,Wikidata,IT,Q1789966,"Nearby mountain, resort or place",climb/plan-de-corones
+Keep,Blockhaus,Italy,Apennines,Giro d'Italia,2143,,42.14513,14.11098,Wikidata,IT,Q21154533,"Nearby mountain, resort or place",climb/blockhaus
+Keep,Mount Etna,Italy,Sicily,Giro d'Italia,1910,"Point is Rifugio Sapienza, the usual finish on the south side.",37.70058,14.99836,Wikidata,IT,Q3935621,"Nearby mountain, resort or place",climb/mount-etna
+Keep,Madonna del Ghisallo,Italy,Lombardy,Il Lombardia,754,,45.92367,9.26716,Wikidata,IT,Q97154852,The climb or pass itself,climb/madonna-del-ghisallo
+Keep,Muro di Sormano,Italy,Lombardy,Il Lombardia,,,45.8828,9.24333,Wikidata,IT,Q1112075,The climb or pass itself,climb/muro-di-sormano
+Keep,Poggio di Sanremo,Italy,Liguria,Milan-San Remo,,,43.825,7.815,Wikidata,IT,Q2534613,"Nearby mountain, resort or place",climb/poggio-di-sanremo
+Keep,Cipressa,Italy,Liguria,Milan-San Remo,,,43.85152,7.93085,Wikidata,IT,Q2453678,The climb or pass itself,climb/cipressa
+Keep,Alto de l'Angliru,Spain,Asturias,Vuelta a España,1570,,43.22139,-5.94222,Wikidata,ES,Q443610,The climb or pass itself,climb/alto-de-langliru
+Keep,Lagos de Covadonga,Spain,Asturias,Vuelta a España,1134,Point is between the two lakes.,43.26829,-4.98587,Wikidata,ES,Q2477016,"Nearby mountain, resort or place",climb/lagos-de-covadonga
+Keep,Alto del Gamoniteiro,Spain,Asturias,Vuelta a España,1786,,43.18788,-5.92348,Wikidata,ES,Q105480536,The climb or pass itself,climb/alto-del-gamoniteiro
+Spare,La Farrapona,Spain,Asturias,Vuelta a España,,No Wikidata item found.,43.059,-6.099,Placed by hand,ES,,,climb/la-farrapona
+Keep,Pico Veleta (Sierra Nevada),Spain,Andalusia,Vuelta a España,,,37.05603,-3.36569,Wikidata,ES,Q1420262,"Nearby mountain, resort or place",climb/pico-veleta-sierra-nevada
+Keep,Sierra de La Pandera,Spain,Andalusia,Vuelta a España,1872,,37.6333,-3.76667,Wikidata,ES,Q6127942,"Nearby mountain, resort or place",climb/sierra-de-la-pandera
+Keep,Bola del Mundo,Spain,Madrid,Vuelta a España,2262,,40.785,-3.979,Wikidata,ES,Q2095610,"Nearby mountain, resort or place",climb/bola-del-mundo
+Keep,Calar Alto,Spain,Andalusia,Vuelta a España,2168,,37.22361,-2.54611,Wikidata,ES,Q1026264,"Nearby mountain, resort or place",climb/calar-alto
+Keep,Mirador de Ézaro,Spain,Galicia,Vuelta a España,274,,42.9167,-9.1168,Wikidata,ES,Q101110179,"Nearby mountain, resort or place",climb/mirador-de-ezaro
+Keep,Jaizkibel,Spain,Basque Country,Clásica de San Sebastián,,,43.349,-1.84864,Wikidata,ES,Q576888,"Nearby mountain, resort or place",climb/jaizkibel
+Spare,Rocacorba,Spain,Catalonia,"Volta a Catalunya, training climb",,No Wikidata item found for the climb.,42.072,2.685,Placed by hand,ES,,,climb/rocacorba
+Keep,Sa Calobra (Coll dels Reis),Spain,Mallorca,Training climb,682,,39.82778,2.81792,Wikidata,ES,Q111708909,The climb or pass itself,climb/sa-calobra-coll-dels-reis
+Keep,Teide,Spain,Tenerife,Training climb,,"The road stops well below the summit, so no height is given.",28.27264,-16.64361,Wikidata,ES,Q38954,"Nearby mountain, resort or place",climb/teide
+Keep,Arcalis,Andorra,Pyrenees,"Tour de France, Vuelta a España",,,42.63194,1.49944,Wikidata,AD,Q546015,"Nearby mountain, resort or place",climb/arcalis
+Keep,Port d'Envalira,Andorra,Pyrenees,Tour de France,2409,,42.54037,1.71989,Wikidata,AD,Q738592,The climb or pass itself,climb/port-denvalira
+Keep,Furka Pass,Switzerland,Alps,Tour de Suisse,2429,,46.57278,8.41667,Wikidata,CH,Q666628,The climb or pass itself,climb/furka-pass
+Keep,Gotthard Pass (Tremola),Switzerland,Alps,Tour de Suisse,2106,The cobbled old road from Airolo.,46.55917,8.56167,Wikidata,CH,Q25233,The climb or pass itself,climb/gotthard-pass-tremola
+Keep,Grimsel Pass,Switzerland,Alps,Tour de Suisse,2164,,46.56167,8.34528,Wikidata,CH,Q666668,The climb or pass itself,climb/grimsel-pass
+Spare,Nufenen Pass,Switzerland,Alps,Tour de Suisse,2478,,46.47759,8.38944,Wikidata,CH,Q570647,The climb or pass itself,climb/nufenen-pass
+Keep,Grosse Scheidegg,Switzerland,Alps,Tour de Suisse,1962,,46.65583,8.10194,Wikidata,CH,Q665185,The climb or pass itself,climb/grosse-scheidegg
+Spare,Albula Pass,Switzerland,Alps,Tour de Suisse,2312,,46.584,9.839,Wikidata,CH,Q685235,The climb or pass itself,climb/albula-pass
+Keep,Grossglockner High Alpine Road,Austria,Alps,"Tour of Austria, Giro d'Italia",2505,,47.0825,12.84222,Wikidata,AT,Q694270,The climb or pass itself,climb/grossglockner-high-alpine-road
+Keep,Kitzbüheler Horn,Austria,Alps,Tour of Austria,1996,,47.47667,12.43083,Wikidata,AT,Q671193,"Nearby mountain, resort or place",climb/kitzbuheler-horn
+Keep,Vršič Pass,Slovenia,Julian Alps,Tour of Slovenia,1611,,46.43604,13.74479,Wikidata,SI,Q1089225,The climb or pass itself,climb/vrsic-pass
+Keep,Koppenberg,Belgium,Flanders,Tour of Flanders,78,,50.81111,3.57778,Wikidata,BE,Q1784123,The climb or pass itself,climb/koppenberg
+Keep,Oude Kwaremont,Belgium,Flanders,Tour of Flanders,111,,50.769,3.529,Wikidata,BE,Q2062006,The climb or pass itself,climb/oude-kwaremont
+Keep,Paterberg,Belgium,Flanders,Tour of Flanders,80,,50.782,3.5466,Wikidata,BE,Q204334,The climb or pass itself,climb/paterberg
+Keep,Muur van Geraardsbergen,Belgium,Flanders,Tour of Flanders,110,,50.7725,3.89,Wikidata,BE,Q110540,The climb or pass itself,climb/muur-van-geraardsbergen
+Keep,Kemmelberg,Belgium,Flanders,Gent-Wevelgem,154,,50.77897,2.81321,Wikidata,BE,Q209541,The climb or pass itself,climb/kemmelberg
+Keep,Mur de Huy,Belgium,Wallonia,La Flèche Wallonne,,,50.51545,5.24666,Wikidata,BE,Q2721946,The climb or pass itself,climb/mur-de-huy
+Keep,Côte de La Redoute,Belgium,Wallonia,Liège-Bastogne-Liège,,,50.49083,5.70444,Wikidata,BE,Q2322315,The climb or pass itself,climb/cote-de-la-redoute
+Keep,Cauberg,Netherlands,Limburg,Amstel Gold Race,137,,50.86028,5.82333,Wikidata,NL,Q178064,The climb or pass itself,climb/cauberg
+Keep,Alto da Torre,Portugal,Serra da Estrela,Volta a Portugal,1993,,40.32189,-7.61292,Wikidata,PT,Q738004,"Nearby mountain, resort or place",climb/alto-da-torre
+Keep,Senhora da Graça,Portugal,Mondim de Basto,Volta a Portugal,947,,41.41639,-7.91583,Wikidata,PT,Q10332012,"Nearby mountain, resort or place",climb/senhora-da-graca
+Keep,Hardknott Pass,United Kingdom,Lake District,Known for its steep gradient,393,,54.4027,-3.19712,Wikidata,GB,Q1453680,The climb or pass itself,climb/hardknott-pass
+Keep,Bealach na Bà,United Kingdom,Scottish Highlands,One of the UK's biggest road climbs,626,,57.43278,-5.7525,Wikidata,GB,Q812915,The climb or pass itself,climb/bealach-na-ba
+Keep,Box Hill,United Kingdom,Surrey,2012 Olympic road race,224,,51.255,-0.30861,Wikidata,GB,Q895519,"Nearby mountain, resort or place",climb/box-hill
+Keep,Transfăgărășan,Romania,Carpathians,Sibiu Cycling Tour,2042,,45.59032,24.62843,Wikidata,RO,Q934803,The climb or pass itself,climb/transfagarasan
+Keep,Alto de Letras,Colombia,Andes,One of the longest paved road climbs,3677,,5.0501,-75.3304,Wikidata,CO,Q30326863,The climb or pass itself,climb/alto-de-letras
+Keep,Pikes Peak,United States,Colorado,Mountain-top road climb,4302,,38.84056,-105.04417,Wikidata,US,Q665321,"Nearby mountain, resort or place",climb/pikes-peak
+Keep,Mount Blue Sky,United States,Colorado,Mountain-top road climb,4350,Renamed from Mount Evans in 2023.,39.5883,-105.644,Wikidata,US,Q1950460,"Nearby mountain, resort or place",climb/mount-blue-sky
+Keep,Mount Washington,United States,New Hampshire,Mt. Washington Auto Road Bicycle Hillclimb,1917,,44.27083,-71.30348,Wikidata,US,Q572801,"Nearby mountain, resort or place",climb/mount-washington
+Keep,Haleakalā,United States,Hawaii,Sea level to summit road climb,3055,,20.718,-156.25,Wikidata,US,Q515719,"Nearby mountain, resort or place",climb/haleakala
+Spare,Mauna Kea,United States,Hawaii,Sea level to summit road climb,4207,,19.82056,-155.46806,Wikidata,US,Q131230,"Nearby mountain, resort or place",climb/mauna-kea
+Keep,Mount Lemmon,United States,Arizona,Training climb,,,32.44313,-110.78843,Wikidata,US,Q59805,"Nearby mountain, resort or place",climb/mount-lemmon
+Keep,Wuling Pass,Taiwan,Central Mountain Range,Taiwan KOM Challenge,3275,,24.13722,121.27581,Wikidata,TW,Q11124165,The climb or pass itself,climb/wuling-pass
+Keep,Genting Highlands,Malaysia,Pahang,Tour de Langkawi,1800,,3.42368,101.79335,Wikidata,MY,Q1144734,"Nearby mountain, resort or place",climb/genting-highlands
+Keep,Mount Hotham,Australia,Victoria,Known for its long alpine road climb,,,-36.98333,147.13333,Wikidata,AU,Q1852361,"Nearby mountain, resort or place",climb/mount-hotham
+Keep,Old Willunga Hill,Australia,South Australia,Tour Down Under,,,-35.303,138.587,Wikidata,AU,Q21880840,"Nearby mountain, resort or place",climb/old-willunga-hill

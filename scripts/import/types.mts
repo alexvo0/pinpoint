@@ -1,8 +1,15 @@
 /** What a catalogue script produces. Only the loader knows about the database. */
 
 export type EntityInput = {
-  /** Wikidata QID. It is the natural key, and also how a thing already loaded from another source is found. */
-  qid: string;
+  /**
+   * Wikidata QID of this exact thing, or null. A country or World Heritage site with the same QID
+   * is reused, so never put the QID of something nearby here.
+   */
+  qid: string | null;
+  /** Own key of a hand-picked thing. Without one, the QID is the natural key. */
+  importKey?: string;
+  /** Number of the World Heritage site that this thing is. The load stops if the site is missing. */
+  whsRef?: string;
   name: string;
   lat: number | null;
   lng: number | null;
@@ -10,7 +17,11 @@ export type EntityInput = {
   attributes: Record<string, unknown>;
   /** ISO 3166-1 alpha-2 codes. Each becomes a geographic edge. */
   countries: string[];
+  /** Place in a ranked list. */
+  rank?: number;
 };
+
+export type Credit = { attribution: string; licence: string | null; sourceUrl: string | null };
 
 export type Bundle = {
   /** Key of an existing `catalogues` row. The loader never creates catalogues, entity types or topics. */
@@ -21,15 +32,24 @@ export type Bundle = {
   entities: EntityInput[];
   /** Dropped or doubtful rows, for a person to read. Never loaded. */
   review: string[];
+  /** Defaults to Wikidata. */
+  credit?: Credit;
+  /**
+   * Load things in places outside the country list, such as Hong Kong, without a country. Used for
+   * hand-picked lists, which must stay complete. Otherwise such things are left out.
+   */
+  keepWithoutCountry?: boolean;
   /** A count outside this range means a broken download, not new data. */
   expected: { min: number; max: number };
 };
 
 export type Builder = () => Promise<Bundle>;
 
-/** Every catalogue here comes from Wikidata, which is CC0. */
-export const SOURCE = "wikidata";
-export const LICENCE = {
+/** Values of `entities.source`. */
+export const WIKIDATA = "wikidata";
+export const CURATED = "curated";
+
+export const WIKIDATA_CREDIT: Credit = {
   attribution: "Wikidata contributors",
   licence: "CC0 1.0",
   sourceUrl: "https://www.wikidata.org/",
