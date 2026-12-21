@@ -45,7 +45,12 @@ export const LEAGUES: Record<string, string> = {
 
 /** Clubs whose ground is out of date on Wikidata: club id to current ground id. Remove once fixed there. */
 const GROUND_CORRECTIONS: Record<string, string> = {
-  Q19571: "Q4961609", // Brentford left Griffin Park in 2020
+  Q19571: "Q4961609", // Brentford: Brentford Community Stadium
+  Q18232: "Q1708705", // Gent: Ghelamco Arena, now Planet Group Arena
+  Q732002: "Q285074", // Royal Antwerp: Bosuilstadion
+  Q639723: "Q18822195", // Häcken: Bravida Arena
+  Q496190: "Q17778488", // Kristiansund: Kristiansund Stadion
+  Q1270141: "Q134713646", // FAR Rabat: Prince Moulay Abdellah Stadium, as rebuilt
 };
 
 const SEASON_OF_A_CLUB = "Q1539532";
