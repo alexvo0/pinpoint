@@ -1,8 +1,10 @@
 import type { Client } from "pg";
-import { CURATED, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
+import { CURATED, F1DB, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
 
 /** Sources whose entities may be reused when they carry the same Wikidata id. */
 const MATCHED_SOURCES = ["iso3166", "unesco"];
+/** Sources that these imports own, so they may change the names and edges of such entities. */
+const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB];
 
 export type LoadOptions = {
   /** Without this the whole load runs and is then rolled back. */
@@ -49,6 +51,7 @@ export async function loadBundle(db: Client, bundle: Bundle, options: LoadOption
 
 async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOptions): Promise<LoadReport> {
   const { listId, typeId } = await findTargets(db, bundle);
+  const source = bundle.source ?? CURATED;
   const names = async (sql: string, params: unknown[] = []) =>
     (await db.query<{ label: string }>(sql, params)).rows.map((row) => row.label);
 
@@ -56,20 +59,20 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     create temp table incoming (
       source text not null, key text not null, qid text, whs_ref text, rank int,
       name text not null, lat float8, lng float8,
-      aliases text[] not null, attributes jsonb not null, countries text[] not null,
+      aliases text[] not null, attributes jsonb not null, countries text[] not null, parents jsonb not null,
       entity_id bigint, is_new boolean not null default false, is_ours boolean not null default false,
       primary key (source, key)
     ) on commit drop`);
   await db.query(
-    `insert into incoming (source, key, qid, whs_ref, rank, name, lat, lng, aliases, attributes, countries)
+    `insert into incoming (source, key, qid, whs_ref, rank, name, lat, lng, aliases, attributes, countries, parents)
      select case when x."importKey" is null then $2 else $3 end, coalesce(x."importKey", x.qid),
             x.qid, x."whsRef", x.rank, x.name, x.lat, x.lng,
             array(select jsonb_array_elements_text(x.aliases)),
             x.attributes || case when x.qid is null then '{}' else jsonb_build_object('wikidata', x.qid) end,
-            array(select jsonb_array_elements_text(x.countries))
+            array(select jsonb_array_elements_text(x.countries)), coalesce(x.parents, '[]')
      from jsonb_to_recordset($1::jsonb)
-       as x(qid text, "importKey" text, "whsRef" text, rank int, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb)`,
-    [JSON.stringify(bundle.entities), WIKIDATA, CURATED],
+       as x(qid text, "importKey" text, "whsRef" text, rank int, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb, parents jsonb)`,
+    [JSON.stringify(bundle.entities), WIKIDATA, source],
   );
 
   await db.query(`
@@ -150,11 +153,13 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
       and (e.canonical_name, e.lat, e.lng, e.attributes)
         is distinct from (i.name, i.lat, i.lng, e.attributes || i.attributes)`);
 
+  await loadContainers(db, bundle, source);
+
   // From here on, work with the surviving entity where one was merged into another.
   await db.query(
-    `update incoming i set entity_id = survivor.id, is_ours = survivor.source in ($1, $2)
+    `update incoming i set entity_id = survivor.id, is_ours = survivor.source = any($1)
      from public.entities survivor where survivor.id = public.resolve_entity(i.entity_id)`,
-    [WIKIDATA, CURATED],
+    [IMPORTED_SOURCES],
   );
 
   await db.query(
@@ -170,7 +175,22 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     insert into public.containment_edges (child_id, parent_id, kind)
     select distinct i.entity_id, c.id, 'geographic'::public.containment_kind
     from incoming i join country_ids c on c.iso2 = any(i.countries)
-    where i.is_ours and c.id <> i.entity_id
+    where i.is_ours and c.id <> i.entity_id and not i.parents @> '[{"kind":"geographic"}]'
+    on conflict do nothing`);
+  const missingParents = await names(`
+    select distinct p.key as label
+    from incoming i cross join jsonb_to_recordset(i.parents) as p(key text)
+    where not exists (select 1 from public.entities e where e.source = i.source and e.natural_key = p.key)
+    order by 1`);
+  if (missingParents.length > 0) {
+    throw new Error(`Load these first, other entries are part of them: ${missingParents.join(", ")}`);
+  }
+  await db.query(`
+    insert into public.containment_edges (child_id, parent_id, kind)
+    select distinct i.entity_id, public.resolve_entity(e.id), p.kind::public.containment_kind
+    from incoming i cross join jsonb_to_recordset(i.parents) as p(key text, kind text)
+    join public.entities e on e.source = i.source and e.natural_key = p.key
+    where i.is_ours
     on conflict do nothing`);
 
   const stale = await names(
@@ -214,6 +234,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [bundle.catalogueKey, credit.attribution, credit.licence, credit.sourceUrl],
   );
 
+  // Things with a parent, such as the races of one circuit, are meant to be close and alike.
   const possibleDuplicates = await names(`
     select distinct i.name || ' [' || i.key || '] and ' || e.canonical_name || ' [' || e.source || ' ' || coalesce(e.natural_key, '?') || ']' as label
     from incoming i
@@ -221,7 +242,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     join public.entities e on e.id <> n.id and e.status = 'active'
       and extensions.st_dwithin(e.geog, n.geog, 2000)
       and extensions.similarity(lower(e.canonical_name), lower(n.canonical_name)) > 0.5
-    where i.is_new and not exists (
+    where i.is_new and i.parents = '[]' and not exists (
       select 1 from incoming other where other.entity_id = e.id and other.is_new and other.entity_id < i.entity_id)
     order by 1`);
 
@@ -243,12 +264,32 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   };
 }
 
+async function loadContainers(db: Client, bundle: Bundle, source: string): Promise<void> {
+  if (!bundle.containers) return;
+  const typeId = await findTypeId(db, bundle.containers.entityTypeKey);
+  await db.query(
+    `insert into public.entities (entity_type_id, canonical_name, slug, source, source_ref, natural_key, attributes)
+     select $1, x.name, public.slugify(x.name), $2, 'https://www.wikidata.org/wiki/' || x.qid, x.key,
+            x.attributes || case when x.qid is null then '{}' else jsonb_build_object('wikidata', x.qid) end
+     from jsonb_to_recordset($3::jsonb) as x(key text, qid text, name text, attributes jsonb)
+     on conflict (source, natural_key) where natural_key is not null do update
+     set canonical_name = excluded.canonical_name, slug = excluded.slug,
+         attributes = entities.attributes || excluded.attributes, updated_at = now()
+     where (entities.canonical_name, entities.attributes)
+       is distinct from (excluded.canonical_name, entities.attributes || excluded.attributes)`,
+    [typeId, source, JSON.stringify(bundle.containers.items)],
+  );
+}
+
+async function findTypeId(db: Client, key: string): Promise<number> {
+  const type = await db.query<{ id: number }>("select id from public.entity_types where key = $1", [key]);
+  if (type.rows.length !== 1) throw new Error(`No entity type "${key}" in the database`);
+  return type.rows[0].id;
+}
+
 /** The catalogue, its entity type and its one official list must already exist. */
 async function findTargets(db: Client, bundle: Bundle): Promise<{ listId: string; typeId: number }> {
-  const type = await db.query<{ id: number }>("select id from public.entity_types where key = $1", [
-    bundle.entityTypeKey,
-  ]);
-  if (type.rows.length !== 1) throw new Error(`No entity type "${bundle.entityTypeKey}" in the database`);
+  const typeId = await findTypeId(db, bundle.entityTypeKey);
 
   const lists = await db.query<{ id: string }>(
     `select l.id from public.lists l join public.catalogues c on c.id = l.catalogue_id
@@ -258,7 +299,7 @@ async function findTargets(db: Client, bundle: Bundle): Promise<{ listId: string
   if (lists.rows.length !== 1) {
     throw new Error(`Expected one official list in catalogue "${bundle.catalogueKey}", found ${lists.rows.length}`);
   }
-  return { listId: lists.rows[0].id, typeId: type.rows[0].id };
+  return { listId: lists.rows[0].id, typeId };
 }
 
 /** Once per person whose logs reach the list, or who already has progress on it. */

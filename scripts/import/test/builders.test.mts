@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { capitalsBundle } from "../catalogues/capitals.mts";
 import { CURATED_BUILDERS } from "../catalogues/curated.mts";
+import { circuitsBundle, grandsPrixBundle } from "../catalogues/formula-1.mts";
 import { nationalParksBundle } from "../catalogues/national-parks.mts";
 import { stadiumsBundle } from "../catalogues/stadiums.mts";
+import type { F1Data } from "../f1db.mts";
 import { validateBundle } from "../validate.mts";
 import { toItems, values, type Claim, type Item } from "../wikidata.mts";
 
@@ -96,4 +98,49 @@ test("a climb on a nearby mountain's Wikidata id does not claim to be that mount
   const alpe = entities.find((e) => e.importKey === "climb/alpe-dhuez");
   assert.equal(alpe?.qid, null);
   assert.equal(alpe?.attributes.nearby_wikidata, "Q214364");
+});
+
+const circuit = (id: string, countryId: string) => ({
+  id, fullName: id, name: id, previousNames: "", type: "STREET", placeName: "", countryId, latitude: "1", longitude: "2", length: "3",
+});
+const race = (year: string, grandPrixId: string, date: string, circuitId: string) => ({
+  id: `${year}-${grandPrixId}`, year, round: "1", date, grandPrixId, circuitId, officialName: "",
+});
+const formula1: F1Data = {
+  countries: [{ id: "netherlands", alpha2Code: "NL" }, { id: "mexico", alpha2Code: "MX" }],
+  circuits: [circuit("zandvoort", "netherlands"), circuit("mexico-city", "mexico"), circuit("never-raced", "mexico")],
+  grandsPrix: [
+    { id: "netherlands", fullName: "Dutch Grand Prix" },
+    { id: "mexico", fullName: "Mexican Grand Prix" },
+  ],
+  races: [
+    race("1985", "netherlands", "1985-08-25", "zandvoort"),
+    race("2021", "netherlands", "2021-09-05", "zandvoort"),
+    race("2021", "mexico", "2021-11-07", "mexico-city"),
+  ],
+};
+
+test("circuits without a race are left out, and the others know their first and last year", () => {
+  const { entities } = circuitsBundle(formula1);
+  assert.deepEqual(entities.map((e) => e.importKey), ["circuit/zandvoort", "circuit/mexico-city"]);
+  assert.deepEqual([entities[0].attributes.first_year, entities[0].attributes.last_year], [1985, 2021]);
+});
+
+test("a race sits under its circuit and season, and finds its Wikidata id by date or else by name", () => {
+  const bundle = grandsPrixBundle(formula1, [
+    { race: "Q1", season: "Q10", name: "1985 Dutch Grand Prix", date: "1985-01-01T00:00:00Z" },
+    { race: "Q2", season: "Q11", name: "Something else", date: "2021-09-05T00:00:00Z" },
+  ]);
+  assert.deepEqual(bundle.entities.map((e) => [e.name, e.qid]), [
+    ["1985 Dutch Grand Prix", "Q1"],
+    ["2021 Dutch Grand Prix", "Q2"],
+    ["2021 Mexico City Grand Prix", null],
+  ]);
+  assert.deepEqual(bundle.entities[2].aliases, ["2021 Mexican Grand Prix"]);
+  assert.deepEqual(bundle.entities[0].parents, [
+    { key: "circuit/zandvoort", kind: "geographic" },
+    { key: "season/1985", kind: "temporal" },
+  ]);
+  assert.deepEqual(bundle.containers?.items.map((s) => [s.key, s.qid]), [["season/1985", "Q10"], ["season/2021", "Q11"]]);
+  assert.equal(bundle.review.length, 1);
 });
