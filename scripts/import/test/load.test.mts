@@ -202,7 +202,7 @@ test("a log on a race also reaches its circuit, country and season, once each", 
   const { rows } = await db.query(`
     select a.natural_key as key from public.containment_closure cc
     join public.entities a on a.id = cc.ancestor_id join public.entities d on d.id = cc.descendant_id
-    where d.natural_key = 'race/1' and cc.depth > 0 order by 1`);
+    where d.natural_key = 'race/1' and cc.depth > 0 order by a.natural_key collate "C"`);
   assert.deepEqual(rows.map((r) => r.key), ["NL", "circuit/a", "season/2021"]);
 });
 
