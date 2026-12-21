@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { APP_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,8 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Pinpoint",
-  description: "Log once, count everywhere: countries, World Heritage sites, circuits, stadiums and more.",
+  metadataBase: new URL(SITE_URL),
+  title: APP_NAME,
+  description: `${TAGLINE} Countries, World Heritage Sites, circuits, stadiums and more.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
