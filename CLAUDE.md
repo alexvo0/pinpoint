@@ -1,0 +1,25 @@
+# Working on Pinpoint
+
+Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` before writing Next code. `middleware` is now `proxy` (`src/proxy.ts`), and `cookies()` is async.
+
+## Data-model rules (do not break these)
+
+- A log points at an **entity**, never at a list. Never add `list_id` to `logs`. Which lists a log moves is derived: `logs -> containment_closure -> list_members`.
+- `containment_edges` is a DAG (many parents, kinds: component, geographic, organisational, taxonomic, temporal). `containment_closure` holds every ancestor per kind plus a depth-0 self row (kind geographic) for every entity.
+- Roll-ups always use `COUNT(DISTINCT entity_id)`, so a place reached by two paths counts once.
+- Deduplicate on `(source, natural_key)`, never on names. Strip UNESCO `bis`/`ter` suffixes from reference numbers before matching.
+- UNESCO serial properties: parent has no location edges; components link with `component` edges. Components never sit in the main World Heritage list: `select * from check_whs_parent_only()` must return zero rows.
+- After any catalogue sync, run `rebuild_containment_closure()` then `refresh_list_member_places()`, then recompute progress once per affected user (batch, not per row).
+- Logs resolve through live merges (`entity_merges` where `unmerged_at is null`).
+- bigint ids go to the client as strings.
+
+## Security
+
+- RLS is on for every table. Catalogue tables are public read; logs, profiles and progress follow `profile_public` and log `visibility`.
+- Maintenance functions are `security definer` and only the service role may run them. Only `recompute_my_progress()` and `profile_stat_frames()` are callable by signed-in users.
+- People may update only these profile columns: username, display_name, avatar_url, bio, profile_public, updated_at.
+- The Supabase secret key is server-only. Never import it in client components and never commit it.
+
+## Checks before pushing
+
+`npm run lint && npm run typecheck && npm run build`
