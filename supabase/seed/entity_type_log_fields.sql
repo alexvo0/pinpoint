@@ -1,6 +1,7 @@
 -- Switches per log type from the log fields register. Run after the data move creates
 -- entity_types (and again after adding a type). Rows for type keys that don't exist are skipped.
 -- Stars only on restaurants, towns (capital, city) and climbs. Date on every type (year is enough).
+-- Car generation only shows when the model has entities.attributes.generations.
 -- Rows removed from here are not deleted by re-running: delete stale switches by hand.
 -- Repeat visits are always separate logs (entity_types.repeatable); the count is worked out from them.
 with s(type_key, field_key, placement, position, label_override, options_override) as (values
@@ -8,12 +9,12 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('country',    'date',       'first',  2, 'First time', null::jsonb),
   ('country',    'visibility', 'button', 3, null, null::jsonb),
   ('capital',    'status',     'first',  1, null, null::jsonb),
-  ('capital',    'date',       'first',  2, 'First time', null::jsonb),
-  ('capital',    'rating',     'button', 3, null, null::jsonb),
+  ('capital',    'rating',     'first',  2, null, null::jsonb),
+  ('capital',    'date',       'first',  3, 'First time', null::jsonb),
   ('capital',    'visibility', 'button', 4, null, null::jsonb),
   ('city',       'status',     'first',  1, null, null::jsonb),
-  ('city',       'date',       'first',  2, 'First time', null::jsonb),
-  ('city',       'rating',     'button', 3, null, null::jsonb),
+  ('city',       'rating',     'first',  2, null, null::jsonb),
+  ('city',       'date',       'first',  3, 'First time', null::jsonb),
   ('city',       'visibility', 'button', 4, null, null::jsonb),
   ('climb',      'rating',     'first',  1, null, null::jsonb),
   ('climb',      'date',       'first',  2, null, null::jsonb),
@@ -49,8 +50,8 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('mcdonalds',  'photos',     'button', 2, null, null::jsonb),
   ('mcdonalds',  'visibility', 'button', 3, null, null::jsonb),
   ('car',        'mode',       'first',  1, null, null::jsonb),
-  ('car',        'date',       'first',  2, null, null::jsonb),
-  ('car',        'generation', 'button', 3, null, null::jsonb),
+  ('car',        'generation', 'first',  2, null, null::jsonb),
+  ('car',        'date',       'first',  3, null, null::jsonb),
   ('car',        'photos',     'button', 4, null, null::jsonb),
   ('car',        'visibility', 'button', 5, null, null::jsonb),
   ('lego_set',   'status',     'first',  1, null, null::jsonb),
