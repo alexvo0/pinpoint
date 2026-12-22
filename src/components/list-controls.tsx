@@ -3,8 +3,7 @@
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CaretDown, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
-import { setPart } from "@/app/actions";
+import { CaretDown, Check, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
 
 type Sort = { key: string; label: string };
 
@@ -24,47 +23,46 @@ export function useHref() {
   };
 }
 
-/** Chips that choose which part of the list counts. Signed in, the choice is kept for you. */
-export function PartChips({ listId, parts, part, signedIn, continent = null, subparts = [] }: {
-  listId: string; parts: { id: string; name: string }[]; part: string | null; signedIn: boolean;
-  continent?: string | null; subparts?: { id: string; name: string }[];
+type Chip = { id: string; name: string };
+
+/**
+ * Chips that choose which part of the list you look at: continents, then the countries of one, then its cities.
+ * The choice lives in the address. Following a part is the Follow button's job; a part you follow has a small tick.
+ */
+export function PartChips({ slug, levels, trail, part, followed }: {
+  slug: string; levels: { of: Chip | null; parts: Chip[] }[]; trail: string[]; part: string | null; followed: string[];
 }) {
   const href = useHref();
   const router = useRouter();
   const path = usePathname();
   const [pending, start] = useTransition();
   const [chosen, setChosen] = useOptimistic(part);
-  const choose = (id: string | null) => start(async () => {
+  const choose = (id: string | null) => start(() => {
     setChosen(id);
-    if (!signedIn) { router.replace(href({ part: id, all: null }), { scroll: false }); return; }
-    await setPart(listId, id, path);
-    router.refresh();
+    // On Home the list itself must be in the address too, or "Whole list" falls back to the first row.
+    router.replace(href({ part: id, all: null, ...(path === "/" ? { l: slug } : {}) }), { scroll: false });
   });
-  // A country chosen inside a continent keeps the continent chip lit.
-  const inSub = subparts.some((p) => p.id === chosen);
-  const chip = (id: string | null, name: string, small = false) => {
-    const on = chosen === id || (!small && inSub && id === continent);
+  const chip = (id: string | null, name: string, on: boolean, small: boolean, all = false) => {
+    // The first chip of a row repeats the one above it, so only that one says you follow it.
+    const mine = !!id && !all && followed.includes(id);
     return (
       <button key={id ?? "all"} type="button" aria-pressed={on} onClick={() => choose(id)}
-        className={`${small ? "min-h-9 px-3 text-[13px]" : "min-h-10 px-3.5 text-sm"} shrink-0 rounded-full border font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`}>
-        {name}
+        className={`${small ? "min-h-9 px-3 text-[13px]" : "min-h-10 px-3.5 text-sm"} inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`}>
+        {name}{mine && <><Check size={13} weight="bold" className={on ? "" : "text-acc"} aria-hidden /><span className="sr-only">, following</span></>}
       </button>
     );
   };
-  const row = "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0";
-  const cont = parts.find((p) => p.id === continent);
+  // Choosing Amsterdam keeps Netherlands and Europe lit, unless another chip was just tapped.
+  const lit = (id: string) => chosen === id || (chosen === part && trail.includes(id));
   return (
-    <div aria-busy={pending}>
-      <div role="group" aria-label="Which part of the list counts" className={row}>
-        {chip(null, "Whole list")}
-        {parts.map((p) => chip(p.id, p.name))}
-      </div>
-      {cont && subparts.length > 1 && (
-        <div role="group" aria-label={`Countries in ${cont.name}`} className={`${row} mt-2`}>
-          {chip(cont.id, `All of ${cont.name}`, true)}
-          {subparts.map((p) => chip(p.id, p.name, true))}
+    <div aria-busy={pending} className="space-y-2">
+      {levels.map(({ of, parts }) => (
+        <div key={of?.id ?? "all"} role="group" aria-label={of ? `Parts of ${of.name}` : "Parts of this list"}
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
+          {of ? chip(of.id, `All of ${of.name}`, chosen === of.id, true, true) : chip(null, "Whole list", chosen === null, false)}
+          {parts.map((p) => chip(p.id, p.name, lit(p.id), !!of))}
         </div>
-      )}
+      ))}
     </div>
   );
 }

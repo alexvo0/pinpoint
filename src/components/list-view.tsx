@@ -2,7 +2,9 @@ import Link from "next/link";
 import { InstagramLogo } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
+import { fullName } from "@/lib/follows";
 import { CategoryTile } from "@/components/icon";
+import { PartLine } from "@/components/list-name";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
@@ -49,15 +51,18 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   return (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
-      {!compact && <Suspense><ListArrival name={list.name} /></Suspense>}
+      {!compact && <Suspense><ListArrival name={fullName(list.name, list.part)} /></Suspense>}
       <div className="flex items-start gap-3">
         <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold hyphens-auto [overflow-wrap:anywhere] leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[28px] desk:text-[32px]"}`}>{list.name}</h1>
+          {list.part && <PartLine part={list.part} className="mt-1.5" />}
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
-        {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
+        {list.signedIn && list.canFollow && (
+          <FollowButton key={list.part?.id ?? "all"} listId={list.id} partId={list.part?.id} followed={list.followed} label={fullName(list.name, list.part)} />
+        )}
         <ListMenu listId={list.id} mark={list.mark} about={list.about} mine={list.mine} signedIn={list.signedIn} />
       </div>
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
@@ -68,14 +73,14 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     {list.map && (
       <div className={`mt-4 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} listId={list.id} part={list.part} done={list.done} shapes={list.categoryKey === "country"} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
+          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} done={list.done} shapes={list.categoryKey === "country"} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
         </div>
       </div>
     )}
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
-      {list.parts.length > 0 && (
-        <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} continent={list.continent} subparts={list.subparts} /></div>
+      {list.levels.length > 0 && (
+        <div className="mt-4"><PartChips slug={list.slug} levels={list.levels} trail={list.trail} part={list.part?.id ?? null} followed={list.followedParts} /></div>
       )}
       {(list.long || list.q) && <div className="mt-4"><ListSearch q={list.q} /></div>}
       {list.total > 1 && (

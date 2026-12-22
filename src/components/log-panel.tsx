@@ -203,7 +203,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       onClose();
       // Finishing a list you follow opens it, with its badge and this row lit; no message.
-      if (res.finished) { router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
+      if (res.finished) { router.push(`${res.finished}${res.finished.includes("?") ? "&" : "?"}finished=1&lit=${entityId}`); return; }
       // One list: its name and new count. Several: "Logged, 3 lists moved" with their names below.
       const moved = res.moved ?? [];
       const m = moved[0];

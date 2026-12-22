@@ -4,6 +4,7 @@ import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { getFollowedLists, getList, getUser, listOpts } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
+import { ListName } from "@/components/list-name";
 import { ListView } from "@/components/list-view";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -24,7 +25,13 @@ function HomeSkeleton() {
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const [user, lists, sp] = await Promise.all([getUser(), getFollowedLists(), searchParams]);
-  const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
+  // The address says which list and part; without it, the first row.
+  const asked = typeof sp.l === "string";
+  const pick = asked ? (sp.l as string) : lists[0]?.slug;
+  const part = asked ? (typeof sp.part === "string" ? sp.part : null) : lists[0]?.part?.id ?? null;
+  // A part you look at but don't follow lights the row of its list.
+  const rowOf = (p: string | null) => lists.find((l) => l.slug === pick && (l.part?.id ?? null) === p);
+  const lit = (rowOf(part) ?? rowOf(null))?.key;
 
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
@@ -45,27 +52,27 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         ) : (
           <ul className="mt-5 overflow-hidden rounded-card border border-cl bg-card">
             {lists.map((l) => {
-              const on = pick === l.slug;
+              const on = lit === l.key;
               const inner = (
                 <>
                   <CategoryTile categoryKey={l.categoryKey} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-base font-medium">{l.name}</span>
+                    <ListName name={l.name} part={l.part} />
                     <span className="mt-1.5 hidden desk:block"><Bar done={l.done} total={l.total} /></span>
                   </span>
                   <Count done={l.done} total={l.total} />
                 </>
               );
               return (
-                <li key={l.id} className="border-b border-line last:border-b-0">
-                  <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">
+                <li key={l.key} className="border-b border-line last:border-b-0">
+                  <Link href={l.href} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">
                     <CategoryTile categoryKey={l.categoryKey} />
-                    <span className="min-w-0 flex-1 truncate text-base font-medium">{l.name}</span>
+                    <span className="min-w-0 flex-1"><ListName name={l.name} part={l.part} /></span>
                     <Count done={l.done} total={l.total} />
                     <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={36} />
                   </Link>
-                  <Link href={`/?l=${l.slug}`} scroll={false} aria-current={on ? "true" : undefined}
-                    className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
+                  <Link href={`/?l=${l.slug}${l.part ? `&part=${l.part.id}` : ""}`} scroll={false} aria-current={on ? "true" : undefined}
+                    className={`hidden min-h-[62px] items-center py-2.5 gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
                     {inner}
                   </Link>
                 </li>
@@ -76,7 +83,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick ? (
-          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={sp} /></Suspense>
+          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={{ ...sp, part: part ?? undefined }} /></Suspense>
         ) : null}
       </section>
     </div>

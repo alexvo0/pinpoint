@@ -3,13 +3,16 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { listMap, pointsMap, type MapData } from "@/lib/geo";
 import { APP_NAME } from "@/lib/site";
+import { followKey, listHref, PART_COLS, partRef, readFollows, readProgress, type PartRec, type PartRef, type Progress } from "@/lib/follows";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
 const s = (v: unknown) => (v == null ? "" : String(v));
 
+/** A list, or a part of one that somebody follows: then `part` is set and the counts are the part's. */
 export type ListSummary = {
-  id: string; name: string; slug: string; categoryKey: string | null;
+  /** Unique per row; `id` is the list's and repeats when parts of it are followed. */
+  key: string; id: string; name: string; slug: string; href: string; part: PartRef | null; categoryKey: string | null;
   done: number; total: number; followed: boolean; mark: Mark | null;
 };
 export type ListRow = {
@@ -36,36 +39,29 @@ export const getUser = cache(async (): Promise<{ id: string } | null> => {
   return typeof sub === "string" ? { id: sub } : null;
 });
 
-async function progressFor(ids: number[]) {
-  if (!ids.length) return new Map<string, { done: number; total: number }>();
-  const supabase = await createClient();
-  // Counts follow the part of each list the person chose (Alex, 22 Dec), on Home, profile and everywhere else.
-  const { data } = await supabase.rpc("my_lists_progress_in_parts", { p_list_ids: ids });
-  return new Map(((data ?? []) as { list_id: number; done: number; total: number }[])
-    .map((r) => [s(r.list_id), { done: r.done, total: r.total }]));
+type Item = { list: ListRec; part: PartRef | null };
+const whole = (recs: ListRec[]): Item[] => recs.map((list) => ({ list, part: null }));
+
+/** Rows with their counts: of the whole list, or of the part. */
+async function summarise(items: Item[], followed: (i: Item) => boolean): Promise<ListSummary[]> {
+  const prog = items.length
+    ? await readProgress(await createClient(), items.map((i) => ({ listId: i.list.id, partId: i.part?.id })))
+    : new Map<string, Progress>();
+  return items.map((i) => {
+    const { list: l, part } = i, key = followKey(l.id, part?.id), p = prog.get(key);
+    return {
+      key, id: s(l.id), name: l.name, slug: l.slug, href: listHref(l.slug, part?.id), part,
+      categoryKey: l.catalogues?.entity_types?.key ?? null,
+      done: p?.done ?? 0, total: p?.total ?? 0, followed: followed(i), mark: markOf(l),
+    };
+  });
 }
 
-function summarise(recs: ListRec[], prog: Map<string, { done: number; total: number }>, followed: Set<string>): ListSummary[] {
-  return recs.map((l) => ({
-    id: s(l.id), name: l.name, slug: l.slug,
-    categoryKey: l.catalogues?.entity_types?.key ?? null,
-    done: prog.get(s(l.id))?.done ?? 0, total: prog.get(s(l.id))?.total ?? 0,
-    followed: followed.has(s(l.id)), mark: markOf(l),
-  }));
-}
-
+/** Home: the lists you follow, and the parts you follow as rows of their own. */
 export async function getFollowedLists(): Promise<ListSummary[]> {
-  const supabase = await createClient();
   const user = await getUser();
   if (!user) return [];
-  const { data } = await supabase
-    .from("list_follows")
-    .select(`position, lists(${LIST_COLS})`)
-    .eq("user_id", user.id)
-    .order("position").order("followed_at");
-  const recs = ((data ?? []) as unknown as { lists: ListRec | null }[]).flatMap((r) => (r.lists ? [r.lists] : []));
-  const prog = await progressFor(recs.map((r) => r.id));
-  return summarise(recs, prog, new Set(recs.map((r) => s(r.id))));
+  return summarise(await readFollows<ListRec>(await createClient(), user.id, LIST_COLS), () => true);
 }
 
 export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars";
@@ -102,8 +98,11 @@ export const FEW = 8, FEW_DESK = 16;
 const PAGE = 500;
 const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
 
+/** One row of part chips. The first belongs to the whole list, the next ones to a continent or country. */
+export type PartLevel = { of: { id: string; name: string } | null; parts: { id: string; name: string }[] };
+
 /**
- * One list, ticked and unticked together. A filter hides rows; a part (continent or country) changes
+ * One list, ticked and unticked together. A filter hides rows; a part (continent, country or city) changes
  * what counts, so total and count follow it. Sorting, filtering and search run here, so a long list
  * sends only the rows on screen.
  */
@@ -131,34 +130,41 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
   };
 
-  const [{ data: partRows }, followedRes, settingsRes, explainedRes, ownerRes] = await Promise.all([
+  const wanted = opts.part && /^\d{1,18}$/.test(opts.part) ? opts.part : null;
+  type PartRow = { entity_id: number; name: string; members: number; part_type?: string; code?: string | null; can_follow?: boolean };
+  const [{ data: partRows }, { data: trailRows }, followedRes, partsFollowedRes, explainedRes, ownerRes] = await Promise.all([
     supabase.rpc("list_parts", { p_list_id: l.id }),
+    wanted ? supabase.rpc("list_part_trail", { p_list_id: l.id, p_part_id: Number(wanted) }) : Promise.resolve({ data: [] }),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
-    user ? supabase.from("user_list_settings").select("part_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
+    user ? supabase.from("list_part_follows").select("part_id").eq("user_id", user.id).eq("list_id", l.id) : Promise.resolve({ data: [] }),
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "list").eq("subject_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     l.owner_id ? supabase.from("profiles").select("username,display_name").eq("id", l.owner_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const owner = ownerRes.data as { username: string | null; display_name: string | null } | null;
-  const parts = ((partRows ?? []) as { entity_id: number; name: string; members: number }[])
-    .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
-  // Signed in: the part you chose is kept. Signed out: it lives in the address only.
-  const saved = s((settingsRes.data as { part_id: number | null } | null)?.part_id);
-  const wanted = user ? saved : (opts.part ?? "");
-  // On a list split by continent, a continent opens a second row with its countries; a country can be the part too.
-  const byContinent = ((partRows ?? []) as { part_type?: string }[])[0]?.part_type === "continent";
-  let continent: string | null = parts.some((p) => p.id === wanted) ? wanted : null;
-  if (!continent && byContinent && /^\d{1,18}$/.test(wanted)) {
-    const { data: up } = await supabase.from("containment_closure").select("ancestor_id")
-      .eq("descendant_id", wanted).in("ancestor_id", parts.map((p) => Number(p.id))).limit(1);
-    continent = up?.[0] ? s(up[0].ancestor_id) : null;
-  }
-  let subparts: { id: string; name: string; members: number }[] = [];
-  if (continent && byContinent) {
-    const { data: sub } = await supabase.rpc("list_country_parts", { p_list_id: l.id, p_continent: Number(continent) });
-    subparts = ((sub ?? []) as { entity_id: number; name: string; members: number }[])
-      .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
-  }
-  const part = parts.find((p) => p.id === wanted) ?? subparts.find((p) => p.id === wanted) ?? null;
+  const chips = (rows: unknown) => ((rows ?? []) as PartRow[]).map((p) => ({ id: s(p.entity_id), name: p.name }));
+  const parts = chips(partRows);
+  // The part you look at is in the address; following it is a separate choice. Its trail (Amsterdam, Netherlands,
+  // Europe) says which chips are lit and which rows open: a continent opens its countries, a country its cities.
+  const trail = (trailRows ?? []) as PartRow[];
+  const at = trail.find((p) => s(p.entity_id) === wanted) ?? null;
+  const part: PartRef | null = at ? { id: s(at.entity_id), name: at.name, code: at.code ?? null } : null;
+  const byContinent = ((partRows ?? []) as PartRow[])[0]?.part_type === "continent";
+  const up = (...types: string[]) => trail.find((p) => types.includes(p.part_type ?? "") && (!byContinent || p.part_type !== "continent" || parts.some((x) => x.id === s(p.entity_id))));
+  const continent = byContinent ? up("continent") : undefined;
+  const country = up("country", "territory");
+  const [{ data: countryRows }, { data: cityRows }] = await Promise.all([
+    continent ? supabase.rpc("list_country_parts", { p_list_id: l.id, p_continent: continent.entity_id }) : Promise.resolve({ data: [] }),
+    country ? supabase.rpc("list_city_parts", { p_list_id: l.id, p_country: country.entity_id }) : Promise.resolve({ data: [] }),
+  ]);
+  const countries = chips(countryRows), cities = chips(cityRows);
+  const levels: PartLevel[] = [
+    ...(parts.length ? [{ of: null, parts }] : []),
+    ...(continent && countries.length > 1 ? [{ of: { id: s(continent.entity_id), name: continent.name }, parts: countries }] : []),
+    ...(country && cities.length ? [{ of: { id: s(country.entity_id), name: country.name }, parts: cities }] : []),
+  ];
+  const followedParts = ((partsFollowedRes.data ?? []) as { part_id: number }[]).map((r) => s(r.part_id));
+  const followsWhole = !!followedRes.data;
+  const followsThis = part ? followedParts.includes(part.id) : followsWhole;
 
   const catKey = l.catalogues?.entity_types?.key ?? null;
   const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
@@ -221,11 +227,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank", failed,
+    followed: followsThis, canFollow: !part || followsThis || !!at?.can_follow, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank", failed,
     // The line about things that were ticked already: once, when you follow the list.
-    through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
+    through: pg.through ?? 0, explainThrough: (followsWhole || followedParts.length > 0) && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
-    sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null, continent, subparts,
+    sort, sorts, filter, q: opts.q ?? "", part, levels, trail: trail.map((p) => s(p.entity_id)), followedParts,
     mark: markOf(l),
     about: {
       by: l.owner_id
@@ -285,22 +291,40 @@ export async function getEntity(id: string) {
   const ancIds = [...new Set((anc ?? []).map((a) => a.ancestor_id as number).concat([e.id as number]))];
   const { data: mem } = await supabase.from("list_members").select("list_id").in("entity_id", ancIds).eq("excluded", false);
   const listIds = [...new Set((mem ?? []).map((m) => m.list_id as number))];
-  const [{ data: listRecs }, { data: f }, prog] = await Promise.all([
+  const none = Promise.resolve({ data: [] });
+  const [{ data: listRecs }, { data: f }, { data: pf }] = await Promise.all([
     listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : Promise.resolve({ data: [] }),
     user && listIds.length
       ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).in("list_id", listIds)
-      : Promise.resolve({ data: [] }),
-    progressFor(listIds),
+      : none,
+    user && listIds.length
+      ? supabase.from("list_part_follows").select(`list_id,part_id,${PART_COLS}`).eq("user_id", user.id).in("list_id", listIds)
+      : none,
   ]);
-  const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
-  const all = summarise((listRecs ?? []) as unknown as ListRec[], prog, followed);
-  // Signed in: only the lists you follow. Signed out: every list it counts for, so the page isn't empty.
-  const lists = user ? all.filter((l) => l.followed) : all;
+  const recs = (listRecs ?? []) as unknown as ListRec[];
+  const partFollows = (pf ?? []) as unknown as { list_id: number; part_id: number; part: PartRec }[];
+  // A followed part counts here only when this thing lies in it.
+  const { data: inside } = partFollows.length
+    ? await supabase.from("list_member_places").select("list_id,place_id")
+      .in("list_id", partFollows.map((p) => p.list_id)).in("place_id", partFollows.map((p) => p.part_id)).in("entity_id", ancIds)
+    : { data: [] };
+  const reach = new Set(((inside ?? []) as { list_id: number; place_id: number }[]).map((r) => followKey(r.list_id, r.place_id)));
+  const wholeFollowed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
+  // Following a part of a list is following it too, for the questions its form asks.
+  const followed = new Set([...wholeFollowed, ...partFollows.map((p) => s(p.list_id))]);
+  // Signed in: only the lists and parts you follow. Signed out: every list it counts for, so the page isn't empty.
+  const items: Item[] = user
+    ? recs.flatMap((list) => [
+      ...(wholeFollowed.has(s(list.id)) ? [{ list, part: null }] : []),
+      ...partFollows.filter((p) => p.list_id === list.id && reach.has(followKey(p.list_id, p.part_id))).map((p) => ({ list, part: partRef(p.part) })),
+    ])
+    : whole(recs);
+  const lists = await summarise(items, () => !!user);
 
   // Form = core fields + this category's switches + those of the lists you follow or made. Anyone can make a list,
   // so somebody else's never adds a question to your form.
   const formLists = user
-    ? ((listRecs ?? []) as unknown as ListRec[]).filter((l) => l.owner_id === user.id || followed.has(s(l.id))).map((l) => l.id)
+    ? recs.filter((l) => l.owner_id === user.id || followed.has(s(l.id))).map((l) => l.id)
     : [];
   const [{ data: typeFields }, { data: listFields }, { data: defs }] = await Promise.all([
     supabase.from("entity_type_log_fields").select("field_key,placement,position,label_override,options_override").eq("entity_type_id", e.entity_type_id),
@@ -441,13 +465,13 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
     recs = recs.filter((r) => !followed.has(s(r.id)));
   }
   const ids = recs.map((r) => r.id);
-  const [prog, { data: fc }] = await Promise.all([
-    progressFor(ids),
+  const [rows, { data: fc }] = await Promise.all([
+    summarise(whole(recs), () => false),
     ids.length ? supabase.rpc("list_follower_counts", { p_list_ids: ids }) : Promise.resolve({ data: [] }),
   ]);
   const followers = new Map(((fc ?? []) as { list_id: number; followers: number }[]).map((r) => [s(r.list_id), Number(r.followers)]));
   const created = new Map(recs.map((r) => [s(r.id), r.created_at]));
-  const lists: ExploreList[] = summarise(recs, prog, new Set())
+  const lists: ExploreList[] = rows
     .filter((l) => l.total > 0)
     .map((l) => ({ ...l, followers: followers.get(l.id) ?? 0 }));
   lists.sort((a, b) =>
@@ -466,7 +490,7 @@ export async function search(q: string, categoryKey: string | null) {
   if (term.length < 2) return { things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[] };
   const supabase = await createClient();
   const user = await getUser();
-  const [{ data: all }, { data: listRecs }, { data: mine }] = await Promise.all([
+  const [{ data: all }, { data: listRecs }, { data: mine }, { data: partHits }] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: null, p_limit: 60 }),
     supabase.rpc("search_lists", { p_q: term, p_limit: 6 })
       .then(async ({ data: ids }) => {
@@ -474,6 +498,7 @@ export async function search(q: string, categoryKey: string | null) {
         return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
       }),
     user ? supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged") : Promise.resolve({ data: [] }),
+    supabase.rpc("search_list_parts", { p_q: term, p_limit: 6 }),
   ]);
   const own = new Set(((mine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
   const hits = ((all ?? []) as Omit<SearchHit, "logged">[]).map((h) => ({ ...h, logged: own.has(h.id) }));
@@ -482,10 +507,19 @@ export async function search(q: string, categoryKey: string | null) {
   for (const h of hits) counts.set(h.category, (counts.get(h.category) ?? 0) + 1);
   const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
   const recs = (listRecs ?? []) as unknown as ListRec[];
-  const prog = await progressFor(recs.map((r) => r.id));
+  // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
+  const found = (partHits ?? []) as { list_id: number; part_id: number; name: string; code: string | null }[];
+  const { data: partLists } = found.length
+    ? await supabase.from("lists").select(LIST_COLS).in("id", [...new Set(found.map((p) => p.list_id))])
+    : { data: [] };
+  const byId = new Map(((partLists ?? []) as unknown as ListRec[]).map((l) => [l.id, l]));
+  const parts: Item[] = found.flatMap((p) => {
+    const list = byId.get(p.list_id);
+    return list ? [{ list, part: { id: s(p.part_id), name: p.name, code: p.code } }] : [];
+  });
   return {
     things: (categoryKey ? hits.filter((h) => h.category === categoryKey) : hits).slice(0, 40),
-    lists: summarise(recs, prog, new Set()).filter((l) => l.total > 0),
+    lists: (await summarise([...whole(recs), ...parts], () => false)).filter((l) => l.total > 0),
     categories,
   };
 }
