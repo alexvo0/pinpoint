@@ -395,3 +395,22 @@ test("a maker adds log details, the back-end sees it and can undo it", options, 
   await save(l.id, { details: [] });
   assert.deepEqual(await fields(), []);
 });
+
+test("others can't see that somebody has a private list, or how far they are on it", options, async () => {
+  const [{ v }] = await as<{ v: { id: string } }>(SANNE, "select public.my_new_list('Quiet climbs', 'climb', '[{\"id\": \"3\"}]', false) as v");
+  await db.query("update public.profiles set profile_public = true where id = $1", [SANNE]);
+  // Part of the profile page, which may not be there yet.
+  if ((await db.query("select 1 from information_schema.columns where table_name = 'profiles' and column_name = 'show_lists'")).rowCount) {
+    await db.query("update public.profiles set show_lists = true where id = $1", [SANNE]);
+  }
+  await db.query("insert into public.logs (user_id, entity_id, status, visibility) values ($1, 3, 'logged', 'public')", [SANNE]);
+  await db.query("select public.recompute_user_progress($1)", [SANNE]);
+  const seen = async (who: string | null) => [
+    (await as(who, "select 1 from public.list_follows where list_id = $1", [v.id])).length,
+    (await as(who, "select 1 from public.user_list_progress where list_id = $1", [v.id])).length];
+  assert.deepEqual(await seen(SANNE), [1, 1]);
+  assert.deepEqual(await seen(TOM), [0, 0]);
+  assert.deepEqual(await seen(null), [0, 0]);
+  await as(SANNE, "select public.my_save_list($1, '{\"visibility\": \"public\"}')", [v.id]);
+  assert.deepEqual(await seen(TOM), [1, 1]);
+});

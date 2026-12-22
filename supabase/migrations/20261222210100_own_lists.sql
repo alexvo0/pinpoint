@@ -15,6 +15,13 @@ drop policy "entities are public" on public.entities;
 create policy "entities are public" on public.entities for select to anon, authenticated
   using (status <> 'draft' or created_by = (select auth.uid()));
 
+-- That somebody has a private list, and how far they are on it, is nobody else's business either: rows about a list
+-- you can't see don't show. Restrictive, so it holds whatever the other policies say.
+create policy "only lists you can see" on public.list_follows as restrictive for select to anon, authenticated
+  using (user_id = (select auth.uid()) or exists (select 1 from public.lists l where l.id = list_id));
+create policy "only lists you can see" on public.user_list_progress as restrictive for select to anon, authenticated
+  using (user_id = (select auth.uid()) or exists (select 1 from public.lists l where l.id = list_id));
+
 -- Puts things people added at the right state: unchecked while a list others can see holds it, or while somebody
 -- else logged it (their diary must not lose it), else draft. Checked things are left alone.
 create or replace function public.settle_added(p_ids bigint[]) returns void
