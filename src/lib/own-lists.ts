@@ -1,16 +1,25 @@
+import type { Hue, IconName, ListLook } from "@/lib/categories";
+
 // What making a list needs on both sides: types, reading pasted names, and guessing the category.
 
 export type Found = { id: string; name: string; type: string; country: string | null };
 export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | null };
 /** One thing to put on a list: one that exists, or a new name. */
 export type Pick = Found | { id?: undefined; name: string };
-export type OwnRow = { id: string; name: string; type: string; rank: number | null; mine: boolean; countries: string[] | null };
+export type OwnRow = { id: string; name: string; type: string; rank: number | null; note: string | null; mine: boolean; countries: string[] | null };
 export type OwnList = {
   id: string; name: string; slug: string; description: string | null; default_order: string | null; category: string; themes: string[] | null; details: string[] | null;
   /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
+  icon: string | null; hue: string | null; /** Out of sight after a report: it cannot be public. */ taken_down: boolean;
   public: boolean; review: "none" | "waiting" | "approved" | "declined"; followers: number;
   ranked: boolean; things: number; found: number; rows: OwnRow[];
 };
+/** One list you made, for "Add to a list" on a thing. */
+export type ListFor = { id: string; name: string; category: string | null; icon: string | null; hue: string | null; on: boolean };
+/** A list of ours, or a part of one, that is nearly the same as what somebody is making. */
+export type SameList = { slug: string; name: string; part: string | null; part_name: string | null; total: number };
+export type ListStats = { name: string; slug: string; followers: number; counted: number; enough: boolean; rows: { id: string; name: string; n: number }[] };
+export type ListSuggestion = { id: string; kind: "missing" | "not_here" | "text" | "category" | "other"; value: string; note: string | null };
 /** `asks`: the log details this category has already, by key, with their label. */
 export type CategoryOption = { key: string; name: string; under: string | null; asks: { key: string; label: string }[] };
 export type OwnResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
@@ -36,6 +45,20 @@ export function guessCategory(types: string[], options: CategoryOption[]): strin
   const own = new Set(types.filter((t) => top(t) === best[0]));
   const only = own.size === 1 ? [...own][0] : best[0];
   return options.some((o) => o.key === only) ? only : options.some((o) => o.key === best[0]) ? best[0] : "other";
+}
+
+const LOOKS: [RegExp, IconName, Hue][] = [
+  [/\b(beers?|bier|brewer(y|ies)|pubs?|kroeg(en)?|biergartens?)\b/, "BeerStein", "food"], [/\b(cocktails?|bars?)\b/, "Martini", "music"], [/\b(ice ?creams?|gelat(o|eria)s?|ijsjes|ijssalons?)\b/, "IceCream", "football"],
+  [/\bpizz/, "Pizza", "burger"], [/\bburgers?\b/, "Hamburger", "burger"], [/\b(coffee|koffie|caf[eé]s?)\b/, "Coffee", "burger"], [/\b(wines?|wijn|winer)/, "Wine", "football"],
+  [/\b(camp(ing|sites?)s?|tents?)\b/, "Tent", "nature"], [/\b(lighthouses?|vuurtoren)/, "Lighthouse", "motor"], [/\b(bridges?|brug(gen)?)\b/, "Bridge", "travel"], [/\b(castles?|kasteel|kastelen|forts?)\b/, "CastleTurret", "art"],
+  [/\b(church(es)?|cathedrals?|kerk(en)?)\b/, "Church", "art"], [/\b(walks?|wandel|trails?)/, "Footprints", "nature"], [/\b(photo|foto)/, "Camera", "film"], [/\b(board ?games?|bordspel)/, "DiceFive", "lego"],
+  [/\b(dogs?|hond(en)?)\b/, "Dog", "cycling"], [/\b(fish(es|ing)?|diving|vissen|duiken)\b/, "Fish", "travel"], [/\b(beach(es)?|strand(en)?|surf(ing)?|lakes?|meren)\b/, "Waves", "travel"], [/\b(hotels?|hostels?)\b/, "Bed", "book"],
+  [/\b(books?|boeken)\b/, "BookOpen", "book"], [/\b(games?|spelletjes)\b/, "GameController", "film"], [/\b(dates?|romantic|love)\b/, "Heart", "football"], [/\b(favou?rites?|best|top)\b/, "Star", "cycling"],
+];
+/** A first icon and colour. Only a list without a category of its own needs one from its name. */
+export function guessLook(name: string, category: string): ListLook {
+  const hit = category === "other" ? LOOKS.find(([word]) => word.test(name.toLowerCase())) : undefined;
+  return { icon: hit?.[1] ?? null, hue: hit?.[2] ?? null };
 }
 
 /** What a pasted name most likely is: the only thing with that name, or the one in the category the others are in. Null: ask. */

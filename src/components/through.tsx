@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CaretRight, LinkSimple, X } from "@phosphor-icons/react";
+import { CaretRight, Export, LinkSimple, X } from "@phosphor-icons/react";
 import { explained, untickOnList, whyTicked, type Through } from "@/app/actions";
 import { CategoryTile } from "@/components/icon";
+import { sharePath } from "@/lib/share";
 import { useHref } from "@/components/list-controls";
 
 /** The mark of a tick that comes from another log: a link in soft teal. */
@@ -111,6 +112,19 @@ export function ListThroughLine({ listId, count, show }: { listId: string; count
       <ThroughMark onTeal />
       <p className="min-w-0 flex-1"><b className="block font-semibold">{count.toLocaleString("en")} already ticked</b><span className="text-sm">Through other things you logged</span></p>
       <Link replace scroll={false} href={href({ filter: "through", all: null })} className="flex min-h-11 items-center px-4 font-semibold">Show</Link>
+    </div>
+  );
+}
+
+/** On a list you just opened up to everyone. Only the first time. */
+export function ShareLine({ listId, name, slug, show }: { listId: string; name: string; slug: string; show: boolean }) {
+  const { visible, ref } = useOnce(show, "share", listId);
+  if (!visible) return null;
+  return (
+    <div ref={ref} className={`mt-4 ${LINE}`}>
+      <span className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick bg-card"><Export size={16} weight="bold" aria-hidden /></span>
+      <p className="min-w-0 flex-1"><b className="block font-semibold">Everyone can find it now</b><span className="text-sm">Send it to people who would like it</span></p>
+      <button type="button" onClick={() => sharePath(`/l/${slug}`, name)} className="min-h-11 px-4 font-semibold">Share</button>
     </div>
   );
 }

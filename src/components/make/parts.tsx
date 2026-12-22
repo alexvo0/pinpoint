@@ -1,8 +1,32 @@
 "use client";
 
-import { GlobeHemisphereWest, LockSimple } from "@phosphor-icons/react";
+import { useState } from "react";
+import { GlobeHemisphereWest, LockSimple, PencilSimple } from "@phosphor-icons/react";
 import { EXTRA_DETAILS, type CategoryOption } from "@/lib/own-lists";
 import { check, inputClass } from "@/components/admin/ui";
+import { CategoryTile } from "@/components/icon";
+import { LookPicks } from "@/components/look-picks";
+import { Sheet } from "@/components/profile/sheet";
+import { listLook, type ListLook } from "@/lib/categories";
+
+/** The icon of a list as a button: tap it to pick another icon or colour. */
+export function LookButton({ category, look, size = 48, onChange }: { category: string; look: ListLook; size?: number; onChange: (look: ListLook) => void }) {
+  const [open, setOpen] = useState(false);
+  const now = listLook(category, look);
+  return (
+    <>
+      <button type="button" aria-label="Pick an icon and a colour" onClick={() => setOpen(true)} className="relative shrink-0 rounded-tile">
+        <CategoryTile categoryKey={category} look={look} size={size} />
+        <span aria-hidden className="absolute -bottom-1.5 -right-1.5 inline-flex size-[22px] items-center justify-center rounded-full border border-cl bg-card text-mut"><PencilSimple size={13} weight="bold" /></span>
+      </button>
+      {open && (
+        <Sheet title="Icon and colour" onClose={() => setOpen(false)}>
+          <div className="grid gap-4 px-1"><LookPicks icon={now.icon} hue={now.hue} onChange={(l) => onChange({ icon: now.icon, hue: now.hue, ...l })} /></div>
+        </Sheet>
+      )}
+    </>
+  );
+}
 
 /** Only you, or everyone. "Friends" joins here once people can add friends. */
 export function WhoSees({ value, onChange, disabled }: { value: boolean; onChange: (isPublic: boolean) => void; disabled?: boolean }) {

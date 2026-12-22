@@ -237,7 +237,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null, continent, subparts,
     mark: markOf(l),
     about: {
-      by: l.left_at ? { kind: "person" as const, name: "Someone who took it back", url: null } : l.owner_id
+      by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id
         ? { kind: "person" as const, name: owner?.display_name || owner?.username || `Someone on ${APP_NAME}`, url: owner?.username ? `/u/${owner.username}` : null }
         : l.maker ? { kind: "organisation" as const, name: l.maker.name, url: webUrl(l.maker.website) }
         : { kind: "pinpoint" as const, name: APP_NAME, url: null },

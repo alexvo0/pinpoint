@@ -8,6 +8,7 @@ import { category, hueVars } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
+import { AddToList } from "@/components/add-to-list";
 import { AddYear } from "@/components/add-year";
 import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
 import { hasPhoto } from "@/lib/images";
@@ -60,12 +61,13 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           </div>
         </div>
         {e.summary && <p className="relative mt-2 text-sm text-mut">{e.summary.charAt(0).toUpperCase() + e.summary.slice(1)}</p>}
-        <div className="relative mt-5">
+        <div className="relative mt-5 flex flex-wrap items-center gap-2.5">
           <Suspense>
             <LogButton entityId={e.id} name={e.name} fields={e.fields} statusLabels={e.statusLabels}
               venues={e.venues} generations={e.generations} logged={logged} signedIn={e.signedIn}
               repeatable={e.repeatable} logs={e.logs} />
           </Suspense>
+          <AddToList entityId={e.id} signedIn={e.signedIn} />
         </div>
       </div>
 

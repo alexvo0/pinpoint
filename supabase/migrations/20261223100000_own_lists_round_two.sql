@@ -202,6 +202,21 @@ language sql stable security definer set search_path = '' as $$
   from l;
 $$;
 
+-- What people suggested for your list, without who. The maker can settle one; the back-end sees the same ones.
+create function public.my_list_suggestions(p_list bigint) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', x.id::text, 'kind', x.kind, 'value', x.value, 'note', x.note) order by x.id), '[]')
+  from (select s.* from public.suggestions s join public.lists l on l.id = s.list_id
+        where s.list_id = p_list and l.owner_id = auth.uid() and s.status = 'open' and s.kind <> 'report' order by s.id limit 50) x;
+$$;
+create function public.my_settle_suggestion(p_id bigint, p_used boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.suggestions s set status = case when p_used then 'accepted' else 'declined' end, decided_by = auth.uid(), decided_at = now()
+    from public.lists l where s.id = p_id and l.id = s.list_id and l.owner_id = auth.uid() and s.status = 'open' and s.kind <> 'report';
+  if not found then raise exception 'Someone decided on this one already'; end if;
+end $$;
+
 -- The back-end ----------------------------------------------------------------------------------------
 create function public.admin_take_down(p_id bigint) returns bigint
 language plpgsql security definer set search_path = '' as $$
@@ -298,10 +313,10 @@ drop function pg_temp.patch(regprocedure, text, text);
 -- Function access. Supabase grants every new function to everyone, so take that back first.
 do $$ declare f regprocedure; begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('i_follow', 'leave_behind', 'list_unfollowed', 'my_list_note', 'my_copy_list', 'my_lists_for', 'my_same_list', 'my_list_stats', 'admin_take_down')
+    and p.proname in ('i_follow', 'leave_behind', 'list_unfollowed', 'my_list_note', 'my_copy_list', 'my_lists_for', 'my_same_list', 'my_list_stats', 'my_list_suggestions', 'my_settle_suggestion', 'admin_take_down')
   loop execute format('revoke execute on function %s from public, anon, authenticated', f); end loop;
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('i_follow', 'my_list_note', 'my_copy_list', 'my_lists_for', 'my_same_list', 'my_list_stats', 'admin_take_down')
+    and p.proname in ('i_follow', 'my_list_note', 'my_copy_list', 'my_lists_for', 'my_same_list', 'my_list_stats', 'my_list_suggestions', 'my_settle_suggestion', 'admin_take_down')
   loop execute format('grant execute on function %s to authenticated', f); end loop;
 end $$;
 -- The policy on lists asks this for signed-out visitors as well; they follow nothing.

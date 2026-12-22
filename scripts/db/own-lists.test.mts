@@ -574,3 +574,19 @@ test("your lists for a thing say where it is on; a list that was not approved le
   assert.equal((await as(TOM, "select * from public.search_lists('best climbs')")).length, 0);
   assert.equal((await as(null, "select 1 from public.lists where id = $1", [v.id])).length, 1);
 });
+
+test("the maker reads and settles what others suggest, but never sees a report", options, async () => {
+  const v = await makeOf(SANNE, "Best climbs", [3]);
+  await as(TOM, "select public.suggest('missing', null, $1, 'Alpe d''Huez', null, null)", [v.id]);
+  await as(TOM, "select public.suggest('report', null, $1, 'Rude', null, null)", [v.id]);
+  const read = async (who: string) => (await as<{ s: { id: string; kind: string; value: string }[] }>(who, "select public.my_list_suggestions($1) as s", [v.id]))[0].s;
+  assert.deepEqual((await read(SANNE)).map((x) => `${x.kind} ${x.value}`), ["missing Alpe d'Huez"]);
+  assert.deepEqual(await read(TOM), []);
+  const [{ id }] = await read(SANNE);
+  await assert.rejects(as(TOM, "select public.my_settle_suggestion($1, true)", [id]), /already/);
+  const report = (await db.query("select id from public.suggestions where kind = 'report' and list_id = $1", [v.id])).rows[0].id;
+  await assert.rejects(as(SANNE, "select public.my_settle_suggestion($1, false)", [report]), /already/);
+  await as(SANNE, "select public.my_settle_suggestion($1, true)", [id]);
+  assert.deepEqual(await read(SANNE), []);
+  assert.equal((await as<{ status: string }>(TOM, "select status from public.suggestions where kind = 'missing' and list_id = $1", [v.id]))[0].status, "accepted");
+});

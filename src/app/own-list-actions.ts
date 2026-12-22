@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_NAMES, type Found, type NameMatch, type OwnResult, type Pick } from "@/lib/own-lists";
+import { MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type SameList } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -25,7 +25,7 @@ export async function makeList(input: { name: string; category: string; picks: P
 }
 /** Gives the address of the list back, because it can follow the name. */
 export async function saveOwnList(id: string, fields: {
-  name?: string; description?: string; default_order?: string | null; category?: string; themes?: string[] | null; details?: string[]; visibility?: "private" | "public";
+  name?: string; description?: string; default_order?: string | null; category?: string; themes?: string[] | null; details?: string[]; visibility?: "private" | "public"; icon?: string | null; hue?: string | null;
 }): Promise<OwnResult<string>> {
   return idOk(id) ? call("my_save_list", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }
@@ -43,6 +43,29 @@ export async function moveOnOwnList(id: string, entity: string, to: number | nul
 /** Asks Pinpoint to check a public list before enough people follow it. */
 export async function askCheck(id: string): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_ask_check", { p_id: Number(id) }) : { ok: false, error: ERR };
+}
+/** The line below a thing, on this list. Empty takes it away. */
+export async function noteOnOwnList(id: string, entity: string, note: string): Promise<OwnResult<null>> {
+  return idOk(id) && idOk(entity) ? call("my_list_note", { p_list: Number(id), p_entity: Number(entity), p_note: String(note) }) : { ok: false, error: ERR };
+}
+/** Starts a list of your own with what is on this one. */
+export async function copyList(id: string): Promise<OwnResult<{ id: string; slug: string }>> {
+  return idOk(id) ? call("my_copy_list", { p_id: Number(id) }) : { ok: false, error: ERR };
+}
+export async function listsFor(entity: string): Promise<OwnResult<ListFor[]>> {
+  return idOk(entity) ? call("my_lists_for", { p_entity: Number(entity) }, false) : { ok: false, error: ERR };
+}
+export async function sameList(ids: string[]): Promise<OwnResult<SameList | null>> {
+  return ids.every(idOk) ? call("my_same_list", { p_ids: ids.slice(0, MAX_NAMES).map(Number) }, false) : { ok: false, error: ERR };
+}
+export async function settleSuggestion(id: string, used: boolean): Promise<OwnResult<null>> {
+  return idOk(id) ? call("my_settle_suggestion", { p_id: Number(id), p_used: used === true }) : { ok: false, error: ERR };
+}
+/** These messages were on screen. The page you are reading keeps them until you leave. */
+export async function noticesSeen(ids: string[]): Promise<void> {
+  if (!Array.isArray(ids) || ids.length > 50 || !ids.every(idOk)) return;
+  const supabase = await createClient();
+  await supabase.from("notices").update({ seen_at: new Date().toISOString() }).in("id", ids.map(Number)).is("seen_at", null);
 }
 export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_delete_list", { p_id: Number(id) }) : { ok: false, error: ERR };

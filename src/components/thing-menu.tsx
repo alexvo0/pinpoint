@@ -14,7 +14,7 @@ export function ThingMenu({ entityId, name, signedIn, mine }: { entityId: string
   return (
     <>
       <MoreMenu label={`More about ${name}`} items={[{ label: mine ? "Edit" : "Suggest an edit", icon: mine ? <PencilSimple size={20} aria-hidden /> : <NotePencil size={20} aria-hidden />, onSelect: () => { setOpen(true); panel.current?.showModal(); } }]} />
-      {mine ? <EditThing ref={panel} id={entityId} name={name} open={open} onClose={close} />
+      {mine ? <EditThing ref={panel} mine id={entityId} name={name} open={open} onClose={close} />
         : <SuggestEdit ref={panel} entityId={entityId} signedIn={signedIn} open={open} onClose={close} />}
     </>
   );

@@ -1,6 +1,8 @@
 import "server-only";
+import { cache } from "react";
+import { getUser } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { EXTRA_DETAILS, type CategoryOption, type OwnList } from "@/lib/own-lists";
+import { EXTRA_DETAILS, type CategoryOption, type Found, type ListStats, type ListSuggestion, type OwnList } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -11,6 +13,43 @@ export async function getOwnList(id: string, q: string | null, page: number): Pr
   const { data, error } = await supabase.rpc("my_own_list", { p_id: Number(id), p_q: q, p_limit: OWN_PAGE, p_offset: page * OWN_PAGE });
   if (error) throw new Error(`my_own_list: ${error.message}`);
   return data as OwnList | null;
+}
+
+/** What the followers of your list did. Null when it is somebody else's. */
+export async function getListStats(id: string): Promise<ListStats | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_list_stats", { p_id: Number(id) });
+  if (error) throw new Error(`my_list_stats: ${error.message}`);
+  return data as ListStats | null;
+}
+/** Open suggestions for your list. */
+export async function getListSuggestions(id: string): Promise<ListSuggestion[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_list_suggestions", { p_list: Number(id) });
+  return (data ?? []) as ListSuggestion[];
+}
+
+export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested"; n: number; list: { id: string; name: string; slug: string } };
+/** What happened to your lists since you last looked, newest first. */
+export async function getNotices(): Promise<Notice[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("notices").select("id,kind,n,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
+  return ((data ?? []) as unknown as (Omit<Notice, "id" | "list"> & { id: number; lists: { id: number; name: string; slug: string } | null })[])
+    .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, list: { ...r.lists, id: String(r.lists.id) } }] : []));
+}
+/** For the dot on Profile. Once per request. */
+export const hasNotices = cache(async (): Promise<boolean> => {
+  if (!(await getUser())) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.from("notices").select("id").is("seen_at", null).limit(1);
+  return !!data?.length;
+});
+/** One thing to start a new list with. */
+export async function getPick(id: string): Promise<Found | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("entities").select("id,canonical_name,entity_types(key)").eq("id", id).maybeSingle();
+  const e = data as unknown as { id: number; canonical_name: string; entity_types: { key: string } | null } | null;
+  return e ? { id: String(e.id), name: e.canonical_name, type: e.entity_types?.key ?? "other", country: null } : null;
 }
 
 /** Categories a list can have, with what logging asks there. Parts of World Heritage Sites count as World Heritage. */

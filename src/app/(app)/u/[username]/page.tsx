@@ -8,6 +8,8 @@ import { ListRows } from "@/components/profile/list-rows";
 import { PinPicker } from "@/components/profile/pin-picker";
 import { PinRow } from "@/components/profile/pins";
 import { ShareProfile } from "@/components/profile/share-profile";
+import { Notices } from "@/components/profile/notices";
+import { getNotices } from "@/lib/own-lists-data";
 import { getDiary, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
@@ -87,10 +89,11 @@ function Top({ p }: { p: Profile }) {
 }
 
 async function Mine({ p }: { p: Profile }) {
-  const [diary, later] = await Promise.all([getDiary({ limit: 4 }), getDiary({ status: "wishlisted", limit: 0 })]);
+  const [notices, diary, later] = await Promise.all([getNotices(), getDiary({ limit: 4 }), getDiary({ status: "wishlisted", limit: 0 })]);
   return (
     <div className="mt-8 grid gap-7 desk:grid-cols-2 desk:items-start desk:gap-6">
       <div className="desk:order-2">
+        <Notices items={notices} />
         <h2 id="lists" className={`${H2} mb-2.5 scroll-mt-24 px-1`}>My lists</h2>
         {p.lists.length ? <ListRows lists={p.lists} /> : (
           <p className="rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">

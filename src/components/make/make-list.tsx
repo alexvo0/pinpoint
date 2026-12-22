@@ -1,30 +1,48 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { X } from "@phosphor-icons/react";
-import { makeList } from "@/app/own-list-actions";
-import { guessCategory, type CategoryOption, type Pick } from "@/lib/own-lists";
+import { makeList, sameList, saveOwnList } from "@/app/own-list-actions";
+import type { ListLook } from "@/lib/categories";
+import { guessCategory, guessLook, type CategoryOption, type Found, type Pick, type SameList } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
-import { CategorySelect, LogDetails, WhoSees } from "@/components/make/parts";
+import { CategorySelect, LogDetails, LookButton, WhoSees } from "@/components/make/parts";
+import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
 import { showToast } from "@/components/toast";
 
 const keyOf = (p: Pick) => p.id ?? `new ${p.name.toLowerCase()}`;
 
-export function MakeList({ options }: { options: CategoryOption[] }) {
+/** What we have already, when these things are nearly the same as a list of ours or a part of one. */
+function useSame(ids: string[]): SameList | null {
+  const key = ids.length >= 5 ? ids.join() : "";
+  const [got, setGot] = useState<{ key: string; same: SameList | null }>({ key: "", same: null });
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    const t = setTimeout(() => sameList(key.split(",")).then((r) => { if (live) setGot({ key, same: r.ok ? r.data : null }); }, () => {}), 600);
+    return () => { live = false; clearTimeout(t); };
+  }, [key]);
+  return key && got.key === key ? got.same : null;
+}
+
+export function MakeList({ options, start: first }: { options: CategoryOption[]; start: Found | null }) {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [picks, setPicks] = useState<Pick[]>([]);
+  const [picks, setPicks] = useState<Pick[]>(first ? [first] : []);
   // Follows the things on the list until the maker chooses one.
   const [chosen, setChosen] = useState<string | null>(null);
+  const [picked, setLook] = useState<ListLook | null>(null);
   const [details, setDetails] = useState<string[]>([]);
   const [pasting, setPasting] = useState(false);
   const [isPublic, setPublic] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const category = chosen ?? guessCategory(picks.flatMap((p) => (p.id === undefined ? [] : [p.type])), options);
+  const look = picked ?? guessLook(name, category);
+  const same = useSame(picks.flatMap((p) => p.id ?? []));
   const on = new Set(picks.map(keyOf));
 
   const save = () => start(async () => {
@@ -32,20 +50,32 @@ export function MakeList({ options }: { options: CategoryOption[] }) {
     const r = await makeList({ name, category, picks, isPublic, details }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) return setError(r.error);
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
-    router.push(`/l/${r.data.slug}`);
+    // Not worth stopping for: without it the list has the icon of its category.
+    if (look.icon || look.hue) await saveOwnList(r.data.id, look).catch(() => null);
+    router.push(picks.length ? `/make/${r.data.id}/tick` : `/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]);
+    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]); setLook(null);
   });
 
   return (
     <>
       <Link href="/explore" aria-label="Close" className="-ml-3 mb-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
+      <div className="flex items-center gap-4">
+      <LookButton category={category} look={look} onChange={setLook} />
       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your list" aria-label="Name of your list" autoFocus autoComplete="off"
-        className="w-full border-b border-cl bg-transparent pb-2 font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
+        className="min-w-0 flex-1 border-b border-cl bg-transparent pb-2 font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
+      </div>
       <div className="mt-5">
         <AddThings has={(p) => on.has(keyOf(p))} pending={pending} onPaste={setPasting}
           onAdd={(more) => setPicks((old) => { const have = new Set(old.map(keyOf)); return [...old, ...more.filter((p) => !have.has(keyOf(p)) && have.add(keyOf(p)))]; })} />
       </div>
+      {same && (
+        <Link href={`/l/${same.slug}${same.part ? `?part=${same.part}` : ""}`} className={`mt-4 ${LINE} pr-4`}>
+          <span className="min-w-0 flex-1"><b className="block font-semibold">We have this already</b>
+            <span className="text-sm">{same.name}{same.part_name && ` in ${same.part_name}`}, all {same.total.toLocaleString("en")}</span></span>
+          <span className="font-semibold">Look</span>
+        </Link>
+      )}
       {picks.length > 0 && (
         <section className="mt-5" aria-labelledby="on-it">
           <h2 id="on-it" className="mb-2 text-sm font-medium text-mut">{picks.length} on your list</h2>

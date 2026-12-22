@@ -3,7 +3,7 @@ import type { Fields } from "@/lib/facts";
 /** What the admin_* database functions return. Ids are strings. */
 export type Ref = { id: string; name: string; type: string; country?: string | null; draft?: boolean };
 export type Suggestion = {
-  id: string; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "category" | "other";
+  id: string; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "category" | "other" | "report";
   /** The detail a fact is about, as in Fields, or "photo". Older ones have none. */
   field: string | null;
   value: string; note: string | null; at: string; who: string | null;
