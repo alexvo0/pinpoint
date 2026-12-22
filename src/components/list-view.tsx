@@ -5,6 +5,7 @@ import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, SortFilter } from "@/components/list-controls";
 import { Tick } from "@/components/tick";
+import { ListMap } from "@/components/list-map";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 
@@ -36,8 +37,10 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     : list.filter === "logged" ? "Nothing logged yet"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
+  const two = !compact && !!list.map;
   return (
-    <div>
+    <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>
+    <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       <div className="flex items-start gap-3">
         <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} />
         <div className="min-w-0 flex-1">
@@ -48,7 +51,16 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
-
+    </div>
+    {/* One map: under the title on a phone, the right column on a computer. */}
+    {list.map && (
+      <div className={`mt-4 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
+        <div className={two ? "desk:sticky desk:top-24" : ""}>
+          <ListMap map={list.map} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[2.2/1] desk:aspect-[4/5]"} />
+        </div>
+      </div>
+    )}
+    <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
       {list.parts.length > 0 && (
         <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} /></div>
       )}
@@ -81,6 +93,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           {list.credit.url && <>. <a href={list.credit.url} className="underline" rel="noopener noreferrer" target="_blank">Source</a></>}
         </p>
       )}
+    </div>
     </div>
   );
 }

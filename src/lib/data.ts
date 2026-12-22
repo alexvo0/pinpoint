@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { listMap } from "@/lib/geo";
 
 // bigint ids go to the client as strings.
 const s = (v: unknown) => (v == null ? "" : String(v));
@@ -158,6 +159,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const cut = long && !q && !opts.all && (filter === "all" || filter === "notyet") && matched > FEW_DESK + 2;
   if (cut) shown = shown.slice(0, FEW_DESK);
 
+  // Map only where it helps: countries as shapes, or lists where most things have a place.
+  const placed = rows.filter((r) => r.lat != null && r.lng != null).length;
+  const map = catKey === "country" ? listMap(rows, { shapes: true, aspect: 1.6 })
+    : catKey !== "continent" && placed >= 2 && placed > total / 2 ? listMap(rows, { shapes: false, aspect: 1.6 }) : null;
+
   const list: ListRow[] = shown.map((r) => ({
     entityId: r.id, name: r.name, slug: r.slug, rank: r.rank, ordinal: r.ordinal, categoryKey: r.type,
     done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country,
@@ -165,7 +171,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
     followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
-    rows: list, done, total, matched, cut, long,
+    rows: list, done, total, matched, cut, long, map,
     sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null,
     credit: l.catalogues?.attribution
       ? { text: l.catalogues.attribution, licence: l.catalogues.licence, url: l.catalogues.source_url }

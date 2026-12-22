@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Prom
 
 export default function ListPage({ params, searchParams }: PageProps<"/l/[slug]">) {
   return (
-    <main className="mx-auto max-w-3xl px-4 pt-6 desk:px-6">
+    <main className="mx-auto max-w-6xl px-4 pt-6 desk:px-6">
       <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
         <ListContent params={params} searchParams={searchParams} />
       </Suspense>
