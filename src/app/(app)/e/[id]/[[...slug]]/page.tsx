@@ -1,0 +1,82 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getEntity } from "@/lib/data";
+import { category, hueVars } from "@/lib/categories";
+import { CategoryTile } from "@/components/icon";
+import { Count, Ring } from "@/components/progress";
+import { LogButton } from "@/components/log-button";
+
+export default function EntityPage({ params }: PageProps<"/e/[id]/[[...slug]]">) {
+  return (
+    <main className="mx-auto max-w-3xl px-4 pt-6 desk:px-6">
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
+        <EntityContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+const YEAR = (d: string | null) => (d ? d.slice(0, 4) : null);
+
+async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]]">["params"] }) {
+  const { id } = await params;
+  if (!/^\d{1,18}$/.test(id)) notFound();
+  const e = await getEntity(id);
+  if (!e) notFound();
+  const v = hueVars(category(e.categoryKey).hue);
+  const logged = e.logs.some((l) => l.status === "logged");
+
+  return (
+    <article>
+      <div className="-mx-4 rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
+        <div className="flex items-center gap-3">
+          <CategoryTile categoryKey={e.categoryKey} size={36} />
+          <span className="text-sm font-medium" style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
+        </div>
+        <h1 className="mt-4 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{e.name}</h1>
+        {e.summary && <p className="mt-2 text-sm text-mut">{e.summary}</p>}
+        <div className="mt-5">
+          <Suspense>
+            <LogButton entityId={e.id} name={e.name} fields={e.fields} statusLabels={e.statusLabels}
+              venues={e.venues} generations={e.generations} logged={logged} signedIn={e.signedIn} />
+          </Suspense>
+        </div>
+      </div>
+
+      {e.logs.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-sm font-medium text-mut">Your logs</h2>
+          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+            {e.logs.map((l) => (
+              <li key={l.id} className="flex min-h-14 items-center justify-between border-b border-line px-4 text-base last:border-b-0">
+                <span>{l.status === "wishlisted" ? (e.statusLabels.wishlisted ?? "Saved") : (e.statusLabels.logged ?? "Logged")}</span>
+                <span className="text-sm text-mut">
+                  {l.rating ? `${l.rating / 2} stars · ` : ""}{YEAR(l.occurred_on) ?? "No date"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {e.lists.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-sm font-medium text-mut">Counts for</h2>
+          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+            {e.lists.map((l) => (
+              <li key={l.id} className="border-b border-line last:border-b-0">
+                <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4">
+                  <CategoryTile categoryKey={l.categoryKey} />
+                  <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
+                  <Count done={l.done} total={l.total} />
+                  <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={32} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+}
