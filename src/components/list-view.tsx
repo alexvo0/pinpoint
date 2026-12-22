@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Star } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
@@ -27,12 +26,7 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
         <span className="line-clamp-2 text-base font-medium">{r.name}</span>
         {sub && <span className="mt-0.5 block text-sm text-mut">{sub}</span>}
       </Link>
-      {r.rating != null && (
-        <span className="inline-flex items-center gap-1 text-sm tabular-nums text-mut" aria-label={`${r.rating / 2} stars`}>
-          <Star size={14} weight="fill" className="text-acc" aria-hidden />{r.rating / 2}
-        </span>
-      )}
-      <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} />
+      <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} />
     </li>
   );
 }

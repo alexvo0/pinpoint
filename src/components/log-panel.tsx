@@ -6,13 +6,15 @@ import {
   CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, X, Armchair, Trophy, Car, Hash,
 } from "@phosphor-icons/react";
 import { saveLog, type LogInput } from "@/app/actions";
-import type { FieldDef } from "@/lib/data";
+import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
   entityId: string; name: string; fields: FieldDef[];
   statusLabels: Record<string, string>;
   venues: { name: string; city?: string; wikidata?: string }[];
   generations: { from: number; name?: string }[];
+  /** The log being edited, or none for a new one. */
+  edit?: EntityLog | null;
   onClose: () => void;
 };
 
@@ -41,16 +43,24 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
   );
 }
 
-export function LogPanel({ entityId, name, fields, statusLabels, venues, generations, onClose }: Props) {
+export function LogPanel({ entityId, name, fields, statusLabels, venues, generations, edit, onClose }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const now = new Date().getFullYear();
+  const ef = (edit?.fields ?? {}) as Record<string, unknown>;
+  const str = (k: string) => (typeof ef[k] === "string" ? (ef[k] as string) : "");
+  const prog = (ef.progress ?? {}) as { done?: number; total?: number | null };
+  // A new log starts at this year; an edited one keeps its own date, or none.
   const [v, setV] = useState({
-    status: "logged" as "logged" | "wishlisted", year: now as number | "", month: "" as number | "", day: "" as number | "",
-    rating: 0, note: "", private: false, mode: "", companions: "", series: "", stand: "", best_dish: "",
-    venue: "", generation: "" as number | "", progressDone: "" as number | "", progressTotal: "" as number | "",
+    status: (edit?.status === "wishlisted" ? "wishlisted" : "logged") as "logged" | "wishlisted",
+    year: (edit ? edit.year ?? "" : now) as number | "", month: (edit?.month ?? "") as number | "", day: (edit?.day ?? "") as number | "",
+    rating: edit?.rating ?? 0, note: edit?.note ?? "", private: edit?.private ?? false, mode: edit?.mode ?? "",
+    companions: (edit?.companions ?? []).join(", "), series: str("series"), stand: str("stand"), best_dish: str("best_dish"),
+    venue: typeof ef.venue === "object" && ef.venue ? ((ef.venue as { name?: string }).name ?? "") : str("venue"),
+    generation: (typeof ef.generation === "number" ? ef.generation : "") as number | "",
+    progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
   });
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((o) => ({ ...o, [k]: val }));
 
@@ -182,7 +192,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
     }
     if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
     const input: LogInput = {
-      entityId, status: v.status, year: v.year || null, month: v.month || null, day: v.day || null,
+      entityId, logId: edit?.id, status: v.status, year: v.year || null, month: v.month || null, day: v.day || null,
       rating: v.rating || null, note: v.note, private: v.private, mode: v.mode || null,
       companions: v.companions.split(","), fields: fieldsOut,
     };

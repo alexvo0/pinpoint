@@ -173,6 +173,12 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   };
 }
 
+export type EntityLog = {
+  id: string; status: string; occurred_on: string | null; rating: number | null;
+  year: number | null; month: number | null; day: number | null;
+  note: string; private: boolean; mode: string; fields: Record<string, unknown>; companions: string[]; createdAt: string;
+};
+
 export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
   options: unknown[]; position: number;
@@ -231,11 +237,26 @@ export async function getEntity(id: string) {
   if (!fields.has("date")) fields.set("date", { key: "date", label: "When", input: "date", placement: "first", options: [], position: 1 });
   if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], position: 99 });
 
-  let logs: { id: string; status: string; occurred_on: string | null; rating: number | null }[] = [];
+  let logs: EntityLog[] = [];
   if (user) {
-    const { data: l } = await supabase.from("logs").select("id,status,occurred_on,rating")
-      .eq("user_id", user.id).eq("entity_id", e.id).order("occurred_on", { ascending: false, nullsFirst: false });
-    logs = (l ?? []).map((x) => ({ ...x, id: s(x.id) })) as typeof logs;
+    const { data: l } = await supabase.from("logs")
+      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name)")
+      .eq("user_id", user.id).eq("entity_id", e.id)
+      .order("occurred_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+    logs = ((l ?? []) as Record<string, unknown>[]).map((x) => {
+      const d = (x.occurred_on as string | null) ?? null, pr = x.occurred_precision as string;
+      return {
+        id: s(x.id), status: x.status as string, occurred_on: d, rating: (x.rating as number | null) ?? null,
+        year: d ? Number(d.slice(0, 4)) : null,
+        month: d && (pr === "month" || pr === "day") ? Number(d.slice(5, 7)) : null,
+        day: d && pr === "day" ? Number(d.slice(8, 10)) : null,
+        note: (x.note as string | null) ?? "", private: x.visibility === "private",
+        mode: x.mode && x.mode !== "default" ? (x.mode as string) : "",
+        fields: (x.fields as Record<string, unknown>) ?? {},
+        companions: ((x.log_companions as { companion_name: string }[] | null) ?? []).map((c) => c.companion_name),
+        createdAt: x.created_at as string,
+      };
+    });
   }
 
   const attrs = (e.attributes ?? {}) as Record<string, unknown>;

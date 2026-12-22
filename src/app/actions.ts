@@ -55,6 +55,8 @@ export async function setTick(entityId: string, on: boolean, from: string) {
 
 export type LogInput = {
   entityId: string;
+  /** Edit exactly this log: the form came filled in with it, so every field is written as sent. */
+  logId?: string;
   status: "logged" | "wishlisted";
   year?: number | null; month?: number | null; day?: number | null;
   rating?: number | null; note?: string; private?: boolean;
@@ -93,6 +95,22 @@ export async function saveLog(input: LogInput) {
     mode: input.mode && MODES.has(input.mode) ? input.mode : "default",
     fields,
   };
+
+  if (input.logId) {
+    if (!idOk(input.logId)) return { ok: false, error: "Unknown log." };
+    const { user_id: _u, entity_id: _e, ...rest } = row;
+    void _u; void _e;
+    const { data: upd, error } = await supabase.from("logs").update({ ...rest, updated_at: new Date().toISOString() })
+      .eq("id", Number(input.logId)).eq("user_id", user.id).eq("entity_id", row.entity_id).select("id");
+    if (error || !upd?.length) return { ok: false, error: "Could not save." };
+    const id = Number(input.logId);
+    const names = (input.companions ?? []).map((n) => n.trim()).filter(Boolean).slice(0, 20);
+    await supabase.from("log_companions").delete().eq("log_id", id);
+    if (names.length) await supabase.from("log_companions").insert(names.map((n) => ({ log_id: id, companion_name: n.slice(0, 80) })));
+    await supabase.rpc("recompute_my_progress");
+    revalidatePath("/", "layout");
+    return { ok: true };
+  }
 
   // Things you do once get one log, updated in place; repeatable categories get a new log per visit.
   // An update only changes what this form filled in, so saving never wipes an older date, stars or note.

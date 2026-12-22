@@ -49,7 +49,8 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
         <div className="mt-5">
           <Suspense>
             <LogButton entityId={e.id} name={e.name} fields={e.fields} statusLabels={e.statusLabels}
-              venues={e.venues} generations={e.generations} logged={logged} signedIn={e.signedIn} />
+              venues={e.venues} generations={e.generations} logged={logged} signedIn={e.signedIn}
+              repeatable={e.repeatable} logs={e.logs} />
           </Suspense>
         </div>
       </div>
