@@ -62,7 +62,9 @@ export async function loadBundle(db: Client, bundle: Bundle, options: LoadOption
 export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOptions): Promise<LoadReport[]> {
   await db.query("begin");
   try {
-    // Two loads at once would both rebuild the closure.
+    // Two loads at once would both rebuild the closure. Waiting for the other one can take longer than the
+    // database's two minutes per statement.
+    await db.query("set local statement_timeout = '10min'");
     await db.query("select pg_advisory_xact_lock(hashtext('catalogue-import'))");
     const reports: LoadReport[] = [];
     for (const bundle of bundles) {
