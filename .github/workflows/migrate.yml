@@ -1,0 +1,37 @@
+name: Database migrations
+
+# A pull request that adds a file in supabase/migrations gets a check: each new file runs against the live
+# database inside a transaction that is rolled back. Merging to main applies them for real, each in its own
+# transaction, so a failed file changes nothing. Merging is the approval. See scripts/db/migrate.sh.
+on:
+  pull_request:
+    paths: ["supabase/migrations/**", "scripts/db/migrate.sh", ".github/workflows/migrate.yml"]
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**", "scripts/db/migrate.sh", ".github/workflows/migrate.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two runs on the live database at once; a run that is going finishes first.
+concurrency:
+  group: migrate-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Postgres client
+        run: command -v psql || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+      - name: Check new migrations (rolled back)
+        if: github.ref != 'refs/heads/main'
+        run: scripts/db/migrate.sh --check
+      - name: Apply new migrations
+        if: github.ref == 'refs/heads/main'
+        run: scripts/db/migrate.sh --apply
