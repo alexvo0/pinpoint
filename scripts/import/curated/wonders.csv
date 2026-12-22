@@ -1,0 +1,15 @@
+Decision,Wonder,Country,Group,What is there today,World Heritage no.,Match with World Heritage,Latitude,Longitude,Point from,Country code,Wikidata ID,Import key
+Keep,Great Wall of China,China,New7Wonders,Still standing,438,Same place,40.43139,116.56444,Wikidata,CN,Q12501,Q12501
+Keep,Petra,Jordan,New7Wonders,Still standing,326,Same place,30.32861,35.44194,Wikidata,JO,Q5788,Q5788
+Keep,Christ the Redeemer,Brazil,New7Wonders,Still standing,1100,Inside the Rio de Janeiro site,-22.95192,-43.21046,Wikidata,BR,Q79961,Q79961
+Keep,Machu Picchu,Peru,New7Wonders,Still standing,274,Same place,-13.16333,-72.54556,Wikidata,PE,Q676203,Q676203
+Keep,Chichén Itzá,Mexico,New7Wonders,Still standing,483,Same place,20.68306,-88.56861,Wikidata,MX,Q5859,Q5859
+Keep,Colosseum,Italy,New7Wonders,Still standing,91,Inside the Historic Centre of Rome site,41.89028,12.49222,Wikidata,IT,Q10285,Q10285
+Keep,Taj Mahal,India,New7Wonders,Still standing,252,Same place,27.175,78.04194,Wikidata,IN,Q9141,Q9141
+Keep,Great Pyramid of Giza,Egypt,Ancient seven,Still standing,86,Inside the Memphis site,29.97915,31.13422,Wikidata,EG,Q37200,Q37200
+Keep,Hanging Gardens of Babylon,Iraq,Ancient seven,Nothing to see; the location was never proven,1278,If they stood at Babylon,32.5355,44.4275,Wikidata,IQ,Q41931,Q41931
+Keep,Temple of Artemis at Ephesus,Türkiye,Ancient seven,Foundations and one rebuilt column,1018,Inside the Ephesus site,37.94972,27.36389,Wikidata,TR,Q43018,Q43018
+Keep,Statue of Zeus at Olympia,Greece,Ancient seven,Statue lost; temple ruins can be visited,517,Inside the Olympia site,37.63786,21.63,Wikidata,GR,Q46239,Q46239
+Keep,Mausoleum at Halicarnassus,Türkiye,Ancient seven,Ruins in Bodrum,,,37.03794,27.4241,Wikidata,TR,Q45368,Q45368
+Keep,Colossus of Rhodes,Greece,Ancient seven,Lost; exact spot unknown,493,Near the medieval city; exact spot unknown,36.45111,28.22778,Wikidata,GR,Q41553,Q41553
+Keep,Lighthouse of Alexandria,Egypt,Ancient seven,Lost; the Qaitbay fort stands on the site,,,31.21417,29.885,Wikidata,EG,Q43244,Q43244

@@ -1,0 +1,2600 @@
+{
+ "catalogueKey": "michelin_three_star",
+ "entityTypeKey": "restaurant",
+ "builtAt": "2026-12-22T14:18:04.290Z",
+ "entities": [
+  {
+   "qid": null,
+   "importKey": "restaurant/at/restaurant-amador",
+   "name": "Restaurant Amador",
+   "lat": 48.2083,
+   "lng": 16.3725,
+   "aliases": [],
+   "attributes": {
+    "city": "Vienna",
+    "michelin_three_stars_since": 2019,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/steirereck-vienna",
+   "name": "Steirereck",
+   "lat": 48.20446,
+   "lng": 16.38138,
+   "aliases": [
+    "Steirereck im Stadtpark"
+   ],
+   "attributes": {
+    "michelin_three_stars_since": 2025,
+    "city": "Vienna",
+    "address": "Am Heumarkt 2A, Stadtpark, 1030 Vienna",
+    "website": "https://www.steirereck.at/"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q88965346",
+   "importKey": "restaurant/be/boury",
+   "name": "Boury",
+   "lat": 50.9374,
+   "lng": 3.1403,
+   "aliases": [],
+   "attributes": {
+    "city": "Roeselare",
+    "michelin_three_stars_since": 2022
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2192183",
+   "importKey": "restaurant/be/zilte",
+   "name": "Zilte",
+   "lat": 51.229,
+   "lng": 4.40463,
+   "aliases": [],
+   "attributes": {
+    "city": "Antwerp",
+    "michelin_three_stars_since": 2021
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q89935314",
+   "importKey": "restaurant/br/evvai",
+   "name": "Evvai",
+   "lat": -23.5671,
+   "lng": -46.679,
+   "aliases": [],
+   "attributes": {
+    "city": "São Paulo",
+    "michelin_three_stars_since": 2026
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q89926434",
+   "name": "Tuju",
+   "lat": -23.576,
+   "lng": -46.685,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2026,
+    "city": "São Paulo",
+    "address": "R. Frei Galvão 135, Jardim Paulistano, 01454-060 São Paulo",
+    "website": "https://www.instagram.com/tuju_sp/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q4645519",
+   "importKey": "restaurant/hk/812-otto-e-mezzo-bombana",
+   "name": "8½ Otto e Mezzo Bombana",
+   "lat": 22.2815,
+   "lng": 114.159,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "michelin_three_stars_since": 2012
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": "Q4741216",
+   "importKey": "restaurant/hk/amber",
+   "name": "Amber",
+   "lat": 22.2812,
+   "lng": 114.158,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "michelin_three_stars_since": 2025
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": "Q5036241",
+   "importKey": "restaurant/hk/caprice",
+   "name": "Caprice",
+   "lat": 22.2863,
+   "lng": 114.157,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "michelin_three_stars_since": 2019
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/cn/chao-shang-chao",
+   "name": "Chao Shang Chao",
+   "lat": 39.904,
+   "lng": 116.4075,
+   "aliases": [],
+   "attributes": {
+    "city": "Beijing",
+    "michelin_three_stars_since": 2024,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": "Q5473081",
+   "importKey": "restaurant/hk/forum-restaurant",
+   "name": "Forum Restaurant",
+   "lat": 22.2813,
+   "lng": 114.182,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "michelin_three_stars_since": 2020
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": "Q84950614",
+   "importKey": "restaurant/mo/jade-dragon",
+   "name": "Jade Dragon",
+   "lat": 22.1496,
+   "lng": 113.565,
+   "aliases": [],
+   "attributes": {
+    "city": "Macau",
+    "michelin_three_stars_since": 2019
+   },
+   "countries": [
+    "MO"
+   ]
+  },
+  {
+   "qid": "Q84952686",
+   "importKey": "restaurant/mo/robuchon-au-dome",
+   "name": "Robuchon au Dôme",
+   "lat": 22.191,
+   "lng": 113.5433,
+   "aliases": [],
+   "attributes": {
+    "city": "Macau",
+    "michelin_three_stars_since": 2009
+   },
+   "countries": [
+    "MO"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/hk/sushi-shikon",
+   "name": "Sushi Shikon",
+   "lat": 22.2783,
+   "lng": 114.1586,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "michelin_three_stars_since": 2014,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/hk/t-ang-court",
+   "name": "T'ang Court",
+   "lat": 22.2783,
+   "lng": 114.1586,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "michelin_three_stars_since": 2016,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/hk/ta-vie",
+   "name": "Ta Vie",
+   "lat": 22.2783,
+   "lng": 114.1586,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "michelin_three_stars_since": 2023,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/cn/tai-an-table",
+   "name": "Tai'an Table (泰安門)",
+   "lat": 31.2325,
+   "lng": 121.4692,
+   "aliases": [],
+   "attributes": {
+    "city": "Shanghai",
+    "michelin_three_stars_since": 2022,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/cn/xin-rong-ji-beijing",
+   "name": "Xin Rong Ji",
+   "lat": 39.904,
+   "lng": 116.4075,
+   "aliases": [],
+   "attributes": {
+    "city": "Beijing",
+    "michelin_three_stars_since": 2020,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/cn/xin-rong-ji-chengdu",
+   "name": "Xin Rong Ji",
+   "lat": 30.66,
+   "lng": 104.0633,
+   "aliases": [],
+   "attributes": {
+    "city": "Chengdu",
+    "michelin_three_stars_since": 2027,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": "Q15573853",
+   "importKey": "restaurant/dk/geranium",
+   "name": "Geranium",
+   "lat": 55.70353,
+   "lng": 12.5724,
+   "aliases": [],
+   "attributes": {
+    "city": "Copenhagen",
+    "michelin_three_stars_since": 2016
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jordnr-copenhagen",
+   "name": "Jordnær",
+   "lat": 55.749,
+   "lng": 12.549,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2024,
+    "city": "Copenhagen",
+    "address": "Gentoftegade 29, 2820 Gentofte",
+    "website": "https://restaurantjordnaer.dk/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q23010103",
+   "name": "Kadeau",
+   "lat": 55.6723,
+   "lng": 12.58892,
+   "aliases": [
+    "Kadeau Copenhagen"
+   ],
+   "attributes": {
+    "michelin_three_stars_since": 2026,
+    "city": "Copenhagen",
+    "address": "Wildersgade 10B, 1408 Copenhagen",
+    "website": "https://www.kadeau.dk/copenhagen/"
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q3427911",
+   "importKey": "restaurant/fr/alleno-paris-au-pavillon-ledoyen",
+   "name": "Alléno Paris au Pavillon Ledoyen",
+   "lat": 48.86608,
+   "lng": 2.31642,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris 8e",
+    "michelin_three_stars_since": 2002
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/am-par-alexandre-mazzia",
+   "name": "AM par Alexandre Mazzia",
+   "lat": 43.2967,
+   "lng": 5.3764,
+   "aliases": [],
+   "attributes": {
+    "city": "Marseille",
+    "michelin_three_stars_since": 2021,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q6455598",
+   "importKey": "restaurant/fr/arpege",
+   "name": "Arpège",
+   "lat": 48.8557,
+   "lng": 2.317,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris 7e",
+    "michelin_three_stars_since": 1996
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q98183020",
+   "importKey": "restaurant/fr/auberge-du-vieux-puits",
+   "name": "Auberge du Vieux Puits",
+   "lat": 43.04861,
+   "lng": 2.78667,
+   "aliases": [],
+   "attributes": {
+    "city": "Fontjoncouse",
+    "michelin_three_stars_since": 2010
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/christopher-coutanceau",
+   "name": "Christopher Coutanceau",
+   "lat": 46.1594,
+   "lng": -1.1514,
+   "aliases": [],
+   "attributes": {
+    "city": "La Rochelle",
+    "michelin_three_stars_since": 2025,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/epicure",
+   "name": "Épicure",
+   "lat": 48.87194,
+   "lng": 2.315,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris 8e",
+    "michelin_three_stars_since": 2009
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q84724804",
+   "importKey": "restaurant/fr/flocons-de-sel",
+   "name": "Flocons de Sel",
+   "lat": 45.8303,
+   "lng": 6.597,
+   "aliases": [],
+   "attributes": {
+    "city": "Megève",
+    "michelin_three_stars_since": 2012
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q84768921",
+   "importKey": "restaurant/fr/kei",
+   "name": "Kei",
+   "lat": 48.8644,
+   "lng": 2.3421,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris 1e",
+    "michelin_three_stars_since": 2020
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q84726491",
+   "importKey": "restaurant/fr/l-assiette-champenoise",
+   "name": "L'Assiette Champenoise",
+   "lat": 49.2478,
+   "lng": 4.0031,
+   "aliases": [],
+   "attributes": {
+    "city": "Tinqueux",
+    "michelin_three_stars_since": 2014
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q83890108",
+   "importKey": "restaurant/fr/l-oustau-de-baumaniere",
+   "name": "L'Oustau de Baumanière",
+   "lat": 43.747,
+   "lng": 4.7956,
+   "aliases": [],
+   "attributes": {
+    "city": "Les Baux-de-Provence",
+    "michelin_three_stars_since": 2020
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/la-marine",
+   "name": "La Marine",
+   "lat": 47.0014,
+   "lng": -2.2433,
+   "aliases": [],
+   "attributes": {
+    "city": "L'Herbaudière",
+    "michelin_three_stars_since": 2023,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/la-table-du-castellet",
+   "name": "La Table du Castellet",
+   "lat": 43.2028,
+   "lng": 5.7767,
+   "aliases": [],
+   "attributes": {
+    "city": "Le Castellet",
+    "michelin_three_stars_since": 2024,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/la-vague-d-or-cheval-blanc-st-tropez",
+   "name": "La Vague d'Or - Cheval Blanc St-Tropez",
+   "lat": 43.26659,
+   "lng": 6.62723,
+   "aliases": [],
+   "attributes": {
+    "city": "Saint-Tropez",
+    "michelin_three_stars_since": 2013
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q111336957",
+   "importKey": "restaurant/fr/la-villa-madie",
+   "name": "La Villa Madie",
+   "lat": 43.21109,
+   "lng": 5.54495,
+   "aliases": [],
+   "attributes": {
+    "city": "Cassis",
+    "michelin_three_stars_since": 2022
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/le-1947-a-cheval-blanc",
+   "name": "Le 1947 à Cheval Blanc",
+   "lat": 45.415,
+   "lng": 6.6339,
+   "aliases": [],
+   "attributes": {
+    "city": "Courchevel 1850",
+    "michelin_three_stars_since": 2017,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q14955143",
+   "importKey": "restaurant/fr/le-cinq",
+   "name": "Le Cinq",
+   "lat": 48.86892,
+   "lng": 2.30059,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris 8e",
+    "michelin_three_stars_since": 2016
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q84766821",
+   "importKey": "restaurant/fr/le-clos-des-sens",
+   "name": "Le Clos des Sens",
+   "lat": 45.9176,
+   "lng": 6.1445,
+   "aliases": [],
+   "attributes": {
+    "city": "Annecy",
+    "michelin_three_stars_since": 2019
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q85343488",
+   "name": "Le Coquillage",
+   "lat": 48.6431,
+   "lng": -1.8711,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2025,
+    "city": "Saint-Méloir-des-Ondes",
+    "address": "Le Buot, 35350 Saint-Méloir-des-Ondes",
+    "website": "https://www.maisons-de-bricourt.com/en/page/le-coquillage"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/le-gabriel-la-reserve-paris",
+   "name": "Le Gabriel - La Réserve Paris",
+   "lat": 48.8567,
+   "lng": 2.3522,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris 8e",
+    "michelin_three_stars_since": 2024,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q6507158",
+   "name": "Le Louis XV – Alain Ducasse",
+   "lat": 43.73911,
+   "lng": 7.42734,
+   "aliases": [
+    "Le Louis XV - Alain Ducasse à l'Hôtel de Paris"
+   ],
+   "attributes": {
+    "michelin_three_stars_since": 2003,
+    "city": "Monte Carlo",
+    "address": "Hôtel de Paris, Place du Casino, 98000 Monaco",
+    "website": "https://www.montecarlosbm.com/fr/restaurant-monaco/le-louis-xv-alain-ducasse-hotel-de-paris"
+   },
+   "countries": [
+    "MC"
+   ]
+  },
+  {
+   "qid": "Q3225491",
+   "importKey": "restaurant/fr/le-petit-nice",
+   "name": "Le Petit Nice",
+   "lat": 43.2801,
+   "lng": 5.3518,
+   "aliases": [],
+   "attributes": {
+    "city": "Marseille",
+    "michelin_three_stars_since": 2008
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q3226046",
+   "importKey": "restaurant/fr/le-pre-catelan",
+   "name": "Le Pré Catelan",
+   "lat": 48.86398,
+   "lng": 2.25061,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris 16e",
+    "michelin_three_stars_since": 2007
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/les-morainieres",
+   "name": "Les Morainières",
+   "lat": 45.7389,
+   "lng": 5.7983,
+   "aliases": [],
+   "attributes": {
+    "city": "Jongieux",
+    "michelin_three_stars_since": 2026,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/les-pres-d-eugenie-michel-guerard",
+   "name": "Les Prés d'Eugénie - Michel Guérard",
+   "lat": 43.6958,
+   "lng": -0.3783,
+   "aliases": [],
+   "attributes": {
+    "city": "Eugénie-les-Bains",
+    "michelin_three_stars_since": 1977,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q84723034",
+   "importKey": "restaurant/fr/maison-lameloise",
+   "name": "Maison Lameloise",
+   "lat": 46.9078,
+   "lng": 4.753,
+   "aliases": [],
+   "attributes": {
+    "city": "Chagny",
+    "michelin_three_stars_since": 2007
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q6872943",
+   "importKey": "restaurant/fr/mirazur",
+   "name": "Mirazur",
+   "lat": 43.7859,
+   "lng": 7.528,
+   "aliases": [],
+   "attributes": {
+    "city": "Menton",
+    "michelin_three_stars_since": 2019
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q6737046",
+   "importKey": "restaurant/fr/pic",
+   "name": "Pic",
+   "lat": 44.9175,
+   "lng": 4.88556,
+   "aliases": [],
+   "attributes": {
+    "city": "Valence",
+    "michelin_three_stars_since": 2007
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q84612318",
+   "importKey": "restaurant/fr/pierre-gagnaire",
+   "name": "Pierre Gagnaire",
+   "lat": 48.8733,
+   "lng": 2.3005,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris 8e",
+    "michelin_three_stars_since": 1998
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q111336869",
+   "importKey": "restaurant/plenitude-paris",
+   "name": "Plénitude",
+   "lat": 48.8588,
+   "lng": 2.342,
+   "aliases": [
+    "Plénitude - Cheval Blanc Paris"
+   ],
+   "attributes": {
+    "michelin_three_stars_since": 2022,
+    "city": "Paris",
+    "address": "Cheval Blanc Paris, 8 Quai du Louvre, 75001 Paris",
+    "website": "https://www.chevalblanc.com/fr/maison/paris/restaurants-et-bars/plenitude/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/fr/restaurant-marcon",
+   "name": "Restaurant Marcon",
+   "lat": 45.1425,
+   "lng": 4.4353,
+   "aliases": [],
+   "attributes": {
+    "city": "Saint-Bonnet-le-Froid",
+    "michelin_three_stars_since": 2005,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q22329674",
+   "importKey": "restaurant/fr/troisgros-le-bois-sans-feuilles",
+   "name": "Troisgros - Le Bois sans Feuilles",
+   "lat": 46.01032,
+   "lng": 3.99178,
+   "aliases": [],
+   "attributes": {
+    "city": "Ouches",
+    "michelin_three_stars_since": 1968
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/es-senz",
+   "name": "ES:SENZ",
+   "lat": 47.7789,
+   "lng": 12.45,
+   "aliases": [],
+   "attributes": {
+    "city": "Grassau",
+    "michelin_three_stars_since": 2024,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jan-munich",
+   "name": "Jan",
+   "lat": 48.143,
+   "lng": 11.566,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2023,
+    "city": "Munich",
+    "address": "Luisenstraße 27, 80333 Munich",
+    "website": "https://jan-hartwig.com/en/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/l-a-jordan",
+   "name": "L. A. Jordan",
+   "lat": 49.4075,
+   "lng": 8.1864,
+   "aliases": [],
+   "attributes": {
+    "city": "Deidesheim",
+    "michelin_three_stars_since": 2026,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/restaurant-bareiss",
+   "name": "Restaurant Bareiss",
+   "lat": 48.5058,
+   "lng": 8.3711,
+   "aliases": [],
+   "attributes": {
+    "city": "Baiersbronn",
+    "michelin_three_stars_since": 2008,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/restaurant-haerlin",
+   "name": "Restaurant Haerlin",
+   "lat": 53.55,
+   "lng": 10,
+   "aliases": [],
+   "attributes": {
+    "city": "Hamburg",
+    "michelin_three_stars_since": 2025,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/rutz",
+   "name": "Rutz",
+   "lat": 52.5167,
+   "lng": 13.3833,
+   "aliases": [],
+   "attributes": {
+    "city": "Berlin",
+    "michelin_three_stars_since": 2020,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/schanz-restaurant",
+   "name": "schanz. restaurant.",
+   "lat": 49.8831,
+   "lng": 6.9167,
+   "aliases": [],
+   "attributes": {
+    "city": "Piesport",
+    "michelin_three_stars_since": 2022,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q84359975",
+   "importKey": "restaurant/de/schwarzwaldstube",
+   "name": "Schwarzwaldstube",
+   "lat": 48.537,
+   "lng": 8.3581,
+   "aliases": [],
+   "attributes": {
+    "city": "Baiersbronn",
+    "michelin_three_stars_since": 2021
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/the-table-kevin-fehling",
+   "name": "The Table Kevin Fehling",
+   "lat": 53.55,
+   "lng": 10,
+   "aliases": [],
+   "attributes": {
+    "city": "Hamburg",
+    "michelin_three_stars_since": 2016,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/tohru-in-der-schreiberei",
+   "name": "Tohru in der Schreiberei",
+   "lat": 48.1375,
+   "lng": 11.575,
+   "aliases": [],
+   "attributes": {
+    "city": "Munich",
+    "michelin_three_stars_since": 2025,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/de/victor-s-fine-dining-by-christian-bau",
+   "name": "Victor's Fine Dining by Christian Bau",
+   "lat": 49.4736,
+   "lng": 6.385,
+   "aliases": [],
+   "attributes": {
+    "city": "Perl",
+    "michelin_three_stars_since": 2006,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q84362576",
+   "importKey": "restaurant/de/waldhotel-sonnora",
+   "name": "Waldhotel Sonnora",
+   "lat": 49.9378,
+   "lng": 6.8112,
+   "aliases": [],
+   "attributes": {
+    "city": "Dreis",
+    "michelin_three_stars_since": 2000
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/atelier-moessmer-norbert-niederkofler-brunico",
+   "name": "Atelier Moessmer Norbert Niederkofler",
+   "lat": 46.7945,
+   "lng": 11.93,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2024,
+    "city": "Brunico",
+    "address": "Via Walther von der Vogelweide, 39031 Brunico",
+    "website": "https://ateliernorbertniederkofler.com/en/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/it/casa-perbellini-12-apostoli",
+   "name": "Casa Perbellini 12 Apostoli",
+   "lat": 45.4386,
+   "lng": 10.9928,
+   "aliases": [],
+   "attributes": {
+    "city": "Verona",
+    "michelin_three_stars_since": 2025,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q84266672",
+   "importKey": "restaurant/it/da-vittorio",
+   "name": "Da Vittorio",
+   "lat": 45.6772,
+   "lng": 9.7703,
+   "aliases": [],
+   "attributes": {
+    "city": "Brusaporto",
+    "michelin_three_stars_since": 2010
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q5210133",
+   "importKey": "restaurant/it/dal-pescatore",
+   "name": "Dal Pescatore",
+   "lat": 45.1709,
+   "lng": 10.3573,
+   "aliases": [],
+   "attributes": {
+    "city": "Canneto sull'Oglio",
+    "michelin_three_stars_since": 1996
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1405579",
+   "importKey": "restaurant/it/enoteca-pinchiorri",
+   "name": "Enoteca Pinchiorri",
+   "lat": 43.77,
+   "lng": 11.26222,
+   "aliases": [],
+   "attributes": {
+    "city": "Florence",
+    "michelin_three_stars_since": 2004
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q84265769",
+   "importKey": "restaurant/it/enrico-bartolini-al-mudec",
+   "name": "Enrico Bartolini al Mudec",
+   "lat": 45.4517,
+   "lng": 9.1614,
+   "aliases": [],
+   "attributes": {
+    "city": "Milan",
+    "michelin_three_stars_since": 2020
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q84267499",
+   "importKey": "restaurant/it/la-pergola",
+   "name": "La Pergola",
+   "lat": 41.9189,
+   "lng": 12.4467,
+   "aliases": [],
+   "attributes": {
+    "city": "Rome",
+    "michelin_three_stars_since": 2006
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/it/la-rei-natura-by-michelangelo-mammoliti",
+   "name": "La Rei Natura by Michelangelo Mammoliti",
+   "lat": 44.62,
+   "lng": 7.94,
+   "aliases": [],
+   "attributes": {
+    "city": "Piedmont",
+    "michelin_three_stars_since": 2026,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q6506629",
+   "name": "Le Calandre",
+   "lat": 45.4217,
+   "lng": 11.80957,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2003,
+    "city": "Rubano",
+    "address": "Via Liguria 1, 35030 Rubano",
+    "website": "https://alajmo.it/en/pages/homepage-le-calandre"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q2419971",
+   "importKey": "restaurant/it/osteria-francescana",
+   "name": "Osteria Francescana",
+   "lat": 44.64382,
+   "lng": 10.92226,
+   "aliases": [],
+   "attributes": {
+    "city": "Modena",
+    "michelin_three_stars_since": 2012
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q84264548",
+   "name": "Piazza Duomo",
+   "lat": 44.7005,
+   "lng": 8.0359,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2013,
+    "city": "Alba",
+    "address": "Piazza Risorgimento 4, 12051 Alba",
+    "website": "https://www.piazzaduomoalba.it/"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q84176931",
+   "name": "Reale",
+   "lat": 41.7802,
+   "lng": 14.0949,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2014,
+    "city": "Castel di Sangro",
+    "address": "Piana Santa Liberata, 67031 Castel di Sangro",
+    "website": "http://www.nikoromito.com/"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1457875",
+   "importKey": "restaurant/it/villa-crespi",
+   "name": "Villa Crespi",
+   "lat": 45.79641,
+   "lng": 8.41607,
+   "aliases": [],
+   "attributes": {
+    "city": "Orta San Giulio",
+    "michelin_three_stars_since": 2023
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/azabu-kadowaki",
+   "name": "Azabu Kadowaki",
+   "lat": 35.6894,
+   "lng": 139.6917,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2020,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/gion-sasaki",
+   "name": "Gion Sasaki",
+   "lat": 35.0116,
+   "lng": 135.7681,
+   "aliases": [],
+   "attributes": {
+    "city": "Kyoto",
+    "michelin_three_stars_since": 2020,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q5639956",
+   "importKey": "restaurant/jp/hajime",
+   "name": "Hajime",
+   "lat": 34.68864,
+   "lng": 135.49603,
+   "aliases": [],
+   "attributes": {
+    "city": "Osaka",
+    "michelin_three_stars_since": 2018
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/harutaka",
+   "name": "Harutaka",
+   "lat": 35.6894,
+   "lng": 139.6917,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2024,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/hyotei",
+   "name": "Hyotei",
+   "lat": 35.0116,
+   "lng": 135.7681,
+   "aliases": [],
+   "attributes": {
+    "city": "Kyoto",
+    "michelin_three_stars_since": 2010,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q85231174",
+   "importKey": "restaurant/jp/isshisoden-nakamura",
+   "name": "Isshisoden Nakamura",
+   "lat": 35.0103,
+   "lng": 135.7652,
+   "aliases": [],
+   "attributes": {
+    "city": "Kyoto",
+    "michelin_three_stars_since": 2011
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q85014399",
+   "importKey": "restaurant/jp/joel-robuchon",
+   "name": "Joël Robuchon",
+   "lat": 35.6419,
+   "lng": 139.7145,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2008
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/kagurazaka-ishikawa",
+   "name": "Kagurazaka Ishikawa",
+   "lat": 35.6894,
+   "lng": 139.6917,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2009,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q19904101",
+   "importKey": "restaurant/jp/kanda",
+   "name": "Kanda",
+   "lat": 35.65704,
+   "lng": 139.72872,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2008
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/kashiwaya-osaka-senriyama",
+   "name": "Kashiwaya Osaka Senriyama",
+   "lat": 34.6938,
+   "lng": 135.5021,
+   "aliases": [],
+   "attributes": {
+    "city": "Osaka",
+    "michelin_three_stars_since": 2011,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/kikunoi-honten",
+   "name": "Kikunoi Honten",
+   "lat": 35.0116,
+   "lng": 135.7681,
+   "aliases": [],
+   "attributes": {
+    "city": "Kyoto",
+    "michelin_three_stars_since": 2010,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/l-effervescence",
+   "name": "L'Effervescence",
+   "lat": 35.6894,
+   "lng": 139.6917,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2021,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q6455842",
+   "importKey": "restaurant/jp/l-osier",
+   "name": "L'Osier",
+   "lat": 35.6697,
+   "lng": 139.7612,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2019
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/miyamaso",
+   "name": "Miyamaso",
+   "lat": 35.0116,
+   "lng": 135.7681,
+   "aliases": [],
+   "attributes": {
+    "city": "Kyoto",
+    "michelin_three_stars_since": 2026,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q85234429",
+   "importKey": "restaurant/jp/mizai",
+   "name": "Mizai",
+   "lat": 35.003,
+   "lng": 135.7824,
+   "aliases": [],
+   "attributes": {
+    "city": "Kyoto",
+    "michelin_three_stars_since": 2014
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jp/myojaku",
+   "name": "Myojaku",
+   "lat": 35.6894,
+   "lng": 139.6917,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2026,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q7034331",
+   "importKey": "restaurant/jp/ryugin",
+   "name": "Ryugin",
+   "lat": 35.66275,
+   "lng": 139.72828,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2012
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q20982995",
+   "importKey": "restaurant/jp/quintessence",
+   "name": "Quintessence",
+   "lat": 35.6241,
+   "lng": 139.73302,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2008
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q111946930",
+   "importKey": "restaurant/jp/sazenka",
+   "name": "Sazenka",
+   "lat": 35.6894,
+   "lng": 139.6917,
+   "aliases": [],
+   "attributes": {
+    "city": "Tokyo",
+    "michelin_three_stars_since": 2021,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q85237380",
+   "importKey": "restaurant/jp/taian",
+   "name": "Taian",
+   "lat": 34.6734,
+   "lng": 135.5072,
+   "aliases": [],
+   "attributes": {
+    "city": "Osaka",
+    "michelin_three_stars_since": 2011
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q2173549",
+   "importKey": "restaurant/nl/de-librije",
+   "name": "De Librije",
+   "lat": 52.51417,
+   "lng": 6.095,
+   "aliases": [],
+   "attributes": {
+    "city": "Zwolle",
+    "michelin_three_stars_since": 2004
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q6721016",
+   "importKey": "restaurant/no/maaemo",
+   "name": "Maaemo",
+   "lat": 59.91051,
+   "lng": 10.76032,
+   "aliases": [],
+   "attributes": {
+    "city": "Oslo",
+    "michelin_three_stars_since": 2016
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/no/re-naa",
+   "name": "Re-Naa",
+   "lat": 58.97,
+   "lng": 5.7314,
+   "aliases": [],
+   "attributes": {
+    "city": "Stavanger",
+    "michelin_three_stars_since": 2024,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q30605673",
+   "importKey": "restaurant/sg/les-amis",
+   "name": "Les Amis",
+   "lat": 1.3066,
+   "lng": 103.8313,
+   "aliases": [],
+   "attributes": {
+    "city": "Singapore",
+    "michelin_three_stars_since": 2019
+   },
+   "countries": [
+    "SG"
+   ]
+  },
+  {
+   "qid": "Q84955194",
+   "name": "Odette",
+   "lat": 1.2899,
+   "lng": 103.8515,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2019,
+    "city": "Singapore",
+    "address": "1 St Andrew's Rd, #01-04 National Gallery, 178957",
+    "website": "https://www.odetterestaurant.com/"
+   },
+   "countries": [
+    "SG"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/sg/zen",
+   "name": "Zén",
+   "lat": 1.3,
+   "lng": 103.8,
+   "aliases": [],
+   "attributes": {
+    "city": "Singapore",
+    "michelin_three_stars_since": 2021,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "SG"
+   ]
+  },
+  {
+   "qid": "Q136085395",
+   "importKey": "restaurant/si/hisa-franko",
+   "name": "Hiša Franko",
+   "lat": 46.24722,
+   "lng": 13.53778,
+   "aliases": [],
+   "attributes": {
+    "city": "Kobarid",
+    "michelin_three_stars_since": 2023
+   },
+   "countries": [
+    "SI"
+   ]
+  },
+  {
+   "qid": "Q130244123",
+   "name": "Mingles",
+   "lat": 37.5253,
+   "lng": 127.0441,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2025,
+    "city": "Seoul",
+    "address": "19 Dosan-daero 67-gil, Gangnam-gu, Seoul",
+    "website": "http://www.restaurant-mingles.com/"
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q16249980",
+   "importKey": "restaurant/es/abac",
+   "name": "Àbac",
+   "lat": 41.41079,
+   "lng": 2.13632,
+   "aliases": [],
+   "attributes": {
+    "city": "Barcelona",
+    "michelin_three_stars_since": 2018
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q4700586",
+   "importKey": "restaurant/es/akelarre",
+   "name": "Akelarre",
+   "lat": 43.30778,
+   "lng": -2.04317,
+   "aliases": [],
+   "attributes": {
+    "city": "San Sebastián",
+    "michelin_three_stars_since": 2007
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q84142859",
+   "importKey": "restaurant/es/aponiente",
+   "name": "Aponiente",
+   "lat": 36.6031,
+   "lng": -6.2164,
+   "aliases": [],
+   "attributes": {
+    "city": "El Puerto de Santa María",
+    "michelin_three_stars_since": 2018
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q4802737",
+   "importKey": "restaurant/es/arzak",
+   "name": "Arzak",
+   "lat": 43.3211,
+   "lng": -1.94917,
+   "aliases": [],
+   "attributes": {
+    "city": "San Sebastián",
+    "michelin_three_stars_since": 1989
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/es/atrio",
+   "name": "Atrio",
+   "lat": 39.4731,
+   "lng": -6.3711,
+   "aliases": [],
+   "attributes": {
+    "city": "Cáceres",
+    "michelin_three_stars_since": 2023,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q20492050",
+   "importKey": "restaurant/es/azurmendi",
+   "name": "Azurmendi",
+   "lat": 43.25972,
+   "lng": -2.81167,
+   "aliases": [],
+   "attributes": {
+    "city": "Larrabetzu",
+    "michelin_three_stars_since": 2013
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/es/casa-marcial",
+   "name": "Casa Marcial",
+   "lat": 43.388,
+   "lng": -5.186,
+   "aliases": [],
+   "attributes": {
+    "city": "Arriondas",
+    "michelin_three_stars_since": 2025,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q123924779",
+   "importKey": "restaurant/es/cocina-hermanos-torres",
+   "name": "Cocina Hermanos Torres",
+   "lat": 41.38649,
+   "lng": 2.14012,
+   "aliases": [],
+   "attributes": {
+    "city": "Barcelona",
+    "michelin_three_stars_since": 2023
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q113148243",
+   "importKey": "restaurant/es/disfrutar",
+   "name": "Disfrutar",
+   "lat": 41.38777,
+   "lng": 2.15321,
+   "aliases": [],
+   "attributes": {
+    "city": "Barcelona",
+    "michelin_three_stars_since": 2024
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q84140290",
+   "name": "DiverXO",
+   "lat": 40.4579,
+   "lng": -3.6859,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2014,
+    "city": "Madrid",
+    "address": "NH Eurobuilding, C. del Padre Damián 23, 28036 Madrid",
+    "website": "https://diverxo.com/"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q422192",
+   "importKey": "restaurant/es/el-celler-de-can-roca",
+   "name": "El Celler de Can Roca",
+   "lat": 41.99341,
+   "lng": 2.80826,
+   "aliases": [],
+   "attributes": {
+    "city": "Girona",
+    "michelin_three_stars_since": 2010
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/es/el-cenador-de-amos",
+   "name": "El Cenador de Amós",
+   "lat": 43.441,
+   "lng": -3.685,
+   "aliases": [],
+   "attributes": {
+    "city": "Villaverde de Pontones",
+    "michelin_three_stars_since": 2020,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q14955166",
+   "importKey": "restaurant/es/lasarte",
+   "name": "Lasarte",
+   "lat": 41.3937,
+   "lng": 2.1621,
+   "aliases": [],
+   "attributes": {
+    "city": "Barcelona",
+    "michelin_three_stars_since": 2017
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q12263146",
+   "importKey": "restaurant/es/martin-berasategui",
+   "name": "Martín Berasategui",
+   "lat": 43.26667,
+   "lng": -2.01528,
+   "aliases": [],
+   "attributes": {
+    "city": "Lasarte-Oria",
+    "michelin_three_stars_since": 2002
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/es/noor",
+   "name": "Noor",
+   "lat": 37.89,
+   "lng": -4.78,
+   "aliases": [],
+   "attributes": {
+    "city": "Córdoba",
+    "michelin_three_stars_since": 2024,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/es/quique-dacosta",
+   "name": "Quique Dacosta",
+   "lat": 38.8403,
+   "lng": 0.1086,
+   "aliases": [],
+   "attributes": {
+    "city": "Dénia",
+    "michelin_three_stars_since": 2013,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q5492658",
+   "importKey": "restaurant/se/frantzen",
+   "name": "Frantzén",
+   "lat": 59.33389,
+   "lng": 18.05861,
+   "aliases": [],
+   "attributes": {
+    "city": "Stockholm",
+    "michelin_three_stars_since": 2018
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/ch/cheval-blanc-hotel-les-trois-rois",
+   "name": "Cheval Blanc - Hotel Les Trois Rois",
+   "lat": 47.56044,
+   "lng": 7.58767,
+   "aliases": [],
+   "attributes": {
+    "city": "Basel",
+    "michelin_three_stars_since": 2016
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/ch/memories-grand-resort-bad-ragaz",
+   "name": "Memories - Grand Resort Bad Ragaz",
+   "lat": 47.00054,
+   "lng": 9.50383,
+   "aliases": [],
+   "attributes": {
+    "city": "Bad Ragaz",
+    "michelin_three_stars_since": 2022
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q42802541",
+   "importKey": "restaurant/ch/restaurant-de-l-hotel-de-ville",
+   "name": "Restaurant de l'Hôtel de Ville",
+   "lat": 46.55409,
+   "lng": 6.57679,
+   "aliases": [],
+   "attributes": {
+    "city": "Crissier",
+    "michelin_three_stars_since": 1994
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q90726635",
+   "importKey": "restaurant/ch/the-japanese-restaurant",
+   "name": "The Japanese Restaurant",
+   "lat": 46.6366,
+   "lng": 8.5946,
+   "aliases": [],
+   "attributes": {
+    "city": "Andermatt",
+    "michelin_three_stars_since": 2027
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/schloss-schauenstein-furstenau",
+   "name": "Schloss Schauenstein",
+   "lat": 46.72132,
+   "lng": 9.44609,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2011,
+    "city": "Fürstenau",
+    "address": "Obergass 15, 7414 Fürstenau",
+    "website": "https://www.schauenstein.ch/"
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q131367356",
+   "importKey": "restaurant/tw/jl-studio",
+   "name": "JL Studio",
+   "lat": 24.1439,
+   "lng": 120.6794,
+   "aliases": [],
+   "attributes": {
+    "city": "Taichung",
+    "michelin_three_stars_since": 2023,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "TW"
+   ]
+  },
+  {
+   "qid": "Q131354050",
+   "importKey": "restaurant/tw/le-palais",
+   "name": "Le Palais",
+   "lat": 25.0375,
+   "lng": 121.5625,
+   "aliases": [],
+   "attributes": {
+    "city": "Taipei",
+    "michelin_three_stars_since": 2018,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "TW"
+   ]
+  },
+  {
+   "qid": "Q131367353",
+   "importKey": "restaurant/tw/tairroir",
+   "name": "Taïrroir",
+   "lat": 25.0375,
+   "lng": 121.5625,
+   "aliases": [],
+   "attributes": {
+    "city": "Taipei",
+    "michelin_three_stars_since": 2023,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "TW"
+   ]
+  },
+  {
+   "qid": "Q95588600",
+   "name": "Sorn",
+   "lat": 13.7231,
+   "lng": 100.5685,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2025,
+    "city": "Bangkok",
+    "address": "56 Soi Sukhumvit 26, Khlong Toei, Bangkok 10110",
+    "website": "https://www.instagram.com/sornfinesouthern/"
+   },
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": "Q95588029",
+   "name": "Sühring",
+   "lat": 13.7108,
+   "lng": 100.5455,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2026,
+    "city": "Bangkok",
+    "address": "10 Yen Akat Soi 3, Yannawa, Bangkok 10120",
+    "website": "https://restaurantsuhring.com/"
+   },
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/ae/fzn-by-bjorn-frantzen",
+   "name": "FZN by Björn Frantzén",
+   "lat": 25.2697,
+   "lng": 55.3094,
+   "aliases": [],
+   "attributes": {
+    "city": "Dubai",
+    "michelin_three_stars_since": 2025,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AE"
+   ]
+  },
+  {
+   "qid": "Q130336365",
+   "name": "Trèsind Studio",
+   "lat": 25.114,
+   "lng": 55.139,
+   "aliases": [],
+   "attributes": {
+    "michelin_three_stars_since": 2025,
+    "city": "Dubai",
+    "address": "St. Regis Gardens, Entrance B, Palm Jumeirah, Dubai",
+    "website": "https://tresindstudio.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/gb/alain-ducasse-at-the-dorchester",
+   "name": "Alain Ducasse at the Dorchester",
+   "lat": 51.4975,
+   "lng": -0.1372,
+   "aliases": [],
+   "attributes": {
+    "city": "Westminster, London",
+    "michelin_three_stars_since": 2010,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q90922139",
+   "importKey": "restaurant/gb/core-by-clare-smyth",
+   "name": "Core by Clare Smyth",
+   "lat": 51.5127,
+   "lng": -0.203,
+   "aliases": [],
+   "attributes": {
+    "city": "Kensington, London",
+    "michelin_three_stars_since": 2021
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/gb/helene-darroze-at-the-connaught",
+   "name": "Hélène Darroze at The Connaught",
+   "lat": 51.4975,
+   "lng": -0.1372,
+   "aliases": [],
+   "attributes": {
+    "city": "Westminster, London",
+    "michelin_three_stars_since": 2021,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q6455662",
+   "importKey": "restaurant/gb/l-enclume",
+   "name": "L'Enclume",
+   "lat": 54.2017,
+   "lng": -2.9539,
+   "aliases": [],
+   "attributes": {
+    "city": "Cartmel",
+    "michelin_three_stars_since": 2022
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q91027278",
+   "importKey": "restaurant/gb/moor-hall",
+   "name": "Moor Hall",
+   "lat": 53.5416,
+   "lng": -2.8896,
+   "aliases": [],
+   "attributes": {
+    "city": "Aughton",
+    "michelin_three_stars_since": 2025
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q7316085",
+   "importKey": "restaurant/gb/restaurant-gordon-ramsay",
+   "name": "Restaurant Gordon Ramsay",
+   "lat": 51.4855,
+   "lng": -0.162,
+   "aliases": [],
+   "attributes": {
+    "city": "Chelsea, London",
+    "michelin_three_stars_since": 2001
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q14955160",
+   "importKey": "restaurant/gb/sketch-the-lecture-room-and-library",
+   "name": "Sketch (The Lecture Room and Library)",
+   "lat": 51.5128,
+   "lng": -0.14159,
+   "aliases": [],
+   "attributes": {
+    "city": "Westminster, London",
+    "michelin_three_stars_since": 2020
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2300919",
+   "importKey": "restaurant/gb/the-fat-duck",
+   "name": "The Fat Duck",
+   "lat": 51.50793,
+   "lng": -0.70176,
+   "aliases": [],
+   "attributes": {
+    "city": "Bray, Berkshire",
+    "michelin_three_stars_since": 2004
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q7746592",
+   "importKey": "restaurant/gb/the-ledbury",
+   "name": "The Ledbury",
+   "lat": 51.5167,
+   "lng": -0.2001,
+   "aliases": [],
+   "attributes": {
+    "city": "Notting Hill, London",
+    "michelin_three_stars_since": 2024
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q7773745",
+   "importKey": "restaurant/gb/the-waterside-inn",
+   "name": "The Waterside Inn",
+   "lat": 51.5092,
+   "lng": -0.699,
+   "aliases": [],
+   "attributes": {
+    "city": "Bray, Berkshire",
+    "michelin_three_stars_since": 1985
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q115803839",
+   "importKey": "restaurant/us/addison",
+   "name": "Addison",
+   "lat": 32.94153,
+   "lng": -117.19903,
+   "aliases": [],
+   "attributes": {
+    "city": "San Diego",
+    "michelin_three_stars_since": 2022
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q60766970",
+   "importKey": "restaurant/us/atelier-crenn",
+   "name": "Atelier Crenn",
+   "lat": 37.7984,
+   "lng": -122.436,
+   "aliases": [],
+   "attributes": {
+    "city": "San Francisco",
+    "michelin_three_stars_since": 2019
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q28226396",
+   "importKey": "restaurant/us/benu",
+   "name": "Benu",
+   "lat": 37.78541,
+   "lng": -122.39911,
+   "aliases": [],
+   "attributes": {
+    "city": "San Francisco",
+    "michelin_three_stars_since": 2015
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q6506539",
+   "importKey": "restaurant/us/le-bernardin",
+   "name": "Le Bernardin",
+   "lat": 40.7614,
+   "lng": -73.9817,
+   "aliases": [],
+   "attributes": {
+    "city": "New York City",
+    "michelin_three_stars_since": 2006
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q111954207",
+   "importKey": "restaurant/us/californios",
+   "name": "Californios",
+   "lat": 37.77141,
+   "lng": -122.41296,
+   "aliases": [],
+   "attributes": {
+    "city": "San Francisco",
+    "michelin_three_stars_since": 2026
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q73928901",
+   "importKey": "restaurant/us/blue-hill-at-stone-barns",
+   "name": "Blue Hill at Stone Barns",
+   "lat": 41.10401,
+   "lng": -73.82895,
+   "aliases": [],
+   "attributes": {
+    "city": "New York City",
+    "michelin_three_stars_since": 2026
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q5359767",
+   "importKey": "restaurant/us/eleven-madison-park",
+   "name": "Eleven Madison Park",
+   "lat": 40.7417,
+   "lng": -73.9872,
+   "aliases": [],
+   "attributes": {
+    "city": "New York City",
+    "michelin_three_stars_since": 2012
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q135287593",
+   "importKey": "restaurant/us/enclos",
+   "name": "Enclos",
+   "lat": 38.29155,
+   "lng": -122.45585,
+   "aliases": [],
+   "attributes": {
+    "city": "Sonoma, California",
+    "michelin_three_stars_since": 2026
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q121811461",
+   "importKey": "restaurant/us/jungsik",
+   "name": "Jungsik",
+   "lat": 40.71883,
+   "lng": -74.00908,
+   "aliases": [],
+   "attributes": {
+    "city": "New York City",
+    "michelin_three_stars_since": 2024
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1255039",
+   "importKey": "restaurant/us/per-se",
+   "name": "Per Se",
+   "lat": 40.7687,
+   "lng": -73.9829,
+   "aliases": [],
+   "attributes": {
+    "city": "New York City",
+    "michelin_three_stars_since": 2006
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q115801685",
+   "importKey": "restaurant/us/providence",
+   "name": "Providence",
+   "lat": 34.08361,
+   "lng": -118.33008,
+   "aliases": [],
+   "attributes": {
+    "city": "Los Angeles",
+    "michelin_three_stars_since": 2025
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q28452815",
+   "importKey": "restaurant/us/quince",
+   "name": "Quince",
+   "lat": 37.79757,
+   "lng": -122.4034,
+   "aliases": [],
+   "attributes": {
+    "city": "San Francisco",
+    "michelin_three_stars_since": 2017
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q65052340",
+   "importKey": "restaurant/us/singlethread",
+   "name": "SingleThread",
+   "lat": 38.6123,
+   "lng": -122.8696,
+   "aliases": [],
+   "attributes": {
+    "city": "Healdsburg, California",
+    "michelin_three_stars_since": 2019
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q55633370",
+   "importKey": "restaurant/us/smyth",
+   "name": "Smyth",
+   "lat": 41.88528,
+   "lng": -87.66058,
+   "aliases": [],
+   "attributes": {
+    "city": "Chicago",
+    "michelin_three_stars_since": 2023
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q121296590",
+   "importKey": "restaurant/us/somni",
+   "name": "Somni",
+   "lat": 34.0825,
+   "lng": -118.38889,
+   "aliases": [],
+   "attributes": {
+    "city": "West Hollywood, California",
+    "michelin_three_stars_since": 2025
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q131824261",
+   "importKey": "restaurant/us/sushi-sho",
+   "name": "Sushi Sho",
+   "lat": 40.7128,
+   "lng": -74.0061,
+   "aliases": [],
+   "attributes": {
+    "city": "New York City",
+    "michelin_three_stars_since": 2025,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q2364717",
+   "importKey": "restaurant/us/the-french-laundry",
+   "name": "The French Laundry",
+   "lat": 38.40444,
+   "lng": -122.36497,
+   "aliases": [],
+   "attributes": {
+    "city": "Yountville, California",
+    "michelin_three_stars_since": 2007
+   },
+   "countries": [
+    "US"
+   ]
+  }
+ ],
+ "review": [
+  "Restaurant Amador: position is approximate (town only)",
+  "Tuju: position is approximate (placed by hand)",
+  "Chao Shang Chao: position is approximate (town only)",
+  "Sushi Shikon: position is approximate (town only)",
+  "T'ang Court: position is approximate (town only)",
+  "Ta Vie: position is approximate (town only)",
+  "Tai'an Table (泰安門): position is approximate (town only)",
+  "Xin Rong Ji: position is approximate (town only)",
+  "Xin Rong Ji: position is approximate (town only)",
+  "Jordnær: position is approximate (placed by hand)",
+  "AM par Alexandre Mazzia: position is approximate (town only)",
+  "Christopher Coutanceau: position is approximate (town only)",
+  "La Marine: position is approximate (town only)",
+  "La Table du Castellet: position is approximate (town only)",
+  "Le 1947 à Cheval Blanc: position is approximate (town only)",
+  "Le Gabriel - La Réserve Paris: position is approximate (town only)",
+  "Les Morainières: position is approximate (town only)",
+  "Les Prés d'Eugénie - Michel Guérard: position is approximate (town only)",
+  "Plénitude - Cheval Blanc Paris: position is approximate (placed by hand)",
+  "Restaurant Marcon: position is approximate (town only)",
+  "ES:SENZ: position is approximate (town only)",
+  "Jan: position is approximate (placed by hand)",
+  "L. A. Jordan: position is approximate (town only)",
+  "Restaurant Bareiss: position is approximate (town only)",
+  "Restaurant Haerlin: position is approximate (town only)",
+  "Rutz: position is approximate (town only)",
+  "schanz. restaurant.: position is approximate (town only)",
+  "The Table Kevin Fehling: position is approximate (town only)",
+  "Tohru in der Schreiberei: position is approximate (town only)",
+  "Victor's Fine Dining by Christian Bau: position is approximate (town only)",
+  "Atelier Moessmer Norbert Niederkofler: position is approximate (placed by hand)",
+  "Casa Perbellini 12 Apostoli: position is approximate (town only)",
+  "La Rei Natura by Michelangelo Mammoliti: position is approximate (region only)",
+  "Azabu Kadowaki: position is approximate (town only)",
+  "Gion Sasaki: position is approximate (town only)",
+  "Harutaka: position is approximate (town only)",
+  "Hyotei: position is approximate (town only)",
+  "Kagurazaka Ishikawa: position is approximate (town only)",
+  "Kashiwaya Osaka Senriyama: position is approximate (town only)",
+  "Kikunoi Honten: position is approximate (town only)",
+  "L'Effervescence: position is approximate (town only)",
+  "Miyamaso: position is approximate (town only)",
+  "Myojaku: position is approximate (town only)",
+  "Sazenka: position is approximate (town only)",
+  "Re-Naa: position is approximate (town only)",
+  "Zén: position is approximate (town only)",
+  "Atrio: position is approximate (town only)",
+  "Casa Marcial: position is approximate (town only)",
+  "El Cenador de Amós: position is approximate (town only)",
+  "Noor: position is approximate (town only)",
+  "Quique Dacosta: position is approximate (town only)",
+  "JL Studio: position is approximate (town only)",
+  "Le Palais: position is approximate (town only)",
+  "Taïrroir: position is approximate (town only)",
+  "FZN by Björn Frantzén: position is approximate (town only)",
+  "Trèsind Studio: position is approximate (placed by hand)",
+  "Alain Ducasse at the Dorchester: position is approximate (town only)",
+  "Hélène Darroze at The Connaught: position is approximate (town only)",
+  "Sushi Sho: position is approximate (town only)"
+ ],
+ "credit": {
+  "attribution": "Three-star restaurants of the MICHELIN Guide. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://guide.michelin.com/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 140,
+  "max": 180
+ }
+}

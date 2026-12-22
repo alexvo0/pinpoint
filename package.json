@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test 'scripts/**/*.test.mts'",
+    "import": "node scripts/import/cli.mts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -20,10 +22,14 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "csv-parse": "^7.0.3",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "fflate": "^0.8.4",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

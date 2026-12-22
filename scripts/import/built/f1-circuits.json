@@ -1,0 +1,1424 @@
+{
+ "catalogueKey": "f1_circuits",
+ "entityTypeKey": "race_track",
+ "source": "f1db",
+ "credit": {
+  "attribution": "Formula 1 circuits from F1DB (f1db.com), adapted. Other tracks, identifiers and some coordinates from Wikidata (CC0)",
+  "licence": "CC BY 4.0",
+  "sourceUrl": "https://github.com/f1db/f1db"
+ },
+ "expected": {
+  "min": 78,
+  "max": 100
+ },
+ "builtAt": "2026-12-21T23:08:08.335Z",
+ "entities": [
+  {
+   "qid": "Q83234",
+   "name": "Adelaide Street Circuit",
+   "lat": -34.927222,
+   "lng": 138.617222,
+   "aliases": [
+    "Adelaide"
+   ],
+   "attributes": {
+    "town": "Adelaide",
+    "length_km": 3.78,
+    "f1_first_year": 1985,
+    "f1_last_year": 1995
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q173185",
+   "name": "Okayama International Circuit",
+   "lat": 34.915,
+   "lng": 134.221111,
+   "aliases": [
+    "Aida",
+    "TI Circuit Aida"
+   ],
+   "attributes": {
+    "town": "Aida",
+    "length_km": 3.703,
+    "f1_first_year": 1994,
+    "f1_last_year": 1995
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q173217",
+   "name": "Ain-Diab Circuit",
+   "lat": 33.578611,
+   "lng": -7.6875,
+   "aliases": [
+    "Ain-Diab"
+   ],
+   "attributes": {
+    "town": "Casablanca",
+    "length_km": 7.618,
+    "f1_first_year": 1958,
+    "f1_last_year": 1958
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q12221467",
+   "name": "Aintree Motor Racing Circuit",
+   "lat": 53.476944,
+   "lng": -2.940556,
+   "aliases": [
+    "Aintree"
+   ],
+   "attributes": {
+    "town": "Aintree",
+    "length_km": 4.828,
+    "f1_first_year": 1955,
+    "f1_last_year": 1962
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q172894",
+   "name": "Anderstorp Raceway",
+   "lat": 57.264167,
+   "lng": 13.601389,
+   "aliases": [
+    "Scandinavian Raceway"
+   ],
+   "attributes": {
+    "town": "Anderstorp",
+    "length_km": 4.031,
+    "f1_first_year": 1973,
+    "f1_last_year": 1978
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q59626",
+   "name": "Circuit of the Americas",
+   "lat": 30.132778,
+   "lng": -97.641111,
+   "aliases": [
+    "Americas"
+   ],
+   "attributes": {
+    "town": "Austin",
+    "length_km": 5.513,
+    "f1_first_year": 2012,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q155810",
+   "name": "AVUS",
+   "lat": 52.480556,
+   "lng": 13.251389,
+   "aliases": [],
+   "attributes": {
+    "town": "Berlin",
+    "length_km": 8.3,
+    "f1_first_year": 1959,
+    "f1_last_year": 1959
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q171332",
+   "name": "Bahrain International Circuit",
+   "lat": 26.0325,
+   "lng": 50.510556,
+   "aliases": [
+    "Bahrain"
+   ],
+   "attributes": {
+    "town": "Sakhir",
+    "length_km": 5.412,
+    "f1_first_year": 2004,
+    "f1_last_year": 2025
+   },
+   "countries": [
+    "BH"
+   ]
+  },
+  {
+   "qid": "Q17004958",
+   "name": "Baku City Circuit",
+   "lat": 40.3725,
+   "lng": 49.853333,
+   "aliases": [
+    "Baku"
+   ],
+   "attributes": {
+    "town": "Baku",
+    "length_km": 6.003,
+    "f1_first_year": 2016,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "AZ"
+   ]
+  },
+  {
+   "qid": "Q172880",
+   "name": "Brands Hatch",
+   "lat": 51.356667,
+   "lng": 0.2625,
+   "aliases": [],
+   "attributes": {
+    "town": "Fawkham",
+    "length_km": 4.207,
+    "f1_first_year": 1964,
+    "f1_last_year": 1986
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q172895",
+   "name": "Circuit Bremgarten",
+   "lat": 46.95,
+   "lng": 7.410833,
+   "aliases": [
+    "Bremgarten"
+   ],
+   "attributes": {
+    "town": "Bern",
+    "length_km": 7.28,
+    "f1_first_year": 1950,
+    "f1_last_year": 1954
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q172906",
+   "name": "Buddh International Circuit",
+   "lat": 28.350556,
+   "lng": 77.535,
+   "aliases": [
+    "Buddh"
+   ],
+   "attributes": {
+    "town": "Greater Noida",
+    "length_km": 5.125,
+    "f1_first_year": 2011,
+    "f1_last_year": 2013
+   },
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": "Q173116",
+   "name": "Autódromo Juan y Oscar Gálvez",
+   "lat": -34.694272,
+   "lng": -58.459347,
+   "aliases": [
+    "Juan y Oscar Gálvez",
+    "Autódromo 17 de Octubre",
+    "Autódromo Municipal Ciudad de Buenos Aires",
+    "Autódromo Municipal del Parque Almirante Brown de la Ciudad de Buenos Aires",
+    "Autódromo Oscar Alfredo Gálvez"
+   ],
+   "attributes": {
+    "town": "Buenos Aires",
+    "length_km": 4.259,
+    "f1_first_year": 1953,
+    "f1_last_year": 1998
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q928721",
+   "name": "Bugatti Circuit",
+   "lat": 47.95372,
+   "lng": 0.210779,
+   "aliases": [
+    "Bugatti"
+   ],
+   "attributes": {
+    "town": "Le Mans",
+    "length_km": 4.185,
+    "f1_first_year": 1967,
+    "f1_last_year": 1967
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q786639",
+   "name": "Caesars Palace",
+   "lat": 36.116944,
+   "lng": -115.175,
+   "aliases": [],
+   "attributes": {
+    "town": "Las Vegas",
+    "length_km": 3.65,
+    "f1_first_year": 1981,
+    "f1_last_year": 1982
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q171404",
+   "name": "Circuit de Barcelona-Catalunya",
+   "lat": 41.57,
+   "lng": 2.261111,
+   "aliases": [
+    "Catalunya",
+    "Circuit de Catalunya"
+   ],
+   "attributes": {
+    "town": "Montmeló",
+    "length_km": 4.657,
+    "f1_first_year": 1991,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q172879",
+   "name": "Charade Circuit",
+   "lat": 45.747222,
+   "lng": 3.038889,
+   "aliases": [
+    "Charade"
+   ],
+   "attributes": {
+    "town": "Clermont-Ferrand",
+    "length_km": 8.055,
+    "f1_first_year": 1965,
+    "f1_last_year": 1972
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "circuit/dallas",
+   "name": "Fair Park",
+   "lat": 32.781944,
+   "lng": -96.765556,
+   "aliases": [],
+   "attributes": {
+    "town": "Dallas",
+    "length_km": 3.901,
+    "f1_first_year": 1984,
+    "f1_last_year": 1984,
+    "nearby_wikidata": "Q278452"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q172887",
+   "name": "Detroit Street Circuit",
+   "lat": 42.32975,
+   "lng": -83.040111,
+   "aliases": [
+    "Detroit"
+   ],
+   "attributes": {
+    "town": "Detroit",
+    "length_km": 4.023,
+    "f1_first_year": 1982,
+    "f1_last_year": 1988
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q172888",
+   "name": "Dijon-Prenois",
+   "lat": 47.3625,
+   "lng": 4.899167,
+   "aliases": [],
+   "attributes": {
+    "town": "Dijon",
+    "length_km": 3.801,
+    "f1_first_year": 1974,
+    "f1_last_year": 1984
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q173202",
+   "name": "Donington Park",
+   "lat": 52.829806,
+   "lng": -1.379556,
+   "aliases": [],
+   "attributes": {
+    "town": "Leicestershire",
+    "length_km": 4.023,
+    "f1_first_year": 1993,
+    "f1_last_year": 1993
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q172865",
+   "name": "Prince George Circuit",
+   "lat": -33.048611,
+   "lng": 27.873611,
+   "aliases": [
+    "Prince George"
+   ],
+   "attributes": {
+    "town": "East London",
+    "length_km": 3.92,
+    "f1_first_year": 1962,
+    "f1_last_year": 1965
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q172890",
+   "name": "Autódromo do Estoril",
+   "lat": 38.750833,
+   "lng": -9.394167,
+   "aliases": [
+    "Estoril"
+   ],
+   "attributes": {
+    "town": "Estoril",
+    "length_km": 4.36,
+    "f1_first_year": 1984,
+    "f1_last_year": 1996
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q171399",
+   "name": "Fuji Speedway",
+   "lat": 35.371667,
+   "lng": 138.926667,
+   "aliases": [
+    "Fuji"
+   ],
+   "attributes": {
+    "town": "Oyama",
+    "length_km": 4.563,
+    "f1_first_year": 1976,
+    "f1_last_year": 2008
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q152408",
+   "name": "Hockenheimring",
+   "lat": 49.327778,
+   "lng": 8.565833,
+   "aliases": [],
+   "attributes": {
+    "town": "Hockenheim",
+    "length_km": 4.574,
+    "f1_first_year": 1970,
+    "f1_last_year": 2019
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q171356",
+   "name": "Hungaroring",
+   "lat": 47.582222,
+   "lng": 19.251111,
+   "aliases": [],
+   "attributes": {
+    "town": "Budapest",
+    "length_km": 4.381,
+    "f1_first_year": 1986,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "HU"
+   ]
+  },
+  {
+   "qid": "Q171313",
+   "name": "Autodromo Internazionale Enzo e Dino Ferrari",
+   "lat": 44.341111,
+   "lng": 11.713333,
+   "aliases": [
+    "Enzo e Dino Ferrari",
+    "Autodromo di Imola",
+    "Autodromo Dino Ferrari"
+   ],
+   "attributes": {
+    "town": "Imola",
+    "length_km": 4.909,
+    "f1_first_year": 1980,
+    "f1_last_year": 2025
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q172732",
+   "name": "Indianapolis Motor Speedway",
+   "lat": 39.798333,
+   "lng": -86.232778,
+   "aliases": [
+    "Indianapolis"
+   ],
+   "attributes": {
+    "town": "Indianapolis",
+    "length_km": 4.192,
+    "f1_first_year": 1950,
+    "f1_last_year": 2007
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q171387",
+   "name": "Autódromo José Carlos Pace",
+   "lat": -23.701111,
+   "lng": -46.697222,
+   "aliases": [
+    "José Carlos Pace",
+    "Autódromo de Interlagos"
+   ],
+   "attributes": {
+    "town": "São Paulo",
+    "length_km": 4.309,
+    "f1_first_year": 1973,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q172743",
+   "name": "TOSFED İstanbul Park",
+   "lat": 40.951667,
+   "lng": 29.405,
+   "aliases": [
+    "İstanbul Park",
+    "İstanbul Park"
+   ],
+   "attributes": {
+    "town": "Istanbul",
+    "length_km": 5.338,
+    "f1_first_year": 2005,
+    "f1_last_year": 2021
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q171437",
+   "name": "Autódromo Internacional Nelson Piquet",
+   "lat": -22.975556,
+   "lng": -43.395,
+   "aliases": [
+    "Nelson Piquet",
+    "Autódromo de Jacarepaguá"
+   ],
+   "attributes": {
+    "town": "Rio de Janeiro",
+    "length_km": 5.031,
+    "f1_first_year": 1978,
+    "f1_last_year": 1989
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q172897",
+   "name": "Circuito de Madrid Jarama - RACE",
+   "lat": 40.617111,
+   "lng": -3.585583,
+   "aliases": [
+    "Jarama",
+    "Circuito Permanente del Jarama",
+    "Circuito del Jarama"
+   ],
+   "attributes": {
+    "town": "Madrid",
+    "length_km": 3.314,
+    "f1_first_year": 1968,
+    "f1_last_year": 1981
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q102141307",
+   "name": "Jeddah Corniche Circuit",
+   "lat": 21.631944,
+   "lng": 39.104444,
+   "aliases": [
+    "Jeddah"
+   ],
+   "attributes": {
+    "town": "Jeddah",
+    "length_km": 6.174,
+    "f1_first_year": 2021,
+    "f1_last_year": 2025
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q172884",
+   "name": "Circuito de Jerez",
+   "lat": 36.708333,
+   "lng": -6.034167,
+   "aliases": [
+    "Jerez",
+    "Circuito Permanente de Jerez"
+   ],
+   "attributes": {
+    "town": "Jerez de la Frontera",
+    "length_km": 4.428,
+    "f1_first_year": 1986,
+    "f1_last_year": 1997
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q171667",
+   "name": "Kyalami Racing Circuit",
+   "lat": -25.998611,
+   "lng": 28.068889,
+   "aliases": [
+    "Kyalami"
+   ],
+   "attributes": {
+    "town": "Midrand",
+    "length_km": 4.261,
+    "f1_first_year": 1967,
+    "f1_last_year": 1993
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q113112116",
+   "name": "Las Vegas Street Circuit",
+   "lat": 36.110028,
+   "lng": -115.161806,
+   "aliases": [
+    "Las Vegas"
+   ],
+   "attributes": {
+    "town": "Las Vegas",
+    "length_km": 6.201,
+    "f1_first_year": 2023,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q173889",
+   "name": "Long Beach",
+   "lat": 33.766389,
+   "lng": -118.192778,
+   "aliases": [],
+   "attributes": {
+    "town": "Long Beach",
+    "length_km": 3.275,
+    "f1_first_year": 1976,
+    "f1_last_year": 1983
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q547535",
+   "name": "Lusail International Circuit",
+   "lat": 25.49,
+   "lng": 51.454167,
+   "aliases": [
+    "Lusail"
+   ],
+   "attributes": {
+    "town": "Lusail",
+    "length_km": 5.419,
+    "f1_first_year": 2021,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "QA"
+   ]
+  },
+  {
+   "qid": "Q126193406",
+   "name": "Circuito de Madring",
+   "lat": 40.465278,
+   "lng": -3.615278,
+   "aliases": [
+    "Madring"
+   ],
+   "attributes": {
+    "town": "Madrid",
+    "length_km": 5.416,
+    "f1_first_year": 2026,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q172876",
+   "name": "Circuit de Nevers Magny-Cours",
+   "lat": 46.863242,
+   "lng": 3.164228,
+   "aliases": [
+    "Magny-Cours"
+   ],
+   "attributes": {
+    "town": "Nevers",
+    "length_km": 4.411,
+    "f1_first_year": 1991,
+    "f1_last_year": 2008
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q171390",
+   "name": "Marina Bay Street Circuit",
+   "lat": 1.291531,
+   "lng": 103.86385,
+   "aliases": [
+    "Marina Bay"
+   ],
+   "attributes": {
+    "town": "Singapore",
+    "length_km": 4.927,
+    "f1_first_year": 2008,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "SG"
+   ]
+  },
+  {
+   "qid": "Q171288",
+   "name": "Albert Park Circuit",
+   "lat": -37.849722,
+   "lng": 144.968333,
+   "aliases": [
+    "Albert Park"
+   ],
+   "attributes": {
+    "town": "Melbourne",
+    "length_km": 5.278,
+    "f1_first_year": 1996,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q173099",
+   "name": "Autódromo Hermanos Rodríguez",
+   "lat": 19.404197,
+   "lng": -99.088747,
+   "aliases": [
+    "Hermanos Rodríguez",
+    "Autódromo Magdalena Mixhuca"
+   ],
+   "attributes": {
+    "town": "Mexico City",
+    "length_km": 4.304,
+    "f1_first_year": 1963,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q106544792",
+   "name": "Miami International Autodrome",
+   "lat": 25.958056,
+   "lng": -80.238889,
+   "aliases": [
+    "Miami"
+   ],
+   "attributes": {
+    "town": "Miami Gardens",
+    "length_km": 5.412,
+    "f1_first_year": 2022,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q171400",
+   "name": "Circuit de Monaco",
+   "lat": 43.734722,
+   "lng": 7.420556,
+   "aliases": [
+    "Monaco"
+   ],
+   "attributes": {
+    "town": "Monte Carlo",
+    "length_km": 3.337,
+    "f1_first_year": 1950,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "MC"
+   ]
+  },
+  {
+   "qid": "Q174062",
+   "name": "Circuito de Monsanto",
+   "lat": 38.719722,
+   "lng": -9.203056,
+   "aliases": [
+    "Monsanto"
+   ],
+   "attributes": {
+    "town": "Lisbon",
+    "length_km": 5.44,
+    "f1_first_year": 1959,
+    "f1_last_year": 1959
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q172873",
+   "name": "Circuit Mont-Tremblant",
+   "lat": 46.187707,
+   "lng": -74.609936,
+   "aliases": [
+    "Mont-Tremblant"
+   ],
+   "attributes": {
+    "town": "Mont-Tremblant",
+    "length_km": 4.265,
+    "f1_first_year": 1968,
+    "f1_last_year": 1970
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q172892",
+   "name": "Circuito de Montjuïc",
+   "lat": 41.366389,
+   "lng": 2.151667,
+   "aliases": [
+    "Montjuïc"
+   ],
+   "attributes": {
+    "town": "Barcelona",
+    "length_km": 3.791,
+    "f1_first_year": 1969,
+    "f1_last_year": 1975
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q172860",
+   "name": "Circuit Gilles Villeneuve",
+   "lat": 45.500578,
+   "lng": -73.522461,
+   "aliases": [
+    "Gilles Villeneuve",
+    "Île Notre-Dame Circuit"
+   ],
+   "attributes": {
+    "town": "Montreal",
+    "length_km": 4.361,
+    "f1_first_year": 1978,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q171417",
+   "name": "Autodromo Nazionale Monza",
+   "lat": 45.620556,
+   "lng": 9.289444,
+   "aliases": [
+    "Monza"
+   ],
+   "attributes": {
+    "town": "Monza",
+    "length_km": 5.793,
+    "f1_first_year": 1950,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q171570",
+   "name": "Canadian Tire Motorsport Park",
+   "lat": 44.05,
+   "lng": -78.677778,
+   "aliases": [
+    "Mosport",
+    "Mosport Park",
+    "Mosport International Raceway"
+   ],
+   "attributes": {
+    "town": "Bowmanville",
+    "length_km": 3.957,
+    "f1_first_year": 1967,
+    "f1_last_year": 1977
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q782455",
+   "name": "Autodromo Internazionale del Mugello",
+   "lat": 43.9975,
+   "lng": 11.371944,
+   "aliases": [
+    "Mugello"
+   ],
+   "attributes": {
+    "town": "Scarperia e San Piero",
+    "length_km": 5.245,
+    "f1_first_year": 2020,
+    "f1_last_year": 2020
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q172878",
+   "name": "Nivelles-Baulers",
+   "lat": 50.621111,
+   "lng": 4.326944,
+   "aliases": [],
+   "attributes": {
+    "town": "Nivelles",
+    "length_km": 3.724,
+    "f1_first_year": 1972,
+    "f1_last_year": 1974
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q152207",
+   "name": "Nürburgring",
+   "lat": 50.335556,
+   "lng": 6.9475,
+   "aliases": [],
+   "attributes": {
+    "town": "Nürburg",
+    "length_km": 5.148,
+    "f1_first_year": 1951,
+    "f1_last_year": 2020
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q171424",
+   "name": "Circuit Paul Ricard",
+   "lat": 43.250556,
+   "lng": 5.791667,
+   "aliases": [
+    "Paul Ricard"
+   ],
+   "attributes": {
+    "town": "Le Castellet",
+    "length_km": 5.842,
+    "f1_first_year": 1971,
+    "f1_last_year": 2022
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q172898",
+   "name": "Pedralbes Circuit",
+   "lat": 41.390278,
+   "lng": 2.116667,
+   "aliases": [
+    "Pedralbes"
+   ],
+   "attributes": {
+    "town": "Barcelona",
+    "length_km": 6.316,
+    "f1_first_year": 1951,
+    "f1_last_year": 1954
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q172882",
+   "name": "Pescara Circuit",
+   "lat": 42.475,
+   "lng": 14.150833,
+   "aliases": [
+    "Pescara"
+   ],
+   "attributes": {
+    "town": "Pescara",
+    "length_km": 25.579,
+    "f1_first_year": 1957,
+    "f1_last_year": 1957
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q173368",
+   "name": "Phoenix Street Circuit",
+   "lat": 33.447917,
+   "lng": -112.074583,
+   "aliases": [
+    "Phoenix"
+   ],
+   "attributes": {
+    "town": "Phoenix",
+    "length_km": 3.721,
+    "f1_first_year": 1989,
+    "f1_last_year": 1991
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q789427",
+   "name": "Algarve International Circuit",
+   "lat": 37.221944,
+   "lng": -8.629444,
+   "aliases": [
+    "Portimão"
+   ],
+   "attributes": {
+    "town": "Portimão",
+    "length_km": 4.653,
+    "f1_first_year": 2020,
+    "f1_last_year": 2021
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q172874",
+   "name": "Circuito da Boavista",
+   "lat": 41.170472,
+   "lng": -8.67325,
+   "aliases": [
+    "Boavista"
+   ],
+   "attributes": {
+    "town": "Porto",
+    "length_km": 7.406,
+    "f1_first_year": 1958,
+    "f1_last_year": 1960
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q171574",
+   "name": "Reims-Gueux",
+   "lat": 49.254075,
+   "lng": 3.930561,
+   "aliases": [],
+   "attributes": {
+    "town": "Reims",
+    "length_km": 8.302,
+    "f1_first_year": 1950,
+    "f1_last_year": 1966
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q172871",
+   "name": "Riverside International Raceway",
+   "lat": 33.937,
+   "lng": -117.272556,
+   "aliases": [
+    "Riverside"
+   ],
+   "attributes": {
+    "town": "Riverside",
+    "length_km": 5.271,
+    "f1_first_year": 1960,
+    "f1_last_year": 1960
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q173138",
+   "name": "Rouen-Les-Essarts",
+   "lat": 49.330639,
+   "lng": 1.004583,
+   "aliases": [],
+   "attributes": {
+    "town": "Rouen",
+    "length_km": 6.542,
+    "f1_first_year": 1952,
+    "f1_last_year": 1968
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q172883",
+   "name": "Sebring International Raceway",
+   "lat": 27.454741,
+   "lng": -81.348267,
+   "aliases": [
+    "Sebring"
+   ],
+   "attributes": {
+    "town": "Sebring",
+    "length_km": 8.36,
+    "f1_first_year": 1959,
+    "f1_last_year": 1959
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q172738",
+   "name": "Sepang International Circuit",
+   "lat": 2.760556,
+   "lng": 101.7375,
+   "aliases": [
+    "Sepang"
+   ],
+   "attributes": {
+    "town": "Sepang",
+    "length_km": 5.543,
+    "f1_first_year": 1999,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "MY"
+   ]
+  },
+  {
+   "qid": "Q171358",
+   "name": "Shanghai International Circuit",
+   "lat": 31.338889,
+   "lng": 121.219722,
+   "aliases": [
+    "Shanghai"
+   ],
+   "attributes": {
+    "town": "Shanghai",
+    "length_km": 5.451,
+    "f1_first_year": 2004,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": "Q171402",
+   "name": "Silverstone Circuit",
+   "lat": 52.078611,
+   "lng": -1.016944,
+   "aliases": [
+    "Silverstone"
+   ],
+   "attributes": {
+    "town": "Silverstone",
+    "length_km": 5.891,
+    "f1_first_year": 1950,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q174004",
+   "name": "Sirius Autodrom",
+   "lat": 43.410278,
+   "lng": 39.968271,
+   "aliases": [
+    "Sirius",
+    "Sochi International Street Circuit",
+    "Sochi Olympic Park Circuit",
+    "Sochi Autodrom"
+   ],
+   "attributes": {
+    "town": "Sirius",
+    "length_km": 5.848,
+    "f1_first_year": 2014,
+    "f1_last_year": 2021
+   },
+   "countries": [
+    "RU"
+   ]
+  },
+  {
+   "qid": "Q172851",
+   "name": "Circuit de Spa-Francorchamps",
+   "lat": 50.437222,
+   "lng": 5.971389,
+   "aliases": [
+    "Spa-Francorchamps"
+   ],
+   "attributes": {
+    "town": "Spa",
+    "length_km": 7.004,
+    "f1_first_year": 1950,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q171566",
+   "name": "Red Bull Ring",
+   "lat": 47.219722,
+   "lng": 14.764722,
+   "aliases": [
+    "Österreichring",
+    "A1-Ring"
+   ],
+   "attributes": {
+    "town": "Spielberg",
+    "length_km": 4.326,
+    "f1_first_year": 1970,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q174170",
+   "name": "Suzuka Circuit",
+   "lat": 34.843056,
+   "lng": 136.540556,
+   "aliases": [
+    "Suzuka"
+   ],
+   "attributes": {
+    "town": "Suzuka",
+    "length_km": 5.807,
+    "f1_first_year": 1987,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q171406",
+   "name": "Valencia Street Circuit",
+   "lat": 39.458778,
+   "lng": -0.325556,
+   "aliases": [
+    "Valencia"
+   ],
+   "attributes": {
+    "town": "Valencia",
+    "length_km": 5.419,
+    "f1_first_year": 2008,
+    "f1_last_year": 2012
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q171449",
+   "name": "Watkins Glen International",
+   "lat": 42.336944,
+   "lng": -76.927222,
+   "aliases": [
+    "Watkins Glen"
+   ],
+   "attributes": {
+    "town": "Watkins Glen",
+    "length_km": 5.435,
+    "f1_first_year": 1961,
+    "f1_last_year": 1980
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q172869",
+   "name": "Yas Marina Circuit",
+   "lat": 24.467222,
+   "lng": 54.603056,
+   "aliases": [
+    "Yas Marina"
+   ],
+   "attributes": {
+    "town": "Abu Dhabi",
+    "length_km": 5.281,
+    "f1_first_year": 2009,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "AE"
+   ]
+  },
+  {
+   "qid": "Q171385",
+   "name": "Korea International Circuit",
+   "lat": 34.733333,
+   "lng": 126.416667,
+   "aliases": [
+    "Korea"
+   ],
+   "attributes": {
+    "town": "Yeongam",
+    "length_km": 5.615,
+    "f1_first_year": 2010,
+    "f1_last_year": 2013
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q173083",
+   "name": "Circuit Zandvoort",
+   "lat": 52.388819,
+   "lng": 4.540922,
+   "aliases": [
+    "Zandvoort",
+    "Circuit Park Zandvoort"
+   ],
+   "attributes": {
+    "town": "Zandvoort",
+    "length_km": 4.259,
+    "f1_first_year": 1952,
+    "f1_last_year": 2026
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "circuit/zeltweg",
+   "name": "Zeltweg",
+   "lat": 47.202222,
+   "lng": 14.742222,
+   "aliases": [],
+   "attributes": {
+    "town": "Zeltweg",
+    "length_km": 3.186,
+    "f1_first_year": 1964,
+    "f1_last_year": 1964,
+    "nearby_wikidata": "Q172864"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q172868",
+   "name": "Circuit Zolder",
+   "lat": 50.988889,
+   "lng": 5.255556,
+   "aliases": [
+    "Zolder"
+   ],
+   "attributes": {
+    "town": "Heusden-Zolder",
+    "length_km": 4.262,
+    "f1_first_year": 1973,
+    "f1_last_year": 1984
+   },
+   "countries": [
+    "BE"
+   ]
+  }
+ ],
+ "review": [
+  "Fair Park [dallas]: no Wikidata id",
+  "Zeltweg [zeltweg]: no Wikidata id"
+ ]
+}

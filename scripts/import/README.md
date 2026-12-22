@@ -1,0 +1,56 @@
+# Catalogue imports
+
+Builds lists from open data and loads them into Supabase.
+
+| Name | What is on the list | Source |
+| --- | --- | --- |
+| `capitals` | Current capital of every country in the database | Wikidata, CC0 |
+| `national-parks` | Everything Wikidata calls a national park that still exists | Wikidata, CC0 |
+| `stadiums` | Grounds of the clubs in the men's top leagues listed in `catalogues/stadiums.mts` | Wikidata, CC0 |
+| `race-tracks` | Tracks where cars or motorcycles race, in any series, including closed ones and every Formula 1 circuit | Wikidata, CC0, and [F1DB](https://github.com/f1db/f1db), CC BY 4.0 |
+| `f1-circuits` | Those that have held a Formula 1 championship race | F1DB, CC BY 4.0 |
+| `climbs`, `festivals`, `wonders`, `restaurants`, `modern-season`, `endurance-races`, `michelin-three-star`, `rail-journeys`, `london-museums`, `musicals` | Hand-picked lists | [Review sheet](https://claude.ai/artifact/V6XfrfKAuDsjaushdCvCBG), copied into `curated/` |
+
+To update a hand-picked list, edit the sheet, download that tab as CSV and replace the file in `curated/`. Only rows marked "Keep" are loaded.
+
+F1DB may be used commercially if it is credited. The load stores the credit in `catalogues`, and the app has to show it with both race track lists. Do not switch to Jolpica or Ergast: they only allow non-commercial use.
+
+## Running an import
+
+```bash
+npm run import -- build capitals          # download, writes built/capitals.json
+npm run import -- load capitals           # dry run against DATABASE_URL, rolled back
+npm run import -- load capitals --apply   # keep the result
+npm run import -- load all                # every list, in the right order, all or nothing
+```
+
+Read the `review` part of the built file before loading. It names what was left out and what looks doubtful. Behind a proxy, set `NODE_USE_ENV_PROXY=1` for the build.
+
+`DATABASE_URL` needs a role that owns the tables, such as `postgres`. Never commit it.
+
+The built files are committed, so what is loaded is what was reviewed. The "Load catalogues" workflow loads them into the live database:
+
+- on a pull request that changes the importer or a built file: a dry run, rolled back, with the report in its log;
+- when such a change lands on `main`, or when started by hand on `main` with "apply": the real load.
+
+It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" address, because GitHub cannot reach the direct one. After loading, run `supabase/seed/list_themes.sql` if a list was added there.
+
+## What a load does
+
+- Runs in one transaction, ending with the closure, the list places and one progress recompute per affected person.
+- Matches on `(source, natural_key)`: the Wikidata id, or the import key of a hand-picked entry or of a circuit that is not on Wikidata. A country or World Heritage site with the same id in `attributes.wikidata` is reused, not copied, and keeps its own name and geography. If several carry the id, the country wins, then the whole site, then its first part.
+- Never matches on names. Similar names close together are printed as `possibleDuplicates` for a person to check.
+- Never creates catalogues, entity types or themes. They must exist first, with the keys that the scripts name.
+- Leaves out anything whose country is not in the database, and prints it as `skipped`. Race tracks and the hand-picked lists keep such things without a country, printed as `withoutCountry`.
+- Reuses the World Heritage site for a wonder marked "Same place", and stops if that site is missing.
+- Keeps entities that have gone from the source on the list and prints them as `stale`. `--remove-stale` takes them off the list. The entities and their logs always stay.
+
+One year's race is not an entity. A log is about the track, and the series, date and stand are fields of the log. A recurring event on a hand-picked list, such as 24 Hours of Le Mans, is an entity, and a log of it also counts for its track. Load `race-tracks` before `endurance-races` and `modern-season`.
+
+A restaurant on both 50 Best and Michelin is one entity, described as in `restaurants.csv`. The Tower of London and the Semmering Railway reuse their World Heritage site.
+
+Parks inside a World Heritage site get no edge to it. Those pairs are in the review notes until there is an edge kind for them.
+
+## Tests
+
+`npm test` runs without a database. To run the loader tests too, set `TEST_DATABASE_URL` to a local Postgres with PostGIS. They create and drop a database called `import_test`.

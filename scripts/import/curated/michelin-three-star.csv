@@ -1,0 +1,163 @@
+Decision,Restaurant,City,Country,Also on 50 Best,Stars since,Latitude,Longitude,Point from,Country code,Wikidata ID,Import key
+Keep,Restaurant Amador,Vienna,Austria,,2019,48.2083,16.3725,Town only,AT,,restaurant/at/restaurant-amador
+Keep,Steirereck im Stadtpark,Vienna,Austria,"Yes, no. 30",2025,48.20446,16.38138,Wikidata (the building),AT,Q61883168,restaurant/steirereck-vienna
+Keep,Boury,Roeselare,Belgium,,2022,50.9374,3.1403,Wikidata,BE,Q88965346,restaurant/be/boury
+Keep,Zilte,Antwerp,Belgium,,2021,51.229,4.40463,Wikidata,BE,Q2192183,restaurant/be/zilte
+Keep,Evvai,São Paulo,Brazil,,2026,-23.5671,-46.679,Wikidata,BR,Q89935314,restaurant/br/evvai
+Keep,Tuju,São Paulo,Brazil,"Yes, no. 16",2026,-23.576,-46.685,Placed by hand,BR,Q89926434,Q89926434
+Keep,8½ Otto e Mezzo Bombana,Hong Kong,Hong Kong,,2012,22.2815,114.159,Wikidata,HK,Q4645519,restaurant/hk/812-otto-e-mezzo-bombana
+Keep,Amber,Hong Kong,Hong Kong,,2025,22.2812,114.158,Wikidata,HK,Q4741216,restaurant/hk/amber
+Keep,Caprice,Hong Kong,Hong Kong,,2019,22.2863,114.157,Wikidata,HK,Q5036241,restaurant/hk/caprice
+Keep,Chao Shang Chao,Beijing,China,,2024,39.904,116.4075,Town only,CN,,restaurant/cn/chao-shang-chao
+Keep,Forum Restaurant,Hong Kong,Hong Kong,,2020,22.2813,114.182,Wikidata,HK,Q5473081,restaurant/hk/forum-restaurant
+Keep,Jade Dragon,Macau,Macau,,2019,22.1496,113.565,Wikidata,MO,Q84950614,restaurant/mo/jade-dragon
+Keep,Robuchon au Dôme,Macau,Macau,,2009,22.191,113.5433,Wikidata,MO,Q84952686,restaurant/mo/robuchon-au-dome
+Keep,Sushi Shikon,Hong Kong,Hong Kong,,2014,22.2783,114.1586,Town only,HK,,restaurant/hk/sushi-shikon
+Keep,T'ang Court,Hong Kong,Hong Kong,,2016,22.2783,114.1586,Town only,HK,,restaurant/hk/t-ang-court
+Keep,Ta Vie,Hong Kong,Hong Kong,,2023,22.2783,114.1586,Town only,HK,,restaurant/hk/ta-vie
+Keep,Tai'an Table (泰安門),Shanghai,China,,2022,31.2325,121.4692,Town only,CN,,restaurant/cn/tai-an-table
+Keep,Xin Rong Ji,Beijing,China,,2020,39.904,116.4075,Town only,CN,,restaurant/cn/xin-rong-ji-beijing
+Keep,Xin Rong Ji,Chengdu,China,,2027,30.66,104.0633,Town only,CN,,restaurant/cn/xin-rong-ji-chengdu
+Keep,Geranium,Copenhagen,Denmark,,2016,55.70353,12.5724,Wikidata,DK,Q15573853,restaurant/dk/geranium
+Keep,Jordnær,Gentofte,Denmark,"Yes, no. 40",2024,55.749,12.549,Placed by hand,DK,,restaurant/jordnr-copenhagen
+Keep,Kadeau Copenhagen,Copenhagen,Denmark,"Yes, no. 8",2026,55.6723,12.58892,Wikidata,DK,Q23010103,Q23010103
+Keep,Alléno Paris au Pavillon Ledoyen,Paris 8e,France,,2002,48.86608,2.31642,Wikidata,FR,Q3427911,restaurant/fr/alleno-paris-au-pavillon-ledoyen
+Keep,AM par Alexandre Mazzia,Marseille,France,,2021,43.2967,5.3764,Town only,FR,,restaurant/fr/am-par-alexandre-mazzia
+Keep,Arpège,Paris 7e,France,,1996,48.8557,2.317,Wikidata,FR,Q6455598,restaurant/fr/arpege
+Keep,Auberge du Vieux Puits,Fontjoncouse,France,,2010,43.04861,2.78667,Wikidata,FR,Q98183020,restaurant/fr/auberge-du-vieux-puits
+Keep,Christopher Coutanceau,La Rochelle,France,,2025,46.1594,-1.1514,Town only,FR,,restaurant/fr/christopher-coutanceau
+Keep,Épicure,Paris 8e,France,,2009,48.87194,2.315,Wikidata,FR,,restaurant/fr/epicure
+Keep,Flocons de Sel,Megève,France,,2012,45.8303,6.597,Wikidata,FR,Q84724804,restaurant/fr/flocons-de-sel
+Keep,Kei,Paris 1e,France,,2020,48.8644,2.3421,Wikidata,FR,Q84768921,restaurant/fr/kei
+Keep,L'Assiette Champenoise,Tinqueux,France,,2014,49.2478,4.0031,Wikidata,FR,Q84726491,restaurant/fr/l-assiette-champenoise
+Keep,L'Oustau de Baumanière,Les Baux-de-Provence,France,,2020,43.747,4.7956,Wikidata,FR,Q83890108,restaurant/fr/l-oustau-de-baumaniere
+Keep,La Marine,L'Herbaudière,France,,2023,47.0014,-2.2433,Town only,FR,,restaurant/fr/la-marine
+Keep,La Table du Castellet,Le Castellet,France,,2024,43.2028,5.7767,Town only,FR,,restaurant/fr/la-table-du-castellet
+Keep,La Vague d'Or - Cheval Blanc St-Tropez,Saint-Tropez,France,,2013,43.26659,6.62723,Wikidata,FR,,restaurant/fr/la-vague-d-or-cheval-blanc-st-tropez
+Keep,La Villa Madie,Cassis,France,,2022,43.21109,5.54495,Wikidata,FR,Q111336957,restaurant/fr/la-villa-madie
+Keep,Le 1947 à Cheval Blanc,Courchevel 1850,France,,2017,45.415,6.6339,Town only,FR,,restaurant/fr/le-1947-a-cheval-blanc
+Keep,Le Cinq,Paris 8e,France,,2016,48.86892,2.30059,Wikidata,FR,Q14955143,restaurant/fr/le-cinq
+Keep,Le Clos des Sens,Annecy,France,,2019,45.9176,6.1445,Wikidata,FR,Q84766821,restaurant/fr/le-clos-des-sens
+Keep,Le Coquillage,Saint-Méloir-des-Ondes,France,"Yes, no. 34",2025,48.6431,-1.8711,Wikidata,FR,Q85343488,Q85343488
+Keep,Le Gabriel - La Réserve Paris,Paris 8e,France,,2024,48.8567,2.3522,Town only,FR,,restaurant/fr/le-gabriel-la-reserve-paris
+Keep,Le Louis XV - Alain Ducasse à l'Hôtel de Paris,Monte Carlo,Monaco,"Yes, no. 47",2003,43.73911,7.42734,Wikidata,MC,Q6507158,Q6507158
+Keep,Le Petit Nice,Marseille,France,,2008,43.2801,5.3518,Wikidata,FR,Q3225491,restaurant/fr/le-petit-nice
+Keep,Le Pré Catelan,Paris 16e,France,,2007,48.86398,2.25061,Wikidata,FR,Q3226046,restaurant/fr/le-pre-catelan
+Keep,Les Morainières,Jongieux,France,,2026,45.7389,5.7983,Town only,FR,,restaurant/fr/les-morainieres
+Keep,Les Prés d'Eugénie - Michel Guérard,Eugénie-les-Bains,France,,1977,43.6958,-0.3783,Town only,FR,,restaurant/fr/les-pres-d-eugenie-michel-guerard
+Keep,Maison Lameloise,Chagny,France,,2007,46.9078,4.753,Wikidata,FR,Q84723034,restaurant/fr/maison-lameloise
+Keep,Mirazur,Menton,France,,2019,43.7859,7.528,Wikidata,FR,Q6872943,restaurant/fr/mirazur
+Keep,Pic,Valence,France,,2007,44.9175,4.88556,Wikidata,FR,Q6737046,restaurant/fr/pic
+Keep,Pierre Gagnaire,Paris 8e,France,,1998,48.8733,2.3005,Wikidata,FR,Q84612318,restaurant/fr/pierre-gagnaire
+Keep,Plénitude - Cheval Blanc Paris,Paris 1e,France,"Yes, no. 10",2022,48.8588,2.342,Placed by hand,FR,Q111336869,restaurant/plenitude-paris
+Keep,Restaurant Marcon,Saint-Bonnet-le-Froid,France,,2005,45.1425,4.4353,Town only,FR,,restaurant/fr/restaurant-marcon
+Keep,Troisgros - Le Bois sans Feuilles,Ouches,France,,1968,46.01032,3.99178,Wikidata,FR,Q22329674,restaurant/fr/troisgros-le-bois-sans-feuilles
+Keep,ES:SENZ,Grassau,Germany,,2024,47.7789,12.45,Town only,DE,,restaurant/de/es-senz
+Keep,Jan,Munich,Germany,"Yes, no. 19",2023,48.143,11.566,Placed by hand,DE,,restaurant/jan-munich
+Keep,L. A. Jordan,Deidesheim,Germany,,2026,49.4075,8.1864,Town only,DE,,restaurant/de/l-a-jordan
+Keep,Restaurant Bareiss,Baiersbronn,Germany,,2008,48.5058,8.3711,Town only,DE,,restaurant/de/restaurant-bareiss
+Keep,Restaurant Haerlin,Hamburg,Germany,,2025,53.55,10,Town only,DE,,restaurant/de/restaurant-haerlin
+Keep,Rutz,Berlin,Germany,,2020,52.5167,13.3833,Town only,DE,,restaurant/de/rutz
+Keep,schanz. restaurant.,Piesport,Germany,,2022,49.8831,6.9167,Town only,DE,,restaurant/de/schanz-restaurant
+Keep,Schwarzwaldstube,Baiersbronn,Germany,,2021,48.537,8.3581,Wikidata,DE,Q84359975,restaurant/de/schwarzwaldstube
+Keep,The Table Kevin Fehling,Hamburg,Germany,,2016,53.55,10,Town only,DE,,restaurant/de/the-table-kevin-fehling
+Keep,Tohru in der Schreiberei,Munich,Germany,,2025,48.1375,11.575,Town only,DE,,restaurant/de/tohru-in-der-schreiberei
+Keep,Victor's Fine Dining by Christian Bau,Perl,Germany,,2006,49.4736,6.385,Town only,DE,,restaurant/de/victor-s-fine-dining-by-christian-bau
+Keep,Waldhotel Sonnora,Dreis,Germany,,2000,49.9378,6.8112,Wikidata,DE,Q84362576,restaurant/de/waldhotel-sonnora
+Keep,Atelier Moessmer Norbert Niederkofler,Brunico,Italy,"Yes, no. 38",2024,46.7945,11.93,Placed by hand,IT,,restaurant/atelier-moessmer-norbert-niederkofler-brunico
+Keep,Casa Perbellini 12 Apostoli,Verona,Italy,,2025,45.4386,10.9928,Town only,IT,,restaurant/it/casa-perbellini-12-apostoli
+Keep,Da Vittorio,Brusaporto,Italy,,2010,45.6772,9.7703,Wikidata,IT,Q84266672,restaurant/it/da-vittorio
+Keep,Dal Pescatore,Canneto sull'Oglio,Italy,,1996,45.1709,10.3573,Wikidata,IT,Q5210133,restaurant/it/dal-pescatore
+Keep,Enoteca Pinchiorri,Florence,Italy,,2004,43.77,11.26222,Wikidata,IT,Q1405579,restaurant/it/enoteca-pinchiorri
+Keep,Enrico Bartolini al Mudec,Milan,Italy,,2020,45.4517,9.1614,Wikidata,IT,Q84265769,restaurant/it/enrico-bartolini-al-mudec
+Keep,La Pergola,Rome,Italy,,2006,41.9189,12.4467,Wikidata,IT,Q84267499,restaurant/it/la-pergola
+Keep,La Rei Natura by Michelangelo Mammoliti,Piedmont,Italy,,2026,44.62,7.94,Region only,IT,,restaurant/it/la-rei-natura-by-michelangelo-mammoliti
+Keep,Le Calandre,Rubano,Italy,"Yes, no. 43",2003,45.4217,11.80957,Wikidata,IT,Q6506629,Q6506629
+Keep,Osteria Francescana,Modena,Italy,,2012,44.64382,10.92226,Wikidata,IT,Q2419971,restaurant/it/osteria-francescana
+Keep,Piazza Duomo,Alba,Italy,"Yes, no. 20",2013,44.7005,8.0359,Wikidata,IT,Q84264548,Q84264548
+Keep,Reale,Castel di Sangro,Italy,"Yes, no. 27",2014,41.7802,14.0949,Wikidata,IT,Q84176931,Q84176931
+Keep,Villa Crespi,Orta San Giulio,Italy,,2023,45.79641,8.41607,Wikidata,IT,Q1457875,restaurant/it/villa-crespi
+Keep,Azabu Kadowaki,Tokyo,Japan,,2020,35.6894,139.6917,Town only,JP,,restaurant/jp/azabu-kadowaki
+Keep,Gion Sasaki,Kyoto,Japan,,2020,35.0116,135.7681,Town only,JP,,restaurant/jp/gion-sasaki
+Keep,Hajime,Osaka,Japan,,2018,34.68864,135.49603,Wikidata,JP,Q5639956,restaurant/jp/hajime
+Keep,Harutaka,Tokyo,Japan,,2024,35.6894,139.6917,Town only,JP,,restaurant/jp/harutaka
+Keep,Hyotei,Kyoto,Japan,,2010,35.0116,135.7681,Town only,JP,,restaurant/jp/hyotei
+Keep,Isshisoden Nakamura,Kyoto,Japan,,2011,35.0103,135.7652,Wikidata,JP,Q85231174,restaurant/jp/isshisoden-nakamura
+Keep,Joël Robuchon,Tokyo,Japan,,2008,35.6419,139.7145,Wikidata,JP,Q85014399,restaurant/jp/joel-robuchon
+Keep,Kagurazaka Ishikawa,Tokyo,Japan,,2009,35.6894,139.6917,Town only,JP,,restaurant/jp/kagurazaka-ishikawa
+Keep,Kanda,Tokyo,Japan,,2008,35.65704,139.72872,Wikidata,JP,Q19904101,restaurant/jp/kanda
+Keep,Kashiwaya Osaka Senriyama,Osaka,Japan,,2011,34.6938,135.5021,Town only,JP,,restaurant/jp/kashiwaya-osaka-senriyama
+Keep,Kikunoi Honten,Kyoto,Japan,,2010,35.0116,135.7681,Town only,JP,,restaurant/jp/kikunoi-honten
+Keep,L'Effervescence,Tokyo,Japan,,2021,35.6894,139.6917,Town only,JP,,restaurant/jp/l-effervescence
+Keep,L'Osier,Tokyo,Japan,,2019,35.6697,139.7612,Wikidata,JP,Q6455842,restaurant/jp/l-osier
+Keep,Miyamaso,Kyoto,Japan,,2026,35.0116,135.7681,Town only,JP,,restaurant/jp/miyamaso
+Keep,Mizai,Kyoto,Japan,,2014,35.003,135.7824,Wikidata,JP,Q85234429,restaurant/jp/mizai
+Keep,Myojaku,Tokyo,Japan,,2026,35.6894,139.6917,Town only,JP,,restaurant/jp/myojaku
+Keep,Ryugin,Tokyo,Japan,,2012,35.66275,139.72828,Wikidata,JP,Q7034331,restaurant/jp/ryugin
+Keep,Quintessence,Tokyo,Japan,,2008,35.6241,139.73302,Wikidata,JP,Q20982995,restaurant/jp/quintessence
+Keep,Sazenka,Tokyo,Japan,,2021,35.6894,139.6917,Town only,JP,Q111946930,restaurant/jp/sazenka
+Keep,Taian,Osaka,Japan,,2011,34.6734,135.5072,Wikidata,JP,Q85237380,restaurant/jp/taian
+Keep,De Librije,Zwolle,Netherlands,,2004,52.51417,6.095,Wikidata,NL,Q2173549,restaurant/nl/de-librije
+Keep,Maaemo,Oslo,Norway,,2016,59.91051,10.76032,Wikidata,NO,Q6721016,restaurant/no/maaemo
+Keep,Re-Naa,Stavanger,Norway,,2024,58.97,5.7314,Town only,NO,,restaurant/no/re-naa
+Keep,Les Amis,Singapore,Singapore,,2019,1.3066,103.8313,Wikidata,SG,Q30605673,restaurant/sg/les-amis
+Keep,Odette,Singapore,Singapore,"Yes, no. 15",2019,1.2899,103.8515,Wikidata,SG,Q84955194,Q84955194
+Keep,Zén,Singapore,Singapore,,2021,1.3,103.8,Town only,SG,,restaurant/sg/zen
+Keep,Hiša Franko,Kobarid,Slovenia,,2023,46.24722,13.53778,Wikidata,SI,Q136085395,restaurant/si/hisa-franko
+Keep,Mingles,Seoul,South Korea,"Yes, no. 17",2025,37.5253,127.0441,Wikidata,KR,Q130244123,Q130244123
+Keep,Àbac,Barcelona,Spain,,2018,41.41079,2.13632,Wikidata,ES,Q16249980,restaurant/es/abac
+Keep,Akelarre,San Sebastián,Spain,,2007,43.30778,-2.04317,Wikidata,ES,Q4700586,restaurant/es/akelarre
+Keep,Aponiente,El Puerto de Santa María,Spain,,2018,36.6031,-6.2164,Wikidata,ES,Q84142859,restaurant/es/aponiente
+Keep,Arzak,San Sebastián,Spain,,1989,43.3211,-1.94917,Wikidata,ES,Q4802737,restaurant/es/arzak
+Keep,Atrio,Cáceres,Spain,,2023,39.4731,-6.3711,Town only,ES,,restaurant/es/atrio
+Keep,Azurmendi,Larrabetzu,Spain,,2013,43.25972,-2.81167,Wikidata,ES,Q20492050,restaurant/es/azurmendi
+Keep,Casa Marcial,Arriondas,Spain,,2025,43.388,-5.186,Town only,ES,,restaurant/es/casa-marcial
+Keep,Cocina Hermanos Torres,Barcelona,Spain,,2023,41.38649,2.14012,Wikidata,ES,Q123924779,restaurant/es/cocina-hermanos-torres
+Keep,Disfrutar,Barcelona,Spain,,2024,41.38777,2.15321,Wikidata,ES,Q113148243,restaurant/es/disfrutar
+Keep,DiverXO,Madrid,Spain,"Yes, no. 9",2014,40.4579,-3.6859,Wikidata,ES,Q84140290,Q84140290
+Keep,El Celler de Can Roca,Girona,Spain,,2010,41.99341,2.80826,Wikidata,ES,Q422192,restaurant/es/el-celler-de-can-roca
+Keep,El Cenador de Amós,Villaverde de Pontones,Spain,,2020,43.441,-3.685,Town only,ES,,restaurant/es/el-cenador-de-amos
+Keep,Lasarte,Barcelona,Spain,,2017,41.3937,2.1621,Wikidata,ES,Q14955166,restaurant/es/lasarte
+Keep,Martín Berasategui,Lasarte-Oria,Spain,,2002,43.26667,-2.01528,Wikidata,ES,Q12263146,restaurant/es/martin-berasategui
+Keep,Noor,Córdoba,Spain,,2024,37.89,-4.78,Town only,ES,,restaurant/es/noor
+Keep,Quique Dacosta,Dénia,Spain,,2013,38.8403,0.1086,Town only,ES,,restaurant/es/quique-dacosta
+Keep,Frantzén,Stockholm,Sweden,,2018,59.33389,18.05861,Wikidata,SE,Q5492658,restaurant/se/frantzen
+Keep,Cheval Blanc - Hotel Les Trois Rois,Basel,Switzerland,,2016,47.56044,7.58767,Wikidata,CH,,restaurant/ch/cheval-blanc-hotel-les-trois-rois
+Keep,Memories - Grand Resort Bad Ragaz,Bad Ragaz,Switzerland,,2022,47.00054,9.50383,Wikidata,CH,,restaurant/ch/memories-grand-resort-bad-ragaz
+Keep,Restaurant de l'Hôtel de Ville,Crissier,Switzerland,,1994,46.55409,6.57679,Wikidata,CH,Q42802541,restaurant/ch/restaurant-de-l-hotel-de-ville
+Keep,The Japanese Restaurant,Andermatt,Switzerland,,2027,46.6366,8.5946,Wikidata,CH,Q90726635,restaurant/ch/the-japanese-restaurant
+Keep,Schloss Schauenstein,Fürstenau,Switzerland,"Yes, no. 39",2011,46.72132,9.44609,Wikidata (the building),CH,,restaurant/schloss-schauenstein-furstenau
+Keep,JL Studio,Taichung,Taiwan,,2023,24.1439,120.6794,Town only,TW,Q131367356,restaurant/tw/jl-studio
+Keep,Le Palais,Taipei,Taiwan,,2018,25.0375,121.5625,Town only,TW,Q131354050,restaurant/tw/le-palais
+Keep,Taïrroir,Taipei,Taiwan,,2023,25.0375,121.5625,Town only,TW,Q131367353,restaurant/tw/tairroir
+Keep,Sorn,Bangkok,Thailand,"Yes, no. 12",2025,13.7231,100.5685,Wikidata,TH,Q95588600,Q95588600
+Keep,Sühring,Bangkok,Thailand,"Yes, no. 14",2026,13.7108,100.5455,Wikidata,TH,Q95588029,Q95588029
+Keep,FZN by Björn Frantzén,Dubai,United Arab Emirates,,2025,25.2697,55.3094,Town only,AE,,restaurant/ae/fzn-by-bjorn-frantzen
+Keep,Trèsind Studio,Dubai,United Arab Emirates,"Yes, no. 28",2025,25.114,55.139,Placed by hand,AE,Q130336365,Q130336365
+Keep,Alain Ducasse at the Dorchester,"Westminster, London",United Kingdom,,2010,51.4975,-0.1372,Town only,GB,,restaurant/gb/alain-ducasse-at-the-dorchester
+Keep,Core by Clare Smyth,"Kensington, London",United Kingdom,,2021,51.5127,-0.203,Wikidata,GB,Q90922139,restaurant/gb/core-by-clare-smyth
+Keep,Hélène Darroze at The Connaught,"Westminster, London",United Kingdom,,2021,51.4975,-0.1372,Town only,GB,,restaurant/gb/helene-darroze-at-the-connaught
+Keep,L'Enclume,Cartmel,United Kingdom,,2022,54.2017,-2.9539,Wikidata,GB,Q6455662,restaurant/gb/l-enclume
+Keep,Moor Hall,Aughton,United Kingdom,,2025,53.5416,-2.8896,Wikidata,GB,Q91027278,restaurant/gb/moor-hall
+Keep,Restaurant Gordon Ramsay,"Chelsea, London",United Kingdom,,2001,51.4855,-0.162,Wikidata,GB,Q7316085,restaurant/gb/restaurant-gordon-ramsay
+Keep,Sketch (The Lecture Room and Library),"Westminster, London",United Kingdom,,2020,51.5128,-0.14159,Wikidata,GB,Q14955160,restaurant/gb/sketch-the-lecture-room-and-library
+Keep,The Fat Duck,"Bray, Berkshire",United Kingdom,,2004,51.50793,-0.70176,Wikidata,GB,Q2300919,restaurant/gb/the-fat-duck
+Keep,The Ledbury,"Notting Hill, London",United Kingdom,,2024,51.5167,-0.2001,Wikidata,GB,Q7746592,restaurant/gb/the-ledbury
+Keep,The Waterside Inn,"Bray, Berkshire",United Kingdom,,1985,51.5092,-0.699,Wikidata,GB,Q7773745,restaurant/gb/the-waterside-inn
+Keep,Addison,San Diego,United States,,2022,32.94153,-117.19903,Wikidata,US,Q115803839,restaurant/us/addison
+Keep,Atelier Crenn,San Francisco,United States,,2019,37.7984,-122.436,Wikidata,US,Q60766970,restaurant/us/atelier-crenn
+Keep,Benu,San Francisco,United States,,2015,37.78541,-122.39911,Wikidata,US,Q28226396,restaurant/us/benu
+Keep,Le Bernardin,New York City,United States,,2006,40.7614,-73.9817,Wikidata,US,Q6506539,restaurant/us/le-bernardin
+Keep,Californios,San Francisco,United States,,2026,37.77141,-122.41296,Wikidata,US,Q111954207,restaurant/us/californios
+Keep,Blue Hill at Stone Barns,New York City,United States,,2026,41.10401,-73.82895,Wikidata,US,Q73928901,restaurant/us/blue-hill-at-stone-barns
+Keep,Eleven Madison Park,New York City,United States,,2012,40.7417,-73.9872,Wikidata,US,Q5359767,restaurant/us/eleven-madison-park
+Keep,Enclos,"Sonoma, California",United States,,2026,38.29155,-122.45585,Wikidata,US,Q135287593,restaurant/us/enclos
+Keep,Jungsik,New York City,United States,,2024,40.71883,-74.00908,Wikidata,US,Q121811461,restaurant/us/jungsik
+Keep,Per Se,New York City,United States,,2006,40.7687,-73.9829,Wikidata,US,Q1255039,restaurant/us/per-se
+Keep,Providence,Los Angeles,United States,,2025,34.08361,-118.33008,Wikidata,US,Q115801685,restaurant/us/providence
+Keep,Quince,San Francisco,United States,,2017,37.79757,-122.4034,Wikidata,US,Q28452815,restaurant/us/quince
+Keep,SingleThread,"Healdsburg, California",United States,,2019,38.6123,-122.8696,Wikidata,US,Q65052340,restaurant/us/singlethread
+Keep,Smyth,Chicago,United States,,2023,41.88528,-87.66058,Wikidata,US,Q55633370,restaurant/us/smyth
+Keep,Somni,"West Hollywood, California",United States,,2025,34.0825,-118.38889,Wikidata,US,Q121296590,restaurant/us/somni
+Keep,Sushi Sho,New York City,United States,,2025,40.7128,-74.0061,Town only,US,Q131824261,restaurant/us/sushi-sho
+Keep,The French Laundry,"Yountville, California",United States,,2007,38.40444,-122.36497,Wikidata,US,Q2364717,restaurant/us/the-french-laundry

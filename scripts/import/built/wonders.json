@@ -1,0 +1,227 @@
+{
+ "catalogueKey": "wonders",
+ "entityTypeKey": "wonder",
+ "builtAt": "2026-12-21T22:23:53.894Z",
+ "entities": [
+  {
+   "qid": "Q12501",
+   "whsRef": "438",
+   "name": "Great Wall of China",
+   "lat": 40.43139,
+   "lng": 116.56444,
+   "aliases": [],
+   "attributes": {
+    "group": "New7Wonders",
+    "today": "Still standing"
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": "Q5788",
+   "whsRef": "326",
+   "name": "Petra",
+   "lat": 30.32861,
+   "lng": 35.44194,
+   "aliases": [],
+   "attributes": {
+    "group": "New7Wonders",
+    "today": "Still standing"
+   },
+   "countries": [
+    "JO"
+   ]
+  },
+  {
+   "qid": "Q79961",
+   "name": "Christ the Redeemer",
+   "lat": -22.95192,
+   "lng": -43.21046,
+   "aliases": [],
+   "attributes": {
+    "group": "New7Wonders",
+    "today": "Still standing"
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q676203",
+   "whsRef": "274",
+   "name": "Machu Picchu",
+   "lat": -13.16333,
+   "lng": -72.54556,
+   "aliases": [],
+   "attributes": {
+    "group": "New7Wonders",
+    "today": "Still standing"
+   },
+   "countries": [
+    "PE"
+   ]
+  },
+  {
+   "qid": "Q5859",
+   "whsRef": "483",
+   "name": "Chichén Itzá",
+   "lat": 20.68306,
+   "lng": -88.56861,
+   "aliases": [],
+   "attributes": {
+    "group": "New7Wonders",
+    "today": "Still standing"
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q10285",
+   "name": "Colosseum",
+   "lat": 41.89028,
+   "lng": 12.49222,
+   "aliases": [],
+   "attributes": {
+    "group": "New7Wonders",
+    "today": "Still standing"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q9141",
+   "whsRef": "252",
+   "name": "Taj Mahal",
+   "lat": 27.175,
+   "lng": 78.04194,
+   "aliases": [],
+   "attributes": {
+    "group": "New7Wonders",
+    "today": "Still standing"
+   },
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": "Q37200",
+   "name": "Great Pyramid of Giza",
+   "lat": 29.97915,
+   "lng": 31.13422,
+   "aliases": [],
+   "attributes": {
+    "group": "Ancient seven",
+    "today": "Still standing"
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q41931",
+   "name": "Hanging Gardens of Babylon",
+   "lat": 32.5355,
+   "lng": 44.4275,
+   "aliases": [],
+   "attributes": {
+    "group": "Ancient seven",
+    "today": "Nothing to see; the location was never proven"
+   },
+   "countries": [
+    "IQ"
+   ]
+  },
+  {
+   "qid": "Q43018",
+   "name": "Temple of Artemis at Ephesus",
+   "lat": 37.94972,
+   "lng": 27.36389,
+   "aliases": [],
+   "attributes": {
+    "group": "Ancient seven",
+    "today": "Foundations and one rebuilt column"
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q46239",
+   "name": "Statue of Zeus at Olympia",
+   "lat": 37.63786,
+   "lng": 21.63,
+   "aliases": [],
+   "attributes": {
+    "group": "Ancient seven",
+    "today": "Statue lost; temple ruins can be visited"
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q45368",
+   "name": "Mausoleum at Halicarnassus",
+   "lat": 37.03794,
+   "lng": 27.4241,
+   "aliases": [],
+   "attributes": {
+    "group": "Ancient seven",
+    "today": "Ruins in Bodrum"
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q41553",
+   "name": "Colossus of Rhodes",
+   "lat": 36.45111,
+   "lng": 28.22778,
+   "aliases": [],
+   "attributes": {
+    "group": "Ancient seven",
+    "today": "Lost; exact spot unknown"
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q43244",
+   "name": "Lighthouse of Alexandria",
+   "lat": 31.21417,
+   "lng": 29.885,
+   "aliases": [],
+   "attributes": {
+    "group": "Ancient seven",
+    "today": "Lost; the Qaitbay fort stands on the site"
+   },
+   "countries": [
+    "EG"
+   ]
+  }
+ ],
+ "review": [
+  "Christ the Redeemer: World Heritage 1100, not linked: Inside the Rio de Janeiro site",
+  "Colosseum: World Heritage 91, not linked: Inside the Historic Centre of Rome site",
+  "Great Pyramid of Giza: World Heritage 86, not linked: Inside the Memphis site",
+  "Hanging Gardens of Babylon: World Heritage 1278, not linked: If they stood at Babylon",
+  "Temple of Artemis at Ephesus: World Heritage 1018, not linked: Inside the Ephesus site",
+  "Statue of Zeus at Olympia: World Heritage 517, not linked: Inside the Olympia site",
+  "Colossus of Rhodes: World Heritage 493, not linked: Near the medieval city; exact spot unknown"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 14,
+  "max": 14
+ }
+}

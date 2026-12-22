@@ -1,0 +1,908 @@
+{
+ "catalogueKey": "modern_season",
+ "entityTypeKey": "event",
+ "builtAt": "2026-12-22T14:18:02.602Z",
+ "entities": [
+  {
+   "qid": "Q11317814",
+   "importKey": "event/cheltenham-gold-cup",
+   "name": "Cheltenham Gold Cup",
+   "lat": 51.92028,
+   "lng": -2.05778,
+   "aliases": [],
+   "attributes": {
+    "venue": "Cheltenham Racecourse",
+    "town": "Cheltenham",
+    "usual_month": "March",
+    "event_type": "Horse racing"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q16642",
+   "importKey": "event/six-nations",
+   "name": "Six Nations",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "venue": "Several stadiums",
+    "town": "Six countries",
+    "usual_month": "February-March",
+    "event_type": "Rugby"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q887604",
+   "importKey": "event/the-boat-race",
+   "name": "The Boat Race",
+   "lat": 51.467,
+   "lng": -0.222,
+   "aliases": [],
+   "attributes": {
+    "venue": "River Thames, Putney to Mortlake",
+    "town": "London",
+    "usual_month": "April",
+    "event_type": "Rowing",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1542651",
+   "importKey": "event/grand-national",
+   "name": "Grand National",
+   "lat": 53.47694,
+   "lng": -2.94167,
+   "aliases": [],
+   "attributes": {
+    "venue": "Aintree Racecourse",
+    "town": "Liverpool",
+    "usual_month": "April",
+    "event_type": "Horse racing"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q578794",
+   "importKey": "event/london-marathon",
+   "name": "London Marathon",
+   "lat": 51.47278,
+   "lng": 0.00944,
+   "aliases": [],
+   "attributes": {
+    "venue": "London streets",
+    "town": "London",
+    "usual_month": "April",
+    "event_type": "Running"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q264136",
+   "importKey": "event/badminton-horse-trials",
+   "name": "Badminton Horse Trials",
+   "lat": 51.54479,
+   "lng": -2.283,
+   "aliases": [],
+   "attributes": {
+    "venue": "Badminton House",
+    "town": "Badminton",
+    "usual_month": "May",
+    "event_type": "Equestrian"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/alfred-dunhill-padel",
+   "name": "Alfred Dunhill Padel",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q4484477",
+   "importKey": "event/fa-cup-final",
+   "name": "FA Cup Final",
+   "lat": 51.556,
+   "lng": -0.2796,
+   "aliases": [],
+   "attributes": {
+    "venue": "Wembley Stadium",
+    "town": "London",
+    "usual_month": "May",
+    "event_type": "Football",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q16965394",
+   "importKey": "event/royal-windsor-horse-show",
+   "name": "Royal Windsor Horse Show",
+   "lat": 51.479,
+   "lng": -0.599,
+   "aliases": [],
+   "attributes": {
+    "venue": "Windsor Castle grounds",
+    "town": "Windsor",
+    "usual_month": "May",
+    "event_type": "Equestrian",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1069124",
+   "importKey": "event/rhs-chelsea-flower-show",
+   "name": "RHS Chelsea Flower Show",
+   "lat": 51.48639,
+   "lng": -0.15778,
+   "aliases": [],
+   "attributes": {
+    "venue": "Royal Hospital Chelsea",
+    "town": "London",
+    "usual_month": "May",
+    "event_type": "Garden"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q3278820",
+   "importKey": "event/hay-festival",
+   "name": "Hay Festival",
+   "lat": 52.075,
+   "lng": -3.125,
+   "aliases": [],
+   "attributes": {
+    "venue": "Hay-on-Wye",
+    "town": "Hay-on-Wye",
+    "usual_month": "May-June",
+    "event_type": "Literature"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/nevill-holt-festival",
+   "name": "Nevill Holt Festival",
+   "lat": 52.532,
+   "lng": -0.789,
+   "aliases": [],
+   "attributes": {
+    "venue": "Nevill Holt",
+    "town": "Market Harborough",
+    "usual_month": "June",
+    "event_type": "Arts",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q55629",
+   "importKey": "event/epsom-derby",
+   "name": "Epsom Derby",
+   "lat": 51.312,
+   "lng": -0.256,
+   "aliases": [],
+   "attributes": {
+    "venue": "Epsom Downs Racecourse",
+    "town": "Epsom",
+    "usual_month": "June",
+    "event_type": "Horse racing",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q140312607",
+   "importKey": "event/polo-in-the-park",
+   "name": "Polo in the Park",
+   "lat": 51.469,
+   "lng": -0.2,
+   "aliases": [],
+   "attributes": {
+    "venue": "Hurlingham Park",
+    "town": "London",
+    "usual_month": "June",
+    "event_type": "Polo",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/lords-test-match",
+   "name": "Lord's Test Match",
+   "lat": 51.52944,
+   "lng": -0.17278,
+   "aliases": [],
+   "attributes": {
+    "venue": "Lord's Cricket Ground",
+    "town": "London",
+    "usual_month": "June",
+    "event_type": "Cricket"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2142196",
+   "importKey": "event/trooping-the-colour",
+   "name": "Trooping the Colour",
+   "lat": 51.5047,
+   "lng": -0.128,
+   "aliases": [],
+   "attributes": {
+    "venue": "Horse Guards Parade",
+    "town": "London",
+    "usual_month": "June",
+    "event_type": "Ceremony",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/queens-cup-polo",
+   "name": "Queen's Cup Polo",
+   "lat": 51.419,
+   "lng": -0.6,
+   "aliases": [],
+   "attributes": {
+    "venue": "Guards Polo Club",
+    "town": "Egham",
+    "usual_month": "June",
+    "event_type": "Polo",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/order-of-the-garter-service",
+   "name": "Order of the Garter Service",
+   "lat": 51.4839,
+   "lng": -0.6044,
+   "aliases": [],
+   "attributes": {
+    "venue": "Windsor Castle",
+    "town": "Windsor",
+    "usual_month": "June",
+    "event_type": "Ceremony",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q11350121",
+   "importKey": "event/royal-ascot",
+   "name": "Royal Ascot",
+   "lat": 51.4161,
+   "lng": -0.67694,
+   "aliases": [],
+   "attributes": {
+    "venue": "Ascot Racecourse",
+    "town": "Ascot",
+    "usual_month": "June",
+    "event_type": "Horse racing",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q299685",
+   "importKey": "event/queens-club-championships",
+   "name": "Queen's Club Championships",
+   "lat": 51.4875,
+   "lng": -0.21167,
+   "aliases": [],
+   "attributes": {
+    "venue": "The Queen's Club",
+    "town": "London",
+    "usual_month": "June",
+    "event_type": "Tennis"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/the-boodles-tennis",
+   "name": "The Boodles Tennis",
+   "lat": 51.539,
+   "lng": -0.589,
+   "aliases": [],
+   "attributes": {
+    "venue": "Stoke Park",
+    "town": "Stoke Poges",
+    "usual_month": "June",
+    "event_type": "Tennis",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/giorgio-armani-tennis-classic",
+   "name": "Giorgio Armani Tennis Classic",
+   "lat": 51.468,
+   "lng": -0.203,
+   "aliases": [],
+   "attributes": {
+    "venue": "Hurlingham Club",
+    "town": "London",
+    "usual_month": "June",
+    "event_type": "Tennis",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q41520",
+   "importKey": "event/wimbledon",
+   "name": "Wimbledon",
+   "lat": 51.43375,
+   "lng": -0.21403,
+   "aliases": [],
+   "attributes": {
+    "venue": "All England Lawn Tennis Club",
+    "town": "London",
+    "usual_month": "June-July",
+    "event_type": "Tennis"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1543109",
+   "importKey": "event/henley-royal-regatta",
+   "name": "Henley Royal Regatta",
+   "lat": 51.5487,
+   "lng": -0.8941,
+   "aliases": [],
+   "attributes": {
+    "venue": "River Thames",
+    "town": "Henley-on-Thames",
+    "usual_month": "June-July",
+    "event_type": "Rowing"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q8019",
+   "importKey": "event/british-grand-prix",
+   "trackQid": "Q171402",
+   "name": "British Grand Prix",
+   "lat": 52.071,
+   "lng": -1.016,
+   "aliases": [],
+   "attributes": {
+    "venue": "Silverstone Circuit",
+    "town": "Silverstone",
+    "usual_month": "July",
+    "event_type": "Motorsport"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q203348",
+   "importKey": "event/glyndebourne-festival",
+   "name": "Glyndebourne Festival",
+   "lat": 50.87806,
+   "lng": 0.06417,
+   "aliases": [],
+   "attributes": {
+    "venue": "Glyndebourne",
+    "town": "Lewes",
+    "usual_month": "May-August",
+    "event_type": "Opera"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/rhs-garden-festival",
+   "name": "RHS Garden Festival",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q688833",
+   "importKey": "event/goodwood-festival-of-speed",
+   "name": "Goodwood Festival of Speed",
+   "lat": 50.86667,
+   "lng": -0.73333,
+   "aliases": [],
+   "attributes": {
+    "venue": "Goodwood House",
+    "town": "Chichester",
+    "usual_month": "July",
+    "event_type": "Motorsport"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5524282",
+   "importKey": "event/garsington-opera",
+   "name": "Garsington Opera",
+   "lat": 51.64364,
+   "lng": -0.93261,
+   "aliases": [],
+   "attributes": {
+    "venue": "Wormsley Estate",
+    "town": "Stokenchurch",
+    "usual_month": "June-July",
+    "event_type": "Opera"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q848797",
+   "importKey": "event/the-open",
+   "name": "The Open",
+   "lat": 53.622,
+   "lng": -3.033,
+   "aliases": [],
+   "attributes": {
+    "venue": "Royal Birkdale in 2026",
+    "town": "Southport",
+    "usual_month": "July",
+    "event_type": "Golf",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/gold-cup-polo",
+   "name": "Gold Cup Polo",
+   "lat": 50.989,
+   "lng": -0.728,
+   "aliases": [],
+   "attributes": {
+    "venue": "Cowdray Park",
+    "town": "Midhurst",
+    "usual_month": "July",
+    "event_type": "Polo",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/rhs-sandringham",
+   "name": "RHS Sandringham",
+   "lat": 52.8297,
+   "lng": 0.5144,
+   "aliases": [],
+   "attributes": {
+    "venue": "Sandringham Estate",
+    "town": "Sandringham",
+    "usual_month": "July",
+    "event_type": "Garden",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/the-game-fair",
+   "name": "The Game Fair",
+   "lat": 52.193,
+   "lng": -1.896,
+   "aliases": [],
+   "attributes": {
+    "venue": "Ragley Hall",
+    "town": "Alcester",
+    "usual_month": "July",
+    "event_type": "Country fair",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/glorious-goodwood",
+   "name": "Glorious Goodwood",
+   "lat": 50.895,
+   "lng": -0.74,
+   "aliases": [],
+   "attributes": {
+    "venue": "Goodwood Racecourse",
+    "town": "Chichester",
+    "usual_month": "July-August",
+    "event_type": "Horse racing",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q117314024",
+   "importKey": "event/wilderness-festival",
+   "name": "Wilderness Festival",
+   "lat": 51.85775,
+   "lng": -1.49066,
+   "aliases": [],
+   "attributes": {
+    "venue": "Cornbury Park",
+    "town": "Charlbury",
+    "usual_month": "July-August",
+    "event_type": "Music and arts"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1138197",
+   "importKey": "event/cowes-week",
+   "name": "Cowes Week",
+   "lat": 50.763,
+   "lng": -1.297,
+   "aliases": [],
+   "attributes": {
+    "venue": "The Solent",
+    "town": "Cowes",
+    "usual_month": "August",
+    "event_type": "Sailing",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1284748",
+   "importKey": "event/royal-edinburgh-military-tattoo",
+   "name": "Royal Edinburgh Military Tattoo",
+   "lat": 55.94861,
+   "lng": -3.20083,
+   "aliases": [],
+   "attributes": {
+    "venue": "Edinburgh Castle",
+    "town": "Edinburgh",
+    "usual_month": "August",
+    "event_type": "Ceremony"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q368176",
+   "importKey": "event/edinburgh-festival-fringe",
+   "name": "Edinburgh Festival Fringe",
+   "lat": 55.9495,
+   "lng": -3.19,
+   "aliases": [],
+   "attributes": {
+    "venue": "Venues across the city",
+    "town": "Edinburgh",
+    "usual_month": "August",
+    "event_type": "Arts",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q7373579",
+   "importKey": "event/summer-exhibition",
+   "name": "Summer Exhibition",
+   "lat": 51.5092,
+   "lng": -0.1401,
+   "aliases": [],
+   "attributes": {
+    "venue": "Royal Academy of Arts",
+    "town": "London",
+    "usual_month": "June-August",
+    "event_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1046677",
+   "importKey": "event/bbc-proms",
+   "name": "BBC Proms",
+   "lat": 51.50111,
+   "lng": -0.1775,
+   "aliases": [],
+   "attributes": {
+    "venue": "Royal Albert Hall",
+    "town": "London",
+    "usual_month": "July-September",
+    "event_type": "Classical music"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q586220",
+   "importKey": "event/notting-hill-carnival",
+   "name": "Notting Hill Carnival",
+   "lat": 51.5132,
+   "lng": -0.2043,
+   "aliases": [],
+   "attributes": {
+    "venue": "Notting Hill",
+    "town": "London",
+    "usual_month": "August",
+    "event_type": "Carnival"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/salon-prive",
+   "name": "Salon Privé",
+   "lat": 51.841,
+   "lng": -1.361,
+   "aliases": [],
+   "attributes": {
+    "venue": "Blenheim Palace",
+    "town": "Woodstock",
+    "usual_month": "August-September",
+    "event_type": "Cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1015058",
+   "importKey": "event/burghley-horse-trials",
+   "name": "Burghley Horse Trials",
+   "lat": 52.642,
+   "lng": -0.452,
+   "aliases": [],
+   "attributes": {
+    "venue": "Burghley House",
+    "town": "Stamford",
+    "usual_month": "September",
+    "event_type": "Equestrian",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q140615403",
+   "importKey": "event/royal-ballet-and-opera",
+   "name": "Royal Ballet and Opera",
+   "lat": 51.513,
+   "lng": -0.1224,
+   "aliases": [],
+   "attributes": {
+    "venue": "Royal Opera House",
+    "town": "London",
+    "usual_month": "Year round",
+    "event_type": "Opera and ballet",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2446735",
+   "importKey": "event/london-fashion-week",
+   "name": "London Fashion Week",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "venue": "Venues across London",
+    "town": "London",
+    "usual_month": "February and September",
+    "event_type": "Fashion"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5583720",
+   "importKey": "event/goodwood-revival",
+   "trackQid": "Q953716",
+   "name": "Goodwood Revival",
+   "lat": 50.85944,
+   "lng": -0.75917,
+   "aliases": [],
+   "attributes": {
+    "venue": "Goodwood Circuit",
+    "town": "Chichester",
+    "usual_month": "September",
+    "event_type": "Motorsport"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2142475",
+   "importKey": "event/bmw-pga-championship",
+   "name": "BMW PGA Championship",
+   "lat": 51.4,
+   "lng": -0.59,
+   "aliases": [],
+   "attributes": {
+    "venue": "Wentworth Club",
+    "town": "Virginia Water",
+    "usual_month": "September",
+    "event_type": "Golf"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/cliveden-literary-festival",
+   "name": "Cliveden Literary Festival",
+   "lat": 51.558,
+   "lng": -0.688,
+   "aliases": [],
+   "attributes": {
+    "venue": "Cliveden House",
+    "town": "Taplow",
+    "usual_month": "September",
+    "event_type": "Literature",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1464827",
+   "importKey": "event/frieze-week",
+   "name": "Frieze Week",
+   "lat": 51.531,
+   "lng": -0.154,
+   "aliases": [],
+   "attributes": {
+    "venue": "The Regent's Park",
+    "town": "London",
+    "usual_month": "October",
+    "event_type": "Art",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "event/lapada-fair",
+   "name": "LAPADA Fair",
+   "lat": 51.5097,
+   "lng": -0.1456,
+   "aliases": [],
+   "attributes": {
+    "venue": "Berkeley Square",
+    "town": "London",
+    "event_type": "Antiques",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  }
+ ],
+ "review": [
+  "The Boat Race: position is approximate (placed by hand)",
+  "FA Cup Final: position is approximate (placed by hand)",
+  "Royal Windsor Horse Show: position is approximate (placed by hand)",
+  "Nevill Holt Festival: position is approximate (placed by hand)",
+  "Epsom Derby: position is approximate (placed by hand)",
+  "Polo in the Park: position is approximate (placed by hand)",
+  "Trooping the Colour: position is approximate (placed by hand)",
+  "Queen's Cup Polo: position is approximate (placed by hand)",
+  "Order of the Garter Service: position is approximate (placed by hand)",
+  "Royal Ascot: position is approximate (placed by hand)",
+  "The Boodles Tennis: position is approximate (placed by hand)",
+  "Giorgio Armani Tennis Classic: position is approximate (placed by hand)",
+  "The Open: position is approximate (placed by hand)",
+  "Gold Cup Polo: position is approximate (placed by hand)",
+  "RHS Sandringham: position is approximate (placed by hand)",
+  "The Game Fair: position is approximate (placed by hand)",
+  "Glorious Goodwood: position is approximate (placed by hand)",
+  "Cowes Week: position is approximate (placed by hand)",
+  "Edinburgh Festival Fringe: position is approximate (placed by hand)",
+  "Salon Privé: position is approximate (placed by hand)",
+  "Burghley Horse Trials: position is approximate (placed by hand)",
+  "Royal Ballet and Opera: position is approximate (placed by hand)",
+  "Cliveden Literary Festival: position is approximate (placed by hand)",
+  "Frieze Week: position is approximate (placed by hand)",
+  "LAPADA Fair: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 50,
+  "max": 50
+ }
+}

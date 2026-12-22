@@ -1,0 +1,1703 @@
+{
+ "catalogueKey": "festivals",
+ "entityTypeKey": "festival",
+ "builtAt": "2026-12-21T22:23:53.774Z",
+ "entities": [
+  {
+   "qid": "Q309066",
+   "name": "Glastonbury Festival",
+   "lat": 51.14972,
+   "lng": -2.58694,
+   "aliases": [],
+   "attributes": {
+    "town": "Pilton, Somerset",
+    "usual_month": "June",
+    "music": "Mixed",
+    "first_year": 1970
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1137962",
+   "name": "Reading and Leeds Festivals",
+   "lat": 51.46722,
+   "lng": -1.01194,
+   "aliases": [],
+   "attributes": {
+    "town": "Reading and Leeds",
+    "usual_month": "August",
+    "music": "Rock, mixed",
+    "first_year": 1971
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q18544",
+   "name": "Download Festival",
+   "lat": 52.82981,
+   "lng": -1.37956,
+   "aliases": [],
+   "attributes": {
+    "town": "Castle Donington",
+    "usual_month": "June",
+    "music": "Rock, metal",
+    "first_year": 2003
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q944603",
+   "name": "Isle of Wight Festival",
+   "lat": 50.71,
+   "lng": -1.29,
+   "aliases": [],
+   "attributes": {
+    "town": "Newport",
+    "usual_month": "June",
+    "music": "Rock, pop",
+    "first_year": 1968,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1139316",
+   "name": "Creamfields",
+   "lat": 53.34,
+   "lng": -2.63,
+   "aliases": [],
+   "attributes": {
+    "town": "Daresbury",
+    "usual_month": "August",
+    "music": "Electronic",
+    "first_year": 1998
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q6496834",
+   "name": "Latitude Festival",
+   "lat": 52.3388,
+   "lng": 1.5977,
+   "aliases": [],
+   "attributes": {
+    "town": "Southwold",
+    "usual_month": "July",
+    "music": "Mixed, arts",
+    "first_year": 2006
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5602847",
+   "name": "Green Man Festival",
+   "lat": 51.869,
+   "lng": -3.172,
+   "aliases": [],
+   "attributes": {
+    "town": "Crickhowell",
+    "usual_month": "August",
+    "music": "Indie, folk",
+    "first_year": 2003
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q20046369",
+   "name": "Boomtown",
+   "lat": 51.05139,
+   "lng": -1.24556,
+   "aliases": [],
+   "attributes": {
+    "town": "Winchester",
+    "usual_month": "August",
+    "music": "Mixed, electronic",
+    "first_year": 2009
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q50875152",
+   "name": "TRNSMT",
+   "lat": 55.85278,
+   "lng": -4.23811,
+   "aliases": [],
+   "attributes": {
+    "town": "Glasgow",
+    "usual_month": "July",
+    "music": "Pop, rock",
+    "first_year": 2017
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5357459",
+   "name": "Electric Picnic",
+   "lat": 53.01061,
+   "lng": -7.1554,
+   "aliases": [],
+   "attributes": {
+    "town": "Stradbally",
+    "usual_month": "August-September",
+    "music": "Mixed",
+    "first_year": 2004
+   },
+   "countries": [
+    "IE"
+   ]
+  },
+  {
+   "qid": "Q2439480",
+   "name": "Primavera Sound",
+   "lat": 41.41067,
+   "lng": 2.22633,
+   "aliases": [],
+   "attributes": {
+    "town": "Barcelona",
+    "usual_month": "June",
+    "music": "Indie, mixed",
+    "first_year": 2001
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q1513769",
+   "name": "Sónar",
+   "lat": 41.355,
+   "lng": 2.129,
+   "aliases": [],
+   "attributes": {
+    "town": "Barcelona",
+    "usual_month": "June",
+    "music": "Electronic",
+    "first_year": 1994,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q28148606",
+   "name": "Mad Cool",
+   "lat": 40.34,
+   "lng": -3.69,
+   "aliases": [],
+   "attributes": {
+    "town": "Madrid",
+    "usual_month": "July",
+    "music": "Rock, mixed",
+    "first_year": 2016,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q2902994",
+   "name": "Bilbao BBK Live",
+   "lat": 43.252,
+   "lng": -2.965,
+   "aliases": [],
+   "attributes": {
+    "town": "Bilbao",
+    "usual_month": "July",
+    "music": "Rock, indie",
+    "first_year": 2006,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q196148",
+   "name": "Benicàssim (FIB)",
+   "lat": 40.0472,
+   "lng": 0.06944,
+   "aliases": [],
+   "attributes": {
+    "town": "Benicàssim",
+    "usual_month": "July",
+    "music": "Indie, electronic",
+    "first_year": 1995
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q1164378",
+   "name": "NOS Alive",
+   "lat": 38.69581,
+   "lng": -9.22952,
+   "aliases": [],
+   "attributes": {
+    "town": "Lisbon (Algés)",
+    "usual_month": "July",
+    "music": "Rock, indie",
+    "first_year": 2007
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q893029",
+   "name": "Boom Festival",
+   "lat": 39.982,
+   "lng": -7.147,
+   "aliases": [],
+   "attributes": {
+    "town": "Idanha-a-Nova",
+    "usual_month": "July",
+    "music": "Psytrance",
+    "first_year": 1997,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q3070174",
+   "name": "Paredes de Coura Festival",
+   "lat": 41.914,
+   "lng": -8.561,
+   "aliases": [],
+   "attributes": {
+    "town": "Paredes de Coura",
+    "usual_month": "August",
+    "music": "Indie, rock",
+    "first_year": 1993,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q247500",
+   "name": "Hellfest",
+   "lat": 47.08778,
+   "lng": -1.2825,
+   "aliases": [],
+   "attributes": {
+    "town": "Clisson",
+    "usual_month": "June",
+    "music": "Metal",
+    "first_year": 2006
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q3070358",
+   "name": "Vieilles Charrues Festival",
+   "lat": 48.2709,
+   "lng": -3.55828,
+   "aliases": [],
+   "attributes": {
+    "town": "Carhaix",
+    "usual_month": "July",
+    "music": "Mixed",
+    "first_year": 1992
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q2066121",
+   "name": "Eurockéennes",
+   "lat": 47.6862,
+   "lng": 6.80817,
+   "aliases": [],
+   "attributes": {
+    "town": "Belfort",
+    "usual_month": "July",
+    "music": "Rock, mixed",
+    "first_year": 1989
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q2079699",
+   "name": "Rock en Seine",
+   "lat": 48.8375,
+   "lng": 2.21472,
+   "aliases": [],
+   "attributes": {
+    "town": "Saint-Cloud",
+    "usual_month": "August",
+    "music": "Rock, mixed",
+    "first_year": 2003
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q669118",
+   "name": "Montreux Jazz Festival",
+   "lat": 46.43889,
+   "lng": 6.90444,
+   "aliases": [],
+   "attributes": {
+    "town": "Montreux",
+    "usual_month": "July",
+    "music": "Jazz, mixed",
+    "first_year": 1967
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q143390",
+   "name": "Paléo Festival",
+   "lat": 46.4051,
+   "lng": 6.2121,
+   "aliases": [],
+   "attributes": {
+    "town": "Nyon",
+    "usual_month": "July",
+    "music": "Mixed",
+    "first_year": 1976
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q160109",
+   "name": "Rock am Ring",
+   "lat": 50.33611,
+   "lng": 6.94667,
+   "aliases": [],
+   "attributes": {
+    "town": "Nürburg",
+    "usual_month": "June",
+    "music": "Rock, metal",
+    "first_year": 1985
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q896228",
+   "name": "Rock im Park",
+   "lat": 49.42917,
+   "lng": 11.12222,
+   "aliases": [],
+   "attributes": {
+    "town": "Nuremberg",
+    "usual_month": "June",
+    "music": "Rock, metal",
+    "first_year": 1997
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q157845",
+   "name": "Wacken Open Air",
+   "lat": 54.02833,
+   "lng": 9.35611,
+   "aliases": [],
+   "attributes": {
+    "town": "Wacken",
+    "usual_month": "July-August",
+    "music": "Metal",
+    "first_year": 1990
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q490328",
+   "name": "Hurricane Festival",
+   "lat": 53.15944,
+   "lng": 9.5225,
+   "aliases": [],
+   "attributes": {
+    "town": "Scheeßel",
+    "usual_month": "June",
+    "music": "Rock, indie",
+    "first_year": 1997
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q879464",
+   "name": "Fusion Festival",
+   "lat": 53.3078,
+   "lng": 12.7356,
+   "aliases": [],
+   "attributes": {
+    "town": "Lärz",
+    "usual_month": "June-July",
+    "music": "Electronic, arts",
+    "first_year": 1997
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q20735843",
+   "name": "Parookaville",
+   "lat": 51.60591,
+   "lng": 6.12125,
+   "aliases": [],
+   "attributes": {
+    "town": "Weeze",
+    "usual_month": "July",
+    "music": "Electronic",
+    "first_year": 2015
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q836514",
+   "name": "Wave-Gotik-Treffen",
+   "lat": 51.34028,
+   "lng": 12.37472,
+   "aliases": [],
+   "attributes": {
+    "town": "Leipzig",
+    "usual_month": "May-June",
+    "music": "Goth, dark wave",
+    "first_year": 1992
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q606649",
+   "name": "Tomorrowland",
+   "lat": 51.09222,
+   "lng": 4.38556,
+   "aliases": [],
+   "attributes": {
+    "town": "Boom",
+    "usual_month": "July",
+    "music": "Electronic",
+    "first_year": 2005
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1547650",
+   "name": "Rock Werchter",
+   "lat": 50.96806,
+   "lng": 4.68417,
+   "aliases": [],
+   "attributes": {
+    "town": "Werchter",
+    "usual_month": "July",
+    "music": "Rock, mixed",
+    "first_year": 1976
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2037603",
+   "name": "Pukkelpop",
+   "lat": 50.96059,
+   "lng": 5.3558,
+   "aliases": [],
+   "attributes": {
+    "town": "Hasselt",
+    "usual_month": "August",
+    "music": "Alternative, mixed",
+    "first_year": 1985
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1543514",
+   "name": "Graspop Metal Meeting",
+   "lat": 51.23004,
+   "lng": 5.08399,
+   "aliases": [],
+   "attributes": {
+    "town": "Dessel",
+    "usual_month": "June",
+    "music": "Metal",
+    "first_year": 1996
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2597696",
+   "name": "Dour Festival",
+   "lat": 50.40532,
+   "lng": 3.77479,
+   "aliases": [],
+   "attributes": {
+    "town": "Dour",
+    "usual_month": "July",
+    "music": "Alternative, electronic",
+    "first_year": 1989
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1151125",
+   "name": "Pinkpop",
+   "lat": 50.88056,
+   "lng": 6.02306,
+   "aliases": [],
+   "attributes": {
+    "town": "Landgraaf",
+    "usual_month": "June",
+    "music": "Rock, pop",
+    "first_year": 1970
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1758841",
+   "name": "Lowlands",
+   "lat": 52.43278,
+   "lng": 5.76528,
+   "aliases": [],
+   "attributes": {
+    "town": "Biddinghuizen",
+    "usual_month": "August",
+    "music": "Alternative, mixed",
+    "first_year": 1993
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q2000831",
+   "name": "North Sea Jazz Festival",
+   "lat": 51.883,
+   "lng": 4.488,
+   "aliases": [],
+   "attributes": {
+    "town": "Rotterdam",
+    "usual_month": "July",
+    "music": "Jazz",
+    "first_year": 1976,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q582456",
+   "name": "Defqon.1",
+   "lat": 52.4397,
+   "lng": 5.76838,
+   "aliases": [],
+   "attributes": {
+    "town": "Biddinghuizen",
+    "usual_month": "June",
+    "music": "Hardstyle",
+    "first_year": 2003
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q493819",
+   "name": "Roskilde Festival",
+   "lat": 55.62167,
+   "lng": 12.07667,
+   "aliases": [],
+   "attributes": {
+    "town": "Roskilde",
+    "usual_month": "June-July",
+    "music": "Mixed",
+    "first_year": 1971
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q3430717",
+   "name": "Way Out West",
+   "lat": 57.688,
+   "lng": 11.942,
+   "aliases": [],
+   "attributes": {
+    "town": "Gothenburg",
+    "usual_month": "August",
+    "music": "Indie, mixed",
+    "first_year": 2007,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q2118536",
+   "name": "Sweden Rock Festival",
+   "lat": 56.123,
+   "lng": 14.673,
+   "aliases": [],
+   "attributes": {
+    "town": "Norje",
+    "usual_month": "June",
+    "music": "Rock, metal",
+    "first_year": 1992,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q14438166",
+   "name": "Øyafestivalen",
+   "lat": 59.91759,
+   "lng": 10.7775,
+   "aliases": [],
+   "attributes": {
+    "town": "Oslo",
+    "usual_month": "August",
+    "music": "Indie, mixed",
+    "first_year": 1999
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q2613628",
+   "name": "Flow Festival",
+   "lat": 60.187,
+   "lng": 24.973,
+   "aliases": [],
+   "attributes": {
+    "town": "Helsinki",
+    "usual_month": "August",
+    "music": "Indie, electronic",
+    "first_year": 2004,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FI"
+   ]
+  },
+  {
+   "qid": "Q259936",
+   "name": "Ruisrock",
+   "lat": 60.4372,
+   "lng": 22.1918,
+   "aliases": [],
+   "attributes": {
+    "town": "Turku",
+    "usual_month": "July",
+    "music": "Rock, pop",
+    "first_year": 1970
+   },
+   "countries": [
+    "FI"
+   ]
+  },
+  {
+   "qid": "Q831523",
+   "name": "Iceland Airwaves",
+   "lat": 64.147,
+   "lng": -21.942,
+   "aliases": [],
+   "attributes": {
+    "town": "Reykjavík",
+    "usual_month": "November",
+    "music": "Indie, new music",
+    "first_year": 1999,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "IS"
+   ]
+  },
+  {
+   "qid": "Q1240934",
+   "name": "Donauinselfest",
+   "lat": 48.226,
+   "lng": 16.41,
+   "aliases": [],
+   "attributes": {
+    "town": "Vienna",
+    "usual_month": "June",
+    "music": "Mixed, free",
+    "first_year": 1984,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q544673",
+   "name": "Nova Rock",
+   "lat": 47.955,
+   "lng": 17.07,
+   "aliases": [],
+   "attributes": {
+    "town": "Nickelsdorf",
+    "usual_month": "June",
+    "music": "Rock, metal",
+    "first_year": 2005,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q1455543",
+   "name": "FM4 Frequency Festival",
+   "lat": 48.21,
+   "lng": 15.63,
+   "aliases": [],
+   "attributes": {
+    "town": "St. Pölten",
+    "usual_month": "August",
+    "music": "Alternative, electronic",
+    "first_year": 2001,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q914820",
+   "name": "Sziget Festival",
+   "lat": 47.55389,
+   "lng": 19.055,
+   "aliases": [],
+   "attributes": {
+    "town": "Budapest",
+    "usual_month": "August",
+    "music": "Mixed",
+    "first_year": 1993
+   },
+   "countries": [
+    "HU"
+   ]
+  },
+  {
+   "qid": "Q3502395",
+   "name": "Open'er Festival",
+   "lat": 54.5794,
+   "lng": 18.5298,
+   "aliases": [],
+   "attributes": {
+    "town": "Gdynia",
+    "usual_month": "July",
+    "music": "Mixed",
+    "first_year": 2002
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q945758",
+   "name": "Pol'and'Rock Festival",
+   "lat": 53.49,
+   "lng": 16.18,
+   "aliases": [],
+   "attributes": {
+    "town": "Czaplinek (Broczyno)",
+    "usual_month": "July-August",
+    "music": "Rock, free",
+    "first_year": 1995,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q3505136",
+   "name": "Colours of Ostrava",
+   "lat": 49.83056,
+   "lng": 18.3,
+   "aliases": [],
+   "attributes": {
+    "town": "Ostrava",
+    "usual_month": "July",
+    "music": "World, mixed",
+    "first_year": 2002
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q124484",
+   "name": "Pohoda",
+   "lat": 48.8642,
+   "lng": 17.99749,
+   "aliases": [],
+   "attributes": {
+    "town": "Trenčín",
+    "usual_month": "July",
+    "music": "Mixed",
+    "first_year": 1997
+   },
+   "countries": [
+    "SK"
+   ]
+  },
+  {
+   "qid": "Q21042819",
+   "name": "Untold",
+   "lat": 46.76845,
+   "lng": 23.57237,
+   "aliases": [],
+   "attributes": {
+    "town": "Cluj-Napoca",
+    "usual_month": "August",
+    "music": "Electronic, pop",
+    "first_year": 2015
+   },
+   "countries": [
+    "RO"
+   ]
+  },
+  {
+   "qid": "Q1032197",
+   "name": "Exit",
+   "lat": 45.25,
+   "lng": 19.86667,
+   "aliases": [],
+   "attributes": {
+    "town": "Novi Sad",
+    "usual_month": "July",
+    "music": "Electronic, rock",
+    "first_year": 2000
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q17097919",
+   "name": "Ultra Europe",
+   "lat": 43.52,
+   "lng": 16.432,
+   "aliases": [],
+   "attributes": {
+    "town": "Split",
+    "usual_month": "July",
+    "music": "Electronic",
+    "first_year": 2013,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q426402",
+   "name": "INmusic",
+   "lat": 45.777,
+   "lng": 15.928,
+   "aliases": [],
+   "attributes": {
+    "town": "Zagreb",
+    "usual_month": "June",
+    "music": "Rock, indie",
+    "first_year": 2006,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q546381",
+   "name": "Umbria Jazz",
+   "lat": 43.1167,
+   "lng": 12.3833,
+   "aliases": [],
+   "attributes": {
+    "town": "Perugia",
+    "usual_month": "July",
+    "music": "Jazz",
+    "first_year": 1973
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q889872",
+   "name": "Coachella",
+   "lat": 33.67839,
+   "lng": -116.23402,
+   "aliases": [],
+   "attributes": {
+    "town": "Indio, California",
+    "usual_month": "April",
+    "music": "Mixed",
+    "first_year": 1999
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q7596846",
+   "name": "Stagecoach Festival",
+   "lat": 33.681,
+   "lng": -116.238,
+   "aliases": [],
+   "attributes": {
+    "town": "Indio, California",
+    "usual_month": "April",
+    "music": "Country",
+    "first_year": 2007,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q889643",
+   "name": "Lollapalooza",
+   "lat": 41.876,
+   "lng": -87.619,
+   "aliases": [],
+   "attributes": {
+    "town": "Chicago, Illinois",
+    "usual_month": "July-August",
+    "music": "Mixed",
+    "first_year": 1991,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q2984221",
+   "name": "Bonnaroo",
+   "lat": 35.47778,
+   "lng": -86.05056,
+   "aliases": [],
+   "attributes": {
+    "town": "Manchester, Tennessee",
+    "usual_month": "June",
+    "music": "Mixed",
+    "first_year": 2002
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q3241091",
+   "name": "Austin City Limits Music Festival",
+   "lat": 30.26756,
+   "lng": -97.76716,
+   "aliases": [],
+   "attributes": {
+    "town": "Austin, Texas",
+    "usual_month": "October",
+    "music": "Mixed",
+    "first_year": 2002
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q7112952",
+   "name": "Outside Lands",
+   "lat": 37.76852,
+   "lng": -122.49296,
+   "aliases": [],
+   "attributes": {
+    "town": "San Francisco, California",
+    "usual_month": "August",
+    "music": "Mixed",
+    "first_year": 2008
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1325863",
+   "name": "Electric Daisy Carnival",
+   "lat": 36.272,
+   "lng": -115.01,
+   "aliases": [],
+   "attributes": {
+    "town": "Las Vegas, Nevada",
+    "usual_month": "May",
+    "music": "Electronic",
+    "first_year": 1997,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q957459",
+   "name": "Ultra Music Festival",
+   "lat": 25.775,
+   "lng": -80.186,
+   "aliases": [],
+   "attributes": {
+    "town": "Miami, Florida",
+    "usual_month": "March",
+    "music": "Electronic",
+    "first_year": 1999,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q5357382",
+   "name": "Electric Forest",
+   "lat": 43.53862,
+   "lng": -86.3674,
+   "aliases": [],
+   "attributes": {
+    "town": "Rothbury, Michigan",
+    "usual_month": "June",
+    "music": "Electronic, jam",
+    "first_year": 2008
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q654566",
+   "name": "Newport Folk Festival",
+   "lat": 41.47806,
+   "lng": -71.33556,
+   "aliases": [],
+   "attributes": {
+    "town": "Newport, Rhode Island",
+    "usual_month": "July",
+    "music": "Folk",
+    "first_year": 1959
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q577042",
+   "name": "Newport Jazz Festival",
+   "lat": 41.47722,
+   "lng": -71.33944,
+   "aliases": [],
+   "attributes": {
+    "town": "Newport, Rhode Island",
+    "usual_month": "July-August",
+    "music": "Jazz",
+    "first_year": 1954
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q3338998",
+   "name": "New Orleans Jazz & Heritage Festival",
+   "lat": 29.985,
+   "lng": -90.08,
+   "aliases": [],
+   "attributes": {
+    "town": "New Orleans, Louisiana",
+    "usual_month": "April-May",
+    "music": "Jazz, roots",
+    "first_year": 1970,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q7637556",
+   "name": "Summerfest",
+   "lat": 43.029,
+   "lng": -87.899,
+   "aliases": [],
+   "attributes": {
+    "town": "Milwaukee, Wisconsin",
+    "usual_month": "June-July",
+    "music": "Mixed",
+    "first_year": 1968,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q5589763",
+   "name": "Governors Ball",
+   "lat": 40.746,
+   "lng": -73.845,
+   "aliases": [],
+   "attributes": {
+    "town": "New York City",
+    "usual_month": "June",
+    "music": "Mixed",
+    "first_year": 2011,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q2033298",
+   "name": "Osheaga",
+   "lat": 45.50944,
+   "lng": -73.5275,
+   "aliases": [],
+   "attributes": {
+    "town": "Montreal",
+    "usual_month": "August",
+    "music": "Indie, mixed",
+    "first_year": 2006
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q614639",
+   "name": "Montreal International Jazz Festival",
+   "lat": 45.5,
+   "lng": -73.56667,
+   "aliases": [],
+   "attributes": {
+    "town": "Montreal",
+    "usual_month": "June-July",
+    "music": "Jazz",
+    "first_year": 1980
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q3070109",
+   "name": "Festival d'été de Québec",
+   "lat": 46.8017,
+   "lng": -71.2211,
+   "aliases": [],
+   "attributes": {
+    "town": "Quebec City",
+    "usual_month": "July",
+    "music": "Mixed",
+    "first_year": 1968
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q3297575",
+   "name": "Vive Latino",
+   "lat": 19.404,
+   "lng": -99.095,
+   "aliases": [],
+   "attributes": {
+    "town": "Mexico City",
+    "usual_month": "March",
+    "music": "Latin rock",
+    "first_year": 1998,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q5860902",
+   "name": "Corona Capital",
+   "lat": 19.404,
+   "lng": -99.09,
+   "aliases": [],
+   "attributes": {
+    "town": "Mexico City",
+    "usual_month": "November",
+    "music": "Indie, mixed",
+    "first_year": 2010,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q1133749",
+   "name": "Rock in Rio",
+   "lat": -22.977,
+   "lng": -43.394,
+   "aliases": [],
+   "attributes": {
+    "town": "Rio de Janeiro",
+    "usual_month": "September",
+    "music": "Mixed",
+    "first_year": 1985
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q136679899",
+   "name": "Lollapalooza Brazil",
+   "lat": -23.701,
+   "lng": -46.697,
+   "aliases": [],
+   "attributes": {
+    "town": "São Paulo",
+    "usual_month": "March",
+    "music": "Mixed",
+    "first_year": 2012,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q124726588",
+   "name": "Lollapalooza Argentina",
+   "lat": -34.483,
+   "lng": -58.519,
+   "aliases": [],
+   "attributes": {
+    "town": "Buenos Aires (San Isidro)",
+    "usual_month": "March",
+    "music": "Mixed",
+    "first_year": 2014,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q690191",
+   "name": "Cosquín Rock",
+   "lat": -31.27,
+   "lng": -64.464,
+   "aliases": [],
+   "attributes": {
+    "town": "Santa María de Punilla",
+    "usual_month": "February",
+    "music": "Rock",
+    "first_year": 2001,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q24075477",
+   "name": "Festival Estéreo Picnic",
+   "lat": 4.658,
+   "lng": -74.094,
+   "aliases": [],
+   "attributes": {
+    "town": "Bogotá",
+    "usual_month": "March",
+    "music": "Mixed",
+    "first_year": 2010,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q1151186",
+   "name": "Fuji Rock Festival",
+   "lat": 36.799,
+   "lng": 138.78359,
+   "aliases": [],
+   "attributes": {
+    "town": "Yuzawa (Naeba)",
+    "usual_month": "July",
+    "music": "Rock, mixed",
+    "first_year": 1997
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1191269",
+   "name": "Summer Sonic",
+   "lat": 35.645,
+   "lng": 140.031,
+   "aliases": [],
+   "attributes": {
+    "town": "Chiba and Osaka",
+    "usual_month": "August",
+    "music": "Rock, pop",
+    "first_year": 2000,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1054934",
+   "name": "Rock in Japan Festival",
+   "lat": 35.59,
+   "lng": 140.103,
+   "aliases": [],
+   "attributes": {
+    "town": "Chiba",
+    "usual_month": "August-September",
+    "music": "Japanese rock, pop",
+    "first_year": 2000,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q483759",
+   "name": "Incheon Pentaport Rock Festival",
+   "lat": 37.39,
+   "lng": 126.64,
+   "aliases": [],
+   "attributes": {
+    "town": "Incheon",
+    "usual_month": "August",
+    "music": "Rock",
+    "first_year": 2006,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q5134812",
+   "name": "Clockenflap",
+   "lat": 22.284,
+   "lng": 114.163,
+   "aliases": [],
+   "attributes": {
+    "town": "Hong Kong",
+    "usual_month": "December",
+    "music": "Indie, mixed",
+    "first_year": 2008,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": "Q48731497",
+   "name": "Djakarta Warehouse Project",
+   "lat": -6.147,
+   "lng": 106.848,
+   "aliases": [],
+   "attributes": {
+    "town": "Jakarta",
+    "usual_month": "December",
+    "music": "Electronic",
+    "first_year": 2010,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ID"
+   ]
+  },
+  {
+   "qid": "Q7284881",
+   "name": "Rainforest World Music Festival",
+   "lat": 1.74919,
+   "lng": 110.31608,
+   "aliases": [],
+   "attributes": {
+    "town": "Kuching",
+    "usual_month": "June",
+    "music": "World",
+    "first_year": 1997
+   },
+   "countries": [
+    "MY"
+   ]
+  },
+  {
+   "qid": "Q7638938",
+   "name": "Sunburn Festival",
+   "lat": 18.982,
+   "lng": 72.82,
+   "aliases": [],
+   "attributes": {
+    "town": "Mumbai",
+    "usual_month": "December",
+    "music": "Electronic",
+    "first_year": 2007,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": "Q7593517",
+   "name": "Laneway Festival",
+   "lat": -33.9,
+   "lng": 151.224,
+   "aliases": [],
+   "attributes": {
+    "town": "Several cities",
+    "usual_month": "February",
+    "music": "Indie",
+    "first_year": 2004,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q7953896",
+   "name": "WOMADelaide",
+   "lat": -34.91458,
+   "lng": 138.61075,
+   "aliases": [],
+   "attributes": {
+    "town": "Adelaide",
+    "usual_month": "March",
+    "music": "World",
+    "first_year": 1992
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q7321893",
+   "name": "Rhythm and Vines",
+   "lat": -38.628,
+   "lng": 177.914,
+   "aliases": [],
+   "attributes": {
+    "town": "Gisborne",
+    "usual_month": "December",
+    "music": "Electronic, mixed",
+    "first_year": 2003,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "qid": "Q3045874",
+   "name": "Mawazine",
+   "lat": 33.98,
+   "lng": -6.848,
+   "aliases": [],
+   "attributes": {
+    "town": "Rabat",
+    "usual_month": "June",
+    "music": "Pop, world, free",
+    "first_year": 2001,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q3070337",
+   "name": "Gnaoua World Music Festival",
+   "lat": 31.51139,
+   "lng": -9.77222,
+   "aliases": [],
+   "attributes": {
+    "town": "Essaouira",
+    "usual_month": "June",
+    "music": "Gnawa, world",
+    "first_year": 1998
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q7427625",
+   "name": "Sauti za Busara",
+   "lat": -6.162,
+   "lng": 39.188,
+   "aliases": [],
+   "attributes": {
+    "town": "Zanzibar",
+    "usual_month": "February",
+    "music": "African music",
+    "first_year": 2004,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "TZ"
+   ]
+  },
+  {
+   "qid": "Q1034491",
+   "name": "Cape Town International Jazz Festival",
+   "lat": -33.915,
+   "lng": 18.428,
+   "aliases": [],
+   "attributes": {
+    "town": "Cape Town",
+    "usual_month": "March-April",
+    "music": "Jazz",
+    "first_year": 2000,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q131644281",
+   "name": "MDLBeast Soundstorm",
+   "lat": 24.99,
+   "lng": 46.52,
+   "aliases": [],
+   "attributes": {
+    "town": "Riyadh",
+    "usual_month": "December",
+    "music": "Electronic, pop",
+    "first_year": 2019,
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "SA"
+   ]
+  }
+ ],
+ "review": [
+  "Isle of Wight Festival: position placed by hand, check it on a map",
+  "Sónar: position placed by hand, check it on a map",
+  "Mad Cool: position placed by hand, check it on a map",
+  "Bilbao BBK Live: position placed by hand, check it on a map",
+  "Boom Festival: position placed by hand, check it on a map",
+  "Paredes de Coura Festival: position placed by hand, check it on a map",
+  "North Sea Jazz Festival: position placed by hand, check it on a map",
+  "Way Out West: position placed by hand, check it on a map",
+  "Sweden Rock Festival: position placed by hand, check it on a map",
+  "Flow Festival: position placed by hand, check it on a map",
+  "Iceland Airwaves: position placed by hand, check it on a map",
+  "Donauinselfest: position placed by hand, check it on a map",
+  "Nova Rock: position placed by hand, check it on a map",
+  "FM4 Frequency Festival: position placed by hand, check it on a map",
+  "Pol'and'Rock Festival: position placed by hand, check it on a map",
+  "Ultra Europe: position placed by hand, check it on a map",
+  "INmusic: position placed by hand, check it on a map",
+  "Stagecoach Festival: position placed by hand, check it on a map",
+  "Lollapalooza: position placed by hand, check it on a map",
+  "Electric Daisy Carnival: position placed by hand, check it on a map",
+  "Ultra Music Festival: position placed by hand, check it on a map",
+  "New Orleans Jazz & Heritage Festival: position placed by hand, check it on a map",
+  "Summerfest: position placed by hand, check it on a map",
+  "Governors Ball: position placed by hand, check it on a map",
+  "Vive Latino: position placed by hand, check it on a map",
+  "Corona Capital: position placed by hand, check it on a map",
+  "Lollapalooza Brazil: position placed by hand, check it on a map",
+  "Lollapalooza Argentina: position placed by hand, check it on a map",
+  "Cosquín Rock: position placed by hand, check it on a map",
+  "Festival Estéreo Picnic: position placed by hand, check it on a map",
+  "Summer Sonic: position placed by hand, check it on a map",
+  "Rock in Japan Festival: position placed by hand, check it on a map",
+  "Incheon Pentaport Rock Festival: position placed by hand, check it on a map",
+  "Clockenflap: position placed by hand, check it on a map",
+  "Djakarta Warehouse Project: position placed by hand, check it on a map",
+  "Sunburn Festival: position placed by hand, check it on a map",
+  "Laneway Festival: position placed by hand, check it on a map",
+  "Rhythm and Vines: position placed by hand, check it on a map",
+  "Mawazine: position placed by hand, check it on a map",
+  "Sauti za Busara: position placed by hand, check it on a map",
+  "Cape Town International Jazz Festival: position placed by hand, check it on a map",
+  "MDLBeast Soundstorm: position placed by hand, check it on a map"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 80,
+  "max": 150
+ }
+}

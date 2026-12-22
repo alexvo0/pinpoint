@@ -1,0 +1,156 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { capitalsBundle } from "../catalogues/capitals.mts";
+import { CURATED_BUILDERS } from "../catalogues/curated.mts";
+import { nationalParksBundle } from "../catalogues/national-parks.mts";
+import { f1CircuitsBundle, raceTracksBundle } from "../catalogues/race-tracks.mts";
+import { stadiumsBundle } from "../catalogues/stadiums.mts";
+import type { F1Data } from "../f1db.mts";
+import { validateBundle } from "../validate.mts";
+import { toItems, values, type Claim, type Item } from "../wikidata.mts";
+
+const now = (...texts: string[]): Claim[] => texts.map((value) => ({ value, preferred: false }));
+const item = (id: string, name: string | null, claims: Record<string, Claim[]> = {}): Item => ({
+  id,
+  name,
+  aliases: [],
+  claims,
+});
+const mapOf = (...items: Item[]) => new Map(items.map((i) => [i.id, i]));
+
+test("rows become items: old claims dropped, preferred values win, English name first", () => {
+  const rank = (name: string) => `http://wikiba.se/ontology#${name}Rank`;
+  const row = (value: string, r = "Normal", ended = "false") => ({ item: "Q1", property: "P36", value, rank: rank(r), ended });
+  const [result] = toItems(
+    [
+      { item: "Q1", kind: "label", text: "Neutral", lang: "mul" },
+      { item: "Q1", kind: "label", text: "English", lang: "en" },
+      { item: "Q1", kind: "alias", text: "english", lang: "en" },
+      { item: "Q1", kind: "alias", text: "Other", lang: "en" },
+      { item: "Q1", kind: "alias", text: "\u041f\u0430\u0440\u043a", lang: "mul" },
+    ],
+    [row("Q10", "Normal", "true"), row("Q11", "Deprecated"), row("Q12"), row("Q13", "Preferred")],
+  );
+  assert.equal(result.name, "English");
+  assert.deepEqual(result.aliases, ["Other", "Neutral"]);
+  assert.deepEqual(result.claims.P36.map((c) => c.value), ["Q12", "Q13"]);
+  assert.deepEqual(values(result, "P36"), ["Q13"]);
+});
+
+test("a country with several capitals keeps them all and is flagged", () => {
+  const bundle = capitalsBundle(
+    mapOf(item("Q258", "South Africa", { P297: now("ZA"), P36: now("Q3926", "Q5465") })),
+    mapOf(item("Q3926", "Pretoria", { P625: now("Point(28.2 -25.7)") }), item("Q5465", "Cape Town")),
+  );
+  assert.deepEqual(bundle.entities.map((e) => [e.name, e.countries]), [["Pretoria", ["ZA"]], ["Cape Town", ["ZA"]]]);
+  assert.equal(bundle.review.length, 1);
+});
+
+test("closed parks and parks without a current country are left out and listed for review", () => {
+  const bundle = nationalParksBundle(
+    mapOf(
+      item("Q1", "Open Park", { P17: now("Q55"), P625: now("Point(5 52)"), P757: now("314rev-002") }),
+      item("Q2", "Closed Park", { P17: now("Q55"), P576: now("1990-01-01") }),
+      item("Q3", "Lost Park", { P17: now("Q999") }),
+    ),
+    new Map([["Q55", "NL"]]),
+  );
+  assert.deepEqual(bundle.entities.map((e) => e.name), ["Open Park"]);
+  assert.deepEqual(bundle.entities[0].attributes, { whs_refs: ["314-002"] });
+  assert.equal(bundle.review.length, 3);
+});
+
+test("a shared ground appears once, and clubs that left the league do not count", () => {
+  const ground = { P115: now("Q80"), P118: now("Q70") };
+  const bundle = stadiumsBundle(
+    { Q70: "Netherlands" },
+    mapOf(
+      item("Q1", "Home FC", ground),
+      item("Q2", "Tenant FC", ground),
+      item("Q3", "Relegated FC", { P115: now("Q81"), P118: now("Q71") }),
+    ),
+    mapOf(item("Q80", "Big Ground", { P17: now("Q55") }), item("Q81", "Small Ground", { P17: now("Q55") })),
+    new Map([["Q55", "NL"]]),
+  );
+  assert.deepEqual(bundle.entities.map((e) => e.name), ["Big Ground"]);
+  assert.deepEqual(bundle.entities[0].attributes.clubs, ["Home FC", "Tenant FC"]);
+});
+
+test("a club with an outdated ground on Wikidata gets the corrected one", () => {
+  const venue = { P17: now("Q145") };
+  const bundle = stadiumsBundle(
+    { Q9448: "England" },
+    mapOf(item("Q19571", "Brentford F.C.", { P115: now("Q1546623"), P118: now("Q9448") })),
+    mapOf(item("Q1546623", "Griffin Park", venue), item("Q4961609", "Brentford Community Stadium", venue)),
+    new Map([["Q145", "GB"]]),
+  );
+  assert.deepEqual(bundle.entities.map((e) => e.name), ["Brentford Community Stadium"]);
+});
+
+test("every hand-picked list builds without problems", async () => {
+  for (const [name, build] of Object.entries(CURATED_BUILDERS)) {
+    assert.deepEqual(validateBundle(await build()), [], name);
+  }
+});
+
+test("a restaurant on 50 Best and Michelin is described the same on both, plus its stars", async () => {
+  const fiftyBest = await CURATED_BUILDERS.restaurants();
+  const michelin = await CURATED_BUILDERS["michelin-three-star"]();
+  const find = (name: string, list: typeof michelin) => list.entities.find((e) => e.name === name);
+  const known = find("Kadeau", fiftyBest)!;
+  const shared = find("Kadeau", michelin)!;
+  assert.deepEqual({ ...shared, aliases: [], attributes: {} }, { ...known, rank: undefined, attributes: {} });
+  assert.deepEqual(shared.aliases, ["Kadeau Copenhagen"]);
+  const keys = new Set(fiftyBest.entities.map((e) => e.importKey ?? e.qid));
+  assert.equal(michelin.entities.filter((e) => keys.has(e.importKey ?? e.qid ?? "")).length, 19);
+});
+
+test("every endurance race has its track, every musical its theatres, every journey its end", async () => {
+  const races = await CURATED_BUILDERS["endurance-races"]();
+  assert.deepEqual(races.entities.filter((e) => !e.trackQid), []);
+  const { entities: musicals } = await CURATED_BUILDERS.musicals();
+  assert.deepEqual(musicals.filter((e) => (e.attributes.venues as unknown[]).length === 0), []);
+  const { entities: journeys } = await CURATED_BUILDERS["rail-journeys"]();
+  assert.deepEqual(journeys.find((e) => e.name === "Bernina Express")?.countries, ["CH", "IT"]);
+  assert.deepEqual(journeys[0].attributes.end, { lat: 46.49797, lng: 9.84639 });
+});
+
+test("a climb on a nearby mountain's Wikidata id does not claim to be that mountain", async () => {
+  const { entities } = await CURATED_BUILDERS.climbs();
+  const alpe = entities.find((e) => e.importKey === "climb/alpe-dhuez");
+  assert.equal(alpe?.qid, null);
+  assert.equal(alpe?.attributes.nearby_wikidata, "Q214364");
+});
+
+const circuit = (id: string, countryId: string) => ({
+  id, fullName: id, name: id, previousNames: "", type: "STREET", placeName: "", countryId, latitude: "1", longitude: "2", length: "3",
+});
+const race = (year: string, circuitId: string) => ({ id: `${year}-${circuitId}`, year, circuitId });
+const formula1: F1Data = {
+  countries: [{ id: "netherlands", alpha2Code: "NL" }, { id: "austria", alpha2Code: "AT" }],
+  circuits: [circuit("zandvoort", "netherlands"), circuit("zeltweg", "austria"), circuit("never-raced", "austria")],
+  races: [race("1985", "zandvoort"), race("2021", "zandvoort"), race("1964", "zeltweg")],
+};
+
+test("circuits without a Formula 1 race are left out, and the others know their first and last year", () => {
+  const { entities } = f1CircuitsBundle(formula1);
+  assert.deepEqual(entities.map((e) => [e.qid, e.importKey]), [["Q173083", undefined], [null, "circuit/zeltweg"]]);
+  assert.deepEqual([entities[0].attributes.f1_first_year, entities[0].attributes.f1_last_year], [1985, 2021]);
+});
+
+test("all race tracks include the Formula 1 circuits once, unchanged but for extra aliases", () => {
+  const f1 = f1CircuitsBundle(formula1);
+  const bundle = raceTracksBundle(
+    f1,
+    mapOf(
+      item("Q173083", "Circuit Zandvoort", { P17: now("Q55") }),
+      item("Q172864", "Zeltweg Air Base", { P17: now("Q40") }),
+      item("Q1", "TT Circuit Assen", { P17: now("Q55"), P625: now("Point(6.5 52.9)") }),
+      item("Q2", "Nowhere Speedway"),
+    ),
+    new Map([["Q55", "NL"], ["Q40", "AT"]]),
+  );
+  assert.deepEqual(bundle.entities.map((e) => e.name), ["zandvoort", "zeltweg", "TT Circuit Assen"]);
+  assert.deepEqual(bundle.entities[0], { ...f1.entities[0], aliases: ["Circuit Zandvoort"] });
+  assert.ok(bundle.review.some((note) => note.startsWith("Nowhere Speedway")));
+});

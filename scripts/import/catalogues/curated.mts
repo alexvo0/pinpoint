@@ -1,0 +1,312 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { parse } from "csv-parse/sync";
+import type { Builder, Bundle, Credit, EntityInput } from "../types.mts";
+
+/**
+ * The hand-picked lists. Each file in ../curated is one tab of the review sheet, downloaded as CSV,
+ * and only its rows marked "Keep" are loaded. Edit the sheet, not the files.
+ */
+type Row = Record<string, string>;
+
+type CuratedList = {
+  file: string;
+  nameColumn: string;
+  catalogueKey: string;
+  entityTypeKey: string;
+  credit: Credit;
+  attributes: (row: Row) => Record<string, unknown>;
+  expected: Bundle["expected"];
+  /** Import key to the number of the World Heritage site that is the same thing. */
+  sameAsHeritage?: Record<string, string>;
+  /** Import key to the Wikidata id of the race track where the event is held. */
+  tracks?: Record<string, string>;
+};
+
+const HAND_PICKED: Credit = {
+  attribution: "Hand-picked. Identifiers and most coordinates from Wikidata",
+  licence: null,
+  sourceUrl: "https://www.wikidata.org/",
+};
+
+const LISTS: Record<string, CuratedList> = {
+  climbs: {
+    file: "climbs.csv",
+    nameColumn: "Climb",
+    catalogueKey: "climbs",
+    entityTypeKey: "climb",
+    credit: HAND_PICKED,
+    attributes: (row) => ({
+      area: row.Area,
+      known_for: row["Known for"],
+      height_m: number(row["Height (m)"]),
+    }),
+    expected: { min: 80, max: 150 },
+  },
+  festivals: {
+    file: "festivals.csv",
+    nameColumn: "Festival",
+    catalogueKey: "festivals",
+    entityTypeKey: "festival",
+    credit: HAND_PICKED,
+    attributes: (row) => ({
+      town: row.Town,
+      usual_month: row["Usual month"],
+      music: row.Music,
+      first_year: number(row["First year"]),
+    }),
+    expected: { min: 80, max: 150 },
+  },
+  wonders: {
+    file: "wonders.csv",
+    nameColumn: "Wonder",
+    catalogueKey: "wonders",
+    entityTypeKey: "wonder",
+    credit: HAND_PICKED,
+    attributes: (row) => ({ group: row.Group, today: row["What is there today"] }),
+    expected: { min: 14, max: 14 },
+  },
+  restaurants: {
+    file: "restaurants.csv",
+    nameColumn: "Restaurant",
+    catalogueKey: "restaurants",
+    entityTypeKey: "restaurant",
+    credit: {
+      attribution: "The 50 Best Restaurants 2026. Identifiers and some coordinates from Wikidata",
+      licence: null,
+      sourceUrl: "https://www.the50.com/",
+    },
+    attributes: (row) => ({ city: row.City, address: row.Address, website: row.Website }),
+    expected: { min: 50, max: 50 },
+  },
+  "modern-season": {
+    file: "modern-season.csv",
+    nameColumn: "Event",
+    catalogueKey: "modern_season",
+    entityTypeKey: "event",
+    credit: HAND_PICKED,
+    attributes: (row) => ({
+      venue: row.Venue,
+      town: row.Town,
+      usual_month: row["Usual month"],
+      event_type: row.Type,
+    }),
+    expected: { min: 50, max: 50 },
+    tracks: { "event/british-grand-prix": "Q171402", "event/goodwood-revival": "Q953716" },
+  },
+  "endurance-races": {
+    file: "endurance-races.csv",
+    nameColumn: "Race",
+    catalogueKey: "endurance_races",
+    entityTypeKey: "event",
+    credit: HAND_PICKED,
+    attributes: (row) => ({
+      venue: row.Circuit,
+      town: row.Town,
+      usual_month: row["Usual month"],
+      event_type: row.Kind,
+    }),
+    expected: { min: 15, max: 30 },
+    tracks: {
+      "race/24-hours-of-le-mans": "Q174090",
+      "race/24-hours-of-daytona": "Q1179250",
+      "race/12-hours-of-sebring": "Q172883",
+      "race/24-hours-nurburgring": "Q152207",
+      "race/24-hours-of-spa": "Q172851",
+      "race/petit-le-mans": "Q964148",
+      "race/6-hours-of-watkins-glen": "Q171449",
+      "race/qatar-1812-km": "Q547535",
+      "race/6-hours-of-spa-francorchamps": "Q172851",
+      "race/6-hours-of-sao-paulo": "Q171387",
+      "race/6-hours-of-fuji": "Q171399",
+      "race/8-hours-of-bahrain": "Q171332",
+      "race/bathurst-1000": "Q1950645",
+      "race/bathurst-12-hour": "Q1950645",
+      "race/dubai-24-hour": "Q588356",
+      "race/suzuka-1000km": "Q174170",
+      "race/kyalami-9-hour": "Q171667",
+    },
+  },
+  "michelin-three-star": {
+    file: "michelin-three-star.csv",
+    nameColumn: "Restaurant",
+    catalogueKey: "michelin_three_star",
+    entityTypeKey: "restaurant",
+    credit: {
+      attribution: "Three-star restaurants of the MICHELIN Guide. Identifiers and most coordinates from Wikidata",
+      licence: null,
+      sourceUrl: "https://guide.michelin.com/",
+    },
+    attributes: (row) => ({ city: row.City, michelin_three_stars_since: number(row["Stars since"]) }),
+    expected: { min: 140, max: 180 },
+  },
+  "rail-journeys": {
+    file: "rail-journeys.csv",
+    nameColumn: "Journey",
+    catalogueKey: "rail_journeys",
+    entityTypeKey: "rail_journey",
+    credit: HAND_PICKED,
+    // The position of a journey is its start.
+    attributes: (row) => ({
+      from: row.From,
+      to: row.To,
+      end: { lat: Number(row["End latitude"]), lng: Number(row["End longitude"]) },
+      length_km: number(row["Approx. km"]),
+      journey_type: row.Kind,
+    }),
+    expected: { min: 40, max: 60 },
+    sameAsHeritage: { "rail/semmering-railway": "785" },
+  },
+  "london-museums": {
+    file: "london-museums.csv",
+    nameColumn: "Museum",
+    catalogueKey: "london_museums",
+    entityTypeKey: "museum",
+    credit: HAND_PICKED,
+    attributes: (row) => ({
+      area: row.Area,
+      museum_type: row.Kind,
+      whs_refs: row["Inside World Heritage no."] ? [row["Inside World Heritage no."]] : undefined,
+    }),
+    expected: { min: 60, max: 80 },
+    sameAsHeritage: { "museum/london/tower-of-london": "488" },
+  },
+  musicals: {
+    file: "musicals.csv",
+    nameColumn: "Musical",
+    catalogueKey: "musicals",
+    entityTypeKey: "musical",
+    credit: { ...HAND_PICKED, attribution: "Hand-picked. Identifiers from Wikidata" },
+    attributes: (row) => ({ first_year: number(row["First staged"]) }),
+    expected: { min: 50, max: 80 },
+  },
+};
+
+export const CURATED_BUILDERS: Record<string, Builder> = Object.fromEntries(
+  Object.entries(LISTS).map(([name, list]) => [name, async () => curatedBundle(list, await readCsv(list.file))]),
+);
+CURATED_BUILDERS["michelin-three-star"] = async () =>
+  withSharedRestaurants(
+    curatedBundle(LISTS["michelin-three-star"], await readCsv("michelin-three-star.csv")),
+    await CURATED_BUILDERS.restaurants(),
+  );
+CURATED_BUILDERS.musicals = async () =>
+  withVenues(
+    curatedBundle(LISTS.musicals, await readCsv("musicals.csv")),
+    parseRows(await readCsv("musical-theatres.csv")),
+  );
+
+function readCsv(file: string): Promise<string> {
+  return readFile(path.join(import.meta.dirname, "../curated", file), "utf8");
+}
+
+function parseRows(csv: string): Row[] {
+  return parse(csv, { columns: true, bom: true, skip_empty_lines: true, trim: true }) as Row[];
+}
+
+const keyOf = (entity: EntityInput) => entity.importKey ?? entity.qid;
+
+/**
+ * A restaurant on both lists is one entity. It is described as on 50 Best here too, so that loading
+ * one list never undoes the other.
+ */
+export function withSharedRestaurants(michelin: Bundle, fiftyBest: Bundle): Bundle {
+  const shared = new Map(fiftyBest.entities.map((entity) => [keyOf(entity), entity]));
+  return {
+    ...michelin,
+    entities: michelin.entities.map((entity) => {
+      const known = shared.get(keyOf(entity));
+      if (!known) return entity;
+      return {
+        ...known,
+        rank: undefined,
+        qid: known.qid ?? entity.qid,
+        aliases: entity.name === known.name ? [] : [entity.name],
+        attributes: {
+          michelin_three_stars_since: entity.attributes.michelin_three_stars_since,
+          ...known.attributes,
+        },
+      };
+    }),
+  };
+}
+
+/** The log of a musical asks in which theatre it was seen. Theatres are choices there, not entities. */
+export function withVenues(musicals: Bundle, theatres: Row[]): Bundle {
+  const byMusical = Map.groupBy(theatres, (row) => row["Import key"]);
+  return {
+    ...musicals,
+    entities: musicals.entities.map((entity) => ({
+      ...entity,
+      attributes: {
+        ...entity.attributes,
+        venues: (byMusical.get(entity.importKey ?? "") ?? []).map((row) => ({
+          name: row.Theatre,
+          city: row.City,
+          ...(row["Theatre Wikidata ID"] ? { wikidata: row["Theatre Wikidata ID"] } : {}),
+        })),
+      },
+    })),
+  };
+}
+
+export function curatedBundle(list: CuratedList, csv: string): Bundle {
+  const kept = parseRows(csv).filter((row) => row.Decision === "Keep");
+  const review: string[] = [];
+
+  const entities = kept.map((row): EntityInput => {
+    const name = row[list.nameColumn];
+    const key = row["Import key"];
+    const pointFrom = row["Point from"];
+    const approximate = ["Placed by hand", "Town only", "Region only"].includes(pointFrom);
+    if (approximate) review.push(`${name}: position is approximate (${pointFrom.toLowerCase()})`);
+
+    // A climb may carry the id of the mountain or village it is on, and a restaurant that of its
+    // building. That is a pointer, not its identity.
+    const isNearby =
+      row["Wikidata item is"]?.startsWith("Nearby") || pointFrom === "Wikidata (the building)";
+    const qid = row["Wikidata ID"] || null;
+
+    const sameAsRef = list.sameAsHeritage?.[key];
+    const heritageRef = sameAsRef ?? row["World Heritage no."];
+    const isHeritageSite = Boolean(sameAsRef) || row["Match with World Heritage"] === "Same place";
+    const trackQid = list.tracks?.[key];
+    if (heritageRef && !isHeritageSite) {
+      review.push(`${name}: World Heritage ${heritageRef}, not linked: ${row["Match with World Heritage"]}`);
+    }
+
+    const attributes = {
+      ...list.attributes(row),
+      nearby_wikidata: isNearby ? qid : undefined,
+      approximate_position: approximate ? "yes" : undefined,
+    };
+    return {
+      qid: isNearby ? null : qid,
+      ...(key === qid ? {} : { importKey: key }),
+      ...(isHeritageSite ? { whsRef: heritageRef } : {}),
+      ...(row["Rank 2026"] ? { rank: Number(row["Rank 2026"]) } : {}),
+      ...(trackQid ? { trackQid } : {}),
+      name,
+      lat: number(row.Latitude ?? row["Start latitude"]) ?? null,
+      lng: number(row.Longitude ?? row["Start longitude"]) ?? null,
+      aliases: [],
+      attributes: Object.fromEntries(Object.entries(attributes).filter(([, value]) => value)),
+      countries: (row["Country code"] ?? row.Countries ?? "").split(",").filter(Boolean),
+    };
+  });
+
+  return {
+    catalogueKey: list.catalogueKey,
+    entityTypeKey: list.entityTypeKey,
+    builtAt: new Date().toISOString(),
+    entities,
+    review,
+    credit: list.credit,
+    keepWithoutCountry: true,
+    expected: list.expected,
+  };
+}
+
+function number(text: string | undefined): number | undefined {
+  return text ? Number(text) : undefined;
+}
