@@ -2,7 +2,8 @@
 
 import { useOptimistic, useRef, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Check } from "@phosphor-icons/react";
+import Link from "next/link";
+import { Check, Info } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
 
 /** Tap ticks (a log without a date). Hold opens the log for this thing. */
@@ -30,7 +31,16 @@ export function Tick({ entityId, done, logged, name }: { entityId: string; done:
     });
   };
 
+  // Once you have ticked it yourself, a small (i) opens the log to add the year, stars and the rest.
+  const mine = state && (logged || !done);
   return (
+    <>
+    {mine && (
+      <Link href={`/e/${entityId}?log=1`} aria-label={`Add details to ${name}`} title="Add year, stars and more"
+        className="-my-2 inline-flex size-11 shrink-0 items-center justify-center text-mut hover:text-acc">
+        <Info size={22} />
+      </Link>
+    )}
     <button
       type="button"
       aria-pressed={state}
@@ -43,5 +53,6 @@ export function Tick({ entityId, done, logged, name }: { entityId: string; done:
         <Check size={16} weight="bold" />
       </span>
     </button>
+    </>
   );
 }
