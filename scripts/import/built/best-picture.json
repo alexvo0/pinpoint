@@ -1,0 +1,1880 @@
+{
+ "catalogueKey": "best_picture",
+ "entityTypeKey": "film",
+ "builtAt": "2026-12-22T16:08:31.417Z",
+ "entities": [
+  {
+   "qid": "Q117085614",
+   "importKey": "film/one-battle-after-another-2025",
+   "name": "One Battle After Another",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2026,
+    "released": "2025",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2026
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q123185887",
+   "importKey": "film/anora-2024",
+   "name": "Anora",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2025,
+    "released": "2024",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2025
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q108839994",
+   "importKey": "film/oppenheimer-2023",
+   "name": "Oppenheimer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2024,
+    "released": "2023",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2024
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q83808444",
+   "importKey": "film/everything-everywhere-all-at-once-2022",
+   "name": "Everything Everywhere All at Once",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2023,
+    "released": "2022",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2023
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q104686893",
+   "importKey": "film/coda-2021",
+   "name": "CODA",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2022,
+    "released": "2021",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2022
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q61740820",
+   "importKey": "film/nomadland-2020",
+   "name": "Nomadland",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2021,
+    "released": "2020/21",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2021
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q61448040",
+   "importKey": "film/parasite-2019",
+   "name": "Parasite",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2020,
+    "released": "2019",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2020
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q48673898",
+   "importKey": "film/green-book-2018",
+   "name": "Green Book",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2019,
+    "released": "2018",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2019
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q26698156",
+   "importKey": "film/the-shape-of-water-2017",
+   "name": "The Shape of Water",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2018,
+    "released": "2017",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2018
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q21527875",
+   "importKey": "film/moonlight-2016",
+   "name": "Moonlight",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2017,
+    "released": "2016",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2017
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q18154496",
+   "importKey": "film/spotlight-2015",
+   "name": "Spotlight",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2016,
+    "released": "2015",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2016
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q13255497",
+   "importKey": "film/birdman-or-the-unexpected-virtue-of-ignorance-2014",
+   "name": "Birdman or (The Unexpected Virtue of Ignorance)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2015,
+    "released": "2014",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2015
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3023357",
+   "importKey": "film/12-years-a-slave-2013",
+   "name": "12 Years a Slave",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2014,
+    "released": "2013",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2014
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q59653",
+   "importKey": "film/argo-2012",
+   "name": "Argo",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2013,
+    "released": "2012",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2013
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q171861",
+   "importKey": "film/the-artist-2011",
+   "name": "The Artist",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2012,
+    "released": "2011",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2012
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q160060",
+   "importKey": "film/the-king-s-speech-2010",
+   "name": "The King's Speech",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2011,
+    "released": "2010",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2011
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q183066",
+   "importKey": "film/the-hurt-locker-2009",
+   "name": "The Hurt Locker",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2010,
+    "released": "2009",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2010
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q125076",
+   "importKey": "film/slumdog-millionaire-2008",
+   "name": "Slumdog Millionaire",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2009,
+    "released": "2008",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2009
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q183081",
+   "importKey": "film/no-country-for-old-men-2007",
+   "name": "No Country for Old Men",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2008,
+    "released": "2007",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2008
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q172975",
+   "importKey": "film/the-departed-2006",
+   "name": "The Departed",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2007,
+    "released": "2006",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2007
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q188000",
+   "importKey": "film/crash-2005",
+   "name": "Crash",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2006,
+    "released": "2005",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2006
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q184255",
+   "importKey": "film/million-dollar-baby-2004",
+   "name": "Million Dollar Baby",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2005,
+    "released": "2004",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2005
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q131074",
+   "importKey": "film/the-lord-of-the-rings-the-return-of-the-king-2003",
+   "name": "The Lord of the Rings: The Return of the King",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2004,
+    "released": "2003",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2004
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q189889",
+   "importKey": "film/chicago-2002",
+   "name": "Chicago",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2003,
+    "released": "2002",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2003
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q164103",
+   "importKey": "film/a-beautiful-mind-2001",
+   "name": "A Beautiful Mind",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2002,
+    "released": "2001",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2002
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q128518",
+   "importKey": "film/gladiator-2000",
+   "name": "Gladiator",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2001,
+    "released": "2000",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2001
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q25139",
+   "importKey": "film/american-beauty-1999",
+   "name": "American Beauty",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2000,
+    "released": "1999",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 2000
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q182944",
+   "importKey": "film/shakespeare-in-love-1998",
+   "name": "Shakespeare in Love",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1999,
+    "released": "1998",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1999
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q44578",
+   "importKey": "film/titanic-1997",
+   "name": "Titanic",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1998,
+    "released": "1997",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1998
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q63026",
+   "importKey": "film/the-english-patient-1996",
+   "name": "The English Patient",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1997,
+    "released": "1996",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1997
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q162729",
+   "importKey": "film/braveheart-1995",
+   "name": "Braveheart",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1996,
+    "released": "1995",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1996
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q134773",
+   "importKey": "film/forrest-gump-1994",
+   "name": "Forrest Gump",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1995,
+    "released": "1994",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1995
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q483941",
+   "importKey": "film/schindler-s-list-1993",
+   "name": "Schindler's List",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1994,
+    "released": "1993",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1994
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q104137",
+   "importKey": "film/unforgiven-1992",
+   "name": "Unforgiven",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1993,
+    "released": "1992",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1993
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q133654",
+   "importKey": "film/the-silence-of-the-lambs-1991",
+   "name": "The Silence of the Lambs",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1992,
+    "released": "1991",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1992
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q20456",
+   "importKey": "film/dances-with-wolves-1990",
+   "name": "Dances With Wolves",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1991,
+    "released": "1990",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1991
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q211373",
+   "importKey": "film/driving-miss-daisy-1989",
+   "name": "Driving Miss Daisy",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1990,
+    "released": "1989",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1990
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q188845",
+   "importKey": "film/rain-man-1988",
+   "name": "Rain Man",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1989,
+    "released": "1988",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1989
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q212775",
+   "importKey": "film/the-last-emperor-1987",
+   "name": "The Last Emperor",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1988,
+    "released": "1987",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1988
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q190643",
+   "importKey": "film/platoon-1986",
+   "name": "Platoon",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1987,
+    "released": "1986",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1987
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q208266",
+   "importKey": "film/out-of-africa-1985",
+   "name": "Out of Africa",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1986,
+    "released": "1985",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1986
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q190956",
+   "importKey": "film/amadeus-1984",
+   "name": "Amadeus",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1985,
+    "released": "1984",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1985
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q185071",
+   "importKey": "film/terms-of-endearment-1983",
+   "name": "Terms of Endearment",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1984,
+    "released": "1983",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1984
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q202211",
+   "importKey": "film/gandhi-1982",
+   "name": "Gandhi",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1983,
+    "released": "1982",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1983
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q207921",
+   "importKey": "film/chariots-of-fire-1981",
+   "name": "Chariots of Fire",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1982,
+    "released": "1981",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1982
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q503313",
+   "importKey": "film/ordinary-people-1980",
+   "name": "Ordinary People",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1981,
+    "released": "1980",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1981
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q193577",
+   "importKey": "film/kramer-vs-kramer-1979",
+   "name": "Kramer vs. Kramer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1980,
+    "released": "1979",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1980
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q201674",
+   "importKey": "film/the-deer-hunter-1978",
+   "name": "The Deer Hunter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1979,
+    "released": "1978",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1979
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q233464",
+   "importKey": "film/annie-hall-1977",
+   "name": "Annie Hall",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1978,
+    "released": "1977",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1978
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q188652",
+   "importKey": "film/rocky-1976",
+   "name": "Rocky",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1977,
+    "released": "1976",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1977
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q171669",
+   "importKey": "film/one-flew-over-the-cuckoo-s-nest-1975",
+   "name": "One Flew Over the Cuckoo's Nest",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1976,
+    "released": "1975",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1976
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q184768",
+   "importKey": "film/the-godfather-part-ii-1974",
+   "name": "The Godfather Part II",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1975,
+    "released": "1974",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1975
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q62665",
+   "importKey": "film/the-sting-1973",
+   "name": "The Sting",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1974,
+    "released": "1973",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1974
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q47703",
+   "importKey": "film/the-godfather-1972",
+   "name": "The Godfather",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1973,
+    "released": "1972",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1973
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q220735",
+   "importKey": "film/the-french-connection-1971",
+   "name": "The French Connection",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1972,
+    "released": "1971",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1972
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q217220",
+   "importKey": "film/patton-1970",
+   "name": "Patton",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1971,
+    "released": "1970",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1971
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q61696",
+   "importKey": "film/midnight-cowboy-1969",
+   "name": "Midnight Cowboy",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1970,
+    "released": "1969",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1970
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q141359",
+   "importKey": "film/oliver-1968",
+   "name": "Oliver",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1969,
+    "released": "1968",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1969
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q622240",
+   "importKey": "film/in-the-heat-of-the-night-1967",
+   "name": "In the Heat of the Night",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1968,
+    "released": "1967",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1968
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q218999",
+   "importKey": "film/a-man-for-all-seasons-1966",
+   "name": "A Man for All Seasons",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1967,
+    "released": "1966",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1967
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q60072",
+   "importKey": "film/the-sound-of-music-1965",
+   "name": "The Sound of Music",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1966,
+    "released": "1965",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1966
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q201215",
+   "importKey": "film/my-fair-lady-1964",
+   "name": "My Fair Lady",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1965,
+    "released": "1964",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1965
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q313315",
+   "importKey": "film/tom-jones-1963",
+   "name": "Tom Jones",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1964,
+    "released": "1963",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1964
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q228186",
+   "importKey": "film/lawrence-of-arabia-1962",
+   "name": "Lawrence of Arabia",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1963,
+    "released": "1962",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1963
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q273704",
+   "importKey": "film/west-side-story-1961",
+   "name": "West Side Story",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1962,
+    "released": "1961",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1962
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q270510",
+   "importKey": "film/the-apartment-1960",
+   "name": "The Apartment",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1961,
+    "released": "1960",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1961
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q180098",
+   "importKey": "film/ben-hur-1959",
+   "name": "Ben-Hur",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1960,
+    "released": "1959",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1960
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q577757",
+   "importKey": "film/gigi-1958",
+   "name": "Gigi",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1959,
+    "released": "1958",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1959
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q188718",
+   "importKey": "film/the-bridge-on-the-river-kwai-1957",
+   "name": "The Bridge on the River Kwai",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1958,
+    "released": "1957",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1958
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q696057",
+   "importKey": "film/around-the-world-in-80-days-1956",
+   "name": "Around the World in 80 Days",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1957,
+    "released": "1956",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1957
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q237116",
+   "importKey": "film/marty-1955",
+   "name": "Marty",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1956,
+    "released": "1955",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1956
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q211372",
+   "importKey": "film/on-the-waterfront-1954",
+   "name": "On the Waterfront",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1955,
+    "released": "1954",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1955
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q207588",
+   "importKey": "film/from-here-to-eternity-1953",
+   "name": "From Here to Eternity",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1954,
+    "released": "1953",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1954
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q641061",
+   "importKey": "film/the-greatest-show-on-earth-1952",
+   "name": "The Greatest Show on Earth",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1953,
+    "released": "1952",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1953
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q747570",
+   "importKey": "film/an-american-in-paris-1951",
+   "name": "An American in Paris",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1952,
+    "released": "1951",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1952
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q200299",
+   "importKey": "film/all-about-eve-1950",
+   "name": "All About Eve",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1951,
+    "released": "1950",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1951
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q817159",
+   "importKey": "film/all-the-king-s-men-1949",
+   "name": "All the King's Men",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1950,
+    "released": "1949",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1950
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q27178",
+   "importKey": "film/hamlet-1948",
+   "name": "Hamlet",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1949,
+    "released": "1948",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1949
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q898840",
+   "importKey": "film/gentleman-s-agreement-1947",
+   "name": "Gentleman's Agreement",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1948,
+    "released": "1947",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1948
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q645094",
+   "importKey": "film/the-best-years-of-our-lives-1946",
+   "name": "The Best Years of Our Lives",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1947,
+    "released": "1946",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1947
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q237134",
+   "importKey": "film/the-lost-weekend-1945",
+   "name": "The Lost Weekend",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1946,
+    "released": "1945",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1946
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q468877",
+   "importKey": "film/going-my-way-1944",
+   "name": "Going My Way",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1945,
+    "released": "1944",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1945
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q132689",
+   "importKey": "film/casablanca-1943",
+   "name": "Casablanca",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1944,
+    "released": "1943",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1944
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q478371",
+   "importKey": "film/mrs-miniver-1942",
+   "name": "Mrs. Miniver",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1943,
+    "released": "1942",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1943
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q244448",
+   "importKey": "film/how-green-was-my-valley-1941",
+   "name": "How Green Was My Valley",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1942,
+    "released": "1941",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1942
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q204212",
+   "importKey": "film/rebecca-1940",
+   "name": "Rebecca",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1941,
+    "released": "1940",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1941
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2875",
+   "importKey": "film/gone-with-the-wind-1939",
+   "name": "Gone with the Wind",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1940,
+    "released": "1939",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1940
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q637835",
+   "importKey": "film/you-can-t-take-it-with-you-1938",
+   "name": "You Can't Take It with You",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1939,
+    "released": "1938",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1939
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q738552",
+   "importKey": "film/the-life-of-emile-zola-1937",
+   "name": "The Life of Emile Zola",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1938,
+    "released": "1937",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1938
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q470218",
+   "importKey": "film/the-great-ziegfeld-1936",
+   "name": "The Great Ziegfeld",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1937,
+    "released": "1936",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1937
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q329709",
+   "importKey": "film/mutiny-on-the-bounty-1935",
+   "name": "Mutiny on the Bounty",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1936,
+    "released": "1935",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1936
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q208632",
+   "importKey": "film/it-happened-one-night-1934",
+   "name": "It Happened One Night",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1935,
+    "released": "1934",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1935
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q753107",
+   "importKey": "film/cavalcade-1932",
+   "name": "Cavalcade",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1934,
+    "released": "1932/33",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1934
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q246656",
+   "importKey": "film/grand-hotel-1931",
+   "name": "Grand Hotel",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1932,
+    "released": "1931/32",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1932
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q251997",
+   "importKey": "film/cimarron-1930",
+   "name": "Cimarron",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1931,
+    "released": "1930/31",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1931
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q272599",
+   "importKey": "film/all-quiet-on-the-western-front-1929",
+   "name": "All Quiet on the Western Front",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1930,
+    "released": "1929/30",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1930
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q463620",
+   "importKey": "film/the-broadway-melody-1928",
+   "name": "The Broadway Melody",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1930,
+    "released": "1928/29",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1930
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q272036",
+   "importKey": "film/wings-1927",
+   "name": "Wings",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1929,
+    "released": "1927/28",
+    "awards": [
+     {
+      "name": "Academy Award for Best Picture",
+      "year": 1929
+     }
+    ]
+   },
+   "countries": []
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Winners of the Academy Award for Best Picture. Identifiers from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 95,
+  "max": 130
+ }
+}

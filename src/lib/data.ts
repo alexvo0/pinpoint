@@ -391,10 +391,13 @@ export async function search(q: string, categoryKey: string | null) {
   if (term.length < 2) return { things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[] };
   const supabase = await createClient();
   const user = await getUser();
-  const like = `%${term.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
   const [{ data: all }, { data: listRecs }, { data: mine }] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: null, p_limit: 60 }),
-    supabase.from("lists").select(LIST_COLS).eq("is_official", true).is("derived_from_entity_id", null).ilike("name", like).limit(6),
+    supabase.rpc("search_lists", { p_q: term, p_limit: 6 })
+      .then(async ({ data: ids }) => {
+        const listIds = ((ids ?? []) as (number | { search_lists: number })[]).map((x) => (typeof x === "number" ? x : x.search_lists));
+        return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
+      }),
     user ? supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged") : Promise.resolve({ data: [] }),
   ]);
   const own = new Set(((mine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
