@@ -155,14 +155,32 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [typeId],
   );
   // The entity's own type and status are left alone: another catalogue may have loaded it first.
+  // Fields in overrides were changed by hand in the back-end. They keep their value, and only the
+  // source's value kept beside them is brought up to date.
   const updated = await db.query(`
     update public.entities e
-    set canonical_name = i.name, slug = public.slugify(i.name), lat = i.lat, lng = i.lng,
-        attributes = e.attributes || i.attributes, updated_at = now()
-    from incoming i
-    where e.id = i.entity_id and i.is_ours and not i.is_new
-      and (e.canonical_name, e.lat, e.lng, e.attributes)
-        is distinct from (i.name, i.lat, i.lng, e.attributes || i.attributes)`);
+    set canonical_name = n.name, slug = public.slugify(n.name), lat = n.lat, lng = n.lng,
+        attributes = n.attributes, overrides = n.overrides, updated_at = now()
+    from (
+      select o.id,
+             case when o.overrides ? 'name' then o.canonical_name else i.name end as name,
+             case when o.overrides ? 'place' then o.lat else i.lat end as lat,
+             case when o.overrides ? 'place' then o.lng else i.lng end as lng,
+             o.attributes || (i.attributes - array(
+               select substr(k, 3) from jsonb_object_keys(o.overrides) k where k like 'a.%')) as attributes,
+             (select coalesce(jsonb_object_agg(k, case
+                when k = 'name' then to_jsonb(i.name)
+                when k = 'place' then jsonb_build_array(i.lat, i.lng)
+                when k = 'countries' then (select coalesce(jsonb_agg(c order by c), '[]') from unnest(i.countries) c)
+                when k like 'a.%' and i.attributes ? substr(k, 3) then i.attributes -> substr(k, 3)
+                else v end), '{}')
+              from jsonb_each(o.overrides) as x(k, v)) as overrides
+      from incoming i join public.entities o on o.id = i.entity_id
+      where i.is_ours and not i.is_new
+    ) n
+    where e.id = n.id
+      and (e.canonical_name, e.lat, e.lng, e.attributes, e.overrides)
+        is distinct from (n.name, n.lat, n.lng, n.attributes, n.overrides)`);
 
   // From here on, work with the surviving entity where one was merged into another.
   await db.query(
@@ -175,15 +193,17 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     `insert into public.entity_aliases (entity_id, alias, locale, source)
      select distinct on (i.entity_id, lower(a.alias)) i.entity_id, a.alias, 'en', i.source
      from incoming i cross join unnest(i.aliases) as a(alias)
-     where i.is_ours
+     where i.is_ours and not exists (select 1 from public.entities h where h.id = i.entity_id and h.overrides ? 'aliases')
      on conflict do nothing`,
   );
   // A country that the source no longer gives, on any of the rows that ended up on this entity.
+  // Countries set by hand stay as they are, here and below.
   await db.query(`
     delete from public.containment_edges ce
     using country_ids c
     where ce.parent_id = c.id and ce.kind = 'geographic'
       and ce.child_id in (select i.entity_id from incoming i where i.is_ours)
+      and not exists (select 1 from public.entities h where h.id = ce.child_id and h.overrides ? 'countries')
       and not exists (
         select 1 from incoming i
         where i.entity_id = ce.child_id and i.track_qid is null and c.iso2 = any(i.countries))`);
@@ -194,6 +214,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     select distinct i.entity_id, c.id, 'geographic'::public.containment_kind
     from incoming i join country_ids c on c.iso2 = any(i.countries)
     where i.is_ours and c.id <> i.entity_id and i.track_qid is null
+      and not exists (select 1 from public.entities h where h.id = i.entity_id and h.overrides ? 'countries')
     on conflict do nothing`);
   const missingTracks = await names(
     `select i.name || ' (' || i.track_qid || ')' as label from incoming i
@@ -236,10 +257,12 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
      on conflict do nothing`,
     [listId],
   );
+  // Not when the order was set by hand.
   await db.query(
     `update public.list_members lm set rank = i.rank
      from incoming i
-     where lm.list_id = $1 and lm.entity_id = i.entity_id and lm.rank is distinct from i.rank`,
+     where lm.list_id = $1 and lm.entity_id = i.entity_id and lm.rank is distinct from i.rank
+       and not (select order_locked from public.lists where id = $1)`,
     [listId],
   );
   const total = await db.query<{ n: number }>(
