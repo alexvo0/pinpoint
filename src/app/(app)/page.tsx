@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { getFollowedLists, getList, getUser, listOpts } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
@@ -29,6 +30,9 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
       <section aria-labelledby="my-lists">
         <h1 id="my-lists" className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Your lists</h1>
+        <Link href="/search" className="mt-4 flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut desk:hidden">
+          <MagnifyingGlass size={20} aria-hidden />Place, list or race track
+        </Link>
         {!user && (
           <p className="mt-3 text-sm text-mut">
             <Link href="/login" className="font-medium text-acc">Sign in</Link> to keep what you tick.

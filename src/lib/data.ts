@@ -299,3 +299,33 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
       : b.followers - a.followers || b.total - a.total || a.name.localeCompare(b.name));
   return { themes, theme, lists: lists.slice(0, 200) };
 }
+
+export type SearchHit = { id: string; name: string; slug: string; type: string; category: string; done: boolean; logged: boolean; country: string | null };
+export type SearchList = ListSummary;
+
+/** Search things (name or alias, accents ignored) and lists. Category narrows the things. */
+export async function search(q: string, categoryKey: string | null) {
+  const term = q.trim().slice(0, 80);
+  if (term.length < 2) return { things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[] };
+  const supabase = await createClient();
+  const user = await getUser();
+  const like = `%${term.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+  const [{ data: all }, { data: listRecs }, { data: mine }] = await Promise.all([
+    supabase.rpc("search_things", { p_q: term, p_category: null, p_limit: 60 }),
+    supabase.from("lists").select(LIST_COLS).eq("is_official", true).is("derived_from_entity_id", null).ilike("name", like).limit(6),
+    user ? supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged") : Promise.resolve({ data: [] }),
+  ]);
+  const own = new Set(((mine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
+  const hits = ((all ?? []) as Omit<SearchHit, "logged">[]).map((h) => ({ ...h, logged: own.has(h.id) }));
+  // Chips: the categories found, most hits first.
+  const counts = new Map<string, number>();
+  for (const h of hits) counts.set(h.category, (counts.get(h.category) ?? 0) + 1);
+  const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const recs = (listRecs ?? []) as unknown as ListRec[];
+  const prog = await progressFor(recs.map((r) => r.id));
+  return {
+    things: (categoryKey ? hits.filter((h) => h.category === categoryKey) : hits).slice(0, 40),
+    lists: summarise(recs, prog, new Set()).filter((l) => l.total > 0),
+    categories,
+  };
+}

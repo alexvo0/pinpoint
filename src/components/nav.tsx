@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, House, User } from "@phosphor-icons/react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Compass, House, MagnifyingGlass, User } from "@phosphor-icons/react";
 
 const TABS = [
   { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") },
@@ -12,6 +14,18 @@ const TABS = [
 
 export function TopBar({ appName }: { appName: string }) {
   const path = usePathname();
+  const router = useRouter();
+  // "/" opens search from anywhere, unless you're typing.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || el?.closest("input,textarea,select,[contenteditable]")) return;
+      e.preventDefault();
+      router.push("/search");
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [router]);
   return (
     <header className="sticky top-0 z-30 hidden border-b border-cl bg-bg/85 backdrop-blur desk:block">
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-6">
@@ -24,6 +38,11 @@ export function TopBar({ appName }: { appName: string }) {
             </Link>
           ))}
         </nav>
+        <Link href="/search" aria-label="Search (press /)"
+          className="ml-auto flex min-h-10 w-72 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-sm text-mut hover:text-ink">
+          <MagnifyingGlass size={18} aria-hidden />Search
+          <kbd className="ml-auto rounded-md border border-cl px-1.5 text-xs">/</kbd>
+        </Link>
       </div>
     </header>
   );
