@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import type { Fields, Item, Match, Op, Ref, Result } from "@/lib/admin-types";
+import type { CategoryFields, Fields, Item, Match, Op, Ref, Result } from "@/lib/admin-types";
 
 // Each database function checks that the caller is an admin, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -14,6 +14,7 @@ async function edit(fn: string, args: Record<string, unknown>): Promise<Result> 
   const { data, error } = await supabase.rpc(fn, args);
   // P0001 is a message written for people; anything else is not.
   if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : error.code === "42501" ? "Sign in again." : ERR };
+  if (/categor|undo/.test(fn)) updateTag("categories");
   revalidatePath("/", "layout");
   return { ok: true, edit: data == null ? null : String(data) };
 }
@@ -44,6 +45,16 @@ export async function setOrgApproval(id: string, approved: boolean, note: string
 }
 export async function saveOrganisation(name: string, website: string) {
   return edit("admin_save_organisation", { p_name: name, p_website: website });
+}
+/** The edit it returns is the key of the new category. */
+export async function newCategory(name: string, place: boolean) {
+  return edit("admin_new_category", { p_name: name, p_place: place });
+}
+export async function saveCategory(key: string, fields: Partial<CategoryFields>) {
+  return edit("admin_save_category", { p_key: key, p_fields: fields });
+}
+export async function mergeCategory(from: string, into: string) {
+  return edit("admin_merge_category", { p_from: from, p_into: into });
 }
 export async function deleteDraft(id: string) {
   return idOk(id) ? edit("admin_delete_draft", { p_id: Number(id) }) : BAD;

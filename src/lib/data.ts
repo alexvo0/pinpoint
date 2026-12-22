@@ -297,11 +297,15 @@ export async function getEntity(id: string) {
   // Signed in: only the lists you follow. Signed out: every list it counts for, so the page isn't empty.
   const lists = user ? all.filter((l) => l.followed) : all;
 
-  // Form = core fields + this category's switches + the union of its lists' switches.
+  // Form = core fields + this category's switches + those of the lists you follow or made. Anyone can make a list,
+  // so somebody else's never adds a question to your form.
+  const formLists = user
+    ? ((listRecs ?? []) as unknown as ListRec[]).filter((l) => l.owner_id === user.id || followed.has(s(l.id))).map((l) => l.id)
+    : [];
   const [{ data: typeFields }, { data: listFields }, { data: defs }] = await Promise.all([
     supabase.from("entity_type_log_fields").select("field_key,placement,position,label_override,options_override").eq("entity_type_id", e.entity_type_id),
-    listIds.length
-      ? supabase.from("list_log_fields").select("field_key,placement,position,label_override,options_override").in("list_id", listIds)
+    formLists.length
+      ? supabase.from("list_log_fields").select("field_key,placement,position,label_override,options_override").in("list_id", formLists)
       : Promise.resolve({ data: [] }),
     supabase.from("log_field_defs").select("key,label,input_type,options"),
   ]);

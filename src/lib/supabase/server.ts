@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { setCategories } from "@/lib/categories";
+import { getCategoryRows } from "@/lib/category-rows";
 
 /**
  * Supabase client for Server Components, Route Handlers and Server Actions.
@@ -7,6 +9,8 @@ import { cookies } from "next/headers";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // Everything that draws a category reads data first, so its names are in place by then.
+  setCategories(await getCategoryRows());
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,

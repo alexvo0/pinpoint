@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 
-const KINDS = new Set(["name", "place", "fact", "double", "missing", "not_here", "text", "other"]);
+const KINDS = new Set(["name", "place", "fact", "double", "missing", "not_here", "text", "category", "other"]);
 
 /** Sends an edit someone suggests to the back-end. Nothing changes until it is accepted there. */
 export async function suggestEdit(input: { kind: string; entityId?: string; listId?: string; value: string; note: string }): Promise<{ ok: boolean; error?: string }> {

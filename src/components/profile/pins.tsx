@@ -15,7 +15,7 @@ export function Badge({ categoryKey, size = 66 }: { categoryKey: string | null; 
         background: `linear-gradient(135deg, color-mix(in srgb, ${v.mid} 55%, #fff), ${v.mid} 48%, color-mix(in srgb, ${v.mid} 62%, #20244a))`,
         boxShadow: `inset 0 0 0 3px rgba(255,255,255,.5), 0 8px 18px color-mix(in srgb, ${v.mid} 40%, transparent)`,
       }}>
-      <span className="-rotate-45"><CategoryIcon categoryKey={categoryKey} size={size * 0.45} weight="fill" /></span>
+      <span className="-rotate-45"><CategoryIcon name={category(categoryKey).icon} size={Math.round(size * 0.45)} weight="fill" /></span>
     </span>
   );
 }
@@ -36,7 +36,7 @@ function PinRing({ list, size = 68 }: { list: ProfileList; size?: number }) {
         width: dot, height: dot, background: v.mid,
         left: size / 2 + r * Math.sin(a) - dot / 2, top: size / 2 - r * Math.cos(a) - dot / 2,
       }} />}
-      <CategoryIcon categoryKey={list.categoryKey} size={30} />
+      <CategoryIcon name={category(list.categoryKey).icon} size={30} />
     </span>
   );
 }

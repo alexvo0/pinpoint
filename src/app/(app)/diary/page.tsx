@@ -7,7 +7,7 @@ import { Back } from "@/components/profile/back";
 import { DiaryRows } from "@/components/profile/diary-rows";
 import { DiarySearch } from "@/components/profile/diary-search";
 import { getUser } from "@/lib/data";
-import { plural } from "@/lib/categories";
+import { category, plural } from "@/lib/categories";
 import { getDiary, type DiaryRow } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Diary" };
@@ -49,7 +49,7 @@ async function DiaryContent({ searchParams }: { searchParams: PageProps<"/diary"
   const chip = (key: string | null, label: string) => (
     <Link key={key ?? "all"} href={href({ c: key })} replace scroll={false} aria-current={c === key ? "true" : undefined}
       className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${c === key ? "border-ink bg-ink text-bg" : "border-cl bg-card hover:bg-bg"}`}>
-      {key && <CategoryIcon categoryKey={key} size={18} />}{label}
+      {key && <CategoryIcon name={category(key).icon} size={18} />}{label}
     </Link>
   );
   return (

@@ -336,3 +336,81 @@ test("the reading functions answer", options, async () => {
   assert.equal((await admin("admin_doubles(1)") as unknown[]).length, 1);
   assert.equal((await admin("admin_history()") as unknown[]).length, 1);
 });
+
+test("a category changes its name, words, themes and log details, and undo puts them back", options, async () => {
+  const get = async (key: string) => ((await admin("admin_categories()")) as { key: string; things: number; lists: number; fields: Record<string, unknown> }[]).find((c) => c.key === key)!;
+  const before = (await get("climb")).fields;
+  const first = await admin("admin_save_category('climb', $1)", JSON.stringify({
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", logged: "Climbed", repeatable: true, themes: ["travel", "sports"],
+    details: [{ key: "rating", place: "first" }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
+  }));
+  const now = await get("climb");
+  assert.deepEqual([now.things, now.lists], [2, 1]);
+  assert.deepEqual(now.fields, {
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null,
+    themes: ["sports", "travel"], details: [
+      { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
+  });
+  assert.equal(await admin("admin_save_category('climb', $1)", JSON.stringify(now.fields)), null, "the same again is no change");
+  const second = await admin("admin_save_category('climb', $1)", JSON.stringify({ details: [] }));
+  await assert.rejects(admin("admin_undo($1)", first), /Undo that first/);
+  await admin("admin_undo($1)", second);
+  await admin("admin_undo($1)", first);
+  assert.deepEqual((await get("climb")).fields, before);
+  await assert.rejects(admin("admin_save_category('climb', $1)", JSON.stringify({ name: "film" })), /name already/);
+  await assert.rejects(admin("admin_save_category('climb', $1)", JSON.stringify({ details: [{ key: "made_up", place: "first" }] })), /Unknown log detail/);
+  await assert.rejects(admin("admin_save_category('climb', $1)", JSON.stringify({ themes: ["made_up"] })), /Unknown theme/);
+});
+
+test("a new category works at once, and goes away again while nothing uses it", options, async () => {
+  assert.equal(await admin("admin_new_category('Long hike', true)"), "long_hike");
+  const made = (await db.query("select max(id) as m from public.catalogue_edits")).rows[0].m;
+  assert.equal(await admin("admin_new_category('Long hike!', true)"), "long_hike_2", "the same key gets a number");
+  await assert.rejects(admin("admin_new_category('long hike', true)"), /name already/);
+  const list = await admin("admin_new_list('Hikes', 'long_hike', $1)", JSON.stringify([{ name: "Pieterpad" }]));
+  await assert.rejects(admin("admin_undo($1)", made), /in use/);
+  await admin("admin_delete_draft($1)", list);
+  await admin("admin_undo($1)", made);
+  assert.equal((await db.query("select 1 from public.entity_types where key = 'long_hike'")).rowCount, 0);
+});
+
+test("merging a category moves its things and lists, imports follow, and undo splits them again", options, async () => {
+  const types = async () => (await db.query<{ k: string; n: number }>(
+    "select t.key as k, count(*)::int as n from public.entities e join public.entity_types t on t.id = e.entity_type_id where t.key <> 'country' group by 1 order by 1")).rows;
+  await admin("admin_new_category('Hike', true)");
+  const edit = await admin("admin_merge_category('climb', 'hike')");
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("cauberg", "Cauberg"));
+  assert.deepEqual(await types(), [{ k: "hike", n: 3 }]);
+  await assert.rejects(admin("admin_new_list('X', 'climb', '[]')"), /Pick a category/);
+  await admin("admin_undo($1)", edit);
+  assert.deepEqual(await types(), [{ k: "climb", n: 2 }, { k: "hike", n: 1 }]);
+  await assert.rejects(admin("admin_merge_category('country', 'hike')"), /relies on/);
+  await assert.rejects(admin("admin_merge_category('hike', 'country')"), /relies on/);
+  await assertFresh();
+});
+
+test("a thing and an imported list change category, a list takes its own themes", options, async () => {
+  const thing = await save("Mont Ventoux", { category: "film" });
+  assert.deepEqual((await entity("Mont Ventoux")).overrides, {}, "an import never writes a category, so there is nothing to lock");
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
+  const type = async () => (await db.query("select t.key from public.entities e join public.entity_types t on t.id = e.entity_type_id where e.canonical_name = 'Mont Ventoux'")).rows[0].key;
+  assert.equal(await type(), "film");
+  await admin("admin_undo($1)", thing);
+  assert.equal(await type(), "climb");
+  await assert.rejects(save("France", { category: "film" }), /keep their category/);
+  await assert.rejects(save("Mont Ventoux", { category: "country" }), /keep their category/);
+
+  const read = async () => [((await admin("admin_list(1)")) as { type: string }).type, await admin("admin_list_themes(1)")];
+  await admin("admin_save_category('film', $1)", JSON.stringify({ themes: ["films"] }));
+  const edit = await admin("admin_save_list(1, $1)", JSON.stringify({ category: "film", themes: ["sports", "cars"] }));
+  assert.deepEqual(await read(), ["film", ["cars", "sports"]]);
+  const browse = async () => (await db.query("select t.key from public.list_browse_themes b join public.themes t on t.id = b.theme_id where list_id = 1 order by 1")).rows.map((r) => r.key);
+  assert.deepEqual(await browse(), ["cars", "sports"]);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
+  assert.deepEqual(await read(), ["film", ["cars", "sports"]], "a load leaves both alone");
+  await admin("admin_save_list(1, $1)", JSON.stringify({ themes: null }));
+  assert.deepEqual(await browse(), ["films"]);
+  await admin("admin_undo($1)", (await db.query("select max(id) as m from public.catalogue_edits")).rows[0].m);
+  await admin("admin_undo($1)", edit);
+  assert.deepEqual(await read(), ["climb", null]);
+});

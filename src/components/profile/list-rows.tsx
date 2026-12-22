@@ -22,7 +22,7 @@ export function ListRows({ lists, others = false }: { lists: ProfileList[]; othe
             <Link href={`/l/${l.slug}`} className="flex min-h-[60px] items-center gap-3.5 px-4 py-2 hover:bg-bg focus-visible:-outline-offset-2">
               <span className="relative inline-grid shrink-0 place-items-center" style={{ color: hueVars(category(l.categoryKey).hue).deep }}>
                 <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={42} />
-                <span className="absolute"><CategoryIcon categoryKey={l.categoryKey} size={20} /></span>
+                <span className="absolute"><CategoryIcon name={category(l.categoryKey).icon} size={20} /></span>
               </span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-medium">{l.name}</span>
