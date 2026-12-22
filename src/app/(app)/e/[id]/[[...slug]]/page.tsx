@@ -11,6 +11,7 @@ import { LogButton } from "@/components/log-button";
 import { AddYear } from "@/components/add-year";
 import { ThingMenu } from "@/components/thing-menu";
 import { EntityRound } from "@/components/entity-round";
+import { EntityThroughLine } from "@/components/through";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -80,6 +81,8 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           </ul>
         </section>
       )}
+
+      <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />
 
       {e.lists.length > 0 && (
         <section className="mt-6">

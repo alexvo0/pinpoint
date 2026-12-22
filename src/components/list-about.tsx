@@ -2,9 +2,9 @@
 
 import { useId, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
-import { ArrowSquareOut, ListBullets, X } from "@phosphor-icons/react";
+import { ArrowSquareOut, InstagramLogo, ListBullets, X } from "@phosphor-icons/react";
 import { ListMark } from "@/components/list-mark";
-import type { Mark } from "@/lib/list-mark";
+import { onInstagram, type Mark } from "@/lib/list-mark";
 import { APP_NAME } from "@/lib/site";
 
 export type About = {
@@ -31,7 +31,7 @@ function Item({ icon, title, sub, url, quiet }: { icon: ReactNode; title: string
     <>
       <span className="inline-flex w-8 shrink-0 justify-center">{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className={`block font-medium ${quiet ? "text-mut" : ""}`}>{title}</span>
+        <span className={`block font-medium ${quiet ? "text-mut" : ""}`}>{title}{onInstagram(url) && <InstagramLogo size={17} role="img" aria-label="on Instagram" className="ml-1.5 inline align-[-3px] text-mut" />}</span>
         {sub && <span className="block text-sm text-mut">{sub}</span>}
       </span>
     </>

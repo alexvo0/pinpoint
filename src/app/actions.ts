@@ -53,6 +53,43 @@ export async function setTick(entityId: string, on: boolean, from: string) {
   return { ok: true };
 }
 
+export type Through = { n: number; items: { id: string; name: string; slug: string; type: string; year: number | null }[] };
+
+/** The logs that tick this thing without a log of its own. */
+export async function whyTicked(entityId: string): Promise<Through> {
+  if (!idOk(entityId)) return { n: 0, items: [] };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_through", { p_entity_id: Number(entityId) });
+  if (error) throw new Error("Could not load.");
+  return data as Through;
+}
+
+/** Unticks, on one list, a thing that is ticked through another log. The logs stay; ticking the thing itself undoes it. */
+export async function untickOnList(listId: string, entityId: string, from: string) {
+  if (!idOk(listId) || !idOk(entityId)) return { ok: false };
+  const { supabase, user } = await requireUser(from);
+  const { error } = await supabase.from("list_tick_exceptions").upsert(
+    { user_id: user.id, list_id: Number(listId), entity_id: Number(entityId) },
+    { onConflict: "user_id,list_id,entity_id", ignoreDuplicates: true },
+  );
+  if (error) return { ok: false };
+  await supabase.rpc("recompute_my_progress");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** The line about ticks through other logs was on screen: don't show it again. No refresh, so it stays during this visit. */
+export async function explained(subject: "list" | "entity", id: string) {
+  if (!idOk(id) || (subject !== "list" && subject !== "entity")) return;
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  if (typeof sub !== "string") return;
+  await supabase.from("tick_explained").upsert(
+    { user_id: sub, subject, subject_id: Number(id) }, { onConflict: "user_id,subject,subject_id", ignoreDuplicates: true },
+  );
+}
+
 export type LogInput = {
   entityId: string;
   /** Edit exactly this log: the form came filled in with it, so every field is written as sent. */

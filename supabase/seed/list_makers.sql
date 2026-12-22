@@ -9,7 +9,8 @@ insert into public.organisations (name, website) values
   ('Academy of Motion Picture Arts and Sciences', 'https://www.oscars.org/'),
   ('Booker Prize Foundation', 'https://thebookerprizes.com/'),
   ('Women''s Prize Trust', 'https://womensprize.com/'),
-  ('The Pulitzer Prizes', 'https://www.pulitzer.org/')
+  ('The Pulitzer Prizes', 'https://www.pulitzer.org/'),
+  ('Symosportandculture', 'https://www.instagram.com/symosportandculture/')
 on conflict (lower(name)) do nothing;
 
 with s(catalogue_key, org, note, url) as (values
@@ -21,6 +22,7 @@ with s(catalogue_key, org, note, url) as (values
   ('international_booker', 'Booker Prize Foundation', 'winners of the International Booker Prize', 'https://thebookerprizes.com/'),
   ('womens_prize_fiction', 'Women''s Prize Trust',    'winners of the Women''s Prize for Fiction', 'https://womensprize.com/'),
   ('pulitzer_fiction',     'The Pulitzer Prizes',     'winners of the Prize for Fiction',          'https://www.pulitzer.org/'),
+  ('modern_season',        'Symosportandculture',     '50 events of the modern season',            'https://www.instagram.com/p/Dbak-FXM9NB/'),
   ('countries',           null,             'UN member states, plus Vatican City and Palestine', null),
   ('wonders',             null,             'The seven ancient wonders and the New7Wonders vote', null)
 )

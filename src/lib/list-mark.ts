@@ -27,5 +27,8 @@ export function markOf(l: MakerFacts): Mark | null {
   return l.review_state === "approved" ? "approved" : "unapproved";
 }
 
+/** A source that is an Instagram account gets the Instagram logo beside its name. */
+export const onInstagram = (u: string | null | undefined) => /^https:\/\/(www\.)?instagram\.com\//i.test(u ?? "");
+
 /** Only web addresses become links; people can fill in this field. */
 export const webUrl = (u: string | null | undefined) => (u && /^https?:\/\//i.test(u) ? u : null);

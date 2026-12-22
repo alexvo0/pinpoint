@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { InstagramLogo } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
+import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
 import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
+import { ListThroughLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
@@ -28,7 +31,7 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
         <span className="line-clamp-2 text-base font-medium">{r.name}</span>
         {sub && <span className="mt-0.5 block text-sm text-mut">{sub}</span>}
       </Link>
-      <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} />
+      <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} />
     </li>
   );
 }
@@ -36,6 +39,7 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   const empty = list.q ? "Nothing on this list with that name"
     : list.filter === "logged" ? "Nothing logged yet"
+    : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
   const two = !compact && !!list.map;
@@ -46,7 +50,8 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[32px]"}`}>{list.name}</h1>
-          {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}</p>}
+          {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
+            {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
         <ListMenu listId={list.id} mark={list.mark} about={list.about} mine={list.mine} signedIn={list.signedIn} />
@@ -64,6 +69,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       </div>
     )}
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
+      <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
       {list.parts.length > 0 && (
         <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} /></div>
       )}

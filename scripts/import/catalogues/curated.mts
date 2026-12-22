@@ -105,7 +105,7 @@ const LISTS: Record<string, CuratedList> = {
     nameColumn: "Event",
     catalogueKey: "modern_season",
     entityTypeKey: "event",
-    credit: HAND_PICKED,
+    credit: { ...HAND_PICKED, attribution: "Events picked by Symosportandculture on Instagram. Identifiers and most coordinates from Wikidata" },
     attributes: (row) => ({
       venue: row.Venue,
       town: row.Town,
