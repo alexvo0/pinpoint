@@ -347,7 +347,7 @@ export async function getEntity(id: string) {
   return {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
     categoryKey: type?.key ?? null, categoryName: type?.name ?? null, repeatable: !!type?.repeatable,
-    statusLabels: type?.status_labels ?? { logged: "Been here", wishlisted: "Want to go" },
+    statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
     facts: factsFor(type?.key ?? null, attrs),
