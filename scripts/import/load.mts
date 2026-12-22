@@ -6,6 +6,8 @@ import { CURATED, F1DB, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type B
 const MATCHED_SOURCES = ["iso3166", "unesco"];
 /** Sources that these imports own, so they may change the geography of such entities. */
 const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE];
+/** Sources whose city links are all in the city links file. City edges of other sources are left alone. */
+const CITY_LINK_SOURCES = [WIKIDATA, CURATED, F1DB, "unesco"];
 
 export type LoadOptions = {
   /** Without this the whole load runs and is then rolled back. */
@@ -301,8 +303,8 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
 }
 
 /**
- * Makes the edges from places to cities equal to the file, for places that these imports or UNESCO
- * brought in. The edge to the country stays. A serial World Heritage property gets none.
+ * Makes the edges from places to cities equal to the file, for places from `CITY_LINK_SOURCES`. The
+ * edge to the country stays. A serial World Heritage property gets none.
  */
 export async function linkCities(db: Client, { links }: CityLinks): Promise<CityReport> {
   const names = async (sql: string, params: unknown[] = []) =>
@@ -371,7 +373,7 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
        returning place.canonical_name || ' in ' || city.canonical_name as label
      )
      select label from gone order by 1`,
-    [WIKIDATA, [...IMPORTED_SOURCES, "unesco"]],
+    [WIKIDATA, CITY_LINK_SOURCES],
   );
   const added = await db.query(`
     insert into public.containment_edges (child_id, parent_id, kind)
