@@ -75,7 +75,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
       {list.parts.length > 0 && (
-        <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} /></div>
+        <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} continent={list.continent} subparts={list.subparts} /></div>
       )}
       {(list.long || list.q) && <div className="mt-4"><ListSearch q={list.q} /></div>}
       {list.total > 1 && (

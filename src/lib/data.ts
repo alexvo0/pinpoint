@@ -144,7 +144,21 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // Signed in: the part you chose is kept. Signed out: it lives in the address only.
   const saved = s((settingsRes.data as { part_id: number | null } | null)?.part_id);
   const wanted = user ? saved : (opts.part ?? "");
-  const part = parts.find((p) => p.id === wanted) ?? null;
+  // On a list split by continent, a continent opens a second row with its countries; a country can be the part too.
+  const byContinent = ((partRows ?? []) as { part_type?: string }[])[0]?.part_type === "continent";
+  let continent: string | null = parts.some((p) => p.id === wanted) ? wanted : null;
+  if (!continent && byContinent && /^\d{1,18}$/.test(wanted)) {
+    const { data: up } = await supabase.from("containment_closure").select("ancestor_id")
+      .eq("descendant_id", wanted).in("ancestor_id", parts.map((p) => Number(p.id))).limit(1);
+    continent = up?.[0] ? s(up[0].ancestor_id) : null;
+  }
+  let subparts: { id: string; name: string; members: number }[] = [];
+  if (continent && byContinent) {
+    const { data: sub } = await supabase.rpc("list_country_parts", { p_list_id: l.id, p_continent: Number(continent) });
+    subparts = ((sub ?? []) as { entity_id: number; name: string; members: number }[])
+      .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
+  }
+  const part = parts.find((p) => p.id === wanted) ?? subparts.find((p) => p.id === wanted) ?? null;
 
   const catKey = l.catalogues?.entity_types?.key ?? null;
   const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
@@ -211,7 +225,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
-    sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null,
+    sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null, continent, subparts,
     mark: markOf(l),
     about: {
       by: l.owner_id
