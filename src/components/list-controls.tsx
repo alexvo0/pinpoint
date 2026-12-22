@@ -70,7 +70,7 @@ export function ListSearch({ q }: { q: string }) {
     <label className="flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
       <MagnifyingGlass size={19} aria-hidden />
       <input value={v} onChange={(e) => go(e.target.value)} placeholder="Search in this list" aria-label="Search in this list"
-        autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut" />
+        autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
       {v && <button type="button" onClick={() => go("")} aria-label="Clear search" className="-mr-1 inline-flex size-9 items-center justify-center"><X size={16} /></button>}
     </label>
   );

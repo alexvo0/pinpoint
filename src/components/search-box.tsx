@@ -22,7 +22,7 @@ export function SearchBox({ q }: { q: string }) {
       <MagnifyingGlass size={20} aria-hidden />
       <input autoFocus value={v} onChange={(e) => go(e.target.value)} placeholder="Place, list or race track"
         aria-label="Search" autoComplete="off" enterKeyHint="search" type="search"
-        className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
+        className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
       {v && <button type="button" onClick={() => go("")} aria-label="Clear search" className="-mr-1 inline-flex size-9 items-center justify-center"><X size={16} /></button>}
     </label>
   );
