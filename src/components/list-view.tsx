@@ -1,33 +1,47 @@
 import Link from "next/link";
-import type { getList, ListRow } from "@/lib/data";
+import { Star } from "@phosphor-icons/react/dist/ssr";
+import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
-import { NotYet } from "@/components/not-yet";
+import { ListSearch, PartChips, ShowAll, SortFilter } from "@/components/list-controls";
 import { Tick } from "@/components/tick";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 
-function Rows({ rows, ranked, quiet }: { rows: ListRow[]; ranked: boolean; quiet?: boolean }) {
-  if (!rows.length) return null;
+/** Emoji flag from an ISO alpha-2 code. */
+const flag = (cc: string | null) =>
+  cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : null;
+
+function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
+  const byYear = list.sort === "newest" || list.sort === "oldest";
+  const sub = byYear && r.year ? String(r.year) : null;
+  const f = list.categoryKey === "country" ? flag(r.country) : null;
+  // A cut list sends 16 names; the phone shows the first 8.
+  const phoneHidden = list.cut && i >= FEW;
   return (
-    <ul className="overflow-hidden rounded-card border border-cl bg-card">
-      {rows.map((r) => (
-        <li key={r.entityId} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0">
-          {ranked && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{r.rank}</span>}
-          <Link href={`/e/${r.entityId}/${r.slug}`} className={`min-w-0 flex-1 py-3 text-base font-medium ${quiet ? "desk:text-mut" : ""}`}>
-            <span className="line-clamp-2">{r.name}</span>
-          </Link>
-          <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} />
-        </li>
-      ))}
-    </ul>
+    <li className={`${phoneHidden ? "hidden desk:flex" : "flex"} min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0`}>
+      {list.ranked && r.rank != null && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{r.rank}</span>}
+      {f && <span aria-hidden className="text-xl leading-none">{f}</span>}
+      <Link href={`/e/${r.entityId}/${r.slug}`} className="min-w-0 flex-1 py-3">
+        <span className="line-clamp-2 text-base font-medium">{r.name}</span>
+        {sub && <span className="mt-0.5 block text-sm text-mut">{sub}</span>}
+      </Link>
+      {r.rating != null && (
+        <span className="inline-flex items-center gap-1 text-sm tabular-nums text-mut" aria-label={`${r.rating / 2} stars`}>
+          <Star size={14} weight="fill" className="text-acc" aria-hidden />{r.rating / 2}
+        </span>
+      )}
+      <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} />
+    </li>
   );
 }
 
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
-  const done = list.rows.filter((r) => r.done);
-  const left = list.rows.filter((r) => !r.done);
+  const empty = list.q ? "Nothing on this list with that name"
+    : list.filter === "logged" ? "Nothing logged yet"
+    : list.filter === "later" ? "Tap the heart on a page to keep it for later"
+    : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
   return (
     <div>
       <div className="flex items-start gap-3">
@@ -37,18 +51,42 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         </div>
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
       </div>
-      <div className="mt-4 flex items-center gap-3">
-        <Count done={list.done} total={list.total} />
-      </div>
+      <div className="mt-4"><Count done={list.done} total={list.total} /></div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
 
-      <div className="mt-5">
-        {done.length > 0 ? <Rows rows={done} ranked={list.ranked} quiet /> : (
-          <p className="rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">Nothing ticked yet.</p>
+      {list.parts.length > 0 && (
+        <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} /></div>
+      )}
+      {(list.long || list.q) && <div className="mt-4"><ListSearch q={list.q} /></div>}
+      {list.total > 1 && (
+        <div className="mt-3">
+          <SortFilter
+            sorts={list.sorts.map((k) => ({ key: k, label: SORT_LABEL[k] }))} sort={list.sort}
+            filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
+            filter={list.filter}
+          />
+        </div>
+      )}
+
+      <div className="mt-2">
+        {list.rows.length ? (
+          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+            {list.rows.map((r, i) => <Row key={r.entityId} r={r} list={list} i={i} />)}
+          </ul>
+        ) : (
+          <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
         )}
-        {left.length > 0 && <NotYet count={left.length}><Rows rows={left} ranked={list.ranked} /></NotYet>}
+        {list.cut && <ShowAll count={list.matched} />}
       </div>
+
+      {list.credit && (
+        <p className="mt-6 text-xs text-mut">
+          {list.credit.text}
+          {list.credit.licence && <>, {list.credit.licence}</>}
+          {list.credit.url && <>. <a href={list.credit.url} className="underline" rel="noopener noreferrer" target="_blank">Source</a></>}
+        </p>
+      )}
     </div>
   );
 }

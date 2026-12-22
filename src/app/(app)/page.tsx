@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getFollowedLists, getList, getUser } from "@/lib/data";
+import { getFollowedLists, getList, getUser, listOpts } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
 import { ListView } from "@/components/list-view";
@@ -24,7 +24,6 @@ function HomeSkeleton() {
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const [user, lists, sp] = await Promise.all([getUser(), getFollowedLists(), searchParams]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
-  const selected = pick ? await getList(pick) : null;
 
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
@@ -42,7 +41,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         ) : (
           <ul className="mt-5 overflow-hidden rounded-card border border-cl bg-card">
             {lists.map((l) => {
-              const on = selected?.slug === l.slug;
+              const on = pick === l.slug;
               const inner = (
                 <>
                   <CategoryTile categoryKey={l.categoryKey} />
@@ -72,10 +71,16 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         )}
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
-        {selected ? (
-          <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={selected} compact /></div>
+        {pick ? (
+          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={sp} /></Suspense>
         ) : null}
       </section>
     </div>
   );
+}
+
+/** The list chosen on a computer. Streams on its own so the left half shows at once. */
+async function ChosenList({ slug, sp }: { slug: string; sp: Record<string, string | string[] | undefined> }) {
+  const list = await getList(slug, listOpts(sp));
+  return list ? <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={list} compact /></div> : null;
 }

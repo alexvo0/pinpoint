@@ -6,9 +6,11 @@ import { createClient } from "@/lib/supabase/server";
 
 async function requireUser(next: string) {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect(`/login?next=${encodeURIComponent(next)}`);
-  return { supabase, user: data.user };
+  // getClaims checks the token locally, so a tick costs no round trip to the Auth server.
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  if (typeof sub !== "string") redirect(`/login?next=${encodeURIComponent(next)}`);
+  return { supabase, user: { id: sub } };
 }
 
 const idOk = (v: string) => /^\d{1,18}$/.test(v);
@@ -117,4 +119,15 @@ export async function saveLog(input: LogInput) {
   await supabase.rpc("recompute_my_progress");
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/** The part of a list that counts for you (a continent or country), or the whole list with null. */
+export async function setPart(listId: string, partId: string | null, from: string) {
+  if (!idOk(listId) || (partId !== null && !idOk(partId))) return;
+  const { supabase, user } = await requireUser(from);
+  await supabase.from("user_list_settings").upsert(
+    { user_id: user.id, list_id: Number(listId), part_id: partId === null ? null : Number(partId), updated_at: new Date().toISOString() },
+    { onConflict: "user_id,list_id" },
+  );
+  revalidatePath("/", "layout");
 }

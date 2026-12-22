@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 // bigint ids go to the client as strings.
@@ -11,21 +12,28 @@ export type ListSummary = {
 export type ListRow = {
   entityId: string; name: string; slug: string; rank: number | null; ordinal: number | null;
   categoryKey: string; done: boolean; logged: boolean; wished: boolean;
+  rating: number | null; year: number | null; country: string | null;
 };
 
 type ListRec = { id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
 const LIST_COLS = "id,name,slug,catalogues(entity_types(key))";
 
-export async function getUser() {
+/**
+ * The signed-in person, once per request. getClaims checks the session token locally
+ * (asymmetric signing keys), so it costs no round trip to the Auth server.
+ */
+export const getUser = cache(async (): Promise<{ id: string } | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user;
-}
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  return typeof sub === "string" ? { id: sub } : null;
+});
 
 async function progressFor(ids: number[]) {
   if (!ids.length) return new Map<string, { done: number; total: number }>();
   const supabase = await createClient();
-  const { data } = await supabase.rpc("my_lists_progress", { p_list_ids: ids });
+  // Counts follow the part of each list the person chose (Alex, 22 Dec), on Home, profile and everywhere else.
+  const { data } = await supabase.rpc("my_lists_progress_in_parts", { p_list_ids: ids });
   return new Map(((data ?? []) as { list_id: number; done: number; total: number }[])
     .map((r) => [s(r.list_id), { done: r.done, total: r.total }]));
 }
@@ -53,30 +61,115 @@ export async function getFollowedLists(): Promise<ListSummary[]> {
   return summarise(recs, prog, new Set(recs.map((r) => s(r.id))));
 }
 
-export async function getList(slug: string) {
+export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars";
+export type ListFilter = "all" | "logged" | "notyet" | "later";
+export const SORT_LABEL: Record<ListSort, string> = {
+  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last", stars: "Your stars",
+};
+export const FILTER_LABEL: Record<ListFilter, string> = {
+  all: "Everything", logged: "Only logged", notyet: "Only not yet", later: "Only for later",
+};
+export type ListOpts = { sort?: string; filter?: string; q?: string; all?: boolean; part?: string };
+type SP = Record<string, string | string[] | undefined>;
+/** List settings from the address: sort, filter, q, all, part. */
+export function listOpts(sp: SP): ListOpts {
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
+  return { sort: one("sort"), filter: one("filter"), q: one("q")?.slice(0, 80), all: one("all") === "1", part: one("part") };
+}
+
+type ViewRow = {
+  id: string; name: string; slug: string; rank: number | null; ordinal: number | null; type: string;
+  done: boolean; logged: boolean; wished: boolean; rating: number | null; last_at: string | null;
+  lat: number | null; lng: number | null; year: number | null; country: string | null;
+};
+
+/** Lists longer than this open with a few names and "Show all". */
+const LONG = 30;
+/** Names shown before "Show all": 8 on a phone, 16 on a computer (the extra 8 are hidden by CSS below 1000 px). */
+export const FEW = 8, FEW_DESK = 16;
+const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
+const strip = (n: string) => n.replace(/^(The|De|La|Le|Il|El) /i, "");
+
+/**
+ * One list, ticked and unticked together. A filter hides rows; a part (continent or country) changes
+ * what counts, so total and count follow it. Sorting, filtering and search run here, so a long list
+ * sends only the rows on screen.
+ */
+export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
-  const { data: rec } = await supabase.from("lists").select(`${LIST_COLS},description`).eq("slug", slug).maybeSingle();
-  if (!rec) return null;
-  const l = rec as unknown as ListRec & { description: string | null };
-  const user = await getUser();
-  const [{ data: rows }, followedRes] = await Promise.all([
-    supabase.rpc("my_list_rows", { p_list_id: l.id }),
-    user
-      ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle()
-      : Promise.resolve({ data: null }),
+  const [{ data: rec }, user] = await Promise.all([
+    supabase.from("lists")
+      .select("id,name,slug,description,default_order,catalogues(attribution,licence,source_url,entity_types(key))")
+      .eq("slug", slug).maybeSingle(),
+    getUser(),
   ]);
-  const list: ListRow[] = ((rows ?? []) as Record<string, unknown>[]).map((r) => ({
-    entityId: s(r.entity_id), name: r.name as string, slug: r.slug as string,
-    rank: (r.rank as number | null) ?? null, ordinal: (r.ordinal as number | null) ?? null,
-    categoryKey: r.entity_type_key as string, done: !!r.done, logged: !!r.logged, wished: !!r.wished,
+  if (!rec) return null;
+  const l = rec as unknown as {
+    id: number; name: string; slug: string; description: string | null; default_order: string | null;
+    catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
+  };
+
+  const [{ data: partRows }, followedRes, settingsRes] = await Promise.all([
+    supabase.rpc("list_parts", { p_list_id: l.id }),
+    user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
+    user ? supabase.from("user_list_settings").select("part_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const parts = ((partRows ?? []) as { entity_id: number; name: string; members: number }[])
+    .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
+  // Signed in: the part you chose is kept. Signed out: it lives in the address only.
+  const saved = s((settingsRes.data as { part_id: number | null } | null)?.part_id);
+  const wanted = user ? saved : (opts.part ?? "");
+  const part = parts.find((p) => p.id === wanted) ?? null;
+
+  const { data: view } = await supabase.rpc("my_list_view", { p_list_id: l.id, p_part: part ? Number(part.id) : null });
+  const rows = (view ?? []) as ViewRow[];
+  const total = rows.length, done = rows.filter((r) => r.done).length;
+
+  const ranked = rows.some((r) => r.rank != null);
+  const years = rows.filter((r) => r.year != null).length > total / 2;
+  const rated = rows.some((r) => r.rating != null);
+  const sorts: ListSort[] = [
+    ...(ranked ? ["rank" as const] : []), ...(years ? ["newest" as const, "oldest" as const] : []),
+    "az", ...(rated ? ["stars" as const] : []), "logged",
+  ];
+  const catKey = l.catalogues?.entity_types?.key ?? null;
+  const long = total > LONG;
+  const fromList = sorts.find((x) => x === l.default_order);
+  const start: ListSort = fromList ?? (ranked ? "rank" : years && YEAR_FIRST.has(catKey ?? "") ? "newest" : long ? "logged" : "az");
+  const sort: ListSort = sorts.find((x) => x === opts.sort) ?? start;
+  const filter: ListFilter = (["logged", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
+  const q = (opts.q ?? "").trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+  const norm = (n: string) => n.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+  let shown = rows.filter((r) =>
+    q ? norm(r.name).includes(q)
+      : filter === "logged" ? r.done : filter === "notyet" ? !r.done : filter === "later" ? r.wished && !r.done : true);
+  const az = (a: ViewRow, b: ViewRow) => strip(a.name).localeCompare(strip(b.name));
+  const last = (r: ViewRow) => (r.last_at ? Date.parse(r.last_at) : r.done ? 1 : 0);
+  shown.sort((a, b) => (
+    sort === "rank" ? (a.rank ?? 1e9) - (b.rank ?? 1e9)
+      : sort === "newest" ? (b.year ?? 0) - (a.year ?? 0)
+      : sort === "oldest" ? (a.year ?? 9999) - (b.year ?? 9999)
+      : sort === "stars" ? (b.rating ?? 0) - (a.rating ?? 0)
+      : sort === "logged" ? last(b) - last(a)
+      : 0) || az(a, b));
+
+  const matched = shown.length;
+  const cut = long && !q && !opts.all && (filter === "all" || filter === "notyet") && matched > FEW_DESK + 2;
+  if (cut) shown = shown.slice(0, FEW_DESK);
+
+  const list: ListRow[] = shown.map((r) => ({
+    entityId: r.id, name: r.name, slug: r.slug, rank: r.rank, ordinal: r.ordinal, categoryKey: r.type,
+    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country,
   }));
-  const ranked = list.some((r) => r.rank != null);
-  list.sort((a, b) => (ranked ? (a.rank ?? 1e9) - (b.rank ?? 1e9) : a.name.localeCompare(b.name)));
   return {
-    id: s(l.id), name: l.name, slug: l.slug, description: l.description,
-    categoryKey: l.catalogues?.entity_types?.key ?? null,
-    followed: !!followedRes.data, signedIn: !!user, ranked, rows: list,
-    done: list.filter((r) => r.done).length, total: list.length,
+    id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
+    followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
+    rows: list, done, total, matched, cut, long,
+    sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null,
+    credit: l.catalogues?.attribution
+      ? { text: l.catalogues.attribution, licence: l.catalogues.licence, url: l.catalogues.source_url }
+      : null,
   };
 }
 
@@ -87,28 +180,29 @@ export type FieldDef = {
 
 export async function getEntity(id: string) {
   const supabase = await createClient();
-  const { data: e } = await supabase
-    .from("entities")
-    .select("id,canonical_name,slug,summary,attributes,entity_type_id,entity_types(key,name,repeatable,status_labels)")
-    .eq("id", id).maybeSingle();
+  const [{ data: e }, user, { data: anc }] = await Promise.all([
+    supabase
+      .from("entities")
+      .select("id,canonical_name,slug,summary,attributes,entity_type_id,entity_types(key,name,repeatable,status_labels)")
+      .eq("id", id).maybeSingle(),
+    getUser(),
+    supabase.from("containment_closure").select("ancestor_id").eq("descendant_id", id),
+  ]);
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
-  const user = await getUser();
 
   // Lists this thing counts for: lists whose members contain it (closure), followed ones first.
-  const { data: anc } = await supabase.from("containment_closure").select("ancestor_id").eq("descendant_id", e.id);
   const ancIds = [...new Set((anc ?? []).map((a) => a.ancestor_id as number).concat([e.id as number]))];
   const { data: mem } = await supabase.from("list_members").select("list_id").in("entity_id", ancIds).eq("excluded", false);
   const listIds = [...new Set((mem ?? []).map((m) => m.list_id as number))];
-  const { data: listRecs } = listIds.length
-    ? await supabase.from("lists").select(LIST_COLS).in("id", listIds)
-    : { data: [] };
-  let followed = new Set<string>();
-  if (user && listIds.length) {
-    const { data: f } = await supabase.from("list_follows").select("list_id").eq("user_id", user.id).in("list_id", listIds);
-    followed = new Set((f ?? []).map((r) => s(r.list_id)));
-  }
-  const prog = await progressFor(listIds);
+  const [{ data: listRecs }, { data: f }, prog] = await Promise.all([
+    listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : Promise.resolve({ data: [] }),
+    user && listIds.length
+      ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).in("list_id", listIds)
+      : Promise.resolve({ data: [] }),
+    progressFor(listIds),
+  ]);
+  const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
   const all = summarise((listRecs ?? []) as unknown as ListRec[], prog, followed);
   // Signed in: only the lists you follow. Signed out: every list it counts for, so the page isn't empty.
   const lists = user ? all.filter((l) => l.followed) : all;

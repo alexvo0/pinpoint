@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getExplore, getList, type ExploreTab } from "@/lib/data";
+import { getExplore, getList, listOpts, type ExploreTab } from "@/lib/data";
 import { plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { FollowRow } from "@/components/follow-plus";
@@ -38,7 +38,6 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "popular") as ExploreTab;
   const { themes, theme, lists } = await getExplore(themeKey, tab);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
-  const open = pick ? await getList(pick) : null;
   const tk = theme?.key ?? null;
 
   const chip = (on: boolean) => `inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
@@ -75,7 +74,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
                   <span className="block truncate text-base font-medium">{l.name}</span>
                   <span className="text-sm text-mut">{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
                 </Link>
-                <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 desk:block ${open?.slug === l.slug ? "text-acc" : ""}`}>
+                <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 desk:block ${pick === l.slug ? "text-acc" : ""}`}>
                   <span className="block truncate text-base font-medium">{l.name}</span>
                   <span className="text-sm text-mut">{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
                 </Link>
@@ -85,8 +84,14 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
         )}
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
-        {open && <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={open} compact /></div>}
+        {pick && <Suspense key={pick} fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><OpenList slug={pick} sp={sp} /></Suspense>}
       </section>
     </div>
   );
+}
+
+/** The list looked inside on a computer. Streams on its own so the lists show at once. */
+async function OpenList({ slug, sp }: { slug: string; sp: Record<string, string | string[] | undefined> }) {
+  const list = await getList(slug, listOpts(sp));
+  return list ? <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={list} compact /></div> : null;
 }
