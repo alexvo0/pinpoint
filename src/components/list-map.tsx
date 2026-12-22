@@ -1,10 +1,20 @@
 import type { MapData } from "@/lib/geo";
+import { MapExplorer } from "@/components/map/map-explorer";
 
-/** A calm map for a list: grey land, violet for what you did, open dots for what is left. */
-export function ListMap({ map, label, className = "" }: { map: MapData; label: string; className?: string }) {
+/**
+ * A calm map for a list: grey land, violet for what you did, open dots for what is left.
+ * This drawing comes with the page; the map you can move and tap (MapExplorer) takes its place once it has loaded.
+ */
+export function ListMap({ map, listId, part, done: count, shapes, label, className = "" }: {
+  map: MapData; listId: string; part: string | null; done: number;
+  /** A list of countries: the shapes themselves are the things. */
+  shapes: boolean;
+  label: string; className?: string;
+}) {
   const done = map.dots.filter((d) => d[2]).length;
   return (
-    <figure className={`overflow-hidden rounded-map border border-cl bg-[var(--sea)] ${className}`}>
+    <MapExplorer key={`${listId}-${part ?? ""}`} listId={listId} part={part} rev={count} shapes={shapes} bounds={map.bounds}
+      label={label} className={className}>
       <svg viewBox={map.viewBox} preserveAspectRatio="xMidYMid meet" role="img" className="block h-full w-full"
         aria-label={map.dots.length ? `Map of ${label}: ${done} of ${map.dots.length} places done` : `Map of ${label}`}>
         <g strokeWidth={map.r / 5} strokeLinejoin="round">
@@ -22,6 +32,6 @@ export function ListMap({ map, label, className = "" }: { map: MapData; label: s
           ))}
         </g>
       </svg>
-    </figure>
+    </MapExplorer>
   );
 }

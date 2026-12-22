@@ -7,12 +7,19 @@ export function project(lng: number, lat: number): [number, number] {
   return [((lng + 180) / 360) * 1000, ((1 - Math.log(Math.tan(Math.PI / 4 + φ / 2)) / Math.PI) / 2) * 1000];
 }
 
+/** Back from the square to [lng, lat]. */
+function unproject(x: number, y: number): [number, number] {
+  return [(x / 1000) * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 1000))) * 180) / Math.PI];
+}
+
 type Box = [number, number, number, number]; // minX, minY, maxX, maxY
 type Dot = [number, number, 0 | 1, number?];
 const world = WORLD as unknown as Record<string, [string, number, number, number, number]>;
 
 export type MapData = {
   viewBox: string; r: number;
+  /** The same view as west, south, east, north, for the map you can explore. */
+  bounds: [number, number, number, number];
   countries: { iso: string; d: string; on: boolean }[];
   /** x, y, done (1/0), and for a group: how many places it stands for. */
   dots: Dot[];
@@ -34,7 +41,8 @@ function fit(box: Box, aspect: number, on: Set<string>, dots: Dot[]): MapData {
     .map(([iso, c]) => ({ iso, d: c[0], on: on.has(iso) }));
   const f = (n: number) => Math.round(n * 10) / 10;
   const r = w / (dots.length < 40 ? 75 : dots.length < 300 ? 130 : 210);
-  return { viewBox: `${f(x0)} ${f(y0)} ${f(w)} ${f(h)}`, r, countries, dots };
+  const [west, north] = unproject(x0, Math.max(0, y0)), [east, south] = unproject(x0 + w, Math.min(1000, y0 + h));
+  return { bounds: [Math.max(-180, west), south, Math.min(180, east), north], viewBox: `${f(x0)} ${f(y0)} ${f(w)} ${f(h)}`, r, countries, dots };
 }
 
 /** Countries filled when done, fitted to the countries on the list. */
