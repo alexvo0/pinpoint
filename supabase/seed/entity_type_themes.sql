@@ -1,4 +1,4 @@
--- Which themes each kind sits in. Run after the data move creates entity_types, and again after
+-- Which themes each topic (entity type) sits in. Run after the data move creates entity_types, and again after
 -- adding a type. Rows for type keys that don't exist are skipped. Themes never affect counts.
 -- Rows removed from here are not deleted by re-running: delete stale ones by hand.
 with s(type_key, theme_key) as (values

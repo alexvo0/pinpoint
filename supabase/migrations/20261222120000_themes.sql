@@ -1,9 +1,9 @@
--- Themes, kinds, lists (design thread and Alex, 22 Dec 2026).
+-- Themes, topics, lists (design thread and Alex, 22 Dec 2026).
 --   theme  = browsing only (Explore, first minutes). Never used in counts or progress.
---   kind   = entity_types. Decides what a log asks. Can sit in several themes.
---   list   = takes the themes of its kind, unless list_themes says otherwise.
+--   topic  = entity_types. Decides what a log asks. Can sit in several themes.
+--   list   = takes the themes of its topic, unless list_themes says otherwise.
 --   catalogues stay behind the scenes (source, licence, sync) and no longer carry a theme.
--- Replaces public.topics and catalogues.theme_id. Icons and colours live in the app, by theme key.
+-- Replaces the old public.topics table (which held themes) and catalogues.theme_id. Icons and colours live in the app, by theme key.
 
 do $$ begin
   if exists (select 1 from public.topics) or exists (select 1 from public.catalogues) then
@@ -32,9 +32,9 @@ insert into public.themes (key, name, position) values
   ('games',   'Games',   8),
   ('music',   'Music',   9);
 
--- A kind can be shown under another kind when browsing (McDonald's under Restaurants, a World
--- Heritage component under World Heritage). It keeps its own log fields and uses the other kind's
--- themes. One level only: never point at a kind that is itself shown under another.
+-- A type can be shown under another topic when browsing (McDonald's under Restaurants, a World
+-- Heritage component under World Heritage). It keeps its own log fields and uses the other topic's
+-- themes. One level only: never point at a type that is itself shown under another.
 alter table public.entity_types
   add column shown_under_id int references public.entity_types(id),
   add constraint entity_types_not_under_itself check (shown_under_id <> id);
@@ -47,7 +47,7 @@ create table public.entity_type_themes (
 );
 create index entity_type_themes_theme_idx on public.entity_type_themes (theme_id);
 
--- Exceptions only, mostly lists with mixed kinds. Rows here replace the themes of the list's kind.
+-- Exceptions only, mostly lists with mixed topics. Rows here replace the themes of the list's topic.
 create table public.list_themes (
   list_id bigint not null references public.lists(id) on delete cascade,
   theme_id int not null references public.themes(id) on delete cascade,
@@ -64,8 +64,8 @@ create policy "entity_type_themes are public" on public.entity_type_themes for s
 create policy "list themes follow their list" on public.list_themes for select to anon, authenticated
   using (exists (select 1 from public.lists l where l.id = list_id));
 
--- The themes a list is browsed under. Own rows win; otherwise the kind of its catalogue, or for a
--- list without a catalogue the most common kind among its members.
+-- The themes a list is browsed under. Own rows win; otherwise the topic of its catalogue, or for a
+-- list without a catalogue the most common topic among its members.
 create view public.list_browse_themes with (security_invoker = true) as
 select lt.list_id, lt.theme_id from public.list_themes lt
 union all
