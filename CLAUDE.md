@@ -12,6 +12,8 @@ Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` b
 - After any catalogue sync, run `rebuild_containment_closure()` then `refresh_list_member_places()`, then recompute progress once per affected user (batch, not per row).
 - Logs resolve through live merges (`entity_merges` where `unmerged_at is null`).
 - bigint ids go to the client as strings.
+- Log fields: every field lives in `log_field_defs` (the register; its doc is the single record, so add a field there first). Switches per type are in `entity_type_log_fields` (seed: `supabase/seed/entity_type_log_fields.sql`), per list in `list_log_fields`. A form = core (status, visibility) + type fields + union of its lists' fields. Repeat visits are separate logs on `repeatable` types, never a count field.
+- Log photos: `log_photos` rows plus the private `log-photos` bucket, files under `<user id>/`.
 
 ## Security
 
