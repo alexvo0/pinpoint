@@ -9,6 +9,7 @@ import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
 import { AddYear } from "@/components/add-year";
+import { EntityRound } from "@/components/entity-round";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -41,12 +42,16 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
   return (
     <article>
       <div className="-mx-4 rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
-        <div className="flex items-center gap-3">
-          <CategoryTile categoryKey={e.categoryKey} size={36} />
+        <div className="flex min-h-9 items-center gap-3">
           <span className="text-sm font-medium" style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
         </div>
-        <h1 className="mt-4 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{e.name}</h1>
-        {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join(" · ")}</p>}
+        <div className="mt-4 flex items-center gap-4">
+          <EntityRound image={e.image} categoryKey={e.categoryKey} name={e.name} deep={v.deep} />
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{e.name}</h1>
+            {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join(" · ")}</p>}
+          </div>
+        </div>
         {e.summary && <p className="mt-2 text-sm text-mut">{e.summary}</p>}
         <div className="mt-5">
           <Suspense>

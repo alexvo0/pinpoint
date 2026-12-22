@@ -179,6 +179,13 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   };
 }
 
+export type EntityImage = {
+  kind: "photo" | "outline" | "shape"; storage_path: string | null; sizes: number[];
+  svg_path: string | null; svg_viewbox: string | null;
+  source: string; source_url: string; title: string | null; author: string | null;
+  licence: string; licence_url: string | null; changes: string | null;
+};
+
 export type EntityLog = {
   id: string; status: string; occurred_on: string | null; rating: number | null;
   year: number | null; month: number | null; day: number | null;
@@ -201,6 +208,10 @@ export async function getEntity(id: string) {
     supabase.from("containment_closure").select("ancestor_id").eq("descendant_id", id),
   ]);
   if (!e) return null;
+  // The picture is read here only: one row by entity id, never in list or search queries.
+  const { data: img } = await supabase.from("entity_images")
+    .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes")
+    .eq("entity_id", id).maybeSingle();
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
 
   // Lists this thing counts for: lists whose members contain it (closure), followed ones first.
@@ -273,6 +284,7 @@ export async function getEntity(id: string) {
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
     facts: factsFor(type?.key ?? null, attrs),
+    image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
     lists, logs, signedIn: !!user,
   };
