@@ -14,6 +14,8 @@ export type ListRow = {
   entityId: string; name: string; slug: string; rank: number | null; ordinal: number | null;
   categoryKey: string; done: boolean; logged: boolean; wished: boolean;
   rating: number | null; year: number | null; country: string | null; via: Via | null;
+  /** City, else country; and the year you logged it. */
+  place: string | null; loggedYear: number | null;
 };
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
 export type Via = { name: string; n: number };
@@ -87,6 +89,7 @@ export function listOpts(sp: SP): ListOpts {
 type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
+  place?: string | null; logged_year?: number | null;
 };
 
 /** Lists longer than this open with a few names and "Show all". */
@@ -178,7 +181,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   const list: ListRow[] = rowsIn.map((r) => ({
     entityId: r.id, name: r.name, slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null,
+    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null,
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
