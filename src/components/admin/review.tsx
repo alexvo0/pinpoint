@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
 import { decide, reviewList } from "@/app/admin/actions";
-import { factFields, parsePlace, placeText, type Item, type Op, type Option, type Queue, type Ref, type Suggestion, type WaitingList } from "@/lib/admin-types";
+import type { Item, Op, Option, Queue, Ref, Suggestion, WaitingList } from "@/lib/admin-types";
+import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText } from "@/lib/facts";
 import { category } from "@/lib/categories";
+import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
 import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
@@ -16,8 +18,12 @@ const KIND: Record<Suggestion["kind"], string> = {
   name: "The name", place: "The place on the map", fact: "A fact", double: "On here twice", missing: "New thing",
   not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else",
 };
-type Change = Suggestion["kind"] | "again";
-const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", fact: "Fact", again: "Changed by its maker" };
+const label = (s: Suggestion) => (s.kind === "fact" && s.field ? detailLabel(s.field, s.entity?.type ?? null) : KIND[s.kind]);
+type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again";
+const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", again: "Changed by its maker" };
+/** Country, photo and so on are types of their own in the filter; all other facts are one. */
+const changeOf = (kind: Suggestion["kind"], field: string | null): Change =>
+  kind === "fact" && field && !field.startsWith("a.") ? (field as Change) : kind;
 type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { l: WaitingList });
 type About = "lists" | "things";
 type Group = "new" | "changes";
@@ -39,14 +45,14 @@ function Choose<T extends string>({ label, items, on, pick, big }: { label: stri
   );
 }
 
-export function ReviewQueue({ queue, categories }: { queue: Queue; categories: Option[] }) {
+export function ReviewQueue({ queue, categories, countries }: { queue: Queue; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
-    ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: s.kind, s })),
+    ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: changeOf(s.kind, s.field), s })),
   ];
   const tally = [
     ...queue.lists.map((l) => ({ about: "lists" as About, group: (l.again ? "changes" : "new") as Group, change: "again" as Change, n: 1 })),
-    ...queue.counts.map((c) => ({ ...where(c.thing, c.kind), change: c.kind as Change, n: c.n })),
+    ...queue.counts.map((c) => ({ ...where(c.thing, c.kind), change: changeOf(c.kind, c.field), n: c.n })),
   ];
   const count = (about: About, group?: Group, change?: Change) => tally
     .filter((t) => t.about === about && (!group || t.group === group) && (!change || t.change === change)).reduce((n, t) => n + t.n, 0);
@@ -94,7 +100,7 @@ export function ReviewQueue({ queue, categories }: { queue: Queue; categories: O
               const isNew = "s" in r && r.s.kind === "missing";
               const name = "l" in r ? r.l.name : isNew ? r.s.value : (r.s.entity?.name ?? r.s.list?.name ?? "");
               const line = "l" in r ? (r.l.again ? `Changed since you checked it, ${who}` : `${r.l.things} things, by ${who}`)
-                : isNew ? `For ${r.s.list?.name ?? r.s.entity?.name}, ${who}` : `${KIND[r.s.kind]}, ${who}`;
+                : isNew ? `For ${r.s.list?.name ?? r.s.entity?.name}, ${who}` : `${label(r.s)}, ${who}`;
               return (
                 <li key={r.key} className="border-b border-line last:border-b-0">
                   <button type="button" aria-current={r.key === cur.key ? "true" : undefined} onClick={() => setSel(r.key)}
@@ -111,7 +117,7 @@ export function ReviewQueue({ queue, categories }: { queue: Queue; categories: O
         </Card>
         <div className={open ? "" : "hidden desk:block"}>
           <button type="button" onClick={() => setSel(null)} className={`${secondary} mb-3 desk:hidden`}><CaretLeft size={16} aria-hidden />All</button>
-          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : <Ask key={cur.key} s={cur.s} categories={categories} />}
+          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} />}
         </div>
       </div>
       )}
@@ -165,21 +171,23 @@ function Diff({ now, next }: { now: string; next: React.ReactNode }) {
   );
 }
 
-function Ask({ s, categories }: { s: Suggestion; categories: Option[] }) {
+function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]; countries: Option[] }) {
   const { act, pending } = useAct();
   const e = s.entity, l = s.list;
   const name = e?.name ?? l?.name ?? "";
-  const facts = e ? factFields(e.type, e.fields) : [];
-  const [text, setText] = useState(s.kind === "place" ? (parsePlace(s.value) ? s.value : placeText(e?.fields.place)) : s.value);
-  const [as, setAs] = useState<"name" | "alias">("name");
-  const [fact, setFact] = useState(facts.length === 1 ? facts[0].key : "");
+  const facts = e ? factFields(e.type, { ...(s.field?.startsWith("a.") ? { [s.field]: "" } : {}), ...e.fields }).filter((f) => f.kind !== "hand") : [];
+  const [text, setText] = useState(s.kind === "place" ? (parsePlace(s.value) ? s.value : "") : s.value);
+  const [as, setAs] = useState<"name" | "alias">(s.field === "aliases" ? "alias" : "name");
+  const [fact, setFact] = useState(s.field ?? (facts.length === 1 ? facts[0].key : ""));
   const [twin, setTwin] = useState<Ref | null>(null);
   const [items, setItems] = useState<Item[] | null>(null);
   const [cat, setCat] = useState(categories.find((c) => c.name.toLowerCase() === s.value.trim().toLowerCase())?.key ?? "");
+  const [codes, setCodes] = useState(countries.filter((c) => s.value.split("\n").includes(c.name)).map((c) => c.key));
   const [reply, setReply] = useState("");
+  const names = (cc: string[]) => cc.map((k) => countries.find((c) => c.key === k)?.name ?? k).join(", ");
 
-  let op: Op | null = null, form: React.ReactNode = null, byHand = false;
-  if (s.kind === "name" && e) {
+  let op: Op | null = null, form: React.ReactNode = null, byHand = false, why = "";
+  if ((s.kind === "name" || s.field === "aliases") && e) {
     const aliases = (e.fields.aliases as string[] | undefined) ?? [];
     if (text.trim()) op = { op: "entity", id: e.id, fields: as === "name" ? { name: text.trim() } : { aliases: [...aliases, text.trim()] } };
     form = (
@@ -198,20 +206,45 @@ function Ask({ s, categories }: { s: Suggestion; categories: Option[] }) {
       <>
         <Diff now={placeText(e.fields.place)} next={p ? placeText(p) : ""} />
         <Field label="Latitude, longitude"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
+        {!p && <a className="text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(s.value)}`}>Look up the address on the map</a>}
         {p && <a className="text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${p[0]}&mlon=${p[1]}#map=14/${p[0]}/${p[1]}`}>See it on the map</a>}
       </>
     );
-  } else if (s.kind === "fact" && e && facts.length) {
+  } else if (s.field === "countries" && e && !e.parts) {
+    if (codes.length) op = { op: "entity", id: e.id, fields: { countries: codes } };
+    form = (
+      <>
+        <Diff now={e.countries.map((c) => c.name).join(", ")} next={names(codes)} />
+        <CountryPick label="Change it first, if you like" countries={countries} value={codes} onChange={setCodes} />
+      </>
+    );
+  } else if (s.field === "summary" && e) {
+    if (text.trim()) op = { op: "entity", id: e.id, fields: { summary: text.trim() } };
+    form = (
+      <>
+        <Diff now={factText(e.fields.summary)} next={text} />
+        <Field label="Change it first, if you like"><textarea rows={2} value={text} onChange={(x) => setText(x.target.value)} className={`${inputClass} py-2.5`} /></Field>
+      </>
+    );
+  } else if (s.field === "category" && e && !FIXED_CATEGORIES.includes(e.type)) {
+    if (cat && cat !== e.type) op = { op: "entity", id: e.id, fields: { category: cat } };
+    form = (
+      <>
+        <Diff now={category(e.type).label} next={categories.find((c) => c.key === cat)?.name ?? ""} />
+        <Field label="The category of this thing"><select value={cat} onChange={(x) => setCat(x.target.value)} className={inputClass}><option value="" disabled>Pick a category</option>{categories.filter((c) => !FIXED_CATEGORIES.includes(c.key)).map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select></Field>
+      </>
+    );
+  } else if (s.kind === "fact" && e && facts.length && (!s.field || facts.some((f) => f.key === s.field))) {
     const f = facts.find((x) => x.key === fact);
-    const n = Number(text.replace(",", "."));
-    if (f && text.trim() && (!f.number || Number.isFinite(n))) op = { op: "entity", id: e.id, fields: { [f.key]: f.number ? n : text.trim() } };
+    const next = f ? factValue(f.kind, text) : null;
+    if (f && next != null) op = { op: "entity", id: e.id, fields: { [f.key]: next } };
     form = (
       <>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Which fact"><select value={fact} onChange={(x) => setFact(x.target.value)} className={inputClass}><option value="" disabled>Pick one</option>{facts.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select></Field>
           <Field label="What it should be"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
         </div>
-        {f && <Diff now={e.fields[f.key] == null ? "" : String(e.fields[f.key])} next={op ? text : "This should be a number"} />}
+        {f && <Diff now={factText(e.fields[f.key])} next={next === undefined ? "This should be a number" : text} />}
       </>
     );
   } else if (s.kind === "double" && e) {
@@ -248,8 +281,9 @@ function Ask({ s, categories }: { s: Suggestion; categories: Option[] }) {
     );
   } else {
     byHand = true;
+    if (s.field === "countries") why = "It is made of parts, and its countries follow from them. Change the country of the part instead. ";
     form = (
-      <p>Make the change yourself, then mark it as done: {" "}
+      <p>{why}Make the change yourself, then mark it as done: {" "}
         <Link className="font-medium underline" href={e ? `/admin/things/${e.id}` : `/admin/lists/${l?.id}`}>open {name}</Link></p>
     );
   }
@@ -266,7 +300,7 @@ function Ask({ s, categories }: { s: Suggestion; categories: Option[] }) {
       <div className="flex items-center gap-3.5">
         <CategoryTile categoryKey={e?.type ?? l?.type ?? null} size={52} />
         <div className="min-w-0"><h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{s.kind === "missing" ? <span className="line-clamp-2 break-words">{s.value}</span> : name}</h2>
-          <p className="text-mut">{s.kind === "missing" ? `New thing for ${name}` : KIND[s.kind]}, from {s.who ?? "someone"}, <When at={s.at} /></p></div>
+          <p className="text-mut">{s.kind === "missing" ? `New thing for ${name}` : label(s)}, from {s.who ?? "someone"}, <When at={s.at} /></p></div>
       </div>
       {(s.kind !== "missing" || s.note) && <div className="rounded-tabs bg-bg px-3.5 py-3">
         {s.kind !== "missing" && <p className="whitespace-pre-line break-words">{s.value}</p>}

@@ -30,7 +30,8 @@ Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` b
 - Following a list is a row in `list_follows` (Home shows these, in `position` order).
 - `user_list_settings` holds per-person list choices: `part_id` (the continent or country of a list that counts for them, on the list, Home and profile), `progress_hidden` (progress on that list is visible to its owner only) and `pin_position` 1-8 (lists pinned to the profile; finished ones show as badges, the rest as rings). Policies check hidden lists through `list_progress_hidden()`, because RLS hides other people's hidden rows.
 - The back-end is `/admin`, for profiles with `role = 'admin'` (set by hand in the database, never from the app). Catalogue tables have no write policies and no write grants. Every edit goes through an `admin_*` function (definer) that starts with `require_admin()`, writes `catalogue_edits` (history and undo) and calls `refresh_entities()` and `recompute_touched()`. New functions get execute for everyone by default on Supabase: revoke it, then grant.
-- Suggested edits go in through `suggest()` only; people read their own rows in `suggestions`.
+- Suggested edits go in through `suggest()` only; people read their own rows in `suggestions`. A suggestion about one detail of a thing is kind `fact` with that detail in `field` (a key of `entity_fields()`, or `photo`). The details and their labels per category live in `src/lib/facts.ts`, for the app and the back-end alike: add a new attribute there.
+- Read the countries of a thing with `thing_countries()`: a World Heritage Site with parts has none of its own, they follow from its parts.
 - People may update only these profile columns: username, display_name, avatar_url, bio, profile_public, updated_at.
 - The Supabase secret key is server-only. Never import it in client components and never commit it.
 
