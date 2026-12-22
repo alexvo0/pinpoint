@@ -68,7 +68,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   color: #fff; font-weight: 600; font-size: 17px; border-radius: 20px; min-height: 48px;
 }
 .hue-top { background: radial-gradient(60% 260px at 85% 0, color-mix(in srgb, var(--sky) 45%, transparent), transparent),
-  radial-gradient(50% 220px at 10% 0, color-mix(in srgb, var(--sky2) 45%, transparent), transparent); }
+  radial-gradient(50% 220px at 10% 0, color-mix(in srgb, var(--sky2) 45%, transparent), transparent);
+  background-repeat: no-repeat; background-size: 100% 340px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
