@@ -1,11 +1,13 @@
 import type { Client } from "pg";
 import type { CityLinks } from "./city-links.mts";
-import { CURATED, F1DB, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
+import { CURATED, F1DB, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
 
 /** Sources whose entities may be reused when they carry the same Wikidata id. */
 const MATCHED_SOURCES = ["iso3166", "unesco"];
 /** Sources that these imports own, so they may change the geography of such entities. */
-const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB];
+const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE];
+/** Sources whose city links are all in the city links file. City edges of other sources are left alone. */
+const CITY_LINK_SOURCES = [WIKIDATA, CURATED, F1DB, "unesco"];
 
 export type LoadOptions = {
   /** Without this the whole load runs and is then rolled back. */
@@ -276,7 +278,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [bundle.catalogueKey, credit.attribution, credit.licence, credit.sourceUrl],
   );
 
-  const possibleDuplicates = await names(`
+  const possibleDuplicates = bundle.similarNames ? [] : await names(`
     select distinct i.name || ' [' || i.key || '] and ' || e.canonical_name || ' [' || e.source || ' ' || coalesce(e.natural_key, '?') || ']' as label
     from incoming i
     join public.entities n on n.id = i.entity_id
@@ -301,8 +303,8 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
 }
 
 /**
- * Makes the edges from places to cities equal to the file, for places that these imports or UNESCO
- * brought in. The edge to the country stays. A serial World Heritage property gets none.
+ * Makes the edges from places to cities equal to the file, for places from `CITY_LINK_SOURCES`. The
+ * edge to the country stays. A serial World Heritage property gets none.
  */
 export async function linkCities(db: Client, { links }: CityLinks): Promise<CityReport> {
   const names = async (sql: string, params: unknown[] = []) =>
@@ -371,7 +373,7 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
        returning place.canonical_name || ' in ' || city.canonical_name as label
      )
      select label from gone order by 1`,
-    [WIKIDATA, [...IMPORTED_SOURCES, "unesco"]],
+    [WIKIDATA, CITY_LINK_SOURCES],
   );
   const added = await db.query(`
     insert into public.containment_edges (child_id, parent_id, kind)
