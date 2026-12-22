@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"]
+  "regions": ["fra1"],
+  "buildCommand": "node scripts/db/wait-for-migrations.mjs && next build",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "**/*-preview": true
+    }
+  }
 }
