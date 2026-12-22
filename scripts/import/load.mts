@@ -1,16 +1,33 @@
 import type { Client } from "pg";
+import type { CityLinks } from "./city-links.mts";
 import { CURATED, F1DB, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
 
 /** Sources whose entities may be reused when they carry the same Wikidata id. */
 const MATCHED_SOURCES = ["iso3166", "unesco"];
 /** Sources that these imports own, so they may change the geography of such entities. */
 const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE];
+/** Sources whose city links are all in the city links file. City edges of other sources are left alone. */
+const CITY_LINK_SOURCES = [WIKIDATA, CURATED, F1DB, "unesco"];
 
 export type LoadOptions = {
   /** Without this the whole load runs and is then rolled back. */
   apply: boolean;
   /** Take entities that are no longer in the source off the list. Their logs are kept either way. */
   removeStale: boolean;
+  /** Which places are inside which city. All of them are applied, whichever lists are loaded. */
+  cityLinks?: CityLinks;
+};
+
+export type CityReport = {
+  linked: number;
+  added: number;
+  /** Links to a city that the file no longer has. */
+  removed: string[];
+  /** World Heritage numbers that turn out to be somewhere else. Not linked. */
+  farAway: string[];
+  /** Not in the database, so not linked. */
+  missingPlaces: string[];
+  missingCities: string[];
 };
 
 export type LoadReport = {
@@ -52,10 +69,17 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
       await db.query("drop table if exists pg_temp.incoming, pg_temp.country_ids");
       reports.push({ ...(await loadInTransaction(db, bundle, options)), usersRecomputed: 0 });
     }
+    if (options.cityLinks) {
+      const report = await linkCities(db, options.cityLinks);
+      console.log("city links", JSON.stringify(report, null, 2));
+    }
     // Once for all lists together: this is by far the slowest part.
     await db.query("select public.rebuild_containment_closure()");
     await db.query("select public.refresh_list_member_places()");
-    const usersRecomputed = await recomputeProgress(db, bundles.map((bundle) => bundle.catalogueKey));
+    const usersRecomputed = await recomputeProgress(db, [
+      ...bundles.map((bundle) => bundle.catalogueKey),
+      ...(options.cityLinks ? ["capitals"] : []),
+    ]);
     for (const report of reports) report.usersRecomputed = usersRecomputed;
     await db.query(options.apply ? "commit" : "rollback");
     return reports;
@@ -276,6 +300,87 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     stale,
     possibleDuplicates,
   };
+}
+
+/**
+ * Makes the edges from places to cities equal to the file, for places from `CITY_LINK_SOURCES`. The
+ * edge to the country stays. A serial World Heritage property gets none.
+ */
+export async function linkCities(db: Client, { links }: CityLinks): Promise<CityReport> {
+  const names = async (sql: string, params: unknown[] = []) =>
+    (await db.query<{ label: string }>(sql, params)).rows.map((row) => row.label);
+
+  await db.query("drop table if exists pg_temp.city_links");
+  await db.query(`
+    create temp table city_links (
+      source text not null, key text not null, qid text, name text not null, city_qid text not null,
+      place_id bigint, city_id bigint
+    ) on commit drop`);
+  await db.query(
+    `insert into city_links (source, key, qid, name, city_qid)
+     select x.source, x.key, x.qid, x.name, city.qid
+     from jsonb_to_recordset($1::jsonb) as x(source text, key text, qid text, name text, cities jsonb)
+     cross join lateral jsonb_array_elements_text(x.cities) as city(qid)`,
+    [JSON.stringify(links)],
+  );
+  // A site number is only trusted if the site does not carry another Wikidata id: UNESCO renumbers parts.
+  await db.query(`
+    update city_links l set place_id = public.resolve_entity(e.id)
+    from public.entities e
+    where e.source = l.source and e.natural_key = l.key
+      and (l.source <> 'unesco' or l.qid is null or coalesce(e.attributes->>'wikidata', l.qid) = l.qid)`);
+  await db.query(
+    `update city_links l set place_id = public.resolve_entity(e.id)
+     from (
+       select distinct on (attributes->>'wikidata') id, attributes->>'wikidata' as qid
+       from public.entities
+       where attributes->>'wikidata' in (select qid from city_links where place_id is null)
+         and source = any($1) and status <> 'merged'
+       order by attributes->>'wikidata', source = 'iso3166' desc, natural_key like '%-%', natural_key
+     ) e
+     where l.place_id is null and l.qid = e.qid`,
+    [MATCHED_SOURCES],
+  );
+  await db.query(
+    `update city_links l set city_id = public.resolve_entity(e.id)
+     from public.entities e where e.source = $1 and e.natural_key = l.city_qid`,
+    [WIKIDATA],
+  );
+  const missingPlaces = await names(
+    "select distinct name || ' (' || key || ')' as label from city_links where place_id is null order by 1",
+  );
+  const missingCities = await names(
+    "select city_qid || ', for ' || string_agg(name, ', ' order by name) as label from city_links where city_id is null group by city_qid order by 1",
+  );
+  const farAway = await names(`
+    delete from city_links l
+    using public.entities place, public.entities city
+    where l.source = 'unesco' and place.id = l.place_id and city.id = l.city_id
+      and not extensions.st_dwithin(place.geog, city.geog, 25000)
+    returning l.name || ' (' || l.key || ')' as label`);
+  await db.query(`
+    delete from city_links l
+    where place_id is null or city_id is null or place_id = city_id
+      or exists (select 1 from public.containment_edges part where part.parent_id = l.place_id and part.kind = 'component')`);
+
+  const removed = await names(
+    `with gone as (
+       delete from public.containment_edges ce
+       using public.entities city, public.entity_types t, public.entities place
+       where city.id = ce.parent_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
+         and place.id = ce.child_id and place.source = any($2) and ce.kind = 'geographic'
+         and not exists (select 1 from city_links l where l.place_id = ce.child_id and l.city_id = ce.parent_id)
+       returning place.canonical_name || ' in ' || city.canonical_name as label
+     )
+     select label from gone order by 1`,
+    [WIKIDATA, CITY_LINK_SOURCES],
+  );
+  const added = await db.query(`
+    insert into public.containment_edges (child_id, parent_id, kind)
+    select distinct place_id, city_id, 'geographic'::public.containment_kind from city_links
+    on conflict do nothing`);
+  const linked = await db.query<{ n: number }>("select count(distinct place_id)::int as n from city_links");
+  return { linked: linked.rows[0].n, added: added.rowCount ?? 0, removed, farAway, missingPlaces, missingCities };
 }
 
 /** The catalogue, its entity type and its one official list must already exist. */
