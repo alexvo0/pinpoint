@@ -1,14 +1,20 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import type { Client } from "pg";
+import sharp from "sharp";
+import { SITE_URL } from "../../../src/lib/site.ts";
 
 export type Picture = {
   /** The entity's (source, natural_key), never its name. */
   entity: { source: string; key: string };
   kind: "photo" | "outline" | "shape";
-  /** Photos: files/<file>-<size>.webp for each size. */
+  /** Photos: files/<file>-<size>.webp for each size, or one `download` address on Wikimedia. */
   file?: string;
+  download?: string;
   sizes?: number[];
+  /** The point the crop keeps, as shares of width and height. */
+  focus?: [number, number];
   svgPath?: string;
   svgViewbox?: string;
   source: string;
@@ -21,7 +27,8 @@ export type Picture = {
 };
 
 export type Upload = (storagePath: string, body: Buffer) => Promise<void>;
-export type PictureReport = { photos: number; drawings: number; unknownEntities: string[]; photosLeftOut: string[] };
+export type Download = (url: string) => Promise<Buffer>;
+export type PictureReport = { photos: number; drawings: number; unknownEntities: string[]; photosLeftOut: string[]; failed: string[] };
 
 const FILES_DIR = path.join(import.meta.dirname, "files");
 const MAX_FILE_BYTES = 1_048_576;
@@ -40,63 +47,97 @@ export function pictureProblems(pictures: Picture[]): string[] {
     seen.add(label(p));
     for (const url of [p.sourceUrl, p.licenceUrl]) if (url && !url.startsWith("https://")) problem(`not an https address: ${url}`);
     if (p.kind === "photo") {
-      if (!p.file || !p.sizes?.length) problem("a photo needs a file and sizes");
+      if (!(p.file || p.download) || !p.sizes?.length) problem("a photo needs a file or download, and sizes");
+      if (p.download && (p.sizes?.length !== 1 || !p.download.startsWith("https://upload.wikimedia.org/")))
+        problem("a download is one size from upload.wikimedia.org");
       if (!PHOTO_LICENCE.test(p.licence)) problem(`licence not allowed: ${p.licence}`);
       if (!FREE.includes(p.licence) && (!p.author || !p.licenceUrl)) problem("credit is incomplete");
+      if (p.focus?.some((v) => !(v >= 0 && v <= 1))) problem("the focus is a share between 0 and 1");
     } else if (!p.svgPath || !p.svgViewbox) problem("a drawing needs a path and a viewbox");
     else if (!/^[MLCZ\d .-]+$/.test(p.svgPath)) problem("unexpected characters in the path");
   }
   return problems;
 }
 
+/** The photo at the wanted width as webp, small enough for the bucket. */
+async function toWebp(original: Buffer, width: number): Promise<Buffer> {
+  for (const quality of [80, 65, 50]) {
+    const body = await sharp(original).rotate().resize({ width, withoutEnlargement: true }).webp({ quality }).toBuffer();
+    if (body.length <= MAX_FILE_BYTES) return body;
+  }
+  throw new Error("too large for the bucket");
+}
+
+async function photoFiles(p: Picture, download: Download) {
+  const files = p.download
+    ? [{ size: p.sizes![0], body: await toWebp(await download(p.download), p.sizes![0]) }]
+    : await Promise.all(p.sizes!.map(async (size) => ({ size, body: await readFile(path.join(FILES_DIR, `${p.file}-${size}.webp`)) })));
+  for (const f of files) if (f.body.length > MAX_FILE_BYTES) throw new Error(`${p.file}-${f.size}.webp is larger than the bucket allows`);
+  return files;
+}
+
 /**
  * Loads the pictures, one per entity, replacing the one an entity has. Without `upload` the photos are left out.
- * Files go up before the rows are kept, so a row never points at a missing file.
+ * Files go up before the rows are kept, so a row never points at a missing file. A photo already loaded from the
+ * same address is not downloaded again, so a run that stopped or lost a few can simply be repeated.
  */
 export async function loadPictures(
-  db: Client, pictures: Picture[], options: { apply: boolean; upload?: Upload },
+  db: Client, pictures: Picture[], options: { apply: boolean; upload?: Upload; download?: Download },
 ): Promise<PictureReport> {
-  const report: PictureReport = { photos: 0, drawings: 0, unknownEntities: [], photosLeftOut: [] };
-  await db.query("begin");
-  try {
-    const { rows } = await db.query<{ id: string; source: string; natural_key: string }>(
-      `select e.id, e.source, e.natural_key from public.entities e
-       join unnest($1::text[], $2::text[]) k(source, key) on k.source = e.source and k.key = e.natural_key`,
-      [pictures.map((p) => p.entity.source), pictures.map((p) => p.entity.key)],
-    );
-    const ids = new Map(rows.map((r) => [`${r.source} ${r.natural_key}`, r.id]));
-    for (const p of pictures) {
-      const id = ids.get(label(p));
-      if (!id) {
-        report.unknownEntities.push(label(p));
+  const report: PictureReport = { photos: 0, drawings: 0, unknownEntities: [], photosLeftOut: [], failed: [] };
+  const { rows } = await db.query<{ id: string; source: string; natural_key: string; source_url: string | null; sizes: number[] | null }>(
+    `select e.id, e.source, e.natural_key, i.source_url, i.sizes from public.entities e
+     join unnest($1::text[], $2::text[]) k(source, key) on k.source = e.source and k.key = e.natural_key
+     left join public.entity_images i on i.entity_id = e.id`,
+    [pictures.map((p) => p.entity.source), pictures.map((p) => p.entity.key)],
+  );
+  const found = new Map(rows.map((r) => [`${r.source} ${r.natural_key}`, r]));
+
+  const ready: { id: string; p: Picture }[] = [];
+  for (const p of pictures) {
+    const entity = found.get(label(p));
+    if (!entity) {
+      report.unknownEntities.push(label(p));
+      continue;
+    }
+    if (p.kind === "photo") {
+      const loaded = !!p.download && entity.source_url === p.sourceUrl && String(entity.sizes) === String(p.sizes);
+      if (options.apply && !options.upload) {
+        report.photosLeftOut.push(label(p));
         continue;
       }
-      if (p.kind === "photo") {
-        const files = await Promise.all(p.sizes!.map(async (size) => {
-          const body = await readFile(path.join(FILES_DIR, `${p.file}-${size}.webp`));
-          if (body.length > MAX_FILE_BYTES) throw new Error(`${p.file}-${size}.webp is larger than the bucket allows`);
-          return { size, body };
-        }));
-        if (options.apply && !options.upload) {
-          report.photosLeftOut.push(label(p));
+      // A dry run downloads nothing.
+      if (options.apply && !loaded) {
+        try {
+          for (const { size, body } of await photoFiles(p, options.download ?? wikimediaDownload))
+            await options.upload!(`${entity.id}/${size}.webp`, body);
+        } catch (error) {
+          report.failed.push(`${label(p)}: ${(error as Error).message}`);
           continue;
         }
-        if (options.apply) for (const { size, body } of files) await options.upload!(`${id}/${size}.webp`, body);
-        report.photos++;
-      } else report.drawings++;
+      } else if (!p.download) await photoFiles(p, wikimediaDownload);
+      report.photos++;
+    } else report.drawings++;
+    ready.push({ id: entity.id, p });
+  }
+
+  await db.query("begin");
+  try {
+    for (const { id, p } of ready) {
       await db.query(
         `insert into public.entity_images
            (entity_id, kind, storage_path, sizes, svg_path, svg_viewbox, source, source_url, title, author,
-            licence, licence_url, changes, checked_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, now())
+            licence, licence_url, changes, focus_x, focus_y, checked_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now())
          on conflict (entity_id) do update set
            kind = excluded.kind, storage_path = excluded.storage_path, sizes = excluded.sizes,
            svg_path = excluded.svg_path, svg_viewbox = excluded.svg_viewbox, source = excluded.source,
            source_url = excluded.source_url, title = excluded.title, author = excluded.author,
            licence = excluded.licence, licence_url = excluded.licence_url, changes = excluded.changes,
-           checked_at = excluded.checked_at`,
+           focus_x = excluded.focus_x, focus_y = excluded.focus_y, checked_at = excluded.checked_at`,
         [id, p.kind, p.kind === "photo" ? id : null, p.sizes ?? [], p.svgPath ?? null, p.svgViewbox ?? null, p.source,
-          p.sourceUrl, p.title ?? null, p.author ?? null, p.licence, p.licenceUrl ?? null, p.changes ?? null],
+          p.sourceUrl, p.title ?? null, p.author ?? null, p.licence, p.licenceUrl ?? null, p.changes ?? null,
+          p.focus?.[0] ?? 0.5, p.focus?.[1] ?? 0.5],
       );
     }
     await db.query(options.apply ? "commit" : "rollback");
@@ -106,6 +147,23 @@ export async function loadPictures(
     throw error;
   }
 }
+
+const PAUSE_MS = 1500;
+
+/** One file at a time from Wikimedia, waiting as long as it asks. */
+export const wikimediaDownload: Download = async (url) => {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, { headers: { "User-Agent": `PhotoImport/1.0 (+${SITE_URL})` }, signal: AbortSignal.timeout(60_000) });
+    if ((res.status === 429 || res.status === 503) && attempt < 4) {
+      await sleep((Number(res.headers.get("retry-after")) || 15) * 1000 + 1000);
+      continue;
+    }
+    if (!res.ok) throw new Error(`Wikimedia answered ${res.status}`);
+    const body = Buffer.from(await res.arrayBuffer());
+    await sleep(PAUSE_MS);
+    return body;
+  }
+};
 
 /** Puts files in the public bucket, replacing a file of the same name. */
 export function storageUpload(projectUrl: string, secretKey: string): Upload {

@@ -7,7 +7,6 @@
   "kind": "photo",
   "file": "taj-mahal",
   "sizes": [
-   384,
    1000
   ],
   "source": "wikimedia-commons",
@@ -15,8 +14,12 @@
   "title": "Taj Mahal, Agra, India edit3",
   "author": "Yann, King of Hearts, Jbarta",
   "licence": "CC BY-SA 3.0",
-  "changes": "Small version cropped to a square",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "focus": [
+   0.5,
+   0.45
+  ]
  },
  {
   "entity": {
@@ -26,7 +29,6 @@
   "kind": "photo",
   "file": "mont-ventoux",
   "sizes": [
-   384,
    1000
   ],
   "source": "flickr",
@@ -34,8 +36,12 @@
   "title": "Mont Ventoux",
   "author": "Soumei Baba",
   "licence": "CC BY 2.0",
-  "changes": "Small version cropped to a square",
-  "licenceUrl": "https://creativecommons.org/licenses/by/2.0/"
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": [
+   0.5,
+   0.5
+  ]
  },
  {
   "entity": {
@@ -45,7 +51,6 @@
   "kind": "photo",
   "file": "johan-cruyff-arena",
   "sizes": [
-   384,
    1000
   ],
   "source": "wikimedia-commons",
@@ -53,8 +58,12 @@
   "title": "Arena, Ajax stadion, Amsterdam",
   "author": "Alf van Beem",
   "licence": "CC0",
-  "changes": "Small version cropped to a square",
-  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "focus": [
+   0.5,
+   0.4
+  ]
  },
  {
   "entity": {
@@ -64,7 +73,6 @@
   "kind": "photo",
   "file": "plitvice-lakes",
   "sizes": [
-   384,
    1000
   ],
   "source": "wikimedia-commons",
@@ -72,8 +80,12 @@
   "title": "Plitvice Lakes National Park (2)",
   "author": "Pablo BM",
   "licence": "CC BY 2.0",
-  "changes": "Small version cropped to a square",
-  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "focus": [
+   0.5,
+   0.5
+  ]
  },
  {
   "entity": {
@@ -83,7 +95,6 @@
   "kind": "photo",
   "file": "cats",
   "sizes": [
-   384,
    1000
   ],
   "source": "wikimedia-commons",
@@ -91,8 +102,12 @@
   "title": "Koty",
   "author": "Effie",
   "licence": "CC BY-SA 4.0",
-  "changes": "Small version cropped to a square",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "focus": [
+   0.5,
+   0.55
+  ]
  },
  {
   "entity": {
@@ -102,7 +117,6 @@
   "kind": "photo",
   "file": "glastonbury-festival",
   "sizes": [
-   384,
    1000
   ],
   "source": "flickr",
@@ -110,8 +124,12 @@
   "title": "Glastonbury",
   "author": "wonker",
   "licence": "CC BY 2.0",
-  "changes": "Small version cropped to a square",
-  "licenceUrl": "https://creativecommons.org/licenses/by/2.0/"
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": [
+   0.5,
+   0.55
+  ]
  },
  {
   "entity": {
@@ -121,7 +139,6 @@
   "kind": "photo",
   "file": "british-museum",
   "sizes": [
-   384,
    1000
   ],
   "source": "wikimedia-commons",
@@ -129,8 +146,12 @@
   "title": "British Museum from NE 2 (cropped)",
   "author": "Ham",
   "licence": "CC BY-SA 3.0",
-  "changes": "Small version cropped to a square",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "focus": [
+   0.5,
+   0.35
+  ]
  },
  {
   "entity": {
@@ -140,7 +161,6 @@
   "kind": "photo",
   "file": "colossus-of-rhodes",
   "sizes": [
-   384,
    1000
   ],
   "source": "wikimedia-commons",
@@ -148,7 +168,11 @@
   "title": "Colosse de Rhodes (Barclay)",
   "author": "Sidney Barclay (wood engraving)",
   "licence": "Public domain",
-  "changes": "Small version cropped to a square"
+  "changes": "Resized",
+  "focus": [
+   0.5,
+   0.18
+  ]
  },
  {
   "entity": {
@@ -158,7 +182,6 @@
   "kind": "photo",
   "file": "swiss-national-park",
   "sizes": [
-   384,
    1000
   ],
   "source": "wikimedia-commons",
@@ -166,8 +189,12 @@
   "title": "Swiss National Park 045",
   "author": "Hansueli Krapf",
   "licence": "CC BY-SA 3.0",
-  "changes": "Small version cropped to a square",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "focus": [
+   0.5,
+   0.4
+  ]
  },
  {
   "entity": {
@@ -2445,5 +2472,6434 @@
   "sourceUrl": "https://www.naturalearthdata.com/",
   "licence": "Public domain",
   "changes": "Simplified; far-away parts left out"
+ },
+ {
+  "entity": {
+   "source": "unesco",
+   "key": "438"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/1280px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg",
+  "title": "The Great Wall of China at Jinshanling-edit",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Severin.stalder",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "unesco",
+   "key": "326"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/The_Treasury%2C_Petra%2C_Jordan5.jpg/1280px-The_Treasury%2C_Petra%2C_Jordan5.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Treasury,_Petra,_Jordan5.jpg",
+  "title": "The Treasury, Petra, Jordan5",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Diego Delso",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q79961"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/1280px-Christ_the_Redeemer_-_Cristo_Redentor.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.05
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg",
+  "title": "Christ the Redeemer - Cristo Redentor",
+  "licence": "CC BY-SA 3.0 de",
+  "changes": "Resized",
+  "author": "Arne Müseler",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+ },
+ {
+  "entity": {
+   "source": "unesco",
+   "key": "274"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/1280px-Machu_Picchu%2C_2023_%28012%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg",
+  "title": "Machu Picchu, 2023 (012)",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Draceane",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "unesco",
+   "key": "483"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/1280px-Chichen_Itza_3.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+  "title": "Chichen Itza 3",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Daniel Schwen",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q10285"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",
+  "title": "Colosseo 2020",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "FeaturedPics",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q37200"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/1280px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg",
+  "title": "Great Pyramid of Giza - Pyramid of Khufu",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Douwe C. van der Zee",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q41931"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Babylon%3B_the_city_%28above%29%3B_the_hanging_gardens_of_Babylon_Wellcome_L0047679.jpg/1280px-Babylon%3B_the_city_%28above%29%3B_the_hanging_gardens_of_Babylon_Wellcome_L0047679.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.15
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Babylon;_the_city_(above);_the_hanging_gardens_of_Babylon_Wellcome_L0047679.jpg",
+  "title": "Babylon; the city (above); the hanging gardens of Babylon Wellcome L0047679",
+  "licence": "CC BY 4.0",
+  "changes": "Resized",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Wellcome Collection"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q43018"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Ephesos.jpg/1280px-Ephesos.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ephesos.jpg",
+  "title": "Ephesos",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Arkiyolok",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q45368"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/The_ruins_of_the_Mausoleum_at_Halicarnassus.jpg/1280px-The_ruins_of_the_Mausoleum_at_Halicarnassus.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_ruins_of_the_Mausoleum_at_Halicarnassus.jpg",
+  "title": "The ruins of the Mausoleum at Halicarnassus",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "FollowingHadrian",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q43244"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Lighthouse_-_Thiersch.png/1280px-Lighthouse_-_Thiersch.png",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lighthouse_-_Thiersch.png",
+  "title": "Lighthouse - Thiersch",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Prof. Hermann Thiersch (1874–1939)"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-du-galibier"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Col_du_Galibier_et_massif_du_Galibier.JPG/1280px-Col_du_Galibier_et_massif_du_Galibier.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_du_Galibier_et_massif_du_Galibier.JPG",
+  "title": "Col du Galibier et massif du Galibier",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "MOSSOT",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-de-la-madeleine"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Col_de_la_Madeleine-_73.JPG/1280px-Col_de_la_Madeleine-_73.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_de_la_Madeleine-_73.JPG",
+  "title": "Col de la Madeleine- 73",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Anthospace",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-de-la-croix-de-fer"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Het_ijzeren_kruis_op_Col_de_la_Croix-de-Fer.jpg/1280px-Het_ijzeren_kruis_op_Col_de_la_Croix-de-Fer.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Het_ijzeren_kruis_op_Col_de_la_Croix-de-Fer.jpg",
+  "title": "Het ijzeren kruis op Col de la Croix-de-Fer",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "JrPol",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-du-glandon"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Col_du_Glandon.jpg/1280px-Col_du_Glandon.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_du_Glandon.jpg",
+  "title": "Col du Glandon",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "FabioDekker at Dutch Wikipedia ( Original text: Fabio Dekker )",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-de-la-loze"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Coldelaloze_jaro.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coldelaloze_jaro.jpg",
+  "title": "Coldelaloze jaro",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Kuba Turek https://www.horydoly.cz",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-de-liseran"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/6/68/Col_de_l%27Iseran_2.jpg",
+  "sizes": [
+   765
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_de_l%27Iseran_2.jpg",
+  "title": "Col de l'Iseran 2",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Wormke-Grutman at Dutch Wikipedia",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-dizoard"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Izoard3.jpg/1280px-Izoard3.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Izoard3.jpg",
+  "title": "Izoard3",
+  "licence": "CC BY 3.0",
+  "changes": "Resized",
+  "author": "Zehnfinger",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/cime-de-la-bonette"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Col_de_la_Bonnette_01.jpg/1280px-Col_de_la_Bonnette_01.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_de_la_Bonnette_01.jpg",
+  "title": "Col de la Bonnette 01",
+  "licence": "CC BY-SA 1.0",
+  "changes": "Resized",
+  "author": "Original uploader was Calips at fr.wikipedia",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/1.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-de-joux-plane"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Col_joux_plane.jpg/1280px-Col_joux_plane.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_joux_plane.jpg",
+  "title": "Col joux plane",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "own work",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-de-la-colombiere"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Col_de_la_Colombiere.jpg/1280px-Col_de_la_Colombiere.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_de_la_Colombiere.jpg",
+  "title": "Col de la Colombiere",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Stephan Brunker at German Wikipedia",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/cormet-de-roselend"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Cormet_de_Roselend_%281_968_m%29.JPG/1280px-Cormet_de_Roselend_%281_968_m%29.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cormet_de_Roselend_(1_968_m).JPG",
+  "title": "Cormet de Roselend (1 968 m)",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Florian Pépellin",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/lacets-de-montvernier"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Lacets_de_Montvernier_depuis_la_voie_ferr%C3%A9e_%28%C3%A9t%C3%A9_2018%29.JPG/1280px-Lacets_de_Montvernier_depuis_la_voie_ferr%C3%A9e_%28%C3%A9t%C3%A9_2018%29.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lacets_de_Montvernier_depuis_la_voie_ferr%C3%A9e_(%C3%A9t%C3%A9_2018).JPG",
+  "title": "Lacets de Montvernier depuis la voie ferrée (été 2018)",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Florian Pépellin",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-de-turini"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/20080520_-_col_de_Turini.jpg/1280px-20080520_-_col_de_Turini.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:20080520_-_col_de_Turini.jpg",
+  "title": "20080520 - col de Turini",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Jérémie Forget"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/pas-de-peyrol-puy-mary"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pas_de_peyrol.jpg/1280px-Pas_de_peyrol.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pas_de_peyrol.jpg",
+  "title": "Pas de peyrol",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Benoit Kornmann",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-du-tourmalet"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/00_2846_Col_du_Tourmalet_-_Skulptur_von_Jean-Bernard_M%C3%A9tais.jpg/1280px-00_2846_Col_du_Tourmalet_-_Skulptur_von_Jean-Bernard_M%C3%A9tais.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.3
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:00_2846_Col_du_Tourmalet_-_Skulptur_von_Jean-Bernard_M%C3%A9tais.jpg",
+  "title": "00 2846 Col du Tourmalet - Skulptur von Jean-Bernard Métais",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "W. Bulach",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-daubisque"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Final_Aubisque_%2B_Cr%C3%AAtes_Blanches.JPG/1280px-Final_Aubisque_%2B_Cr%C3%AAtes_Blanches.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Final_Aubisque_%2B_Cr%C3%AAtes_Blanches.JPG",
+  "title": "Final Aubisque + Crêtes Blanches",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Anthospace",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-daspin"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Aspin_vers_Arreau.jpg/1280px-Aspin_vers_Arreau.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aspin_vers_Arreau.jpg",
+  "title": "Aspin vers Arreau",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "JLPC",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-de-peyresourde"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Col_de_Peyresourde.jpg/1280px-Col_de_Peyresourde.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_de_Peyresourde.jpg",
+  "title": "Col de Peyresourde",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Andy Hawkins",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/col-du-portet"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Les_derni%C3%A8res_%C3%A9pingles_de_l%27ascension_du_col_du_portet.jpg/1280px-Les_derni%C3%A8res_%C3%A9pingles_de_l%27ascension_du_col_du_portet.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Les_derni%C3%A8res_%C3%A9pingles_de_l%27ascension_du_col_du_portet.jpg",
+  "title": "Les dernières épingles de l'ascension du col du portet",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Teddy65170",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/plateau-de-beille"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Plateau_de_Beille.JPG",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plateau_de_Beille.JPG",
+  "title": "Plateau de Beille",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Maeva Loillier et Florent Paitrault",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/port-de-pailheres"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/0/05/Col_de_Pailh%C3%A8res_versant_Est_16.07.05.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Col_de_Pailh%C3%A8res_versant_Est_16.07.05.JPG",
+  "title": "Col de Pailhères versant Est 16.07.05",
+  "licence": "Public domain",
+  "changes": "Resized"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/stelvio-pass"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Stelvio_Pass_Bolzano_side_2.jpg/1280px-Stelvio_Pass_Bolzano_side_2.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stelvio_Pass_Bolzano_side_2.jpg",
+  "title": "Stelvio Pass Bolzano side 2",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "kallerna",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/mortirolo-pass"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Passo_del_Mortirolo.JPG/1280px-Passo_del_Mortirolo.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Passo_del_Mortirolo.JPG",
+  "title": "Passo del Mortirolo",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Gabri80",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/colle-delle-finestre"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/3/39/ColleFinestre0001.jpg",
+  "sizes": [
+   700
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:ColleFinestre0001.jpg",
+  "title": "ColleFinestre0001",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. Idéfix~commonswiki assumed (based on copyright claims).",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/colle-dellagnello"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Colleagnello001.jpg",
+  "sizes": [
+   700
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colleagnello001.jpg",
+  "title": "Colleagnello001",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. Idéfix~commonswiki assumed (based on copyright claims).",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/colle-del-nivolet"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/e/ef/ColleDelNivolet.jpg",
+  "sizes": [
+   900
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:ColleDelNivolet.jpg",
+  "title": "ColleDelNivolet",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Alessandro Vecchi",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/pordoi-pass"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Bord_passo_pordoi.JPG/1280px-Bord_passo_pordoi.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bord_passo_pordoi.JPG",
+  "title": "Bord passo pordoi",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Frans Bosch at Dutch Wikipedia ( Original text: Frans Bosch )",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/giau-pass"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Passo_di_Giau.jpg/1280px-Passo_di_Giau.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Passo_di_Giau.jpg",
+  "title": "Passo di Giau",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Frisia Orientalis",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/muro-di-sormano"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Muro_di_Sormano_03.jpg/1280px-Muro_di_Sormano_03.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muro_di_Sormano_03.jpg",
+  "title": "Muro di Sormano 03",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Mario Cerchiai",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/cipressa"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Cipressa-panorama4.jpg/1280px-Cipressa-panorama4.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cipressa-panorama4.jpg",
+  "title": "Cipressa-panorama4",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Davide Papalini",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/alto-del-gamoniteiro"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/El_Gamoniteiro_Desde_La_Gamonal_%2851440354%29.jpeg/1280px-El_Gamoniteiro_Desde_La_Gamonal_%2851440354%29.jpeg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:El_Gamoniteiro_Desde_La_Gamonal_(51440354).jpeg",
+  "title": "El Gamoniteiro Desde La Gamonal (51440354)",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Eduardo Diez Viñuela",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/sa-calobra-coll-dels-reis"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/The_top_of_the_descent_to_Sa_Calobra%2C_Mallorca.JPG/1280px-The_top_of_the_descent_to_Sa_Calobra%2C_Mallorca.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_top_of_the_descent_to_Sa_Calobra,_Mallorca.JPG",
+  "title": "The top of the descent to Sa Calobra, Mallorca",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "CFiesta",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/port-denvalira"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Puerto_de_Envalira.jpg/1280px-Puerto_de_Envalira.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Puerto_de_Envalira.jpg",
+  "title": "Puerto de Envalira",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Carlos Delgado",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/gotthard-pass-tremola"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Gotthardhospiz_2011.JPG/1280px-Gotthardhospiz_2011.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gotthardhospiz_2011.JPG",
+  "title": "Gotthardhospiz 2011",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Adrian Michael",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/grosse-scheidegg"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/00_0680_Pass_Grosse_Scheidegg_-_Mittelhorn_%28Grindelwald%2C_Schweiz%29.jpg/1280px-00_0680_Pass_Grosse_Scheidegg_-_Mittelhorn_%28Grindelwald%2C_Schweiz%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:00_0680_Pass_Grosse_Scheidegg_-_Mittelhorn_(Grindelwald,_Schweiz).jpg",
+  "title": "00 0680 Pass Grosse Scheidegg - Mittelhorn (Grindelwald, Schweiz)",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "W. Bulach",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/grossglockner-high-alpine-road"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Hochalpenstrasse_%281%29.jpg/1280px-Hochalpenstrasse_%281%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hochalpenstrasse_(1).jpg",
+  "title": "Hochalpenstrasse (1)",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Salvador Escriva",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/vrsic-pass"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Passo_della_Moistrocca_2018-09-29_12.36.56.jpg/1280px-Passo_della_Moistrocca_2018-09-29_12.36.56.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Passo_della_Moistrocca_2018-09-29_12.36.56.jpg",
+  "title": "Passo della Moistrocca 2018-09-29 12.36.56",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": ".snoopy.",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/koppenberg"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Koppenberg5063.jpg/1280px-Koppenberg5063.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Koppenberg5063.jpg",
+  "title": "Koppenberg5063",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "David Edgar",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/oude-kwaremont"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/9/96/Kwaremont.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kwaremont.jpg",
+  "title": "Kwaremont",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "marcel baguet",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/paterberg"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Paterberg_in_de_gelijknamige_straat_-_Belgi%C3%AB.jpg/1280px-Paterberg_in_de_gelijknamige_straat_-_Belgi%C3%AB.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paterberg_in_de_gelijknamige_straat_-_Belgi%C3%AB.jpg",
+  "title": "Paterberg in de gelijknamige straat - België",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Spotter2",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/muur-van-geraardsbergen"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Muur_van_Geraardsbergen_en_kasseiweg_Oudenbergstraat.jpg/1280px-Muur_van_Geraardsbergen_en_kasseiweg_Oudenbergstraat.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muur_van_Geraardsbergen_en_kasseiweg_Oudenbergstraat.jpg",
+  "title": "Muur van Geraardsbergen en kasseiweg Oudenbergstraat",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Severien Malfait",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/kemmelberg"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Mont_Kemmel.jpg/1280px-Mont_Kemmel.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mont_Kemmel.jpg",
+  "title": "Mont Kemmel",
+  "licence": "CC BY-SA 2.0 be",
+  "changes": "Resized",
+  "author": "The original uploader was Jeanjvc at French Wikipedia .",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/be/deed.en"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/mur-de-huy"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Huy_-_Chemin_des_chapelles_-_Chicane_et_chapelle_3.jpg/1280px-Huy_-_Chemin_des_chapelles_-_Chicane_et_chapelle_3.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Huy_-_Chemin_des_chapelles_-_Chicane_et_chapelle_3.jpg",
+  "title": "Huy - Chemin des chapelles - Chicane et chapelle 3",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Ludovic Péron",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/cote-de-la-redoute"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/5/50/La_Redoute.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_Redoute.jpg",
+  "title": "La Redoute",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Utilisateur:Bel Adone"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/hardknott-pass"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Hardknott_Pass_and_Eskdale.jpg/1280px-Hardknott_Pass_and_Eskdale.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hardknott_Pass_and_Eskdale.jpg",
+  "title": "Hardknott Pass and Eskdale",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Mick Knapton at English Wikipedia",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/transfagarasan"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/ROM_C%C3%A2r%C8%9Bi%C8%99oara_Transf%C4%83g%C4%83r%C4%83%C8%99an_42.jpg/1280px-ROM_C%C3%A2r%C8%9Bi%C8%99oara_Transf%C4%83g%C4%83r%C4%83%C8%99an_42.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:ROM_C%C3%A2r%C8%9Bi%C8%99oara_Transf%C4%83g%C4%83r%C4%83%C8%99an_42.jpg",
+  "title": "ROM Cârțișoara Transfăgărășan 42",
+  "licence": "CC BY 4.0",
+  "changes": "Resized",
+  "author": "-wuppertaler",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/wuling-pass"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Wuling_in_Taiwan.JPG/1280px-Wuling_in_Taiwan.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wuling_in_Taiwan.JPG",
+  "title": "Wuling in Taiwan",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Yiken",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1139316"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Creamfields_Brasil_2013.jpg",
+  "sizes": [
+   1063
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Creamfields_Brasil_2013.jpg",
+  "title": "Creamfields Brasil 2013",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Gerardo Lazzari",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q50875152"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/c/cb/The_main_stage_at_the_TRNSMT_Festival%2C_Glasgow_Green_%28geograph_5454252%29.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_main_stage_at_the_TRNSMT_Festival,_Glasgow_Green_(geograph_5454252).jpg",
+  "title": "The main stage at the TRNSMT Festival, Glasgow Green (geograph 5454252)",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Mike Pennington",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q5357459"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/2/29/Picture_showing_the_crowd_at_the_Body_%26_Soul_arena_at_Electric_Picnic_2010.jpg",
+  "sizes": [
+   960
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Picture_showing_the_crowd_at_the_Body_%26_Soul_arena_at_Electric_Picnic_2010.jpg",
+  "title": "Picture showing the crowd at the Body & Soul arena at Electric Picnic 2010",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Totesgowlers",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1513769"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/S%C3%B3nar_by_Day_2016.jpg/1280px-S%C3%B3nar_by_Day_2016.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:S%C3%B3nar_by_Day_2016.jpg",
+  "title": "Sónar by Day 2016",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Nachetere",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q28148606"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Noria_del_Mad_Cool_2016.jpg/1280px-Noria_del_Mad_Cool_2016.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Noria_del_Mad_Cool_2016.jpg",
+  "title": "Noria del Mad Cool 2016",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Yosoloyo",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q2902994"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Bilbao_BBK_Live_2024_sanmiguel_ambiente_%40davidrecio.jpg/1280px-Bilbao_BBK_Live_2024_sanmiguel_ambiente_%40davidrecio.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bilbao_BBK_Live_2024_sanmiguel_ambiente_@davidrecio.jpg",
+  "title": "Bilbao BBK Live 2024 sanmiguel ambiente @davidrecio",
+  "licence": "CC0",
+  "changes": "Resized",
+  "author": "Anehurtadoelements",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q196148"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Fib2005.jpg/1280px-Fib2005.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fib2005.jpg",
+  "title": "Fib2005",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "fluzo",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1164378"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Optimus_Alive_13.jpg/1280px-Optimus_Alive_13.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Optimus_Alive_13.jpg",
+  "title": "Optimus Alive 13",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "luismad",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q893029"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/5/50/Dance_Temple-Boom_2012.jpg",
+  "sizes": [
+   1000
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dance_Temple-Boom_2012.jpg",
+  "title": "Dance Temple-Boom 2012",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Serialslb",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q247500"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Hellfest_2022_depuis_la_grande_roue_-_20220625_193649.jpg/1280px-Hellfest_2022_depuis_la_grande_roue_-_20220625_193649.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hellfest_2022_depuis_la_grande_roue_-_20220625_193649.jpg",
+  "title": "Hellfest 2022 depuis la grande roue - 20220625 193649",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Don-vip",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q3070358"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Festival_des_Vieilles_Charrues_2015_-_001.jpg/1280px-Festival_des_Vieilles_Charrues_2015_-_001.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Festival_des_Vieilles_Charrues_2015_-_001.jpg",
+  "title": "Festival des Vieilles Charrues 2015 - 001",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Thesupermat",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q2066121"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Vue_a%C3%A9rienne_eurockeennes.JPG/1280px-Vue_a%C3%A9rienne_eurockeennes.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_eurockeennes.JPG",
+  "title": "Vue aérienne eurockeennes",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. Courrier arnaud assumed (based on copyright claims)."
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q2079699"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Rock_en_Seine_Sc%C3%A8ne_de_la_cascade.jpg/1280px-Rock_en_Seine_Sc%C3%A8ne_de_la_cascade.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rock_en_Seine_Sc%C3%A8ne_de_la_cascade.jpg",
+  "title": "Rock en Seine Scène de la cascade",
+  "licence": "CC0",
+  "changes": "Resized",
+  "author": "Lara Janssen",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q669118"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Audioslave_2005.jpg/1280px-Audioslave_2005.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Audioslave_2005.jpg",
+  "title": "Audioslave 2005",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Simon Jacquier from Vernayaz (near Martigny, Valais), Switzerland",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q160109"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/8/82/Prodigy-rock-am-ring-2009.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prodigy-rock-am-ring-2009.jpg",
+  "title": "Prodigy-rock-am-ring-2009",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Herr Stern",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q896228"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Muse_rip.jpg",
+  "sizes": [
+   1216
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muse_rip.jpg",
+  "title": "Muse rip",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "-- Jodo 17:21, 5 October 2007 (UTC)",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q157845"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/WackenOpenAir.jpg/1280px-WackenOpenAir.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:WackenOpenAir.jpg",
+  "title": "WackenOpenAir",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Anton Perc",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q490328"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/BuehneHurricane.jpg/1280px-BuehneHurricane.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:BuehneHurricane.jpg",
+  "title": "BuehneHurricane",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "ASK",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q20735843"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/ParookavilleMainLuftbild22.jpg/1280px-ParookavilleMainLuftbild22.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:ParookavilleMainLuftbild22.jpg",
+  "title": "ParookavilleMainLuftbild22",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Timo",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q606649"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Tomorrowland_2016_stage.jpg/1280px-Tomorrowland_2016_stage.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tomorrowland_2016_stage.jpg",
+  "title": "Tomorrowland 2016 stage",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Arroser",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1547650"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Plaine_de_Werchter.jpg",
+  "sizes": [
+   1172
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plaine_de_Werchter.jpg",
+  "title": "Plaine de Werchter",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. Matriochka~commonswiki assumed (based on copyright claims).",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q2037603"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Pukkelpop_2007_-_Editors.jpg/1280px-Pukkelpop_2007_-_Editors.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pukkelpop_2007_-_Editors.jpg",
+  "title": "Pukkelpop 2007 - Editors",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Priscilla Jordão from São Paulo, Brasil",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1543514"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Graspop_2008.JPG/1280px-Graspop_2008.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Graspop_2008.JPG",
+  "title": "Graspop 2008",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Jtesla16",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1151125"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Pinpop_2010.jpeg",
+  "sizes": [
+   700
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pinpop_2010.jpeg",
+  "title": "Pinpop 2010",
+  "licence": "CC BY 3.0",
+  "changes": "Resized",
+  "author": "Gianni Taranto",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1758841"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Lowlands_2011.JPG/1280px-Lowlands_2011.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lowlands_2011.JPG",
+  "title": "Lowlands 2011",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Timster",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q2000831"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Dutch_Swing_College_Band_photo.jpg/1280px-Dutch_Swing_College_Band_photo.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dutch_Swing_College_Band_photo.jpg",
+  "title": "Dutch Swing College Band photo",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "René Speur",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q582456"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Defqon.1_2014_Red_stage_with_audience_daytime.jpg/1280px-Defqon.1_2014_Red_stage_with_audience_daytime.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Defqon.1_2014_Red_stage_with_audience_daytime.jpg",
+  "title": "Defqon.1 2014 Red stage with audience daytime",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Caesar",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q493819"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Roskilde_Festival_-_Orange_Stage_-_Bruce_Springsteen.jpg/1280px-Roskilde_Festival_-_Orange_Stage_-_Bruce_Springsteen.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roskilde_Festival_-_Orange_Stage_-_Bruce_Springsteen.jpg",
+  "title": "Roskilde Festival - Orange Stage - Bruce Springsteen",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Bill Ebbesen",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q3430717"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Wayoutwestentrance.jpg/1280px-Wayoutwestentrance.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wayoutwestentrance.jpg",
+  "title": "Wayoutwestentrance",
+  "licence": "CC BY 3.0",
+  "changes": "Resized",
+  "author": "Jonipoon",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q2118536"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Sweden_Rock_Festival_2008.jpg/1280px-Sweden_Rock_Festival_2008.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sweden_Rock_Festival_2008.jpg",
+  "title": "Sweden Rock Festival 2008",
+  "licence": "CC BY 3.0",
+  "changes": "Resized",
+  "author": "Äppelmos",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q2613628"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Flow_Festival_2017.jpg/1280px-Flow_Festival_2017.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flow_Festival_2017.jpg",
+  "title": "Flow Festival 2017",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Kallerna",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q259936"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Apocalyptica_on_stage_of_Ruisrock.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Apocalyptica_on_stage_of_Ruisrock.jpg",
+  "title": "Apocalyptica on stage of Ruisrock",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "tiendan",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1240934"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Donauinselfest2007_Abgang-U6-Donaubr%C3%BCcke.jpg/1280px-Donauinselfest2007_Abgang-U6-Donaubr%C3%BCcke.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Donauinselfest2007_Abgang-U6-Donaubr%C3%BCcke.jpg",
+  "title": "Donauinselfest2007 Abgang-U6-Donaubrücke",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Tsui",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q544673"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/20140615-150-Nova_Rock_2014.JPG/1280px-20140615-150-Nova_Rock_2014.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:20140615-150-Nova_Rock_2014.JPG",
+  "title": "20140615-150-Nova Rock 2014",
+  "licence": "CC BY-SA 3.0 at",
+  "changes": "Resized",
+  "author": "Alfred Nitsch",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q914820"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Sziget_Magyar_Dal.jpg",
+  "sizes": [
+   1200
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sziget_Magyar_Dal.jpg",
+  "title": "Sziget Magyar Dal",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Gergely Csatari",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q945758"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/2017_Woodstock_005.jpg/1280px-2017_Woodstock_005.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Woodstock_005.jpg",
+  "title": "2017 Woodstock 005",
+  "licence": "CC BY 4.0",
+  "changes": "Resized",
+  "author": "Ralf Lotys (Sicherlich)",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q21042819"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/8/86/Untold_Festival%2C_main_stage.jpg",
+  "sizes": [
+   960
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Untold_Festival,_main_stage.jpg",
+  "title": "Untold Festival, main stage",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Travelcristi",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1032197"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Exit_festival%2C_2021.jpg/1280px-Exit_festival%2C_2021.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Exit_festival,_2021.jpg",
+  "title": "Exit festival, 2021",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Exit",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q17097919"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Europe_UMF_Croatia.jpg/1280px-Europe_UMF_Croatia.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Europe_UMF_Croatia.jpg",
+  "title": "Europe UMF Croatia",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Ultrafan123",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q7596846"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Stagecoach_2011_entrance.jpg/1280px-Stagecoach_2011_entrance.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stagecoach_2011_entrance.jpg",
+  "title": "Stagecoach 2011 entrance",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Laundry Week",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q889643"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Lollapalooza_2015.JPG/1280px-Lollapalooza_2015.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lollapalooza_2015.JPG",
+  "title": "Lollapalooza 2015",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Aneil Lutchman",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q3241091"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Aclfestival_main_entrance_2005.JPG/1280px-Aclfestival_main_entrance_2005.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aclfestival_main_entrance_2005.JPG",
+  "title": "Aclfestival main entrance 2005",
+  "licence": "CC BY-SA 2.5",
+  "changes": "Resized",
+  "author": "bbatsell",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q7112952"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Windmills-_Outside_Lands.jpg/1280px-Windmills-_Outside_Lands.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Windmills-_Outside_Lands.jpg",
+  "title": "Windmills- Outside Lands",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Alejandro De La Cruz",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1325863"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/EDC_Mexico_2018.jpg/1280px-EDC_Mexico_2018.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:EDC_Mexico_2018.jpg",
+  "title": "EDC Mexico 2018",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "DiegoVigueras",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q654566"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/My_Morning_Jacket%2C_2015.jpg/1280px-My_Morning_Jacket%2C_2015.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:My_Morning_Jacket,_2015.jpg",
+  "title": "My Morning Jacket, 2015",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "digboston",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q3338998"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Jazz_and_Heritage_Stage_2014.jpg",
+  "sizes": [
+   960
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jazz_and_Heritage_Stage_2014.jpg",
+  "title": "Jazz and Heritage Stage 2014",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Mr.schultz",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q2033298"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/2012-08-03_Osheaga_Festival_Parc_Jean-Drapeau_Montreal.jpg/1280px-2012-08-03_Osheaga_Festival_Parc_Jean-Drapeau_Montreal.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2012-08-03_Osheaga_Festival_Parc_Jean-Drapeau_Montreal.jpg",
+  "title": "2012-08-03 Osheaga Festival Parc Jean-Drapeau Montreal",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "velkr0 from Vancouver, Canada",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q3070109"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/8/87/FEQ_Global.jpg",
+  "sizes": [
+   1182
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:FEQ_Global.jpg",
+  "title": "FEQ Global",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "FEQ Communication",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1133749"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Rock_in_Rio_-_Madrid_2012.jpg/1280px-Rock_in_Rio_-_Madrid_2012.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rock_in_Rio_-_Madrid_2012.jpg",
+  "title": "Rock in Rio - Madrid 2012",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Carlos Delgado",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q690191"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Las_Pelotas_en_2011.jpg",
+  "sizes": [
+   1000
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Las_Pelotas_en_2011.jpg",
+  "title": "Las Pelotas en 2011",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Damian Zanini",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q24075477"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/The_Killers_presentaci%C3%B3n_en_el_Festival_Est%C3%A9reo_Picnic_2013.JPG/1280px-The_Killers_presentaci%C3%B3n_en_el_Festival_Est%C3%A9reo_Picnic_2013.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Killers_presentaci%C3%B3n_en_el_Festival_Est%C3%A9reo_Picnic_2013.JPG",
+  "title": "The Killers presentación en el Festival Estéreo Picnic 2013",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Todolector",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1151186"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/d/d5/FujiGreenStage.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:FujiGreenStage.jpg",
+  "title": "FujiGreenStage",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Jmills74 at English Wikipedia",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1191269"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Marine_Stage_at_Summer_Sonic_Festival.jpg/1280px-Marine_Stage_at_Summer_Sonic_Festival.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marine_Stage_at_Summer_Sonic_Festival.jpg",
+  "title": "Marine Stage at Summer Sonic Festival",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "LuxTonnerre",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1054934"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Rock_in_Japan_Festival_2009_b.jpg/1280px-Rock_in_Japan_Festival_2009_b.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rock_in_Japan_Festival_2009_b.jpg",
+  "title": "Rock in Japan Festival 2009 b",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "hildgrim",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q483759"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/2015_%ED%8E%9C%ED%83%80%ED%8F%AC%ED%8A%B8_%282015_Pentaport_Rock_Festival%29.jpg/1280px-2015_%ED%8E%9C%ED%83%80%ED%8F%AC%ED%8A%B8_%282015_Pentaport_Rock_Festival%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2015_%ED%8E%9C%ED%83%80%ED%8F%AC%ED%8A%B8_(2015_Pentaport_Rock_Festival).jpg",
+  "title": "2015 펜타포트 (2015 Pentaport Rock Festival)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "HEEYON KIM",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q48731497"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Garuda_Bot_at_DWP_2017.jpg/1280px-Garuda_Bot_at_DWP_2017.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Garuda_Bot_at_DWP_2017.jpg",
+  "title": "Garuda Bot at DWP 2017",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Ismaya Live",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q7284881"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Sarawak_Cultural_Village%2C_Kuching.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sarawak_Cultural_Village,_Kuching.jpg",
+  "title": "Sarawak Cultural Village, Kuching",
+  "licence": "CC BY 2.5",
+  "changes": "Resized",
+  "author": "The original uploader was Raydeness at English Wikipedia .",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q7638938"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Sunburnfestivalstage.JPG/1280px-Sunburnfestivalstage.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunburnfestivalstage.JPG",
+  "title": "Sunburnfestivalstage",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Pdmsunburn",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q7593517"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Laneway_%2846927300702%29.jpg/1280px-Laneway_%2846927300702%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Laneway_(46927300702).jpg",
+  "title": "Laneway (46927300702)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Bruce from Sydney, Australia",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q7321893"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Festival-goers_at_the_main_stage_of_Rhythm_%26_Vines%2C_2018.jpg/1280px-Festival-goers_at_the_main_stage_of_Rhythm_%26_Vines%2C_2018.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Festival-goers_at_the_main_stage_of_Rhythm_%26_Vines,_2018.jpg",
+  "title": "Festival-goers at the main stage of Rhythm & Vines, 2018",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "MatttiMatti0000",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q3045874"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Mawazine_f%C3%AAte_son_dixi%C3%A8me_anniversaire_dans_un_climat_de_controverses_%285781618927%29.jpg/1280px-Mawazine_f%C3%AAte_son_dixi%C3%A8me_anniversaire_dans_un_climat_de_controverses_%285781618927%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mawazine_f%C3%AAte_son_dixi%C3%A8me_anniversaire_dans_un_climat_de_controverses_(5781618927).jpg",
+  "title": "Mawazine fête son dixième anniversaire dans un climat de controverses (5781618927)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Magharebia",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q3070337"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Gnaoua_%28Gnawa%29_musicians_performing_during_the_2010_Gnaoua_festival_in_the_city_of_Essaouira%2C_Morocco.jpg",
+  "sizes": [
+   1152
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gnaoua_(Gnawa)_musicians_performing_during_the_2010_Gnaoua_festival_in_the_city_of_Essaouira,_Morocco.jpg",
+  "title": "Gnaoua (Gnawa) musicians performing during the 2010 Gnaoua festival in the city of Essaouira, Morocco",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Anderson sady",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q1034491"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Cape_Town_International_Jazz_Festival.jpg/1280px-Cape_Town_International_Jazz_Festival.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Town_International_Jazz_Festival.jpg",
+  "title": "Cape Town International Jazz Festival",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Discott",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q131644281"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Soundstorm_MainStage.jpg/1280px-Soundstorm_MainStage.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soundstorm_MainStage.jpg",
+  "title": "Soundstorm MainStage",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Renredam",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/the-lion-king"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Hamburg_-_Theater_im_Hafen_Hamburg_-_2016.jpg/1280px-Hamburg_-_Theater_im_Hafen_Hamburg_-_2016.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hamburg_-_Theater_im_Hafen_Hamburg_-_2016.jpg",
+  "title": "Hamburg - Theater im Hafen Hamburg - 2016",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Avda",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/miss-saigon"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/MissSaigon.jpg/1280px-MissSaigon.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:MissSaigon.jpg",
+  "title": "MissSaigon",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Randy Escalada from Manila, Philippines",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/six"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/W_47_St_Nov_2021_79.jpg/1280px-W_47_St_Nov_2021_79.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:W_47_St_Nov_2021_79.jpg",
+  "title": "W 47 St Nov 2021 79",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Epicgenius",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/hadestown"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Walter_Kerr_Theatre_-_Hadestown_%2848295952136%29.jpg/1280px-Walter_Kerr_Theatre_-_Hadestown_%2848295952136%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Walter_Kerr_Theatre_-_Hadestown_(48295952136).jpg",
+  "title": "Walter Kerr Theatre - Hadestown (48295952136)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Ajay Suresh from New York, NY, USA",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/aladdin"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/New_Amsterdam_Theater_-_Aladdin_%2848193454637%29.jpg/1280px-New_Amsterdam_Theater_-_Aladdin_%2848193454637%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:New_Amsterdam_Theater_-_Aladdin_(48193454637).jpg",
+  "title": "New Amsterdam Theater - Aladdin (48193454637)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Ajay Suresh from New York, NY, USA",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/juliet"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/%26_Juliet_set_on_Broadway_in_Manhattan_in_July_2023.jpg/1280px-%26_Juliet_set_on_Broadway_in_Manhattan_in_July_2023.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:%26_Juliet_set_on_Broadway_in_Manhattan_in_July_2023.jpg",
+  "title": "& Juliet set on Broadway in Manhattan in July 2023",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Gatorfan252525",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/moulin-rouge"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Al_Hirschfeld_Theatre_-_Moulin_Rouge_%2848296061427%29.jpg/1280px-Al_Hirschfeld_Theatre_-_Moulin_Rouge_%2848296061427%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al_Hirschfeld_Theatre_-_Moulin_Rouge_(48296061427).jpg",
+  "title": "Al Hirschfeld Theatre - Moulin Rouge (48296061427)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Ajay Suresh from New York, NY, USA",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/cabaret"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Studio_54_New_York_Entrance_1.jpg",
+  "sizes": [
+   960
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Studio_54_New_York_Entrance_1.jpg",
+  "title": "Studio 54 New York Entrance 1",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Alan Light",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/back-to-the-future"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Back_to_the_Future-_The_Musical_at_the_Winter_Garden_Theatre%2C_August_2023.jpg/1280px-Back_to_the_Future-_The_Musical_at_the_Winter_Garden_Theatre%2C_August_2023.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Back_to_the_Future-_The_Musical_at_the_Winter_Garden_Theatre,_August_2023.jpg",
+  "title": "Back to the Future- The Musical at the Winter Garden Theatre, August 2023",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Joshcoin",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/the-great-gatsby"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/The_Great_Gatsby_at_Broadway_Theatre%2C_Manhattan%2C_New_York%2C_US.jpg/1280px-The_Great_Gatsby_at_Broadway_Theatre%2C_Manhattan%2C_New_York%2C_US.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Great_Gatsby_at_Broadway_Theatre,_Manhattan,_New_York,_US.jpg",
+  "title": "The Great Gatsby at Broadway Theatre, Manhattan, New York, US",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Clyde Charles Brown",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/dear-evan-hansen"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Music_Box_Theater_-_Dear_Evan_Hansen_%2848193412871%29.jpg/1280px-Music_Box_Theater_-_Dear_Evan_Hansen_%2848193412871%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Music_Box_Theater_-_Dear_Evan_Hansen_(48193412871).jpg",
+  "title": "Music Box Theater - Dear Evan Hansen (48193412871)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Ajay Suresh from New York, NY, USA",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/come-from-away"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Schoenfeld_Theater_-_Come_From_Away_%2848193460457%29.jpg/1280px-Schoenfeld_Theater_-_Come_From_Away_%2848193460457%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Schoenfeld_Theater_-_Come_From_Away_(48193460457).jpg",
+  "title": "Schoenfeld Theater - Come From Away (48193460457)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Ajay Suresh from New York, NY, USA",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/kinky-boots"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Kinky_Boots_-_Toronto_2016.jpg/1280px-Kinky_Boots_-_Toronto_2016.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kinky_Boots_-_Toronto_2016.jpg",
+  "title": "Kinky Boots - Toronto 2016",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "1Midge1",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/the-sound-of-music"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Mary_Martin_in_The_Sound_of_Music_by_Toni_Frissell.jpg/1280px-Mary_Martin_in_The_Sound_of_Music_by_Toni_Frissell.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mary_Martin_in_The_Sound_of_Music_by_Toni_Frissell.jpg",
+  "title": "Mary Martin in The Sound of Music by Toni Frissell",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Toni Frissell / Adam Cuerden"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/a-chorus-line"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/A_chorus_line.jpg/1280px-A_chorus_line.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_chorus_line.jpg",
+  "title": "A chorus line",
+  "licence": "CC BY 2.5",
+  "changes": "Resized",
+  "author": "Dcdjdrew ( talk ) ( Uploads )",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/sweeney-todd"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Sweeney_Todd_9.jpg/1280px-Sweeney_Todd_9.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sweeney_Todd_9.jpg",
+  "title": "Sweeney Todd 9",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Marion Golsteijn",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/mary-poppins"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/New_Amsterdam_Theatre_Mary_Poppins_2007_NYC.jpg/1280px-New_Amsterdam_Theatre_Mary_Poppins_2007_NYC.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:New_Amsterdam_Theatre_Mary_Poppins_2007_NYC.jpg",
+  "title": "New Amsterdam Theatre Mary Poppins 2007 NYC",
+  "licence": "CC BY 3.0",
+  "changes": "Resized",
+  "author": "Photo: Andreas Praefcke",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/frozen"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/St_James_Theatre_-_Frozen_%2848296062327%29.jpg/1280px-St_James_Theatre_-_Frozen_%2848296062327%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_James_Theatre_-_Frozen_(48296062327).jpg",
+  "title": "St James Theatre - Frozen (48296062327)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Ajay Suresh from New York, NY, USA",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/beetlejuice"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Winter_Garden_-_Beetlejuice_the_Musical_%2848193414951%29.jpg/1280px-Winter_Garden_-_Beetlejuice_the_Musical_%2848193414951%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Winter_Garden_-_Beetlejuice_the_Musical_(48193414951).jpg",
+  "title": "Winter Garden - Beetlejuice the Musical (48193414951)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Ajay Suresh from New York, NY, USA",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/the-producers"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Producers_at_The_Muny_in_2008.jpg/1280px-Producers_at_The_Muny_in_2008.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Producers_at_The_Muny_in_2008.jpg",
+  "title": "Producers at The Muny in 2008",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Meetmeatthemuny",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "musical/jersey-boys"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/August_Wilson_Theatre_NYC.jpg/1280px-August_Wilson_Theatre_NYC.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:August_Wilson_Theatre_NYC.jpg",
+  "title": "August Wilson Theatre NYC",
+  "licence": "CC BY 3.0",
+  "changes": "Resized",
+  "author": "Photo: Andreas Praefcke",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/national-gallery"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Galer%C3%ADa_Nacional%2C_Londres%2C_Inglaterra%2C_2014-08-07%2C_DD_036.JPG/1280px-Galer%C3%ADa_Nacional%2C_Londres%2C_Inglaterra%2C_2014-08-07%2C_DD_036.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Galer%C3%ADa_Nacional,_Londres,_Inglaterra,_2014-08-07,_DD_036.JPG",
+  "title": "Galería Nacional, Londres, Inglaterra, 2014-08-07, DD 036",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Diego Delso",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/national-portrait-gallery"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/National_Portrait_Gallery%2C_London%2C_June_2023_34.jpg/1280px-National_Portrait_Gallery%2C_London%2C_June_2023_34.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:National_Portrait_Gallery,_London,_June_2023_34.jpg",
+  "title": "National Portrait Gallery, London, June 2023 34",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "No Swan So Fine",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/tate-britain"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Tate_Britain%2C_Millbank_-_panoramio_%281%29.jpg/1280px-Tate_Britain%2C_Millbank_-_panoramio_%281%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tate_Britain,_Millbank_-_panoramio_(1).jpg",
+  "title": "Tate Britain, Millbank - panoramio (1)",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Carlos Cunha",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/v-a-south-kensington"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Victoria_%26_Albert_Museum_Entrance%2C_London%2C_UK_-_Diliff.jpg/1280px-Victoria_%26_Albert_Museum_Entrance%2C_London%2C_UK_-_Diliff.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Victoria_%26_Albert_Museum_Entrance,_London,_UK_-_Diliff.jpg",
+  "title": "Victoria & Albert Museum Entrance, London, UK - Diliff",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Diliff",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/science-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Science_Museum%2C_Exhibition_Road_%28cropped%29.jpg/1280px-Science_Museum%2C_Exhibition_Road_%28cropped%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Science_Museum,_Exhibition_Road_(cropped).jpg",
+  "title": "Science Museum, Exhibition Road (cropped)",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Shadowssettle",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/royal-academy-of-arts"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Burlington_House.jpg/1280px-Burlington_House.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burlington_House.jpg",
+  "title": "Burlington House",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Photograph by Mike Peel ( www.mikepeel.net ).",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/wallace-collection"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Manchester_House%2C_home_of_the_Wallace_Collectiion.jpg/1280px-Manchester_House%2C_home_of_the_Wallace_Collectiion.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Manchester_House,_home_of_the_Wallace_Collectiion.jpg",
+  "title": "Manchester House, home of the Wallace Collectiion",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Peter Clarke",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/sir-john-soane-s-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Sir_John_Soane_Museum_%2813952611347%29.jpg/1280px-Sir_John_Soane_Museum_%2813952611347%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sir_John_Soane_Museum_(13952611347).jpg",
+  "title": "Sir John Soane Museum (13952611347)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Tony Hisgett from Birmingham, UK",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/imperial-war-museum-london"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Imperial_War_Museum._London%2C_UK.jpg/1280px-Imperial_War_Museum._London%2C_UK.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Imperial_War_Museum._London,_UK.jpg",
+  "title": "Imperial War Museum. London, UK",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Ввласенко",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/churchill-war-rooms"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Cabinet_war_rooms.jpg/1280px-Cabinet_war_rooms.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cabinet_war_rooms.jpg",
+  "title": "Cabinet war rooms",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "en:User:Jdhowens90",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/hms-belfast"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/HMS_Belfast_%28C35%29_%289899954683%29.jpg/1280px-HMS_Belfast_%28C35%29_%289899954683%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_(C35)_(9899954683).jpg",
+  "title": "HMS Belfast (C35) (9899954683)",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Images George Rex from London, England",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/national-maritime-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/EH1211481_National_Maritime_Museum_10_%28cropped%29.JPG/1280px-EH1211481_National_Maritime_Museum_10_%28cropped%29.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:EH1211481_National_Maritime_Museum_10_(cropped).JPG",
+  "title": "EH1211481 National Maritime Museum 10 (cropped)",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Katie Chan",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/cutty-sark"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Cutty_Sark_%2816719233476%29.jpg/1280px-Cutty_Sark_%2816719233476%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_(16719233476).jpg",
+  "title": "Cutty Sark (16719233476)",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Krzysztof Belczyński from Warsaw, POLAND",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/queen-s-house"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Greenwich_London.jpg/1280px-Greenwich_London.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Greenwich_London.jpg",
+  "title": "Greenwich London",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Vladimír Procházka",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/london-museum-smithfield"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Museum_of_London_interior_Lord_Mayors_Coach.jpg/1280px-Museum_of_London_interior_Lord_Mayors_Coach.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Museum_of_London_interior_Lord_Mayors_Coach.jpg",
+  "title": "Museum of London interior Lord Mayors Coach",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Justinc",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/london-museum-docklands"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Museum_of_London_Docklands_-_Joy_of_Museums.jpg/1280px-Museum_of_London_Docklands_-_Joy_of_Museums.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Museum_of_London_Docklands_-_Joy_of_Museums.jpg",
+  "title": "Museum of London Docklands - Joy of Museums",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Joyofmuseums",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/museum-of-the-home"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Cmglee_London_Geffrye_Museum_front.jpg/1280px-Cmglee_London_Geffrye_Museum_front.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cmglee_London_Geffrye_Museum_front.jpg",
+  "title": "Cmglee London Geffrye Museum front",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Cmglee",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/young-v-a"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Young_V%26A_2026-06-06.jpg/1280px-Young_V%26A_2026-06-06.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Young_V%26A_2026-06-06.jpg",
+  "title": "Young V&A 2026-06-06",
+  "licence": "CC BY 4.0",
+  "changes": "Resized",
+  "author": "Bex Walton",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/design-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Design_Museum_%282%29_%28geograph_5246509%29.jpg/1280px-Design_Museum_%282%29_%28geograph_5246509%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Design_Museum_(2)_(geograph_5246509).jpg",
+  "title": "Design Museum (2) (geograph 5246509)",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Anthony O'Neil",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/saatchi-gallery"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/e/e6/SaatchiGallery.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:SaatchiGallery.jpg",
+  "title": "SaatchiGallery",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Jack Gavigan",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/whitechapel-gallery"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Whitechapel_Gallery_in_August_2014.JPG/1280px-Whitechapel_Gallery_in_August_2014.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.3
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Whitechapel_Gallery_in_August_2014.JPG",
+  "title": "Whitechapel Gallery in August 2014",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Ham",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/hayward-gallery"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/8/82/Hayward-gallery-london_I.jpg",
+  "sizes": [
+   700
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hayward-gallery-london_I.jpg",
+  "title": "Hayward-gallery-london I",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "The original uploader was MykReeve at English Wikipedia .",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/the-photographers-gallery"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/The_Photographers%27_Gallery%2C_London.jpg/1280px-The_Photographers%27_Gallery%2C_London.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Photographers%27_Gallery,_London.jpg",
+  "title": "The Photographers' Gallery, London",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "The wub",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/horniman-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Horniman_Museum_tower%2C_2015.jpg/1280px-Horniman_Museum_tower%2C_2015.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Horniman_Museum_tower,_2015.jpg",
+  "title": "Horniman Museum tower, 2015",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "No Swan So Fine",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/william-morris-gallery"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/William_Morris_Gallery-001.JPG/1280px-William_Morris_Gallery-001.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:William_Morris_Gallery-001.JPG",
+  "title": "William Morris Gallery-001",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "ProfDEH",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/leighton-house"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Casa_de_Leighton%2C_Londres%2C_Inglaterra%2C_2022-11-26%2C_DD_40.jpg/1280px-Casa_de_Leighton%2C_Londres%2C_Inglaterra%2C_2022-11-26%2C_DD_40.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Casa_de_Leighton,_Londres,_Inglaterra,_2022-11-26,_DD_40.jpg",
+  "title": "Casa de Leighton, Londres, Inglaterra, 2022-11-26, DD 40",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Diego Delso",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/charles-dickens-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Charles_Dickens_Museum_-_geograph.org.uk_-_7006672.jpg/1280px-Charles_Dickens_Museum_-_geograph.org.uk_-_7006672.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charles_Dickens_Museum_-_geograph.org.uk_-_7006672.jpg",
+  "title": "Charles Dickens Museum - geograph.org.uk - 7006672",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Peter Trimming",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/sherlock-holmes-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/3/33/221B_Baker_Street%2C_London_-_Sherlock_Holmes_Museum.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:221B_Baker_Street,_London_-_Sherlock_Holmes_Museum.jpg",
+  "title": "221B Baker Street, London - Sherlock Holmes Museum",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Jordan 1972 ( talk )"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/freud-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Freud_Museum_London_2.jpg/1280px-Freud_Museum_London_2.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Freud_Museum_London_2.jpg",
+  "title": "Freud Museum London 2",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Rup11",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/keats-house"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Keats_House.jpg/1280px-Keats_House.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Keats_House.jpg",
+  "title": "Keats House",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Cj1340 ( talk )"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/dr-johnson-s-house"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Dr._Johnson%27s_House.jpg/1280px-Dr._Johnson%27s_House.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dr._Johnson%27s_House.jpg",
+  "title": "Dr. Johnson's House",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Jim Linwood",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/handel-hendrix-house"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Handel_Hendrix_House_May_2023_%28cropped%29.jpg/1280px-Handel_Hendrix_House_May_2023_%28cropped%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Handel_Hendrix_House_May_2023_(cropped).jpg",
+  "title": "Handel Hendrix House May 2023 (cropped)",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "HandelandHendrix",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/kenwood-house"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Hampstead_Heath_%2C_Kenwood_House_-_geograph.org.uk_-_7691885.jpg/1280px-Hampstead_Heath_%2C_Kenwood_House_-_geograph.org.uk_-_7691885.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hampstead_Heath_,_Kenwood_House_-_geograph.org.uk_-_7691885.jpg",
+  "title": "Hampstead Heath , Kenwood House - geograph.org.uk - 7691885",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Jim Osley",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/apsley-house"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Apsley_House_-_geograph.org.uk_-_3763141.jpg/1280px-Apsley_House_-_geograph.org.uk_-_3763141.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Apsley_House_-_geograph.org.uk_-_3763141.jpg",
+  "title": "Apsley House - geograph.org.uk - 3763141",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Anthony O'Neil",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "unesco",
+   "key": "488"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Tower_of_London_viewed_from_the_River_Thames.jpg/1280px-Tower_of_London_viewed_from_the_River_Thames.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_River_Thames.jpg",
+  "title": "Tower of London viewed from the River Thames",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Bob Collowan",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/kensington-palace"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Kensington_Palace.jpg/1280px-Kensington_Palace.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kensington_Palace.jpg",
+  "title": "Kensington Palace",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Steve Cadman from London, U.K.",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/london-transport-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/London_Transport_Museum_%2842206944281%29.jpg/1280px-London_Transport_Museum_%2842206944281%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:London_Transport_Museum_(42206944281).jpg",
+  "title": "London Transport Museum (42206944281)",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Wei-Te Wong from Taipei City, Taiwan, Republic of China",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/raf-museum-london"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/RAF_Museum_London_053.jpg/1280px-RAF_Museum_London_053.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:RAF_Museum_London_053.jpg",
+  "title": "RAF Museum London 053",
+  "licence": "CC BY 2.5",
+  "changes": "Resized",
+  "author": "Panhard",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/national-army-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/National_Army_Museum_-_Joy_of_Museums.jpg/1280px-National_Army_Museum_-_Joy_of_Museums.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:National_Army_Museum_-_Joy_of_Museums.jpg",
+  "title": "National Army Museum - Joy of Museums",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Joyofmuseums",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/foundling-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Foundling_Museum_-Brunswick_Square_-London_-15July2009.jpg/1280px-Foundling_Museum_-Brunswick_Square_-London_-15July2009.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Foundling_Museum_-Brunswick_Square_-London_-15July2009.jpg",
+  "title": "Foundling Museum -Brunswick Square -London -15July2009",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Alan Stanton",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/wellcome-collection"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/The_Wellcome_Building.jpg/1280px-The_Wellcome_Building.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Wellcome_Building.jpg",
+  "title": "The Wellcome Building",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "David Samuel, User:Hellodavey1902",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/grant-museum-of-zoology"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Grant_Museum_of_Zoology%2C_Gower_Street_-_geograph.org.uk_-_2731842.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grant_Museum_of_Zoology,_Gower_Street_-_geograph.org.uk_-_2731842.jpg",
+  "title": "Grant Museum of Zoology, Gower Street - geograph.org.uk - 2731842",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Roger Templeman",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/petrie-museum-of-egyptian-archaeology"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Petrie_Museum_of_Egyptian_Archaeology.jpg/1280px-Petrie_Museum_of_Egyptian_Archaeology.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Petrie_Museum_of_Egyptian_Archaeology.jpg",
+  "title": "Petrie Museum of Egyptian Archaeology",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "w:User:LordHarris",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/old-operating-theatre-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Old-op-the-lond.jpg",
+  "sizes": [
+   700
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Old-op-the-lond.jpg",
+  "title": "Old-op-the-lond",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "The original uploader was MykReeve at English Wikipedia .",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/fashion-and-textile-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Fashion_and_Textile_Museum%2C_Bermondsey%2C_SE1_%283612012652%29.jpg/1280px-Fashion_and_Textile_Museum%2C_Bermondsey%2C_SE1_%283612012652%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fashion_and_Textile_Museum,_Bermondsey,_SE1_(3612012652).jpg",
+  "title": "Fashion and Textile Museum, Bermondsey, SE1 (3612012652)",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Ewan Munro from London, UK",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/postal-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Postal_Museum_%28London%29_Air_Mail_Post_Box.jpg/1280px-Postal_Museum_%28London%29_Air_Mail_Post_Box.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Postal_Museum_(London)_Air_Mail_Post_Box.jpg",
+  "title": "Postal Museum (London) Air Mail Post Box",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Gaius Cornelius",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/garden-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Garden_Museum_%284632736506%29.jpg/1280px-Garden_Museum_%284632736506%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.2
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Garden_Museum_(4632736506).jpg",
+  "title": "Garden Museum (4632736506)",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Robert Scarth from London, England",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/florence-nightingale-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Florence_Nightingale_Museum_-_Joy_of_Museums.jpg/1280px-Florence_Nightingale_Museum_-_Joy_of_Museums.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Florence_Nightingale_Museum_-_Joy_of_Museums.jpg",
+  "title": "Florence Nightingale Museum - Joy of Museums",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Joyofmuseums",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/bank-of-england-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/London.bankofengland.arp.jpg/1280px-London.bankofengland.arp.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:London.bankofengland.arp.jpg",
+  "title": "London.bankofengland.arp",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Adrian Pingstone"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/guildhall-art-gallery"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Guildhall_Art_Gallery_%2814186022081%29.jpg/1280px-Guildhall_Art_Gallery_%2814186022081%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guildhall_Art_Gallery_(14186022081).jpg",
+  "title": "Guildhall Art Gallery (14186022081)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Elias Gayles from USA",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/estorick-collection"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Estorick_Collection.jpg/1280px-Estorick_Collection.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Estorick_Collection.jpg",
+  "title": "Estorick Collection",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Luke McKernan",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/london-mithraeum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/London_Mithraeum%2C_Bloomberg%E2%80%99s_European_headquarters%2C_London_%2825502116578%29.jpg/1280px-London_Mithraeum%2C_Bloomberg%E2%80%99s_European_headquarters%2C_London_%2825502116578%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:London_Mithraeum,_Bloomberg%E2%80%99s_European_headquarters,_London_(25502116578).jpg",
+  "title": "London Mithraeum, Bloomberg’s European headquarters, London (25502116578)",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Carole Raddato from Frankfurt, Germany",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/brunel-museum"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/4/49/Brunel_museum_mural.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brunel_museum_mural.jpg",
+  "title": "Brunel museum mural",
+  "licence": "CC BY-SA 2.5",
+  "changes": "Resized",
+  "author": "Original uploader was Mrbryanejones (Bryan Jones) at en.wikipedia",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/eltham-palace"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/1212906_II_Star_ELTHAM_COURT_%28ELTHAM_PALACE%29%2C_COURT_YARD%2C_from_SW_Greenwich_London_20250610_0005.jpg/1280px-1212906_II_Star_ELTHAM_COURT_%28ELTHAM_PALACE%29%2C_COURT_YARD%2C_from_SW_Greenwich_London_20250610_0005.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:1212906_II_Star_ELTHAM_COURT_(ELTHAM_PALACE),_COURT_YARD,_from_SW_Greenwich_London_20250610_0005.jpg",
+  "title": "1212906 II Star ELTHAM COURT (ELTHAM PALACE), COURT YARD, from SW Greenwich London 20250610 0005",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Tilman2007",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "museum/london/strawberry-hill-house"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Strawberry_Hill_House_from_garden_in_2012_after_restoration.jpg/1280px-Strawberry_Hill_House_from_garden_in_2012_after_restoration.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Strawberry_Hill_House_from_garden_in_2012_after_restoration.jpg",
+  "title": "Strawberry Hill House from garden in 2012 after restoration",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Chiswick Chap",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/glacier-express"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/e/e5/GlacierLandwasser.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:GlacierLandwasser.jpg",
+  "title": "GlacierLandwasser",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Champer",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/bernina-express"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/2011-08-02_12-04-35_Switzerland_Alp_Gr%C3%BCm.jpg/1280px-2011-08-02_12-04-35_Switzerland_Alp_Gr%C3%BCm.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2011-08-02_12-04-35_Switzerland_Alp_Gr%C3%BCm.jpg",
+  "title": "2011-08-02 12-04-35 Switzerland Alp Grüm",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Hansueli Krapf This file was uploaded with Commonist .",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/jungfrau-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/d/da/Jungfraubahn_with_Eiger.jpg",
+  "sizes": [
+   1200
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jungfraubahn_with_Eiger.jpg",
+  "title": "Jungfraubahn with Eiger",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Salamanamanjaro ( talk )",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/west-highland-line-glasgow-to-mallaig"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/ScotRail_153_and_156_Bridge_of_Orchy_-_Rannoch.jpg/1280px-ScotRail_153_and_156_Bridge_of_Orchy_-_Rannoch.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:ScotRail_153_and_156_Bridge_of_Orchy_-_Rannoch.jpg",
+  "title": "ScotRail 153 and 156 Bridge of Orchy - Rannoch",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Kabelleger",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/jacobite-steam-train"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/A_Scottish_Adventure-_The_Jacobite_over_Glenfinnan_Viaduct.jpg/1280px-A_Scottish_Adventure-_The_Jacobite_over_Glenfinnan_Viaduct.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Scottish_Adventure-_The_Jacobite_over_Glenfinnan_Viaduct.jpg",
+  "title": "A Scottish Adventure- The Jacobite over Glenfinnan Viaduct",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "96tommy",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/settlecarlisle-line"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/d/db/Dmu_-_ribblehead_viaduct_-_18-08-1986.jpg",
+  "sizes": [
+   1000
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dmu_-_ribblehead_viaduct_-_18-08-1986.jpg",
+  "title": "Dmu - ribblehead viaduct - 18-08-1986",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Max Batten",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/caledonian-sleeper-to-fort-william"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/87002Waverley.jpg/1280px-87002Waverley.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:87002Waverley.jpg",
+  "title": "87002Waverley",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "ScotRail02",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/bergen-line"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/NSB_El_18_2245_Tunga.jpg/1280px-NSB_El_18_2245_Tunga.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:NSB_El_18_2245_Tunga.jpg",
+  "title": "NSB El 18 2245 Tunga",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Kabelleger / David Gubler",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/flam-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/.00_1230_Fl%C3%A5msbana_und_Bahnhof_von_Fl%C3%A5m%2C_Norwegen.jpg/1280px-.00_1230_Fl%C3%A5msbana_und_Bahnhof_von_Fl%C3%A5m%2C_Norwegen.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:.00_1230_Fl%C3%A5msbana_und_Bahnhof_von_Fl%C3%A5m,_Norwegen.jpg",
+  "title": ".00 1230 Flåmsbana und Bahnhof von Flåm, Norwegen",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "W. Bulach",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/rauma-line"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Kyllingbro-05-2007.jpg/1280px-Kyllingbro-05-2007.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kyllingbro-05-2007.jpg",
+  "title": "Kyllingbro-05-2007",
+  "licence": "CC BY 2.5",
+  "changes": "Resized",
+  "author": "Halvard : from Norway.",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/belgradebar-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/%C5%BDCG_461_039_with_IC_Beograd_-_Bar_at_Lutovo.jpg/1280px-%C5%BDCG_461_039_with_IC_Beograd_-_Bar_at_Lutovo.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C5%BDCG_461_039_with_IC_Beograd_-_Bar_at_Lutovo.jpg",
+  "title": "ŽCG 461 039 with IC Beograd - Bar at Lutovo",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Kabelleger / David Gubler",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/trans-siberian-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Vladivostok_distencemonument.JPG/1280px-Vladivostok_distencemonument.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vladivostok_distencemonument.JPG",
+  "title": "Vladivostok distencemonument",
+  "licence": "CC BY 3.0",
+  "changes": "Resized",
+  "author": "Toen96",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/qinghaitibet-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/TibetanRailwayBridge.jpg/1280px-TibetanRailwayBridge.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:TibetanRailwayBridge.jpg",
+  "title": "TibetanRailwayBridge",
+  "licence": "CC BY 2.5",
+  "changes": "Resized",
+  "author": "Taken by Fanghong",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/reunification-express"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/FileRTW2009-HoiAn_to_Hanoi2.jpg/1280px-FileRTW2009-HoiAn_to_Hanoi2.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:FileRTW2009-HoiAn_to_Hanoi2.jpg",
+  "title": "FileRTW2009-HoiAn to Hanoi2",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Benjamin Vander Steen",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/darjeeling-himalayan-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Darjeeling_Himalayan_Railway_Diesel_Locomotive.jpg/1280px-Darjeeling_Himalayan_Railway_Diesel_Locomotive.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Darjeeling_Himalayan_Railway_Diesel_Locomotive.jpg",
+  "title": "Darjeeling Himalayan Railway Diesel Locomotive",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Subhrajyoti07",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/kalkashimla-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/d/d9/KSR_Steam_special_at_Taradevi_05-02-13_56.jpeg",
+  "sizes": [
+   1250
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:KSR_Steam_special_at_Taradevi_05-02-13_56.jpeg",
+  "title": "KSR Steam special at Taradevi 05-02-13 56",
+  "licence": "CC BY 2.5",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. AHEMSLTD~commonswiki assumed (based on copyright claims).",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/nilgiri-mountain-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/NMR_up_train_at_Kateri_Road_05-02-28_04.jpeg/1280px-NMR_up_train_at_Kateri_Road_05-02-28_04.jpeg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:NMR_up_train_at_Kateri_Road_05-02-28_04.jpeg",
+  "title": "NMR up train at Kateri Road 05-02-28 04",
+  "licence": "CC BY 2.5",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. AHEMSLTD~commonswiki assumed (based on copyright claims).",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/death-railway-bangkok-to-nam-tok"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Burma_Railway_%28I%29.jpg/1280px-Burma_Railway_%28I%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burma_Railway_(I).jpg",
+  "title": "Burma Railway (I)",
+  "licence": "CC BY 4.0",
+  "changes": "Resized",
+  "author": "This Photo was taken by Supanut Arunoprayote . Feel free to use any of my images, but please mention me as the author and may send me a message. (สามารถใช้ภาพได้อิสระ แต่กรุณาใส่เครดิตผู้ถ่ายและอาจส่ง",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/seven-stars-in-kyushu"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Seven_Stars_in_Kyushu_at_Aso_Station_20131103.jpg/1280px-Seven_Stars_in_Kyushu_at_Aso_Station_20131103.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seven_Stars_in_Kyushu_at_Aso_Station_20131103.jpg",
+  "title": "Seven Stars in Kyushu at Aso Station 20131103",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Rsa",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/california-zephyr"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Amtrak_California_Zephyr_Green_River_-_Floy%2C_Utah.jpg/1280px-Amtrak_California_Zephyr_Green_River_-_Floy%2C_Utah.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amtrak_California_Zephyr_Green_River_-_Floy,_Utah.jpg",
+  "title": "Amtrak California Zephyr Green River - Floy, Utah",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Kabelleger / David Gubler ( http://www.bahnbilder.ch )",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/coast-starlight"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/The_Southbound_Coast_Starlight_at_horseshoe_curve.jpg/1280px-The_Southbound_Coast_Starlight_at_horseshoe_curve.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Southbound_Coast_Starlight_at_horseshoe_curve.jpg",
+  "title": "The Southbound Coast Starlight at horseshoe curve",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Steve Wilson",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/durango-and-silverton"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/8/82/Durango_and_Silverton_Narrow_Gauge_Railroad_1.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Durango_and_Silverton_Narrow_Gauge_Railroad_1.jpg",
+  "title": "Durango and Silverton Narrow Gauge Railroad 1",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "pixelFire",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/chepe-copper-canyon"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/El_Chepe_Train.jpg/1280px-El_Chepe_Train.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:El_Chepe_Train.jpg",
+  "title": "El Chepe Train",
+  "licence": "CC BY-SA 2.5",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. Interspectrum assumed (based on copyright claims).",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/tren-a-las-nubes"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Tren_nubes_trenesarg.jpg",
+  "sizes": [
+   1000
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tren_nubes_trenesarg.jpg",
+  "title": "Tren nubes trenesarg",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Ministry of Transport of Argentina",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/the-ghan"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/The_Ghan%2C_Alice_Springs%2C_2015_%2806%29.JPG/1280px-The_Ghan%2C_Alice_Springs%2C_2015_%2806%29.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Ghan,_Alice_Springs,_2015_(06).JPG",
+  "title": "The Ghan, Alice Springs, 2015 (06)",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Bahnfrend",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/indian-pacific"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/8/89/Indian_Pacific_Midland%2C_Western_Australia.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Indian_Pacific_Midland,_Western_Australia.jpg",
+  "title": "Indian Pacific Midland, Western Australia",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Nachoman-au",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/kuranda-scenic-railway"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/5/57/Kuranda_Scenic_Railway_01.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kuranda_Scenic_Railway_01.jpg",
+  "title": "Kuranda Scenic Railway 01",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Matt Blank",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/tranzalpine"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Locomotive_and_open_viewing_platform_of_TranzAlpine_train.jpg/1280px-Locomotive_and_open_viewing_platform_of_TranzAlpine_train.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Locomotive_and_open_viewing_platform_of_TranzAlpine_train.jpg",
+  "title": "Locomotive and open viewing platform of TranzAlpine train",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Maxim75",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/blue-train"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Blue_Train_passes_through_the_Karoo.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blue_Train_passes_through_the_Karoo.jpg",
+  "title": "Blue Train passes through the Karoo",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Shine 2010 auf flickr.com",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "rail/tazara-dar-es-salaam-to-kapiri-mposhi"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Tazara_crossing_bridge.jpg/1280px-Tazara_crossing_bridge.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tazara_crossing_bridge.jpg",
+  "title": "Tazara crossing bridge",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Richard Stupart",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/cheltenham-gold-cup"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Totesport_Cheltenham_Gold_Cup.jpg",
+  "sizes": [
+   955
+  ],
+  "focus": [
+   0.5,
+   0.3
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Totesport_Cheltenham_Gold_Cup.jpg",
+  "title": "Totesport Cheltenham Gold Cup",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "lhourahane profile",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/london-marathon"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/2025_London_Marathon_-_17.jpg/1280px-2025_London_Marathon_-_17.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_London_Marathon_-_17.jpg",
+  "title": "2025 London Marathon - 17",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "p_a_h",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/fa-cup-final"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/England_mai_2007_040.jpg/1280px-England_mai_2007_040.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:England_mai_2007_040.jpg",
+  "title": "England mai 2007 040",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Øyvind Vik"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/rhs-chelsea-flower-show"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Part_of_the_Dibleys_Streptocarpus_display_at_the_Chelsea_Flower_Show_in_May_2011.JPG/1280px-Part_of_the_Dibleys_Streptocarpus_display_at_the_Chelsea_Flower_Show_in_May_2011.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Part_of_the_Dibleys_Streptocarpus_display_at_the_Chelsea_Flower_Show_in_May_2011.JPG",
+  "title": "Part of the Dibleys Streptocarpus display at the Chelsea Flower Show in May 2011",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Nzfauna",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/hay-festival"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Hayfestival-2016-haysign-day.jpg/1280px-Hayfestival-2016-haysign-day.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hayfestival-2016-haysign-day.jpg",
+  "title": "Hayfestival-2016-haysign-day",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Andrew Lih (User:Fuzheado)",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/epsom-derby"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Jean_Louis_Th%C3%A9odore_G%C3%A9ricault_001.jpg/1280px-Jean_Louis_Th%C3%A9odore_G%C3%A9ricault_001.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jean_Louis_Th%C3%A9odore_G%C3%A9ricault_001.jpg",
+  "title": "Jean Louis Théodore Géricault 001",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Théodore Géricault"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/queens-club-championships"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/2025_Queens_Tennis.jpg/1280px-2025_Queens_Tennis.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Queens_Tennis.jpg",
+  "title": "2025 Queens Tennis",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Daniel Cooper",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/wimbledon"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Wimbledon_Court_1.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wimbledon_Court_1.jpg",
+  "title": "Wimbledon Court 1",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Matt Morelli from Bedford, United Kingdom",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/henley-royal-regatta"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/3/31/Henley_regatta_race.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Henley_regatta_race.jpg",
+  "title": "Henley regatta race",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Johnteslade"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/goodwood-festival-of-speed"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Lotus_sculpture_at_Goodwood_Festival_of_Speed.jpg/1280px-Lotus_sculpture_at_Goodwood_Festival_of_Speed.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.3
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lotus_sculpture_at_Goodwood_Festival_of_Speed.jpg",
+  "title": "Lotus sculpture at Goodwood Festival of Speed",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Bruno Postle",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/cowes-week"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Yachts_sailing_at_Cowes_Week_2012_66.jpg/1280px-Yachts_sailing_at_Cowes_Week_2012_66.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yachts_sailing_at_Cowes_Week_2012_66.jpg",
+  "title": "Yachts sailing at Cowes Week 2012 66",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Editor5807",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/royal-edinburgh-military-tattoo"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Edinburgh_Tattoo_2010_%284946272332%29.jpg/1280px-Edinburgh_Tattoo_2010_%284946272332%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edinburgh_Tattoo_2010_(4946272332).jpg",
+  "title": "Edinburgh Tattoo 2010 (4946272332)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "xlibber",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/edinburgh-festival-fringe"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Edinburgh_Fringe_037.jpg/1280px-Edinburgh_Fringe_037.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edinburgh_Fringe_037.jpg",
+  "title": "Edinburgh Fringe 037",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Festival Fringe Society",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/summer-exhibition"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Royal_academy_summer_exhibition_varnishing_day_2015_room_scene.jpg/1280px-Royal_academy_summer_exhibition_varnishing_day_2015_room_scene.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Royal_academy_summer_exhibition_varnishing_day_2015_room_scene.jpg",
+  "title": "Royal academy summer exhibition varnishing day 2015 room scene",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Rowead",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/bbc-proms"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Royal_Albert_Hall%2C_BBC_Proms_2017.jpg/1280px-Royal_Albert_Hall%2C_BBC_Proms_2017.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall,_BBC_Proms_2017.jpg",
+  "title": "Royal Albert Hall, BBC Proms 2017",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Ed g2s",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/burghley-horse-trials"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Burghley_2004.jpg",
+  "sizes": [
+   956
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burghley_2004.jpg",
+  "title": "Burghley 2004",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Gareth Owen at en.wikipedia",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/london-fashion-week"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/London_Fashion_Week_Men%27s_Strand_January_2017_01.jpg/1280px-London_Fashion_Week_Men%27s_Strand_January_2017_01.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:London_Fashion_Week_Men%27s_Strand_January_2017_01.jpg",
+  "title": "London Fashion Week Men's Strand January 2017 01",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Philafrenzy",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "event/goodwood-revival"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Several_cars_at_Goodwood_Revival_2012.jpg/1280px-Several_cars_at_Goodwood_Revival_2012.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Several_cars_at_Goodwood_Revival_2012.jpg",
+  "title": "Several cars at Goodwood Revival 2012",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "David Merrett from Daventry, England",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "race/24-hours-of-le-mans"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Le_Mans_pit_lane_at_night.jpg/1280px-Le_Mans_pit_lane_at_night.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_Mans_pit_lane_at_night.jpg",
+  "title": "Le Mans pit lane at night",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Nic Redhead",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "race/24-hours-of-daytona"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/2018_24_Hours_of_Daytona_-_Racing.jpg/1280px-2018_24_Hours_of_Daytona_-_Racing.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018_24_Hours_of_Daytona_-_Racing.jpg",
+  "title": "2018 24 Hours of Daytona - Racing",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "United Autosports",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "race/24-hours-nurburgring"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/3/31/2000_Supra.jpg",
+  "sizes": [
+   720
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2000_Supra.jpg",
+  "title": "2000 Supra",
+  "licence": "CC BY-SA 3.0 de",
+  "changes": "Resized",
+  "author": "André Irlmeier",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "race/24-hours-of-spa"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Three_cars_at_the_1929_24_Hours_of_Spa.jpg/1280px-Three_cars_at_the_1929_24_Hours_of_Spa.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Three_cars_at_the_1929_24_Hours_of_Spa.jpg",
+  "title": "Three cars at the 1929 24 Hours of Spa",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Agence de presse Meurisse"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "race/6-hours-of-watkins-glen"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Chevrolet_Camaro_Sahlen%27s_Six_Hour.jpg/1280px-Chevrolet_Camaro_Sahlen%27s_Six_Hour.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chevrolet_Camaro_Sahlen%27s_Six_Hour.jpg",
+  "title": "Chevrolet Camaro Sahlen's Six Hour",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "waitscm",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "race/bathurst-1000"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Bathurst_Racktrack_Holden_Corner.jpg/1280px-Bathurst_Racktrack_Holden_Corner.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bathurst_Racktrack_Holden_Corner.jpg",
+  "title": "Bathurst Racktrack Holden Corner",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Benchill",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "race/bathurst-12-hour"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Bathurst_12_Hour_Race%2C_2011.jpg/1280px-Bathurst_12_Hour_Race%2C_2011.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bathurst_12_Hour_Race,_2011.jpg",
+  "title": "Bathurst 12 Hour Race, 2011",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Richard Taylor",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q4803285"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Across_the_square_to_Asador_Etxebarri_%2817910009633%29.jpg/1280px-Across_the_square_to_Asador_Etxebarri_%2817910009633%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.55
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Across_the_square_to_Asador_Etxebarri_(17910009633).jpg",
+  "title": "Across the square to Asador Etxebarri (17910009633)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Winniepix",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q85092826"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/AlchemistAV4A4003_%2848826061293%29.jpg/1280px-AlchemistAV4A4003_%2848826061293%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:AlchemistAV4A4003_(48826061293).jpg",
+  "title": "AlchemistAV4A4003 (48826061293)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "City Foodsters",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q124130266"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Quintonil_Exterior.jpg/1280px-Quintonil_Exterior.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Quintonil_Exterior.jpg",
+  "title": "Quintonil Exterior",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "City Foodsters",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q121461419"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Atomix_30th_St_2024_jeh.jpg/1280px-Atomix_30th_St_2024_jeh.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Atomix_30th_St_2024_jeh.jpg",
+  "title": "Atomix 30th St 2024 jeh",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Jim.henderson",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q85343488"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/L%27entr%C3%A9e_du_chateau_de_richeux_a_st_meloir_des_ondes_-_panoramio.jpg/1280px-L%27entr%C3%A9e_du_chateau_de_richeux_a_st_meloir_des_ondes_-_panoramio.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%27entr%C3%A9e_du_chateau_de_richeux_a_st_meloir_des_ondes_-_panoramio.jpg",
+  "title": "L'entrée du chateau de richeux a st meloir des ondes - panoramio",
+  "licence": "CC BY 3.0",
+  "changes": "Resized",
+  "author": "chisloup",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q66382933"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Bruxelles_-_Palais_des_Beaux-Arts_%283%29.jpg/1280px-Bruxelles_-_Palais_des_Beaux-Arts_%283%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bruxelles_-_Palais_des_Beaux-Arts_(3).jpg",
+  "title": "Bruxelles - Palais des Beaux-Arts (3)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Fred Romero from Paris, France",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q6506629"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Le_Calandre_IMG_2686_%2823776690246%29.jpg/1280px-Le_Calandre_IMG_2686_%2823776690246%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_Calandre_IMG_2686_(23776690246).jpg",
+  "title": "Le Calandre IMG 2686 (23776690246)",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "City Foodsters",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "wikidata",
+   "key": "Q6507158"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/2016_Hotel_de_Paris_-_Monaco_03_Restaurant_Louis_XV.jpg/1280px-2016_Hotel_de_Paris_-_Monaco_03_Restaurant_Louis_XV.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2016_Hotel_de_Paris_-_Monaco_03_Restaurant_Louis_XV.jpg",
+  "title": "2016 Hotel de Paris - Monaco 03 Restaurant Louis XV",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Jordiferrer",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/alpe-dhuez"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/View_of_central_Alpe_d%27Huez_from_C%C3%B4tes_Souveraines%2C_Huez%2C_2026.jpg/1280px-View_of_central_Alpe_d%27Huez_from_C%C3%B4tes_Souveraines%2C_Huez%2C_2026.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_central_Alpe_d%27Huez_from_C%C3%B4tes_Souveraines,_Huez,_2026.jpg",
+  "title": "View of central Alpe d'Huez from Côtes Souveraines, Huez, 2026",
+  "licence": "CC0",
+  "changes": "Resized",
+  "author": "DimiTalen",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/la-plagne"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/La_Plagne_from_Montagne_de_l%27Arc%2C_2018.jpg/1280px-La_Plagne_from_Montagne_de_l%27Arc%2C_2018.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_Plagne_from_Montagne_de_l%27Arc,_2018.jpg",
+  "title": "La Plagne from Montagne de l'Arc, 2018",
+  "licence": "CC0",
+  "changes": "Resized",
+  "author": "DimiTalen",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/puy-de-dome"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Aerial_image_of_Puy_de_D%C3%B4me_%28view_from_the_west%29.jpg/1280px-Aerial_image_of_Puy_de_D%C3%B4me_%28view_from_the_west%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Puy_de_D%C3%B4me_(view_from_the_west).jpg",
+  "title": "Aerial image of Puy de Dôme (view from the west)",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Carsten Steger",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/la-planche-des-belles-filles"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/2020-08_-_Planche_des_Belles_Filles_-_01.jpg/1280px-2020-08_-_Planche_des_Belles_Filles_-_01.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020-08_-_Planche_des_Belles_Filles_-_01.jpg",
+  "title": "2020-08 - Planche des Belles Filles - 01",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "A.BourgeoisP",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/ballon-dalsace"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Ballon_d%27Alsace_%40_Sud_01.jpg/1280px-Ballon_d%27Alsace_%40_Sud_01.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ballon_d%27Alsace_@_Sud_01.jpg",
+  "title": "Ballon d'Alsace @ Sud 01",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "Rémih",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/luz-ardiden"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Luz_Ardiden.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luz_Ardiden.jpg",
+  "title": "Luz Ardiden",
+  "licence": "CC BY-SA 2.0",
+  "changes": "Resized",
+  "author": "Fiz",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/hautacam"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/La_station_de_ski_Hautacam_%28dep.65%29.jpg/1280px-La_station_de_ski_Hautacam_%28dep.65%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_station_de_ski_Hautacam_(dep.65).jpg",
+  "title": "La station de ski Hautacam (dep.65)",
+  "licence": "CC0",
+  "changes": "Resized",
+  "author": "France64160",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/superbagneres"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/SuperbagneresPano.JPG/1280px-SuperbagneresPano.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:SuperbagneresPano.JPG",
+  "title": "SuperbagneresPano",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "AchilleT"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/tre-cime-di-lavaredo"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Rifugio_Auronzo_2.JPG/1280px-Rifugio_Auronzo_2.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rifugio_Auronzo_2.JPG",
+  "title": "Rifugio Auronzo 2",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Fantasy",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/monte-grappa"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Monte_Grappa_2025.jpg/1280px-Monte_Grappa_2025.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monte_Grappa_2025.jpg",
+  "title": "Monte Grappa 2025",
+  "licence": "CC BY-SA 4.0",
+  "changes": "Resized",
+  "author": "kallerna",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/plan-de-corones"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Kronplatz_Suedseite.jpg/1280px-Kronplatz_Suedseite.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kronplatz_Suedseite.jpg",
+  "title": "Kronplatz Suedseite",
+  "licence": "CC BY 2.0 de",
+  "changes": "Resized",
+  "author": "Zefram",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0/de/deed.en"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/blockhaus"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Cima_Blockhaus.JPG/1280px-Cima_Blockhaus.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cima_Blockhaus.JPG",
+  "title": "Cima Blockhaus",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Davipar",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/mount-etna"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Mount_Etna_-_Rifugio_Sapienza.jpg/1280px-Mount_Etna_-_Rifugio_Sapienza.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Etna_-_Rifugio_Sapienza.jpg",
+  "title": "Mount Etna - Rifugio Sapienza",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Richard Allaway",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/poggio-di-sanremo"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Poggio_%28Sanremo%29-P1010130.JPG",
+  "sizes": [
+   816
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Poggio_(Sanremo)-P1010130.JPG",
+  "title": "Poggio (Sanremo)-P1010130",
+  "licence": "CC BY-SA 2.5",
+  "changes": "Resized",
+  "author": "Davide Papalini",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/lagos-de-covadonga"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/20230628_135128_Lagos_de_Covadonga.jpg/1280px-20230628_135128_Lagos_de_Covadonga.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:20230628_135128_Lagos_de_Covadonga.jpg",
+  "title": "20230628 135128 Lagos de Covadonga",
+  "licence": "CC BY 4.0",
+  "changes": "Resized",
+  "author": "80kmh",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/pico-veleta-sierra-nevada"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Veleta-pico.JPG/1280px-Veleta-pico.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Veleta-pico.JPG",
+  "title": "Veleta-pico",
+  "licence": "CC BY-SA 2.5",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. Miguel303xm~commonswiki assumed (based on copyright claims).",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/sierra-de-la-pandera"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/5/58/PANDERA.jpg",
+  "sizes": [
+   1024
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:PANDERA.jpg",
+  "title": "PANDERA",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. Juandiegocano~commonswiki assumed (based on copyright claims)."
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/bola-del-mundo"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Bola-del-Mundo.jpg/1280px-Bola-del-Mundo.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bola-del-Mundo.jpg",
+  "title": "Bola-del-Mundo",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "DrTW at Dutch Wikipedia",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/calar-alto"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Calar_alto.JPG/1280px-Calar_alto.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Calar_alto.JPG",
+  "title": "Calar alto",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "No machine-readable author provided. Jorgechp assumed (based on copyright claims).",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/mirador-de-ezaro"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Panorama_Ezaro.jpg/1280px-Panorama_Ezaro.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panorama_Ezaro.jpg",
+  "title": "Panorama Ezaro",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Ruben Dene",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/jaizkibel"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/EH_Hendaia_%26_Jaizkibel_mendia.jpg/1280px-EH_Hendaia_%26_Jaizkibel_mendia.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:EH_Hendaia_%26_Jaizkibel_mendia.jpg",
+  "title": "EH Hendaia & Jaizkibel mendia",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "V.Vergne",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/teide"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Teide_von_Nordosten_%28Zuschnitt_2%29.jpg/1280px-Teide_von_Nordosten_%28Zuschnitt_2%29.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Teide_von_Nordosten_(Zuschnitt_2).jpg",
+  "title": "Teide von Nordosten (Zuschnitt 2)",
+  "licence": "CC BY-SA 3.0 de",
+  "changes": "Resized",
+  "author": "Thomas Wolf , www.foto-tw.de",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/arcalis"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/View_down_red_run_to_Arcalis_Ski_Center_Andorra_Mar_2011.jpg/1280px-View_down_red_run_to_Arcalis_Ski_Center_Andorra_Mar_2011.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_down_red_run_to_Arcalis_Ski_Center_Andorra_Mar_2011.jpg",
+  "title": "View down red run to Arcalis Ski Center Andorra Mar 2011",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Terence wiki",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/kitzbuheler-horn"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/St_Johann_Sommer_2016.jpg/1280px-St_Johann_Sommer_2016.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Johann_Sommer_2016.jpg",
+  "title": "St Johann Sommer 2016",
+  "licence": "CC0",
+  "changes": "Resized",
+  "author": "Leukentaler",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/alto-da-torre"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Foto3_SGiao_Small.jpg/1280px-Foto3_SGiao_Small.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Foto3_SGiao_Small.jpg",
+  "title": "Foto3 SGiao Small",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "pt:Usuário:Marco.veloso",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/senhora-da-graca"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Senhora_da_Gra%C3%A7a%2C_Mondim_de_Bastos_-_panoramio.jpg/1280px-Senhora_da_Gra%C3%A7a%2C_Mondim_de_Bastos_-_panoramio.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Senhora_da_Gra%C3%A7a,_Mondim_de_Bastos_-_panoramio.jpg",
+  "title": "Senhora da Graça, Mondim de Bastos - panoramio",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Carlos Cunha",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/pikes-peak"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Pikes_Peak_by_David_Shankbone.jpg/1280px-Pikes_Peak_by_David_Shankbone.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pikes_Peak_by_David_Shankbone.jpg",
+  "title": "Pikes Peak by David Shankbone",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "David Shankbone",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/mount-washington"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Mt._Washington_from_Bretton_Woods.JPG/1280px-Mt._Washington_from_Bretton_Woods.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mt._Washington_from_Bretton_Woods.JPG",
+  "title": "Mt. Washington from Bretton Woods",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "wwoods",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/haleakala"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Haleakal%C4%81%2C_Peak_Shadow.jpg/1280px-Haleakal%C4%81%2C_Peak_Shadow.jpg",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Haleakal%C4%81,_Peak_Shadow.jpg",
+  "title": "Haleakalā, Peak Shadow",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "belindah",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/mount-lemmon"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/SkyIslandPkwy.JPG/1280px-SkyIslandPkwy.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.4
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:SkyIslandPkwy.JPG",
+  "title": "SkyIslandPkwy",
+  "licence": "Public domain",
+  "changes": "Resized",
+  "author": "Debby Kriegel"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/genting-highlands"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Chin_Swee_Caves_Temple_KL29.JPG/1280px-Chin_Swee_Caves_Temple_KL29.JPG",
+  "sizes": [
+   1280
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chin_Swee_Caves_Temple_KL29.JPG",
+  "title": "Chin Swee Caves Temple KL29",
+  "licence": "CC BY-SA 3.0",
+  "changes": "Resized",
+  "author": "Gryffindor",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "entity": {
+   "source": "curated",
+   "key": "climb/mount-hotham"
+  },
+  "kind": "photo",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Mt_Hotham_from_the_summit_2007.jpg",
+  "sizes": [
+   800
+  ],
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "source": "wikimedia-commons",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mt_Hotham_from_the_summit_2007.jpg",
+  "title": "Mt Hotham from the summit 2007",
+  "licence": "CC BY 2.0",
+  "changes": "Resized",
+  "author": "Giggy",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
  }
 ]

@@ -13,7 +13,7 @@ const photo: Picture = {
 
 test("the committed pictures are complete and their files exist", async () => {
   assert.deepEqual(pictureProblems(pictures), []);
-  for (const p of pictures) for (const size of p.sizes ?? []) await access(path.join(dir, "files", `${p.file}-${size}.webp`));
+  for (const p of pictures) for (const size of p.file ? p.sizes! : []) await access(path.join(dir, "files", `${p.file}-${size}.webp`));
 });
 
 test("a photo needs an allowed licence and a full credit", () => {
@@ -22,6 +22,14 @@ test("a photo needs an allowed licence and a full credit", () => {
   assert.equal(pictureProblems([{ ...photo, licence: "CC BY-ND 4.0" }]).length, 1);
   assert.equal(pictureProblems([{ ...photo, author: undefined }]).length, 1);
   assert.equal(pictureProblems([{ ...photo, licence: "CC0", author: undefined, licenceUrl: undefined }]).length, 0);
+});
+
+test("a downloaded photo is one size from Wikimedia, with a crop point inside it", () => {
+  const download: Picture = { ...photo, file: undefined, download: "https://upload.wikimedia.org/a.jpg", sizes: [1280] };
+  assert.deepEqual(pictureProblems([{ ...download, focus: [0.5, 0.2] }]), []);
+  assert.equal(pictureProblems([{ ...download, download: "https://example.org/a.jpg" }]).length, 1);
+  assert.equal(pictureProblems([{ ...download, sizes: [384, 1280] }]).length, 1);
+  assert.equal(pictureProblems([{ ...download, focus: [0.5, 2] }]).length, 1);
 });
 
 test("an entity has one picture, and a drawing is only a path", () => {

@@ -19,6 +19,7 @@ concurrency:
 jobs:
   load:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
