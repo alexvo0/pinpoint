@@ -9,7 +9,7 @@ import { setPart } from "@/app/actions";
 type Sort = { key: string; label: string };
 
 /** Address of this page with some list settings changed; keeps the rest (such as ?l= on Home). */
-function useHref() {
+export function useHref() {
   const path = usePathname();
   const sp = useSearchParams();
   return (change: Record<string, string | null>) => {

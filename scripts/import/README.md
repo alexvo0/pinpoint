@@ -42,6 +42,16 @@ The built files are committed, so what is loaded is what was reviewed. The "Load
 
 It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" address, because GitHub cannot reach the direct one. After loading, run `supabase/seed/list_themes.sql` if a list was added there.
 
+## Places in a city
+
+`built/city-links.json` says which places are inside which city, so that a log of the Johan Cruijff ArenA also counts for Amsterdam. `npm run import -- build city-links` works it out from the other built files and Wikidata; run it after rebuilding one of those. Every load applies the whole file and removes city edges that are no longer in it. The edge to the country stays.
+
+- No link is better than a wrong one. Being near a city is never enough: our own town column has to name it, or Wikidata's chain of areas has to lead to it, in the same country and within 22 km of the centre (10 km for parks). Exceptions, both ways, are listed by hand in `city-links.mts`.
+- The review notes name everything near a city that was not linked.
+- A rail journey is linked to the cities where it starts and ends. An event on a race track follows the track.
+- Single World Heritage sites and numbered parts are linked too, never a site that has parts.
+- Musicals, films and books have no place, and climbs are never in a city. Jerusalem is left out, because two countries on the list claim it.
+
 ## What a load does
 
 - Runs in one transaction, ending with the closure, the list places and one progress recompute per affected person.

@@ -6,6 +6,7 @@ import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
 import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
+import { ListThroughLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
@@ -28,7 +29,7 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
         <span className="line-clamp-2 text-base font-medium">{r.name}</span>
         {sub && <span className="mt-0.5 block text-sm text-mut">{sub}</span>}
       </Link>
-      <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} />
+      <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} />
     </li>
   );
 }
@@ -36,6 +37,7 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   const empty = list.q ? "Nothing on this list with that name"
     : list.filter === "logged" ? "Nothing logged yet"
+    : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
   const two = !compact && !!list.map;
@@ -63,6 +65,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       </div>
     )}
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
+      <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
       {list.parts.length > 0 && (
         <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} /></div>
       )}

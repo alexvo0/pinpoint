@@ -101,6 +101,7 @@ async function assertFresh() {
   const read = async () => JSON.stringify([
     (await db.query("select ancestor_id, descendant_id, kind::text, depth from public.containment_closure order by 1, 2, 3")).rows,
     (await db.query("select list_id, entity_id, place_id from public.list_member_places order by 1, 2, 3")).rows,
+    (await db.query("select list_id, place_id, members from public.list_place_counts order by 1, 2")).rows,
   ]);
   const quick = await read();
   await db.query("select public.rebuild_containment_closure()");

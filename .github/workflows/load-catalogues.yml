@@ -18,8 +18,10 @@ on:
 permissions:
   contents: read
 
+# GitHub keeps one waiting run per group and cancels the others, so a dry run must never share a
+# group with a real load. Loads that do run at once wait for each other in the database.
 concurrency:
-  group: load-catalogues
+  group: load-catalogues-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
 
 jobs:
   load:
