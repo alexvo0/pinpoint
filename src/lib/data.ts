@@ -109,7 +109,9 @@ export async function getEntity(id: string) {
     followed = new Set((f ?? []).map((r) => s(r.list_id)));
   }
   const prog = await progressFor(listIds);
-  const lists = summarise((listRecs ?? []) as unknown as ListRec[], prog, followed).filter((l) => l.followed);
+  const all = summarise((listRecs ?? []) as unknown as ListRec[], prog, followed);
+  // Signed in: only the lists you follow. Signed out: every list it counts for, so the page isn't empty.
+  const lists = user ? all.filter((l) => l.followed) : all;
 
   // Form = core fields + this category's switches + the union of its lists' switches.
   const [{ data: typeFields }, { data: listFields }, { data: defs }] = await Promise.all([
