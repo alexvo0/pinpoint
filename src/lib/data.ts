@@ -149,11 +149,16 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   // The database sorts, filters and pages; only the rows on screen come back.
   type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; rows: ViewRow[] };
-  const page = async (sort: ListSort, limit: number, whole = false) =>
-    ((await supabase.rpc("my_list_page", {
+  // A failed read (a time limit, say) must not look like an empty list: say so instead.
+  let failed = false;
+  const page = async (sort: ListSort, limit: number, whole = false) => {
+    const { data, error } = await supabase.rpc("my_list_page", {
       p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
       p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0,
-    })).data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
+    });
+    if (error) failed = true;
+    return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
+  };
   const limitFor = (total: number) =>
     total > LONG && !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
 
@@ -196,7 +201,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank",
+    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank", failed,
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
@@ -367,6 +372,12 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
         a.capacity != null ? `${n(a.capacity)} seats` : null]
     : key === "book" ? [t(a.author), a.year != null ? `Prize ${a.year}` : null]
     : key === "film" ? [t(a.released) ? `Released ${t(a.released)}` : null]
+    : key === "museum" ? [t(a.area), t(a.museum_type)]
+    : key === "festival" ? [t(a.town), t(a.usual_month), a.first_year != null ? `Since ${a.first_year}` : null]
+    : key === "race_track" ? [t(a.town), a.length_km != null ? `${n(a.length_km)} km` : null,
+        a.f1_first_year != null ? `F1 ${a.f1_first_year}${a.f1_last_year && a.f1_last_year !== a.f1_first_year ? `–${a.f1_last_year}` : ""}` : null]
+    : key === "rail_journey" ? [t(a.from) && t(a.to) ? `${t(a.from)} to ${t(a.to)}` : null, a.length_km != null ? `${n(a.length_km)} km` : null]
+    : key === "musical" ? [a.first_year != null ? `Since ${a.first_year}` : null]
     : key === "restaurant" ? [t(a.city), a.michelin_three_stars_since != null ? `Three stars since ${a.michelin_three_stars_since}` : null]
     : [];
   return out.filter((x): x is string => !!x);

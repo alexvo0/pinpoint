@@ -139,7 +139,7 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
   const y = input.year ?? null;
   if (y && y >= 1900 && y <= 2100) {
     const m = input.month && input.month >= 1 && input.month <= 12 ? input.month : null;
-    const d = m && input.day && input.day >= 1 && input.day <= 31 ? input.day : null;
+    const d = m && input.day && input.day >= 1 ? Math.min(input.day, new Date(y, m, 0).getDate()) : null;
     occurred_on = `${y}-${String(m ?? 1).padStart(2, "0")}-${String(d ?? 1).padStart(2, "0")}`;
     occurred_precision = d ? "day" : m ? "month" : "year";
   }

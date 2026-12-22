@@ -46,7 +46,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
 
   return (
     <article>
-      <div className="relative -mx-4 overflow-hidden rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
+      <div className="relative -mx-4 -mt-6 overflow-hidden rounded-b-map px-4 pb-6 pt-5 desk:mx-0 desk:mt-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
         {photo && <PhotoBackdrop image={e.image!} name={e.name} />}
         <div className="pointer-events-none relative z-10 flex min-h-9 items-center justify-between gap-3">
           <span className={`text-sm font-medium ${photo ? "rounded-full bg-card/80 px-3 py-1 backdrop-blur" : ""}`} style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
@@ -59,7 +59,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
             {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join(" · ")}</p>}
           </div>
         </div>
-        {e.summary && <p className="relative mt-2 text-sm text-mut">{e.summary}</p>}
+        {e.summary && <p className="relative mt-2 text-sm text-mut">{e.summary.charAt(0).toUpperCase() + e.summary.slice(1)}</p>}
         <div className="relative mt-5">
           <Suspense>
             <LogButton entityId={e.id} name={e.name} fields={e.fields} statusLabels={e.statusLabels}

@@ -39,7 +39,8 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
 }
 
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
-  const empty = list.q ? "Nothing on this list with that name"
+  const empty = list.failed ? "This list didn't load. Pull down or reload to try again."
+    : list.q ? "Nothing on this list with that name"
     : list.filter === "logged" ? "Nothing logged yet"
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"

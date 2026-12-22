@@ -93,7 +93,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
             <div className="flex gap-2">
               <select aria-label="Year" className={input} value={v.year} onChange={(e) => set("year", e.target.value ? Number(e.target.value) : "")}>
                 <option value="">Year</option>
-                {Array.from({ length: now - 1929 }, (_, i) => now - i).map((y) => <option key={y} value={y}>{y}</option>)}
+                {Array.from({ length: now - 1899 }, (_, i) => now - i).map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
               <select aria-label="Month" className={input} value={v.month} onChange={(e) => set("month", e.target.value ? Number(e.target.value) : "")}>
                 <option value="">Month</option>
@@ -102,7 +102,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
               {v.month !== "" && (
                 <select aria-label="Day" className={input} value={v.day} onChange={(e) => set("day", e.target.value ? Number(e.target.value) : "")}>
                   <option value="">Day</option>
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
+                  {Array.from({ length: v.month ? new Date(Number(v.year) || 2000, Number(v.month), 0).getDate() : 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               )}
             </div>
@@ -192,8 +192,9 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       fieldsOut.venue = hit ?? { name: v.venue };
     }
     if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
+    const wish = v.status === "wishlisted";
     const input: LogInput = {
-      entityId, logId: edit?.id, status: v.status, year: v.year || null, month: v.month || null, day: v.day || null,
+      entityId, logId: edit?.id, status: v.status, year: wish ? null : v.year || null, month: wish ? null : v.month || null, day: wish ? null : v.day || null,
       rating: v.rating || null, note: v.note, private: v.private, mode: v.mode || null,
       companions: v.companions.split(","), fields: fieldsOut,
     };

@@ -78,8 +78,8 @@ export function ListSearch({ q }: { q: string }) {
   );
 }
 
-function Menu({ label, icon, items, current, param }: {
-  label: string; icon?: React.ReactNode; items: Sort[]; current: string; param: string;
+function Menu({ label, icon, items, current, param, align = "right" }: {
+  label: string; icon?: React.ReactNode; items: Sort[]; current: string; param: string; align?: "left" | "right";
 }) {
   const href = useHref();
   const ref = useRef<HTMLDetailsElement>(null);
@@ -88,7 +88,7 @@ function Menu({ label, icon, items, current, param }: {
       <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
         {icon}{label}<CaretDown size={13} weight="bold" aria-hidden />
       </summary>
-      <ul role="menu" className="glass absolute right-0 z-30 mt-1 min-w-48 overflow-hidden rounded-tabs border border-cl py-1">
+      <ul role="menu" className={`glass absolute ${align === "left" ? "left-0" : "right-0"} z-30 mt-1 w-max min-w-48 max-w-[calc(100vw-32px)] overflow-hidden rounded-tabs border border-cl py-1`}>
         {items.map((i) => (
           <li key={i.key} role="none">
             <Link role="menuitemradio" aria-checked={i.key === current} replace scroll={false}
@@ -111,7 +111,7 @@ export function SortFilter({ sorts, sort, filters, filter }: { sorts: Sort[]; so
   return (
     <div className="flex items-center justify-between gap-2">
       <h2 className="sr-only">Everything on this list</h2>
-      <Menu label={sorts.find((x) => x.key === sort)?.label ?? "Order"} items={sorts} current={sort} param="sort" />
+      <Menu label={sorts.find((x) => x.key === sort)?.label ?? "Order"} items={sorts} current={sort} param="sort" align="left" />
       {on ? (
         <Link replace scroll={false} href={href({ filter: null, all: null })} aria-label={`${on.label}, stop the filter`}
           className="flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-medium text-bg">
