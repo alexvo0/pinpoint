@@ -42,7 +42,6 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
 
   return (
     <article>
-      <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />
       <div className="-mx-4 rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
         <div className="flex min-h-9 items-center gap-3">
           <span className="text-sm font-medium" style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
@@ -80,6 +79,8 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           </ul>
         </section>
       )}
+
+      <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />
 
       {e.lists.length > 0 && (
         <section className="mt-6">

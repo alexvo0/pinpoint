@@ -121,7 +121,7 @@ export function EntityThroughLine({ entityId, name, via, show }: { entityId: str
   const [open, setOpen] = useState(false);
   if (!visible || !via) return null;
   return (
-    <div ref={ref} className={`mb-4 ${LINE}`}>
+    <div ref={ref} className={`mt-6 ${LINE}`}>
       <ThroughMark onTeal />
       <p className="min-w-0 flex-1"><b className="block font-semibold">Already ticked</b><span className="line-clamp-2 text-sm">Through {via.name}{via.n > 1 ? ` and ${via.n - 1} more` : ""}</span></p>
       <button type="button" onClick={() => setOpen(true)} className="min-h-11 px-4 font-semibold">Why?</button>

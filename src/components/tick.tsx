@@ -60,7 +60,7 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
         aria-label={`${name} is ticked through ${via ? via.name + (via.n > 1 ? ` and ${via.n - 1} more` : "") : "something else you logged"}. Why?`}
         onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click}
         onContextMenu={(e) => e.preventDefault()}
-        className="-my-2 -mr-2 flex min-h-11 max-w-[58%] shrink-0 items-center justify-end gap-2.5 py-2 pr-2 text-right text-sm font-medium leading-tight text-thr-ink"
+        className="-my-2 -mr-2 flex min-h-11 max-w-[58%] shrink-0 items-center justify-end gap-2.5 py-2 pr-2 text-right text-xs font-medium leading-tight text-thr-ink"
       >
         {via && <span className="min-w-0"><span className="block truncate">{via.name}</span>{via.n > 1 && <span className="block font-normal">and {via.n - 1} more</span>}</span>}
         <ThroughMark />
