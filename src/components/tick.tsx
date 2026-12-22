@@ -6,9 +6,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Info, Star } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
+import { ThroughMark, ThroughSheet } from "@/components/through";
+import type { Via } from "@/lib/data";
 
-/** Tap ticks (a log without a date). Hold opens the log for this thing. */
-export function Tick({ entityId, done, logged, name, rating = null }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null }) {
+/**
+ * Tap ticks (a log without a date). Hold opens the log for this thing.
+ * A thing ticked through another log says which one, in teal; tapping it explains why and can untick it on this list.
+ */
+export function Tick({ entityId, done, logged, name, rating = null, listId, via = null }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null }) {
+  const [why, setWhy] = useState(false);
   const [fresh, setFresh] = useState(false);
   const path = usePathname();
   const router = useRouter();
@@ -17,6 +23,9 @@ export function Tick({ entityId, done, logged, name, rating = null }: { entityId
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
 
+  // Done through something inside it, not logged itself.
+  const through = state && done && !logged;
+
   const down = () => {
     held.current = false;
     timer.current = setTimeout(() => { held.current = true; router.push(`/e/${entityId}?log=1`); }, 450);
@@ -24,8 +33,7 @@ export function Tick({ entityId, done, logged, name, rating = null }: { entityId
   const up = () => { if (timer.current) clearTimeout(timer.current); };
   const click = () => {
     if (held.current) return;
-    // Done through something inside it (not logged itself): open its page rather than untick.
-    if (state && !logged) { router.push(`/e/${entityId}`); return; }
+    if (through) { setWhy(true); return; }
     start(async () => {
       setState(!state);
       setFresh(!state);
@@ -36,7 +44,7 @@ export function Tick({ entityId, done, logged, name, rating = null }: { entityId
 
   // Once you have ticked it yourself, one button beside the tick opens the log: your stars if it has them,
   // else a small (i). Violet right after ticking, grey after that.
-  const mine = state && (logged || !done);
+  const mine = state && !through;
   return (
     <>
     {mine && (
@@ -45,18 +53,33 @@ export function Tick({ entityId, done, logged, name, rating = null }: { entityId
         {rating ? (<><Star size={14} weight="fill" className="text-acc" aria-hidden />{rating / 2}</>) : <Info size={21} aria-hidden />}
       </Link>
     )}
-    <button
-      type="button"
-      aria-pressed={state}
-      aria-label={!state ? `Tick ${name}` : mine ? `${name}, done` : `${name}, counts through something inside it`}
-      onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click}
-      onContextMenu={(e) => e.preventDefault()}
-      className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"
-    >
-      <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${!state ? "border-ring text-transparent" : mine ? "border-acc bg-acc text-white" : "border-tint bg-tint text-acc"}`}>
-        <Check size={16} weight="bold" />
-      </span>
-    </button>
+    {through ? (
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`${name} is ticked through ${via ? via.name + (via.n > 1 ? ` and ${via.n - 1} more` : "") : "something else you logged"}. Why?`}
+        onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click}
+        onContextMenu={(e) => e.preventDefault()}
+        className="-my-2 -mr-2 flex min-h-11 max-w-[58%] shrink-0 items-center justify-end gap-2.5 py-2 pr-2 text-right text-sm font-medium leading-tight text-thr-ink"
+      >
+        {via && <span className="min-w-0"><span className="block truncate">{via.name}</span>{via.n > 1 && <span className="block font-normal">and {via.n - 1} more</span>}</span>}
+        <ThroughMark />
+      </button>
+    ) : (
+      <button
+        type="button"
+        aria-pressed={state}
+        aria-label={state ? `${name}, done` : `Tick ${name}`}
+        onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click}
+        onContextMenu={(e) => e.preventDefault()}
+        className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"
+      >
+        <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${state ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}>
+          <Check size={16} weight="bold" />
+        </span>
+      </button>
+    )}
+    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} onClose={() => setWhy(false)} />}
     </>
   );
 }
