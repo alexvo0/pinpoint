@@ -45,9 +45,12 @@ async function ProfileContent({ params }: { params: PageProps<"/u/[username]">["
               </li>
             ))}
           </ul>
-          <form action="/auth/signout" method="post" className="mt-8">
-            <button className="min-h-11 text-sm font-medium text-mut">Sign out</button>
-          </form>
+          <div className="mt-8 flex items-center gap-6">
+            <Link href="/settings" className="min-h-11 text-sm font-medium text-ink underline-offset-4 hover:underline">Settings</Link>
+            <form action="/auth/signout" method="post">
+              <button className="min-h-11 text-sm font-medium text-mut">Sign out</button>
+            </form>
+          </div>
         </>
       )}
     </div>
