@@ -21,7 +21,7 @@ alter table public.suggestions drop constraint suggestions_kind_check,
 
 -- Code and imports rely on these: places other things sit in, and World Heritage Sites with their parts.
 create or replace function public.fixed_categories() returns text[]
-language sql immutable set search_path = '' as $$ select array['continent', 'country', 'whs', 'whs_component'] $$;
+language sql immutable set search_path = '' as $$ select array['continent', 'country', 'territory', 'whs', 'whs_component'] $$;
 
 create or replace function public.list_own_themes(p_id bigint) returns jsonb
 language sql stable security definer set search_path = '' as $$

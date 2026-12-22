@@ -22,7 +22,7 @@ const show = (v: FieldValue | undefined, countries: Option[]): string =>
     : String(v);
 
 /** The app relies on these, so things in them keep their category (the database refuses it too). */
-const FIXED = ["continent", "country", "whs", "whs_component"];
+const FIXED = ["continent", "country", "territory", "whs", "whs_component"];
 
 export function ThingEditor({ thing, countries, categories }: { thing: AdminEntity; countries: Option[]; categories: Option[] }) {
   const { act, pending } = useAct();

@@ -74,12 +74,16 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           <h2 className="mb-2 text-sm font-medium text-mut">Your logs</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {e.logs.map((l) => (
-              <li key={l.id} className="flex min-h-14 items-center justify-between border-b border-line px-4 text-base last:border-b-0">
-                <span>{l.status === "wishlisted" ? (e.statusLabels.wishlisted ?? "Saved") : (e.statusLabels.logged ?? "Logged")}</span>
-                <span className="flex items-center gap-2 text-sm text-mut">
-                  {l.rating ? <span>{l.rating / 2} stars</span> : null}
-                  {YEAR(l.occurred_on) ?? (l.status === "logged" ? <AddYear logId={l.id} /> : null)}
-                </span>
+              <li key={l.id} className="flex min-h-14 items-center gap-2 border-b border-line pr-4 text-base last:border-b-0">
+                {/* Tapping a log opens exactly that log, to change or remove it. */}
+                <Link href={`?log=${l.id}`} scroll={false} replace className="flex min-h-14 flex-1 items-center justify-between gap-2 pl-4">
+                  <span>{l.status === "wishlisted" ? (e.statusLabels.wishlisted ?? "Saved") : (e.statusLabels.logged ?? "Logged")}</span>
+                  <span className="flex items-center gap-2 text-sm text-mut">
+                    {l.rating ? <span>{l.rating / 2} stars</span> : null}
+                    {YEAR(l.occurred_on)}
+                  </span>
+                </Link>
+                {!l.occurred_on && l.status === "logged" && <AddYear logId={l.id} />}
               </li>
             ))}
           </ul>

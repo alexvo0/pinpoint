@@ -17,6 +17,7 @@ type Look = { hue: Hue; icon: IconName; label: string };
 // What the app falls back to, and the icon and colour of the categories it started with.
 const MAP: Record<string, Look> = {
   country: { hue: "travel", icon: "Globe", label: "Country" },
+  territory: { hue: "travel", icon: "Globe", label: "Territory" },
   capital: { hue: "travel", icon: "Buildings", label: "Capital" },
   city: { hue: "travel", icon: "Buildings", label: "City" },
   whs: { hue: "travel", icon: "Bank", label: "World Heritage Site" },
@@ -69,7 +70,7 @@ export const hueVars = (hue: Hue) => ({
 });
 
 const PLURAL: Record<string, string> = {
-  country: "countries", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
+  country: "countries", territory: "territories", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
   wonder: "landmarks", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "stadiums",
   restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
   festival: "festivals", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
