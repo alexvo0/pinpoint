@@ -11,7 +11,7 @@ import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, StyleS
 
 /** lng, lat, how many done, how many, id when it is one thing, ISO code when it is a country. */
 export type MapPoint = [number, number, number, number, string | null, string | null];
-export type View = { west: number; south: number; east: number; north: number; cell: number };
+export type View = { west: number; south: number; east: number; north: number; cell: number; /** The whole list, as the map opens. */ home: boolean };
 export type Hit = { ids: string[]; lng: number; lat: number };
 
 const TILES = "https://tiles.openfreemap.org/planet";
@@ -56,7 +56,7 @@ function tileLayers(c: Colours): LayerSpecification[] {
   });
   return [
     { ...src, id: "t-green", type: "fill", "source-layer": "landcover", minzoom: 7, filter: ["in", ["get", "class"], ["literal", ["wood", "grass"]]], paint: { "fill-color": c["nature-tint"], "fill-opacity": 0.45 } },
-    { ...src, id: "t-park", type: "fill", "source-layer": "park", minzoom: 7, paint: { "fill-color": c["nature-tint"], "fill-opacity": 0.4 } },
+    { ...src, id: "t-park", type: "fill", "source-layer": "park", minzoom: 7, filter: ["==", ["get", "class"], "national_park"], paint: { "fill-color": c["nature-tint"], "fill-opacity": 0.4 } },
     { ...src, id: "t-water", type: "fill", "source-layer": "water", paint: { "fill-color": c.sea } },
     { ...src, id: "t-river", type: "line", "source-layer": "waterway", minzoom: 9, paint: { "line-color": c.sea, "line-width": zoomed(9, 1, 16, 5) } },
     { ...src, id: "t-building", type: "fill", "source-layer": "building", minzoom: 14, paint: { "fill-color": c.cl, "fill-opacity": 0.55 } },
@@ -80,7 +80,7 @@ export async function createMap(el: HTMLElement, o: {
   onMove: () => void; onView: (v: View) => void; onHit: (h: Hit | null) => void; onTiles: () => void;
 }) {
   const land = await loadShapes();
-  let c = colours(), points: MapPoint[] = [], picked: string[] = [], tiles = false;
+  let c = colours(), points: MapPoint[] = [], picked: string[] = [], tiles = false, whole = false;
   const tiny = new Set(land.filter((l) => l[1]).map((l) => l[0]));
   const shaped = new Set(land.map((l) => l[0]));
 
@@ -144,12 +144,15 @@ export async function createMap(el: HTMLElement, o: {
   map.keyboard.disableRotation();
   const redraw = () => map.setStyle(style(), { diff: true });
 
+  let homing = true;
   const view = () => {
     const b = map.getBounds();
     // A group gets about 68 px. Whole zoom steps, so groups keep still while you drag.
     const cell = (68 / (512 * 2 ** Math.round(map.getZoom()))) * 1000;
     const mx = (b.getEast() - b.getWest()) * 0.15, my = (b.getNorth() - b.getSouth()) * 0.15;
-    o.onView({ west: b.getWest() - mx, south: b.getSouth() - my, east: b.getEast() + mx, north: b.getNorth() + my, cell });
+    const atHome = homing;
+    homing = false;
+    o.onView({ home: atHome, west: b.getWest() - mx, south: b.getSouth() - my, east: b.getEast() + mx, north: b.getNorth() + my, cell });
     // The names and streets are asked for only once someone comes close enough.
     if (!tiles && map.getZoom() >= TILES_FROM) void addTiles();
   };
@@ -166,6 +169,15 @@ export async function createMap(el: HTMLElement, o: {
     o.onTiles();
   };
   let gone = false;
+  /** A list inside one city or region opens on its own places; the drawing on the page can't come that close. */
+  const fit = (duration: number) => {
+    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+    const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    const close = whole && points.length > 1 && !o.shapes && box[2] - box[0] < 4 && box[3] - box[1] < 3;
+    homing = true;
+    if (close) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: 56, maxZoom: 14, duration });
+    else map.fitBounds([[w, s], [e, n]], { padding: 0, duration });
+  };
   const ready = new Promise<void>((res) => map.once("load", () => { view(); res(); }));
   map.on("move", o.onMove);
   map.on("moveend", view);
@@ -201,6 +213,13 @@ export async function createMap(el: HTMLElement, o: {
         const z = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
         return f.properties.n === 1 && Math.hypot(z.x - q.x, z.y - q.y) < 3;
       });
+      const spots = same.map(({ f }) => (f.geometry as GeoJSON.Point).coordinates);
+      if (map.getZoom() < 14 && spots.some((c) => Math.hypot(c[0] - lng, c[1] - lat) > 0.0005)) {
+        // They only look like one spot from this far.
+        o.onHit(null);
+        map.easeTo({ center: [lng, lat], zoom: Math.min(map.getZoom() + 3, 15) });
+        return;
+      }
       o.onHit({ ids: [...new Set(same.map(({ f }) => String(f.properties.id)))].slice(0, 20), lng, lat });
       return;
     }
@@ -218,15 +237,16 @@ export async function createMap(el: HTMLElement, o: {
 
   return {
     ready,
-    setPoints(p: MapPoint[]) {
-      points = p;
+    setPoints(p: MapPoint[], all: boolean) {
+      points = p; whole = all;
       map.getSource<GeoJSONSource>("points")?.setData(collection());
       redraw();
     },
     setPicked(ids: string[]) { picked = ids; redraw(); },
     setTwoFingers(on: boolean) { if (on) map.cooperativeGestures.enable(); else map.cooperativeGestures.disable(); },
     zoom(by: 1 | -1) { map.easeTo({ zoom: map.getZoom() + by, duration: still() ? 0 : 250 }); },
-    fit() { map.fitBounds([[w, s], [e, n]], { duration: still() ? 0 : 500 }); },
+    /** Back to the whole list. */
+    fit(jump = false) { fit(jump || still() ? 0 : 500); },
     resize() { map.resize(); },
     /** Where a place is, in px from the top left of the map. */
     project(lng: number, lat: number) { return map.project([lng, lat]); },

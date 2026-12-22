@@ -51,7 +51,7 @@ export function MapExplorer({ listId, part, rev, shapes, bounds, label, classNam
     if (mine !== call.current) return;
     const d = data as { whole: boolean; points: MapPoint[] };
     whole.current = d.whole;
-    engine.current?.setPoints(d.points);
+    engine.current?.setPoints(d.points, d.whole);
   }, [listId, part]);
 
   // Loads the map once it is on screen and the page itself has settled.
@@ -70,7 +70,7 @@ export function MapExplorer({ listId, part, rev, shapes, bounds, label, classNam
           onView: (v) => {
             view.current = v;
             if (first) { first = false; return; }
-            setMoved(true);
+            setMoved(!v.home);
             if (!whole.current) read(v).catch(() => {});
           },
           onHit: (h) => setHit(h),
@@ -81,7 +81,9 @@ export function MapExplorer({ listId, part, rev, shapes, bounds, label, classNam
         await e.ready;
         if (off || !view.current) return;
         await read(view.current);
-        if (!off) setReady(true);
+        if (off) return;
+        if (whole.current) e.fit(true);
+        setReady(true);
       } catch (err) {
         // The still drawing stays.
         console.warn("Map:", err);
@@ -193,7 +195,7 @@ export function MapExplorer({ listId, part, rev, shapes, bounds, label, classNam
           )}
           {hit && (
             <div ref={card} role="region" aria-label="Selected on the map" aria-live="polite"
-              className="absolute left-0 top-0 w-[min(300px,calc(100%-16px))] rounded-card border border-cl bg-card shadow-lg">
+              className="absolute left-0 top-0 w-[min(320px,calc(100%-16px))] rounded-card border border-cl bg-card shadow-lg">
               {things ? (
                 <ul className="max-h-[216px] overflow-y-auto overscroll-contain pr-9">
                   {things.map((t) => (
@@ -201,7 +203,7 @@ export function MapExplorer({ listId, part, rev, shapes, bounds, label, classNam
                       <CategoryTile categoryKey={t.type} size={36} />
                       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-1">
                         <span className="line-clamp-2 text-sm font-semibold leading-snug">{t.name}</span>
-                        <span className="line-clamp-1 text-xs text-mut">{[t.place ?? category(t.type).label, t.year].filter(Boolean).join(", ")}</span>
+                        <span className="block truncate text-xs text-mut">{[t.place ?? category(t.type).label, t.year].filter(Boolean).join(", ")}</span>
                       </Link>
                       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} rating={t.rating} listId={listId} via={t.via}
                         onTicked={(on) => setThings((all) => all?.map((x) => (x.id === t.id ? { ...x, done: on, logged: on, via: null } : x)) ?? null)} />
