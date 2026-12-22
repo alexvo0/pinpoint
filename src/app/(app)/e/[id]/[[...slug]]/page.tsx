@@ -12,6 +12,7 @@ import { AddYear } from "@/components/add-year";
 import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
 import { hasPhoto } from "@/lib/images";
 import { EntityThroughLine } from "@/components/through";
+import { ThingMenu } from "@/components/thing-menu";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -46,8 +47,9 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
     <article>
       <div className="relative -mx-4 overflow-hidden rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
         {photo && <PhotoBackdrop image={e.image!} name={e.name} />}
-        <div className="pointer-events-none relative flex min-h-9 items-center gap-3">
+        <div className="pointer-events-none relative z-10 flex min-h-9 items-center justify-between gap-3">
           <span className={`text-sm font-medium ${photo ? "rounded-full bg-card/80 px-3 py-1 backdrop-blur" : ""}`} style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
+          <span className="pointer-events-auto -my-1" style={{ color: v.deep }}><ThingMenu entityId={e.id} name={e.name} signedIn={e.signedIn} /></span>
         </div>
         <div className={`relative flex items-center gap-4 ${photo ? "photo-head pointer-events-none" : "mt-4"}`}>
           <EntityRound image={e.image} categoryKey={e.categoryKey} name={e.name} deep={v.deep} />

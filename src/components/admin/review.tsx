@@ -1,0 +1,275 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
+import { decide, reviewList } from "@/app/admin/actions";
+import { factFields, parsePlace, placeText, type Item, type Op, type Queue, type Ref, type Suggestion, type WaitingList } from "@/lib/admin-types";
+import { category } from "@/lib/categories";
+import { CategoryTile } from "@/components/icon";
+import { NameMatch, ThingPicker } from "@/components/admin/pick";
+import { useAct } from "@/components/admin/shell";
+import { When } from "@/components/admin/when";
+import { Card, Field, inputClass, primary, secondary } from "@/components/admin/ui";
+
+const KIND: Record<Suggestion["kind"], string> = {
+  name: "The name", place: "The place on the map", fact: "A fact", double: "On here twice", missing: "New thing",
+  not_here: "Does not belong", text: "The name or text", other: "Something else",
+};
+type Change = Suggestion["kind"] | "again";
+const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", fact: "Fact", again: "Changed by its maker" };
+type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { l: WaitingList });
+type About = "lists" | "things";
+type Group = "new" | "changes";
+
+/** Something missing from a list is a new thing to check; every other suggestion changes what is there. */
+const where = (thing: boolean, kind: Suggestion["kind"]): { about: About; group: Group } =>
+  kind === "missing" ? { about: "things", group: "new" } : { about: thing ? "things" : "lists", group: "changes" };
+
+function Choose<T extends string>({ label, items, on, pick, big }: { label: string; items: { key: T; label: string; n: number }[]; on: T; pick: (k: T) => void; big?: boolean }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {items.map((i) => (
+        <button key={i.key} type="button" aria-pressed={i.key === on} onClick={() => pick(i.key)}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-tabs px-4 font-medium ${big ? "font-display text-xl tracking-[-0.02em]" : "text-sm"} ${i.key === on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
+          {i.label}<span className={`tabular-nums ${big ? "text-base" : ""} ${i.n ? "" : "opacity-60"}`}>{i.n}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ReviewQueue({ queue }: { queue: Queue }) {
+  const rows: Row[] = [
+    ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
+    ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: s.kind, s })),
+  ];
+  const tally = [
+    ...queue.lists.map((l) => ({ about: "lists" as About, group: (l.again ? "changes" : "new") as Group, change: "again" as Change, n: 1 })),
+    ...queue.counts.map((c) => ({ ...where(c.thing, c.kind), change: c.kind as Change, n: c.n })),
+  ];
+  const count = (about: About, group?: Group, change?: Change) => tally
+    .filter((t) => t.about === about && (!group || t.group === group) && (!change || t.change === change)).reduce((n, t) => n + t.n, 0);
+
+  // Until you choose, it opens where something waits.
+  const [aboutPick, setAbout] = useState<About | null>(null);
+  const [groupPick, setGroup] = useState<Group | null>(null);
+  const [changePick, setChange] = useState<Change | "all">("all");
+  const [sel, setSel] = useState<string | null>(null);
+  const about = aboutPick ?? (count("lists") || !count("things") ? "lists" : "things");
+  const group = groupPick ?? (count(about, "new") || !count(about, "changes") ? "new" : "changes");
+  const changes = group === "changes" ? (Object.keys(CHANGE) as Change[]).filter((c) => count(about, group, c)) : [];
+  const change = changePick !== "all" && changes.includes(changePick) ? changePick : "all";
+
+  const shown = rows.filter((r) => r.about === about && r.group === group && (change === "all" || r.change === change));
+  const total = count(about, group, change === "all" ? undefined : change);
+  const cur = shown.find((r) => r.key === sel) ?? shown[0];
+  const open = !!cur && cur.key === sel;
+  return (
+    <>
+      <h1 className="mb-4 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">To review</h1>
+      <div className={`mb-4 grid gap-1 ${open ? "hidden desk:grid" : ""}`}>
+        <Choose big label="Lists or things" on={about} pick={(k) => { setAbout(k); setGroup(null); setChange("all"); setSel(null); }}
+          items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "things", label: "Things", n: count("things") }]} />
+        <Choose label="New or changes" on={group} pick={(k) => { setAbout(about); setGroup(k); setChange("all"); setSel(null); }}
+          items={[{ key: "new", label: "New", n: count(about, "new") }, { key: "changes", label: "Changes", n: count(about, "changes") }]} />
+        {changes.length > 1 && (
+          <label className="mt-1 block max-w-[320px]"><span className="sr-only">Type of change</span>
+            <select value={change} onChange={(e) => { setChange(e.target.value as Change | "all"); setSel(null); }} className={inputClass}>
+              <option value="all">All types of changes</option>
+              {changes.map((c) => <option key={c} value={c}>{CHANGE[c]} ({count(about, group, c)})</option>)}
+            </select></label>
+        )}
+      </div>
+      {!cur ? (
+        <Card className="px-4 py-14 text-center text-mut">
+          {tally.length === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
+        </Card>
+      ) : (
+      <div className="grid items-start gap-5 desk:grid-cols-[320px_minmax(0,1fr)]">
+        <Card className={`overflow-hidden ${open ? "hidden desk:block" : ""}`}>
+          <ul>
+            {shown.map((r) => {
+              const who = ("l" in r ? r.l.who : r.s.who) ?? "someone";
+              const isNew = "s" in r && r.s.kind === "missing";
+              const name = "l" in r ? r.l.name : isNew ? r.s.value : (r.s.entity?.name ?? r.s.list?.name ?? "");
+              const line = "l" in r ? (r.l.again ? `Changed since you checked it, ${who}` : `${r.l.things} things, by ${who}`)
+                : isNew ? `For ${r.s.list?.name ?? r.s.entity?.name}, ${who}` : `${KIND[r.s.kind]}, ${who}`;
+              return (
+                <li key={r.key} className="border-b border-line last:border-b-0">
+                  <button type="button" aria-current={r.key === cur.key ? "true" : undefined} onClick={() => setSel(r.key)}
+                    className={`flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left ${r.key === cur.key ? "desk:bg-tint" : "hover:bg-bg"}`}>
+                    <CategoryTile categoryKey={"l" in r ? r.l.type : (r.s.entity?.type ?? r.s.list?.type ?? null)} />
+                    <span className="min-w-0 flex-1"><span className="block truncate font-medium">{name}</span>
+                      <span className="block truncate text-sm text-mut">{line}</span></span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {total > shown.length && <p className="border-t border-line px-4 py-3 text-sm text-mut">The oldest {shown.length} of {total}. The rest follow as you go.</p>}
+        </Card>
+        <div className={open ? "" : "hidden desk:block"}>
+          <button type="button" onClick={() => setSel(null)} className={`${secondary} mb-3 desk:hidden`}><CaretLeft size={16} aria-hidden />All</button>
+          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : <Ask key={cur.key} s={cur.s} />}
+        </div>
+      </div>
+      )}
+    </>
+  );
+}
+
+/** A accepts and D declines, unless you are typing. */
+function useKeys(yes: (() => void) | null, no: () => void) {
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || (e.target as HTMLElement).closest("input,textarea,select")) return;
+      if (e.key.toLowerCase() === "a" && yes) yes();
+      if (e.key.toLowerCase() === "d") no();
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [yes, no]);
+}
+const Kbd = ({ k }: { k: string }) => <kbd className="hidden rounded-md border border-current px-1.5 font-sans text-xs opacity-60 desk:inline">{k}</kbd>;
+
+function ListAsk({ l }: { l: WaitingList }) {
+  const { act, pending } = useAct();
+  const yes = useCallback(() => act(() => reviewList(l.id, true), `${l.name} is approved`), [act, l]);
+  const no = useCallback(() => act(() => reviewList(l.id, false), `${l.name} is not approved`), [act, l]);
+  useKeys(pending ? null : yes, no);
+  return (
+    <Card className="grid gap-4 p-4 desk:p-5">
+      <div className="flex items-center gap-3.5">
+        <CategoryTile categoryKey={l.type} size={52} />
+        <div className="min-w-0"><h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{l.name}</h2>
+          <p className="text-mut">{l.things} things, by {l.who ?? "someone"}{l.again && ". Changed since you last checked it"}</p></div>
+      </div>
+      <p className={l.description ? "" : "text-mut"}>{l.description ?? "No line about it yet."}</p>
+      <div className="flex flex-wrap gap-2.5">
+        <button type="button" disabled={pending} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />Approve list <Kbd k="A" /></button>
+        <Link href={`/admin/lists/${l.id}`} className={secondary}>Open and edit</Link>
+        <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline <Kbd k="D" /></button>
+      </div>
+    </Card>
+  );
+}
+
+function Diff({ now, next }: { now: string; next: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
+      <div className="rounded-tabs bg-[var(--motor-tint)] px-3.5 py-3 text-[var(--motor-deep)]"><span className="block text-sm">Now</span><span className="break-words font-semibold">{now || "Empty"}</span></div>
+      <CaretRight size={16} aria-hidden className="self-center text-mut" />
+      <div className="rounded-tabs bg-[var(--nature-tint)] px-3.5 py-3 text-[var(--nature-deep)]"><span className="block text-sm">Becomes</span><span className="break-words font-semibold">{next || "Not filled in yet"}</span></div>
+    </div>
+  );
+}
+
+function Ask({ s }: { s: Suggestion }) {
+  const { act, pending } = useAct();
+  const e = s.entity, l = s.list;
+  const name = e?.name ?? l?.name ?? "";
+  const facts = e ? factFields(e.type, e.fields) : [];
+  const [text, setText] = useState(s.kind === "place" ? (parsePlace(s.value) ? s.value : placeText(e?.fields.place)) : s.value);
+  const [as, setAs] = useState<"name" | "alias">("name");
+  const [fact, setFact] = useState(facts.length === 1 ? facts[0].key : "");
+  const [twin, setTwin] = useState<Ref | null>(null);
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [reply, setReply] = useState("");
+
+  let op: Op | null = null, form: React.ReactNode = null, byHand = false;
+  if (s.kind === "name" && e) {
+    const aliases = (e.fields.aliases as string[] | undefined) ?? [];
+    if (text.trim()) op = { op: "entity", id: e.id, fields: as === "name" ? { name: text.trim() } : { aliases: [...aliases, text.trim()] } };
+    form = (
+      <>
+        <Diff now={as === "name" ? e.name : aliases.join(", ") || "No other names"} next={as === "name" ? text : [...aliases, text].join(", ")} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Change it first, if you like"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
+          <Field label="Use it as"><select value={as} onChange={(x) => setAs(x.target.value as "name" | "alias")} className={inputClass}><option value="name">The name</option><option value="alias">Another name, for search</option></select></Field>
+        </div>
+      </>
+    );
+  } else if (s.kind === "place" && e) {
+    const p = parsePlace(text);
+    if (p) op = { op: "entity", id: e.id, fields: { place: p } };
+    form = (
+      <>
+        <Diff now={placeText(e.fields.place)} next={p ? placeText(p) : ""} />
+        <Field label="Latitude, longitude"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
+        {p && <a className="text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${p[0]}&mlon=${p[1]}#map=14/${p[0]}/${p[1]}`}>See it on the map</a>}
+      </>
+    );
+  } else if (s.kind === "fact" && e && facts.length) {
+    const f = facts.find((x) => x.key === fact);
+    const n = Number(text.replace(",", "."));
+    if (f && text.trim() && (!f.number || Number.isFinite(n))) op = { op: "entity", id: e.id, fields: { [f.key]: f.number ? n : text.trim() } };
+    form = (
+      <>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Which fact"><select value={fact} onChange={(x) => setFact(x.target.value)} className={inputClass}><option value="" disabled>Pick one</option>{facts.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select></Field>
+          <Field label="What it should be"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
+        </div>
+        {f && <Diff now={e.fields[f.key] == null ? "" : String(e.fields[f.key])} next={op ? text : "This should be a number"} />}
+      </>
+    );
+  } else if (s.kind === "double" && e) {
+    if (twin) op = { op: "merge", from: twin.id, into: e.id };
+    form = (
+      <>
+        <ThingPicker label="Find the other one" type={e.type} not={e.id} start={s.value} onPick={setTwin} />
+        {twin && <p><b className="font-semibold">{twin.name}</b> goes into {e.name}. Logs and lists move along.</p>}
+      </>
+    );
+  } else if (s.kind === "missing" && l?.type) {
+    if (items?.length) op = { op: "add", list: l.id, items };
+    form = (
+      <>
+        <Field label="Add to the list"><textarea rows={2} value={text} onChange={(x) => setText(x.target.value)} className={`${inputClass} py-2.5`} /></Field>
+        <div className="overflow-hidden rounded-card border border-cl"><NameMatch text={text} type={l.type} onItems={setItems} /></div>
+      </>
+    );
+  } else if (s.kind === "not_here" && l) {
+    if (twin) op = { op: "remove", list: l.id, entity: twin.id };
+    form = (
+      <>
+        <ThingPicker label="Which one" start={s.value} onPick={setTwin} />
+        {twin && <p><b className="font-semibold">{twin.name}</b> comes off {l.name}. Logs stay.</p>}
+      </>
+    );
+  } else {
+    byHand = true;
+    form = (
+      <p>Make the change yourself, then mark it as done: {" "}
+        <Link className="font-medium underline" href={e ? `/admin/things/${e.id}` : `/admin/lists/${l?.id}`}>open {name}</Link></p>
+    );
+  }
+  const sig = JSON.stringify(op);
+  const ready = !pending && (byHand || op !== null);
+  const send = useCallback((ok: boolean) => act(() => decide(s.id, ok, ok ? (JSON.parse(sig) as Op | null) : null, reply), ok ? `Accepted: ${name}` : `Declined: ${name}`, { suggestion: s.id }),
+    [act, s.id, sig, reply, name]);
+  const yes = useCallback(() => send(true), [send]);
+  const no = useCallback(() => { if (!pending) send(false); }, [send, pending]);
+  useKeys(ready ? yes : null, no);
+
+  return (
+    <Card className="grid gap-4 p-4 desk:p-5">
+      <div className="flex items-center gap-3.5">
+        <CategoryTile categoryKey={e?.type ?? l?.type ?? null} size={52} />
+        <div className="min-w-0"><h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{s.kind === "missing" ? <span className="line-clamp-2 break-words">{s.value}</span> : name}</h2>
+          <p className="text-mut">{s.kind === "missing" ? `New thing for ${name}` : KIND[s.kind]}, from {s.who ?? "someone"}, <When at={s.at} /></p></div>
+      </div>
+      {(s.kind !== "missing" || s.note) && <div className="rounded-tabs bg-bg px-3.5 py-3">
+        {s.kind !== "missing" && <p className="whitespace-pre-line break-words">{s.value}</p>}
+        {s.note && <p className="mt-1 whitespace-pre-line break-words text-mut">{s.note}</p>}
+      </div>}
+      {form}
+      {e && <p className="text-sm text-mut">{category(e.type).label}{e.lists.length ? ` on ${e.lists.join(", ")}` : ", on no list"}. {e.logs === 0 ? "Nobody has logged it yet." : e.logs === 1 ? "1 person has logged it. The log stays." : `${e.logs} people have logged it. Their logs stay.`}</p>}
+      <Field label={`Reply to ${s.who ?? "them"}, if you like`}><input value={reply} maxLength={500} onChange={(x) => setReply(x.target.value)} className={inputClass} /></Field>
+      <div className="flex flex-wrap gap-2.5">
+        <button type="button" disabled={!ready} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />{byHand ? "Done" : "Accept"} <Kbd k="A" /></button>
+        <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline <Kbd k="D" /></button>
+      </div>
+    </Card>
+  );
+}

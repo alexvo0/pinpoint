@@ -6,11 +6,11 @@ import { FLAG_CODES } from "@/lib/flag-codes";
  */
 export function Flag({ code, size = 24, strong = false }: { code: string | null; size?: number; strong?: boolean }) {
   if (!code || !/^[A-Z]{2}$/.test(code)) return null;
-  const style = { width: size, height: size, ...(strong ? {} : { opacity: 0.72, filter: "saturate(.75)" }) };
+  const style = { width: size, height: size };
   if (!FLAG_CODES.has(code)) {
     return (
       <span aria-hidden style={{ ...style, fontSize: size * 0.38 }}
-        className="inline-flex shrink-0 items-center justify-center rounded-full bg-line font-semibold text-mut outline outline-1 outline-cl">
+        className={`${strong ? "" : "flag-soft "}inline-flex shrink-0 items-center justify-center rounded-full bg-line font-semibold text-mut outline outline-1 outline-cl`}>
         {code}
       </span>
     );
@@ -18,6 +18,6 @@ export function Flag({ code, size = 24, strong = false }: { code: string | null;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={`/flags/${code.toLowerCase()}.svg`} alt="" width={size} height={size} loading="lazy" decoding="async"
-      style={style} className="shrink-0 rounded-full outline outline-1 -outline-offset-1 outline-black/10" />
+      style={style} className={`${strong ? "" : "flag-soft "}shrink-0 rounded-full outline outline-1 -outline-offset-1 outline-black/10`} />
   );
 }

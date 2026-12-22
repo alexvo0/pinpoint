@@ -109,13 +109,13 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [{ data: rec }, user] = await Promise.all([
     supabase.from("lists")
-      .select("id,name,slug,description,default_order,catalogues(attribution,licence,source_url,entity_types(key))")
+      .select("id,name,slug,description,default_order,owner_id,catalogues(attribution,licence,source_url,entity_types(key))")
       .eq("slug", slug).maybeSingle(),
     getUser(),
   ]);
   if (!rec) return null;
   const l = rec as unknown as {
-    id: number; name: string; slug: string; description: string | null; default_order: string | null;
+    id: number; name: string; slug: string; description: string | null; default_order: string | null; owner_id: string | null;
     catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
   };
 
@@ -149,7 +149,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const limitFor = (total: number) =>
     total > LONG && !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
 
-  let pg = await page(asked ?? "az", asked ? FEW_DESK : PAGE);
+  // First guess: a few rows in "logged last" order, which is how long lists open; short lists then fetch the rest.
+  const guess: ListSort = asked ?? "logged";
+  const guessLimit = !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
+  let pg = await page(guess, guessLimit);
   const sorts: ListSort[] = [
     ...(pg.ranked ? ["rank" as const] : []), ...(pg.years ? ["newest" as const, "oldest" as const] : []),
     "az", ...(pg.rated ? ["stars" as const] : []), "logged",
@@ -160,7 +163,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const sort: ListSort = sorts.find((x) => x === opts.sort) ?? start;
   const limit = limitFor(pg.total);
   // One more call only when the first guessed the order or the page size wrong.
-  if (sort !== (asked ?? "az") || pg.rows.length > limit || (pg.rows.length < limit && pg.matched > pg.rows.length + (opts.from ?? 0))) {
+  if (sort !== guess || pg.rows.length > limit || (pg.rows.length < limit && pg.matched > pg.rows.length + (opts.from ?? 0))) {
     pg = await page(sort, limit);
   }
   const rowsIn = pg.rows.slice(0, limit);
@@ -185,7 +188,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
+    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank",
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,

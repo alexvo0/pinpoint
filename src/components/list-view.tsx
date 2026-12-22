@@ -4,6 +4,7 @@ import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
+import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
 import { ListThroughLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
@@ -23,7 +24,7 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
   return (
     <li className={`${phoneHidden ? "hidden desk:flex" : "flex"} min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0`}>
       {list.ranked && r.rank != null && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{r.rank}</span>}
-      {r.country && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 24} strong={isCountry} />}
+      {r.country && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
       <Link href={`/e/${r.entityId}/${r.slug}`} className="min-w-0 flex-1 py-3">
         <span className="line-clamp-2 text-base font-medium">{r.name}</span>
         {sub && <span className="mt-0.5 block truncate text-sm text-mut">{sub}</span>}
@@ -48,6 +49,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[32px]"}`}>{list.name}</h1>
         </div>
+        {!compact && !list.mine && <ListMenu listId={list.id} name={list.name} signedIn={list.signedIn} />}
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
       </div>
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
