@@ -58,19 +58,19 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     create temp table incoming (
       source text not null, key text not null, qid text, whs_ref text, rank int,
       name text not null, lat float8, lng float8,
-      aliases text[] not null, attributes jsonb not null, countries text[] not null,
+      aliases text[] not null, attributes jsonb not null, countries text[] not null, track_qid text,
       entity_id bigint, is_new boolean not null default false, is_ours boolean not null default false,
       primary key (source, key)
     ) on commit drop`);
   await db.query(
-    `insert into incoming (source, key, qid, whs_ref, rank, name, lat, lng, aliases, attributes, countries)
+    `insert into incoming (source, key, qid, whs_ref, rank, name, lat, lng, aliases, attributes, countries, track_qid)
      select case when x."importKey" is null then $2 else $3 end, coalesce(x."importKey", x.qid),
             x.qid, x."whsRef", x.rank, x.name, x.lat, x.lng,
             array(select jsonb_array_elements_text(x.aliases)),
             x.attributes || case when x.qid is null then '{}' else jsonb_build_object('wikidata', x.qid) end,
-            array(select jsonb_array_elements_text(x.countries))
+            array(select jsonb_array_elements_text(x.countries)), x."trackQid"
      from jsonb_to_recordset($1::jsonb)
-       as x(qid text, "importKey" text, "whsRef" text, rank int, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb)`,
+       as x(qid text, "importKey" text, "whsRef" text, rank int, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb, "trackQid" text)`,
     [JSON.stringify(bundle.entities), WIKIDATA, bundle.source ?? CURATED],
   );
 
@@ -172,8 +172,25 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     insert into public.containment_edges (child_id, parent_id, kind)
     select distinct i.entity_id, c.id, 'geographic'::public.containment_kind
     from incoming i join country_ids c on c.iso2 = any(i.countries)
-    where i.is_ours and c.id <> i.entity_id
+    where i.is_ours and c.id <> i.entity_id and i.track_qid is null
     on conflict do nothing`);
+  const missingTracks = await names(
+    `select i.name || ' (' || i.track_qid || ')' as label from incoming i
+     where i.track_qid is not null and not exists (
+       select 1 from public.entities e where e.source = $1 and e.natural_key = i.track_qid)`,
+    [WIKIDATA],
+  );
+  if (missingTracks.length > 0) {
+    throw new Error(`Load the race tracks first, these are held on one: ${missingTracks.join("; ")}`);
+  }
+  await db.query(
+    `insert into public.containment_edges (child_id, parent_id, kind)
+     select distinct i.entity_id, public.resolve_entity(e.id), 'geographic'::public.containment_kind
+     from incoming i join public.entities e on e.source = $1 and e.natural_key = i.track_qid
+     where i.is_ours
+     on conflict do nothing`,
+    [WIKIDATA],
+  );
 
   const stale = await names(
     `select e.canonical_name || ' [' || coalesce(e.natural_key, e.id::text) || ']' as label

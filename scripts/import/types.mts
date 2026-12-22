@@ -15,6 +15,11 @@ export type EntityInput = {
   lng: number | null;
   aliases: string[];
   attributes: Record<string, unknown>;
+  /**
+   * Wikidata id of the race track where an event is held. A log of the event then also counts for the
+   * track, and the country follows from the track. The load stops if the track is missing.
+   */
+  trackQid?: string;
   /** ISO 3166-1 alpha-2 codes. Each becomes a geographic edge. */
   countries: string[];
   /** Place in a ranked list. */

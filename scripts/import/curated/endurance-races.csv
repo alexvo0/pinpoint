@@ -1,0 +1,18 @@
+Decision,Race,Circuit,Town,Country code,Usual month,Kind,2027 date,Note,Latitude,Longitude,Point from,Wikidata ID,Import key
+Keep,24 Hours of Le Mans,Circuit de la Sarthe,Le Mans,FR,June,Sports cars,9-13 June,,47.95,0.2075,Placed by hand,Q187579,race/24-hours-of-le-mans
+Keep,24 Hours of Daytona,Daytona International Speedway,Daytona Beach,US,January,Sports cars,28-31 January,,29.1852,-81.0705,Placed by hand,Q216330,race/24-hours-of-daytona
+Keep,12 Hours of Sebring,Sebring International Raceway,Sebring,US,March,Sports cars,17-20 March,,27.4547,-81.3483,Placed by hand,Q171650,race/12-hours-of-sebring
+Keep,24 Hours Nürburgring,Nürburgring,Nürburg,DE,May-June,GT and touring cars,Not checked,,50.3356,6.9475,Placed by hand,Q216323,race/24-hours-nurburgring
+Keep,24 Hours of Spa,Circuit de Spa-Francorchamps,Stavelot,BE,June-July,GT cars,Not checked,,50.4372,5.9714,Placed by hand,Q216585,race/24-hours-of-spa
+Keep,Petit Le Mans,Road Atlanta,Braselton,US,October,Sports cars,6-9 October,10 hours.,34.1458,-83.8144,Placed by hand,Q1892098,race/petit-le-mans
+Keep,6 Hours of Watkins Glen,Watkins Glen International,Watkins Glen,US,June,Sports cars,24-27 June,,42.3369,-76.9272,Placed by hand,Q1770395,race/6-hours-of-watkins-glen
+Keep,Qatar 1812 km,Lusail International Circuit,Lusail,QA,March,Sports cars,25-27 March,,25.49,51.4542,Placed by hand,Q115685605,race/qatar-1812-km
+Keep,6 Hours of Spa-Francorchamps,Circuit de Spa-Francorchamps,Stavelot,BE,May,Sports cars,13-15 May,,50.4372,5.9714,Placed by hand,Q164848,race/6-hours-of-spa-francorchamps
+Keep,6 Hours of São Paulo,Interlagos,São Paulo,BR,July,Sports cars,9-11 July,,-23.7036,-46.6997,Placed by hand,Q4642515,race/6-hours-of-sao-paulo
+Keep,6 Hours of Fuji,Fuji Speedway,Oyama,JP,September,Sports cars,24-26 September,,35.3717,138.9267,Placed by hand,Q2818080,race/6-hours-of-fuji
+Keep,8 Hours of Bahrain,Bahrain International Circuit,Sakhir,BH,November,Sports cars,4-6 November,,26.0325,50.5106,Placed by hand,Q4642513,race/8-hours-of-bahrain
+Keep,Bathurst 1000,Mount Panorama,Bathurst,AU,October,Touring cars,Not checked,,-33.4474,149.5581,Placed by hand,Q1983921,race/bathurst-1000
+Keep,Bathurst 12 Hour,Mount Panorama,Bathurst,AU,February,GT cars,Not checked,,-33.4474,149.5581,Placed by hand,Q2807389,race/bathurst-12-hour
+Keep,Dubai 24 Hour,Dubai Autodrome,Dubai,AE,January,GT and touring cars,Not checked,,25.0495,55.235,Placed by hand,Q216331,race/dubai-24-hour
+Keep,Suzuka 1000km,Suzuka Circuit,Suzuka,JP,September,GT cars,Not checked,Revived in 2025 after a break.,34.8431,136.5411,Placed by hand,,race/suzuka-1000km
+Keep,Kyalami 9 Hour,Kyalami Grand Prix Circuit,Midrand,ZA,November,GT cars,Not checked,,-25.9983,28.0689,Placed by hand,Q2818750,race/kyalami-9-hour

@@ -1,0 +1,51 @@
+Decision,No.,Event,Venue,Town,Country code,Usual month,Type,Note,Latitude,Longitude,Point from,Wikidata ID,Import key
+Keep,1,Cheltenham Gold Cup,Cheltenham Racecourse,Cheltenham,GB,March,Horse racing,,51.92028,-2.05778,Wikidata,Q11317814,event/cheltenham-gold-cup
+Keep,2,Six Nations,Several stadiums,Six countries,,February-March,Rugby,Tournament with no single venue.,,,,Q16642,event/six-nations
+Keep,3,The Boat Race,"River Thames, Putney to Mortlake",London,GB,April,Rowing,,51.467,-0.222,Placed by hand,Q887604,event/the-boat-race
+Keep,4,Grand National,Aintree Racecourse,Liverpool,GB,April,Horse racing,,53.47694,-2.94167,Wikidata,Q1542651,event/grand-national
+Keep,5,London Marathon,London streets,London,GB,April,Running,Point is the start.,51.47278,0.00944,Wikidata,Q578794,event/london-marathon
+Keep,6,Badminton Horse Trials,Badminton House,Badminton,GB,May,Equestrian,,51.54479,-2.283,Wikidata,Q264136,event/badminton-horse-trials
+Keep,7,Alfred Dunhill Padel,,,GB,,,Venue and month not checked.,,,,,event/alfred-dunhill-padel
+Keep,8,FA Cup Final,Wembley Stadium,London,GB,May,Football,,51.556,-0.2796,Placed by hand,Q4484477,event/fa-cup-final
+Keep,9,Royal Windsor Horse Show,Windsor Castle grounds,Windsor,GB,May,Equestrian,,51.479,-0.599,Placed by hand,Q16965394,event/royal-windsor-horse-show
+Keep,10,RHS Chelsea Flower Show,Royal Hospital Chelsea,London,GB,May,Garden,,51.48639,-0.15778,Wikidata,Q1069124,event/rhs-chelsea-flower-show
+Keep,11,Hay Festival,Hay-on-Wye,Hay-on-Wye,GB,May-June,Literature,,52.075,-3.125,Wikidata,Q3278820,event/hay-festival
+Keep,12,Nevill Holt Festival,Nevill Holt,Market Harborough,GB,June,Arts,,52.532,-0.789,Placed by hand,,event/nevill-holt-festival
+Keep,13,Epsom Derby,Epsom Downs Racecourse,Epsom,GB,June,Horse racing,,51.312,-0.256,Placed by hand,Q55629,event/epsom-derby
+Keep,14,Polo in the Park,Hurlingham Park,London,GB,June,Polo,,51.469,-0.2,Placed by hand,Q140312607,event/polo-in-the-park
+Keep,15,Lord's Test Match,Lord's Cricket Ground,London,GB,June,Cricket,The venue's Wikidata ID is Q331613.,51.52944,-0.17278,Wikidata,,event/lords-test-match
+Keep,16,Trooping the Colour,Horse Guards Parade,London,GB,June,Ceremony,,51.5047,-0.128,Placed by hand,Q2142196,event/trooping-the-colour
+Keep,17,Queen's Cup Polo,Guards Polo Club,Egham,GB,June,Polo,,51.419,-0.6,Placed by hand,,event/queens-cup-polo
+Keep,18,Order of the Garter Service,Windsor Castle,Windsor,GB,June,Ceremony,The service is private; the public can watch the procession.,51.4839,-0.6044,Placed by hand,,event/order-of-the-garter-service
+Keep,19,Royal Ascot,Ascot Racecourse,Ascot,GB,June,Horse racing,,51.4161,-0.67694,Placed by hand,Q11350121,event/royal-ascot
+Keep,20,Queen's Club Championships,The Queen's Club,London,GB,June,Tennis,,51.4875,-0.21167,Wikidata,Q299685,event/queens-club-championships
+Keep,21,The Boodles Tennis,Stoke Park,Stoke Poges,GB,June,Tennis,,51.539,-0.589,Placed by hand,,event/the-boodles-tennis
+Keep,22,Giorgio Armani Tennis Classic,Hurlingham Club,London,GB,June,Tennis,,51.468,-0.203,Placed by hand,,event/giorgio-armani-tennis-classic
+Keep,23,Wimbledon,All England Lawn Tennis Club,London,GB,June-July,Tennis,,51.43375,-0.21403,Wikidata,Q41520,event/wimbledon
+Keep,24,Henley Royal Regatta,River Thames,Henley-on-Thames,GB,June-July,Rowing,,51.5487,-0.8941,Wikidata,Q1543109,event/henley-royal-regatta
+Keep,25,British Grand Prix,Silverstone Circuit,Silverstone,GB,July,Motorsport,Also belongs with the F1 Grands Prix list.,52.071,-1.016,Wikidata,Q8019,event/british-grand-prix
+Keep,26,Glyndebourne Festival,Glyndebourne,Lewes,GB,May-August,Opera,,50.87806,0.06417,Wikidata,Q203348,event/glyndebourne-festival
+Keep,27,RHS Garden Festival,,,GB,,,The list does not say which RHS show this is.,,,,,event/rhs-garden-festival
+Keep,28,Goodwood Festival of Speed,Goodwood House,Chichester,GB,July,Motorsport,,50.86667,-0.73333,Wikidata,Q688833,event/goodwood-festival-of-speed
+Keep,29,Garsington Opera,Wormsley Estate,Stokenchurch,GB,June-July,Opera,,51.64364,-0.93261,Wikidata,Q5524282,event/garsington-opera
+Keep,30,The Open,Royal Birkdale in 2026,Southport,GB,July,Golf,Moves to a different course each year.,53.622,-3.033,Placed by hand,Q848797,event/the-open
+Keep,31,Gold Cup Polo,Cowdray Park,Midhurst,GB,July,Polo,,50.989,-0.728,Placed by hand,,event/gold-cup-polo
+Keep,32,RHS Sandringham,Sandringham Estate,Sandringham,GB,July,Garden,,52.8297,0.5144,Placed by hand,,event/rhs-sandringham
+Keep,33,The Game Fair,Ragley Hall,Alcester,GB,July,Country fair,Venue not checked for 2026.,52.193,-1.896,Placed by hand,,event/the-game-fair
+Keep,34,Glorious Goodwood,Goodwood Racecourse,Chichester,GB,July-August,Horse racing,,50.895,-0.74,Placed by hand,,event/glorious-goodwood
+Keep,35,Wilderness Festival,Cornbury Park,Charlbury,GB,July-August,Music and arts,No 2027 edition; due back in 2028.,51.85775,-1.49066,Wikidata,Q117314024,event/wilderness-festival
+Keep,36,Cowes Week,The Solent,Cowes,GB,August,Sailing,,50.763,-1.297,Placed by hand,Q1138197,event/cowes-week
+Keep,37,Royal Edinburgh Military Tattoo,Edinburgh Castle,Edinburgh,GB,August,Ceremony,,55.94861,-3.20083,Wikidata,Q1284748,event/royal-edinburgh-military-tattoo
+Keep,38,Edinburgh Festival Fringe,Venues across the city,Edinburgh,GB,August,Arts,,55.9495,-3.19,Placed by hand,Q368176,event/edinburgh-festival-fringe
+Keep,39,Summer Exhibition,Royal Academy of Arts,London,GB,June-August,Art,,51.5092,-0.1401,Wikidata,Q7373579,event/summer-exhibition
+Keep,40,BBC Proms,Royal Albert Hall,London,GB,July-September,Classical music,,51.50111,-0.1775,Wikidata,Q1046677,event/bbc-proms
+Keep,41,Notting Hill Carnival,Notting Hill,London,GB,August,Carnival,,51.5132,-0.2043,Wikidata,Q586220,event/notting-hill-carnival
+Keep,42,Salon Privé,Blenheim Palace,Woodstock,GB,August-September,Cars,,51.841,-1.361,Placed by hand,,event/salon-prive
+Keep,43,Burghley Horse Trials,Burghley House,Stamford,GB,September,Equestrian,,52.642,-0.452,Placed by hand,Q1015058,event/burghley-horse-trials
+Keep,44,Royal Ballet and Opera,Royal Opera House,London,GB,Year round,Opera and ballet,"A company with a season, not a single event.",51.513,-0.1224,Placed by hand,Q140615403,event/royal-ballet-and-opera
+Keep,45,London Fashion Week,Venues across London,London,GB,February and September,Fashion,No single venue.,,,,Q2446735,event/london-fashion-week
+Keep,46,Goodwood Revival,Goodwood Circuit,Chichester,GB,September,Motorsport,,50.85944,-0.75917,Wikidata,Q5583720,event/goodwood-revival
+Keep,47,BMW PGA Championship,Wentworth Club,Virginia Water,GB,September,Golf,,51.4,-0.59,Wikidata,Q2142475,event/bmw-pga-championship
+Keep,48,Cliveden Literary Festival,Cliveden House,Taplow,GB,September,Literature,,51.558,-0.688,Placed by hand,,event/cliveden-literary-festival
+Keep,49,Frieze Week,The Regent's Park,London,GB,October,Art,,51.531,-0.154,Placed by hand,Q1464827,event/frieze-week
+Keep,50,LAPADA Fair,Berkeley Square,London,GB,,Antiques,Month not checked.,51.5097,-0.1456,Placed by hand,,event/lapada-fair

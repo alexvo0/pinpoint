@@ -19,7 +19,7 @@ export function validateBundle(bundle: Bundle): string[] {
     seen.add(key);
 
     if (!e.name.trim() || /^Q\d+$/.test(e.name)) problems.push(`${label}: no usable name`);
-    if (e.countries.length === 0) problems.push(`${label}: no country`);
+    if (e.countries.length === 0 && !bundle.keepWithoutCountry) problems.push(`${label}: no country`);
     for (const code of e.countries) {
       if (!/^[A-Z]{2}$/.test(code)) problems.push(`${label}: bad country code "${code}"`);
     }

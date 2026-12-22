@@ -191,6 +191,18 @@ test("a track on two lists is one entity, whichever list is loaded first", optio
   assert.equal(await count("public.containment_edges"), 3);
 });
 
+test("a log of an event on a race track also counts for the track and its country", options, async () => {
+  const event = park("Q5", "24 Hours", { importKey: "race/24-hours", trackQid: "Q1" });
+  await assert.rejects(load({ ...bundleOf(event), catalogueKey: "unesco" }), /Load the race tracks first.*Q1/);
+  await load(bundleOf(park("Q1", "Track")));
+  await load({ ...bundleOf(event), catalogueKey: "unesco" });
+  const { rows } = await db.query(`
+    select a.natural_key as key from public.containment_closure cc
+    join public.entities a on a.id = cc.ancestor_id join public.entities d on d.id = cc.descendant_id
+    where d.natural_key = 'race/24-hours' and cc.depth > 0 order by cc.depth`);
+  assert.deepEqual(rows.map((r) => r.key), ["Q1", "NL"]);
+});
+
 test("a missing catalogue stops the load", options, async () => {
   await assert.rejects(load({ ...bundleOf(park("Q1", "Veluwe")), catalogueKey: "nope" }), /official list/);
 });

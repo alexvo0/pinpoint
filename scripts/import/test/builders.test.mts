@@ -93,6 +93,28 @@ test("every hand-picked list builds without problems", async () => {
   }
 });
 
+test("a restaurant on 50 Best and Michelin is described the same on both, plus its stars", async () => {
+  const fiftyBest = await CURATED_BUILDERS.restaurants();
+  const michelin = await CURATED_BUILDERS["michelin-three-star"]();
+  const find = (name: string, list: typeof michelin) => list.entities.find((e) => e.name === name);
+  const known = find("Kadeau", fiftyBest)!;
+  const shared = find("Kadeau", michelin)!;
+  assert.deepEqual({ ...shared, aliases: [], attributes: {} }, { ...known, rank: undefined, attributes: {} });
+  assert.deepEqual(shared.aliases, ["Kadeau Copenhagen"]);
+  const keys = new Set(fiftyBest.entities.map((e) => e.importKey ?? e.qid));
+  assert.equal(michelin.entities.filter((e) => keys.has(e.importKey ?? e.qid ?? "")).length, 19);
+});
+
+test("every endurance race has its track, every musical its theatres, every journey its end", async () => {
+  const races = await CURATED_BUILDERS["endurance-races"]();
+  assert.deepEqual(races.entities.filter((e) => !e.trackQid), []);
+  const { entities: musicals } = await CURATED_BUILDERS.musicals();
+  assert.deepEqual(musicals.filter((e) => (e.attributes.venues as unknown[]).length === 0), []);
+  const { entities: journeys } = await CURATED_BUILDERS["rail-journeys"]();
+  assert.deepEqual(journeys.find((e) => e.name === "Bernina Express")?.countries, ["CH", "IT"]);
+  assert.deepEqual(journeys[0].attributes.end, { lat: 46.49797, lng: 9.84639 });
+});
+
 test("a climb on a nearby mountain's Wikidata id does not claim to be that mountain", async () => {
   const { entities } = await CURATED_BUILDERS.climbs();
   const alpe = entities.find((e) => e.importKey === "climb/alpe-dhuez");
