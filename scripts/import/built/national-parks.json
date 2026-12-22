@@ -43393,6 +43393,35 @@
    "countries": [
     "TT"
    ]
+  },
+  {
+   "qid": "Q491005",
+   "name": "Virgin Islands National Park",
+   "lat": 18.338056,
+   "lng": -64.733333,
+   "aliases": [
+    "VIIS",
+    "Virgin Islands Biosphere Reserve"
+   ],
+   "attributes": {},
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q740138",
+   "name": "Tel Hazor",
+   "lat": 33.018333,
+   "lng": 35.569167,
+   "aliases": [],
+   "attributes": {
+    "whs_refs": [
+     "1108-002"
+    ]
+   },
+   "countries": [
+    "IL"
+   ]
   }
  ],
  "review": [
@@ -43465,7 +43494,6 @@
   "Garajonay National Park [Q464942]: World Heritage number 380",
   "Comoé National Park [Q501344]: World Heritage number 227",
   "Tsitsikamma National Park [Q428102]: no longer exists, left out",
-  "Virgin Islands National Park [Q491005]: no longer exists, left out",
   "Simien Mountains National Park [Q504315]: World Heritage number 9",
   "Doñana National Park [Q463141]: World Heritage number 685",
   "Manas National Park [Q506511]: World Heritage number 338",
@@ -43562,7 +43590,6 @@
   "Qumran [Q223399]: name does not say it is a park, kept",
   "Ein Gedi [Q1011544]: name does not say it is a park, kept",
   "Arsuf [Q1024886]: name does not say it is a park, kept",
-  "Tel Hazor [Q740138]: no longer exists, left out",
   "Eravikulam National Park [Q1194252]: World Heritage number 1342-013",
   "Dora [Q1243563]: name does not say it is a park, kept",
   "Canaima National Park [Q1244337]: World Heritage number 701",

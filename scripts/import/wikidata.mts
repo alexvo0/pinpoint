@@ -169,7 +169,21 @@ export function coordinates(item: Item): { lat: number; lng: number } | null {
 /** Properties that say the thing itself is over: dissolved or closed. */
 export const END_PROPERTIES = ["P576", "P3999"];
 
+/**
+ * In use today, whatever Wikidata's end date says: it marks a rebuilt stadium's old stands, a change
+ * of part of a park, or the end of the ancient city that a park protects.
+ */
+const NOT_ENDED = new Set([
+  "Q491005", // Virgin Islands National Park
+  "Q740138", // Tel Hazor
+  "Q991407", // Estadio El Teniente
+  "Q683245", // Estadio Bicentenario de La Florida
+  "Q5400398", // Estadio Nicolás Chahuán Nazar
+  "Q1565485", // Stadion Widzewa
+]);
+
 export function hasEnded(item: Item): boolean {
+  if (NOT_ENDED.has(item.id)) return false;
   return END_PROPERTIES.some((property) => (item.claims[property] ?? []).length > 0);
 }
 

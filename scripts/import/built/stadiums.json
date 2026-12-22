@@ -8904,22 +8904,6 @@
    ]
   },
   {
-   "qid": "Q15254944",
-   "name": "Monasterio Celeste",
-   "lat": -34.251647,
-   "lng": -70.833161,
-   "aliases": [],
-   "attributes": {
-    "clubs": [
-     "O'Higgins F.C."
-    ],
-    "capacity": null
-   },
-   "countries": [
-    "CL"
-   ]
-  },
-  {
    "qid": "Q116601",
    "name": "International Stadium Yokohama",
    "lat": 35.510044,
@@ -9417,7 +9401,7 @@
     "clubs": [
      "Cerro Largo FC"
     ],
-    "capacity": 15
+    "capacity": null
    },
    "countries": [
     "UY"
@@ -10540,12 +10524,79 @@
    "countries": [
     "EG"
    ]
+  },
+  {
+   "qid": "Q1565485",
+   "name": "Stadion Widzewa",
+   "lat": 51.765,
+   "lng": 19.511667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "RTS Widzew Łódź"
+    ],
+    "capacity": 18018
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q683245",
+   "name": "Estadio Bicentenario de La Florida",
+   "lat": -33.540833,
+   "lng": -70.578333,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Audax Italiano"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q5400398",
+   "name": "Nicolás Chahuán Nazar Municipal Stadium",
+   "lat": -32.784167,
+   "lng": -71.199444,
+   "aliases": [
+    "Estadio Municipal Nicolas Chahuan"
+   ],
+   "attributes": {
+    "clubs": [
+     "Unión La Calera"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q991407",
+   "name": "Estadio El Teniente",
+   "lat": -34.177778,
+   "lng": -70.7375,
+   "aliases": [
+    "Templo de Ilusiones"
+   ],
+   "attributes": {
+    "clubs": [
+     "O'Higgins F.C."
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "CL"
+   ]
   }
  ],
  "review": [
   "SC Freiburg: 2 current grounds: Europa-Park-Stadion, Dreisamstadion",
   "İstanbul Başakşehir F.K.: 2 current grounds: Başakşehir Fatih Terim Stadium, Atatürk Olympic Stadium",
-  "Stadion Widzewa [Q1565485], ground of RTS Widzew Łódź: closed, left out",
   "San Jose Earthquakes: 2 current grounds: PayPal Park, Stevens Stadium",
   "Santos Laguna: 2 current grounds: Territorio Santos Modelo, Corona Stadium",
   "HNK Gorica: 2 current grounds: Stadion Maksimir, Stadion Radnik",
@@ -10556,9 +10607,6 @@
   "Q5847777 [Q5847777], ground of Gold Eagles: no name or country, left out",
   "Gangwon FC: 2 current grounds: Chuncheon Songam Sports Town, Gangneung Stadium",
   "O'Higgins F.C.: 2 current grounds: Monasterio Celeste, Estadio El Teniente",
-  "Estadio El Teniente [Q991407], ground of O'Higgins F.C.: closed, left out",
-  "Estadio Bicentenario de La Florida [Q683245], ground of Audax Italiano: closed, left out",
-  "Nicolás Chahuán Nazar Municipal Stadium [Q5400398], ground of Unión La Calera: closed, left out",
   "FUS de Rabat: 2 current grounds: Stade de FUS, Moulay El Hassan Stadium",
   "Lamontville Golden Arrows F.C.: 2 current grounds: Sugar Ray Xulu Stadium, King Zwelithini Stadium",
   "Prince Nayef bin Abdulaziz Stadium [Q7244177]: no coordinates, kept",

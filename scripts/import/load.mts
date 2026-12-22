@@ -28,6 +28,7 @@ export type LoadReport = {
   stale: string[];
   /** Another entity with a similar name close by. For a person to check, never merged here. */
   possibleDuplicates: string[];
+  /** For all lists of the load together. */
   usersRecomputed: number;
 };
 
@@ -49,8 +50,13 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
     const reports: LoadReport[] = [];
     for (const bundle of bundles) {
       await db.query("drop table if exists pg_temp.incoming, pg_temp.country_ids");
-      reports.push(await loadInTransaction(db, bundle, options));
+      reports.push({ ...(await loadInTransaction(db, bundle, options)), usersRecomputed: 0 });
     }
+    // Once for all lists together: this is by far the slowest part.
+    await db.query("select public.rebuild_containment_closure()");
+    await db.query("select public.refresh_list_member_places()");
+    const usersRecomputed = await recomputeProgress(db, bundles.map((bundle) => bundle.catalogueKey));
+    for (const report of reports) report.usersRecomputed = usersRecomputed;
     await db.query(options.apply ? "commit" : "rollback");
     return reports;
   } catch (error) {
@@ -59,7 +65,7 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
   }
 }
 
-async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOptions): Promise<LoadReport> {
+async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOptions): Promise<Omit<LoadReport, "usersRecomputed">> {
   const { listId, typeId } = await findTargets(db, bundle);
   const names = async (sql: string, params: unknown[] = []) =>
     (await db.query<{ label: string }>(sql, params)).rows.map((row) => row.label);
@@ -259,10 +265,6 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
       select 1 from incoming other where other.entity_id = e.id and other.is_new and other.entity_id < i.entity_id)
     order by 1`);
 
-  await db.query("select public.rebuild_containment_closure()");
-  await db.query("select public.refresh_list_member_places()");
-  const usersRecomputed = await recomputeProgress(db, listId);
-
   return {
     inserted: inserted.rowCount ?? 0,
     updated: updated.rowCount ?? 0,
@@ -273,7 +275,6 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     membersTotal: total.rows[0].n,
     stale,
     possibleDuplicates,
-    usersRecomputed,
   };
 }
 
@@ -295,17 +296,20 @@ async function findTargets(db: Client, bundle: Bundle): Promise<{ listId: string
   return { listId: lists.rows[0].id, typeId: type.rows[0].id };
 }
 
-/** Once per person whose logs reach the list, or who already has progress on it. */
-async function recomputeProgress(db: Client, listId: string): Promise<number> {
+/** Once per person whose logs reach one of the lists, or who already has progress on one. */
+async function recomputeProgress(db: Client, catalogueKeys: string[]): Promise<number> {
   const users = await db.query<{ user_id: string }>(
-    `select user_id from public.user_list_progress where list_id = $1
+    `with loaded as (
+       select l.id from public.lists l join public.catalogues c on c.id = l.catalogue_id where c.key = any($1)
+     )
+     select user_id from public.user_list_progress where list_id in (select id from loaded)
      union
      select l.user_id
      from public.logs l
      join public.containment_closure cc on cc.descendant_id = public.resolve_entity(l.entity_id)
-     join public.list_members lm on lm.entity_id = cc.ancestor_id and lm.list_id = $1
+     join public.list_members lm on lm.entity_id = cc.ancestor_id and lm.list_id in (select id from loaded)
      where l.status = 'logged'`,
-    [listId],
+    [catalogueKeys],
   );
   for (const { user_id } of users.rows) {
     await db.query("select public.recompute_user_progress($1)", [user_id]);
