@@ -7,6 +7,7 @@ import { CURATED_BUILDERS } from "./catalogues/curated.mts";
 import { buildNationalParks } from "./catalogues/national-parks.mts";
 import { buildF1Circuits, buildRaceTracks } from "./catalogues/race-tracks.mts";
 import { buildStadiums } from "./catalogues/stadiums.mts";
+import { buildCityLinks, type CityLinks } from "./city-links.mts";
 import { connection } from "./connection.mts";
 import { loadBundles } from "./load.mts";
 import type { Builder, Bundle } from "./types.mts";
@@ -24,8 +25,10 @@ const BUILDERS: Record<string, Builder> = {
 const OUTPUT_DIR = path.join(import.meta.dirname, "built");
 /** Race tracks come first: other lists put events on them. */
 const LOAD_ORDER = ["race-tracks", ...Object.keys(BUILDERS).filter((name) => name !== "race-tracks")];
+/** Not a list: which places are inside which city, worked out from the built lists. Loaded with every list. */
+const CITY_LINKS = "city-links";
 const USAGE = `Usage:
-  npm run import -- build <${Object.keys(BUILDERS).join("|")}>
+  npm run import -- build <${[...Object.keys(BUILDERS), CITY_LINKS].join("|")}>
   npm run import -- load <name|all> [--apply] [--remove-stale]`;
 
 const { values, positionals } = parseArgs({
@@ -33,14 +36,22 @@ const { values, positionals } = parseArgs({
   options: { apply: { type: "boolean", default: false }, "remove-stale": { type: "boolean", default: false } },
 });
 const [command, name] = positionals;
-const known = Object.hasOwn(BUILDERS, name ?? "") || (command === "load" && name === "all");
+const known = Object.hasOwn(BUILDERS, name ?? "") || (command === "load" ? name === "all" : name === CITY_LINKS);
 if (!known || !["build", "load"].includes(command)) {
   console.error(USAGE);
   process.exit(1);
 }
 const fileOf = (list: string) => path.join(OUTPUT_DIR, `${list}.json`);
 
-if (command === "build") {
+const readBuilt = async <T,>(file: string) => JSON.parse(await readFile(fileOf(file), "utf8")) as T;
+
+if (command === "build" && name === CITY_LINKS) {
+  const bundles: Record<string, Bundle> = {};
+  for (const list of LOAD_ORDER) bundles[list] = await readBuilt<Bundle>(list);
+  const cityLinks = await buildCityLinks(bundles);
+  await writeFile(fileOf(name), JSON.stringify(cityLinks, null, 1));
+  console.log(`${cityLinks.links.length} places in a city and ${cityLinks.review.length} review notes written to ${fileOf(name)}`);
+} else if (command === "build") {
   const bundle = await BUILDERS[name]();
   await mkdir(OUTPUT_DIR, { recursive: true });
   await writeFile(fileOf(name), JSON.stringify(bundle, null, 1));
@@ -49,7 +60,8 @@ if (command === "build") {
 } else {
   const lists = name === "all" ? LOAD_ORDER : [name];
   const bundles: Bundle[] = [];
-  for (const list of lists) bundles.push(JSON.parse(await readFile(fileOf(list), "utf8")) as Bundle);
+  for (const list of lists) bundles.push(await readBuilt<Bundle>(list));
+  const cityLinks = await readBuilt<CityLinks>(CITY_LINKS);
   bundles.forEach(stopOnProblems);
 
   const db = new Client(await connection());
@@ -58,6 +70,7 @@ if (command === "build") {
     const reports = await loadBundles(db, bundles, {
       apply: values.apply,
       removeStale: values["remove-stale"],
+      cityLinks,
     });
     reports.forEach((report, i) => console.log(lists[i], JSON.stringify(report, null, 2)));
     console.log(values.apply ? "Loaded." : "Dry run: everything was rolled back. Add --apply to keep it.");
