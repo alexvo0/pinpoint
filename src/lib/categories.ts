@@ -6,21 +6,28 @@ export type Hue =
 export type IconName =
   | "Globe" | "Bank" | "Mountains" | "Tree" | "FlagCheckered" | "SoccerBall" | "ForkKnife"
   | "Hamburger" | "Car" | "Cube" | "MaskHappy" | "FilmSlate" | "BookOpen" | "MusicNotes"
-  | "Train" | "Buildings" | "Trophy" | "MapPin";
+  | "Train" | "Buildings" | "Trophy" | "MapPin"
+  | "Shapes" | "Wine" | "Coffee" | "Bed" | "PersonSimpleHike" | "Waves" | "GameController" | "Television"
+  | "MicrophoneStage" | "PaintBrush" | "AirplaneTilt" | "Boat" | "Bicycle" | "Barbell" | "Flower" | "PawPrint" | "Guitar" | "Medal";
 
-const MAP: Record<string, { hue: Hue; icon: IconName; label: string }> = {
+/** Name, plural, icon and colour of a category as set in the back-end (/admin/categories). Empty ones fall back to MAP. */
+export type CategoryRow = { key: string; name: string; plural: string | null; icon: string | null; hue: string | null };
+type Look = { hue: Hue; icon: IconName; label: string };
+
+// What the app falls back to, and the icon and colour of the categories it started with.
+const MAP: Record<string, Look> = {
   country: { hue: "travel", icon: "Globe", label: "Country" },
   capital: { hue: "travel", icon: "Buildings", label: "Capital" },
-  city: { hue: "travel", icon: "Buildings", label: "Town" },
+  city: { hue: "travel", icon: "Buildings", label: "City" },
   whs: { hue: "travel", icon: "Bank", label: "World Heritage Site" },
   whs_component: { hue: "travel", icon: "Bank", label: "World Heritage Site part" },
-  wonder: { hue: "travel", icon: "Bank", label: "Wonder" },
+  wonder: { hue: "travel", icon: "Bank", label: "Landmark" },
   national_park: { hue: "nature", icon: "Tree", label: "National park" },
   climb: { hue: "cycling", icon: "Mountains", label: "Climb" },
   race_track: { hue: "motor", icon: "FlagCheckered", label: "Race track" },
   stadium: { hue: "football", icon: "SoccerBall", label: "Stadium" },
   restaurant: { hue: "food", icon: "ForkKnife", label: "Restaurant" },
-  mcdonalds: { hue: "burger", icon: "Hamburger", label: "McDonald's" },
+  mcdonalds: { hue: "burger", icon: "Hamburger", label: "Chain restaurant" },
   car: { hue: "cars", icon: "Car", label: "Car model" },
   lego_set: { hue: "lego", icon: "Cube", label: "LEGO set" },
   musical: { hue: "music", icon: "MaskHappy", label: "Musical" },
@@ -32,8 +39,27 @@ const MAP: Record<string, { hue: Hue; icon: IconName; label: string }> = {
   event: { hue: "any", icon: "Trophy", label: "Event" },
 };
 
-export function category(key: string | null | undefined) {
-  return (key && MAP[key]) || { hue: "any" as Hue, icon: "MapPin" as IconName, label: "Thing" };
+export const HUES: Hue[] = ["travel", "nature", "cycling", "lego", "burger", "food", "motor", "film", "music", "book", "football", "cars", "art", "any"];
+export const ICON_NAMES: IconName[] = [
+  "Globe", "Buildings", "Bank", "MapPin", "Mountains", "Tree", "Flower", "Waves", "PawPrint", "PersonSimpleHike", "Bicycle", "Barbell",
+  "FlagCheckered", "SoccerBall", "Trophy", "Medal", "Car", "Train", "AirplaneTilt", "Boat", "Bed", "ForkKnife", "Hamburger", "Wine", "Coffee",
+  "FilmSlate", "Television", "BookOpen", "MusicNotes", "MicrophoneStage", "Guitar", "MaskHappy", "PaintBrush", "GameController", "Cube", "Shapes",
+];
+
+// The rows are the same for everybody, so one copy per server or browser is enough. It is filled before anything
+// draws: on the server by createClient(), for client components by <CategoryRows> in the root layout.
+let live = new Map<string, CategoryRow>();
+export function setCategories(rows: CategoryRow[]) {
+  if (rows.length) live = new Map(rows.map((r) => [r.key, r]));
+}
+
+export function category(key: string | null | undefined): Look {
+  const known = key ? MAP[key] : undefined, row = key ? live.get(key) : undefined;
+  return {
+    hue: HUES.find((h) => h === row?.hue) ?? known?.hue ?? "any",
+    icon: ICON_NAMES.find((i) => i === row?.icon) ?? known?.icon ?? "MapPin",
+    label: row?.name ?? known?.label ?? "Thing",
+  };
 }
 
 export const hueVars = (hue: Hue) => ({
@@ -44,9 +70,9 @@ export const hueVars = (hue: Hue) => ({
 
 const PLURAL: Record<string, string> = {
   country: "countries", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
-  wonder: "wonders", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "stadiums",
+  wonder: "landmarks", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "stadiums",
   restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
   festival: "festivals", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
 };
 export const plural = (key: string | null | undefined, n: number) =>
-  n === 1 ? category(key).label.toLowerCase() : (key && PLURAL[key]) || "things";
+  n === 1 ? category(key).label.toLowerCase() : (key && (live.get(key)?.plural || PLURAL[key])) || "things";

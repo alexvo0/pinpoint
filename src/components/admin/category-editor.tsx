@@ -1,0 +1,195 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowDown, ArrowUp, CaretLeft, Plus } from "@phosphor-icons/react";
+import { mergeCategory, newCategory, saveCategory } from "@/app/admin/actions";
+import type { AdminCategory, Detail, Option } from "@/lib/admin-types";
+import { category, HUES, hueVars, ICON_NAMES } from "@/lib/categories";
+import { CategoryIcon, CategoryTile } from "@/components/icon";
+import { useAct } from "@/components/admin/shell";
+import { Card, Field, inputClass, primary, secondary } from "@/components/admin/ui";
+
+const check = "size-5 accent-[var(--acc)]";
+
+export function ThemePicks({ themes, on, set }: { themes: Option[]; on: string[]; set: (v: string[]) => void }) {
+  return (
+    <div className="flex flex-wrap gap-x-5">
+      {themes.map((t) => (
+        <label key={t.key} className="flex min-h-11 items-center gap-2.5">
+          <input type="checkbox" className={check} checked={on.includes(t.key)}
+            onChange={(e) => set(e.target.checked ? [...on, t.key] : on.filter((x) => x !== t.key))} />{t.name}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function NewCategory() {
+  const { act, pending } = useAct();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [place, setPlace] = useState(true);
+  return (
+    <Card className="mb-5 p-4">
+      <form className="flex flex-wrap items-end gap-x-5 gap-y-3" onSubmit={(e) => {
+        e.preventDefault();
+        act(async () => { const r = await newCategory(name, place); if (r.ok && r.edit) router.push(`/admin/categories/${r.edit}`); return r; }, "Category made", { noUndo: true });
+      }}>
+        <div className="min-w-0 flex-[1_1_220px]"><Field label="New category"><input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Hike" className={inputClass} /></Field></div>
+        <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className={check} checked={place} onChange={(e) => setPlace(e.target.checked)} />These are places on a map</label>
+        <button type="submit" disabled={pending || !name.trim()} className={primary}><Plus size={18} weight="bold" aria-hidden />Add</button>
+      </form>
+    </Card>
+  );
+}
+
+export function CategoryEditor({ cat, all, themes, details }: {
+  cat: AdminCategory; all: AdminCategory[]; themes: Option[]; details: { key: string; label: string }[];
+}) {
+  const { act, pending } = useAct();
+  const router = useRouter();
+  const f = cat.fields, look = category(cat.key);
+  const [v, setV] = useState({
+    name: f.name, plural: f.plural ?? "", logged: f.logged, wishlisted: f.wishlisted, repeatable: f.repeatable,
+    shown_under: f.shown_under ?? "", themes: f.themes, icon: f.icon ?? look.icon as string, hue: f.hue ?? look.hue as string,
+  });
+  const [rows, setRows] = useState<Detail[]>(f.details);
+  const [into, setInto] = useState("");
+  const [sure, setSure] = useState(false);
+  const text = (k: "name" | "plural" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
+  const label = (k: string) => details.find((d) => d.key === k)?.label ?? k;
+  const colour = hueVars(HUES.find((h) => h === v.hue) ?? "any");
+  const target = all.find((c) => c.key === into);
+  const hasUnder = all.some((c) => c.fields.shown_under === cat.key);
+
+  /** First ones stay above the ones behind a button, as the log form draws them. */
+  const order = (list: Detail[]) => [...list.filter((d) => d.place === "first"), ...list.filter((d) => d.place === "button")];
+  const place = (key: string, to: string) => setRows((old) => {
+    const rest = old.filter((d) => d.key !== key), was = old.find((d) => d.key === key);
+    if (to === "off") return rest;
+    return order([...rest, { key, label: null, options: null, ...was, place: to as Detail["place"] }]);
+  });
+  const move = (i: number, by: number) => setRows((old) => {
+    const next = [...old];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    return next;
+  });
+
+  return (
+    <>
+      <Link href="/admin/categories" className={secondary}><CaretLeft size={16} aria-hidden />Categories</Link>
+      <div className="mb-5 mt-4 flex items-center gap-3">
+        <CategoryTile categoryKey={cat.key} size={52} />
+        <div className="min-w-0">
+          <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{f.name}</h1>
+          <p className="text-[15px] text-mut">{cat.things.toLocaleString("en")} {cat.things === 1 ? "thing" : "things"}, {cat.lists} {cat.lists === 1 ? "list" : "lists"}</p>
+        </div>
+      </div>
+      <form className="grid items-start gap-5 desk:grid-cols-2" onSubmit={(e) => {
+        e.preventDefault();
+        act(() => saveCategory(cat.key, {
+          name: v.name.trim(), plural: v.plural.trim() || null, logged: v.logged.trim(), wishlisted: v.wishlisted.trim(), repeatable: v.repeatable,
+          shown_under: v.shown_under || null, themes: v.themes, details: rows.map((d) => ({ ...d, label: d.label?.trim() || null })),
+          // Left alone, the app's own icon and colour stay in charge.
+          ...(v.icon !== look.icon ? { icon: v.icon } : {}), ...(v.hue !== look.hue ? { hue: v.hue } : {}),
+        }), "Saved");
+      }}>
+        <Card className="grid gap-4 p-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name"><input required maxLength={60} value={v.name} onChange={text("name")} className={inputClass} /></Field>
+            <Field label="More than one"><input maxLength={60} value={v.plural} onChange={text("plural")} placeholder="things" className={inputClass} /></Field>
+            <Field label="Word for done"><input required maxLength={30} value={v.logged} onChange={text("logged")} className={inputClass} /></Field>
+            <Field label="Word for later"><input required maxLength={30} value={v.wishlisted} onChange={text("wishlisted")} className={inputClass} /></Field>
+          </div>
+          {!hasUnder && (
+            <Field label="Shown under">
+              <select value={v.shown_under} onChange={text("shown_under")} className={inputClass}>
+                <option value="">Nothing, it stands on its own</option>
+                {all.filter((c) => c.key !== cat.key && !c.fields.shown_under).map((c) => <option key={c.key} value={c.key}>{c.fields.name}</option>)}
+              </select>
+            </Field>
+          )}
+          {!v.shown_under && (
+            <fieldset><legend className="text-sm font-medium text-mut">Themes</legend>
+              <ThemePicks themes={themes} on={v.themes} set={(t) => setV((o) => ({ ...o, themes: t }))} /></fieldset>
+          )}
+          <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className={check} checked={v.repeatable} onChange={(e) => setV({ ...v, repeatable: e.target.checked })} />People can log one more than once</label>
+          <fieldset><legend className="mb-1.5 text-sm font-medium text-mut">Icon</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {ICON_NAMES.map((i) => (
+                <button key={i} type="button" aria-label={i.replace(/([a-z])([A-Z])/g, "$1 $2")} aria-pressed={v.icon === i} onClick={() => setV({ ...v, icon: i })}
+                  className={`inline-flex size-11 items-center justify-center rounded-xl border ${v.icon === i ? "border-ink" : "border-transparent"}`}
+                  style={v.icon === i ? { background: colour.tint, color: colour.deep } : undefined}><CategoryIcon name={i} /></button>
+              ))}
+            </div></fieldset>
+          <fieldset><legend className="mb-1.5 text-sm font-medium text-mut">Colour</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {HUES.map((h, i) => (
+                <button key={h} type="button" aria-label={`Colour ${i + 1}`} aria-pressed={v.hue === h} onClick={() => setV({ ...v, hue: h })}
+                  className={`inline-flex size-11 items-center justify-center rounded-xl border ${v.hue === h ? "border-ink" : "border-transparent"}`}>
+                  <span className="size-7 rounded-lg" style={{ background: hueVars(h).mid }} />
+                </button>
+              ))}
+            </div></fieldset>
+        </Card>
+        <div className="grid gap-5">
+          <Card className="overflow-hidden">
+            <h2 className="px-4 pb-1 pt-4 font-medium">Log details</h2>
+            <p className="px-4 pb-3 text-sm text-mut">What a log asks. The date and the switch for private are always there.</p>
+            <ul>
+              {rows.map((d, i) => (
+                <li key={d.key} className="flex flex-wrap items-center gap-2 border-t border-line py-2 pl-4 pr-2">
+                  <input aria-label={`Label for ${label(d.key)}`} maxLength={40} value={d.label ?? ""} placeholder={label(d.key)}
+                    onChange={(e) => setRows(rows.map((x) => (x.key === d.key ? { ...x, label: e.target.value } : x)))} className={`${inputClass} min-w-0 basis-full sm:flex-[1_1_120px]`} />
+                  <Where of={label(d.key)} value={d.place} set={(to) => place(d.key, to)} always={d.key === "date" || d.key === "visibility" || d.key === "status"} />
+                  <span className="flex">
+                    <button type="button" aria-label={`${label(d.key)} up`} disabled={i === 0 || rows[i - 1].place !== d.place} onClick={() => move(i, -1)}
+                      className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb disabled:opacity-30"><ArrowUp size={18} /></button>
+                    <button type="button" aria-label={`${label(d.key)} down`} disabled={i === rows.length - 1 || rows[i + 1].place !== d.place} onClick={() => move(i, 1)}
+                      className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb disabled:opacity-30"><ArrowDown size={18} /></button>
+                  </span>
+                </li>
+              ))}
+              {details.filter((d) => !rows.some((r) => r.key === d.key)).map((d) => (
+                <li key={d.key} className="flex flex-wrap items-center gap-2 border-t border-line py-2 pl-4 pr-2 text-mut">
+                  <span className="min-w-0 flex-[1_1_120px]">{d.label}</span>
+                  <Where of={d.label} value="off" set={(to) => place(d.key, to)} />
+                  <span className="w-[88px]" />
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <button type="submit" disabled={pending} className={primary}>Save</button>
+        </div>
+      </form>
+      {!cat.fixed && (
+        <Card className="mt-5 p-4">
+          <h2 className="font-medium">Merge into another category</h2>
+          <p className="mb-3 text-sm text-mut">Its things and lists move along, and all logs stay. This category then disappears.</p>
+          <div className="flex flex-wrap gap-3">
+            <select aria-label="Merge into" value={into} onChange={(e) => { setInto(e.target.value); setSure(false); }} className={`${inputClass} flex-[1_1_220px]`}>
+              <option value="">Pick a category</option>
+              {all.filter((c) => c.key !== cat.key && (!c.fixed || c.key === "city")).map((c) => <option key={c.key} value={c.key}>{c.fields.name}</option>)}
+            </select>
+            <button type="button" disabled={pending || !target} className={secondary} onClick={() => {
+              if (!sure) return setSure(true);
+              act(async () => { const r = await mergeCategory(cat.key, into); if (r.ok) router.push(`/admin/categories/${into}`); return r; }, `${f.name} is now ${target?.fields.name}`);
+            }}>{sure && target ? `Yes, move ${cat.things === 1 ? "1 thing" : `${cat.things.toLocaleString("en")} things`} to ${target.fields.name}` : "Merge"}</button>
+          </div>
+        </Card>
+      )}
+    </>
+  );
+}
+
+function Where({ of, value, set, always }: { of: string; value: string; set: (v: string) => void; always?: boolean }) {
+  return (
+    <select aria-label={`Where ${of} is asked`} value={value} onChange={(e) => set(e.target.value)} className={`${inputClass} !w-auto`}>
+      <option value="first">Asked first</option>
+      <option value="button">Behind a button</option>
+      {!always && <option value="off">Not asked</option>}
+    </select>
+  );
+}

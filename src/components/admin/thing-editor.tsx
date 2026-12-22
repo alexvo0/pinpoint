@@ -21,13 +21,16 @@ const show = (v: FieldValue | undefined, countries: Option[]): string =>
     ? typeof v[0] === "number" ? placeText(v) : list(v).map((x) => countries.find((c) => c.key === x)?.name ?? x).join(", ") || "empty"
     : String(v);
 
-export function ThingEditor({ thing, countries }: { thing: AdminEntity; countries: Option[] }) {
+/** The app relies on these, so things in them keep their category (the database refuses it too). */
+const FIXED = ["continent", "country", "whs", "whs_component"];
+
+export function ThingEditor({ thing, countries, categories }: { thing: AdminEntity; countries: Option[]; categories: Option[] }) {
   const { act, pending } = useAct();
   const router = useRouter();
   const facts = factFields(thing.type, thing.fields);
   const start = {
     name: String(thing.fields.name ?? ""), aliases: list(thing.fields.aliases).join("\n"), place: placeText(thing.fields.place),
-    summary: String(thing.fields.summary ?? ""),
+    summary: String(thing.fields.summary ?? ""), category: thing.type,
   };
   const [v, setV] = useState(start);
   const [cc, setCc] = useState(list(thing.fields.countries));
@@ -40,6 +43,7 @@ export function ThingEditor({ thing, countries }: { thing: AdminEntity; countrie
   const changed = (): Fields => {
     const out: Fields = {};
     if (v.name !== start.name) out.name = v.name.trim();
+    if (v.category !== start.category) out.category = v.category;
     if (v.summary !== start.summary) out.summary = v.summary.trim() || null;
     if (v.aliases !== start.aliases) out.aliases = v.aliases.split("\n").map((s) => s.trim()).filter(Boolean);
     if (v.place !== start.place && place !== undefined) out.place = place ?? [null, null];
@@ -76,6 +80,13 @@ export function ThingEditor({ thing, countries }: { thing: AdminEntity; countrie
         <Card className="p-4">
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveEntity(thing.id, changed()), "Saved"); }}>
             <div><Field label="Name"><input required maxLength={200} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={inputClass} /></Field>{kept("name")}</div>
+            {!FIXED.includes(thing.type) && (
+              <Field label="Category">
+                <select value={v.category} onChange={(e) => setV({ ...v, category: e.target.value })} className={inputClass}>
+                  {categories.filter((c) => !FIXED.includes(c.key)).map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
+                </select>
+              </Field>
+            )}
             <div><Field label="Other names, one per line"><textarea rows={Math.min(6, Math.max(2, v.aliases.split("\n").length))} value={v.aliases} onChange={(e) => setV({ ...v, aliases: e.target.value })} className={`${inputClass} py-2.5`} /></Field>{kept("aliases")}</div>
             {thing.type !== "country" && thing.type !== "continent" && !thing.parts && (
               <div>

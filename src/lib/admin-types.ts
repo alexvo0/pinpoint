@@ -3,7 +3,7 @@ export type Ref = { id: string; name: string; type: string; country?: string | n
 export type FieldValue = string | number | null | (string | number | null)[] | Record<string, unknown>;
 export type Fields = Record<string, FieldValue>;
 export type Suggestion = {
-  id: string; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "other";
+  id: string; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "category" | "other";
   value: string; note: string | null; at: string; who: string | null;
   entity: { id: string; name: string; type: string; fields: Fields; logs: number; lists: string[] } | null;
   list: { id: string; name: string; description: string | null; type: string | null } | null;
@@ -34,6 +34,15 @@ export type Edit = {
 export type Match = { name: string; exact: Ref[] | null; like: Ref[] | null };
 export type Item = { id: string } | { name: string };
 export type Option = { key: string; name: string };
+
+/** A log detail as a category uses it: asked first, or behind a button. */
+export type Detail = { key: string; place: "first" | "button"; label: string | null; options: unknown[] | null };
+export type CategoryFields = {
+  name: string; plural: string | null; icon: string | null; hue: string | null; logged: string; wishlisted: string;
+  repeatable: boolean; shown_under: string | null; themes: string[]; details: Detail[];
+};
+/** fixed: the app or an import relies on it, so it cannot be merged away. */
+export type AdminCategory = { key: string; fixed: boolean; things: number; lists: number; fields: CategoryFields };
 
 /** One edit, as admin_decide() takes it. */
 export type Op =

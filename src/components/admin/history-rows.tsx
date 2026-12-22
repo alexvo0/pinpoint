@@ -12,6 +12,7 @@ const ACTION: Record<string, string> = {
   edit_entity: "Edited", edit_list: "Edited", merge: "Merged", new_list: "New list", list_add: "Added", list_remove: "Taken off",
   list_order: "Order", live: "Put live", offline: "Taken offline", approve: "Approved", decline: "Not approved",
   org_approve: "Gold mark given", org_unapprove: "Gold mark taken away", delete_draft: "Draft deleted",
+  edit_category: "Category", new_category: "New category", merge_category: "Category",
 };
 
 export function HistoryRows({ edits }: { edits: Edit[] }) {

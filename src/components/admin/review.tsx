@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
 import { decide, reviewList } from "@/app/admin/actions";
-import { factFields, parsePlace, placeText, type Item, type Op, type Queue, type Ref, type Suggestion, type WaitingList } from "@/lib/admin-types";
+import { factFields, parsePlace, placeText, type Item, type Op, type Option, type Queue, type Ref, type Suggestion, type WaitingList } from "@/lib/admin-types";
 import { category } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { NameMatch, ThingPicker } from "@/components/admin/pick";
@@ -14,10 +14,10 @@ import { Card, Field, inputClass, primary, secondary } from "@/components/admin/
 
 const KIND: Record<Suggestion["kind"], string> = {
   name: "The name", place: "The place on the map", fact: "A fact", double: "On here twice", missing: "New thing",
-  not_here: "Does not belong", text: "The name or text", other: "Something else",
+  not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else",
 };
 type Change = Suggestion["kind"] | "again";
-const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", fact: "Fact", again: "Changed by its maker" };
+const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", fact: "Fact", again: "Changed by its maker" };
 type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { l: WaitingList });
 type About = "lists" | "things";
 type Group = "new" | "changes";
@@ -39,7 +39,7 @@ function Choose<T extends string>({ label, items, on, pick, big }: { label: stri
   );
 }
 
-export function ReviewQueue({ queue }: { queue: Queue }) {
+export function ReviewQueue({ queue, categories }: { queue: Queue; categories: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
     ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: s.kind, s })),
@@ -111,7 +111,7 @@ export function ReviewQueue({ queue }: { queue: Queue }) {
         </Card>
         <div className={open ? "" : "hidden desk:block"}>
           <button type="button" onClick={() => setSel(null)} className={`${secondary} mb-3 desk:hidden`}><CaretLeft size={16} aria-hidden />All</button>
-          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : <Ask key={cur.key} s={cur.s} />}
+          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : <Ask key={cur.key} s={cur.s} categories={categories} />}
         </div>
       </div>
       )}
@@ -165,7 +165,7 @@ function Diff({ now, next }: { now: string; next: React.ReactNode }) {
   );
 }
 
-function Ask({ s }: { s: Suggestion }) {
+function Ask({ s, categories }: { s: Suggestion; categories: Option[] }) {
   const { act, pending } = useAct();
   const e = s.entity, l = s.list;
   const name = e?.name ?? l?.name ?? "";
@@ -175,6 +175,7 @@ function Ask({ s }: { s: Suggestion }) {
   const [fact, setFact] = useState(facts.length === 1 ? facts[0].key : "");
   const [twin, setTwin] = useState<Ref | null>(null);
   const [items, setItems] = useState<Item[] | null>(null);
+  const [cat, setCat] = useState(categories.find((c) => c.name.toLowerCase() === s.value.trim().toLowerCase())?.key ?? "");
   const [reply, setReply] = useState("");
 
   let op: Op | null = null, form: React.ReactNode = null, byHand = false;
@@ -235,6 +236,14 @@ function Ask({ s }: { s: Suggestion }) {
       <>
         <ThingPicker label="Which one" start={s.value} onPick={setTwin} />
         {twin && <p><b className="font-semibold">{twin.name}</b> comes off {l.name}. Logs stay.</p>}
+      </>
+    );
+  } else if (s.kind === "category" && l && l.type !== "whs") {
+    if (cat && cat !== l.type) op = { op: "list", id: l.id, fields: { category: cat } };
+    form = (
+      <>
+        <Field label="The category of this list"><select value={cat} onChange={(x) => setCat(x.target.value)} className={inputClass}><option value="" disabled>Pick a category</option>{categories.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select></Field>
+        <Diff now={category(l.type).label} next={categories.find((c) => c.key === cat)?.name ?? ""} />
       </>
     );
   } else {

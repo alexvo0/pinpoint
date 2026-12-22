@@ -13,6 +13,7 @@ import { APP_NAME } from "@/lib/site";
 import { CategoryTile } from "@/components/icon";
 import { NameMatch } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
+import { ThemePicks } from "@/components/admin/category-editor";
 import { Card, Field, inputClass, ListState, Pill, primary, secondary } from "@/components/admin/ui";
 
 export function ListHead({ list }: { list: AdminList }) {
@@ -108,13 +109,18 @@ export function ListRows({ list, filter, offset, tools }: { list: AdminList; fil
 
 const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["logged", "Logged last"], ["az", "A to Z"]];
 
-export function ListDetails({ list, categories, orgs }: { list: AdminList; categories: Option[]; orgs: { id: string; name: string }[] }) {
+export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
+  list: AdminList; categories: Option[]; orgs: { id: string; name: string }[]; themes: Option[]; ownThemes: string[] | null;
+}) {
   const { act, pending } = useAct();
   const [v, setV] = useState({
     name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.type ?? "",
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
     based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "",
   });
+  // World Heritage shares its category with the lists of its parts, so it stays.
+  const fixed = list.type === "whs";
+  const [picked, setPicked] = useState<string[] | null>(ownThemes);
   const [org, setOrg] = useState({ name: "", website: "" });
   const [note, setNote] = useState("");
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
@@ -123,7 +129,7 @@ export function ListDetails({ list, categories, orgs }: { list: AdminList; categ
     name: v.name.trim(), description: v.description.trim() || null, default_order: v.default_order || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
-    ...(list.imported ? {} : { category: v.category }),
+    themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
   return (
@@ -132,11 +138,16 @@ export function ListDetails({ list, categories, orgs }: { list: AdminList; categ
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveList(list.id, fields), "Saved"); }}>
           <Field label="Name"><input required value={v.name} onChange={set("name")} maxLength={120} className={inputClass} /></Field>
           <Field label="One line about it"><textarea rows={2} value={v.description} onChange={set("description")} className={`${inputClass} py-2.5`} /></Field>
-          {!list.imported && (
+          {!fixed && (
             <Field label="Category">
               <select value={v.category} onChange={set("category")} className={inputClass}>{categories.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select>
             </Field>
           )}
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium text-mut">Theme</legend>
+            <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={picked === null} onChange={(e) => setPicked(e.target.checked ? null : [])} />The same as its category</label>
+            {picked !== null && <ThemePicks themes={themes} on={picked} set={setPicked} />}
+          </fieldset>
           <Field label="Opens sorted by">
             <select value={v.default_order} onChange={set("default_order")} className={inputClass}>
               <option value="">The app chooses</option>

@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { AdminEntity, AdminList, AdminListRow, Double, Edit, Option, Queue, Ref } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Edit, Option, Queue, Ref } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -36,8 +36,21 @@ export const getHistory = (before: string | null) => read<Edit[]>("admin_history
 /** Categories a list or a new thing can have. */
 export async function getCategories(): Promise<Option[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("entity_types").select("key,name").order("name");
+  const { data } = await supabase.from("entity_types").select("key,name").is("merged_into_id", null).order("name");
   return (data ?? []) as Option[];
+}
+export const getAdminCategories = () => read<AdminCategory[]>("admin_categories");
+export const getListThemes = (id: string) => read<string[] | null>("admin_list_themes", { p_id: Number(id) });
+export async function getThemes(): Promise<Option[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("themes").select("key,name").order("position");
+  return (data ?? []) as Option[];
+}
+/** Every log detail there is. A new one goes into the register first, never through the back-end. */
+export async function getLogDetails(): Promise<{ key: string; label: string }[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("log_field_defs").select("key,label").order("label");
+  return (data ?? []) as { key: string; label: string }[];
 }
 export async function getCountries(): Promise<Option[]> {
   const supabase = await createClient();

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useRef, useState, useTransition } from "react";
-import { ArrowLeft, ClockCounterClockwise, Cube, ListBullets, Tray } from "@phosphor-icons/react";
+import { ArrowLeft, ClockCounterClockwise, Cube, ListBullets, SquaresFour, Tray } from "@phosphor-icons/react";
 import { undoEdit } from "@/app/admin/actions";
 import type { Result } from "@/lib/admin-types";
 
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin", label: "To review", Icon: Tray },
   { href: "/admin/lists", label: "Lists", Icon: ListBullets },
   { href: "/admin/things", label: "Things", Icon: Cube },
+  { href: "/admin/categories", label: "Categories", Icon: SquaresFour },
   { href: "/admin/history", label: "History", Icon: ClockCounterClockwise },
 ];
 
