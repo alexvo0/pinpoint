@@ -57,10 +57,19 @@ const FOOD = new Set(["fast_food_restaurant", "burger_restaurant", "restaurant"]
 /** AllThePlaces reads the chain's own store finder, and Uberall publishes a chain's own listings. */
 const FROM_THE_CHAIN = ["AllThePlaces", "Uberall"];
 
+/**
+ * Entries that are clearly wrong in the source, seen on the map: a restaurant in the United States with
+ * the minus sign missing from its longitude shows up in western China.
+ */
+const WRONG_IN_SOURCE = [
+  "35399c98-d62b-47c4-8b8d-252dd7c3fe66", // Henderson, 1421-A Hwy 39
+  "41efa364-5a4b-478d-8d3f-abf0e98e71db", // La Loma
+];
+
 export async function buildMcDonalds(): Promise<Bundle> {
   const file = path.join(import.meta.dirname, "../overture/candidates.json");
   const { release, rows } = JSON.parse(await readFile(file, "utf8")) as { release: string; rows: Candidate[] };
-  const branches = cleanBranches(rows);
+  const branches = cleanBranches(rows.filter((row) => !WRONG_IN_SOURCE.includes(row.id)));
   return {
     catalogueKey: "mcdonalds",
     entityTypeKey: "mcdonalds",
@@ -74,9 +83,10 @@ export async function buildMcDonalds(): Promise<Bundle> {
       licence: "CDLA-Permissive-2.0, Apache-2.0 and CC0 1.0",
       sourceUrl: "https://docs.overturemaps.org/attribution/",
     },
-    // Hong Kong, Taiwan and Puerto Rico are not in the country list.
+    // Guam and other small territories are not in the database.
     keepWithoutCountry: true,
     similarNames: true,
+    takenOff: WRONG_IN_SOURCE,
     expected: { min: 35_000, max: 46_000 },
   };
 }
@@ -191,10 +201,16 @@ function readableCase(text: string | null | undefined): string | null {
 
 const JAPANESE_CITY = /^(?:東京都|北海道|(?:京都|大阪)府|.{2,3}県)?(.+?(?:市|区|町|村))/u;
 
+/** Countries that write the house number after the street. Some entries have it the other way round. */
+const NUMBER_AFTER_STREET = new Set(["AT", "CZ", "DE", "DK", "ES", "FI", "HR", "IT", "NL", "NO", "PL", "PT", "SE", "SI", "SK"]);
+/** "45-47 Kalverstraat": a number, then a name without further numbers or commas. */
+const NUMBER_FIRST = /^(\d+[a-z]?(?:-\d+[a-z]?)?) (\p{L}[^\d,]+)$/iu;
+
 /** The address line, without the prefecture and city that Japanese ones start with. */
 function streetOf(address: Address | undefined): string | null {
   const line = readableCase(address?.freeform);
-  return (address?.country === "JP" && line?.replace(JAPANESE_CITY, "")) || line;
+  if (address?.country === "JP") return line?.replace(JAPANESE_CITY, "") || line;
+  return NUMBER_AFTER_STREET.has(address?.country ?? "") ? (line?.replace(NUMBER_FIRST, "$2 $1") ?? null) : line;
 }
 
 /** Some store finders give no address but a name such as "JOS - JOINVILLE GARTEN SHOPPING". */
