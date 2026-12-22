@@ -11,6 +11,12 @@ const ICONS: Record<IconName, typeof Globe> = {
   MapPin, MaskHappy, Mountains, MusicNotes, SoccerBall, Train, Tree, Trophy,
 };
 
+/** The bare category icon, in the colour around it. */
+export function CategoryIcon({ categoryKey, size, weight = "duotone" }: { categoryKey: string | null; size: number; weight?: "duotone" | "fill" }) {
+  const I = ICONS[category(categoryKey).icon];
+  return <I size={Math.round(size)} weight={weight} aria-hidden />;
+}
+
 /** Category icon in its soft tile: deep colour on the tint, two tones. A list can carry its mark on the corner. */
 export function CategoryTile({ categoryKey, size = 40, mark = null }: { categoryKey: string | null; size?: number; mark?: Mark | null }) {
   const c = category(categoryKey);

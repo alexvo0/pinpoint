@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { CategoryIcon } from "@/components/icon";
+import { category, hueVars } from "@/lib/categories";
+import { pinned, type ProfileList } from "@/lib/profile";
+
+const n = (v: number) => v.toLocaleString("en");
+
+/** A finished list: a filled diamond in the category's colour. */
+export function Badge({ categoryKey, size = 66 }: { categoryKey: string | null; size?: number }) {
+  const v = hueVars(category(categoryKey).hue);
+  return (
+    <span aria-hidden className="inline-grid shrink-0 rotate-45 scale-[.8] place-items-center rounded-[33%] text-white"
+      style={{
+        width: size, height: size,
+        background: `linear-gradient(135deg, color-mix(in srgb, ${v.mid} 55%, #fff), ${v.mid} 48%, color-mix(in srgb, ${v.mid} 62%, #20244a))`,
+        boxShadow: `inset 0 0 0 3px rgba(255,255,255,.5), 0 8px 18px color-mix(in srgb, ${v.mid} 40%, transparent)`,
+      }}>
+      <span className="-rotate-45"><CategoryIcon categoryKey={categoryKey} size={size * 0.45} weight="fill" /></span>
+    </span>
+  );
+}
+
+/** A list on its way: the category icon in a ring that fades in towards a dot at where you are. */
+function PinRing({ list, size = 68 }: { list: ProfileList; size?: number }) {
+  const v = hueVars(category(list.categoryKey).hue);
+  const p = list.total && list.done ? Math.max(0.03, Math.min(list.done / list.total, 1)) : 0;
+  const a = p * 2 * Math.PI, r = size / 2 - 4.5, dot = 10;
+  return (
+    <span aria-hidden className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size, color: v.deep }}>
+      <span className="absolute inset-[2px] rounded-full" style={{
+        background: `conic-gradient(color-mix(in srgb, ${v.mid} 35%, var(--rg)), ${v.mid} ${p * 100}%, var(--rg) 0)`,
+        mask: "radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px))",
+        WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px))",
+      }} />
+      {p > 0 && <span className="absolute rounded-full border-2 border-card" style={{
+        width: dot, height: dot, background: v.mid,
+        left: size / 2 + r * Math.sin(a) - dot / 2, top: size / 2 - r * Math.cos(a) - dot / 2,
+      }} />}
+      <CategoryIcon categoryKey={list.categoryKey} size={30} />
+    </span>
+  );
+}
+
+function Pin({ list, done }: { list: ProfileList; done?: boolean }) {
+  return (
+    <li className="w-[84px] shrink-0 desk:w-auto desk:max-w-[92px] desk:flex-1">
+      <Link href={`/l/${list.slug}`} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight focus-visible:-outline-offset-2">
+        <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} /> : <PinRing list={list} />}</span>
+        <span className="mt-1.5 line-clamp-2 max-w-full font-medium [overflow-wrap:anywhere]">{list.name}</span>
+        <span className="mt-0.5 text-mut">
+          {done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}
+          {list.part && <span className="block">{list.part}</span>}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** One row (Alex, 22 Dec): badges of finished lists, a line, then the pinned lists on their way. */
+export function PinRow({ lists }: { lists: ProfileList[] }) {
+  const { badges, rings } = pinned(lists);
+  return (
+    <ul aria-label="Pinned lists" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:overflow-visible desk:p-0">
+      {badges.map((l) => <Pin key={l.id} list={l} done />)}
+      {badges.length > 0 && rings.length > 0 && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
+      {rings.map((l) => <Pin key={l.id} list={l} />)}
+    </ul>
+  );
+}

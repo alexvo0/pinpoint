@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { ProfileSettings } from "@/components/profile/profile-settings";
 import { ThemeChoice } from "@/components/theme-choice";
 import { APP_NAME } from "@/lib/site";
 
@@ -25,6 +27,10 @@ export default function SettingsPage() {
         <ThemeChoice />
         <p className="mt-2 text-sm text-mut">Kept on this device.</p>
       </section>
+
+      <Suspense>
+        <ProfileSettings />
+      </Suspense>
 
       <section className="mt-8" aria-labelledby="credits">
         <h2 id="credits" className="mb-2 text-sm font-medium text-mut">Where things come from</h2>

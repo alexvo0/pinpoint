@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { after, before, beforeEach, test } from "node:test";
+import { Client } from "pg";
+
+// Who sees what on a profile, the diary and the pins.
+// Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
+const serverUrl = process.env.TEST_DATABASE_URL;
+const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
+const DB_NAME = "profile_test";
+const ALEX = "00000000-0000-0000-0000-000000000001", NOOR = "00000000-0000-0000-0000-000000000002";
+const root = path.join(import.meta.dirname, "../..");
+// Ids in the order they are inserted below.
+const NL = 1, AMS = 2, ARENA = 3, PARIS = 4, BURGER = 5, EUROPE = 6;
+const CITIES = 1, COUNTRIES = 2, STADIUMS = 3, SECRET = 4;
+
+let db: Client;
+
+async function withServer(sql: string): Promise<void> {
+  const server = new Client({ connectionString: serverUrl });
+  await server.connect();
+  await server.query(sql);
+  await server.end();
+}
+
+before(async () => {
+  if (!serverUrl) return;
+  await withServer(`drop database if exists ${DB_NAME}`);
+  await withServer(`create database ${DB_NAME}`);
+  const url = new URL(serverUrl);
+  url.pathname = `/${DB_NAME}`;
+  db = new Client({ connectionString: url.toString() });
+  await db.connect();
+  await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
+  const migrations = path.join(root, "supabase/migrations");
+  for (const file of (await readdir(migrations)).sort()) {
+    await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
+  }
+  await db.query(`
+    create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth, public, extensions to anon, authenticated;
+    grant select, insert, update, delete on public.logs, public.list_follows, public.user_list_settings to authenticated;
+    grant select on public.logs, public.list_follows, public.user_list_settings, public.user_list_progress to anon, authenticated;
+    grant select on public.entity_merges, public.containment_closure, public.entities, public.entity_types,
+      public.lists, public.list_members, public.list_member_places, public.profiles, public.list_tick_exceptions to anon, authenticated;`);
+});
+
+after(async () => {
+  if (!serverUrl) return;
+  await db.end();
+  await withServer(`drop database ${DB_NAME}`);
+});
+
+beforeEach(async () => {
+  if (!serverUrl) return;
+  await db.query(`
+    reset role;
+    truncate public.entity_types, public.catalogues, public.entities, public.lists, auth.users restart identity cascade;
+    insert into public.entity_types (key, name, primitive, shown_under_id) values
+      ('country', 'Country', 'place', null), ('city', 'City', 'place', null), ('stadium', 'Stadium', 'place', null),
+      ('restaurant', 'Restaurant', 'place', null), ('mcdonalds', 'McDonald''s', 'place', 4), ('continent', 'Continent', 'place', null);
+    insert into public.catalogues (key, name, entity_type_id, size_class) values
+      ('c', 'c', 2, 'finite'), ('n', 'n', 1, 'finite'), ('s', 's', 3, 'finite');
+    insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility) values
+      (1, 'Cities', 'cities', 'manual', true, 'public'), (2, 'Countries', 'countries', 'manual', true, 'public'),
+      (3, 'Stadiums', 'stadiums', 'manual', true, 'public'), (3, 'Secret', 'secret', 'manual', false, 'private');
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, attributes) values
+      (1, 'Netherlands', 'nl', 't', '1', '{}'), (2, 'Amsterdam', 'ams', 't', '2', '{}'), (3, 'Arena', 'arena', 't', '3', '{}'),
+      (2, 'Paris', 'paris', 't', '4', '{}'), (5, 'McDonald''s 12', 'mc', 't', '5', '{"address":"Damrak 8","city":"Amsterdam"}'),
+      (6, 'Europe', 'europe', 't', '6', '{}');
+    insert into public.containment_edges (parent_id, child_id, kind) values
+      (${EUROPE}, ${NL}, 'geographic'), (${NL}, ${AMS}, 'geographic'), (${AMS}, ${ARENA}, 'geographic');
+    insert into public.list_members (list_id, entity_id) values
+      (${CITIES}, ${AMS}), (${CITIES}, ${PARIS}), (${COUNTRIES}, ${NL}), (${STADIUMS}, ${ARENA}), (${SECRET}, ${ARENA});
+    select public.rebuild_containment_closure();
+    select public.refresh_list_member_places();
+    insert into auth.users (id, email, raw_user_meta_data) values
+      ('${ALEX}', 'a@example.com', '{"name":"Alex"}'), ('${NOOR}', 'n@example.com', '{"name":"Noor"}');
+    insert into public.list_follows (user_id, list_id, position)
+      select '${ALEX}', x, x from unnest(array[${CITIES}, ${COUNTRIES}, ${STADIUMS}, ${SECRET}]) x;`);
+});
+
+const as = (id: string | null) => db.query(`reset role; select set_config('test.uid', '${id ?? ""}', false); set role ${id ? "authenticated" : "anon"}`);
+const admin = async (sql: string, args: unknown[] = []) => { await db.query("reset role"); await db.query(sql, args); };
+const log = (entity: number, extra: { visibility?: string; day?: string; prec?: string; status?: string } = {}) =>
+  admin(`insert into public.logs (user_id, entity_id, status, visibility, occurred_on, occurred_precision) values ('${ALEX}', $1, $2, $3, $4, $5)`,
+    [entity, extra.status ?? "logged", extra.visibility ?? "friends", extra.day ?? null, extra.prec ?? (extra.day ? "day" : "unknown")]);
+type Row = { id: string; pin: number | null; part: string | null; done: number; total: number; yours: boolean };
+type Page = { things: number; lists: number; open: boolean; rows: Row[] };
+const profile = async (name = "alex") => (await db.query<{ p: Page | null }>("select public.profile_page($1) as p", [name])).rows[0].p;
+type Logs = { things: number; matched: number; categories: { key: string; n: number }[]; years: { year: number | null; n: number }[]; rows: { entity: string; place: string | null; street: string | null }[] };
+const diary = async (...a: unknown[]) =>
+  (await db.query<{ p: Logs }>(`select public.my_logs_page(${a.map((_, i) => `$${i + 1}`).join(", ")}) as p`, a)).rows[0].p;
+const pins = (...ids: number[]) => db.query("select public.set_my_pins($1)", [ids]);
+const n = async (sql: string) => Number((await db.query<{ n: string }>(`select count(*) as n from ${sql}`)).rows[0].n);
+
+test("a stranger sees counts and pinned lists only", options, async () => {
+  await log(ARENA, { visibility: "public" });
+  await log(PARIS);
+  await as(ALEX); await pins(CITIES);
+  await as(null);
+  const p = (await profile("ALEX"))!;
+  assert.equal(p.things, 2);
+  assert.equal(p.lists, 3, "the private list is not counted");
+  assert.deepEqual(p.rows.map((r) => [r.id, r.pin, r.done, r.total]), [[String(CITIES), 1, 2, 2]]);
+  // And nothing more through the tables themselves.
+  await admin(`select public.recompute_user_progress('${ALEX}')`);
+  for (const who of [null, NOOR]) {
+    await as(who);
+    for (const t of ["public.logs", "public.list_follows", "public.user_list_settings", "public.user_list_progress", `public.profile_stat_frames('${ALEX}')`]) {
+      assert.equal(await n(t), 0, t);
+    }
+  }
+});
+
+test("opening your lists shows them, without hidden and private ones", options, async () => {
+  await log(ARENA, { visibility: "public" });
+  await log(PARIS);
+  await admin(`update public.profiles set show_lists = true where id = '${ALEX}'`);
+  await admin(`insert into public.user_list_settings (user_id, list_id, progress_hidden, pin_position) values ('${ALEX}', ${STADIUMS}, true, 1)`);
+  await admin(`insert into public.list_follows (user_id, list_id) values ('${NOOR}', ${CITIES})`);
+  await as(NOOR);
+  const p = (await profile())!;
+  assert.deepEqual(p.rows.map((r) => [r.id, r.yours]), [[String(CITIES), true], [String(COUNTRIES), false]]);
+  assert.equal(p.lists, 2);
+  assert.equal(await n(`public.logs where user_id = '${ALEX}'`), 1, "only the public log");
+});
+
+test("private logs and unticked things don't count for others", options, async () => {
+  await log(ARENA, { visibility: "private" });
+  await log(PARIS);
+  await admin(`update public.profiles set show_lists = true where id = '${ALEX}'`);
+  await as(null);
+  let p = (await profile())!;
+  assert.equal(p.things, 1);
+  assert.deepEqual(p.rows.map((r) => r.done), [1, 0, 0]);
+  await log(AMS);
+  await admin(`insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ALEX}', ${COUNTRIES}, ${NL})`);
+  await as(null);
+  p = (await profile())!;
+  assert.deepEqual(p.rows.map((r) => r.done), [2, 0, 0], "the Netherlands was unticked on Countries");
+});
+
+test("counts agree with the person's own, also inside a part", options, async () => {
+  await log(ARENA);
+  await log(PARIS);
+  await admin(`update public.profiles set show_lists = true where id = '${ALEX}'`);
+  await admin(`insert into public.user_list_settings (user_id, list_id, part_id) values ('${ALEX}', ${CITIES}, ${EUROPE})`);
+  await as(ALEX);
+  const own = (await db.query<{ list_id: string; done: number; total: number }>(
+    "select * from public.my_lists_progress_in_parts($1) order by list_id", [[CITIES, COUNTRIES, STADIUMS]])).rows;
+  await as(null);
+  const p = (await profile())!;
+  assert.deepEqual(p.rows.map((r) => [r.done, r.total]), own.map((r) => [r.done, r.total]));
+  assert.equal(p.rows[0].part, "Europe");
+  assert.equal(p.rows[0].total, 1);
+});
+
+test("a closed profile does not exist for others", options, async () => {
+  await admin(`update public.profiles set profile_public = false where id = '${ALEX}'`);
+  await as(NOOR);
+  assert.equal(await profile(), null);
+  assert.equal(await profile("nobody"), null);
+});
+
+test("pins: in order, only followed and visible lists, eight at most", options, async () => {
+  await as(ALEX);
+  await pins(STADIUMS, CITIES, STADIUMS);
+  const now = async () => (await db.query<{ list_id: string; pin_position: number }>(
+    "select list_id, pin_position from public.user_list_settings where pin_position is not null order by pin_position")).rows.map((r) => Number(r.list_id));
+  assert.deepEqual(await now(), [STADIUMS, CITIES]);
+  await pins(CITIES, COUNTRIES);
+  assert.deepEqual(await now(), [CITIES, COUNTRIES]);
+  await pins();
+  assert.deepEqual(await now(), []);
+  await db.query("delete from public.list_follows where list_id = $1", [CITIES]);
+  await db.query("update public.user_list_settings set progress_hidden = true where list_id = $1", [COUNTRIES]);
+  await pins(CITIES, COUNTRIES, STADIUMS);
+  assert.deepEqual(await now(), [STADIUMS]);
+  await assert.rejects(pins(1, 2, 3, 4, 5, 6, 7, 8, 9), /Eight/);
+  await as(null);
+  await assert.rejects(pins(CITIES), /permission denied/);
+  await assert.rejects(diary(), /permission denied/);
+});
+
+test("the diary: newest first, by category and by name or place", options, async () => {
+  await log(PARIS);
+  await log(ARENA, { day: "2024-05-01" });
+  await log(ARENA, { day: "2026-01-01", prec: "year" });
+  await log(BURGER, { day: "2026-06-03", visibility: "private" });
+  await admin(`insert into public.logs (user_id, entity_id, status) values ('${NOOR}', ${PARIS}, 'logged')`);
+  await as(ALEX);
+  const d = await diary();
+  assert.equal(d.things, 3);
+  assert.equal(d.matched, 4);
+  assert.deepEqual(d.rows.map((r) => Number(r.entity)), [BURGER, ARENA, ARENA, PARIS]);
+  assert.deepEqual(d.years, [{ year: 2026, n: 2 }, { year: 2024, n: 1 }, { year: null, n: 1 }]);
+  assert.deepEqual(d.rows[0].street, "Damrak 8");
+  assert.deepEqual(d.rows.map((r) => r.place), ["Amsterdam", "Amsterdam", "Amsterdam", null]);
+  assert.ok(d.categories.some((c) => c.key === "restaurant" && c.n === 1), "McDonald's sits under Restaurants");
+  assert.deepEqual((await diary("logged", "restaurant")).rows.map((r) => Number(r.entity)), [BURGER]);
+  assert.equal((await diary("logged", null, "DAMRAK")).matched, 1);
+  assert.equal((await diary("logged", null, "%")).matched, 0);
+  assert.equal((await diary("logged", null, null, 2, 1)).rows.length, 2);
+});
+
+test("for later leaves out what you did since", options, async () => {
+  await log(PARIS, { status: "wishlisted" });
+  await log(ARENA, { status: "wishlisted" });
+  await log(ARENA);
+  await as(ALEX);
+  const d = await diary("wishlisted");
+  assert.deepEqual(d.rows.map((r) => Number(r.entity)), [PARIS]);
+});
