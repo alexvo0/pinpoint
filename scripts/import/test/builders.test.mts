@@ -87,6 +87,12 @@ test("a club with an outdated ground on Wikidata gets the corrected one", () => 
   assert.deepEqual(bundle.entities.map((e) => e.name), ["Brentford Community Stadium"]);
 });
 
+test("a park still in use stays, whatever Wikidata's end date says", () => {
+  const park = item("Q491005", "Virgin Islands National Park", { P17: now("Q30"), P576: now("2017-06-01") });
+  const bundle = nationalParksBundle(new Map([[park.id, park]]), new Map([["Q30", "US"]]));
+  assert.deepEqual(bundle.entities.map((e) => e.qid), ["Q491005"]);
+});
+
 test("every hand-picked list builds without problems", async () => {
   for (const [name, build] of Object.entries(CURATED_BUILDERS)) {
     assert.deepEqual(validateBundle(await build()), [], name);

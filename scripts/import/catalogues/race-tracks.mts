@@ -210,8 +210,9 @@ export function raceTracksBundle(
       lat: position?.lat ?? null,
       lng: position?.lng ?? null,
       aliases: track.aliases,
-      // Closed tracks stay: people log races from years ago.
-      attributes: wd.hasEnded(track) ? { closed: true } : {},
+      // Closed tracks stay, because people log races from years ago. They are not marked: Wikidata's
+      // end date is often that of an old layout of a track still in use, such as the Sachsenring.
+      attributes: {},
       countries,
     });
   }

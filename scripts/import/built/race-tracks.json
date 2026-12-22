@@ -1640,9 +1640,7 @@
    "lat": 48.768,
    "lng": 9.06835,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "DE"
    ]
@@ -1740,9 +1738,7 @@
    "lat": 54.5808,
    "lng": -6.08472,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "GB"
    ]
@@ -1834,9 +1830,7 @@
    "lat": 55.632169,
    "lng": 12.082014,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "DK"
    ]
@@ -1987,9 +1981,7 @@
    "lat": 50.7906,
    "lng": 12.6878,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "DE"
    ]
@@ -2013,9 +2005,7 @@
    "aliases": [
     "Phillip Island Racing Circuit"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "AU"
    ]
@@ -2353,9 +2343,7 @@
    "lat": 52.6139,
    "lng": 13.5583,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "DE"
    ]
@@ -2554,9 +2542,7 @@
    "lat": 43.268056,
    "lng": -2.944444,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "ES"
    ]
@@ -2880,9 +2866,7 @@
    "aliases": [
     "Edmonton City Centre Airport race track"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "CA"
    ]
@@ -2943,9 +2927,7 @@
    "lat": 51.348889,
    "lng": -0.4725,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "GB"
    ]
@@ -3304,9 +3286,7 @@
    "aliases": [
     "Batu Tiga Speedway Circuit"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "MY"
    ]
@@ -3317,9 +3297,7 @@
    "lat": 45.352222,
    "lng": 14.333333,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "HR"
    ]
@@ -3347,9 +3325,7 @@
    "lat": 1.482778,
    "lng": 103.909444,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "MY"
    ]
@@ -3384,9 +3360,7 @@
    "lat": -27.904444,
    "lng": 26.7125,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "ZA"
    ]
@@ -3529,9 +3503,7 @@
    "lat": 32.890219,
    "lng": 13.302619,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "LY"
    ]
@@ -3597,9 +3569,7 @@
    "lat": -34.006111,
    "lng": 150.733889,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "AU"
    ]
@@ -3836,9 +3806,7 @@
    "lat": 54.6642,
    "lng": -6.10639,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "GB"
    ]
@@ -3851,9 +3819,7 @@
    "aliases": [
     "Tampere Circuit"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "FI"
    ]
@@ -3901,9 +3867,7 @@
    "aliases": [
     "Jarno Saarinen Circuit Imatra"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "FI"
    ]
@@ -4013,9 +3977,7 @@
    "lat": 36.142222,
    "lng": -81.0725,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]
@@ -4241,9 +4203,7 @@
    "lat": -40.626389,
    "lng": 175.265833,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "NZ"
    ]
@@ -4311,9 +4271,7 @@
    "aliases": [
     "The Mickyard"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]
@@ -4912,9 +4870,7 @@
    "lat": 46.867222,
    "lng": -71.436389,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "CA"
    ]
@@ -5609,9 +5565,7 @@
    "lat": 54.171667,
    "lng": -4.491944,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "IM"
    ]
@@ -5897,9 +5851,7 @@
    "lat": 40.4631,
    "lng": -80.0433,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]
@@ -7581,9 +7533,7 @@
    "lat": 38.7242,
    "lng": -77.4656,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]
@@ -8127,9 +8077,7 @@
    "lat": 47.175,
    "lng": -122.497,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]
@@ -8320,9 +8268,7 @@
    "lat": -33.914073,
    "lng": 150.942866,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "AU"
    ]
@@ -8651,9 +8597,7 @@
    "lat": 34.530597,
    "lng": 133.220175,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "JP"
    ]
@@ -9035,9 +8979,7 @@
    "lat": -34.415,
    "lng": 138.504722,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "AU"
    ]
@@ -9149,9 +9091,7 @@
    "lat": 50.853168,
    "lng": 12.853979,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "DE"
    ]
@@ -9338,9 +9278,7 @@
    "lat": 50.055289,
    "lng": 4.303881,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "BE"
    ]
@@ -9461,9 +9399,7 @@
    "aliases": [
     "Syracuse Circuit"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "IT"
    ]
@@ -9621,9 +9557,7 @@
    "lat": -17.931811,
    "lng": 31.092689,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "ZW"
    ]
@@ -9744,9 +9678,7 @@
    "lat": 46.220556,
    "lng": 6.1425,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "CH"
    ]
@@ -9854,9 +9786,7 @@
    "lat": 51.195583,
    "lng": 14.458453,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "DE"
    ]
@@ -10185,9 +10115,7 @@
    "lat": -35.299435,
    "lng": 149.127304,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "AU"
    ]
@@ -10262,9 +10190,7 @@
    "aliases": [
     "Circuito Parco Palermo"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "AR"
    ]
@@ -10708,9 +10634,7 @@
    "lat": 26.614861,
    "lng": 128.034722,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "JP"
    ]
@@ -10842,9 +10766,7 @@
    "lat": 55.79722,
    "lng": -3.99167,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "GB"
    ]
@@ -10855,9 +10777,7 @@
    "lat": 51.239306,
    "lng": -0.735722,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "GB"
    ]
@@ -11964,9 +11884,7 @@
    "aliases": [
     "The Driveway"
    ],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]
@@ -12693,9 +12611,7 @@
    "lat": 58.3825,
    "lng": 25.655556,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "EE"
    ]
@@ -13164,9 +13080,7 @@
    "lat": null,
    "lng": null,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]
@@ -13177,9 +13091,7 @@
    "lat": 42.0944,
    "lng": -78.0882,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]
@@ -13431,9 +13343,7 @@
    "lat": -37.680556,
    "lng": 176.234444,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "NZ"
    ]
@@ -13444,9 +13354,7 @@
    "lat": 41.568,
    "lng": -93.725,
    "aliases": [],
-   "attributes": {
-    "closed": true
-   },
+   "attributes": {},
    "countries": [
     "US"
    ]

@@ -50,6 +50,7 @@ const GROUND_CORRECTIONS: Record<string, string> = {
   Q732002: "Q285074", // Royal Antwerp: Bosuilstadion
   Q639723: "Q18822195", // Häcken: Bravida Arena
   Q496190: "Q17778488", // Kristiansund: Kristiansund Stadion
+  Q719722: "Q991407", // O'Higgins: Estadio El Teniente, not the training ground
   Q1270141: "Q134713646", // FAR Rabat: Prince Moulay Abdellah Stadium, as rebuilt
 };
 
@@ -84,6 +85,12 @@ export async function buildStadiums(): Promise<Bundle> {
   );
   const codes = await wd.isoCodes([...venues.values()].flatMap((venue) => wd.values(venue, "P17")));
   return stadiumsBundle(LEAGUES, clubs, venues, codes);
+}
+
+/** Wikidata has a few capacities in thousands, such as 20 for a stadium of about 14,000. */
+function plausibleCapacity(venue: wd.Item): number | null {
+  const capacity = wd.maxNumber(venue, "P1083");
+  return capacity !== null && capacity >= 1000 ? capacity : null;
 }
 
 export function stadiumsBundle(
@@ -132,7 +139,7 @@ export function stadiumsBundle(
         lat: position?.lat ?? null,
         lng: position?.lng ?? null,
         aliases: venue.aliases,
-        attributes: { clubs: [club.name], capacity: wd.maxNumber(venue, "P1083") },
+        attributes: { clubs: [club.name], capacity: plausibleCapacity(venue) },
         countries,
       });
     }
