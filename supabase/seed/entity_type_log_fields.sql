@@ -1,61 +1,73 @@
 -- Switches per log type from the log fields register. Run after the data move creates
 -- entity_types (and again after adding a type). Rows for type keys that don't exist are skipped.
 -- Repeat visits are always separate logs (entity_types.repeatable); the count is worked out from them.
-with s(type_key, field_key, placement, position, label_override) as (values
-  ('country',    'status',     'first',  1, null),
-  ('country',    'date',       'first',  2, 'First time'),
-  ('country',    'visibility', 'button', 3, null),
-  ('climb',      'rating',     'first',  1, null),
-  ('climb',      'date',       'first',  2, null),
-  ('climb',      'photos',     'button', 3, null),
-  ('climb',      'companions', 'button', 4, null),
-  ('climb',      'note',       'button', 5, null),
-  ('climb',      'visibility', 'button', 6, null),
-  ('race_track', 'series',     'first',  1, null),
-  ('race_track', 'date',       'first',  2, null),
-  ('race_track', 'stand',      'first',  3, null),
-  ('race_track', 'companions', 'button', 4, null),
-  ('race_track', 'photos',     'button', 5, null),
-  ('race_track', 'note',       'button', 6, null),
-  ('race_track', 'visibility', 'button', 7, null),
-  ('stadium',    'date',       'first',  1, null),
-  ('stadium',    'photos',     'button', 2, null),
-  ('stadium',    'companions', 'button', 3, null),
-  ('stadium',    'note',       'button', 4, null),
-  ('stadium',    'visibility', 'button', 5, null),
-  ('festival',   'date',       'first',  1, null),
-  ('festival',   'photos',     'button', 2, null),
-  ('festival',   'companions', 'button', 3, null),
-  ('festival',   'note',       'button', 4, null),
-  ('festival',   'visibility', 'button', 5, null),
-  ('restaurant', 'rating',     'first',  1, null),
-  ('restaurant', 'photos',     'first',  2, null),
-  ('restaurant', 'companions', 'first',  3, null),
-  ('restaurant', 'date',       'first',  4, null),
-  ('restaurant', 'best_dish',  'button', 5, null),
-  ('restaurant', 'note',       'button', 6, null),
-  ('restaurant', 'visibility', 'button', 7, null),
-  ('mcdonalds',  'date',       'first',  1, null),
-  ('mcdonalds',  'photos',     'button', 2, null),
-  ('mcdonalds',  'visibility', 'button', 3, null),
-  ('car',        'mode',       'first',  1, null),
-  ('car',        'date',       'first',  2, null),
-  ('car',        'rating',     'button', 3, null),
-  ('car',        'photos',     'button', 4, null),
-  ('car',        'visibility', 'button', 5, null),
-  ('lego_set',   'status',     'first',  1, null),
-  ('lego_set',   'progress',   'first',  2, null),
-  ('lego_set',   'date',       'first',  3, 'Started'),
-  ('lego_set',   'photos',     'button', 4, null),
-  ('lego_set',   'note',       'button', 5, null),
-  ('lego_set',   'visibility', 'button', 6, null)
+with s(type_key, field_key, placement, position, label_override, options_override) as (values
+  ('country',    'status',     'first',  1, null, null::jsonb),
+  ('country',    'date',       'first',  2, 'First time', null::jsonb),
+  ('country',    'visibility', 'button', 3, null, null::jsonb),
+  ('climb',      'rating',     'first',  1, null, null::jsonb),
+  ('climb',      'date',       'first',  2, null, null::jsonb),
+  ('climb',      'photos',     'button', 3, null, null::jsonb),
+  ('climb',      'companions', 'button', 4, null, null::jsonb),
+  ('climb',      'note',       'button', 5, null, null::jsonb),
+  ('climb',      'visibility', 'button', 6, null, null::jsonb),
+  ('race_track', 'series',     'first',  1, null, null::jsonb),
+  ('race_track', 'date',       'first',  2, null, null::jsonb),
+  ('race_track', 'stand',      'first',  3, null, null::jsonb),
+  ('race_track', 'companions', 'button', 4, null, null::jsonb),
+  ('race_track', 'photos',     'button', 5, null, null::jsonb),
+  ('race_track', 'note',       'button', 6, null, null::jsonb),
+  ('race_track', 'visibility', 'button', 7, null, null::jsonb),
+  ('stadium',    'date',       'first',  1, null, null::jsonb),
+  ('stadium',    'photos',     'button', 2, null, null::jsonb),
+  ('stadium',    'companions', 'button', 3, null, null::jsonb),
+  ('stadium',    'note',       'button', 4, null, null::jsonb),
+  ('stadium',    'visibility', 'button', 5, null, null::jsonb),
+  ('festival',   'date',       'first',  1, null, null::jsonb),
+  ('festival',   'photos',     'button', 2, null, null::jsonb),
+  ('festival',   'companions', 'button', 3, null, null::jsonb),
+  ('festival',   'note',       'button', 4, null, null::jsonb),
+  ('festival',   'visibility', 'button', 5, null, null::jsonb),
+  ('restaurant', 'rating',     'first',  1, null, null::jsonb),
+  ('restaurant', 'photos',     'first',  2, null, null::jsonb),
+  ('restaurant', 'companions', 'first',  3, null, null::jsonb),
+  ('restaurant', 'date',       'first',  4, null, null::jsonb),
+  ('restaurant', 'best_dish',  'button', 5, null, null::jsonb),
+  ('restaurant', 'note',       'button', 6, null, null::jsonb),
+  ('restaurant', 'visibility', 'button', 7, null, null::jsonb),
+  ('mcdonalds',  'date',       'first',  1, null, null::jsonb),
+  ('mcdonalds',  'photos',     'button', 2, null, null::jsonb),
+  ('mcdonalds',  'visibility', 'button', 3, null, null::jsonb),
+  ('car',        'mode',       'first',  1, null, null::jsonb),
+  ('car',        'date',       'first',  2, null, null::jsonb),
+  ('car',        'rating',     'button', 3, null, null::jsonb),
+  ('car',        'photos',     'button', 4, null, null::jsonb),
+  ('car',        'visibility', 'button', 5, null, null::jsonb),
+  ('lego_set',   'status',     'first',  1, null, null::jsonb),
+  ('lego_set',   'progress',   'first',  2, null, null::jsonb),
+  ('lego_set',   'date',       'first',  3, 'Started', null::jsonb),
+  ('lego_set',   'photos',     'button', 4, null, null::jsonb),
+  ('lego_set',   'note',       'button', 5, null, null::jsonb),
+  ('lego_set',   'visibility', 'button', 6, null, null::jsonb),
+  ('musical',    'venue',      'first',  1, null, null),
+  ('musical',    'stand',      'first',  2, 'Seat area',
+   '["Stalls","Dress circle","Royal circle","Grand circle","Upper circle","Balcony","Box","Orchestra","Mezzanine"]'),
+  ('musical',    'date',       'first',  3, null, null),
+  ('musical',    'companions', 'button', 4, null, null),
+  ('musical',    'photos',     'button', 5, null, null),
+  ('musical',    'rating',     'button', 6, null, null),
+  ('musical',    'note',       'button', 7, null, null),
+  ('musical',    'visibility', 'button', 8, null, null)
 )
-insert into public.entity_type_log_fields (entity_type_id, field_key, placement, position, label_override)
-select t.id, s.field_key, s.placement, s.position, s.label_override
+insert into public.entity_type_log_fields (entity_type_id, field_key, placement, position, label_override, options_override)
+select t.id, s.field_key, s.placement, s.position, s.label_override, s.options_override::jsonb
 from s join public.entity_types t on t.key = s.type_key
 on conflict (entity_type_id, field_key) do update
-  set placement = excluded.placement, position = excluded.position, label_override = excluded.label_override;
+  set placement = excluded.placement, position = excluded.position,
+      label_override = excluded.label_override, options_override = excluded.options_override;
 
-update public.entity_types set repeatable = true where key in ('race_track', 'car', 'mcdonalds');
+update public.entity_types set repeatable = true where key in ('race_track', 'stadium', 'festival', 'restaurant', 'mcdonalds', 'car', 'musical');
 update public.entity_types set status_labels = '{"logged":"Own","wishlisted":"Want"}' where key = 'lego_set';
-update public.entity_types set status_labels = '{"logged":"Visited","wishlisted":"Want to go"}' where key = 'country';
+update public.entity_types set status_labels = '{"logged":"Seen","wishlisted":"Want to see"}' where key = 'musical';
+update public.entity_types set status_labels = '{"logged":"Eaten here","wishlisted":"Want to go"}' where key = 'restaurant';
+update public.entity_types set status_labels = '{"logged":"Been","wishlisted":"Want to go"}' where key = 'festival';
