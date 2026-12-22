@@ -38,7 +38,7 @@ Read the `review` part of the built file before loading. It names what was left 
 The built files are committed, so what is loaded is what was reviewed. The "Load catalogues" workflow loads them into the live database:
 
 - on a pull request that changes the importer or a built file: a dry run, rolled back, with the report in its log;
-- when such a change lands on `main`, or when started by hand on `main` with "apply": the real load.
+- when a built file or a `.mts` file of the importer changes on `main`, or when started by hand on `main` with "apply": the real load.
 
 It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" address, because GitHub cannot reach the direct one. After loading, run `supabase/seed/list_themes.sql` if a list was added there.
 
@@ -52,12 +52,15 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 - Single World Heritage sites and numbered parts are linked too, never a site that has parts.
 - Musicals, films and books have no place, and climbs are never in a city. Jerusalem is left out, because two countries on the list claim it.
 
+`built/mcdonalds-cities.json` does the same for McDonald's, and holds the cities it needs. A capital that is loaded already is left as it is; the others are entities of type `city` on no list. `npm run import -- build mcdonalds-cities` looks up every city named in an address on Wikidata; run it after rebuilding `mcdonalds`. It takes about 40 minutes and goes on where it stopped (answers are kept in `overture/city-names/`, not committed; delete that folder for fresh ones). A restaurant whose address names no city within 22 km keeps only its country, and is counted in `review`.
+
 ## What a load does
 
 - Runs in one transaction, ending with the closure, the list places and one progress recompute per affected person.
 - Matches on `(source, natural_key)`: the Wikidata id, or the import key of a hand-picked entry or of a circuit that is not on Wikidata. A country or World Heritage site with the same id in `attributes.wikidata` is reused, not copied, and keeps its own name and geography. If several carry the id, the country wins, then the whole site, then its first part.
 - Never matches on names. Similar names close together are printed as `possibleDuplicates` for a person to check.
 - Never creates catalogues, entity types or themes. They must exist first, with the keys that the scripts name.
+- Links a thing in a territory, such as Hong Kong, to the territory as it would to a country. A territory alone does not get a thing loaded onto a list that leaves out unknown countries.
 - Leaves out anything whose country is not in the database, and prints it as `skipped`. Race tracks and the hand-picked lists keep such things without a country, printed as `withoutCountry`.
 - Reuses the World Heritage site for a wonder marked "Same place", and stops if that site is missing.
 - Keeps entities that have gone from the source on the list and prints them as `stale`. `--remove-stale` takes them off the list. The entities and their logs always stay.

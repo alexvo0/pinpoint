@@ -219,6 +219,11 @@ test("McDonald's: keeps restaurants once, drops cafés, closed ones and other pl
   assert.deepEqual(kept.map((b) => [b.id, b.city, b.street]), [["a", "Amsterdam", "Damrak 8"]]);
 });
 
+test("McDonald's: a house number goes after the street where that is the custom", () => {
+  const addresses = [{ freeform: "45-47 Kalverstraat", locality: "Amsterdam", country: "NL" }];
+  assert.equal(cleanBranches([branch("a", { addresses })])[0].street, "Kalverstraat 45-47");
+});
+
 test("McDonald's: two well-supported branches in one city centre both stay", () => {
   const nextStreet = { xmin: 4.9, xmax: 4.9, ymin: 52.3725, ymax: 52.3725 };
   const kept = cleanBranches([

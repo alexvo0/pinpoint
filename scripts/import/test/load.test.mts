@@ -115,6 +115,21 @@ test("something that is its own country gets no edge to itself", options, async 
   assert.equal(await count("public.containment_edges"), 0);
 });
 
+test("a place in a territory is linked to it, but a territory alone does not put anything on a list", options, async () => {
+  await db.query(`
+    insert into public.entity_types (key, name, primitive) values ('territory', 'Territory', 'place')
+      on conflict (key) do nothing;
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key)
+      select id, 'Hong Kong', 'hong-kong', 'iso3166', 'HK' from public.entity_types where key = 'territory'`);
+  const peak = park("Q1", "The Peak", { countries: ["HK"] });
+  assert.equal((await load(bundleOf(peak))).skipped.length, 1);
+  await load({ ...bundleOf(peak), keepWithoutCountry: true });
+  assert.equal(
+    await count("public.containment_edges ce join public.entities p on p.id = ce.parent_id where p.natural_key = 'HK'"),
+    1,
+  );
+});
+
 test("a merge into another source's entity is followed, and adds no location edges to it", options, async () => {
   await load(bundleOf(park("Q1", "Duplicate")));
   await db.query(`
@@ -282,4 +297,32 @@ test("validation catches a broken bundle", () => {
     bundleOf(park("Q1", "Fine"), park("Q1", "Twice"), park("Q2", "Q2"), park("Q3", "Nowhere", { countries: [] }), park("Q4", "Null Island", { lat: 0, lng: 0 })),
   );
   assert.equal(problems.length, 4);
+});
+
+test("cities on no list are added once, inside their country, and a log of a place there counts for both", options, async () => {
+  await db.query("insert into public.entity_types (key, name, primitive) values ('city', 'City', 'place')");
+  const bundle: Bundle = { ...bundleOf(park("", "Branch", { qid: null, importKey: "b1" })), source: "overture" };
+  const loadCity = () =>
+    loadBundles(db, [bundle], {
+      apply: true, removeStale: false,
+      cities: [{ qid: "Q9920", name: "Haarlem", lat: 52.38, lng: 4.63, country: "NL", aliases: ["Haerlem"] }],
+      cityLinks: { builtAt: "", review: [], links: [{ source: "overture", key: "b1", qid: null, name: "Branch", cities: ["Q9920"] }] },
+    });
+  await loadCity();
+  await loadCity();
+  const { rows } = await db.query<{ name: string }>(`
+    select a.canonical_name as name from public.containment_closure c
+    join public.entities a on a.id = c.ancestor_id join public.entities d on d.id = c.descendant_id
+    where d.natural_key = 'b1' and c.depth > 0 group by 1 order by 1`);
+  assert.deepEqual(rows.map((row) => row.name), ["Haarlem", "Netherlands"]);
+  assert.equal(await count("public.entities where natural_key = 'Q9920'"), 1);
+  assert.equal(await count("public.entity_aliases where alias = 'Haerlem'"), 1);
+  assert.equal(await count("public.list_members where list_id = 1"), 1);
+});
+
+test("an entry that was wrong in the source is taken off the list and stays an entity", options, async () => {
+  await load(bundleOf(park("Q1", "Real"), park("Q2", "Wrong")));
+  const report = await load({ ...bundleOf(park("Q1", "Real")), source: "wikidata", takenOff: ["Q2"] });
+  assert.equal(report.membersTotal, 1);
+  assert.equal(await count("public.entities where natural_key = 'Q2'"), 1);
 });
