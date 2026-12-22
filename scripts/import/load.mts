@@ -172,6 +172,15 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
      where i.is_ours
      on conflict do nothing`,
   );
+  // A country that the source no longer gives, on any of the rows that ended up on this entity.
+  await db.query(`
+    delete from public.containment_edges ce
+    using country_ids c
+    where ce.parent_id = c.id and ce.kind = 'geographic'
+      and ce.child_id in (select i.entity_id from incoming i where i.is_ours)
+      and not exists (
+        select 1 from incoming i
+        where i.entity_id = ce.child_id and i.track_qid is null and c.iso2 = any(i.countries))`);
   // Entities from another source keep the geography that source gave them. A serial World
   // Heritage property must have no location edges at all.
   await db.query(`
