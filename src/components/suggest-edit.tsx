@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowsMerge, CaretLeft, Check, MapPin, Minus, NotePencil, PencilSimple, Plus, Question, X } from "@phosphor-icons/react";
+import { ArrowsMerge, CaretLeft, Check, MapPin, Minus, NotePencil, PencilSimple, Plus, Question, SquaresFour, X } from "@phosphor-icons/react";
 import { suggestEdit } from "@/app/suggest-actions";
 
 type Choice = { kind: string; label: string; Icon: typeof Plus; ask: string; more: string };
@@ -17,6 +17,7 @@ const THING: Choice[] = [
 const LIST: Choice[] = [
   { kind: "missing", label: "Something is missing", Icon: Plus, ask: "What is missing?", more: "Why does it belong? A link helps" },
   { kind: "not_here", label: "Something does not belong", Icon: Minus, ask: "Which one?", more: "Why not?" },
+  { kind: "category", label: "The category", Icon: SquaresFour, ask: "Which category fits better?", more: "Why?" },
   { kind: "text", label: "The name or text", Icon: PencilSimple, ask: "What should it say?", more: "Anything else?" },
   { kind: "other", label: "Something else", Icon: Question, ask: "What should change?", more: "Anything else?" },
 ];
