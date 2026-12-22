@@ -298,6 +298,8 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
     key === "climb" ? [a.height_m != null ? `${n(a.height_m)} m` : null, t(a.area), t(a.known_for)]
     : key === "stadium" ? [Array.isArray(a.clubs) && a.clubs.length ? (a.clubs as string[]).slice(0, 3).join(", ") : null,
         a.capacity != null ? `${n(a.capacity)} seats` : null]
+    : key === "book" ? [t(a.author), a.year != null ? `Prize ${a.year}` : null]
+    : key === "film" ? [t(a.released) ? `Released ${t(a.released)}` : null]
     : key === "restaurant" ? [t(a.city), a.michelin_three_stars_since != null ? `Three stars since ${a.michelin_three_stars_since}` : null]
     : [];
   return out.filter((x): x is string => !!x);
