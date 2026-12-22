@@ -2,7 +2,8 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import type { CategoryFields, Fields, Item, Match, Op, Ref, Result } from "@/lib/admin-types";
+import type { CategoryFields, Item, Match, Op, Ref, Result } from "@/lib/admin-types";
+import type { Fields } from "@/lib/facts";
 
 // Each database function checks that the caller is an admin, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
