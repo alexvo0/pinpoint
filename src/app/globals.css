@@ -20,6 +20,7 @@
   --film-tint: #F9DCE1; --film-mid: #DE7F92; --film-deep: #A93550;
   --book-tint: #E9E2D6; --book-mid: #B79B70; --book-deep: #6F5630;
   --art-tint: #DDE3EC; --art-mid: #8796AF; --art-deep: #47587A;
+  --mk-white: #fff; --mk-edge: #A9ACB8; --mk-tick: #6B6E79; --mk-grey: #81848F; --mk-gold: #EDB52E; --mk-gold-ink: #3D2A00; --mk-violet: #5B45F5;
   --any-tint: #E8E9EE; --any-mid: #A3A7B5; --any-deep: #535766;
   color-scheme: light dark;
 }

@@ -2,13 +2,15 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { listMap, pointsMap, type MapData } from "@/lib/geo";
+import { APP_NAME } from "@/lib/site";
+import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
 const s = (v: unknown) => (v == null ? "" : String(v));
 
 export type ListSummary = {
   id: string; name: string; slug: string; categoryKey: string | null;
-  done: number; total: number; followed: boolean;
+  done: number; total: number; followed: boolean; mark: Mark | null;
 };
 export type ListRow = {
   entityId: string; name: string; slug: string; rank: number | null; ordinal: number | null;
@@ -16,8 +18,8 @@ export type ListRow = {
   rating: number | null; year: number | null; country: string | null;
 };
 
-type ListRec = { id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
-const LIST_COLS = "id,name,slug,catalogues(entity_types(key))";
+type ListRec = MakerFacts & { id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
+const LIST_COLS = `id,name,slug,${MARK_COLS},catalogues(entity_types(key))` as const;
 
 /**
  * The signed-in person, once per request. getClaims checks the session token locally
@@ -44,7 +46,7 @@ function summarise(recs: ListRec[], prog: Map<string, { done: number; total: num
     id: s(l.id), name: l.name, slug: l.slug,
     categoryKey: l.catalogues?.entity_types?.key ?? null,
     done: prog.get(s(l.id))?.done ?? 0, total: prog.get(s(l.id))?.total ?? 0,
-    followed: followed.has(s(l.id)),
+    followed: followed.has(s(l.id)), mark: markOf(l),
   }));
 }
 
@@ -104,21 +106,27 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [{ data: rec }, user] = await Promise.all([
     supabase.from("lists")
-      .select("id,name,slug,description,default_order,catalogues(attribution,licence,source_url,entity_types(key))")
+      .select(`id,name,slug,description,default_order,${MARK_COLS},based_on_note,based_on_url,`
+        + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
+        + "catalogues(attribution,licence,source_url,entity_types(key))")
       .eq("slug", slug).maybeSingle(),
     getUser(),
   ]);
   if (!rec) return null;
-  const l = rec as unknown as {
+  type Org = { name: string; website: string | null };
+  const l = rec as unknown as MakerFacts & {
     id: number; name: string; slug: string; description: string | null; default_order: string | null;
+    based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null;
     catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
   };
 
-  const [{ data: partRows }, followedRes, settingsRes] = await Promise.all([
+  const [{ data: partRows }, followedRes, settingsRes, ownerRes] = await Promise.all([
     supabase.rpc("list_parts", { p_list_id: l.id }),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("user_list_settings").select("part_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
+    l.owner_id ? supabase.from("profiles").select("username,display_name").eq("id", l.owner_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const owner = ownerRes.data as { username: string | null; display_name: string | null } | null;
   const parts = ((partRows ?? []) as { entity_id: number; name: string; members: number }[])
     .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
   // Signed in: the part you chose is kept. Signed out: it lives in the address only.
@@ -182,9 +190,19 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
     rows: list, done, total, matched, cut, long, map, more,
     sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null,
-    credit: l.catalogues?.attribution
-      ? { text: l.catalogues.attribution, licence: l.catalogues.licence, url: l.catalogues.source_url }
-      : null,
+    mark: markOf(l),
+    about: {
+      by: l.owner_id
+        ? { kind: "person" as const, name: owner?.display_name || owner?.username || "Someone on Pinpoint", url: owner?.username ? `/u/${owner.username}` : null }
+        : l.maker ? { kind: "organisation" as const, name: l.maker.name, url: webUrl(l.maker.website) }
+        : { kind: "pinpoint" as const, name: APP_NAME, url: null },
+      source: l.based_on || l.based_on_note
+        ? { org: l.based_on?.name ?? null, note: l.based_on_note, url: webUrl(l.based_on_url) ?? webUrl(l.based_on?.website) }
+        : null,
+      data: l.catalogues?.attribution
+        ? { text: l.catalogues.attribution, licence: l.catalogues.licence, url: webUrl(l.catalogues.source_url) }
+        : null,
+    },
   };
 }
 

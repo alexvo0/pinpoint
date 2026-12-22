@@ -5,6 +5,7 @@ import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
 import { Tick } from "@/components/tick";
+import { ListAbout } from "@/components/list-about";
 import { ListMap } from "@/components/list-map";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
@@ -42,11 +43,13 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       <div className="flex items-start gap-3">
-        <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} />
+        <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[32px]"}`}>{list.name}</h1>
+          {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}</p>}
         </div>
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
+        <ListAbout mark={list.mark} about={list.about} />
       </div>
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
@@ -86,14 +89,6 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         {list.cut && <ShowAll count={list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}
       </div>
-
-      {list.credit && (
-        <p className="mt-6 text-xs text-mut">
-          {list.credit.text.replace(/\.$/, "")}
-          {list.credit.licence && <>, {list.credit.licence}</>}
-          {list.credit.url && <>. <a href={list.credit.url} className="underline" rel="noopener noreferrer" target="_blank">Source</a></>}
-        </p>
-      )}
     </div>
     </div>
   );
