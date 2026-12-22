@@ -9,7 +9,7 @@ Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` b
 - Roll-ups always use `COUNT(DISTINCT entity_id)`, so a place reached by two paths counts once.
 - Deduplicate on `(source, natural_key)`, never on names. Strip UNESCO `bis`/`ter` suffixes from reference numbers before matching.
 - UNESCO serial properties: parent has no location edges; components link with `component` edges. Components never sit in the main World Heritage list: `select * from check_whs_parent_only()` must return zero rows.
-- After any catalogue sync, run `rebuild_containment_closure()` then `refresh_list_member_places()`, then recompute progress once per affected user (batch, not per row).
+- After any catalogue sync, run `rebuild_containment_closure()` then `refresh_list_member_places()` (which also fills `list_place_counts`, the per-list place counts behind the part chips), then recompute progress once per affected user (batch, not per row). Part filters read `list_member_places`, never the closure, so a chip's count and its page agree.
 - Logs resolve through live merges (`entity_merges` where `unmerged_at is null`).
 - Theme > category > list > entity. A category is a row in `entity_types` (in the app always say "category", never "topic", "kind" or "type"); a type with `shown_under_id` set is not a category of its own but shows under that one (McDonald's under Restaurants). Themes are for browsing only and never touch counts or progress. A category's themes are in `entity_type_themes` (seed: `supabase/seed/entity_type_themes.sql`); `list_themes` holds exceptions for single lists. Read a list's themes from the view `list_browse_themes`.
 - bigint ids go to the client as strings.
