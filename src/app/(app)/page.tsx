@@ -7,7 +7,7 @@ import { ListView } from "@/components/list-view";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="hue-top min-h-full">
+    <main className="hue-top min-h-dvh">
       <div className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
         <Suspense fallback={<HomeSkeleton />}>
           <HomeContent searchParams={searchParams} />

@@ -256,10 +256,17 @@ export type ExploreList = ListSummary & { followers: number };
 /** Explore: lists you don't follow yet, optionally inside one theme, ordered by tab. */
 export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const supabase = await createClient();
-  const user = await getUser();
-
-  const { data: themeRows, error: themeErr } = await supabase.from("themes").select("id,key,name,position").order("position");
-  const themes = themeErr ? [] : ((themeRows ?? []) as { id: number; key: string; name: string }[]);
+  const [user, { data: themeRows, error: themeErr }, { data: browse }, { data: official }] = await Promise.all([
+    getUser(),
+    supabase.from("themes").select("id,key,name,position").order("position"),
+    supabase.from("list_browse_themes").select("theme_id,list_id"),
+    supabase.from("lists").select("id").eq("is_official", true).is("derived_from_entity_id", null).limit(1000),
+  ]);
+  // Only themes that hold at least one list.
+  const officialIds = new Set(((official ?? []) as { id: number }[]).map((r) => s(r.id)));
+  const withLists = new Set(((browse ?? []) as { theme_id: number; list_id: number }[])
+    .filter((r) => officialIds.has(s(r.list_id))).map((r) => r.theme_id));
+  const themes = themeErr ? [] : ((themeRows ?? []) as { id: number; key: string; name: string }[]).filter((t) => withLists.has(t.id));
   const theme = themes.find((t) => t.key === themeKey) ?? null;
 
   if (tab === "friends") return { themes, theme, lists: [] as ExploreList[] }; // friendships come later

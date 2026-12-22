@@ -1,7 +1,16 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
 import { getList, listOpts } from "@/lib/data";
 import { ListView } from "@/components/list-view";
+
+export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase.from("lists").select("name").eq("slug", slug).maybeSingle();
+  return { title: (data?.name as string | undefined) ?? "List" };
+}
 
 export default function ListPage({ params, searchParams }: PageProps<"/l/[slug]">) {
   return (

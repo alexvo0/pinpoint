@@ -95,26 +95,49 @@ export async function saveLog(input: LogInput) {
   };
 
   // Things you do once get one log, updated in place; repeatable categories get a new log per visit.
+  // An update only changes what this form filled in, so saving never wipes an older date, stars or note.
   const { data: ent } = await supabase.from("entities").select("entity_types(repeatable)").eq("id", row.entity_id).maybeSingle();
   const repeatable = !!(ent as unknown as { entity_types: { repeatable: boolean } | null } | null)?.entity_types?.repeatable;
-  const { data: existing } = await supabase.from("logs").select("id,occurred_on").eq("user_id", user.id).eq("entity_id", row.entity_id);
-  const bareTick = (existing ?? []).find((l) => !l.occurred_on);
-  const reuse = !repeatable ? existing?.[0] : row.status === "logged" ? bareTick : undefined;
+  type Old = { id: number; status: string; occurred_on: string | null; rating: number | null; note: string | null; fields: Record<string, unknown> | null };
+  const { data: existingRows } = await supabase.from("logs").select("id,status,occurred_on,rating,note,fields")
+    .eq("user_id", user.id).eq("entity_id", row.entity_id).order("created_at");
+  const existing = (existingRows ?? []) as Old[];
+  const logged = existing.filter((l) => l.status === "logged");
+  const wish = existing.find((l) => l.status === "wishlisted");
+  const bare = (l: Old) => l.status === "logged" && !l.occurred_on && l.rating == null && !l.note && Object.keys(l.fields ?? {}).length === 0;
+
+  // A wish never turns a visit back into a wish.
+  if (row.status === "wishlisted" && logged.length) return { ok: false, error: "You have logged this already." };
+  const reuse: Old | undefined = row.status === "wishlisted" ? wish
+    : !repeatable ? (logged[0] ?? wish)
+    : (existing.find(bare) ?? wish);
 
   let logId: number | null = null;
   if (reuse) {
-    const { error } = await supabase.from("logs").update({ ...row, updated_at: new Date().toISOString() }).eq("id", reuse.id);
+    const patch: Record<string, unknown> = {
+      status: row.status, visibility: row.visibility, updated_at: new Date().toISOString(),
+      fields: { ...(reuse.fields ?? {}), ...fields },
+    };
+    if (occurred_on) { patch.occurred_on = occurred_on; patch.occurred_precision = occurred_precision; }
+    if (rating != null) patch.rating = rating;
+    if (row.note) patch.note = row.note;
+    if (row.mode !== "default") patch.mode = row.mode;
+    const { error } = await supabase.from("logs").update(patch).eq("id", reuse.id);
     if (error) return { ok: false, error: "Could not save." };
-    logId = reuse.id as number;
+    logId = reuse.id;
   } else {
     const { data, error } = await supabase.from("logs").insert(row).select("id").single();
     if (error) return { ok: false, error: "Could not save." };
     logId = data.id as number;
   }
+  // A wish that became a visit is done with.
+  if (row.status === "logged" && wish && wish.id !== logId) await supabase.from("logs").delete().eq("id", wish.id);
 
   const names = (input.companions ?? []).map((n) => n.trim()).filter(Boolean).slice(0, 20);
-  await supabase.from("log_companions").delete().eq("log_id", logId);
-  if (names.length) await supabase.from("log_companions").insert(names.map((n) => ({ log_id: logId, companion_name: n.slice(0, 80) })));
+  if (names.length) {
+    await supabase.from("log_companions").delete().eq("log_id", logId);
+    await supabase.from("log_companions").insert(names.map((n) => ({ log_id: logId, companion_name: n.slice(0, 80) })));
+  }
 
   await supabase.rpc("recompute_my_progress");
   revalidatePath("/", "layout");

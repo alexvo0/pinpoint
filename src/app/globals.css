@@ -59,8 +59,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .glass {
   background: linear-gradient(180deg, var(--g1), var(--g2));
   border: 1px solid var(--ge);
-  backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
   box-shadow: 0 8px 28px rgba(20, 16, 60, .12);
 }
 .btn {

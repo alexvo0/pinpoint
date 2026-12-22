@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { APP_NAME, TAGLINE } from "@/lib/site";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: `Sign in · ${APP_NAME}` };
+export const metadata: Metadata = { title: "Sign in" };
 
 /**
  * Sign-in groundwork. Layout follows wireframe 11 (low fidelity); the visual
@@ -22,7 +22,7 @@ export default function LoginPage() {
         <LoginForm />
       </Suspense>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Your logs are public by default. You can make any log, or your progress on a list,
+        Your friends see what you log. You can make any log, or your progress on a list,
         private at any time.
       </p>
     </main>
