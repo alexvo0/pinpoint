@@ -31,18 +31,28 @@ export type LoadReport = {
   usersRecomputed: number;
 };
 
-/**
- * Loads one catalogue in a single transaction. Everything runs set-based over a temp table,
- * so a list of several thousand entities takes a handful of round trips.
- */
+/** Loads one catalogue, see `loadBundles`. */
 export async function loadBundle(db: Client, bundle: Bundle, options: LoadOptions): Promise<LoadReport> {
+  return (await loadBundles(db, [bundle], options))[0];
+}
+
+/**
+ * Loads catalogues in the given order in a single transaction: all of them, or none if one fails.
+ * Everything runs set-based over a temp table, so a list of several thousand entities takes a
+ * handful of round trips.
+ */
+export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOptions): Promise<LoadReport[]> {
   await db.query("begin");
   try {
     // Two loads at once would both rebuild the closure.
     await db.query("select pg_advisory_xact_lock(hashtext('catalogue-import'))");
-    const report = await loadInTransaction(db, bundle, options);
+    const reports: LoadReport[] = [];
+    for (const bundle of bundles) {
+      await db.query("drop table if exists pg_temp.incoming, pg_temp.country_ids");
+      reports.push(await loadInTransaction(db, bundle, options));
+    }
     await db.query(options.apply ? "commit" : "rollback");
-    return report;
+    return reports;
   } catch (error) {
     await db.query("rollback");
     throw error;
@@ -111,21 +121,17 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   // 2. The same thing loaded as a country or a World Heritage site, which keeps its Wikidata id in
   //    its attributes. Other sources are not matched: a cycling climb, for one, may carry the id of
   //    the mountain it is on, and hiking the mountain must not count as cycling the climb.
-  const ambiguous = await names(
-    `select i.name || ' [' || i.qid || ']' as label
-     from incoming i join public.entities e on e.attributes->>'wikidata' = i.qid
-     where i.entity_id is null and e.source = any($1) and e.status <> 'merged'
-     group by i.qid, i.name having count(*) > 1`,
-    [MATCHED_SOURCES],
-  );
-  if (ambiguous.length > 0) {
-    throw new Error(`Several entities share one Wikidata id, merge them first: ${ambiguous.join("; ")}`);
-  }
+  //    Several can carry one id: Vatican City is a country and a World Heritage site, and a park can
+  //    be split into numbered parts of a site. The country wins, then the whole site, then its first part.
   const reusedByQid = await names(
     `update incoming i set entity_id = e.id
-     from public.entities e
-     where i.entity_id is null and e.attributes->>'wikidata' = i.qid
-       and e.source = any($1) and e.status <> 'merged'
+     from (
+       select distinct on (attributes->>'wikidata') id, source, natural_key, attributes->>'wikidata' as qid
+       from public.entities
+       where attributes->>'wikidata' in (select qid from incoming) and source = any($1) and status <> 'merged'
+       order by attributes->>'wikidata', source = 'iso3166' desc, natural_key like '%-%', natural_key
+     ) e
+     where i.entity_id is null and e.qid = i.qid
      returning i.name || ' [' || i.qid || '] is already ' || e.source || ' ' || coalesce(e.natural_key, '?') as label`,
     [MATCHED_SOURCES],
   );

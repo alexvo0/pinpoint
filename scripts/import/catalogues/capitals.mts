@@ -21,6 +21,9 @@ export async function buildCapitals(): Promise<Bundle> {
   return capitalsBundle(countries, capitals);
 }
 
+/** Capitals that are, as a whole, a World Heritage site that carries no Wikidata id in the database. */
+const SAME_AS_HERITAGE: Record<string, string> = { Q23800: "131" }; // Valletta
+
 export function capitalsBundle(countries: Map<string, wd.Item>, capitals: Map<string, wd.Item>): Bundle {
   const byQid = new Map<string, EntityInput>();
   const review: string[] = [];
@@ -55,6 +58,7 @@ export function capitalsBundle(countries: Map<string, wd.Item>, capitals: Map<st
         aliases: capital.aliases,
         attributes: {},
         countries: [iso2],
+        ...(SAME_AS_HERITAGE[id] ? { whsRef: SAME_AS_HERITAGE[id] } : {}),
       });
     }
   }

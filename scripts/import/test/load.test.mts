@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
-import { loadBundle } from "../load.mts";
+import { loadBundle, loadBundles } from "../load.mts";
 import type { Bundle, EntityInput } from "../types.mts";
 import { validateBundle } from "../validate.mts";
 
@@ -34,7 +34,9 @@ before(async () => {
   await db.query(await readFile(path.join(import.meta.dirname, "setup.sql"), "utf8"));
   const migrations = path.join(root, "supabase/migrations");
   for (const file of (await readdir(migrations)).sort()) {
-    await db.query(await readFile(path.join(migrations, file), "utf8"));
+    // The one-off data move used Supabase's http extension, which plain Postgres does not have.
+    const sql = (await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, "");
+    await db.query(sql);
   }
 });
 
@@ -47,12 +49,11 @@ after(async () => {
 beforeEach(async () => {
   if (!serverUrl) return;
   await db.query(`
-    truncate public.topics, public.entity_types, public.catalogues, public.entities, public.lists, auth.users restart identity cascade;
-    insert into public.topics (name, emoji, color) values ('Nature', 'x', 'x');
+    truncate public.entity_types, public.catalogues, public.entities, public.lists, auth.users restart identity cascade;
     insert into public.entity_types (key, name, primitive) values
       ('country', 'Country', 'place'), ('whs', 'World Heritage site', 'place'), ('national_park', 'National park', 'place');
-    insert into public.catalogues (key, name, entity_type_id, theme_id, size_class)
-      select k, k, 1, 1, 'finite' from unnest(array['national_parks', 'unesco']) k;
+    insert into public.catalogues (key, name, entity_type_id, size_class)
+      select k, k, 1, 'finite' from unnest(array['national_parks', 'unesco']) k;
     insert into public.lists (catalogue_id, name, slug, kind, is_official)
       select id, name, key, 'manual', true from public.catalogues;
     insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, attributes) values
@@ -201,6 +202,28 @@ test("a log of an event on a race track also counts for the track and its countr
     join public.entities a on a.id = cc.ancestor_id join public.entities d on d.id = cc.descendant_id
     where d.natural_key = 'race/24-hours' and cc.depth > 0 order by cc.depth`);
   assert.deepEqual(rows.map((r) => r.key), ["Q1", "NL"]);
+});
+
+test("when several things share a Wikidata id, the country wins, then the whole site, then its first part", options, async () => {
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, attributes) values
+    (2, 'City state site', 'city-state-site', 'unesco', '286', '{"wikidata":"Q55"}'),
+    (2, 'Part 2', 'part-2', 'unesco', '50-002', '{"wikidata":"Q60"}'),
+    (2, 'Part 1', 'part-1', 'unesco', '50-001', '{"wikidata":"Q60"}'),
+    (2, 'Site part', 'site-part', 'unesco', '28-001', '{"wikidata":"Q100"}')`);
+  const report = await load(bundleOf(park("Q55", "City state"), park("Q60", "Split park"), park("Q100", "Whole site")));
+  assert.equal(report.inserted, 0);
+  const { rows } = await db.query("select e.natural_key as key from public.list_members lm join public.entities e on e.id = lm.entity_id where lm.list_id = 1 order by 1");
+  assert.deepEqual(rows.map((r) => r.key).sort(), ["28", "50-001", "NL"]);
+});
+
+test("several lists load in order, and one failure undoes them all", options, async () => {
+  const tracks = bundleOf(park("Q1", "Track"));
+  const event = park("Q5", "24 Hours", { importKey: "race/24-hours", trackQid: "Q1" });
+  const events = { ...bundleOf(event), catalogueKey: "unesco" };
+  await assert.rejects(loadBundles(db, [tracks, { ...events, catalogueKey: "nope" }], { apply: true, removeStale: false }), /official list/);
+  assert.equal(await count("public.entities where natural_key = 'Q1'"), 0);
+  const reports = await loadBundles(db, [tracks, events], { apply: true, removeStale: false });
+  assert.deepEqual(reports.map((r) => r.inserted), [1, 1]);
 });
 
 test("a missing catalogue stops the load", options, async () => {

@@ -1,0 +1,1016 @@
+{
+ "catalogueKey": "london_museums",
+ "entityTypeKey": "museum",
+ "builtAt": "2026-12-22T14:18:06.256Z",
+ "entities": [
+  {
+   "qid": "Q6373",
+   "importKey": "museum/london/british-museum",
+   "name": "British Museum",
+   "lat": 51.51944,
+   "lng": -0.12694,
+   "aliases": [],
+   "attributes": {
+    "area": "Bloomsbury",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q180788",
+   "importKey": "museum/london/national-gallery",
+   "name": "National Gallery",
+   "lat": 51.50889,
+   "lng": -0.12833,
+   "aliases": [],
+   "attributes": {
+    "area": "Trafalgar Square",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q238587",
+   "importKey": "museum/london/national-portrait-gallery",
+   "name": "National Portrait Gallery",
+   "lat": 51.50944,
+   "lng": -0.12806,
+   "aliases": [],
+   "attributes": {
+    "area": "Trafalgar Square",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q195436",
+   "importKey": "museum/london/tate-britain",
+   "name": "Tate Britain",
+   "lat": 51.49111,
+   "lng": -0.1275,
+   "aliases": [],
+   "attributes": {
+    "area": "Millbank",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q193375",
+   "importKey": "museum/london/tate-modern",
+   "name": "Tate Modern",
+   "lat": 51.50778,
+   "lng": -0.09944,
+   "aliases": [],
+   "attributes": {
+    "area": "Bankside",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q213322",
+   "importKey": "museum/london/v-a-south-kensington",
+   "name": "V&A South Kensington",
+   "lat": 51.49685,
+   "lng": -0.17162,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Design"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q309388",
+   "importKey": "museum/london/natural-history-museum",
+   "name": "Natural History Museum",
+   "lat": 51.49611,
+   "lng": -0.17611,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q674773",
+   "importKey": "museum/london/science-museum",
+   "name": "Science Museum",
+   "lat": 51.4975,
+   "lng": -0.17472,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q270920",
+   "importKey": "museum/london/royal-academy-of-arts",
+   "name": "Royal Academy of Arts",
+   "lat": 51.50917,
+   "lng": -0.13944,
+   "aliases": [],
+   "attributes": {
+    "area": "Piccadilly",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1327919",
+   "importKey": "museum/london/wallace-collection",
+   "name": "Wallace Collection",
+   "lat": 51.51745,
+   "lng": -0.15302,
+   "aliases": [],
+   "attributes": {
+    "area": "Marylebone",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q12110695",
+   "importKey": "museum/london/courtauld-gallery",
+   "name": "Courtauld Gallery",
+   "lat": 51.51157,
+   "lng": -0.11771,
+   "aliases": [],
+   "attributes": {
+    "area": "Strand",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2060860",
+   "importKey": "museum/london/sir-john-soane-s-museum",
+   "name": "Sir John Soane's Museum",
+   "lat": 51.5171,
+   "lng": -0.11691,
+   "aliases": [],
+   "attributes": {
+    "area": "Holborn",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q749808",
+   "importKey": "museum/london/imperial-war-museum-london",
+   "name": "Imperial War Museum London",
+   "lat": 51.49583,
+   "lng": -0.10861,
+   "aliases": [],
+   "attributes": {
+    "area": "Lambeth",
+    "museum_type": "Military"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1024854",
+   "importKey": "museum/london/churchill-war-rooms",
+   "name": "Churchill War Rooms",
+   "lat": 51.50222,
+   "lng": -0.1293,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "museum_type": "Military"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q757178",
+   "importKey": "museum/london/hms-belfast",
+   "name": "HMS Belfast",
+   "lat": 51.50667,
+   "lng": -0.08139,
+   "aliases": [],
+   "attributes": {
+    "area": "Southwark",
+    "museum_type": "Military"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1199924",
+   "importKey": "museum/london/national-maritime-museum",
+   "name": "National Maritime Museum",
+   "lat": 51.4811,
+   "lng": -0.00556,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Maritime",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q192988",
+   "importKey": "museum/london/royal-observatory-greenwich",
+   "name": "Royal Observatory Greenwich",
+   "lat": 51.47783,
+   "lng": -0.00139,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Science",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q171255",
+   "importKey": "museum/london/cutty-sark",
+   "name": "Cutty Sark",
+   "lat": 51.48278,
+   "lng": -0.00972,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Maritime",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q564981",
+   "importKey": "museum/london/queen-s-house",
+   "name": "Queen's House",
+   "lat": 51.4812,
+   "lng": -0.00378,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Art",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q917820",
+   "importKey": "museum/london/london-museum-smithfield",
+   "name": "London Museum (Smithfield)",
+   "lat": 51.5179,
+   "lng": -0.1048,
+   "aliases": [],
+   "attributes": {
+    "area": "Smithfield",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2904846",
+   "importKey": "museum/london/london-museum-docklands",
+   "name": "London Museum Docklands",
+   "lat": 51.5075,
+   "lng": -0.02361,
+   "aliases": [],
+   "attributes": {
+    "area": "Canary Wharf",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2918086",
+   "importKey": "museum/london/museum-of-the-home",
+   "name": "Museum of the Home",
+   "lat": 51.53174,
+   "lng": -0.07622,
+   "aliases": [],
+   "attributes": {
+    "area": "Hoxton",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q644281",
+   "importKey": "museum/london/young-v-a",
+   "name": "Young V&A",
+   "lat": 51.52906,
+   "lng": -0.05489,
+   "aliases": [],
+   "attributes": {
+    "area": "Bethnal Green",
+    "museum_type": "Design"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "museum/london/v-a-east-museum",
+   "name": "V&A East Museum",
+   "lat": 51.5396,
+   "lng": -0.0107,
+   "aliases": [],
+   "attributes": {
+    "area": "Stratford",
+    "museum_type": "Design",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "museum/london/v-a-east-storehouse",
+   "name": "V&A East Storehouse",
+   "lat": 51.546,
+   "lng": -0.0219,
+   "aliases": [],
+   "attributes": {
+    "area": "Stratford",
+    "museum_type": "Design",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q571249",
+   "importKey": "museum/london/design-museum",
+   "name": "Design Museum",
+   "lat": 51.4999,
+   "lng": -0.20024,
+   "aliases": [],
+   "attributes": {
+    "area": "Kensington",
+    "museum_type": "Design"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1311497",
+   "importKey": "museum/london/saatchi-gallery",
+   "name": "Saatchi Gallery",
+   "lat": 51.4906,
+   "lng": -0.1589,
+   "aliases": [],
+   "attributes": {
+    "area": "Chelsea",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q591086",
+   "importKey": "museum/london/serpentine-galleries",
+   "name": "Serpentine Galleries",
+   "lat": 51.5047,
+   "lng": -0.17505,
+   "aliases": [],
+   "attributes": {
+    "area": "Hyde Park",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1814654",
+   "importKey": "museum/london/whitechapel-gallery",
+   "name": "Whitechapel Gallery",
+   "lat": 51.516,
+   "lng": -0.07049,
+   "aliases": [],
+   "attributes": {
+    "area": "Whitechapel",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q779736",
+   "importKey": "museum/london/hayward-gallery",
+   "name": "Hayward Gallery",
+   "lat": 51.5061,
+   "lng": -0.11556,
+   "aliases": [],
+   "attributes": {
+    "area": "South Bank",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q3522227",
+   "importKey": "museum/london/the-photographers-gallery",
+   "name": "The Photographers' Gallery",
+   "lat": 51.5148,
+   "lng": -0.1389,
+   "aliases": [],
+   "attributes": {
+    "area": "Soho",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1241163",
+   "importKey": "museum/london/dulwich-picture-gallery",
+   "name": "Dulwich Picture Gallery",
+   "lat": 51.44611,
+   "lng": -0.08639,
+   "aliases": [],
+   "attributes": {
+    "area": "Dulwich",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1628487",
+   "importKey": "museum/london/horniman-museum",
+   "name": "Horniman Museum",
+   "lat": 51.44056,
+   "lng": -0.06083,
+   "aliases": [],
+   "attributes": {
+    "area": "Forest Hill",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q8015837",
+   "importKey": "museum/london/william-morris-gallery",
+   "name": "William Morris Gallery",
+   "lat": 51.5913,
+   "lng": -0.02035,
+   "aliases": [],
+   "attributes": {
+    "area": "Walthamstow",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q6519762",
+   "importKey": "museum/london/leighton-house",
+   "name": "Leighton House",
+   "lat": 51.4986,
+   "lng": -0.20309,
+   "aliases": [],
+   "attributes": {
+    "area": "Kensington",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2723633",
+   "importKey": "museum/london/charles-dickens-museum",
+   "name": "Charles Dickens Museum",
+   "lat": 51.52363,
+   "lng": -0.11626,
+   "aliases": [],
+   "attributes": {
+    "area": "Bloomsbury",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1990172",
+   "importKey": "museum/london/sherlock-holmes-museum",
+   "name": "Sherlock Holmes Museum",
+   "lat": 51.52369,
+   "lng": -0.161,
+   "aliases": [],
+   "attributes": {
+    "area": "Marylebone",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1455777",
+   "importKey": "museum/london/freud-museum",
+   "name": "Freud Museum",
+   "lat": 51.5483,
+   "lng": -0.17778,
+   "aliases": [],
+   "attributes": {
+    "area": "Hampstead",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q6382345",
+   "importKey": "museum/london/keats-house",
+   "name": "Keats House",
+   "lat": 51.5555,
+   "lng": -0.16795,
+   "aliases": [],
+   "attributes": {
+    "area": "Hampstead",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5304210",
+   "importKey": "museum/london/dr-johnson-s-house",
+   "name": "Dr Johnson's House",
+   "lat": 51.515,
+   "lng": -0.10806,
+   "aliases": [],
+   "attributes": {
+    "area": "City",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2920095",
+   "importKey": "museum/london/handel-hendrix-house",
+   "name": "Handel Hendrix House",
+   "lat": 51.513,
+   "lng": -0.1459,
+   "aliases": [],
+   "attributes": {
+    "area": "Mayfair",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q764804",
+   "importKey": "museum/london/kenwood-house",
+   "name": "Kenwood House",
+   "lat": 51.57139,
+   "lng": -0.1675,
+   "aliases": [],
+   "attributes": {
+    "area": "Hampstead",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q622206",
+   "importKey": "museum/london/apsley-house",
+   "name": "Apsley House",
+   "lat": 51.50347,
+   "lng": -0.15167,
+   "aliases": [],
+   "attributes": {
+    "area": "Hyde Park Corner",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q62378",
+   "importKey": "museum/london/tower-of-london",
+   "whsRef": "488",
+   "name": "Tower of London",
+   "lat": 51.5082,
+   "lng": -0.0762,
+   "aliases": [],
+   "attributes": {
+    "area": "Tower Hill",
+    "museum_type": "History",
+    "whs_refs": [
+     "488"
+    ]
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q207385",
+   "importKey": "museum/london/kensington-palace",
+   "name": "Kensington Palace",
+   "lat": 51.50528,
+   "lng": -0.18833,
+   "aliases": [],
+   "attributes": {
+    "area": "Kensington",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1541098",
+   "importKey": "museum/london/london-transport-museum",
+   "name": "London Transport Museum",
+   "lat": 51.51194,
+   "lng": -0.12167,
+   "aliases": [],
+   "attributes": {
+    "area": "Covent Garden",
+    "museum_type": "Transport"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1890450",
+   "importKey": "museum/london/raf-museum-london",
+   "name": "RAF Museum London",
+   "lat": 51.59889,
+   "lng": -0.23861,
+   "aliases": [],
+   "attributes": {
+    "area": "Hendon",
+    "museum_type": "Military"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q731616",
+   "importKey": "museum/london/national-army-museum",
+   "name": "National Army Museum",
+   "lat": 51.4861,
+   "lng": -0.16,
+   "aliases": [],
+   "attributes": {
+    "area": "Chelsea",
+    "museum_type": "Military"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5474645",
+   "importKey": "museum/london/foundling-museum",
+   "name": "Foundling Museum",
+   "lat": 51.52527,
+   "lng": -0.12169,
+   "aliases": [],
+   "attributes": {
+    "area": "Bloomsbury",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q7981191",
+   "importKey": "museum/london/wellcome-collection",
+   "name": "Wellcome Collection",
+   "lat": 51.52594,
+   "lng": -0.13389,
+   "aliases": [],
+   "attributes": {
+    "area": "Euston",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q43883176",
+   "importKey": "museum/london/hunterian-museum",
+   "name": "Hunterian Museum",
+   "lat": 51.5152,
+   "lng": -0.1158,
+   "aliases": [],
+   "attributes": {
+    "area": "Holborn",
+    "museum_type": "Science",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5596372",
+   "importKey": "museum/london/grant-museum-of-zoology",
+   "name": "Grant Museum of Zoology",
+   "lat": 51.5238,
+   "lng": -0.1343,
+   "aliases": [],
+   "attributes": {
+    "area": "Bloomsbury",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2002512",
+   "importKey": "museum/london/petrie-museum-of-egyptian-archaeology",
+   "name": "Petrie Museum of Egyptian Archaeology",
+   "lat": 51.5236,
+   "lng": -0.13306,
+   "aliases": [],
+   "attributes": {
+    "area": "Bloomsbury",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q7084660",
+   "importKey": "museum/london/old-operating-theatre-museum",
+   "name": "Old Operating Theatre Museum",
+   "lat": 51.505,
+   "lng": -0.0883,
+   "aliases": [],
+   "attributes": {
+    "area": "Southwark",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5436764",
+   "importKey": "museum/london/fashion-and-textile-museum",
+   "name": "Fashion and Textile Museum",
+   "lat": 51.49861,
+   "lng": -0.08111,
+   "aliases": [],
+   "attributes": {
+    "area": "Bermondsey",
+    "museum_type": "Design"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q3520122",
+   "importKey": "museum/london/postal-museum",
+   "name": "Postal Museum",
+   "lat": 51.524,
+   "lng": -0.1126,
+   "aliases": [],
+   "attributes": {
+    "area": "Clerkenwell",
+    "museum_type": "Transport"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q15221398",
+   "importKey": "museum/london/garden-museum",
+   "name": "Garden Museum",
+   "lat": 51.495,
+   "lng": -0.1202,
+   "aliases": [],
+   "attributes": {
+    "area": "Lambeth",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5460739",
+   "importKey": "museum/london/florence-nightingale-museum",
+   "name": "Florence Nightingale Museum",
+   "lat": 51.5003,
+   "lng": -0.1175,
+   "aliases": [],
+   "attributes": {
+    "area": "Lambeth",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1893754",
+   "importKey": "museum/london/bank-of-england-museum",
+   "name": "Bank of England Museum",
+   "lat": 51.5141,
+   "lng": -0.08806,
+   "aliases": [],
+   "attributes": {
+    "area": "City",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q4968030",
+   "importKey": "museum/london/guildhall-art-gallery",
+   "name": "Guildhall Art Gallery",
+   "lat": 51.5155,
+   "lng": -0.0914,
+   "aliases": [],
+   "attributes": {
+    "area": "City",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5401727",
+   "importKey": "museum/london/estorick-collection",
+   "name": "Estorick Collection",
+   "lat": 51.5439,
+   "lng": -0.1,
+   "aliases": [],
+   "attributes": {
+    "area": "Islington",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1408799",
+   "importKey": "museum/london/london-mithraeum",
+   "name": "London Mithraeum",
+   "lat": 51.51268,
+   "lng": -0.09167,
+   "aliases": [],
+   "attributes": {
+    "area": "City",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q12053739",
+   "importKey": "museum/london/brunel-museum",
+   "name": "Brunel Museum",
+   "lat": 51.5016,
+   "lng": -0.053,
+   "aliases": [],
+   "attributes": {
+    "area": "Rotherhithe",
+    "museum_type": "Transport"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q62397",
+   "importKey": "museum/london/eltham-palace",
+   "name": "Eltham Palace",
+   "lat": 51.4471,
+   "lng": 0.0484,
+   "aliases": [],
+   "attributes": {
+    "area": "Eltham",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q7622436",
+   "importKey": "museum/london/strawberry-hill-house",
+   "name": "Strawberry Hill House",
+   "lat": 51.438,
+   "lng": -0.33511,
+   "aliases": [],
+   "attributes": {
+    "area": "Twickenham",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ]
+  }
+ ],
+ "review": [
+  "V&A East Museum: position is approximate (placed by hand)",
+  "V&A East Storehouse: position is approximate (placed by hand)",
+  "Hunterian Museum: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 60,
+  "max": 80
+ }
+}

@@ -1,0 +1,1599 @@
+{
+ "catalogueKey": "musicals",
+ "entityTypeKey": "musical",
+ "builtAt": "2026-12-22T14:18:07.175Z",
+ "entities": [
+  {
+   "qid": "Q19320959",
+   "importKey": "musical/hamilton",
+   "name": "Hamilton",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2015,
+    "venues": [
+     {
+      "name": "Victoria Palace Theatre",
+      "city": "London",
+      "wikidata": "Q7926899"
+     },
+     {
+      "name": "Richard Rodgers Theatre",
+      "city": "New York",
+      "wikidata": "Q7328714"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q382353",
+   "importKey": "musical/the-phantom-of-the-opera",
+   "name": "The Phantom of the Opera",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1986,
+    "venues": [
+     {
+      "name": "His Majesty's Theatre",
+      "city": "London",
+      "wikidata": "Q1155331"
+     },
+     {
+      "name": "Majestic Theatre",
+      "city": "New York",
+      "wikidata": "Q1393081"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q830581",
+   "importKey": "musical/les-miserables",
+   "name": "Les Misérables",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1980,
+    "venues": [
+     {
+      "name": "Sondheim Theatre",
+      "city": "London",
+      "wikidata": "Q2122620"
+     },
+     {
+      "name": "Barbican Theatre",
+      "city": "London",
+      "wikidata": "Q653858"
+     },
+     {
+      "name": "Palace Theatre",
+      "city": "London",
+      "wikidata": "Q4592132"
+     },
+     {
+      "name": "Broadway Theatre",
+      "city": "New York",
+      "wikidata": "Q2925870"
+     },
+     {
+      "name": "Imperial Theatre",
+      "city": "New York",
+      "wikidata": "Q6006906"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1195106",
+   "importKey": "musical/the-lion-king",
+   "name": "The Lion King",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1997,
+    "venues": [
+     {
+      "name": "Lyceum Theatre",
+      "city": "London",
+      "wikidata": "Q1661445"
+     },
+     {
+      "name": "Minskoff Theatre",
+      "city": "New York",
+      "wikidata": "Q3062716"
+     },
+     {
+      "name": "New Amsterdam Theatre",
+      "city": "New York",
+      "wikidata": "Q2004827"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q616439",
+   "importKey": "musical/wicked",
+   "name": "Wicked",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2003,
+    "venues": [
+     {
+      "name": "Apollo Victoria Theatre",
+      "city": "London",
+      "wikidata": "Q2984248"
+     },
+     {
+      "name": "Gershwin Theatre",
+      "city": "New York",
+      "wikidata": "Q1515007"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q686861",
+   "importKey": "musical/mamma-mia",
+   "name": "Mamma Mia!",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1999,
+    "venues": [
+     {
+      "name": "Novello Theatre",
+      "city": "London",
+      "wikidata": "Q12064499"
+     },
+     {
+      "name": "Prince Edward Theatre",
+      "city": "London",
+      "wikidata": "Q1431387"
+     },
+     {
+      "name": "Prince of Wales Theatre",
+      "city": "London",
+      "wikidata": "Q587234"
+     },
+     {
+      "name": "Winter Garden Theatre",
+      "city": "New York",
+      "wikidata": "Q3569403"
+     },
+     {
+      "name": "Broadhurst Theatre",
+      "city": "New York",
+      "wikidata": "Q4972203"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q656285",
+   "importKey": "musical/chicago",
+   "name": "Chicago",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1975,
+    "venues": [
+     {
+      "name": "Adelphi Theatre",
+      "city": "London",
+      "wikidata": "Q355319"
+     },
+     {
+      "name": "Cambridge Theatre",
+      "city": "London",
+      "wikidata": "Q9184313"
+     },
+     {
+      "name": "Ambassador Theatre",
+      "city": "New York",
+      "wikidata": "Q4741073"
+     },
+     {
+      "name": "46th Street Theatre (now Richard Rodgers)",
+      "city": "New York",
+      "wikidata": "Q7328714"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q337097",
+   "importKey": "musical/cats",
+   "name": "Cats",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1981,
+    "venues": [
+     {
+      "name": "New London Theatre",
+      "city": "London",
+      "wikidata": "Q444128"
+     },
+     {
+      "name": "Winter Garden Theatre",
+      "city": "New York",
+      "wikidata": "Q3569403"
+     },
+     {
+      "name": "Neil Simon Theatre",
+      "city": "New York",
+      "wikidata": "Q1974872"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q653753",
+   "importKey": "musical/miss-saigon",
+   "name": "Miss Saigon",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1989,
+    "venues": [
+     {
+      "name": "Theatre Royal Drury Lane",
+      "city": "London",
+      "wikidata": "Q1756626"
+     },
+     {
+      "name": "Prince Edward Theatre",
+      "city": "London",
+      "wikidata": "Q1431387"
+     },
+     {
+      "name": "Broadway Theatre",
+      "city": "New York",
+      "wikidata": "Q2925870"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1407282",
+   "importKey": "musical/matilda",
+   "name": "Matilda",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2010,
+    "venues": [
+     {
+      "name": "Cambridge Theatre",
+      "city": "London",
+      "wikidata": "Q9184313"
+     },
+     {
+      "name": "Shubert Theatre",
+      "city": "New York",
+      "wikidata": "Q1797756"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1064850",
+   "importKey": "musical/the-book-of-mormon",
+   "name": "The Book of Mormon",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2011,
+    "venues": [
+     {
+      "name": "Prince of Wales Theatre",
+      "city": "London",
+      "wikidata": "Q587234"
+     },
+     {
+      "name": "Eugene O'Neill Theatre",
+      "city": "New York",
+      "wikidata": "Q5407593"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q60752083",
+   "importKey": "musical/six",
+   "name": "Six",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2017,
+    "venues": [
+     {
+      "name": "Vaudeville Theatre",
+      "city": "London",
+      "wikidata": "Q7917262"
+     },
+     {
+      "name": "Arts Theatre",
+      "city": "London",
+      "wikidata": "Q2342293"
+     },
+     {
+      "name": "Lena Horne Theatre",
+      "city": "New York",
+      "wikidata": "Q4974974"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q28452845",
+   "importKey": "musical/hadestown",
+   "name": "Hadestown",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2016,
+    "venues": [
+     {
+      "name": "Lyric Theatre",
+      "city": "London",
+      "wikidata": "Q3269699"
+     },
+     {
+      "name": "National Theatre",
+      "city": "London",
+      "wikidata": "Q511108"
+     },
+     {
+      "name": "Walter Kerr Theatre",
+      "city": "New York",
+      "wikidata": "Q7965343"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q15839051",
+   "importKey": "musical/aladdin",
+   "name": "Aladdin",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2011,
+    "venues": [
+     {
+      "name": "Prince Edward Theatre",
+      "city": "London",
+      "wikidata": "Q1431387"
+     },
+     {
+      "name": "New Amsterdam Theatre",
+      "city": "New York",
+      "wikidata": "Q2004827"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q65117979",
+   "importKey": "musical/mj-the-musical",
+   "name": "MJ the Musical",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2021,
+    "venues": [
+     {
+      "name": "Prince Edward Theatre",
+      "city": "London",
+      "wikidata": "Q1431387"
+     },
+     {
+      "name": "Neil Simon Theatre",
+      "city": "New York",
+      "wikidata": "Q1974872"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q65117582",
+   "importKey": "musical/juliet",
+   "name": "& Juliet",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2019,
+    "venues": [
+     {
+      "name": "Shaftesbury Theatre",
+      "city": "London",
+      "wikidata": "Q7461127"
+     },
+     {
+      "name": "Stephen Sondheim Theatre",
+      "city": "New York",
+      "wikidata": "Q7610570"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q51879470",
+   "importKey": "musical/moulin-rouge",
+   "name": "Moulin Rouge!",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2018,
+    "venues": [
+     {
+      "name": "Piccadilly Theatre",
+      "city": "London",
+      "wikidata": "Q7190566"
+     },
+     {
+      "name": "Al Hirschfeld Theatre",
+      "city": "New York",
+      "wikidata": "Q2829346"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1024739",
+   "importKey": "musical/cabaret",
+   "name": "Cabaret",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1966,
+    "venues": [
+     {
+      "name": "Playhouse Theatre",
+      "city": "London",
+      "wikidata": "Q7203366"
+     },
+     {
+      "name": "Broadhurst Theatre",
+      "city": "New York",
+      "wikidata": "Q4972203"
+     },
+     {
+      "name": "Studio 54",
+      "city": "New York",
+      "wikidata": "Q607212"
+     },
+     {
+      "name": "August Wilson Theatre",
+      "city": "New York",
+      "wikidata": "Q12053066"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q113485118",
+   "importKey": "musical/the-devil-wears-prada",
+   "name": "The Devil Wears Prada",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2022,
+    "venues": [
+     {
+      "name": "Dominion Theatre",
+      "city": "London",
+      "wikidata": "Q2173732"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1483458",
+   "importKey": "musical/oliver",
+   "name": "Oliver!",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1960,
+    "venues": [
+     {
+      "name": "Gielgud Theatre",
+      "city": "London",
+      "wikidata": "Q5559772"
+     },
+     {
+      "name": "London Palladium",
+      "city": "London",
+      "wikidata": "Q676755"
+     },
+     {
+      "name": "Theatre Royal Drury Lane",
+      "city": "London",
+      "wikidata": "Q1756626"
+     },
+     {
+      "name": "Imperial Theatre",
+      "city": "New York",
+      "wikidata": "Q6006906"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q115517196",
+   "importKey": "musical/operation-mincemeat",
+   "name": "Operation Mincemeat",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2019,
+    "venues": [
+     {
+      "name": "Fortune Theatre",
+      "city": "London",
+      "wikidata": "Q9292634"
+     },
+     {
+      "name": "John Golden Theatre",
+      "city": "New York",
+      "wikidata": "Q6235625"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q124022523",
+   "importKey": "musical/paddington",
+   "name": "Paddington",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2025,
+    "venues": [
+     {
+      "name": "Savoy Theatre",
+      "city": "London",
+      "wikidata": "Q2165797"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q118874849",
+   "importKey": "musical/sinatra",
+   "name": "Sinatra",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2026,
+    "venues": [
+     {
+      "name": "Aldwych Theatre",
+      "city": "London",
+      "wikidata": "Q1783531"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q17014801",
+   "importKey": "musical/back-to-the-future",
+   "name": "Back to the Future",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2020,
+    "venues": [
+     {
+      "name": "Adelphi Theatre",
+      "city": "London",
+      "wikidata": "Q355319"
+     },
+     {
+      "name": "Winter Garden Theatre",
+      "city": "New York",
+      "wikidata": "Q3569403"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q242667",
+   "importKey": "musical/jesus-christ-superstar",
+   "name": "Jesus Christ Superstar",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1971,
+    "venues": [
+     {
+      "name": "Theatre Royal Drury Lane",
+      "city": "London",
+      "wikidata": "Q1756626"
+     },
+     {
+      "name": "Palace Theatre",
+      "city": "London",
+      "wikidata": "Q4592132"
+     },
+     {
+      "name": "Mark Hellinger Theatre",
+      "city": "New York",
+      "wikidata": "Q6767988"
+     },
+     {
+      "name": "Neil Simon Theatre",
+      "city": "New York",
+      "wikidata": "Q1974872"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1118244",
+   "importKey": "musical/into-the-woods",
+   "name": "Into the Woods",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1987,
+    "venues": [
+     {
+      "name": "Noël Coward Theatre",
+      "city": "London",
+      "wikidata": "Q7067480"
+     },
+     {
+      "name": "Phoenix Theatre",
+      "city": "London",
+      "wikidata": "Q7187004"
+     },
+     {
+      "name": "Martin Beck Theatre (now Al Hirschfeld)",
+      "city": "New York",
+      "wikidata": "Q2829346"
+     },
+     {
+      "name": "St. James Theatre",
+      "city": "New York",
+      "wikidata": "Q3909790"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q553890",
+   "importKey": "musical/rent",
+   "name": "Rent",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1996,
+    "venues": [
+     {
+      "name": "Duke of York's Theatre",
+      "city": "London",
+      "wikidata": "Q2275938"
+     },
+     {
+      "name": "Shaftesbury Theatre",
+      "city": "London",
+      "wikidata": "Q7461127"
+     },
+     {
+      "name": "Nederlander Theatre",
+      "city": "New York",
+      "wikidata": "Q12063656"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q790583",
+   "importKey": "musical/avenue-q",
+   "name": "Avenue Q",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2003,
+    "venues": [
+     {
+      "name": "Shaftesbury Theatre",
+      "city": "London",
+      "wikidata": "Q7461127"
+     },
+     {
+      "name": "Noël Coward Theatre",
+      "city": "London",
+      "wikidata": "Q7067480"
+     },
+     {
+      "name": "John Golden Theatre",
+      "city": "New York",
+      "wikidata": "Q6235625"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q117086072",
+   "importKey": "musical/titanique",
+   "name": "Titanique",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2022,
+    "venues": [
+     {
+      "name": "Criterion Theatre",
+      "city": "London",
+      "wikidata": "Q3002925"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q583612",
+   "importKey": "musical/the-rocky-horror-show",
+   "name": "The Rocky Horror Show",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1973,
+    "venues": [
+     {
+      "name": "Royal Court Theatre",
+      "city": "London",
+      "wikidata": "Q1169370"
+     },
+     {
+      "name": "Studio 54",
+      "city": "New York",
+      "wikidata": "Q607212"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q112610353",
+   "importKey": "musical/maybe-happy-ending",
+   "name": "Maybe Happy Ending",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2016,
+    "venues": [
+     {
+      "name": "Belasco Theatre",
+      "city": "New York",
+      "wikidata": "Q815278"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q125293293",
+   "importKey": "musical/the-outsiders",
+   "name": "The Outsiders",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2023,
+    "venues": [
+     {
+      "name": "Bernard B. Jacobs Theatre",
+      "city": "New York",
+      "wikidata": "Q4892910"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q122638372",
+   "importKey": "musical/the-great-gatsby",
+   "name": "The Great Gatsby",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2023,
+    "venues": [
+     {
+      "name": "London Coliseum",
+      "city": "London",
+      "wikidata": "Q1868965"
+     },
+     {
+      "name": "Broadway Theatre",
+      "city": "New York",
+      "wikidata": "Q2925870"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q131747572",
+   "importKey": "musical/just-in-time",
+   "name": "Just in Time",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2025,
+    "venues": [
+     {
+      "name": "Circle in the Square Theatre",
+      "city": "New York",
+      "wikidata": "Q2973328"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q125881464",
+   "importKey": "musical/buena-vista-social-club",
+   "name": "Buena Vista Social Club",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2023,
+    "venues": [
+     {
+      "name": "Gerald Schoenfeld Theatre",
+      "city": "New York",
+      "wikidata": "Q5549572"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q20899421",
+   "importKey": "musical/dear-evan-hansen",
+   "name": "Dear Evan Hansen",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2015,
+    "venues": [
+     {
+      "name": "Noël Coward Theatre",
+      "city": "London",
+      "wikidata": "Q7067480"
+     },
+     {
+      "name": "Music Box Theatre",
+      "city": "New York",
+      "wikidata": "Q1954899"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q23838574",
+   "importKey": "musical/come-from-away",
+   "name": "Come from Away",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2015,
+    "venues": [
+     {
+      "name": "Phoenix Theatre",
+      "city": "London",
+      "wikidata": "Q7187004"
+     },
+     {
+      "name": "Gerald Schoenfeld Theatre",
+      "city": "New York",
+      "wikidata": "Q5549572"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6413943",
+   "importKey": "musical/kinky-boots",
+   "name": "Kinky Boots",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2012,
+    "venues": [
+     {
+      "name": "Adelphi Theatre",
+      "city": "London",
+      "wikidata": "Q355319"
+     },
+     {
+      "name": "Al Hirschfeld Theatre",
+      "city": "New York",
+      "wikidata": "Q2829346"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2771",
+   "importKey": "musical/billy-elliot",
+   "name": "Billy Elliot",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2005,
+    "venues": [
+     {
+      "name": "Victoria Palace Theatre",
+      "city": "London",
+      "wikidata": "Q7926899"
+     },
+     {
+      "name": "Imperial Theatre",
+      "city": "New York",
+      "wikidata": "Q6006906"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1051695",
+   "importKey": "musical/we-will-rock-you",
+   "name": "We Will Rock You",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2002,
+    "venues": [
+     {
+      "name": "Dominion Theatre",
+      "city": "London",
+      "wikidata": "Q2173732"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q287281",
+   "importKey": "musical/starlight-express",
+   "name": "Starlight Express",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1984,
+    "venues": [
+     {
+      "name": "Apollo Victoria Theatre",
+      "city": "London",
+      "wikidata": "Q2984248"
+     },
+     {
+      "name": "Gershwin Theatre",
+      "city": "New York",
+      "wikidata": "Q1515007"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1606410",
+   "importKey": "musical/sunset-boulevard",
+   "name": "Sunset Boulevard",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1993,
+    "venues": [
+     {
+      "name": "Adelphi Theatre",
+      "city": "London",
+      "wikidata": "Q355319"
+     },
+     {
+      "name": "Savoy Theatre",
+      "city": "London",
+      "wikidata": "Q2165797"
+     },
+     {
+      "name": "Minskoff Theatre",
+      "city": "New York",
+      "wikidata": "Q3062716"
+     },
+     {
+      "name": "St. James Theatre",
+      "city": "New York",
+      "wikidata": "Q3909790"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q830549",
+   "importKey": "musical/evita",
+   "name": "Evita",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1978,
+    "venues": [
+     {
+      "name": "Prince Edward Theatre",
+      "city": "London",
+      "wikidata": "Q1431387"
+     },
+     {
+      "name": "London Palladium",
+      "city": "London",
+      "wikidata": "Q676755"
+     },
+     {
+      "name": "Broadway Theatre",
+      "city": "New York",
+      "wikidata": "Q2925870"
+     },
+     {
+      "name": "Marquis Theatre",
+      "city": "New York",
+      "wikidata": "Q6772686"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q669010",
+   "importKey": "musical/west-side-story",
+   "name": "West Side Story",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1957,
+    "venues": [
+     {
+      "name": "His Majesty's Theatre",
+      "city": "London",
+      "wikidata": "Q1155331"
+     },
+     {
+      "name": "Winter Garden Theatre",
+      "city": "New York",
+      "wikidata": "Q3569403"
+     },
+     {
+      "name": "Palace Theatre",
+      "city": "New York",
+      "wikidata": "Q3360756"
+     },
+     {
+      "name": "Broadway Theatre",
+      "city": "New York",
+      "wikidata": "Q2925870"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q591943",
+   "importKey": "musical/my-fair-lady",
+   "name": "My Fair Lady",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1956,
+    "venues": [
+     {
+      "name": "Theatre Royal Drury Lane",
+      "city": "London",
+      "wikidata": "Q1756626"
+     },
+     {
+      "name": "Mark Hellinger Theatre",
+      "city": "New York",
+      "wikidata": "Q6767988"
+     },
+     {
+      "name": "Vivian Beaumont Theater",
+      "city": "New York",
+      "wikidata": "Q176205"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1022513",
+   "importKey": "musical/the-sound-of-music",
+   "name": "The Sound of Music",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1959,
+    "venues": [
+     {
+      "name": "Palace Theatre",
+      "city": "London",
+      "wikidata": "Q4592132"
+     },
+     {
+      "name": "London Palladium",
+      "city": "London",
+      "wikidata": "Q676755"
+     },
+     {
+      "name": "Lunt-Fontanne Theatre",
+      "city": "New York",
+      "wikidata": "Q7634840"
+     },
+     {
+      "name": "Martin Beck Theatre (now Al Hirschfeld)",
+      "city": "New York",
+      "wikidata": "Q2829346"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q487330",
+   "importKey": "musical/fiddler-on-the-roof",
+   "name": "Fiddler on the Roof",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1964,
+    "venues": [
+     {
+      "name": "His Majesty's Theatre",
+      "city": "London",
+      "wikidata": "Q1155331"
+     },
+     {
+      "name": "Imperial Theatre",
+      "city": "New York",
+      "wikidata": "Q6006906"
+     },
+     {
+      "name": "Broadway Theatre",
+      "city": "New York",
+      "wikidata": "Q2925870"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q611626",
+   "importKey": "musical/grease",
+   "name": "Grease",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1971,
+    "venues": [
+     {
+      "name": "New London Theatre",
+      "city": "London",
+      "wikidata": "Q444128"
+     },
+     {
+      "name": "Dominion Theatre",
+      "city": "London",
+      "wikidata": "Q2173732"
+     },
+     {
+      "name": "Broadhurst Theatre",
+      "city": "New York",
+      "wikidata": "Q4972203"
+     },
+     {
+      "name": "Eugene O'Neill Theatre",
+      "city": "New York",
+      "wikidata": "Q5407593"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q189427",
+   "importKey": "musical/a-chorus-line",
+   "name": "A Chorus Line",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1975,
+    "venues": [
+     {
+      "name": "Theatre Royal Drury Lane",
+      "city": "London",
+      "wikidata": "Q1756626"
+     },
+     {
+      "name": "Shubert Theatre",
+      "city": "New York",
+      "wikidata": "Q1797756"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1326940",
+   "importKey": "musical/sweeney-todd",
+   "name": "Sweeney Todd",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1979,
+    "venues": [
+     {
+      "name": "Theatre Royal Drury Lane",
+      "city": "London",
+      "wikidata": "Q1756626"
+     },
+     {
+      "name": "Uris Theatre (now Gershwin)",
+      "city": "New York",
+      "wikidata": "Q1515007"
+     },
+     {
+      "name": "Lunt-Fontanne Theatre",
+      "city": "New York",
+      "wikidata": "Q7634840"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q796988",
+   "importKey": "musical/guys-and-dolls",
+   "name": "Guys and Dolls",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1950,
+    "venues": [
+     {
+      "name": "National Theatre",
+      "city": "London",
+      "wikidata": "Q511108"
+     },
+     {
+      "name": "Bridge Theatre",
+      "city": "London",
+      "wikidata": "Q29831988"
+     },
+     {
+      "name": "46th Street Theatre (now Richard Rodgers)",
+      "city": "New York",
+      "wikidata": "Q7328714"
+     },
+     {
+      "name": "Nederlander Theatre",
+      "city": "New York",
+      "wikidata": "Q12063656"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q153520",
+   "importKey": "musical/hairspray",
+   "name": "Hairspray",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2002,
+    "venues": [
+     {
+      "name": "Shaftesbury Theatre",
+      "city": "London",
+      "wikidata": "Q7461127"
+     },
+     {
+      "name": "London Coliseum",
+      "city": "London",
+      "wikidata": "Q1868965"
+     },
+     {
+      "name": "Neil Simon Theatre",
+      "city": "New York",
+      "wikidata": "Q1974872"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q152715",
+   "importKey": "musical/beauty-and-the-beast",
+   "name": "Beauty and the Beast",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 1994,
+    "venues": [
+     {
+      "name": "Dominion Theatre",
+      "city": "London",
+      "wikidata": "Q2173732"
+     },
+     {
+      "name": "Palace Theatre",
+      "city": "New York",
+      "wikidata": "Q3360756"
+     },
+     {
+      "name": "Lunt-Fontanne Theatre",
+      "city": "New York",
+      "wikidata": "Q7634840"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2210892",
+   "importKey": "musical/mary-poppins",
+   "name": "Mary Poppins",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2004,
+    "venues": [
+     {
+      "name": "Prince Edward Theatre",
+      "city": "London",
+      "wikidata": "Q1431387"
+     },
+     {
+      "name": "New Amsterdam Theatre",
+      "city": "New York",
+      "wikidata": "Q2004827"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q30597506",
+   "importKey": "musical/frozen",
+   "name": "Frozen",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2017,
+    "venues": [
+     {
+      "name": "Theatre Royal Drury Lane",
+      "city": "London",
+      "wikidata": "Q1756626"
+     },
+     {
+      "name": "St. James Theatre",
+      "city": "New York",
+      "wikidata": "Q3909790"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q28453248",
+   "importKey": "musical/mean-girls",
+   "name": "Mean Girls",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2017,
+    "venues": [
+     {
+      "name": "Savoy Theatre",
+      "city": "London",
+      "wikidata": "Q2165797"
+     },
+     {
+      "name": "August Wilson Theatre",
+      "city": "New York",
+      "wikidata": "Q12053066"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q55639292",
+   "importKey": "musical/beetlejuice",
+   "name": "Beetlejuice",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2018,
+    "venues": [
+     {
+      "name": "Prince Edward Theatre",
+      "city": "London",
+      "wikidata": "Q1431387"
+     },
+     {
+      "name": "Winter Garden Theatre",
+      "city": "New York",
+      "wikidata": "Q3569403"
+     },
+     {
+      "name": "Marquis Theatre",
+      "city": "New York",
+      "wikidata": "Q6772686"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1751433",
+   "importKey": "musical/the-producers",
+   "name": "The Producers",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2001,
+    "venues": [
+     {
+      "name": "Theatre Royal Drury Lane",
+      "city": "London",
+      "wikidata": "Q1756626"
+     },
+     {
+      "name": "St. James Theatre",
+      "city": "New York",
+      "wikidata": "Q3909790"
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q14954689",
+   "importKey": "musical/jersey-boys",
+   "name": "Jersey Boys",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "first_year": 2005,
+    "venues": [
+     {
+      "name": "Prince Edward Theatre",
+      "city": "London",
+      "wikidata": "Q1431387"
+     },
+     {
+      "name": "Piccadilly Theatre",
+      "city": "London",
+      "wikidata": "Q7190566"
+     },
+     {
+      "name": "August Wilson Theatre",
+      "city": "New York",
+      "wikidata": "Q12053066"
+     }
+    ]
+   },
+   "countries": []
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 50,
+  "max": 80
+ }
+}

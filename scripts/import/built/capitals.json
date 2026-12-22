@@ -1,0 +1,3893 @@
+{
+ "catalogueKey": "capitals",
+ "entityTypeKey": "city",
+ "builtAt": "2026-12-21T21:54:41.067Z",
+ "entities": [
+  {
+   "qid": "Q1930",
+   "name": "Ottawa",
+   "lat": 45.424722,
+   "lng": -75.695,
+   "aliases": [
+    "City of Ottawa",
+    "Ottawa, ON",
+    "Ottawa, Ontario"
+   ],
+   "attributes": {},
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q1761",
+   "name": "Dublin",
+   "lat": 53.349722,
+   "lng": -6.260278,
+   "aliases": [
+    "City of Dublin",
+    "Dublin city",
+    "Dublin, Ireland",
+    "Baile Átha Cliath"
+   ],
+   "attributes": {},
+   "countries": [
+    "IE"
+   ]
+  },
+  {
+   "qid": "Q1490",
+   "name": "Tokyo",
+   "lat": 35.689444,
+   "lng": 139.691667,
+   "aliases": [
+    "Tokio",
+    "Edo",
+    "Tokei",
+    "Tokyo, Japan",
+    "Tokyo Prefecture",
+    "Jedo",
+    "Tôkyô",
+    "Tokyo (Japan)",
+    "Tokyo Metropolis",
+    "Tokyo Metropolitan prefecture",
+    "Tokyo-to",
+    "Tôkyô-to",
+    "Tōkyō-to",
+    "Yedo",
+    "Tōkyō"
+   ],
+   "attributes": {},
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q61",
+   "name": "Washington, D.C.",
+   "lat": 38.895,
+   "lng": -77.036667,
+   "aliases": [
+    "City of Washington, D.C.",
+    "Washington City, D.C.",
+    "Nation's Capital (D.C.)",
+    "Federal City (D.C.)",
+    "D.C. Washington",
+    "Washington, District of Columbia",
+    "The District",
+    "D.C.",
+    "District of Columbia",
+    "WDC",
+    "D. C.",
+    "US-DC",
+    "DC"
+   ],
+   "attributes": {},
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1781",
+   "name": "Budapest",
+   "lat": 47.498333,
+   "lng": 19.040833,
+   "aliases": [
+    "Budín",
+    "Pest",
+    "Budapest, Hungary",
+    "Buda",
+    "Budim",
+    "Ofen",
+    "Alt-Ofen",
+    "Buda Pest",
+    "Buda-Pest",
+    "Buda-Pesth",
+    "Budapešť",
+    "Budapesta",
+    "Budapeszt",
+    "Budon",
+    "Pešť",
+    "Pešta"
+   ],
+   "attributes": {},
+   "countries": [
+    "HU"
+   ]
+  },
+  {
+   "qid": "Q239",
+   "name": "Brussels",
+   "lat": 50.846667,
+   "lng": 4.351667,
+   "aliases": [
+    "City of Brussels",
+    "Brussels (municipality)",
+    "Brussels City",
+    "Brussel",
+    "Bruxelles"
+   ],
+   "attributes": {},
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q585",
+   "name": "Oslo",
+   "lat": 59.913333,
+   "lng": 10.738889,
+   "aliases": [
+    "Oslo, Norway",
+    "NOOSL",
+    "Christiania",
+    "Kristiania"
+   ],
+   "attributes": {},
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q1842",
+   "name": "Luxembourg",
+   "lat": 49.611389,
+   "lng": 6.13,
+   "aliases": [
+    "Luxemburg",
+    "City of Luxembourg",
+    "Luxembourg City"
+   ],
+   "attributes": {},
+   "countries": [
+    "LU"
+   ]
+  },
+  {
+   "qid": "Q1754",
+   "name": "Stockholm",
+   "lat": 59.329444,
+   "lng": 18.068611,
+   "aliases": [
+    "Sthlm"
+   ],
+   "attributes": {},
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q1757",
+   "name": "Helsinki",
+   "lat": 60.170833,
+   "lng": 24.9375,
+   "aliases": [
+    "Hesa",
+    "Helsingia",
+    "Helsingin kaupunki",
+    "Stadi",
+    "Helsingfors"
+   ],
+   "attributes": {},
+   "countries": [
+    "FI"
+   ]
+  },
+  {
+   "qid": "Q270",
+   "name": "Warsaw",
+   "lat": 52.23,
+   "lng": 21.011111,
+   "aliases": [
+    "Warszawa"
+   ],
+   "attributes": {},
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q1748",
+   "name": "Copenhagen",
+   "lat": 55.676111,
+   "lng": 12.568889,
+   "aliases": [
+    "Kopenhagen",
+    "CPH",
+    "KBH",
+    "Copenhagen, Denmark",
+    "Hafn",
+    "Kobenhavn",
+    "Köbenhavn",
+    "Kbh.",
+    "København"
+   ],
+   "attributes": {},
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q2807",
+   "name": "Madrid",
+   "lat": 40.416944,
+   "lng": -3.703333,
+   "aliases": [
+    "Villa de Madrid"
+   ],
+   "attributes": {},
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q220",
+   "name": "Rome",
+   "lat": 41.893056,
+   "lng": 12.482778,
+   "aliases": [
+    "Eternal City",
+    "The Eternal City",
+    "Rome, Italy",
+    "City of Seven Hills",
+    "Capital of the World",
+    "The Capital of the World",
+    "The City of Marble",
+    "City of Marble",
+    "Roma"
+   ],
+   "attributes": {},
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1741",
+   "name": "Vienna",
+   "lat": 48.208333,
+   "lng": 16.3725,
+   "aliases": [
+    "Vienna, Austria",
+    "Wien"
+   ],
+   "attributes": {},
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q70",
+   "name": "Bern",
+   "lat": 46.94798,
+   "lng": 7.44743,
+   "aliases": [
+    "Berne",
+    "Berna",
+    "city of Bern"
+   ],
+   "attributes": {},
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q3640",
+   "name": "Ankara",
+   "lat": 39.93576,
+   "lng": 32.83869,
+   "aliases": [
+    "Angora",
+    "Ancyra"
+   ],
+   "attributes": {},
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q216",
+   "name": "Vilnius",
+   "lat": 54.687222,
+   "lng": 25.28,
+   "aliases": [
+    "Vilnyus",
+    "Vilnia",
+    "Viļņa",
+    "Vilnė",
+    "Viĺnia",
+    "Vilno",
+    "Wilna",
+    "Wilno",
+    "Vilna",
+    "Вилнүс"
+   ],
+   "attributes": {},
+   "countries": [
+    "LT"
+   ]
+  },
+  {
+   "qid": "Q1524",
+   "name": "Athens",
+   "lat": 37.984167,
+   "lng": 23.728056,
+   "aliases": [
+    "Athenae",
+    "Athens city"
+   ],
+   "attributes": {},
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q597",
+   "name": "Lisbon",
+   "lat": 38.708042,
+   "lng": -9.139016,
+   "aliases": [
+    "Lisboa"
+   ],
+   "attributes": {},
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q1335",
+   "name": "Montevideo",
+   "lat": -34.905917,
+   "lng": -56.191311,
+   "aliases": [
+    "Montevideo, Uruguay"
+   ],
+   "attributes": {},
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q1489",
+   "name": "Mexico City",
+   "lat": 19.353773,
+   "lng": -99.13589,
+   "aliases": [
+    "City of Mexico",
+    "Mexico City, Mexico",
+    "Mexico D.F.",
+    "Mexico",
+    "CDMX",
+    "Ciudad de México"
+   ],
+   "attributes": {},
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q3870",
+   "name": "Nairobi",
+   "lat": -1.286389,
+   "lng": 36.817222,
+   "aliases": [
+    "Kenya capital",
+    "Kenya capital city",
+    "Kenya's capital",
+    "Kenyan capital",
+    "Nairobi, Kenya"
+   ],
+   "attributes": {},
+   "countries": [
+    "KE"
+   ]
+  },
+  {
+   "qid": "Q3624",
+   "name": "Addis Ababa",
+   "lat": 9.035833,
+   "lng": 38.7525,
+   "aliases": [
+    "Addis Abäba",
+    "Finfinne",
+    "Addis Abeba"
+   ],
+   "attributes": {},
+   "countries": [
+    "ET"
+   ]
+  },
+  {
+   "qid": "Q2844",
+   "name": "Brasília",
+   "lat": -15.793889,
+   "lng": -47.882778,
+   "aliases": [
+    "Brasilia"
+   ],
+   "attributes": {},
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q90",
+   "name": "Paris",
+   "lat": 48.856667,
+   "lng": 2.352222,
+   "aliases": [
+    "Lutetia",
+    "City of Light",
+    "City of Love"
+   ],
+   "attributes": {},
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q956",
+   "name": "Beijing",
+   "lat": 39.90403,
+   "lng": 116.407526,
+   "aliases": [
+    "BJ",
+    "Chi",
+    "Khanbalik",
+    "Khanbaliq",
+    "Ji",
+    "Pekin",
+    "Shun-t'ien",
+    "Zhongdu",
+    "Beiping",
+    "Yanjing",
+    "Jicheng",
+    "Shuntian",
+    "Beijing Shi",
+    "Pei-p'ing",
+    "Peip'ing",
+    "Peiping",
+    "Chungtu",
+    "Shuntian Fu",
+    "Bākgīng",
+    "Beeijing",
+    "Chung-tu",
+    "Pak-kiann",
+    "Pe-king",
+    "Pei-ching",
+    "Pei-ping",
+    "Poh-cin",
+    "Shun-tien",
+    "Shuntianfu",
+    "Yan-ching",
+    "Yanking",
+    "Chi-ch'eng",
+    "Chi-ch’êng",
+    "Chi-cheng",
+    "Bei Jing Shi",
+    "Peking Shi",
+    "Peking",
+    "京",
+    "北京",
+    "Běijīng"
+   ],
+   "attributes": {},
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": "Q85",
+   "name": "Cairo",
+   "lat": 30.044444,
+   "lng": 31.235833,
+   "aliases": [
+    "Cairo, Egypt",
+    "Qahira",
+    "القاهرة",
+    "al-Qāhira"
+   ],
+   "attributes": {},
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q84",
+   "name": "London",
+   "lat": 51.507222,
+   "lng": -0.1275,
+   "aliases": [
+    "Augusta",
+    "Lunden",
+    "LDN",
+    "Londinium",
+    "Trinovantum",
+    "Big Smoke",
+    "London, England",
+    "Lond.",
+    "Londinio",
+    "London, United Kingdom",
+    "Kaerlud",
+    "Karelundein",
+    "Llan Dian",
+    "Llyn Dain",
+    "Loñ",
+    "Lon.",
+    "Loñ.",
+    "Londini",
+    "Londiniensium",
+    "Londinion",
+    "London U.K.",
+    "London UK",
+    "London, UK",
+    "Loniniensi",
+    "Lundenburgh",
+    "Lundenburh",
+    "Lundenwic",
+    "the Big Smoke"
+   ],
+   "attributes": {},
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q649",
+   "name": "Moscow",
+   "lat": 55.750556,
+   "lng": 37.6175,
+   "aliases": [
+    "Moscow, Russia",
+    "Москва",
+    "City of Moscow",
+    "Moscow, Russian Federation",
+    "Moscow, Russian SFSR",
+    "Moscow, Soviet Union",
+    "Moscow, USSR",
+    "Moskovĭ",
+    "Moskva Federal City, Russia",
+    "Moskva, Rossiya",
+    "Moskva, Russia",
+    "Moskve",
+    "Moskvë",
+    "Moskvi",
+    "Mosky",
+    "Moskva"
+   ],
+   "attributes": {},
+   "countries": [
+    "RU"
+   ]
+  },
+  {
+   "qid": "Q3761",
+   "name": "Accra",
+   "lat": 5.55602,
+   "lng": -0.1969,
+   "aliases": [
+    "Akra"
+   ],
+   "attributes": {},
+   "countries": [
+    "GH"
+   ]
+  },
+  {
+   "qid": "Q2280",
+   "name": "Minsk",
+   "lat": 53.902246,
+   "lng": 27.561837,
+   "aliases": [
+    "Mińsk",
+    "Mensk",
+    "Miensk",
+    "Minskas",
+    "Менск",
+    "Минск",
+    "Мінск"
+   ],
+   "attributes": {},
+   "countries": [
+    "BY"
+   ]
+  },
+  {
+   "qid": "Q1764",
+   "name": "Reykjavík",
+   "lat": 64.1475,
+   "lng": -21.935,
+   "aliases": [
+    "Reykjavik",
+    "Reykjavikurborg",
+    "Reykjavíkurborg"
+   ],
+   "attributes": {},
+   "countries": [
+    "IS"
+   ]
+  },
+  {
+   "qid": "Q1770",
+   "name": "Tallinn",
+   "lat": 59.437222,
+   "lng": 24.745,
+   "aliases": [
+    "Revel",
+    "Kolywan",
+    "Lindanäs",
+    "Lyndanisse",
+    "Reuel",
+    "Rewel",
+    "Tallinn, Estonia",
+    "Reval"
+   ],
+   "attributes": {},
+   "countries": [
+    "EE"
+   ]
+  },
+  {
+   "qid": "Q64",
+   "name": "Berlin",
+   "lat": 52.516667,
+   "lng": 13.383333,
+   "aliases": [
+    "Berlin, Germany",
+    "DE-BE"
+   ],
+   "attributes": {},
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q1773",
+   "name": "Riga",
+   "lat": 56.9475,
+   "lng": 24.106944,
+   "aliases": [
+    "Rige",
+    "Rija",
+    "Riia",
+    "Rīgõ",
+    "Rīga",
+    "Ryga"
+   ],
+   "attributes": {},
+   "countries": [
+    "LV"
+   ]
+  },
+  {
+   "qid": "Q1085",
+   "name": "Prague",
+   "lat": 50.0875,
+   "lng": 14.421389,
+   "aliases": [
+    "City of Prague",
+    "Hlavní město Praha",
+    "Praha",
+    "Prag",
+    "Praga"
+   ],
+   "attributes": {},
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q1899",
+   "name": "Kyiv",
+   "lat": 50.45,
+   "lng": 30.523611,
+   "aliases": [
+    "Kiou",
+    "Kief",
+    "Kiew",
+    "Kieff",
+    "Kiof",
+    "Kioff",
+    "Kiovia",
+    "Kiow",
+    "Kiowia",
+    "Kiyev",
+    "Kyïv",
+    "Kyiw",
+    "Kyjiw",
+    "Kyїv",
+    "Київ",
+    "Kiev",
+    "Kyjiv",
+    "Kyyiv"
+   ],
+   "attributes": {},
+   "countries": [
+    "UA"
+   ]
+  },
+  {
+   "qid": "Q1780",
+   "name": "Bratislava",
+   "lat": 48.151699,
+   "lng": 17.109306,
+   "aliases": [
+    "Pressburg",
+    "Pozsony",
+    "Prešpurk"
+   ],
+   "attributes": {},
+   "countries": [
+    "SK"
+   ]
+  },
+  {
+   "qid": "Q19660",
+   "name": "Bucharest",
+   "lat": 44.413361,
+   "lng": 26.097778,
+   "aliases": [
+    "Bucharest, Romania",
+    "București",
+    "Little Paris",
+    "Bucuresti",
+    "Bucureşti",
+    "Paris of the East"
+   ],
+   "attributes": {},
+   "countries": [
+    "RO"
+   ]
+  },
+  {
+   "qid": "Q472",
+   "name": "Sofia",
+   "lat": 42.697886,
+   "lng": 23.321726,
+   "aliases": [
+    "Sofija",
+    "Serdica",
+    "Sredets",
+    "Sredez"
+   ],
+   "attributes": {},
+   "countries": [
+    "BG"
+   ]
+  },
+  {
+   "qid": "Q19689",
+   "name": "Tirana",
+   "lat": 41.328333,
+   "lng": 19.818056,
+   "aliases": [
+    "Tiranë",
+    "Tirane"
+   ],
+   "attributes": {},
+   "countries": [
+    "AL"
+   ]
+  },
+  {
+   "qid": "Q21197",
+   "name": "Chișinău",
+   "lat": 47.022778,
+   "lng": 28.835278,
+   "aliases": [
+    "Chişinău",
+    "Kischinew",
+    "Kishinev",
+    "Chisinau",
+    "Chisnau",
+    "Keshenev",
+    "Keshinov",
+    "Khisinau",
+    "Kischiniov",
+    "Kiscinev",
+    "Kishinef",
+    "Kishinëv",
+    "Kişinev",
+    "Kišinìv",
+    "Kiszyniów",
+    "Kyshyniv"
+   ],
+   "attributes": {},
+   "countries": [
+    "MD"
+   ]
+  },
+  {
+   "qid": "Q384",
+   "name": "Skopje",
+   "lat": 41.996111,
+   "lng": 21.431667,
+   "aliases": [
+    "Shkup",
+    "Shkupi",
+    "Skoplje",
+    "Üsküb",
+    "Escópia"
+   ],
+   "attributes": {},
+   "countries": [
+    "MK"
+   ]
+  },
+  {
+   "qid": "Q437",
+   "name": "Ljubljana",
+   "lat": 46.051389,
+   "lng": 14.506111,
+   "aliases": [
+    "Labacum",
+    "Lublana",
+    "Ljubljana, Slovenia",
+    "Laibach",
+    "Aemona"
+   ],
+   "attributes": {},
+   "countries": [
+    "SI"
+   ]
+  },
+  {
+   "qid": "Q11194",
+   "name": "Sarajevo",
+   "lat": 43.856389,
+   "lng": 18.413056,
+   "aliases": [
+    "Bosna-Serai",
+    "City of Sarajevo"
+   ],
+   "attributes": {},
+   "countries": [
+    "BA"
+   ]
+  },
+  {
+   "qid": "Q9248",
+   "name": "Baku",
+   "lat": 40.366656,
+   "lng": 49.835183,
+   "aliases": [
+    "Baki",
+    "Baky",
+    "City of Winds"
+   ],
+   "attributes": {},
+   "countries": [
+    "AZ"
+   ]
+  },
+  {
+   "qid": "Q226",
+   "name": "Nuuk",
+   "lat": 64.175,
+   "lng": -51.733333,
+   "aliases": [
+    "Godthåb",
+    "Nûk",
+    "Nuk"
+   ],
+   "attributes": {},
+   "countries": [
+    "GL"
+   ]
+  },
+  {
+   "qid": "Q994",
+   "name": "Tbilisi",
+   "lat": 41.7225,
+   "lng": 44.7925,
+   "aliases": [
+    "Tiflis",
+    "Tbilisi, Georgia",
+    "Tbilissi",
+    "Tpilisi",
+    "Tpilissi",
+    "Tblisi"
+   ],
+   "attributes": {},
+   "countries": [
+    "GE"
+   ]
+  },
+  {
+   "qid": "Q1520",
+   "name": "Astana",
+   "lat": 51.133333,
+   "lng": 71.433333,
+   "aliases": [
+    "Akmola",
+    "Tselinograd",
+    "Nur-Sultan",
+    "Akmolinsk",
+    "Aqmola"
+   ],
+   "attributes": {},
+   "countries": [
+    "KZ"
+   ]
+  },
+  {
+   "qid": "Q3856",
+   "name": "Nicosia",
+   "lat": 35.1725,
+   "lng": 33.365,
+   "aliases": [
+    "Lefkosia",
+    "Leucosia",
+    "Ledra",
+    "Ledrae",
+    "Ledroi",
+    "Ledron",
+    "Lefkosa",
+    "Leucopolis",
+    "Leucotheon",
+    "Leukoi Theoi",
+    "Leuteon",
+    "Nicosie",
+    "Lefkoşa"
+   ],
+   "attributes": {},
+   "countries": [
+    "CY"
+   ]
+  },
+  {
+   "qid": "Q23800",
+   "name": "Valletta",
+   "lat": 35.897778,
+   "lng": 14.5125,
+   "aliases": [
+    "La Valleta",
+    "Capital of Malta",
+    "Citta Umilissima",
+    "Città Umilissima",
+    "Il-Belt Valletta",
+    "Valleta",
+    "La Valletta",
+    "Valetta"
+   ],
+   "attributes": {},
+   "countries": [
+    "MT"
+   ],
+   "whsRef": "131"
+  },
+  {
+   "qid": "Q23564",
+   "name": "Podgorica",
+   "lat": 42.441389,
+   "lng": 19.262778,
+   "aliases": [
+    "Burguriçe",
+    "Capital of Montenegro",
+    "Titograd",
+    "Podgoritsa",
+    "Podgoritza",
+    "Podgorizza",
+    "Titogrado"
+   ],
+   "attributes": {},
+   "countries": [
+    "ME"
+   ]
+  },
+  {
+   "qid": "Q237",
+   "name": "Vatican City",
+   "lat": 41.904,
+   "lng": 12.453,
+   "aliases": [
+    "Vatican",
+    "The Vatican",
+    "Holy See",
+    "Papal State",
+    "Città del Vaticano",
+    "State of Vatican City",
+    "Stato della Città del Vaticano",
+    "Status Civitatis Vaticanae",
+    "Vatican City State",
+    "vat",
+    "VA",
+    "Civitas Vaticana"
+   ],
+   "attributes": {},
+   "countries": [
+    "VA"
+   ]
+  },
+  {
+   "qid": "Q1863",
+   "name": "Andorra la Vella",
+   "lat": 42.507222,
+   "lng": 1.522222,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "AD"
+   ]
+  },
+  {
+   "qid": "Q1435",
+   "name": "Zagreb",
+   "lat": 45.813056,
+   "lng": 15.977222,
+   "aliases": [
+    "Agram",
+    "Agranum",
+    "Zagabria",
+    "Zágráb"
+   ],
+   "attributes": {},
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q235",
+   "name": "Monaco",
+   "lat": 43.731111,
+   "lng": 7.42,
+   "aliases": [
+    "mc",
+    "Fort-Hercule",
+    "Mùnegu",
+    "Principality and Diocese of Monaco",
+    "Principality of Monaco",
+    "Principato di Monaco",
+    "Principatu de Mu̍negu",
+    "Prinçipatu de Mùnegu",
+    "Principauté de Monaco",
+    "MCO",
+    "MON"
+   ],
+   "attributes": {},
+   "countries": [
+    "MC"
+   ]
+  },
+  {
+   "qid": "Q1848",
+   "name": "San Marino",
+   "lat": 43.932011,
+   "lng": 12.44845,
+   "aliases": [
+    "City of San Marino"
+   ],
+   "attributes": {},
+   "countries": [
+    "SM"
+   ]
+  },
+  {
+   "qid": "Q1563",
+   "name": "Havana",
+   "lat": 23.136667,
+   "lng": -82.358889,
+   "aliases": [
+    "Habana",
+    "Havana, Cuba",
+    "La Habana"
+   ],
+   "attributes": {},
+   "countries": [
+    "CU"
+   ]
+  },
+  {
+   "qid": "Q3630",
+   "name": "Jakarta",
+   "lat": -6.175278,
+   "lng": 106.826944,
+   "aliases": [
+    "Jakarta, Indonesia",
+    "Jakarta Province",
+    "Specific Region of Jakarta",
+    "Specific Capital Region of Jakarta",
+    "Jakarta Specific Region",
+    "Batavia",
+    "Dki Jakarta",
+    "Djakarta"
+   ],
+   "attributes": {},
+   "countries": [
+    "ID"
+   ]
+  },
+  {
+   "qid": "Q36168",
+   "name": "Bridgetown",
+   "lat": 13.0975,
+   "lng": -59.616667,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "BB"
+   ]
+  },
+  {
+   "qid": "Q5465",
+   "name": "Cape Town",
+   "lat": -33.925278,
+   "lng": 18.423889,
+   "aliases": [
+    "Cape",
+    "Kaap",
+    "Cape Town, South Africa",
+    "iKapa",
+    "Mother City",
+    "Tavern of the Seas",
+    "West side",
+    "Kaapstad"
+   ],
+   "attributes": {},
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q3926",
+   "name": "Pretoria",
+   "lat": -25.746389,
+   "lng": 28.188056,
+   "aliases": [
+    "Pretoria, Gauteng",
+    "Pretoria, Gauteng, South Africa",
+    "Pretoria, S Africa",
+    "Pretoria, S. Africa",
+    "Pretoria, South Africa",
+    "ePitoli"
+   ],
+   "attributes": {},
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q37701",
+   "name": "Bloemfontein",
+   "lat": -29.1,
+   "lng": 26.216667,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q3561",
+   "name": "Algiers",
+   "lat": 36.776389,
+   "lng": 3.058611,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "DZ"
+   ]
+  },
+  {
+   "qid": "Q2887",
+   "name": "Santiago",
+   "lat": -33.4375,
+   "lng": -70.65,
+   "aliases": [
+    "Greater Santiago",
+    "Santiago, Chile",
+    "Santiago de Chile"
+   ],
+   "attributes": {},
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q1844",
+   "name": "Vaduz",
+   "lat": 47.140556,
+   "lng": 9.522222,
+   "aliases": [
+    "Vaduz, Liechtenstein"
+   ],
+   "attributes": {},
+   "countries": [
+    "LI"
+   ]
+  },
+  {
+   "qid": "Q3043",
+   "name": "Belmopan",
+   "lat": 17.25,
+   "lng": -88.7675,
+   "aliases": [
+    "The Garden City",
+    "City of Promise",
+    "The Planned City"
+   ],
+   "attributes": {},
+   "countries": [
+    "BZ"
+   ]
+  },
+  {
+   "qid": "Q334",
+   "name": "Singapore",
+   "lat": 1.3,
+   "lng": 103.8,
+   "aliases": [
+    "Garden City",
+    "sg",
+    "Lion City",
+    "Singapore City",
+    "Republic of Singapore",
+    "S'pore",
+    "SGP",
+    "SIN"
+   ],
+   "attributes": {},
+   "countries": [
+    "SG"
+   ]
+  },
+  {
+   "qid": "Q3882",
+   "name": "Manama",
+   "lat": 26.216667,
+   "lng": 50.583333,
+   "aliases": [
+    "al-Manāmah"
+   ],
+   "attributes": {},
+   "countries": [
+    "BH"
+   ]
+  },
+  {
+   "qid": "Q18808",
+   "name": "Pyongyang",
+   "lat": 39.016667,
+   "lng": 125.7475,
+   "aliases": [
+    "Ryugyong",
+    "Capital of Revolution",
+    "P’yŏng-yang",
+    "Pyeongyang"
+   ],
+   "attributes": {},
+   "countries": [
+    "KP"
+   ]
+  },
+  {
+   "qid": "Q3114",
+   "name": "Canberra",
+   "lat": -35.293056,
+   "lng": 149.126944,
+   "aliases": [
+    "Canberra, Australia",
+    "Canberra, Australian Capital Territory"
+   ],
+   "attributes": {},
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q1486",
+   "name": "Buenos Aires",
+   "lat": -34.599722,
+   "lng": -58.381944,
+   "aliases": [
+    "Ciudad Autonoma de Buenos Aires",
+    "Ciudad de Buenos Aires",
+    "Buenos Ayres",
+    "Ciudad Autónoma de Buenos Aires"
+   ],
+   "attributes": {},
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q3711",
+   "name": "Belgrade",
+   "lat": 44.817778,
+   "lng": 20.456944,
+   "aliases": [
+    "Belgrade, Serbia",
+    "City of Belgrade",
+    "Beograd"
+   ],
+   "attributes": {},
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q1953",
+   "name": "Yerevan",
+   "lat": 40.181389,
+   "lng": 44.514444,
+   "aliases": [
+    "Iravan",
+    "Ravan",
+    "Erivan",
+    "Irevan",
+    "The Pink City",
+    "Revan",
+    "Erevan"
+   ],
+   "attributes": {},
+   "countries": [
+    "AM"
+   ]
+  },
+  {
+   "qid": "Q269",
+   "name": "Tashkent",
+   "lat": 41.311111,
+   "lng": 69.279722,
+   "aliases": [
+    "Chach",
+    "Shosh",
+    "Binkath",
+    "Choch",
+    "Shash",
+    "Tashkand",
+    "Toshkent"
+   ],
+   "attributes": {},
+   "countries": [
+    "UZ"
+   ]
+  },
+  {
+   "qid": "Q1850",
+   "name": "Phnom Penh",
+   "lat": 11.569583,
+   "lng": 104.921028,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "KH"
+   ]
+  },
+  {
+   "qid": "Q987",
+   "name": "New Delhi",
+   "lat": 28.613889,
+   "lng": 77.208889,
+   "aliases": [
+    "Nai Dilli",
+    "Nayi Dilli",
+    "NDMC area",
+    "New Delhi Municipal Council Area"
+   ],
+   "attributes": {},
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": "Q9310",
+   "name": "Dili",
+   "lat": -8.553611,
+   "lng": 125.578333,
+   "aliases": [
+    "City of Dili"
+   ],
+   "attributes": {},
+   "countries": [
+    "TL"
+   ]
+  },
+  {
+   "qid": "Q3659",
+   "name": "N'Djamena",
+   "lat": 12.11,
+   "lng": 15.05,
+   "aliases": [
+    "N'Djaména",
+    "NDjamena",
+    "Niǧāmīnā"
+   ],
+   "attributes": {},
+   "countries": [
+    "TD"
+   ]
+  },
+  {
+   "qid": "Q23661",
+   "name": "Wellington",
+   "lat": -41.288889,
+   "lng": 174.777222,
+   "aliases": [
+    "Wellington, New Zealand",
+    "Pōneke",
+    "Port Nicholson",
+    "Te Whanga-nui-a-Tara",
+    "Te Whanganui-a-Tara",
+    "Wellington metropolitan area",
+    "Wellington, NZ",
+    "Port Nick"
+   ],
+   "attributes": {},
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "qid": "Q2868",
+   "name": "Lima",
+   "lat": -12.06,
+   "lng": -77.0375,
+   "aliases": [
+    "City of the Kings"
+   ],
+   "attributes": {},
+   "countries": [
+    "PE"
+   ]
+  },
+  {
+   "qid": "Q34126",
+   "name": "Funafuti",
+   "lat": -8.504778,
+   "lng": 179.117361,
+   "aliases": [
+    "Funafuti Island"
+   ],
+   "attributes": {},
+   "countries": [
+    "TV"
+   ]
+  },
+  {
+   "qid": "Q31026",
+   "name": "Yaren District",
+   "lat": -0.5477,
+   "lng": 166.920867,
+   "aliases": [
+    "Yaren",
+    "Makwa",
+    "Moqua"
+   ],
+   "attributes": {},
+   "countries": [
+    "NR"
+   ]
+  },
+  {
+   "qid": "Q40921",
+   "name": "Honiara",
+   "lat": -9.433333,
+   "lng": 159.95,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "SB"
+   ]
+  },
+  {
+   "qid": "Q37806",
+   "name": "Port Vila",
+   "lat": -17.73333,
+   "lng": 168.316667,
+   "aliases": [
+    "Vila"
+   ],
+   "attributes": {},
+   "countries": [
+    "VU"
+   ]
+  },
+  {
+   "qid": "Q131233",
+   "name": "South Tarawa",
+   "lat": 1.333333,
+   "lng": 172.966667,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "KI"
+   ]
+  },
+  {
+   "qid": "Q38834",
+   "name": "Nukuʻalofa",
+   "lat": -21.13434,
+   "lng": -175.201808,
+   "aliases": [
+    "Nuku'alofa"
+   ],
+   "attributes": {},
+   "countries": [
+    "TO"
+   ]
+  },
+  {
+   "qid": "Q36260",
+   "name": "Apia",
+   "lat": -13.833333,
+   "lng": -171.833333,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "WS"
+   ]
+  },
+  {
+   "qid": "Q515229",
+   "name": "Ngerulmud",
+   "lat": 7.500556,
+   "lng": 134.624167,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "PW"
+   ]
+  },
+  {
+   "qid": "Q23430",
+   "name": "Ulaanbaatar",
+   "lat": 47.921357,
+   "lng": 106.905515,
+   "aliases": [
+    "Kulun",
+    "East Hüree",
+    "Hüree",
+    "Ih Huree",
+    "Ikh Khüree",
+    "Khan of Urga",
+    "Khüree",
+    "Niislel Hüree",
+    "Örgöö",
+    "Wulan Batuo",
+    "Ulan Bator",
+    "Ulan-Bator",
+    "Ulanbator",
+    "Urga"
+   ],
+   "attributes": {},
+   "countries": [
+    "MN"
+   ]
+  },
+  {
+   "qid": "Q38807",
+   "name": "Suva",
+   "lat": -18.126667,
+   "lng": 178.44,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "FJ"
+   ]
+  },
+  {
+   "qid": "Q42751",
+   "name": "Palikir",
+   "lat": 6.917778,
+   "lng": 158.185,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "FM"
+   ]
+  },
+  {
+   "qid": "Q36526",
+   "name": "Port Moresby",
+   "lat": -9.478889,
+   "lng": 147.149444,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "PG"
+   ]
+  },
+  {
+   "qid": "Q3001",
+   "name": "Paramaribo",
+   "lat": 5.866667,
+   "lng": -55.166667,
+   "aliases": [
+    "Parbo"
+   ],
+   "attributes": {},
+   "countries": [
+    "SR"
+   ]
+  },
+  {
+   "qid": "Q2900",
+   "name": "Quito",
+   "lat": -0.22,
+   "lng": -78.5125,
+   "aliases": [
+    "Kitu",
+    "Quito, Ecuador",
+    "San Francisco de Quito",
+    "UIO"
+   ],
+   "attributes": {},
+   "countries": [
+    "EC"
+   ]
+  },
+  {
+   "qid": "Q2841",
+   "name": "Bogotá",
+   "lat": 4.60971,
+   "lng": -74.08175,
+   "aliases": [
+    "Bogota, Colombia",
+    "Bogotá, D.C.",
+    "Santafé de Bogotá",
+    "Bogota",
+    "Santa Fe de Bogotá"
+   ],
+   "attributes": {},
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q1533",
+   "name": "Caracas",
+   "lat": 10.506111,
+   "lng": -66.914444,
+   "aliases": [
+    "Carracas",
+    "CCS",
+    "Santiago de León de Caracas"
+   ],
+   "attributes": {},
+   "countries": [
+    "VE"
+   ]
+  },
+  {
+   "qid": "Q2933",
+   "name": "Asunción",
+   "lat": -25.28,
+   "lng": -57.634444,
+   "aliases": [
+    "Assumption",
+    "Asu",
+    "Asuncion",
+    "Nuestra Señora Santa María de la Asunción"
+   ],
+   "attributes": {},
+   "countries": [
+    "PY"
+   ]
+  },
+  {
+   "qid": "Q12919",
+   "name": "Majuro",
+   "lat": 7.0918,
+   "lng": 171.3802,
+   "aliases": [
+    "Mājro",
+    "Majuro, Marshall Islands"
+   ],
+   "attributes": {},
+   "countries": [
+    "MH"
+   ]
+  },
+  {
+   "qid": "Q10717",
+   "name": "Georgetown",
+   "lat": 6.805833,
+   "lng": -58.150833,
+   "aliases": [
+    "Garden City of the Caribbean",
+    "Georgetown, British Guiana"
+   ],
+   "attributes": {},
+   "countries": [
+    "GY"
+   ]
+  },
+  {
+   "qid": "Q1491",
+   "name": "La Paz",
+   "lat": -16.495833,
+   "lng": -68.133333,
+   "aliases": [
+    "Chuqi Yapu",
+    "Chuqiyapu",
+    "Nuestra Señora de La Paz"
+   ],
+   "attributes": {},
+   "countries": [
+    "BO"
+   ]
+  },
+  {
+   "qid": "Q2907",
+   "name": "Sucre",
+   "lat": -19.0475,
+   "lng": -65.26,
+   "aliases": [
+    "La Plata",
+    "Chuquisaca",
+    "Charcas",
+    "The Illustrious and Heroic Sucre"
+   ],
+   "attributes": {},
+   "countries": [
+    "BO"
+   ]
+  },
+  {
+   "qid": "Q39178",
+   "name": "Port of Spain",
+   "lat": 10.666667,
+   "lng": -61.516667,
+   "aliases": [
+    "Cumucurapo",
+    "Port-of-Spain",
+    "Puerto España"
+   ],
+   "attributes": {},
+   "countries": [
+    "TT"
+   ]
+  },
+  {
+   "qid": "Q41474",
+   "name": "Kingstown",
+   "lat": 13.15527,
+   "lng": -61.22742,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "VC"
+   ]
+  },
+  {
+   "qid": "Q1555",
+   "name": "Guatemala City",
+   "lat": 14.641667,
+   "lng": -90.513333,
+   "aliases": [
+    "Guatemala",
+    "City of Guatemala",
+    "Guate",
+    "Guatemala (Guatemala)",
+    "New Guatemala of Assumption",
+    "Nueva Guatemala de la Asunción",
+    "Ciudad de Guatemala"
+   ],
+   "attributes": {},
+   "countries": [
+    "GT"
+   ]
+  },
+  {
+   "qid": "Q2467",
+   "name": "Nassau",
+   "lat": 25.078056,
+   "lng": -77.338611,
+   "aliases": [
+    "City of Nassau"
+   ],
+   "attributes": {},
+   "countries": [
+    "BS"
+   ]
+  },
+  {
+   "qid": "Q34692",
+   "name": "Kingston",
+   "lat": 17.971389,
+   "lng": -76.793056,
+   "aliases": [
+    "Kingston, Jamaica",
+    "Kingston, Surrey"
+   ],
+   "attributes": {},
+   "countries": [
+    "JM"
+   ]
+  },
+  {
+   "qid": "Q41699",
+   "name": "Castries",
+   "lat": 14.010833,
+   "lng": -60.989444,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "LC"
+   ]
+  },
+  {
+   "qid": "Q41295",
+   "name": "Basseterre",
+   "lat": 17.298333,
+   "lng": -62.734167,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "KN"
+   ]
+  },
+  {
+   "qid": "Q41547",
+   "name": "St. George's",
+   "lat": 12.0525,
+   "lng": -61.753056,
+   "aliases": [
+    "Saint George's",
+    "Saint Georges",
+    "Saint George's, Grenada",
+    "Saint Georges, Granada",
+    "St Georges, Granada",
+    "St. George's, Grenada"
+   ],
+   "attributes": {},
+   "countries": [
+    "GD"
+   ]
+  },
+  {
+   "qid": "Q36262",
+   "name": "St. John's",
+   "lat": 17.121111,
+   "lng": -61.844722,
+   "aliases": [
+    "St John's",
+    "St. John's City",
+    "Saint John's, Antigua and Barbuda",
+    "Saint John's",
+    "Sen Jaan"
+   ],
+   "attributes": {},
+   "countries": [
+    "AG"
+   ]
+  },
+  {
+   "qid": "Q3110",
+   "name": "San Salvador",
+   "lat": 13.697597,
+   "lng": -89.191156,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "SV"
+   ]
+  },
+  {
+   "qid": "Q3070",
+   "name": "San José",
+   "lat": 9.932739,
+   "lng": -84.079614,
+   "aliases": [
+    "San Jose",
+    "San José, Costa Rica"
+   ],
+   "attributes": {},
+   "countries": [
+    "CR"
+   ]
+  },
+  {
+   "qid": "Q1218",
+   "name": "Jerusalem",
+   "lat": 31.776679,
+   "lng": 35.234156,
+   "aliases": [
+    "Aelia Capitolina",
+    "J'lem",
+    "Mint of Aelia Capitolina",
+    "Al-Quds",
+    "Yerushalayim"
+   ],
+   "attributes": {},
+   "countries": [
+    "IL"
+   ]
+  },
+  {
+   "qid": "Q36281",
+   "name": "Roseau",
+   "lat": 15.3,
+   "lng": -61.383333,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "DM"
+   ]
+  },
+  {
+   "qid": "Q147738",
+   "name": "Saint Helier",
+   "lat": 49.185833,
+   "lng": -2.11,
+   "aliases": [
+    "Saint-Helier",
+    "Saint-Hélier",
+    "Saint Helier, Jersey",
+    "Saint Helyi",
+    "Saint Hélyi",
+    "St Helier",
+    "St. Helier"
+   ],
+   "attributes": {},
+   "countries": [
+    "JE"
+   ]
+  },
+  {
+   "qid": "Q3616",
+   "name": "Tehran",
+   "lat": 35.688889,
+   "lng": 51.389722,
+   "aliases": [
+    "Ṭihrán",
+    "Tehrān",
+    "Teheran"
+   ],
+   "attributes": {},
+   "countries": [
+    "IR"
+   ]
+  },
+  {
+   "qid": "Q1530",
+   "name": "Baghdad",
+   "lat": 33.315278,
+   "lng": 44.366111,
+   "aliases": [
+    "Baghdād",
+    "Bagdat",
+    "Bagdad"
+   ],
+   "attributes": {},
+   "countries": [
+    "IQ"
+   ]
+  },
+  {
+   "qid": "Q34820",
+   "name": "Santo Domingo",
+   "lat": 18.4625,
+   "lng": -69.936111,
+   "aliases": [
+    "San Domingo",
+    "Santo Domingo de Guzman",
+    "Santo Domingo, Dominican Republic",
+    "Santo Domingo de Guzmán",
+    "Ciudad Trujillo"
+   ],
+   "attributes": {},
+   "countries": [
+    "DO"
+   ]
+  },
+  {
+   "qid": "Q34261",
+   "name": "Port-au-Prince",
+   "lat": 18.546944,
+   "lng": -72.340278,
+   "aliases": [
+    "Port au Prince",
+    "Pòtoprens"
+   ],
+   "attributes": {},
+   "countries": [
+    "HT"
+   ]
+  },
+  {
+   "qid": "Q3306",
+   "name": "Panama City",
+   "lat": 8.971111,
+   "lng": -79.534722,
+   "aliases": [
+    "Panama",
+    "Panamá",
+    "Ciudad de Panama",
+    "Ciudad de Panamá"
+   ],
+   "attributes": {},
+   "countries": [
+    "PA"
+   ]
+  },
+  {
+   "qid": "Q3238",
+   "name": "Tegucigalpa",
+   "lat": 14.105783,
+   "lng": -87.204706,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "HN"
+   ]
+  },
+  {
+   "qid": "Q2471",
+   "name": "Sanaa",
+   "lat": 15.35,
+   "lng": 44.2,
+   "aliases": [
+    "Sana",
+    "Ṣanʿāʾ",
+    "Sana'a",
+    "San'a'",
+    "Ṣanʻāʼ",
+    "صنعاء"
+   ],
+   "attributes": {},
+   "countries": [
+    "YE"
+   ]
+  },
+  {
+   "qid": "Q131694",
+   "name": "Aden",
+   "lat": 12.8,
+   "lng": 45.033333,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "YE"
+   ]
+  },
+  {
+   "qid": "Q3805",
+   "name": "Amman",
+   "lat": 31.930983,
+   "lng": 35.926084,
+   "aliases": [
+    "Philadelphia",
+    "Ammon",
+    "Aman",
+    "Amman, Jordan",
+    "Mint of Philadelphia",
+    "ʿAmmān"
+   ],
+   "attributes": {},
+   "countries": [
+    "JO"
+   ]
+  },
+  {
+   "qid": "Q131546626",
+   "name": "Managua",
+   "lat": 12.154681,
+   "lng": -86.273725,
+   "aliases": [
+    "Santiago de Managua",
+    "Managua (City)",
+    "City of Managua (City)",
+    "City of Managua",
+    "Managua City"
+   ],
+   "attributes": {},
+   "countries": [
+    "NI"
+   ]
+  },
+  {
+   "qid": "Q35178",
+   "name": "Kuwait City",
+   "lat": 29.375,
+   "lng": 47.98,
+   "aliases": [
+    "Kuwait",
+    "Al Kuwait",
+    "al-Kuwait"
+   ],
+   "attributes": {},
+   "countries": [
+    "KW"
+   ]
+  },
+  {
+   "qid": "Q3820",
+   "name": "Beirut",
+   "lat": 33.886944,
+   "lng": 35.513056,
+   "aliases": [
+    "Beyrout"
+   ],
+   "attributes": {},
+   "countries": [
+    "LB"
+   ]
+  },
+  {
+   "qid": "Q9347",
+   "name": "Malé",
+   "lat": 4.175,
+   "lng": 73.508333,
+   "aliases": [
+    "Malé City"
+   ],
+   "attributes": {},
+   "countries": [
+    "MV"
+   ]
+  },
+  {
+   "qid": "Q1865",
+   "name": "Kuala Lumpur",
+   "lat": 3.147778,
+   "lng": 101.695278,
+   "aliases": [
+    "KL",
+    "Federal Territory of Kuala Lumpur",
+    "K.L."
+   ],
+   "attributes": {},
+   "countries": [
+    "MY"
+   ]
+  },
+  {
+   "qid": "Q3692",
+   "name": "Riyadh",
+   "lat": 24.638333,
+   "lng": 46.715,
+   "aliases": [
+    "Al Riyadh",
+    "Al-Riyadh",
+    "AlRiyadh",
+    "Reyadh",
+    "Ar-Riyadh"
+   ],
+   "attributes": {},
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q1362",
+   "name": "Islamabad",
+   "lat": 33.698889,
+   "lng": 73.036944,
+   "aliases": [
+    "Islāmābād"
+   ],
+   "attributes": {},
+   "countries": [
+    "PK"
+   ]
+  },
+  {
+   "qid": "Q3861",
+   "name": "Doha",
+   "lat": 25.286111,
+   "lng": 51.529444,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "QA"
+   ]
+  },
+  {
+   "qid": "Q3826",
+   "name": "Muscat",
+   "lat": 23.613889,
+   "lng": 58.592222,
+   "aliases": [
+    "Muskat",
+    "Maskat"
+   ],
+   "attributes": {},
+   "countries": [
+    "OM"
+   ]
+  },
+  {
+   "qid": "Q3037",
+   "name": "Kathmandu",
+   "lat": 27.71,
+   "lng": 85.32,
+   "aliases": [
+    "Kathmandu Valley",
+    "Yen",
+    "Katmandu",
+    "Yambu",
+    "Kantipur",
+    "Cadmendu",
+    "Catmandir",
+    "Catmeduour",
+    "City of Temples",
+    "Kadmendu",
+    "Kasthamandap",
+    "Káthmándú",
+    "Kathmandu Metropolitan City",
+    "Katmandir",
+    "Katmandou",
+    "Khatmandu"
+   ],
+   "attributes": {},
+   "countries": [
+    "NP"
+   ]
+  },
+  {
+   "qid": "Q9326",
+   "name": "Vientiane",
+   "lat": 17.98,
+   "lng": 102.63,
+   "aliases": [
+    "Viangchan",
+    "Bientani",
+    "Nakhon Viangchan",
+    "urban Vientiane",
+    "Viang chan",
+    "Vieṅ Čan",
+    "Vien Chang",
+    "Vienchan",
+    "Vieng-Cæn",
+    "Vieṅg-Čăn",
+    "Viengchan",
+    "Vientane",
+    "Vyentyan",
+    "Wei-t'ien",
+    "Wiangcan",
+    "Wīangčhan"
+   ],
+   "attributes": {},
+   "countries": [
+    "LA"
+   ]
+  },
+  {
+   "qid": "Q9361",
+   "name": "Bishkek",
+   "lat": 42.866667,
+   "lng": 74.566667,
+   "aliases": [
+    "Pishpek",
+    "Frunze"
+   ],
+   "attributes": {},
+   "countries": [
+    "KG"
+   ]
+  },
+  {
+   "qid": "Q3766",
+   "name": "Damascus",
+   "lat": 33.513,
+   "lng": 36.292,
+   "aliases": [
+    "Mint of Damascus",
+    "Jasmine city",
+    "Sham city"
+   ],
+   "attributes": {},
+   "countries": [
+    "SY"
+   ]
+  },
+  {
+   "qid": "Q41963",
+   "name": "Sri Jayawardenepura Kotte",
+   "lat": 6.9,
+   "lng": 79.916389,
+   "aliases": [
+    "Kotte",
+    "Sri Jayawardenapura Kotte",
+    "Sri Jayawardenapura-Kotte"
+   ],
+   "attributes": {},
+   "countries": [
+    "LK"
+   ]
+  },
+  {
+   "qid": "Q35381",
+   "name": "Colombo",
+   "lat": 6.926667,
+   "lng": 79.860556,
+   "aliases": [
+    "Koḷam̆ba"
+   ],
+   "attributes": {},
+   "countries": [
+    "LK"
+   ]
+  },
+  {
+   "qid": "Q37400",
+   "name": "Naypyidaw",
+   "lat": 19.7475,
+   "lng": 96.115,
+   "aliases": [
+    "Nay Pyi Taw",
+    "Naypyitaw"
+   ],
+   "attributes": {},
+   "countries": [
+    "MM"
+   ]
+  },
+  {
+   "qid": "Q1858",
+   "name": "Hanoi",
+   "lat": 21.0245,
+   "lng": 105.84117,
+   "aliases": [
+    "Tonkin",
+    "Thang Long",
+    "Dong Do",
+    "Đại La",
+    "Ha Noi",
+    "Hà Nội"
+   ],
+   "attributes": {},
+   "countries": [
+    "VN"
+   ]
+  },
+  {
+   "qid": "Q1867",
+   "name": "Taipei",
+   "lat": 25.0375,
+   "lng": 121.5625,
+   "aliases": [
+    "Taihoku",
+    "City of Taipei",
+    "Tai Pei",
+    "Taibei",
+    "Taipei City",
+    "Tanshoui",
+    "The City of Azaleas",
+    "Taipak",
+    "Tâi-pak",
+    "Thòi-pet",
+    "Thoipet",
+    "北市",
+    "台北市",
+    "臺北"
+   ],
+   "attributes": {},
+   "countries": [
+    "TW"
+   ]
+  },
+  {
+   "qid": "Q9365",
+   "name": "Dushanbe",
+   "lat": 38.573056,
+   "lng": 68.786389,
+   "aliases": [
+    "Stalinabad",
+    "Dyushambe"
+   ],
+   "attributes": {},
+   "countries": [
+    "TJ"
+   ]
+  },
+  {
+   "qid": "Q1354",
+   "name": "Dhaka",
+   "lat": 23.728889,
+   "lng": 90.394444,
+   "aliases": [
+    "Dacca",
+    "Dhaka City"
+   ],
+   "attributes": {},
+   "countries": [
+    "BD"
+   ]
+  },
+  {
+   "qid": "Q5838",
+   "name": "Kabul",
+   "lat": 34.532778,
+   "lng": 69.165833,
+   "aliases": [
+    "Kabol",
+    "Cabul",
+    "Cabool",
+    "Caubul",
+    "Kaboul"
+   ],
+   "attributes": {},
+   "countries": [
+    "AF"
+   ]
+  },
+  {
+   "qid": "Q3703",
+   "name": "Bamako",
+   "lat": 12.645833,
+   "lng": -7.992222,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "ML"
+   ]
+  },
+  {
+   "qid": "Q8684",
+   "name": "Seoul",
+   "lat": 37.56,
+   "lng": 126.99,
+   "aliases": [
+    "Hanyang",
+    "Gyeongseong",
+    "Keijō",
+    "Wiryeseong",
+    "Hanseong",
+    "Keijou",
+    "Namgyeong",
+    "Seoul Special City",
+    "Sŏul T'ŭkpyŏlsi"
+   ],
+   "attributes": {},
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q1861",
+   "name": "Bangkok",
+   "lat": 13.75,
+   "lng": 100.516667,
+   "aliases": [
+    "Bangkok, Thailand",
+    "Krung Thep",
+    "Krungthepmahanakhon Amonrattanakosin Mahintharayutthaya Mahadilokphop Noppharatratchathaniburirom Udomratchaniwetmahasathan Amonphimanawatansathit Sakkathattiyawitsanukamprasit",
+    "Sia-Yut'hia",
+    "Krung Thep Maha Nakhon"
+   ],
+   "attributes": {},
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": "Q1519",
+   "name": "Abu Dhabi",
+   "lat": 24.451111,
+   "lng": 54.396944,
+   "aliases": [
+    "Abū Dhabi",
+    "Abudhabi"
+   ],
+   "attributes": {},
+   "countries": [
+    "AE"
+   ]
+  },
+  {
+   "qid": "Q23438",
+   "name": "Ashgabat",
+   "lat": 37.95,
+   "lng": 58.383333,
+   "aliases": [
+    "'Ishqabad",
+    "`Ishqabad",
+    "`Ishqábád",
+    "Ak-Gaudan",
+    "Aschchabad",
+    "Ashabad",
+    "Ashkabad",
+    "Ashkabat",
+    "Ashqabad",
+    "Askabad",
+    "Askhabad",
+    "Ishqabad",
+    "Ishqabat",
+    "Konjikala",
+    "Asgabat",
+    "Ašgabat",
+    "Aşgabat",
+    "Ashgabad",
+    "Ashkhabad",
+    "Poltoratsk",
+    "Ашхабад"
+   ],
+   "attributes": {},
+   "countries": [
+    "TM"
+   ]
+  },
+  {
+   "qid": "Q3897",
+   "name": "Luanda",
+   "lat": -8.815,
+   "lng": 13.23,
+   "aliases": [
+    "Loanda",
+    "Loanda, Angola",
+    "Luanda, Angola",
+    "Saint Paul of Loanda",
+    "Saint Paul of Luanda",
+    "São Paulo da Assunção de Loanda",
+    "Sao Paulo de Loanda",
+    "São Paulo de Loanda",
+    "Sao Paulo, Angola",
+    "São Paulo, Angola",
+    "St Paul of Loanda",
+    "St Paul of Luanda",
+    "St. Paul of Loanda",
+    "St. Paul of Luanda"
+   ],
+   "attributes": {},
+   "countries": [
+    "AO"
+   ]
+  },
+  {
+   "qid": "Q9270",
+   "name": "Thimphu",
+   "lat": 27.47135,
+   "lng": 89.63367,
+   "aliases": [
+    "Thimpu",
+    "ཐིམ་ཕུ་"
+   ],
+   "attributes": {},
+   "countries": [
+    "BT"
+   ]
+  },
+  {
+   "qid": "Q3792",
+   "name": "Lomé",
+   "lat": 6.13,
+   "lng": 1.215833,
+   "aliases": [
+    "Lome",
+    "Lome, Togo",
+    "Lomé, Togo"
+   ],
+   "attributes": {},
+   "countries": [
+    "TG"
+   ]
+  },
+  {
+   "qid": "Q3832",
+   "name": "Bangui",
+   "lat": 4.37325,
+   "lng": 18.562833,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "CF"
+   ]
+  },
+  {
+   "qid": "Q3866",
+   "name": "Dodoma",
+   "lat": -6.1835,
+   "lng": 35.746,
+   "aliases": [
+    "Dodoma City"
+   ],
+   "attributes": {},
+   "countries": [
+    "TZ"
+   ]
+  },
+  {
+   "qid": "Q1461",
+   "name": "Manila",
+   "lat": 14.595833,
+   "lng": 120.977222,
+   "aliases": [
+    "City of Manila",
+    "Pearl of the Orient",
+    "Queen City of the Pacific and others"
+   ],
+   "attributes": {},
+   "countries": [
+    "PH"
+   ]
+  },
+  {
+   "qid": "Q3881",
+   "name": "Lusaka",
+   "lat": -15.416667,
+   "lng": 28.283333,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "ZM"
+   ]
+  },
+  {
+   "qid": "Q3921",
+   "name": "Harare",
+   "lat": -17.829167,
+   "lng": 31.052222,
+   "aliases": [
+    "Fort Salisbury",
+    "Salisbury, Rhodesia",
+    "Salisbury, Zimbabwe"
+   ],
+   "attributes": {},
+   "countries": [
+    "ZW"
+   ]
+  },
+  {
+   "qid": "Q3572",
+   "name": "Tunis",
+   "lat": 36.800833,
+   "lng": 10.18,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "TN"
+   ]
+  },
+  {
+   "qid": "Q9279",
+   "name": "Bandar Seri Begawan",
+   "lat": 4.916667,
+   "lng": 114.916667,
+   "aliases": [
+    "BSB",
+    "Bandar",
+    "Seri Begawan",
+    "Bandar Brunei",
+    "Brunei Town"
+   ],
+   "attributes": {},
+   "countries": [
+    "BN"
+   ]
+  },
+  {
+   "qid": "Q3919",
+   "name": "Gaborone",
+   "lat": -24.656944,
+   "lng": 25.908611,
+   "aliases": [
+    "Gabs",
+    "Gaberones",
+    "Motse-Mshate"
+   ],
+   "attributes": {},
+   "countries": [
+    "BW"
+   ]
+  },
+  {
+   "qid": "Q3777",
+   "name": "Ouagadougou",
+   "lat": 12.368611,
+   "lng": -1.5275,
+   "aliases": [
+    "Ouaga",
+    "Kumbee-Tenga",
+    "Wagadugu"
+   ],
+   "attributes": {},
+   "countries": [
+    "BF"
+   ]
+  },
+  {
+   "qid": "Q1947",
+   "name": "Juba",
+   "lat": 4.853889,
+   "lng": 31.5825,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "SS"
+   ]
+  },
+  {
+   "qid": "Q167551",
+   "name": "Gitega",
+   "lat": -3.428333,
+   "lng": 29.925,
+   "aliases": [
+    "Kitega"
+   ],
+   "attributes": {},
+   "countries": [
+    "BI"
+   ]
+  },
+  {
+   "qid": "Q3901",
+   "name": "Moroni",
+   "lat": -11.703611,
+   "lng": 43.253611,
+   "aliases": [
+    "Moroni, Comoros"
+   ],
+   "attributes": {},
+   "countries": [
+    "KM"
+   ]
+  },
+  {
+   "qid": "Q3844",
+   "name": "Brazzaville",
+   "lat": -4.269444,
+   "lng": 15.271111,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "CG"
+   ]
+  },
+  {
+   "qid": "Q3799",
+   "name": "Porto-Novo",
+   "lat": 6.483333,
+   "lng": 2.616667,
+   "aliases": [
+    "Ajashe",
+    "Hogbonu"
+   ],
+   "attributes": {},
+   "countries": [
+    "BJ"
+   ]
+  },
+  {
+   "qid": "Q1140136",
+   "name": "Ciudad de la Paz",
+   "lat": 1.591667,
+   "lng": 10.822222,
+   "aliases": [
+    "Oyala"
+   ],
+   "attributes": {},
+   "countries": [
+    "GQ"
+   ]
+  },
+  {
+   "qid": "Q3733",
+   "name": "Conakry",
+   "lat": 9.509167,
+   "lng": -13.712222,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "GN"
+   ]
+  },
+  {
+   "qid": "Q3768",
+   "name": "Yamoussoukro",
+   "lat": 6.816111,
+   "lng": -5.274167,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "CI"
+   ]
+  },
+  {
+   "qid": "Q3808",
+   "name": "Yaoundé",
+   "lat": 3.857778,
+   "lng": 11.518056,
+   "aliases": [
+    "Yaounde",
+    "Ongola",
+    "Yaounde, Cameroon",
+    "Yaoundé, Cameroon"
+   ],
+   "attributes": {},
+   "countries": [
+    "CM"
+   ]
+  },
+  {
+   "qid": "Q3604",
+   "name": "Djibouti",
+   "lat": 11.595,
+   "lng": 43.148056,
+   "aliases": [
+    "Djibouti City",
+    "Djibouti (city)",
+    "Ǧībūtī"
+   ],
+   "attributes": {},
+   "countries": [
+    "DJ"
+   ]
+  },
+  {
+   "qid": "Q3838",
+   "name": "Kinshasa",
+   "lat": -4.321944,
+   "lng": 15.311944,
+   "aliases": [
+    "Leopoldstad",
+    "Leopoldville",
+    "Léopoldville"
+   ],
+   "attributes": {},
+   "countries": [
+    "CD"
+   ]
+  },
+  {
+   "qid": "Q3642",
+   "name": "Asmara",
+   "lat": 15.333333,
+   "lng": 38.916667,
+   "aliases": [
+    "Asmera"
+   ],
+   "attributes": {},
+   "countries": [
+    "ER"
+   ]
+  },
+  {
+   "qid": "Q3739",
+   "name": "Bissau",
+   "lat": 11.86,
+   "lng": -15.583333,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "GW"
+   ]
+  },
+  {
+   "qid": "Q3726",
+   "name": "Banjul",
+   "lat": 13.453056,
+   "lng": -16.5775,
+   "aliases": [
+    "Bathurst",
+    "City of Banjul"
+   ],
+   "attributes": {},
+   "countries": [
+    "GM"
+   ]
+  },
+  {
+   "qid": "Q3579",
+   "name": "Tripoli",
+   "lat": 32.8875,
+   "lng": 13.1875,
+   "aliases": [
+    "Tarabulus",
+    "Trablusgarp"
+   ],
+   "attributes": {},
+   "countries": [
+    "LY"
+   ]
+  },
+  {
+   "qid": "Q3909",
+   "name": "Maseru",
+   "lat": -29.31,
+   "lng": 27.48,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "LS"
+   ]
+  },
+  {
+   "qid": "Q3748",
+   "name": "Monrovia",
+   "lat": 6.310556,
+   "lng": -10.804722,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "LR"
+   ]
+  },
+  {
+   "qid": "Q3751",
+   "name": "Praia",
+   "lat": 14.917719,
+   "lng": -23.509156,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "CV"
+   ]
+  },
+  {
+   "qid": "Q3825",
+   "name": "Libreville",
+   "lat": 0.407778,
+   "lng": 9.440278,
+   "aliases": [
+    "Libreville, Gabon"
+   ],
+   "attributes": {},
+   "countries": [
+    "GA"
+   ]
+  },
+  {
+   "qid": "Q3915",
+   "name": "Antananarivo",
+   "lat": -18.91,
+   "lng": 47.525,
+   "aliases": [
+    "Analamanga",
+    "Iarivo",
+    "Tananarive"
+   ],
+   "attributes": {},
+   "countries": [
+    "MG"
+   ]
+  },
+  {
+   "qid": "Q3889",
+   "name": "Maputo",
+   "lat": -25.968889,
+   "lng": 32.573333,
+   "aliases": [
+    "Lourenço Marques",
+    "Cam Phumo"
+   ],
+   "attributes": {},
+   "countries": [
+    "MZ"
+   ]
+  },
+  {
+   "qid": "Q3929",
+   "name": "Port Louis",
+   "lat": -20.161944,
+   "lng": 57.498889,
+   "aliases": [
+    "Port-Louis",
+    "Polwi",
+    "Porlwi"
+   ],
+   "attributes": {},
+   "countries": [
+    "MU"
+   ]
+  },
+  {
+   "qid": "Q3935",
+   "name": "Windhoek",
+   "lat": -22.57,
+   "lng": 17.083611,
+   "aliases": [
+    "Windhuk",
+    "Otjomuise",
+    "Windhök",
+    "ǀAi-ǁGams"
+   ],
+   "attributes": {},
+   "countries": [
+    "NA"
+   ]
+  },
+  {
+   "qid": "Q3674",
+   "name": "Niamey",
+   "lat": 13.515,
+   "lng": 2.1175,
+   "aliases": [
+    "Niamey Urban Community"
+   ],
+   "attributes": {},
+   "countries": [
+    "NE"
+   ]
+  },
+  {
+   "qid": "Q3876",
+   "name": "Lilongwe",
+   "lat": -13.986389,
+   "lng": 33.768056,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "MW"
+   ]
+  },
+  {
+   "qid": "Q3551",
+   "name": "Rabat",
+   "lat": 34.021111,
+   "lng": -6.841389,
+   "aliases": [
+    "Rabbat"
+   ],
+   "attributes": {},
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q3688",
+   "name": "Nouakchott",
+   "lat": 18.08581,
+   "lng": -15.9785,
+   "aliases": [
+    "Capital of Mauritania",
+    "Nawakshut",
+    "Nawākshūṭ",
+    "Nouakchot",
+    "Nouakchott, Mauritania",
+    "Noukchott",
+    "Nuwākshūṭ"
+   ],
+   "attributes": {},
+   "countries": [
+    "MR"
+   ]
+  },
+  {
+   "qid": "Q3894",
+   "name": "Kampala",
+   "lat": 0.313611,
+   "lng": 32.581111,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "UG"
+   ]
+  },
+  {
+   "qid": "Q3718",
+   "name": "Dakar",
+   "lat": 14.672556,
+   "lng": -17.432,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "SN"
+   ]
+  },
+  {
+   "qid": "Q3940",
+   "name": "Victoria",
+   "lat": -4.623611,
+   "lng": 55.454444,
+   "aliases": [
+    "Port Victoria",
+    "Victoria, Seychelles"
+   ],
+   "attributes": {},
+   "countries": [
+    "SC"
+   ]
+  },
+  {
+   "qid": "Q2449",
+   "name": "Mogadishu",
+   "lat": 2.039167,
+   "lng": 45.341944,
+   "aliases": [
+    "Hamar",
+    "Xamar",
+    "Maqadīshū",
+    "Mogadishu, Somalia",
+    "The Seat of the Shah"
+   ],
+   "attributes": {},
+   "countries": [
+    "SO"
+   ]
+  },
+  {
+   "qid": "Q3787",
+   "name": "Abuja",
+   "lat": 9.055556,
+   "lng": 7.491389,
+   "aliases": [
+    "ABJ",
+    "ABV",
+    "FCT",
+    "Federal Capital Territory"
+   ],
+   "attributes": {},
+   "countries": [
+    "NG"
+   ]
+  },
+  {
+   "qid": "Q1963",
+   "name": "Khartoum",
+   "lat": 15.60308,
+   "lng": 32.52654,
+   "aliases": [
+    "Khartum"
+   ],
+   "attributes": {},
+   "countries": [
+    "SD"
+   ]
+  },
+  {
+   "qid": "Q3904",
+   "name": "Mbabane",
+   "lat": -26.316667,
+   "lng": 31.133333,
+   "aliases": [
+    "Mbabané"
+   ],
+   "attributes": {},
+   "countries": [
+    "SZ"
+   ]
+  },
+  {
+   "qid": "Q101418",
+   "name": "Lobamba",
+   "lat": -26.44648,
+   "lng": 31.206411,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "SZ"
+   ]
+  },
+  {
+   "qid": "Q3780",
+   "name": "Freetown",
+   "lat": 8.487222,
+   "lng": -13.235556,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "SL"
+   ]
+  },
+  {
+   "qid": "Q41211",
+   "name": "San Juan",
+   "lat": 18.465278,
+   "lng": -66.116667,
+   "aliases": [
+    "San Juan, Puerto Rico",
+    "San Juan Bautista",
+    "San Juan, PR",
+    "San Juan Bautista de Puerto Rico",
+    "San Juan de Puerto Rico",
+    "San Juan Municipio",
+    "San Juan PR"
+   ],
+   "attributes": {},
+   "countries": [
+    "PR"
+   ]
+  },
+  {
+   "qid": "Q25270",
+   "name": "Pristina",
+   "lat": 42.666667,
+   "lng": 21.166667,
+   "aliases": [
+    "Prishtina",
+    "Priština",
+    "Prishtinë",
+    "Priştina"
+   ],
+   "attributes": {},
+   "countries": [
+    "XK"
+   ]
+  },
+  {
+   "qid": "Q3859",
+   "name": "Kigali",
+   "lat": -1.9525,
+   "lng": 30.115,
+   "aliases": [
+    "Kigali City",
+    "City of Kigali",
+    "CoK",
+    "KGL"
+   ],
+   "attributes": {},
+   "countries": [
+    "RW"
+   ]
+  },
+  {
+   "qid": "Q48329",
+   "name": "Mariehamn",
+   "lat": 60.098611,
+   "lng": 19.944444,
+   "aliases": [
+    "Maarianhamina",
+    "Mariehamn (Finland)"
+   ],
+   "attributes": {},
+   "countries": [
+    "AX"
+   ]
+  },
+  {
+   "qid": "Q3932",
+   "name": "São Tomé",
+   "lat": 0.3375,
+   "lng": 6.728333,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "ST"
+   ]
+  },
+  {
+   "qid": "Q1410",
+   "name": "Gibraltar",
+   "lat": 36.14,
+   "lng": -5.35,
+   "aliases": [
+    "gi",
+    "Gib"
+   ],
+   "attributes": {},
+   "countries": [
+    "GI"
+   ]
+  },
+  {
+   "qid": "Q172996",
+   "name": "George Town",
+   "lat": 19.296389,
+   "lng": -81.381667,
+   "aliases": [
+    "Georgetown",
+    "George Town, Cayman Islands"
+   ],
+   "attributes": {},
+   "countries": [
+    "KY"
+   ]
+  },
+  {
+   "qid": "Q44401",
+   "name": "Cayenne",
+   "lat": 4.938611,
+   "lng": -52.335,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "GF"
+   ]
+  },
+  {
+   "qid": "Q18569",
+   "name": "Douglas",
+   "lat": 54.15,
+   "lng": -4.4775,
+   "aliases": [
+    "Doolish",
+    "Douglas, Isle of Man"
+   ],
+   "attributes": {},
+   "countries": [
+    "IM"
+   ]
+  },
+  {
+   "qid": "Q51681",
+   "name": "Charlotte Amalie",
+   "lat": 18.35,
+   "lng": -64.95,
+   "aliases": [
+    "Charlotte Amalie, U.S. Virgin Islands",
+    "Charlotte Amalie, American Virgin Islands",
+    "Charlotte Amalie, St. Thomas, U.S. Virgin Islands",
+    "Charlotte Amalie, United States Virgin Islands",
+    "Taphus"
+   ],
+   "attributes": {},
+   "countries": [
+    "VI"
+   ]
+  },
+  {
+   "qid": "Q31006",
+   "name": "Brades",
+   "lat": 16.792778,
+   "lng": -62.210556,
+   "aliases": [
+    "Brades Estate"
+   ],
+   "attributes": {},
+   "countries": [
+    "MS"
+   ]
+  },
+  {
+   "qid": "Q30990",
+   "name": "Plymouth",
+   "lat": 16.706417,
+   "lng": -62.215839,
+   "aliases": [
+    "Plymouth, Montserrat"
+   ],
+   "attributes": {},
+   "countries": [
+    "MS"
+   ]
+  },
+  {
+   "qid": "Q10704",
+   "name": "Tórshavn",
+   "lat": 62.00981,
+   "lng": -6.77135,
+   "aliases": [
+    "Thorshavn",
+    "Torshavn"
+   ],
+   "attributes": {},
+   "countries": [
+    "FO"
+   ]
+  },
+  {
+   "qid": "Q12245",
+   "name": "Stanley",
+   "lat": -51.693861,
+   "lng": -57.849556,
+   "aliases": [
+    "Stanley Harbour",
+    "Port Stanley"
+   ],
+   "attributes": {},
+   "countries": [
+    "FK"
+   ]
+  },
+  {
+   "qid": "Q30988",
+   "name": "Hagåtña",
+   "lat": 13.483333,
+   "lng": 144.75,
+   "aliases": [
+    "Agaña",
+    "Agaña, Guam",
+    "Hagatna",
+    "Hagatña",
+    "Hagatna, GU",
+    "Hagatna, Guam",
+    "San Ignacio de Agaña"
+   ],
+   "attributes": {},
+   "countries": [
+    "GU"
+   ]
+  },
+  {
+   "qid": "Q132676",
+   "name": "Mamoudzou",
+   "lat": -12.781389,
+   "lng": 45.231667,
+   "aliases": [
+    "Mambutzou",
+    "Mamoutzou",
+    "Mamutzu",
+    "Momoju"
+   ],
+   "attributes": {},
+   "countries": [
+    "YT"
+   ]
+  },
+  {
+   "qid": "Q47045",
+   "name": "Saint-Denis",
+   "lat": -20.878889,
+   "lng": 55.448056,
+   "aliases": [
+    "Saint Denis, Réunion",
+    "Saint-Denis de La Réunion",
+    "Saint-Denis-de-la-Réunion"
+   ],
+   "attributes": {},
+   "countries": [
+    "RE"
+   ]
+  },
+  {
+   "qid": "Q34205",
+   "name": "Cockburn Town",
+   "lat": 21.460278,
+   "lng": -71.141389,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "TC"
+   ]
+  },
+  {
+   "qid": "Q51678",
+   "name": "Pago Pago",
+   "lat": -14.279444,
+   "lng": -170.700556,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "AS"
+   ]
+  },
+  {
+   "qid": "Q49755159",
+   "name": "Saipan",
+   "lat": 15.21233,
+   "lng": 145.7545,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "MP"
+   ]
+  },
+  {
+   "qid": "Q167024",
+   "name": "Basse-Terre",
+   "lat": 15.996944,
+   "lng": -61.732778,
+   "aliases": [
+    "Basse Terre",
+    "Bastè"
+   ],
+   "attributes": {},
+   "countries": [
+    "GP"
+   ]
+  },
+  {
+   "qid": "Q30994",
+   "name": "The Valley",
+   "lat": 18.220833,
+   "lng": -63.051667,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "AI"
+   ]
+  },
+  {
+   "qid": "Q81621",
+   "name": "Fort-de-France",
+   "lat": 14.6,
+   "lng": -61.066667,
+   "aliases": [
+    "Fodfwans",
+    "Fort de France",
+    "Fort of France",
+    "Fort-Royal"
+   ],
+   "attributes": {},
+   "countries": [
+    "MQ"
+   ]
+  },
+  {
+   "qid": "Q179431",
+   "name": "Road Town",
+   "lat": 18.433333,
+   "lng": -64.616667,
+   "aliases": [
+    "Road Harbour Town",
+    "Road Town, British Virgin Islands"
+   ],
+   "attributes": {},
+   "countries": [
+    "VG"
+   ]
+  },
+  {
+   "qid": "Q131243",
+   "name": "Oranjestad",
+   "lat": 12.518611,
+   "lng": -70.035833,
+   "aliases": [
+    "Oranjestad, Aruba"
+   ],
+   "attributes": {},
+   "countries": [
+    "AW"
+   ]
+  },
+  {
+   "qid": "Q174262",
+   "name": "Saint Peter Port",
+   "lat": 49.46,
+   "lng": -2.55194,
+   "aliases": [
+    "Parish of St Peter Port",
+    "St Peter Port",
+    "St. Peter Port"
+   ],
+   "attributes": {},
+   "countries": [
+    "GG"
+   ]
+  },
+  {
+   "qid": "Q34112",
+   "name": "Gustavia",
+   "lat": 17.898611,
+   "lng": -62.849167,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "BL"
+   ]
+  },
+  {
+   "qid": "Q30985",
+   "name": "Hamilton",
+   "lat": 32.295,
+   "lng": -64.783056,
+   "aliases": [
+    "Hamilton, Bermuda"
+   ],
+   "attributes": {},
+   "countries": [
+    "BM"
+   ]
+  },
+  {
+   "qid": "Q30958",
+   "name": "Philipsburg",
+   "lat": 18.024167,
+   "lng": -63.043333,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "SX"
+   ]
+  },
+  {
+   "qid": "Q132679",
+   "name": "Willemstad",
+   "lat": 12.108,
+   "lng": -68.935,
+   "aliases": [
+    "Williamtown",
+    "Willemtown"
+   ],
+   "attributes": {},
+   "countries": [
+    "CW"
+   ]
+  },
+  {
+   "qid": "Q170482",
+   "name": "Avarua",
+   "lat": -21.207,
+   "lng": -159.771,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "CK"
+   ]
+  },
+  {
+   "qid": "Q30966",
+   "name": "Alofi",
+   "lat": -19.056,
+   "lng": -169.921,
+   "aliases": [
+    "Alofi, Niue"
+   ],
+   "attributes": {},
+   "countries": [
+    "NU"
+   ]
+  },
+  {
+   "qid": "Q185678",
+   "name": "Saint-Pierre",
+   "lat": 46.777778,
+   "lng": -56.177778,
+   "aliases": [
+    "Saint Pierre",
+    "St Pierre",
+    "Saint Pierre Commune",
+    "Saint Pierre en l'Ile",
+    "Saint Pierre en l'Île",
+    "Saint Pierre on the Isle",
+    "Saint-Pierre Commune",
+    "Saint-Pierre-en-l'Ile",
+    "Saint-Pierre-en-l'Île",
+    "St Pierre Commune",
+    "St Pierre en l'Ile",
+    "St Pierre en l'Île",
+    "St Pierre on the Isle",
+    "St-Pierre",
+    "St-Pierre Commune",
+    "St-Pierre-en-l'Ile",
+    "St-Pierre-en-l'Île",
+    "St. Pierre",
+    "St. Pierre Commune",
+    "St. Pierre en l'Ile",
+    "St. Pierre en l'Île",
+    "St. Pierre on the Isle",
+    "St.-Pierre",
+    "St.-Pierre Commune",
+    "St.-Pierre-en-l'Ile",
+    "St.-Pierre-en-l'Île",
+    "Saint-Pierre, Saint-Pierre et Miquelon"
+   ],
+   "attributes": {},
+   "countries": [
+    "PM"
+   ]
+  },
+  {
+   "qid": "Q200605",
+   "name": "Marigot",
+   "lat": 18.066667,
+   "lng": -63.084722,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "MF"
+   ]
+  },
+  {
+   "qid": "Q727",
+   "name": "Amsterdam",
+   "lat": 52.366667,
+   "lng": 4.883333,
+   "aliases": [
+    "Mokum",
+    "Amsterdam, Netherlands",
+    "A'dam",
+    "Amsterdam, NL",
+    "Amsterdam, North Holland"
+   ],
+   "attributes": {},
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q48675",
+   "name": "West Island",
+   "lat": -12.186944,
+   "lng": 96.828333,
+   "aliases": [
+    "West Island, Cocos (Keeling) Islands",
+    "West Island, Other Territories",
+    "West Island, Other Territories, Australia",
+    "West Keeling Island"
+   ],
+   "attributes": {},
+   "countries": [
+    "CC"
+   ]
+  },
+  {
+   "qid": "Q839559",
+   "name": "Port-aux-Français",
+   "lat": -49.35,
+   "lng": 70.216667,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "TF"
+   ]
+  },
+  {
+   "qid": "Q130800",
+   "name": "Papeete",
+   "lat": -17.539722,
+   "lng": -149.568889,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "PF"
+   ]
+  },
+  {
+   "qid": "Q30963",
+   "name": "Kingston",
+   "lat": -29.05,
+   "lng": 167.966667,
+   "aliases": [
+    "Kingston, Norfolk Island"
+   ],
+   "attributes": {},
+   "countries": [
+    "NF"
+   ]
+  },
+  {
+   "qid": "Q30970",
+   "name": "Jamestown",
+   "lat": -15.925139,
+   "lng": -5.717917,
+   "aliases": [
+    "Jamestown, Saint Helena"
+   ],
+   "attributes": {},
+   "countries": [
+    "SH"
+   ]
+  },
+  {
+   "qid": "Q212938",
+   "name": "East Jerusalem",
+   "lat": 31.78336,
+   "lng": 35.23388,
+   "aliases": [
+    "Arab Jerusalem",
+    "Eastern Jerusalem"
+   ],
+   "attributes": {},
+   "countries": [
+    "PS"
+   ]
+  },
+  {
+   "qid": "Q158119",
+   "name": "Ramallah",
+   "lat": 31.896944,
+   "lng": 35.201667,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "PS"
+   ]
+  },
+  {
+   "qid": "Q184851",
+   "name": "Diego Garcia",
+   "lat": -7.313333,
+   "lng": 72.411111,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "IO"
+   ]
+  },
+  {
+   "qid": "Q31002",
+   "name": "Mata-Utu",
+   "lat": -13.2827,
+   "lng": -176.1737,
+   "aliases": [
+    "Mata Utu",
+    "Mata'utu",
+    "Matāʻutu",
+    "Мата Уту"
+   ],
+   "attributes": {},
+   "countries": [
+    "WF"
+   ]
+  },
+  {
+   "qid": "Q48273",
+   "name": "Adamstown",
+   "lat": -25.066667,
+   "lng": -130.1,
+   "aliases": [],
+   "attributes": {},
+   "countries": [
+    "PN"
+   ]
+  },
+  {
+   "qid": "Q393878",
+   "name": "King Edward Point",
+   "lat": -54.282264,
+   "lng": -36.48714,
+   "aliases": [
+    "KEP"
+   ],
+   "attributes": {},
+   "countries": [
+    "GS"
+   ]
+  },
+  {
+   "qid": "Q695774",
+   "name": "Georgetown",
+   "lat": -7.928611,
+   "lng": -14.411667,
+   "aliases": [
+    "Georgetown, Ascension Island"
+   ],
+   "attributes": {},
+   "countries": [
+    "AC"
+   ]
+  },
+  {
+   "qid": "Q498153",
+   "name": "Edinburgh of the Seven Seas",
+   "lat": -37.067278,
+   "lng": -12.31,
+   "aliases": [
+    "Edinburgh",
+    "The Village",
+    "Settlement",
+    "Village",
+    "The Settlement",
+    "Settlement of Edinburgh",
+    "Tristan Island Settlement",
+    "Tristan Settlement"
+   ],
+   "attributes": {},
+   "countries": [
+    "TA"
+   ]
+  },
+  {
+   "qid": "Q30980",
+   "name": "Flying Fish Cove",
+   "lat": -10.421667,
+   "lng": 105.678056,
+   "aliases": [
+    "Settlement",
+    "The Settlement"
+   ],
+   "attributes": {},
+   "countries": [
+    "CX"
+   ]
+  },
+  {
+   "qid": "Q9733",
+   "name": "Nouméa",
+   "lat": -22.266667,
+   "lng": 166.45,
+   "aliases": [
+    "Noumea"
+   ],
+   "attributes": {},
+   "countries": [
+    "NC"
+   ]
+  }
+ ],
+ "review": [
+  "South Africa (ZA): 3 current capitals: Cape Town, Pretoria, Bloemfontein",
+  "Bolivia (BO): 2 current capitals: La Paz, Sucre",
+  "Yemen (YE): 2 current capitals: Sanaa, Aden",
+  "Sri Lanka (LK): 2 current capitals: Sri Jayawardenepura Kotte, Colombo",
+  "Eswatini (SZ): 2 current capitals: Mbabane, Lobamba",
+  "Montserrat (MS): 2 current capitals: Brades, Plymouth",
+  "Palestine (PS): 2 current capitals: East Jerusalem, Ramallah"
+ ],
+ "expected": {
+  "min": 190,
+  "max": 270
+ }
+}

@@ -1,0 +1,10574 @@
+{
+ "catalogueKey": "stadiums",
+ "entityTypeKey": "stadium",
+ "builtAt": "2026-12-21T22:24:43.702Z",
+ "entities": [
+  {
+   "qid": "Q133566",
+   "name": "Giuseppe Meazza Stadium",
+   "lat": 45.478056,
+   "lng": 9.123889,
+   "aliases": [
+    "San Siro",
+    "G. Meazza Stadium",
+    "Meazza Stadium",
+    "San Siro Stadium",
+    "Stadio Giuseppe Meazza",
+    "Stadio San Siro"
+   ],
+   "attributes": {
+    "clubs": [
+     "Inter Milan",
+     "AC Milan"
+    ],
+    "capacity": 75817
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q8507",
+   "name": "Parc Olympique Lyonnais",
+   "lat": 45.765224,
+   "lng": 4.982131,
+   "aliases": [
+    "Grand Stade de Lyon",
+    "Groupama Stadium",
+    "OL Land",
+    "Stade de Lyon",
+    "Stade des Lumieres",
+    "Stade des Lumières"
+   ],
+   "attributes": {
+    "clubs": [
+     "Olympique Lyonnais"
+    ],
+    "capacity": 59286
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q62149",
+   "name": "Juventus Stadium",
+   "lat": 45.109594,
+   "lng": 7.641247,
+   "aliases": [
+    "Allianz Stadium Turin"
+   ],
+   "attributes": {
+    "clubs": [
+     "Juventus FC"
+    ],
+    "capacity": 41700
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q270474",
+   "name": "Stadio Artemio Franchi",
+   "lat": 43.780822,
+   "lng": 11.282258,
+   "aliases": [
+    "Artemio Franchi Stadium",
+    "Franchi Stadium of Florence",
+    "Stadio Artemio Franchi Florence"
+   ],
+   "attributes": {
+    "clubs": [
+     "ACF Fiorentina"
+    ],
+    "capacity": 43325
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q271568",
+   "name": "Stadio Luigi Ferraris",
+   "lat": 44.416431,
+   "lng": 8.952428,
+   "aliases": [
+    "Stade Luigi-Ferraris",
+    "Stade Marassi"
+   ],
+   "attributes": {
+    "clubs": [
+     "Genoa CFC",
+     "2021–22 U.C. Sampdoria season"
+    ],
+    "capacity": 33205
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q780526",
+   "name": "Stadio Atleti Azzurri d'Italia",
+   "lat": 45.708889,
+   "lng": 9.680833,
+   "aliases": [
+    "Gewiss Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Atalanta BC"
+    ],
+    "capacity": 24950
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q159884",
+   "name": "Stadio Olimpico",
+   "lat": 41.933889,
+   "lng": 12.454722,
+   "aliases": [
+    "Olimpico Stadium",
+    "Olympic Stadium of Rome",
+    "Stadio Olimpico di Roma",
+    "The Olimpico"
+   ],
+   "attributes": {
+    "clubs": [
+     "SS Lazio",
+     "AS Roma"
+    ],
+    "capacity": 70634
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q82709",
+   "name": "Stadio Diego Armando Maradona",
+   "lat": 40.827967,
+   "lng": 14.193008,
+   "aliases": [
+    "Diego Armando Maradona Stadium",
+    "Maradona Stadium",
+    "Stadio Maradona"
+   ],
+   "attributes": {
+    "clubs": [
+     "SSC Napoli"
+    ],
+    "capacity": 54726
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q757182",
+   "name": "Stadio Renato Dall'Ara",
+   "lat": 44.4922,
+   "lng": 11.3098,
+   "aliases": [
+    "Stadio Comunale",
+    "Stadio Dall'Ara"
+   ],
+   "attributes": {
+    "clubs": [
+     "Bologna F.C. 1909"
+    ],
+    "capacity": 36462
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q610546",
+   "name": "Stadio Ennio Tardini",
+   "lat": 44.794917,
+   "lng": 10.338444,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Parma Calcio 1913"
+    ],
+    "capacity": 22352
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q30880646",
+   "name": "Unipol Domus",
+   "lat": 39.199694,
+   "lng": 9.137417,
+   "aliases": [
+    "Sardegna Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Cagliari Calcio"
+    ],
+    "capacity": 16416
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q214629",
+   "name": "Stadio Olimpico Grande Torino",
+   "lat": 45.041667,
+   "lng": 7.65,
+   "aliases": [
+    "Comunale Vittorio Pozzo Stadium",
+    "Grande Torino Olympic Stadium",
+    "Grande Torino Stadium",
+    "Olympic Stadium Grande Torino"
+   ],
+   "attributes": {
+    "clubs": [
+     "Torino FC"
+    ],
+    "capacity": 28177
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q152349",
+   "name": "MHPArena",
+   "lat": 48.792222,
+   "lng": 9.231944,
+   "aliases": [
+    "Gottlieb-Daimler-Stadion",
+    "Mercedes-Benz Arena",
+    "MHP Arena",
+    "MHP-Arena",
+    "Neckarstadion",
+    "Stuttgart Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "VfB Stuttgart"
+    ],
+    "capacity": 60058
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q29347805",
+   "name": "Hill Dickinson Stadium",
+   "lat": 53.425,
+   "lng": -3.002778,
+   "aliases": [
+    "Everton Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Everton F.C."
+    ],
+    "capacity": 52769
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q640031",
+   "name": "Stadio Friuli",
+   "lat": 46.081603,
+   "lng": 13.200136,
+   "aliases": [
+    "Dacia Arena",
+    "Friuli Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Udinese Calcio"
+    ],
+    "capacity": 25312
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q159848",
+   "name": "Camp Nou",
+   "lat": 41.380833,
+   "lng": 2.122778,
+   "aliases": [
+    "Nou Camp",
+    "Estadi del Futbol Club Barcelona",
+    "Spotify Camp Nou"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Barcelona"
+    ],
+    "capacity": 105000
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q1887221",
+   "name": "Mapei Stadium - Città del Tricolore",
+   "lat": 44.714722,
+   "lng": 10.649722,
+   "aliases": [
+    "Stadio Citta del Tricolore",
+    "Stadio Giglio"
+   ],
+   "attributes": {
+    "clubs": [
+     "US Sassuolo Calcio"
+    ],
+    "capacity": 21525
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q164027",
+   "name": "Bernabéu",
+   "lat": 40.45306,
+   "lng": -3.68835,
+   "aliases": [
+    "Bernabeu Stadium",
+    "E.S.B",
+    "Estadio Santiago Bernabéu",
+    "Real Madrid Stadium",
+    "Santiago Bernabeu Stadium",
+    "The Bernabeu"
+   ],
+   "attributes": {
+    "clubs": [
+     "Real Madrid Club de Fútbol"
+    ],
+    "capacity": 83186
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q1369687",
+   "name": "Metropolitano Stadium",
+   "lat": 40.436111,
+   "lng": -3.599444,
+   "aliases": [
+    "Cívitas Metropolitano",
+    "Estadio de Madrid",
+    "Estadio Metropolitano",
+    "Metropolitano of Madrid",
+    "Wanda Metropolitano"
+   ],
+   "attributes": {
+    "clubs": [
+     "Atlético Madrid"
+    ],
+    "capacity": 70813
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q126844",
+   "name": "Estadio Benito Villamarín",
+   "lat": 37.356403,
+   "lng": -5.981611,
+   "aliases": [
+    "Estadio Benito Villamarin"
+   ],
+   "attributes": {
+    "clubs": [
+     "Real Betis Balompié"
+    ],
+    "capacity": 60721
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q1326578",
+   "name": "Abanca Balaídos Stadium",
+   "lat": 42.211861,
+   "lng": -8.740328,
+   "aliases": [
+    "Balaidos",
+    "Estadio Municipal de Balaidos",
+    "Estadio Municipal de Balaídos"
+   ],
+   "attributes": {
+    "clubs": [
+     "RC Celta de Vigo"
+    ],
+    "capacity": 31000
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q163995",
+   "name": "Emirates Stadium",
+   "lat": 51.555,
+   "lng": -0.108333,
+   "aliases": [
+    "Arsenal Stadium",
+    "The Emirates",
+    "The Emirates Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Arsenal F.C."
+    ],
+    "capacity": 60338
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q22130",
+   "name": "Estadio Municipal de Abanca Riazor",
+   "lat": 43.368667,
+   "lng": -8.417372,
+   "aliases": [
+    "Estadio de Abanca Riazor",
+    "Estadio de Riazor"
+   ],
+   "attributes": {
+    "clubs": [
+     "Deportivo de A Coruña"
+    ],
+    "capacity": 32490
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q473223",
+   "name": "RCDE Stadium",
+   "lat": 41.347861,
+   "lng": 2.075667,
+   "aliases": [
+    "Cornella-El Prat Stadium",
+    "Estadi Cornella-El Prat",
+    "Stage Front Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "RCD Espanyol de Barcelona"
+    ],
+    "capacity": 40500
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q171458",
+   "name": "Stamford Bridge",
+   "lat": 51.481667,
+   "lng": -0.191111,
+   "aliases": [
+    "The Bridge"
+   ],
+   "attributes": {
+    "clubs": [
+     "Chelsea F.C."
+    ],
+    "capacity": 41875
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q182864",
+   "name": "San Mamés Stadium",
+   "lat": 43.264205,
+   "lng": -2.949369,
+   "aliases": [
+    "Athletic Stadium",
+    "Estadio San Mames",
+    "Estadio San Mamés",
+    "San Mames Barria",
+    "San Mamés Barria",
+    "San Mames Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Athletic Club"
+    ],
+    "capacity": 53289
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q929109",
+   "name": "Estadio Coliseum",
+   "lat": 40.325556,
+   "lng": -3.714722,
+   "aliases": [
+    "Coliseum",
+    "The Coliseum",
+    "Coliseum Alfonso Pérez",
+    "Coliseum of Getafe",
+    "Coliseum Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Getafe CF"
+    ],
+    "capacity": 16500
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q1122715",
+   "name": "Estadi Ciutat de València",
+   "lat": 39.494722,
+   "lng": -0.364167,
+   "aliases": [
+    "City of Valencia Stadium",
+    "Ciudad de Valencia Stadium",
+    "Ciutat de Valencia Stadium",
+    "Stadium of the City of Valencia"
+   ],
+   "attributes": {
+    "clubs": [
+     "Levante UD"
+    ],
+    "capacity": 26354
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q695879",
+   "name": "La Rosaleda Stadium",
+   "lat": 36.734092,
+   "lng": -4.426422,
+   "aliases": [
+    "Estadio La Rosaleda"
+   ],
+   "attributes": {
+    "clubs": [
+     "Málaga CF"
+    ],
+    "capacity": 30778
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q619558",
+   "name": "Portman Road",
+   "lat": 52.055,
+   "lng": 1.145278,
+   "aliases": [
+    "Ivy Lane"
+   ],
+   "attributes": {
+    "clubs": [
+     "Ipswich Town F.C."
+    ],
+    "capacity": 30311
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q195391",
+   "name": "Campos de Sport de El Sardinero",
+   "lat": 43.476389,
+   "lng": -3.793333,
+   "aliases": [
+    "Estadio El Sardinero"
+   ],
+   "attributes": {
+    "clubs": [
+     "Racing de Santander"
+    ],
+    "capacity": 23051
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q741157",
+   "name": "Estadio de la Cerámica",
+   "lat": 39.944167,
+   "lng": -0.103611,
+   "aliases": [
+    "Ceramic Stadium",
+    "Ceramica Stadium",
+    "The Ceramic Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Villarreal CF"
+    ],
+    "capacity": 23173
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q684727",
+   "name": "Stadio Via del Mare",
+   "lat": 40.365278,
+   "lng": 18.208889,
+   "aliases": [
+    "Stadio Ettore Giardiniero"
+   ],
+   "attributes": {
+    "clubs": [
+     "US Lecce"
+    ],
+    "capacity": 31461
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q500972",
+   "name": "Philips Stadion",
+   "lat": 51.4417,
+   "lng": 5.4674,
+   "aliases": [
+    "Philips Sportpark",
+    "PSV Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "PSV Eindhoven"
+    ],
+    "capacity": 36500
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q953600",
+   "name": "Estadio Manuel Martínez Valero",
+   "lat": 38.266944,
+   "lng": -0.663333,
+   "aliases": [
+    "Patio del Hércules"
+   ],
+   "attributes": {
+    "clubs": [
+     "Elche CF"
+    ],
+    "capacity": 31388
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q202762",
+   "name": "Mestalla Stadium",
+   "lat": 39.474722,
+   "lng": -0.358333,
+   "aliases": [
+    "El Mestalla Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Valencia CF"
+    ],
+    "capacity": 49430
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q735783",
+   "name": "El Sadar Stadium",
+   "lat": 42.796667,
+   "lng": -1.636944,
+   "aliases": [
+    "Estadio El Sadar"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Osasuna"
+    ],
+    "capacity": 23576
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q1708705",
+   "name": "Planet Group arena",
+   "lat": 51.016111,
+   "lng": 3.734167,
+   "aliases": [
+    "Artevelde stadium",
+    "Arteveldestadion",
+    "Ghelamco Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "KAA Gent"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q83457",
+   "name": "Old Trafford",
+   "lat": 53.463056,
+   "lng": -2.291389,
+   "aliases": [
+    "Manchester United Stadium",
+    "Old Trafford Stadium",
+    "Theatre of Dreams"
+   ],
+   "attributes": {
+    "clubs": [
+     "Manchester United F.C."
+    ],
+    "capacity": 75731
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q983806",
+   "name": "Campo de Fútbol de Vallecas",
+   "lat": 40.391944,
+   "lng": -3.658961,
+   "aliases": [
+    "Campo de Futbol de Vallecas"
+   ],
+   "attributes": {
+    "clubs": [
+     "Rayo Vallecano"
+    ],
+    "capacity": 14708
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q917845",
+   "name": "Anoeta Stadium",
+   "lat": 43.301378,
+   "lng": -1.973617,
+   "aliases": [
+    "Estadio Anoeta",
+    "Estadio Municipal de Anoeta"
+   ],
+   "attributes": {
+    "clubs": [
+     "Real Sociedad"
+    ],
+    "capacity": 42247
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q275429",
+   "name": "Ramón Sánchez Pizjuán Stadium",
+   "lat": 37.383878,
+   "lng": -5.970467,
+   "aliases": [
+    "Estadio Ramon Sanchez Pizjuan",
+    "Estadio Ramón Sánchez Pizjuán",
+    "Pizjuan",
+    "Pizjuán",
+    "Pizjuan Stadium",
+    "Pizjuán Stadium",
+    "Ramon Sanchez Pizjuan Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Sevilla FC"
+    ],
+    "capacity": 43751
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q127429",
+   "name": "Allianz Arena",
+   "lat": 48.218775,
+   "lng": 11.624753,
+   "aliases": [
+    "FIFA World Cup Stadium Munich",
+    "Fußball Arena München",
+    "Munich Football Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Bayern Munich"
+    ],
+    "capacity": 75024
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q175339",
+   "name": "Villa Park",
+   "lat": 52.509167,
+   "lng": -1.884722,
+   "aliases": [
+    "Aston Lower Grounds"
+   ],
+   "attributes": {
+    "clubs": [
+     "Aston Villa F.C."
+    ],
+    "capacity": 42640
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q318043",
+   "name": "Craven Cottage",
+   "lat": 51.475,
+   "lng": -0.221667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Fulham F.C."
+    ],
+    "capacity": 25700
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q191774",
+   "name": "St James’ Park",
+   "lat": 54.975556,
+   "lng": -1.621667,
+   "aliases": [
+    "St. James Park",
+    "St James Park",
+    "St. James' Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Newcastle United F.C."
+    ],
+    "capacity": 52305
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q31969",
+   "name": "Stadium of Light",
+   "lat": 54.914429,
+   "lng": -1.388173,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Sunderland A.F.C."
+    ],
+    "capacity": 48339
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q55074091",
+   "name": "Tottenham Hotspur Stadium",
+   "lat": 51.604444,
+   "lng": -0.066389,
+   "aliases": [
+    "New White Hart Lane",
+    "Tottenham Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Tottenham Hotspur F.C."
+    ],
+    "capacity": 62850
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1066373",
+   "name": "Selhurst Park",
+   "lat": 51.398333,
+   "lng": -0.085556,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Crystal Palace F.C."
+    ],
+    "capacity": 26255
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q630160",
+   "name": "MKM Stadium",
+   "lat": 53.746111,
+   "lng": -0.367778,
+   "aliases": [
+    "Hull City Stadium",
+    "KC Stadium",
+    "Kingston Communications Stadium",
+    "KCOM Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Hull City A.F.C."
+    ],
+    "capacity": 25400
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q619409",
+   "name": "Brighton Community Stadium",
+   "lat": 50.861822,
+   "lng": -0.083278,
+   "aliases": [
+    "American Express Community Stadium",
+    "Amex Stadium",
+    "Falmer Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Brighton & Hove Albion F.C."
+    ],
+    "capacity": 31800
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q738044",
+   "name": "Stadium Municipal",
+   "lat": 43.583296,
+   "lng": 1.434055,
+   "aliases": [
+    "Stadium de Toulouse",
+    "Stadium municipal de Toulouse"
+   ],
+   "attributes": {
+    "clubs": [
+     "Toulouse FC"
+    ],
+    "capacity": 33150
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1410402",
+   "name": "Pierre Mauroy Stadium",
+   "lat": 50.611962,
+   "lng": 3.130631,
+   "aliases": [
+    "Grand Stade Lille Metropole",
+    "Stade Pierre-Mauroy"
+   ],
+   "attributes": {
+    "clubs": [
+     "Lille OSC"
+    ],
+    "capacity": 50000
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q619094",
+   "name": "Dean Court",
+   "lat": 50.735278,
+   "lng": -1.838333,
+   "aliases": [
+    "Vitality Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "AFC Bournemouth"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q4961609",
+   "name": "Brentford Community Stadium",
+   "lat": 51.490825,
+   "lng": -0.2887,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Brentford F.C."
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q593446",
+   "name": "City Ground",
+   "lat": 52.94,
+   "lng": -1.132778,
+   "aliases": [
+    "The City Ground"
+   ],
+   "attributes": {
+    "clubs": [
+     "Nottingham Forest F.C."
+    ],
+    "capacity": 30404
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q842077",
+   "name": "Coventry Building Society Arena",
+   "lat": 52.448056,
+   "lng": -1.495556,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Coventry City F.C."
+    ],
+    "capacity": 32609
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1147565",
+   "name": "Stade du Pays de Charleroi",
+   "lat": 50.414609,
+   "lng": 4.453787,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Royal Charleroi S.C."
+    ],
+    "capacity": 14891
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1121760",
+   "name": "Roazhon Park",
+   "lat": 48.10743,
+   "lng": -1.71282,
+   "aliases": [
+    "Lorient road stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Stade Rennais F.C.",
+     "2016–17 Stade Rennais F.C. season"
+    ],
+    "capacity": 31127
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q216037",
+   "name": "Celtic Park",
+   "lat": 55.849711,
+   "lng": -4.205589,
+   "aliases": [
+    "Celtic Park Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Celtic F.C."
+    ],
+    "capacity": 60355
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q208709",
+   "name": "Ibrox Stadium",
+   "lat": 55.853056,
+   "lng": -4.309167,
+   "aliases": [
+    "Ibrox",
+    "Ibrox Stadium, 100-170 Edmiston Drive, Glasgow"
+   ],
+   "attributes": {
+    "clubs": [
+     "Rangers F.C."
+    ],
+    "capacity": 51700
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q727389",
+   "name": "De Grolsch Veste",
+   "lat": 52.236667,
+   "lng": 6.8375,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Twente"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q129870",
+   "name": "SNP Arena",
+   "lat": 49.239,
+   "lng": 8.888278,
+   "aliases": [
+    "Rhein-Neckar Arena",
+    "Wirsol Rhein-Neckar-Arena",
+    "PreZero Arena",
+    "Rhein-Neckar-Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "TSG 1899 Hoffenheim"
+    ],
+    "capacity": 30150
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q222865",
+   "name": "Şükrü Saracoğlu Stadium",
+   "lat": 40.9875,
+   "lng": 29.036667,
+   "aliases": [
+    "Fenerbahce Sukru Saracoglu Stadium",
+    "Saracoglu Stadium",
+    "Sukru Saracoglu Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Fenerbahçe SK",
+     "Fenerbahçe Istanbul"
+    ],
+    "capacity": 50530
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q1675996",
+   "name": "Stadion Galgenwaard",
+   "lat": 52.078333,
+   "lng": 5.145833,
+   "aliases": [
+    "Galgenwaard",
+    "Galgenwaard Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Utrecht"
+    ],
+    "capacity": 23750
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q150961",
+   "name": "Arena AufSchalke",
+   "lat": 51.554503,
+   "lng": 7.067589,
+   "aliases": [
+    "Arena of Schalke",
+    "Veltins-Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Schalke 04"
+    ],
+    "capacity": 62271
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q157273",
+   "name": "Waldstadion",
+   "lat": 50.068611,
+   "lng": 8.645278,
+   "aliases": [
+    "Deutsche Bank Park",
+    "Frankfurt Arena",
+    "Frankfurter Waldstadion",
+    "Waldstadion Frankfurt"
+   ],
+   "attributes": {
+    "clubs": [
+     "Eintracht Frankfurt"
+    ],
+    "capacity": 51500
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q150928",
+   "name": "Westfalenstadion",
+   "lat": 51.4925,
+   "lng": 7.451667,
+   "aliases": [
+    "BVB Stadium Dortmund",
+    "Signal Iduna Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Borussia Dortmund"
+    ],
+    "capacity": 81359
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q1374804",
+   "name": "Euroborg",
+   "lat": 53.206111,
+   "lng": 6.591389,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Groningen"
+    ],
+    "capacity": 22550
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q720978",
+   "name": "WerkTalent Stadion",
+   "lat": 52.062778,
+   "lng": 4.383056,
+   "aliases": [
+    "ADO Den Haag Stadion",
+    "Bingoal Stadion",
+    "Cars Jeans Stadion",
+    "Kyocera Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "ADO Den Haag"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q48159",
+   "name": "Etihad Stadium",
+   "lat": 53.483056,
+   "lng": -2.200278,
+   "aliases": [
+    "COMS",
+    "City of Manchester Stadium",
+    "Docklands Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Manchester City F.C.",
+     "2022–23 Manchester City F.C. season"
+    ],
+    "capacity": 61038
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q39189",
+   "name": "Stade du Moustoir",
+   "lat": 47.74869,
+   "lng": -3.36929,
+   "aliases": [
+    "Stade Yves Allainmat"
+   ],
+   "attributes": {
+    "clubs": [
+     "F.C. Lorient"
+    ],
+    "capacity": 19010
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q150933",
+   "name": "Volksparkstadion",
+   "lat": 53.586944,
+   "lng": 9.898611,
+   "aliases": [
+    "FIFA World Cup Stadium, Hamburg",
+    "Hamburg Stadium",
+    "Hamburg SV Stadium",
+    "HSV Stadium",
+    "People's Park Stadium",
+    "Volkspark Stadium",
+    "Volksparkstadion Hamburg",
+    "Volksparkstadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Hamburger SV"
+    ],
+    "capacity": 57000
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q154475",
+   "name": "Weserstadion",
+   "lat": 53.066389,
+   "lng": 8.8375,
+   "aliases": [
+    "ABTS-Kampfbahn",
+    "Bremer Kampfbahn",
+    "IKE-Stadion",
+    "Weser-Stadion",
+    "Wohninvest Weserstadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "SV Werder Bremen"
+    ],
+    "capacity": 42500
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q849239",
+   "name": "Estádio Municipal de Braga",
+   "lat": 41.5624,
+   "lng": -8.4308,
+   "aliases": [
+    "Estádio de Braga",
+    "Estádio do Braga",
+    "Estádio do S.C. Braga"
+   ],
+   "attributes": {
+    "clubs": [
+     "S.C. Braga"
+    ],
+    "capacity": 30286
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q287359",
+   "name": "Estádio José Alvalade",
+   "lat": 38.761194,
+   "lng": -9.160783,
+   "aliases": [
+    "Alvalade XXI",
+    "Estadio Jose Alvalade"
+   ],
+   "attributes": {
+    "clubs": [
+     "Sporting CP"
+    ],
+    "capacity": 52095
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q154074",
+   "name": "ista-Borussia-Park",
+   "lat": 51.174583,
+   "lng": 6.385464,
+   "aliases": [
+    "Stadion im Borussia-Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Borussia Mönchengladbach"
+    ],
+    "capacity": 59749
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q207109",
+   "name": "Johan Cruyff Arena",
+   "lat": 52.314167,
+   "lng": 4.941944,
+   "aliases": [
+    "Amsterdam ArenA",
+    "ArenA",
+    "Johan Cruijff Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "AFC Ajax"
+    ],
+    "capacity": 54990
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q151893",
+   "name": "RheinEnergie Stadion",
+   "lat": 50.933611,
+   "lng": 6.875,
+   "aliases": [
+    "Cologne Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "1. FC Köln"
+    ],
+    "capacity": 46195
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q156630",
+   "name": "BayArena",
+   "lat": 51.038256,
+   "lng": 7.002206,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Bayer 04 Leverkusen"
+    ],
+    "capacity": 30210
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q392494",
+   "name": "Mewa Arena",
+   "lat": 49.984167,
+   "lng": 8.224167,
+   "aliases": [
+    "Opel Arena",
+    "Coface Arena",
+    "Coface-Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "1. FSV Mainz 05"
+    ],
+    "capacity": 34034
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q649755",
+   "name": "AFAS Stadion KV Mechelen",
+   "lat": 51.037222,
+   "lng": 4.486389,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "KV Mechelen"
+    ],
+    "capacity": 13213
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q64586775",
+   "name": "Europa-Park-Stadion",
+   "lat": 48.021536,
+   "lng": 7.830006,
+   "aliases": [
+    "Stadion am Wolfswinkel"
+   ],
+   "attributes": {
+    "clubs": [
+     "SC Freiburg"
+    ],
+    "capacity": 34700
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q311458",
+   "name": "Dreisamstadion",
+   "lat": 47.988889,
+   "lng": 7.893056,
+   "aliases": [
+    "badenova-Stadion",
+    "MAGE SOLAR Stadion",
+    "Schwarzwald-Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "SC Freiburg"
+    ],
+    "capacity": 24000
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q271454",
+   "name": "Estádio do Dragão",
+   "lat": 41.161758,
+   "lng": -8.583933,
+   "aliases": [
+    "Estádio do FC Porto",
+    "Estádio do Futebol Clube do Porto",
+    "Estádio do Porto"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Porto"
+    ],
+    "capacity": 50033
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q17310225",
+   "name": "Allianz Stadion",
+   "lat": 48.1981,
+   "lng": 16.2653,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "SK Rapid Wien"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q696476",
+   "name": "Generali Arena",
+   "lat": 48.162306,
+   "lng": 16.386694,
+   "aliases": [
+    "Austria Arena",
+    "Franz Horr Stadium",
+    "Franz-Horr-Stadion",
+    "Vienna football stadium",
+    "Vienna stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "FK Austria Wien"
+    ],
+    "capacity": 17656
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q374883",
+   "name": "Stade de la Meinau",
+   "lat": 48.55942,
+   "lng": 7.75738,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "RC Strasbourg Alsace"
+    ],
+    "capacity": 26109
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q7875112",
+   "name": "Estádio da Luz",
+   "lat": 38.752778,
+   "lng": -9.184722,
+   "aliases": [
+    "Estádio do Sport Lisboa e Benfica",
+    "Stadium of Light",
+    "Benfica Stadium",
+    "S.L. Benfica Stadium",
+    "Stadium of Sport Lisboa e Benfica"
+   ],
+   "attributes": {
+    "clubs": [
+     "S.L. Benfica"
+    ],
+    "capacity": 68100
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q202150",
+   "name": "Stade Vélodrome",
+   "lat": 43.269241,
+   "lng": 5.394907,
+   "aliases": [
+    "Velodrome",
+    "Orange Velodrome",
+    "Stade Velodrome",
+    "Cepac Velodrome"
+   ],
+   "attributes": {
+    "clubs": [
+     "Olympique de Marseille"
+    ],
+    "capacity": 67394
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q515782",
+   "name": "Stayen",
+   "lat": 50.813611,
+   "lng": 5.165278,
+   "aliases": [
+    "Daio Wasabi Stayen Stadium",
+    "Hell of Stayen",
+    "Staaienveld"
+   ],
+   "attributes": {
+    "clubs": [
+     "Sint-Truidense V.V."
+    ],
+    "capacity": 14600
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q749172",
+   "name": "Stadion An der Alten Försterei",
+   "lat": 52.457222,
+   "lng": 13.568056,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "1. FC Union Berlin"
+    ],
+    "capacity": 21704
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q330298",
+   "name": "De Kuip",
+   "lat": 51.893894,
+   "lng": 4.523253,
+   "aliases": [
+    "Stadion 'Feyenoord",
+    "Stadion Feĳenoord",
+    "Stadion Feyenoord (De Kuip)"
+   ],
+   "attributes": {
+    "clubs": [
+     "Feyenoord Rotterdam"
+    ],
+    "capacity": 51577
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q14914703",
+   "name": "Beşiktaş Stadium",
+   "lat": 41.039167,
+   "lng": 28.994167,
+   "aliases": [
+    "Vodafone Arena",
+    "Beşiktaş JK Stadium",
+    "Besiktas Stadium",
+    "BJK Stadium",
+    "Vodafone Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Beşiktaş J.K."
+    ],
+    "capacity": 41903
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q1770357",
+   "name": "Recep Tayyip Erdoğan Stadium",
+   "lat": 41.032778,
+   "lng": 28.972222,
+   "aliases": [
+    "Kasımpaşa Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Kasımpaşa S.K."
+    ],
+    "capacity": 14234
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q127372",
+   "name": "Allianz Riviera",
+   "lat": 43.70513,
+   "lng": 7.19262,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "OGC Nice"
+    ],
+    "capacity": 36178
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1347183",
+   "name": "Stade de l'Abbé-Deschamps",
+   "lat": 47.78672,
+   "lng": 3.58871,
+   "aliases": [
+    "Stade Abbé deschamps"
+   ],
+   "attributes": {
+    "clubs": [
+     "AJ Auxerre"
+    ],
+    "capacity": 18541
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q33003",
+   "name": "Parken Stadium",
+   "lat": 55.702469,
+   "lng": 12.572203,
+   "aliases": [
+    "Telia Parken"
+   ],
+   "attributes": {
+    "clubs": [
+     "F.C. Copenhagen"
+    ],
+    "capacity": 38065
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q318851",
+   "name": "Stade Louis II",
+   "lat": 43.727778,
+   "lng": 7.415556,
+   "aliases": [
+    "Louis II Stadium",
+    "stade louis-II"
+   ],
+   "attributes": {
+    "clubs": [
+     "AS Monaco FC"
+    ],
+    "capacity": 18523
+   },
+   "countries": [
+    "MC"
+   ]
+  },
+  {
+   "qid": "Q567402",
+   "name": "Home Deluxe Arena",
+   "lat": 51.731389,
+   "lng": 8.710833,
+   "aliases": [
+    "Benteler-Arena",
+    "Energieteam Arena",
+    "Paragon Arena",
+    "SC Paderborn 07 Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "SC Paderborn 07"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q190010",
+   "name": "St. Jakob-Park",
+   "lat": 47.541389,
+   "lng": 7.62,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Basel"
+    ],
+    "capacity": 38512
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q854122",
+   "name": "Stade Bollaert-Delelis",
+   "lat": 50.4329,
+   "lng": 2.81491,
+   "aliases": [
+    "stade felix bollaert",
+    "Stade Félix-Bollaert"
+   ],
+   "attributes": {
+    "clubs": [
+     "R.C. Lens"
+    ],
+    "capacity": 38223
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1278116",
+   "name": "Easter Road",
+   "lat": 55.961667,
+   "lng": -3.165556,
+   "aliases": [
+    "Easter Road Stadium",
+    "Leith San Siro"
+   ],
+   "attributes": {
+    "clubs": [
+     "Hibernian F.C."
+    ],
+    "capacity": 20421
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1141259",
+   "name": "Pittodrie Stadium",
+   "lat": 57.159167,
+   "lng": -2.088889,
+   "aliases": [
+    "Pittodrie"
+   ],
+   "attributes": {
+    "clubs": [
+     "Aberdeen F.C."
+    ],
+    "capacity": 21421
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q291590",
+   "name": "AFAS Stadion",
+   "lat": 52.6125,
+   "lng": 4.741667,
+   "aliases": [
+    "AZ Stadion",
+    "Dirk Scheringa Stadion",
+    "DSB Stadion",
+    "Victorie Stadion",
+    "DSB-Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "AZ Alkmaar"
+    ],
+    "capacity": 17023
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1070150",
+   "name": "Jan Breydel Stadium",
+   "lat": 51.193269,
+   "lng": 3.181311,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Club Brugge K.V.",
+     "Cercle Brugge K.S.V."
+    ],
+    "capacity": 29062
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q194479",
+   "name": "Stadion Wankdorf",
+   "lat": 46.962778,
+   "lng": 7.465,
+   "aliases": [
+    "Wankdorf",
+    "Stade de Suisse Wankdorf",
+    "Wankdorf Bern",
+    "Wankdorf Stadium",
+    "Wankdorf-Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "BSC Young Boys"
+    ],
+    "capacity": 32000
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q262326",
+   "name": "Lotto Park",
+   "lat": 50.834167,
+   "lng": 4.298333,
+   "aliases": [
+    "Constant Vanden Stock Stadium",
+    "Émile Versé Stadium",
+    "Astrid Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "R.S.C. Anderlecht"
+    ],
+    "capacity": 21500
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q3495665",
+   "name": "Joseph Marien Stadium",
+   "lat": 50.8178,
+   "lng": 4.32917,
+   "aliases": [
+    "Stade de La Butte"
+   ],
+   "attributes": {
+    "clubs": [
+     "Royale Union Saint-Gilloise"
+    ],
+    "capacity": 5100
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q959934",
+   "name": "Stade Maurice Dufrasne",
+   "lat": 50.609908,
+   "lng": 5.543344,
+   "aliases": [
+    "Sclessin",
+    "Stade de Sclessin"
+   ],
+   "attributes": {
+    "clubs": [
+     "Standard Liège"
+    ],
+    "capacity": 30023
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q7012155",
+   "name": "Papara Park",
+   "lat": 40.9987,
+   "lng": 39.6463,
+   "aliases": [
+    "Medical Park Stadium",
+    "New Trabzon Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Trabzonspor"
+    ],
+    "capacity": 41500
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q207623",
+   "name": "Letzigrund",
+   "lat": 47.382791,
+   "lng": 8.503801,
+   "aliases": [
+    "Letzigrund-Stadion, Zürich"
+   ],
+   "attributes": {
+    "clubs": [
+     "Grasshopper Club Zürich",
+     "FC Zürich"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q777672",
+   "name": "Tannadice Park",
+   "lat": 56.474703,
+   "lng": -2.968961,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Dundee United F.C."
+    ],
+    "capacity": 14229
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q318125",
+   "name": "Abe Lenstra Stadion",
+   "lat": 52.958611,
+   "lng": 5.936111,
+   "aliases": [
+    "Abe Lenstra Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "SC Heerenveen"
+    ],
+    "capacity": 26100
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1326446",
+   "name": "Tynecastle Park",
+   "lat": 55.939056,
+   "lng": -3.232444,
+   "aliases": [
+    "Tynecastle",
+    "Tynecastle Park Stadium",
+    "Tynecastle Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Heart of Midlothian F.C."
+    ],
+    "capacity": 17529
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1862372",
+   "name": "stade Marie-Marvingt",
+   "lat": 47.95958,
+   "lng": 0.22129,
+   "aliases": [
+    "MMArena",
+    "Stade Le Mans"
+   ],
+   "attributes": {
+    "clubs": [
+     "Le Mans F.C."
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1637255",
+   "name": "Rugby Park",
+   "lat": 55.604225,
+   "lng": -4.508122,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Kilmarnock F.C."
+    ],
+    "capacity": 18128
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q925654",
+   "name": "Cegeka Arena",
+   "lat": 51.005,
+   "lng": 5.533333,
+   "aliases": [
+    "Cristal Arena",
+    "Luminus Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "K.R.C. Genk"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1370765",
+   "name": "Estádio da Madeira",
+   "lat": 32.670625,
+   "lng": -16.883525,
+   "aliases": [
+    "Estadio da Madeira"
+   ],
+   "attributes": {
+    "clubs": [
+     "C.D. Nacional"
+    ],
+    "capacity": 5200
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q995867",
+   "name": "Brøndby Stadium",
+   "lat": 55.648853,
+   "lng": 12.418358,
+   "aliases": [
+    "Brøndby Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Brøndby IF"
+    ],
+    "capacity": 29000
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q252696",
+   "name": "Fir Park",
+   "lat": 55.779947,
+   "lng": -3.980078,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Motherwell F.C."
+    ],
+    "capacity": 13677
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1272724",
+   "name": "Estádio do Marítimo",
+   "lat": 32.645561,
+   "lng": -16.928331,
+   "aliases": [
+    "Campo dos Barreiros",
+    "Estádio do Professor Marcelo Caetano",
+    "Estadio dos Barreiros",
+    "Estádio dos Barreiros",
+    "O Caldeirão"
+   ],
+   "attributes": {
+    "clubs": [
+     "C.S. Marítimo"
+    ],
+    "capacity": 10600
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q668094",
+   "name": "Sparta Stadion Het Kasteel",
+   "lat": 51.919444,
+   "lng": 4.433333,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Sparta Rotterdam"
+    ],
+    "capacity": 11026
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1397226",
+   "name": "Right to Dream Park",
+   "lat": 55.815847,
+   "lng": 12.353289,
+   "aliases": [
+    "Farum Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Nordsjælland"
+    ],
+    "capacity": 10100
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q597004",
+   "name": "Rheinpark Stadion",
+   "lat": 47.140278,
+   "lng": 9.510278,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Vaduz"
+    ],
+    "capacity": 7584
+   },
+   "countries": [
+    "LI"
+   ]
+  },
+  {
+   "qid": "Q1432517",
+   "name": "Stade Francis-Le Blé",
+   "lat": 48.40293,
+   "lng": -4.46148,
+   "aliases": [
+    "Stade Francis-Le Ble"
+   ],
+   "attributes": {
+    "clubs": [
+     "Stade Brestois 29"
+    ],
+    "capacity": 15097
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q692534",
+   "name": "thermoplan arena",
+   "lat": 47.033264,
+   "lng": 8.305187,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Luzern"
+    ],
+    "capacity": 16800
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q1850346",
+   "name": "Odense Stadium",
+   "lat": 55.397771,
+   "lng": 10.350055,
+   "aliases": [
+    "Nature Energy Park",
+    "Odense Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Odense Boldklub"
+    ],
+    "capacity": 15633
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q1057274",
+   "name": "Estádio D. Afonso Henriques",
+   "lat": 41.445833,
+   "lng": -8.300972,
+   "aliases": [
+    "D. Afonso Henriques Stadium",
+    "Estadio D. Afonso Henriques"
+   ],
+   "attributes": {
+    "clubs": [
+     "Vitória S.C."
+    ],
+    "capacity": 30029
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q1369390",
+   "name": "Mendizorrotza Stadium",
+   "lat": 42.837111,
+   "lng": -2.688044,
+   "aliases": [
+    "Mendizorroza Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Deportivo Alavés"
+    ],
+    "capacity": 19840
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q1848848",
+   "name": "McDiarmid Park",
+   "lat": 56.409686,
+   "lng": -3.476928,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "St Johnstone F.C."
+    ],
+    "capacity": 10696
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1141104",
+   "name": "MAC³PARK stadion",
+   "lat": 52.517292,
+   "lng": 6.121911,
+   "aliases": [
+    "FC Zwolle Stadion",
+    "IJsseldelta Stadion",
+    "IJsseldeltastadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "PEC Zwolle"
+    ],
+    "capacity": 12500
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q215295",
+   "name": "Stade de Genève",
+   "lat": 46.177778,
+   "lng": 6.1275,
+   "aliases": [
+    "Stade de Geneve",
+    "Stadium of Geneva"
+   ],
+   "attributes": {
+    "clubs": [
+     "Servette FC"
+    ],
+    "capacity": 30084
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q1851616",
+   "name": "Stadio Brianteo",
+   "lat": 45.582778,
+   "lng": 9.308056,
+   "aliases": [
+    "U-Power Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "AC Monza"
+    ],
+    "capacity": 17102
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1961383",
+   "name": "Ceres Park & Arena",
+   "lat": 56.131944,
+   "lng": 10.196389,
+   "aliases": [
+    "Aarhus Atletion",
+    "Århus Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Aarhus Gymnastikforening"
+    ],
+    "capacity": 19433
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q1027157",
+   "name": "Falkirk Stadium",
+   "lat": 56.005136,
+   "lng": -3.754269,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Falkirk F.C."
+    ],
+    "capacity": 8750
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q668606",
+   "name": "Stade Olympique de la Pontaise",
+   "lat": 46.534,
+   "lng": 6.625,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Lausanne-Sport"
+    ],
+    "capacity": 50000
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q2139208",
+   "name": "St. Mirren Park",
+   "lat": 55.850556,
+   "lng": -4.443889,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "St. Mirren F.C."
+    ],
+    "capacity": 8023
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q669063",
+   "name": "Stade de Tourbillon",
+   "lat": 46.233333,
+   "lng": 7.376389,
+   "aliases": [
+    "Stade Tourbillon",
+    "Tourbillon Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Sion"
+    ],
+    "capacity": 16263
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q219462",
+   "name": "Stade Océane",
+   "lat": 49.4988,
+   "lng": 0.1697,
+   "aliases": [
+    "Stade Oceane"
+   ],
+   "attributes": {
+    "clubs": [
+     "Le Havre AC"
+    ],
+    "capacity": 33000
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1420267",
+   "name": "Yeni Rize Şehir Stadı",
+   "lat": 41.042,
+   "lng": 40.5732,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Çaykur Rizespor"
+    ],
+    "capacity": 15558
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q1022855",
+   "name": "CASA Arena Horsens",
+   "lat": 55.8716,
+   "lng": 9.8576,
+   "aliases": [
+    "Arena Horsens"
+   ],
+   "attributes": {
+    "clubs": [
+     "AC Horsens"
+    ],
+    "capacity": 10400
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q720983",
+   "name": "Stadion de Goffert",
+   "lat": 51.8225,
+   "lng": 5.836667,
+   "aliases": [
+    "Goffertstadion",
+    "McDOS Goffertstadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "N.E.C."
+    ],
+    "capacity": 12500
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q615561",
+   "name": "Dens Park",
+   "lat": 56.475264,
+   "lng": -2.973194,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Dundee F.C."
+    ],
+    "capacity": 11506
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1408176",
+   "name": "Koning Willem II Stadion",
+   "lat": 51.542778,
+   "lng": 5.066944,
+   "aliases": [
+    "Willem II Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Willem II"
+    ],
+    "capacity": 14637
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q2298643",
+   "name": "Stadion Woudestein",
+   "lat": 51.916944,
+   "lng": 4.520556,
+   "aliases": [
+    "Woudestein",
+    "Stadion Stad Rotterdam Verzekeringen",
+    "Van Donge & De Roo Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Excelsior Rotterdam"
+    ],
+    "capacity": 3531
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q686798",
+   "name": "Linzer Stadion",
+   "lat": 48.293333,
+   "lng": 14.276389,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "LASK Linz"
+    ],
+    "capacity": 18000
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q6099597",
+   "name": "Samsun 19 Mayıs Stadium",
+   "lat": 41.227778,
+   "lng": 36.4575,
+   "aliases": [
+    "Samsun New 19 Mayıs Stadium",
+    "Samsun Yeni 19 Mayıs Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Samsunspor FC"
+    ],
+    "capacity": 33919
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q1850335",
+   "name": "Regenboogstadion",
+   "lat": 50.883056,
+   "lng": 3.428889,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "S.V. Zulte Waregem"
+    ],
+    "capacity": 10200
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q241022",
+   "name": "Visana Stadion",
+   "lat": 46.744817,
+   "lng": 7.606075,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Thun"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q193431",
+   "name": "Parc des Princes",
+   "lat": 48.84145,
+   "lng": 2.25305,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Paris Saint-Germain FC"
+    ],
+    "capacity": 47930
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q686860",
+   "name": "BWT X Upper Austrian Arena",
+   "lat": 48.207778,
+   "lng": 13.478333,
+   "aliases": [
+    "Keine Sorgen Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "SV Ried"
+    ],
+    "capacity": 7680
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q2001732",
+   "name": "Stade de l'Aube",
+   "lat": 48.30616,
+   "lng": 4.0982,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "ES Troyes AC"
+    ],
+    "capacity": 20400
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q81492",
+   "name": "Rams Park",
+   "lat": 41.103389,
+   "lng": 28.991,
+   "aliases": [
+    "Ali Sami Yen Stadium",
+    "Ali Sami Yen Spor Kompleksi",
+    "nef Stadium",
+    "Türk Telekom Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Galatasaray S.K."
+    ],
+    "capacity": 53387
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q2135912",
+   "name": "Freethiel Stadion",
+   "lat": 51.214139,
+   "lng": 4.243931,
+   "aliases": [
+    "Freethiel"
+   ],
+   "attributes": {
+    "clubs": [
+     "Sportkring Beveren"
+    ],
+    "capacity": 13290
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q19611724",
+   "name": "Kocaeli Stadium",
+   "lat": 40.774722,
+   "lng": 30.0175,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Kocaelispor"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q7009690",
+   "name": "Konya Büyükşehir Stadium",
+   "lat": 37.9462,
+   "lng": 32.4881,
+   "aliases": [
+    "New Konya Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Konyaspor"
+    ],
+    "capacity": 42276
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q1557426",
+   "name": "MCH Arena",
+   "lat": 56.116667,
+   "lng": 8.951667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Midtjylland"
+    ],
+    "capacity": 11809
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q588926",
+   "name": "Stadio Pierluigi Penzo",
+   "lat": 45.427761,
+   "lng": 12.363731,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Venezia F.C."
+    ],
+    "capacity": 10500
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1554251",
+   "name": "Guldensporen Stadion",
+   "lat": 50.830278,
+   "lng": 3.248889,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "K.V. Kortrijk"
+    ],
+    "capacity": 9399
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q550041",
+   "name": "Estádio do Rio Ave FC",
+   "lat": 41.362756,
+   "lng": -8.740186,
+   "aliases": [
+    "Estádio dos Arcos"
+   ],
+   "attributes": {
+    "clubs": [
+     "Rio Ave F.C."
+    ],
+    "capacity": 5300
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q696491",
+   "name": "Merkur Arena",
+   "lat": 47.046111,
+   "lng": 15.454444,
+   "aliases": [
+    "Arnold Schwarzenegger-Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Grazer AK",
+     "2017–18 SK Sturm Graz season",
+     "SK Sturm Graz"
+    ],
+    "capacity": 15400
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q267159",
+   "name": "Stadion Schnabelholz",
+   "lat": 47.3536,
+   "lng": 9.6372,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "SC Rheindorf Altach"
+    ],
+    "capacity": 8500
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q140038602",
+   "name": "AIL Arena",
+   "lat": 46.023088,
+   "lng": 8.96012,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Lugano"
+    ],
+    "capacity": 8093
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q204484",
+   "name": "Tivoli Stadion Tirol",
+   "lat": 47.255972,
+   "lng": 11.410789,
+   "aliases": [
+    "Tivoli-Neu",
+    "Tivoli-Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "WSG Tirol"
+    ],
+    "capacity": 17400
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q474858",
+   "name": "Waldstadion an der Kaiserlinde",
+   "lat": 49.3186,
+   "lng": 7.12167,
+   "aliases": [
+    "Waldstadion Kaiserlinde"
+   ],
+   "attributes": {
+    "clubs": [
+     "SV Elversberg"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q292010",
+   "name": "kybunpark",
+   "lat": 47.408333,
+   "lng": 9.306389,
+   "aliases": [
+    "AFG Arena",
+    "AFG-Arena",
+    "St. Gallen Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC St. Gallen"
+    ],
+    "capacity": 19694
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q119291101",
+   "name": "Hofmann Personal Stadion",
+   "lat": 48.3163,
+   "lng": 14.2983,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "F.C. Blau-Weiß Linz"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q1370647",
+   "name": "Estádio António Coimbra da Mota",
+   "lat": 38.716,
+   "lng": -9.406,
+   "aliases": [
+    "Estadio Antonio Coimbra da Mota"
+   ],
+   "attributes": {
+    "clubs": [
+     "G.D. Estoril Praia"
+    ],
+    "capacity": 5094
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q1232645",
+   "name": "Stadion Hartberg",
+   "lat": 47.281,
+   "lng": 15.9772,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "TSV Hartberg"
+    ],
+    "capacity": 4500
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q210466",
+   "name": "Red Bull Arena",
+   "lat": 51.345833,
+   "lng": 12.348056,
+   "aliases": [
+    "Leipzig Stadium",
+    "Zentralstadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "RB Leipzig"
+    ],
+    "capacity": 42000
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q17512849",
+   "name": "Gaziantep Stadium",
+   "lat": 37.123889,
+   "lng": 37.3825,
+   "aliases": [
+    "Gaziantep Arena",
+    "Kalyon Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Gaziantep F.K."
+    ],
+    "capacity": 33502
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q784770",
+   "name": "AutoC Park Randers",
+   "lat": 56.465833,
+   "lng": 10.010278,
+   "aliases": [
+    "Cepheus Park Randers"
+   ],
+   "attributes": {
+    "clubs": [
+     "Randers FC"
+    ],
+    "capacity": 10300
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q285074",
+   "name": "Bosuilstadion",
+   "lat": 51.232222,
+   "lng": 4.471667,
+   "aliases": [
+    "Bosuil Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Royal Antwerp F.C."
+    ],
+    "capacity": 16649
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q15057371",
+   "name": "Lavanttal-Arena",
+   "lat": 46.8253,
+   "lng": 14.8514,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Wolfsberger AC"
+    ],
+    "capacity": 7300
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q489700",
+   "name": "Reichshofstadion",
+   "lat": 47.4211,
+   "lng": 9.65278,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "SC Austria Lustenau"
+    ],
+    "capacity": 8800
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q29569113",
+   "name": "JYSK Park",
+   "lat": 56.1842,
+   "lng": 9.5751,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Silkeborg IF"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q1309785",
+   "name": "Almondvale Stadium",
+   "lat": 55.886167,
+   "lng": -3.522872,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Livingston F.C."
+    ],
+    "capacity": 9865
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1028392",
+   "name": "Cambuur Stadion",
+   "lat": 53.205278,
+   "lng": 5.814722,
+   "aliases": [
+    "Cambuurstadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "SC Cambuur"
+    ],
+    "capacity": 10500
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q3059095",
+   "name": "Estádio José Gomes",
+   "lat": 38.752036,
+   "lng": -9.227967,
+   "aliases": [
+    "Estadio Jose Gomes",
+    "Estádio da Reboleira"
+   ],
+   "attributes": {
+    "clubs": [
+     "C.F. Estrela da Amadora"
+    ],
+    "capacity": 9288
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q301760",
+   "name": "Den Dreef",
+   "lat": 50.868333,
+   "lng": 4.694167,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Oud-Heverlee Leuven"
+    ],
+    "capacity": 9493
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1167583",
+   "name": "Estádio Cidade de Barcelos",
+   "lat": 41.551111,
+   "lng": -8.622778,
+   "aliases": [
+    "Estadio Cidade de Barcelos",
+    "Estadio do Gil Vicente"
+   ],
+   "attributes": {
+    "clubs": [
+     "Gil Vicente F.C."
+    ],
+    "capacity": 12046
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q3514858",
+   "name": "Estádio de São Miguel",
+   "lat": 37.763708,
+   "lng": -25.622589,
+   "aliases": [
+    "Estádio do Santa Clara"
+   ],
+   "attributes": {
+    "clubs": [
+     "C.D. Santa Clara"
+    ],
+    "capacity": 12500
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q777926",
+   "name": "De Adelaarshorst",
+   "lat": 52.260278,
+   "lng": 6.1725,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Go Ahead Eagles"
+    ],
+    "capacity": 6700
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q16632396",
+   "name": "Estádio João Cardoso",
+   "lat": 40.512,
+   "lng": -8.08282,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "CD Tondela"
+    ],
+    "capacity": 5000
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q541391",
+   "name": "Stade Charléty",
+   "lat": 48.81716,
+   "lng": 2.34511,
+   "aliases": [
+    "Stade Charlety",
+    "Stade Sebastien Charlety"
+   ],
+   "attributes": {
+    "clubs": [
+     "Paris FC"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q29655396",
+   "name": "Benito Stirpe Stadium",
+   "lat": 41.63426,
+   "lng": 13.321866,
+   "aliases": [
+    "Stadio Benito Stirpe",
+    "Stirpe Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Frosinone Calcio"
+    ],
+    "capacity": 16227
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q387213",
+   "name": "Stade Raymond Kopa",
+   "lat": 47.45905,
+   "lng": -0.53163,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Angers SCO"
+    ],
+    "capacity": 18000
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q2744854",
+   "name": "Florent Beeckmanstadion",
+   "lat": 50.883889,
+   "lng": 4.070833,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "F.C. Verbroedering Dender Eendracht Hekelgem"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1851894",
+   "name": "BUKO Stadion",
+   "lat": 52.455,
+   "lng": 4.635,
+   "aliases": [
+    "Schoonenberg",
+    "711 Stadion",
+    "Rabobank IJmond Stadion",
+    "Tata Steel Stadion",
+    "Telstar Station",
+    "Tata Steelstadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "SC Telstar"
+    ],
+    "capacity": 5200
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q115372",
+   "name": "Stadio Giuseppe Sinigaglia",
+   "lat": 45.813889,
+   "lng": 9.072222,
+   "aliases": [
+    "Como stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Como 1907"
+    ],
+    "capacity": 13602
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q619505",
+   "name": "Elland Road",
+   "lat": 53.777778,
+   "lng": -1.572222,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Leeds United F.C."
+    ],
+    "capacity": 37792
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q206135",
+   "name": "Red Bull Arena",
+   "lat": 47.81625,
+   "lng": 12.998222,
+   "aliases": [
+    "EM Stadion Wals-Siezenheim",
+    "Red Bull Arena (Wals-Siezenheim)",
+    "Red Bull Arena, Salzburg",
+    "Red Bull Arena, Wals-Siezenheim",
+    "Stadion Wals-Siezenheim",
+    "Wals-Siezenheim-Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Red Bull Salzburg"
+    ],
+    "capacity": 31895
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q45671",
+   "name": "Anfield",
+   "lat": 53.430833,
+   "lng": -2.960833,
+   "aliases": [
+    "Anfield Stadium",
+    "Liverpool Stadium",
+    "The Anfield",
+    "Anfield Road"
+   ],
+   "attributes": {
+    "clubs": [
+     "Liverpool F.C."
+    ],
+    "capacity": 61276
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q606856",
+   "name": "Het Kuipje",
+   "lat": 51.094722,
+   "lng": 4.928333,
+   "aliases": [
+    "'t Kuipje"
+   ],
+   "attributes": {
+    "clubs": [
+     "K.V.C. Westerlo"
+    ],
+    "capacity": 7982
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q28451127",
+   "name": "Eryaman Stadium",
+   "lat": 39.98,
+   "lng": 32.6139,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Gençlerbirliği S.K."
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q1569222",
+   "name": "Fortuna Sittard Stadion",
+   "lat": 50.991944,
+   "lng": 5.843611,
+   "aliases": [
+    "Fortuna Stadion",
+    "Offermans Joosten Stadion",
+    "Trendwork Arena",
+    "Wagner & Partners Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Fortuna Sittard"
+    ],
+    "capacity": 12500
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1138823",
+   "name": "Lyngby Stadion",
+   "lat": 55.7811,
+   "lng": 12.5058,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Lyngby Boldklub"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q17182993",
+   "name": "Başakşehir Fatih Terim Stadium",
+   "lat": 41.1228,
+   "lng": 28.8087,
+   "aliases": [
+    "Başakşehir Stadyumu"
+   ],
+   "attributes": {
+    "clubs": [
+     "İstanbul Başakşehir F.K."
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q221122",
+   "name": "Atatürk Olympic Stadium",
+   "lat": 41.074472,
+   "lng": 28.765703,
+   "aliases": [
+    "Olympic Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "İstanbul Başakşehir F.K."
+    ],
+    "capacity": 80597
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q259830",
+   "name": "İzmir Atatürk Stadium",
+   "lat": 38.435,
+   "lng": 27.178056,
+   "aliases": [
+    "Atatürk Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Göztepe S.K."
+    ],
+    "capacity": 70000
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q1370706",
+   "name": "Estádio Municipal de Arouca",
+   "lat": 40.928333,
+   "lng": -8.248611,
+   "aliases": [
+    "Estadio Municipal de Arouca"
+   ],
+   "attributes": {
+    "clubs": [
+     "F.C. Arouca"
+    ],
+    "capacity": 5600
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q1293399",
+   "name": "Estádio Municipal 22 de Junho",
+   "lat": 41.401278,
+   "lng": -8.522422,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Famalicão"
+    ],
+    "capacity": 5186
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q12808383",
+   "name": "Alanya Oba Stadium",
+   "lat": 36.5626,
+   "lng": 32.0791,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Alanyaspor"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q256588",
+   "name": "Parque de Jogos Comendador Joaquim de Almeida Freitas",
+   "lat": 41.378089,
+   "lng": -8.354761,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Moreirense F.C."
+    ],
+    "capacity": 6150
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q109452443",
+   "name": "Çorum City Stadium",
+   "lat": 40.53453,
+   "lng": 34.92282,
+   "aliases": [
+    "Çorum Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Çorum FK"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q7005353",
+   "name": "New Antalya Stadium",
+   "lat": 36.888,
+   "lng": 30.668,
+   "aliases": [
+    "Antalya Arena",
+    "Antalya Stadium",
+    "Corendon Airlines Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "2016–17 Antalyaspor season"
+    ],
+    "capacity": 41703
+   },
+   "countries": [
+    "TR"
+   ]
+  },
+  {
+   "qid": "Q115554",
+   "name": "Stadio Ezio Scida",
+   "lat": 39.079167,
+   "lng": 17.116667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "2020–21 F.C. Crotone season"
+    ],
+    "capacity": 16640
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q167418",
+   "name": "WWK Arena",
+   "lat": 48.323321,
+   "lng": 10.885926,
+   "aliases": [
+    "Augsburg Arena",
+    "FIFA U-20 Women's World Cup Stadium, Augsburg",
+    "FIFA Women's World Cup Stadium, Augsburg",
+    "Impuls Arena",
+    "SGL Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Augsburg"
+    ],
+    "capacity": 30660
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q155174",
+   "name": "Maracanã Stadium",
+   "lat": -22.912222,
+   "lng": -43.230278,
+   "aliases": [
+    "Estadio Jornalista Mario Filho",
+    "Estádio Jornalista Mário Filho",
+    "Maralrkeueoecana Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Clube de Regatas do Flamengo",
+     "Fluminense F.C."
+    ],
+    "capacity": 78838
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q213508",
+   "name": "Karaiskakis Stadium",
+   "lat": 37.946169,
+   "lng": 23.664536,
+   "aliases": [
+    "Georgios Karaiskakis Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Olympiacos F.C."
+    ],
+    "capacity": 33334
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q821761",
+   "name": "Estádio do Morumbi",
+   "lat": -23.600125,
+   "lng": -46.720156,
+   "aliases": [
+    "Estadio do Morumbi",
+    "Morumbi Stadium",
+    "Estádio MorumBIS"
+   ],
+   "attributes": {
+    "clubs": [
+     "São Paulo FC"
+    ],
+    "capacity": 71200
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q1362236",
+   "name": "Neo Química Arena",
+   "lat": -23.545556,
+   "lng": -46.474,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "S.C. Corinthians Paulista"
+    ],
+    "capacity": 47252
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q3505464",
+   "name": "Letná Stadion",
+   "lat": 49.231311,
+   "lng": 17.669425,
+   "aliases": [
+    "Letna Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Zlín"
+    ],
+    "capacity": 6375
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q640421",
+   "name": "Estádio dos Aflitos",
+   "lat": -8.040556,
+   "lng": -34.896667,
+   "aliases": [
+    "Estadio dos Aflitos"
+   ],
+   "attributes": {
+    "clubs": [
+     "Clube Náutico Capibaribe"
+    ],
+    "capacity": 19800
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q188699",
+   "name": "Enea Stadion",
+   "lat": 52.397222,
+   "lng": 16.858056,
+   "aliases": [
+    "Municipal Stadium in Poznań"
+   ],
+   "attributes": {
+    "clubs": [
+     "Lech Poznań"
+    ],
+    "capacity": 42873
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q502799",
+   "name": "Estadio Feliciano Gambarte",
+   "lat": -32.920278,
+   "lng": -68.839444,
+   "aliases": [
+    "Estadio Godoy Cruz"
+   ],
+   "attributes": {
+    "clubs": [
+     "Godoy Cruz Antonio Tomba"
+    ],
+    "capacity": 21000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1369026",
+   "name": "Estadio 15 de Abril",
+   "lat": -31.631853,
+   "lng": -60.715867,
+   "aliases": [
+    "Estadio Union Santa Fe"
+   ],
+   "attributes": {
+    "clubs": [
+     "Unión de Santa Fe"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q5400254",
+   "name": "Estadio Ingeniero Hilario Sánchez",
+   "lat": -31.519847,
+   "lng": -68.530289,
+   "aliases": [
+    "Estadio Ingeniero Hilario Sanchez"
+   ],
+   "attributes": {
+    "clubs": [
+     "San Martín de San Juan"
+    ],
+    "capacity": 19500
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q741755",
+   "name": "Estádio Urbano Caldeira",
+   "lat": -23.951111,
+   "lng": -46.338889,
+   "aliases": [
+    "Estadio Urbano Caldeira"
+   ],
+   "attributes": {
+    "clubs": [
+     "Santos F.C."
+    ],
+    "capacity": 16068
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q17489",
+   "name": "Estádio Nilton Santos",
+   "lat": -22.893172,
+   "lng": -43.292269,
+   "aliases": [
+    "Engenhão",
+    "Estadio Nilton Santos",
+    "Estádio Olímpico Nilton Santos",
+    "Estádio Olímpico João Havelange"
+   ],
+   "attributes": {
+    "clubs": [
+     "Botafogo F.R."
+    ],
+    "capacity": 46931
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q1050224",
+   "name": "Estádio Beira-Rio",
+   "lat": -30.065614,
+   "lng": -51.236086,
+   "aliases": [
+    "Beira-Rio Stadium",
+    "Estadio Jose Pinheiro Borda",
+    "Giant Stadium of Beira-Rio",
+    "José Pinheiro Borda Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "S.C. Internacional"
+    ],
+    "capacity": 49055
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q4788902",
+   "name": "Allianz Parque",
+   "lat": -23.527556,
+   "lng": -46.678417,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Sociedade Esportiva Palmeiras"
+    ],
+    "capacity": 43713
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q3435895",
+   "name": "Subotica City Stadium",
+   "lat": 46.081781,
+   "lng": 19.676958,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Spartak Subotica"
+    ],
+    "capacity": 13000
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q499855",
+   "name": "La Bombonera",
+   "lat": -34.63565,
+   "lng": -58.36465,
+   "aliases": [
+    "Alberto J. Armando Stadium",
+    "Alberto José Armando Stadium",
+    "Boca Juniors Stadium",
+    "Camilo Cichero Stadium",
+    "La d de Davo Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Boca Juniors"
+    ],
+    "capacity": 58840
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q606059",
+   "name": "Ernest Pohl Stadium",
+   "lat": 50.296317,
+   "lng": 18.768564,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Górnik Zabrze"
+    ],
+    "capacity": 28499
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q1159010",
+   "name": "City of Vicente López Stadium",
+   "lat": -34.540183,
+   "lng": -58.481594,
+   "aliases": [
+    "Estadio Ciudad de Vicente Lopez",
+    "Estadio de Platense",
+    "Estadio Vicente Lopez"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Platense"
+    ],
+    "capacity": 28530
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q2093647",
+   "name": "Saputo Stadium",
+   "lat": 45.563056,
+   "lng": -73.5525,
+   "aliases": [
+    "Stade Saputo"
+   ],
+   "attributes": {
+    "clubs": [
+     "CF Montréal"
+    ],
+    "capacity": 19619
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q1147191",
+   "name": "Stadion Zagłębia Lubin",
+   "lat": 51.413333,
+   "lng": 16.1975,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Zagłębie Lubin"
+    ],
+    "capacity": 16068
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q478000",
+   "name": "Rajko Mitić Stadium",
+   "lat": 44.783333,
+   "lng": 20.464722,
+   "aliases": [
+    "Red Star Stadium",
+    "Marakana",
+    "Stadion Crvena zvezda",
+    "Stadion Marakana",
+    "Stadion Rajko Mitić"
+   ],
+   "attributes": {
+    "clubs": [
+     "FK Crvena zvezda"
+    ],
+    "capacity": 55538
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q723603",
+   "name": "Stadion Maksimir",
+   "lat": 45.818858,
+   "lng": 16.018078,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "GNK Dinamo Zagreb",
+     "HNK Gorica",
+     "NK Lokomotiva"
+    ],
+    "capacity": 60000
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q1132011",
+   "name": "Lerkendal Stadion",
+   "lat": 63.4125,
+   "lng": 10.405,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Rosenborg BK",
+     "Rosenborg BK"
+    ],
+    "capacity": 21423
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q841384",
+   "name": "Stadion Poljud",
+   "lat": 43.519444,
+   "lng": 16.431667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "HNK Hajduk Split"
+    ],
+    "capacity": 35000
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q958185",
+   "name": "Castelão",
+   "lat": -3.807267,
+   "lng": -38.522481,
+   "aliases": [
+    "Estadio Placido Aderaldo Castelo",
+    "Estádio Plácido Aderaldo Castelo",
+    "Gigante da Boa Vista"
+   ],
+   "attributes": {
+    "clubs": [
+     "Fortaleza E.C."
+    ],
+    "capacity": 57876
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q910370",
+   "name": "Mineirão",
+   "lat": -19.865833,
+   "lng": -43.970833,
+   "aliases": [
+    "Estádio Governador Magalhães Pinto",
+    "Governor Magalhães Pinto Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Cruzeiro E.C."
+    ],
+    "capacity": 66658
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q2470765",
+   "name": "Białystok City Stadium",
+   "lat": 53.105556,
+   "lng": 23.148889,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Jagiellonia Białystok"
+    ],
+    "capacity": 22372
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q727590",
+   "name": "Henryk Reyman Municipal Stadium",
+   "lat": 50.063611,
+   "lng": 19.911944,
+   "aliases": [
+    "Stadion Miejski in Krakow",
+    "Stadion Miejski in Kraków"
+   ],
+   "attributes": {
+    "clubs": [
+     "Wisła Kraków",
+     "Wieczysta Kraków"
+    ],
+    "capacity": 33130
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q60103",
+   "name": "Letná Stadium",
+   "lat": 50.099716,
+   "lng": 14.416122,
+   "aliases": [
+    "AXA Arena",
+    "Generali Arena",
+    "Toyota Arena",
+    "epet Arena",
+    "Generali Česká pojišťovna Arena",
+    "Letna Stadium",
+    "Stadion Letná"
+   ],
+   "attributes": {
+    "clubs": [
+     "AC Sparta Prague"
+    ],
+    "capacity": 19416
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q64858",
+   "name": "Fortuna Arena",
+   "lat": 50.0675,
+   "lng": 14.4715,
+   "aliases": [
+    "Eden",
+    "Eden Aréna",
+    "Sinobo Stadium",
+    "Stadion Eden",
+    "Synot Tip Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "SK Slavia Prague"
+    ],
+    "capacity": 20800
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q1123407",
+   "name": "Partizan Stadium",
+   "lat": 44.788611,
+   "lng": 20.459167,
+   "aliases": [
+    "Stadion JNA",
+    "Stadion Partizan"
+   ],
+   "attributes": {
+    "clubs": [
+     "FK Partizan"
+    ],
+    "capacity": 32710
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q761682",
+   "name": "Sports Illustrated Stadium",
+   "lat": 40.736667,
+   "lng": -74.150278,
+   "aliases": [
+    "Red Bull Arena",
+    "Red Bull Arena, New York Red Bulls",
+    "SI Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Red Bull New York"
+    ],
+    "capacity": 25189
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q928642",
+   "name": "Polish Army Stadium",
+   "lat": 52.220461,
+   "lng": 21.040628,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Legia Warsaw"
+    ],
+    "capacity": 31106
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q6499360",
+   "name": "Arena Fonte Nova",
+   "lat": -12.978819,
+   "lng": -38.504253,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Esporte Clube Bahia"
+    ],
+    "capacity": 47915
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q4347293",
+   "name": "Estádio Antônio Accioly",
+   "lat": -16.670208,
+   "lng": -49.284272,
+   "aliases": [
+    "Estadio Antonio Accioly"
+   ],
+   "attributes": {
+    "clubs": [
+     "Atlético Clube Goianiense"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q15284032",
+   "name": "Agia Sophia Stadium",
+   "lat": 38.03715,
+   "lng": 23.74154,
+   "aliases": [
+    "Center of Sports, Culture and Memory \"OPAP Arena",
+    "OPAP Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "AEK Athens F.C."
+    ],
+    "capacity": 31100
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q1141292",
+   "name": "Toumba Stadium",
+   "lat": 40.613839,
+   "lng": 22.972422,
+   "aliases": [
+    "PAOK Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "PAOK FC"
+    ],
+    "capacity": 28703
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q165944",
+   "name": "Gamla Ullevi",
+   "lat": 57.706111,
+   "lng": 11.980556,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "IFK Göteborg",
+     "GAIS"
+    ],
+    "capacity": 18416
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q612227",
+   "name": "BC Place",
+   "lat": 49.276667,
+   "lng": -123.111944,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Vancouver Whitecaps FC"
+    ],
+    "capacity": 54500
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q678824",
+   "name": "Estadio Jorge Luis Hirschi",
+   "lat": -34.912,
+   "lng": -57.9389,
+   "aliases": [
+    "Estadio Uno",
+    "Estadio Estudiantes La Plata",
+    "Estadio Jorge Hirschi"
+   ],
+   "attributes": {
+    "clubs": [
+     "Estudiantes de La Plata"
+    ],
+    "capacity": 30018
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q867234",
+   "name": "Eleda Stadion",
+   "lat": 55.583611,
+   "lng": 12.987778,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Malmö FF",
+     "Malmö FF Herr"
+    ],
+    "capacity": 22500
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q1192458",
+   "name": "Libertadores de América Stadium",
+   "lat": -34.670267,
+   "lng": -58.370969,
+   "aliases": [
+    "Estadio de Independiente",
+    "Estadio Libertadores de America"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Independiente"
+    ],
+    "capacity": 43364
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q898746",
+   "name": "Brann Stadion",
+   "lat": 60.366389,
+   "lng": 5.356944,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "SK Brann"
+    ],
+    "capacity": 16750
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q200684",
+   "name": "Dignity Health Sports Park",
+   "lat": 33.864444,
+   "lng": -118.261111,
+   "aliases": [
+    "Home Depot Center",
+    "StubHub Center",
+    "The Home Depot Center"
+   ],
+   "attributes": {
+    "clubs": [
+     "LA Galaxy"
+    ],
+    "capacity": 30510
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q2116283",
+   "name": "Doosan Arena",
+   "lat": 49.75,
+   "lng": 13.385556,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Viktoria Plzeň"
+    ],
+    "capacity": 11700
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q627087",
+   "name": "Borås Arena",
+   "lat": 57.73457,
+   "lng": 12.934334,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "IF Elfsborg"
+    ],
+    "capacity": 16200
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q1611857",
+   "name": "Romssa Arena",
+   "lat": 69.648872,
+   "lng": 18.935042,
+   "aliases": [
+    "Alfheim stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Tromsø IL"
+    ],
+    "capacity": 6859
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q20078531",
+   "name": "Intility Arena",
+   "lat": 59.917813,
+   "lng": 10.806688,
+   "aliases": [
+    "Vålerenga Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Vålerenga Fotball"
+    ],
+    "capacity": 17333
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q3440669",
+   "name": "Stadion Čukarički",
+   "lat": 44.772658,
+   "lng": 20.421639,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Čukarički"
+    ],
+    "capacity": 4070
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q777466",
+   "name": "Color Line Stadion",
+   "lat": 62.469444,
+   "lng": 6.1875,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Aalesunds FK"
+    ],
+    "capacity": 10778
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q1782654",
+   "name": "Karađorđe Stadium",
+   "lat": 45.246667,
+   "lng": 19.842222,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Vojvodina"
+    ],
+    "capacity": 14458
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q271212",
+   "name": "Åråsen Stadion",
+   "lat": 59.962752,
+   "lng": 11.063458,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Lillestrøm SK"
+    ],
+    "capacity": 12250
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q1196603",
+   "name": "José Amalfitani Stadium",
+   "lat": -34.635375,
+   "lng": -58.520711,
+   "aliases": [
+    "Estadio José Amalfitani"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Vélez Sarsfield"
+    ],
+    "capacity": 50000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q417367",
+   "name": "Aker Stadion",
+   "lat": 62.73341,
+   "lng": 7.14813,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Molde FK"
+    ],
+    "capacity": 11800
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q1116314",
+   "name": "Fredrikstad Stadion",
+   "lat": 59.213049,
+   "lng": 10.92732,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Fredrikstad FK"
+    ],
+    "capacity": 12560
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q1192472",
+   "name": "Estadio Pedro Bidegain",
+   "lat": -34.652064,
+   "lng": -58.440119,
+   "aliases": [
+    "Estadio Nuevo Gasometro",
+    "Nuevo Gasometro"
+   ],
+   "attributes": {
+    "clubs": [
+     "San Lorenzo de Almagro"
+    ],
+    "capacity": 50000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1369186",
+   "name": "Diego Armando Maradona Stadium",
+   "lat": -34.606028,
+   "lng": -58.472583,
+   "aliases": [
+    "Estadio Argentinos Juniors"
+   ],
+   "attributes": {
+    "clubs": [
+     "Argentinos Juniors"
+    ],
+    "capacity": 24000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q3435888",
+   "name": "Javor Stadium",
+   "lat": 43.586122,
+   "lng": 20.227239,
+   "aliases": [
+    "Ivanjica City Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "FK Javor Ivanjica"
+    ],
+    "capacity": 5000
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q1370676",
+   "name": "Estádio Ilha do Retiro",
+   "lat": -8.062889,
+   "lng": -34.902889,
+   "aliases": [
+    "Estadio Ilha do Retiro",
+    "Estádio Ilha do Retiro, Ilha do Retiro"
+   ],
+   "attributes": {
+    "clubs": [
+     "Sport Club do Recife"
+    ],
+    "capacity": 35020
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q2749462",
+   "name": "Omladinski stadion",
+   "lat": 44.815456,
+   "lng": 20.494047,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "OFK Beograd"
+    ],
+    "capacity": 19100
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q1417248",
+   "name": "Lyse Arena",
+   "lat": 58.914611,
+   "lng": 5.730442,
+   "aliases": [
+    "Viking Stadion"
+   ],
+   "attributes": {
+    "clubs": [
+     "Viking FK"
+    ],
+    "capacity": 15400
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q655753",
+   "name": "Arena do Grêmio",
+   "lat": -29.973444,
+   "lng": -51.194403,
+   "aliases": [
+    "Arena do Gremio",
+    "Arena of Gremio",
+    "Arena of Grêmio"
+   ],
+   "attributes": {
+    "clubs": [
+     "Grêmio FBPA"
+    ],
+    "capacity": 60540
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q1369357",
+   "name": "Marcelo Bielsa Stadium",
+   "lat": -32.956056,
+   "lng": -60.661444,
+   "aliases": [
+    "Coloso del Parque",
+    "El Coloso del Parque",
+    "Estadio Newell's"
+   ],
+   "attributes": {
+    "clubs": [
+     "Newell's Old Boys"
+    ],
+    "capacity": 49000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1254010",
+   "name": "Kleanthis Vikelidis Stadium",
+   "lat": 40.600069,
+   "lng": 22.9695,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Aris Thessaloniki F.C."
+    ],
+    "capacity": 22800
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q1138684",
+   "name": "Strawberry Arena",
+   "lat": 59.3725,
+   "lng": 18,
+   "aliases": [
+    "Friends Arena",
+    "Nationalarenan för fotboll"
+   ],
+   "attributes": {
+    "clubs": [
+     "AIK Fotboll"
+    ],
+    "capacity": 54329
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q687655",
+   "name": "Stadion u Nisy",
+   "lat": 50.776214,
+   "lng": 15.049972,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Slovan Liberec"
+    ],
+    "capacity": 9900
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q5203387",
+   "name": "Audi Field",
+   "lat": 38.868504,
+   "lng": -77.012935,
+   "aliases": [
+    "D.C. United Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "D.C. United"
+    ],
+    "capacity": 24000
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1132413",
+   "name": "Soldier Field",
+   "lat": 41.8625,
+   "lng": -87.616667,
+   "aliases": [
+    "Municipal Grant Park Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Chicago Fire FC"
+    ],
+    "capacity": 63500
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q373355",
+   "name": "Gillette Stadium",
+   "lat": 42.090944,
+   "lng": -71.264344,
+   "aliases": [
+    "Boston Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "New England Revolution",
+     "New England Revolution"
+    ],
+    "capacity": 68756
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q713597",
+   "name": "Gigante de Arroyito Stadium",
+   "lat": -32.913997,
+   "lng": -60.674567,
+   "aliases": [
+    "Rosario Central Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Rosario Central"
+    ],
+    "capacity": 46000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q97177489",
+   "name": "Arena MRV",
+   "lat": -19.930556,
+   "lng": -44.016111,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Clube Atlético Mineiro"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q176460",
+   "name": "Shell Energy Stadium",
+   "lat": 29.7522,
+   "lng": -95.3524,
+   "aliases": [
+    "BBVA Compass Stadium",
+    "BBVA Stadium",
+    "PNC Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Houston Dynamo FC"
+    ],
+    "capacity": 22039
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q933690",
+   "name": "Městský stadion",
+   "lat": 50.427083,
+   "lng": 14.914783,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Mladá Boleslav"
+    ],
+    "capacity": 5000
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q1277056",
+   "name": "Stadion Kantrida",
+   "lat": 45.339202,
+   "lng": 14.380959,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "HNK Rijeka"
+    ],
+    "capacity": 12600
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q188706",
+   "name": "Tarczyński Arena Wrocław",
+   "lat": 51.141111,
+   "lng": 16.943611,
+   "aliases": [
+    "Municipal Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Śląsk Wrocław"
+    ],
+    "capacity": 42771
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q1898463",
+   "name": "Bazaly",
+   "lat": 49.845111,
+   "lng": 18.299392,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Baník Ostrava"
+    ],
+    "capacity": 17372
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q533015",
+   "name": "Estadio Ciudad de Lanús Néstor Díaz Pérez",
+   "lat": -34.717667,
+   "lng": -58.383806,
+   "aliases": [
+    "Estadio Ciudad de Lanus",
+    "La Fortaleza Granate"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Lanús"
+    ],
+    "capacity": 49584
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q176157",
+   "name": "Barradão",
+   "lat": -12.917926,
+   "lng": -38.428117,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "E.C. Vitória"
+    ],
+    "capacity": 35632
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q1787141",
+   "name": "Sporting Park",
+   "lat": 39.1218,
+   "lng": -94.8237,
+   "aliases": [
+    "Livestrong Sporting Park",
+    "Children's Mercy Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Sporting Kansas City"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1196031",
+   "name": "El Cilindro",
+   "lat": -34.6675,
+   "lng": -58.368611,
+   "aliases": [
+    "President Perón Stadium",
+    "Presidente Peron Stadium",
+    "Racing Club Stadium",
+    "Estadio El Cilindro",
+    "Estadio Presidente Perón"
+   ],
+   "attributes": {
+    "clubs": [
+     "Racing Club"
+    ],
+    "capacity": 55880
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q3442471",
+   "name": "Gradski stadion",
+   "lat": 46.166111,
+   "lng": 16.834722,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "NK Slaven Belupo"
+    ],
+    "capacity": 4000
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q280141",
+   "name": "Estadio Tomás Adolfo Ducó",
+   "lat": -34.643494,
+   "lng": -58.396511,
+   "aliases": [
+    "Estadio de Huracan",
+    "Estadio Tomas Adolfo Duco"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Huracán"
+    ],
+    "capacity": 48314
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1514798",
+   "name": "America First Field",
+   "lat": 40.5829,
+   "lng": -111.893,
+   "aliases": [
+    "Rio Tinto",
+    "Rio Tinto Stadium",
+    "RioT",
+    "the RioT"
+   ],
+   "attributes": {
+    "clubs": [
+     "Real Salt Lake"
+    ],
+    "capacity": 20213
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q796351",
+   "name": "BMO Field",
+   "lat": 43.632778,
+   "lng": -79.418611,
+   "aliases": [
+    "Toronto Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Toronto FC"
+    ],
+    "capacity": 21566
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q11780237",
+   "name": "Stadion Miejski",
+   "lat": 50.7767,
+   "lng": 19.1592,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Raków Częstochowa"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q65045869",
+   "name": "ScottsMiracle-Gro Field",
+   "lat": 39.96846,
+   "lng": -83.01709,
+   "aliases": [
+    "Lower.com Field",
+    "New Crew Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Columbus Crew"
+    ],
+    "capacity": 20139
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q320454",
+   "name": "Estadio Azteca",
+   "lat": 19.303056,
+   "lng": -99.150556,
+   "aliases": [
+    "Coloso de Santa Úrsula",
+    "El Coloso de Santa Úrsula",
+    "Estadio Banorte",
+    "Estadio Ciudad de México",
+    "Mexico City Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club América",
+     "Cruz Azul",
+     "Club América Reserves"
+    ],
+    "capacity": 115000
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q154405",
+   "name": "Andrův stadion",
+   "lat": 49.6,
+   "lng": 17.248333,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "SK Sigma Olomouc"
+    ],
+    "capacity": 12566
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q2701834",
+   "name": "3Arena",
+   "lat": 59.291389,
+   "lng": 18.085278,
+   "aliases": [
+    "Stockholmsarenan",
+    "Tele2 arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Hammarby Fotboll",
+     "Djurgårdens IF Fotboll"
+    ],
+    "capacity": 30001
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q3335099",
+   "name": "Čika Dača Stadium",
+   "lat": 44.020872,
+   "lng": 20.899194,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Radnički 1923"
+    ],
+    "capacity": 15100
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q666183",
+   "name": "Estadio Akron",
+   "lat": 20.681667,
+   "lng": -103.462778,
+   "aliases": [
+    "Chivas Stadium",
+    "Estadio Chiva",
+    "Estadio Chivas",
+    "Estadio Omnilife",
+    "Omnilife Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "C.D. Guadalajara"
+    ],
+    "capacity": 50850
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q376674",
+   "name": "Aspmyra Stadion",
+   "lat": 67.2775,
+   "lng": 14.384167,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Bodø/Glimt"
+    ],
+    "capacity": 7354
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q17778488",
+   "name": "Kristiansund Stadion",
+   "lat": 63.125,
+   "lng": 7.719222,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Kristiansund BK"
+    ],
+    "capacity": 4444
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q713216",
+   "name": "Corregidora Stadium",
+   "lat": 20.577778,
+   "lng": -100.366389,
+   "aliases": [
+    "El Coloso del Cimatario",
+    "Estadio Corregidora",
+    "Estadio Corregidora de Querétaro"
+   ],
+   "attributes": {
+    "clubs": [
+     "Querétaro F.C."
+    ],
+    "capacity": 35575
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q3046470",
+   "name": "PayPal Park",
+   "lat": 37.351389,
+   "lng": -121.925,
+   "aliases": [
+    "Avaya Stadium",
+    "Earthquakes Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "San Jose Earthquakes"
+    ],
+    "capacity": 18000
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q999392",
+   "name": "Stevens Stadium",
+   "lat": 37.350556,
+   "lng": -121.936667,
+   "aliases": [
+    "Buck Shaw Stadium",
+    "Estadio Buck Shaw"
+   ],
+   "attributes": {
+    "clubs": [
+     "San Jose Earthquakes"
+    ],
+    "capacity": 11500
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q606803",
+   "name": "Arena da Baixada",
+   "lat": -25.448333,
+   "lng": -49.276944,
+   "aliases": [
+    "Estádio Mário Celso Petraglia"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Athletico Paranaense"
+    ],
+    "capacity": 42372
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q5400194",
+   "name": "Eva Perón Stadium",
+   "lat": -34.585356,
+   "lng": -60.929278,
+   "aliases": [
+    "Estadio Eva Peron",
+    "Estadio Sarmiento de Junin",
+    "Eva Peron Stadium",
+    "Estadio Eva Perón"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Sarmiento"
+    ],
+    "capacity": 23000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q5450905",
+   "name": "Finnvedsvallen",
+   "lat": 57.195917,
+   "lng": 14.042806,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "IFK Värnamo"
+    ],
+    "capacity": 5000
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q5402133",
+   "name": "Estádio Nabi Abi Chedid",
+   "lat": -22.965414,
+   "lng": -46.536936,
+   "aliases": [
+    "Estadio Nabi Abi Chedid"
+   ],
+   "attributes": {
+    "clubs": [
+     "Red Bull Bragantino"
+    ],
+    "capacity": 21209
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q612736",
+   "name": "Lumen Field",
+   "lat": 47.595278,
+   "lng": -122.331667,
+   "aliases": [
+    "The Hawk",
+    "CenturyLink Field",
+    "Qwest Field",
+    "Seahawks Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Seattle Sounders FC"
+    ],
+    "capacity": 67000
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1369510",
+   "name": "León Stadium",
+   "lat": 21.115544,
+   "lng": -101.657744,
+   "aliases": [
+    "Estadio Leon",
+    "Estadio León",
+    "Guanajuato Stadium",
+    "Leon Stadium",
+    "Nou Camp",
+    "Nou Camp Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club León"
+    ],
+    "capacity": 27432
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q115728674",
+   "name": "Malšovická aréna",
+   "lat": 50.2064,
+   "lng": 15.8454,
+   "aliases": [
+    "Hradec Králové Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Hradec Králové"
+    ],
+    "capacity": 9300
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q472710",
+   "name": "Kaftanzoglio National Stadium",
+   "lat": 40.625497,
+   "lng": 22.967003,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "G.S. Iraklis Thessalonikis (men's association football)"
+    ],
+    "capacity": 27560
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q1061636",
+   "name": "Chance Arena",
+   "lat": 50.714964,
+   "lng": 15.162225,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Jablonec"
+    ],
+    "capacity": 6280
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q18822195",
+   "name": "Nordic Wellness Arena",
+   "lat": 57.7192,
+   "lng": 11.9306,
+   "aliases": [
+    "Bravida Arena",
+    "Hisingen Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "BK Häcken"
+    ],
+    "capacity": 6300
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q1140457",
+   "name": "Toyota Stadium",
+   "lat": 33.154458,
+   "lng": -96.835158,
+   "aliases": [
+    "FC Dallas Stadium",
+    "Pizza Hut Park",
+    "Toyota Stadium FC Dallas"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Dallas"
+    ],
+    "capacity": 20500
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q219506",
+   "name": "Estádio Heriberto Hülse",
+   "lat": -28.684167,
+   "lng": -49.3675,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Criciúma Esporte Clube"
+    ],
+    "capacity": 19300
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q732509",
+   "name": "Sparebanken Norge Arena Kristiansand",
+   "lat": 58.153611,
+   "lng": 8.028611,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "IK Start"
+    ],
+    "capacity": 14563
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q604859",
+   "name": "Nemesio Diez Stadium",
+   "lat": 19.287286,
+   "lng": -99.666794,
+   "aliases": [
+    "\"La Bombonera\"",
+    "Estadio Nemesio Díez",
+    "Estadio Nemesio Díez Riega"
+   ],
+   "attributes": {
+    "clubs": [
+     "Toluca FC"
+    ],
+    "capacity": 21091
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q1210268",
+   "name": "Dick's Sporting Goods Park",
+   "lat": 39.805556,
+   "lng": -104.891944,
+   "aliases": [
+    "DSG Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Colorado Rapids"
+    ],
+    "capacity": 17424
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q544985",
+   "name": "Městský fotbalový stadion Srbská",
+   "lat": 49.227162,
+   "lng": 16.586276,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Zbrojovka Brno"
+    ],
+    "capacity": 12550
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q2002170",
+   "name": "Kielce City Stadium",
+   "lat": 50.861389,
+   "lng": 20.624722,
+   "aliases": [
+    "Kolporter Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Korona Kielce"
+    ],
+    "capacity": 15500
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q1369255",
+   "name": "Gorda hilda",
+   "lat": 20.105144,
+   "lng": -98.756114,
+   "aliases": [
+    "The Hurricane",
+    "El Huracán",
+    "Estadio Hidalgo"
+   ],
+   "attributes": {
+    "clubs": [
+     "CF Pachuca"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q7703799",
+   "name": "Territorio Santos Modelo",
+   "lat": 25.6304,
+   "lng": -103.38,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Santos Laguna"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q2004426",
+   "name": "Corona Stadium",
+   "lat": 25.629145,
+   "lng": -103.379417,
+   "aliases": [
+    "\"El Templo del Desierto\"",
+    "\"La Casa del Dolor Ajeno\"",
+    "\"The Alien Pain House\"",
+    "\"The Desert's Temple\""
+   ],
+   "attributes": {
+    "clubs": [
+     "Santos Laguna",
+     "Santos Laguna Reserves and Academy"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q1848079",
+   "name": "Strandvallen",
+   "lat": 56.0125,
+   "lng": 14.716667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Mjällby AIF"
+    ],
+    "capacity": 7500
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q1637843",
+   "name": "Subaru Park",
+   "lat": 39.832222,
+   "lng": -75.378889,
+   "aliases": [
+    "PPL Park",
+    "Talen Energy Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Philadelphia Union"
+    ],
+    "capacity": 18500
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q599468",
+   "name": "Estadio Florencio Sola",
+   "lat": -34.750847,
+   "lng": -58.387544,
+   "aliases": [
+    "Florencio Sola Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Banfield"
+    ],
+    "capacity": 23101
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1421187",
+   "name": "Guldfågeln Arena",
+   "lat": 56.690703,
+   "lng": 16.315233,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Kalmar FF"
+    ],
+    "capacity": 12500
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q96398285",
+   "name": "Opus Arena",
+   "lat": 45.566389,
+   "lng": 18.6575,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "NK Osijek"
+    ],
+    "capacity": 13005
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q1422067",
+   "name": "Na Stínadlech",
+   "lat": 50.640075,
+   "lng": 13.817936,
+   "aliases": [
+    "Na Stinadlech",
+    "Stadion Na Stinadlech"
+   ],
+   "attributes": {
+    "clubs": [
+     "FK Teplice"
+    ],
+    "capacity": 17087
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q9341160",
+   "name": "Arena Lublin",
+   "lat": 51.2319,
+   "lng": 22.5575,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Motor Lublin"
+    ],
+    "capacity": 15247
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q124769",
+   "name": "Estadio Cuauhtémoc",
+   "lat": 19.078056,
+   "lng": -98.164444,
+   "aliases": [
+    "Cuauhtemoc Stadium",
+    "Estadio Cuauhtemoc"
+   ],
+   "attributes": {
+    "clubs": [
+     "Puebla F.C.",
+     "Puebla FC Reserves"
+    ],
+    "capacity": 47417
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q2017390",
+   "name": "Stadion Piast",
+   "lat": 50.306583,
+   "lng": 18.695866,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Piast Gliwice"
+    ],
+    "capacity": 10037
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q591583",
+   "name": "Grimsta IP",
+   "lat": 59.362222,
+   "lng": 17.851667,
+   "aliases": [
+    "Grimsta idrottsplats"
+   ],
+   "attributes": {
+    "clubs": [
+     "IF Brommapojkarna"
+    ],
+    "capacity": 4729
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q955357",
+   "name": "Stadion Aldo Drosina",
+   "lat": 44.861565,
+   "lng": 13.851561,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "NK Istra 1961"
+    ],
+    "capacity": 9200
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q843243",
+   "name": "Městský fotbalový stadion Miroslava Valenty",
+   "lat": 49.0655,
+   "lng": 17.4714,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "1. FC Slovácko"
+    ],
+    "capacity": 8121
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q771800",
+   "name": "Estadio Universitario",
+   "lat": 25.722806,
+   "lng": -100.312056,
+   "aliases": [
+    "\"El volcán\"",
+    "Estadio de la UANL",
+    "estadio grande",
+    "Estadio Universitario de Monterrey",
+    "Estadio Universitario de Nuevo León"
+   ],
+   "attributes": {
+    "clubs": [
+     "Tigres UANL",
+     "Final Match Liga MX 2011 Opening Season",
+     "Torneo Clausura 2018 de los Tigres de la U.A.N.L."
+    ],
+    "capacity": 45257
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q3311998",
+   "name": "Estádio Alfredo Jaconi",
+   "lat": -29.162,
+   "lng": -51.176,
+   "aliases": [
+    "Estadio Alfredo Jaconi"
+   ],
+   "attributes": {
+    "clubs": [
+     "Esporte Clube Juventude"
+    ],
+    "capacity": 30519
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q7596329",
+   "name": "Stadion Radnik",
+   "lat": 45.724,
+   "lng": 16.0732,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "HNK Gorica"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q3058827",
+   "name": "Estadio Monterrey",
+   "lat": 25.670172,
+   "lng": -100.2437,
+   "aliases": [
+    "\"The Steel Giant el coloso deW la pastora\"",
+    "Estadio BBVA Bancomer",
+    "Estadio de Futbol Monterrey",
+    "Estadio de Fútbol Monterrey",
+    "Leonel Gonzales Stadium",
+    "Monterrey Football Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club de Fútbol Monterrey"
+    ],
+    "capacity": 53500
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q4810658",
+   "name": "Theodoros Kolokotronis Stadium",
+   "lat": 37.502676,
+   "lng": 22.388678,
+   "aliases": [
+    "Asteras Tripolis Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Asteras Tripoli F.C."
+    ],
+    "capacity": 7616
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q1369432",
+   "name": "Estadio Monumental José Fierro",
+   "lat": -26.812778,
+   "lng": -65.199167,
+   "aliases": [
+    "Estadio Jose Fierro",
+    "Estadio Monumental Jose Fierro"
+   ],
+   "attributes": {
+    "clubs": [
+     "Atlético Tucumán"
+    ],
+    "capacity": 40000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1130652",
+   "name": "Jotun Arena",
+   "lat": 59.13725,
+   "lng": 10.17969,
+   "aliases": [
+    "Komplett Arena",
+    "Komplett.no Arena",
+    "Release Arena",
+    "Sandefjord Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Sandefjord Fotball"
+    ],
+    "capacity": 6582
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q1749400",
+   "name": "Ďolíček",
+   "lat": 50.066667,
+   "lng": 14.454167,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Bohemians 1905"
+    ],
+    "capacity": 7500
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q123246078",
+   "name": "Arena Katowice",
+   "lat": 50.25125,
+   "lng": 18.974417,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "GKS Katowice"
+    ],
+    "capacity": 15048
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q1928668",
+   "name": "Pankritio Stadium",
+   "lat": 35.336667,
+   "lng": 25.106111,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "OFI Crete F.C."
+    ],
+    "capacity": 26240
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q3499490",
+   "name": "Peristeri Stadium",
+   "lat": 38.004858,
+   "lng": 23.689756,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Atromitos F.C."
+    ],
+    "capacity": 10200
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q1369282",
+   "name": "José María Minella Stadium",
+   "lat": -38.017944,
+   "lng": -57.582333,
+   "aliases": [
+    "Estadio Jose Maria Minella",
+    "Estadio José María Minella"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Aldosivi"
+    ],
+    "capacity": 50180
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q6593856",
+   "name": "Novi Pazar City Stadium",
+   "lat": 43.134236,
+   "lng": 20.516067,
+   "aliases": [
+    "Caizcoin Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "FK Novi Pazar"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q924172",
+   "name": "Estádio Serra Dourada",
+   "lat": -16.698889,
+   "lng": -49.233889,
+   "aliases": [
+    "Estadio Serra Dourada",
+    "Serra Dourada Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Goiás Esporte Clube"
+    ],
+    "capacity": 54084
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q262291",
+   "name": "Providence Park",
+   "lat": 45.521389,
+   "lng": -122.691667,
+   "aliases": [
+    "Civic Stadium",
+    "Jeld-Wen Field",
+    "Multnomah Field",
+    "Multnomah Stadium",
+    "PGE Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Portland Timbers"
+    ],
+    "capacity": 25218
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q10277413",
+   "name": "Estádio Presidente Vargas",
+   "lat": -3.745833,
+   "lng": -38.536667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Ceará Sporting Club"
+    ],
+    "capacity": 20600
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q1341220",
+   "name": "Evergi Viborg Arena",
+   "lat": 56.455897,
+   "lng": 9.402064,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Viborg FF"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q2706196",
+   "name": "Caliente Stadium",
+   "lat": 32.506067,
+   "lng": -116.993092,
+   "aliases": [
+    "\"La Perrera\"",
+    "\"The Dog Pound\"",
+    "Estadio Caliente",
+    "Estadio Caliente Xoloitzcuintles"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Tijuana"
+    ],
+    "capacity": 27333
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q1369082",
+   "name": "Estadio La Boutique",
+   "lat": -31.449167,
+   "lng": -64.175278,
+   "aliases": [
+    "Estadio Boutique de Barrio Jardin",
+    "Estadio Francisco Cabases"
+   ],
+   "attributes": {
+    "clubs": [
+     "Talleres de Córdoba"
+    ],
+    "capacity": 16500
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1062157",
+   "name": "Mario Alberto Kempes Stadium",
+   "lat": -31.368956,
+   "lng": -64.246244,
+   "aliases": [
+    "Chateau Carreras Stadium",
+    "Estadio Olimpico Cordoba"
+   ],
+   "attributes": {
+    "clubs": [
+     "Talleres de Córdoba"
+    ],
+    "capacity": 60000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1369353",
+   "name": "Estadio Luis \"Pirata\" Fuente",
+   "lat": 19.164222,
+   "lng": -96.125017,
+   "aliases": [
+    "\"Colossus of the Virginia mejor casa de los equipos de Veracruz \"",
+    "\"El Coloso del Fraccionamiento Virginia\"",
+    "Estadio Luis de la Fuente",
+    "Luis \"Pirata\" Fuente Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Tiburones Rojos de Veracruz"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q3544798",
+   "name": "Levadia Municipal Stadium",
+   "lat": 38.435897,
+   "lng": 22.882844,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Levadiakos F.C."
+    ],
+    "capacity": 5915
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q1429583",
+   "name": "Stadion Florian Kryger",
+   "lat": 53.436576,
+   "lng": 14.518658,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Pogoń Szczecin"
+    ],
+    "capacity": 21163
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q2326167",
+   "name": "Čair Stadium",
+   "lat": 43.315528,
+   "lng": 21.908533,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Radnički Niš"
+    ],
+    "capacity": 18151
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q7619895",
+   "name": "Stora Valla",
+   "lat": 59.2383,
+   "lng": 14.4431,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Degerfors IF"
+    ],
+    "capacity": 12500
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q4968684",
+   "name": "Briskeby Arena",
+   "lat": 60.795556,
+   "lng": 11.092222,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Hamarkameratene"
+    ],
+    "capacity": 7600
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q3435068",
+   "name": "Stadion Mladost",
+   "lat": 43.583114,
+   "lng": 21.338122,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Napredak Kruševac"
+    ],
+    "capacity": 10331
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q1369661",
+   "name": "Victoria Stadium",
+   "lat": 21.880653,
+   "lng": -102.275483,
+   "aliases": [
+    "Estadio Victoria"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Necaxa"
+    ],
+    "capacity": 35000
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q3495828",
+   "name": "Juan Domingo Perón Stadium",
+   "lat": -31.3837,
+   "lng": -64.1803,
+   "aliases": [
+    "Estadio Instituto Cordoba",
+    "Estadio Juan Domingo Peron",
+    "Estadio Monumental Alta Cordoba"
+   ],
+   "attributes": {
+    "clubs": [
+     "Instituto Atlético Central Córdoba"
+    ],
+    "capacity": 32535
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q767558",
+   "name": "Universitary Olympic Stadium",
+   "lat": 19.331928,
+   "lng": -99.192106,
+   "aliases": [
+    "Estadio Olimpico Universitario",
+    "Mexico 68'",
+    "Olimpico Universitario",
+    "Universitary Olympic"
+   ],
+   "attributes": {
+    "clubs": [
+     "Pumas UNAM"
+    ],
+    "capacity": 83954
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q1346716",
+   "name": "Jalisco Stadium",
+   "lat": 20.705,
+   "lng": -103.328139,
+   "aliases": [
+    "Coloso de la Calzada Independencia",
+    "Estadio Jalisco",
+    "Independencia Road Colossus"
+   ],
+   "attributes": {
+    "clubs": [
+     "Atlas F.C.",
+     "F.C. Atlas season Apertura 2009"
+    ],
+    "capacity": 63200
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q1308618",
+   "name": "Morelos Stadium",
+   "lat": 19.718742,
+   "lng": -101.233622,
+   "aliases": [
+    "\"El Coloso del Quinceo\"",
+    "\"Quinceo neighborhood Colossus\""
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Morelia",
+     "Monarcas Morelia Reserves and Academy"
+    ],
+    "capacity": 35869
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q5402144",
+   "name": "Estádio Olímpico Pedro Ludovico",
+   "lat": -16.670833,
+   "lng": -49.2625,
+   "aliases": [
+    "Estadio Olimpico Pedro Ludovico"
+   ],
+   "attributes": {
+    "clubs": [
+     "Goiânia Esporte Clube"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q5400444",
+   "name": "Estadio Olímpico de C.U.",
+   "lat": 18.997222,
+   "lng": -98.1975,
+   "aliases": [
+    "Estadio Olimpico de C.U."
+   ],
+   "attributes": {
+    "clubs": [
+     "Lobos de la BUAP"
+    ],
+    "capacity": 20700
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q5400433",
+   "name": "Norberto Tomaghello Stadium",
+   "lat": -34.821753,
+   "lng": -58.286511,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Defensa y Justicia"
+    ],
+    "capacity": 18700
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q7130859",
+   "name": "Panetolikos Stadium",
+   "lat": 38.629967,
+   "lng": 21.411747,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Panetolikos F.C."
+    ],
+    "capacity": 7500
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q1632929",
+   "name": "Sarpsborg Stadion",
+   "lat": 59.286217,
+   "lng": 11.097608,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Sarpsborg 08 FF"
+    ],
+    "capacity": 4700
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q1818527",
+   "name": "Estadio Víctor Manuel Reyna",
+   "lat": 16.762783,
+   "lng": -93.096369,
+   "aliases": [
+    "Estadio Victor Manuel Reyna"
+   ],
+   "attributes": {
+    "clubs": [
+     "Jaguares de Tapachula"
+    ],
+    "capacity": 29001
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q1165409",
+   "name": "Hitachi Energy Arena",
+   "lat": 59.6275,
+   "lng": 16.530556,
+   "aliases": [
+    "Iver Arena",
+    "Solid Park Arena",
+    "Swedbank Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Västerås SK Fotboll"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q1370705",
+   "name": "Estádio Parque do Sabiá",
+   "lat": -18.913889,
+   "lng": -48.2325,
+   "aliases": [
+    "Estadio Parque do Sabia"
+   ],
+   "attributes": {
+    "clubs": [
+     "Uberlândia E.C."
+    ],
+    "capacity": 53350
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q9341169",
+   "name": "Městský stadion",
+   "lat": 49.8453,
+   "lng": 18.5613,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "MFK Karviná"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q13567334",
+   "name": "Mladost Stadium",
+   "lat": 43.860014,
+   "lng": 20.132608,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FK Mladost Lučani"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q9341241",
+   "name": "Stadion RKS Radomiak",
+   "lat": 51.409444,
+   "lng": 21.171389,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Radomiak Radom"
+    ],
+    "capacity": 13982
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q4444527",
+   "name": "Studenternas IP",
+   "lat": 59.85,
+   "lng": 17.644444,
+   "aliases": [
+    "SIP",
+    "Studan",
+    "Studenternas",
+    "Studenternas idrottsplats"
+   ],
+   "attributes": {
+    "clubs": [
+     "IK Sirius FK"
+    ],
+    "capacity": 6500
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q2018124",
+   "name": "Kazimierz Górski Stadium",
+   "lat": 52.562004,
+   "lng": 19.684067,
+   "aliases": [
+    "Kazimierz Gorski Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Wisła Płock"
+    ],
+    "capacity": 15004
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q4841281",
+   "name": "Baenão",
+   "lat": -1.445,
+   "lng": -48.465833,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Clube do Remo"
+    ],
+    "capacity": 17518
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q620473",
+   "name": "Apostolos Nikolaidis Stadium",
+   "lat": 37.987169,
+   "lng": 23.754194,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Panathinaikos F.C.",
+     "A.E. Kifisia F.C."
+    ],
+    "capacity": 16003
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q6350360",
+   "name": "Kalamata Municipal Stadium",
+   "lat": 37.02725,
+   "lng": 22.124167,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Kalamata F.C."
+    ],
+    "capacity": 4496
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q5402063",
+   "name": "Estádio Jonas Duarte",
+   "lat": -16.346347,
+   "lng": -48.955761,
+   "aliases": [
+    "Estadio Jonas Duarte"
+   ],
+   "attributes": {
+    "clubs": [
+     "Anápolis Futebol Clube"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q3058823",
+   "name": "Estadio Tamaulipas",
+   "lat": 22.279988,
+   "lng": -97.850773,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Tampico FC"
+    ],
+    "capacity": 19667
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q7206593",
+   "name": "Pod Vinicí",
+   "lat": 50.029661,
+   "lng": 15.781801,
+   "aliases": [
+    "Pod Vinici"
+   ],
+   "attributes": {
+    "clubs": [
+     "FK Pardubice"
+    ],
+    "capacity": 2500
+   },
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "qid": "Q1131507",
+   "name": "Sydbank Park",
+   "lat": 55.261359,
+   "lng": 9.487791,
+   "aliases": [
+    "Haderslev Football Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Sønderjyske Fodbold"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q721419",
+   "name": "Estádio São Januário",
+   "lat": -22.890917,
+   "lng": -43.228253,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "CR Vasco da Gama"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q1369097",
+   "name": "Ciudad de los Deportes Stadium",
+   "lat": 19.383389,
+   "lng": -99.178225,
+   "aliases": [
+    "Estadio azul",
+    "Estadio Ciudad de los Deportes",
+    "Estadio de la ciudad de deportes"
+   ],
+   "attributes": {
+    "clubs": [
+     "Cruz Azul Reserves"
+    ],
+    "capacity": 35161
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q25346100",
+   "name": "Surdulica City Stadium",
+   "lat": 42.6833,
+   "lng": 22.1666,
+   "aliases": [
+    "Efbet Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "FK Radnik Surdulica"
+    ],
+    "capacity": 3312
+   },
+   "countries": [
+    "RS"
+   ]
+  },
+  {
+   "qid": "Q22096111",
+   "name": "BMO Stadium",
+   "lat": 34.013,
+   "lng": -118.285,
+   "aliases": [
+    "Banc of California Stadium",
+    "LAFC Stadium",
+    "Los Angeles FC Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Los Angeles FC"
+    ],
+    "capacity": 22000
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q22096631",
+   "name": "Allianz Field",
+   "lat": 44.9528,
+   "lng": -93.1651,
+   "aliases": [
+    "Cloud City",
+    "Minnesota United FC Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Minnesota United FC"
+    ],
+    "capacity": 19400
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1369529",
+   "name": "Estadio Olímpico Benito Juárez",
+   "lat": 31.75305,
+   "lng": -106.467814,
+   "aliases": [
+    "Estadio Olimpico Benito Juarez"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Juárez"
+    ],
+    "capacity": 22300
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q54465634",
+   "name": "TQL Stadium",
+   "lat": 39.111389,
+   "lng": -84.522222,
+   "aliases": [
+    "WES",
+    "FC Cincinnati stadium",
+    "West End Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Cincinnati"
+    ],
+    "capacity": 26000
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q814577",
+   "name": "Behrn Arena",
+   "lat": 59.266111,
+   "lng": 15.223056,
+   "aliases": [
+    "Eyravallen"
+   ],
+   "attributes": {
+    "clubs": [
+     "2015 Örebro SK season"
+    ],
+    "capacity": 12674
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q753529",
+   "name": "Yankee Stadium",
+   "lat": 40.829569,
+   "lng": -73.926392,
+   "aliases": [
+    "New Yankee Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "New York City FC"
+    ],
+    "capacity": 49642
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q925728",
+   "name": "Estadio Libertad Financiera",
+   "lat": 22.138706,
+   "lng": -100.950864,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Atletico de San Luis"
+    ],
+    "capacity": 25709
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": "Q738643",
+   "name": "Marshal Józef Piłsudski Stadium",
+   "lat": 50.058056,
+   "lng": 19.919722,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Cracovia"
+    ],
+    "capacity": 15016
+   },
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "qid": "Q74124387",
+   "name": "KFUM Arena",
+   "lat": 59.89,
+   "lng": 10.780833,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "KFUM-Kameratene Oslo"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q16846942",
+   "name": "Inter&Co Stadium",
+   "lat": 28.541065,
+   "lng": -81.389035,
+   "aliases": [
+    "Exploria Stadium",
+    "Orlando City SC Stadium",
+    "Orlando City Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Orlando City SC"
+    ],
+    "capacity": 25500
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q806673",
+   "name": "Bank of America Stadium",
+   "lat": 35.225833,
+   "lng": -80.852778,
+   "aliases": [
+    "Ericsson Stadium",
+    "Carolinas Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Charlotte FC"
+    ],
+    "capacity": 73778
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1583034",
+   "name": "Spiris Arena",
+   "lat": 56.879722,
+   "lng": 14.776389,
+   "aliases": [
+    "Myresjöhus Arena",
+    "Växjö Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Östers IF"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q571624",
+   "name": "Idrottsparken",
+   "lat": 58.584167,
+   "lng": 16.173056,
+   "aliases": [
+    "Norrköpings idrottspark",
+    "Nya Parken",
+    "Östgötaporten",
+    "PlatinumCars Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "IFK Norrköping FK"
+    ],
+    "capacity": 17234
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": "Q100272042",
+   "name": "Snapdragon Stadium",
+   "lat": 32.784444,
+   "lng": -117.122833,
+   "aliases": [
+    "Aztec Stadium",
+    "Bashor Field"
+   ],
+   "attributes": {
+    "clubs": [
+     "San Diego FC"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1196095",
+   "name": "Nea Smyrni Stadium",
+   "lat": 37.943033,
+   "lng": 23.709225,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "2016–17 Panionios G.S.S. season"
+    ],
+    "capacity": 11115
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q930369",
+   "name": "Panthessaliko Stadium",
+   "lat": 39.387511,
+   "lng": 22.931067,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Volos N.F.C."
+    ],
+    "capacity": 22700
+   },
+   "countries": [
+    "GR"
+   ]
+  },
+  {
+   "qid": "Q47528203",
+   "name": "Geodis Park",
+   "lat": 36.130961,
+   "lng": -86.767693,
+   "aliases": [
+    "Nashville Fairgrounds Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Nashville SC"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q56278477",
+   "name": "Q2 Stadium",
+   "lat": 30.388206,
+   "lng": -97.719837,
+   "aliases": [
+    "Austin FC stadium",
+    "Austin MLS stadium",
+    "McKalla Place Soccer Stadium",
+    "McKalla Place stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Austin FC"
+    ],
+    "capacity": 20500
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q7007552",
+   "name": "Mercedes-Benz Stadium",
+   "lat": 33.755278,
+   "lng": -84.400833,
+   "aliases": [
+    "New Atlanta Stadium",
+    "New Falcons Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Atlanta United FC"
+    ],
+    "capacity": 71000
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q65240568",
+   "name": "Inter Miami CF Stadium",
+   "lat": 26.193056,
+   "lng": -80.161111,
+   "aliases": [
+    "Chase Stadium",
+    "Drive Pink Stadium",
+    "DRV PNK Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Inter Miami CF"
+    ],
+    "capacity": 18000
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q30591730",
+   "name": "Energizer Park",
+   "lat": 38.631052,
+   "lng": -90.210921,
+   "aliases": [
+    "Centene Stadium",
+    "CityPark",
+    "Saint Louis MLS stadium",
+    "St. Louis City SC stadium",
+    "St. Louis City stadium",
+    "St. Louis MLS stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "St. Louis City SC"
+    ],
+    "capacity": 22500
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q2001923",
+   "name": "Stadion Varteks",
+   "lat": 46.293333,
+   "lng": 16.344167,
+   "aliases": [
+    "Stadion Anđelko Herjavec"
+   ],
+   "attributes": {
+    "clubs": [
+     "NK Varaždin ŠN"
+    ],
+    "capacity": 10800
+   },
+   "countries": [
+    "HR"
+   ]
+  },
+  {
+   "qid": "Q276354",
+   "name": "Monumental Stadium, Buenos Aires",
+   "lat": -34.545278,
+   "lng": -58.449722,
+   "aliases": [
+    "Antonio Vespucio Liberti Stadium",
+    "El Monumental Estadio",
+    "River Plate Stadium",
+    "The Monumental Stadium",
+    "Estadio Mas Monumental",
+    "Mas Monumental"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético River Plate"
+    ],
+    "capacity": 84567
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1194137",
+   "name": "Juan Carmelo Zerillo Stadium",
+   "lat": -34.910008,
+   "lng": -57.932456,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Club de Gimnasia y Esgrima La Plata"
+    ],
+    "capacity": 30973
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1369290",
+   "name": "Julio Cesar Villagra Stadium",
+   "lat": -31.4035,
+   "lng": -64.206272,
+   "aliases": [
+    "Estadio Gigante de Alberdi",
+    "Gigante de Alberdi",
+    "Estadio Julio César Villagra"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Belgrano"
+    ],
+    "capacity": 34830
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q16564746",
+   "name": "Estadio Campeón del Siglo",
+   "lat": -34.79675,
+   "lng": -56.067139,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Club Atlético Peñarol"
+    ],
+    "capacity": 45000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q494769",
+   "name": "Kashima Soccer Stadium",
+   "lat": 35.991744,
+   "lng": 140.640525,
+   "aliases": [
+    "Ibaraki Prefectural Kashima Soccer Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Kashima Antlers"
+    ],
+    "capacity": 40728
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q6411211",
+   "name": "King Abdullah Sports City",
+   "lat": 21.762627,
+   "lng": 39.165096,
+   "aliases": [
+    "The Shining Jewel"
+   ],
+   "attributes": {
+    "clubs": [
+     "Al Ahli FC",
+     "Al Ittihad FC"
+    ],
+    "capacity": 62345
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q943259",
+   "name": "Estadio Palogrande",
+   "lat": 5.056233,
+   "lng": -75.489807,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Once Caldas"
+    ],
+    "capacity": 31611
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q126391645",
+   "name": "Al-Ettifaq Club Stadium",
+   "lat": 26.350571,
+   "lng": 50.181143,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al-Ettifaq FC"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q763077",
+   "name": "King Fahd Sports City",
+   "lat": 24.788206,
+   "lng": 46.839236,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al Hilal SFC",
+     "Al-Shabab Football Club"
+    ],
+    "capacity": 70200
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q482601",
+   "name": "Ulsan Munsu Football Stadium",
+   "lat": 35.535278,
+   "lng": 129.259444,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Ulsan HD FC"
+    ],
+    "capacity": 44102
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q494758",
+   "name": "Gwangju World Cup Stadium",
+   "lat": 35.133727,
+   "lng": 126.874914,
+   "aliases": [
+    "Guus Hiddink Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Gwangju FC"
+    ],
+    "capacity": 42880
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q485061",
+   "name": "Pohang Steel Yard",
+   "lat": 35.997745,
+   "lng": 129.384412,
+   "aliases": [
+    "Pohang Football Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "FC Pohang Steelers"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q1369435",
+   "name": "Estadio Monumental (Chile)",
+   "lat": -33.506611,
+   "lng": -70.605944,
+   "aliases": [
+    "campeonodromo"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Social y Deportivo Colo-Colo"
+    ],
+    "capacity": 47000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q328551",
+   "name": "Estadio Parque Artigas Las Piedras",
+   "lat": -34.724444,
+   "lng": -56.2025,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Juventud de Las Piedras"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q482446",
+   "name": "Saitama Stadium 2002",
+   "lat": 35.903142,
+   "lng": 139.717492,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Urawa Red Diamonds"
+    ],
+    "capacity": 63700
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q430815",
+   "name": "Al Salam Stadium",
+   "lat": 30.1745,
+   "lng": 31.435,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al Ahly SC",
+     "El-Entag El-Harby",
+     "El Sharkia Enppi SC"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q158985",
+   "name": "Cairo International Stadium",
+   "lat": 30.069111,
+   "lng": 31.312333,
+   "aliases": [
+    "Cairo Intl. Stadium",
+    "Cairo Stadium",
+    "Stadium of Cairo"
+   ],
+   "attributes": {
+    "clubs": [
+     "Al Ahly SC",
+     "Zamalek SC",
+     "ZED FC"
+    ],
+    "capacity": 100500
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q163521",
+   "name": "FNB Stadium",
+   "lat": -26.234806,
+   "lng": 27.982378,
+   "aliases": [
+    "First National Bank Stadium",
+    "Soccer City",
+    "Soccer City Stadium",
+    "The Calabash"
+   ],
+   "attributes": {
+    "clubs": [
+     "Kaizer Chiefs F.C."
+    ],
+    "capacity": 94736
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1199860",
+   "name": "Port Said Stadium",
+   "lat": 31.271111,
+   "lng": 32.291389,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al Masry SC"
+    ],
+    "capacity": 18000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q4116127",
+   "name": "Prince Saud bin Jalawi Stadium",
+   "lat": 26.3699,
+   "lng": 50.2052,
+   "aliases": [
+    "Prince Saud bin Jalawi Sports City",
+    "Saud bin Jalawi Stadium",
+    "SBJ Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Al Qadsiah FC"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q1190418",
+   "name": "Mizuho Athletic Stadium",
+   "lat": 35.122721,
+   "lng": 136.944301,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Nagoya Grampus"
+    ],
+    "capacity": 27000
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1381223",
+   "name": "Melbourne Rectangular Stadium",
+   "lat": -37.825278,
+   "lng": 144.983889,
+   "aliases": [
+    "AAMI Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Melbourne Victory FC",
+     "Melbourne City FC",
+     "Western United FC"
+    ],
+    "capacity": 30050
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q1369387",
+   "name": "Estadio Metropolitano Roberto Meléndez",
+   "lat": 10.926861,
+   "lng": -74.800722,
+   "aliases": [
+    "El metro.",
+    "Estadio Metropolitano Roberto Melendez",
+    "La casa de la selección."
+   ],
+   "attributes": {
+    "clubs": [
+     "Junior de Barranquilla"
+    ],
+    "capacity": 65000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q3495726",
+   "name": "Estadio Manuel Murillo Toro",
+   "lat": 4.429509,
+   "lng": -75.218325,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportes Tolima"
+    ],
+    "capacity": 30279
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q6156079",
+   "name": "Estadio Atanasio Girardot",
+   "lat": 6.2568,
+   "lng": -75.590172,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Atlético Nacional"
+    ],
+    "capacity": 44826
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q963264",
+   "name": "Atanasio Girardot Sports Complex",
+   "lat": 6.2568,
+   "lng": -75.590172,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportivo Independiente Medellín"
+    ],
+    "capacity": 46000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q5400460",
+   "name": "Estadio Polideportivo Sur",
+   "lat": 6.164108,
+   "lng": -75.59967,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Envigado Fútbol Club"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q5400377",
+   "name": "Estadio Metropolitano de Techo",
+   "lat": 4.623545,
+   "lng": -74.135611,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "La Equidad",
+     "Tigres Fútbol Club",
+     "Fortaleza Fútbol Club"
+    ],
+    "capacity": 7300
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q927462",
+   "name": "Hindmarsh Stadium",
+   "lat": -34.9075,
+   "lng": 138.568889,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Adelaide United Football Club"
+    ],
+    "capacity": 17000
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q189337",
+   "name": "Royal Bafokeng Stadium",
+   "lat": -25.578611,
+   "lng": 27.160833,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Platinum Stars F.C."
+    ],
+    "capacity": 42000
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q494749",
+   "name": "Denka Big Swan Stadium",
+   "lat": 37.8825,
+   "lng": 139.059167,
+   "aliases": [
+    "Tohoku Electric Power Big Swan Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Albirex Niigata"
+    ],
+    "capacity": 42300
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q179027",
+   "name": "Estadio El Campín",
+   "lat": 4.645889,
+   "lng": -74.0775,
+   "aliases": [
+    "Estadio El Campin"
+   ],
+   "attributes": {
+    "clubs": [
+     "Millonarios",
+     "Club Independiente Santa Fe"
+    ],
+    "capacity": 39512
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q3495565",
+   "name": "Estadio Departamental Libertad",
+   "lat": 1.198011,
+   "lng": -77.277608,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportivo Pasto"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q5400324",
+   "name": "Estadio La Independencia",
+   "lat": 5.542233,
+   "lng": -73.353131,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Boyacá Chicó F.C."
+    ],
+    "capacity": 20630
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q5400341",
+   "name": "Estadio Luis Valenzuela Hermosilla",
+   "lat": -27.376667,
+   "lng": -70.320833,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportes Copiapó"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q1369545",
+   "name": "Estadio Olímpico Pascual Guerrero",
+   "lat": 3.429889,
+   "lng": -76.541083,
+   "aliases": [
+    "Estadio Olimpico Pascual Guerrero"
+   ],
+   "attributes": {
+    "clubs": [
+     "América de Cali"
+    ],
+    "capacity": 42200
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q5116244",
+   "name": "Chuncheon Songam Sports Town",
+   "lat": 37.855952,
+   "lng": 127.690945,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Gangwon FC"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q5521164",
+   "name": "Gangneung Stadium",
+   "lat": 37.773561,
+   "lng": 128.897503,
+   "aliases": [
+    "Gangneung High1 Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Gangwon FC"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q482598",
+   "name": "Daejeon World Cup Stadium",
+   "lat": 36.365229,
+   "lng": 127.325056,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Daejeon Hana Citizen FC"
+    ],
+    "capacity": 42176
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q786149",
+   "name": "Estadio Gran Parque Central",
+   "lat": -34.8845,
+   "lng": -56.159,
+   "aliases": [
+    "Gran Parque Central Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Nacional de Football"
+    ],
+    "capacity": 37000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q1369627",
+   "name": "Claro Arena",
+   "lat": -33.395944,
+   "lng": -70.500656,
+   "aliases": [
+    "Estadio San Carlos de Apoquindo"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Deportivo Universidad Católica"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q175289",
+   "name": "Moses Mabhida Stadium",
+   "lat": -29.829,
+   "lng": 31.0303,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "AmaZulu F.C."
+    ],
+    "capacity": 62760
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q48707",
+   "name": "Pedro Arispe Olympic Stadium",
+   "lat": -34.893108,
+   "lng": -56.245413,
+   "aliases": [
+    "Estadio Olimpico de Montevideo",
+    "Estadio Olimpico, Montevideo",
+    "Estadio Olmpico Pedro Arispe"
+   ],
+   "attributes": {
+    "clubs": [
+     "Rampla Juniors Football Club"
+    ],
+    "capacity": 9500
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q1369239",
+   "name": "Estadio Hernán Ramírez Villegas",
+   "lat": 4.804804,
+   "lng": -75.75219,
+   "aliases": [
+    "Estadio Hernan Ramirez Villegas"
+   ],
+   "attributes": {
+    "clubs": [
+     "Deportivo Pereira"
+    ],
+    "capacity": 39890
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q175477",
+   "name": "Seoul World Cup Stadium",
+   "lat": 37.56823,
+   "lng": 126.897243,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Seoul"
+    ],
+    "capacity": 66704
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q5363497",
+   "name": "Kanko Stadium",
+   "lat": 34.680714,
+   "lng": 133.919494,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Fagiano Okayama"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1681126",
+   "name": "Orlando Stadium",
+   "lat": -26.231894,
+   "lng": 27.922892,
+   "aliases": [
+    "eSgodini",
+    "eSika Maminzela iSgodi"
+   ],
+   "attributes": {
+    "clubs": [
+     "Orlando Pirates F.C."
+    ],
+    "capacity": 40000
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q5400489",
+   "name": "Estadio Santiago Bueras",
+   "lat": -33.507458,
+   "lng": -70.749122,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Club Deportivo Magallanes"
+    ],
+    "capacity": 5000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q5400510",
+   "name": "Estadio Tierra de Campeones",
+   "lat": -20.242413,
+   "lng": -70.132937,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportes Iquique"
+    ],
+    "capacity": 13171
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q1137281",
+   "name": "Fukuda Denshi Arena",
+   "lat": 35.577545,
+   "lng": 140.122912,
+   "aliases": [
+    "Chiba Soga Football Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "JEF United Chiba"
+    ],
+    "capacity": 19781
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q4811979",
+   "name": "Aswan Stadium",
+   "lat": 24.066167,
+   "lng": 32.884472,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Aswan SC"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q1369214",
+   "name": "General Santander",
+   "lat": 7.894478,
+   "lng": -72.501717,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Cúcuta Deportivo"
+    ],
+    "capacity": 45220
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q412824",
+   "name": "Ajinomoto Stadium",
+   "lat": 35.664278,
+   "lng": 139.527139,
+   "aliases": [
+    "Tokyo Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Tokyo Verdy",
+     "FC Tokyo"
+    ],
+    "capacity": 48013
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q493545",
+   "name": "Incheon Football Stadium",
+   "lat": 37.466131,
+   "lng": 126.643035,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Incheon United FC"
+    ],
+    "capacity": 20891
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q482585",
+   "name": "Jeju World Cup Stadium",
+   "lat": 33.246212,
+   "lng": 126.509361,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Jeju SK FC"
+    ],
+    "capacity": 42256
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q20421103",
+   "name": "KSU Stadium",
+   "lat": 24.729306,
+   "lng": 46.623694,
+   "aliases": [
+    "King Saud University Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Al-Nassr"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q684052",
+   "name": "Estadio La Portada",
+   "lat": -29.911111,
+   "lng": -71.251944,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Club Deportes La Serena"
+    ],
+    "capacity": 18501
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q793766",
+   "name": "Estadio El Cobre",
+   "lat": -26.251944,
+   "lng": -69.628611,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Cobresal"
+    ],
+    "capacity": 20752
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q1188325",
+   "name": "Newcastle International Sports Centre",
+   "lat": -32.918889,
+   "lng": 151.726667,
+   "aliases": [
+    "McDonald Jones Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Newcastle Jets FC"
+    ],
+    "capacity": 33000
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q594994",
+   "name": "Julio Martínez Prádanos National Stadium",
+   "lat": -33.464444,
+   "lng": -70.610556,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Club Universidad de Chile"
+    ],
+    "capacity": 46190
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q1366020",
+   "name": "Hiroshima Big Arch",
+   "lat": 34.440778,
+   "lng": 132.39425,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Sanfrecce Hiroshima"
+    ],
+    "capacity": 50000
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q16714657",
+   "name": "Suita Stadium",
+   "lat": 34.802526,
+   "lng": 135.538278,
+   "aliases": [
+    "Panasonic Stadium Suita",
+    "Suita City Football Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Gamba Osaka"
+    ],
+    "capacity": 39694
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q562072",
+   "name": "Jeonju World Cup Stadium",
+   "lat": 35.868071,
+   "lng": 127.06448,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Jeonbuk Hyundai Motors FC"
+    ],
+    "capacity": 42477
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q1071188",
+   "name": "Shonan BMW Stadium Hiratsuka",
+   "lat": 35.343608,
+   "lng": 139.341263,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Shonan Bellmare"
+    ],
+    "capacity": 15200
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1369351",
+   "name": "Estadio Luis Tróccoli",
+   "lat": -34.8675,
+   "lng": -56.251944,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "C.A. Cerro"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q54793",
+   "name": "Estadio Deportivo Cali",
+   "lat": 3.521642,
+   "lng": -76.417036,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportivo Cali"
+    ],
+    "capacity": 42000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q966081",
+   "name": "Central Coast Stadium",
+   "lat": -33.428333,
+   "lng": 151.338056,
+   "aliases": [
+    "Bluetongue Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Central Coast Mariners FC"
+    ],
+    "capacity": 20059
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q4116850",
+   "name": "Al-Shoalah Club Stadium",
+   "lat": 24.0957,
+   "lng": 47.205,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al-Shoalah"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q2742243",
+   "name": "Sheikh Mohamed Laghdaf Stadium",
+   "lat": 27.1462,
+   "lng": -13.1918,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "JS Massira"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q181398",
+   "name": "Loftus Versfeld Stadium",
+   "lat": -25.753189,
+   "lng": 28.223014,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Mamelodi Sundowns F.C."
+    ],
+    "capacity": 51762
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1129161",
+   "name": "King Abdulaziz Sports City",
+   "lat": 21.4855,
+   "lng": 39.9737,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al Wehda FC"
+    ],
+    "capacity": 38000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q1348677",
+   "name": "Wellington Regional Stadium",
+   "lat": -41.273056,
+   "lng": 174.785833,
+   "aliases": [
+    "Sky Stadium",
+    "The Cake Tin",
+    "Westpac Stadium",
+    "WestpacTrust Stadium",
+    "Hnry Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Wellington Phoenix FC"
+    ],
+    "capacity": 34500
+   },
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "qid": "Q1366106",
+   "name": "Hakatanomori Football Stadium",
+   "lat": 33.585888,
+   "lng": 130.460625,
+   "aliases": [
+    "Best Denki Stadium",
+    "Level-5 Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Avispa Fukuoka"
+    ],
+    "capacity": 21562
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1320974",
+   "name": "IAI Stadium Nihondaira",
+   "lat": 34.984444,
+   "lng": 138.481111,
+   "aliases": [
+    "Outsourcing Stadium Nihondaira"
+   ],
+   "attributes": {
+    "clubs": [
+     "Shimizu S-Pulse"
+    ],
+    "capacity": 20339
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q643328",
+   "name": "Lang Park",
+   "lat": -27.464722,
+   "lng": 153.009444,
+   "aliases": [
+    "Brisbane Stadium",
+    "Suncorp Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Brisbane Roar FC"
+    ],
+    "capacity": 52500
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q1369057",
+   "name": "Américo Montanini Stadium",
+   "lat": 7.136589,
+   "lng": -73.116589,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Atlético Bucaramanga"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q15254944",
+   "name": "Monasterio Celeste",
+   "lat": -34.251647,
+   "lng": -70.833161,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "O'Higgins F.C."
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q116601",
+   "name": "International Stadium Yokohama",
+   "lat": 35.510044,
+   "lng": 139.606247,
+   "aliases": [
+    "Nissan Stadium",
+    "International Stadium of Yokohama",
+    "Nissan Stadium (Yokohama)",
+    "Nissan Stadium, Yokohama"
+   ],
+   "attributes": {
+    "clubs": [
+     "Yokohama F. Marinos"
+    ],
+    "capacity": 72327
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1369275",
+   "name": "Yamaha Stadium",
+   "lat": 34.725217,
+   "lng": 137.875006,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Júbilo Iwata"
+    ],
+    "capacity": 15165
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q3070472",
+   "name": "Yodoko Sakura Stadium",
+   "lat": 34.615339,
+   "lng": 135.516572,
+   "aliases": [
+    "Kincho Stadium",
+    "Nagai Ball Game Field"
+   ],
+   "attributes": {
+    "clubs": [
+     "Cerezo Osaka"
+    ],
+    "capacity": 20500
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1927711",
+   "name": "Bidvest Stadium",
+   "lat": -26.187781,
+   "lng": 28.028431,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Bidvest Wits F.C."
+    ],
+    "capacity": 5000
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1711881",
+   "name": "Robina Stadium",
+   "lat": -28.066944,
+   "lng": 153.378889,
+   "aliases": [
+    "Cbus Super Stadium",
+    "Skilled Park"
+   ],
+   "attributes": {
+    "clubs": [
+     "Gold Coast United FC"
+    ],
+    "capacity": 27400
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q73968",
+   "name": "Estadio Viera",
+   "lat": -34.861111,
+   "lng": -56.204167,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Montevideo Wanderers Fútbol Club"
+    ],
+    "capacity": 11000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q685284",
+   "name": "Estadio Municipal Sin Iluminacion",
+   "lat": -33.520833,
+   "lng": -70.672778,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "C.D. Palestino"
+    ],
+    "capacity": 6000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q32255",
+   "name": "Estadio Luis Franzini",
+   "lat": -34.916667,
+   "lng": -56.166667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Defensor Sporting Club"
+    ],
+    "capacity": 18000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q494766",
+   "name": "Wing Stadium Kobe",
+   "lat": 34.656667,
+   "lng": 135.168889,
+   "aliases": [
+    "Home's Stadium Kobe",
+    "Kobe Misaki Stadium",
+    "Misaki Park Stadium",
+    "Noevir Stadium Kōbe"
+   ],
+   "attributes": {
+    "clubs": [
+     "Vissel Kobe"
+    ],
+    "capacity": 30132
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1190230",
+   "name": "Kawasaki Todoroki Stadium",
+   "lat": 35.585895,
+   "lng": 139.652731,
+   "aliases": [
+    "Todoroki Athletics Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Kawasaki Frontale"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q5400318",
+   "name": "Estadio La Granja",
+   "lat": -34.974356,
+   "lng": -71.230707,
+   "aliases": [
+    "Curico Stadium",
+    "Estadio Curicó",
+    "La Granja Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "C.D.P. Curi"
+    ],
+    "capacity": 8016
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q1366075",
+   "name": "Hitachi Kashiwa Soccer Stadium",
+   "lat": 35.8485,
+   "lng": 139.975149,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Kashiwa Reysol"
+    ],
+    "capacity": 15900
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q978904",
+   "name": "Perth Rectangular Stadium",
+   "lat": -31.945751,
+   "lng": 115.869924,
+   "aliases": [
+    "Loton Park",
+    "HBF Park",
+    "nib Stadium",
+    "Perth Oval (Loton Park, Members Equity Stadium, NIB Stadium)"
+   ],
+   "attributes": {
+    "clubs": [
+     "Perth Glory FC"
+    ],
+    "capacity": 20441
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q12244959",
+   "name": "Seisa Ramabodu Stadium",
+   "lat": -29.174167,
+   "lng": 26.233611,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Bloemfontein Celtic F.C."
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1144931",
+   "name": "Saniat Rmel",
+   "lat": 35.5725,
+   "lng": -5.348611,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Moghreb Atlético Tetuán"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q3495960",
+   "name": "Stade d'Honneur",
+   "lat": 33.8915,
+   "lng": -5.53957,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "COD Meknès"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q8842870",
+   "name": "Estadio Obdulio Varela",
+   "lat": -34.858239,
+   "lng": -56.122439,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "C.S.D. Villa Española"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q3621863",
+   "name": "Parque Luis Méndez Piana",
+   "lat": -34.896869,
+   "lng": -56.153317,
+   "aliases": [
+    "Parque Luis Mendez Piana"
+   ],
+   "attributes": {
+    "clubs": [
+     "Miramar Misiones"
+    ],
+    "capacity": 4000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q5359559",
+   "name": "Sydney Showground Stadium",
+   "lat": -33.843056,
+   "lng": 151.067778,
+   "aliases": [
+    "Giants Stadium",
+    "Engie Stadium",
+    "Skoda Stadium",
+    "Spotless Stadium",
+    "Sydney Showground Main Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "Western Sydney Wanderers FC"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q3288777",
+   "name": "Estadio Complejo Rentistas",
+   "lat": -34.776394,
+   "lng": -56.165854,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Boston River"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q3495951",
+   "name": "Ghazl El Mahalla Stadium",
+   "lat": 30.960556,
+   "lng": 31.172778,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Ghazl El Mahalla SC"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q5400367",
+   "name": "Estadio Miguel Campomar",
+   "lat": -34.425833,
+   "lng": -57.444167,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportivo Colonia"
+    ],
+    "capacity": 8000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q962877",
+   "name": "club real pollin estadio",
+   "lat": -36.755556,
+   "lng": -73.107222,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Club Deportivo Huachipato"
+    ],
+    "capacity": 10500
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q29640",
+   "name": "Estadio Domingo Burgueño",
+   "lat": -34.914444,
+   "lng": -54.955278,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportivo Maldonado"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q1783824",
+   "name": "Mohammed V Stadium",
+   "lat": 33.582867,
+   "lng": -7.646817,
+   "aliases": [
+    "Mohammed V Athletic Complex"
+   ],
+   "attributes": {
+    "clubs": [
+     "Wydad Athletic Club",
+     "Raja Club Athletic"
+    ],
+    "capacity": 67000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q1320435",
+   "name": "Yurtec Stadium Sendai",
+   "lat": 38.319167,
+   "lng": 140.881944,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Vegalta Sendai"
+    ],
+    "capacity": 19694
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q7040605",
+   "name": "Nishikyogoku Athletic Stadium",
+   "lat": 34.993478,
+   "lng": 135.713961,
+   "aliases": [
+    "Nishikyōgoku Athletic Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Kyoto Sanga FC"
+    ],
+    "capacity": 20588
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q5816826",
+   "name": "Estadio Victor Della Valle",
+   "lat": -34.87235,
+   "lng": -56.057325,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "El Tanque Sisley"
+    ],
+    "capacity": 6000
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q328542",
+   "name": "Estadio Arquitecto Antonio Eleuterio Ubilla",
+   "lat": -32.359708,
+   "lng": -54.169328,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Cerro Largo FC"
+    ],
+    "capacity": 15
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q3495534",
+   "name": "Stade El Bachir, Mohammédia",
+   "lat": 33.6954,
+   "lng": -7.39919,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "SCC Mohammédia"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q3495540",
+   "name": "Stade El Abdi",
+   "lat": 33.2416,
+   "lng": -8.49327,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Difaa Hassani El Jadidi"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q134713646",
+   "name": "Prince Moulay Abdellah Stadium",
+   "lat": 33.959861,
+   "lng": -6.889111,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FAR Rabat"
+    ],
+    "capacity": 69500
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q11548615",
+   "name": "K's denki Stadium Mito",
+   "lat": 36.345278,
+   "lng": 140.412222,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Mito HollyHock"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q1749770",
+   "name": "Nippatsu Mitsuzawa Stadium",
+   "lat": 35.469167,
+   "lng": 139.603611,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Yokohama FC"
+    ],
+    "capacity": 15046
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q45117",
+   "name": "Estadio Saroldi",
+   "lat": -34.862136,
+   "lng": -56.201639,
+   "aliases": [
+    "Estadio Parque Federico Omar Saroldi"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Atlético River Plate"
+    ],
+    "capacity": 5165
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q1060615",
+   "name": "Tosu Stadium",
+   "lat": 33.371944,
+   "lng": 130.520278,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Sagan Tosu"
+    ],
+    "capacity": 24490
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q142452",
+   "name": "Lucas Masterpieces Moripe Stadium",
+   "lat": -25.775919,
+   "lng": 28.072869,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "SuperSport United F.C."
+    ],
+    "capacity": 28900
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q779930",
+   "name": "Ismailia Stadium",
+   "lat": 30.601944,
+   "lng": 32.273889,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Ismaily SC"
+    ],
+    "capacity": 23525
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q658351",
+   "name": "Estadio Sausalito",
+   "lat": -33.014444,
+   "lng": -71.535,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Everton de Viña del Mar"
+    ],
+    "capacity": 21739
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q1479283",
+   "name": "Fez Stadium",
+   "lat": 34.00283,
+   "lng": -4.968851,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Maghreb of Fez"
+    ],
+    "capacity": 45000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q328080",
+   "name": "Estadio Osvaldo Roberto",
+   "lat": -34.836633,
+   "lng": -56.216569,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Racing Club de Montevideo"
+    ],
+    "capacity": 8500
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q328097",
+   "name": "Parque Palermo",
+   "lat": -34.897864,
+   "lng": -56.153556,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Central Español"
+    ],
+    "capacity": 6500
+   },
+   "countries": [
+    "UY"
+   ]
+  },
+  {
+   "qid": "Q5575544",
+   "name": "Goble Park",
+   "lat": -28.231667,
+   "lng": 28.305,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Free State Stars F.C."
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1578430",
+   "name": "Marrakesh Stadium",
+   "lat": 31.706667,
+   "lng": -7.980556,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "KACM"
+    ],
+    "capacity": 45240
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q6723564",
+   "name": "Machida Athletic Stadium",
+   "lat": 35.5925,
+   "lng": 139.438889,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Machida Zelvia"
+    ],
+    "capacity": 8924
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q3496080",
+   "name": "Stade de FUS",
+   "lat": 34.0099,
+   "lng": -6.84028,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FUS de Rabat"
+    ],
+    "capacity": 15000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q56311087",
+   "name": "Moulay El Hassan Stadium",
+   "lat": 33.975719,
+   "lng": -6.824167,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FUS de Rabat"
+    ],
+    "capacity": 22000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q788867",
+   "name": "Estadio Santa Laura-Universidad SEK",
+   "lat": -33.404553,
+   "lng": -70.659017,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Unión Española"
+    ],
+    "capacity": 22000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q7178880",
+   "name": "Petro Sport Stadium",
+   "lat": 30.027,
+   "lng": 31.446,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "ENPPI SC"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q4703465",
+   "name": "Prince Hathloul Stadium",
+   "lat": 17.590278,
+   "lng": 44.244722,
+   "aliases": [
+    "Hathloul Stadium",
+    "Najran Stadium",
+    "Prince Hathloul bin Abdulaziz Sports City Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Najran SC"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q1850929",
+   "name": "Cairo Military Academy Stadium",
+   "lat": 30.1111,
+   "lng": 31.3676,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Wadi Degla SC",
+     "Tala'ea El-Gaish SC"
+    ],
+    "capacity": 22000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q3495576",
+   "name": "Stade El Massira",
+   "lat": 32.3002,
+   "lng": -9.22957,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Olympique Club de Safi"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q1579227",
+   "name": "Adrar Stadium",
+   "lat": 30.427214,
+   "lng": -9.540425,
+   "aliases": [
+    "Annar Adrar"
+   ],
+   "attributes": {
+    "clubs": [
+     "Hassania Agadir"
+    ],
+    "capacity": 42000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q2990534",
+   "name": "Complexe OCP",
+   "lat": 32.878191,
+   "lng": -6.90738,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "OC Khouribga"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q4778217",
+   "name": "Anyang Sports Complex",
+   "lat": 37.405397,
+   "lng": 126.946446,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "FC Anyang"
+    ],
+    "capacity": 17143
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q1369448",
+   "name": "Estadio Municipal Roberto Bravo Santibáñez",
+   "lat": -33.696944,
+   "lng": -71.216667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportes Melipilla"
+    ],
+    "capacity": 6500
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q629818",
+   "name": "Estadio Regional de Antofagasta",
+   "lat": -23.670139,
+   "lng": -70.404583,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Club Deportes Antofagasta"
+    ],
+    "capacity": 21178
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q622225",
+   "name": "Alexandria Stadium",
+   "lat": 31.1971,
+   "lng": 29.9132,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al Ittihad Alexandria Club",
+     "Smouha SC"
+    ],
+    "capacity": 13000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q1567601",
+   "name": "Haras El Hodoud Stadium",
+   "lat": 31.1509,
+   "lng": 29.8485,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Haras El-Hodood SC",
+     "El Raja Marsa Matruh"
+    ],
+    "capacity": 22000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q3107495",
+   "name": "Tangier Grand Stadium",
+   "lat": 35.741211,
+   "lng": -5.858105,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "IR Tanger"
+    ],
+    "capacity": 75000
+   },
+   "countries": [
+    "MA"
+   ]
+  },
+  {
+   "qid": "Q7634896",
+   "name": "Sugar Ray Xulu Stadium",
+   "lat": -29.769444,
+   "lng": 30.885556,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Lamontville Golden Arrows F.C."
+    ],
+    "capacity": 6500
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q6412171",
+   "name": "King Zwelithini Stadium",
+   "lat": -29.971389,
+   "lng": 30.9,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Lamontville Golden Arrows F.C."
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q7244177",
+   "name": "Prince Nayef bin Abdulaziz Stadium",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al-Khaleej FC"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q616874",
+   "name": "Osman Ahmed Osman Stadium",
+   "lat": 30.0512,
+   "lng": 31.297,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al Mokawloon Al Arab SC",
+     "Ittihad El-Shorta"
+    ],
+    "capacity": 35000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q840778",
+   "name": "Suez Stadium",
+   "lat": 29.9575,
+   "lng": 32.5425,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Petrojet FC",
+     "Montakhab El Suez Petrojet SC"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q683232",
+   "name": "Estadio Municipal Nelson Oyarzún Arenas",
+   "lat": -36.618056,
+   "lng": -72.1075,
+   "aliases": [
+    "Estadio Municipal Nelson Oyarzun Arenas"
+   ],
+   "attributes": {
+    "clubs": [
+     "Club Deportivo Ñublense"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q4116944",
+   "name": "Prince Abdullah bin Jalawi Sports City",
+   "lat": 25.305833,
+   "lng": 49.612778,
+   "aliases": [
+    "Prince Abdullah bin Jalawi Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Hajer Club",
+     "Al Fateh SC"
+    ],
+    "capacity": 27550
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q1246331",
+   "name": "Estadio Francisco Sánchez Rumoroso",
+   "lat": -29.965278,
+   "lng": -71.338333,
+   "aliases": [
+    "Estadio Francisco Sanchez Rumoroso"
+   ],
+   "attributes": {
+    "clubs": [
+     "Coquimbo Unido"
+    ],
+    "capacity": 17750
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q5400401",
+   "name": "Estadio Municipal Lucio Fariña Fernández",
+   "lat": -32.8876,
+   "lng": -71.252,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "San Luis de Quillota"
+    ],
+    "capacity": 7680
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q5400104",
+   "name": "autista Tragantini Stadium",
+   "lat": -32.890786,
+   "lng": -68.862777,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Independiente Rivadavia"
+    ],
+    "capacity": 14000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q5392228",
+   "name": "Víctor Legrotaglie Stadium",
+   "lat": -32.88425,
+   "lng": -68.863556,
+   "aliases": [
+    "Estadio Victor Antonio Legrotaglie",
+    "Victor Legrotaglie Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Gimnasia y Esgrima de Mendoza"
+    ],
+    "capacity": 11500
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q7244241",
+   "name": "Prince Salman Bin Abdulaziz Sport City Stadium",
+   "lat": 25.886929,
+   "lng": 45.368021,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al-Faisaly FC",
+     "Al-Feiha FC"
+    ],
+    "capacity": 7000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q4120100",
+   "name": "Prince Abdulaziz bin Musa'ed Sports City",
+   "lat": 27.50398,
+   "lng": 41.697589,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al-Tai FC"
+    ],
+    "capacity": 12250
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q4119060",
+   "name": "King Abdullah Sport City Stadium",
+   "lat": 26.3789,
+   "lng": 43.9478,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Al-Raed FC",
+     "Al-Taawon FC"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q5439093",
+   "name": "Fayoum Stadium",
+   "lat": 29.318,
+   "lng": 30.84,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Misr Lel Makkasa SC"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q4855722",
+   "name": "Bani Sweif Stadium",
+   "lat": 29.061667,
+   "lng": 31.0975,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Telephonat Bani Sweif"
+    ],
+    "capacity": 10000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q941620",
+   "name": "Carlos Dittborn Stadium",
+   "lat": -18.4875,
+   "lng": -70.299167,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "San Marcos de Arica"
+    ],
+    "capacity": 9956
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": "Q4634507",
+   "name": "30 June Stadium",
+   "lat": 30.0199,
+   "lng": 31.3737,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "El Dakhleya",
+     "Pyramids FC"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q18682950",
+   "name": "Guillermo Laza stadium",
+   "lat": -34.653333,
+   "lng": -58.443611,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Deportivo Riestra"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1810353",
+   "name": "Athlone Stadium",
+   "lat": -33.961944,
+   "lng": 18.516667,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Chippa United F.C."
+    ],
+    "capacity": 34000
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q3495849",
+   "name": "Estadio Romelio Martínez",
+   "lat": 10.993889,
+   "lng": -74.806944,
+   "aliases": [
+    "Estadio Romelio Martinez"
+   ],
+   "attributes": {
+    "clubs": [
+     "Deportivo Unicosta"
+    ],
+    "capacity": 11000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q5848232",
+   "name": "Estadio Jaraguay",
+   "lat": 8.711778,
+   "lng": -75.827639,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Jaguares de Córdoba"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q187042",
+   "name": "Peter Mokaba Stadium",
+   "lat": -23.924689,
+   "lng": 29.468765,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Polokwane City F.C.",
+     "Baroka F.C."
+    ],
+    "capacity": 41733
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q5847863",
+   "name": "City of Río Cuarto Stadium",
+   "lat": -33.1153,
+   "lng": -64.3478,
+   "aliases": [
+    "Estadio Ciudad de Rio Cuarto"
+   ],
+   "attributes": {
+    "clubs": [
+     "Estudiantes de Río Cuarto"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q173559",
+   "name": "Cape Town Stadium",
+   "lat": -33.903461,
+   "lng": 18.411153,
+   "aliases": [
+    "Green Point Stadium",
+    "DHL Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Cape Town City F.C."
+    ],
+    "capacity": 58309
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q7023157",
+   "name": "Ngwana Mohube Sports Ground",
+   "lat": -24.3049,
+   "lng": 29.6234,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Baroka F.C."
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q4982684",
+   "name": "Bucheon Stadium",
+   "lat": 37.502567,
+   "lng": 126.798999,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Bucheon FC 1995"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q5847753",
+   "name": "Alfredo Terrera Stadium",
+   "lat": -27.793833,
+   "lng": -64.264222,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Central Córdoba de Santiago del Estero"
+    ],
+    "capacity": 16000
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q1426996",
+   "name": "Mount Smart Stadium",
+   "lat": -36.918333,
+   "lng": 174.8125,
+   "aliases": [
+    "Go Media Stadium Mount Smart",
+    "Mt Smart Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Auckland FC"
+    ],
+    "capacity": 30000
+   },
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "qid": "Q5400098",
+   "name": "Estadio Armando Maestre Pavajeau",
+   "lat": 10.465744,
+   "lng": -73.249336,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Alianza Fútbol Club"
+    ],
+    "capacity": 11000
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q22936456",
+   "name": "Zagazig Stadium",
+   "lat": 30.591667,
+   "lng": 31.476944,
+   "aliases": [
+    "Zagazig University Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "El Sharkia Enppi SC"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "EG"
+   ]
+  },
+  {
+   "qid": "Q5028227",
+   "name": "Campbelltown Stadium",
+   "lat": -34.050278,
+   "lng": 150.833611,
+   "aliases": [
+    "Campbelltown Sports Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Macarthur FC"
+    ],
+    "capacity": 20000
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q5562676",
+   "name": "Gimcheon Stadium",
+   "lat": 36.139672,
+   "lng": 128.086549,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Gimcheon Sangmu FC"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q4120210",
+   "name": "Prince Mohammed bin Abdul Aziz Stadium",
+   "lat": 18.223043,
+   "lng": 42.490069,
+   "aliases": [],
+   "attributes": {
+    "clubs": [
+     "Abha",
+     "Al-Ansar"
+    ],
+    "capacity": 25000
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q85794527",
+   "name": "Prince Turki bin Abdul Aziz Stadium",
+   "lat": 24.647414,
+   "lng": 46.550372,
+   "aliases": [
+    "Prince Turki bin Abdulaziz Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Al-Riyadh SC"
+    ],
+    "capacity": null
+   },
+   "countries": [
+    "SA"
+   ]
+  },
+  {
+   "qid": "Q3495950",
+   "name": "Khaled Bichara Stadium",
+   "lat": 27.36,
+   "lng": 33.66,
+   "aliases": [
+    "El Gouna stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "El Gouna FC"
+    ],
+    "capacity": 12000
+   },
+   "countries": [
+    "EG"
+   ]
+  }
+ ],
+ "review": [
+  "SC Freiburg: 2 current grounds: Europa-Park-Stadion, Dreisamstadion",
+  "İstanbul Başakşehir F.K.: 2 current grounds: Başakşehir Fatih Terim Stadium, Atatürk Olympic Stadium",
+  "Stadion Widzewa [Q1565485], ground of RTS Widzew Łódź: closed, left out",
+  "San Jose Earthquakes: 2 current grounds: PayPal Park, Stevens Stadium",
+  "Santos Laguna: 2 current grounds: Territorio Santos Modelo, Corona Stadium",
+  "HNK Gorica: 2 current grounds: Stadion Maksimir, Stadion Radnik",
+  "Talleres de Córdoba: 2 current grounds: Estadio La Boutique, Mario Alberto Kempes Stadium",
+  "Parque Asturias [Q2053951], ground of Asturias F.C.: closed, left out",
+  "Estadio Corona [Q1369155], ground of Club de Fútbol Laguna: closed, left out",
+  "Al Ahly SC: 2 current grounds: Al Salam Stadium, Cairo International Stadium",
+  "Q5847777 [Q5847777], ground of Gold Eagles: no name or country, left out",
+  "Gangwon FC: 2 current grounds: Chuncheon Songam Sports Town, Gangneung Stadium",
+  "O'Higgins F.C.: 2 current grounds: Monasterio Celeste, Estadio El Teniente",
+  "Estadio El Teniente [Q991407], ground of O'Higgins F.C.: closed, left out",
+  "Estadio Bicentenario de La Florida [Q683245], ground of Audax Italiano: closed, left out",
+  "Nicolás Chahuán Nazar Municipal Stadium [Q5400398], ground of Unión La Calera: closed, left out",
+  "FUS de Rabat: 2 current grounds: Stade de FUS, Moulay El Hassan Stadium",
+  "Lamontville Golden Arrows F.C.: 2 current grounds: Sugar Ray Xulu Stadium, King Zwelithini Stadium",
+  "Prince Nayef bin Abdulaziz Stadium [Q7244177]: no coordinates, kept",
+  "Belvedere Stadium [Q577232], ground of Liverpool F.C. (Montevideo): closed, left out",
+  "Baroka F.C.: 2 current grounds: Peter Mokaba Stadium, Ngwana Mohube Sports Ground",
+  "Q105159258 [Q105159258], ground of Club de Deportes Limache: no name or country, left out",
+  "El Sharkia Enppi SC: 2 current grounds: Al Salam Stadium, Zagazig Stadium"
+ ],
+ "expected": {
+  "min": 400,
+  "max": 900
+ }
+}

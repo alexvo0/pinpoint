@@ -1,0 +1,15 @@
+-- Lists browsed under other themes than their category's, by catalogue key. Run after loading the list.
+-- Rows removed from here are not deleted by re-running: delete stale ones by hand.
+with s(catalogue_key, theme_key) as (values
+  ('modern_season',   'sports'),
+  ('modern_season',   'culture'),
+  ('endurance_races', 'sports'),
+  ('endurance_races', 'cars')
+)
+insert into public.list_themes (list_id, theme_id)
+select l.id, th.id
+from s
+join public.catalogues c on c.key = s.catalogue_key
+join public.lists l on l.catalogue_id = c.id and l.is_official and l.parent_list_id is null and l.derived_from_entity_id is null
+join public.themes th on th.key = s.theme_key
+on conflict do nothing;

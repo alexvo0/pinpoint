@@ -15,6 +15,9 @@ export async function buildNationalParks(): Promise<Bundle> {
   return nationalParksBundle(parks, codes);
 }
 
+/** Parks that are, as a whole, a World Heritage site that carries no Wikidata id in the database. */
+const SAME_AS_HERITAGE: Record<string, string> = { Q3364446: "100" }; // Durmitor
+
 export function nationalParksBundle(
   parks: Map<string, wd.Item>,
   isoByCountry: Map<string, string>,
@@ -67,6 +70,7 @@ export function nationalParksBundle(
       aliases: park.aliases,
       attributes: heritageRefs.length > 0 ? { whs_refs: heritageRefs } : {},
       countries,
+      ...(SAME_AS_HERITAGE[park.id] ? { whsRef: SAME_AS_HERITAGE[park.id] } : {}),
     });
   }
 

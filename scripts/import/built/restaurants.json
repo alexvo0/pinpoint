@@ -1,0 +1,898 @@
+{
+ "catalogueKey": "restaurants",
+ "entityTypeKey": "restaurant",
+ "builtAt": "2026-12-21T22:23:54.012Z",
+ "entities": [
+  {
+   "qid": "Q4803285",
+   "rank": 1,
+   "name": "Asador Etxebarri",
+   "lat": 43.11589,
+   "lng": -2.59842,
+   "aliases": [],
+   "attributes": {
+    "city": "Atxondo",
+    "address": "San Juan Plaza 1, 48291 Axpe, Bizkaia",
+    "website": "https://www.asadoretxebarri.com/"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q22080814",
+   "rank": 2,
+   "name": "Gaggan",
+   "lat": 13.7385,
+   "lng": 100.566,
+   "aliases": [],
+   "attributes": {
+    "city": "Bangkok",
+    "address": "68 Sukhumvit 31, Watthana, Bangkok 10110",
+    "website": "http://gaggananand.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": "Q85092826",
+   "rank": 3,
+   "name": "Alchemist",
+   "lat": 55.6937,
+   "lng": 12.61383,
+   "aliases": [],
+   "attributes": {
+    "city": "Copenhagen",
+    "address": "Refshalevej 173C, 1432 Copenhagen",
+    "website": "https://alchemist.dk/"
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q124130266",
+   "rank": 4,
+   "name": "Quintonil",
+   "lat": 19.43089,
+   "lng": -99.19178,
+   "aliases": [],
+   "attributes": {
+    "city": "Mexico City",
+    "address": "Newton 55, Polanco, 11560 Mexico City",
+    "website": "https://quintonil.com/"
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/wing-hong-kong",
+   "rank": 5,
+   "name": "Wing",
+   "lat": 22.2847,
+   "lng": 114.1525,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "address": "29/F The Wellington, 198 Wellington St, Central",
+    "website": "http://wingrestaurant.hk/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/the-chairman-hong-kong",
+   "rank": 6,
+   "name": "The Chairman",
+   "lat": 22.2847,
+   "lng": 114.1525,
+   "aliases": [],
+   "attributes": {
+    "city": "Hong Kong",
+    "address": "3/F The Wellington, 198 Wellington St, Central",
+    "website": "http://thechairmangroup.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "HK"
+   ]
+  },
+  {
+   "qid": "Q140206610",
+   "rank": 7,
+   "name": "Kjolle",
+   "lat": -12.1525,
+   "lng": -77.0222,
+   "aliases": [],
+   "attributes": {
+    "city": "Lima",
+    "address": "Av. Pedro de Osma 301, Barranco, 15063 Lima",
+    "website": "https://kjolle.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "PE"
+   ]
+  },
+  {
+   "qid": "Q23010103",
+   "rank": 8,
+   "name": "Kadeau",
+   "lat": 55.6723,
+   "lng": 12.58892,
+   "aliases": [],
+   "attributes": {
+    "city": "Copenhagen",
+    "address": "Wildersgade 10B, 1408 Copenhagen",
+    "website": "https://www.kadeau.dk/copenhagen/"
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q84140290",
+   "rank": 9,
+   "name": "DiverXO",
+   "lat": 40.4579,
+   "lng": -3.6859,
+   "aliases": [],
+   "attributes": {
+    "city": "Madrid",
+    "address": "NH Eurobuilding, C. del Padre Damián 23, 28036 Madrid",
+    "website": "https://diverxo.com/"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/plenitude-paris",
+   "rank": 10,
+   "name": "Plénitude",
+   "lat": 48.8588,
+   "lng": 2.342,
+   "aliases": [],
+   "attributes": {
+    "city": "Paris",
+    "address": "Cheval Blanc Paris, 8 Quai du Louvre, 75001 Paris",
+    "website": "https://www.chevalblanc.com/fr/maison/paris/restaurants-et-bars/plenitude/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q121461419",
+   "rank": 11,
+   "name": "Atomix",
+   "lat": 40.74431,
+   "lng": -73.98281,
+   "aliases": [],
+   "attributes": {
+    "city": "New York",
+    "address": "104 E 30th St, New York, NY 10016",
+    "website": "https://www.atomixnyc.com/"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q95588600",
+   "rank": 12,
+   "name": "Sorn",
+   "lat": 13.7231,
+   "lng": 100.5685,
+   "aliases": [],
+   "attributes": {
+    "city": "Bangkok",
+    "address": "56 Soi Sukhumvit 26, Khlong Toei, Bangkok 10110",
+    "website": "https://www.instagram.com/sornfinesouthern/"
+   },
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/merito-lima",
+   "rank": 13,
+   "name": "Mérito",
+   "lat": -12.148,
+   "lng": -77.0205,
+   "aliases": [],
+   "attributes": {
+    "city": "Lima",
+    "address": "Av. 28 de Julio 206, Barranco, 15063 Lima",
+    "website": "https://www.meritorestaurante.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "PE"
+   ]
+  },
+  {
+   "qid": "Q95588029",
+   "rank": 14,
+   "name": "Sühring",
+   "lat": 13.7108,
+   "lng": 100.5455,
+   "aliases": [],
+   "attributes": {
+    "city": "Bangkok",
+    "address": "10 Yen Akat Soi 3, Yannawa, Bangkok 10120",
+    "website": "https://restaurantsuhring.com/"
+   },
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": "Q84955194",
+   "rank": 15,
+   "name": "Odette",
+   "lat": 1.2899,
+   "lng": 103.8515,
+   "aliases": [],
+   "attributes": {
+    "city": "Singapore",
+    "address": "1 St Andrew's Rd, #01-04 National Gallery, 178957",
+    "website": "https://www.odetterestaurant.com/"
+   },
+   "countries": [
+    "SG"
+   ]
+  },
+  {
+   "qid": "Q89926434",
+   "rank": 16,
+   "name": "Tuju",
+   "lat": -23.576,
+   "lng": -46.685,
+   "aliases": [],
+   "attributes": {
+    "city": "São Paulo",
+    "address": "R. Frei Galvão 135, Jardim Paulistano, 01454-060 São Paulo",
+    "website": "https://www.instagram.com/tuju_sp/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q130244123",
+   "rank": 17,
+   "name": "Mingles",
+   "lat": 37.5253,
+   "lng": 127.0441,
+   "aliases": [],
+   "attributes": {
+    "city": "Seoul",
+    "address": "19 Dosan-daero 67-gil, Gangnam-gu, Seoul",
+    "website": "http://www.restaurant-mingles.com/"
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/nusara-bangkok",
+   "rank": 18,
+   "name": "Nusara",
+   "lat": 13.7455,
+   "lng": 100.4915,
+   "aliases": [],
+   "attributes": {
+    "city": "Bangkok",
+    "address": "336 Maha Rat Rd, Phra Nakhon, Bangkok 10200",
+    "website": "https://www.nusarabkk.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jan-munich",
+   "rank": 19,
+   "name": "Jan",
+   "lat": 48.143,
+   "lng": 11.566,
+   "aliases": [],
+   "attributes": {
+    "city": "Munich",
+    "address": "Luisenstraße 27, 80333 Munich",
+    "website": "https://jan-hartwig.com/en/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q84264548",
+   "rank": 20,
+   "name": "Piazza Duomo",
+   "lat": 44.7005,
+   "lng": 8.0359,
+   "aliases": [],
+   "attributes": {
+    "city": "Alba",
+    "address": "Piazza Risorgimento 4, 12051 Alba",
+    "website": "https://www.piazzaduomoalba.it/"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/meet-the-bund-shanghai",
+   "rank": 21,
+   "name": "Meet the Bund",
+   "lat": 31.227,
+   "lng": 121.496,
+   "aliases": [],
+   "attributes": {
+    "city": "Shanghai",
+    "address": "S301, 3F South Mall, Bund Finance Center, 600 Zhongshan Dong Er Rd, Shanghai",
+    "website": "https://www.instagram.com/meetthebund_sh/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/borago-santiago",
+   "rank": 22,
+   "name": "Boragó",
+   "lat": -33.3905,
+   "lng": -70.572,
+   "aliases": [],
+   "attributes": {
+    "city": "Santiago",
+    "address": "San José María Escrivá de Balaguer 5970, 7640804 Santiago",
+    "website": "https://borago.cl/en/welcome/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CL"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/vyn-skillinge",
+   "rank": 23,
+   "name": "Vyn",
+   "lat": 55.487,
+   "lng": 14.279,
+   "aliases": [],
+   "attributes": {
+    "city": "Skillinge",
+    "address": "Höga vägen 72, 272 92 Simrishamn",
+    "website": "https://vynrestaurant.se/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/al-gatto-verde-modena",
+   "rank": 24,
+   "name": "Al Gatto Verde",
+   "lat": 44.62,
+   "lng": 10.995,
+   "aliases": [],
+   "attributes": {
+    "city": "Modena",
+    "address": "Not listed by the ranking; check on the website",
+    "website": "https://ristorantealgattoverde.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q89921326",
+   "rank": 25,
+   "name": "Lasai",
+   "lat": -22.9541,
+   "lng": -43.1956,
+   "aliases": [],
+   "attributes": {
+    "city": "Rio de Janeiro",
+    "address": "Largo dos Leões 35, Humaitá, 22260-210 Rio de Janeiro",
+    "website": "https://lasai.com.br/"
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q115978654",
+   "rank": 26,
+   "name": "Masque",
+   "lat": 18.98982,
+   "lng": 72.82562,
+   "aliases": [],
+   "attributes": {
+    "city": "Mumbai",
+    "address": "Unit G3, Shree Laxmi Woollen Mills, Mahalakshmi, Mumbai 400018",
+    "website": "https://www.masquerestaurant.com/"
+   },
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": "Q84176931",
+   "rank": 27,
+   "name": "Reale",
+   "lat": 41.7802,
+   "lng": 14.0949,
+   "aliases": [],
+   "attributes": {
+    "city": "Castel di Sangro",
+    "address": "Piana Santa Liberata, 67031 Castel di Sangro",
+    "website": "http://www.nikoromito.com/"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q130336365",
+   "rank": 28,
+   "name": "Trèsind Studio",
+   "lat": 25.114,
+   "lng": 55.139,
+   "aliases": [],
+   "attributes": {
+    "city": "Dubai",
+    "address": "St. Regis Gardens, Entrance B, Palm Jumeirah, Dubai",
+    "website": "https://tresindstudio.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/enigma-barcelona",
+   "rank": 29,
+   "name": "Enigma",
+   "lat": 41.3765,
+   "lng": 2.152,
+   "aliases": [],
+   "attributes": {
+    "city": "Barcelona",
+    "address": "Carrer de Sepúlveda 38, 08015 Barcelona",
+    "website": "https://enigmaconcept.es/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/steirereck-vienna",
+   "rank": 30,
+   "name": "Steirereck",
+   "lat": 48.20446,
+   "lng": 16.38138,
+   "aliases": [],
+   "attributes": {
+    "city": "Vienna",
+    "address": "Am Heumarkt 2A, Stadtpark, 1030 Vienna",
+    "website": "https://www.steirereck.at/"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/celele-cartagena",
+   "rank": 31,
+   "name": "Celele",
+   "lat": 10.4225,
+   "lng": -75.545,
+   "aliases": [],
+   "attributes": {
+    "city": "Cartagena",
+    "address": "Calle del Espíritu Santo, Cr 10C # 29-200, Getsemaní, Cartagena",
+    "website": "https://celelerestaurante.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/potong-bangkok",
+   "rank": 32,
+   "name": "Potong",
+   "lat": 13.7405,
+   "lng": 100.508,
+   "aliases": [],
+   "attributes": {
+    "city": "Bangkok",
+    "address": "422 Vanich Rd, Samphanthawong, Bangkok 10100",
+    "website": "https://www.restaurantpotong.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/elkano-getaria",
+   "rank": 33,
+   "name": "Elkano",
+   "lat": 43.3035,
+   "lng": -2.204,
+   "aliases": [],
+   "attributes": {
+    "city": "Getaria",
+    "address": "Herrerieta Kalea 2, 20808 Getaria",
+    "website": "https://www.restauranteelkano.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q85343488",
+   "rank": 34,
+   "name": "Le Coquillage",
+   "lat": 48.6431,
+   "lng": -1.8711,
+   "aliases": [],
+   "attributes": {
+    "city": "Saint-Méloir-des-Ondes",
+    "address": "Le Buot, 35350 Saint-Méloir-des-Ondes",
+    "website": "https://www.maisons-de-bricourt.com/en/page/le-coquillage"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/la-colombe-cape-town",
+   "rank": 35,
+   "name": "La Colombe",
+   "lat": -34.015,
+   "lng": 18.404,
+   "aliases": [],
+   "attributes": {
+    "city": "Cape Town",
+    "address": "Silvermist Wine Estate, Main Rd, Constantia Nek, Cape Town 7806",
+    "website": "https://www.lacolombe.restaurant/la-colombe",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/ru-yuan-hangzhou",
+   "rank": 36,
+   "name": "Ru Yuan",
+   "lat": 30.256,
+   "lng": 120.117,
+   "aliases": [],
+   "attributes": {
+    "city": "Hangzhou",
+    "address": "11 Yuquan Road, Xihu, Hangzhou",
+    "website": "https://www.instagram.com/ruyuan_hangzhou/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/nuema-quito",
+   "rank": 37,
+   "name": "Nuema",
+   "lat": -0.1945,
+   "lng": -78.48,
+   "aliases": [],
+   "attributes": {
+    "city": "Quito",
+    "address": "Bello Horizonte E11-12, 170517 Quito",
+    "website": "https://nuema.ec/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "EC"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/atelier-moessmer-norbert-niederkofler-brunico",
+   "rank": 38,
+   "name": "Atelier Moessmer Norbert Niederkofler",
+   "lat": 46.7945,
+   "lng": 11.93,
+   "aliases": [],
+   "attributes": {
+    "city": "Brunico",
+    "address": "Via Walther von der Vogelweide, 39031 Brunico",
+    "website": "https://ateliernorbertniederkofler.com/en/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/schloss-schauenstein-furstenau",
+   "rank": 39,
+   "name": "Schloss Schauenstein",
+   "lat": 46.72132,
+   "lng": 9.44609,
+   "aliases": [],
+   "attributes": {
+    "city": "Fürstenau",
+    "address": "Obergass 15, 7414 Fürstenau",
+    "website": "https://www.schauenstein.ch/"
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/jordnr-copenhagen",
+   "rank": 40,
+   "name": "Jordnær",
+   "lat": 55.749,
+   "lng": 12.549,
+   "aliases": [],
+   "attributes": {
+    "city": "Copenhagen",
+    "address": "Gentoftegade 29, 2820 Gentofte",
+    "website": "https://restaurantjordnaer.dk/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "qid": "Q130251358",
+   "rank": 41,
+   "name": "Onjium",
+   "lat": 37.5804,
+   "lng": 126.9733,
+   "aliases": [],
+   "attributes": {
+    "city": "Seoul",
+    "address": "4F, 49 Hyoja-ro, Jongno-gu, Seoul",
+    "website": "https://www.instagram.com/onjium_restaurant/"
+   },
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "qid": "Q66382933",
+   "rank": 42,
+   "name": "Bozar Restaurant",
+   "lat": 50.84417,
+   "lng": 4.35778,
+   "aliases": [],
+   "attributes": {
+    "city": "Brussels",
+    "address": "Rue Baron Horta 3, 1000 Brussels",
+    "website": "https://www.bozar.be/en/bozar-restaurant"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q6506629",
+   "rank": 43,
+   "name": "Le Calandre",
+   "lat": 45.4217,
+   "lng": 11.80957,
+   "aliases": [],
+   "attributes": {
+    "city": "Rubano",
+    "address": "Via Liguria 1, 35030 Rubano",
+    "website": "https://alajmo.it/en/pages/homepage-le-calandre"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q131419956",
+   "rank": 44,
+   "name": "Don Julio",
+   "lat": -34.5863,
+   "lng": -58.4243,
+   "aliases": [],
+   "attributes": {
+    "city": "Buenos Aires",
+    "address": "Guatemala 4691, Palermo Viejo, Buenos Aires",
+    "website": "https://www.parrilladonjulio.com/"
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/mayta-lima",
+   "rank": 45,
+   "name": "Mayta",
+   "lat": -12.1105,
+   "lng": -77.051,
+   "aliases": [],
+   "attributes": {
+    "city": "Lima",
+    "address": "Av. Mariscal La Mar 1285, Miraflores, 15027 Lima",
+    "website": "https://www.maytalima.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "PE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/el-chato-bogota",
+   "rank": 46,
+   "name": "El Chato",
+   "lat": 4.648,
+   "lng": -74.056,
+   "aliases": [],
+   "attributes": {
+    "city": "Bogotá",
+    "address": "Cl. 65 #4-76, Chapinero Alto, Bogotá",
+    "website": "https://www.elchato.co/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": "Q6507158",
+   "rank": 47,
+   "name": "Le Louis XV – Alain Ducasse",
+   "lat": 43.73911,
+   "lng": 7.42734,
+   "aliases": [],
+   "attributes": {
+    "city": "Monte Carlo",
+    "address": "Hôtel de Paris, Place du Casino, 98000 Monaco",
+    "website": "https://www.montecarlosbm.com/fr/restaurant-monaco/le-louis-xv-alain-ducasse-hotel-de-paris"
+   },
+   "countries": [
+    "MC"
+   ]
+  },
+  {
+   "qid": "Q125847338",
+   "rank": 48,
+   "name": "Ikoyi",
+   "lat": 51.51241,
+   "lng": -0.11505,
+   "aliases": [],
+   "attributes": {
+    "city": "London",
+    "address": "180 The Strand, London WC2R 1EA",
+    "website": "https://ikoyilondon.com/"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/naar-kasauli",
+   "rank": 49,
+   "name": "Naar",
+   "lat": 30.9,
+   "lng": 76.97,
+   "aliases": [],
+   "attributes": {
+    "city": "Kasauli",
+    "address": "Amaya, VPO Darwa, Kasauli, Himachal Pradesh 173236",
+    "website": "https://restaurantnaar.com/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "restaurant/saint-peter-sydney",
+   "rank": 50,
+   "name": "Saint Peter",
+   "lat": -33.885,
+   "lng": 151.231,
+   "aliases": [],
+   "attributes": {
+    "city": "Sydney",
+    "address": "161 Underwood St, Paddington NSW 2021",
+    "website": "https://www.saintpeter.com.au/",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AU"
+   ]
+  }
+ ],
+ "review": [
+  "Gaggan: position placed by hand, check it on a map",
+  "Wing: position placed by hand, check it on a map",
+  "The Chairman: position placed by hand, check it on a map",
+  "Kjolle: position placed by hand, check it on a map",
+  "Plénitude: position placed by hand, check it on a map",
+  "Mérito: position placed by hand, check it on a map",
+  "Tuju: position placed by hand, check it on a map",
+  "Nusara: position placed by hand, check it on a map",
+  "Jan: position placed by hand, check it on a map",
+  "Meet the Bund: position placed by hand, check it on a map",
+  "Boragó: position placed by hand, check it on a map",
+  "Vyn: position placed by hand, check it on a map",
+  "Al Gatto Verde: position placed by hand, check it on a map",
+  "Trèsind Studio: position placed by hand, check it on a map",
+  "Enigma: position placed by hand, check it on a map",
+  "Celele: position placed by hand, check it on a map",
+  "Potong: position placed by hand, check it on a map",
+  "Elkano: position placed by hand, check it on a map",
+  "La Colombe: position placed by hand, check it on a map",
+  "Ru Yuan: position placed by hand, check it on a map",
+  "Nuema: position placed by hand, check it on a map",
+  "Atelier Moessmer Norbert Niederkofler: position placed by hand, check it on a map",
+  "Jordnær: position placed by hand, check it on a map",
+  "Mayta: position placed by hand, check it on a map",
+  "El Chato: position placed by hand, check it on a map",
+  "Naar: position placed by hand, check it on a map",
+  "Saint Peter: position placed by hand, check it on a map"
+ ],
+ "credit": {
+  "attribution": "The 50 Best Restaurants 2026. Identifiers and some coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.the50.com/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 50,
+  "max": 50
+ }
+}

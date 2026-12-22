@@ -1,0 +1,359 @@
+{
+ "catalogueKey": "endurance_races",
+ "entityTypeKey": "event",
+ "builtAt": "2026-12-22T14:18:03.498Z",
+ "entities": [
+  {
+   "qid": "Q187579",
+   "importKey": "race/24-hours-of-le-mans",
+   "trackQid": "Q174090",
+   "name": "24 Hours of Le Mans",
+   "lat": 47.95,
+   "lng": 0.2075,
+   "aliases": [],
+   "attributes": {
+    "venue": "Circuit de la Sarthe",
+    "town": "Le Mans",
+    "usual_month": "June",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q216330",
+   "importKey": "race/24-hours-of-daytona",
+   "trackQid": "Q1179250",
+   "name": "24 Hours of Daytona",
+   "lat": 29.1852,
+   "lng": -81.0705,
+   "aliases": [],
+   "attributes": {
+    "venue": "Daytona International Speedway",
+    "town": "Daytona Beach",
+    "usual_month": "January",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q171650",
+   "importKey": "race/12-hours-of-sebring",
+   "trackQid": "Q172883",
+   "name": "12 Hours of Sebring",
+   "lat": 27.4547,
+   "lng": -81.3483,
+   "aliases": [],
+   "attributes": {
+    "venue": "Sebring International Raceway",
+    "town": "Sebring",
+    "usual_month": "March",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q216323",
+   "importKey": "race/24-hours-nurburgring",
+   "trackQid": "Q152207",
+   "name": "24 Hours Nürburgring",
+   "lat": 50.3356,
+   "lng": 6.9475,
+   "aliases": [],
+   "attributes": {
+    "venue": "Nürburgring",
+    "town": "Nürburg",
+    "usual_month": "May-June",
+    "event_type": "GT and touring cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "qid": "Q216585",
+   "importKey": "race/24-hours-of-spa",
+   "trackQid": "Q172851",
+   "name": "24 Hours of Spa",
+   "lat": 50.4372,
+   "lng": 5.9714,
+   "aliases": [],
+   "attributes": {
+    "venue": "Circuit de Spa-Francorchamps",
+    "town": "Stavelot",
+    "usual_month": "June-July",
+    "event_type": "GT cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1892098",
+   "importKey": "race/petit-le-mans",
+   "trackQid": "Q964148",
+   "name": "Petit Le Mans",
+   "lat": 34.1458,
+   "lng": -83.8144,
+   "aliases": [],
+   "attributes": {
+    "venue": "Road Atlanta",
+    "town": "Braselton",
+    "usual_month": "October",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1770395",
+   "importKey": "race/6-hours-of-watkins-glen",
+   "trackQid": "Q171449",
+   "name": "6 Hours of Watkins Glen",
+   "lat": 42.3369,
+   "lng": -76.9272,
+   "aliases": [],
+   "attributes": {
+    "venue": "Watkins Glen International",
+    "town": "Watkins Glen",
+    "usual_month": "June",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q115685605",
+   "importKey": "race/qatar-1812-km",
+   "trackQid": "Q547535",
+   "name": "Qatar 1812 km",
+   "lat": 25.49,
+   "lng": 51.4542,
+   "aliases": [],
+   "attributes": {
+    "venue": "Lusail International Circuit",
+    "town": "Lusail",
+    "usual_month": "March",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "QA"
+   ]
+  },
+  {
+   "qid": "Q164848",
+   "importKey": "race/6-hours-of-spa-francorchamps",
+   "trackQid": "Q172851",
+   "name": "6 Hours of Spa-Francorchamps",
+   "lat": 50.4372,
+   "lng": 5.9714,
+   "aliases": [],
+   "attributes": {
+    "venue": "Circuit de Spa-Francorchamps",
+    "town": "Stavelot",
+    "usual_month": "May",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q4642515",
+   "importKey": "race/6-hours-of-sao-paulo",
+   "trackQid": "Q171387",
+   "name": "6 Hours of São Paulo",
+   "lat": -23.7036,
+   "lng": -46.6997,
+   "aliases": [],
+   "attributes": {
+    "venue": "Interlagos",
+    "town": "São Paulo",
+    "usual_month": "July",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BR"
+   ]
+  },
+  {
+   "qid": "Q2818080",
+   "importKey": "race/6-hours-of-fuji",
+   "trackQid": "Q171399",
+   "name": "6 Hours of Fuji",
+   "lat": 35.3717,
+   "lng": 138.9267,
+   "aliases": [],
+   "attributes": {
+    "venue": "Fuji Speedway",
+    "town": "Oyama",
+    "usual_month": "September",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q4642513",
+   "importKey": "race/8-hours-of-bahrain",
+   "trackQid": "Q171332",
+   "name": "8 Hours of Bahrain",
+   "lat": 26.0325,
+   "lng": 50.5106,
+   "aliases": [],
+   "attributes": {
+    "venue": "Bahrain International Circuit",
+    "town": "Sakhir",
+    "usual_month": "November",
+    "event_type": "Sports cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BH"
+   ]
+  },
+  {
+   "qid": "Q1983921",
+   "importKey": "race/bathurst-1000",
+   "trackQid": "Q1950645",
+   "name": "Bathurst 1000",
+   "lat": -33.4474,
+   "lng": 149.5581,
+   "aliases": [],
+   "attributes": {
+    "venue": "Mount Panorama",
+    "town": "Bathurst",
+    "usual_month": "October",
+    "event_type": "Touring cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q2807389",
+   "importKey": "race/bathurst-12-hour",
+   "trackQid": "Q1950645",
+   "name": "Bathurst 12 Hour",
+   "lat": -33.4474,
+   "lng": 149.5581,
+   "aliases": [],
+   "attributes": {
+    "venue": "Mount Panorama",
+    "town": "Bathurst",
+    "usual_month": "February",
+    "event_type": "GT cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q216331",
+   "importKey": "race/dubai-24-hour",
+   "trackQid": "Q588356",
+   "name": "Dubai 24 Hour",
+   "lat": 25.0495,
+   "lng": 55.235,
+   "aliases": [],
+   "attributes": {
+    "venue": "Dubai Autodrome",
+    "town": "Dubai",
+    "usual_month": "January",
+    "event_type": "GT and touring cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "AE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "race/suzuka-1000km",
+   "trackQid": "Q174170",
+   "name": "Suzuka 1000km",
+   "lat": 34.8431,
+   "lng": 136.5411,
+   "aliases": [],
+   "attributes": {
+    "venue": "Suzuka Circuit",
+    "town": "Suzuka",
+    "usual_month": "September",
+    "event_type": "GT cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": "Q2818750",
+   "importKey": "race/kyalami-9-hour",
+   "trackQid": "Q171667",
+   "name": "Kyalami 9 Hour",
+   "lat": -25.9983,
+   "lng": 28.0689,
+   "aliases": [],
+   "attributes": {
+    "venue": "Kyalami Grand Prix Circuit",
+    "town": "Midrand",
+    "usual_month": "November",
+    "event_type": "GT cars",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ZA"
+   ]
+  }
+ ],
+ "review": [
+  "24 Hours of Le Mans: position is approximate (placed by hand)",
+  "24 Hours of Daytona: position is approximate (placed by hand)",
+  "12 Hours of Sebring: position is approximate (placed by hand)",
+  "24 Hours Nürburgring: position is approximate (placed by hand)",
+  "24 Hours of Spa: position is approximate (placed by hand)",
+  "Petit Le Mans: position is approximate (placed by hand)",
+  "6 Hours of Watkins Glen: position is approximate (placed by hand)",
+  "Qatar 1812 km: position is approximate (placed by hand)",
+  "6 Hours of Spa-Francorchamps: position is approximate (placed by hand)",
+  "6 Hours of São Paulo: position is approximate (placed by hand)",
+  "6 Hours of Fuji: position is approximate (placed by hand)",
+  "8 Hours of Bahrain: position is approximate (placed by hand)",
+  "Bathurst 1000: position is approximate (placed by hand)",
+  "Bathurst 12 Hour: position is approximate (placed by hand)",
+  "Dubai 24 Hour: position is approximate (placed by hand)",
+  "Suzuka 1000km: position is approximate (placed by hand)",
+  "Kyalami 9 Hour: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 15,
+  "max": 30
+ }
+}

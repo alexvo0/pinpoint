@@ -1,0 +1,1635 @@
+{
+ "catalogueKey": "climbs",
+ "entityTypeKey": "climb",
+ "builtAt": "2026-12-21T22:23:53.648Z",
+ "entities": [
+  {
+   "qid": null,
+   "importKey": "climb/alpe-dhuez",
+   "name": "Alpe d'Huez",
+   "lat": 45.09,
+   "lng": 6.07,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 1860,
+    "nearby_wikidata": "Q214364"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q732143",
+   "importKey": "climb/col-du-galibier",
+   "name": "Col du Galibier",
+   "lat": 45.064,
+   "lng": 6.408,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 2642
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107529",
+   "importKey": "climb/col-du-telegraphe",
+   "name": "Col du Télégraphe",
+   "lat": 45.2025,
+   "lng": 6.44444,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 1566
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107475",
+   "importKey": "climb/col-de-la-madeleine",
+   "name": "Col de la Madeleine",
+   "lat": 45.43639,
+   "lng": 6.37528,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 1993
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q581865",
+   "importKey": "climb/col-de-la-croix-de-fer",
+   "name": "Col de la Croix de Fer",
+   "lat": 45.228,
+   "lng": 6.2027,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 2068
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107488",
+   "importKey": "climb/col-du-glandon",
+   "name": "Col du Glandon",
+   "lat": 45.24,
+   "lng": 6.175,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 1924
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q86666408",
+   "importKey": "climb/col-de-la-loze",
+   "name": "Col de la Loze",
+   "lat": 45.40509,
+   "lng": 6.6016,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 2304
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q547474",
+   "importKey": "climb/col-de-liseran",
+   "name": "Col de l'Iseran",
+   "lat": 45.41694,
+   "lng": 7.03083,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 2764
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107545",
+   "importKey": "climb/col-dizoard",
+   "name": "Col d'Izoard",
+   "lat": 44.82,
+   "lng": 6.7352,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 2361
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107424",
+   "importKey": "climb/cime-de-la-bonette",
+   "name": "Cime de la Bonette",
+   "lat": 44.32667,
+   "lng": 6.80722,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 2715
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107359",
+   "importKey": "climb/col-du-granon",
+   "name": "Col du Granon",
+   "lat": 44.96278,
+   "lng": 6.61111,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 2413
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107373",
+   "importKey": "climb/col-de-joux-plane",
+   "name": "Col de Joux Plane",
+   "lat": 46.13278,
+   "lng": 6.71139,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 1712
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q868223",
+   "importKey": "climb/col-de-la-colombiere",
+   "name": "Col de la Colombière",
+   "lat": 45.9923,
+   "lng": 6.4758,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 1613
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1133080",
+   "importKey": "climb/cormet-de-roselend",
+   "name": "Cormet de Roselend",
+   "lat": 45.69135,
+   "lng": 6.69065,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "height_m": 1968
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/la-plagne",
+   "name": "La Plagne",
+   "lat": 45.5064,
+   "lng": 6.67722,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France",
+    "nearby_wikidata": "Q969723"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q20205102",
+   "importKey": "climb/lacets-de-montvernier",
+   "name": "Lacets de Montvernier",
+   "lat": 45.31785,
+   "lng": 6.33953,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de France"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107405",
+   "importKey": "climb/col-de-turini",
+   "name": "Col de Turini",
+   "lat": 43.97694,
+   "lng": 7.39194,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Paris-Nice, Tour de France",
+    "height_m": 1604
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/mont-ventoux",
+   "name": "Mont Ventoux",
+   "lat": 44.16667,
+   "lng": 5.28333,
+   "aliases": [],
+   "attributes": {
+    "area": "Provence",
+    "known_for": "Tour de France",
+    "height_m": 1910,
+    "nearby_wikidata": "Q209064"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q2049244",
+   "importKey": "climb/grand-colombier",
+   "name": "Grand Colombier",
+   "lat": 45.90346,
+   "lng": 5.76165,
+   "aliases": [],
+   "attributes": {
+    "area": "Jura",
+    "known_for": "Tour de France",
+    "height_m": 1498
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/puy-de-dome",
+   "name": "Puy de Dôme",
+   "lat": 45.772,
+   "lng": 2.9624,
+   "aliases": [],
+   "attributes": {
+    "area": "Massif Central",
+    "known_for": "Tour de France",
+    "height_m": 1465,
+    "nearby_wikidata": "Q607372"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q3367147",
+   "importKey": "climb/pas-de-peyrol-puy-mary",
+   "name": "Pas de Peyrol (Puy Mary)",
+   "lat": 45.11389,
+   "lng": 2.67194,
+   "aliases": [],
+   "attributes": {
+    "area": "Massif Central",
+    "known_for": "Tour de France",
+    "height_m": 1589
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/la-planche-des-belles-filles",
+   "name": "La Planche des Belles Filles",
+   "lat": 47.7672,
+   "lng": 6.77417,
+   "aliases": [],
+   "attributes": {
+    "area": "Vosges",
+    "known_for": "Tour de France",
+    "height_m": 1148,
+    "nearby_wikidata": "Q2098121"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/ballon-dalsace",
+   "name": "Ballon d'Alsace",
+   "lat": 47.82222,
+   "lng": 6.84528,
+   "aliases": [],
+   "attributes": {
+    "area": "Vosges",
+    "known_for": "Tour de France",
+    "height_m": 1247,
+    "nearby_wikidata": "Q1334057"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q135273226",
+   "importKey": "climb/mur-de-bretagne",
+   "name": "Mûr-de-Bretagne",
+   "lat": 48.2103,
+   "lng": -2.99393,
+   "aliases": [],
+   "attributes": {
+    "area": "Brittany",
+    "known_for": "Tour de France"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q942322",
+   "importKey": "climb/col-du-tourmalet",
+   "name": "Col du Tourmalet",
+   "lat": 42.90694,
+   "lng": 0.14806,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 2115
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107555",
+   "importKey": "climb/col-daubisque",
+   "name": "Col d'Aubisque",
+   "lat": 42.97671,
+   "lng": -0.33976,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 1709
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107533",
+   "importKey": "climb/col-daspin",
+   "name": "Col d'Aspin",
+   "lat": 42.94233,
+   "lng": 0.32738,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 1489
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107397",
+   "importKey": "climb/col-de-peyresourde",
+   "name": "Col de Peyresourde",
+   "lat": 42.80222,
+   "lng": 0.46278,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 1569
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107409",
+   "importKey": "climb/col-de-portet-daspet",
+   "name": "Col de Portet d'Aspet",
+   "lat": 42.94472,
+   "lng": 0.85417,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 1069
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1107371",
+   "importKey": "climb/col-de-marie-blanque",
+   "name": "Col de Marie-Blanque",
+   "lat": 43.07047,
+   "lng": -0.50755,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 1035
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q42178369",
+   "importKey": "climb/col-du-portet",
+   "name": "Col du Portet",
+   "lat": 42.8332,
+   "lng": 0.2368,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 2215
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/luz-ardiden",
+   "name": "Luz Ardiden",
+   "lat": 42.88396,
+   "lng": -0.06416,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "nearby_wikidata": "Q1450764"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/hautacam",
+   "name": "Hautacam",
+   "lat": 42.97222,
+   "lng": -0.00806,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "nearby_wikidata": "Q645628"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/superbagneres",
+   "name": "Superbagnères",
+   "lat": 42.768,
+   "lng": 0.577,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "nearby_wikidata": "Q844809"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q764281",
+   "importKey": "climb/plateau-de-beille",
+   "name": "Plateau de Beille",
+   "lat": 42.72533,
+   "lng": 1.69087,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France"
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1263405",
+   "importKey": "climb/port-de-pailheres",
+   "name": "Port de Pailhères",
+   "lat": 42.73365,
+   "lng": 1.99265,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 2001
+   },
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "qid": "Q1334855",
+   "importKey": "climb/stelvio-pass",
+   "name": "Stelvio Pass",
+   "lat": 46.53,
+   "lng": 10.454,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Giro d'Italia",
+    "height_m": 2758
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1633178",
+   "importKey": "climb/mortirolo-pass",
+   "name": "Mortirolo Pass",
+   "lat": 46.24791,
+   "lng": 10.29838,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Giro d'Italia",
+    "height_m": 1852
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1008597",
+   "importKey": "climb/gavia-pass",
+   "name": "Gavia Pass",
+   "lat": 46.34361,
+   "lng": 10.48806,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Giro d'Italia",
+    "height_m": 2618
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/monte-zoncolan",
+   "name": "Monte Zoncolan",
+   "lat": 46.5,
+   "lng": 12.91667,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Giro d'Italia",
+    "nearby_wikidata": "Q1468844"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/tre-cime-di-lavaredo",
+   "name": "Tre Cime di Lavaredo",
+   "lat": 46.61222,
+   "lng": 12.29417,
+   "aliases": [],
+   "attributes": {
+    "area": "Dolomites",
+    "known_for": "Giro d'Italia",
+    "height_m": 2333,
+    "nearby_wikidata": "Q681466"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1108944",
+   "importKey": "climb/colle-delle-finestre",
+   "name": "Colle delle Finestre",
+   "lat": 45.0836,
+   "lng": 7.0597,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Giro d'Italia",
+    "height_m": 2178
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q511182",
+   "importKey": "climb/colle-dellagnello",
+   "name": "Colle dell'Agnello",
+   "lat": 44.68389,
+   "lng": 6.97944,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Giro d'Italia, Tour de France",
+    "height_m": 2744
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1061556",
+   "importKey": "climb/colle-del-nivolet",
+   "name": "Colle del Nivolet",
+   "lat": 45.4803,
+   "lng": 7.1421,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Giro d'Italia",
+    "height_m": 2567
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1193166",
+   "importKey": "climb/pordoi-pass",
+   "name": "Pordoi Pass",
+   "lat": 46.48772,
+   "lng": 11.81358,
+   "aliases": [],
+   "attributes": {
+    "area": "Dolomites",
+    "known_for": "Giro d'Italia",
+    "height_m": 2239
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q595382",
+   "importKey": "climb/sella-pass",
+   "name": "Sella Pass",
+   "lat": 46.50667,
+   "lng": 11.75722,
+   "aliases": [],
+   "attributes": {
+    "area": "Dolomites",
+    "known_for": "Giro d'Italia",
+    "height_m": 2218
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1975137",
+   "importKey": "climb/giau-pass",
+   "name": "Giau Pass",
+   "lat": 46.48417,
+   "lng": 12.05167,
+   "aliases": [],
+   "attributes": {
+    "area": "Dolomites",
+    "known_for": "Giro d'Italia",
+    "height_m": 2236
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q2056132",
+   "importKey": "climb/fedaia-pass-marmolada",
+   "name": "Fedaia Pass (Marmolada)",
+   "lat": 46.45667,
+   "lng": 11.87972,
+   "aliases": [],
+   "attributes": {
+    "area": "Dolomites",
+    "known_for": "Giro d'Italia",
+    "height_m": 2057
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/monte-grappa",
+   "name": "Monte Grappa",
+   "lat": 45.87333,
+   "lng": 11.79917,
+   "aliases": [],
+   "attributes": {
+    "area": "Venetian Prealps",
+    "known_for": "Giro d'Italia",
+    "height_m": 1776,
+    "nearby_wikidata": "Q701820"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/plan-de-corones",
+   "name": "Plan de Corones",
+   "lat": 46.73806,
+   "lng": 11.96,
+   "aliases": [],
+   "attributes": {
+    "area": "Dolomites",
+    "known_for": "Giro d'Italia",
+    "height_m": 2275,
+    "nearby_wikidata": "Q1789966"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/blockhaus",
+   "name": "Blockhaus",
+   "lat": 42.14513,
+   "lng": 14.11098,
+   "aliases": [],
+   "attributes": {
+    "area": "Apennines",
+    "known_for": "Giro d'Italia",
+    "height_m": 2143,
+    "nearby_wikidata": "Q21154533"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/mount-etna",
+   "name": "Mount Etna",
+   "lat": 37.70058,
+   "lng": 14.99836,
+   "aliases": [],
+   "attributes": {
+    "area": "Sicily",
+    "known_for": "Giro d'Italia",
+    "height_m": 1910,
+    "nearby_wikidata": "Q3935621"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q97154852",
+   "importKey": "climb/madonna-del-ghisallo",
+   "name": "Madonna del Ghisallo",
+   "lat": 45.92367,
+   "lng": 9.26716,
+   "aliases": [],
+   "attributes": {
+    "area": "Lombardy",
+    "known_for": "Il Lombardia",
+    "height_m": 754
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q1112075",
+   "importKey": "climb/muro-di-sormano",
+   "name": "Muro di Sormano",
+   "lat": 45.8828,
+   "lng": 9.24333,
+   "aliases": [],
+   "attributes": {
+    "area": "Lombardy",
+    "known_for": "Il Lombardia"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/poggio-di-sanremo",
+   "name": "Poggio di Sanremo",
+   "lat": 43.825,
+   "lng": 7.815,
+   "aliases": [],
+   "attributes": {
+    "area": "Liguria",
+    "known_for": "Milan-San Remo",
+    "nearby_wikidata": "Q2534613"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q2453678",
+   "importKey": "climb/cipressa",
+   "name": "Cipressa",
+   "lat": 43.85152,
+   "lng": 7.93085,
+   "aliases": [],
+   "attributes": {
+    "area": "Liguria",
+    "known_for": "Milan-San Remo"
+   },
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q443610",
+   "importKey": "climb/alto-de-langliru",
+   "name": "Alto de l'Angliru",
+   "lat": 43.22139,
+   "lng": -5.94222,
+   "aliases": [],
+   "attributes": {
+    "area": "Asturias",
+    "known_for": "Vuelta a España",
+    "height_m": 1570
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/lagos-de-covadonga",
+   "name": "Lagos de Covadonga",
+   "lat": 43.26829,
+   "lng": -4.98587,
+   "aliases": [],
+   "attributes": {
+    "area": "Asturias",
+    "known_for": "Vuelta a España",
+    "height_m": 1134,
+    "nearby_wikidata": "Q2477016"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q105480536",
+   "importKey": "climb/alto-del-gamoniteiro",
+   "name": "Alto del Gamoniteiro",
+   "lat": 43.18788,
+   "lng": -5.92348,
+   "aliases": [],
+   "attributes": {
+    "area": "Asturias",
+    "known_for": "Vuelta a España",
+    "height_m": 1786
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/pico-veleta-sierra-nevada",
+   "name": "Pico Veleta (Sierra Nevada)",
+   "lat": 37.05603,
+   "lng": -3.36569,
+   "aliases": [],
+   "attributes": {
+    "area": "Andalusia",
+    "known_for": "Vuelta a España",
+    "nearby_wikidata": "Q1420262"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/sierra-de-la-pandera",
+   "name": "Sierra de La Pandera",
+   "lat": 37.6333,
+   "lng": -3.76667,
+   "aliases": [],
+   "attributes": {
+    "area": "Andalusia",
+    "known_for": "Vuelta a España",
+    "height_m": 1872,
+    "nearby_wikidata": "Q6127942"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/bola-del-mundo",
+   "name": "Bola del Mundo",
+   "lat": 40.785,
+   "lng": -3.979,
+   "aliases": [],
+   "attributes": {
+    "area": "Madrid",
+    "known_for": "Vuelta a España",
+    "height_m": 2262,
+    "nearby_wikidata": "Q2095610"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/calar-alto",
+   "name": "Calar Alto",
+   "lat": 37.22361,
+   "lng": -2.54611,
+   "aliases": [],
+   "attributes": {
+    "area": "Andalusia",
+    "known_for": "Vuelta a España",
+    "height_m": 2168,
+    "nearby_wikidata": "Q1026264"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/mirador-de-ezaro",
+   "name": "Mirador de Ézaro",
+   "lat": 42.9167,
+   "lng": -9.1168,
+   "aliases": [],
+   "attributes": {
+    "area": "Galicia",
+    "known_for": "Vuelta a España",
+    "height_m": 274,
+    "nearby_wikidata": "Q101110179"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/jaizkibel",
+   "name": "Jaizkibel",
+   "lat": 43.349,
+   "lng": -1.84864,
+   "aliases": [],
+   "attributes": {
+    "area": "Basque Country",
+    "known_for": "Clásica de San Sebastián",
+    "nearby_wikidata": "Q576888"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": "Q111708909",
+   "importKey": "climb/sa-calobra-coll-dels-reis",
+   "name": "Sa Calobra (Coll dels Reis)",
+   "lat": 39.82778,
+   "lng": 2.81792,
+   "aliases": [],
+   "attributes": {
+    "area": "Mallorca",
+    "known_for": "Training climb",
+    "height_m": 682
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/teide",
+   "name": "Teide",
+   "lat": 28.27264,
+   "lng": -16.64361,
+   "aliases": [],
+   "attributes": {
+    "area": "Tenerife",
+    "known_for": "Training climb",
+    "nearby_wikidata": "Q38954"
+   },
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/arcalis",
+   "name": "Arcalis",
+   "lat": 42.63194,
+   "lng": 1.49944,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France, Vuelta a España",
+    "nearby_wikidata": "Q546015"
+   },
+   "countries": [
+    "AD"
+   ]
+  },
+  {
+   "qid": "Q738592",
+   "importKey": "climb/port-denvalira",
+   "name": "Port d'Envalira",
+   "lat": 42.54037,
+   "lng": 1.71989,
+   "aliases": [],
+   "attributes": {
+    "area": "Pyrenees",
+    "known_for": "Tour de France",
+    "height_m": 2409
+   },
+   "countries": [
+    "AD"
+   ]
+  },
+  {
+   "qid": "Q666628",
+   "importKey": "climb/furka-pass",
+   "name": "Furka Pass",
+   "lat": 46.57278,
+   "lng": 8.41667,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de Suisse",
+    "height_m": 2429
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q25233",
+   "importKey": "climb/gotthard-pass-tremola",
+   "name": "Gotthard Pass (Tremola)",
+   "lat": 46.55917,
+   "lng": 8.56167,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de Suisse",
+    "height_m": 2106
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q666668",
+   "importKey": "climb/grimsel-pass",
+   "name": "Grimsel Pass",
+   "lat": 46.56167,
+   "lng": 8.34528,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de Suisse",
+    "height_m": 2164
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q665185",
+   "importKey": "climb/grosse-scheidegg",
+   "name": "Grosse Scheidegg",
+   "lat": 46.65583,
+   "lng": 8.10194,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour de Suisse",
+    "height_m": 1962
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q694270",
+   "importKey": "climb/grossglockner-high-alpine-road",
+   "name": "Grossglockner High Alpine Road",
+   "lat": 47.0825,
+   "lng": 12.84222,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour of Austria, Giro d'Italia",
+    "height_m": 2505
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/kitzbuheler-horn",
+   "name": "Kitzbüheler Horn",
+   "lat": 47.47667,
+   "lng": 12.43083,
+   "aliases": [],
+   "attributes": {
+    "area": "Alps",
+    "known_for": "Tour of Austria",
+    "height_m": 1996,
+    "nearby_wikidata": "Q671193"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q1089225",
+   "importKey": "climb/vrsic-pass",
+   "name": "Vršič Pass",
+   "lat": 46.43604,
+   "lng": 13.74479,
+   "aliases": [],
+   "attributes": {
+    "area": "Julian Alps",
+    "known_for": "Tour of Slovenia",
+    "height_m": 1611
+   },
+   "countries": [
+    "SI"
+   ]
+  },
+  {
+   "qid": "Q1784123",
+   "importKey": "climb/koppenberg",
+   "name": "Koppenberg",
+   "lat": 50.81111,
+   "lng": 3.57778,
+   "aliases": [],
+   "attributes": {
+    "area": "Flanders",
+    "known_for": "Tour of Flanders",
+    "height_m": 78
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2062006",
+   "importKey": "climb/oude-kwaremont",
+   "name": "Oude Kwaremont",
+   "lat": 50.769,
+   "lng": 3.529,
+   "aliases": [],
+   "attributes": {
+    "area": "Flanders",
+    "known_for": "Tour of Flanders",
+    "height_m": 111
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q204334",
+   "importKey": "climb/paterberg",
+   "name": "Paterberg",
+   "lat": 50.782,
+   "lng": 3.5466,
+   "aliases": [],
+   "attributes": {
+    "area": "Flanders",
+    "known_for": "Tour of Flanders",
+    "height_m": 80
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q110540",
+   "importKey": "climb/muur-van-geraardsbergen",
+   "name": "Muur van Geraardsbergen",
+   "lat": 50.7725,
+   "lng": 3.89,
+   "aliases": [],
+   "attributes": {
+    "area": "Flanders",
+    "known_for": "Tour of Flanders",
+    "height_m": 110
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q209541",
+   "importKey": "climb/kemmelberg",
+   "name": "Kemmelberg",
+   "lat": 50.77897,
+   "lng": 2.81321,
+   "aliases": [],
+   "attributes": {
+    "area": "Flanders",
+    "known_for": "Gent-Wevelgem",
+    "height_m": 154
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2721946",
+   "importKey": "climb/mur-de-huy",
+   "name": "Mur de Huy",
+   "lat": 50.51545,
+   "lng": 5.24666,
+   "aliases": [],
+   "attributes": {
+    "area": "Wallonia",
+    "known_for": "La Flèche Wallonne"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2322315",
+   "importKey": "climb/cote-de-la-redoute",
+   "name": "Côte de La Redoute",
+   "lat": 50.49083,
+   "lng": 5.70444,
+   "aliases": [],
+   "attributes": {
+    "area": "Wallonia",
+    "known_for": "Liège-Bastogne-Liège"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q178064",
+   "importKey": "climb/cauberg",
+   "name": "Cauberg",
+   "lat": 50.86028,
+   "lng": 5.82333,
+   "aliases": [],
+   "attributes": {
+    "area": "Limburg",
+    "known_for": "Amstel Gold Race",
+    "height_m": 137
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/alto-da-torre",
+   "name": "Alto da Torre",
+   "lat": 40.32189,
+   "lng": -7.61292,
+   "aliases": [],
+   "attributes": {
+    "area": "Serra da Estrela",
+    "known_for": "Volta a Portugal",
+    "height_m": 1993,
+    "nearby_wikidata": "Q738004"
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/senhora-da-graca",
+   "name": "Senhora da Graça",
+   "lat": 41.41639,
+   "lng": -7.91583,
+   "aliases": [],
+   "attributes": {
+    "area": "Mondim de Basto",
+    "known_for": "Volta a Portugal",
+    "height_m": 947,
+    "nearby_wikidata": "Q10332012"
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q1453680",
+   "importKey": "climb/hardknott-pass",
+   "name": "Hardknott Pass",
+   "lat": 54.4027,
+   "lng": -3.19712,
+   "aliases": [],
+   "attributes": {
+    "area": "Lake District",
+    "known_for": "Known for its steep gradient",
+    "height_m": 393
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q812915",
+   "importKey": "climb/bealach-na-ba",
+   "name": "Bealach na Bà",
+   "lat": 57.43278,
+   "lng": -5.7525,
+   "aliases": [],
+   "attributes": {
+    "area": "Scottish Highlands",
+    "known_for": "One of the UK's biggest road climbs",
+    "height_m": 626
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/box-hill",
+   "name": "Box Hill",
+   "lat": 51.255,
+   "lng": -0.30861,
+   "aliases": [],
+   "attributes": {
+    "area": "Surrey",
+    "known_for": "2012 Olympic road race",
+    "height_m": 224,
+    "nearby_wikidata": "Q895519"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q934803",
+   "importKey": "climb/transfagarasan",
+   "name": "Transfăgărășan",
+   "lat": 45.59032,
+   "lng": 24.62843,
+   "aliases": [],
+   "attributes": {
+    "area": "Carpathians",
+    "known_for": "Sibiu Cycling Tour",
+    "height_m": 2042
+   },
+   "countries": [
+    "RO"
+   ]
+  },
+  {
+   "qid": "Q30326863",
+   "importKey": "climb/alto-de-letras",
+   "name": "Alto de Letras",
+   "lat": 5.0501,
+   "lng": -75.3304,
+   "aliases": [],
+   "attributes": {
+    "area": "Andes",
+    "known_for": "One of the longest paved road climbs",
+    "height_m": 3677
+   },
+   "countries": [
+    "CO"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/pikes-peak",
+   "name": "Pikes Peak",
+   "lat": 38.84056,
+   "lng": -105.04417,
+   "aliases": [],
+   "attributes": {
+    "area": "Colorado",
+    "known_for": "Mountain-top road climb",
+    "height_m": 4302,
+    "nearby_wikidata": "Q665321"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/mount-blue-sky",
+   "name": "Mount Blue Sky",
+   "lat": 39.5883,
+   "lng": -105.644,
+   "aliases": [],
+   "attributes": {
+    "area": "Colorado",
+    "known_for": "Mountain-top road climb",
+    "height_m": 4350,
+    "nearby_wikidata": "Q1950460"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/mount-washington",
+   "name": "Mount Washington",
+   "lat": 44.27083,
+   "lng": -71.30348,
+   "aliases": [],
+   "attributes": {
+    "area": "New Hampshire",
+    "known_for": "Mt. Washington Auto Road Bicycle Hillclimb",
+    "height_m": 1917,
+    "nearby_wikidata": "Q572801"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/haleakala",
+   "name": "Haleakalā",
+   "lat": 20.718,
+   "lng": -156.25,
+   "aliases": [],
+   "attributes": {
+    "area": "Hawaii",
+    "known_for": "Sea level to summit road climb",
+    "height_m": 3055,
+    "nearby_wikidata": "Q515719"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/mount-lemmon",
+   "name": "Mount Lemmon",
+   "lat": 32.44313,
+   "lng": -110.78843,
+   "aliases": [],
+   "attributes": {
+    "area": "Arizona",
+    "known_for": "Training climb",
+    "nearby_wikidata": "Q59805"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q11124165",
+   "importKey": "climb/wuling-pass",
+   "name": "Wuling Pass",
+   "lat": 24.13722,
+   "lng": 121.27581,
+   "aliases": [],
+   "attributes": {
+    "area": "Central Mountain Range",
+    "known_for": "Taiwan KOM Challenge",
+    "height_m": 3275
+   },
+   "countries": [
+    "TW"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/genting-highlands",
+   "name": "Genting Highlands",
+   "lat": 3.42368,
+   "lng": 101.79335,
+   "aliases": [],
+   "attributes": {
+    "area": "Pahang",
+    "known_for": "Tour de Langkawi",
+    "height_m": 1800,
+    "nearby_wikidata": "Q1144734"
+   },
+   "countries": [
+    "MY"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/mount-hotham",
+   "name": "Mount Hotham",
+   "lat": -36.98333,
+   "lng": 147.13333,
+   "aliases": [],
+   "attributes": {
+    "area": "Victoria",
+    "known_for": "Known for its long alpine road climb",
+    "nearby_wikidata": "Q1852361"
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "climb/old-willunga-hill",
+   "name": "Old Willunga Hill",
+   "lat": -35.303,
+   "lng": 138.587,
+   "aliases": [],
+   "attributes": {
+    "area": "South Australia",
+    "known_for": "Tour Down Under",
+    "nearby_wikidata": "Q21880840"
+   },
+   "countries": [
+    "AU"
+   ]
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 80,
+  "max": 150
+ }
+}

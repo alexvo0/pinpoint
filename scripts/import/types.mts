@@ -29,7 +29,7 @@ export type EntityInput = {
 export type Credit = { attribution: string; licence: string | null; sourceUrl: string | null };
 
 export type Bundle = {
-  /** Key of an existing `catalogues` row. The loader never creates catalogues, entity types or topics. */
+  /** Key of an existing `catalogues` row. The loader never creates catalogues, entity types or themes. */
   catalogueKey: string;
   /** Key of an existing `entity_types` row, used for entities that are new. */
   entityTypeKey: string;

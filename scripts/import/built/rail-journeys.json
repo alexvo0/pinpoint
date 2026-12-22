@@ -1,0 +1,985 @@
+{
+ "catalogueKey": "rail_journeys",
+ "entityTypeKey": "rail_journey",
+ "builtAt": "2026-12-22T14:18:05.448Z",
+ "entities": [
+  {
+   "qid": "Q661561",
+   "importKey": "rail/glacier-express",
+   "name": "Glacier Express",
+   "lat": 46.0242,
+   "lng": 7.7475,
+   "aliases": [],
+   "attributes": {
+    "from": "Zermatt",
+    "to": "St. Moritz",
+    "end": {
+     "lat": 46.49797,
+     "lng": 9.84639
+    },
+    "length_km": 290,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q693398",
+   "importKey": "rail/bernina-express",
+   "name": "Bernina Express",
+   "lat": 46.85308,
+   "lng": 9.52892,
+   "aliases": [],
+   "attributes": {
+    "from": "Chur",
+    "to": "Tirano",
+    "end": {
+     "lat": 46.21639,
+     "lng": 10.16889
+    },
+    "length_km": 145,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "CH",
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q665575",
+   "importKey": "rail/goldenpass-express",
+   "name": "GoldenPass Express",
+   "lat": 46.43588,
+   "lng": 6.91043,
+   "aliases": [],
+   "attributes": {
+    "from": "Montreux",
+    "to": "Interlaken Ost",
+    "end": {
+     "lat": 46.6905,
+     "lng": 7.869
+    },
+    "length_km": 115,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q616970",
+   "importKey": "rail/jungfrau-railway",
+   "name": "Jungfrau Railway",
+   "lat": 46.5852,
+   "lng": 7.9612,
+   "aliases": [],
+   "attributes": {
+    "from": "Kleine Scheidegg",
+    "to": "Jungfraujoch",
+    "end": {
+     "lat": 46.5474,
+     "lng": 7.9854
+    },
+    "length_km": 9,
+    "journey_type": "Tourist",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "qid": "Q233283",
+   "importKey": "rail/west-highland-line-glasgow-to-mallaig",
+   "name": "West Highland Line: Glasgow to Mallaig",
+   "lat": 55.8622,
+   "lng": -4.2512,
+   "aliases": [],
+   "attributes": {
+    "from": "Glasgow Queen Street",
+    "to": "Mallaig",
+    "end": {
+     "lat": 57.0045,
+     "lng": -5.8293
+    },
+    "length_km": 264,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q568716",
+   "importKey": "rail/jacobite-steam-train",
+   "name": "Jacobite steam train",
+   "lat": 56.81694,
+   "lng": -5.10972,
+   "aliases": [],
+   "attributes": {
+    "from": "Fort William",
+    "to": "Mallaig",
+    "end": {
+     "lat": 57.0045,
+     "lng": -5.8293
+    },
+    "length_km": 66,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q803210",
+   "importKey": "rail/settlecarlisle-line",
+   "name": "Settle–Carlisle line",
+   "lat": 54.07213,
+   "lng": -2.28189,
+   "aliases": [],
+   "attributes": {
+    "from": "Settle",
+    "to": "Carlisle",
+    "end": {
+     "lat": 54.891,
+     "lng": -2.934
+    },
+    "length_km": 116,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q428145",
+   "importKey": "rail/caledonian-sleeper-to-fort-william",
+   "name": "Caledonian Sleeper to Fort William",
+   "lat": 51.5282,
+   "lng": -0.1337,
+   "aliases": [],
+   "attributes": {
+    "from": "London Euston",
+    "to": "Fort William",
+    "end": {
+     "lat": 56.81694,
+     "lng": -5.10972
+    },
+    "length_km": 820,
+    "journey_type": "Sleeper",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/venice-simplon-orient-express-paris-to-venice",
+   "name": "Venice Simplon-Orient-Express: Paris to Venice",
+   "lat": 48.85667,
+   "lng": 2.35222,
+   "aliases": [],
+   "attributes": {
+    "from": "Paris",
+    "to": "Venice",
+    "end": {
+     "lat": 45.43972,
+     "lng": 12.33194
+    },
+    "length_km": 1100,
+    "journey_type": "Luxury"
+   },
+   "countries": [
+    "FR",
+    "CH",
+    "IT"
+   ]
+  },
+  {
+   "qid": "Q777060",
+   "importKey": "rail/bergen-line",
+   "name": "Bergen Line",
+   "lat": 59.91095,
+   "lng": 10.75254,
+   "aliases": [],
+   "attributes": {
+    "from": "Oslo",
+    "to": "Bergen",
+    "end": {
+     "lat": 60.3903,
+     "lng": 5.3334
+    },
+    "length_km": 496,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q402957",
+   "importKey": "rail/flam-railway",
+   "name": "Flåm Railway",
+   "lat": 60.73528,
+   "lng": 7.1228,
+   "aliases": [],
+   "attributes": {
+    "from": "Myrdal",
+    "to": "Flåm",
+    "end": {
+     "lat": 60.86,
+     "lng": 7.11194
+    },
+    "length_km": 20,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": "Q402345",
+   "importKey": "rail/rauma-line",
+   "name": "Rauma Line",
+   "lat": 62.07554,
+   "lng": 9.12785,
+   "aliases": [],
+   "attributes": {
+    "from": "Dombås",
+    "to": "Åndalsnes",
+    "end": {
+     "lat": 62.56722,
+     "lng": 7.68694
+    },
+    "length_km": 114,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/inlandsbanan",
+   "name": "Inlandsbanan",
+   "lat": 61.00961,
+   "lng": 14.56354,
+   "aliases": [],
+   "attributes": {
+    "from": "Mora",
+    "to": "Gällivare",
+    "end": {
+     "lat": 67.13333,
+     "lng": 20.65
+    },
+    "length_km": 1300,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "SE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/semmering-railway",
+   "whsRef": "785",
+   "name": "Semmering Railway",
+   "lat": 47.67583,
+   "lng": 15.93833,
+   "aliases": [],
+   "attributes": {
+    "from": "Gloggnitz",
+    "to": "Mürzzuschlag",
+    "end": {
+     "lat": 47.6075,
+     "lng": 15.67306
+    },
+    "length_km": 41,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "qid": "Q792406",
+   "importKey": "rail/belgradebar-railway",
+   "name": "Belgrade–Bar railway",
+   "lat": 44.81778,
+   "lng": 20.45694,
+   "aliases": [],
+   "attributes": {
+    "from": "Belgrade",
+    "to": "Bar",
+    "end": {
+     "lat": 42.1,
+     "lng": 19.1
+    },
+    "length_km": 476,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "RS",
+    "BA",
+    "ME"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/douro-line",
+   "name": "Douro Line",
+   "lat": 41.15,
+   "lng": -8.61083,
+   "aliases": [],
+   "attributes": {
+    "from": "Porto",
+    "to": "Pocinho",
+    "end": {
+     "lat": 41.1311,
+     "lng": -7.12043
+    },
+    "length_km": 170,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "qid": "Q58767",
+   "importKey": "rail/trans-siberian-railway",
+   "name": "Trans-Siberian Railway",
+   "lat": 55.75056,
+   "lng": 37.6175,
+   "aliases": [],
+   "attributes": {
+    "from": "Moscow",
+    "to": "Vladivostok",
+    "end": {
+     "lat": 43.115,
+     "lng": 131.88528
+    },
+    "length_km": 9289,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "RU"
+   ]
+  },
+  {
+   "qid": "Q559037",
+   "importKey": "rail/trans-mongolian-railway",
+   "name": "Trans-Mongolian Railway",
+   "lat": 51.82722,
+   "lng": 107.60639,
+   "aliases": [],
+   "attributes": {
+    "from": "Ulan-Ude",
+    "to": "Beijing",
+    "end": {
+     "lat": 39.90403,
+     "lng": 116.40753
+    },
+    "length_km": 2200,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "RU",
+    "MN",
+    "CN"
+   ]
+  },
+  {
+   "qid": "Q233754",
+   "importKey": "rail/qinghaitibet-railway",
+   "name": "Qinghai–Tibet Railway",
+   "lat": 36.62386,
+   "lng": 101.77866,
+   "aliases": [],
+   "attributes": {
+    "from": "Xining",
+    "to": "Lhasa",
+    "end": {
+     "lat": 29.65389,
+     "lng": 91.1175
+    },
+    "length_km": 1956,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "CN"
+   ]
+  },
+  {
+   "qid": "Q1321427",
+   "importKey": "rail/reunification-express",
+   "name": "Reunification Express",
+   "lat": 21.0245,
+   "lng": 105.84117,
+   "aliases": [],
+   "attributes": {
+    "from": "Hanoi",
+    "to": "Ho Chi Minh City",
+    "end": {
+     "lat": 10.77556,
+     "lng": 106.70194
+    },
+    "length_km": 1726,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "VN"
+   ]
+  },
+  {
+   "qid": "Q6736012",
+   "importKey": "rail/kandy-to-ella",
+   "name": "Kandy to Ella",
+   "lat": 7.29306,
+   "lng": 80.635,
+   "aliases": [],
+   "attributes": {
+    "from": "Kandy",
+    "to": "Ella",
+    "end": {
+     "lat": 6.87376,
+     "lng": 81.04903
+    },
+    "length_km": 160,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "LK"
+   ]
+  },
+  {
+   "qid": "Q463874",
+   "importKey": "rail/darjeeling-himalayan-railway",
+   "name": "Darjeeling Himalayan Railway",
+   "lat": 26.68236,
+   "lng": 88.44272,
+   "aliases": [],
+   "attributes": {
+    "from": "New Jalpaiguri Junction",
+    "to": "Darjeeling",
+    "end": {
+     "lat": 27.0375,
+     "lng": 88.26306
+    },
+    "length_km": 88,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": "Q7171560",
+   "importKey": "rail/kalkashimla-railway",
+   "name": "Kalka–Shimla Railway",
+   "lat": 30.83,
+   "lng": 76.93,
+   "aliases": [],
+   "attributes": {
+    "from": "Kalka",
+    "to": "Shimla",
+    "end": {
+     "lat": 31.10333,
+     "lng": 77.17222
+    },
+    "length_km": 96,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": "Q463735",
+   "importKey": "rail/nilgiri-mountain-railway",
+   "name": "Nilgiri Mountain Railway",
+   "lat": 11.30556,
+   "lng": 76.935,
+   "aliases": [],
+   "attributes": {
+    "from": "Mettupalayam",
+    "to": "Ooty",
+    "end": {
+     "lat": 11.40861,
+     "lng": 76.69389
+    },
+    "length_km": 46,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "IN"
+   ]
+  },
+  {
+   "qid": "Q11718",
+   "importKey": "rail/death-railway-bangkok-to-nam-tok",
+   "name": "Death Railway: Bangkok to Nam Tok",
+   "lat": 13.7563,
+   "lng": 100.5018,
+   "aliases": [],
+   "attributes": {
+    "from": "Bangkok",
+    "to": "Nam Tok",
+    "end": {
+     "lat": 14.239,
+     "lng": 99.067
+    },
+    "length_km": 210,
+    "journey_type": "Everyday or panoramic",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "TH"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/eastern-oriental-express",
+   "name": "Eastern & Oriental Express",
+   "lat": 1.4453,
+   "lng": 103.7694,
+   "aliases": [],
+   "attributes": {
+    "from": "Singapore",
+    "to": "Malaysia (round trip)",
+    "end": {
+     "lat": 1.3,
+     "lng": 103.8
+    },
+    "length_km": 1000,
+    "journey_type": "Luxury",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "SG",
+    "MY"
+   ]
+  },
+  {
+   "qid": "Q11080223",
+   "importKey": "rail/seven-stars-in-kyushu",
+   "name": "Seven Stars in Kyushu",
+   "lat": 33.59014,
+   "lng": 130.40172,
+   "aliases": [],
+   "attributes": {
+    "from": "Fukuoka",
+    "to": "Fukuoka",
+    "end": {
+     "lat": 33.59014,
+     "lng": 130.40172
+    },
+    "length_km": 1000,
+    "journey_type": "Luxury"
+   },
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/the-canadian-toronto-to-vancouver",
+   "name": "The Canadian: Toronto to Vancouver",
+   "lat": 43.64528,
+   "lng": -79.38056,
+   "aliases": [],
+   "attributes": {
+    "from": "Toronto",
+    "to": "Vancouver",
+    "end": {
+     "lat": 49.2737,
+     "lng": -123.098
+    },
+    "length_km": 4466,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/rocky-mountaineer-vancouver-to-banff",
+   "name": "Rocky Mountaineer: Vancouver to Banff",
+   "lat": 49.26083,
+   "lng": -123.11389,
+   "aliases": [],
+   "attributes": {
+    "from": "Vancouver",
+    "to": "Banff",
+    "end": {
+     "lat": 51.1781,
+     "lng": -115.572
+    },
+    "length_km": 960,
+    "journey_type": "Luxury"
+   },
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/white-pass-and-yukon-route",
+   "name": "White Pass and Yukon Route",
+   "lat": 59.46861,
+   "lng": -135.30583,
+   "aliases": [],
+   "attributes": {
+    "from": "Skagway",
+    "to": "Carcross",
+    "end": {
+     "lat": 60.1675,
+     "lng": -134.707
+    },
+    "length_km": 108,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "US",
+    "CA"
+   ]
+  },
+  {
+   "qid": "Q373845",
+   "importKey": "rail/california-zephyr",
+   "name": "California Zephyr",
+   "lat": 41.87864,
+   "lng": -87.64025,
+   "aliases": [],
+   "attributes": {
+    "from": "Chicago",
+    "to": "Emeryville",
+    "end": {
+     "lat": 37.84068,
+     "lng": -122.29248
+    },
+    "length_km": 3924,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q225313",
+   "importKey": "rail/coast-starlight",
+   "name": "Coast Starlight",
+   "lat": 34.0551,
+   "lng": -118.235,
+   "aliases": [],
+   "attributes": {
+    "from": "Los Angeles",
+    "to": "Seattle",
+    "end": {
+     "lat": 47.59833,
+     "lng": -122.32972
+    },
+    "length_km": 2216,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q2962363",
+   "importKey": "rail/durango-and-silverton",
+   "name": "Durango and Silverton",
+   "lat": 37.2753,
+   "lng": -107.88,
+   "aliases": [],
+   "attributes": {
+    "from": "Durango",
+    "to": "Silverton",
+    "end": {
+     "lat": 37.8125,
+     "lng": -107.66306
+    },
+    "length_km": 72,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "qid": "Q1407935",
+   "importKey": "rail/chepe-copper-canyon",
+   "name": "Chepe (Copper Canyon)",
+   "lat": 25.79361,
+   "lng": -108.99694,
+   "aliases": [],
+   "attributes": {
+    "from": "Los Mochis",
+    "to": "Chihuahua City",
+    "end": {
+     "lat": 28.63694,
+     "lng": -106.07694
+    },
+    "length_km": 653,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "MX"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/perurail-titicaca-cusco-to-puno",
+   "name": "PeruRail Titicaca: Cusco to Puno",
+   "lat": -13.51694,
+   "lng": -71.97861,
+   "aliases": [],
+   "attributes": {
+    "from": "Cusco",
+    "to": "Puno",
+    "end": {
+     "lat": -15.84333,
+     "lng": -70.02361
+    },
+    "length_km": 384,
+    "journey_type": "Luxury"
+   },
+   "countries": [
+    "PE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/hiram-bingham-to-machu-picchu",
+   "name": "Hiram Bingham to Machu Picchu",
+   "lat": -13.51694,
+   "lng": -71.97861,
+   "aliases": [],
+   "attributes": {
+    "from": "Cusco",
+    "to": "Aguas Calientes",
+    "end": {
+     "lat": -13.1547,
+     "lng": -72.5254
+    },
+    "length_km": 110,
+    "journey_type": "Luxury",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "PE"
+   ]
+  },
+  {
+   "qid": "Q803162",
+   "importKey": "rail/tren-a-las-nubes",
+   "name": "Tren a las Nubes",
+   "lat": -24.78833,
+   "lng": -65.41056,
+   "aliases": [],
+   "attributes": {
+    "from": "Salta",
+    "to": "San Antonio de los Cobres",
+    "end": {
+     "lat": -24.22556,
+     "lng": -66.31917
+    },
+    "length_km": 217,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "AR"
+   ]
+  },
+  {
+   "qid": "Q936593",
+   "importKey": "rail/the-ghan",
+   "name": "The Ghan",
+   "lat": -34.9275,
+   "lng": 138.6,
+   "aliases": [],
+   "attributes": {
+    "from": "Adelaide",
+    "to": "Darwin",
+    "end": {
+     "lat": -12.43806,
+     "lng": 130.84111
+    },
+    "length_km": 2979,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q1193928",
+   "importKey": "rail/indian-pacific",
+   "name": "Indian Pacific",
+   "lat": -33.86778,
+   "lng": 151.21,
+   "aliases": [],
+   "attributes": {
+    "from": "Sydney",
+    "to": "Perth",
+    "end": {
+     "lat": -31.95583,
+     "lng": 115.85972
+    },
+    "length_km": 4352,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q3048580",
+   "importKey": "rail/kuranda-scenic-railway",
+   "name": "Kuranda Scenic Railway",
+   "lat": -16.92556,
+   "lng": 145.77528,
+   "aliases": [],
+   "attributes": {
+    "from": "Cairns",
+    "to": "Kuranda",
+    "end": {
+     "lat": -16.81667,
+     "lng": 145.63333
+    },
+    "length_km": 34,
+    "journey_type": "Tourist"
+   },
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "qid": "Q918759",
+   "importKey": "rail/tranzalpine",
+   "name": "TranzAlpine",
+   "lat": -43.53111,
+   "lng": 172.63611,
+   "aliases": [],
+   "attributes": {
+    "from": "Christchurch",
+    "to": "Greymouth",
+    "end": {
+     "lat": -42.45,
+     "lng": 171.2075
+    },
+    "length_km": 223,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "qid": "Q885923",
+   "importKey": "rail/blue-train",
+   "name": "Blue Train",
+   "lat": -25.74639,
+   "lng": 28.18806,
+   "aliases": [],
+   "attributes": {
+    "from": "Pretoria",
+    "to": "Cape Town",
+    "end": {
+     "lat": -33.92528,
+     "lng": 18.42389
+    },
+    "length_km": 1600,
+    "journey_type": "Luxury"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "rail/rovos-rail-pretoria-to-cape-town",
+   "name": "Rovos Rail: Pretoria to Cape Town",
+   "lat": -25.74639,
+   "lng": 28.18806,
+   "aliases": [],
+   "attributes": {
+    "from": "Pretoria",
+    "to": "Cape Town",
+    "end": {
+     "lat": -33.92528,
+     "lng": 18.42389
+    },
+    "length_km": 1600,
+    "journey_type": "Luxury"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1432750",
+   "importKey": "rail/tazara-dar-es-salaam-to-kapiri-mposhi",
+   "name": "TAZARA: Dar es Salaam to Kapiri Mposhi",
+   "lat": -6.81611,
+   "lng": 39.28028,
+   "aliases": [],
+   "attributes": {
+    "from": "Dar es Salaam",
+    "to": "Kapiri Mposhi",
+    "end": {
+     "lat": -13.97722,
+     "lng": 28.68472
+    },
+    "length_km": 1860,
+    "journey_type": "Sleeper"
+   },
+   "countries": [
+    "TZ",
+    "ZM"
+   ]
+  },
+  {
+   "qid": "Q802901",
+   "importKey": "rail/mauritania-iron-ore-train",
+   "name": "Mauritania iron ore train",
+   "lat": 20.91475,
+   "lng": -17.05017,
+   "aliases": [],
+   "attributes": {
+    "from": "Nouadhibou",
+    "to": "Zouérat",
+    "end": {
+     "lat": 22.73489,
+     "lng": -12.47344
+    },
+    "length_km": 704,
+    "journey_type": "Everyday or panoramic"
+   },
+   "countries": [
+    "MR"
+   ]
+  }
+ ],
+ "review": [
+  "Jungfrau Railway: position is approximate (placed by hand)",
+  "Caledonian Sleeper to Fort William: position is approximate (placed by hand)",
+  "Death Railway: Bangkok to Nam Tok: position is approximate (placed by hand)",
+  "Eastern & Oriental Express: position is approximate (placed by hand)",
+  "Hiram Bingham to Machu Picchu: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 40,
+  "max": 60
+ }
+}
