@@ -8,6 +8,7 @@ import { category, hueVars } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
+import { AddYear } from "@/components/add-year";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -45,6 +46,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           <span className="text-sm font-medium" style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
         </div>
         <h1 className="mt-4 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{e.name}</h1>
+        {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join(" · ")}</p>}
         {e.summary && <p className="mt-2 text-sm text-mut">{e.summary}</p>}
         <div className="mt-5">
           <Suspense>
@@ -62,8 +64,9 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
             {e.logs.map((l) => (
               <li key={l.id} className="flex min-h-14 items-center justify-between border-b border-line px-4 text-base last:border-b-0">
                 <span>{l.status === "wishlisted" ? (e.statusLabels.wishlisted ?? "Saved") : (e.statusLabels.logged ?? "Logged")}</span>
-                <span className="text-sm text-mut">
-                  {l.rating ? `${l.rating / 2} stars · ` : ""}{YEAR(l.occurred_on) ?? "No date"}
+                <span className="flex items-center gap-2 text-sm text-mut">
+                  {l.rating ? <span>{l.rating / 2} stars</span> : null}
+                  {YEAR(l.occurred_on) ?? (l.status === "logged" ? <AddYear logId={l.id} /> : null)}
                 </span>
               </li>
             ))}

@@ -272,9 +272,23 @@ export async function getEntity(id: string) {
     statusLabels: type?.status_labels ?? { logged: "Been here", wishlisted: "Want to go" },
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
+    facts: factsFor(type?.key ?? null, attrs),
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
     lists, logs, signedIn: !!user,
   };
+}
+
+/** One line of facts we already have, per category. Missing ones are left out. */
+function factsFor(key: string | null, a: Record<string, unknown>): string[] {
+  const n = (v: unknown) => (typeof v === "number" ? v.toLocaleString("en") : null);
+  const t = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  const out: (string | null)[] =
+    key === "climb" ? [a.height_m != null ? `${n(a.height_m)} m` : null, t(a.area), t(a.known_for)]
+    : key === "stadium" ? [Array.isArray(a.clubs) && a.clubs.length ? (a.clubs as string[]).slice(0, 3).join(", ") : null,
+        a.capacity != null ? `${n(a.capacity)} seats` : null]
+    : key === "restaurant" ? [t(a.city), a.michelin_three_stars_since != null ? `Three stars since ${a.michelin_three_stars_since}` : null]
+    : [];
+  return out.filter((x): x is string => !!x);
 }
 
 export type ExploreTab = "popular" | "friends" | "new";
@@ -323,7 +337,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   lists.sort((a, b) =>
     tab === "new"
       ? (created.get(b.id) ?? "").localeCompare(created.get(a.id) ?? "")
-      : b.followers - a.followers || b.total - a.total || a.name.localeCompare(b.name));
+      : b.followers - a.followers || a.total - b.total || a.name.localeCompare(b.name));
   return { themes, theme, lists: lists.slice(0, 200) };
 }
 

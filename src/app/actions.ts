@@ -172,3 +172,15 @@ export async function setPart(listId: string, partId: string | null, from: strin
   );
   revalidatePath("/", "layout");
 }
+
+/** "Add a year" on a log that has no date: sets only the year. */
+export async function setLogYear(logId: string, year: number, from: string) {
+  if (!idOk(logId) || !Number.isInteger(year) || year < 1900 || year > new Date().getFullYear() + 1) return { ok: false };
+  const { supabase, user } = await requireUser(from);
+  const { data, error } = await supabase.from("logs")
+    .update({ occurred_on: `${year}-01-01`, occurred_precision: "year", updated_at: new Date().toISOString() })
+    .eq("id", Number(logId)).eq("user_id", user.id).is("occurred_on", null).select("id");
+  if (error || !data?.length) return { ok: false };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
