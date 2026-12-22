@@ -168,7 +168,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
 
   if (tab === "friends") return { themes, theme, lists: [] as ExploreList[] }; // friendships come later
 
-  let q = supabase.from("lists").select(`${LIST_COLS},created_at`).eq("is_official", true);
+  let q = supabase.from("lists").select(`${LIST_COLS},created_at`).eq("is_official", true).is("derived_from_entity_id", null);
   if (theme) {
     const { data: ids } = await supabase.from("list_browse_themes").select("list_id").eq("theme_id", theme.id);
     q = q.in("id", (ids ?? []).map((r) => r.list_id as number));
@@ -187,7 +187,9 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   ]);
   const followers = new Map(((fc ?? []) as { list_id: number; followers: number }[]).map((r) => [s(r.list_id), Number(r.followers)]));
   const created = new Map(recs.map((r) => [s(r.id), r.created_at]));
-  const lists: ExploreList[] = summarise(recs, prog, new Set()).map((l) => ({ ...l, followers: followers.get(l.id) ?? 0 }));
+  const lists: ExploreList[] = summarise(recs, prog, new Set())
+    .filter((l) => l.total > 0)
+    .map((l) => ({ ...l, followers: followers.get(l.id) ?? 0 }));
   lists.sort((a, b) =>
     tab === "new"
       ? (created.get(b.id) ?? "").localeCompare(created.get(a.id) ?? "")
