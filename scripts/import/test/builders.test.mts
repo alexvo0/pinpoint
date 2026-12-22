@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { capitalsBundle } from "../catalogues/capitals.mts";
-import { CURATED_BUILDERS } from "../catalogues/curated.mts";
+import { CURATED_BUILDERS, parseGenerations } from "../catalogues/curated.mts";
+import { cleanBranches, type Candidate } from "../catalogues/mcdonalds.mts";
 import { nationalParksBundle } from "../catalogues/national-parks.mts";
 import { f1CircuitsBundle, raceTracksBundle } from "../catalogues/race-tracks.mts";
 import { stadiumsBundle } from "../catalogues/stadiums.mts";
@@ -160,4 +161,57 @@ test("all race tracks include the Formula 1 circuits once, unchanged but for ext
   assert.deepEqual(bundle.entities.map((e) => e.name), ["zandvoort", "zeltweg", "TT Circuit Assen"]);
   assert.deepEqual(bundle.entities[0], { ...f1.entities[0], aliases: ["Circuit Zandvoort"] });
   assert.ok(bundle.review.some((note) => note.startsWith("Nowhere Speedway")));
+});
+
+test("generations become choices, and a wrong year order is refused", () => {
+  assert.deepEqual(parseGenerations("1974 Mk1; 2018 W463, new body"), [
+    { from: 1974, name: "Mk1" },
+    { from: 2018, name: "W463, new body" },
+  ]);
+  assert.equal(parseGenerations(""), undefined);
+  assert.throws(() => parseGenerations("1983 Mk2; 1974 Mk1"));
+  assert.throws(() => parseGenerations("Mk1"));
+});
+
+test("cars and LEGO sets have no country, and only kept sets are built", async () => {
+  const cars = await CURATED_BUILDERS.cars();
+  const lego = await CURATED_BUILDERS["lego-sets"]();
+  for (const bundle of [cars, lego]) {
+    assert.deepEqual(validateBundle(bundle), []);
+    assert.ok(bundle.entities.every((e) => e.countries.length === 0));
+  }
+  const cafe = lego.entities.find((e) => e.importKey === "10182-1");
+  assert.deepEqual(cafe?.attributes, { set_number: "10182", year: 2007, pieces: 2058, group: "Modular Buildings" });
+  assert.equal(lego.source, "rebrickable");
+  assert.ok(!lego.entities.some((e) => e.importKey === "10242-2"));
+});
+
+const branch = (id: string, extra: Partial<Candidate> = {}): Candidate => ({
+  id, confidence: 0.9, brand: null, names: { primary: "McDonald's" }, sources: [{ dataset: "meta" }],
+  operating_status: "open", taxonomy: { primary: "fast_food_restaurant" },
+  addresses: [{ freeform: "Damrak 8", locality: "AMSTERDAM", country: "NL" }],
+  bbox: { xmin: 4.9, xmax: 4.9, ymin: 52.37, ymax: 52.37 }, ...extra,
+});
+
+test("McDonald's: keeps restaurants once, drops cafés, closed ones and other places", () => {
+  const elsewhere = { xmin: 5.1, xmax: 5.1, ymin: 52.1, ymax: 52.1 };
+  const kept = cleanBranches([
+    branch("a"),
+    branch("same-place", { confidence: 0.6 }),
+    branch("cafe", { bbox: elsewhere, names: { primary: "McCafé McDonald's" } }),
+    branch("closed", { bbox: elsewhere, operating_status: "permanently_closed" }),
+    branch("house", { bbox: elsewhere, names: { primary: "Ronald McDonald Huis" } }),
+    branch("lawyer", { bbox: elsewhere, names: { primary: "McDonald's Law" }, taxonomy: { primary: "lawyer" } }),
+    branch("russia", { bbox: elsewhere, addresses: [{ freeform: null, locality: "Moscow", country: "RU" }] }),
+  ]);
+  assert.deepEqual(kept.map((b) => [b.id, b.city, b.street]), [["a", "Amsterdam", "Damrak 8"]]);
+});
+
+test("McDonald's: two well-supported branches in one city centre both stay", () => {
+  const nextStreet = { xmin: 4.9, xmax: 4.9, ymin: 52.3725, ymax: 52.3725 };
+  const kept = cleanBranches([
+    branch("a"),
+    branch("b", { bbox: nextStreet, addresses: [{ freeform: "Nieuwendijk 200", locality: null, country: "NL" }] }),
+  ]);
+  assert.deepEqual(kept.map((b) => [b.id, b.city]), [["a", "Amsterdam"], ["b", "Amsterdam"]]);
 });

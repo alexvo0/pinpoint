@@ -1,0 +1,3979 @@
+{
+ "catalogueKey": "lego_sets",
+ "entityTypeKey": "lego_set",
+ "source": "rebrickable",
+ "builtAt": "2026-12-22T16:01:13.596Z",
+ "entities": [
+  {
+   "qid": null,
+   "importKey": "10182-1",
+   "name": "Cafe Corner",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10182",
+    "year": 2007,
+    "pieces": 2058,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10190-1",
+   "name": "Market Street",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10190",
+    "year": 2007,
+    "pieces": 1250,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10185-1",
+   "name": "Green Grocer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10185",
+    "year": 2008,
+    "pieces": 2358,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10197-1",
+   "name": "Fire Brigade",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10197",
+    "year": 2009,
+    "pieces": 2236,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10211-1",
+   "name": "Grand Emporium",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10211",
+    "year": 2010,
+    "pieces": 2186,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10218-1",
+   "name": "Pet Shop",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10218",
+    "year": 2011,
+    "pieces": 2034,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10224-1",
+   "name": "Town Hall",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10224",
+    "year": 2012,
+    "pieces": 2772,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10232-1",
+   "name": "Palace Cinema",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10232",
+    "year": 2013,
+    "pieces": 2194,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10243-1",
+   "name": "Parisian Restaurant",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10243",
+    "year": 2014,
+    "pieces": 2470,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10246-1",
+   "name": "Detective's Office",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10246",
+    "year": 2015,
+    "pieces": 2262,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10251-1",
+   "name": "Brick Bank",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10251",
+    "year": 2016,
+    "pieces": 2384,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10255-1",
+   "name": "Assembly Square",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10255",
+    "year": 2017,
+    "pieces": 4002,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10260-1",
+   "name": "Downtown Diner",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10260",
+    "year": 2018,
+    "pieces": 2480,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10264-1",
+   "name": "Corner Garage",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10264",
+    "year": 2019,
+    "pieces": 2569,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10270-1",
+   "name": "Bookshop",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10270",
+    "year": 2020,
+    "pieces": 2504,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10278-1",
+   "name": "Police Station",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10278",
+    "year": 2021,
+    "pieces": 2923,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10297-1",
+   "name": "Boutique Hotel",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10297",
+    "year": 2022,
+    "pieces": 3068,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10312-1",
+   "name": "Jazz Club",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10312",
+    "year": 2023,
+    "pieces": 2900,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10326-1",
+   "name": "Natural History Museum",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10326",
+    "year": 2023,
+    "pieces": 4015,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10350-1",
+   "name": "Tudor Corner",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10350",
+    "year": 2025,
+    "pieces": 3266,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11371-1",
+   "name": "Shopping Street",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11371",
+    "year": 2026,
+    "pieces": 3457,
+    "group": "Modular Buildings"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "3723-1",
+   "name": "Lego Minifigure",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "3723",
+    "year": 2000,
+    "pieces": 1850,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "3450-1",
+   "name": "Statue of Liberty (2000)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "3450",
+    "year": 2000,
+    "pieces": 2882,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "3724-1",
+   "name": "Lego Dragon",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "3724",
+    "year": 2001,
+    "pieces": 1535,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10177-1",
+   "name": "Boeing 787 Dreamliner",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10177",
+    "year": 2006,
+    "pieces": 1197,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10181-1",
+   "name": "Eiffel Tower 1:300",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10181",
+    "year": 2007,
+    "pieces": 3428,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10189-1",
+   "name": "Taj Mahal (2008)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10189",
+    "year": 2008,
+    "pieces": 5922,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10187-1",
+   "name": "Volkswagen Beetle (2008)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10187",
+    "year": 2008,
+    "pieces": 1626,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10194-1",
+   "name": "Emerald Night",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10194",
+    "year": 2009,
+    "pieces": 1091,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10196-1",
+   "name": "Grand Carousel",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10196",
+    "year": 2009,
+    "pieces": 3261,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10213-1",
+   "name": "Shuttle Adventure",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10213",
+    "year": 2010,
+    "pieces": 1204,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10214-1",
+   "name": "Tower Bridge (2010)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10214",
+    "year": 2010,
+    "pieces": 4295,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10219-1",
+   "name": "Maersk Container Train",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10219",
+    "year": 2011,
+    "pieces": 1233,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10231-1",
+   "name": "Shuttle Expedition",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10231",
+    "year": 2011,
+    "pieces": 1230,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10220-1",
+   "name": "Volkswagen T1 Camper Van",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10220",
+    "year": 2011,
+    "pieces": 1332,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10233-1",
+   "name": "Horizon Express",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10233",
+    "year": 2013,
+    "pieces": 1351,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10234-1",
+   "name": "Sydney Opera House",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10234",
+    "year": 2013,
+    "pieces": 2989,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10244-1",
+   "name": "Fairground Mixer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10244",
+    "year": 2014,
+    "pieces": 1745,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10242-1",
+   "name": "MINI Cooper",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10242",
+    "year": 2014,
+    "pieces": 1077,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10241-1",
+   "name": "Maersk Line Triple-E",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10241",
+    "year": 2014,
+    "pieces": 1518,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10248-1",
+   "name": "Ferrari F40",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10248",
+    "year": 2015,
+    "pieces": 1158,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10247-1",
+   "name": "Ferris Wheel",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10247",
+    "year": 2015,
+    "pieces": 2464,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10253-1",
+   "name": "Big Ben",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10253",
+    "year": 2016,
+    "pieces": 4167,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10252-1",
+   "name": "Volkswagen Beetle (2016)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10252",
+    "year": 2016,
+    "pieces": 1167,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10257-1",
+   "name": "Carousel",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10257",
+    "year": 2017,
+    "pieces": 2670,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10258-1",
+   "name": "London Bus",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10258",
+    "year": 2017,
+    "pieces": 1686,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10256-1",
+   "name": "Taj Mahal (2017)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10256",
+    "year": 2017,
+    "pieces": 5923,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10262-1",
+   "name": "James Bond Aston Martin DB5",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10262",
+    "year": 2018,
+    "pieces": 1297,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10261-1",
+   "name": "Roller Coaster",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10261",
+    "year": 2018,
+    "pieces": 4124,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10265-1",
+   "name": "Ford Mustang",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10265",
+    "year": 2019,
+    "pieces": 1471,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10269-1",
+   "name": "Harley-Davidson Fat Boy",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10269",
+    "year": 2019,
+    "pieces": 1023,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10266-1",
+   "name": "NASA Apollo 11 Lunar Lander",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10266",
+    "year": 2019,
+    "pieces": 1087,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10276-1",
+   "name": "Colosseum",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10276",
+    "year": 2020,
+    "pieces": 9036,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10277-1",
+   "name": "Crocodile Locomotive",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10277",
+    "year": 2020,
+    "pieces": 1279,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10274-1",
+   "name": "ECTO-1",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10274",
+    "year": 2020,
+    "pieces": 2352,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10273-1",
+   "name": "Haunted House",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10273",
+    "year": 2020,
+    "pieces": 3232,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10272-1",
+   "name": "Old Trafford - Manchester United",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10272",
+    "year": 2020,
+    "pieces": 3898,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10284-1",
+   "name": "Camp Nou - FC Barcelona",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10284",
+    "year": 2021,
+    "pieces": 5509,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10292-1",
+   "name": "Friends - The Apartments",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10292",
+    "year": 2021,
+    "pieces": 2048,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10283-1",
+   "name": "NASA Space Shuttle Discovery",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10283",
+    "year": 2021,
+    "pieces": 2355,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10290-1",
+   "name": "Pickup Truck",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10290",
+    "year": 2021,
+    "pieces": 1678,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10295-1",
+   "name": "Porsche 911 Turbo & 911 Targa",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10295",
+    "year": 2021,
+    "pieces": 1458,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10294-1",
+   "name": "Titanic",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10294",
+    "year": 2021,
+    "pieces": 9092,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10279-1",
+   "name": "Volkswagen T2 Camper Van",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10279",
+    "year": 2021,
+    "pieces": 2207,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10306-1",
+   "name": "Atari 2600",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10306",
+    "year": 2022,
+    "pieces": 2532,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10300-1",
+   "name": "Back to the Future Time Machine",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10300",
+    "year": 2022,
+    "pieces": 1872,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10304-1",
+   "name": "Chevrolet Camaro Z/28 1969",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10304",
+    "year": 2022,
+    "pieces": 1456,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10307-1",
+   "name": "Eiffel Tower",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10307",
+    "year": 2022,
+    "pieces": 10001,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10497-1",
+   "name": "Galaxy Explorer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10497",
+    "year": 2022,
+    "pieces": 1254,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76989-1",
+   "name": "Horizon Forbidden West: Tallneck",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76989",
+    "year": 2022,
+    "pieces": 1222,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10305-1",
+   "name": "Lion Knights' Castle",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10305",
+    "year": 2022,
+    "pieces": 4515,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10303-1",
+   "name": "Loop Coaster",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10303",
+    "year": 2022,
+    "pieces": 3756,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10302-1",
+   "name": "Optimus Prime",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10302",
+    "year": 2022,
+    "pieces": 1508,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10299-1",
+   "name": "Real Madrid – Santiago Bernabéu Stadium",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10299",
+    "year": 2022,
+    "pieces": 5876,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10298-1",
+   "name": "Vespa 125",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10298",
+    "year": 2022,
+    "pieces": 1107,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10318-1",
+   "name": "Concorde",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10318",
+    "year": 2023,
+    "pieces": 2083,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10321-1",
+   "name": "Corvette",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10321",
+    "year": 2023,
+    "pieces": 1210,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10320-1",
+   "name": "Eldorado Fortress",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10320",
+    "year": 2023,
+    "pieces": 2509,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10317-1",
+   "name": "Land Rover Classic Defender 90",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10317",
+    "year": 2023,
+    "pieces": 2344,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10316-1",
+   "name": "Lord of the Rings: Rivendell",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10316",
+    "year": 2023,
+    "pieces": 6181,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10323-1",
+   "name": "PAC-MAN Arcade",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10323",
+    "year": 2023,
+    "pieces": 2651,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10315-1",
+   "name": "Tranquil Garden",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10315",
+    "year": 2023,
+    "pieces": 1363,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10327-1",
+   "name": "Dune Atreides Royal Ornithopter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10327",
+    "year": 2024,
+    "pieces": 1370,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10337-1",
+   "name": "Lamborghini Countach 5000 Quattrovalvole",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10337",
+    "year": 2024,
+    "pieces": 1506,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10332-1",
+   "name": "Medieval Town Square",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10332",
+    "year": 2024,
+    "pieces": 3308,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10341-1",
+   "name": "NASA Artemis Space Launch System",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10341",
+    "year": 2024,
+    "pieces": 3601,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10335-1",
+   "name": "The Endurance",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10335",
+    "year": 2024,
+    "pieces": 3011,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10333-1",
+   "name": "The Lord of the Rings: Barad-dûr",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10333",
+    "year": 2024,
+    "pieces": 5478,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10355-1",
+   "name": "Blacktron Renegade",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10355",
+    "year": 2025,
+    "pieces": 1151,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10365-1",
+   "name": "Captain Jack Sparrow's Pirate Ship",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10365",
+    "year": 2025,
+    "pieces": 2862,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10359-1",
+   "name": "Fountain Garden",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10359",
+    "year": 2025,
+    "pieces": 1302,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10362-1",
+   "name": "French Café",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10362",
+    "year": 2025,
+    "pieces": 1101,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10357-1",
+   "name": "Shelby Cobra 427 S/C",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10357",
+    "year": 2025,
+    "pieces": 1248,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10351-1",
+   "name": "Sherlock Holmes: Book Nook",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10351",
+    "year": 2025,
+    "pieces": 1359,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10360-1",
+   "name": "Shuttle Carrier Aircraft",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10360",
+    "year": 2025,
+    "pieces": 2417,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10356-1",
+   "name": "Star Trek: U.S.S. Enterprise NCC-1701-D",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10356",
+    "year": 2025,
+    "pieces": 3600,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10367-1",
+   "name": "The Lord of the Rings: Balrog Book Nook",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10367",
+    "year": 2025,
+    "pieces": 1202,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10354-1",
+   "name": "The Lord of the Rings: The Shire",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10354",
+    "year": 2025,
+    "pieces": 2017,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10352-1",
+   "name": "The Simpsons: Krusty Burger",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10352",
+    "year": 2025,
+    "pieces": 1635,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10358-1",
+   "name": "Transformers: Soundwave",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10358",
+    "year": 2025,
+    "pieces": 1505,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10366-1",
+   "name": "Tropical Aquarium",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10366",
+    "year": 2025,
+    "pieces": 4154,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11374-1",
+   "name": "Arcade Pinball Machine",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11374",
+    "year": 2026,
+    "pieces": 2274,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11372-1",
+   "name": "Autumn Cottage Garden",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11372",
+    "year": 2026,
+    "pieces": 1102,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11379-1",
+   "name": "Bookstore: Book Nook",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11379",
+    "year": 2026,
+    "pieces": 1690,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11378-1",
+   "name": "Douglas DC-3 PAN AM Airliner",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11378",
+    "year": 2026,
+    "pieces": 1903,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11390-1",
+   "name": "Dragon Ball: Shenron & Goku",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11390",
+    "year": 2026,
+    "pieces": 1764,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11376-1",
+   "name": "Ford Model T",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11376",
+    "year": 2026,
+    "pieces": 1060,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11384-1",
+   "name": "Golden Retriever Puppy",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11384",
+    "year": 2026,
+    "pieces": 2102,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11382-1",
+   "name": "Hubble Space Telescope",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11382",
+    "year": 2026,
+    "pieces": 1252,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11381-1",
+   "name": "Jaguar E-type",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11381",
+    "year": 2026,
+    "pieces": 1682,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11383-1",
+   "name": "Mayor Manor",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11383",
+    "year": 2026,
+    "pieces": 1420,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11380-1",
+   "name": "Road Bike",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11380",
+    "year": 2026,
+    "pieces": 1015,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11386-1",
+   "name": "SpongeBob SquarePants: Bikini Bottom",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11386",
+    "year": 2026,
+    "pieces": 1794,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11385-1",
+   "name": "Star Trek: U.S.S. Enterprise NCC-1701 Bridge",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11385",
+    "year": 2026,
+    "pieces": 1701,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11370-1",
+   "name": "Stranger Things: The Creel House",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11370",
+    "year": 2026,
+    "pieces": 2593,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11377-1",
+   "name": "The Lord of the Rings: Minas Tirith",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11377",
+    "year": 2026,
+    "pieces": 8278,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "11388-1",
+   "name": "Venetian Neighborhood",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "11388",
+    "year": 2026,
+    "pieces": 5683,
+    "group": "Icons and Creator Expert"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "7181-1",
+   "name": "TIE Interceptor (2000)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "7181",
+    "year": 2000,
+    "pieces": 703,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "7191-1",
+   "name": "X-wing Fighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "7191",
+    "year": 2000,
+    "pieces": 1304,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10018-1",
+   "name": "Darth Maul",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10018",
+    "year": 2001,
+    "pieces": 1868,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10019-1",
+   "name": "Rebel Blockade Runner",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10019",
+    "year": 2001,
+    "pieces": 1748,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10030-1",
+   "name": "Imperial Star Destroyer (2002)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10030",
+    "year": 2002,
+    "pieces": 3116,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10026-1",
+   "name": "Naboo Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10026",
+    "year": 2002,
+    "pieces": 188,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "7194-1",
+   "name": "Yoda",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "7194",
+    "year": 2002,
+    "pieces": 1076,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10123-1",
+   "name": "Cloud City",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10123",
+    "year": 2003,
+    "pieces": 707,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10129-1",
+   "name": "Rebel Snowspeeder",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10129",
+    "year": 2003,
+    "pieces": 1457,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10131-1",
+   "name": "TIE Fighter Collection",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10131",
+    "year": 2004,
+    "pieces": 685,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10134-1",
+   "name": "Y-wing Attack Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10134",
+    "year": 2004,
+    "pieces": 1490,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10143-1",
+   "name": "Death Star II",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10143",
+    "year": 2005,
+    "pieces": 3461,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10144-1",
+   "name": "Sandcrawler (2005)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10144",
+    "year": 2005,
+    "pieces": 1681,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10174-1",
+   "name": "Imperial AT-ST",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10174",
+    "year": 2006,
+    "pieces": 1069,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10175-1",
+   "name": "Vader's TIE Advanced",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10175",
+    "year": 2006,
+    "pieces": 1212,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10179-1",
+   "name": "Millennium Falcon (2007)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10179",
+    "year": 2007,
+    "pieces": 5198,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10178-1",
+   "name": "Motorized Walking AT-AT",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10178",
+    "year": 2007,
+    "pieces": 1137,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10188-1",
+   "name": "Death Star (2008)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10188",
+    "year": 2008,
+    "pieces": 3807,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10186-1",
+   "name": "General Grievous",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10186",
+    "year": 2008,
+    "pieces": 1085,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10198-1",
+   "name": "Tantive IV",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10198",
+    "year": 2009,
+    "pieces": 1408,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10212-1",
+   "name": "Imperial Shuttle",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10212",
+    "year": 2010,
+    "pieces": 2503,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10215-1",
+   "name": "Obi-Wan's Jedi Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10215",
+    "year": 2010,
+    "pieces": 676,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10221-1",
+   "name": "Super Star Destroyer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10221",
+    "year": 2011,
+    "pieces": 3152,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10227-1",
+   "name": "B-wing Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10227",
+    "year": 2012,
+    "pieces": 1487,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10225-1",
+   "name": "R2-D2",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10225",
+    "year": 2012,
+    "pieces": 2127,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10236-1",
+   "name": "Ewok Village",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10236",
+    "year": 2013,
+    "pieces": 1990,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "10240-1",
+   "name": "Red Five X-Wing Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "10240",
+    "year": 2013,
+    "pieces": 1558,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75059-1",
+   "name": "Sandcrawler (2014)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75059",
+    "year": 2014,
+    "pieces": 3296,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75060-1",
+   "name": "Slave I",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75060",
+    "year": 2015,
+    "pieces": 1996,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75095-1",
+   "name": "TIE Fighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75095",
+    "year": 2015,
+    "pieces": 1685,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75098-1",
+   "name": "Assault on Hoth",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75098",
+    "year": 2016,
+    "pieces": 2144,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75159-1",
+   "name": "Death Star (2016)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75159",
+    "year": 2016,
+    "pieces": 4024,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75192-1",
+   "name": "Millennium Falcon (2017)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75192",
+    "year": 2017,
+    "pieces": 7541,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75144-1",
+   "name": "Snowspeeder",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75144",
+    "year": 2017,
+    "pieces": 1703,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75181-1",
+   "name": "Y-Wing Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75181",
+    "year": 2018,
+    "pieces": 1967,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75252-1",
+   "name": "Imperial Star Destroyer (2019)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75252",
+    "year": 2019,
+    "pieces": 4784,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75275-1",
+   "name": "A-Wing Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75275",
+    "year": 2020,
+    "pieces": 1672,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75313-1",
+   "name": "AT-AT",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75313",
+    "year": 2021,
+    "pieces": 6785,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75309-1",
+   "name": "Republic Gunship",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75309",
+    "year": 2021,
+    "pieces": 3292,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75341-1",
+   "name": "Luke Skywalker's Landspeeder",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75341",
+    "year": 2022,
+    "pieces": 1890,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75331-1",
+   "name": "The Razor Crest",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75331",
+    "year": 2022,
+    "pieces": 6187,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75367-1",
+   "name": "Venator-Class Republic Attack Cruiser",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75367",
+    "year": 2023,
+    "pieces": 5381,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75355-1",
+   "name": "X-Wing Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75355",
+    "year": 2023,
+    "pieces": 1949,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75397-1",
+   "name": "Jabba's Sail Barge",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75397",
+    "year": 2024,
+    "pieces": 3943,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75382-1",
+   "name": "TIE Interceptor (2024)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75382",
+    "year": 2024,
+    "pieces": 1931,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75417-1",
+   "name": "AT-ST Walker",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75417",
+    "year": 2025,
+    "pieces": 1513,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75419-1",
+   "name": "Death Star (2025)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75419",
+    "year": 2025,
+    "pieces": 9031,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75409-1",
+   "name": "Jango Fett's Firespray-Class Starship",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75409",
+    "year": 2025,
+    "pieces": 2970,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75457-1",
+   "name": "Executor Super Star Destroyer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75457",
+    "year": 2026,
+    "pieces": 6130,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75442-1",
+   "name": "The Mandalorian's N-1 Starfighter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75442",
+    "year": 2026,
+    "pieces": 1809,
+    "group": "Star Wars Ultimate Collector Series"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42009-1",
+   "name": "Mobile Crane MK II",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42009",
+    "year": 2013,
+    "pieces": 2607,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42043-1",
+   "name": "Mercedes-Benz Arocs 3245",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42043",
+    "year": 2015,
+    "pieces": 2793,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42055-1",
+   "name": "Bucket Wheel Excavator",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42055",
+    "year": 2016,
+    "pieces": 3929,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42056-1",
+   "name": "Porsche 911 GT3 RS",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42056",
+    "year": 2016,
+    "pieces": 2704,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42083-1",
+   "name": "Bugatti Chiron",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42083",
+    "year": 2018,
+    "pieces": 3599,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42078-1",
+   "name": "Mack Anthem",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42078",
+    "year": 2018,
+    "pieces": 2595,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42082-1",
+   "name": "Rough Terrain Crane",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42082",
+    "year": 2018,
+    "pieces": 4056,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42110-1",
+   "name": "Land Rover Defender",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42110",
+    "year": 2019,
+    "pieces": 2573,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42100-1",
+   "name": "Liebherr R 9800 Excavator",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42100",
+    "year": 2019,
+    "pieces": 4108,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42115-1",
+   "name": "Lamborghini Sián FKP 37",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42115",
+    "year": 2020,
+    "pieces": 3696,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42131-1",
+   "name": "Cat D11 Bulldozer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42131",
+    "year": 2021,
+    "pieces": 3854,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42143-1",
+   "name": "Ferrari Daytona SP3",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42143",
+    "year": 2022,
+    "pieces": 3778,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42146-1",
+   "name": "Liebherr Crawler Crane LR 13000",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42146",
+    "year": 2023,
+    "pieces": 2883,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42172-1",
+   "name": "McLaren P1",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42172",
+    "year": 2024,
+    "pieces": 3893,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42177-1",
+   "name": "Mercedes-Benz G 500 PROFESSIONAL Line",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42177",
+    "year": 2024,
+    "pieces": 2891,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "42232-1",
+   "name": "Koenigsegg Sadair's Spear Megacar",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "42232",
+    "year": 2026,
+    "pieces": 4104,
+    "group": "Technic"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21309-1",
+   "name": "NASA Apollo Saturn V (2017)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21309",
+    "year": 2017,
+    "pieces": 1969,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21310-1",
+   "name": "Old Fishing Store",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21310",
+    "year": 2017,
+    "pieces": 2057,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21311-1",
+   "name": "Voltron",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21311",
+    "year": 2018,
+    "pieces": 2321,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21318-1",
+   "name": "Tree House",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21318",
+    "year": 2019,
+    "pieces": 3037,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21323-1",
+   "name": "Grand Piano",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21323",
+    "year": 2020,
+    "pieces": 3662,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21322-1",
+   "name": "Pirates of Barracuda Bay",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21322",
+    "year": 2020,
+    "pieces": 2545,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21330-1",
+   "name": "Home Alone",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21330",
+    "year": 2021,
+    "pieces": 3955,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21325-1",
+   "name": "Medieval Blacksmith",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21325",
+    "year": 2021,
+    "pieces": 2164,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21327-1",
+   "name": "Typewriter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21327",
+    "year": 2021,
+    "pieces": 2080,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21334-1",
+   "name": "Jazz Quartet",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21334",
+    "year": 2022,
+    "pieces": 1606,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21335-1",
+   "name": "Motorized Lighthouse",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21335",
+    "year": 2022,
+    "pieces": 2065,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21337-1",
+   "name": "Table Football",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21337",
+    "year": 2022,
+    "pieces": 2339,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21332-1",
+   "name": "The Globe",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21332",
+    "year": 2022,
+    "pieces": 2585,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21333-1",
+   "name": "The Starry Night",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21333",
+    "year": 2022,
+    "pieces": 2316,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21338-1",
+   "name": "A-Frame Cabin",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21338",
+    "year": 2023,
+    "pieces": 2083,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21341-1",
+   "name": "Hocus Pocus",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21341",
+    "year": 2023,
+    "pieces": 2316,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21344-1",
+   "name": "The Orient Express Train",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21344",
+    "year": 2023,
+    "pieces": 2544,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21343-1",
+   "name": "Viking Village",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21343",
+    "year": 2023,
+    "pieces": 2104,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21351-1",
+   "name": "Disney Tim Burton's The Nightmare Before Christmas",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21351",
+    "year": 2024,
+    "pieces": 2193,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21348-1",
+   "name": "Dungeons & Dragons: Red Dragon's Tale",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21348",
+    "year": 2024,
+    "pieces": 3747,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21353-1",
+   "name": "The Botanical Garden",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21353",
+    "year": 2024,
+    "pieces": 3792,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21349-1",
+   "name": "Tuxedo Cat",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21349",
+    "year": 2024,
+    "pieces": 1710,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21359-1",
+   "name": "Italian Riviera",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21359",
+    "year": 2025,
+    "pieces": 3252,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21356-1",
+   "name": "River Steamboat",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21356",
+    "year": 2025,
+    "pieces": 4090,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21363-1",
+   "name": "The Goonies",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21363",
+    "year": 2025,
+    "pieces": 2914,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21354-1",
+   "name": "Twilight The Cullen House",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21354",
+    "year": 2025,
+    "pieces": 2001,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21360-1",
+   "name": "Willy Wonka & the Chocolate Factory",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21360",
+    "year": 2025,
+    "pieces": 2025,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21373-1",
+   "name": "Downton Abbey",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21373",
+    "year": 2026,
+    "pieces": 4712,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21375-1",
+   "name": "Godzilla",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21375",
+    "year": 2026,
+    "pieces": 5363,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21376-1",
+   "name": "Orange Cat",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21376",
+    "year": 2026,
+    "pieces": 1755,
+    "group": "Ideas"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21010-1",
+   "name": "Robie House",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21010",
+    "year": 2011,
+    "pieces": 2276,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21050-1",
+   "name": "Architecture Studio",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21050",
+    "year": 2013,
+    "pieces": 1211,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21017-1",
+   "name": "Imperial Hotel",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21017",
+    "year": 2013,
+    "pieces": 1188,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21030-1",
+   "name": "United States Capitol Building",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21030",
+    "year": 2016,
+    "pieces": 1032,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21042-1",
+   "name": "Statue of Liberty (2018)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21042",
+    "year": 2018,
+    "pieces": 1685,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21046-1",
+   "name": "Empire State Building",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21046",
+    "year": 2019,
+    "pieces": 1767,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21045-1",
+   "name": "Trafalgar Square",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21045",
+    "year": 2019,
+    "pieces": 1197,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21054-1",
+   "name": "The White House",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21054",
+    "year": 2020,
+    "pieces": 1483,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21056-1",
+   "name": "Taj Mahal (2021)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21056",
+    "year": 2021,
+    "pieces": 2024,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21058-1",
+   "name": "Great Pyramid of Giza",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21058",
+    "year": 2022,
+    "pieces": 1476,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21060-1",
+   "name": "Himeji Castle",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21060",
+    "year": 2023,
+    "pieces": 2125,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21061-1",
+   "name": "Notre-Dame de Paris",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21061",
+    "year": 2024,
+    "pieces": 4382,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21063-1",
+   "name": "Neuschwanstein Castle",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21063",
+    "year": 2025,
+    "pieces": 3455,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21062-1",
+   "name": "Trevi Fountain",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21062",
+    "year": 2025,
+    "pieces": 1880,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21066-1",
+   "name": "New York City – The Big Apple",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21066",
+    "year": 2026,
+    "pieces": 1465,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21065-1",
+   "name": "Sagrada Família",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21065",
+    "year": 2026,
+    "pieces": 12060,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "21067-1",
+   "name": "Tower Bridge (2026)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "21067",
+    "year": 2026,
+    "pieces": 3745,
+    "group": "Architecture"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "71040-1",
+   "name": "Disney Castle (2016)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "71040",
+    "year": 2016,
+    "pieces": 4081,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75827-1",
+   "name": "Firehouse Headquarters",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75827",
+    "year": 2016,
+    "pieces": 4642,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "70620-1",
+   "name": "NINJAGO City",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "70620",
+    "year": 2017,
+    "pieces": 4873,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "70922-1",
+   "name": "The Joker Manor",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "70922",
+    "year": 2017,
+    "pieces": 3445,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "71043-1",
+   "name": "Hogwarts Castle",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "71043",
+    "year": 2018,
+    "pieces": 6020,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "70657-1",
+   "name": "NINJAGO City Docks",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "70657",
+    "year": 2018,
+    "pieces": 3555,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76139-1",
+   "name": "1989 Batmobile",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76139",
+    "year": 2019,
+    "pieces": 3310,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75936-1",
+   "name": "Jurassic Park: T. rex Rampage",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75936",
+    "year": 2019,
+    "pieces": 3120,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "70840-1",
+   "name": "Welcome to Apocalypseburg!",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "70840",
+    "year": 2019,
+    "pieces": 3178,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75978-1",
+   "name": "Diagon Alley",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75978",
+    "year": 2020,
+    "pieces": 5548,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75290-1",
+   "name": "Mos Eisley Cantina",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75290",
+    "year": 2020,
+    "pieces": 3187,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76178-1",
+   "name": "Daily Bugle",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76178",
+    "year": 2021,
+    "pieces": 3803,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76391-1",
+   "name": "Hogwarts Icons Collectors' Edition",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76391",
+    "year": 2021,
+    "pieces": 3010,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "71741-1",
+   "name": "NINJAGO City Gardens",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "71741",
+    "year": 2021,
+    "pieces": 5710,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76405-1",
+   "name": "Hogwarts Express - Collectors' Edition",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76405",
+    "year": 2022,
+    "pieces": 5139,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76210-1",
+   "name": "Hulkbuster",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76210",
+    "year": 2022,
+    "pieces": 4049,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76269-1",
+   "name": "Avengers Tower",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76269",
+    "year": 2023,
+    "pieces": 5202,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76252-1",
+   "name": "Batcave Shadowbox",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76252",
+    "year": 2023,
+    "pieces": 3989,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76262-1",
+   "name": "Captain America's Shield",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76262",
+    "year": 2023,
+    "pieces": 3128,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "43222-1",
+   "name": "Disney Castle (2023)",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "43222",
+    "year": 2023,
+    "pieces": 4837,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76417-1",
+   "name": "Gringotts Wizarding Bank – Collectors' Edition",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76417",
+    "year": 2023,
+    "pieces": 4809,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "71799-1",
+   "name": "NINJAGO City Markets",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "71799",
+    "year": 2023,
+    "pieces": 6163,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76271-1",
+   "name": "Batman: The Animated Series Gotham City",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76271",
+    "year": 2024,
+    "pieces": 4210,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76294-1",
+   "name": "The X-Mansion",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76294",
+    "year": 2024,
+    "pieces": 3093,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "71814-1",
+   "name": "Tournament Temple City",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "71814",
+    "year": 2024,
+    "pieces": 3490,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76968-1",
+   "name": "Dinosaur Fossils: Tyrannosaurus Rex",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76968",
+    "year": 2025,
+    "pieces": 3145,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76457-1",
+   "name": "Hogsmeade Village – Collectors' Edition",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76457",
+    "year": 2025,
+    "pieces": 3228,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "71837-1",
+   "name": "NINJAGO City Workshops",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "71837",
+    "year": 2025,
+    "pieces": 3247,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "75640-1",
+   "name": "The Baratie Floating Restaurant",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "75640",
+    "year": 2025,
+    "pieces": 3398,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "43302-1",
+   "name": "Main Street, U.S.A.",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "43302",
+    "year": 2026,
+    "pieces": 3899,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76354-1",
+   "name": "S.H.I.E.L.D. Helicarrier",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76354",
+    "year": 2026,
+    "pieces": 3057,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "76476-1",
+   "name": "The Ministry of Magic – Collectors' Edition",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "76476",
+    "year": 2026,
+    "pieces": 3492,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "71861-1",
+   "name": "The Old Town 15th Anniversary",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "71861",
+    "year": 2026,
+    "pieces": 4852,
+    "group": "Other giants"
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "72153-1",
+   "name": "Venusaur, Charizard and Blastoise",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "set_number": "72153",
+    "year": 2026,
+    "pieces": 6838,
+    "group": "Other giants"
+   },
+   "countries": []
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Set data from Rebrickable. LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this app",
+  "licence": "Free for any use, including commercial",
+  "sourceUrl": "https://rebrickable.com/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 200,
+  "max": 400
+ }
+}

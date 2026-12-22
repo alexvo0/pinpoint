@@ -1,10 +1,10 @@
 import type { Client } from "pg";
-import { CURATED, F1DB, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
+import { CURATED, F1DB, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
 
 /** Sources whose entities may be reused when they carry the same Wikidata id. */
 const MATCHED_SOURCES = ["iso3166", "unesco"];
 /** Sources that these imports own, so they may change the geography of such entities. */
-const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB];
+const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE];
 
 export type LoadOptions = {
   /** Without this the whole load runs and is then rolled back. */
@@ -254,7 +254,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [bundle.catalogueKey, credit.attribution, credit.licence, credit.sourceUrl],
   );
 
-  const possibleDuplicates = await names(`
+  const possibleDuplicates = bundle.similarNames ? [] : await names(`
     select distinct i.name || ' [' || i.key || '] and ' || e.canonical_name || ' [' || e.source || ' ' || coalesce(e.natural_key, '?') || ']' as label
     from incoming i
     join public.entities n on n.id = i.entity_id

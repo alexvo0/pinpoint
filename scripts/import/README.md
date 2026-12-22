@@ -10,10 +10,17 @@ Builds lists from open data and loads them into Supabase.
 | `race-tracks` | Tracks where cars or motorcycles race, in any series, including closed ones and every Formula 1 circuit | Wikidata, CC0, and [F1DB](https://github.com/f1db/f1db), CC BY 4.0 |
 | `f1-circuits` | Those that have held a Formula 1 championship race | F1DB, CC BY 4.0 |
 | `climbs`, `festivals`, `wonders`, `restaurants`, `modern-season`, `endurance-races`, `michelin-three-star`, `rail-journeys`, `london-museums`, `musicals` | Hand-picked lists | [Review sheet](https://claude.ai/artifact/V6XfrfKAuDsjaushdCvCBG), copied into `curated/` |
+| `cars` | Well-known car models, some with their generations | Wikidata, CC0, chosen in the [big lists sheet](https://claude.ai/artifact/KR1jSbyNC4CMuZYAKf5nRp), copied into `curated/` |
+| `lego-sets` | Well-known LEGO sets | [Rebrickable](https://rebrickable.com/downloads/), free for any use, chosen in the same sheet |
+| `mcdonalds` | McDonald's restaurants worldwide. Not part of `load all` yet, see `cli.mts` | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
 
 To update a hand-picked list, edit the sheet, download that tab as CSV and replace the file in `curated/`. Only rows marked "Keep" are loaded.
 
 F1DB may be used commercially if it is credited. The load stores the credit in `catalogues`, and the app has to show it with both race track lists. Do not switch to Jolpica or Ergast: they only allow non-commercial use.
+
+LEGO box photos belong to the LEGO Group, so they are not used, and the credit says the LEGO Group is not involved.
+
+McDonald's comes from Overture and not from OpenStreetMap, whose licence would require sharing our own branch data under the same terms. Do not mix the two. To update it, run `python scripts/import/overture/mcdonalds.py <release>` and then the build. The build compares the result with McDonald's own count per country in `review`: update `OWN_COUNTS` once a year. China has under a quarter of its branches, and many Asian and Arabic addresses are only in the local script.
 
 ## Running an import
 

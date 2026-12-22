@@ -1,0 +1,252 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { OVERTURE, type Bundle, type EntityInput } from "../types.mts";
+
+/** A row as `overture/mcdonalds.py` writes it. */
+export type Candidate = {
+  id: string;
+  confidence: number | null;
+  brand: { wikidata: string | null; names: { primary: string | null } | null } | null;
+  addresses: Address[] | null;
+  names: { primary: string };
+  sources: { dataset: string }[];
+  operating_status: string | null;
+  taxonomy: { primary: string | null } | null;
+  bbox: { xmin: number; xmax: number; ymin: number; ymax: number };
+};
+type Address = { freeform: string | null; locality: string | null; country: string | null };
+
+type Branch = {
+  id: string;
+  country: string;
+  city: string | null;
+  street: string | null;
+  lat: number;
+  lng: number;
+  confidence: number;
+  sources: Set<string>;
+  open: boolean;
+};
+
+/**
+ * Restaurants per market at the end of 2025, as McDonald's itself reports them (corporate.mcdonalds.com).
+ * Used to spot leftovers, and to print the difference per country.
+ */
+export const OWN_COUNTS: Record<string, number> = {
+  US: 13706, AU: 1092, AT: 212, BE: 128, CA: 1520, CZ: 140, FR: 1630, DE: 1382, IE: 95, IT: 805, LU: 11, NL: 266,
+  NZ: 176, PL: 618, PT: 220, SK: 54, ES: 665, CH: 189, GB: 1507, UA: 135, BN: 7, IN: 757, ID: 314, MY: 372,
+  PH: 851, SG: 153, KR: 401, TW: 430, TH: 242, VN: 45, MO: 41, HK: 266, CN: 7740, JP: 3025, AZ: 34, BG: 47,
+  HR: 49, DK: 121, EE: 11, FI: 90, GE: 27, GR: 34, HU: 123, IL: 235, LV: 14, LT: 19, MT: 10, MD: 11,
+  MA: 80, NO: 95, RO: 114, RS: 39, SI: 29, SE: 205, AR: 231, AW: 3, BS: 3, BR: 1230, CL: 125, CO: 73,
+  CR: 79, CW: 5, DO: 25, EC: 36, SV: 28, GF: 3, GP: 9, GT: 124, HN: 16, MQ: 10, MX: 380, NI: 10,
+  PA: 84, PY: 30, PE: 30, PR: 94, SX: 3, SR: 2, TT: 4, UY: 35, VE: 79, VI: 5, BH: 32, CY: 23,
+  EG: 194, JO: 45, KW: 89, LB: 23, MU: 18, OM: 35, PK: 70, QA: 78, RE: 18, SA: 458, ZA: 407, TR: 306,
+  AE: 222,
+};
+/** Places that McDonald's counts under another market. */
+const INSIDE_ANOTHER_MARKET = ["AD", "AS", "FJ", "GG", "GI", "GU", "IM", "JE", "LI", "MC", "MF", "MP", "NC", "PF", "SM", "WS"];
+
+const OWN_NAMES = /mc ?donald.?s|macdonald.?s|макдоналд|マクドナルド|麦当劳|麥當勞|맥도날드|ماكدونالدز|מקדונלד|แมคโดนัลด์/iu;
+const OWN_BRANDS = /^(McDonald's|Restaurants McDonald’s|מקדונלד'ס|マクドナルド)$/u;
+/** Cafés and dessert counters inside or beside a restaurant, offices and the charity. */
+const NOT_A_RESTAURANT =
+  /ronald|office|mc ?caf|corporate|headquarter|university|parking|playplace|dessert|centro de postres|quiosque|kiosk|quiosco|mcexpress|oficina|warehouse|distribution/i;
+/** In Brazil the store codes CK and CKR mark dessert counters, and "fechada" means closed. */
+const NOT_A_RESTAURANT_BR = /fechad|\bC[ -]?KR?\b/i;
+const FOOD = new Set(["fast_food_restaurant", "burger_restaurant", "restaurant"]);
+/** AllThePlaces reads the chain's own store finder, and Uberall publishes a chain's own listings. */
+const FROM_THE_CHAIN = ["AllThePlaces", "Uberall"];
+
+export async function buildMcDonalds(): Promise<Bundle> {
+  const file = path.join(import.meta.dirname, "../overture/candidates.json");
+  const { release, rows } = JSON.parse(await readFile(file, "utf8")) as { release: string; rows: Candidate[] };
+  const branches = cleanBranches(rows);
+  return {
+    catalogueKey: "mcdonalds",
+    entityTypeKey: "mcdonalds",
+    source: OVERTURE,
+    builtAt: new Date().toISOString(),
+    entities: branches.map(toEntity),
+    review: [`Overture Maps release ${release}`, ...compareCounts(branches)],
+    credit: {
+      attribution:
+        "Overture Maps Foundation, with data from Meta, Microsoft, Foursquare, AllThePlaces, Uberall and BrightQuery. Not affiliated with McDonald's",
+      licence: "CDLA-Permissive-2.0, Apache-2.0 and CC0 1.0",
+      sourceUrl: "https://docs.overturemaps.org/attribution/",
+    },
+    // Hong Kong, Taiwan and Puerto Rico are not in the country list.
+    keepWithoutCountry: true,
+    similarNames: true,
+    expected: { min: 35_000, max: 46_000 },
+  };
+}
+
+/** Drops what is not a restaurant, joins double entries and removes leftovers of closed branches. */
+export function cleanBranches(rows: Candidate[]): Branch[] {
+  const found = rows
+    .filter(isRestaurant)
+    .map(toBranch)
+    .filter((b) => b.country in OWN_COUNTS || INSIDE_ANOTHER_MARKET.includes(b.country))
+    .filter((b) => fromTheChain(b) || b.confidence >= 0.5)
+    .sort(byEvidence);
+
+  const grid = new Map<string, Branch[]>();
+  const kept: Branch[] = [];
+  for (const branch of found) {
+    if (nearby(grid, branch).some((other) => isSame(branch, other))) continue;
+    const cell = cellOf(branch).join();
+    grid.set(cell, [...(grid.get(cell) ?? []), branch]);
+    kept.push(branch);
+  }
+
+  // Closed branches live on in single third-party sources. Where a country has more branches than
+  // McDonald's itself counts, the weakest of those go first.
+  const perCountry = Map.groupBy(kept, (b) => b.country);
+  const leftovers = new Set<Branch>();
+  for (const [country, branches] of perCountry) {
+    const extra = branches.length - (OWN_COUNTS[country] ?? Infinity);
+    if (extra <= 0) continue;
+    const weakest = branches.filter(isWeak).sort((a, b) => a.confidence - b.confidence);
+    for (const branch of weakest.slice(0, extra)) leftovers.add(branch);
+  }
+  const result = kept.filter((b) => !leftovers.has(b));
+  fillCities(result);
+  // A fixed order keeps the difference between two builds readable.
+  return result.sort((a, b) => (a.country + a.id < b.country + b.id ? -1 : 1));
+}
+
+function isRestaurant(row: Candidate): boolean {
+  const name = row.names.primary;
+  const brand = row.brand?.names?.primary;
+  // Many branches carry the brand name without its Wikidata id, and some have no brand at all.
+  const isOwnBrand = row.brand?.wikidata === "Q38076" || OWN_BRANDS.test(brand ?? "");
+  if (!isOwnBrand && (brand || !OWN_NAMES.test(name) || name.length > 40)) return false;
+  if (NOT_A_RESTAURANT.test(name)) return false;
+  if (row.addresses?.[0]?.country === "BR" && NOT_A_RESTAURANT_BR.test(name)) return false;
+  const category = row.taxonomy?.primary;
+  return (!category || FOOD.has(category)) && row.operating_status !== "permanently_closed";
+}
+
+function toBranch(row: Candidate): Branch {
+  const address = row.addresses?.[0];
+  return {
+    id: row.id,
+    country: address?.country ?? "",
+    city: readableCase(address?.locality) ?? cityInAddress(address),
+    street: streetOf(address) ?? storeName(row.names.primary),
+    lat: round((row.bbox.ymin + row.bbox.ymax) / 2),
+    lng: round((row.bbox.xmin + row.bbox.xmax) / 2),
+    confidence: row.confidence ?? 0,
+    sources: new Set(row.sources.map((s) => s.dataset).filter((name) => !name.startsWith("Overture"))),
+    open: row.operating_status === "open",
+  };
+}
+
+/** Five decimals is about a metre. */
+const round = (degrees: number) => Math.round(degrees * 1e5) / 1e5;
+
+const fromTheChain = (b: Branch) => FROM_THE_CHAIN.some((source) => b.sources.has(source));
+const isWeak = (b: Branch) =>
+  !b.open && b.sources.size === 1 && (b.sources.has("Foursquare") || b.sources.has("Microsoft"));
+
+/** Best evidence first, so that the best of several double entries is the one that stays. */
+function byEvidence(a: Branch, b: Branch): number {
+  const rank = (x: Branch) => [fromTheChain(x), x.open, x.sources.size > 1, x.sources.has("meta"), x.confidence].map(Number);
+  const [left, right] = [rank(a), rank(b)];
+  const first = left.findIndex((value, i) => value !== right[i]);
+  return first < 0 ? (a.id < b.id ? -1 : 1) : right[first] - left[first];
+}
+
+function isSame(branch: Branch, better: Branch): boolean {
+  const distance = metres(branch, better);
+  if (distance < 100) return true;
+  const number = houseNumber(branch);
+  if (distance < 1000 && number && number === houseNumber(better)) return true;
+  // Two branches can be this close in a city centre, so only believe it from a well-supported entry.
+  return distance < 400 && !(branch.open && branch.sources.has("meta"));
+}
+
+const houseNumber = (b: Branch) => b.street?.match(/\d+/)?.[0];
+
+function metres(a: Branch, b: Branch): number {
+  const perDegree = 111_000;
+  return Math.hypot((a.lat - b.lat) * perDegree, (a.lng - b.lng) * perDegree * Math.cos((a.lat * Math.PI) / 180));
+}
+
+const cellOf = (b: Branch) => [Math.floor(b.lat * 100), Math.floor(b.lng * 100)];
+
+/** Entries in the surrounding cells of about a kilometre. */
+function nearby(grid: Map<string, Branch[]>, branch: Branch): Branch[] {
+  const [row, column] = cellOf(branch);
+  return [-1, 0, 1].flatMap((r) => [-2, -1, 0, 1, 2].flatMap((c) => grid.get(`${row + r},${column + c}`) ?? []));
+}
+
+/** "DEN HAAG" becomes "Den Haag". Anything not all in capitals is left alone. */
+function readableCase(text: string | null | undefined): string | null {
+  const trimmed = text?.trim().replace(/\s+/g, " ");
+  if (!trimmed) return null;
+  if (trimmed !== trimmed.toUpperCase() || trimmed === trimmed.toLowerCase()) return trimmed;
+  return trimmed.toLowerCase().replace(/(^|[\s\-/(])\p{L}/gu, (start) => start.toUpperCase());
+}
+
+const JAPANESE_CITY = /^(?:東京都|北海道|(?:京都|大阪)府|.{2,3}県)?(.+?(?:市|区|町|村))/u;
+
+/** The address line, without the prefecture and city that Japanese ones start with. */
+function streetOf(address: Address | undefined): string | null {
+  const line = readableCase(address?.freeform);
+  return (address?.country === "JP" && line?.replace(JAPANESE_CITY, "")) || line;
+}
+
+/** Some store finders give no address but a name such as "JOS - JOINVILLE GARTEN SHOPPING". */
+function storeName(name: string): string | null {
+  if (OWN_NAMES.test(name)) return null;
+  return readableCase(name.replace(/^[A-Z]{3} - |(?: - [A-Z]{3})$/g, ""));
+}
+
+/** Japanese, Chinese and Austrian address lines often hold the city. */
+function cityInAddress(address: Address | undefined): string | null {
+  const line = address?.freeform ?? "";
+  if (address?.country === "JP") {
+    return line.match(JAPANESE_CITY)?.[1] ?? null;
+  }
+  if (address?.country === "AT") return line.match(/,\s*(?:A-)?\d{4}\s+(.+)$/)?.[1] ?? null;
+  if (address?.country === "TW" || address?.country === "CN") return line.match(/([^\d\s省]{2,3}[市縣县])/u)?.[1] ?? null;
+  return null;
+}
+
+/** A branch without a city takes that of the closest branch within three kilometres. */
+function fillCities(branches: Branch[]): void {
+  const grid = Map.groupBy(branches.filter((b) => b.city), (b) => cellOf(b).join());
+  for (const branch of branches) {
+    if (branch.city) continue;
+    const closest = nearby(grid, branch).sort((a, b) => metres(branch, a) - metres(branch, b))[0];
+    if (closest && metres(branch, closest) < 3000) branch.city = closest.city;
+  }
+}
+
+function toEntity(branch: Branch): EntityInput {
+  // All branches have the same name, so the place is what tells them apart.
+  const street = branch.street && branch.street.length > 60 ? branch.street.split(",")[0].slice(0, 60).trim() : branch.street;
+  const place = [branch.city, street].filter(Boolean).join(", ");
+  return {
+    qid: null,
+    importKey: branch.id,
+    name: place ? `McDonald's ${place}` : "McDonald's",
+    lat: branch.lat,
+    lng: branch.lng,
+    aliases: [],
+    attributes: {
+      ...(branch.city ? { city: branch.city } : {}),
+      ...(branch.street ? { address: branch.street } : {}),
+    },
+    countries: [branch.country],
+  };
+}
+
+function compareCounts(branches: Branch[]): string[] {
+  const perCountry = Map.groupBy(branches, (b) => b.country);
+  return Object.entries(OWN_COUNTS)
+    .map(([country, own]) => ({ country, own, found: perCountry.get(country)?.length ?? 0 }))
+    .sort((a, b) => Math.abs(b.found - b.own) - Math.abs(a.found - a.own))
+    .map(({ country, own, found }) => `${country}: ${found} found, McDonald's itself counts ${own}`);
+}
