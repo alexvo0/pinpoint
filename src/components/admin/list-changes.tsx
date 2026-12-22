@@ -39,7 +39,7 @@ export function ListChanges({ id, again }: { id: string; again: boolean }) {
   if (c === "wait") return <p className="text-sm text-mut" role="status">Loading what changed</p>;
   if (!c) return <p role="alert" className="text-sm font-medium text-[var(--motor-deep)]">What changed did not load. Reload to try again.</p>;
   const names = (n: string[]) => n.map((x, i) => ({ key: `${i} ${x}`, node: x }));
-  const nothing = again && !c.added.length && !c.removed.length && !c.fields.length && !c.reordered;
+  const nothing = again && !c.added.length && !c.removed.length && !c.fields.length && !c.reordered && !c.notes.length;
   return (
     <div className="grid gap-4 empty:hidden">
       {again && c.fields.map((f) => (
@@ -51,6 +51,7 @@ export function ListChanges({ id, again }: { id: string; again: boolean }) {
       {again && <Names title={`Added (${c.added.length})`} items={names(c.added)} />}
       {again && <Names title={`Taken off (${c.removed.length})`} items={names(c.removed)} />}
       {again && c.reordered && <p className="font-medium">The order changed</p>}
+      <Names title={`Lines by the maker (${c.notes.length})`} items={c.notes.map((n) => ({ key: n.name, node: `${n.name}: ${n.note ?? "line removed"}` }))} />
       {nothing && <p className="text-mut">Everything is back to how you approved it.</p>}
       <Names title={`New on ${APP_NAME}, approved together with the list (${c.new.length})`}
         items={c.new.map((n) => ({ key: n.id, node: <Link className="underline" href={`/admin/things/${n.id}`}>{n.name}</Link> }))} />

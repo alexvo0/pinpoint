@@ -2,15 +2,17 @@ import {
   AirplaneTilt, Bank, Barbell, Bed, Bicycle, Boat, BookOpen, Buildings, Car, Coffee, Cube, FilmSlate, FlagCheckered, Flower, ForkKnife,
   GameController, Globe, Guitar, Hamburger, MapPin, MaskHappy, Medal, MicrophoneStage, Mountains, MusicNotes, PaintBrush, PawPrint,
   PersonSimpleHike, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
+  BeerStein, Martini, IceCream, Pizza, Tent, Lighthouse, Bridge, CastleTurret, Church, Footprints, Camera, DiceFive, Dog, Fish, Star, Heart,
 } from "@phosphor-icons/react/dist/ssr";
 import { ListMark } from "@/components/list-mark";
 import type { Mark } from "@/lib/list-mark";
-import { category, hueVars, type IconName } from "@/lib/categories";
+import { hueVars, listLook, type IconName, type ListLook } from "@/lib/categories";
 
 const ICONS: Record<IconName, typeof Globe> = {
   AirplaneTilt, Bank, Barbell, Bed, Bicycle, Boat, BookOpen, Buildings, Car, Coffee, Cube, FilmSlate, FlagCheckered, Flower, ForkKnife,
   GameController, Globe, Guitar, Hamburger, MapPin, MaskHappy, Medal, MicrophoneStage, Mountains, MusicNotes, PaintBrush, PawPrint,
   PersonSimpleHike, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
+  BeerStein, Martini, IceCream, Pizza, Tent, Lighthouse, Bridge, CastleTurret, Church, Footprints, Camera, DiceFive, Dog, Fish, Star, Heart,
 };
 
 /** One bare icon by its name, in the colour around it. */
@@ -19,9 +21,9 @@ export function CategoryIcon({ name, size = 22, weight = "duotone" }: { name: Ic
   return <I size={size} weight={weight} aria-hidden />;
 }
 
-/** Category icon in its soft tile: deep colour on the tint, two tones. A list can carry its mark on the corner. */
-export function CategoryTile({ categoryKey, size = 40, mark = null }: { categoryKey: string | null; size?: number; mark?: Mark | null }) {
-  const c = category(categoryKey);
+/** Category icon in its soft tile: deep colour on the tint, two tones. A list can have a look of its own, and carries its mark on the corner. */
+export function CategoryTile({ categoryKey, look, size = 40, mark = null }: { categoryKey: string | null; look?: ListLook | null; size?: number; mark?: Mark | null }) {
+  const c = listLook(categoryKey, look);
   const v = hueVars(c.hue);
   const I = ICONS[c.icon];
   const tile = (

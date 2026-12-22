@@ -82,7 +82,7 @@ export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: st
 }
 
 /** Shows a line until the visit ends, and remembers that it was really on screen. */
-function useOnce(show: boolean, subject: "list" | "entity", id: string) {
+export function useOnce(show: boolean, subject: "list" | "entity" | "share", id: string) {
   // Kept from the first render, so a refresh after a tick doesn't take the line away while you read it.
   const [visible] = useState(show);
   const ref = useRef<HTMLDivElement>(null);
@@ -99,7 +99,7 @@ function useOnce(show: boolean, subject: "list" | "entity", id: string) {
   return { visible, ref };
 }
 
-const LINE = "flex min-h-14 items-center gap-3 rounded-card bg-thr py-2.5 pl-3.5 text-thr-ink";
+export const LINE = "flex min-h-14 items-center gap-3 rounded-card bg-thr py-2.5 pl-3.5 text-thr-ink";
 
 /** Above a list you just started following: some things were ticked already. Only the first time. */
 export function ListThroughLine({ listId, count, show }: { listId: string; count: number; show: boolean }) {

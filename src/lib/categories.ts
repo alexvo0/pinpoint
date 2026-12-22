@@ -8,7 +8,8 @@ export type IconName =
   | "Hamburger" | "Car" | "Cube" | "MaskHappy" | "FilmSlate" | "BookOpen" | "MusicNotes"
   | "Train" | "Buildings" | "Trophy" | "MapPin"
   | "Shapes" | "Wine" | "Coffee" | "Bed" | "PersonSimpleHike" | "Waves" | "GameController" | "Television"
-  | "MicrophoneStage" | "PaintBrush" | "AirplaneTilt" | "Boat" | "Bicycle" | "Barbell" | "Flower" | "PawPrint" | "Guitar" | "Medal";
+  | "MicrophoneStage" | "PaintBrush" | "AirplaneTilt" | "Boat" | "Bicycle" | "Barbell" | "Flower" | "PawPrint" | "Guitar" | "Medal"
+  | "BeerStein" | "Martini" | "IceCream" | "Pizza" | "Tent" | "Lighthouse" | "Bridge" | "CastleTurret" | "Church" | "Footprints" | "Camera" | "DiceFive" | "Dog" | "Fish" | "Star" | "Heart";
 
 /** Name, plural, icon and colour of a category as set in the back-end (/admin/categories). Empty ones fall back to MAP. */
 export type CategoryRow = { key: string; name: string; plural: string | null; icon: string | null; hue: string | null };
@@ -45,6 +46,7 @@ export const ICON_NAMES: IconName[] = [
   "Globe", "Buildings", "Bank", "MapPin", "Mountains", "Tree", "Flower", "Waves", "PawPrint", "PersonSimpleHike", "Bicycle", "Barbell",
   "FlagCheckered", "SoccerBall", "Trophy", "Medal", "Car", "Train", "AirplaneTilt", "Boat", "Bed", "ForkKnife", "Hamburger", "Wine", "Coffee",
   "FilmSlate", "Television", "BookOpen", "MusicNotes", "MicrophoneStage", "Guitar", "MaskHappy", "PaintBrush", "GameController", "Cube", "Shapes",
+  "BeerStein", "Martini", "IceCream", "Pizza", "Tent", "Lighthouse", "Bridge", "CastleTurret", "Church", "Footprints", "Camera", "DiceFive", "Dog", "Fish", "Star", "Heart",
 ];
 
 // The rows are the same for everybody, so one copy per server or browser is enough. It is filled before anything
@@ -61,6 +63,13 @@ export function category(key: string | null | undefined): Look {
     icon: ICON_NAMES.find((i) => i === row?.icon) ?? known?.icon ?? "MapPin",
     label: row?.name ?? known?.label ?? "Thing",
   };
+}
+
+/** Icon and colour a maker picked for a list. Empty: those of its category. */
+export type ListLook = { icon: string | null; hue: string | null };
+export function listLook(key: string | null | undefined, own?: ListLook | null): Look {
+  const c = category(key);
+  return { ...c, hue: HUES.find((h) => h === own?.hue) ?? c.hue, icon: ICON_NAMES.find((i) => i === own?.icon) ?? c.icon };
 }
 
 export const hueVars = (hue: Hue) => ({

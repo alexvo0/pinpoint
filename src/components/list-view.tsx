@@ -51,7 +51,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival name={list.name} /></Suspense>}
       <div className="flex items-start gap-3">
-        <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} mark={list.mark} />
+        <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold hyphens-auto [overflow-wrap:anywhere] leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[28px] desk:text-[32px]"}`}>{list.name}</h1>
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}

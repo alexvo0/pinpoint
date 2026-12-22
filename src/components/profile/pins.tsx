@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { CategoryIcon } from "@/components/icon";
-import { category, hueVars } from "@/lib/categories";
+import { hueVars, listLook, type ListLook } from "@/lib/categories";
 import { pinned, type ProfileList } from "@/lib/profile";
 
 const n = (v: number) => v.toLocaleString("en");
 
 /** A finished list: a filled diamond in the category's colour. */
-export function Badge({ categoryKey, size = 66 }: { categoryKey: string | null; size?: number }) {
-  const v = hueVars(category(categoryKey).hue);
+export function Badge({ categoryKey, look, size = 66 }: { categoryKey: string | null; look?: ListLook | null; size?: number }) {
+  const v = hueVars(listLook(categoryKey, look).hue);
   return (
     <span aria-hidden className="inline-grid shrink-0 rotate-45 scale-[.8] place-items-center rounded-[33%] text-white"
       style={{
@@ -15,14 +15,14 @@ export function Badge({ categoryKey, size = 66 }: { categoryKey: string | null; 
         background: `linear-gradient(135deg, color-mix(in srgb, ${v.mid} 55%, #fff), ${v.mid} 48%, color-mix(in srgb, ${v.mid} 62%, #20244a))`,
         boxShadow: `inset 0 0 0 3px rgba(255,255,255,.5), 0 8px 18px color-mix(in srgb, ${v.mid} 40%, transparent)`,
       }}>
-      <span className="-rotate-45"><CategoryIcon name={category(categoryKey).icon} size={Math.round(size * 0.45)} weight="fill" /></span>
+      <span className="-rotate-45"><CategoryIcon name={listLook(categoryKey, look).icon} size={Math.round(size * 0.45)} weight="fill" /></span>
     </span>
   );
 }
 
 /** A list on its way: the category icon in a ring that fades in towards a dot at where you are. */
 function PinRing({ list, size = 68 }: { list: ProfileList; size?: number }) {
-  const v = hueVars(category(list.categoryKey).hue);
+  const v = hueVars(listLook(list.categoryKey, list.look).hue);
   const p = list.total && list.done ? Math.max(0.03, Math.min(list.done / list.total, 1)) : 0;
   const a = p * 2 * Math.PI, r = size / 2 - 4.5, dot = 10;
   return (
@@ -36,7 +36,7 @@ function PinRing({ list, size = 68 }: { list: ProfileList; size?: number }) {
         width: dot, height: dot, background: v.mid,
         left: size / 2 + r * Math.sin(a) - dot / 2, top: size / 2 - r * Math.cos(a) - dot / 2,
       }} />}
-      <CategoryIcon name={category(list.categoryKey).icon} size={30} />
+      <CategoryIcon name={listLook(list.categoryKey, list.look).icon} size={30} />
     </span>
   );
 }
@@ -45,7 +45,7 @@ function Pin({ list, done }: { list: ProfileList; done?: boolean }) {
   return (
     <li className="w-[84px] shrink-0 desk:w-[88px]">
       <Link href={`/l/${list.slug}`} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight focus-visible:-outline-offset-2">
-        <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} /> : <PinRing list={list} />}</span>
+        <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : <PinRing list={list} />}</span>
         <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
         <span className="mt-0.5 text-mut">
           {done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}

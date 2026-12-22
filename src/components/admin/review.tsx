@@ -17,7 +17,7 @@ import { Card, Field, inputClass, primary, secondary } from "@/components/admin/
 
 const KIND: Record<Suggestion["kind"], string> = {
   name: "The name", place: "The place on the map", fact: "A fact", double: "On here twice", missing: "New thing",
-  not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else",
+  not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else", report: "Reported",
 };
 const label = (s: Suggestion) => (s.kind === "fact" && s.field ? detailLabel(s.field, s.entity?.type ?? null) : KIND[s.kind]);
 type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again";
@@ -281,6 +281,9 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
         <Diff now={category(l.type).label} next={categories.find((c) => c.key === cat)?.name ?? ""} />
       </>
     );
+  } else if (s.kind === "report" && l) {
+    op = { op: "take_down", id: l.id };
+    form = <p>If you accept, only its maker still sees {l.name}, and it cannot be public again. You can undo that under History. <Link className="font-medium underline" href={`/admin/lists/${l.id}`}>Look at the list first</Link></p>;
   } else {
     byHand = true;
     if (s.field === "countries") why = "It is made of parts, and its countries follow from them. Change the country of the part instead. ";
@@ -312,7 +315,7 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
       {e && <p className="text-sm text-mut">{category(e.type).label}{e.lists.length ? ` on ${e.lists.join(", ")}` : ", on no list"}. {e.logs === 0 ? "Nobody has logged it yet." : e.logs === 1 ? "1 person has logged it. The log stays." : `${e.logs} people have logged it. Their logs stay.`}</p>}
       <Field label={`Reply to ${s.who ?? "them"}, if you like`}><input value={reply} maxLength={500} onChange={(x) => setReply(x.target.value)} className={inputClass} /></Field>
       <div className="flex flex-wrap gap-2.5">
-        <button type="button" disabled={!ready} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />{byHand ? "Done" : "Accept"} <Kbd k="A" /></button>
+        <button type="button" disabled={!ready} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />{byHand ? "Done" : s.kind === "report" ? "Take it out of sight" : "Accept"} <Kbd k="A" /></button>
         <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline <Kbd k="D" /></button>
       </div>
     </Card>

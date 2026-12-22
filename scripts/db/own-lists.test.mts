@@ -236,7 +236,7 @@ test("the back-end sees only what changed since the last check, with what cancel
   await save(l.id, { description: "Before the check" });
   type Changes = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; reordered: boolean; new: { name: string }[] };
   const changes = () => call<Changes>(ADMIN, "admin_list_changes($1)", l.id);
-  assert.deepEqual(await changes(), { added: [], removed: [], fields: [], reordered: false, new: [] });
+  assert.deepEqual(await changes(), { added: [], removed: [], fields: [], notes: [], reordered: false, new: [] });
   await call(ADMIN, "admin_review_list($1, true)", l.id);
   await save(l.id, { name: "Steeper" });
   await save(l.id, { name: "Steepest", category: "film" });
@@ -248,7 +248,7 @@ test("the back-end sees only what changed since the last check, with what cancel
   assert.deepEqual([now.added, now.removed, now.fields, now.reordered], [["Keutenberg"], ["Stelvio"], [{ key: "name", was: "Steep", now: "Steepest" }], false]);
   assert.deepEqual(now.new.map((x) => x.name), ["Keutenberg"]);
   await call(ADMIN, "admin_review_list($1, true)", l.id);
-  assert.deepEqual(await changes(), { added: [], removed: [], fields: [], reordered: false, new: [] });
+  assert.deepEqual(await changes(), { added: [], removed: [], fields: [], notes: [], reordered: false, new: [] });
 });
 
 test("the order can be set, and stays without gaps", options, async () => {
@@ -413,4 +413,164 @@ test("others can't see that somebody has a private list, or how far they are on 
   assert.deepEqual(await seen(null), [0, 0]);
   await as(SANNE, "select public.my_save_list($1, '{\"visibility\": \"public\"}')", [v.id]);
   assert.deepEqual(await seen(TOM), [1, 1]);
+});
+
+// Round two ------------------------------------------------------------------------------------------
+const makeOf = (who: string, name: string, ids: number[], open = true) => make(name, ids.map((id) => ({ id: String(id) })), open, "climb", who);
+const follow = (who: string, list: string) => as(who, "insert into public.list_follows (user_id, list_id) values ($1, $2)", [who, list]);
+/** People 10 and up, who all follow the list. */
+async function crowd(n: number, list: string, from = 0) {
+  for (let i = from; i < from + n; i++) {
+    const id = `00000000-0000-0000-0000-0000000001${String(i).padStart(2, "0")}`;
+    await db.query("insert into auth.users (id, email) values ($1, $2)", [id, `p${i}@example.com`]);
+    await db.query("insert into public.list_follows (user_id, list_id) values ($1, $2)", [id, list]);
+    await db.query("insert into public.logs (user_id, entity_id, status, visibility) values ($1, 3, 'logged', $2)", [id, i % 2 ? "private" : "friends"]);
+  }
+}
+const notices = async (who: string) => (await as<{ kind: string; n: number }>(who, "select kind, n from public.notices order by id")).map((x) => `${x.kind} ${x.n}`);
+
+test("followers keep a list that its maker removes or makes private, and nobody else sees it", options, async () => {
+  for (const how of ["select public.my_delete_list($1)", "select public.my_save_list($1, '{\"visibility\": \"private\"}')"]) {
+    const v = await makeOf(SANNE, "Best climbs", [3, 4]);
+    await as(SANNE, "select public.my_list_add($1, '[{\"name\": \"Keutenberg\"}]')", [v.id]);
+    await as(SANNE, "select public.my_list_note($1, 3, 'Bring a jacket')", [v.id]);
+    await follow(TOM, v.id);
+    await as(SANNE, how, [v.id]);
+    const kept = await as<{ id: string; name: string; owner_id: string | null }>(TOM, "select l.id, l.name, l.owner_id from public.list_follows f join public.lists l on l.id = f.list_id");
+    assert.equal(kept.length, 1);
+    assert.deepEqual([kept[0].name, kept[0].owner_id], ["Best climbs", null]);
+    assert.notEqual(kept[0].id, v.id);
+    const [{ p }] = await as<{ p: { total: number; rows: { name: string; note: string | null }[] } }>(TOM, "select public.my_list_page($1) as p", [kept[0].id]);
+    assert.equal(p.total, 3);
+    assert.deepEqual(p.rows.map((r) => [r.name, r.note]), [["Keutenberg", null], ["Mont Ventoux", "Bring a jacket"], ["Stelvio", null]]);
+    assert.equal((await as(SANNE, "select 1 from public.lists where id = $1", [kept[0].id])).length, 0);
+    assert.equal((await as(null, "select 1 from public.lists where id = $1", [kept[0].id])).length, 0);
+    const [{ a }] = await as<{ a: { rows: { id: string }[] } }>(ADMIN, "select public.admin_lists() as a");
+    assert.ok(!a.rows.some((r) => r.id === kept[0].id));
+    await assertFresh();
+    // The last one to go takes it along.
+    await as(TOM, "delete from public.list_follows where list_id = $1", [kept[0].id]);
+    assert.equal((await db.query("select 1 from public.lists where id = $1", [kept[0].id])).rowCount, 0);
+  }
+  // A list nobody follows leaves nothing behind.
+  const own = await makeOf(SANNE, "Alone", [3]);
+  const before = (await db.query("select count(*)::int as n from public.lists")).rows[0].n;
+  await as(SANNE, "select public.my_delete_list($1)", [own.id]);
+  assert.equal((await db.query("select count(*)::int as n from public.lists")).rows[0].n, before - 1);
+});
+
+test("your own version is a loose, private copy without the other maker's lines", options, async () => {
+  const v = await makeOf(SANNE, "Best climbs", [3, 4]);
+  await as(SANNE, "select public.my_list_note($1, 3, 'Bring a jacket')", [v.id]);
+  await as(SANNE, "select public.my_save_list($1, '{\"icon\": \"Bicycle\", \"hue\": \"food\"}')", [v.id]);
+  const [{ c }] = await as<{ c: { id: string } }>(TOM, "select public.my_copy_list($1) as c", [v.id]);
+  const [{ o }] = await as<{ o: { public: boolean; icon: string; things: number; rows: { note: string | null }[] } }>(TOM, "select public.my_own_list($1) as o", [c.id]);
+  assert.deepEqual([o.public, o.icon, o.things, o.rows.map((r) => r.note)], [false, "Bicycle", 2, [null, null]]);
+  await assertFresh();
+  await as(TOM, "select public.my_list_remove($1, 3)", [c.id]);
+  assert.equal((await as<{ o: { things: number } }>(SANNE, "select public.my_own_list($1) as o", [v.id]))[0].o.things, 2);
+  const secret = await makeOf(SANNE, "Secret", [3], false);
+  await assert.rejects(as(TOM, "select public.my_copy_list($1)", [secret.id]), /does not exist/);
+  await assert.rejects(as(null, "select public.my_copy_list($1)", [v.id]), /permission denied/);
+});
+
+test("the maker's lines show on the list, send an approved list back, and the back-end can undo one", options, async () => {
+  const v = await makeOf(SANNE, "Best climbs", [3, 4]);
+  await as(SANNE, "select public.my_list_note($1, 3, '  Bring   a jacket ')", [v.id]);
+  await assert.rejects(as(TOM, "select public.my_list_note($1, 3, 'Hello')", [v.id]), /not a list of yours/);
+  await assert.rejects(as(SANNE, "select public.my_list_note($1, 3, $2)", [v.id, "x".repeat(201)]), /under 200/);
+  const changes = async () => (await as<{ c: { notes: unknown[] } }>(ADMIN, "select public.admin_list_changes($1) as c", [v.id]))[0].c.notes;
+  assert.deepEqual(await changes(), [{ name: "Mont Ventoux", note: "Bring a jacket" }]);
+  await as(ADMIN, "select public.admin_review_list($1, true)", [v.id]);
+  assert.deepEqual(await changes(), []);
+  await as(SANNE, "select public.my_list_note($1, 3, 'Go early')", [v.id]);
+  assert.equal((await db.query("select review_state from public.lists where id = $1", [v.id])).rows[0].review_state, "waiting");
+  assert.deepEqual(await changes(), [{ name: "Mont Ventoux", note: "Go early" }]);
+  const edit = (await db.query("select max(id) as id from public.catalogue_edits where action = 'list_note'")).rows[0].id;
+  await as(ADMIN, "select public.admin_undo($1)", [edit]);
+  assert.equal((await db.query("select note from public.list_members where list_id = $1 and entity_id = 3", [v.id])).rows[0].note, "Bring a jacket");
+});
+
+test("an icon never sends a list back", options, async () => {
+  const v = await makeOf(SANNE, "Best climbs", [3, 4]);
+  await as(ADMIN, "select public.admin_review_list($1, true)", [v.id]);
+  await as(SANNE, "select public.my_save_list($1, '{\"icon\": \"Bicycle\", \"hue\": \"food\"}')", [v.id]);
+  assert.equal((await db.query("select review_state from public.lists where id = $1", [v.id])).rows[0].review_state, "approved");
+  await assert.rejects(as(SANNE, "select public.my_save_list($1, '{\"icon\": \"<b>\"}')", [v.id]), /check constraint/);
+});
+
+test("a report reaches the back-end, taking a list down hides it from everyone but its maker, and can be undone", options, async () => {
+  const v = await makeOf(SANNE, "Rude", [3]);
+  await follow(TOM, v.id);
+  await as(TOM, "select public.suggest('report', null, $1, 'It is rude', null, null)", [v.id]);
+  await assert.rejects(as(SANNE, "select public.suggest('report', null, $1, 'Mine', null, null)", [v.id]), /somebody else made/);
+  await assert.rejects(as(TOM, "select public.suggest('report', null, 1, 'Countries', null, null)"), /somebody else made/);
+  assert.deepEqual(await notices(SANNE), []);
+  const [{ q }] = await as<{ q: { suggestions: { id: string; kind: string }[] } }>(ADMIN, "select public.admin_queue() as q");
+  assert.equal(q.suggestions[0].kind, "report");
+  const [{ e }] = await as<{ e: string }>(ADMIN, "select public.admin_decide($1, true, $2, null) as e", [q.suggestions[0].id, json({ op: "take_down", id: v.id })]);
+  assert.equal((await as(TOM, "select 1 from public.lists where id = $1", [v.id])).length, 0);
+  assert.equal((await as(SANNE, "select 1 from public.lists where id = $1", [v.id])).length, 1);
+  assert.deepEqual(await notices(SANNE), ["taken_down 1"]);
+  await assert.rejects(as(SANNE, "select public.my_save_list($1, '{\"visibility\": \"public\"}')", [v.id]), /out of sight/);
+  await assert.rejects(as(TOM, "select public.admin_take_down($1)", [v.id]), /./);
+  await as(ADMIN, "select public.admin_undo($1)", [e]);
+  assert.equal((await as(TOM, "select 1 from public.lists where id = $1", [v.id])).length, 1);
+});
+
+test("the maker hears about 10 followers once, about suggestions together, and about the check", options, async () => {
+  const v = await makeOf(SANNE, "Best climbs", [3, 4]);
+  await crowd(9, v.id);
+  assert.deepEqual(await notices(SANNE), []);
+  await follow(TOM, v.id);
+  await as(TOM, "delete from public.list_follows where list_id = $1", [v.id]);
+  await follow(TOM, v.id);
+  assert.deepEqual(await notices(SANNE), ["followers 10"]);
+  for (const x of ["Gavia", "Mortirolo"]) await as(TOM, "select public.suggest('missing', null, $1, $2, null, null)", [v.id, x]);
+  await as(ADMIN, "select public.admin_review_list($1, true)", [v.id]);
+  assert.deepEqual(await notices(SANNE), ["followers 10", "suggested 2", "approved 1"]);
+  assert.deepEqual(await notices(TOM), []);
+  await as(SANNE, "update public.notices set seen_at = now()");
+  await assert.rejects(as(SANNE, "update public.notices set n = 1000"), /permission denied/);
+  await assert.rejects(as(TOM, "insert into public.notices (user_id, list_id, kind) values ($1, $2, 'approved')", [TOM, v.id]), /permission denied/);
+});
+
+test("what followers did shows as totals from ten people, without private logs", options, async () => {
+  const v = await makeOf(SANNE, "Best climbs", [3, 4]);
+  const stats = async (who: string) => (await as<{ s: { followers: number; enough: boolean; rows: { name: string; n: number }[] } | null }>(who, "select public.my_list_stats($1) as s", [v.id]))[0].s;
+  await crowd(9, v.id);
+  assert.deepEqual([(await stats(SANNE))!.enough, (await stats(SANNE))!.rows], [false, []]);
+  await crowd(1, v.id, 9);
+  const s = (await stats(SANNE))!;
+  assert.deepEqual([s.followers, s.enough, s.rows.map((r) => [r.name, r.n])], [10, true, [["Mont Ventoux", 5], ["Stelvio", 0]]]);
+  assert.equal(await stats(TOM), null);
+});
+
+test("nearly the same things as a list of ours, or a part of one, are recognised", options, async () => {
+  await db.query(`
+    insert into public.catalogues (key, name, entity_type_id, size_class) values ('climbs', 'climbs', 2, 'finite');
+    insert into public.lists (catalogue_id, name, slug, kind, is_official) values (2, 'Climbs', 'climbs', 'manual', true);
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) select 2, 'Climb ' || g, 'climb-' || g, 'x', 'c' || g from generate_series(1, 20) g;
+    insert into public.containment_edges select id, case when natural_key::text in ('c1', 'c2', 'c3', 'c4', 'c5', 'c6') then 1 else 2 end, 'geographic' from public.entities where natural_key like 'c%' and source = 'x';
+    insert into public.list_members (list_id, entity_id) select 2, id from public.entities where natural_key like 'c%' and source = 'x';
+    select public.rebuild_containment_closure();
+    select public.refresh_list_member_places();`);
+  const ids = (await db.query("select id from public.entities where source = 'x' and natural_key like 'c%' order by id")).rows.map((r) => r.id as string);
+  const same = async (list: string[]) => (await as<{ s: { name: string; part_name: string | null } | null }>(TOM, "select public.my_same_list($1) as s", [list]))[0].s;
+  assert.deepEqual([(await same(ids.slice(0, 6)))?.name, (await same(ids.slice(0, 6)))?.part_name], ["Climbs", "France"]);
+  assert.equal((await same(ids.slice(0, 5)))?.part_name, "France");
+  assert.deepEqual([(await same(ids))?.name, (await same(ids))?.part_name], ["Climbs", null]);
+  assert.equal(await same(ids.slice(0, 4)), null);
+  assert.equal(await same(ids.slice(3, 12)), null);
+});
+
+test("your lists for a thing say where it is on; a list that was not approved leaves search but not its link", options, async () => {
+  const v = await makeOf(SANNE, "Best climbs", [3]);
+  await makeOf(SANNE, "Other climbs", [4]);
+  await makeOf(TOM, "Of Tom", [3]);
+  const [{ l }] = await as<{ l: { name: string; on: boolean }[] }>(SANNE, "select public.my_lists_for(3) as l");
+  assert.deepEqual(l.map((x) => [x.name, x.on]), [["Other climbs", false], ["Best climbs", true]]);
+  await as(ADMIN, "select public.admin_review_list($1, false)", [v.id]);
+  assert.equal((await as(TOM, "select * from public.search_lists('best climbs')")).length, 0);
+  assert.equal((await as(null, "select 1 from public.lists where id = $1", [v.id])).length, 1);
 });

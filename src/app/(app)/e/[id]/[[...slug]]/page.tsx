@@ -104,10 +104,10 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
             {e.lists.map((l) => (
               <li key={l.id} className="border-b border-line last:border-b-0">
                 <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4">
-                  <CategoryTile categoryKey={l.categoryKey} />
+                  <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                   <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
                   <Count done={l.done} total={l.total} />
-                  <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={32} />
+                  <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={32} />
                 </Link>
               </li>
             ))}

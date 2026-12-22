@@ -48,7 +48,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
               const on = pick === l.slug;
               const inner = (
                 <>
-                  <CategoryTile categoryKey={l.categoryKey} />
+                  <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-medium">{l.name}</span>
                     <span className="mt-1.5 hidden desk:block"><Bar done={l.done} total={l.total} /></span>
@@ -59,10 +59,10 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
               return (
                 <li key={l.id} className="border-b border-line last:border-b-0">
                   <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">
-                    <CategoryTile categoryKey={l.categoryKey} />
+                    <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                     <span className="min-w-0 flex-1 truncate text-base font-medium">{l.name}</span>
                     <Count done={l.done} total={l.total} />
-                    <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={36} />
+                    <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={36} />
                   </Link>
                   <Link href={`/?l=${l.slug}`} scroll={false} aria-current={on ? "true" : undefined}
                     className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>

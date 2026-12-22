@@ -44,7 +44,7 @@ export function PinPicker({ lists, max, empty }: { lists: ProfileList[]; max: nu
                   <button type="button" aria-pressed={on} disabled={!on && pins.length >= max}
                     onClick={() => setLocal(on ? pins.filter((x) => x !== l.id) : [...pins, l.id])}
                     className="flex min-h-[60px] w-full items-center gap-3 px-4 text-left disabled:opacity-45">
-                    <CategoryTile categoryKey={l.categoryKey} />
+                    <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                     <span className="min-w-0 flex-1 font-medium">{l.name}</span>
                     <Count done={l.done} total={l.total} />
                     <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}>
