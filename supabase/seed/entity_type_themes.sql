@@ -21,6 +21,7 @@ with s(type_key, theme_key) as (values
   ('museum',        'culture'),
   ('musical',       'culture'),
   ('lego_set',      'games'),
+  ('mcdonalds',     'food'),
   ('festival',      'music')
 )
 insert into public.entity_type_themes (entity_type_id, theme_id)

@@ -26,7 +26,7 @@ type Group = "new" | "changes";
 const where = (thing: boolean, kind: Suggestion["kind"]): { about: About; group: Group } =>
   kind === "missing" ? { about: "things", group: "new" } : { about: thing ? "things" : "lists", group: "changes" };
 
-function Pick<T extends string>({ label, items, on, pick, big }: { label: string; items: { key: T; label: string; n: number }[]; on: T; pick: (k: T) => void; big?: boolean }) {
+function Choose<T extends string>({ label, items, on, pick, big }: { label: string; items: { key: T; label: string; n: number }[]; on: T; pick: (k: T) => void; big?: boolean }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {items.map((i) => (
@@ -69,9 +69,9 @@ export function ReviewQueue({ queue }: { queue: Queue }) {
     <>
       <h1 className="mb-4 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">To review</h1>
       <div className={`mb-4 grid gap-1 ${open ? "hidden desk:grid" : ""}`}>
-        <Pick big label="Lists or things" on={about} pick={(k) => { setAbout(k); setGroup(null); setChange("all"); setSel(null); }}
+        <Choose big label="Lists or things" on={about} pick={(k) => { setAbout(k); setGroup(null); setChange("all"); setSel(null); }}
           items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "things", label: "Things", n: count("things") }]} />
-        <Pick label="New or changes" on={group} pick={(k) => { setAbout(about); setGroup(k); setChange("all"); setSel(null); }}
+        <Choose label="New or changes" on={group} pick={(k) => { setAbout(about); setGroup(k); setChange("all"); setSel(null); }}
           items={[{ key: "new", label: "New", n: count(about, "new") }, { key: "changes", label: "Changes", n: count(about, "changes") }]} />
         {changes.length > 1 && (
           <label className="mt-1 block max-w-[320px]"><span className="sr-only">Type of change</span>

@@ -9,7 +9,7 @@ import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
 import { AddYear } from "@/components/add-year";
-import { SuggestEdit } from "@/components/suggest-edit";
+import { ThingMenu } from "@/components/thing-menu";
 import { EntityRound } from "@/components/entity-round";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
@@ -45,7 +45,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
       <div className="-mx-4 rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
         <div className="flex min-h-9 items-center justify-between gap-3" style={{ color: v.deep }}>
           <span className="text-sm font-medium">{e.categoryName ?? category(e.categoryKey).label}</span>
-          <span className="-my-1 -mr-3"><SuggestEdit entityId={e.id} name={e.name} signedIn={e.signedIn} /></span>
+          <span className="-my-1"><ThingMenu entityId={e.id} name={e.name} signedIn={e.signedIn} /></span>
         </div>
         <div className="mt-4 flex items-center gap-4">
           <EntityRound image={e.image} categoryKey={e.categoryKey} name={e.name} deep={v.deep} />

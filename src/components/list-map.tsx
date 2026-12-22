@@ -13,11 +13,12 @@ export function ListMap({ map, label, className = "" }: { map: MapData; label: s
           ))}
         </g>
         <g>
-          {map.dots.filter((d) => !d[2]).map(([x, y], i) => (
-            <circle key={`o${i}`} cx={x} cy={y} r={map.r * 0.85} className="fill-card stroke-ring" strokeWidth={map.r / 2.6} />
+          {/* A group of many places is a larger dot. */}
+          {map.dots.filter((d) => !d[2]).map(([x, y, , n], i) => (
+            <circle key={`o${i}`} cx={x} cy={y} r={map.r * 0.85 * (n ? 1 + Math.log10(n) / 2 : 1)} className="fill-card stroke-ring" strokeWidth={map.r / 2.6} />
           ))}
-          {map.dots.filter((d) => d[2]).map(([x, y], i) => (
-            <circle key={`d${i}`} cx={x} cy={y} r={map.r} className="fill-acc stroke-card" strokeWidth={map.r / 3} />
+          {map.dots.filter((d) => d[2]).map(([x, y, , n], i) => (
+            <circle key={`d${i}`} cx={x} cy={y} r={map.r * (n ? 1 + Math.log10(n) / 2 : 1)} className="fill-acc stroke-card" strokeWidth={map.r / 3} />
           ))}
         </g>
       </svg>

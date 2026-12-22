@@ -3,8 +3,8 @@ import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
-import { ListSearch, PartChips, ShowAll, SortFilter } from "@/components/list-controls";
-import { SuggestEdit } from "@/components/suggest-edit";
+import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
+import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
 import { ListMap } from "@/components/list-map";
 
@@ -47,7 +47,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[32px]"}`}>{list.name}</h1>
         </div>
-        {!compact && <span className="text-mut"><SuggestEdit listId={list.id} name={list.name} signedIn={list.signedIn} /></span>}
+        {!compact && !list.mine && <ListMenu listId={list.id} name={list.name} signedIn={list.signedIn} />}
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
       </div>
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
@@ -86,6 +86,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
         )}
         {list.cut && <ShowAll count={list.matched} />}
+        {list.more != null && <ShowMore from={list.more} />}
       </div>
 
       {list.credit && (

@@ -14,6 +14,8 @@ function useHref() {
   const sp = useSearchParams();
   return (change: Record<string, string | null>) => {
     const next = new URLSearchParams(sp.toString());
+    // Any other change starts the list from the top again.
+    if (!("from" in change)) next.delete("from");
     for (const [k, v] of Object.entries(change)) {
       if (v === null || v === "") next.delete(k); else next.set(k, v);
     }
@@ -128,6 +130,17 @@ export function ShowAll({ count }: { count: number }) {
     <Link replace scroll={false} href={href({ all: "1" })}
       className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
       Show all {count.toLocaleString("en")}
+    </Link>
+  );
+}
+
+/** The next page of a very long list. */
+export function ShowMore({ from }: { from: number }) {
+  const href = useHref();
+  return (
+    <Link scroll={false} href={href({ all: "1", from: String(from) })}
+      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
+      Show more
     </Link>
   );
 }
