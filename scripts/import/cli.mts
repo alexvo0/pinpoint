@@ -11,6 +11,7 @@ import { buildStadiums } from "./catalogues/stadiums.mts";
 import { buildCityLinks, type CityLinks } from "./city-links.mts";
 import { connection } from "./connection.mts";
 import { loadBundles } from "./load.mts";
+import { buildRestaurantCities, toCityLinks, type RestaurantCities } from "./mcdonalds-cities.mts";
 import type { Builder, Bundle } from "./types.mts";
 import { validateBundle } from "./validate.mts";
 
@@ -29,8 +30,10 @@ const OUTPUT_DIR = path.join(import.meta.dirname, "built");
 const LOAD_ORDER = ["race-tracks", ...Object.keys(BUILDERS).filter((name) => name !== "race-tracks")];
 /** Not a list: which places are inside which city, worked out from the built lists. Loaded with every list. */
 const CITY_LINKS = "city-links";
+/** The same for McDonald's, with the cities it needs besides the capitals. */
+const RESTAURANT_CITIES = "mcdonalds-cities";
 const USAGE = `Usage:
-  npm run import -- build <${[...Object.keys(BUILDERS), CITY_LINKS].join("|")}>
+  npm run import -- build <${[...Object.keys(BUILDERS), CITY_LINKS, RESTAURANT_CITIES].join("|")}>
   npm run import -- load <name|all> [--apply] [--remove-stale]`;
 
 const { values, positionals } = parseArgs({
@@ -38,7 +41,7 @@ const { values, positionals } = parseArgs({
   options: { apply: { type: "boolean", default: false }, "remove-stale": { type: "boolean", default: false } },
 });
 const [command, name] = positionals;
-const known = Object.hasOwn(BUILDERS, name ?? "") || (command === "load" ? name === "all" : name === CITY_LINKS);
+const known = Object.hasOwn(BUILDERS, name ?? "") || (command === "load" ? name === "all" : [CITY_LINKS, RESTAURANT_CITIES].includes(name));
 if (!known || !["build", "load"].includes(command)) {
   console.error(USAGE);
   process.exit(1);
@@ -53,6 +56,13 @@ if (command === "build" && name === CITY_LINKS) {
   const cityLinks = await buildCityLinks(bundles);
   await writeFile(fileOf(name), JSON.stringify(cityLinks, null, 1));
   console.log(`${cityLinks.links.length} places in a city and ${cityLinks.review.length} review notes written to ${fileOf(name)}`);
+} else if (command === "build" && name === RESTAURANT_CITIES) {
+  const built = await buildRestaurantCities(await readBuilt<Bundle>("mcdonalds"), await readBuilt<Bundle>("capitals"));
+  await writeFile(fileOf(name), restaurantCitiesText(built));
+  console.log(
+    `${Object.keys(built.restaurants).length} restaurants in a city, ${built.cities.length} cities besides capitals ` +
+      `and ${built.review.length} review notes written to ${fileOf(name)}`,
+  );
 } else if (command === "build") {
   const bundle = await BUILDERS[name]();
   await mkdir(OUTPUT_DIR, { recursive: true });
@@ -64,6 +74,7 @@ if (command === "build" && name === CITY_LINKS) {
   const bundles: Bundle[] = [];
   for (const list of lists) bundles.push(await readBuilt<Bundle>(list));
   const cityLinks = await readBuilt<CityLinks>(CITY_LINKS);
+  const restaurantCities = await readBuilt<RestaurantCities>(RESTAURANT_CITIES);
   bundles.forEach(stopOnProblems);
 
   const db = new Client(await connection());
@@ -72,7 +83,8 @@ if (command === "build" && name === CITY_LINKS) {
     const reports = await loadBundles(db, bundles, {
       apply: values.apply,
       removeStale: values["remove-stale"],
-      cityLinks,
+      cityLinks: { ...cityLinks, links: [...cityLinks.links, ...toCityLinks(restaurantCities)] },
+      cities: restaurantCities.cities,
     });
     reports.forEach((report, i) => console.log(lists[i], JSON.stringify(report, null, 2)));
     console.log(values.apply ? "Loaded." : "Dry run: everything was rolled back. Add --apply to keep it.");
@@ -87,6 +99,13 @@ function bundleText(bundle: Bundle): string {
   const { entities, ...rest } = bundle;
   const lines = entities.map((entity) => JSON.stringify(entity)).join(",\n");
   return JSON.stringify({ ...rest, entities: [] }, null, 1).replace(/"entities": \[\]/, () => `"entities": [\n${lines}\n]`);
+}
+
+/** One city or restaurant per line. */
+function restaurantCitiesText({ builtAt, cities, restaurants, review }: RestaurantCities): string {
+  const lines = (rows: unknown[]) => rows.map((row) => JSON.stringify(row)).join(",\n");
+  const links = Object.entries(restaurants).map(([key, city]) => `${JSON.stringify(key)}:${JSON.stringify(city)}`);
+  return `{"builtAt":${JSON.stringify(builtAt)},\n"cities":[\n${lines(cities)}\n],\n"restaurants":{\n${links.join(",\n")}\n},\n"review":[\n${lines(review)}\n]}\n`;
 }
 
 function stopOnProblems(bundle: Bundle): void {
