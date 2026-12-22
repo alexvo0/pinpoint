@@ -116,15 +116,17 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [JSON.stringify(bundle.entities), WIKIDATA, bundle.source ?? CURATED],
   );
 
+  // Countries and territories, such as Hong Kong. A thing is linked to either, but only a country
+  // decides whether it is loaded: a territory must not put new capitals or parks on a list.
   await db.query(`
     create temp table country_ids on commit drop as
-    select e.natural_key as iso2, public.resolve_entity(e.id) as id
+    select e.natural_key as iso2, public.resolve_entity(e.id) as id, t.key = 'country' as sovereign
     from public.entities e
     join public.entity_types t on t.id = e.entity_type_id
-    where t.key = 'country' and e.source = 'iso3166'`);
-  const countries = await db.query("select from country_ids");
+    where t.key in ('country', 'territory') and e.source = 'iso3166'`);
+  const countries = await db.query("select from country_ids where sovereign");
   if (countries.rowCount === 0) throw new Error("No countries in the database, load those first");
-  const unknownCountry = "not exists (select 1 from country_ids c where c.iso2 = any(i.countries))";
+  const unknownCountry = "not exists (select 1 from country_ids c where c.sovereign and c.iso2 = any(i.countries))";
   const label = "i.name || ' (' || array_to_string(i.countries, ', ') || ')' as label";
   const withoutCountry = bundle.keepWithoutCountry
     ? await names(`select ${label} from incoming i where ${unknownCountry}`)
