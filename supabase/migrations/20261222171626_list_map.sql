@@ -2,8 +2,6 @@
 -- my_list_map: what to draw in one view of the map. A list up to p_whole places comes whole, once ('whole': true);
 --   a longer one comes per view, as single places when there are few and else as groups on a grid.
 -- my_list_things: name, place and tick of the things someone clicked.
-create index if not exists entities_lng_lat_idx on public.entities (lng, lat) where lat is not null and lng is not null;
-
 create or replace function public.my_list_map(
   p_list_id bigint, p_part bigint default null,
   p_west float8 default -180, p_south float8 default -90, p_east float8 default 180, p_north float8 default 90,
