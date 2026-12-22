@@ -69,7 +69,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
           <ul className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
             {lists.map((l) => (
               <FollowRow key={l.id} listId={l.id} name={l.name}>
-                <CategoryTile categoryKey={l.categoryKey} />
+                <CategoryTile categoryKey={l.categoryKey} mark={l.mark} />
                 <Link href={`/l/${l.slug}`} className="min-w-0 flex-1 py-3 desk:hidden">
                   <span className="block truncate text-base font-medium">{l.name}</span>
                   <span className="text-sm text-mut">{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>

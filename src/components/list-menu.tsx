@@ -1,17 +1,24 @@
 "use client";
 
 import { useRef } from "react";
-import { NotePencil } from "@phosphor-icons/react";
+import { NotePencil, SealCheck } from "@phosphor-icons/react";
+import { ListAbout, type About } from "@/components/list-about";
 import { MoreMenu } from "@/components/more-menu";
 import { SuggestEdit } from "@/components/suggest-edit";
+import type { Mark } from "@/lib/list-mark";
 
-/** Three dots on a list you did not make. */
-export function ListMenu({ listId, name, signedIn }: { listId: string; name: string; signedIn: boolean }) {
+/** The three dots on a list. Each item opens its own panel. Nobody suggests edits to a list of their own. */
+export function ListMenu({ listId, mark, about, mine, signedIn }: { listId: string; mark: Mark | null; about: About; mine: boolean; signedIn: boolean }) {
+  const who = useRef<HTMLDialogElement>(null);
   const suggest = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <MoreMenu label={`More about ${name}`} items={[{ label: "Suggest an edit", icon: <NotePencil size={20} aria-hidden />, onSelect: () => suggest.current?.showModal() }]} />
-      <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />
+      <MoreMenu label="More about this list" items={[
+        { label: "Who is behind this list?", icon: <SealCheck size={21} />, onSelect: () => who.current?.showModal() },
+        ...(mine ? [] : [{ label: "Suggest an edit", icon: <NotePencil size={21} />, onSelect: () => suggest.current?.showModal() }]),
+      ]} />
+      <ListAbout ref={who} mark={mark} about={about} />
+      {!mine && <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />}
     </>
   );
 }
