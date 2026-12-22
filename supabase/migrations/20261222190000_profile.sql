@@ -36,7 +36,7 @@ begin
 end $$;
 
 -- Someone's profile as other people may see it, or null. Counts come from logs that are not private, inside the part
--- of each list the person chose, and without the ticks they took off. Hidden lists and private lists never show.
+-- of each list the person chose, and without the ticks they took off. Hidden lists, private lists and drafts never show.
 create or replace function public.profile_page(p_username text)
 returns jsonb
 language sql stable security definer set search_path = '' as $$
@@ -49,6 +49,8 @@ language sql stable security definer set search_path = '' as $$
     select distinct coalesce(m.surviving_id, l.entity_id) as entity_id
     from who join public.logs l on l.user_id = who.id and l.status = 'logged' and l.visibility <> 'private'
     left join public.entity_merges m on m.merged_id = l.entity_id and m.unmerged_at is null
+    -- A draft is a thing others can't see yet, so it doesn't count for them either.
+    join public.entities e on e.id = coalesce(m.surviving_id, l.entity_id) and e.status <> 'draft'
   ),
   reached as (
     select distinct cc.ancestor_id as entity_id

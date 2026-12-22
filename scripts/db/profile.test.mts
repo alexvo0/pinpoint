@@ -142,6 +142,17 @@ test("private logs and unticked things don't count for others", options, async (
   assert.deepEqual(p.rows.map((r) => r.done), [2, 0, 0], "the Netherlands was unticked on Countries");
 });
 
+test("a log on a draft doesn't count for others", options, async () => {
+  await log(ARENA);
+  await log(PARIS);
+  await admin(`update public.profiles set show_lists = true where id = '${ALEX}'`);
+  await admin(`update public.entities set status = 'draft' where id = ${ARENA}`);
+  await as(NOOR);
+  const p = (await profile())!;
+  assert.equal(p.things, 1);
+  assert.deepEqual(p.rows.map((r) => r.done), [1, 0, 0]);
+});
+
 test("counts agree with the person's own, also inside a part", options, async () => {
   await log(ARENA);
   await log(PARIS);
