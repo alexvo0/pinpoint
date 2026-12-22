@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { getEntity } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { category, hueVars } from "@/lib/categories";
-import { ListName } from "@/components/list-name";
 import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
@@ -103,10 +102,10 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           <h2 className="mb-2 text-sm font-medium text-mut">Counts for</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {e.lists.map((l) => (
-              <li key={l.key} className="border-b border-line last:border-b-0">
-                <Link href={l.href} className="flex min-h-[62px] items-center gap-3.5 px-4">
+              <li key={l.id} className="border-b border-line last:border-b-0">
+                <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4">
                   <CategoryTile categoryKey={l.categoryKey} />
-                  <span className="min-w-0 flex-1"><ListName name={l.name} part={l.part} /></span>
+                  <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
                   <Count done={l.done} total={l.total} />
                   <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={32} />
                 </Link>

@@ -27,10 +27,10 @@ type Chip = { id: string; name: string };
 
 /**
  * Chips that choose which part of the list you look at: continents, then the countries of one, then its cities.
- * The choice lives in the address. Following a part is the Follow button's job; a part you follow has a small tick.
+ * The choice lives in the address. A part that stands on your Home has a small tick.
  */
-export function PartChips({ slug, levels, trail, part, followed }: {
-  slug: string; levels: { of: Chip | null; parts: Chip[] }[]; trail: string[]; part: string | null; followed: string[];
+export function PartChips({ slug, levels, trail, part, onHome }: {
+  slug: string; levels: { of: Chip | null; parts: Chip[] }[]; trail: string[]; part: string | null; onHome: string[];
 }) {
   const href = useHref();
   const router = useRouter();
@@ -43,12 +43,12 @@ export function PartChips({ slug, levels, trail, part, followed }: {
     router.replace(href({ part: id, all: null, ...(path === "/" ? { l: slug } : {}) }), { scroll: false });
   });
   const chip = (id: string | null, name: string, on: boolean, small: boolean, all = false) => {
-    // The first chip of a row repeats the one above it, so only that one says you follow it.
-    const mine = !!id && !all && followed.includes(id);
+    // The first chip of a row repeats the one above it, so only that one has the tick.
+    const mine = !!id && !all && onHome.includes(id);
     return (
       <button key={id ?? "all"} type="button" aria-pressed={on} onClick={() => choose(id)}
         className={`${small ? "min-h-9 px-3 text-[13px]" : "min-h-10 px-3.5 text-sm"} inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`}>
-        {name}{mine && <><Check size={13} weight="bold" className={on ? "" : "text-acc"} aria-hidden /><span className="sr-only">, following</span></>}
+        {name}{mine && <><Check size={13} weight="bold" className={on ? "" : "text-acc"} aria-hidden /><span className="sr-only">, on Home</span></>}
       </button>
     );
   };

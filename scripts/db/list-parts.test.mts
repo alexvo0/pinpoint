@@ -4,20 +4,20 @@ import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
 
-// Following a part of a list (a continent, country or city) as a list of its own.
+// The parts of a list (a continent, country or city): their counts, the lines below a list on Home, and search.
 // Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
 const serverUrl = process.env.TEST_DATABASE_URL;
 const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
-const DB_NAME = "follow_parts_test";
+const DB_NAME = "list_parts_test";
 const ALEX = "00000000-0000-0000-0000-000000000001", NOOR = "00000000-0000-0000-0000-000000000002";
 const root = path.join(import.meta.dirname, "../..");
 // Ids in the order they are inserted below: four places, then 30 branches (12 in Amsterdam, 3 elsewhere in the Netherlands, 15 in France).
 const EUROPE = 1, NL = 2, FR = 3, AMS = 4, BRANCH = 5, FRENCH = BRANCH + 15;
 const CHAIN = 1, SMALL = 2;
-const MIGRATION = "20261222200000_follow_parts.sql";
+const MIGRATION = "20261222200000_parts_on_home.sql";
 
 let db: Client;
-let moved: { follows: unknown[]; whole: unknown[]; settings: unknown[] };
+let moved: { choices: unknown[]; whole: unknown[]; settings: unknown[] };
 
 async function withServer(sql: string): Promise<void> {
   const server = new Client({ connectionString: serverUrl });
@@ -45,10 +45,9 @@ before(async () => {
     grant usage on schema auth, public, extensions to anon, authenticated;
     grant select, insert, update, delete on public.logs to authenticated;
     grant select on public.logs, public.entity_merges, public.containment_closure, public.entities, public.entity_types,
-      public.lists, public.list_members, public.list_member_places, public.user_list_settings, public.profiles, public.entity_aliases to anon, authenticated;
-    grant select, insert, delete on public.list_follows to authenticated;`);
+      public.lists, public.list_members, public.list_member_places, public.user_list_settings, public.profiles, public.entity_aliases to anon, authenticated;`);
   moved = {
-    follows: (await db.query("select list_id::int, part_id::int, position from public.list_part_follows")).rows,
+    choices: (await db.query("select list_id::int, part_id::int, shown from public.list_part_choices")).rows,
     whole: (await db.query("select list_id::int from public.list_follows")).rows,
     settings: (await db.query("select part_id, progress_hidden from public.user_list_settings order by list_id")).rows,
   };
@@ -99,8 +98,11 @@ beforeEach(async () => {
 const as = (id: string | null) => db.query(`reset role; select set_config('test.uid', '${id ?? ""}', false); set role ${id ? "authenticated" : "anon"}`);
 const log = (entity: number) =>
   db.query("insert into public.logs (user_id, entity_id, status, visibility) values ($1, $2, 'logged', 'private')", [ALEX, entity]);
-const follow = (list: number, part: number, who = ALEX) =>
-  db.query("insert into public.list_part_follows (user_id, list_id, part_id) values ($1, $2, $3)", [who, list, part]);
+const choose = (list: number, part: number, shown: boolean, who = ALEX) =>
+  db.query(`insert into public.list_part_choices (user_id, list_id, part_id, shown) values ($1, $2, $3, $4)
+    on conflict (user_id, list_id, part_id) do update set shown = excluded.shown`, [who, list, part, shown]);
+const lines = async (list = CHAIN) =>
+  (await db.query("select name, done, total from public.my_list_lines($1)", [[list]])).rows.map((r) => [r.name, r.done, r.total]);
 const parts = async (...pairs: [number, number][]) =>
   (await db.query("select part_id::int as part, done, total from public.my_parts_progress($1, $2) order by list_id, part_id",
     [pairs.map((p) => p[0]), pairs.map((p) => p[1])])).rows.map((r) => [r.part, r.done, r.total]);
@@ -108,8 +110,8 @@ const page = async (part: number | null) =>
   (await db.query("select public.my_list_page($1, $2) as p", [CHAIN, part])).rows[0].p as { done: number; total: number };
 const find = async (q: string) => (await db.query("select name from public.search_list_parts($1)", [q])).rows.map((r) => r.name);
 
-test("a chosen part on a followed list becomes a follow beside the whole list, and nothing else is lost", options, () => {
-  assert.deepEqual(moved.follows, [{ list_id: 900, part_id: 900, position: 3 }]);
+test("a chosen part on a followed list becomes a line below it, and nothing else is lost", options, () => {
+  assert.deepEqual(moved.choices, [{ list_id: 900, part_id: 900, shown: true }]);
   assert.deepEqual(moved.whole, [{ list_id: 900 }]);
   assert.deepEqual(moved.settings, [{ part_id: null, progress_hidden: true }, { part_id: null, progress_hidden: false }]);
 });
@@ -134,42 +136,60 @@ test("something unticked on the list doesn't count in its parts either", options
   assert.equal((await page(NL)).done, 1);
 });
 
-test("only a part of 10 or more, and less than the whole list, can be followed", options, async () => {
+test("Home picks the places with most ticks, and leaves out what says the same twice", options, async () => {
   await as(ALEX);
-  await follow(CHAIN, NL); await follow(CHAIN, AMS);
-  await assert.rejects(follow(CHAIN, EUROPE), /row-level security/); // the whole list is in Europe
-  await assert.rejects(follow(SMALL, NL), /row-level security/); // 5 things
-  await assert.rejects(follow(CHAIN, BRANCH), /row-level security/); // not a place that splits lists
-  assert.equal((await db.query("select 1 from public.list_part_follows")).rowCount, 2);
+  assert.deepEqual(await lines(), []);
+  await log(BRANCH);
+  // Amsterdam, the Netherlands and Europe all have this one tick: only the smallest shows.
+  assert.deepEqual(await lines(), [["Amsterdam", 1, 12]]);
+  await log(BRANCH + 13); await log(BRANCH + 14); await log(FRENCH);
+  assert.deepEqual(await lines(), [["Netherlands", 3, 15], ["Amsterdam", 1, 12], ["France", 1, 15]]);
+  // Fewer than 10 things in each place on this list.
+  assert.deepEqual(await lines(SMALL), []);
 });
 
-test("nobody else sees or changes which parts you follow", options, async () => {
+test("you can take a line off and add one without ticks; what you took off stays off", options, async () => {
   await as(ALEX);
-  await follow(CHAIN, NL);
+  await log(BRANCH);
+  await choose(CHAIN, AMS, false);
+  assert.deepEqual(await lines(), []);
+  await choose(CHAIN, FR, true); await choose(SMALL, NL, true);
+  await log(BRANCH + 1);
+  assert.deepEqual(await lines(), [["France", 0, 15]]);
+  assert.deepEqual(await lines(SMALL), [["Netherlands", 0, 5]]);
+  await choose(CHAIN, AMS, true);
+  assert.deepEqual(await lines(), [["Amsterdam", 2, 12], ["France", 0, 15]]);
+});
+
+test("a line counts like the page it opens, unticked things left out", options, async () => {
+  await as(ALEX);
+  await log(BRANCH); await log(BRANCH + 1); await log(FRENCH);
+  await db.query("insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ($1, $2, $3)", [ALEX, CHAIN, BRANCH]);
+  const [ams] = (await lines()).filter((l) => l[0] === "Amsterdam");
+  const p = await page(AMS);
+  assert.deepEqual(ams, ["Amsterdam", 1, 12]);
+  assert.deepEqual([p.done, p.total], [1, 12]);
+});
+
+test("nobody else sees or changes your choices, and only real parts can be chosen", options, async () => {
+  await as(ALEX);
+  await choose(CHAIN, NL, true);
+  await assert.rejects(choose(CHAIN, BRANCH, true), /row-level security/);
   await as(NOOR);
-  assert.equal((await db.query("select 1 from public.list_part_follows")).rowCount, 0);
-  assert.equal((await db.query("delete from public.list_part_follows")).rowCount, 0);
-  await assert.rejects(follow(CHAIN, FR, ALEX), /row-level security/);
+  assert.equal((await db.query("select 1 from public.list_part_choices")).rowCount, 0);
+  assert.equal((await db.query("delete from public.list_part_choices")).rowCount, 0);
+  await assert.rejects(choose(CHAIN, FR, true, ALEX), /row-level security/);
   await as(null);
-  await assert.rejects(db.query("select 1 from public.list_part_follows"), /permission denied/);
+  await assert.rejects(db.query("select 1 from public.list_part_choices"), /permission denied/);
   assert.deepEqual(await parts([CHAIN, NL]), [[NL, 0, 15]]);
-});
-
-test("a person who follows the list and two parts is one follower", options, async () => {
-  await as(ALEX);
-  await db.query("insert into public.list_follows (user_id, list_id) values ($1, $2)", [ALEX, CHAIN]);
-  await follow(CHAIN, NL); await follow(CHAIN, FR);
-  await as(NOOR);
-  await follow(CHAIN, NL, NOOR);
-  assert.equal(Number((await db.query("select followers from public.list_follower_counts($1)", [[CHAIN]])).rows[0].followers), 2);
 });
 
 test("the trail of a city names its country and continent; its country lists it", options, async () => {
   await as(ALEX);
   const trail = async (part: number) => Object.fromEntries((await db.query("select * from public.list_part_trail($1, $2)", [CHAIN, part])).rows
-    .map((r) => [r.part_type, [r.name, r.members, r.code, r.can_follow]]));
+    .map((r) => [r.part_type, [r.name, r.members, r.code]]));
   assert.deepEqual(await trail(AMS), {
-    city: ["Amsterdam", 12, null, true], country: ["Netherlands", 15, "NL", false], continent: ["Europe", 30, null, false],
+    city: ["Amsterdam", 12, null], country: ["Netherlands", 15, "NL"], continent: ["Europe", 30, null],
   });
   assert.deepEqual(await trail(BRANCH), {});
   assert.deepEqual((await db.query("select name, members from public.list_city_parts($1, $2)", [CHAIN, NL])).rows, [{ name: "Amsterdam", members: 12 }]);

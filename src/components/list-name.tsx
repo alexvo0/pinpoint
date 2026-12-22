@@ -1,4 +1,4 @@
-import type { PartRef } from "@/lib/follows";
+import type { PartRef } from "@/lib/list-parts";
 import { Flag } from "@/components/flag";
 
 /** The part of a list a row or page is about: a small flag and the place, in grey. */
@@ -10,7 +10,7 @@ export function PartLine({ part, className = "" }: { part: PartRef; className?: 
   );
 }
 
-/** The name of a list in a row; a followed part has its place below. */
+/** The name of a list in a row; a part has its place below. */
 export function ListName({ name, part }: { name: string; part: PartRef | null }) {
   return (
     <>

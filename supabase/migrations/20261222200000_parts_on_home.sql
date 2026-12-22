@@ -1,60 +1,35 @@
 set lock_timeout = '8s';
--- A part of a list (McDonald's in the Netherlands) can be followed like a list (Alex, 22 Dec 2026):
--- its own row and count on Home, several beside the whole list. Whole lists stay in list_follows.
-
--- A part is worth following from 10 things, and when it is less than the whole list.
-create or replace function public.part_can_follow(p_list_id bigint, p_part_id bigint)
-returns boolean
-language sql stable set search_path to ''
-as $$
-  select exists (
-    select 1 from public.list_place_counts c
-    join public.entities e on e.id = c.place_id
-    join public.entity_types t on t.id = e.entity_type_id and t.key in ('continent', 'country', 'territory', 'city')
-    where c.list_id = p_list_id and c.place_id = p_part_id and c.members >= 10
-      and c.members < (select count(*) from public.list_members lm where lm.list_id = p_list_id and not lm.excluded))
-$$;
-revoke execute on function public.part_can_follow(bigint, bigint) from public;
-grant execute on function public.part_can_follow(bigint, bigint) to anon, authenticated;
-
-create table public.list_part_follows (
+-- People follow a whole list; Home shows a few of its parts (a continent, country or city) as smaller lines below it
+-- (Alex, 22 Dec 2026). They are picked for you, and you can add or take off any: only those choices are stored.
+create table public.list_part_choices (
   user_id uuid not null references public.profiles(id) on delete cascade,
   list_id bigint not null references public.lists(id) on delete cascade,
   part_id bigint not null references public.entities(id) on delete cascade,
-  position int not null default 0,
-  pin_position smallint check (pin_position between 1 and 8),
-  followed_at timestamptz not null default now(),
+  shown boolean not null,
+  chosen_at timestamptz not null default now(),
   primary key (user_id, list_id, part_id)
 );
-comment on table public.list_part_follows is 'Parts of lists (a continent, country or city) that somebody follows as a list of its own. position is shared with list_follows, pin_position with user_list_settings.';
-create index list_part_follows_list_idx on public.list_part_follows (list_id);
-create index list_part_follows_part_idx on public.list_part_follows (part_id);
-create unique index list_part_follows_pin_key on public.list_part_follows (user_id, pin_position) where pin_position is not null;
+comment on table public.list_part_choices is 'Parts of a list somebody added to (shown) or took off (not shown) their Home. Without a row, my_list_lines() decides.';
+create index list_part_choices_list_idx on public.list_part_choices (list_id);
+create index list_part_choices_part_idx on public.list_part_choices (part_id);
+alter table public.list_part_choices enable row level security;
+create policy "own part choices" on public.list_part_choices for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid())
+    and exists (select 1 from public.list_place_counts c where c.list_id = list_part_choices.list_id and c.place_id = list_part_choices.part_id));
+revoke all on public.list_part_choices from anon, authenticated;
+grant select, insert, update, delete on public.list_part_choices to authenticated;
 
-alter table public.list_part_follows enable row level security;
-create policy "read own part follows" on public.list_part_follows for select to authenticated
-  using (user_id = (select auth.uid()));
-create policy "follow a part" on public.list_part_follows for insert to authenticated
-  with check (user_id = (select auth.uid()) and public.part_can_follow(list_id, part_id));
--- A part that shrank below the limit can still be moved, pinned and unfollowed.
-create policy "change own part follows" on public.list_part_follows for update to authenticated
-  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
-create policy "unfollow a part" on public.list_part_follows for delete to authenticated
-  using (user_id = (select auth.uid()));
-revoke all on public.list_part_follows from anon, authenticated;
-grant select, insert, delete on public.list_part_follows to authenticated;
-grant update (position, pin_position) on public.list_part_follows to authenticated;
-
--- Until now a chosen part replaced the whole list's count. On a followed list that choice becomes a follow of
--- its own, right below the list. On other lists it was only a way of looking, which now lives in the address.
-insert into public.list_part_follows (user_id, list_id, part_id, position)
-select s.user_id, s.list_id, s.part_id, f.position
+-- Until now a chosen part replaced the count of the whole list. On a followed list it becomes a line below it.
+-- On other lists it was only a way of looking, which now lives in the address.
+insert into public.list_part_choices (user_id, list_id, part_id, shown)
+select s.user_id, s.list_id, s.part_id, true
 from public.user_list_settings s
 join public.list_follows f on f.user_id = s.user_id and f.list_id = s.list_id
 where s.part_id is not null
 on conflict do nothing;
 update public.user_list_settings set part_id = null where part_id is not null;
-comment on column public.user_list_settings.part_id is 'Not used any more: see list_part_follows.';
+comment on column public.user_list_settings.part_id is 'Not used any more: see list_part_choices.';
 
 -- The count of a list is always the whole list now. The name stays, because the app calls it.
 create or replace function public.my_lists_progress_in_parts(p_list_ids bigint[])
@@ -73,7 +48,7 @@ as $$
   group by lm.list_id
 $$;
 
--- My progress on parts: the two arrays go together, pair by pair.
+-- My progress on parts that search found: the two arrays go together, pair by pair.
 -- Starts from what the person reached, so a part of 10,000 things costs no more than one of 10.
 create or replace function public.my_parts_progress(p_list_ids bigint[], p_part_ids bigint[])
 returns table(list_id bigint, part_id bigint, done integer, total integer)
@@ -109,12 +84,11 @@ grant execute on function public.my_parts_progress(bigint[], bigint[]) to anon, 
 -- The part asked for and the places it sits in, as far as the list has them: Amsterdam, Netherlands, Europe.
 -- Nothing comes back when the list has no such part.
 create or replace function public.list_part_trail(p_list_id bigint, p_part_id bigint)
-returns table(entity_id bigint, name text, part_type text, members integer, code text, can_follow boolean)
+returns table(entity_id bigint, name text, part_type text, members integer, code text)
 language sql stable set search_path to ''
 as $$
   select e.id, e.canonical_name, t.key, c.members,
-         case when t.key in ('country', 'territory') then e.natural_key end,
-         e.id = p_part_id and public.part_can_follow(p_list_id, p_part_id)
+         case when t.key in ('country', 'territory') then e.natural_key end
   from public.list_place_counts c
   join public.entities e on e.id = c.place_id
   join public.entity_types t on t.id = e.entity_type_id and t.key in ('continent', 'country', 'territory', 'city')
@@ -127,7 +101,7 @@ $$;
 revoke execute on function public.list_part_trail(bigint, bigint) from public;
 grant execute on function public.list_part_trail(bigint, bigint) to anon, authenticated;
 
--- The cities of one country that are big enough to follow: the third row of chips.
+-- The cities of one country that are big enough for a chip: the third row of chips.
 create or replace function public.list_city_parts(p_list_id bigint, p_country bigint)
 returns table(entity_id bigint, name text, members integer)
 language sql stable set search_path to ''
@@ -173,7 +147,7 @@ as $$
       and not exists (select 1 from w where w.word <> all (p.hits)
                         and public.f_unaccent(l.name) not like '%' || replace(replace(w.word, '%', ''), '_', '') || '%')
   ),
-  -- The same rule as part_can_follow(), with each list counted once.
+  -- A part that is the whole list is no part. Each list is counted once.
   size as materialized (
     select f.list_id, (select count(*) from public.list_members lm where lm.list_id = f.list_id and not lm.excluded) as n
     from (select distinct found.list_id from found) f
@@ -187,13 +161,66 @@ $$;
 revoke execute on function public.search_list_parts(text, integer) from public;
 grant execute on function public.search_list_parts(text, integer) to anon, authenticated;
 
--- Somebody who follows only a part follows the list too; nobody counts twice.
-create or replace function public.list_follower_counts(p_list_ids bigint[])
-returns table (list_id bigint, followers bigint)
-language sql stable security definer set search_path = '' as $$
-  select u.list_id, count(*) from (
-    select f.list_id, f.user_id from public.list_follows f where f.list_id = any(p_list_ids)
+-- The lines below my lists on Home: every part I added, and up to three places where I ticked most.
+-- A place is picked by itself from 10 things. Of a place and a place inside it with the same ticks, the inner one
+-- says more (Amsterdam, not the Netherlands), and a continent only comes in when nothing smaller does.
+create or replace function public.my_list_lines(p_list_ids bigint[])
+returns table(list_id bigint, part_id bigint, name text, code text, done integer, total integer)
+language sql stable set search_path to ''
+as $$
+  with mine as materialized (
+    select pc.list_id, pc.place_id, pc.entity_id
+    from public.my_reached_entities() r
+    join public.list_member_places pc on pc.entity_id = r.entity_id
+  ),
+  hit as materialized (
+    select m.list_id, m.place_id, count(distinct m.entity_id)::int as n
+    from mine m
+    join public.list_members lm on lm.list_id = m.list_id and lm.entity_id = m.entity_id and not lm.excluded
+    where m.list_id = any(p_list_ids)
+      and not exists (select 1 from public.list_tick_exceptions x
+                      where x.user_id = (select auth.uid()) and x.list_id = m.list_id and x.entity_id = m.entity_id)
+    group by 1, 2
+  ),
+  choice as materialized (
+    select c.list_id, c.part_id, c.shown from public.list_part_choices c
+    where c.user_id = (select auth.uid()) and c.list_id = any(p_list_ids)
+  ),
+  cand as materialized (
+    select h.list_id, h.place_id, h.n, t.key as type_key, c.members
+    from hit h
+    join public.list_place_counts c on c.list_id = h.list_id and c.place_id = h.place_id and c.members >= 10
+    join public.entities e on e.id = h.place_id
+    join public.entity_types t on t.id = e.entity_type_id and t.key in ('continent', 'country', 'territory', 'city')
+    -- A place that holds the whole list is no part of it. This stops at the first thing elsewhere, so it is quick on long lists.
+    where exists (select 1 from public.list_members lm where lm.list_id = h.list_id and not lm.excluded
+                  and not exists (select 1 from public.list_member_places p
+                                  where p.list_id = h.list_id and p.place_id = h.place_id and p.entity_id = lm.entity_id))
+  ),
+  auto as (
+    select a.list_id, a.place_id,
+           row_number() over (partition by a.list_id order by a.n desc, a.n::float / a.members desc, a.place_id) as nr
+    from cand a
+    where not exists (select 1 from choice c where c.list_id = a.list_id and c.part_id = a.place_id)
+      and not exists (select 1 from cand b
+                      join public.containment_closure cc on cc.descendant_id = b.place_id and cc.ancestor_id = a.place_id
+                        and cc.kind = 'geographic' and cc.depth > 0
+                      where b.list_id = a.list_id and b.n = a.n)
+      and (a.type_key <> 'continent' or not exists (select 1 from cand b where b.list_id = a.list_id and b.type_key <> 'continent'))
+  ),
+  line as (
+    select c.list_id, c.part_id from choice c where c.shown
     union
-    select p.list_id, p.user_id from public.list_part_follows p where p.list_id = any(p_list_ids)
-  ) u group by u.list_id
+    select a.list_id, a.place_id from auto a where a.nr <= 3
+  )
+  select l.list_id, l.part_id, e.canonical_name,
+         case when t.key in ('country', 'territory') then e.natural_key end, coalesce(h.n, 0), c.members
+  from line l
+  join public.list_place_counts c on c.list_id = l.list_id and c.place_id = l.part_id
+  join public.entities e on e.id = l.part_id
+  join public.entity_types t on t.id = e.entity_type_id
+  left join hit h on h.list_id = l.list_id and h.place_id = l.part_id
+  order by l.list_id, coalesce(h.n, 0) desc, e.canonical_name
 $$;
+revoke execute on function public.my_list_lines(bigint[]) from public, anon;
+grant execute on function public.my_list_lines(bigint[]) to authenticated;

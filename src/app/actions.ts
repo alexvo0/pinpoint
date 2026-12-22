@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { followKey, fullName, listHref, readFollows, readProgress } from "@/lib/follows";
 import { createClient } from "@/lib/supabase/server";
 
 async function requireUser(next: string) {
@@ -16,31 +15,14 @@ async function requireUser(next: string) {
 
 const idOk = (v: string) => /^\d{1,18}$/.test(v);
 
-/** Follows a list, or with a part only that part of it (a continent, country or city), as a row of its own on Home. */
-export async function setFollow(listId: string, follow: boolean, from: string, partId: string | null = null) {
-  if (!idOk(listId) || (partId !== null && !idOk(partId))) return;
+export async function setFollow(listId: string, follow: boolean, from: string) {
+  if (!idOk(listId)) return;
   const { supabase, user } = await requireUser(from);
-  const list = Number(listId), part = partId === null ? null : Number(partId);
   if (follow) {
-    // A list and its parts share one place on Home; the first of them goes to the end.
-    const [{ data: whole }, { data: parts }] = await Promise.all([
-      supabase.from("list_follows").select("list_id,position").eq("user_id", user.id),
-      supabase.from("list_part_follows").select("list_id,position").eq("user_id", user.id),
-    ]);
-    const all = [...(whole ?? []), ...(parts ?? [])] as { list_id: number; position: number }[];
-    const same = all.filter((r) => r.list_id === list).map((r) => r.position);
-    const position = same.length ? Math.min(...same) : Math.max(-1, ...all.map((r) => r.position)) + 1;
-    // Already following: leave the row as it is.
-    if (part === null) {
-      await supabase.from("list_follows").upsert({ user_id: user.id, list_id: list, position }, { onConflict: "user_id,list_id", ignoreDuplicates: true });
-    } else {
-      await supabase.from("list_part_follows").upsert(
-        { user_id: user.id, list_id: list, part_id: part, position }, { onConflict: "user_id,list_id,part_id", ignoreDuplicates: true });
-    }
-  } else if (part === null) {
-    await supabase.from("list_follows").delete().eq("user_id", user.id).eq("list_id", list);
+    const { count } = await supabase.from("list_follows").select("list_id", { count: "exact", head: true }).eq("user_id", user.id);
+    await supabase.from("list_follows").upsert({ user_id: user.id, list_id: Number(listId), position: count ?? 0 });
   } else {
-    await supabase.from("list_part_follows").delete().eq("user_id", user.id).eq("list_id", list).eq("part_id", part);
+    await supabase.from("list_follows").delete().eq("user_id", user.id).eq("list_id", Number(listId));
   }
   revalidatePath("/", "layout");
 }
@@ -123,26 +105,28 @@ export type LogInput = {
 const MODES = new Set(["driven", "owned", "passenger", "attended", "watched", "default"]);
 const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "generation"]);
 
-/** A list you follow, or a part of one, and where it stands. */
-type Moved = { key: string; href: string; name: string; done: number; total: number };
-/** `finished` is the address of the list or part this save completed. */
-export type SaveResult = { ok: boolean; error?: string; moved?: Moved[]; finished?: string | null };
+type Progress = { listId: string; slug: string; name: string; done: number; total: number };
+export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; finished?: string | null };
 
-/** Counts on the lists and parts you follow: read before and after a save to say what moved. */
-async function followedProgress(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Map<string, Moved>> {
-  const rows = await readFollows<{ id: number; slug: string; name: string }>(supabase, userId, "id,slug,name");
-  const prog = await readProgress(supabase, rows.map((r) => ({ listId: r.list.id, partId: r.part?.id })));
-  return new Map(rows.flatMap(({ list, part }) => {
-    const key = followKey(list.id, part?.id), p = prog.get(key);
-    return p ? [[key, { key, href: listHref(list.slug, part?.id), name: fullName(list.name, part), ...p }] as const] : [];
-  }));
+/** Counts on the lists you follow: read before and after a save to say what moved. */
+async function followedProgress(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Map<string, Progress>> {
+  const { data: f } = await supabase.from("list_follows").select("lists(id,slug,name)").eq("user_id", userId);
+  const lists = ((f ?? []) as unknown as { lists: { id: number; slug: string; name: string } | null }[]).flatMap((x) => (x.lists ? [x.lists] : []));
+  const out = new Map<string, Progress>();
+  if (!lists.length) return out;
+  const { data } = await supabase.rpc("my_lists_progress_in_parts", { p_list_ids: lists.map((l) => l.id) });
+  for (const r of (data ?? []) as { list_id: number; done: number; total: number }[]) {
+    const l = lists.find((x) => x.id === r.list_id);
+    if (l) out.set(String(l.id), { listId: String(l.id), slug: l.slug, name: l.name, done: r.done, total: r.total });
+  }
+  return out;
 }
 
-/** What a save changed: lists and parts whose count went up, and the first one it finished. */
-function diff(before: Map<string, Moved>, after: Map<string, Moved>): Pick<SaveResult, "moved" | "finished"> {
-  const moved = [...after.values()].filter((a) => a.done > (before.get(a.key)?.done ?? 0));
+/** What a save changed: lists whose count went up, and the first one it finished. */
+function diff(before: Map<string, Progress>, after: Map<string, Progress>): Pick<SaveResult, "moved" | "finished"> {
+  const moved = [...after.values()].filter((a) => a.done > (before.get(a.listId)?.done ?? 0));
   const fin = moved.find((a) => a.total > 0 && a.done >= a.total);
-  return { moved, finished: fin?.href ?? null };
+  return { moved, finished: fin?.slug ?? null };
 }
 
 export async function saveLog(input: LogInput): Promise<SaveResult> {
@@ -238,6 +222,17 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
   await supabase.rpc("recompute_my_progress");
   revalidatePath("/", "layout");
   return { ok: true, ...diff(before, await followedProgress(supabase, user.id)) };
+}
+
+/** Adds a part of a list (a continent, country or city) to the lines below it on Home, or takes it off. */
+export async function setPartOnHome(listId: string, partId: string, shown: boolean, from: string) {
+  if (!idOk(listId) || !idOk(partId)) return;
+  const { supabase, user } = await requireUser(from);
+  await supabase.from("list_part_choices").upsert(
+    { user_id: user.id, list_id: Number(listId), part_id: Number(partId), shown, chosen_at: new Date().toISOString() },
+    { onConflict: "user_id,list_id,part_id" },
+  );
+  revalidatePath("/", "layout");
 }
 
 /** "Add a year" on a log that has no date: sets only the year. */
