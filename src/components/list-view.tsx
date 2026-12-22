@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { InstagramLogo } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
+import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
@@ -48,12 +50,14 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival name={list.name} /></Suspense>}
       <div className="flex items-start gap-3">
-        <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} />
+        <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[32px]"}`}>{list.name}</h1>
+          {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
+            {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
-        {!compact && !list.mine && <ListMenu listId={list.id} name={list.name} signedIn={list.signedIn} />}
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
+        <ListMenu listId={list.id} mark={list.mark} about={list.about} mine={list.mine} signedIn={list.signedIn} />
       </div>
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
@@ -94,14 +98,6 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         {list.cut && <ShowAll count={list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}
       </div>
-
-      {list.credit && (
-        <p className="mt-6 text-xs text-mut">
-          {list.credit.text.replace(/\.$/, "")}
-          {list.credit.licence && <>, {list.credit.licence}</>}
-          {list.credit.url && <>. <a href={list.credit.url} className="underline" rel="noopener noreferrer" target="_blank">Source</a></>}
-        </p>
-      )}
     </div>
     </div>
   );
