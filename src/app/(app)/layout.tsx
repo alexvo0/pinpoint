@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { TabBar, TopBar } from "@/components/nav";
 import { APP_NAME } from "@/lib/site";
+import { Toaster } from "@/components/toast";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -12,6 +13,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense>
         <TabBar />
       </Suspense>
+      <Toaster />
     </>
   );
 }

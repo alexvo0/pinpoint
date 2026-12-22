@@ -214,6 +214,8 @@ export type EntityLog = {
   note: string; private: boolean; mode: string; fields: Record<string, unknown>; companions: string[]; createdAt: string;
 };
 
+export type OwnPhoto = { id: string; logId: string; path: string; url: string };
+
 export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
   options: unknown[]; position: number;
@@ -277,12 +279,14 @@ export async function getEntity(id: string) {
   if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], position: 99 });
 
   let logs: EntityLog[] = [];
+  let l0: Record<string, unknown>[] = [];
   if (user) {
     const { data: l } = await supabase.from("logs")
-      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name)")
+      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(id,storage_path,position)")
       .eq("user_id", user.id).eq("entity_id", e.id)
       .order("occurred_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
-    logs = ((l ?? []) as Record<string, unknown>[]).map((x) => {
+    l0 = (l ?? []) as Record<string, unknown>[];
+    logs = l0.map((x) => {
       const d = (x.occurred_on as string | null) ?? null, pr = x.occurred_precision as string;
       return {
         id: s(x.id), status: x.status as string, occurred_on: d, rating: (x.rating as number | null) ?? null,
@@ -296,6 +300,18 @@ export async function getEntity(id: string) {
         createdAt: x.created_at as string,
       };
     });
+  }
+
+  // Your own photos: private bucket, so short-lived signed links, made in one call.
+  let photos: OwnPhoto[] = [];
+  if (user && l0.length) {
+    const rows = l0.flatMap((x) => ((x.log_photos as { id: number; storage_path: string; position: number }[] | null) ?? [])
+      .map((p) => ({ id: s(p.id), logId: s(x.id), path: p.storage_path, position: p.position })))
+      .sort((a, b) => a.position - b.position);
+    if (rows.length) {
+      const { data: signed } = await supabase.storage.from("log-photos").createSignedUrls(rows.map((r) => r.path), 3600);
+      photos = rows.flatMap((r, i) => (signed?.[i]?.signedUrl ? [{ id: r.id, logId: r.logId, path: r.path, url: signed[i].signedUrl }] : []));
+    }
   }
 
   // Ticked through something else, and not told before on this page.
@@ -319,7 +335,7 @@ export async function getEntity(id: string) {
     facts: factsFor(type?.key ?? null, attrs),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
-    lists, logs, via, signedIn: !!user,
+    lists, logs, photos, via, signedIn: !!user,
   };
 }
 
