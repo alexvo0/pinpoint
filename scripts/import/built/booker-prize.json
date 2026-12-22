@@ -1,0 +1,1177 @@
+{
+ "catalogueKey": "booker_prize",
+ "entityTypeKey": "book",
+ "builtAt": "2026-12-22T16:08:31.626Z",
+ "entities": [
+  {
+   "qid": "Q140751909",
+   "importKey": "book/the-end-of-everything-harrison",
+   "name": "The End of Everything",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "M. John Harrison",
+    "year": 2026,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2026
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q134600232",
+   "importKey": "book/flesh-szalay",
+   "name": "Flesh",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "David Szalay",
+    "year": 2025,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2025
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q130581281",
+   "importKey": "book/orbital-harvey",
+   "name": "Orbital",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Samantha Harvey",
+    "year": 2024,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2024
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q123347158",
+   "importKey": "book/prophet-song-lynch",
+   "name": "Prophet Song",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Paul Lynch",
+    "year": 2023,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2023
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q114732705",
+   "importKey": "book/the-seven-moons-of-maali-almeida-karunatilaka",
+   "name": "The Seven Moons of Maali Almeida",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Shehan Karunatilaka",
+    "year": 2022,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2022
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q108687101",
+   "importKey": "book/the-promise-galgut",
+   "name": "The Promise",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Damon Galgut",
+    "year": 2021,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2021
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q100997892",
+   "importKey": "book/shuggie-bain-stuart",
+   "name": "Shuggie Bain",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Douglas Stuart",
+    "year": 2020,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2020
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q60786692",
+   "importKey": "book/the-testaments-atwood",
+   "name": "The Testaments",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Margaret Atwood",
+    "year": 2019,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2019
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q70929843",
+   "importKey": "book/girl-woman-other-evaristo",
+   "name": "Girl, Woman, Other",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Bernardine Evaristo",
+    "year": 2019,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2019
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q57417096",
+   "importKey": "book/milkman-burns",
+   "name": "Milkman",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Anna Burns",
+    "year": 2018,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2018
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q28841909",
+   "importKey": "book/lincoln-in-the-bardo-saunders",
+   "name": "Lincoln in the Bardo",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "George Saunders",
+    "year": 2017,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2017
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q22075195",
+   "importKey": "book/the-sellout-beatty",
+   "name": "The Sellout",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Paul Beatty",
+    "year": 2016,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2016
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q19874028",
+   "importKey": "book/a-brief-history-of-seven-killings-james",
+   "name": "A Brief History of Seven Killings",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Marlon James",
+    "year": 2015,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2015
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q17056599",
+   "importKey": "book/the-narrow-road-to-the-deep-north-flanagan",
+   "name": "The Narrow Road to the Deep North",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Richard Flanagan",
+    "year": 2014,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2014
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q15076530",
+   "importKey": "book/the-luminaries-catton",
+   "name": "The Luminaries",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Eleanor Catton",
+    "year": 2013,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2013
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3644822",
+   "importKey": "book/bring-up-the-bodies-mantel",
+   "name": "Bring Up the Bodies",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Hilary Mantel",
+    "year": 2012,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2012
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1331310",
+   "importKey": "book/the-sense-of-an-ending-barnes",
+   "name": "The Sense of an Ending",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Julian Barnes",
+    "year": 2011,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2011
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1992396",
+   "importKey": "book/the-finkler-question-jacobson",
+   "name": "The Finkler Question",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Howard Jacobson",
+    "year": 2010,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2010
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2657795",
+   "importKey": "book/wolf-hall-mantel",
+   "name": "Wolf Hall",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Hilary Mantel",
+    "year": 2009,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2009
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2301826",
+   "importKey": "book/the-white-tiger-adiga",
+   "name": "The White Tiger",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Aravind Adiga",
+    "year": 2008,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2008
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3824774",
+   "importKey": "book/the-gathering-enright",
+   "name": "The Gathering",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Anne Enright",
+    "year": 2007,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2007
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2657435",
+   "importKey": "book/the-inheritance-of-loss-desai",
+   "name": "The Inheritance of Loss",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Kiran Desai",
+    "year": 2006,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2006
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1216210",
+   "importKey": "book/the-sea-banville",
+   "name": "The Sea",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Banville",
+    "year": 2005,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2005
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2448434",
+   "importKey": "book/the-line-of-beauty-hollinghurst",
+   "name": "The Line of Beauty",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Alan Hollinghurst",
+    "year": 2004,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2004
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q475459",
+   "importKey": "book/vernon-god-little-pierre",
+   "name": "Vernon God Little",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "DBC Pierre",
+    "year": 2003,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2003
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q374204",
+   "importKey": "book/life-of-pi-martel",
+   "name": "Life of Pi",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Yann Martel",
+    "year": 2002,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2002
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3821351",
+   "importKey": "book/true-history-of-the-kelly-gang-carey",
+   "name": "True History of the Kelly Gang",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Peter Carey",
+    "year": 2001,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2001
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1198405",
+   "importKey": "book/the-blind-assassin-atwood",
+   "name": "The Blind Assassin",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Margaret Atwood",
+    "year": 2000,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 2000
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/disgrace-coetzee",
+   "name": "Disgrace",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "J. M. Coetzee",
+    "year": 1999,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1999
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q478433",
+   "importKey": "book/amsterdam-mcewan",
+   "name": "Amsterdam",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ian McEwan",
+    "year": 1998,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1998
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q378786",
+   "importKey": "book/the-god-of-small-things-roy",
+   "name": "The God of Small Things",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Arundhati Roy",
+    "year": 1997,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1997
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q380831",
+   "importKey": "book/last-orders-swift",
+   "name": "Last Orders",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Graham Swift",
+    "year": 1996,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1996
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3987215",
+   "importKey": "book/the-ghost-road-barker",
+   "name": "The Ghost Road",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Pat Barker",
+    "year": 1995,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1995
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2076441",
+   "importKey": "book/how-late-it-was-how-late-kelman",
+   "name": "How Late It Was, How Late",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "James Kelman",
+    "year": 1994,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1994
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3888716",
+   "importKey": "book/paddy-clarke-ha-ha-ha-doyle",
+   "name": "Paddy Clarke Ha Ha Ha",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Roddy Doyle",
+    "year": 1993,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1993
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1292533",
+   "importKey": "book/the-english-patient-ondaatje",
+   "name": "The English Patient",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Michael Ondaatje",
+    "year": 1992,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1992
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3944629",
+   "importKey": "book/sacred-hunger-unsworth",
+   "name": "Sacred Hunger",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Barry Unsworth",
+    "year": 1992,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1992
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2086419",
+   "importKey": "book/the-famished-road-okri",
+   "name": "The Famished Road",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ben Okri",
+    "year": 1991,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1991
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q428581",
+   "importKey": "book/possession-byatt",
+   "name": "Possession",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "A. S. Byatt",
+    "year": 1990,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1990
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q829934",
+   "importKey": "book/the-remains-of-the-day-ishiguro",
+   "name": "The Remains of the Day",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Kazuo Ishiguro",
+    "year": 1989,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1989
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1060522",
+   "importKey": "book/oscar-and-lucinda-carey",
+   "name": "Oscar and Lucinda",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Peter Carey",
+    "year": 1988,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1988
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3797754",
+   "importKey": "book/moon-tiger-lively",
+   "name": "Moon Tiger",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Penelope Lively",
+    "year": 1987,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1987
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4009164",
+   "importKey": "book/the-old-devils-amis",
+   "name": "The Old Devils",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Kingsley Amis",
+    "year": 1986,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1986
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1247962",
+   "importKey": "book/the-bone-people-hulme",
+   "name": "The Bone People",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Keri Hulme",
+    "year": 1985,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1985
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3786968",
+   "importKey": "book/hotel-du-lac-brookner",
+   "name": "Hotel du Lac",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Anita Brookner",
+    "year": 1984,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1984
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q761474",
+   "importKey": "book/life-times-of-michael-k-coetzee",
+   "name": "Life & Times of Michael K",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "J. M. Coetzee",
+    "year": 1983,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1983
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1975638",
+   "importKey": "book/schindler-s-ark-keneally",
+   "name": "Schindler's Ark",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Thomas Keneally",
+    "year": 1982,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1982
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q625764",
+   "importKey": "book/midnight-s-children-rushdie",
+   "name": "Midnight's Children",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Salman Rushdie",
+    "year": 1981,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1981
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/rites-of-passage-golding",
+   "name": "Rites of Passage",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "William Golding",
+    "year": 1980,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1980
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3821704",
+   "importKey": "book/offshore-fitzgerald",
+   "name": "Offshore",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Penelope Fitzgerald",
+    "year": 1979,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1979
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3794562",
+   "importKey": "book/the-sea-the-sea-murdoch",
+   "name": "The Sea, the Sea",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Iris Murdoch",
+    "year": 1978,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1978
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3968768",
+   "importKey": "book/staying-on-scott",
+   "name": "Staying On",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Paul Scott",
+    "year": 1977,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1977
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3951088",
+   "importKey": "book/saville-storey",
+   "name": "Saville",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "David Storey",
+    "year": 1976,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1976
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q673521",
+   "importKey": "book/heat-and-dust-jhabvala",
+   "name": "Heat and Dust",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ruth Prawer Jhabvala",
+    "year": 1975,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1975
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3793576",
+   "importKey": "book/the-conservationist-gordimer",
+   "name": "The Conservationist",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Nadine Gordimer",
+    "year": 1974,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1974
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3786288",
+   "importKey": "book/holiday-middleton",
+   "name": "Holiday",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Stanley Middleton",
+    "year": 1974,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1974
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3818819",
+   "importKey": "book/the-siege-of-krishnapur-farrell",
+   "name": "The Siege of Krishnapur",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "J. G. Farrell",
+    "year": 1973,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1973
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3755540",
+   "importKey": "book/g-berger",
+   "name": "G.",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Berger",
+    "year": 1972,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1972
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3797477",
+   "importKey": "book/in-a-free-state-naipaul",
+   "name": "In a Free State",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "V. S. Naipaul",
+    "year": 1971,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1971
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2411049",
+   "importKey": "book/the-elected-member-rubens",
+   "name": "The Elected Member",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Bernice Rubens",
+    "year": 1970,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1970
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q371192",
+   "importKey": "book/something-to-answer-for-newby",
+   "name": "Something to Answer For",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "P. H. Newby",
+    "year": 1969,
+    "awards": [
+     {
+      "name": "Booker Prize",
+      "year": 1969
+     }
+    ]
+   },
+   "countries": []
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Winners of the Booker Prize. Identifiers from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 55,
+  "max": 90
+ }
+}

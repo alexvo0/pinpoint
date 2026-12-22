@@ -1,0 +1,227 @@
+{
+ "catalogueKey": "international_booker",
+ "entityTypeKey": "book",
+ "builtAt": "2026-12-22T16:08:32.313Z",
+ "entities": [
+  {
+   "qid": "Q134810743",
+   "importKey": "book/taiwan-travelogue-shuang-zi",
+   "name": "Taiwan Travelogue",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Yang Shuang-zi",
+    "year": 2026,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2026
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q134547019",
+   "importKey": "book/heart-lamp-selected-stories-mushtaq",
+   "name": "Heart Lamp: Selected Stories",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Banu Mushtaq",
+    "year": 2025,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2025
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q126367283",
+   "importKey": "book/kairos-erpenbeck",
+   "name": "Kairos",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Jenny Erpenbeck",
+    "year": 2024,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2024
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q118799669",
+   "importKey": "book/time-shelter-gospodinov",
+   "name": "Time Shelter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Georgi Gospodinov",
+    "year": 2023,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2023
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q111914387",
+   "importKey": "book/tomb-of-sand-shree",
+   "name": "Tomb of Sand",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Geetanjali Shree",
+    "year": 2022,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2022
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q58798753",
+   "importKey": "book/at-night-all-blood-is-black-diop",
+   "name": "At Night All Blood Is Black",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "David Diop",
+    "year": 2021,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2021
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q107140953",
+   "importKey": "book/the-discomfort-of-evening-rijneveld",
+   "name": "The Discomfort of Evening",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Lucas Rijneveld",
+    "year": 2020,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2020
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q97655720",
+   "importKey": "book/celestial-bodies-al-harthi",
+   "name": "Celestial Bodies",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Jokha al-Harthi",
+    "year": 2019,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2019
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q9171173",
+   "importKey": "book/flights-tokarczuk",
+   "name": "Flights",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Olga Tokarczuk",
+    "year": 2018,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2018
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q20502377",
+   "importKey": "book/a-horse-walks-into-a-bar-grossman",
+   "name": "A Horse Walks into a Bar",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "David Grossman",
+    "year": 2017,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2017
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q24082770",
+   "importKey": "book/the-vegetarian-kang",
+   "name": "The Vegetarian",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Han Kang",
+    "year": 2016,
+    "awards": [
+     {
+      "name": "International Booker Prize",
+      "year": 2016
+     }
+    ]
+   },
+   "countries": []
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Winners of the International Booker Prize. Identifiers from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 10,
+  "max": 40
+ }
+}
