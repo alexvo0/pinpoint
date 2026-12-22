@@ -212,52 +212,6 @@ begin
       update public.entities set canonical_name = trim(v #>> '{}'), slug = public.slugify(v #>> '{}') where id = p_id;
     elsif k = 'summary' then
       update public.entities set summary = nullif(trim(v #>> '{}'), '') where id = p_id;
-    elsif k = 'place' then
-      if (v ->> 0) is null <> ((v ->> 1) is null) then raise exception 'Give both latitude and longitude, or neither'; end if;
-      if abs((v ->> 0)::float8) > 90 or abs((v ->> 1)::float8) > 180 then raise exception 'That place is not on the map'; end if;
-      update public.entities set lat = (v ->> 0)::float8, lng = (v ->> 1)::float8 where id = p_id;
-    elsif k = 'aliases' then
-      delete from public.entity_aliases where entity_id = p_id
-        and lower(alias) not in (select lower(trim(x)) from jsonb_array_elements_text(v) x);
-      insert into public.entity_aliases (entity_id, alias, source)
-        select distinct on (lower(trim(x))) p_id, trim(x), 'pinpoint' from jsonb_array_elements_text(v) x where trim(x) <> ''
-        on conflict do nothing;
-    elsif k = 'countries' then
-      if exists (select 1 from public.containment_edges where parent_id = p_id and kind = 'component') then
-        raise exception 'The countries of this one follow from its parts';
-      end if;
-      if exists (select 1 from jsonb_array_elements_text(v) x
-                 where not exists (select 1 from public.entities c where c.source = 'iso3166' and c.natural_key = x)) then
-        raise exception 'Unknown country';
-      end if;
-      delete from public.containment_edges ce using public.entities c
-        where ce.child_id = p_id and ce.kind = 'geographic' and c.id = ce.parent_id and c.source = 'iso3166'
-          and not v ? c.natural_key;
-      insert into public.containment_edges (child_id, parent_id, kind)
-        select p_id, public.resolve_entity(c.id), 'geographic' from public.entities c
-        where c.source = 'iso3166' and v ? c.natural_key and c.id <> p_id
-        on conflict do nothing;
-      perform public.refresh_entities(array[p_id]);
-    elsif k ~ '^a\.[A-Za-z0-9_]{1,60}$' then
-      update public.entities set attributes = case when v = 'null' then attributes - substr(k, 3)
-        else jsonb_set(attributes, array[substr(k, 3)], v) end where id = p_id;
-    else
-      raise exception 'Unknown field %', k;
-    end if;
-  end loop;
-  update public.entities set updated_at = now() where id = p_id;
-end $$;
-
-create or replace function public.write_entity_fields(p_id bigint, p_fields jsonb) returns void
-language plpgsql security definer set search_path = '' as $$
-declare k text; v jsonb;
-begin
-  for k, v in select key, value from jsonb_each(p_fields) loop
-    if k = 'name' then
-      if length(trim(coalesce(v #>> '{}', ''))) not between 1 and 200 then raise exception 'A name is needed'; end if;
-      update public.entities set canonical_name = trim(v #>> '{}'), slug = public.slugify(v #>> '{}') where id = p_id;
-    elsif k = 'summary' then
-      update public.entities set summary = nullif(trim(v #>> '{}'), '') where id = p_id;
     elsif k = 'category' then
       if v #>> '{}' = any(public.fixed_categories()) or exists (select 1 from public.entities e join public.entity_types t on t.id = e.entity_type_id
           where e.id = p_id and t.key = any(public.fixed_categories())) then

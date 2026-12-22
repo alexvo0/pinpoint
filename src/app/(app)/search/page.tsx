@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { search } from "@/lib/data";
+import { search, type SearchHit } from "@/lib/data";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { category, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { Count } from "@/components/progress";
@@ -11,6 +12,24 @@ export const metadata = { title: "Search" };
 
 const flag = (cc: string | null) =>
   cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : null;
+
+const BRANCHES = new Set(["mcdonalds"]);
+
+function ThingRow({ t }: { t: SearchHit }) {
+  const f = flag(t.country);
+  return (
+    <li className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0">
+      <CategoryTile categoryKey={t.type} size={32} />
+      <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
+        <span className="line-clamp-2 font-medium">{t.name}</span>
+        <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
+          {f && t.type !== "country" && <span aria-hidden>{f}</span>}{category(t.type).label}
+        </span>
+      </Link>
+      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} />
+    </li>
+  );
+}
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
@@ -28,6 +47,8 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
   const q = typeof sp.q === "string" ? sp.q : "";
   const cat = typeof sp.c === "string" ? sp.c : null;
   const { things, lists, categories } = await search(q, cat);
+  const single = things.filter((t) => !BRANCHES.has(t.type));
+  const branches = things.filter((t) => BRANCHES.has(t.type));
   const href = (c: string | null) => {
     const p = new URLSearchParams({ q });
     if (c) p.set("c", c);
@@ -75,21 +96,23 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
             </h2>
             {things.length ? (
               <ul className="overflow-hidden rounded-card border border-cl bg-card">
-                {things.map((t) => {
-                  const f = flag(t.country);
-                  return (
-                    <li key={t.id} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0">
-                      <CategoryTile categoryKey={t.type} size={32} />
-                      <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
-                        <span className="line-clamp-2 font-medium">{t.name}</span>
-                        <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
-                          {f && t.type !== "country" && <span aria-hidden>{f}</span>}{category(t.type).label}
+                {single.map((t) => <ThingRow key={t.id} t={t} />)}
+                {/* Branches (McDonald's) fold into one last row with their number; a tap shows them. */}
+                {branches.length > 0 && (
+                  <li className="border-b border-line last:border-b-0">
+                    <details>
+                      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 [&::-webkit-details-marker]:hidden">
+                        <CategoryTile categoryKey={branches[0].type} size={32} />
+                        <span className="min-w-0 flex-1 py-2.5">
+                          <span className="block font-medium">{category(branches[0].type).label}</span>
+                          <span className="block text-sm text-mut">{branches.length}{branches.length >= 30 ? "+" : ""} branches</span>
                         </span>
-                      </Link>
-                      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} />
-                    </li>
-                  );
-                })}
+                        <CaretDown size={16} className="text-mut" aria-hidden />
+                      </summary>
+                      <ul className="border-t border-line">{branches.map((t) => <ThingRow key={t.id} t={t} />)}</ul>
+                    </details>
+                  </li>
+                )}
               </ul>
             ) : (
               <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">

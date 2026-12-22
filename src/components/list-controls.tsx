@@ -25,8 +25,9 @@ export function useHref() {
 }
 
 /** Chips that choose which part of the list counts. Signed in, the choice is kept for you. */
-export function PartChips({ listId, parts, part, signedIn }: {
+export function PartChips({ listId, parts, part, signedIn, continent = null, subparts = [] }: {
   listId: string; parts: { id: string; name: string }[]; part: string | null; signedIn: boolean;
+  continent?: string | null; subparts?: { id: string; name: string }[];
 }) {
   const href = useHref();
   const router = useRouter();
@@ -39,20 +40,31 @@ export function PartChips({ listId, parts, part, signedIn }: {
     await setPart(listId, id, path);
     router.refresh();
   });
-  const chip = (id: string | null, name: string) => {
-    const on = chosen === id;
+  // A country chosen inside a continent keeps the continent chip lit.
+  const inSub = subparts.some((p) => p.id === chosen);
+  const chip = (id: string | null, name: string, small = false) => {
+    const on = chosen === id || (!small && inSub && id === continent);
     return (
       <button key={id ?? "all"} type="button" aria-pressed={on} onClick={() => choose(id)}
-        className={`min-h-10 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`}>
+        className={`${small ? "min-h-9 px-3 text-[13px]" : "min-h-10 px-3.5 text-sm"} shrink-0 rounded-full border font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`}>
         {name}
       </button>
     );
   };
+  const row = "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0";
+  const cont = parts.find((p) => p.id === continent);
   return (
-    <div role="group" aria-label="Which part of the list counts" aria-busy={pending}
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
-      {chip(null, "Whole list")}
-      {parts.map((p) => chip(p.id, p.name))}
+    <div aria-busy={pending}>
+      <div role="group" aria-label="Which part of the list counts" className={row}>
+        {chip(null, "Whole list")}
+        {parts.map((p) => chip(p.id, p.name))}
+      </div>
+      {cont && subparts.length > 1 && (
+        <div role="group" aria-label={`Countries in ${cont.name}`} className={`${row} mt-2`}>
+          {chip(cont.id, `All of ${cont.name}`, true)}
+          {subparts.map((p) => chip(p.id, p.name, true))}
+        </div>
+      )}
     </div>
   );
 }

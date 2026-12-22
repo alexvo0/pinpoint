@@ -1,4 +1,9 @@
 @import "tailwindcss";
+/* dark: utilities follow the chosen look: a Dark choice, or the device's when none is chosen. */
+@custom-variant dark {
+  &:where(.dark, .dark *) { @slot; }
+  @media (prefers-color-scheme: dark) { &:where(:root:not(.light), :root:not(.light) *) { @slot; } }
+}
 
 /* Pinpoint tokens, from the design system "Pinpoint guidelines" (tokens.json). */
 :root {
@@ -25,8 +30,26 @@
   --any-tint: #E8E9EE; --any-mid: #A3A7B5; --any-deep: #535766;
   color-scheme: light dark;
 }
+/* Dark: follows the device unless the person chose Light or Dark in Settings (class on <html>). */
+:root.dark {
+    --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
+    --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
+    --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
+    --sea: #17122E; --land: #261F45; --vis: #5648B0; --st: #3A3260;
+    --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
+    --thr: #14504B; --thr-ink: #8CE6DB;
+    --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
+    --burger-tint: #50351A; --burger-deep: #F0B06A; --cars-tint: #17434B; --cars-deep: #82CFDA;
+    --travel-tint: #22386A; --travel-deep: #9CC0F7; --nature-tint: #1C4733; --nature-deep: #8AD5AB;
+    --motor-tint: #582726; --motor-deep: #F6A29B; --football-tint: #35481F; --football-deep: #B4D183;
+    --food-tint: #52341D; --food-deep: #F2AC7A; --music-tint: #4E2741; --music-deep: #EAA0CB;
+    --film-tint: #5A2433; --film-deep: #F7A0B2; --book-tint: #443822; --book-deep: #DCC190;
+    --art-tint: #2C3854; --art-deep: #AEBFE0; --any-tint: #322C55; --any-deep: #C9C5DC;
+  color-scheme: dark;
+}
+:root.light { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light) {
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
     --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
@@ -88,7 +111,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 /* List-row flags: small and faded (Alex, 22 Dec). A list of countries shows them at full strength. */
 .flag-soft { opacity: .55; filter: saturate(.7); }
-@media (prefers-color-scheme: dark) { .flag-soft { opacity: .6; } }
+:root.dark .flag-soft { opacity: .6; }
+@media (prefers-color-scheme: dark) { :root:not(.light) .flag-soft { opacity: .6; } }
 
 /* The message after saving: light glass (dark glass in dark mode), gone after 2.4 s. */
 .toast { background: color-mix(in srgb, var(--card) 82%, transparent); color: var(--ink); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); box-shadow: inset 0 0 0 1px var(--cl), 0 10px 28px rgba(30, 25, 70, .18); animation: toast-in .2s ease-out; }
