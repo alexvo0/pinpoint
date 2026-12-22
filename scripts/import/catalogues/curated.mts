@@ -12,6 +12,8 @@ type Row = Record<string, string>;
 type CuratedList = {
   file: string;
   nameColumn: string;
+  /** Which kept rows belong to this list, where several lists share one file. */
+  only?: (row: Row) => boolean;
   catalogueKey: string;
   entityTypeKey: string;
   credit: Credit;
@@ -30,6 +32,21 @@ const HAND_PICKED: Credit = {
   licence: null,
   sourceUrl: "https://www.wikidata.org/",
 };
+
+/** The prizes in prize-books.csv, each a list of its own. */
+function prizeBooks(prize: string, catalogueKey: string, expected: Bundle["expected"]): CuratedList {
+  return {
+    file: "prize-books.csv",
+    nameColumn: "Title",
+    only: (row) => row.Prize === prize,
+    catalogueKey,
+    entityTypeKey: "book",
+    credit: { ...HAND_PICKED, attribution: `Winners of the ${prize}. Identifiers from Wikidata` },
+    // The app sorts books by "year", here the year of the prize.
+    attributes: (row) => ({ author: row.Author, year: number(row["Award year"]) }),
+    expected,
+  };
+}
 
 const LISTS: Record<string, CuratedList> = {
   climbs: {
@@ -184,7 +201,26 @@ const LISTS: Record<string, CuratedList> = {
     attributes: (row) => ({ first_year: number(row["First staged"]) }),
     expected: { min: 50, max: 80 },
   },
+  "best-picture": {
+    file: "best-picture.csv",
+    nameColumn: "Film",
+    catalogueKey: "best_picture",
+    entityTypeKey: "film",
+    credit: { ...HAND_PICKED, attribution: "Winners of the Academy Award for Best Picture. Identifiers from Wikidata" },
+    // The app sorts films by "year", here the year of the award. The release can span two, as in "1927/28".
+    attributes: (row) => ({
+      year: number(row["Award year"]),
+      released: row["Film released"],
+      awards: [{ name: "Academy Award for Best Picture", year: number(row["Award year"]) }],
+    }),
+    expected: { min: 95, max: 130 },
+  },
+  "booker-prize": prizeBooks("Booker Prize", "booker_prize", { min: 55, max: 90 }),
+  "womens-prize-fiction": prizeBooks("Women's Prize for Fiction", "womens_prize_fiction", { min: 28, max: 60 }),
+  "pulitzer-fiction": prizeBooks("Pulitzer Prize for Fiction", "pulitzer_fiction", { min: 90, max: 130 }),
+  "international-booker": prizeBooks("International Booker Prize", "international_booker", { min: 10, max: 40 }),
 };
+const PRIZE_BOOK_LISTS = ["booker-prize", "womens-prize-fiction", "pulitzer-fiction", "international-booker"];
 
 export const CURATED_BUILDERS: Record<string, Builder> = Object.fromEntries(
   Object.entries(LISTS).map(([name, list]) => [name, async () => curatedBundle(list, await readCsv(list.file))]),
@@ -200,6 +236,13 @@ CURATED_BUILDERS.musicals = async () =>
     parseRows(await readCsv("musical-theatres.csv")),
   );
 
+for (const name of PRIZE_BOOK_LISTS) {
+  CURATED_BUILDERS[name] = async () => {
+    const csv = await readCsv("prize-books.csv");
+    return withAwards(curatedBundle(LISTS[name], csv), keptRows(csv));
+  };
+}
+
 function readCsv(file: string): Promise<string> {
   return readFile(path.join(import.meta.dirname, "../curated", file), "utf8");
 }
@@ -207,6 +250,8 @@ function readCsv(file: string): Promise<string> {
 function parseRows(csv: string): Row[] {
   return parse(csv, { columns: true, bom: true, skip_empty_lines: true, trim: true }) as Row[];
 }
+
+const keptRows = (csv: string) => parseRows(csv).filter((row) => row.Decision === "Keep");
 
 const keyOf = (entity: EntityInput) => entity.importKey ?? entity.qid;
 
@@ -235,6 +280,21 @@ export function withSharedRestaurants(michelin: Bundle, fiftyBest: Bundle): Bund
   };
 }
 
+/** A book that won two prizes is one entity on two lists, so both lists name all its prizes. */
+export function withAwards(books: Bundle, rows: Row[]): Bundle {
+  const byBook = Map.groupBy(rows, (row) => row["Import key"]);
+  return {
+    ...books,
+    entities: books.entities.map((entity) => {
+      const awards = (byBook.get(entity.importKey ?? "") ?? []).map((row) => ({
+        name: row.Prize,
+        year: Number(row["Award year"]),
+      }));
+      return { ...entity, attributes: { ...entity.attributes, year: Math.min(...awards.map((a) => a.year)), awards } };
+    }),
+  };
+}
+
 /** The log of a musical asks in which theatre it was seen. Theatres are choices there, not entities. */
 export function withVenues(musicals: Bundle, theatres: Row[]): Bundle {
   const byMusical = Map.groupBy(theatres, (row) => row["Import key"]);
@@ -255,7 +315,7 @@ export function withVenues(musicals: Bundle, theatres: Row[]): Bundle {
 }
 
 export function curatedBundle(list: CuratedList, csv: string): Bundle {
-  const kept = parseRows(csv).filter((row) => row.Decision === "Keep");
+  const kept = keptRows(csv).filter((row) => list.only?.(row) ?? true);
   const review: string[] = [];
 
   const entities = kept.map((row): EntityInput => {
