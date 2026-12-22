@@ -115,6 +115,21 @@ test("something that is its own country gets no edge to itself", options, async 
   assert.equal(await count("public.containment_edges"), 0);
 });
 
+test("a place in a territory is linked to it, but a territory alone does not put anything on a list", options, async () => {
+  await db.query(`
+    insert into public.entity_types (key, name, primitive) values ('territory', 'Territory', 'place')
+      on conflict (key) do nothing;
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key)
+      select id, 'Hong Kong', 'hong-kong', 'iso3166', 'HK' from public.entity_types where key = 'territory'`);
+  const peak = park("Q1", "The Peak", { countries: ["HK"] });
+  assert.equal((await load(bundleOf(peak))).skipped.length, 1);
+  await load({ ...bundleOf(peak), keepWithoutCountry: true });
+  assert.equal(
+    await count("public.containment_edges ce join public.entities p on p.id = ce.parent_id where p.natural_key = 'HK'"),
+    1,
+  );
+});
+
 test("a merge into another source's entity is followed, and adds no location edges to it", options, async () => {
   await load(bundleOf(park("Q1", "Duplicate")));
   await db.query(`
