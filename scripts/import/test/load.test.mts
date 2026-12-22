@@ -127,6 +127,14 @@ test("a merge into another source's entity is followed, and adds no location edg
   assert.equal(await count("public.containment_edges"), 0);
 });
 
+test("a country that the source no longer gives is taken off", options, async () => {
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) values (1, 'Bosnia', 'bosnia', 'iso3166', 'BA')`);
+  await load(bundleOf(park("Q1", "Railway", { countries: ["NL", "BA"] })));
+  assert.equal(await count("public.containment_edges"), 2);
+  await load(bundleOf(park("Q1", "Railway")));
+  assert.equal(await count("public.containment_edges"), 1);
+});
+
 test("one log on a park ticks the park list and its country", options, async () => {
   await load(bundleOf(park("Q1", "Veluwe")));
   await db.query("insert into public.logs (user_id, entity_id, status) select $1, id, 'logged' from public.entities where natural_key = 'Q1'", [ALEX]);

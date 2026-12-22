@@ -112,6 +112,7 @@ test("every endurance race has its track, every musical its theatres, every jour
   assert.deepEqual(musicals.filter((e) => (e.attributes.venues as unknown[]).length === 0), []);
   const { entities: journeys } = await CURATED_BUILDERS["rail-journeys"]();
   assert.deepEqual(journeys.find((e) => e.name === "Bernina Express")?.countries, ["CH", "IT"]);
+  assert.deepEqual(journeys.find((e) => e.name === "Belgrade–Bar railway")?.countries, ["RS", "ME"]);
   assert.deepEqual(journeys[0].attributes.end, { lat: 46.49797, lng: 9.84639 });
 });
 

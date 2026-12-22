@@ -19,6 +19,8 @@ type CuratedList = {
   expected: Bundle["expected"];
   /** Import key to the number of the World Heritage site that is the same thing. */
   sameAsHeritage?: Record<string, string>;
+  /** Which of the row's countries a log counts for. All of them if left out. */
+  countries?: (all: string[]) => string[];
   /** Import key to the Wikidata id of the race track where the event is held. */
   tracks?: Record<string, string>;
 };
@@ -146,7 +148,9 @@ const LISTS: Record<string, CuratedList> = {
     catalogueKey: "rail_journeys",
     entityTypeKey: "rail_journey",
     credit: HAND_PICKED,
-    // The position of a journey is its start.
+    // The position of a journey is its start. The countries are in travel order, and only the first
+    // and last count: passing through a country is not visiting it.
+    countries: (all) => [...new Set([all[0], all[all.length - 1]])],
     attributes: (row) => ({
       from: row.From,
       to: row.To,
@@ -275,6 +279,7 @@ export function curatedBundle(list: CuratedList, csv: string): Bundle {
       review.push(`${name}: World Heritage ${heritageRef}, not linked: ${row["Match with World Heritage"]}`);
     }
 
+    const countries = (row["Country code"] ?? row.Countries ?? "").split(",").filter(Boolean);
     const attributes = {
       ...list.attributes(row),
       nearby_wikidata: isNearby ? qid : undefined,
@@ -291,7 +296,7 @@ export function curatedBundle(list: CuratedList, csv: string): Bundle {
       lng: number(row.Longitude ?? row["Start longitude"]) ?? null,
       aliases: [],
       attributes: Object.fromEntries(Object.entries(attributes).filter(([, value]) => value)),
-      countries: (row["Country code"] ?? row.Countries ?? "").split(",").filter(Boolean),
+      countries: list.countries && countries.length > 0 ? list.countries(countries) : countries,
     };
   });
 

@@ -47,6 +47,8 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 
 One year's race is not an entity. A log is about the track, and the series, date and stand are fields of the log. A recurring event on a hand-picked list, such as 24 Hours of Le Mans, is an entity, and a log of it also counts for its track. Load `race-tracks` before `endurance-races` and `modern-season`.
 
+A rail journey counts for the countries where it starts and ends, not for those it passes through.
+
 A restaurant on both 50 Best and Michelin is one entity, described as in `restaurants.csv`. The Tower of London and the Semmering Railway reuse their World Heritage site.
 
 Parks inside a World Heritage site get no edge to it. Those pairs are in the review notes until there is an edge kind for them.
