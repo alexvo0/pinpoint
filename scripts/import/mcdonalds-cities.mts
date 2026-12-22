@@ -6,7 +6,7 @@ import { OVERTURE, type Bundle } from "./types.mts";
 import { sparql } from "./wikidata.mts";
 
 /**
- * Which city each McDonald's is in, and the cities that this needs besides the capitals. The rule is
+ * Which city each McDonald's is in, and the cities that this needs. The rule is
  * that of `city-links.mts`: the address has to name the city, and the distance is only a cap.
  */
 export type CityInput = { qid: string; name: string; lat: number; lng: number; country: string; aliases: string[] };
@@ -95,12 +95,17 @@ export async function buildRestaurantCities(restaurants: Bundle, capitals: Bundl
   };
   const { restaurants: links, cities, review } = matchCities(restaurants, candidates, classes);
 
-  const known = new Set(capitals.entities.map((capital) => capital.qid));
-  const added = cities.filter((city) => !known.has(city.qid));
-  const english = await englishNames(added.map((city) => city.qid));
+  // Capitals are listed too: one in a territory, such as Taipei, is on no list, and a load leaves the
+  // others as they are. Their names are asked apart, so that a change to the capitals list asks little.
+  const isCapital = new Set(capitals.entities.map((capital) => capital.qid));
+  const english = new Map<string, string>();
+  for (const capital of [false, true]) {
+    const ids = cities.filter((city) => isCapital.has(city.qid) === capital).map((city) => city.qid);
+    for (const [qid, name] of await englishNames(ids)) english.set(qid, name);
+  }
   return {
     builtAt: new Date().toISOString().slice(0, 10),
-    cities: added
+    cities: cities
       .map(({ qid, names, lat, lng, country }) => {
         const name = english.get(qid) ?? [...names][0];
         return { qid, name, lat, lng, country, aliases: [...names].filter((other) => other !== name).sort() };

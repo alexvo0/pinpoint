@@ -30,7 +30,7 @@ const OUTPUT_DIR = path.join(import.meta.dirname, "built");
 const LOAD_ORDER = ["race-tracks", ...Object.keys(BUILDERS).filter((name) => name !== "race-tracks")];
 /** Not a list: which places are inside which city, worked out from the built lists. Loaded with every list. */
 const CITY_LINKS = "city-links";
-/** The same for McDonald's, with the cities it needs besides the capitals. */
+/** The same for McDonald's, with the cities it needs. */
 const RESTAURANT_CITIES = "mcdonalds-cities";
 const USAGE = `Usage:
   npm run import -- build <${[...Object.keys(BUILDERS), CITY_LINKS, RESTAURANT_CITIES].join("|")}>
@@ -60,7 +60,7 @@ if (command === "build" && name === CITY_LINKS) {
   const built = await buildRestaurantCities(await readBuilt<Bundle>("mcdonalds"), await readBuilt<Bundle>("capitals"));
   await writeFile(fileOf(name), restaurantCitiesText(built));
   console.log(
-    `${Object.keys(built.restaurants).length} restaurants in a city, ${built.cities.length} cities besides capitals ` +
+    `${Object.keys(built.restaurants).length} restaurants in a city, ${built.cities.length} cities ` +
       `and ${built.review.length} review notes written to ${fileOf(name)}`,
   );
 } else if (command === "build") {
