@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test 'scripts/**/*.test.mts'",
-    "import": "node scripts/import/cli.mts"
+    "import": "node scripts/import/cli.mts",
+    "pictures": "node scripts/import/pictures/cli.mts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

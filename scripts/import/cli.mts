@@ -1,12 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { Client, type ClientConfig } from "pg";
+import { Client } from "pg";
 import { buildCapitals } from "./catalogues/capitals.mts";
 import { CURATED_BUILDERS } from "./catalogues/curated.mts";
 import { buildNationalParks } from "./catalogues/national-parks.mts";
 import { buildF1Circuits, buildRaceTracks } from "./catalogues/race-tracks.mts";
 import { buildStadiums } from "./catalogues/stadiums.mts";
+import { connection } from "./connection.mts";
 import { loadBundles } from "./load.mts";
 import type { Builder, Bundle } from "./types.mts";
 import { validateBundle } from "./validate.mts";
@@ -66,22 +67,6 @@ if (command === "build") {
 }
 
 /** A database elsewhere is only reached over TLS, with its certificate checked against Supabase's own root. */
-async function connection(): Promise<ClientConfig> {
-  if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL to the database to load into");
-  let url: URL;
-  try {
-    url = new URL(process.env.DATABASE_URL.trim());
-  } catch {
-    // The original error would print the address with its password.
-    throw new Error("DATABASE_URL is not a valid address. Special characters in the password have to be percent-encoded");
-  }
-  if (["localhost", "127.0.0.1"].includes(url.hostname)) return { connectionString: url.href };
-  // These would override the setting below.
-  for (const option of ["sslmode", "sslrootcert"]) url.searchParams.delete(option);
-  const ca = await readFile(path.join(import.meta.dirname, "supabase-ca.crt"), "utf8");
-  return { connectionString: url.href, ssl: { ca, rejectUnauthorized: true } };
-}
-
 function stopOnProblems(bundle: Bundle): void {
   const problems = validateBundle(bundle);
   if (problems.length === 0) return;

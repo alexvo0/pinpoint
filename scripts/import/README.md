@@ -53,6 +53,19 @@ A restaurant on both 50 Best and Michelin is one entity, described as in `restau
 
 Parks inside a World Heritage site get no edge to it. Those pairs are in the review notes until there is an edge kind for them.
 
+## Pictures
+
+`pictures/pictures.json` names the picture of each thing that has one, with its credit. The reviewed photos are in `pictures/files`, a square of 384 pixels for the item page and the whole photo at 1000 for the enlarged view. Country shapes come from Natural Earth 1:50m, simplified; countries that end up as specks or a few corners are left out and keep the category icon.
+
+```bash
+npm run pictures              # dry run: checks everything, changes nothing
+npm run pictures -- --apply   # uploads the photos and keeps the rows
+```
+
+Besides `DATABASE_URL`, `--apply` needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the photos. Without them it loads the shapes and outlines and says which photos it left out. The "Load pictures" workflow does a dry run on a pull request and the real load on `main`. Loading again replaces a thing's picture. It never removes one.
+
+Add only photos that are public domain, CC BY or CC BY-SA, and only for things on short, well-known lists or that someone logged.
+
 ## Tests
 
 `npm test` runs without a database. To run the loader tests too, set `TEST_DATABASE_URL` to a local Postgres with PostGIS. They create and drop a database called `import_test`.
