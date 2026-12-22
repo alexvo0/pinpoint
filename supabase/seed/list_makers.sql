@@ -5,13 +5,22 @@
 insert into public.organisations (name, website) values
   ('UNESCO', 'https://whc.unesco.org/'),
   ('The 50', 'https://www.the50.com/'),
-  ('MICHELIN Guide', 'https://guide.michelin.com/')
+  ('MICHELIN Guide', 'https://guide.michelin.com/'),
+  ('Academy of Motion Picture Arts and Sciences', 'https://www.oscars.org/'),
+  ('Booker Prize Foundation', 'https://thebookerprizes.com/'),
+  ('Women''s Prize Trust', 'https://womensprize.com/'),
+  ('The Pulitzer Prizes', 'https://www.pulitzer.org/')
 on conflict (lower(name)) do nothing;
 
 with s(catalogue_key, org, note, url) as (values
   ('unesco',              'UNESCO',         'World Heritage List',                            'https://whc.unesco.org/en/list/'),
   ('restaurants',         'The 50',         'The 50 Best Restaurants 2026',                   'https://www.the50.com/'),
   ('michelin_three_star', 'MICHELIN Guide', 'restaurants with three stars',                   'https://guide.michelin.com/'),
+  ('best_picture',         'Academy of Motion Picture Arts and Sciences', 'Academy Award for Best Picture', 'https://www.oscars.org/'),
+  ('booker_prize',         'Booker Prize Foundation', 'winners of the Booker Prize',               'https://thebookerprizes.com/'),
+  ('international_booker', 'Booker Prize Foundation', 'winners of the International Booker Prize', 'https://thebookerprizes.com/'),
+  ('womens_prize_fiction', 'Women''s Prize Trust',    'winners of the Women''s Prize for Fiction', 'https://womensprize.com/'),
+  ('pulitzer_fiction',     'The Pulitzer Prizes',     'winners of the Prize for Fiction',          'https://www.pulitzer.org/'),
   ('countries',           null,             'UN member states, plus Vatican City and Palestine', null),
   ('wonders',             null,             'The seven ancient wonders and the New7Wonders vote', null)
 )
