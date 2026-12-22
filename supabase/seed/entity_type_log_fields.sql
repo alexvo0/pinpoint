@@ -1,6 +1,6 @@
 -- Switches per log type from the log fields register. Run after the data move creates
 -- entity_types (and again after adding a type). Rows for type keys that don't exist are skipped.
--- Stars only on restaurants, towns (capital, city) and climbs. Date on every type (year is enough).
+-- Stars only on restaurants, towns (capital, city), climbs, films and books. Date on every type (year is enough).
 -- Car generation only shows when the model has entities.attributes.generations.
 -- Rows removed from here are not deleted by re-running: delete stale switches by hand.
 -- Repeat visits are always separate logs (entity_types.repeatable); the count is worked out from them.
@@ -67,7 +67,21 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('musical',    'companions', 'button', 4, null, null),
   ('musical',    'photos',     'button', 5, null, null),
   ('musical',    'note',       'button', 6, null, null),
-  ('musical',    'visibility', 'button', 7, null, null)
+  ('musical',    'visibility', 'button', 7, null, null),
+  ('film',       'rating',     'first',  1, null, null),
+  ('film',       'date',       'first',  2, null, null),
+  ('film',       'note',       'button', 3, null, null),
+  ('film',       'companions', 'button', 4, null, null),
+  ('film',       'visibility', 'button', 5, null, null),
+  ('book',       'rating',     'first',  1, null, null),
+  ('book',       'date',       'first',  2, 'Finished', null),
+  ('book',       'note',       'button', 3, null, null),
+  ('book',       'visibility', 'button', 4, null, null),
+  ('museum',     'date',       'first',  1, null, null),
+  ('museum',     'photos',     'button', 2, null, null),
+  ('museum',     'companions', 'button', 3, null, null),
+  ('museum',     'note',       'button', 4, null, null),
+  ('museum',     'visibility', 'button', 5, null, null)
 )
 insert into public.entity_type_log_fields (entity_type_id, field_key, placement, position, label_override, options_override)
 select t.id, s.field_key, s.placement, s.position, s.label_override, s.options_override::jsonb
@@ -76,8 +90,10 @@ on conflict (entity_type_id, field_key) do update
   set placement = excluded.placement, position = excluded.position,
       label_override = excluded.label_override, options_override = excluded.options_override;
 
-update public.entity_types set repeatable = true where key in ('race_track', 'stadium', 'festival', 'restaurant', 'mcdonalds', 'car', 'musical');
+update public.entity_types set repeatable = true where key in ('race_track', 'stadium', 'festival', 'restaurant', 'mcdonalds', 'car', 'musical', 'film', 'book', 'museum');
 update public.entity_types set status_labels = '{"logged":"Own","wishlisted":"Want"}' where key = 'lego_set';
 update public.entity_types set status_labels = '{"logged":"Seen","wishlisted":"Want to see"}' where key = 'musical';
 update public.entity_types set status_labels = '{"logged":"Eaten here","wishlisted":"Want to go"}' where key = 'restaurant';
 update public.entity_types set status_labels = '{"logged":"Been","wishlisted":"Want to go"}' where key = 'festival';
+update public.entity_types set status_labels = '{"logged":"Seen","wishlisted":"Want to see"}' where key = 'film';
+update public.entity_types set status_labels = '{"logged":"Read","wishlisted":"Want to read"}' where key = 'book';
