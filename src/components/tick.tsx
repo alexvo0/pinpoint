@@ -13,7 +13,7 @@ import type { Via } from "@/lib/data";
  * Tap ticks (a log without a date). Hold opens the log for this thing.
  * A thing ticked through another log says which one, in teal; tapping it explains why and can untick it on this list.
  */
-export function Tick({ entityId, done, logged, name, rating = null, listId, via = null }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null }) {
+export function Tick({ entityId, done, logged, name, rating = null, listId, via = null, onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; onTicked?: (on: boolean) => void }) {
   const [why, setWhy] = useState(false);
   const [fresh, setFresh] = useState(false);
   const path = usePathname();
@@ -38,6 +38,8 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
       setState(!state);
       setFresh(!state);
       const res = await setTick(entityId, !state, path);
+      // For a tick outside the page's own data, such as the pop-up on a map. Same transition, so it doesn't flicker.
+      if (res?.ok && onTicked) start(() => onTicked(!state));
       if (res && !res.ok && "reason" in res) router.push(`/e/${entityId}`);
     });
   };

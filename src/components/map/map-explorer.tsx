@@ -1,0 +1,221 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { ArrowsIn, ArrowsOut, CornersOut, Minus, Plus, X } from "@phosphor-icons/react";
+import { CategoryTile } from "@/components/icon";
+import { Tick } from "@/components/tick";
+import { category } from "@/lib/categories";
+import { createClient } from "@/lib/supabase/client";
+import type { Via } from "@/lib/data";
+import type { Engine, Hit, MapPoint, View } from "@/components/map/engine";
+
+type Thing = {
+  id: string; name: string; slug: string; type: string; year: number | null; place: string | null;
+  done: boolean; logged: boolean; rating: number | null; via: Via | null;
+};
+
+const BUTTON = "inline-flex size-11 items-center justify-center text-ink hover:bg-bg disabled:opacity-40";
+const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-card shadow-sm";
+
+/**
+ * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
+ * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
+ */
+export function MapExplorer({ listId, part, rev, shapes, bounds, label, className, children }: {
+  listId: string; part: string | null;
+  /** Changes when a tick changes, so the dots are read again. */
+  rev: number;
+  shapes: boolean; bounds: [number, number, number, number]; label: string; className: string; children: ReactNode;
+}) {
+  const box = useRef<HTMLDialogElement>(null), canvas = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null);
+  const engine = useRef<Engine | null>(null);
+  const place = useRef(() => {});
+  const view = useRef<View | null>(null), whole = useRef(false), call = useRef(0);
+  const [ready, setReady] = useState(false);
+  const [big, setBig] = useState(false);
+  const [moved, setMoved] = useState(false);
+  const [tiles, setTiles] = useState(false);
+  const [hit, setHit] = useState<Hit | null>(null);
+  const [things, setThings] = useState<Thing[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  /** Reads what is in view. A list of up to 4,000 places comes whole, so moving around asks nothing more. */
+  const read = useCallback(async (v: View) => {
+    const mine = ++call.current;
+    const { data, error } = await createClient().rpc("my_list_map", {
+      p_list_id: Number(listId), p_part: part ? Number(part) : null,
+      p_west: v.west, p_south: v.south, p_east: v.east, p_north: v.north, p_cell: v.cell,
+    });
+    if (error) throw new Error(error.message);
+    if (mine !== call.current) return;
+    const d = data as { whole: boolean; points: MapPoint[] };
+    whole.current = d.whole;
+    engine.current?.setPoints(d.points);
+  }, [listId, part]);
+
+  // Loads the map once it is on screen and the page itself has settled.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    let off = false, idle: number | undefined;
+    const start = async () => {
+      try {
+        const { createMap } = await import("@/components/map/engine");
+        if (off || !canvas.current) return;
+        let first = true;
+        const e = await createMap(canvas.current, {
+          bounds, shapes, label, twoFingers: matchMedia("(pointer: coarse)").matches,
+          onMove: () => place.current(),
+          onView: (v) => {
+            view.current = v;
+            if (first) { first = false; return; }
+            setMoved(true);
+            if (!whole.current) read(v).catch(() => {});
+          },
+          onHit: (h) => setHit(h),
+          onTiles: () => setTiles(true),
+        });
+        if (off) { e.destroy(); return; }
+        engine.current = e;
+        await e.ready;
+        if (off || !view.current) return;
+        await read(view.current);
+        if (!off) setReady(true);
+      } catch (err) {
+        // The still drawing stays.
+        console.warn("Map:", err);
+        engine.current?.destroy();
+        engine.current = null;
+      }
+    };
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      if ("requestIdleCallback" in window) idle = requestIdleCallback(() => void start(), { timeout: 1500 });
+      else setTimeout(() => void start(), 300);
+    });
+    io.observe(el);
+    return () => {
+      off = true; io.disconnect();
+      if (idle !== undefined) cancelIdleCallback(idle);
+      engine.current?.destroy(); engine.current = null;
+    };
+    // The list and part are in this component's key; the rest describes the same list.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const seen = useRef(rev);
+  useEffect(() => {
+    if (seen.current === rev) return;
+    seen.current = rev;
+    if (engine.current && view.current) read(view.current).catch(() => {});
+  }, [rev, read]);
+
+  // The pop-up: what was tapped, read when it is tapped.
+  useEffect(() => {
+    engine.current?.setPicked(hit?.ids ?? []);
+    if (!hit) return;
+    let on = true;
+    createClient().rpc("my_list_things", { p_list_id: Number(listId), p_ids: hit.ids.map(Number) }).then(({ data, error }) => {
+      if (!on) return;
+      if (error) setFailed(true); else setThings(data as Thing[]);
+    });
+    return () => { on = false; setThings(null); setFailed(false); };
+  }, [hit, listId]);
+
+  // Kept beside its place while the map moves: above it, or below when there is no room.
+  useLayoutEffect(() => {
+    place.current = () => {
+      const c = card.current, b = canvas.current;
+      if (!c || !b || !hit || !engine.current) return;
+      const p = engine.current.project(hit.lng, hit.lat), gap = shapes ? 8 : 16;
+      const w = c.offsetWidth, h = c.offsetHeight;
+      const x = Math.max(8, Math.min(b.clientWidth - w - 8, p.x - w / 2));
+      const y = p.y - gap - h >= 8 ? p.y - gap - h : Math.min(p.y + gap, b.clientHeight - h - 8);
+      c.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(8, y))}px)`;
+      // Leaves with its place.
+      c.style.visibility = p.x < 0 || p.y < 0 || p.x > b.clientWidth || p.y > b.clientHeight ? "hidden" : "visible";
+    };
+    place.current();
+  });
+
+  // Full screen is the same box opened as a dialog, so the map keeps its place and Escape closes it.
+  const grow = (on: boolean) => {
+    const el = box.current;
+    if (!el) return;
+    el.close();
+    if (on) el.showModal(); else el.show();
+    setBig(on);
+    engine.current?.setTwoFingers(!on && matchMedia("(pointer: coarse)").matches);
+    engine.current?.resize();
+  };
+  useEffect(() => {
+    document.documentElement.style.overflow = big ? "hidden" : "";
+    return () => { document.documentElement.style.overflow = ""; };
+  }, [big]);
+
+  return (
+    <dialog ref={box} open role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
+      onCancel={(e) => { if (e.target !== box.current) return; e.preventDefault(); if (hit) setHit(null); else grow(false); }}
+      onKeyDown={(e) => { if (e.key === "Escape" && !big && hit) setHit(null); }}
+      className={big
+        ? "fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[var(--sea)] p-0 text-ink"
+        : `relative m-0 block w-full max-w-none overflow-hidden rounded-map border border-cl bg-[var(--sea)] p-0 text-ink ${className}`}>
+      <div className={`absolute inset-0 ${ready ? "invisible" : ""}`}>{children}</div>
+      <div ref={canvas} className={`absolute! inset-0 transition-opacity duration-300 ${ready ? "" : "pointer-events-none opacity-0"}`} />
+      {ready && (
+        <>
+          <div className={`absolute right-2.5 flex flex-col gap-2 ${big ? "top-[max(10px,env(safe-area-inset-top))]" : "top-2.5"}`}>
+            <div className={GROUP}>
+              <button type="button" className={BUTTON} onClick={() => grow(!big)} aria-label={big ? "Close the large map" : "Open the map large"}>
+                {big ? <ArrowsIn size={20} aria-hidden /> : <ArrowsOut size={20} aria-hidden />}
+              </button>
+            </div>
+          </div>
+          {moved && (
+            <div className={`absolute left-2.5 ${big ? "top-[max(10px,env(safe-area-inset-top))]" : "top-2.5"} ${GROUP}`}>
+              <button type="button" className={BUTTON} onClick={() => { setHit(null); engine.current?.fit(); }} aria-label="Show the whole list on the map">
+                <CornersOut size={20} aria-hidden />
+              </button>
+            </div>
+          )}
+          <div className={`absolute right-2.5 ${big ? "bottom-[max(28px,env(safe-area-inset-bottom))]" : "bottom-2.5"} ${GROUP}`}>
+            <button type="button" className={`${BUTTON} border-b border-line`} onClick={() => engine.current?.zoom(1)} aria-label="Zoom in"><Plus size={20} aria-hidden /></button>
+            <button type="button" className={BUTTON} onClick={() => engine.current?.zoom(-1)} aria-label="Zoom out"><Minus size={20} aria-hidden /></button>
+          </div>
+          {tiles && (
+            <p className="absolute bottom-0 left-0 rounded-tr-lg bg-card/80 px-2 py-0.5 text-[10px] text-mut">
+              <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>{" "}
+              <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+            </p>
+          )}
+          {hit && (
+            <div ref={card} role="region" aria-label="Selected on the map" aria-live="polite"
+              className="absolute left-0 top-0 w-[min(300px,calc(100%-16px))] rounded-card border border-cl bg-card shadow-lg">
+              {things ? (
+                <ul className="max-h-[216px] overflow-y-auto overscroll-contain pr-9">
+                  {things.map((t) => (
+                    <li key={t.id} className="flex min-h-16 items-center gap-2.5 border-b border-line py-2 pl-3 pr-1 last:border-b-0">
+                      <CategoryTile categoryKey={t.type} size={36} />
+                      <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-1">
+                        <span className="line-clamp-2 text-sm font-semibold leading-snug">{t.name}</span>
+                        <span className="line-clamp-1 text-xs text-mut">{[t.place ?? category(t.type).label, t.year].filter(Boolean).join(", ")}</span>
+                      </Link>
+                      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} rating={t.rating} listId={listId} via={t.via}
+                        onTicked={(on) => setThings((all) => all?.map((x) => (x.id === t.id ? { ...x, done: on, logged: on, via: null } : x)) ?? null)} />
+                    </li>
+                  ))}
+                  {!things.length && <li className="px-3 py-4 text-sm text-mut">Nothing on this list here</li>}
+                </ul>
+              ) : failed ? <p role="alert" className="px-3 py-4 pr-10 text-sm">That didn&rsquo;t load. Please tap again.</p>
+                : <div className="m-3 mr-10 h-10 animate-pulse rounded-tile bg-bg" aria-label="Loading" />}
+              <button type="button" onClick={() => setHit(null)} aria-label="Close" className="absolute right-0 top-0 inline-flex size-10 items-center justify-center text-mut hover:text-ink"><X size={16} aria-hidden /></button>
+            </div>
+          )}
+        </>
+      )}
+    </dialog>
+  );
+}

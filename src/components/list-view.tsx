@@ -58,7 +58,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     {list.map && (
       <div className={`mt-4 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[2/1] desk:aspect-[1.1/1]"} />
+          <ListMap map={list.map} listId={list.id} part={list.part} done={list.done} shapes={list.categoryKey === "country"} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
         </div>
       </div>
     )}
