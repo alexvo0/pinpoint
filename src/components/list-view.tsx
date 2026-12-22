@@ -82,7 +82,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
 
       {list.credit && (
         <p className="mt-6 text-xs text-mut">
-          {list.credit.text}
+          {list.credit.text.replace(/\.$/, "")}
           {list.credit.licence && <>, {list.credit.licence}</>}
           {list.credit.url && <>. <a href={list.credit.url} className="underline" rel="noopener noreferrer" target="_blank">Source</a></>}
         </p>

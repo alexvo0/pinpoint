@@ -88,7 +88,7 @@ const LONG = 30;
 /** Names shown before "Show all": 8 on a phone, 16 on a computer (the extra 8 are hidden by CSS below 1000 px). */
 export const FEW = 8, FEW_DESK = 16;
 const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
-const strip = (n: string) => n.replace(/^(The|De|La|Le|Il|El) /i, "");
+const strip = (n: string) => n.replace(/^[^\p{L}\p{N}]+/u, "").replace(/^(The|De|La|Le|Il|El) /i, "");
 
 /**
  * One list, ticked and unticked together. A filter hides rows; a part (continent or country) changes
