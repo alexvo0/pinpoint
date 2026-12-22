@@ -13,8 +13,10 @@ export type ListSummary = {
 export type ListRow = {
   entityId: string; name: string; slug: string; rank: number | null; ordinal: number | null;
   categoryKey: string; done: boolean; logged: boolean; wished: boolean;
-  rating: number | null; year: number | null; country: string | null;
+  rating: number | null; year: number | null; country: string | null; via: Via | null;
 };
+/** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
+export type Via = { name: string; n: number };
 
 type ListRec = { id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
 const LIST_COLS = "id,name,slug,catalogues(entity_types(key))";
@@ -63,12 +65,12 @@ export async function getFollowedLists(): Promise<ListSummary[]> {
 }
 
 export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars";
-export type ListFilter = "all" | "logged" | "notyet" | "later";
+export type ListFilter = "all" | "logged" | "through" | "notyet" | "later";
 export const SORT_LABEL: Record<ListSort, string> = {
   rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last", stars: "Your stars",
 };
 export const FILTER_LABEL: Record<ListFilter, string> = {
-  all: "Everything", logged: "Only logged", notyet: "Only not yet", later: "Only for later",
+  all: "Everything", logged: "Only logged", through: "Only through other logs", notyet: "Only not yet", later: "Only for later",
 };
 export type ListOpts = { sort?: string; filter?: string; q?: string; all?: boolean; part?: string; from?: number };
 type SP = Record<string, string | string[] | undefined>;
@@ -84,7 +86,7 @@ export function listOpts(sp: SP): ListOpts {
 
 type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
-  done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null;
+  done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
 };
 
 /** Lists longer than this open with a few names and "Show all". */
@@ -114,10 +116,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
   };
 
-  const [{ data: partRows }, followedRes, settingsRes] = await Promise.all([
+  const [{ data: partRows }, followedRes, settingsRes, explainedRes] = await Promise.all([
     supabase.rpc("list_parts", { p_list_id: l.id }),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("user_list_settings").select("part_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
+    user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "list").eq("subject_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const parts = ((partRows ?? []) as { entity_id: number; name: string; members: number }[])
     .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
@@ -127,14 +130,14 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const part = parts.find((p) => p.id === wanted) ?? null;
 
   const catKey = l.catalogues?.entity_types?.key ?? null;
-  const filter: ListFilter = (["logged", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
+  const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
   const q = (opts.q ?? "").trim().slice(0, 80);
   const partId = part ? Number(part.id) : null;
   const ALL_SORTS: ListSort[] = ["rank", "newest", "oldest", "az", "stars", "logged"];
   const asked = ALL_SORTS.find((x) => x === opts.sort) ?? ALL_SORTS.find((x) => x === l.default_order) ?? null;
 
   // The database sorts, filters and pages; only the rows on screen come back.
-  type Page = { total: number; done: number; matched: number; ranked: boolean; years: boolean; rated: boolean; rows: ViewRow[] };
+  type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; rows: ViewRow[] };
   const page = async (sort: ListSort, limit: number, whole = false) =>
     ((await supabase.rpc("my_list_page", {
       p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
@@ -175,11 +178,13 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   const list: ListRow[] = rowsIn.map((r) => ({
     entityId: r.id, name: r.name, slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country,
+    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null,
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
     followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
+    // The line about things that were ticked already: once, when you follow the list.
+    through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
     sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null,
     credit: l.catalogues?.attribution
@@ -285,6 +290,17 @@ export async function getEntity(id: string) {
     });
   }
 
+  // Ticked through something else, and not told before on this page.
+  let via: Via | null = null;
+  if (user && !logs.some((l) => l.status === "logged")) {
+    const [{ data: t }, { data: told }] = await Promise.all([
+      supabase.rpc("my_through", { p_entity_id: e.id, p_limit: 1 }),
+      supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "entity").eq("subject_id", e.id).maybeSingle(),
+    ]);
+    const r = t as { n: number; items: { name: string }[] } | null;
+    if (r?.n && !told) via = { name: r.items[0].name, n: r.n };
+  }
+
   const attrs = (e.attributes ?? {}) as Record<string, unknown>;
   return {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
@@ -295,7 +311,7 @@ export async function getEntity(id: string) {
     facts: factsFor(type?.key ?? null, attrs),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
-    lists, logs, signedIn: !!user,
+    lists, logs, via, signedIn: !!user,
   };
 }
 
