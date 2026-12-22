@@ -116,7 +116,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
               </ul>
             ) : (
               <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">
-                Nothing found for &ldquo;{q}&rdquo;. Adding missing things comes soon.
+                Nothing found for &ldquo;{q}&rdquo;. You can add it to <Link href="/make" className="font-medium text-acc">a list of your own</Link>.
               </p>
             )}
           </section>

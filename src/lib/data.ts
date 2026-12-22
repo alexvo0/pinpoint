@@ -221,7 +221,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank", failed,
+    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, onlyMe: l.visibility === "private", ranked: sort === "rank", failed,
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
@@ -269,7 +269,7 @@ export async function getEntity(id: string) {
   const [{ data: e }, user, { data: anc }, { data: img }, { data: at }] = await Promise.all([
     supabase
       .from("entities")
-      .select("id,canonical_name,slug,summary,attributes,entity_type_id,entity_types(key,name,repeatable,status_labels)")
+      .select("id,canonical_name,slug,summary,attributes,status,entity_type_id,entity_types(key,name,repeatable,status_labels)")
       .eq("id", id).maybeSingle(),
     getUser(),
     supabase.from("containment_closure").select("ancestor_id").eq("descendant_id", id),
@@ -363,6 +363,9 @@ export async function getEntity(id: string) {
     }
   }
 
+  // Things people added are "draft" or "unchecked" until Pinpoint checked them; their maker may still change them.
+  const mine = !!user && e.status !== "active" && (await supabase.rpc("is_my_thing", { p_id: e.id })).data === true;
+
   // Ticked through something else, and not told before on this page.
   let via: Via | null = null;
   if (user && !logs.some((l) => l.status === "logged")) {
@@ -384,7 +387,7 @@ export async function getEntity(id: string) {
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
-    lists, logs, photos, via, signedIn: !!user,
+    lists, logs, photos, via, mine, signedIn: !!user,
   };
 }
 
@@ -417,33 +420,35 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
 }
 
 export type ExploreTab = "popular" | "friends" | "new";
-export type ExploreList = ListSummary & { followers: number };
+export type ExploreList = ListSummary & { followers: number; mine: boolean };
 
 /** Explore: lists you don't follow yet, optionally inside one theme, ordered by tab. */
 export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const supabase = await createClient();
-  const [user, { data: themeRows, error: themeErr }, { data: browse }, { data: official }] = await Promise.all([
-    getUser(),
+  const user = await getUser();
+  // Pinpoint's lists, lists people made for everyone, and your own.
+  const open = `is_official.eq.true,and(owner_id.not.is.null,visibility.eq.public)${user ? `,owner_id.eq.${user.id}` : ""}`;
+  const [{ data: themeRows, error: themeErr }, { data: browse }, { data: shown }] = await Promise.all([
     supabase.from("themes").select("id,key,name,position").order("position"),
     supabase.from("list_browse_themes").select("theme_id,list_id"),
-    supabase.from("lists").select("id").eq("is_official", true).is("derived_from_entity_id", null).limit(1000),
+    supabase.from("lists").select("id").or(open).is("derived_from_entity_id", null).order("is_official", { ascending: false }).limit(1000),
   ]);
   // Only themes that hold at least one list.
-  const officialIds = new Set(((official ?? []) as { id: number }[]).map((r) => s(r.id)));
+  const shownIds = new Set(((shown ?? []) as { id: number }[]).map((r) => s(r.id)));
   const withLists = new Set(((browse ?? []) as { theme_id: number; list_id: number }[])
-    .filter((r) => officialIds.has(s(r.list_id))).map((r) => r.theme_id));
+    .filter((r) => shownIds.has(s(r.list_id))).map((r) => r.theme_id));
   const themes = themeErr ? [] : ((themeRows ?? []) as { id: number; key: string; name: string }[]).filter((t) => withLists.has(t.id));
   const theme = themes.find((t) => t.key === themeKey) ?? null;
 
   if (tab === "friends") return { themes, theme, lists: [] as ExploreList[] }; // friendships come later
 
-  let q = supabase.from("lists").select(`${LIST_COLS},created_at`).eq("is_official", true).is("derived_from_entity_id", null);
+  let q = supabase.from("lists").select(`${LIST_COLS},is_official,created_at`).or(open).is("derived_from_entity_id", null);
   if (theme) {
     const { data: ids } = await supabase.from("list_browse_themes").select("list_id").eq("theme_id", theme.id);
     q = q.in("id", (ids ?? []).map((r) => r.list_id as number));
   }
-  const { data } = await q.limit(500);
-  let recs = (data ?? []) as unknown as (ListRec & { created_at: string })[];
+  const { data } = await q.order(tab === "new" ? "created_at" : "is_official", { ascending: false }).limit(500);
+  let recs = (data ?? []) as unknown as (ListRec & { is_official: boolean; created_at: string })[];
   if (user) {
     const { data: f } = await supabase.from("list_follows").select("list_id").eq("user_id", user.id);
     const followed = new Set((f ?? []).map((r) => s(r.list_id)));
@@ -455,14 +460,14 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
     ids.length ? supabase.rpc("list_follower_counts", { p_list_ids: ids }) : Promise.resolve({ data: [] }),
   ]);
   const followers = new Map(((fc ?? []) as { list_id: number; followers: number }[]).map((r) => [s(r.list_id), Number(r.followers)]));
-  const created = new Map(recs.map((r) => [s(r.id), r.created_at]));
+  const rec = new Map(recs.map((r) => [s(r.id), r]));
   const lists: ExploreList[] = summarise(recs, prog, new Set())
-    .filter((l) => l.total > 0)
-    .map((l) => ({ ...l, followers: followers.get(l.id) ?? 0 }));
+    .map((l) => ({ ...l, followers: followers.get(l.id) ?? 0, mine: !!user && rec.get(l.id)?.owner_id === user.id }))
+    .filter((l) => l.total > 0 || l.mine);
   lists.sort((a, b) =>
     tab === "new"
-      ? (created.get(b.id) ?? "").localeCompare(created.get(a.id) ?? "")
-      : b.followers - a.followers || a.total - b.total || a.name.localeCompare(b.name));
+      ? (rec.get(b.id)?.created_at ?? "").localeCompare(rec.get(a.id)?.created_at ?? "")
+      : b.followers - a.followers || Number(rec.get(b.id)?.is_official) - Number(rec.get(a.id)?.is_official) || a.total - b.total || a.name.localeCompare(b.name));
   return { themes, theme, lists: lists.slice(0, 200) };
 }
 

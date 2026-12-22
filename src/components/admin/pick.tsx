@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { find, matchNames } from "@/app/admin/actions";
 import { category } from "@/lib/categories";
+import { splitNames } from "@/lib/own-lists";
 import type { Item, Match, Ref } from "@/lib/admin-types";
 import { inputClass, Pill } from "@/components/admin/ui";
 
@@ -58,10 +59,6 @@ export function ThingPicker({ label, type, start = "", onPick, not }: {
     </div>
   );
 }
-
-/** Splits pasted text into names: one per line, without bullets or numbers in front. */
-export const splitNames = (text: string) =>
-  [...new Set(text.split(/\r?\n/).map((l) => l.replace(/^\s*(?:[-*•]|\d{1,4}[.)])\s+/, "").trim()).filter(Boolean))].slice(0, 2000);
 
 /** Looks pasted names up and lets you settle each one. `onItems` gets null while a name still needs a choice. */
 export function NameMatch({ text, type, onItems }: { text: string; type: string; onItems: (items: Item[] | null) => void }) {

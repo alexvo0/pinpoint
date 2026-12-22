@@ -9,6 +9,7 @@ import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePl
 import { category } from "@/lib/categories";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
+import { ListChanges } from "@/components/admin/list-changes";
 import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { When } from "@/components/admin/when";
@@ -152,6 +153,7 @@ function ListAsk({ l }: { l: WaitingList }) {
           <p className="text-mut">{l.things} things, by {l.who ?? "someone"}{l.again && ". Changed since you last checked it"}</p></div>
       </div>
       <p className={l.description ? "" : "text-mut"}>{l.description ?? "No line about it yet."}</p>
+      <ListChanges id={l.id} again={l.again} />
       <div className="flex flex-wrap gap-2.5">
         <button type="button" disabled={pending} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />Approve list <Kbd k="A" /></button>
         <Link href={`/admin/lists/${l.id}`} className={secondary}>Open and edit</Link>

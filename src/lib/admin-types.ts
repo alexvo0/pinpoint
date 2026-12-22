@@ -12,6 +12,8 @@ export type Suggestion = {
   list: { id: string; name: string; description: string | null; type: string | null } | null;
 };
 export type WaitingList = { id: string; name: string; description: string | null; type: string | null; who: string | null; things: number; /** Checked before, and changed since. */ again: boolean };
+/** What the maker changed since the list was last checked, and the things on it that are not checked yet. */
+export type ListChanges = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; reordered: boolean; new: { id: string; name: string }[] };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
 export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[] };
 export type AdminListRow = {
