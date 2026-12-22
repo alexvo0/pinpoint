@@ -91,7 +91,7 @@ export function listOpts(sp: SP): ListOpts {
 type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
-  place?: string | null; logged_year?: number | null;
+  place?: string | null; logged_year?: number | null; street?: string | null;
 };
 
 /** Lists longer than this open with a few names and "Show all". */
@@ -107,6 +107,12 @@ const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
  * what counts, so total and count follow it. Sorting, filtering and search run here, so a long list
  * sends only the rows on screen.
  */
+/** A branch (McDonald's) is known by its street; plus codes and missing streets keep the full name. */
+const BRANCH_TYPES = new Set(["mcdonalds"]);
+export function branchName(type: string, name: string, street?: string | null) {
+  return BRANCH_TYPES.has(type) && street && !street.includes("+") && /[a-z]/i.test(street) ? street : name;
+}
+
 export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [{ data: rec }, user] = await Promise.all([
@@ -196,7 +202,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }
 
   const list: ListRow[] = rowsIn.map((r) => ({
-    entityId: r.id, name: r.name, slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
+    entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
     done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null,
   }));
   return {

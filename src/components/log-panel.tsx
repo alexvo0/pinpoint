@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, X, Armchair, Trophy, Car, Hash,
 } from "@phosphor-icons/react";
-import { saveLog, type LogInput } from "@/app/actions";
+import { removeLog, saveLog, type LogInput } from "@/app/actions";
 import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
@@ -204,12 +204,29 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       onClose();
       // Finishing a list you follow opens it, with its badge and this row lit; no message.
       if (res.finished) { router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
-      const m = res.moved?.[0];
-      showToast({
-        title: edit ? "Saved" : v.status === "wishlisted" ? "Saved for later" : "Logged",
-        line: m ? `${m.name} · ${m.done.toLocaleString("en")} of ${m.total.toLocaleString("en")}` : undefined,
-        done: m?.done, total: m?.total,
-      });
+      // One list: its name and new count. Several: "Logged, 3 lists moved" with their names below.
+      const moved = res.moved ?? [];
+      const m = moved[0];
+      const word = edit ? "Saved" : v.status === "wishlisted" ? "Saved for later" : "Logged";
+      showToast(moved.length > 1
+        ? { title: `${word}, ${moved.length} lists moved`, line: moved.map((x) => x.name).join(", ") }
+        : {
+          title: word,
+          line: m ? `${m.name} · ${m.done.toLocaleString("en")} of ${m.total.toLocaleString("en")}` : undefined,
+          done: m?.done, total: m?.total,
+        });
+      router.refresh();
+    });
+  }
+
+  const [sure, setSure] = useState(false);
+  function remove() {
+    if (!edit) return;
+    start(async () => {
+      const res = await removeLog(edit.id);
+      if (!res.ok) { setError("Could not remove it."); return; }
+      onClose();
+      showToast({ title: "Log removed" });
       router.refresh();
     });
   }
@@ -246,6 +263,20 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
         </button>
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-[var(--motor-deep)]">{error}</p>}
+      {edit && (
+        <div className="mt-4 border-t border-line pt-3">
+          {sure ? (
+            <div className="flex items-center gap-2">
+              <span className="flex-1 text-sm text-mut">Remove this log and its photos?</span>
+              <button type="button" onClick={() => setSure(false)} className="min-h-11 rounded-full px-4 text-sm font-medium text-mut">Keep</button>
+              <button type="button" disabled={pending} onClick={remove}
+                className="min-h-11 rounded-full bg-[var(--motor-deep)] px-4 text-sm font-semibold text-white disabled:opacity-60">Remove</button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setSure(true)} className="min-h-11 text-sm font-medium text-[var(--motor-deep)]">Remove this log</button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

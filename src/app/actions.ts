@@ -246,3 +246,24 @@ export async function setLogYear(logId: string, year: number, from: string) {
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/** Removes one of your logs with its photos (files too), then counts again. Ticks through it go with it. */
+export async function removeLog(logId: string) {
+  if (!idOk(logId)) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const { data: log } = await supabase.from("logs").select("id,entity_id,log_photos(storage_path)")
+    .eq("id", Number(logId)).eq("user_id", user.id).maybeSingle();
+  if (!log) return { ok: false };
+  const paths = ((log.log_photos as { storage_path: string }[] | null) ?? []).map((p) => p.storage_path)
+    .filter((p) => p.startsWith(`${user.id}/`));
+  if (paths.length) {
+    await supabase.from("log_photos").delete().eq("log_id", log.id);
+    await supabase.storage.from("log-photos").remove(paths);
+  }
+  await supabase.from("log_companions").delete().eq("log_id", log.id);
+  const { error } = await supabase.from("logs").delete().eq("id", log.id).eq("user_id", user.id);
+  if (error) return { ok: false };
+  await supabase.rpc("recompute_my_progress");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

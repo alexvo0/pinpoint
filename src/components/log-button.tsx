@@ -16,20 +16,25 @@ export function LogButton(p: Props) {
   const sp = useSearchParams();
   const router = useRouter();
   const path = usePathname();
-  // ?log=1 (the (i) on a list, or holding a tick) adds details to your latest log.
+  // ?log=1 (the (i) on a list, or holding a tick) adds details to your latest log; ?log=<id> opens that log.
   // The button edits your one log, or starts a new visit on things you can do again.
   const latest = [...p.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
-  const [open, setOpen] = useState<null | "edit" | "new">(sp.get("log") === "1" ? (latest ? "edit" : "new") : null);
+  const fromUrl = (q: string | null): null | "new" | EntityLog =>
+    !q ? null : q === "1" ? (latest ?? "new") : (p.logs.find((l) => l.id === q) ?? null);
+  const q = sp.get("log");
+  const [open, setOpen] = useState<null | "new" | EntityLog>(fromUrl(q));
+  const [seen, setSeen] = useState(q);
+  if (q !== seen) { setSeen(q); setOpen(fromUrl(q)); }
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.key.toLowerCase() === "l" && !open && !/input|select|textarea/i.test(t.tagName)) setOpen(p.repeatable || !latest ? "new" : "edit");
+      if (e.key.toLowerCase() === "l" && !open && !/input|select|textarea/i.test(t.tagName)) setOpen(p.repeatable || !latest ? "new" : latest);
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [open, p.repeatable, latest]);
 
-  const go = () => (p.signedIn ? setOpen(p.repeatable || !latest ? "new" : "edit") : router.push(`/login?next=${encodeURIComponent(path + "?log=1")}`));
+  const go = () => (p.signedIn ? setOpen(p.repeatable || !latest ? "new" : latest) : router.push(`/login?next=${encodeURIComponent(path + "?log=1")}`));
   return (
     <>
       <button type="button" onClick={go}
@@ -37,7 +42,7 @@ export function LogButton(p: Props) {
         {p.logged && <Check size={18} weight="bold" />}
         {p.logged ? "Logged" : "Log it"}
       </button>
-      {open && <LogPanel {...p} edit={open === "edit" ? latest : null} onClose={() => { setOpen(null); if (sp.get("log")) router.replace(path, { scroll: false }); }} />}
+      {open && <LogPanel {...p} edit={open === "new" ? null : open} onClose={() => { setOpen(null); if (sp.get("log")) router.replace(path, { scroll: false }); }} />}
     </>
   );
 }
