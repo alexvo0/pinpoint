@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
 
 export default function ProfilePage({ params }: PageProps<"/u/[username]">) {
   return (
-    <main className="hue-top min-h-full">
+    <main className="hue-top min-h-dvh">
       <div className="mx-auto max-w-[1160px] px-4 pt-5 desk:px-6 desk:pt-8">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
           <ProfileContent params={params} />
@@ -46,7 +46,7 @@ async function ProfileContent({ params }: { params: PageProps<"/u/[username]">["
               {p.mine && pins.length > 0 && <PinPicker lists={p.lists.filter((l) => !l.hidden)} max={MAX_PINS} empty={false} />}
             </div>
             {pins.length > 0
-              ? <div className="min-w-0 desk:flex-1 desk:[&>ul]:justify-end"><PinRow lists={p.lists} /></div>
+              ? <div className="min-w-0 desk:flex-1"><PinRow lists={p.lists} /></div>
               : <PinPicker lists={p.lists.filter((l) => !l.hidden)} max={MAX_PINS} empty />}
           </section>
         )}
@@ -63,7 +63,7 @@ function Top({ p }: { p: Profile }) {
   const lists = <><b className="font-semibold text-ink">{num(p.listCount)}</b> {p.listCount === 1 ? "list" : "lists"}</>;
   return (
     <>
-      <div className="flex flex-col items-center text-center desk:max-w-[420px] desk:shrink-0 desk:flex-row desk:gap-5 desk:text-left">
+      <div className="flex flex-col items-center text-center desk:max-w-[330px] desk:shrink-0 desk:flex-row desk:gap-5 desk:text-left">
         <span aria-hidden className={`inline-flex size-[84px] shrink-0 items-center justify-center rounded-full text-[32px] font-semibold ring-4 ring-card outline outline-1 outline-offset-4 outline-cl ${p.mine ? "bg-[#5B45F5] text-white" : "bg-tint text-tk"}`}>
           {[...p.name][0]?.toUpperCase()}
         </span>

@@ -43,10 +43,10 @@ function PinRing({ list, size = 68 }: { list: ProfileList; size?: number }) {
 
 function Pin({ list, done }: { list: ProfileList; done?: boolean }) {
   return (
-    <li className="w-[84px] shrink-0 desk:w-auto desk:max-w-[92px] desk:flex-1">
+    <li className="w-[84px] shrink-0 desk:w-[88px]">
       <Link href={`/l/${list.slug}`} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight focus-visible:-outline-offset-2">
         <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} /> : <PinRing list={list} />}</span>
-        <span className="mt-1.5 line-clamp-2 max-w-full font-medium [overflow-wrap:anywhere]">{list.name}</span>
+        <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
         <span className="mt-0.5 text-mut">
           {done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}
           {list.part && <span className="block">{list.part}</span>}
@@ -60,7 +60,7 @@ function Pin({ list, done }: { list: ProfileList; done?: boolean }) {
 export function PinRow({ lists }: { lists: ProfileList[] }) {
   const { badges, rings } = pinned(lists);
   return (
-    <ul aria-label="Pinned lists" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:overflow-visible desk:p-0">
+    <ul aria-label="Pinned lists" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:ml-auto desk:w-max desk:max-w-full desk:gap-0.5 desk:px-0 desk:pt-1">
       {badges.map((l) => <Pin key={l.id} list={l} done />)}
       {badges.length > 0 && rings.length > 0 && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
       {rings.map((l) => <Pin key={l.id} list={l} />)}
