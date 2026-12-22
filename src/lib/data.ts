@@ -109,13 +109,13 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [{ data: rec }, user] = await Promise.all([
     supabase.from("lists")
-      .select("id,name,slug,description,default_order,catalogues(attribution,licence,source_url,entity_types(key))")
+      .select("id,name,slug,description,default_order,owner_id,catalogues(attribution,licence,source_url,entity_types(key))")
       .eq("slug", slug).maybeSingle(),
     getUser(),
   ]);
   if (!rec) return null;
   const l = rec as unknown as {
-    id: number; name: string; slug: string; description: string | null; default_order: string | null;
+    id: number; name: string; slug: string; description: string | null; default_order: string | null; owner_id: string | null;
     catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
   };
 
@@ -188,7 +188,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
+    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank",
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
