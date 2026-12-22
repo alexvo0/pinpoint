@@ -1,0 +1,290 @@
+Decision,Set,Year,Pieces,Group,Set number,Why dropped,Import key
+Keep,Cafe Corner,2007,2058,Modular Buildings,10182,,10182-1
+Keep,Market Street,2007,1250,Modular Buildings,10190,,10190-1
+Keep,Green Grocer,2008,2358,Modular Buildings,10185,,10185-1
+Keep,Fire Brigade,2009,2236,Modular Buildings,10197,,10197-1
+Keep,Grand Emporium,2010,2186,Modular Buildings,10211,,10211-1
+Keep,Pet Shop,2011,2034,Modular Buildings,10218,,10218-1
+Keep,Town Hall,2012,2772,Modular Buildings,10224,,10224-1
+Keep,Palace Cinema,2013,2194,Modular Buildings,10232,,10232-1
+Keep,Parisian Restaurant,2014,2470,Modular Buildings,10243,,10243-1
+Keep,Detective's Office,2015,2262,Modular Buildings,10246,,10246-1
+Keep,Brick Bank,2016,2384,Modular Buildings,10251,,10251-1
+Keep,Assembly Square,2017,4002,Modular Buildings,10255,,10255-1
+Keep,Downtown Diner,2018,2480,Modular Buildings,10260,,10260-1
+Keep,Corner Garage,2019,2569,Modular Buildings,10264,,10264-1
+Keep,Bookshop,2020,2504,Modular Buildings,10270,,10270-1
+Keep,Police Station,2021,2923,Modular Buildings,10278,,10278-1
+Keep,Boutique Hotel,2022,3068,Modular Buildings,10297,,10297-1
+Keep,Jazz Club,2023,2900,Modular Buildings,10312,,10312-1
+Keep,Natural History Museum,2023,4015,Modular Buildings,10326,,10326-1
+Keep,Tudor Corner,2025,3266,Modular Buildings,10350,,10350-1
+Keep,Shopping Street,2026,3457,Modular Buildings,11371,,11371-1
+Keep,Lego Minifigure,2000,1850,Icons and Creator Expert,3723,,3723-1
+Drop,Mosaic,2000,1057,Icons and Creator Expert,3443,Loose mosaic bricks,3443-1
+Keep,Statue of Liberty (2000),2000,2882,Icons and Creator Expert,3450,,3450-1
+Keep,Lego Dragon,2001,1535,Icons and Creator Expert,3724,,3724-1
+Keep,Boeing 787 Dreamliner,2006,1197,Icons and Creator Expert,10177,,10177-1
+Keep,Eiffel Tower 1:300,2007,3428,Icons and Creator Expert,10181,,10181-1
+Keep,Taj Mahal (2008),2008,5922,Icons and Creator Expert,10189,,10189-1
+Keep,Volkswagen Beetle (2008),2008,1626,Icons and Creator Expert,10187,,10187-1
+Keep,Emerald Night,2009,1091,Icons and Creator Expert,10194,,10194-1
+Keep,Grand Carousel,2009,3261,Icons and Creator Expert,10196,,10196-1
+Keep,Shuttle Adventure,2010,1204,Icons and Creator Expert,10213,,10213-1
+Keep,Tower Bridge (2010),2010,4295,Icons and Creator Expert,10214,,10214-1
+Keep,Maersk Container Train,2011,1233,Icons and Creator Expert,10219,,10219-1
+Keep,Shuttle Expedition,2011,1230,Icons and Creator Expert,10231,,10231-1
+Keep,Volkswagen T1 Camper Van,2011,1332,Icons and Creator Expert,10220,,10220-1
+Keep,Horizon Express,2013,1351,Icons and Creator Expert,10233,,10233-1
+Keep,Sydney Opera House,2013,2989,Icons and Creator Expert,10234,,10234-1
+Keep,Fairground Mixer,2014,1745,Icons and Creator Expert,10244,,10244-1
+Keep,MINI Cooper,2014,1077,Icons and Creator Expert,10242,,10242-1
+Keep,Maersk Line Triple-E,2014,1518,Icons and Creator Expert,10241,,10241-1
+Keep,Ferrari F40,2015,1158,Icons and Creator Expert,10248,,10248-1
+Keep,Ferris Wheel,2015,2464,Icons and Creator Expert,10247,,10247-1
+Drop,MINI Cooper (Re-Issue),2015,1077,Icons and Creator Expert,10242,"Same set as 10242, sold again",10242-2
+Keep,Big Ben,2016,4167,Icons and Creator Expert,10253,,10253-1
+Keep,Volkswagen Beetle (2016),2016,1167,Icons and Creator Expert,10252,,10252-1
+Keep,Carousel,2017,2670,Icons and Creator Expert,10257,,10257-1
+Keep,London Bus,2017,1686,Icons and Creator Expert,10258,,10258-1
+Keep,Taj Mahal (2017),2017,5923,Icons and Creator Expert,10256,,10256-1
+Keep,James Bond Aston Martin DB5,2018,1297,Icons and Creator Expert,10262,,10262-1
+Keep,Roller Coaster,2018,4124,Icons and Creator Expert,10261,,10261-1
+Keep,Ford Mustang,2019,1471,Icons and Creator Expert,10265,,10265-1
+Keep,Harley-Davidson Fat Boy,2019,1023,Icons and Creator Expert,10269,,10269-1
+Keep,NASA Apollo 11 Lunar Lander,2019,1087,Icons and Creator Expert,10266,,10266-1
+Keep,Colosseum,2020,9036,Icons and Creator Expert,10276,,10276-1
+Keep,Crocodile Locomotive,2020,1279,Icons and Creator Expert,10277,,10277-1
+Keep,ECTO-1,2020,2352,Icons and Creator Expert,10274,,10274-1
+Keep,Haunted House,2020,3232,Icons and Creator Expert,10273,,10273-1
+Keep,Old Trafford - Manchester United,2020,3898,Icons and Creator Expert,10272,,10272-1
+Keep,Camp Nou - FC Barcelona,2021,5509,Icons and Creator Expert,10284,,10284-1
+Keep,Friends - The Apartments,2021,2048,Icons and Creator Expert,10292,,10292-1
+Keep,NASA Space Shuttle Discovery,2021,2355,Icons and Creator Expert,10283,,10283-1
+Keep,Pickup Truck,2021,1678,Icons and Creator Expert,10290,,10290-1
+Keep,Porsche 911 Turbo & 911 Targa,2021,1458,Icons and Creator Expert,10295,,10295-1
+Keep,Titanic,2021,9092,Icons and Creator Expert,10294,,10294-1
+Keep,Volkswagen T2 Camper Van,2021,2207,Icons and Creator Expert,10279,,10279-1
+Keep,Atari 2600,2022,2532,Icons and Creator Expert,10306,,10306-1
+Keep,Back to the Future Time Machine,2022,1872,Icons and Creator Expert,10300,,10300-1
+Keep,Chevrolet Camaro Z/28 1969,2022,1456,Icons and Creator Expert,10304,,10304-1
+Keep,Eiffel Tower,2022,10001,Icons and Creator Expert,10307,,10307-1
+Keep,Galaxy Explorer,2022,1254,Icons and Creator Expert,10497,,10497-1
+Keep,Horizon Forbidden West: Tallneck,2022,1222,Icons and Creator Expert,76989,,76989-1
+Keep,Lion Knights' Castle,2022,4515,Icons and Creator Expert,10305,,10305-1
+Keep,Loop Coaster,2022,3756,Icons and Creator Expert,10303,,10303-1
+Keep,Optimus Prime,2022,1508,Icons and Creator Expert,10302,,10302-1
+Keep,Real Madrid – Santiago Bernabéu Stadium,2022,5876,Icons and Creator Expert,10299,,10299-1
+Keep,Vespa 125,2022,1107,Icons and Creator Expert,10298,,10298-1
+Keep,Concorde,2023,2083,Icons and Creator Expert,10318,,10318-1
+Keep,Corvette,2023,1210,Icons and Creator Expert,10321,,10321-1
+Keep,Eldorado Fortress,2023,2509,Icons and Creator Expert,10320,,10320-1
+Keep,Land Rover Classic Defender 90,2023,2344,Icons and Creator Expert,10317,,10317-1
+Keep,Lord of the Rings: Rivendell,2023,6181,Icons and Creator Expert,10316,,10316-1
+Keep,PAC-MAN Arcade,2023,2651,Icons and Creator Expert,10323,,10323-1
+Keep,Tranquil Garden,2023,1363,Icons and Creator Expert,10315,,10315-1
+Keep,Dune Atreides Royal Ornithopter,2024,1370,Icons and Creator Expert,10327,,10327-1
+Keep,Lamborghini Countach 5000 Quattrovalvole,2024,1506,Icons and Creator Expert,10337,,10337-1
+Keep,Medieval Town Square,2024,3308,Icons and Creator Expert,10332,,10332-1
+Keep,NASA Artemis Space Launch System,2024,3601,Icons and Creator Expert,10341,,10341-1
+Keep,The Endurance,2024,3011,Icons and Creator Expert,10335,,10335-1
+Keep,The Lord of the Rings: Barad-dûr,2024,5478,Icons and Creator Expert,10333,,10333-1
+Keep,Blacktron Renegade,2025,1151,Icons and Creator Expert,10355,,10355-1
+Keep,Captain Jack Sparrow's Pirate Ship,2025,2862,Icons and Creator Expert,10365,,10365-1
+Keep,Fountain Garden,2025,1302,Icons and Creator Expert,10359,,10359-1
+Keep,French Café,2025,1101,Icons and Creator Expert,10362,,10362-1
+Keep,Shelby Cobra 427 S/C,2025,1248,Icons and Creator Expert,10357,,10357-1
+Keep,Sherlock Holmes: Book Nook,2025,1359,Icons and Creator Expert,10351,,10351-1
+Keep,Shuttle Carrier Aircraft,2025,2417,Icons and Creator Expert,10360,,10360-1
+Keep,Star Trek: U.S.S. Enterprise NCC-1701-D,2025,3600,Icons and Creator Expert,10356,,10356-1
+Keep,The Lord of the Rings: Balrog Book Nook,2025,1202,Icons and Creator Expert,10367,,10367-1
+Keep,The Lord of the Rings: The Shire,2025,2017,Icons and Creator Expert,10354,,10354-1
+Keep,The Simpsons: Krusty Burger,2025,1635,Icons and Creator Expert,10352,,10352-1
+Keep,Transformers: Soundwave,2025,1505,Icons and Creator Expert,10358,,10358-1
+Keep,Tropical Aquarium,2025,4154,Icons and Creator Expert,10366,,10366-1
+Keep,Arcade Pinball Machine,2026,2274,Icons and Creator Expert,11374,,11374-1
+Keep,Autumn Cottage Garden,2026,1102,Icons and Creator Expert,11372,,11372-1
+Keep,Bookstore: Book Nook,2026,1690,Icons and Creator Expert,11379,,11379-1
+Keep,Douglas DC-3 PAN AM Airliner,2026,1903,Icons and Creator Expert,11378,,11378-1
+Keep,Dragon Ball: Shenron & Goku,2026,1764,Icons and Creator Expert,11390,,11390-1
+Keep,Ford Model T,2026,1060,Icons and Creator Expert,11376,,11376-1
+Keep,Golden Retriever Puppy,2026,2102,Icons and Creator Expert,11384,,11384-1
+Keep,Hubble Space Telescope,2026,1252,Icons and Creator Expert,11382,,11382-1
+Keep,Jaguar E-type,2026,1682,Icons and Creator Expert,11381,,11381-1
+Keep,Mayor Manor,2026,1420,Icons and Creator Expert,11383,,11383-1
+Keep,Road Bike,2026,1015,Icons and Creator Expert,11380,,11380-1
+Keep,SpongeBob SquarePants: Bikini Bottom,2026,1794,Icons and Creator Expert,11386,,11386-1
+Keep,Star Trek: U.S.S. Enterprise NCC-1701 Bridge,2026,1701,Icons and Creator Expert,11385,,11385-1
+Keep,Stranger Things: The Creel House,2026,2593,Icons and Creator Expert,11370,,11370-1
+Keep,The Lord of the Rings: Minas Tirith,2026,8278,Icons and Creator Expert,11377,,11377-1
+Keep,Venetian Neighborhood,2026,5683,Icons and Creator Expert,11388,,11388-1
+Keep,TIE Interceptor (2000),2000,703,Star Wars Ultimate Collector Series,7181,,7181-1
+Keep,X-wing Fighter,2000,1304,Star Wars Ultimate Collector Series,7191,,7191-1
+Keep,Darth Maul,2001,1868,Star Wars Ultimate Collector Series,10018,,10018-1
+Keep,Rebel Blockade Runner,2001,1748,Star Wars Ultimate Collector Series,10019,,10019-1
+Keep,Imperial Star Destroyer (2002),2002,3116,Star Wars Ultimate Collector Series,10030,,10030-1
+Keep,Naboo Starfighter,2002,188,Star Wars Ultimate Collector Series,10026,,10026-1
+Keep,Yoda,2002,1076,Star Wars Ultimate Collector Series,7194,,7194-1
+Keep,Cloud City,2003,707,Star Wars Ultimate Collector Series,10123,,10123-1
+Keep,Rebel Snowspeeder,2003,1457,Star Wars Ultimate Collector Series,10129,,10129-1
+Keep,TIE Fighter Collection,2004,685,Star Wars Ultimate Collector Series,10131,,10131-1
+Keep,Y-wing Attack Starfighter,2004,1490,Star Wars Ultimate Collector Series,10134,,10134-1
+Keep,Death Star II,2005,3461,Star Wars Ultimate Collector Series,10143,,10143-1
+Keep,Sandcrawler (2005),2005,1681,Star Wars Ultimate Collector Series,10144,,10144-1
+Keep,Imperial AT-ST,2006,1069,Star Wars Ultimate Collector Series,10174,,10174-1
+Keep,Vader's TIE Advanced,2006,1212,Star Wars Ultimate Collector Series,10175,,10175-1
+Keep,Millennium Falcon (2007),2007,5198,Star Wars Ultimate Collector Series,10179,,10179-1
+Keep,Motorized Walking AT-AT,2007,1137,Star Wars Ultimate Collector Series,10178,,10178-1
+Keep,Death Star (2008),2008,3807,Star Wars Ultimate Collector Series,10188,,10188-1
+Keep,General Grievous,2008,1085,Star Wars Ultimate Collector Series,10186,,10186-1
+Keep,Tantive IV,2009,1408,Star Wars Ultimate Collector Series,10198,,10198-1
+Keep,Imperial Shuttle,2010,2503,Star Wars Ultimate Collector Series,10212,,10212-1
+Keep,Obi-Wan's Jedi Starfighter,2010,676,Star Wars Ultimate Collector Series,10215,,10215-1
+Keep,Super Star Destroyer,2011,3152,Star Wars Ultimate Collector Series,10221,,10221-1
+Keep,B-wing Starfighter,2012,1487,Star Wars Ultimate Collector Series,10227,,10227-1
+Keep,R2-D2,2012,2127,Star Wars Ultimate Collector Series,10225,,10225-1
+Keep,Ewok Village,2013,1990,Star Wars Ultimate Collector Series,10236,,10236-1
+Keep,Red Five X-Wing Starfighter,2013,1558,Star Wars Ultimate Collector Series,10240,,10240-1
+Keep,Sandcrawler (2014),2014,3296,Star Wars Ultimate Collector Series,75059,,75059-1
+Keep,Slave I,2015,1996,Star Wars Ultimate Collector Series,75060,,75060-1
+Keep,TIE Fighter,2015,1685,Star Wars Ultimate Collector Series,75095,,75095-1
+Keep,Assault on Hoth,2016,2144,Star Wars Ultimate Collector Series,75098,,75098-1
+Keep,Death Star (2016),2016,4024,Star Wars Ultimate Collector Series,75159,,75159-1
+Keep,Millennium Falcon (2017),2017,7541,Star Wars Ultimate Collector Series,75192,,75192-1
+Keep,Snowspeeder,2017,1703,Star Wars Ultimate Collector Series,75144,,75144-1
+Keep,Y-Wing Starfighter,2018,1967,Star Wars Ultimate Collector Series,75181,,75181-1
+Keep,Imperial Star Destroyer (2019),2019,4784,Star Wars Ultimate Collector Series,75252,,75252-1
+Keep,A-Wing Starfighter,2020,1672,Star Wars Ultimate Collector Series,75275,,75275-1
+Keep,AT-AT,2021,6785,Star Wars Ultimate Collector Series,75313,,75313-1
+Keep,Republic Gunship,2021,3292,Star Wars Ultimate Collector Series,75309,,75309-1
+Keep,Luke Skywalker's Landspeeder,2022,1890,Star Wars Ultimate Collector Series,75341,,75341-1
+Keep,The Razor Crest,2022,6187,Star Wars Ultimate Collector Series,75331,,75331-1
+Keep,Venator-Class Republic Attack Cruiser,2023,5381,Star Wars Ultimate Collector Series,75367,,75367-1
+Keep,X-Wing Starfighter,2023,1949,Star Wars Ultimate Collector Series,75355,,75355-1
+Keep,Jabba's Sail Barge,2024,3943,Star Wars Ultimate Collector Series,75397,,75397-1
+Keep,TIE Interceptor (2024),2024,1931,Star Wars Ultimate Collector Series,75382,,75382-1
+Keep,AT-ST Walker,2025,1513,Star Wars Ultimate Collector Series,75417,,75417-1
+Keep,Death Star (2025),2025,9031,Star Wars Ultimate Collector Series,75419,,75419-1
+Keep,Jango Fett's Firespray-Class Starship,2025,2970,Star Wars Ultimate Collector Series,75409,,75409-1
+Keep,Executor Super Star Destroyer,2026,6130,Star Wars Ultimate Collector Series,75457,,75457-1
+Keep,The Mandalorian's N-1 Starfighter,2026,1809,Star Wars Ultimate Collector Series,75442,,75442-1
+Keep,Mobile Crane MK II,2013,2607,Technic,42009,,42009-1
+Keep,Mercedes-Benz Arocs 3245,2015,2793,Technic,42043,,42043-1
+Keep,Bucket Wheel Excavator,2016,3929,Technic,42055,,42055-1
+Keep,Porsche 911 GT3 RS,2016,2704,Technic,42056,,42056-1
+Keep,Bugatti Chiron,2018,3599,Technic,42083,,42083-1
+Keep,Mack Anthem,2018,2595,Technic,42078,,42078-1
+Keep,Rough Terrain Crane,2018,4056,Technic,42082,,42082-1
+Keep,Land Rover Defender,2019,2573,Technic,42110,,42110-1
+Keep,Liebherr R 9800 Excavator,2019,4108,Technic,42100,,42100-1
+Keep,Lamborghini Sián FKP 37,2020,3696,Technic,42115,,42115-1
+Keep,Cat D11 Bulldozer,2021,3854,Technic,42131,,42131-1
+Keep,Ferrari Daytona SP3,2022,3778,Technic,42143,,42143-1
+Keep,Liebherr Crawler Crane LR 13000,2023,2883,Technic,42146,,42146-1
+Keep,McLaren P1,2024,3893,Technic,42172,,42172-1
+Keep,Mercedes-Benz G 500 PROFESSIONAL Line,2024,2891,Technic,42177,,42177-1
+Keep,Koenigsegg Sadair's Spear Megacar,2026,4104,Technic,42232,,42232-1
+Keep,NASA Apollo Saturn V (2017),2017,1969,Ideas,21309,,21309-1
+Keep,Old Fishing Store,2017,2057,Ideas,21310,,21310-1
+Keep,Voltron,2018,2321,Ideas,21311,,21311-1
+Keep,Tree House,2019,3037,Ideas,21318,,21318-1
+Keep,Grand Piano,2020,3662,Ideas,21323,,21323-1
+Drop,NASA Apollo Saturn V (2020),2020,1969,Ideas,92176,"Same set as 21309, sold again",92176-1
+Keep,Pirates of Barracuda Bay,2020,2545,Ideas,21322,,21322-1
+Keep,Home Alone,2021,3955,Ideas,21330,,21330-1
+Keep,Medieval Blacksmith,2021,2164,Ideas,21325,,21325-1
+Keep,Typewriter,2021,2080,Ideas,21327,,21327-1
+Keep,Jazz Quartet,2022,1606,Ideas,21334,,21334-1
+Keep,Motorized Lighthouse,2022,2065,Ideas,21335,,21335-1
+Keep,Table Football,2022,2339,Ideas,21337,,21337-1
+Keep,The Globe,2022,2585,Ideas,21332,,21332-1
+Keep,The Starry Night,2022,2316,Ideas,21333,,21333-1
+Keep,A-Frame Cabin,2023,2083,Ideas,21338,,21338-1
+Keep,Hocus Pocus,2023,2316,Ideas,21341,,21341-1
+Keep,The Orient Express Train,2023,2544,Ideas,21344,,21344-1
+Keep,Viking Village,2023,2104,Ideas,21343,,21343-1
+Keep,Disney Tim Burton's The Nightmare Before Christmas,2024,2193,Ideas,21351,,21351-1
+Keep,Dungeons & Dragons: Red Dragon's Tale,2024,3747,Ideas,21348,,21348-1
+Keep,The Botanical Garden,2024,3792,Ideas,21353,,21353-1
+Keep,Tuxedo Cat,2024,1710,Ideas,21349,,21349-1
+Keep,Italian Riviera,2025,3252,Ideas,21359,,21359-1
+Keep,River Steamboat,2025,4090,Ideas,21356,,21356-1
+Keep,The Goonies,2025,2914,Ideas,21363,,21363-1
+Keep,Twilight The Cullen House,2025,2001,Ideas,21354,,21354-1
+Keep,Willy Wonka & the Chocolate Factory,2025,2025,Ideas,21360,,21360-1
+Keep,Downton Abbey,2026,4712,Ideas,21373,,21373-1
+Keep,Godzilla,2026,5363,Ideas,21375,,21375-1
+Keep,Orange Cat,2026,1755,Ideas,21376,,21376-1
+Keep,Robie House,2011,2276,Architecture,21010,,21010-1
+Keep,Architecture Studio,2013,1211,Architecture,21050,,21050-1
+Keep,Imperial Hotel,2013,1188,Architecture,21017,,21017-1
+Keep,United States Capitol Building,2016,1032,Architecture,21030,,21030-1
+Keep,Statue of Liberty (2018),2018,1685,Architecture,21042,,21042-1
+Keep,Empire State Building,2019,1767,Architecture,21046,,21046-1
+Keep,Trafalgar Square,2019,1197,Architecture,21045,,21045-1
+Keep,The White House,2020,1483,Architecture,21054,,21054-1
+Keep,Taj Mahal (2021),2021,2024,Architecture,21056,,21056-1
+Keep,Great Pyramid of Giza,2022,1476,Architecture,21058,,21058-1
+Keep,Himeji Castle,2023,2125,Architecture,21060,,21060-1
+Keep,Notre-Dame de Paris,2024,4382,Architecture,21061,,21061-1
+Keep,Neuschwanstein Castle,2025,3455,Architecture,21063,,21063-1
+Keep,Trevi Fountain,2025,1880,Architecture,21062,,21062-1
+Keep,New York City – The Big Apple,2026,1465,Architecture,21066,,21066-1
+Keep,Sagrada Família,2026,12060,Architecture,21065,,21065-1
+Keep,Tower Bridge (2026),2026,3745,Architecture,21067,,21067-1
+Drop,Star Wars / M&M Mosaic - Promo Set,2005,5462,Other giants,SWMP,"Promotion, never sold as a normal set",SWMP-1
+Drop,The Ultimate Battle for Chima,2015,10001,Other giants,BIGBOX,A bundle of other sets,BIGBOX-1
+Keep,Disney Castle (2016),2016,4081,Other giants,71040,,71040-1
+Keep,Firehouse Headquarters,2016,4642,Other giants,75827,,75827-1
+Drop,Personalised Mosaic Portrait,2016,4702,Other giants,40179,Made to order from your own photo,40179-1
+Keep,NINJAGO City,2017,4873,Other giants,70620,,70620-1
+Keep,The Joker Manor,2017,3445,Other giants,70922,,70922-1
+Keep,Hogwarts Castle,2018,6020,Other giants,71043,,71043-1
+Keep,NINJAGO City Docks,2018,3555,Other giants,70657,,70657-1
+Keep,1989 Batmobile,2019,3310,Other giants,76139,,76139-1
+Keep,Jurassic Park: T. rex Rampage,2019,3120,Other giants,75936,,75936-1
+Keep,Welcome to Apocalypseburg!,2019,3178,Other giants,70840,,70840-1
+Keep,Diagon Alley,2020,5548,Other giants,75978,,75978-1
+Keep,Mos Eisley Cantina,2020,3187,Other giants,75290,,75290-1
+Keep,Daily Bugle,2021,3803,Other giants,76178,,76178-1
+Keep,Hogwarts Icons Collectors' Edition,2021,3010,Other giants,76391,,76391-1
+Keep,NINJAGO City Gardens,2021,5710,Other giants,71741,,71741-1
+Keep,Hogwarts Express - Collectors' Edition,2022,5139,Other giants,76405,,76405-1
+Keep,Hulkbuster,2022,4049,Other giants,76210,,76210-1
+Keep,Avengers Tower,2023,5202,Other giants,76269,,76269-1
+Keep,Batcave Shadowbox,2023,3989,Other giants,76252,,76252-1
+Keep,Captain America's Shield,2023,3128,Other giants,76262,,76262-1
+Keep,Disney Castle (2023),2023,4837,Other giants,43222,,43222-1
+Keep,Gringotts Wizarding Bank – Collectors' Edition,2023,4809,Other giants,76417,,76417-1
+Keep,NINJAGO City Markets,2023,6163,Other giants,71799,,71799-1
+Keep,Batman: The Animated Series Gotham City,2024,4210,Other giants,76271,,76271-1
+Keep,The X-Mansion,2024,3093,Other giants,76294,,76294-1
+Keep,Tournament Temple City,2024,3490,Other giants,71814,,71814-1
+Keep,Dinosaur Fossils: Tyrannosaurus Rex,2025,3145,Other giants,76968,,76968-1
+Drop,Family Christmas Tree Decoration,2025,3171,Other giants,41843,Seasonal decoration,41843-1
+Keep,Hogsmeade Village – Collectors' Edition,2025,3228,Other giants,76457,,76457-1
+Keep,NINJAGO City Workshops,2025,3247,Other giants,71837,,71837-1
+Keep,The Baratie Floating Restaurant,2025,3398,Other giants,75640,,75640-1
+Keep,"Main Street, U.S.A.",2026,3899,Other giants,43302,,43302-1
+Keep,S.H.I.E.L.D. Helicarrier,2026,3057,Other giants,76354,,76354-1
+Keep,The Ministry of Magic – Collectors' Edition,2026,3492,Other giants,76476,,76476-1
+Keep,The Old Town 15th Anniversary,2026,4852,Other giants,71861,,71861-1
+Keep,"Venusaur, Charizard and Blastoise",2026,6838,Other giants,72153,,72153-1
+Drop,Venetian Houses,2022,3462,BrickLink Designer Program,910023,Fan design in a limited run,910023-1
+Drop,Modular Construction Site,2023,3375,BrickLink Designer Program,910008,Fan design in a limited run,910008-1
+Drop,Mountain View Observatory,2023,3876,BrickLink Designer Program,910027,Fan design in a limited run,910027-1
+Drop,Studgate Train Station,2023,4074,BrickLink Designer Program,910002,Fan design in a limited run,910002-1
+Drop,Brick Cross,2024,3050,BrickLink Designer Program,910034,Fan design in a limited run,910034-1
+Drop,Mountain Fortress,2024,3998,BrickLink Designer Program,910029,Fan design in a limited run,910029-1
+Drop,Parisian Street,2024,3532,BrickLink Designer Program,910032,Fan design in a limited run,910032-1
+Drop,Adventure in Transylvania,2025,4060,BrickLink Designer Program,910049,Fan design in a limited run,910049-1
+Drop,Forest Stronghold,2025,3396,BrickLink Designer Program,910043,Fan design in a limited run,910043-1
+Drop,Lost City,2025,3506,BrickLink Designer Program,910042,Fan design in a limited run,910042-1
+Drop,The Thieves of Tortuga,2025,4002,BrickLink Designer Program,910053,Fan design in a limited run,910053-1
+Drop,Wild West Train,2025,3197,BrickLink Designer Program,910044,Fan design in a limited run,910044-1
+Drop,Dustmark Keep,2026,3960,BrickLink Designer Program,910064,Fan design in a limited run,910064-1
+Drop,Gold Mine Expedition,2026,3387,BrickLink Designer Program,910055,Fan design in a limited run,910055-1
+Drop,Privateer Frigate Fortuna,2026,4092,BrickLink Designer Program,910059,Fan design in a limited run,910059-1
+Drop,Sequoia Tree Trail,2026,3187,BrickLink Designer Program,910058,Fan design in a limited run,910058-1
+Drop,Sushi Restaurant,2026,3604,BrickLink Designer Program,910060,Fan design in a limited run,910060-1
+Drop,University of Science,2026,3982,BrickLink Designer Program,910068,Fan design in a limited run,910068-1

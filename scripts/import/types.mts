@@ -46,6 +46,8 @@ export type Bundle = {
    * lists where such things would be missed. Otherwise such things are left out.
    */
   keepWithoutCountry?: boolean;
+  /** Everything on the list has nearly the same name, so similar names nearby are not reported as doubles. */
+  similarNames?: boolean;
   /** A count outside this range means a broken download, not new data. */
   expected: { min: number; max: number };
 };
@@ -56,6 +58,8 @@ export type Builder = () => Promise<Bundle>;
 export const WIKIDATA = "wikidata";
 export const CURATED = "curated";
 export const F1DB = "f1db";
+export const REBRICKABLE = "rebrickable";
+export const OVERTURE = "overture";
 
 export const WIKIDATA_CREDIT: Credit = {
   attribution: "Wikidata contributors",
