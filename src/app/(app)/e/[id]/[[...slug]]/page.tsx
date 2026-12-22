@@ -9,10 +9,10 @@ import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
 import { AddYear } from "@/components/add-year";
-import { ThingMenu } from "@/components/thing-menu";
 import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
 import { hasPhoto } from "@/lib/images";
 import { EntityThroughLine } from "@/components/through";
+import { ThingMenu } from "@/components/thing-menu";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
