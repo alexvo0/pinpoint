@@ -18,7 +18,8 @@ Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` b
 ## Security
 
 - RLS is on for every table. Catalogue tables are public read; logs, profiles and progress follow `profile_public` and log `visibility`.
-- Maintenance functions are `security definer` and only the service role may run them. Only `recompute_my_progress()`, `profile_stat_frames()` and `list_progress_hidden()` are callable from the app.
+- Maintenance functions are `security definer` and only the service role may run them. Only `recompute_my_progress()`, `profile_stat_frames()`, `list_progress_hidden()` and `list_follower_counts()` (definer) are callable from the app; the app reads its own state through the invoker functions `my_lists_progress()` and `my_list_rows()`.
+- Following a list is a row in `list_follows` (Home shows these, in `position` order).
 - `user_list_settings` holds per-person list choices: `progress_hidden` (progress on that list is visible to its owner only) and `pin_position` 1-8 (lists pinned to the profile; finished ones show as badges, the rest as rings). Policies check hidden lists through `list_progress_hidden()`, because RLS hides other people's hidden rows.
 - People may update only these profile columns: username, display_name, avatar_url, bio, profile_public, updated_at.
 - The Supabase secret key is server-only. Never import it in client components and never commit it.

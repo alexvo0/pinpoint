@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
+/* Pinpoint tokens, from the design system "Pinpoint guidelines" (tokens.json). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF;
+  --acc: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --b1: #6F5AF9; --b2: #5239EC;
+  --sky: #C3B4FF; --sky2: #F3D9F3; --g1: rgba(255,255,255,.6); --g2: rgba(255,255,255,.34); --ge: rgba(255,255,255,.8);
+  --sea: #E9EBEF; --land: #F9F9FA; --vis: #CFC8FB; --st: #D0D4DA;
+  --rg: #E7E7EC; --off: #DCDDE3; --ring: #8D909C; --segb: #E6E7EC; --sel: #fff;
+  --cycling-tint: #FBEFCF; --cycling-mid: #E2A526; --cycling-deep: #875B06;
+  --lego-tint: #FBE1CF; --lego-mid: #E88B4E; --lego-deep: #9F450A;
+  --burger-tint: #FBE6CB; --burger-mid: #E79A45; --burger-deep: #96501B;
+  --cars-tint: #D3EDF0; --cars-mid: #5FB4BE; --cars-deep: #196B75;
+  --travel-tint: #DAE7FA; --travel-mid: #7FA9E6; --travel-deep: #2E62B0;
+  --nature-tint: #D6EEDF; --nature-mid: #64B587; --nature-deep: #2F7350;
+  --motor-tint: #FADDDA; --motor-mid: #E2776F; --motor-deep: #AD3B34;
+  --football-tint: #E3EDCF; --football-mid: #93B95C; --football-deep: #4D6B26;
+  --food-tint: #FAE3D0; --food-mid: #E29A62; --food-deep: #96501B;
+  --music-tint: #F4DCE9; --music-mid: #CC79A6; --music-deep: #93426E;
+  --film-tint: #F9DCE1; --film-mid: #DE7F92; --film-deep: #A93550;
+  --book-tint: #E9E2D6; --book-mid: #B79B70; --book-deep: #6F5630;
+  --art-tint: #DDE3EC; --art-mid: #8796AF; --art-deep: #47587A;
+  --any-tint: #E8E9EE; --any-mid: #A3A7B5; --any-deep: #535766;
+  color-scheme: light dark;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
+    --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
+    --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
+    --sea: #17122E; --land: #261F45; --vis: #5648B0; --st: #3A3260;
+    --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
+    --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
+    --burger-tint: #50351A; --burger-deep: #F0B06A; --cars-tint: #17434B; --cars-deep: #82CFDA;
+    --travel-tint: #22386A; --travel-deep: #9CC0F7; --nature-tint: #1C4733; --nature-deep: #8AD5AB;
+    --motor-tint: #582726; --motor-deep: #F6A29B; --football-tint: #35481F; --football-deep: #B4D183;
+    --food-tint: #52341D; --food-deep: #F2AC7A; --music-tint: #4E2741; --music-deep: #EAA0CB;
+    --film-tint: #5A2433; --film-deep: #F7A0B2; --book-tint: #443822; --book-deep: #DCC190;
+    --art-tint: #2C3854; --art-deep: #AEBFE0; --any-tint: #322C55; --any-deep: #C9C5DC;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-bg: var(--bg); --color-card: var(--card); --color-ink: var(--ink); --color-mut: var(--mut);
+  --color-cl: var(--cl); --color-line: var(--line); --color-acc: var(--acc); --color-tint: var(--tint);
+  --color-tk: var(--tk); --color-rg: var(--rg); --color-off: var(--off); --color-ring: var(--ring);
+  --color-segb: var(--segb); --color-sel: var(--sel);
+  --font-sans: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-funnel), "Segoe UI", sans-serif;
+  --radius-tick: 9px; --radius-tile: 13px; --radius-tabs: 14px; --radius-card: 18px;
+  --radius-button: 20px; --radius-map: 24px; --radius-sheet: 36px;
+  --breakpoint-desk: 1000px;
 }
+
+html { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+/* Glass, only on what floats. */
+.glass {
+  background: linear-gradient(180deg, var(--g1), var(--g2));
+  border: 1px solid var(--ge);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 8px 28px rgba(20, 16, 60, .12);
+}
+.btn {
+  background: linear-gradient(180deg, var(--b1), var(--b2));
+  color: #fff; font-weight: 600; font-size: 17px; border-radius: 20px; min-height: 48px;
+}
+.hue-top { background: radial-gradient(60% 260px at 85% 0, color-mix(in srgb, var(--sky) 45%, transparent), transparent),
+  radial-gradient(50% 220px at 10% 0, color-mix(in srgb, var(--sky2) 45%, transparent), transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }

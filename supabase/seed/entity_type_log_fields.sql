@@ -81,7 +81,18 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('museum',     'photos',     'button', 2, null, null),
   ('museum',     'companions', 'button', 3, null, null),
   ('museum',     'note',       'button', 4, null, null),
-  ('museum',     'visibility', 'button', 5, null, null)
+  ('museum',     'visibility', 'button', 5, null, null),
+  ('event',      'date',       'first',  1, null, null),
+  ('event',      'companions', 'button', 2, null, null),
+  ('event',      'photos',     'button', 3, null, null),
+  ('event',      'stand',      'button', 4, null, null),
+  ('event',      'note',       'button', 5, null, null),
+  ('event',      'visibility', 'button', 6, null, null),
+  ('rail_journey','date',      'first',  1, null, null),
+  ('rail_journey','companions','button', 2, null, null),
+  ('rail_journey','photos',    'button', 3, null, null),
+  ('rail_journey','note',      'button', 4, null, null),
+  ('rail_journey','visibility','button', 5, null, null)
 )
 insert into public.entity_type_log_fields (entity_type_id, field_key, placement, position, label_override, options_override)
 select t.id, s.field_key, s.placement, s.position, s.label_override, s.options_override::jsonb
@@ -90,10 +101,12 @@ on conflict (entity_type_id, field_key) do update
   set placement = excluded.placement, position = excluded.position,
       label_override = excluded.label_override, options_override = excluded.options_override;
 
-update public.entity_types set repeatable = true where key in ('race_track', 'stadium', 'festival', 'restaurant', 'mcdonalds', 'car', 'musical', 'film', 'book', 'museum');
+update public.entity_types set repeatable = true where key in ('race_track', 'stadium', 'festival', 'restaurant', 'mcdonalds', 'car', 'musical', 'film', 'book', 'museum', 'event', 'rail_journey');
 update public.entity_types set status_labels = '{"logged":"Own","wishlisted":"Want"}' where key = 'lego_set';
 update public.entity_types set status_labels = '{"logged":"Seen","wishlisted":"Want to see"}' where key = 'musical';
 update public.entity_types set status_labels = '{"logged":"Eaten here","wishlisted":"Want to go"}' where key = 'restaurant';
 update public.entity_types set status_labels = '{"logged":"Been","wishlisted":"Want to go"}' where key = 'festival';
 update public.entity_types set status_labels = '{"logged":"Seen","wishlisted":"Want to see"}' where key = 'film';
 update public.entity_types set status_labels = '{"logged":"Read","wishlisted":"Want to read"}' where key = 'book';
+update public.entity_types set status_labels = '{"logged":"Been","wishlisted":"Want to go"}' where key = 'event';
+update public.entity_types set status_labels = '{"logged":"Done","wishlisted":"Want to go"}' where key = 'rail_journey';
