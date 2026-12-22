@@ -79,3 +79,9 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+/* Item page: photo behind the top, solid to 38% and gone at 82%, over the category's soft colour. */
+.photo-top { height: clamp(208px, 27vh, 250px); -webkit-mask: linear-gradient(#000 38%, transparent 82%); mask: linear-gradient(#000 38%, transparent 82%); }
+@media (min-width: 1000px) { .photo-top { height: 250px; } }
+.photo-head { margin-top: clamp(74px, 11.5vh, 108px); }
+@media (min-width: 1000px) { .photo-head { margin-top: 108px; } }
