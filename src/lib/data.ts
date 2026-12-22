@@ -149,7 +149,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const limitFor = (total: number) =>
     total > LONG && !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
 
-  let pg = await page(asked ?? "az", asked ? FEW_DESK : PAGE);
+  // First guess: a few rows in "logged last" order, which is how long lists open; short lists then fetch the rest.
+  const guess: ListSort = asked ?? "logged";
+  const guessLimit = !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
+  let pg = await page(guess, guessLimit);
   const sorts: ListSort[] = [
     ...(pg.ranked ? ["rank" as const] : []), ...(pg.years ? ["newest" as const, "oldest" as const] : []),
     "az", ...(pg.rated ? ["stars" as const] : []), "logged",
@@ -160,7 +163,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const sort: ListSort = sorts.find((x) => x === opts.sort) ?? start;
   const limit = limitFor(pg.total);
   // One more call only when the first guessed the order or the page size wrong.
-  if (sort !== (asked ?? "az") || pg.rows.length > limit || (pg.rows.length < limit && pg.matched > pg.rows.length + (opts.from ?? 0))) {
+  if (sort !== guess || pg.rows.length > limit || (pg.rows.length < limit && pg.matched > pg.rows.length + (opts.from ?? 0))) {
     pg = await page(sort, limit);
   }
   const rowsIn = pg.rows.slice(0, limit);
