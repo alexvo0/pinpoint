@@ -198,6 +198,8 @@ export type EntityImage = {
   svg_path: string | null; svg_viewbox: string | null;
   source: string; source_url: string; title: string | null; author: string | null;
   licence: string; licence_url: string | null; changes: string | null;
+  /** Where the photo's subject sits, 0 to 1 from the left and top; the crop keeps it in view. */
+  focus_x: number | null; focus_y: number | null;
 };
 
 export type EntityLog = {
@@ -213,19 +215,19 @@ export type FieldDef = {
 
 export async function getEntity(id: string) {
   const supabase = await createClient();
-  const [{ data: e }, user, { data: anc }] = await Promise.all([
+  const [{ data: e }, user, { data: anc }, { data: img }] = await Promise.all([
     supabase
       .from("entities")
       .select("id,canonical_name,slug,summary,attributes,entity_type_id,entity_types(key,name,repeatable,status_labels)")
       .eq("id", id).maybeSingle(),
     getUser(),
     supabase.from("containment_closure").select("ancestor_id").eq("descendant_id", id),
+    // The picture is read here only: one row by entity id, never in list or search queries.
+    supabase.from("entity_images")
+      .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes,focus_x,focus_y")
+      .eq("entity_id", id).maybeSingle(),
   ]);
   if (!e) return null;
-  // The picture is read here only: one row by entity id, never in list or search queries.
-  const { data: img } = await supabase.from("entity_images")
-    .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes")
-    .eq("entity_id", id).maybeSingle();
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
 
   // Lists this thing counts for: lists whose members contain it (closure), followed ones first.

@@ -9,7 +9,8 @@ import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
 import { AddYear } from "@/components/add-year";
-import { EntityRound } from "@/components/entity-round";
+import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
+import { hasPhoto } from "@/lib/images";
 import { EntityThroughLine } from "@/components/through";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
@@ -39,22 +40,24 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
   if (!e) notFound();
   const v = hueVars(category(e.categoryKey).hue);
   const logged = e.logs.some((l) => l.status === "logged");
+  const photo = hasPhoto(e.image);
 
   return (
     <article>
-      <div className="-mx-4 rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
-        <div className="flex min-h-9 items-center gap-3">
-          <span className="text-sm font-medium" style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
+      <div className="relative -mx-4 overflow-hidden rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
+        {photo && <PhotoBackdrop image={e.image!} name={e.name} />}
+        <div className="pointer-events-none relative flex min-h-9 items-center gap-3">
+          <span className={`text-sm font-medium ${photo ? "rounded-full bg-card/80 px-3 py-1 backdrop-blur" : ""}`} style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
         </div>
-        <div className="mt-4 flex items-center gap-4">
+        <div className={`relative flex items-center gap-4 ${photo ? "photo-head pointer-events-none" : "mt-4"}`}>
           <EntityRound image={e.image} categoryKey={e.categoryKey} name={e.name} deep={v.deep} />
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{e.name}</h1>
             {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join(" · ")}</p>}
           </div>
         </div>
-        {e.summary && <p className="mt-2 text-sm text-mut">{e.summary}</p>}
-        <div className="mt-5">
+        {e.summary && <p className="relative mt-2 text-sm text-mut">{e.summary}</p>}
+        <div className="relative mt-5">
           <Suspense>
             <LogButton entityId={e.id} name={e.name} fields={e.fields} statusLabels={e.statusLabels}
               venues={e.venues} generations={e.generations} logged={logged} signedIn={e.signedIn}
