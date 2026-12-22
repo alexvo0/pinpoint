@@ -1,0 +1,1922 @@
+{
+ "catalogueKey": "pulitzer_fiction",
+ "entityTypeKey": "book",
+ "builtAt": "2026-12-22T16:08:32.079Z",
+ "entities": [
+  {
+   "qid": "Q138002921",
+   "importKey": "book/angel-down-kraus",
+   "name": "Angel Down",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Daniel Kraus",
+    "year": 2026,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2026
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q126679110",
+   "importKey": "book/james-everett",
+   "name": "James",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Percival Everett",
+    "year": 2025,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2025
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q126009535",
+   "importKey": "book/night-watch-phillips",
+   "name": "Night Watch",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Jayne Anne Phillips",
+    "year": 2024,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2024
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q115526836",
+   "importKey": "book/demon-copperhead-kingsolver",
+   "name": "Demon Copperhead",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Barbara Kingsolver",
+    "year": 2023,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2023
+     },
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2023
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q114761914",
+   "importKey": "book/trust-diaz",
+   "name": "Trust",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Hernan Diaz",
+    "year": 2023,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2023
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-netanyahus-an-account-of-a-minor-and-ultimately-even-negligible-episode-in-the-history-of-a-very-famous-family-cohen",
+   "name": "The Netanyahus: An Account of a Minor and Ultimately Even Negligible Episode in the History of a Very Famous Family",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Joshua Cohen",
+    "year": 2022,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2022
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q108907129",
+   "importKey": "book/the-night-watchman-erdrich",
+   "name": "The Night Watchman",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Louise Erdrich",
+    "year": 2021,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2021
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q85808003",
+   "importKey": "book/the-nickel-boys-whitehead",
+   "name": "The Nickel Boys",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Colson Whitehead",
+    "year": 2020,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2020
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q56277009",
+   "importKey": "book/the-overstory-powers",
+   "name": "The Overstory",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Richard Powers",
+    "year": 2019,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2019
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q56276683",
+   "importKey": "book/less-greer",
+   "name": "Less",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Andrew Sean Greer",
+    "year": 2018,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2018
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q27957817",
+   "importKey": "book/the-underground-railroad-whitehead",
+   "name": "The Underground Railroad",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Colson Whitehead",
+    "year": 2017,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2017
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q21162257",
+   "importKey": "book/the-sympathizer-nguyen",
+   "name": "The Sympathizer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Viet Thanh Nguyen",
+    "year": 2016,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2016
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q18109559",
+   "importKey": "book/all-the-light-we-cannot-see-doerr",
+   "name": "All the Light We Cannot See",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Anthony Doerr",
+    "year": 2015,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2015
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q15080194",
+   "importKey": "book/the-goldfinch-tartt",
+   "name": "The Goldfinch",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Donna Tartt",
+    "year": 2014,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2014
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7755424",
+   "importKey": "book/the-orphan-master-s-son-johnson",
+   "name": "The Orphan Master's Son",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Adam Johnson",
+    "year": 2013,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2013
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q213300",
+   "importKey": "book/a-visit-from-the-goon-squad-egan",
+   "name": "A Visit from the Goon Squad",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Jennifer Egan",
+    "year": 2011,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2011
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2435823",
+   "importKey": "book/tinkers-harding",
+   "name": "Tinkers",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Paul Harding",
+    "year": 2010,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2010
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7087170",
+   "importKey": "book/olive-kitteridge-strout",
+   "name": "Olive Kitteridge",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Elizabeth Strout",
+    "year": 2009,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2009
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2551789",
+   "importKey": "book/the-brief-wondrous-life-of-oscar-wao-diaz",
+   "name": "The Brief Wondrous Life of Oscar Wao",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Junot Díaz",
+    "year": 2008,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2008
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1140295",
+   "importKey": "book/the-road-mccarthy",
+   "name": "The Road",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Cormac McCarthy",
+    "year": 2007,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2007
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6756693",
+   "importKey": "book/march-brooks",
+   "name": "March",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Geraldine Brooks",
+    "year": 2006,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2006
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5561577",
+   "importKey": "book/gilead-robinson",
+   "name": "Gilead",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Marilynne Robinson",
+    "year": 2005,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2005
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7744892",
+   "importKey": "book/the-known-world-jones",
+   "name": "The Known World",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Edward P. Jones",
+    "year": 2004,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2004
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1609780",
+   "importKey": "book/middlesex-eugenides",
+   "name": "Middlesex",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Jeffrey Eugenides",
+    "year": 2003,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2003
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1621457",
+   "importKey": "book/empire-falls-russo",
+   "name": "Empire Falls",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Richard Russo",
+    "year": 2002,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2002
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2705230",
+   "importKey": "book/the-amazing-adventures-of-kavalier-and-clay-chabon",
+   "name": "The Amazing Adventures of Kavalier and Clay",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Michael Chabon",
+    "year": 2001,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2001
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6056523",
+   "importKey": "book/interpreter-of-maladies-lahiri",
+   "name": "Interpreter of Maladies",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Jhumpa Lahiri",
+    "year": 2000,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2000
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2610868",
+   "importKey": "book/the-hours-cunningham",
+   "name": "The Hours",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Michael Cunningham",
+    "year": 1999,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1999
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q470057",
+   "importKey": "book/american-pastoral-roth",
+   "name": "American Pastoral",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Philip Roth",
+    "year": 1998,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1998
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6775331",
+   "importKey": "book/martin-dressler-the-tale-of-an-american-dreamer-millhauser",
+   "name": "Martin Dressler: The Tale of an American Dreamer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Steven Millhauser",
+    "year": 1997,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1997
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q387961",
+   "importKey": "book/independence-day-ford",
+   "name": "Independence Day",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Richard Ford",
+    "year": 1996,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1996
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3797249",
+   "importKey": "book/the-stone-diaries-shields",
+   "name": "The Stone Diaries",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Carol Shields",
+    "year": 1995,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1995
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q11009630",
+   "importKey": "book/the-shipping-news-proulx",
+   "name": "The Shipping News",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "E. Annie Proulx",
+    "year": 1994,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1994
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4657131",
+   "importKey": "book/a-good-scent-from-a-strange-mountain-butler",
+   "name": "A Good Scent from a Strange Mountain",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Robert Olen Butler",
+    "year": 1993,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1993
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q17098771",
+   "importKey": "book/a-thousand-acres-smiley",
+   "name": "A Thousand Acres",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Jane Smiley",
+    "year": 1992,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1992
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1649823",
+   "importKey": "book/rabbit-at-rest-updike",
+   "name": "Rabbit at Rest",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Updike",
+    "year": 1991,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1991
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7749825",
+   "importKey": "book/the-mambo-kings-play-songs-of-love-hijuelos",
+   "name": "The Mambo Kings Play Songs of Love",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Oscar Hijuelos",
+    "year": 1990,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1990
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q754464",
+   "importKey": "book/breathing-lessons-tyler",
+   "name": "Breathing Lessons",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Anne Tyler",
+    "year": 1989,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1989
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q971767",
+   "importKey": "book/beloved-morrison",
+   "name": "Beloved",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Toni Morrison",
+    "year": 1988,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1988
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4659903",
+   "importKey": "book/a-summons-to-memphis-taylor",
+   "name": "A Summons to Memphis",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Peter Taylor",
+    "year": 1987,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1987
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q973883",
+   "importKey": "book/lonesome-dove-mcmurtry",
+   "name": "Lonesome Dove",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Larry McMurtry",
+    "year": 1986,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1986
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5468212",
+   "importKey": "book/foreign-affairs-lurie",
+   "name": "Foreign Affairs",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Alison Lurie",
+    "year": 1985,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1985
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6073321",
+   "importKey": "book/ironweed-kennedy",
+   "name": "Ironweed",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "William Kennedy",
+    "year": 1984,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1984
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1897870",
+   "importKey": "book/the-color-purple-walker",
+   "name": "The Color Purple",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Alice Walker",
+    "year": 1983,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1983
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q549152",
+   "importKey": "book/rabbit-is-rich-updike",
+   "name": "Rabbit Is Rich",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Updike",
+    "year": 1982,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1982
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q627749",
+   "importKey": "book/a-confederacy-of-dunces-toole",
+   "name": "A Confederacy of Dunces",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Kennedy Toole",
+    "year": 1981,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1981
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3068515",
+   "importKey": "book/the-executioner-s-song-mailer",
+   "name": "The Executioner's Song",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Norman Mailer",
+    "year": 1980,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1980
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7766676",
+   "importKey": "book/the-stories-of-john-cheever-cheever",
+   "name": "The Stories of John Cheever",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Cheever",
+    "year": 1979,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1979
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5353790",
+   "importKey": "book/elbow-room-mcpherson",
+   "name": "Elbow Room",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "James Alan McPherson",
+    "year": 1978,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1978
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3793856",
+   "importKey": "book/humboldt-s-gift-bellow",
+   "name": "Humboldt's Gift",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Saul Bellow",
+    "year": 1976,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1976
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3521472",
+   "importKey": "book/the-killer-angels-shaara",
+   "name": "The Killer Angels",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Michael Shaara",
+    "year": 1975,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1975
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7755231",
+   "importKey": "book/the-optimist-s-daughter-welty",
+   "name": "The Optimist's Daughter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Eudora Welty",
+    "year": 1973,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1973
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4763360",
+   "importKey": "book/angle-of-repose-stegner",
+   "name": "Angle of Repose",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Wallace Stegner",
+    "year": 1972,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1972
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7726671",
+   "importKey": "book/collected-stories-stafford",
+   "name": "Collected Stories",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Jean Stafford",
+    "year": 1970,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1970
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5913691",
+   "importKey": "book/house-made-of-dawn-momaday",
+   "name": "House Made of Dawn",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "N. Scott Momaday",
+    "year": 1969,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1969
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7727343",
+   "importKey": "book/the-confessions-of-nat-turner-styron",
+   "name": "The Confessions of Nat Turner",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "William Styron",
+    "year": 1968,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1968
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7734317",
+   "importKey": "book/the-fixer-malamud",
+   "name": "The Fixer",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Bernard Malamud",
+    "year": 1967,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1967
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7726672",
+   "importKey": "book/the-collected-stories-porter",
+   "name": "The Collected Stories",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Katherine Anne Porter",
+    "year": 1966,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1966
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7744061",
+   "importKey": "book/the-keepers-of-the-house-grau",
+   "name": "The Keepers of the House",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Shirley Ann Grau",
+    "year": 1965,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1965
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3233504",
+   "importKey": "book/the-reivers-faulkner",
+   "name": "The Reivers",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "William Faulkner",
+    "year": 1963,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1963
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7731569",
+   "importKey": "book/the-edge-of-sadness-o-connor",
+   "name": "The Edge of Sadness",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Edwin O'Connor",
+    "year": 1962,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1962
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q212340",
+   "importKey": "book/to-kill-a-mockingbird-lee",
+   "name": "To Kill a Mockingbird",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Harper Lee",
+    "year": 1961,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1961
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4686819",
+   "importKey": "book/advise-and-consent-drury",
+   "name": "Advise and Consent",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Allen Drury",
+    "year": 1960,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1960
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q17099240",
+   "importKey": "book/the-travels-of-jaimie-mcpheeters-taylor",
+   "name": "The Travels of Jaimie McPheeters",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Robert Lewis Taylor",
+    "year": 1959,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1959
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4656363",
+   "importKey": "book/a-death-in-the-family-agee",
+   "name": "A Death in the Family",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "James Agee",
+    "year": 1958,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1958
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4754260",
+   "importKey": "book/andersonville-kantor",
+   "name": "Andersonville",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "MacKinlay Kantor",
+    "year": 1956,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1956
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3363072",
+   "importKey": "book/a-fable-faulkner",
+   "name": "A Fable",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "William Faulkner",
+    "year": 1955,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1955
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q26505",
+   "importKey": "book/the-old-man-and-the-sea-hemingway",
+   "name": "The Old Man and the Sea",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ernest Hemingway",
+    "year": 1953,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1953
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q305415",
+   "importKey": "book/the-caine-mutiny-wouk",
+   "name": "The Caine Mutiny",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Herman Wouk",
+    "year": 1952,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1952
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7769769",
+   "importKey": "book/the-town-richter",
+   "name": "The Town",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Conrad Richter",
+    "year": 1951,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1951
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q11244045",
+   "importKey": "book/the-way-west-guthrie",
+   "name": "The Way West",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "A. B. Guthrie",
+    "year": 1950,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1950
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5613980",
+   "importKey": "book/guard-of-honor-cozzens",
+   "name": "Guard of Honor",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "James Gould Cozzens",
+    "year": 1949,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1949
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7679410",
+   "importKey": "book/tales-of-the-south-pacific-michener",
+   "name": "Tales of the South Pacific",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "James A. Michener",
+    "year": 1948,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1948
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1978467",
+   "importKey": "book/all-the-king-s-men-warren",
+   "name": "All the King's Men",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Robert Penn Warren",
+    "year": 1947,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1947
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4655421",
+   "importKey": "book/a-bell-for-adano-hersey",
+   "name": "A Bell for Adano",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Hersey",
+    "year": 1945,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1945
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q16889388",
+   "importKey": "book/journey-in-the-dark-flavin",
+   "name": "Journey in the Dark",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Martin Flavin",
+    "year": 1944,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1944
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5305069",
+   "importKey": "book/dragon-s-teeth-sinclair",
+   "name": "Dragon's Teeth",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Upton Sinclair",
+    "year": 1943,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1943
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6010966",
+   "importKey": "book/in-this-our-life-glasgow",
+   "name": "In This Our Life",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ellen Glasgow",
+    "year": 1942,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1942
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q215983",
+   "importKey": "book/the-grapes-of-wrath-steinbeck",
+   "name": "The Grapes of Wrath",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Steinbeck",
+    "year": 1940,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1940
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q429806",
+   "importKey": "book/the-yearling-rawlings",
+   "name": "The Yearling",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Marjorie Kinnan Rawlings",
+    "year": 1939,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1939
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7746279",
+   "importKey": "book/the-late-george-apley-marquand",
+   "name": "The Late George Apley",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "John Phillips Marquand",
+    "year": 1938,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1938
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2870",
+   "importKey": "book/gone-with-the-wind-mitchell",
+   "name": "Gone with the Wind",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Margaret Mitchell",
+    "year": 1937,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1937
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q16995798",
+   "importKey": "book/honey-in-the-horn-davis",
+   "name": "Honey in the Horn",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Harold L. Davis",
+    "year": 1936,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1936
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7065920",
+   "importKey": "book/now-in-november-johnson",
+   "name": "Now in November",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Josephine Winslow Johnson",
+    "year": 1935,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1935
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6449891",
+   "importKey": "book/lamb-in-his-bosom-miller",
+   "name": "Lamb in His Bosom",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Caroline Miller",
+    "year": 1934,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1934
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7766667",
+   "importKey": "book/the-store-stribling",
+   "name": "The Store",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "T. S. Stribling",
+    "year": 1933,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1933
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1218608",
+   "importKey": "book/the-good-earth-buck",
+   "name": "The Good Earth",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Pearl S. Buck",
+    "year": 1932,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1932
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q8050991",
+   "importKey": "book/years-of-grace-barnes",
+   "name": "Years of Grace",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Margaret Ayer Barnes",
+    "year": 1931,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1931
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6498095",
+   "importKey": "book/laughing-boy-farge",
+   "name": "Laughing Boy",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Oliver La Farge",
+    "year": 1930,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1930
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7430452",
+   "importKey": "book/scarlet-sister-mary-peterkin",
+   "name": "Scarlet Sister Mary",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Julia Peterkin",
+    "year": 1929,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1929
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q941462",
+   "importKey": "book/the-bridge-of-san-luis-rey-wilder",
+   "name": "The Bridge of San Luis Rey",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Thornton Wilder",
+    "year": 1928,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1928
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5326592",
+   "importKey": "book/early-autumn-bromfield",
+   "name": "Early Autumn",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Louis Bromfield",
+    "year": 1927,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1927
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q743777",
+   "importKey": "book/arrowsmith-lewis",
+   "name": "Arrowsmith",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Sinclair Lewis",
+    "year": 1926,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1926
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7549047",
+   "importKey": "book/so-big-ferber",
+   "name": "So Big",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Edna Ferber",
+    "year": 1925,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1925
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7712123",
+   "importKey": "book/the-able-mclaughlins-wilson",
+   "name": "The Able McLaughlins",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Margaret Wilson",
+    "year": 1924,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1924
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7093535",
+   "importKey": "book/one-of-ours-cather",
+   "name": "One of Ours",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Willa Cather",
+    "year": 1923,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1923
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4725707",
+   "importKey": "book/alice-adams-tarkington",
+   "name": "Alice Adams",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Booth Tarkington",
+    "year": 1922,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1922
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1045464",
+   "importKey": "book/the-age-of-innocence-wharton",
+   "name": "The Age of Innocence",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Edith Wharton",
+    "year": 1921,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1921
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5239187",
+   "importKey": "book/the-magnificent-ambersons-tarkington",
+   "name": "The Magnificent Ambersons",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Booth Tarkington",
+    "year": 1919,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1919
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5771986",
+   "importKey": "book/his-family-poole",
+   "name": "His Family",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ernest Poole",
+    "year": 1918,
+    "awards": [
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 1918
+     }
+    ]
+   },
+   "countries": []
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Winners of the Pulitzer Prize for Fiction. Identifiers from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 90,
+  "max": 130
+ }
+}

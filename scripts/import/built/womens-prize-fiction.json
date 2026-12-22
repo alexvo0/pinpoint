@@ -1,0 +1,611 @@
+{
+ "catalogueKey": "womens_prize_fiction",
+ "entityTypeKey": "book",
+ "builtAt": "2026-12-22T16:08:31.850Z",
+ "entities": [
+  {
+   "qid": "Q138964814",
+   "importKey": "book/the-correspondent-evans",
+   "name": "The Correspondent",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Virginia Evans",
+    "year": 2026,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2026
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q130749180",
+   "importKey": "book/the-safekeep-wouden",
+   "name": "The Safekeep",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Yael van der Wouden",
+    "year": 2025,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2025
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q131727485",
+   "importKey": "book/brotherless-night-ganeshananthan",
+   "name": "Brotherless Night",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "V. V. Ganeshananthan",
+    "year": 2024,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2024
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q115526836",
+   "importKey": "book/demon-copperhead-kingsolver",
+   "name": "Demon Copperhead",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Barbara Kingsolver",
+    "year": 2023,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2023
+     },
+     {
+      "name": "Pulitzer Prize for Fiction",
+      "year": 2023
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-book-of-form-and-emptiness-ozeki",
+   "name": "The Book of Form and Emptiness",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ruth Ozeki",
+    "year": 2022,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2022
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q99434216",
+   "importKey": "book/piranesi-clarke",
+   "name": "Piranesi",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Susanna Clarke",
+    "year": 2021,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2021
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q96380258",
+   "importKey": "book/hamnet-o-farrell",
+   "name": "Hamnet",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Maggie O'Farrell",
+    "year": 2020,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2020
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/an-american-marriage-jones",
+   "name": "An American Marriage",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Tayari Jones",
+    "year": 2019,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2019
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q39073748",
+   "importKey": "book/home-fire-shamsie",
+   "name": "Home Fire",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Kamila Shamsie",
+    "year": 2018,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2018
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-power-alderman",
+   "name": "The Power",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Naomi Alderman",
+    "year": 2017,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2017
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-glorious-heresies-mcinerney",
+   "name": "The Glorious Heresies",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Lisa McInerney",
+    "year": 2016,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2016
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q19364465",
+   "importKey": "book/how-to-be-both-smith",
+   "name": "How to Be Both",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ali Smith",
+    "year": 2015,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2015
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/a-girl-is-a-half-formed-thing-mcbride",
+   "name": "A Girl Is a Half-formed Thing",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Eimear McBride",
+    "year": 2014,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2014
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q16997453",
+   "importKey": "book/may-we-be-forgiven-homes",
+   "name": "May We Be Forgiven",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "A. M. Homes",
+    "year": 2013,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2013
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-song-of-achilles-miller",
+   "name": "The Song of Achilles",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Madeline Miller",
+    "year": 2012,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2012
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-tiger-s-wife-obreht",
+   "name": "The Tiger's Wife",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Téa Obreht",
+    "year": 2011,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2011
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-lacuna-kingsolver",
+   "name": "The Lacuna",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Barbara Kingsolver",
+    "year": 2010,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2010
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q13636457",
+   "importKey": "book/home-robinson",
+   "name": "Home",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Marilynne Robinson",
+    "year": 2009,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2009
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-road-home-tremain",
+   "name": "The Road Home",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Rose Tremain",
+    "year": 2008,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2008
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3235393",
+   "importKey": "book/half-of-a-yellow-sun-adichie",
+   "name": "Half of a Yellow Sun",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Chimamanda Ngozi Adichie",
+    "year": 2007,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2007
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1994900",
+   "importKey": "book/on-beauty-smith",
+   "name": "On Beauty",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Zadie Smith",
+    "year": 2006,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2006
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2107910",
+   "importKey": "book/we-need-to-talk-about-kevin-shriver",
+   "name": "We Need to Talk About Kevin",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Lionel Shriver",
+    "year": 2005,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2005
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1285279",
+   "importKey": "book/small-island-levy",
+   "name": "Small Island",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Andrea Levy",
+    "year": 2004,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2004
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q7250211",
+   "importKey": "book/property-martin",
+   "name": "Property",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Valerie Martin",
+    "year": 2003,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2003
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q4881733",
+   "importKey": "book/bel-canto-patchett",
+   "name": "Bel Canto",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Ann Patchett",
+    "year": 2002,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2002
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/the-idea-of-perfection-grenville",
+   "name": "The Idea of Perfection",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Kate Grenville",
+    "year": 2001,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2001
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q16963195",
+   "importKey": "book/when-i-lived-in-modern-times-grant",
+   "name": "When I Lived in Modern Times",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Linda Grant",
+    "year": 2000,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 2000
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/a-crime-in-the-neighborhood-berne",
+   "name": "A Crime in the Neighborhood",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Suzanne Berne",
+    "year": 1999,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 1999
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6489841",
+   "importKey": "book/larry-s-party-shields",
+   "name": "Larry's Party",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Carol Shields",
+    "year": 1998,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 1998
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5507274",
+   "importKey": "book/fugitive-pieces-michaels",
+   "name": "Fugitive Pieces",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Anne Michaels",
+    "year": 1997,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 1997
+     }
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": null,
+   "importKey": "book/a-spell-of-winter-dunmore",
+   "name": "A Spell of Winter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "author": "Helen Dunmore",
+    "year": 1996,
+    "awards": [
+     {
+      "name": "Women's Prize for Fiction",
+      "year": 1996
+     }
+    ]
+   },
+   "countries": []
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Winners of the Women's Prize for Fiction. Identifiers from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 28,
+  "max": 60
+ }
+}

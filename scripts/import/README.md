@@ -9,10 +9,10 @@ Builds lists from open data and loads them into Supabase.
 | `stadiums` | Grounds of the clubs in the men's top leagues listed in `catalogues/stadiums.mts` | Wikidata, CC0 |
 | `race-tracks` | Tracks where cars or motorcycles race, in any series, including closed ones and every Formula 1 circuit | Wikidata, CC0, and [F1DB](https://github.com/f1db/f1db), CC BY 4.0 |
 | `f1-circuits` | Those that have held a Formula 1 championship race | F1DB, CC BY 4.0 |
-| `climbs`, `festivals`, `wonders`, `restaurants`, `modern-season`, `endurance-races`, `michelin-three-star`, `rail-journeys`, `london-museums`, `musicals` | Hand-picked lists | [Review sheet](https://claude.ai/artifact/V6XfrfKAuDsjaushdCvCBG), copied into `curated/` |
+| `climbs`, `festivals`, `wonders`, `restaurants`, `modern-season`, `endurance-races`, `michelin-three-star`, `rail-journeys`, `london-museums`, `musicals`, `best-picture`, `booker-prize`, `womens-prize-fiction`, `pulitzer-fiction`, `international-booker` | Hand-picked lists | [Review sheet](https://claude.ai/artifact/V6XfrfKAuDsjaushdCvCBG), copied into `curated/` |
 | `cars` | Well-known car models, some with their generations | Wikidata, CC0, chosen in the [big lists sheet](https://claude.ai/artifact/KR1jSbyNC4CMuZYAKf5nRp), copied into `curated/` |
 | `lego-sets` | Well-known LEGO sets | [Rebrickable](https://rebrickable.com/downloads/), free for any use, chosen in the same sheet |
-| `mcdonalds` | McDonald's restaurants worldwide. | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
+| `mcdonalds` | McDonald's restaurants worldwide | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
 
 To update a hand-picked list, edit the sheet, download that tab as CSV and replace the file in `curated/`. Only rows marked "Keep" are loaded.
 
@@ -53,6 +53,8 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 - Keeps entities that have gone from the source on the list and prints them as `stale`. `--remove-stale` takes them off the list. The entities and their logs always stay.
 
 One year's race is not an entity. A log is about the track, and the series, date and stand are fields of the log. A recurring event on a hand-picked list, such as 24 Hours of Le Mans, is an entity, and a log of it also counts for its track. Load `race-tracks` before `endurance-races` and `modern-season`.
+
+The four book prizes share one file, `prize-books.csv`. A book that won two is one entity on both lists. For films and books, `attributes.year` is the year of the award, because the app sorts by it.
 
 A rail journey counts for the countries where it starts and ends, not for those it passes through.
 
