@@ -52,6 +52,8 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 - Single World Heritage sites and numbered parts are linked too, never a site that has parts.
 - Musicals, films and books have no place, and climbs are never in a city. Jerusalem is left out, because two countries on the list claim it.
 
+`built/mcdonalds-cities.json` does the same for McDonald's, and holds the cities it needs. A capital that is loaded already is left as it is; the others are entities of type `city` on no list. `npm run import -- build mcdonalds-cities` looks up every city named in an address on Wikidata; run it after rebuilding `mcdonalds`. It takes about 40 minutes and goes on where it stopped (answers are kept in `overture/city-names/`, not committed; delete that folder for fresh ones). A restaurant whose address names no city within 22 km keeps only its country, and is counted in `review`.
+
 ## What a load does
 
 - Runs in one transaction, ending with the closure, the list places and one progress recompute per affected person.

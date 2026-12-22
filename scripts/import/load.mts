@@ -1,5 +1,6 @@
 import type { Client } from "pg";
 import type { CityLinks } from "./city-links.mts";
+import type { CityInput } from "./mcdonalds-cities.mts";
 import { CURATED, F1DB, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
 
 /** Sources whose entities may be reused when they carry the same Wikidata id. */
@@ -7,7 +8,7 @@ const MATCHED_SOURCES = ["iso3166", "unesco"];
 /** Sources that these imports own, so they may change the geography of such entities. */
 const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE];
 /** Sources whose city links are all in the city links file. City edges of other sources are left alone. */
-const CITY_LINK_SOURCES = [WIKIDATA, CURATED, F1DB, "unesco"];
+const CITY_LINK_SOURCES = [WIKIDATA, CURATED, F1DB, OVERTURE, "unesco"];
 
 export type LoadOptions = {
   /** Without this the whole load runs and is then rolled back. */
@@ -16,6 +17,8 @@ export type LoadOptions = {
   removeStale: boolean;
   /** Which places are inside which city. All of them are applied, whichever lists are loaded. */
   cityLinks?: CityLinks;
+  /** Cities that the links need and that are on no list. */
+  cities?: CityInput[];
 };
 
 export type CityReport = {
@@ -71,6 +74,7 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
       await db.query("drop table if exists pg_temp.incoming, pg_temp.country_ids");
       reports.push({ ...(await loadInTransaction(db, bundle, options)), usersRecomputed: 0 });
     }
+    if (options.cities) await loadCities(db, options.cities);
     if (options.cityLinks) {
       const report = await linkCities(db, options.cityLinks);
       console.log("city links", JSON.stringify(report, null, 2));
@@ -278,6 +282,14 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
       [listId],
     );
   }
+  if (bundle.takenOff) {
+    await db.query(
+      `update public.list_members lm set excluded = true
+       from public.entities e
+       where lm.list_id = $1 and e.id = lm.entity_id and e.source = $2 and e.natural_key = any($3)`,
+      [listId, bundle.source ?? CURATED, bundle.takenOff],
+    );
+  }
   // An existing row wins, so an entity that an editor excluded stays excluded.
   const added = await db.query(
     `insert into public.list_members (list_id, entity_id, rank)
@@ -327,6 +339,46 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     stale,
     possibleDuplicates,
   };
+}
+
+/** Adds cities that are on no list, each inside its country. A city that is there already is left as it is. */
+export async function loadCities(db: Client, cities: CityInput[]): Promise<void> {
+  await db.query("drop table if exists pg_temp.incoming_cities");
+  await db.query(
+    "create temp table incoming_cities (qid text primary key, name text, lat float8, lng float8, country text, aliases text[]) on commit drop",
+  );
+  await db.query(
+    `insert into incoming_cities
+     select x.qid, x.name, x.lat, x.lng, x.country, array(select jsonb_array_elements_text(x.aliases))
+     from jsonb_to_recordset($1::jsonb) as x(qid text, name text, lat float8, lng float8, country text, aliases jsonb)`,
+    [JSON.stringify(cities)],
+  );
+  const added = await db.query(
+    `insert into public.entities (entity_type_id, canonical_name, slug, source, source_ref, natural_key, lat, lng, attributes)
+     select t.id, c.name, public.slugify(c.name), $1, 'https://www.wikidata.org/wiki/' || c.qid, c.qid, c.lat, c.lng,
+            jsonb_build_object('wikidata', c.qid)
+     from incoming_cities c join public.entity_types t on t.key = 'city'
+     where not exists (select 1 from public.entities e where e.source = $1 and e.natural_key = c.qid)`,
+    [WIKIDATA],
+  );
+  await db.query(
+    `insert into public.entity_aliases (entity_id, alias, locale, source)
+     select distinct on (e.id, lower(a.alias)) e.id, a.alias, 'und', $1
+     from incoming_cities c join public.entities e on e.source = $1 and e.natural_key = c.qid
+     cross join unnest(c.aliases) as a(alias)
+     on conflict do nothing`,
+    [WIKIDATA],
+  );
+  await db.query(
+    `insert into public.containment_edges (child_id, parent_id, kind)
+     select city.id, public.resolve_entity(country.id), 'geographic'::public.containment_kind
+     from incoming_cities c
+     join public.entities city on city.source = $1 and city.natural_key = c.qid
+     join public.entities country on country.source = 'iso3166' and country.natural_key = c.country
+     on conflict do nothing`,
+    [WIKIDATA],
+  );
+  console.log(`cities: ${added.rowCount} added, ${cities.length} in the file`);
 }
 
 /**
