@@ -105,9 +105,34 @@ export type LogInput = {
 const MODES = new Set(["driven", "owned", "passenger", "attended", "watched", "default"]);
 const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "generation"]);
 
-export async function saveLog(input: LogInput) {
+type Progress = { listId: string; slug: string; name: string; done: number; total: number };
+export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; finished?: string | null };
+
+/** Counts on the lists you follow, in your chosen parts: read before and after a save to say what moved. */
+async function followedProgress(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Map<string, Progress>> {
+  const { data: f } = await supabase.from("list_follows").select("lists(id,slug,name)").eq("user_id", userId);
+  const lists = ((f ?? []) as unknown as { lists: { id: number; slug: string; name: string } | null }[]).flatMap((x) => (x.lists ? [x.lists] : []));
+  const out = new Map<string, Progress>();
+  if (!lists.length) return out;
+  const { data } = await supabase.rpc("my_lists_progress_in_parts", { p_list_ids: lists.map((l) => l.id) });
+  for (const r of (data ?? []) as { list_id: number; done: number; total: number }[]) {
+    const l = lists.find((x) => x.id === r.list_id);
+    if (l) out.set(String(l.id), { listId: String(l.id), slug: l.slug, name: l.name, done: r.done, total: r.total });
+  }
+  return out;
+}
+
+/** What a save changed: lists whose count went up, and the first one it finished. */
+function diff(before: Map<string, Progress>, after: Map<string, Progress>): Pick<SaveResult, "moved" | "finished"> {
+  const moved = [...after.values()].filter((a) => a.done > (before.get(a.listId)?.done ?? 0));
+  const fin = moved.find((a) => a.total > 0 && a.done >= a.total);
+  return { moved, finished: fin?.slug ?? null };
+}
+
+export async function saveLog(input: LogInput): Promise<SaveResult> {
   if (!idOk(input.entityId)) return { ok: false, error: "Unknown thing." };
   const { supabase, user } = await requireUser(`/e/${input.entityId}`);
+  const before = await followedProgress(supabase, user.id);
 
   let occurred_on: string | null = null;
   let occurred_precision: "unknown" | "year" | "month" | "day" = "unknown";
@@ -146,7 +171,7 @@ export async function saveLog(input: LogInput) {
     if (names.length) await supabase.from("log_companions").insert(names.map((n) => ({ log_id: id, companion_name: n.slice(0, 80) })));
     await supabase.rpc("recompute_my_progress");
     revalidatePath("/", "layout");
-    return { ok: true };
+    return { ok: true, ...diff(before, await followedProgress(supabase, user.id)) };
   }
 
   // Things you do once get one log, updated in place; repeatable categories get a new log per visit.
@@ -196,7 +221,7 @@ export async function saveLog(input: LogInput) {
 
   await supabase.rpc("recompute_my_progress");
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, ...diff(before, await followedProgress(supabase, user.id)) };
 }
 
 /** The part of a list that counts for you (a continent or country), or the whole list with null. */

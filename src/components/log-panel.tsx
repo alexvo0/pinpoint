@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { showToast } from "@/components/toast";
 import { useRouter } from "next/navigation";
 import {
   CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, X, Armchair, Trophy, Car, Hash,
@@ -200,6 +201,14 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       const res = await saveLog(input);
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       onClose();
+      // Finishing a list you follow opens it, with its badge and this row lit; no message.
+      if (res.finished) { router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
+      const m = res.moved?.[0];
+      showToast({
+        title: edit ? "Saved" : v.status === "wishlisted" ? "Saved for later" : "Logged",
+        line: m ? `${m.name} · ${m.done.toLocaleString("en")} of ${m.total.toLocaleString("en")}` : undefined,
+        done: m?.done, total: m?.total,
+      });
       router.refresh();
     });
   }

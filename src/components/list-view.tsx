@@ -9,6 +9,8 @@ import { Tick } from "@/components/tick";
 import { ListThroughLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
 import { Flag } from "@/components/flag";
+import { ListArrival } from "@/components/list-arrival";
+import { Suspense } from "react";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 
@@ -22,7 +24,7 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
   // A cut list sends 16 names; the phone shows the first 8.
   const phoneHidden = list.cut && i >= FEW;
   return (
-    <li className={`${phoneHidden ? "hidden desk:flex" : "flex"} min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0`}>
+    <li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:flex" : "flex"} min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0`}>
       {list.ranked && r.rank != null && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{r.rank}</span>}
       {r.country && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
       <Link href={`/e/${r.entityId}/${r.slug}`} className="min-w-0 flex-1 py-3">
@@ -44,6 +46,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   return (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
+      {!compact && <Suspense><ListArrival name={list.name} /></Suspense>}
       <div className="flex items-start gap-3">
         <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} />
         <div className="min-w-0 flex-1">

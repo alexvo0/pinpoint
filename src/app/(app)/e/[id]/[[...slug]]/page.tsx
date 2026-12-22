@@ -13,6 +13,7 @@ import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
 import { hasPhoto } from "@/lib/images";
 import { EntityThroughLine } from "@/components/through";
 import { ThingMenu } from "@/components/thing-menu";
+import { OwnPhotos } from "@/components/own-photos";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -83,6 +84,11 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
             ))}
           </ul>
         </section>
+      )}
+
+      {e.signedIn && (logged || e.photos.length > 0) && (
+        <OwnPhotos photos={e.photos} name={e.name}
+          logId={e.logs.find((l) => l.status === "logged")?.id ?? null} />
       )}
 
       <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />
