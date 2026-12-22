@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
-import type { Builder, Bundle, Credit, EntityInput } from "../types.mts";
+import { REBRICKABLE, type Builder, type Bundle, type Credit, type EntityInput } from "../types.mts";
 
 /**
  * The hand-picked lists. Each file in ../curated is one tab of the review sheet, downloaded as CSV,
@@ -19,6 +19,8 @@ type CuratedList = {
   credit: Credit;
   attributes: (row: Row) => Record<string, unknown>;
   expected: Bundle["expected"];
+  /** Where the import keys come from, if they are not our own. */
+  source?: string;
   /** Import key to the number of the World Heritage site that is the same thing. */
   sameAsHeritage?: Record<string, string>;
   /** Which of the row's countries a log counts for. All of them if left out. */
@@ -201,6 +203,37 @@ const LISTS: Record<string, CuratedList> = {
     attributes: (row) => ({ first_year: number(row["First staged"]) }),
     expected: { min: 50, max: 80 },
   },
+  cars: {
+    file: "cars.csv",
+    nameColumn: "Car",
+    catalogueKey: "cars",
+    entityTypeKey: "car",
+    credit: { ...HAND_PICKED, attribution: "Hand-picked. Identifiers from Wikidata" },
+    // No country: a log of a car must never count as a visit to the country it was made in.
+    attributes: (row) => ({ make: row.Make, group: row["First pick"], generations: parseGenerations(row.Generations) }),
+    expected: { min: 800, max: 1500 },
+  },
+  "lego-sets": {
+    file: "lego-sets.csv",
+    nameColumn: "Set",
+    catalogueKey: "lego_sets",
+    entityTypeKey: "lego_set",
+    // The import key is Rebrickable's set number, such as 10182-1.
+    source: REBRICKABLE,
+    credit: {
+      attribution: "Set data from Rebrickable. LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this app",
+      licence: "Free for any use, including commercial",
+      sourceUrl: "https://rebrickable.com/",
+    },
+    // Never load the box pictures that Rebrickable links to: their copyright is the LEGO Group's.
+    attributes: (row) => ({
+      set_number: row["Set number"],
+      year: number(row.Year),
+      pieces: number(row.Pieces),
+      group: row.Group,
+    }),
+    expected: { min: 200, max: 400 },
+  },
   "best-picture": {
     file: "best-picture.csv",
     nameColumn: "Film",
@@ -235,6 +268,23 @@ CURATED_BUILDERS.musicals = async () =>
     curatedBundle(LISTS.musicals, await readCsv("musicals.csv")),
     parseRows(await readCsv("musical-theatres.csv")),
   );
+
+/**
+ * "1974 Mk1; 1983 Mk2" becomes the choices of the generation field. A log stores the first year, so
+ * the years must differ and go up.
+ */
+export function parseGenerations(text: string): { from: number; name: string }[] | undefined {
+  if (!text) return undefined;
+  const generations = text.split(";").map((part) => {
+    const match = /^(\d{4}) (.+)$/.exec(part.trim());
+    if (!match) throw new Error(`Not a generation: "${part.trim()}" in "${text}"`);
+    return { from: Number(match[1]), name: match[2] };
+  });
+  if (generations.some((g, i) => i > 0 && g.from <= generations[i - 1].from)) {
+    throw new Error(`Generations out of order: "${text}"`);
+  }
+  return generations;
+}
 
 for (const name of PRIZE_BOOK_LISTS) {
   CURATED_BUILDERS[name] = async () => {
@@ -363,6 +413,7 @@ export function curatedBundle(list: CuratedList, csv: string): Bundle {
   return {
     catalogueKey: list.catalogueKey,
     entityTypeKey: list.entityTypeKey,
+    ...(list.source ? { source: list.source } : {}),
     builtAt: new Date().toISOString(),
     entities,
     review,
