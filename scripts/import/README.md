@@ -76,7 +76,7 @@ Parks inside a World Heritage site get no edge to it. Those pairs are in the rev
 
 ## Pictures
 
-`pictures/pictures.json` names the picture of each thing that has one, with its credit. The reviewed photos are in `pictures/files`, a square of 384 pixels for the item page and the whole photo at 1000 for the enlarged view. Country shapes come from Natural Earth 1:50m, simplified; countries that end up as specks or a few corners are left out and keep the category icon.
+`pictures/pictures.json` names the picture of each thing that has one, with its credit. A photo is either a file in `pictures/files` or a `download` address on Wikimedia, which the load fetches, turns into one webp of at most 1280 pixels wide and uploads; the repository holds no copy. `focus` is the point the crop keeps. A photo already loaded from the same page is not fetched again. Country shapes come from Natural Earth 1:50m, simplified; countries that end up as specks or a few corners are left out and keep the category icon.
 
 ```bash
 npm run pictures              # dry run: checks everything, changes nothing

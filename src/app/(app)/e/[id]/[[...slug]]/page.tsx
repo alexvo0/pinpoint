@@ -9,8 +9,11 @@ import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
 import { AddYear } from "@/components/add-year";
-import { EntityRound } from "@/components/entity-round";
+import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
+import { hasPhoto } from "@/lib/images";
 import { EntityThroughLine } from "@/components/through";
+import { ThingMenu } from "@/components/thing-menu";
+import { OwnPhotos } from "@/components/own-photos";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -39,22 +42,25 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
   if (!e) notFound();
   const v = hueVars(category(e.categoryKey).hue);
   const logged = e.logs.some((l) => l.status === "logged");
+  const photo = hasPhoto(e.image);
 
   return (
     <article>
-      <div className="-mx-4 rounded-b-map px-4 pb-6 pt-2 desk:mx-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
-        <div className="flex min-h-9 items-center gap-3">
-          <span className="text-sm font-medium" style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
+      <div className="relative -mx-4 -mt-6 overflow-hidden rounded-b-map px-4 pb-6 pt-5 desk:mx-0 desk:mt-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
+        {photo && <PhotoBackdrop image={e.image!} name={e.name} />}
+        <div className="pointer-events-none relative z-10 flex min-h-9 items-center justify-between gap-3">
+          <span className={`text-sm font-medium ${photo ? "rounded-full bg-card/80 px-3 py-1 backdrop-blur" : ""}`} style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
+          <span className={`pointer-events-auto -my-1 ml-auto ${photo ? "rounded-full bg-card/80 backdrop-blur [&>div]:m-0" : ""}`} style={{ color: v.deep }}><ThingMenu entityId={e.id} name={e.name} signedIn={e.signedIn} /></span>
         </div>
-        <div className="mt-4 flex items-center gap-4">
+        <div className={`relative flex items-center gap-4 ${photo ? "photo-head pointer-events-none" : "mt-4"}`}>
           <EntityRound image={e.image} categoryKey={e.categoryKey} name={e.name} deep={v.deep} />
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{e.name}</h1>
             {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join(" · ")}</p>}
           </div>
         </div>
-        {e.summary && <p className="mt-2 text-sm text-mut">{e.summary}</p>}
-        <div className="mt-5">
+        {e.summary && <p className="relative mt-2 text-sm text-mut">{e.summary.charAt(0).toUpperCase() + e.summary.slice(1)}</p>}
+        <div className="relative mt-5">
           <Suspense>
             <LogButton entityId={e.id} name={e.name} fields={e.fields} statusLabels={e.statusLabels}
               venues={e.venues} generations={e.generations} logged={logged} signedIn={e.signedIn}
@@ -68,16 +74,25 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           <h2 className="mb-2 text-sm font-medium text-mut">Your logs</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {e.logs.map((l) => (
-              <li key={l.id} className="flex min-h-14 items-center justify-between border-b border-line px-4 text-base last:border-b-0">
-                <span>{l.status === "wishlisted" ? (e.statusLabels.wishlisted ?? "Saved") : (e.statusLabels.logged ?? "Logged")}</span>
-                <span className="flex items-center gap-2 text-sm text-mut">
-                  {l.rating ? <span>{l.rating / 2} stars</span> : null}
-                  {YEAR(l.occurred_on) ?? (l.status === "logged" ? <AddYear logId={l.id} /> : null)}
-                </span>
+              <li key={l.id} className="flex min-h-14 items-center gap-2 border-b border-line pr-4 text-base last:border-b-0">
+                {/* Tapping a log opens exactly that log, to change or remove it. */}
+                <Link href={`?log=${l.id}`} scroll={false} replace className="flex min-h-14 flex-1 items-center justify-between gap-2 pl-4">
+                  <span>{l.status === "wishlisted" ? (e.statusLabels.wishlisted ?? "Saved") : (e.statusLabels.logged ?? "Logged")}</span>
+                  <span className="flex items-center gap-2 text-sm text-mut">
+                    {l.rating ? <span>{l.rating / 2} stars</span> : null}
+                    {YEAR(l.occurred_on)}
+                  </span>
+                </Link>
+                {!l.occurred_on && l.status === "logged" && <AddYear logId={l.id} />}
               </li>
             ))}
           </ul>
         </section>
+      )}
+
+      {e.signedIn && (logged || e.photos.length > 0) && (
+        <OwnPhotos photos={e.photos} name={e.name}
+          logId={e.logs.find((l) => l.status === "logged")?.id ?? null} />
       )}
 
       <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />

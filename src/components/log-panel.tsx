@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { showToast } from "@/components/toast";
 import { useRouter } from "next/navigation";
 import {
   CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, X, Armchair, Trophy, Car, Hash,
 } from "@phosphor-icons/react";
-import { saveLog, type LogInput } from "@/app/actions";
+import { removeLog, saveLog, type LogInput } from "@/app/actions";
 import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
@@ -92,7 +93,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
             <div className="flex gap-2">
               <select aria-label="Year" className={input} value={v.year} onChange={(e) => set("year", e.target.value ? Number(e.target.value) : "")}>
                 <option value="">Year</option>
-                {Array.from({ length: now - 1929 }, (_, i) => now - i).map((y) => <option key={y} value={y}>{y}</option>)}
+                {Array.from({ length: now - 1899 }, (_, i) => now - i).map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
               <select aria-label="Month" className={input} value={v.month} onChange={(e) => set("month", e.target.value ? Number(e.target.value) : "")}>
                 <option value="">Month</option>
@@ -101,7 +102,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
               {v.month !== "" && (
                 <select aria-label="Day" className={input} value={v.day} onChange={(e) => set("day", e.target.value ? Number(e.target.value) : "")}>
                   <option value="">Day</option>
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
+                  {Array.from({ length: v.month ? new Date(Number(v.year) || 2000, Number(v.month), 0).getDate() : 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               )}
             </div>
@@ -191,8 +192,9 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       fieldsOut.venue = hit ?? { name: v.venue };
     }
     if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
+    const wish = v.status === "wishlisted";
     const input: LogInput = {
-      entityId, logId: edit?.id, status: v.status, year: v.year || null, month: v.month || null, day: v.day || null,
+      entityId, logId: edit?.id, status: v.status, year: wish ? null : v.year || null, month: wish ? null : v.month || null, day: wish ? null : v.day || null,
       rating: v.rating || null, note: v.note, private: v.private, mode: v.mode || null,
       companions: v.companions.split(","), fields: fieldsOut,
     };
@@ -200,6 +202,31 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       const res = await saveLog(input);
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       onClose();
+      // Finishing a list you follow opens it, with its badge and this row lit; no message.
+      if (res.finished) { router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
+      // One list: its name and new count. Several: "Logged, 3 lists moved" with their names below.
+      const moved = res.moved ?? [];
+      const m = moved[0];
+      const word = edit ? "Saved" : v.status === "wishlisted" ? "Saved for later" : "Logged";
+      showToast(moved.length > 1
+        ? { title: `${word}, ${moved.length} lists moved`, line: moved.map((x) => x.name).join(", ") }
+        : {
+          title: word,
+          line: m ? `${m.name} · ${m.done.toLocaleString("en")} of ${m.total.toLocaleString("en")}` : undefined,
+          done: m?.done, total: m?.total,
+        });
+      router.refresh();
+    });
+  }
+
+  const [sure, setSure] = useState(false);
+  function remove() {
+    if (!edit) return;
+    start(async () => {
+      const res = await removeLog(edit.id);
+      if (!res.ok) { setError("Could not remove it."); return; }
+      onClose();
+      showToast({ title: "Log removed" });
       router.refresh();
     });
   }
@@ -236,6 +263,20 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
         </button>
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-[var(--motor-deep)]">{error}</p>}
+      {edit && (
+        <div className="mt-4 border-t border-line pt-3">
+          {sure ? (
+            <div className="flex items-center gap-2">
+              <span className="flex-1 text-sm text-mut">Remove this log and its photos?</span>
+              <button type="button" onClick={() => setSure(false)} className="min-h-11 rounded-full px-4 text-sm font-medium text-mut">Keep</button>
+              <button type="button" disabled={pending} onClick={remove}
+                className="min-h-11 rounded-full bg-[var(--motor-deep)] px-4 text-sm font-semibold text-white disabled:opacity-60">Remove</button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setSure(true)} className="min-h-11 text-sm font-medium text-[var(--motor-deep)]">Remove this log</button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

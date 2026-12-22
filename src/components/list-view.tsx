@@ -1,32 +1,37 @@
 import Link from "next/link";
+import { InstagramLogo } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
+import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
+import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
 import { ListThroughLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
+import { Flag } from "@/components/flag";
+import { ListArrival } from "@/components/list-arrival";
+import { Suspense } from "react";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 
-/** Emoji flag from an ISO alpha-2 code. */
-const flag = (cc: string | null) =>
-  cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : null;
-
 function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
   const byYear = list.sort === "newest" || list.sort === "oldest";
-  const sub = byYear && r.year ? String(r.year) : null;
-  const f = list.categoryKey === "country" ? flag(r.country) : null;
+  const isCountry = list.categoryKey === "country";
+  // Below the name: where it is (city, else country), plus the year you logged it; things without a place show their own year when sorted by it.
+  const where = isCountry ? null : r.place;
+  const sub = [where ?? (byYear && r.year ? String(r.year) : null), r.logged && r.loggedYear ? String(r.loggedYear) : null]
+    .filter(Boolean).join(", ") || null;
   // A cut list sends 16 names; the phone shows the first 8.
   const phoneHidden = list.cut && i >= FEW;
   return (
-    <li className={`${phoneHidden ? "hidden desk:flex" : "flex"} min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0`}>
+    <li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:flex" : "flex"} min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0`}>
       {list.ranked && r.rank != null && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{r.rank}</span>}
-      {f && <span aria-hidden className="text-xl leading-none">{f}</span>}
+      {r.country && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
       <Link href={`/e/${r.entityId}/${r.slug}`} className="min-w-0 flex-1 py-3">
         <span className="line-clamp-2 text-base font-medium">{r.name}</span>
-        {sub && <span className="mt-0.5 block text-sm text-mut">{sub}</span>}
+        {sub && <span className="mt-0.5 block truncate text-sm text-mut">{sub}</span>}
       </Link>
       <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} />
     </li>
@@ -34,7 +39,8 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
 }
 
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
-  const empty = list.q ? "Nothing on this list with that name"
+  const empty = list.failed ? "This list didn't load. Pull down or reload to try again."
+    : list.q ? "Nothing on this list with that name"
     : list.filter === "logged" ? "Nothing logged yet"
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
@@ -43,12 +49,16 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   return (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
+      {!compact && <Suspense><ListArrival name={list.name} /></Suspense>}
       <div className="flex items-start gap-3">
-        <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} />
+        <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
-          <h1 className={`font-display font-semibold leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[32px]"}`}>{list.name}</h1>
+          <h1 className={`font-display font-semibold hyphens-auto [overflow-wrap:anywhere] leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[28px] desk:text-[32px]"}`}>{list.name}</h1>
+          {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
+            {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
+        <ListMenu listId={list.id} mark={list.mark} about={list.about} mine={list.mine} signedIn={list.signedIn} />
       </div>
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
@@ -58,14 +68,14 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     {list.map && (
       <div className={`mt-4 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[2/1] desk:aspect-[1.1/1]"} />
+          <ListMap map={list.map} listId={list.id} part={list.part} done={list.done} shapes={list.categoryKey === "country"} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
         </div>
       </div>
     )}
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
       {list.parts.length > 0 && (
-        <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} /></div>
+        <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} continent={list.continent} subparts={list.subparts} /></div>
       )}
       {(list.long || list.q) && <div className="mt-4"><ListSearch q={list.q} /></div>}
       {list.total > 1 && (
@@ -89,14 +99,6 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         {list.cut && <ShowAll count={list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}
       </div>
-
-      {list.credit && (
-        <p className="mt-6 text-xs text-mut">
-          {list.credit.text.replace(/\.$/, "")}
-          {list.credit.licence && <>, {list.credit.licence}</>}
-          {list.credit.url && <>. <a href={list.credit.url} className="underline" rel="noopener noreferrer" target="_blank">Source</a></>}
-        </p>
-      )}
     </div>
     </div>
   );

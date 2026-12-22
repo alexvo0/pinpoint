@@ -42,7 +42,7 @@ before(async () => {
     grant usage on schema auth, public, extensions to anon, authenticated;
     grant select, insert, update, delete on public.logs to authenticated;
     grant select on public.logs, public.entity_merges, public.containment_closure, public.entities, public.entity_types,
-      public.lists, public.list_members, public.user_list_settings, public.profiles to anon, authenticated;`);
+      public.lists, public.list_members, public.list_member_places, public.user_list_settings, public.profiles to anon, authenticated;`);
 });
 
 after(async () => {

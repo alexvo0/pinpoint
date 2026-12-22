@@ -31,8 +31,8 @@ export function Bar({ done, total }: { done: number; total: number }) {
 export function Count({ done, total }: { done: number; total: number }) {
   return (
     <span className="whitespace-nowrap">
-      <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{done}</span>
-      {total > 0 && <span className="ml-1 text-xs text-mut">of {total}</span>}
+      <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{done.toLocaleString("en")}</span>
+      {total > 0 && <span className="ml-1 text-xs text-mut">of {total.toLocaleString("en")}</span>}
     </span>
   );
 }

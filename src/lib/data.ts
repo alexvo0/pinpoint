@@ -2,24 +2,28 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { listMap, pointsMap, type MapData } from "@/lib/geo";
+import { APP_NAME } from "@/lib/site";
+import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
 const s = (v: unknown) => (v == null ? "" : String(v));
 
 export type ListSummary = {
   id: string; name: string; slug: string; categoryKey: string | null;
-  done: number; total: number; followed: boolean;
+  done: number; total: number; followed: boolean; mark: Mark | null;
 };
 export type ListRow = {
   entityId: string; name: string; slug: string; rank: number | null; ordinal: number | null;
   categoryKey: string; done: boolean; logged: boolean; wished: boolean;
   rating: number | null; year: number | null; country: string | null; via: Via | null;
+  /** City, else country; and the year you logged it. */
+  place: string | null; loggedYear: number | null;
 };
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
 export type Via = { name: string; n: number };
 
-type ListRec = { id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
-const LIST_COLS = "id,name,slug,catalogues(entity_types(key))";
+type ListRec = MakerFacts & { id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
+const LIST_COLS = `id,name,slug,${MARK_COLS},catalogues(entity_types(key))` as const;
 
 /**
  * The signed-in person, once per request. getClaims checks the session token locally
@@ -46,7 +50,7 @@ function summarise(recs: ListRec[], prog: Map<string, { done: number; total: num
     id: s(l.id), name: l.name, slug: l.slug,
     categoryKey: l.catalogues?.entity_types?.key ?? null,
     done: prog.get(s(l.id))?.done ?? 0, total: prog.get(s(l.id))?.total ?? 0,
-    followed: followed.has(s(l.id)),
+    followed: followed.has(s(l.id)), mark: markOf(l),
   }));
 }
 
@@ -87,6 +91,7 @@ export function listOpts(sp: SP): ListOpts {
 type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
+  place?: string | null; logged_year?: number | null; street?: string | null;
 };
 
 /** Lists longer than this open with a few names and "Show all". */
@@ -102,32 +107,58 @@ const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
  * what counts, so total and count follow it. Sorting, filtering and search run here, so a long list
  * sends only the rows on screen.
  */
+/** A branch (McDonald's) is known by its street; plus codes and missing streets keep the full name. */
+const BRANCH_TYPES = new Set(["mcdonalds"]);
+export function branchName(type: string, name: string, street?: string | null) {
+  return BRANCH_TYPES.has(type) && street && !street.includes("+") && /[a-z]/i.test(street) ? street : name;
+}
+
 export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [{ data: rec }, user] = await Promise.all([
     supabase.from("lists")
-      .select("id,name,slug,description,default_order,catalogues(attribution,licence,source_url,entity_types(key))")
+      .select(`id,name,slug,description,default_order,${MARK_COLS},based_on_note,based_on_url,`
+        + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
+        + "catalogues(attribution,licence,source_url,entity_types(key))")
       .eq("slug", slug).maybeSingle(),
     getUser(),
   ]);
   if (!rec) return null;
-  const l = rec as unknown as {
+  type Org = { name: string; website: string | null };
+  const l = rec as unknown as MakerFacts & {
     id: number; name: string; slug: string; description: string | null; default_order: string | null;
+    based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null;
     catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
   };
 
-  const [{ data: partRows }, followedRes, settingsRes, explainedRes] = await Promise.all([
+  const [{ data: partRows }, followedRes, settingsRes, explainedRes, ownerRes] = await Promise.all([
     supabase.rpc("list_parts", { p_list_id: l.id }),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("user_list_settings").select("part_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "list").eq("subject_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
+    l.owner_id ? supabase.from("profiles").select("username,display_name").eq("id", l.owner_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const owner = ownerRes.data as { username: string | null; display_name: string | null } | null;
   const parts = ((partRows ?? []) as { entity_id: number; name: string; members: number }[])
     .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
   // Signed in: the part you chose is kept. Signed out: it lives in the address only.
   const saved = s((settingsRes.data as { part_id: number | null } | null)?.part_id);
   const wanted = user ? saved : (opts.part ?? "");
-  const part = parts.find((p) => p.id === wanted) ?? null;
+  // On a list split by continent, a continent opens a second row with its countries; a country can be the part too.
+  const byContinent = ((partRows ?? []) as { part_type?: string }[])[0]?.part_type === "continent";
+  let continent: string | null = parts.some((p) => p.id === wanted) ? wanted : null;
+  if (!continent && byContinent && /^\d{1,18}$/.test(wanted)) {
+    const { data: up } = await supabase.from("containment_closure").select("ancestor_id")
+      .eq("descendant_id", wanted).in("ancestor_id", parts.map((p) => Number(p.id))).limit(1);
+    continent = up?.[0] ? s(up[0].ancestor_id) : null;
+  }
+  let subparts: { id: string; name: string; members: number }[] = [];
+  if (continent && byContinent) {
+    const { data: sub } = await supabase.rpc("list_country_parts", { p_list_id: l.id, p_continent: Number(continent) });
+    subparts = ((sub ?? []) as { entity_id: number; name: string; members: number }[])
+      .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
+  }
+  const part = parts.find((p) => p.id === wanted) ?? subparts.find((p) => p.id === wanted) ?? null;
 
   const catKey = l.catalogues?.entity_types?.key ?? null;
   const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
@@ -138,15 +169,23 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   // The database sorts, filters and pages; only the rows on screen come back.
   type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; rows: ViewRow[] };
-  const page = async (sort: ListSort, limit: number, whole = false) =>
-    ((await supabase.rpc("my_list_page", {
+  // A failed read (a time limit, say) must not look like an empty list: say so instead.
+  let failed = false;
+  const page = async (sort: ListSort, limit: number, whole = false) => {
+    const { data, error } = await supabase.rpc("my_list_page", {
       p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
       p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0,
-    })).data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
+    });
+    if (error) failed = true;
+    return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
+  };
   const limitFor = (total: number) =>
     total > LONG && !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
 
-  let pg = await page(asked ?? "az", asked ? FEW_DESK : PAGE);
+  // First guess: a few rows in "logged last" order, which is how long lists open; short lists then fetch the rest.
+  const guess: ListSort = asked ?? "logged";
+  const guessLimit = !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
+  let pg = await page(guess, guessLimit);
   const sorts: ListSort[] = [
     ...(pg.ranked ? ["rank" as const] : []), ...(pg.years ? ["newest" as const, "oldest" as const] : []),
     "az", ...(pg.rated ? ["stars" as const] : []), "logged",
@@ -157,7 +196,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const sort: ListSort = sorts.find((x) => x === opts.sort) ?? start;
   const limit = limitFor(pg.total);
   // One more call only when the first guessed the order or the page size wrong.
-  if (sort !== (asked ?? "az") || pg.rows.length > limit || (pg.rows.length < limit && pg.matched > pg.rows.length + (opts.from ?? 0))) {
+  if (sort !== guess || pg.rows.length > limit || (pg.rows.length < limit && pg.matched > pg.rows.length + (opts.from ?? 0))) {
     pg = await page(sort, limit);
   }
   const rowsIn = pg.rows.slice(0, limit);
@@ -177,19 +216,29 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }
 
   const list: ListRow[] = rowsIn.map((r) => ({
-    entityId: r.id, name: r.name, slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null,
+    entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
+    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null,
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
+    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank", failed,
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
-    sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null,
-    credit: l.catalogues?.attribution
-      ? { text: l.catalogues.attribution, licence: l.catalogues.licence, url: l.catalogues.source_url }
-      : null,
+    sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null, continent, subparts,
+    mark: markOf(l),
+    about: {
+      by: l.owner_id
+        ? { kind: "person" as const, name: owner?.display_name || owner?.username || `Someone on ${APP_NAME}`, url: owner?.username ? `/u/${owner.username}` : null }
+        : l.maker ? { kind: "organisation" as const, name: l.maker.name, url: webUrl(l.maker.website) }
+        : { kind: "pinpoint" as const, name: APP_NAME, url: null },
+      source: l.based_on || l.based_on_note
+        ? { org: l.based_on?.name ?? null, note: l.based_on_note, url: webUrl(l.based_on_url) ?? webUrl(l.based_on?.website) }
+        : null,
+      data: l.catalogues?.attribution
+        ? { text: l.catalogues.attribution, licence: l.catalogues.licence, url: webUrl(l.catalogues.source_url) }
+        : null,
+    },
   };
 }
 
@@ -198,6 +247,8 @@ export type EntityImage = {
   svg_path: string | null; svg_viewbox: string | null;
   source: string; source_url: string; title: string | null; author: string | null;
   licence: string; licence_url: string | null; changes: string | null;
+  /** Where the photo's subject sits, 0 to 1 from the left and top; the crop keeps it in view. */
+  focus_x: number | null; focus_y: number | null;
 };
 
 export type EntityLog = {
@@ -206,6 +257,8 @@ export type EntityLog = {
   note: string; private: boolean; mode: string; fields: Record<string, unknown>; companions: string[]; createdAt: string;
 };
 
+export type OwnPhoto = { id: string; logId: string; path: string; url: string };
+
 export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
   options: unknown[]; position: number;
@@ -213,19 +266,19 @@ export type FieldDef = {
 
 export async function getEntity(id: string) {
   const supabase = await createClient();
-  const [{ data: e }, user, { data: anc }] = await Promise.all([
+  const [{ data: e }, user, { data: anc }, { data: img }] = await Promise.all([
     supabase
       .from("entities")
       .select("id,canonical_name,slug,summary,attributes,entity_type_id,entity_types(key,name,repeatable,status_labels)")
       .eq("id", id).maybeSingle(),
     getUser(),
     supabase.from("containment_closure").select("ancestor_id").eq("descendant_id", id),
+    // The picture is read here only: one row by entity id, never in list or search queries.
+    supabase.from("entity_images")
+      .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes,focus_x,focus_y")
+      .eq("entity_id", id).maybeSingle(),
   ]);
   if (!e) return null;
-  // The picture is read here only: one row by entity id, never in list or search queries.
-  const { data: img } = await supabase.from("entity_images")
-    .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes")
-    .eq("entity_id", id).maybeSingle();
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
 
   // Lists this thing counts for: lists whose members contain it (closure), followed ones first.
@@ -244,11 +297,15 @@ export async function getEntity(id: string) {
   // Signed in: only the lists you follow. Signed out: every list it counts for, so the page isn't empty.
   const lists = user ? all.filter((l) => l.followed) : all;
 
-  // Form = core fields + this category's switches + the union of its lists' switches.
+  // Form = core fields + this category's switches + those of the lists you follow or made. Anyone can make a list,
+  // so somebody else's never adds a question to your form.
+  const formLists = user
+    ? ((listRecs ?? []) as unknown as ListRec[]).filter((l) => l.owner_id === user.id || followed.has(s(l.id))).map((l) => l.id)
+    : [];
   const [{ data: typeFields }, { data: listFields }, { data: defs }] = await Promise.all([
     supabase.from("entity_type_log_fields").select("field_key,placement,position,label_override,options_override").eq("entity_type_id", e.entity_type_id),
-    listIds.length
-      ? supabase.from("list_log_fields").select("field_key,placement,position,label_override,options_override").in("list_id", listIds)
+    formLists.length
+      ? supabase.from("list_log_fields").select("field_key,placement,position,label_override,options_override").in("list_id", formLists)
       : Promise.resolve({ data: [] }),
     supabase.from("log_field_defs").select("key,label,input_type,options"),
   ]);
@@ -269,12 +326,14 @@ export async function getEntity(id: string) {
   if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], position: 99 });
 
   let logs: EntityLog[] = [];
+  let l0: Record<string, unknown>[] = [];
   if (user) {
     const { data: l } = await supabase.from("logs")
-      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name)")
+      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(id,storage_path,position)")
       .eq("user_id", user.id).eq("entity_id", e.id)
       .order("occurred_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
-    logs = ((l ?? []) as Record<string, unknown>[]).map((x) => {
+    l0 = (l ?? []) as Record<string, unknown>[];
+    logs = l0.map((x) => {
       const d = (x.occurred_on as string | null) ?? null, pr = x.occurred_precision as string;
       return {
         id: s(x.id), status: x.status as string, occurred_on: d, rating: (x.rating as number | null) ?? null,
@@ -288,6 +347,18 @@ export async function getEntity(id: string) {
         createdAt: x.created_at as string,
       };
     });
+  }
+
+  // Your own photos: private bucket, so short-lived signed links, made in one call.
+  let photos: OwnPhoto[] = [];
+  if (user && l0.length) {
+    const rows = l0.flatMap((x) => ((x.log_photos as { id: number; storage_path: string; position: number }[] | null) ?? [])
+      .map((p) => ({ id: s(p.id), logId: s(x.id), path: p.storage_path, position: p.position })))
+      .sort((a, b) => a.position - b.position);
+    if (rows.length) {
+      const { data: signed } = await supabase.storage.from("log-photos").createSignedUrls(rows.map((r) => r.path), 3600);
+      photos = rows.flatMap((r, i) => (signed?.[i]?.signedUrl ? [{ id: r.id, logId: r.logId, path: r.path, url: signed[i].signedUrl }] : []));
+    }
   }
 
   // Ticked through something else, and not told before on this page.
@@ -305,13 +376,13 @@ export async function getEntity(id: string) {
   return {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
     categoryKey: type?.key ?? null, categoryName: type?.name ?? null, repeatable: !!type?.repeatable,
-    statusLabels: type?.status_labels ?? { logged: "Been here", wishlisted: "Want to go" },
+    statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
     facts: factsFor(type?.key ?? null, attrs),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
-    lists, logs, via, signedIn: !!user,
+    lists, logs, photos, via, signedIn: !!user,
   };
 }
 
@@ -325,6 +396,12 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
         a.capacity != null ? `${n(a.capacity)} seats` : null]
     : key === "book" ? [t(a.author), a.year != null ? `Prize ${a.year}` : null]
     : key === "film" ? [t(a.released) ? `Released ${t(a.released)}` : null]
+    : key === "museum" ? [t(a.area), t(a.museum_type)]
+    : key === "festival" ? [t(a.town), t(a.usual_month), a.first_year != null ? `Since ${a.first_year}` : null]
+    : key === "race_track" ? [t(a.town), a.length_km != null ? `${n(a.length_km)} km` : null,
+        a.f1_first_year != null ? `F1 ${a.f1_first_year}${a.f1_last_year && a.f1_last_year !== a.f1_first_year ? `–${a.f1_last_year}` : ""}` : null]
+    : key === "rail_journey" ? [t(a.from) && t(a.to) ? `${t(a.from)} to ${t(a.to)}` : null, a.length_km != null ? `${n(a.length_km)} km` : null]
+    : key === "musical" ? [a.first_year != null ? `Since ${a.first_year}` : null]
     : key === "restaurant" ? [t(a.city), a.michelin_three_stars_since != null ? `Three stars since ${a.michelin_three_stars_since}` : null]
     : [];
   return out.filter((x): x is string => !!x);

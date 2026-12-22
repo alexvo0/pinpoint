@@ -1,0 +1,416 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { after, before, beforeEach, test } from "node:test";
+import { Client } from "pg";
+import { loadBundle } from "../../import/load.mts";
+import type { Bundle, EntityInput } from "../../import/types.mts";
+
+// Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
+const serverUrl = process.env.TEST_DATABASE_URL;
+const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
+const DB_NAME = "back_end_test";
+const ADMIN = "00000000-0000-0000-0000-000000000001";
+const SANNE = "00000000-0000-0000-0000-000000000002";
+const root = path.join(import.meta.dirname, "../../..");
+
+let db: Client;
+
+async function withServer(sql: string): Promise<void> {
+  const server = new Client({ connectionString: serverUrl });
+  await server.connect();
+  await server.query(sql);
+  await server.end();
+}
+
+before(async () => {
+  if (!serverUrl) return;
+  await withServer(`drop database if exists ${DB_NAME}`);
+  await withServer(`create database ${DB_NAME}`);
+  const url = new URL(serverUrl);
+  url.pathname = `/${DB_NAME}`;
+  db = new Client({ connectionString: url.toString() });
+  await db.connect();
+  await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
+  // Supabase gives these roles everything by default, so the migrations have to take it back.
+  await db.query(`
+    grant usage on schema public, auth, extensions to anon, authenticated;
+    alter default privileges in schema public grant all on tables to anon, authenticated;
+    alter default privileges in schema public grant all on sequences to anon, authenticated;
+    alter default privileges in schema public grant execute on functions to anon, authenticated;`);
+  const migrations = path.join(root, "supabase/migrations");
+  for (const file of (await readdir(migrations)).sort()) {
+    await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
+  }
+});
+
+after(async () => {
+  if (!serverUrl) return;
+  await db.end();
+  await withServer(`drop database ${DB_NAME}`);
+});
+
+beforeEach(async () => {
+  if (!serverUrl) return;
+  await db.query(`
+    truncate public.entity_types, public.catalogues, public.entities, public.lists, public.organisations, auth.users restart identity cascade;
+    insert into public.entity_types (key, name, primitive) values ('country', 'Country', 'place'), ('climb', 'Climb', 'place'), ('film', 'Film', 'work');
+    insert into public.catalogues (key, name, entity_type_id, size_class) values ('climbs', 'climbs', 2, 'finite'), ('countries', 'countries', 1, 'finite');
+    insert into public.lists (catalogue_id, name, slug, kind, is_official) select id, name, key, 'manual', true from public.catalogues;
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) values
+      (1, 'France', 'france', 'iso3166', 'FR'), (1, 'Italy', 'italy', 'iso3166', 'IT');
+    insert into public.list_members (list_id, entity_id) values (2, 1), (2, 2);
+    insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.com'), ('${SANNE}', 'sanne@example.com');
+    update public.profiles set role = 'admin' where id = '${ADMIN}';`);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
+});
+
+const climb = (key: string, name: string, extra: Partial<EntityInput> = {}): EntityInput => ({
+  qid: null, importKey: `climb/${key}`, name, lat: 45, lng: 6, aliases: [], attributes: { height_m: 1800 }, countries: ["FR"], ...extra,
+});
+const load = (...entities: EntityInput[]) => loadBundle(db, {
+  catalogueKey: "climbs", entityTypeKey: "climb", builtAt: "", entities, review: [], expected: { min: 1, max: 9 },
+} as Bundle, { apply: true, removeStale: false });
+
+/** Runs one statement the way the app does: as a signed-in person, or as nobody. */
+async function as<T = Record<string, unknown>>(who: string | null, sql: string, params: unknown[] = []): Promise<T[]> {
+  await db.query("begin");
+  try {
+    await db.query(`set local role ${who ? "authenticated" : "anon"}`);
+    await db.query("select set_config('request.jwt.claim.sub', $1, true)", [who ?? ""]);
+    const { rows } = await db.query(sql, params);
+    await db.query("reset role");
+    await db.query("commit");
+    return rows as T[];
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+const admin = async (call: string, ...params: unknown[]) =>
+  (await as<{ r: never }>(ADMIN, `select public.${call} as r`, params))[0].r as unknown;
+const id = async (name: string) =>
+  (await db.query<{ id: string }>("select id from public.entities where canonical_name = $1", [name])).rows[0]?.id;
+const entity = async (name: string) => (await db.query("select * from public.entities where canonical_name = $1", [name])).rows[0];
+const members = async (list: number | string) => (await db.query<{ n: string }>(
+  "select e.canonical_name as n from public.list_members m join public.entities e on e.id = m.entity_id where list_id = $1 and not excluded order by rank nulls last, 1", [list])).rows.map((r) => r.n);
+const save = async (name: string, fields: object) => admin("admin_save_entity($1, $2)", await id(name), JSON.stringify(fields));
+
+/** What the quick refresh left must equal a full rebuild. */
+async function assertFresh() {
+  const read = async () => JSON.stringify([
+    (await db.query("select ancestor_id, descendant_id, kind::text, depth from public.containment_closure order by 1, 2, 3")).rows,
+    (await db.query("select list_id, entity_id, place_id from public.list_member_places order by 1, 2, 3")).rows,
+    (await db.query("select list_id, place_id, members from public.list_place_counts order by 1, 2")).rows,
+  ]);
+  const quick = await read();
+  await db.query("select public.rebuild_containment_closure()");
+  await db.query("select public.refresh_list_member_places()");
+  assert.equal(quick, await read());
+}
+
+test("only an admin gets in", options, async () => {
+  const { rows } = await db.query<{ call: string }>(`
+    select p.oid::regproc::text || '(' || coalesce((select string_agg('null::' || format_type(t, null), ', ') from unnest(p.proargtypes) t), '') || ')' as call
+    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'admin\\_%'`);
+  assert.ok(rows.length >= 20);
+  for (const { call } of rows) {
+    await assert.rejects(as(SANNE, `select ${call}`), /Not allowed/, call);
+    await assert.rejects(as(null, `select ${call}`), /permission denied/, call);
+  }
+  assert.deepEqual(await as(SANNE, "select public.is_admin() as r"), [{ r: false }]);
+  assert.deepEqual(await as(ADMIN, "select public.is_admin() as r"), [{ r: true }]);
+});
+
+test("nobody writes to the catalogue directly, not even an admin", options, async () => {
+  for (const who of [ADMIN, SANNE, null]) {
+    for (const sql of [
+      "update public.lists set review_state = 'approved'", "update public.entities set canonical_name = 'x'", "delete from public.list_members",
+      "insert into public.organisations (name) values ('x')", "update public.profiles set role = 'admin'",
+      `insert into public.suggestions (user_id, entity_id, kind, value, status) values ('${SANNE}', 3, 'name', 'x', 'accepted')`,
+      "select * from public.catalogue_edits", "select public.write_entity_fields(3, '{}')", "select public.refresh_entities('{3}')",
+      "select public.new_entity('x', 'climb', false)", "select public.note_edit('x', null, null, 'x', null, null)",
+    ]) await assert.rejects(as(who, sql), /permission denied/, `${who} ${sql}`);
+  }
+});
+
+test("a field changed by hand survives the next load, and the rest still follows the source", options, async () => {
+  await save("Alpe d'Huez", { name: "Alpe d’Huez (Bourg-d'Oisans)", place: [45.055, 6.03], "a.height_m": 1850, countries: ["IT", "FR"], aliases: ["The 21 bends"] });
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "L'Alpe d'Huez", { lat: 46, attributes: { height_m: 1860, area: "Alps" }, aliases: ["Huez"] }));
+  const e = await entity("Alpe d’Huez (Bourg-d'Oisans)");
+  assert.deepEqual([e.lat, e.lng, e.attributes], [45.055, 6.03, { height_m: 1850, area: "Alps" }]);
+  assert.deepEqual(e.overrides, { name: "L'Alpe d'Huez", place: [46, 6], "a.height_m": 1860, countries: ["FR"], aliases: [] });
+  const [{ f }] = (await db.query("select public.entity_fields($1) as f", [e.id])).rows;
+  assert.deepEqual([f.countries, f.aliases], [["FR", "IT"], ["The 21 bends"]]);
+  // "Use source" takes the newest value and lets go of the field.
+  await admin("admin_use_source($1, 'name')", e.id);
+  const back = await entity("L'Alpe d'Huez");
+  assert.equal(back.id, e.id);
+  assert.ok(!("name" in back.overrides) && "place" in back.overrides);
+  await assertFresh();
+});
+
+test("undo puts a field back, and refuses when something newer is on top", options, async () => {
+  const first = await save("Mont Ventoux", { "a.height_m": 1909, "a.area": "Provence" });
+  const second = await save("Mont Ventoux", { "a.height_m": 1910 });
+  await assert.rejects(admin("admin_undo($1)", first), /Undo that first/);
+  await admin("admin_undo($1)", second);
+  await admin("admin_undo($1)", first);
+  const e = await entity("Mont Ventoux");
+  assert.deepEqual([e.attributes, e.overrides], [{ height_m: 1800 }, {}]);
+  await assert.rejects(admin("admin_undo($1)", first), /already/);
+  assert.equal(await save("Mont Ventoux", { "a.height_m": 1800 }), null);
+});
+
+test("a thing taken off a list stays off after a load, and undo brings it back", options, async () => {
+  const edit = await admin("admin_list_remove(1, $1)", await id("Mont Ventoux"));
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
+  assert.deepEqual(await members(1), ["Alpe d'Huez"]);
+  await assertFresh();
+  await admin("admin_undo($1)", edit);
+  assert.deepEqual(await members(1), ["Alpe d'Huez", "Mont Ventoux"]);
+  await assertFresh();
+});
+
+test("a draft list and its new things stay hidden until the list goes live", options, async () => {
+  const list = await admin("admin_new_list('Steep', 'climb', $1)", JSON.stringify([{ id: await id("Mont Ventoux") }, { name: "Keutenberg" }])) as string;
+  const seen = async (who: string | null) => (await as(who, `
+    select (select count(*)::int from public.lists where id = ${list}) as lists, (select count(*)::int from public.list_members where list_id = ${list}) as members,
+      (select count(*)::int from public.entities where canonical_name = 'Keutenberg') as things,
+      (select count(*)::int from public.list_member_places where list_id = ${list}) as places`))[0];
+  for (const who of [null, SANNE]) assert.deepEqual(await seen(who), { lists: 0, members: 0, things: 0, places: 0 });
+  await assertFresh();
+  await admin("admin_set_live($1, true)", list);
+  assert.deepEqual(await seen(null), { lists: 1, members: 2, things: 1, places: 1 });
+  // The importer still finds exactly one list per catalogue.
+  await load(climb("ventoux", "Mont Ventoux"));
+  const off = await admin("admin_set_live($1, false)", list);
+  assert.equal((await seen(null) as { lists: number }).lists, 0);
+  await admin("admin_undo($1)", off);
+  assert.equal((await seen(null) as { lists: number }).lists, 1);
+});
+
+test("an imported list that is offline can still be loaded", options, async () => {
+  await admin("admin_set_live(1, false)");
+  await load(climb("ventoux", "Mont Ventoux"));
+  assert.equal((await as(null, "select 1 from public.lists where id = 1")).length, 0);
+});
+
+test("a draft can be undone or deleted, with the things made for it", options, async () => {
+  const items = JSON.stringify([{ id: await id("Mont Ventoux") }, { name: "Keutenberg" }]);
+  await admin("admin_new_list('Steep', 'climb', $1)", items);
+  await admin("admin_undo($1)",
+    (await db.query("select max(id) as m from public.catalogue_edits")).rows[0].m);
+  const again = await admin("admin_new_list('Steep', 'climb', $1)", items);
+  await admin("admin_delete_draft($1)", again);
+  assert.equal(await id("Keutenberg"), undefined);
+  assert.ok(await id("Mont Ventoux"));
+  assert.equal((await db.query("select 1 from public.catalogues")).rowCount, 2);
+  await assert.rejects(admin("admin_delete_draft(1)"), /Only a draft/);
+  await assertFresh();
+});
+
+test("moving things sets an order that a load leaves alone", options, async () => {
+  await admin("admin_list_add(1, $1)", JSON.stringify([{ name: "Cauberg" }, { name: "Koppenberg" }]));
+  const move = (name: string, to: number) => id(name).then((e) => admin("admin_list_move(1, $1, $2)", e, to));
+  const first = await move("Mont Ventoux", 1);
+  assert.equal((await members(1))[0], "Mont Ventoux");
+  await move("Mont Ventoux", 3);
+  assert.equal((await members(1))[2], "Mont Ventoux");
+  await move("Mont Ventoux", 4);
+  assert.equal((await members(1))[3], "Mont Ventoux");
+  await load(climb("ventoux", "Mont Ventoux", { rank: 1 }), climb("huez", "Alpe d'Huez", { rank: 2 }));
+  assert.equal((await members(1))[3], "Mont Ventoux");
+  await assert.rejects(admin("admin_undo($1)", first), /Undo that first/);
+});
+
+test("merging keeps logs and lists, and can be undone", options, async () => {
+  await admin("admin_list_add(1, $1)", JSON.stringify([{ name: "Le Ventoux" }]));
+  const [from, into] = [await id("Le Ventoux"), await id("Mont Ventoux")];
+  await db.query("insert into public.logs (user_id, entity_id, status) values ($1, $2, 'logged')", [SANNE, from]);
+  const edit = await admin("admin_merge($1, $2)", from, into);
+  assert.deepEqual(await members(1), ["Alpe d'Huez", "Mont Ventoux"]);
+  const done = async () => (await db.query("select logged_count, total_count from public.user_list_progress where user_id = $1 and list_id = 1", [SANNE])).rows[0];
+  assert.deepEqual(await done(), { logged_count: 1, total_count: 2 });
+  await assert.rejects(admin("admin_merge($1, $2)", into, from), /merged already/);
+  await admin("admin_undo($1)", edit);
+  assert.deepEqual(await members(1), ["Alpe d'Huez", "Le Ventoux", "Mont Ventoux"]);
+  assert.deepEqual(await done(), { logged_count: 1, total_count: 3 });
+  await assertFresh();
+  await assert.rejects(admin("admin_merge($1, 1)", into), /different categories/);
+});
+
+test("changing a country moves the count of whoever logged it", options, async () => {
+  await db.query("insert into public.logs (user_id, entity_id, status) values ($1, $2, 'logged')", [SANNE, await id("Mont Ventoux")]);
+  const count = async () => (await db.query("select logged_count from public.user_list_progress where user_id = $1 and list_id = 2", [SANNE])).rows[0]?.logged_count;
+  await db.query("select public.recompute_user_progress($1)", [SANNE]);
+  assert.equal(await count(), 1);
+  await save("Mont Ventoux", { countries: ["FR", "IT"] });
+  assert.equal(await count(), 2);
+  await assertFresh();
+});
+
+test("a suggestion is private to its writer, and accepting it makes the edit", options, async () => {
+  const huez = await id("Alpe d'Huez");
+  const [{ s }] = await as<{ s: string }>(SANNE, "select public.suggest('fact', $1, null, '1850', ' Sign at the top ') as s", [huez]);
+  assert.equal((await as(SANNE, "select * from public.suggestions")).length, 1);
+  assert.equal((await as(ADMIN, "select * from public.suggestions")).length, 0);
+  await assert.rejects(as(null, "select public.suggest('fact', 3, null, 'x', null)"), /permission denied/);
+  const queue = await admin("admin_queue()") as { suggestions: { who: string; entity: { name: string } }[] };
+  assert.deepEqual([queue.suggestions[0].who, queue.suggestions[0].entity.name], ["sanne", "Alpe d'Huez"]);
+  // A bad edit leaves the suggestion open.
+  await assert.rejects(admin("admin_decide($1, true, $2, null)", s, JSON.stringify({ op: "entity", id: huez, fields: { nope: 1 } })), /Unknown field/);
+  await admin("admin_decide($1, true, $2, 'Thanks')", s, JSON.stringify({ op: "entity", id: huez, fields: { "a.height_m": 1850 } }));
+  assert.equal((await entity("Alpe d'Huez")).attributes.height_m, 1850);
+  assert.deepEqual(await as(SANNE, "select status, reply from public.suggestions"), [{ status: "accepted", reply: "Thanks" }]);
+  await assert.rejects(admin("admin_decide($1, false, null, null)", s), /already/);
+});
+
+test("nobody can flood the inbox or point at something hidden", options, async () => {
+  const draft = await admin("admin_new_list('Steep', 'climb', '[]')");
+  await assert.rejects(as(SANNE, "select public.suggest('text', null, $1, 'x', null)", [draft]), /does not exist/);
+  await db.query("insert into public.suggestions (user_id, list_id, kind, value) select $1, 1, 'other', 'x' from generate_series(1, 40)", [SANNE]);
+  await assert.rejects(as(SANNE, "select public.suggest('text', null, 1, 'x', null)"), /Try again tomorrow/);
+});
+
+test("the inbox counts everything, and many of one type do not hide the others", options, async () => {
+  await db.query("insert into public.suggestions (user_id, list_id, kind, value) select $1, 1, 'text', 'x' from generate_series(1, 120)", [SANNE]);
+  await db.query("insert into public.suggestions (user_id, entity_id, kind, value) values ($1, $2, 'fact', '1850')", [SANNE, await id("Alpe d'Huez")]);
+  await db.query("update public.lists set owner_id = $1, review_state = 'waiting', reviewed_at = case when id = 1 then now() end where id in (1, 2)", [SANNE]);
+  const q = await admin("admin_queue()") as { suggestions: { kind: string }[]; counts: { kind: string; n: number; thing: boolean }[]; lists: { id: string; again: boolean }[] };
+  assert.equal(q.suggestions.filter((x) => x.kind === "text").length, 100);
+  assert.equal(q.suggestions.filter((x) => x.kind === "fact").length, 1);
+  assert.deepEqual(q.counts.sort((a, b) => a.n - b.n), [{ thing: true, kind: "fact", n: 1 }, { thing: false, kind: "text", n: 120 }]);
+  assert.deepEqual(q.lists.map((l) => [l.id, l.again]), [["1", true], ["2", false]]);
+});
+
+test("pasted names find what is there, and point at what looks like it", options, async () => {
+  const got = await admin("admin_match($1, 'climb')", ["mont ventoux", "Huez", "Keutenberg", " "]) as { name: string; exact: { name: string }[] | null; like: { name: string }[] | null }[];
+  assert.deepEqual(got.map((g) => [g.name, g.exact?.[0].name ?? null, g.like?.[0].name ?? null]),
+    [["mont ventoux", "Mont Ventoux", null], ["Huez", null, "Alpe d'Huez"], ["Keutenberg", null, null]]);
+});
+
+test("gold needs an organisation and a note, and only a list of someone else is reviewed", options, async () => {
+  await assert.rejects(admin("admin_org_approval(1, true, 'mail')"), /which organisation/);
+  const org = await admin("admin_save_organisation('Fietsbond', 'https://www.fietsbond.nl')");
+  await admin("admin_save_list(1, $1)", JSON.stringify({ based_on_org_id: Number(org), name: "Climbs" }));
+  await assert.rejects(admin("admin_org_approval(1, true, ' ')"), /who confirmed/);
+  await admin("admin_org_approval(1, true, 'Mail from the chair')");
+  await assert.rejects(admin("admin_review_list(1, true)"), /no approval/);
+  await db.query("update public.lists set owner_id = $1, review_state = 'waiting' where id = 1", [SANNE]);
+  await admin("admin_review_list(1, true)");
+  assert.deepEqual(await as(null, "select name, review_state, org_approved_at is not null as gold from public.lists where id = 1"),
+    [{ name: "Climbs", review_state: "approved", gold: true }]);
+});
+
+test("a change after approval needs a new check, but an admin's own edit only clears the organisation's", options, async () => {
+  const [ventoux] = [await id("Mont Ventoux")];
+  const reset = () => db.query("update public.lists set owner_id = $1, review_state = 'approved', org_approved_at = now() where id = 1", [SANNE]);
+  const state = async () => (await db.query("select review_state as r, org_approved_at is not null as gold from public.lists where id = 1")).rows[0];
+  // People cannot edit lists in the app yet, so this acts as Sanne without the role.
+  const bySanne = async (sql: string) => {
+    await reset();
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [SANNE]);
+    try { await db.query(sql); } finally { await db.query("select set_config('request.jwt.claim.sub', '', false)"); }
+    return state();
+  };
+  const back = { r: "waiting", gold: false };
+  assert.deepEqual(await bySanne("update public.lists set name = 'Mine' where id = 1"), back);
+  assert.deepEqual(await bySanne(`update public.list_members set excluded = true where list_id = 1 and entity_id = ${ventoux}`), back);
+  assert.deepEqual(await bySanne("delete from public.list_members where list_id = 1 and excluded"), back);
+  assert.deepEqual(await bySanne("insert into public.list_members (list_id, entity_id) values (1, 1)"), back);
+  await reset();
+  await admin("admin_save_list(1, $1)", JSON.stringify({ description: "Steep" }));
+  assert.deepEqual(await state(), { r: "approved", gold: false });
+  await reset();
+  assert.deepEqual(await state(), { r: "approved", gold: true });
+});
+
+test("the reading functions answer", options, async () => {
+  assert.equal((await admin("admin_lists()") as { total: number }).total, 2);
+  assert.equal((await admin("admin_list(1, 'vent')") as { rows: unknown[] }).rows.length, 1);
+  assert.deepEqual((await admin("admin_entity($1)", await id("Mont Ventoux")) as { fields: { countries: string[] } }).fields.countries, ["FR"]);
+  assert.equal((await admin("admin_find('huez')") as unknown[]).length, 1);
+  await admin("admin_list_add(1, $1)", JSON.stringify([{ name: "Mont Ventoux" }]));
+  await db.query("update public.entities set lat = 45.01, lng = 6 where source = 'pinpoint'");
+  assert.equal((await admin("admin_doubles(1)") as unknown[]).length, 1);
+  assert.equal((await admin("admin_history()") as unknown[]).length, 1);
+});
+
+test("a category changes its name, words, themes and log details, and undo puts them back", options, async () => {
+  const get = async (key: string) => ((await admin("admin_categories()")) as { key: string; things: number; lists: number; fields: Record<string, unknown> }[]).find((c) => c.key === key)!;
+  const before = (await get("climb")).fields;
+  const first = await admin("admin_save_category('climb', $1)", JSON.stringify({
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", logged: "Climbed", repeatable: true, themes: ["travel", "sports"],
+    details: [{ key: "rating", place: "first" }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
+  }));
+  const now = await get("climb");
+  assert.deepEqual([now.things, now.lists], [2, 1]);
+  assert.deepEqual(now.fields, {
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null,
+    themes: ["sports", "travel"], details: [
+      { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
+  });
+  assert.equal(await admin("admin_save_category('climb', $1)", JSON.stringify(now.fields)), null, "the same again is no change");
+  const second = await admin("admin_save_category('climb', $1)", JSON.stringify({ details: [] }));
+  await assert.rejects(admin("admin_undo($1)", first), /Undo that first/);
+  await admin("admin_undo($1)", second);
+  await admin("admin_undo($1)", first);
+  assert.deepEqual((await get("climb")).fields, before);
+  await assert.rejects(admin("admin_save_category('climb', $1)", JSON.stringify({ name: "film" })), /name already/);
+  await assert.rejects(admin("admin_save_category('climb', $1)", JSON.stringify({ details: [{ key: "made_up", place: "first" }] })), /Unknown log detail/);
+  await assert.rejects(admin("admin_save_category('climb', $1)", JSON.stringify({ themes: ["made_up"] })), /Unknown theme/);
+});
+
+test("a new category works at once, and goes away again while nothing uses it", options, async () => {
+  assert.equal(await admin("admin_new_category('Long hike', true)"), "long_hike");
+  const made = (await db.query("select max(id) as m from public.catalogue_edits")).rows[0].m;
+  assert.equal(await admin("admin_new_category('Long hike!', true)"), "long_hike_2", "the same key gets a number");
+  await assert.rejects(admin("admin_new_category('long hike', true)"), /name already/);
+  const list = await admin("admin_new_list('Hikes', 'long_hike', $1)", JSON.stringify([{ name: "Pieterpad" }]));
+  await assert.rejects(admin("admin_undo($1)", made), /in use/);
+  await admin("admin_delete_draft($1)", list);
+  await admin("admin_undo($1)", made);
+  assert.equal((await db.query("select 1 from public.entity_types where key = 'long_hike'")).rowCount, 0);
+});
+
+test("merging a category moves its things and lists, imports follow, and undo splits them again", options, async () => {
+  const types = async () => (await db.query<{ k: string; n: number }>(
+    "select t.key as k, count(*)::int as n from public.entities e join public.entity_types t on t.id = e.entity_type_id where t.key <> 'country' group by 1 order by 1")).rows;
+  await admin("admin_new_category('Hike', true)");
+  const edit = await admin("admin_merge_category('climb', 'hike')");
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("cauberg", "Cauberg"));
+  assert.deepEqual(await types(), [{ k: "hike", n: 3 }]);
+  await assert.rejects(admin("admin_new_list('X', 'climb', '[]')"), /Pick a category/);
+  await admin("admin_undo($1)", edit);
+  assert.deepEqual(await types(), [{ k: "climb", n: 2 }, { k: "hike", n: 1 }]);
+  await assert.rejects(admin("admin_merge_category('country', 'hike')"), /relies on/);
+  await assert.rejects(admin("admin_merge_category('hike', 'country')"), /relies on/);
+  await assertFresh();
+});
+
+test("a thing and an imported list change category, a list takes its own themes", options, async () => {
+  const thing = await save("Mont Ventoux", { category: "film" });
+  assert.deepEqual((await entity("Mont Ventoux")).overrides, {}, "an import never writes a category, so there is nothing to lock");
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
+  const type = async () => (await db.query("select t.key from public.entities e join public.entity_types t on t.id = e.entity_type_id where e.canonical_name = 'Mont Ventoux'")).rows[0].key;
+  assert.equal(await type(), "film");
+  await admin("admin_undo($1)", thing);
+  assert.equal(await type(), "climb");
+  await assert.rejects(save("France", { category: "film" }), /keep their category/);
+  await assert.rejects(save("Mont Ventoux", { category: "country" }), /keep their category/);
+
+  const read = async () => [((await admin("admin_list(1)")) as { type: string }).type, await admin("admin_list_themes(1)")];
+  await admin("admin_save_category('film', $1)", JSON.stringify({ themes: ["films"] }));
+  const edit = await admin("admin_save_list(1, $1)", JSON.stringify({ category: "film", themes: ["sports", "cars"] }));
+  assert.deepEqual(await read(), ["film", ["cars", "sports"]]);
+  const browse = async () => (await db.query("select t.key from public.list_browse_themes b join public.themes t on t.id = b.theme_id where list_id = 1 order by 1")).rows.map((r) => r.key);
+  assert.deepEqual(await browse(), ["cars", "sports"]);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
+  assert.deepEqual(await read(), ["film", ["cars", "sports"]], "a load leaves both alone");
+  await admin("admin_save_list(1, $1)", JSON.stringify({ themes: null }));
+  assert.deepEqual(await browse(), ["films"]);
+  await admin("admin_undo($1)", (await db.query("select max(id) as m from public.catalogue_edits")).rows[0].m);
+  await admin("admin_undo($1)", edit);
+  assert.deepEqual(await read(), ["climb", null]);
+});

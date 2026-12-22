@@ -1,0 +1,81 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useCallback, useContext, useRef, useState, useTransition } from "react";
+import { ArrowLeft, ClockCounterClockwise, Cube, ListBullets, SquaresFour, Tray } from "@phosphor-icons/react";
+import { undoEdit } from "@/app/admin/actions";
+import type { Result } from "@/lib/admin-types";
+
+const NAV = [
+  { href: "/admin", label: "To review", Icon: Tray },
+  { href: "/admin/lists", label: "Lists", Icon: ListBullets },
+  { href: "/admin/things", label: "Things", Icon: Cube },
+  { href: "/admin/categories", label: "Categories", Icon: SquaresFour },
+  { href: "/admin/history", label: "History", Icon: ClockCounterClockwise },
+];
+
+type Toast = { text: string; bad?: boolean; undo?: { edit: string | null; suggestion?: string } };
+type Act = (run: () => Promise<Result>, done: string, opts?: { suggestion?: string; noUndo?: boolean; then?: (edit: string | null) => void }) => void;
+const Ctx = createContext<{ act: Act; pending: boolean }>({ act: () => {}, pending: false });
+/** Runs an edit, says what happened and offers undo. */
+export const useAct = () => useContext(Ctx);
+
+export function AdminShell({ appName, waiting, children }: { appName: string; waiting: number; children: React.ReactNode }) {
+  const path = usePathname();
+  const [toast, setToast] = useState<Toast | null>(null);
+  const [pending, start] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const say = useCallback((t: Toast) => {
+    setToast(t);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), 8000);
+  }, []);
+  const act = useCallback<Act>((run, done, opts) => start(async () => {
+    const r = await run().catch((): Result => ({ ok: false, error: "No connection. Try again." }));
+    if (!r.ok) return say({ text: r.error, bad: true });
+    const undo = !opts?.noUndo && (r.edit || opts?.suggestion) ? { edit: r.edit, suggestion: opts?.suggestion } : undefined;
+    say({ text: r.edit || opts?.suggestion || opts?.noUndo ? done : "Nothing changed", undo });
+    opts?.then?.(r.edit);
+  }), [say]);
+  const undo = (u: NonNullable<Toast["undo"]>) => start(async () => {
+    const r = await undoEdit(u.edit, u.suggestion);
+    say(r.ok ? { text: "Undone" } : { text: r.error, bad: true });
+  });
+
+  return (
+    <Ctx value={{ act, pending }}>
+      <div className="flex-1 desk:grid desk:grid-cols-[232px_minmax(0,1fr)]">
+        <header className="sticky top-0 z-20 border-b border-cl bg-bg desk:h-dvh desk:border-b-0 desk:border-r">
+          <nav aria-label="Back-end" className="flex gap-1 overflow-x-auto px-2 py-2 [scrollbar-width:none] desk:h-full desk:flex-col desk:px-3.5 desk:py-6">
+            <span className="hidden px-3 pb-4 font-display text-[22px] font-semibold lowercase tracking-[-0.03em] desk:block">
+              {appName}<span className="ml-1.5 font-sans text-sm font-medium normal-case tracking-normal text-mut">back-end</span>
+            </span>
+            {NAV.map(({ href, label, Icon }) => {
+              const on = href === "/admin" ? path === href : path.startsWith(href);
+              return (
+                <Link key={href} href={href} aria-current={on ? "page" : undefined}
+                  className={`flex min-h-11 shrink-0 items-center gap-2.5 rounded-tabs px-3 font-medium ${on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
+                  <Icon size={21} aria-hidden />{label}
+                  {href === "/admin" && waiting > 0 && <span className="rounded-full bg-tint px-2 text-sm font-semibold text-tk desk:ml-auto">{waiting}</span>}
+                </Link>
+              );
+            })}
+            <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-tabs px-3 font-medium text-mut hover:text-ink desk:mt-auto">
+              <ArrowLeft size={21} aria-hidden />The app
+            </Link>
+          </nav>
+        </header>
+        <main aria-busy={pending} className="w-full max-w-[1240px] px-4 pb-28 pt-5 desk:px-8 desk:pt-8">{children}</main>
+      </div>
+      <div role="status" className="pointer-events-none fixed inset-x-4 bottom-6 z-30 flex justify-center">
+        {toast && (
+          <div className={`pointer-events-auto flex min-h-12 items-center gap-2 rounded-2xl py-1.5 pl-4 pr-2 font-medium ${toast.bad ? "bg-[var(--motor-tint)] text-[var(--motor-deep)]" : "bg-ink text-bg"}`}>
+            <span className="py-1 pr-2">{toast.text}</span>
+            {toast.undo && <button type="button" disabled={pending} onClick={() => undo(toast.undo!)} className="min-h-9 rounded-xl px-3 font-semibold underline">Undo</button>}
+          </div>
+        )}
+      </div>
+    </Ctx>
+  );
+}

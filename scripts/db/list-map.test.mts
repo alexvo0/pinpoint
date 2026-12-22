@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { after, before, beforeEach, test } from "node:test";
+import { Client } from "pg";
+
+// What the explorable map of a list reads: my_list_map and my_list_things.
+// Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
+const serverUrl = process.env.TEST_DATABASE_URL;
+const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
+const DB_NAME = "list_map_test";
+const ALEX = "00000000-0000-0000-0000-000000000001", NOOR = "00000000-0000-0000-0000-000000000002";
+const root = path.join(import.meta.dirname, "../..");
+// Ids in the order they are inserted below.
+const NL = 1, AMS = 2, ARENA = 3, MUSEUM = 4, PARIS = 5;
+const CAPITALS = 1, CITIES = 2, COUNTRIES = 3;
+
+let db: Client;
+
+async function withServer(sql: string): Promise<void> {
+  const server = new Client({ connectionString: serverUrl });
+  await server.connect();
+  await server.query(sql);
+  await server.end();
+}
+
+before(async () => {
+  if (!serverUrl) return;
+  await withServer(`drop database if exists ${DB_NAME}`);
+  await withServer(`create database ${DB_NAME}`);
+  const url = new URL(serverUrl);
+  url.pathname = `/${DB_NAME}`;
+  db = new Client({ connectionString: url.toString() });
+  await db.connect();
+  await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
+  const migrations = path.join(root, "supabase/migrations");
+  for (const file of (await readdir(migrations)).sort()) {
+    await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
+  }
+  await db.query(`
+    create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth, public, extensions to anon, authenticated;
+    grant select, insert, update, delete on public.logs to authenticated;
+    grant select on public.logs, public.entity_merges, public.containment_closure, public.entities, public.entity_types,
+      public.lists, public.list_members, public.user_list_settings, public.profiles, public.list_member_places to anon, authenticated;`);
+});
+
+after(async () => {
+  if (!serverUrl) return;
+  await db.end();
+  await withServer(`drop database ${DB_NAME}`);
+});
+
+beforeEach(async () => {
+  if (!serverUrl) return;
+  await db.query(`
+    reset role;
+    truncate public.entity_types, public.catalogues, public.entities, public.lists, auth.users, public.tick_explained restart identity cascade;
+    insert into public.entity_types (key, name, primitive) values
+      ('country', 'Country', 'place'), ('city', 'City', 'place'), ('stadium', 'Stadium', 'place');
+    insert into public.catalogues (key, name, entity_type_id, size_class) values ('c', 'c', 2, 'finite');
+    insert into public.lists (catalogue_id, name, slug, kind, is_official)
+      select 1, x, x, 'manual', true from unnest(array['capitals', 'cities', 'countries']) x;
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, lat, lng) values
+      (1, 'Netherlands', 'nl', 't', 'NL', 52.5, 5.75), (2, 'Amsterdam', 'ams', 't', '2', 52.37, 4.9), (3, 'Arena', 'arena', 't', '3', 52.31, 4.94),
+      (3, 'Museum', 'museum', 't', '4', 52.36, 4.88), (2, 'Paris', 'paris', 't', '5', 48.86, 2.35);
+    insert into public.containment_edges (parent_id, child_id, kind) values
+      (${NL}, ${AMS}, 'geographic'), (${AMS}, ${ARENA}, 'geographic'), (${AMS}, ${MUSEUM}, 'geographic');
+    insert into public.list_members (list_id, entity_id) values
+      (${CAPITALS}, ${AMS}), (${CAPITALS}, ${PARIS}), (${CITIES}, ${AMS}), (${COUNTRIES}, ${NL});
+    select public.rebuild_containment_closure();
+    select public.refresh_list_member_places();
+    insert into auth.users (id, email) values ('${ALEX}', 'alex@example.com'), ('${NOOR}', 'noor@example.com');`);
+});
+
+type Point = [lng: number, lat: number, done: number, n: number, id: string | null, iso: string | null];
+type MapPage = { whole: boolean; points: Point[] };
+type Thing = { id: string; name: string; place: string | null; done: boolean; logged: boolean; via: { name: string; n: number } | null };
+const as = (id: string | null) => db.query(`reset role; select set_config('test.uid', '${id ?? ""}', false); set role ${id ? "authenticated" : "anon"}`);
+const log = (entity: number, who = ALEX) =>
+  db.query("insert into public.logs (user_id, entity_id, status, visibility) values ($1, $2, 'logged', 'private')", [who, entity]);
+const BIG = 20;
+/** p_whole 0 makes a short list behave like a very long one. */
+const map = async (list: number, o: { box?: number[]; cell?: number; whole?: number; single?: number; part?: number } = {}) =>
+  (await db.query<{ m: MapPage }>("select public.my_list_map($1, $2, $3, $4, $5, $6, $7, $8, $9) as m",
+    [list, o.part ?? null, ...(o.box ?? [-180, -90, 180, 90]), o.cell ?? BIG, o.whole ?? 4000, o.single ?? 600])).rows[0].m;
+const things = async (list: number, ids: number[]) =>
+  (await db.query<{ t: Thing[] }>("select public.my_list_things($1, $2) as t", [list, ids])).rows[0].t;
+const byId = (m: MapPage) => Object.fromEntries(m.points.map((p) => [p[4], p]));
+
+test("a short list comes whole, whatever is in view, with what is done", options, async () => {
+  await as(ALEX);
+  await log(ARENA);
+  const m = await map(CAPITALS, { box: [100, 0, 110, 10] });
+  assert.equal(m.whole, true);
+  assert.deepEqual(byId(m)[AMS], [4.9, 52.37, 1, 1, String(AMS), null]);
+  assert.deepEqual(byId(m)[PARIS], [2.35, 48.86, 0, 1, String(PARIS), null]);
+  assert.equal((await map(COUNTRIES)).points[0][5], "NL");
+});
+
+test("a long list comes per view: single places when there are few, else groups", options, async () => {
+  await as(ALEX);
+  await log(ARENA);
+  const north = await map(CAPITALS, { box: [4, 51, 6, 53], whole: 0 });
+  assert.deepEqual([north.whole, north.points.map((p) => p[4])], [false, [String(AMS)]]);
+  assert.equal((await map(CAPITALS, { whole: 0 })).points.length, 2);
+  const grouped = (await map(CAPITALS, { whole: 0, single: 1, cell: 500 })).points;
+  assert.deepEqual(grouped.map((p) => p.slice(2, 5)), [[1, 2, null]]);
+});
+
+test("a chosen part leaves out the rest", options, async () => {
+  await as(null);
+  assert.deepEqual((await map(CAPITALS, { part: NL })).points.map((p) => p[4]), [String(AMS)]);
+});
+
+test("an untick on the list shows on its map and in its pop-up", options, async () => {
+  await as(ALEX);
+  await log(ARENA);
+  await log(MUSEUM);
+  const [ams] = await things(CAPITALS, [AMS]);
+  assert.deepEqual([ams.done, ams.logged, ams.via?.n, ams.place], [true, false, 2, "Netherlands"]);
+  await db.query("insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ($1, $2, $3)", [ALEX, CAPITALS, AMS]);
+  assert.equal(byId(await map(CAPITALS))[AMS][2], 0);
+  assert.deepEqual((await things(CAPITALS, [AMS])).map((t) => [t.done, t.via]), [[false, null]]);
+  assert.equal((await things(CITIES, [AMS]))[0].done, true);
+});
+
+test("the pop-up only knows things on the list, and only your own logs", options, async () => {
+  await as(ALEX);
+  await log(PARIS);
+  assert.deepEqual((await things(CAPITALS, [PARIS, ARENA])).map((t) => [t.name, t.done, t.logged, t.via]), [["Paris", true, true, null]]);
+  for (const who of [NOOR, null]) {
+    await as(who);
+    assert.equal((await things(CAPITALS, [PARIS]))[0].done, false);
+    assert.equal(byId(await map(CAPITALS))[PARIS][2], 0);
+  }
+});
