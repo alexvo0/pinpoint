@@ -2651,8 +2651,8 @@
  },
  {
   "entity": {
-   "source": "wikidata",
-   "key": "Q43018"
+   "source": "unesco",
+   "key": "1018-003"
   },
   "kind": "photo",
   "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Ephesos.jpg/1280px-Ephesos.jpg",
@@ -7129,8 +7129,8 @@
  },
  {
   "entity": {
-   "source": "curated",
-   "key": "rail/darjeeling-himalayan-railway"
+   "source": "unesco",
+   "key": "944-001"
   },
   "kind": "photo",
   "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Darjeeling_Himalayan_Railway_Diesel_Locomotive.jpg/1280px-Darjeeling_Himalayan_Railway_Diesel_Locomotive.jpg",
@@ -7151,8 +7151,8 @@
  },
  {
   "entity": {
-   "source": "curated",
-   "key": "rail/kalkashimla-railway"
+   "source": "unesco",
+   "key": "944-003"
   },
   "kind": "photo",
   "download": "https://upload.wikimedia.org/wikipedia/commons/d/d9/KSR_Steam_special_at_Taradevi_05-02-13_56.jpeg",
@@ -7173,8 +7173,8 @@
  },
  {
   "entity": {
-   "source": "curated",
-   "key": "rail/nilgiri-mountain-railway"
+   "source": "unesco",
+   "key": "944-002"
   },
   "kind": "photo",
   "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/NMR_up_train_at_Kateri_Road_05-02-28_04.jpeg/1280px-NMR_up_train_at_Kateri_Road_05-02-28_04.jpeg",
