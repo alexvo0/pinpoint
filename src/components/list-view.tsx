@@ -3,7 +3,7 @@ import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
-import { ListSearch, PartChips, ShowAll, SortFilter } from "@/components/list-controls";
+import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
 import { Tick } from "@/components/tick";
 import { ListMap } from "@/components/list-map";
 
@@ -84,6 +84,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
         )}
         {list.cut && <ShowAll count={list.matched} />}
+        {list.more != null && <ShowMore from={list.more} />}
       </div>
 
       {list.credit && (

@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { listMap } from "@/lib/geo";
+import { listMap, pointsMap, type MapData } from "@/lib/geo";
 
 // bigint ids go to the client as strings.
 const s = (v: unknown) => (v == null ? "" : String(v));
@@ -70,26 +70,30 @@ export const SORT_LABEL: Record<ListSort, string> = {
 export const FILTER_LABEL: Record<ListFilter, string> = {
   all: "Everything", logged: "Only logged", notyet: "Only not yet", later: "Only for later",
 };
-export type ListOpts = { sort?: string; filter?: string; q?: string; all?: boolean; part?: string };
+export type ListOpts = { sort?: string; filter?: string; q?: string; all?: boolean; part?: string; from?: number };
 type SP = Record<string, string | string[] | undefined>;
 /** List settings from the address: sort, filter, q, all, part. */
 export function listOpts(sp: SP): ListOpts {
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
-  return { sort: one("sort"), filter: one("filter"), q: one("q")?.slice(0, 80), all: one("all") === "1", part: one("part") };
+  const from = Number(one("from"));
+  return {
+    sort: one("sort"), filter: one("filter"), q: one("q")?.slice(0, 80), all: one("all") === "1", part: one("part"),
+    from: Number.isInteger(from) && from > 0 ? Math.min(from, 1_000_000) : undefined,
+  };
 }
 
 type ViewRow = {
-  id: string; name: string; slug: string; rank: number | null; ordinal: number | null; type: string;
-  done: boolean; logged: boolean; wished: boolean; rating: number | null; last_at: string | null;
-  lat: number | null; lng: number | null; year: number | null; country: string | null;
+  id: string; name: string; slug: string; rank: number | null; type: string;
+  done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null;
 };
 
 /** Lists longer than this open with a few names and "Show all". */
 const LONG = 30;
 /** Names shown before "Show all": 8 on a phone, 16 on a computer (the extra 8 are hidden by CSS below 1000 px). */
 export const FEW = 8, FEW_DESK = 16;
+/** Rows per page once "Show all" is on. */
+const PAGE = 500;
 const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
-const strip = (n: string) => n.replace(/^[^\p{L}\p{N}]+/u, "").replace(/^(The|De|La|Le|Il|El) /i, "");
 
 /**
  * One list, ticked and unticked together. A filter hides rows; a part (continent or country) changes
@@ -122,56 +126,61 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const wanted = user ? saved : (opts.part ?? "");
   const part = parts.find((p) => p.id === wanted) ?? null;
 
-  const { data: view } = await supabase.rpc("my_list_view", { p_list_id: l.id, p_part: part ? Number(part.id) : null });
-  const rows = (view ?? []) as ViewRow[];
-  const total = rows.length, done = rows.filter((r) => r.done).length;
-
-  const ranked = rows.some((r) => r.rank != null);
-  const years = rows.filter((r) => r.year != null).length > total / 2;
-  const rated = rows.some((r) => r.rating != null);
-  const sorts: ListSort[] = [
-    ...(ranked ? ["rank" as const] : []), ...(years ? ["newest" as const, "oldest" as const] : []),
-    "az", ...(rated ? ["stars" as const] : []), "logged",
-  ];
   const catKey = l.catalogues?.entity_types?.key ?? null;
-  const long = total > LONG;
-  const fromList = sorts.find((x) => x === l.default_order);
-  const start: ListSort = fromList ?? (ranked ? "rank" : years && YEAR_FIRST.has(catKey ?? "") ? "newest" : long ? "logged" : "az");
-  const sort: ListSort = sorts.find((x) => x === opts.sort) ?? start;
   const filter: ListFilter = (["logged", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
-  const q = (opts.q ?? "").trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+  const q = (opts.q ?? "").trim().slice(0, 80);
+  const partId = part ? Number(part.id) : null;
+  const ALL_SORTS: ListSort[] = ["rank", "newest", "oldest", "az", "stars", "logged"];
+  const asked = ALL_SORTS.find((x) => x === opts.sort) ?? ALL_SORTS.find((x) => x === l.default_order) ?? null;
 
-  const norm = (n: string) => n.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-  let shown = rows.filter((r) =>
-    q ? norm(r.name).includes(q)
-      : filter === "logged" ? r.done : filter === "notyet" ? !r.done : filter === "later" ? r.wished && !r.done : true);
-  const az = (a: ViewRow, b: ViewRow) => strip(a.name).localeCompare(strip(b.name));
-  const last = (r: ViewRow) => (r.last_at ? Date.parse(r.last_at) : r.done ? 1 : 0);
-  shown.sort((a, b) => (
-    sort === "rank" ? (a.rank ?? 1e9) - (b.rank ?? 1e9)
-      : sort === "newest" ? (b.year ?? 0) - (a.year ?? 0)
-      : sort === "oldest" ? (a.year ?? 9999) - (b.year ?? 9999)
-      : sort === "stars" ? (b.rating ?? 0) - (a.rating ?? 0)
-      : sort === "logged" ? last(b) - last(a)
-      : 0) || az(a, b));
+  // The database sorts, filters and pages; only the rows on screen come back.
+  type Page = { total: number; done: number; matched: number; ranked: boolean; years: boolean; rated: boolean; rows: ViewRow[] };
+  const page = async (sort: ListSort, limit: number, whole = false) =>
+    ((await supabase.rpc("my_list_page", {
+      p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
+      p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0,
+    })).data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
+  const limitFor = (total: number) =>
+    total > LONG && !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
 
-  const matched = shown.length;
-  const cut = long && !q && !opts.all && (filter === "all" || filter === "notyet") && matched > FEW_DESK + 2;
-  if (cut) shown = shown.slice(0, FEW_DESK);
+  let pg = await page(asked ?? "az", asked ? FEW_DESK : PAGE);
+  const sorts: ListSort[] = [
+    ...(pg.ranked ? ["rank" as const] : []), ...(pg.years ? ["newest" as const, "oldest" as const] : []),
+    "az", ...(pg.rated ? ["stars" as const] : []), "logged",
+  ];
+  const long = pg.total > LONG;
+  const start: ListSort = sorts.find((x) => x === l.default_order)
+    ?? (pg.ranked ? "rank" : pg.years && YEAR_FIRST.has(catKey ?? "") ? "newest" : long ? "logged" : "az");
+  const sort: ListSort = sorts.find((x) => x === opts.sort) ?? start;
+  const limit = limitFor(pg.total);
+  // One more call only when the first guessed the order or the page size wrong.
+  if (sort !== (asked ?? "az") || pg.rows.length > limit || (pg.rows.length < limit && pg.matched > pg.rows.length + (opts.from ?? 0))) {
+    pg = await page(sort, limit);
+  }
+  const rowsIn = pg.rows.slice(0, limit);
+  const { total, done, matched } = pg;
+  const cut = limit === FEW_DESK && matched > FEW_DESK + 2;
+  const more = !cut && matched > (opts.from ?? 0) + rowsIn.length ? (opts.from ?? 0) + rowsIn.length : null;
 
-  // Map only where it helps: countries as shapes, or lists where most things have a place.
-  const placed = rows.filter((r) => r.lat != null && r.lng != null).length;
-  const map = catKey === "country" ? listMap(rows, { shapes: true, aspect: 1.6 })
-    : catKey !== "continent" && placed >= 2 && placed > total / 2 ? listMap(rows, { shapes: false, aspect: 1.6 }) : null;
+  // Map only where it helps: countries as shapes, or places as dots (grouped when there are very many).
+  let map: MapData | null = null;
+  if (catKey === "country") {
+    const all = await page("az", PAGE, true);
+    map = listMap(all.rows, { aspect: 1.6 });
+  } else if (catKey !== "continent") {
+    const { data: pts } = await supabase.rpc("my_list_points", { p_list_id: l.id, p_part: partId, p_max: 4000 });
+    const p = pts as { count: number; points: [number, number, number, number][] } | null;
+    if (p && p.count >= 2 && p.count > total / 2) map = pointsMap(p.points, 1.6);
+  }
 
-  const list: ListRow[] = shown.map((r) => ({
-    entityId: r.id, name: r.name, slug: r.slug, rank: r.rank, ordinal: r.ordinal, categoryKey: r.type,
+  const list: ListRow[] = rowsIn.map((r) => ({
+    entityId: r.id, name: r.name, slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
     done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country,
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
     followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
-    rows: list, done, total, matched, cut, long, map,
+    rows: list, done, total, matched, cut, long, map, more,
     sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null,
     credit: l.catalogues?.attribution
       ? { text: l.catalogues.attribution, licence: l.catalogues.licence, url: l.catalogues.source_url }
