@@ -14,7 +14,7 @@ const root = path.join(import.meta.dirname, "../..");
 // Ids in the order they are inserted below: four places, then 30 branches (12 in Amsterdam, 3 elsewhere in the Netherlands, 15 in France).
 const EUROPE = 1, NL = 2, FR = 3, AMS = 4, BRANCH = 5, FRENCH = BRANCH + 15;
 const CHAIN = 1, SMALL = 2;
-const MIGRATION = "20261222200000_parts_on_home.sql";
+const MIGRATION = "20261222230000_parts_on_home.sql";
 
 let db: Client;
 let moved: { choices: unknown[]; whole: unknown[]; settings: unknown[] };
