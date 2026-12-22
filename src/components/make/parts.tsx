@@ -1,8 +1,8 @@
 "use client";
 
 import { GlobeHemisphereWest, LockSimple } from "@phosphor-icons/react";
-import type { CategoryOption } from "@/lib/own-lists";
-import { inputClass } from "@/components/admin/ui";
+import { EXTRA_DETAILS, type CategoryOption } from "@/lib/own-lists";
+import { check, inputClass } from "@/components/admin/ui";
 
 /** Only you, or everyone. "Friends" joins here once people can add friends. */
 export function WhoSees({ value, onChange, disabled }: { value: boolean; onChange: (isPublic: boolean) => void; disabled?: boolean }) {
@@ -26,5 +26,27 @@ export function CategorySelect({ value, options, onChange }: { value: string; op
     <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} aria-label="Category">
       {options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
     </select>
+  );
+}
+
+/** What people fill in when they log something on the list: what the category asks anyway, and what the maker adds. */
+export function LogDetails({ category, value, onChange }: { category: CategoryOption | undefined; value: string[]; onChange: (keys: string[]) => void }) {
+  const asks = category?.asks.length ? category.asks : [{ key: "date", label: "When" }];
+  const extra = EXTRA_DETAILS.filter((d) => !asks.some((a) => a.key === d.key));
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm font-medium text-mut">What you fill in when you log one</legend>
+      <p className="text-[15px]">{asks.map((a) => a.label).join(", ")}</p>
+      {extra.length > 0 && (
+        <div className="flex flex-wrap gap-x-5">
+          {extra.map((d) => (
+            <label key={d.key} className="flex min-h-11 items-center gap-2.5">
+              <input type="checkbox" className={check} checked={value.includes(d.key)}
+                onChange={(e) => onChange(e.target.checked ? [...value, d.key] : value.filter((x) => x !== d.key))} />{d.label}
+            </label>
+          ))}
+        </div>
+      )}
+    </fieldset>
   );
 }

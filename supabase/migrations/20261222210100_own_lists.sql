@@ -156,6 +156,23 @@ begin
   select array_agg(entity_id) into added from a;
 end $$;
 
+-- Log details a list adds to what its categories ask already. The first one stands in the form, the rest behind a button.
+create or replace function public.list_own_details(p_id bigint) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_agg(field_key order by field_key) from public.list_log_fields where list_id = p_id and field_key in ('rating', 'companions', 'note');
+$$;
+create or replace function public.write_list_details(p_id bigint, p_details jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v jsonb := case when jsonb_typeof(p_details) = 'array' then p_details else '[]' end;
+begin
+  if exists (select 1 from jsonb_array_elements_text(v) x where x not in ('rating', 'companions', 'note')) then raise exception 'Unknown log detail'; end if;
+  delete from public.list_log_fields where list_id = p_id and field_key in ('rating', 'companions', 'note') and not v ? field_key;
+  insert into public.list_log_fields (list_id, field_key, placement, position)
+    select p_id, k, case when k = 'rating' then 'first' else 'button' end, 20 + o
+    from unnest(array['rating', 'companions', 'note']) with ordinality t(k, o) where v ? k
+    on conflict (list_id, field_key) do nothing;
+end $$;
+
 -- An edit by the maker. Kept only once the list was reviewed.
 create or replace function public.note_own_edit(l public.lists, p_action text, p_entity bigint, p_detail text, p_before jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -163,8 +180,12 @@ begin
   if l.reviewed_at is not null then perform public.note_edit(p_action, p_entity, l.id, l.name, p_detail, p_before); end if;
 end $$;
 
+-- A public list is in Explore at once, with the grey mark. It comes up for a check once this many others follow it, or
+-- when its maker asks. The number is kept here and nowhere else.
+create or replace function public.followers_for_check() returns int language sql immutable set search_path = '' as 'select 10';
+
 -- Making and changing ----------------------------------------------------------------------------
-create or replace function public.my_new_list(p_name text, p_category text, p_items jsonb, p_public boolean) returns jsonb
+create or replace function public.my_new_list(p_name text, p_category text, p_items jsonb, p_public boolean, p_details jsonb default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v_me uuid := auth.uid(); l public.lists; v_type int; v_cat int; v_added bigint[];
 begin
@@ -183,26 +204,28 @@ begin
   insert into public.list_follows (user_id, list_id, position)
     select v_me, l.id, coalesce(max(position), -1) + 1 from public.list_follows where user_id = v_me;
   perform public.refresh_list(l.id);
-  if p_public then perform public.my_save_list(l.id, '{"visibility": "public"}'); end if;
+  perform public.my_save_list(l.id, jsonb_build_object('details', p_details) || case when p_public then '{"visibility": "public"}' else '{}' end::jsonb);
   return jsonb_build_object('id', l.id::text, 'slug', l.slug);
 end $$;
 
--- p_fields: name, description, default_order, category, themes (only for "Something else"), visibility. Returns the slug.
+-- p_fields: name, description, default_order, category, themes (only for "Something else"), details (extra log details), visibility. Returns the slug.
 create or replace function public.my_save_list(p_id bigint, p_fields jsonb) returns text
 language plpgsql security definer set search_path = '' as $$
 declare l public.lists; v_old jsonb; v_new jsonb; v_type text; v_slug text; v_mine bigint[];
 begin
   l := public.own_list(p_id);
-  if exists (select 1 from jsonb_object_keys(p_fields) k where k not in ('name', 'description', 'default_order', 'category', 'themes', 'visibility')) then
+  if exists (select 1 from jsonb_object_keys(p_fields) k where k not in ('name', 'description', 'default_order', 'category', 'themes', 'details', 'visibility')) then
     raise exception 'Unknown field';
   end if;
   v_type := public.list_category(p_id);
   v_old := jsonb_build_object('name', l.name, 'description', l.description, 'default_order', l.default_order, 'category', v_type,
-    'themes', public.list_own_themes(p_id), 'visibility', l.visibility);
+    'themes', public.list_own_themes(p_id), 'details', public.list_own_details(p_id), 'visibility', l.visibility);
   if p_fields ? 'description' then p_fields := p_fields || jsonb_build_object('description', nullif(trim(p_fields ->> 'description'), '')); end if;
   if p_fields ? 'name' then p_fields := p_fields || jsonb_build_object('name', trim(p_fields ->> 'name')); end if;
   if p_fields ? 'themes' then p_fields := p_fields || jsonb_build_object('themes', case when jsonb_typeof(p_fields -> 'themes') = 'array' then
     (select jsonb_agg(distinct x order by x) from jsonb_array_elements_text(p_fields -> 'themes') x) end); end if;
+  if p_fields ? 'details' then p_fields := p_fields || jsonb_build_object('details', case when jsonb_typeof(p_fields -> 'details') = 'array' then
+    (select jsonb_agg(distinct x order by x) from jsonb_array_elements_text(p_fields -> 'details') x) end); end if;
   -- Other categories bring their own themes.
   if coalesce(p_fields ->> 'category', v_type) <> 'other' then p_fields := p_fields || '{"themes": null}'; end if;
   select coalesce(jsonb_object_agg(key, value), '{}') into v_new from jsonb_each(p_fields) where value is distinct from coalesce(v_old -> key, 'null');
@@ -230,22 +253,23 @@ begin
     insert into public.list_themes (list_id, theme_id)
       select p_id, id from public.themes where jsonb_typeof(v_new -> 'themes') = 'array' and v_new -> 'themes' ? key;
   end if;
+  if v_new ? 'details' then perform public.write_list_details(p_id, v_new -> 'details'); end if;
   -- The address follows the name for as long as nobody else can have it.
-  v_slug := case when v_new ? 'name' and l.visibility = 'private' and l.review_state = 'none' then public.free_slug(v_new ->> 'name', p_id) else l.slug end;
+  v_slug := case when v_new ? 'name' and l.visibility = 'private' and l.review_state = 'none'
+      and not exists (select 1 from public.list_follows where list_id = p_id and user_id <> l.owner_id) then public.free_slug(v_new ->> 'name', p_id) else l.slug end;
   update public.lists set
     name = case when v_new ? 'name' then v_new ->> 'name' else name end, slug = v_slug,
     description = case when v_new ? 'description' then v_new ->> 'description' else description end,
     default_order = case when v_new ? 'default_order' then v_new ->> 'default_order' else default_order end,
-    visibility = case when v_new ? 'visibility' then (v_new ->> 'visibility')::public.list_visibility else visibility end,
-    -- A public list waits for Pinpoint's check. It is in Explore already, with the grey mark.
-    review_state = case when v_new ->> 'visibility' = 'public' and review_state = 'none' then 'waiting' else review_state end
+    visibility = case when v_new ? 'visibility' then (v_new ->> 'visibility')::public.list_visibility else visibility end
   where id = p_id;
-  -- The category and themes are in other tables, so the trigger on lists does not see them.
-  if v_new ?| array['category', 'themes'] then perform public.send_back(array[p_id]); end if;
+  -- These are in other tables, so the trigger on lists does not see them.
+  if v_new ?| array['category', 'themes', 'details'] then perform public.send_back(array[p_id]); end if;
   if v_new ? 'visibility' then
     select array_agg(entity_id) into v_mine from public.list_members where list_id = p_id;
     perform public.settle_added(v_mine);
     perform public.refresh_list(p_id);
+    perform public.queue_when_followed(p_id);
   end if;
   if v_new - 'visibility' <> '{}' then
     perform public.note_own_edit(l, 'edit_list', null,
@@ -359,7 +383,8 @@ language sql stable security definer set search_path = '' as $$
     order by o limit least(greatest(p_limit, 1), 500) offset greatest(p_offset, 0)
   )
   select jsonb_build_object('id', l.id::text, 'name', l.name, 'slug', l.slug, 'description', l.description, 'default_order', l.default_order,
-    'category', public.list_category(l.id), 'themes', public.list_own_themes(l.id), 'public', l.visibility <> 'private', 'review', l.review_state,
+    'category', public.list_category(l.id), 'themes', public.list_own_themes(l.id), 'details', public.list_own_details(l.id),
+    'public', l.visibility <> 'private', 'review', l.review_state, 'check_at', public.followers_for_check(),
     'followers', (select count(*) from public.list_follows f where f.list_id = l.id and f.user_id <> l.owner_id),
     'ranked', exists (select 1 from m where rank is not null), 'things', (select count(*) from m), 'found', (select count(*) from hit),
     'rows', (select coalesce(jsonb_agg(jsonb_build_object('id', id::text, 'name', canonical_name, 'type', type_key, 'rank', rank,
@@ -407,18 +432,44 @@ language sql stable set search_path to '' as $$
 $$;
 
 -- The check by Pinpoint --------------------------------------------------------------------------------
--- A change by the maker sends an approved list back, and a declined one too: that is how a maker who fixed it asks again.
+create or replace function public.queue_when_followed(p_id bigint) returns void
+language sql security definer set search_path = '' as $$
+  update public.lists l set review_state = 'waiting'
+  where l.id = p_id and l.owner_id is not null and l.visibility = 'public' and l.review_state = 'none'
+    and (select count(*) from public.list_follows f where f.list_id = l.id and f.user_id <> l.owner_id) >= public.followers_for_check();
+$$;
+create or replace function public.list_followed() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.queue_when_followed(new.list_id);
+  return null;
+end $$;
+drop trigger if exists list_followed on public.list_follows;
+create trigger list_followed after insert on public.list_follows for each row execute function public.list_followed();
+
+create or replace function public.my_ask_check(p_id bigint) returns void
+language plpgsql security definer set search_path = '' as $$
+declare l public.lists;
+begin
+  l := public.own_list(p_id);
+  if l.visibility <> 'public' then raise exception 'Only a list everyone can see is checked'; end if;
+  if l.review_state = 'declined' then raise exception 'Change the list first, then ask again'; end if;
+  update public.lists set review_state = 'waiting' where id = p_id and review_state = 'none';
+end $$;
+
+-- A change by the maker sends an approved list back. After a change a declined list can be asked for again.
 create or replace function public.send_back(p_lists bigint[]) returns void
 language sql security definer set search_path = '' as $$
   update public.lists set org_approved_at = null,
-    review_state = case when review_state in ('approved', 'declined') and auth.uid() is not null and not public.is_admin() then 'waiting' else review_state end
+    review_state = case when auth.uid() is null or public.is_admin() then review_state when review_state = 'approved' then 'waiting' when review_state = 'declined' then 'none' else review_state end
   where id = any(p_lists) and (org_approved_at is not null or review_state in ('approved', 'declined'));
 $$;
 create or replace function public.list_changed() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   new.org_approved_at := case when new.org_approved_at is distinct from old.org_approved_at then new.org_approved_at end;
-  if new.review_state in ('approved', 'declined') and auth.uid() is not null and not public.is_admin() then new.review_state := 'waiting'; end if;
+  if new.review_state in ('approved', 'declined') and auth.uid() is not null and not public.is_admin() then
+    new.review_state := case new.review_state when 'approved' then 'waiting' else 'none' end; end if;
   return new;
 end $$;
 create or replace function public.list_members_changed() returns trigger
@@ -465,7 +516,7 @@ begin
     net as (
       select e.canonical_name as name, v.action, exists (select 1 from public.list_members m where m.list_id = p_id and m.entity_id = v.entity and not m.excluded) as here
       from moves v join public.entities e on e.id = v.entity),
-    now_ as (select to_jsonb(l) || jsonb_build_object('category', public.list_category(l.id), 'themes', public.list_own_themes(l.id)) as v from l),
+    now_ as (select to_jsonb(l) || jsonb_build_object('category', public.list_category(l.id), 'themes', public.list_own_themes(l.id), 'details', public.list_own_details(l.id)) as v from l),
     fields as (
       select distinct on (f.key) f.key, f.value as was, coalesce(now_.v -> f.key, 'null') as is_now
       from ed cross join now_ cross join lateral jsonb_each(ed.before -> 'fields') f where ed.action = 'edit_list' order by f.key, ed.id)
@@ -498,6 +549,13 @@ begin
     'elsif h.action in (''approve'', ''decline'') then
     update public.entities set status = ''unchecked'' where status = ''active'' and b -> ''checked'' @> to_jsonb(id);');
   perform pg_temp.patch('public.admin_queue()', 'where l.review_state = ''waiting''', 'where l.review_state = ''waiting'' and l.visibility = ''public''');
+  -- Most followed first: that is where a check matters most.
+  perform pg_temp.patch('public.admin_queue()', '''again'', l.reviewed_at is not null,',
+    '''again'', l.reviewed_at is not null, ''followers'', (select count(*) from public.list_follows f where f.list_id = l.id and f.user_id is distinct from l.owner_id),');
+  perform pg_temp.patch('public.admin_queue()', 'order by l.id)', 'order by (select count(*) from public.list_follows f where f.list_id = l.id and f.user_id is distinct from l.owner_id) desc, l.id)');
+  perform pg_temp.patch('public.admin_undo(bigint)', 'v_edit := public.admin_save_list(h.list_id, b -> ''fields'');',
+    'if b -> ''fields'' ? ''details'' then perform public.write_list_details(h.list_id, b -> ''fields'' -> ''details''); end if;
+    if (b -> ''fields'') - ''details'' <> ''{}'' then v_edit := public.admin_save_list(h.list_id, (b -> ''fields'') - ''details''); end if;');
   perform pg_temp.patch('public.admin_queue()', 'join public.lists ml on ml.id = mm.list_id', 'join public.lists ml on ml.id = mm.list_id and ' || format(v_list, 'ml'));
   perform pg_temp.patch('public.admin_lists(text,text,int,int)', 'where l.derived_from_entity_id is null', 'where l.derived_from_entity_id is null and ' || format(v_list, 'l'));
   perform pg_temp.patch('public.admin_list(bigint,text,text,int,int)', 'where l.id = p_id)', 'where l.id = p_id and ' || format(v_list, 'l') || ')');
@@ -517,11 +575,11 @@ drop function pg_temp.patch(regprocedure, text, text);
 do $$ declare f regprocedure; begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace
     and p.proname in ('settle_added', 'is_my_thing', 'refresh_list', 'own_list', 'free_slug', 'list_category', 'addable_category', 'put_on_own_list',
-      'note_own_edit', 'send_back', 'my_new_list', 'my_save_list', 'my_list_add', 'my_list_remove', 'my_list_move', 'my_delete_list', 'my_save_thing',
+      'note_own_edit', 'send_back', 'list_own_details', 'write_list_details', 'followers_for_check', 'queue_when_followed', 'list_followed', 'my_ask_check', 'my_new_list', 'my_save_list', 'my_list_add', 'my_list_remove', 'my_list_move', 'my_delete_list', 'my_save_thing',
       'my_own_list', 'my_match', 'admin_list_changes')
   loop execute format('revoke execute on function %s from public, anon, authenticated', f); end loop;
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('is_my_thing', 'my_new_list', 'my_save_list', 'my_list_add', 'my_list_remove', 'my_list_move', 'my_delete_list', 'my_save_thing',
+    and p.proname in ('is_my_thing', 'my_ask_check', 'my_new_list', 'my_save_list', 'my_list_add', 'my_list_remove', 'my_list_move', 'my_delete_list', 'my_save_thing',
       'my_own_list', 'my_match', 'admin_list_changes')
   loop execute format('grant execute on function %s to authenticated', f); end loop;
 end $$;

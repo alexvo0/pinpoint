@@ -6,12 +6,17 @@ export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | n
 export type Pick = Found | { id?: undefined; name: string };
 export type OwnRow = { id: string; name: string; type: string; rank: number | null; mine: boolean; countries: string[] | null };
 export type OwnList = {
-  id: string; name: string; slug: string; description: string | null; default_order: string | null; category: string; themes: string[] | null;
+  id: string; name: string; slug: string; description: string | null; default_order: string | null; category: string; themes: string[] | null; details: string[] | null;
+  /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
   public: boolean; review: "none" | "waiting" | "approved" | "declined"; followers: number;
   ranked: boolean; things: number; found: number; rows: OwnRow[];
 };
-export type CategoryOption = { key: string; name: string; under: string | null };
+/** `asks`: the log details this category has already, by key, with their label. */
+export type CategoryOption = { key: string; name: string; under: string | null; asks: { key: string; label: string }[] };
 export type OwnResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
+
+/** Log details a maker can add to a list. The database checks the same three. */
+export const EXTRA_DETAILS = [{ key: "rating", label: "Stars" }, { key: "companions", label: "Who you were with" }, { key: "note", label: "Note" }] as const;
 
 /** The most names one paste can hold. The database checks the same number. */
 export const MAX_NAMES = 500;

@@ -100,7 +100,7 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
               const who = ("l" in r ? r.l.who : r.s.who) ?? "someone";
               const isNew = "s" in r && r.s.kind === "missing";
               const name = "l" in r ? r.l.name : isNew ? r.s.value : (r.s.entity?.name ?? r.s.list?.name ?? "");
-              const line = "l" in r ? (r.l.again ? `Changed since you checked it, ${who}` : `${r.l.things} things, by ${who}`)
+              const line = "l" in r ? (r.l.again ? `Changed since you checked it, ${who}` : `${r.l.followers === 1 ? "1 follower" : `${r.l.followers} followers`}, by ${who}`)
                 : isNew ? `For ${r.s.list?.name ?? r.s.entity?.name}, ${who}` : `${label(r.s)}, ${who}`;
               return (
                 <li key={r.key} className="border-b border-line last:border-b-0">
@@ -150,7 +150,7 @@ function ListAsk({ l }: { l: WaitingList }) {
       <div className="flex items-center gap-3.5">
         <CategoryTile categoryKey={l.type} size={52} />
         <div className="min-w-0"><h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{l.name}</h2>
-          <p className="text-mut">{l.things} things, by {l.who ?? "someone"}{l.again && ". Changed since you last checked it"}</p></div>
+          <p className="text-mut">{l.things} things, by {l.who ?? "someone"}, {l.followers === 1 ? "1 follower" : `${l.followers} followers`}{l.again && ". Changed since you last checked it"}</p></div>
       </div>
       <p className={l.description ? "" : "text-mut"}>{l.description ?? "No line about it yet."}</p>
       <ListChanges id={l.id} again={l.again} />

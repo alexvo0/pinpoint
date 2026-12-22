@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CaretLeft, PencilSimple, X } from "@phosphor-icons/react";
-import { addToOwnList, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList } from "@/app/own-list-actions";
+import { addToOwnList, askCheck, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
 import { guessCategory, type CategoryOption, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
-import { CategorySelect, WhoSees } from "@/components/make/parts";
+import { CategorySelect, LogDetails, WhoSees } from "@/components/make/parts";
 import { ThemePicks } from "@/components/admin/category-editor";
 import { Field, inputClass, secondary } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
@@ -35,15 +35,20 @@ const Wrong = ({ text }: { text: string | null }) => (text ? <p role="alert" cla
 const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["az", "A to Z"], ["logged", "Logged last"]];
 
 export function EditHead({ list }: { list: OwnList }) {
+  const { error, pending, run } = useChange();
+  const checks = list.followers >= list.check_at ? `${APP_NAME} checks it soon.` : `${APP_NAME} checks it once ${list.check_at} people follow it, now ${list.followers}.`;
   return (
     <>
       <Link href={`/l/${list.slug}`} className={secondary}><CaretLeft size={16} aria-hidden />Back to the list</Link>
       <h1 className="mt-4 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{list.name}</h1>
       {list.public && <p className="mt-2 text-sm text-mut">
         {list.review === "approved" ? `${APP_NAME} approved this list. After a change it shows as not approved until it is checked again. Everyone who follows it keeps it.`
-          : list.review === "declined" ? `${APP_NAME} did not approve this list. Change it and it is checked again.`
-          : `${APP_NAME} has not checked this list yet. Until then it has a grey question mark.`}
+          : list.review === "declined" ? `${APP_NAME} did not approve this list. Change it first, then you can ask again.`
+          : list.review === "waiting" ? `${APP_NAME} is going to check this list. Until then it has a grey question mark.`
+          : <>This list has a grey question mark until it is approved. {checks}{" "}
+            <button type="button" disabled={pending} className="min-h-8 font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check now</button></>}
       </p>}
+      <Wrong text={error} />
     </>
   );
 }
@@ -54,6 +59,7 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
   const who = useChange(), del = useChange();
   const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category });
   const [own, setOwn] = useState<string[]>(list.themes ?? []);
+  const [details, setDetails] = useState<string[]>(list.details ?? []);
   const [sure, setSure] = useState(false);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const others = list.followers === 1 ? "1 other person follows this list and loses it" : `${list.followers} others follow this list and lose it`;
@@ -61,7 +67,7 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
     <div className="grid gap-5">
       <form className="grid gap-4 rounded-card border border-cl bg-card p-4" onSubmit={(e) => {
         e.preventDefault();
-        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, themes: v.category === "other" && own.length ? own : null }), "Saved");
+        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, themes: v.category === "other" && own.length ? own : null, details }), "Saved");
       }}>
         <Field label="Name"><input required maxLength={120} value={v.name} onChange={set("name")} className={inputClass} /></Field>
         <Field label="One line about it"><textarea rows={2} maxLength={500} value={v.description} onChange={set("description")} className={`${inputClass} py-2.5`} /></Field>
@@ -70,6 +76,7 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
         {v.category === "other" && (
           <fieldset><legend className="mb-1.5 text-sm font-medium text-mut">Theme in Explore</legend><ThemePicks themes={themes} on={own} set={setOwn} /></fieldset>
         )}
+        <LogDetails category={options.find((o) => o.key === v.category)} value={details} onChange={setDetails} />
         <Field label="Opens sorted by">
           <select value={v.default_order} onChange={set("default_order")} className={inputClass}>
             <option value="">What fits the list</option>

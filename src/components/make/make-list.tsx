@@ -7,7 +7,7 @@ import { X } from "@phosphor-icons/react";
 import { makeList } from "@/app/own-list-actions";
 import { guessCategory, type CategoryOption, type Pick } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
-import { CategorySelect, WhoSees } from "@/components/make/parts";
+import { CategorySelect, LogDetails, WhoSees } from "@/components/make/parts";
 import { CategoryTile } from "@/components/icon";
 import { showToast } from "@/components/toast";
 
@@ -19,6 +19,7 @@ export function MakeList({ options }: { options: CategoryOption[] }) {
   const [picks, setPicks] = useState<Pick[]>([]);
   // Follows the things on the list until the maker chooses one.
   const [chosen, setChosen] = useState<string | null>(null);
+  const [details, setDetails] = useState<string[]>([]);
   const [pasting, setPasting] = useState(false);
   const [isPublic, setPublic] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,12 +29,12 @@ export function MakeList({ options }: { options: CategoryOption[] }) {
 
   const save = () => start(async () => {
     setError(null);
-    const r = await makeList({ name, category, picks, isPublic }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    const r = await makeList({ name, category, picks, isPublic, details }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) return setError(r.error);
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
     router.push(`/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setChosen(null); setPublic(false);
+    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]);
   });
 
   return (
@@ -62,6 +63,7 @@ export function MakeList({ options }: { options: CategoryOption[] }) {
       )}
       <div className={pasting ? "hidden" : "mt-6 grid gap-5"}>
         <div><span className="mb-1.5 block text-sm font-medium text-mut">Category</span><CategorySelect value={category} options={options} onChange={setChosen} /></div>
+        <LogDetails category={options.find((o) => o.key === category)} value={details} onChange={setDetails} />
         <div>
           <WhoSees value={isPublic} onChange={setPublic} />
           <p className="mt-2 text-sm text-mut">{isPublic ? "It shows in Explore and in search, with your name behind the three dots." : "You can open it up later."}</p>

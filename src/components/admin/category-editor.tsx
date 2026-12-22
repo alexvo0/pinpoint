@@ -9,9 +9,8 @@ import type { AdminCategory, Detail, Option } from "@/lib/admin-types";
 import { category, HUES, hueVars, ICON_NAMES } from "@/lib/categories";
 import { CategoryIcon, CategoryTile } from "@/components/icon";
 import { useAct } from "@/components/admin/shell";
-import { Card, Field, inputClass, primary, secondary } from "@/components/admin/ui";
+import { Card, check, Field, inputClass, primary, secondary } from "@/components/admin/ui";
 
-const check = "size-5 accent-[var(--acc)]";
 
 export function ThemePicks({ themes, on, set }: { themes: Option[]; on: string[]; set: (v: string[]) => void }) {
   return (

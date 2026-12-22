@@ -18,14 +18,14 @@ async function call<T>(fn: string, args: Record<string, unknown>, changes = true
 }
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => (p.id !== undefined ? { id: String(p.id) } : { name: String(p.name) }));
 
-export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean }) {
+export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[] }) {
   return call<{ id: string; slug: string }>("my_new_list", {
-    p_name: String(input.name), p_category: String(input.category), p_items: items(input.picks), p_public: input.isPublic === true,
+    p_name: String(input.name), p_category: String(input.category), p_items: items(input.picks), p_public: input.isPublic === true, p_details: input.details.map(String),
   });
 }
 /** Gives the address of the list back, because it can follow the name. */
 export async function saveOwnList(id: string, fields: {
-  name?: string; description?: string; default_order?: string | null; category?: string; themes?: string[] | null; visibility?: "private" | "public";
+  name?: string; description?: string; default_order?: string | null; category?: string; themes?: string[] | null; details?: string[]; visibility?: "private" | "public";
 }): Promise<OwnResult<string>> {
   return idOk(id) ? call("my_save_list", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }
@@ -39,6 +39,10 @@ export async function removeFromOwnList(id: string, entity: string): Promise<Own
 export async function moveOnOwnList(id: string, entity: string, to: number | null): Promise<OwnResult<null>> {
   if (!idOk(id) || !idOk(entity) || (to !== null && (!Number.isInteger(to) || to < 1 || to > 5000))) return { ok: false, error: ERR };
   return call("my_list_move", { p_list: Number(id), p_entity: Number(entity), p_to: to });
+}
+/** Asks Pinpoint to check a public list before enough people follow it. */
+export async function askCheck(id: string): Promise<OwnResult<null>> {
+  return idOk(id) ? call("my_ask_check", { p_id: Number(id) }) : { ok: false, error: ERR };
 }
 export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_delete_list", { p_id: Number(id) }) : { ok: false, error: ERR };

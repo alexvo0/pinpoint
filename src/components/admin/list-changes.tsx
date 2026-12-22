@@ -5,14 +5,15 @@ import { useEffect, useState } from "react";
 import { listChanges } from "@/app/admin/actions";
 import type { ListChanges as Changes } from "@/lib/admin-types";
 import { category } from "@/lib/categories";
+import { EXTRA_DETAILS } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
 
-const FIELD: Record<string, string> = { name: "Name", description: "Line about it", category: "Category", themes: "Theme in Explore", default_order: "Opens sorted by" };
+const FIELD: Record<string, string> = { name: "Name", description: "Line about it", category: "Category", themes: "Theme in Explore", default_order: "Opens sorted by", details: "Extra log details" };
 const ORDER: Record<string, string> = { rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last" };
 const MANY = 12;
 
 const show = (key: string, v: unknown): string =>
-  v == null || v === "" ? "Empty" : Array.isArray(v) ? v.map((x) => String(x).replace(/^./, (c) => c.toUpperCase())).join(", ") || "Empty"
+  v == null || v === "" ? "Empty" : Array.isArray(v) ? v.map((x) => EXTRA_DETAILS.find((d) => key === "details" && d.key === x)?.label ?? String(x).replace(/^./, (c) => c.toUpperCase())).join(", ") || "Empty"
     : key === "category" ? category(String(v)).label : key === "default_order" ? ORDER[String(v)] ?? String(v) : String(v);
 
 function Names({ title, items }: { title: string; items: { key: string; node: React.ReactNode }[] }) {

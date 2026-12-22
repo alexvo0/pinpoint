@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { autoPick, guessCategory, leadingType, splitNames, type CategoryOption, type Found, type NameMatch } from "../src/lib/own-lists.ts";
 
-const opt = (key: string, under: string | null = null): CategoryOption => ({ key, name: key, under });
+const opt = (key: string, under: string | null = null): CategoryOption => ({ key, name: key, under, asks: [] });
 const options = [opt("country"), opt("city"), opt("restaurant"), opt("mcdonalds", "restaurant"), opt("other")];
 const f = (id: string, type: string): Found => ({ id, name: "x", type, country: null });
 

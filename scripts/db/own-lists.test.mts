@@ -143,7 +143,7 @@ test("only the maker changes a list, and never by writing to the tables", option
   const k = await idOf("Keutenberg");
   const calls: [string, unknown[]][] = [
     ["my_save_list($1, '{\"name\": \"x\"}')", [l.id]], ["my_list_add($1, '[{\"id\": \"4\"}]')", [l.id]], ["my_list_remove($1, 3)", [l.id]],
-    ["my_list_move($1, 3, 1)", [l.id]], ["my_delete_list($1)", [l.id]]];
+    ["my_list_move($1, 3, 1)", [l.id]], ["my_delete_list($1)", [l.id]], ["my_ask_check($1)", [l.id]]];
   for (const [fn, p] of calls) {
     for (const who of [TOM, ADMIN]) await assert.rejects(call(who, fn, ...p), /not a list of yours/, fn);
     await assert.rejects(call(null, fn, ...p), /permission denied/, fn);
@@ -154,7 +154,7 @@ test("only the maker changes a list, and never by writing to the tables", option
   await assert.rejects(call(SANNE, "my_save_thing(3, '{\"name\": \"x\"}')"), /Suggest an edit/);
   for (const sql of [
     "update public.lists set review_state = 'approved'", "insert into public.list_members (list_id, entity_id) values (1, 3)", "update public.entities set canonical_name = 'x'",
-    "select public.refresh_list(1)", "select public.settle_added('{1}')", "select public.send_back('{1}')", "select public.own_list(1)",
+    "select public.refresh_list(1)", "select public.settle_added('{1}')", "select public.send_back('{1}')", "select public.own_list(1)", "select public.write_list_details(1, '[]')", "select public.queue_when_followed(1)",
     "select public.put_on_own_list(l, '[]') from public.lists l", "select public.note_own_edit(l, 'x', null, null, null) from public.lists l",
   ]) await assert.rejects(as(SANNE, sql), /permission denied/, sql);
   await assert.rejects(call(SANNE, "admin_list_changes(1)"), /Not allowed/);
@@ -173,12 +173,14 @@ test("somebody else's private thing cannot be put on a list, looked up or sugges
   assert.equal(mine.exact[0].id, String(k));
 });
 
-test("a public list is in search and waits for a check; its new things show there but not in search", options, async () => {
+test("a public list is in search and can be asked a check for; its new things show there but not in search", options, async () => {
   const l = await make("Steep stuff", [{ id: "3" }, { name: "Keutenberg" }]);
   const find = async (who: string | null) => (await as<{ i: string }>(who, "select public.search_lists('steep') as i")).map((r) => String(r.i));
   assert.deepEqual([await find(SANNE), await find(TOM), await find(null)], [[l.id], [], []]);
   await save(l.id, { visibility: "public" });
   assert.deepEqual([await find(TOM), await find(null)], [[l.id], [l.id]]);
+  assert.equal(await review(l.id), "none");
+  await call(SANNE, "my_ask_check($1)", l.id);
   assert.equal(await review(l.id), "waiting");
   assert.deepEqual(await names(null, l.id), ["Mont Ventoux", "Keutenberg"]);
   assert.deepEqual(await call(TOM, "search_things('keutenberg')"), []);
@@ -210,7 +212,7 @@ test("any change sends an approved list back, also the category, and a declined 
   const changes: [string, () => Promise<unknown>][] = [
     ["name", () => save(l.id, { name: `Steep ${Math.random()}` })], ["text", () => save(l.id, { description: String(Math.random()) })],
     ["category", () => save(l.id, { category: "film" })], ["other", () => save(l.id, { category: "other" })],
-    ["themes", () => save(l.id, { themes: ["travel"] })],
+    ["themes", () => save(l.id, { themes: ["travel"] })], ["details", () => save(l.id, { details: ["rating"] })],
     ["add", () => add(l.id, [{ id: "5" }])], ["order", () => call(SANNE, "my_list_move($1, 4, 1)", l.id)], ["remove", () => call(SANNE, "my_list_remove($1, 5)", l.id)],
   ];
   for (const verdict of [true, false]) {
@@ -218,7 +220,7 @@ test("any change sends an approved list back, also the category, and a declined 
       await call(ADMIN, "admin_review_list($1, $2)", l.id, verdict);
       assert.equal(await review(l.id), verdict ? "approved" : "declined");
       await change();
-      assert.equal(await review(l.id), "waiting", what);
+      assert.equal(await review(l.id), verdict ? "waiting" : "none", what);
     }
   }
   // Saving the same again, or choosing how it opens, is no change to what was approved.
@@ -355,4 +357,41 @@ test("the maker is not one of the followers in Explore", options, async () => {
   assert.deepEqual(await count(), []);
   await as(TOM, "insert into public.list_follows (user_id, list_id) values ($1, $2)", [TOM, l.id]);
   assert.deepEqual(await count(), [1]);
+});
+
+test("a list comes up for a check by its followers, most followed first, or when its maker asks", options, async () => {
+  await db.query("insert into auth.users (id, email) select ('10000000-0000-0000-0000-0000000000' || lpad(i::text, 2, '0'))::uuid, i || '@example.com' from generate_series(1, 11) i");
+  const follow = (list: string, from: number, to: number) => db.query(
+    "insert into public.list_follows (user_id, list_id) select id, $1 from auth.users where id::text between $2 and $3",
+    [list, ...[from, to].map((i) => `10000000-0000-0000-0000-0000000000${String(i).padStart(2, "0")}`)]);
+  const l = await make("Popular", [{ id: "3" }], true), asked = await make("Asked", [{ id: "3" }], true), later = await make("Later", [{ id: "3" }]);
+  await follow(l.id, 1, 9);
+  assert.equal(await review(l.id), "none");
+  await call(SANNE, "my_ask_check($1)", asked.id);
+  await follow(l.id, 10, 10);
+  const queue = (await call<{ lists: { id: string; followers: number }[] }>(ADMIN, "admin_queue()")).lists;
+  assert.deepEqual(queue.map((x) => [x.id, x.followers]), [[l.id, 10], [asked.id, 0]]);
+  await assert.rejects(call(SANNE, "my_ask_check($1)", later.id), /everyone can see/);
+  // A declined list stays declined until it changes; Pinpoint's own lists never come up.
+  await call(ADMIN, "admin_review_list($1, false)", l.id);
+  await assert.rejects(call(SANNE, "my_ask_check($1)", l.id), /Change the list first/);
+  await follow("1", 1, 11);
+  assert.deepEqual([await review(l.id), await review("1")], ["declined", "none"]);
+});
+
+test("a maker adds log details, the back-end sees it and can undo it", options, async () => {
+  const l = (await call<Made>(SANNE, "my_new_list('Films', 'film', '[{\"id\": \"5\"}]', true, '[\"note\", \"rating\", \"note\"]')"));
+  const fields = async () => (await as(null, "select field_key, placement from public.list_log_fields where list_id = $1 order by position", [l.id]));
+  assert.deepEqual(await fields(), [{ field_key: "rating", placement: "first" }, { field_key: "note", placement: "button" }]);
+  await assert.rejects(save(l.id, { details: ["mode"] }), /Unknown log detail/);
+  await call(SANNE, "my_ask_check($1)", l.id);
+  await call(ADMIN, "admin_review_list($1, true)", l.id);
+  await save(l.id, { details: ["companions"] });
+  const { fields: changed } = await call<{ fields: unknown[] }>(ADMIN, "admin_list_changes($1)", l.id);
+  assert.deepEqual(changed, [{ key: "details", was: ["note", "rating"], now: ["companions"] }]);
+  const { rows: [last] } = await db.query("select max(id) as id from public.catalogue_edits where action = 'edit_list'");
+  await call(ADMIN, "admin_undo($1)", last.id);
+  assert.deepEqual((await fields()).length, 2);
+  await save(l.id, { details: [] });
+  assert.deepEqual(await fields(), []);
 });
