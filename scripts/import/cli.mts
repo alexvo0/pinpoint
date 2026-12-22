@@ -24,16 +24,8 @@ const BUILDERS: Record<string, Builder> = {
 };
 /** Built files are committed, so a load puts in exactly what was reviewed. */
 const OUTPUT_DIR = path.join(import.meta.dirname, "built");
-/**
- * Built, but left out of `load all`, so that merging does not put them live. The list page still sends
- * a whole list to the browser, which is 13 MB for McDonald's.
- */
-const NOT_LIVE_YET = ["mcdonalds"];
 /** Race tracks come first: other lists put events on them. */
-const LOAD_ORDER = [
-  "race-tracks",
-  ...Object.keys(BUILDERS).filter((name) => name !== "race-tracks" && !NOT_LIVE_YET.includes(name)),
-];
+const LOAD_ORDER = ["race-tracks", ...Object.keys(BUILDERS).filter((name) => name !== "race-tracks")];
 const USAGE = `Usage:
   npm run import -- build <${Object.keys(BUILDERS).join("|")}>
   npm run import -- load <name|all> [--apply] [--remove-stale]`;

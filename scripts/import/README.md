@@ -12,7 +12,7 @@ Builds lists from open data and loads them into Supabase.
 | `climbs`, `festivals`, `wonders`, `restaurants`, `modern-season`, `endurance-races`, `michelin-three-star`, `rail-journeys`, `london-museums`, `musicals` | Hand-picked lists | [Review sheet](https://claude.ai/artifact/V6XfrfKAuDsjaushdCvCBG), copied into `curated/` |
 | `cars` | Well-known car models, some with their generations | Wikidata, CC0, chosen in the [big lists sheet](https://claude.ai/artifact/KR1jSbyNC4CMuZYAKf5nRp), copied into `curated/` |
 | `lego-sets` | Well-known LEGO sets | [Rebrickable](https://rebrickable.com/downloads/), free for any use, chosen in the same sheet |
-| `mcdonalds` | McDonald's restaurants worldwide. Not part of `load all` yet, see `cli.mts` | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
+| `mcdonalds` | McDonald's restaurants worldwide. | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
 
 To update a hand-picked list, edit the sheet, download that tab as CSV and replace the file in `curated/`. Only rows marked "Keep" are loaded.
 
