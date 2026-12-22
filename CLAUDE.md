@@ -41,7 +41,7 @@ Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` b
 
 ## Database changes
 
-New SQL goes in `supabase/migrations/<timestamp>_<name>.sql` and is applied by `.github/workflows/migrate.yml`: a pull request gets a dry run against the live database (rolled back), merging to main applies it, one transaction per file. A file counts as applied when its `<name>` is in `supabase_migrations.schema_migrations`, so every name must be new; the date only sets the order. Don't apply migrations by hand any more, so the merge stays the approval.
+New SQL goes in `supabase/migrations/<timestamp>_<name>.sql` and is applied by `.github/workflows/migrate.yml`: a pull request gets a dry run against the live database (rolled back), merging to main applies it, one transaction per file. A file counts as applied when its `<name>` is in `supabase_migrations.schema_migrations`, so every name must be new; the date only sets the order. A production build on Vercel first waits until the database has every migration of its commit (`scripts/db/wait-for-migrations.mjs`, through `pending_migrations()`, callable by anyone) and fails after 8 minutes, so the old app stays live when a migration fails. Don't apply migrations by hand any more, so the merge stays the approval.
 
 ## Checks before pushing
 
