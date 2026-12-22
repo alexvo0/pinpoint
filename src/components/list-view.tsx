@@ -53,7 +53,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       <div className="flex items-start gap-3">
         <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
-          <h1 className={`font-display font-semibold leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[32px]"}`}>{list.name}</h1>
+          <h1 className={`font-display font-semibold hyphens-auto [overflow-wrap:anywhere] leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[28px] desk:text-[32px]"}`}>{list.name}</h1>
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
