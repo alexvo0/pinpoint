@@ -234,6 +234,45 @@ test("several lists load in order, and one failure undoes them all", options, as
   assert.deepEqual(reports.map((r) => r.inserted), [1, 1]);
 });
 
+test("a log of a place in a city also counts for the city; wrong and stale links are not made", options, async () => {
+  await db.query(`
+    insert into public.entity_types (key, name, primitive) values ('city', 'City', 'place');
+    insert into public.catalogues (key, name, entity_type_id, size_class) values ('capitals', 'capitals', 1, 'finite');
+    insert into public.lists (catalogue_id, name, slug, kind, is_official)
+      select id, 'Capitals', 'capitals', 'manual', true from public.catalogues where key = 'capitals'`);
+  const capitals: Bundle = { ...bundleOf(park("Q727", "Amsterdam")), catalogueKey: "capitals", entityTypeKey: "city" };
+  const places = bundleOf(park("Q1", "Arena"), park("Q2", "Dunes"));
+  const link = (source: string, key: string, qid: string | null, city = "Q727") => ({ source, key, qid, name: key, cities: [city] });
+  const run = (...links: ReturnType<typeof link>[]) =>
+    loadBundles(db, [capitals, places], { apply: true, removeStale: false, cityLinks: { builtAt: "", links, review: [] } });
+  const inCity = async () =>
+    (await db.query<{ name: string }>(`
+      select e.canonical_name as name from public.containment_edges ce
+      join public.entities e on e.id = ce.child_id join public.entities p on p.id = ce.parent_id
+      where p.natural_key = 'Q727' order by 1`)).rows.map((row) => row.name);
+
+  // Heritage Park is Q100, so number 28 with another Wikidata id is a different place.
+  await run(link("wikidata", "Q1", "Q1"), link("unesco", "28", "Q999"), link("wikidata", "Q2", "Q2", "Q404"), link("wikidata", "Q3", "Q3"));
+  assert.deepEqual(await inCity(), ["Arena"]);
+  await db.query(
+    `insert into public.logs (user_id, entity_id, status) select $1, id, 'logged' from public.entities where natural_key = 'Q1'`,
+    [ALEX],
+  );
+  await run(link("wikidata", "Q1", "Q1"), link("unesco", "28", "Q100"));
+  assert.deepEqual(await inCity(), ["Arena", "Heritage Park"]);
+  const progress = await db.query("select p.logged_count::int as n from public.user_list_progress p join public.lists l on l.id = p.list_id where l.slug = 'capitals'");
+  assert.deepEqual(progress.rows, [{ n: 1 }]);
+
+  // A serial site gets no location, also when it is linked by its Wikidata id.
+  await db.query(`
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) values (2, 'Part', 'part', 'unesco', '28-001');
+    insert into public.containment_edges (child_id, parent_id, kind)
+      select part.id, site.id, 'component' from public.entities part, public.entities site
+      where part.natural_key = '28-001' and site.natural_key = '28'`);
+  await run(link("wikidata", "Q100", "Q100"));
+  assert.deepEqual(await inCity(), []);
+});
+
 test("a missing catalogue stops the load", options, async () => {
   await assert.rejects(load({ ...bundleOf(park("Q1", "Veluwe")), catalogueKey: "nope" }), /official list/);
 });
