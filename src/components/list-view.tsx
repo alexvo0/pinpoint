@@ -8,26 +8,26 @@ import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
 import { ListThroughLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
+import { Flag } from "@/components/flag";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 
-/** Emoji flag from an ISO alpha-2 code. */
-const flag = (cc: string | null) =>
-  cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : null;
-
 function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
   const byYear = list.sort === "newest" || list.sort === "oldest";
-  const sub = byYear && r.year ? String(r.year) : null;
-  const f = list.categoryKey === "country" ? flag(r.country) : null;
+  const isCountry = list.categoryKey === "country";
+  // Below the name: where it is (city, else country), plus the year you logged it; things without a place show their own year when sorted by it.
+  const where = isCountry ? null : r.place;
+  const sub = [where ?? (byYear && r.year ? String(r.year) : null), r.logged && r.loggedYear ? String(r.loggedYear) : null]
+    .filter(Boolean).join(", ") || null;
   // A cut list sends 16 names; the phone shows the first 8.
   const phoneHidden = list.cut && i >= FEW;
   return (
     <li className={`${phoneHidden ? "hidden desk:flex" : "flex"} min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0`}>
       {list.ranked && r.rank != null && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{r.rank}</span>}
-      {f && <span aria-hidden className="text-xl leading-none">{f}</span>}
+      {r.country && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
       <Link href={`/e/${r.entityId}/${r.slug}`} className="min-w-0 flex-1 py-3">
         <span className="line-clamp-2 text-base font-medium">{r.name}</span>
-        {sub && <span className="mt-0.5 block text-sm text-mut">{sub}</span>}
+        {sub && <span className="mt-0.5 block truncate text-sm text-mut">{sub}</span>}
       </Link>
       <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} />
     </li>

@@ -84,3 +84,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @media (min-width: 1000px) { .photo-top { height: 250px; } }
 .photo-head { margin-top: clamp(74px, 11.5vh, 108px); }
 @media (min-width: 1000px) { .photo-head { margin-top: 108px; } }
+
+/* List-row flags: small and faded (Alex, 22 Dec). A list of countries shows them at full strength. */
+.flag-soft { opacity: .55; filter: saturate(.7); }
+@media (prefers-color-scheme: dark) { .flag-soft { opacity: .6; } }
