@@ -123,7 +123,7 @@ export function ShareLine({ listId, name, slug, show }: { listId: string; name: 
   return (
     <div ref={ref} className={`mt-4 ${LINE}`}>
       <span className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick bg-card"><Export size={16} weight="bold" aria-hidden /></span>
-      <p className="min-w-0 flex-1"><b className="block font-semibold">Everyone can find it now</b><span className="text-sm">Send it to people who would like it</span></p>
+      <p className="min-w-0 flex-1"><b className="block font-semibold">Everyone can find it now</b><span className="text-sm">Send it to your friends</span></p>
       <button type="button" onClick={() => sharePath(`/l/${slug}`, name)} className="min-h-11 px-4 font-semibold">Share</button>
     </div>
   );

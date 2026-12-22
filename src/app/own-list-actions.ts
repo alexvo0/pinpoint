@@ -66,6 +66,8 @@ export async function noticesSeen(ids: string[]): Promise<void> {
   if (!Array.isArray(ids) || ids.length > 50 || !ids.every(idOk)) return;
   const supabase = await createClient();
   await supabase.from("notices").update({ seen_at: new Date().toISOString() }).in("id", ids.map(Number)).is("seen_at", null);
+  // The dot on Profile goes.
+  revalidatePath("/", "layout");
 }
 export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_delete_list", { p_id: Number(id) }) : { ok: false, error: ERR };
