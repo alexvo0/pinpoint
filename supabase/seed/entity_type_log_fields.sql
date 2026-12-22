@@ -1,10 +1,20 @@
 -- Switches per log type from the log fields register. Run after the data move creates
 -- entity_types (and again after adding a type). Rows for type keys that don't exist are skipped.
+-- Stars only on restaurants, towns (capital, city) and climbs. Date on every type (year is enough).
+-- Rows removed from here are not deleted by re-running: delete stale switches by hand.
 -- Repeat visits are always separate logs (entity_types.repeatable); the count is worked out from them.
 with s(type_key, field_key, placement, position, label_override, options_override) as (values
   ('country',    'status',     'first',  1, null, null::jsonb),
   ('country',    'date',       'first',  2, 'First time', null::jsonb),
   ('country',    'visibility', 'button', 3, null, null::jsonb),
+  ('capital',    'status',     'first',  1, null, null::jsonb),
+  ('capital',    'date',       'first',  2, 'First time', null::jsonb),
+  ('capital',    'rating',     'button', 3, null, null::jsonb),
+  ('capital',    'visibility', 'button', 4, null, null::jsonb),
+  ('city',       'status',     'first',  1, null, null::jsonb),
+  ('city',       'date',       'first',  2, 'First time', null::jsonb),
+  ('city',       'rating',     'button', 3, null, null::jsonb),
+  ('city',       'visibility', 'button', 4, null, null::jsonb),
   ('climb',      'rating',     'first',  1, null, null::jsonb),
   ('climb',      'date',       'first',  2, null, null::jsonb),
   ('climb',      'photos',     'button', 3, null, null::jsonb),
@@ -40,7 +50,7 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('mcdonalds',  'visibility', 'button', 3, null, null::jsonb),
   ('car',        'mode',       'first',  1, null, null::jsonb),
   ('car',        'date',       'first',  2, null, null::jsonb),
-  ('car',        'rating',     'button', 3, null, null::jsonb),
+  ('car',        'generation', 'button', 3, null, null::jsonb),
   ('car',        'photos',     'button', 4, null, null::jsonb),
   ('car',        'visibility', 'button', 5, null, null::jsonb),
   ('lego_set',   'status',     'first',  1, null, null::jsonb),
@@ -55,9 +65,8 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('musical',    'date',       'first',  3, null, null),
   ('musical',    'companions', 'button', 4, null, null),
   ('musical',    'photos',     'button', 5, null, null),
-  ('musical',    'rating',     'button', 6, null, null),
-  ('musical',    'note',       'button', 7, null, null),
-  ('musical',    'visibility', 'button', 8, null, null)
+  ('musical',    'note',       'button', 6, null, null),
+  ('musical',    'visibility', 'button', 7, null, null)
 )
 insert into public.entity_type_log_fields (entity_type_id, field_key, placement, position, label_override, options_override)
 select t.id, s.field_key, s.placement, s.position, s.label_override, s.options_override::jsonb
