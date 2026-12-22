@@ -4,6 +4,7 @@ import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, SortFilter } from "@/components/list-controls";
+import { SuggestEdit } from "@/components/suggest-edit";
 import { Tick } from "@/components/tick";
 import { ListMap } from "@/components/list-map";
 
@@ -46,6 +47,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[32px]"}`}>{list.name}</h1>
         </div>
+        {!compact && <span className="text-mut"><SuggestEdit listId={list.id} name={list.name} signedIn={list.signedIn} /></span>}
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
       </div>
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>

@@ -613,7 +613,7 @@ begin
             else r.n + case when r.n >= p_to then 0.5 else 0 end end as pos
         from public.list_members m2
         left join (
-          select m3.entity_id, row_number() over (order by m3.rank nulls last, m3.ordinal nulls last, e.canonical_name) as n
+          select m3.entity_id, row_number() over (order by m3.rank nulls last, m3.ordinal nulls first, e.canonical_name) as n
           from public.list_members m3 join public.entities e on e.id = m3.entity_id
           where m3.list_id = p_list and not m3.excluded and m3.entity_id <> p_entity
         ) r on r.entity_id = m2.entity_id
@@ -830,6 +830,7 @@ create trigger list_members_removed after delete on public.list_members referenc
   for each statement execute function public.list_members_changed();
 
 -- Reading -------------------------------------------------------------------------------
+-- The inbox: the 100 oldest of every type of suggestion, so a flood of one never hides another, and full counts.
 create or replace function public.admin_queue() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -841,12 +842,15 @@ begin
           'fields', public.entity_fields(e.id), 'logs', (select count(distinct user_id) from public.logs where entity_id = e.id),
           'lists', (select coalesce(jsonb_agg(ml.name order by ml.name), '[]') from public.list_members mm join public.lists ml on ml.id = mm.list_id where mm.entity_id = e.id and not mm.excluded)) end,
         'list', case when l.id is not null then jsonb_build_object('id', l.id::text, 'name', l.name, 'description', l.description, 'type', lt.key) end) as x
-      from public.suggestions s
+      from (select o.*, row_number() over (partition by o.entity_id is null, o.kind order by o.created_at, o.id) as n
+        from public.suggestions o where o.status = 'open') s
       left join public.profiles p on p.id = s.user_id
       left join public.entities e on e.id = s.entity_id left join public.entity_types et on et.id = e.entity_type_id
       left join public.lists l on l.id = s.list_id left join public.catalogues c on c.id = l.catalogue_id left join public.entity_types lt on lt.id = c.entity_type_id
-      where s.status = 'open' order by s.created_at limit 200) q),
-    'lists', (select coalesce(jsonb_agg(jsonb_build_object('id', l.id::text, 'name', l.name, 'description', l.description, 'type', t.key, 'who', p.username,
+      where s.n <= 100) q),
+    'counts', (select coalesce(jsonb_agg(jsonb_build_object('thing', c.thing, 'kind', c.kind, 'n', c.n)), '[]')
+      from (select entity_id is not null as thing, kind, count(*) as n from public.suggestions where status = 'open' group by 1, 2) c),
+    'lists', (select coalesce(jsonb_agg(jsonb_build_object('id', l.id::text, 'name', l.name, 'description', l.description, 'type', t.key, 'who', p.username, 'again', l.reviewed_at is not null,
         'things', (select count(*) from public.list_members m where m.list_id = l.id and not m.excluded)) order by l.id), '[]')
       from public.lists l left join public.profiles p on p.id = l.owner_id
       left join public.catalogues c on c.id = l.catalogue_id left join public.entity_types t on t.id = c.entity_type_id
@@ -893,7 +897,7 @@ begin
       select * from m where (p_q is null or public.f_unaccent(canonical_name) like '%' || replace(replace(public.f_unaccent(trim(p_q)), '%', ''), '_', '') || '%')
         and case p_filter when 'off' then excluded when 'no_place' then not excluded and lat is null when 'new' then not excluded and status = 'draft' else not excluded end
     ), page as (
-      select *, row_number() over (order by rank nulls last, ordinal nulls last, canonical_name, id) as o from hit
+      select *, row_number() over (order by rank nulls last, ordinal nulls first, canonical_name, id) as o from hit
       order by o limit least(p_limit, 500) offset p_offset
     )
     select jsonb_build_object('id', l.id::text, 'name', l.name, 'slug', l.slug, 'description', l.description, 'default_order', l.default_order,

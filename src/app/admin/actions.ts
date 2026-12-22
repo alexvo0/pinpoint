@@ -1,0 +1,83 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import type { Fields, Item, Match, Op, Ref, Result } from "@/lib/admin-types";
+
+// Each database function checks that the caller is an admin, so these actions only pass things on.
+const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
+const ERR = "That did not work.";
+const BAD: Result = { ok: false, error: ERR };
+
+async function edit(fn: string, args: Record<string, unknown>): Promise<Result> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc(fn, args);
+  // P0001 is a message written for people; anything else is not.
+  if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : error.code === "42501" ? "Sign in again." : ERR };
+  revalidatePath("/", "layout");
+  return { ok: true, edit: data == null ? null : String(data) };
+}
+
+export async function saveEntity(id: string, fields: Fields) {
+  return idOk(id) ? edit("admin_save_entity", { p_id: Number(id), p_fields: fields }) : BAD;
+}
+export async function applySourceValue(id: string, field: string) {
+  return idOk(id) ? edit("admin_use_source", { p_id: Number(id), p_field: field }) : BAD;
+}
+export async function mergeThings(from: string, into: string) {
+  return idOk(from) && idOk(into) ? edit("admin_merge", { p_from: Number(from), p_into: Number(into) }) : BAD;
+}
+export async function newList(name: string, type: string, items: Item[]) {
+  return edit("admin_new_list", { p_name: name, p_type: type, p_items: items });
+}
+export async function saveList(id: string, fields: Fields) {
+  return idOk(id) ? edit("admin_save_list", { p_id: Number(id), p_fields: fields }) : BAD;
+}
+export async function setLive(id: string, live: boolean) {
+  return idOk(id) ? edit("admin_set_live", { p_id: Number(id), p_live: live }) : BAD;
+}
+export async function reviewList(id: string, approve: boolean) {
+  return idOk(id) ? edit("admin_review_list", { p_id: Number(id), p_approve: approve }) : BAD;
+}
+export async function setOrgApproval(id: string, approved: boolean, note: string) {
+  return idOk(id) ? edit("admin_org_approval", { p_id: Number(id), p_approved: approved, p_note: note }) : BAD;
+}
+export async function saveOrganisation(name: string, website: string) {
+  return edit("admin_save_organisation", { p_name: name, p_website: website });
+}
+export async function deleteDraft(id: string) {
+  return idOk(id) ? edit("admin_delete_draft", { p_id: Number(id) }) : BAD;
+}
+export async function addToList(id: string, items: Item[]) {
+  return idOk(id) ? edit("admin_list_add", { p_list: Number(id), p_items: items }) : BAD;
+}
+export async function removeFromList(id: string, entity: string) {
+  return idOk(id) && idOk(entity) ? edit("admin_list_remove", { p_list: Number(id), p_entity: Number(entity) }) : BAD;
+}
+/** Moves a thing to a place in the order; null takes the order off the list. */
+export async function moveOnList(id: string, entity: string, to: number | null) {
+  if (!idOk(id) || !idOk(entity) || (to !== null && (!Number.isInteger(to) || to < 1))) return BAD;
+  return edit("admin_list_move", { p_list: Number(id), p_entity: Number(entity), p_to: to });
+}
+export async function decide(id: string, accept: boolean, op: Op | null, reply: string) {
+  return idOk(id) ? edit("admin_decide", { p_id: Number(id), p_accept: accept, p_op: op, p_reply: reply }) : BAD;
+}
+export async function undoEdit(editId: string | null, suggestionId?: string): Promise<Result> {
+  if (editId !== null) {
+    if (!idOk(editId)) return BAD;
+    const r = await edit("admin_undo", { p_edit: Number(editId) });
+    if (!r.ok) return r;
+  }
+  return suggestionId && idOk(suggestionId) ? edit("admin_reopen", { p_id: Number(suggestionId) }) : { ok: true, edit: null };
+}
+
+export async function matchNames(names: string[], type: string | null): Promise<Match[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("admin_match", { p_names: names.slice(0, 2000), p_type: type });
+  return (data ?? []) as Match[];
+}
+export async function find(q: string, type: string | null): Promise<Ref[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("admin_find", { p_q: q, p_type: type });
+  return (data ?? []) as Ref[];
+}
