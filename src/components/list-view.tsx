@@ -4,8 +4,8 @@ import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
-import { Tick } from "@/components/tick";
 import { ListMenu } from "@/components/list-menu";
+import { Tick } from "@/components/tick";
 import { ListMap } from "@/components/list-map";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
@@ -49,7 +49,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}</p>}
         </div>
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
-        <ListMenu mark={list.mark} about={list.about} />
+        <ListMenu listId={list.id} mark={list.mark} about={list.about} mine={list.mine} signedIn={list.signedIn} />
       </div>
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>

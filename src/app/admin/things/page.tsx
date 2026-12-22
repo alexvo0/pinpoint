@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { findThings } from "@/lib/admin";
+import { category } from "@/lib/categories";
+import { AdminPage } from "@/components/admin/wait";
+import { QuerySearch } from "@/components/admin/query-search";
+import { Card, Pill } from "@/components/admin/ui";
+import { CategoryTile } from "@/components/icon";
+
+export const metadata: Metadata = { title: "Things" };
+
+export default function ThingsPage({ searchParams }: PageProps<"/admin/things">) {
+  return <AdminPage load={async () => {
+    const sp = await searchParams;
+    const q = typeof sp.q === "string" ? sp.q.trim() : "";
+    const hits = q.length >= 2 ? await findThings(q) : [];
+    return (
+      <>
+        <h1 className="mb-5 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">Things</h1>
+        <QuerySearch label="Find a place, a race track, a film" />
+        <Card className="mt-4 overflow-hidden">
+          <ul>
+            {hits.map((h) => (
+              <li key={h.id} className="border-b border-line last:border-b-0">
+                <Link href={`/admin/things/${h.id}`} className="flex min-h-16 items-center gap-3 px-4 hover:bg-bg">
+                  <CategoryTile categoryKey={h.type} />
+                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{h.name}</span><span className="text-sm text-mut">{category(h.type).label}{h.country ? `, ${h.country}` : ""}</span></span>
+                  {h.draft && <Pill tone="amber">Draft</Pill>}
+                </Link>
+              </li>
+            ))}
+            {!hits.length && <li className="px-4 py-10 text-center text-mut">{q.length >= 2 ? "Nothing found with that name." : "Type a name to edit it."}</li>}
+          </ul>
+        </Card>
+      </>
+    );
+  }} />;
+}

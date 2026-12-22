@@ -7,7 +7,12 @@ create schema storage;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (bucket_id text, name text);
 create function storage.foldername(name text) returns text[] language sql immutable as 'select string_to_array(name, ''/'')';
-do $$ begin
-  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon; end if;
-  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated; end if;
+-- Roles belong to the whole server and test files run side by side, so another file may make them at the same moment.
+do $$ declare r text; begin
+  foreach r in array array['anon', 'authenticated'] loop
+    begin
+      execute format('create role %I', r);
+    exception when duplicate_object or unique_violation then null;
+    end;
+  end loop;
 end $$;

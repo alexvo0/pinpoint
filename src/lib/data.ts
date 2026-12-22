@@ -187,13 +187,13 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, ranked: sort === "rank",
+    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank",
     rows: list, done, total, matched, cut, long, map, more,
     sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null,
     mark: markOf(l),
     about: {
       by: l.owner_id
-        ? { kind: "person" as const, name: owner?.display_name || owner?.username || "Someone on Pinpoint", url: owner?.username ? `/u/${owner.username}` : null }
+        ? { kind: "person" as const, name: owner?.display_name || owner?.username || `Someone on ${APP_NAME}`, url: owner?.username ? `/u/${owner.username}` : null }
         : l.maker ? { kind: "organisation" as const, name: l.maker.name, url: webUrl(l.maker.website) }
         : { kind: "pinpoint" as const, name: APP_NAME, url: null },
       source: l.based_on || l.based_on_note

@@ -272,6 +272,17 @@ test("nobody can flood the inbox or point at something hidden", options, async (
   await assert.rejects(as(SANNE, "select public.suggest('text', null, 1, 'x', null)"), /Try again tomorrow/);
 });
 
+test("the inbox counts everything, and many of one type do not hide the others", options, async () => {
+  await db.query("insert into public.suggestions (user_id, list_id, kind, value) select $1, 1, 'text', 'x' from generate_series(1, 120)", [SANNE]);
+  await db.query("insert into public.suggestions (user_id, entity_id, kind, value) values ($1, $2, 'fact', '1850')", [SANNE, await id("Alpe d'Huez")]);
+  await db.query("update public.lists set owner_id = $1, review_state = 'waiting', reviewed_at = case when id = 1 then now() end where id in (1, 2)", [SANNE]);
+  const q = await admin("admin_queue()") as { suggestions: { kind: string }[]; counts: { kind: string; n: number; thing: boolean }[]; lists: { id: string; again: boolean }[] };
+  assert.equal(q.suggestions.filter((x) => x.kind === "text").length, 100);
+  assert.equal(q.suggestions.filter((x) => x.kind === "fact").length, 1);
+  assert.deepEqual(q.counts.sort((a, b) => a.n - b.n), [{ thing: true, kind: "fact", n: 1 }, { thing: false, kind: "text", n: 120 }]);
+  assert.deepEqual(q.lists.map((l) => [l.id, l.again]), [["1", true], ["2", false]]);
+});
+
 test("pasted names find what is there, and point at what looks like it", options, async () => {
   const got = await admin("admin_match($1, 'climb')", ["mont ventoux", "Huez", "Keutenberg", " "]) as { name: string; exact: { name: string }[] | null; like: { name: string }[] | null }[];
   assert.deepEqual(got.map((g) => [g.name, g.exact?.[0].name ?? null, g.like?.[0].name ?? null]),
