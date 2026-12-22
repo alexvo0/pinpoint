@@ -48,6 +48,11 @@ export type Bundle = {
   keepWithoutCountry?: boolean;
   /** Everything on the list has nearly the same name, so similar names nearby are not reported as doubles. */
   similarNames?: boolean;
+  /**
+   * Keys of entities that an earlier load put on the list by mistake. They are excluded from it, and
+   * stay as entities so that no log is lost.
+   */
+  takenOff?: string[];
   /** A count outside this range means a broken download, not new data. */
   expected: { min: number; max: number };
 };

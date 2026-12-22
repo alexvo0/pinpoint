@@ -7,7 +7,7 @@ on:
     paths: ["scripts/import/**", ".github/workflows/load-catalogues.yml"]
   push:
     branches: [main]
-    paths: ["scripts/import/built/**"]
+    paths: ["scripts/import/built/**", "scripts/import/*.mts"]
   workflow_dispatch:
     inputs:
       apply:
