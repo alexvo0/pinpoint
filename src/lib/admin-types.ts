@@ -1,16 +1,19 @@
+import type { Fields } from "@/lib/facts";
+
 /** What the admin_* database functions return. Ids are strings. */
 export type Ref = { id: string; name: string; type: string; country?: string | null; draft?: boolean };
-export type FieldValue = string | number | null | (string | number | null)[] | Record<string, unknown>;
-export type Fields = Record<string, FieldValue>;
 export type Suggestion = {
   id: string; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "category" | "other";
+  /** The detail a fact is about, as in Fields, or "photo". Older ones have none. */
+  field: string | null;
   value: string; note: string | null; at: string; who: string | null;
-  entity: { id: string; name: string; type: string; fields: Fields; logs: number; lists: string[] } | null;
+  entity: { id: string; name: string; type: string; fields: Fields; logs: number; lists: string[];
+    countries: { code: string; name: string }[]; /** Its countries follow from its parts. */ parts: boolean } | null;
   list: { id: string; name: string; description: string | null; type: string | null } | null;
 };
 export type WaitingList = { id: string; name: string; description: string | null; type: string | null; who: string | null; things: number; /** Checked before, and changed since. */ again: boolean };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
-export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; n: number }[]; lists: WaitingList[] };
+export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
   imported: boolean; things: number; no_place: number; followers: number;
@@ -53,37 +56,3 @@ export type Op =
   | { op: "list"; id: string; fields: Fields };
 
 export type Result = { ok: true; edit: string | null } | { ok: false; error: string };
-
-/** Facts a category usually has, so an empty one can be filled in. Others show once a thing carries them. */
-const FACTS: Record<string, [key: string, label: string, kind: "text" | "number"][]> = {
-  climb: [["height_m", "Height in metres", "number"], ["area", "Area", "text"], ["known_for", "Known for", "text"]],
-  stadium: [["capacity", "Seats", "number"]],
-  race_track: [["town", "Town", "text"], ["length_km", "Length in km", "number"]],
-  restaurant: [["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
-  festival: [["town", "Town", "text"], ["usual_month", "Usual month", "text"], ["first_year", "First year", "number"]],
-  musical: [["first_year", "First year", "number"]],
-  museum: [["area", "Area", "text"]],
-  film: [["released", "Released", "text"]],
-  book: [["author", "Author", "text"], ["year", "Year of the prize", "number"]],
-};
-const HIDDEN = new Set(["a.wikidata", "a.nearby_wikidata", "a.whs_refs", "a.approximate_position", "a.componentOf", "a.componentIdSource", "a.cca2", "a.cca3"]);
-
-/** The facts to show for a thing: the usual ones of its category, then what else it carries as text or a number. */
-export function factFields(type: string, fields: Fields): { key: string; label: string; number: boolean }[] {
-  const usual = (FACTS[type] ?? []).map(([k, label, kind]) => ({ key: `a.${k}`, label, number: kind === "number" || typeof fields[`a.${k}`] === "number" }));
-  const more = Object.keys(fields)
-    .filter((k) => k.startsWith("a.") && !HIDDEN.has(k) && !usual.some((u) => u.key === k) && ["string", "number"].includes(typeof fields[k]))
-    .sort()
-    .map((k) => ({ key: k, label: k.slice(2).replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), number: typeof fields[k] === "number" }));
-  return [...usual, ...more];
-}
-
-/** "45.055, 6.03" to numbers; null when it is empty, undefined when it is not a place. */
-export function parsePlace(text: string): [number, number] | null | undefined {
-  if (!text.trim()) return null;
-  const m = text.match(/(-?\d{1,3}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)/);
-  if (!m) return undefined;
-  const lat = Number(m[1]), lng = Number(m[2]);
-  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : undefined;
-}
-export const placeText = (v: FieldValue | undefined) => (Array.isArray(v) && v[0] != null ? `${v[0]}, ${v[1]}` : "");

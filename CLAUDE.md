@@ -31,13 +31,18 @@ Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` b
 - What others see of a person goes through `profile_page()` (definer) only: counts and pinned lists, plus all followed lists when `profiles.show_lists` is on (off by default). It counts without private logs and logs on `draft` things, applies `list_tick_exceptions` and never shows a list with `progress_hidden` or one that isn't public. The policies on follows, progress and public logs ask for `show_lists` too. The diary and For later read `my_logs_page()`; pins are written by `set_my_pins()`.
 - `user_list_settings` holds per-person list choices: `part_id` (the continent or country of a list that counts for them, on the list, Home and profile), `progress_hidden` (progress on that list is visible to its owner only) and `pin_position` 1-8 (lists pinned to the profile; finished ones show as badges, the rest as rings). Policies check hidden lists through `list_progress_hidden()`, because RLS hides other people's hidden rows.
 - The back-end is `/admin`, for profiles with `role = 'admin'` (set by hand in the database, never from the app). Catalogue tables have no write policies and no write grants. Every edit goes through an `admin_*` function (definer) that starts with `require_admin()`, writes `catalogue_edits` (history and undo) and calls `refresh_entities()` and `recompute_touched()`. New functions get execute for everyone by default on Supabase: revoke it, then grant.
-- Suggested edits go in through `suggest()` only; people read their own rows in `suggestions`.
+- Suggested edits go in through `suggest()` only; people read their own rows in `suggestions`. A suggestion about one detail of a thing is kind `fact` with that detail in `field` (a key of `entity_fields()`, or `photo`). The details and their labels per category live in `src/lib/facts.ts`, for the app and the back-end alike: add a new attribute there.
+- Read the countries of a thing with `thing_countries()`: a World Heritage Site with parts has none of its own, they follow from its parts.
 - People may update only these profile columns: username, display_name, avatar_url, bio, profile_public, show_lists, updated_at.
 - The Supabase secret key is server-only. Never import it in client components and never commit it.
 
 ## Naming
 
 "Pinpoint" is a working name. Use `APP_NAME` and `SITE_URL` from `src/lib/site.ts`; never hard-code the name or domain.
+
+## Database changes
+
+New SQL goes in `supabase/migrations/<timestamp>_<name>.sql` and is applied by `.github/workflows/migrate.yml`: a pull request gets a dry run against the live database (rolled back), merging to main applies it, one transaction per file. A file counts as applied when its `<name>` is in `supabase_migrations.schema_migrations`, so every name must be new; the date only sets the order. A production build on Vercel first waits until the database has every migration of its commit (`scripts/db/wait-for-migrations.mjs`, through `pending_migrations()`, callable by anyone) and fails after 8 minutes, so the old app stays live when a migration fails. Don't apply migrations by hand any more, so the merge stays the approval.
 
 ## Checks before pushing
 

@@ -266,6 +266,41 @@ test("a suggestion is private to its writer, and accepting it makes the edit", o
   await assert.rejects(admin("admin_decide($1, false, null, null)", s), /already/);
 });
 
+test("a suggestion can be about one detail, also an empty one", options, async () => {
+  const huez = await id("Alpe d'Huez");
+  const suggest = (kind: string, field: string | null) => as(SANNE, "select public.suggest($1, $2, null, 'Italy', null, $3)", [kind, huez, field]);
+  await suggest("fact", "countries");
+  await suggest("fact", "a.height_m");
+  await suggest("fact", "a.area");
+  await assert.rejects(suggest("fact", "source"), /suggestions_field_check/);
+  await assert.rejects(suggest("name", "countries"), /suggestions_field_check/);
+  await assert.rejects(as(null, "select public.suggest('fact', 3, null, 'x', null, 'photo')"), /permission denied/);
+  const q = await admin("admin_queue()") as { suggestions: { field: string; entity: { parts: boolean; countries: object[] } }[]; counts: { field: string | null; n: number }[] };
+  assert.deepEqual(q.suggestions.map((x) => x.field).sort(), ["a.area", "a.height_m", "countries"]);
+  assert.deepEqual(q.suggestions[0].entity.countries, [{ code: "FR", name: "France" }]);
+  assert.equal(q.suggestions[0].entity.parts, false);
+  assert.deepEqual(q.counts.map((c) => [c.field, c.n]).sort(), [["countries", 1], [null, 2]].sort());
+});
+
+test("a thing with parts shows the country of its parts", options, async () => {
+  const [parent, a, b] = [await id("Alpe d'Huez"), await id("Mont Ventoux"), await id("Italy")];
+  const row = async () => {
+    const r = (await as<{ r: { rows: { id: string; place: string | null; country: string | null }[] } }>(SANNE, "select public.my_list_page(1) as r"))[0].r.rows.find((x) => x.id === String(parent))!;
+    const [{ t }] = await as<{ t: { place: string | null }[] }>(SANNE, "select public.my_list_things(1, array[$1::bigint]) as t", [parent]);
+    const [{ f }] = await as<{ f: { id: string; country: string | null }[] }>(null, "select public.search_things('huez') as f");
+    return [r.place, r.country, t[0].place, f.find((x) => x.id === String(parent))!.country];
+  };
+  await save("Alpe d'Huez", { countries: [] });
+  assert.deepEqual(await row(), [null, null, null, null]);
+  await db.query("insert into public.containment_edges (parent_id, child_id, kind) values ($1, $2, 'component')", [parent, a]);
+  await db.query("select public.rebuild_containment_closure()");
+  assert.deepEqual(await row(), ["France", "FR", "France", "FR"]);
+  await db.query("insert into public.containment_edges (parent_id, child_id, kind) values ($1, $2, 'geographic')", [b, a]);
+  await db.query("select public.rebuild_containment_closure()");
+  assert.deepEqual(await row(), ["2 countries", null, "2 countries", null]);
+  assert.deepEqual((await as<{ c: object }>(null, "select public.thing_countries($1) as c", [parent]))[0].c, [{ code: "FR", name: "France" }, { code: "IT", name: "Italy" }]);
+});
+
 test("nobody can flood the inbox or point at something hidden", options, async () => {
   const draft = await admin("admin_new_list('Steep', 'climb', '[]')");
   await assert.rejects(as(SANNE, "select public.suggest('text', null, $1, 'x', null)", [draft]), /does not exist/);
@@ -280,7 +315,7 @@ test("the inbox counts everything, and many of one type do not hide the others",
   const q = await admin("admin_queue()") as { suggestions: { kind: string }[]; counts: { kind: string; n: number; thing: boolean }[]; lists: { id: string; again: boolean }[] };
   assert.equal(q.suggestions.filter((x) => x.kind === "text").length, 100);
   assert.equal(q.suggestions.filter((x) => x.kind === "fact").length, 1);
-  assert.deepEqual(q.counts.sort((a, b) => a.n - b.n), [{ thing: true, kind: "fact", n: 1 }, { thing: false, kind: "text", n: 120 }]);
+  assert.deepEqual(q.counts.sort((a, b) => a.n - b.n), [{ thing: true, kind: "fact", field: null, n: 1 }, { thing: false, kind: "text", field: null, n: 120 }]);
   assert.deepEqual(q.lists.map((l) => [l.id, l.again]), [["1", true], ["2", false]]);
 });
 
