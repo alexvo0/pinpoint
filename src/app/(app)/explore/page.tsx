@@ -1,37 +1,92 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getExploreLists } from "@/lib/data";
+import { getExplore, getList, type ExploreTab } from "@/lib/data";
+import { plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
-import { FollowButton } from "@/components/follow-button";
+import { FollowRow } from "@/components/follow-plus";
+import { ListView } from "@/components/list-view";
 
 export const metadata = { title: "Explore" };
 
-export default function Explore() {
+const TABS: { key: ExploreTab; label: string }[] = [
+  { key: "popular", label: "Popular" }, { key: "friends", label: "Friends" }, { key: "new", label: "New" },
+];
+
+export default function Explore({ searchParams }: PageProps<"/explore">) {
   return (
-    <main className="mx-auto max-w-3xl px-4 pt-6 desk:px-6">
+    <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
       <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Explore</h1>
       <Suspense fallback={<div className="mt-5 h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
-        <ExploreLists />
+        <ExploreContent searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function ExploreLists() {
-  const lists = await getExploreLists();
-  if (!lists.length) return <p className="mt-5 text-sm text-mut">The lists arrive soon.</p>;
+function href(theme: string | null, tab: ExploreTab, l?: string) {
+  const p = new URLSearchParams();
+  if (theme) p.set("theme", theme);
+  if (tab !== "popular") p.set("tab", tab);
+  if (l) p.set("l", l);
+  const q = p.toString();
+  return q ? `/explore?${q}` : "/explore";
+}
+
+async function ExploreContent({ searchParams }: { searchParams: PageProps<"/explore">["searchParams"] }) {
+  const sp = await searchParams;
+  const themeKey = typeof sp.theme === "string" ? sp.theme : null;
+  const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "popular") as ExploreTab;
+  const { themes, theme, lists } = await getExplore(themeKey, tab);
+  const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
+  const open = pick ? await getList(pick) : null;
+  const tk = theme?.key ?? null;
+
+  const chip = (on: boolean) => `inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
+
   return (
-    <ul className="mt-5 overflow-hidden rounded-card border border-cl bg-card">
-      {lists.map((l) => (
-        <li key={l.id} className="flex min-h-[62px] items-center gap-3.5 border-b border-line px-4 last:border-b-0">
-          <CategoryTile categoryKey={l.categoryKey} />
-          <Link href={`/l/${l.slug}`} className="min-w-0 flex-1 py-3">
-            <span className="block truncate text-base font-medium">{l.name}</span>
-            <span className="text-sm text-mut">{l.done > 0 ? `${l.done} of ${l.total}` : l.total}</span>
-          </Link>
-          <FollowButton listId={l.id} followed={l.followed} />
-        </li>
-      ))}
-    </ul>
+    <div className="mt-4 desk:grid desk:grid-cols-[180px_minmax(320px,440px)_1fr] desk:gap-6">
+      {themes.length > 0 && (
+        <nav aria-label="Themes" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 desk:mx-0 desk:flex-col desk:px-0">
+          <Link href={href(null, tab)} className={chip(!tk)} aria-current={!tk ? "page" : undefined}>All</Link>
+          {themes.map((t) => (
+            <Link key={t.key} href={href(t.key, tab)} className={chip(tk === t.key)} aria-current={tk === t.key ? "page" : undefined}>{t.name}</Link>
+          ))}
+        </nav>
+      )}
+      <section className="mt-4 desk:mt-0">
+        <div className="flex rounded-tabs bg-segb p-1" role="tablist" aria-label="Order">
+          {TABS.map((t) => (
+            <Link key={t.key} href={href(tk, t.key)} role="tab" aria-selected={tab === t.key}
+              className={`flex min-h-10 flex-1 items-center justify-center rounded-[11px] text-[15px] font-medium ${tab === t.key ? "bg-sel shadow-sm" : "text-mut"}`}>
+              {t.label}
+            </Link>
+          ))}
+        </div>
+        {lists.length === 0 ? (
+          <p className="mt-4 rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
+            {tab === "friends" ? "Lists your friends follow show here once you add friends." : "Nothing new to follow here."}
+          </p>
+        ) : (
+          <ul className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
+            {lists.map((l) => (
+              <FollowRow key={l.id} listId={l.id} name={l.name}>
+                <CategoryTile categoryKey={l.categoryKey} />
+                <Link href={`/l/${l.slug}`} className="min-w-0 flex-1 py-3 desk:hidden">
+                  <span className="block truncate text-base font-medium">{l.name}</span>
+                  <span className="text-sm text-mut">{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
+                </Link>
+                <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 desk:block ${open?.slug === l.slug ? "text-acc" : ""}`}>
+                  <span className="block truncate text-base font-medium">{l.name}</span>
+                  <span className="text-sm text-mut">{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
+                </Link>
+              </FollowRow>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="hidden desk:block" aria-label="Chosen list">
+        {open && <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={open} compact /></div>}
+      </section>
+    </div>
   );
 }

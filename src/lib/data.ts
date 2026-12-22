@@ -53,20 +53,6 @@ export async function getFollowedLists(): Promise<ListSummary[]> {
   return summarise(recs, prog, new Set(recs.map((r) => s(r.id))));
 }
 
-export async function getExploreLists(): Promise<ListSummary[]> {
-  const supabase = await createClient();
-  const user = await getUser();
-  const { data } = await supabase.from("lists").select(LIST_COLS).eq("is_official", true).order("name").limit(400);
-  const recs = (data ?? []) as unknown as ListRec[];
-  let followed = new Set<string>();
-  if (user) {
-    const { data: f } = await supabase.from("list_follows").select("list_id").eq("user_id", user.id);
-    followed = new Set((f ?? []).map((r) => s(r.list_id)));
-  }
-  const prog = await progressFor(recs.map((r) => r.id));
-  return summarise(recs, prog, followed);
-}
-
 export async function getList(slug: string) {
   const supabase = await createClient();
   const { data: rec } = await supabase.from("lists").select(`${LIST_COLS},description`).eq("slug", slug).maybeSingle();
@@ -166,4 +152,45 @@ export async function getEntity(id: string) {
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
     lists, logs, signedIn: !!user,
   };
+}
+
+export type ExploreTab = "popular" | "friends" | "new";
+export type ExploreList = ListSummary & { followers: number };
+
+/** Explore: lists you don't follow yet, optionally inside one theme, ordered by tab. */
+export async function getExplore(themeKey: string | null, tab: ExploreTab) {
+  const supabase = await createClient();
+  const user = await getUser();
+
+  const { data: themeRows, error: themeErr } = await supabase.from("themes").select("id,key,name,position").order("position");
+  const themes = themeErr ? [] : ((themeRows ?? []) as { id: number; key: string; name: string }[]);
+  const theme = themes.find((t) => t.key === themeKey) ?? null;
+
+  if (tab === "friends") return { themes, theme, lists: [] as ExploreList[] }; // friendships come later
+
+  let q = supabase.from("lists").select(`${LIST_COLS},created_at`).eq("is_official", true);
+  if (theme) {
+    const { data: ids } = await supabase.from("list_browse_themes").select("list_id").eq("theme_id", theme.id);
+    q = q.in("id", (ids ?? []).map((r) => r.list_id as number));
+  }
+  const { data } = await q.limit(500);
+  let recs = (data ?? []) as unknown as (ListRec & { created_at: string })[];
+  if (user) {
+    const { data: f } = await supabase.from("list_follows").select("list_id").eq("user_id", user.id);
+    const followed = new Set((f ?? []).map((r) => s(r.list_id)));
+    recs = recs.filter((r) => !followed.has(s(r.id)));
+  }
+  const ids = recs.map((r) => r.id);
+  const [prog, { data: fc }] = await Promise.all([
+    progressFor(ids),
+    ids.length ? supabase.rpc("list_follower_counts", { p_list_ids: ids }) : Promise.resolve({ data: [] }),
+  ]);
+  const followers = new Map(((fc ?? []) as { list_id: number; followers: number }[]).map((r) => [s(r.list_id), Number(r.followers)]));
+  const created = new Map(recs.map((r) => [s(r.id), r.created_at]));
+  const lists: ExploreList[] = summarise(recs, prog, new Set()).map((l) => ({ ...l, followers: followers.get(l.id) ?? 0 }));
+  lists.sort((a, b) =>
+    tab === "new"
+      ? (created.get(b.id) ?? "").localeCompare(created.get(a.id) ?? "")
+      : b.followers - a.followers || b.total - a.total || a.name.localeCompare(b.name));
+  return { themes, theme, lists: lists.slice(0, 200) };
 }
