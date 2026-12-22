@@ -57,10 +57,11 @@ export function listMap(
   else { const nh = w / opts.aspect; y0 -= (nh - h) / 2; h = nh; }
   if (w > 1000) { x0 = 0; w = 1000; }
 
-  const view: Box = [x0, y0, x0 + w, y0 + h];
+  // Draw land a little beyond the view: the box may show more than the view on a wider or taller screen.
+  const view: Box = [x0 - w * 0.6, y0 - h * 0.6, x0 + w * 1.6, y0 + h * 1.6];
   const countries = Object.entries(world)
     .filter(([, c]) => c[3] >= view[0] && c[1] <= view[2] && c[4] >= view[1] && c[2] <= view[3])
     .map(([iso, c]) => ({ iso, d: c[0], on: on.has(iso) }));
   const f = (n: number) => Math.round(n * 10) / 10;
-  return { viewBox: `${f(x0)} ${f(y0)} ${f(w)} ${f(h)}`, r: Math.max(w / 220, 0.25), countries, dots };
+  return { viewBox: `${f(x0)} ${f(y0)} ${f(w)} ${f(h)}`, r: w / (dots.length < 40 ? 75 : dots.length < 300 ? 130 : 210), countries, dots };
 }

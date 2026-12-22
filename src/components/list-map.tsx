@@ -5,7 +5,7 @@ export function ListMap({ map, label, className = "" }: { map: MapData; label: s
   const done = map.dots.filter((d) => d[2]).length;
   return (
     <figure className={`overflow-hidden rounded-map border border-cl bg-[var(--sea)] ${className}`}>
-      <svg viewBox={map.viewBox} preserveAspectRatio="xMidYMid slice" role="img" className="block h-full w-full"
+      <svg viewBox={map.viewBox} preserveAspectRatio="xMidYMid meet" role="img" className="block h-full w-full"
         aria-label={map.dots.length ? `Map of ${label}: ${done} of ${map.dots.length} places done` : `Map of ${label}`}>
         <g strokeWidth={map.r / 5} strokeLinejoin="round">
           {map.countries.map((c) => (
