@@ -31,7 +31,7 @@ export function LoginForm() {
       options: { redirectTo: callbackUrl() },
     });
     if (error) {
-      setStatus({ kind: "error", message: "Google sign-in isn't available yet. Use your email for now." });
+      setStatus({ kind: "error", message: "Google sign-in didn't start. Try again, or use your email." });
     }
   }
 
@@ -59,19 +59,19 @@ export function LoginForm() {
         type="button"
         onClick={signInWithGoogle}
         disabled={busy}
-        className="min-h-12 rounded-xl bg-zinc-900 px-4 text-base font-semibold text-white disabled:opacity-60 dark:bg-white dark:text-zinc-900"
+        className="btn min-h-12 rounded-button px-4 text-base font-semibold disabled:opacity-60"
       >
         Continue with Google
       </button>
 
-      <div className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400" aria-hidden="true">
-        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+      <div className="flex items-center gap-3 text-sm text-mut" aria-hidden="true">
+        <span className="h-px flex-1 bg-line" />
         or
-        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+        <span className="h-px flex-1 bg-line" />
       </div>
 
       <form onSubmit={sendEmailLink} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1.5 text-sm text-zinc-700 dark:text-zinc-300">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-mut">
           Email
           <input
             type="email"
@@ -79,13 +79,13 @@ export function LoginForm() {
             required
             autoComplete="email"
             placeholder="you@example.com"
-            className="min-h-12 rounded-xl border border-zinc-300 bg-transparent px-3 text-base text-zinc-900 dark:border-zinc-600 dark:text-zinc-100"
+            className="min-h-12 rounded-tabs border border-cl bg-card px-3.5 text-base font-normal text-ink placeholder:text-mut"
           />
         </label>
         <button
           type="submit"
           disabled={busy}
-          className="min-h-12 rounded-xl border border-zinc-300 px-4 text-base font-semibold disabled:opacity-60 dark:border-zinc-600"
+          className="min-h-12 rounded-button bg-tint px-4 text-base font-semibold text-tk disabled:opacity-60"
         >
           Email me a sign-in link
         </button>
@@ -93,7 +93,7 @@ export function LoginForm() {
 
       <p role="status" aria-live="polite" className="min-h-6 text-sm">
         {status.kind === "sent" && `Check ${status.email} for a sign-in link.`}
-        {status.kind === "error" && <span className="text-red-700 dark:text-red-400">{status.message}</span>}
+        {status.kind === "error" && <span className="text-[var(--motor-deep)]">{status.message}</span>}
       </p>
     </div>
   );

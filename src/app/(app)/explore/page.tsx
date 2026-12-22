@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getExplore, getList, listOpts, type ExploreTab } from "@/lib/data";
+import { onPhone } from "@/lib/phone";
 import { plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { FollowRow } from "@/components/follow-plus";
@@ -36,7 +37,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   const sp = await searchParams;
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "popular") as ExploreTab;
-  const { themes, theme, lists } = await getExplore(themeKey, tab);
+  const [{ themes, theme, lists }, phone] = await Promise.all([getExplore(themeKey, tab), onPhone()]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
   const tk = theme?.key ?? null;
 
@@ -84,7 +85,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
         )}
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
-        {pick && <Suspense key={pick} fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><OpenList slug={pick} sp={sp} /></Suspense>}
+        {pick && !phone && <Suspense key={pick} fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><OpenList slug={pick} sp={sp} /></Suspense>}
       </section>
     </div>
   );

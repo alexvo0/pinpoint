@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { onPhone } from "@/lib/phone";
 import { getFollowedLists, getList, getUser, listOpts } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
@@ -23,7 +24,7 @@ function HomeSkeleton() {
 }
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const [user, lists, sp] = await Promise.all([getUser(), getFollowedLists(), searchParams]);
+  const [user, lists, sp, phone] = await Promise.all([getUser(), getFollowedLists(), searchParams, onPhone()]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
 
   return (
@@ -75,7 +76,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         )}
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
-        {pick ? (
+        {pick && !phone ? (
           <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={sp} /></Suspense>
         ) : null}
       </section>

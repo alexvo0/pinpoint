@@ -287,17 +287,16 @@ export async function getEntity(id: string) {
   const ancIds = [...new Set((anc ?? []).map((a) => a.ancestor_id as number).concat([e.id as number]))];
   const { data: mem } = await supabase.from("list_members").select("list_id").in("entity_id", ancIds).eq("excluded", false);
   const listIds = [...new Set((mem ?? []).map((m) => m.list_id as number))];
-  const [{ data: listRecs }, { data: f }, prog] = await Promise.all([
+  const [{ data: listRecs }, { data: f }] = await Promise.all([
     listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : Promise.resolve({ data: [] }),
     user && listIds.length
       ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).in("list_id", listIds)
       : Promise.resolve({ data: [] }),
-    progressFor(listIds),
   ]);
   const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
-  const all = summarise((listRecs ?? []) as unknown as ListRec[], prog, followed);
   // Signed in: only the lists you follow. Signed out: every list it counts for, so the page isn't empty.
-  const lists = user ? all.filter((l) => l.followed) : all;
+  const shown = ((listRecs ?? []) as unknown as ListRec[]).filter((l) => !user || followed.has(s(l.id)));
+  const lists = summarise(shown, await progressFor(shown.map((l) => l.id)), followed);
 
   // Form = core fields + this category's switches + those of the lists you follow or made. Anyone can make a list,
   // so somebody else's never adds a question to your form.
@@ -472,18 +471,22 @@ export type SearchList = ListSummary;
 /** Search things (name or alias, accents ignored) and lists. Category narrows the things. */
 export async function search(q: string, categoryKey: string | null) {
   const term = q.trim().slice(0, 80);
-  if (term.length < 2) return { things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[] };
+  if (term.length < 2) return { things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[], failed: false };
   const supabase = await createClient();
   const user = await getUser();
-  const [{ data: all }, { data: listRecs }, { data: mine }] = await Promise.all([
+  const [{ data: all, error }, { data: listRecs }] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: null, p_limit: 60 }),
     supabase.rpc("search_lists", { p_q: term, p_limit: 6 })
       .then(async ({ data: ids }) => {
         const listIds = ((ids ?? []) as (number | { search_lists: number })[]).map((x) => (typeof x === "number" ? x : x.search_lists));
         return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
       }),
-    user ? supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged") : Promise.resolve({ data: [] }),
   ]);
+  // Your own logs of these hits only: all of them would stop at 1,000 rows.
+  const ids = ((all ?? []) as { id: string; done: boolean }[]).filter((h) => h.done).map((h) => Number(h.id));
+  const { data: mine } = user && ids.length
+    ? await supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged").in("entity_id", ids)
+    : { data: [] };
   const own = new Set(((mine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
   const hits = ((all ?? []) as Omit<SearchHit, "logged">[]).map((h) => ({ ...h, logged: own.has(h.id) }));
   // Chips: the categories found, most hits first.
@@ -496,5 +499,6 @@ export async function search(q: string, categoryKey: string | null) {
     things: (categoryKey ? hits.filter((h) => h.category === categoryKey) : hits).slice(0, 40),
     lists: summarise(recs, prog, new Set()).filter((l) => l.total > 0),
     categories,
+    failed: !!error,
   };
 }

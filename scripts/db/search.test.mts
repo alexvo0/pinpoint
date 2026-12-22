@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { Client } from "pg";
+
+// Search as people in the app do it: with the row rule on entities, so not as the owner of the tables.
+// Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
+const serverUrl = process.env.TEST_DATABASE_URL;
+const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
+const DB_NAME = "search_test";
+const root = path.join(import.meta.dirname, "../..");
+let db: Client;
+
+async function withServer(sql: string): Promise<void> {
+  const server = new Client({ connectionString: serverUrl });
+  await server.connect();
+  await server.query(sql);
+  await server.end();
+}
+
+before(async () => {
+  if (!serverUrl) return;
+  await withServer(`drop database if exists ${DB_NAME}`);
+  await withServer(`create database ${DB_NAME}`);
+  const url = new URL(serverUrl);
+  url.pathname = `/${DB_NAME}`;
+  db = new Client({ connectionString: url.toString() });
+  await db.connect();
+  await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
+  const migrations = path.join(root, "supabase/migrations");
+  for (const file of (await readdir(migrations)).sort()) {
+    await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
+  }
+  await db.query(`
+    create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth, public, extensions to anon, authenticated;
+    grant select, insert, update, delete on public.logs to authenticated;
+    grant select on public.logs, public.entity_merges, public.containment_closure, public.entities, public.entity_types,
+      public.lists, public.list_members, public.user_list_settings, public.profiles, public.list_member_places to anon, authenticated;
+    grant select on public.entity_aliases, public.list_tick_exceptions to anon, authenticated;
+    truncate public.entity_types, public.catalogues, public.entities, public.lists restart identity cascade;
+    insert into public.entity_types (key, name, primitive) values ('country', 'Country', 'place'), ('stadium', 'Stadium', 'place');
+    insert into public.catalogues (key, name, entity_type_id, size_class) values ('c', 'c', 2, 'finite');
+    insert into public.lists (catalogue_id, name, slug, kind, is_official) values (1, 'Stadiums', 'stadiums', 'manual', true);
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, status) values
+      (1, 'Italy', 'italy', 'iso3166', 'IT', 'active'),
+      (2, 'San Siro', 'san-siro', 'x', '1', 'active'),
+      (2, 'San Paolo', 'san-paolo', 'x', '2', 'draft'),
+      (2, '100% Arena', '100-arena', 'x', '3', 'active');
+    insert into public.entity_aliases (entity_id, alias) values (2, 'Stadio Giuseppe Meazza'), (3, 'Meazza draft');
+    insert into public.containment_edges (parent_id, child_id, kind) values (1, 2, 'geographic');
+    insert into public.list_members (list_id, entity_id) values (1, 2), (1, 4);
+    select public.rebuild_containment_closure();
+    select public.refresh_list_member_places();
+    set role anon;`);
+});
+
+after(async () => {
+  if (!serverUrl) return;
+  await db.query("reset role");
+  await db.end();
+  await withServer(`drop database ${DB_NAME}`);
+});
+
+const found = async (q: string) =>
+  ((await db.query("select public.search_things($1) as r", [q])).rows[0].r as { name: string }[]).map((t) => t.name);
+
+test("a name or another name finds a thing, and drafts stay hidden", options, async () => {
+  assert.deepEqual(await found("san"), ["San Siro"]);
+  assert.deepEqual(await found("meazza"), ["San Siro"]);
+  assert.deepEqual(await found("siro san"), ["San Siro"]);
+  assert.deepEqual((await db.query("select public.search_candidates('san') as id")).rows.map((r) => Number(r.id)), [2]);
+});
+
+test("percent signs and underscores are plain characters", options, async () => {
+  assert.deepEqual(await found("0%"), ["100% Arena"]);
+  assert.deepEqual(await found("s_n"), []);
+  assert.deepEqual(await found("a"), []);
+});
+
+test("a list is searched by the start of a place name", options, async () => {
+  const onList = async (q: string) =>
+    ((await db.query("select public.my_list_page(1, null, 'all', 'az', $1) as r", [q])).rows[0].r.rows as { name: string }[]).map((t) => t.name);
+  assert.deepEqual(await onList("ital"), ["San Siro"]);
+  assert.deepEqual(await onList("taly"), []);
+});

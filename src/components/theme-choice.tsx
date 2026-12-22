@@ -22,7 +22,7 @@ export function ThemeChoice() {
     listeners.forEach((f) => f());
   };
   const opts: { key: Theme; label: string }[] = [
-    { key: "system", label: "Same as device" }, { key: "light", label: "Light" }, { key: "dark", label: "Dark" },
+    { key: "system", label: "Device" }, { key: "light", label: "Light" }, { key: "dark", label: "Dark" },
   ];
   return (
     <div role="radiogroup" aria-label="Look" className="grid grid-cols-3 gap-1 rounded-full border border-cl bg-segb p-1">

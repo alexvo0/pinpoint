@@ -19,15 +19,17 @@ export async function setFollow(listId: string, follow: boolean, from: string) {
   if (!idOk(listId)) return;
   const { supabase, user } = await requireUser(from);
   if (follow) {
-    const { count } = await supabase.from("list_follows").select("list_id", { count: "exact", head: true }).eq("user_id", user.id);
-    await supabase.from("list_follows").upsert({ user_id: user.id, list_id: Number(listId), position: count ?? 0 });
+    // After the last one: a count would give a place twice once you have unfollowed something.
+    const { data: last } = await supabase.from("list_follows").select("position").eq("user_id", user.id)
+      .order("position", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+    await supabase.from("list_follows").upsert({ user_id: user.id, list_id: Number(listId), position: (last?.position ?? -1) + 1 });
   } else {
     await supabase.from("list_follows").delete().eq("user_id", user.id).eq("list_id", Number(listId));
   }
   revalidatePath("/", "layout");
 }
 
-/** A tick on a list: a log without a date. Unticking removes only a bare tick (no date, no fields). */
+/** A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos. */
 export async function setTick(entityId: string, on: boolean, from: string) {
   if (!idOk(entityId)) return { ok: false };
   const { supabase, user } = await requireUser(from);
@@ -41,12 +43,17 @@ export async function setTick(entityId: string, on: boolean, from: string) {
       if (error) return { ok: false };
     }
   } else {
-    const { data: bare } = await supabase.from("logs").select("id,occurred_on,rating,note,fields")
+    const { data: bare, error: readError } = await supabase.from("logs").select("id,occurred_on,rating,note,mode,fields,log_companions(id),log_photos(id)")
       .eq("user_id", user.id).eq("entity_id", Number(entityId)).eq("status", "logged");
+    if (readError) return { ok: false };
     const rows = bare ?? [];
-    const removable = rows.filter((r) => !r.occurred_on && r.rating == null && !r.note && Object.keys(r.fields ?? {}).length === 0);
+    const removable = rows.filter((r) => !r.occurred_on && r.rating == null && !r.note && r.mode === "default"
+      && Object.keys(r.fields ?? {}).length === 0 && !r.log_companions.length && !r.log_photos.length);
     if (removable.length !== rows.length) return { ok: false, reason: "has-details" as const };
-    if (removable.length) await supabase.from("logs").delete().in("id", removable.map((r) => r.id));
+    if (removable.length) {
+      const { error } = await supabase.from("logs").delete().in("id", removable.map((r) => r.id));
+      if (error) return { ok: false };
+    }
   }
   await supabase.rpc("recompute_my_progress");
   revalidatePath("/", "layout");
