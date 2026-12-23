@@ -72,32 +72,24 @@ create or replace function public.my_lists_progress_in_parts(p_list_ids bigint[]
 returns table(list_id bigint, done integer, total integer)
 language sql stable set search_path to ''
 as $$
-  with want as materialized (
-    select z.list_id, z.members, s.part_id
-    from public.list_sizes z
-    left join public.user_list_settings s on s.list_id = z.list_id and s.user_id = (select auth.uid()) and s.part_id is not null
-    where z.list_id = any (p_list_ids) and z.members > 0
-  ),
-  -- Kept apart, so that the lists are looked up per thing reached and never read whole.
-  mine as materialized (
-    select lm.list_id, lm.entity_id
+  -- Kept apart and with "offset 0", so that the lists are looked up per thing reached and never read whole.
+  with mine as materialized (
+    select lm.list_id, r.entity_id
     from public.my_reached_entities() r
-    join public.list_members lm on lm.entity_id = r.entity_id and not lm.excluded
+    cross join lateral (select m.list_id from public.list_members m where m.entity_id = r.entity_id and not m.excluded offset 0) lm
   ),
   hit as (
     select m.list_id, count(*)::int as n
-    from mine m join want w on w.list_id = m.list_id
-    where not exists (select 1 from public.list_tick_exceptions x
+    from mine m
+    where m.list_id = any (p_list_ids)
+      and not exists (select 1 from public.list_tick_exceptions x
                       where x.user_id = (select auth.uid()) and x.list_id = m.list_id and x.entity_id = m.entity_id)
-      and (w.part_id is null or exists (select 1 from public.list_member_places pc
-                                        where pc.list_id = m.list_id and pc.place_id = w.part_id and pc.entity_id = m.entity_id))
     group by m.list_id
   )
-  select w.list_id, coalesce(h.n, 0), coalesce(c.members, w.members)
-  from want w
-  left join hit h on h.list_id = w.list_id
-  left join public.list_place_counts c on c.list_id = w.list_id and c.place_id = w.part_id
-  where w.part_id is null or c.members is not null
+  select z.list_id, coalesce(h.n, 0), z.members
+  from public.list_sizes z
+  left join hit h on h.list_id = z.list_id
+  where z.list_id = any (p_list_ids) and z.members > 0
 $$;
 
 -- The same for every list I follow, in one call: Home asks for it together with the names.
@@ -137,3 +129,38 @@ as $$
 $$;
 revoke execute on function public.my_lists_reached() from public, anon;
 grant execute on function public.my_lists_reached() to authenticated;
+
+-- The lines below every list I follow, so Home can ask for them together with the names.
+create or replace function public.my_followed_lines()
+returns table(list_id bigint, part_id bigint, name text, code text, done integer, total integer)
+language sql stable set search_path to ''
+as $$
+  select * from public.my_list_lines(array(select f.list_id from public.list_follows f where f.user_id = (select auth.uid())))
+$$;
+revoke execute on function public.my_followed_lines() from public, anon;
+grant execute on function public.my_followed_lines() to authenticated;
+
+-- The two functions that count parts look places up per thing reached as well.
+-- "A place that holds the whole list is no part of it" is now a look at the size of the list.
+create function pg_temp.patch(p_fn regprocedure, p_old text, p_new text) returns void language plpgsql as $$
+declare d text := pg_get_functiondef(p_fn);
+begin
+  if strpos(d, p_old) = 0 then raise exception '% has changed, look at this step again: %', p_fn, p_old; end if;
+  execute replace(d, p_old, p_new);
+end $$;
+do $$ begin
+  perform pg_temp.patch(f, 'join public.list_member_places pc on pc.entity_id = r.entity_id',
+    'cross join lateral (select m.list_id, m.place_id, m.entity_id from public.list_member_places m where m.entity_id = r.entity_id offset 0) pc')
+  from unnest(array['public.my_list_lines(bigint[])', 'public.my_parts_progress(bigint[],bigint[])']::regprocedure[]) f;
+  perform pg_temp.patch('public.my_list_lines(bigint[])', '    -- A place that holds the whole list is no part of it. This stops at the first thing elsewhere, so it is quick on long lists.
+    where exists (select 1 from public.list_members lm where lm.list_id = h.list_id and not lm.excluded
+                  and not exists (select 1 from public.list_member_places p
+                                  where p.list_id = h.list_id and p.place_id = h.place_id and p.entity_id = lm.entity_id))',
+    '    -- A place that holds the whole list is no part of it.
+    join public.list_sizes z on z.list_id = h.list_id and c.members < z.members');
+  perform pg_temp.patch('public.search_list_parts(text,integer)', '  size as materialized (
+    select f.list_id, (select count(*) from public.list_members lm where lm.list_id = f.list_id and not lm.excluded) as n
+    from (select distinct found.list_id from found) f
+  )', '  size as (select z.list_id, z.members as n from public.list_sizes z)');
+end $$;
+drop function pg_temp.patch(regprocedure, text, text);

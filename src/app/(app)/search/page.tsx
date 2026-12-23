@@ -4,6 +4,7 @@ import { search, type SearchHit } from "@/lib/data";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { category, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
+import { ListName } from "@/components/list-name";
 import { Count } from "@/components/progress";
 import { Tick } from "@/components/tick";
 import { Flag } from "@/components/flag";
@@ -76,10 +77,10 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
               <h2 id="s-lists" className="mb-2 px-1 text-sm font-medium text-mut">Lists</h2>
               <ul className="overflow-hidden rounded-card border border-cl bg-card">
                 {lists.map((l) => (
-                  <li key={l.id} className="border-b border-line last:border-b-0">
-                    <Link href={`/l/${l.slug}`} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
+                  <li key={l.key} className="border-b border-line last:border-b-0">
+                    <Link href={l.href} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
                       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
-                      <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
+                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={l.part} /></span>
                       <Count done={l.done} total={l.total} />
                     </Link>
                   </li>
@@ -87,7 +88,8 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
               </ul>
             </section>
           )}
-          <section className="mt-5" aria-labelledby="s-things">
+          {/* "mcdonalds france" finds a part of a list and no thing: that is an answer, not a miss. */}
+          {(things.length > 0 || lists.length === 0) && <section className="mt-5" aria-labelledby="s-things">
             <h2 id="s-things" className="mb-2 px-1 text-sm font-medium text-mut">
               {things.length ? `${things.length}${things.length === 40 ? "+" : ""} ${plural(cat, things.length)}` : "Things"}
             </h2>
@@ -118,7 +120,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
                 Nothing found for &ldquo;{q}&rdquo;. You can add it to <Link href="/make" className="font-medium text-acc">a list of your own</Link>.
               </p>
             )}
-          </section>
+          </section>}
         </>
       )}
     </div>

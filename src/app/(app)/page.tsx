@@ -3,9 +3,11 @@ import Link from "next/link";
 import { MagnifyingGlass, Plus } from "@phosphor-icons/react/dist/ssr";
 import { onPhone } from "@/lib/phone";
 import type { ListLook } from "@/lib/categories";
-import { getHomeLists, getList, getUser, listOpts, type Counts } from "@/lib/data";
+import { getHomeLists, getList, getUser, listOpts, type Counts, type HomeList } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
+import { PartLine } from "@/components/list-name";
+import { listHref } from "@/lib/list-parts";
 import { ListView } from "@/components/list-view";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -27,6 +29,8 @@ function HomeSkeleton() {
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const [user, { lists, counts }, sp, phone] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone()]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
+  // A line below a list is lit when you look at that part, otherwise the list itself.
+  const part = typeof sp.part === "string" ? sp.part : null;
 
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
@@ -47,7 +51,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         ) : (
           <ul className="mt-5 overflow-hidden rounded-card border border-cl bg-card">
             {lists.map((l) => {
-              const on = pick === l.slug;
+              const here = pick === l.slug, line = here ? l.lines.find((p) => p.id === part) : undefined, on = here && !line;
               const inner = (
                 <>
                   <CategoryTile categoryKey={l.categoryKey} look={l.look} />
@@ -72,6 +76,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
                     className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
                     {inner}
                   </Link>
+                  <Lines list={l} lit={line?.id ?? null} />
                 </li>
               );
             })}
@@ -99,6 +104,33 @@ async function Counted({ id, counts, as, categoryKey = null, look }: {
 }
 
 const CountSoon = () => <span aria-hidden className="h-4 w-14 animate-pulse rounded-full bg-off" />;
+
+/** A few parts of a list, small and below it, each with its own count. */
+function Lines({ list, lit }: { list: HomeList; lit: string | null }) {
+  if (!list.lines.length) return null;
+  const row = "min-h-10 items-center gap-3 pl-[70px] pr-4";
+  return (
+    <ul aria-label={`Parts of ${list.name}`} className="pb-2">
+      {list.lines.map((p) => {
+        const inner = (
+          <>
+            <PartLine part={p} className="flex-1" />
+            <span className="whitespace-nowrap text-sm text-mut">
+              <span className="font-semibold text-ink">{p.done.toLocaleString("en")}</span> of {p.total.toLocaleString("en")}
+            </span>
+          </>
+        );
+        return (
+          <li key={p.id}>
+            <Link href={listHref(list.slug, p.id)} className={`flex desk:hidden ${row}`}>{inner}</Link>
+            <Link href={`/?l=${list.slug}&part=${p.id}`} scroll={false} aria-current={lit === p.id ? "true" : undefined}
+              className={`hidden desk:flex ${row} ${lit === p.id ? "bg-tint/50" : "hover:bg-bg"}`}>{inner}</Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 /** The list chosen on a computer. Streams on its own so the left half shows at once. */
 async function ChosenList({ slug, sp }: { slug: string; sp: Record<string, string | string[] | undefined> }) {

@@ -87,14 +87,19 @@ test("counts what somebody reached, on the lists they can see", options, async (
   assert.deepEqual(await as(ANNA, "select list_id, done, total from public.my_lists_reached() order by 1"), [[1, 1, 3], [2, 1, 2], [3, 1, 1]]);
 });
 
-test("a chosen part, an untick on one list and a thing taken off all count", options, async () => {
-  await db.query(`insert into public.user_list_settings (user_id, list_id, part_id) values ('${ANNA}', 1, 1)`);
-  assert.deepEqual((await as(ANNA, ALL))[0], [1, 1, 2]);
-  await db.query(`delete from public.user_list_settings; insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ANNA}', 2, 1)`);
+test("an untick on one list and a thing taken off count", options, async () => {
+  await db.query(`insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ANNA}', 2, 1)`);
   assert.deepEqual((await as(ANNA, ALL))[1], [2, 0, 2]);
   await db.query("delete from public.list_tick_exceptions; update public.list_members set excluded = true where list_id = 1 and entity_id = 3");
   assert.deepEqual((await as(ANNA, ALL))[0], [1, 0, 2]);
   await db.query("update public.list_members set excluded = false");
+});
+
+test("the lines of every list you follow come in one call", options, async () => {
+  await db.query(`insert into public.list_part_choices (user_id, list_id, part_id, shown) values ('${ANNA}', 1, 1, true)`);
+  assert.deepEqual(await as(ANNA, "select list_id, part_id, done, total from public.my_followed_lines()"), [[1, 1, 1, 2]]);
+  assert.deepEqual(await as(BEN, "select list_id from public.my_followed_lines()"), []);
+  await assert.rejects(as(null, "select * from public.my_followed_lines()"), /permission denied/);
 });
 
 test("the size of a list follows every change, also when the list goes", options, async () => {

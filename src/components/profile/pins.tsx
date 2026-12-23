@@ -49,7 +49,6 @@ function Pin({ list, done }: { list: ProfileList; done?: boolean }) {
         <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
         <span className="mt-0.5 text-mut">
           {done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}
-          {list.part && <span className="block">{list.part}</span>}
         </span>
       </Link>
     </li>

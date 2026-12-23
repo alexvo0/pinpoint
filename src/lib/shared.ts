@@ -31,7 +31,7 @@ export type ListFacts = MakerFacts & ListLook & {
 export type Part = { id: string; name: string; members: number };
 export type ListBase = { rec: ListFacts; parts: Part[]; byContinent: boolean; total: number; ranked: boolean; years: boolean };
 
-type PartRow = { entity_id: number; name: string; members: number; part_type?: string };
+export type PartRow = { entity_id: number; name: string; members: number; part_type?: string; code?: string | null };
 const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) => ({ id: String(p.entity_id), name: p.name, members: p.members }));
 
 /** A list with its parts and what decides its first order. Null when this reader can't see it. */
@@ -66,30 +66,28 @@ export async function sharedListBase(slug: string): Promise<ListBase | null> {
   return base?.rec.owner_id ? null : base;
 }
 
-/** The continent among these parts that a country lies in. */
-export async function readContinentOf(db: Client, country: string, continents: string[]): Promise<string | null> {
-  const { data, error } = await db.from("containment_closure").select("ancestor_id")
-    .eq("descendant_id", country).in("ancestor_id", continents.map(Number)).limit(1);
+export type PartRows = { trail: PartRow[]; continent: PartRow | null; country: PartRow | null; countries: PartRow[]; cities: PartRow[] };
+/** A part with the places it sits in, and the countries and cities next to it that have a chip of their own. */
+export async function readPartRows(db: Client, listId: number, part: string, byContinent: boolean): Promise<PartRows> {
+  const { data, error } = await db.rpc("list_part_trail", { p_list_id: listId, p_part_id: Number(part) });
   if (error) throw new Error(error.message);
-  return data[0] ? String(data[0].ancestor_id) : null;
+  const trail = (data ?? []) as PartRow[];
+  const up = (...types: string[]) => trail.find((p) => types.includes(p.part_type ?? "")) ?? null;
+  const continent = byContinent ? up("continent") : null, country = up("country", "territory");
+  const none = Promise.resolve({ data: [], error: null });
+  const [countries, cities] = await Promise.all([
+    continent ? db.rpc("list_country_parts", { p_list_id: listId, p_continent: continent.entity_id }) : none,
+    country ? db.rpc("list_city_parts", { p_list_id: listId, p_country: country.entity_id }) : none,
+  ]);
+  const err = countries.error ?? cities.error;
+  if (err) throw new Error(err.message);
+  return { trail, continent, country, countries: (countries.data ?? []) as PartRow[], cities: (cities.data ?? []) as PartRow[] };
 }
-export async function sharedContinentOf(country: string, continents: string[]) {
+export async function sharedPartRows(listId: number, part: string, byContinent: boolean) {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife(LIFE);
-  return readContinentOf(publicClient(), country, continents);
-}
-
-export async function readCountryParts(db: Client, listId: number, continent: string): Promise<Part[]> {
-  const { data, error } = await db.rpc("list_country_parts", { p_list_id: listId, p_continent: Number(continent) });
-  if (error) throw new Error(error.message);
-  return partsOf(data);
-}
-export async function sharedCountryParts(listId: number, continent: string) {
-  "use cache: remote";
-  cacheTag(CATALOGUE);
-  cacheLife(LIFE);
-  return readCountryParts(publicClient(), listId, continent);
+  return readPartRows(publicClient(), listId, part, byContinent);
 }
 
 /** One page of a list, or the points of its map, as somebody without an account sees them. Not for searches. */
