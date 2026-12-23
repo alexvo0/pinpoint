@@ -160,3 +160,16 @@ test("a tick is one bare log, and unticking leaves details alone", options, asyn
   await assert.rejects(db.query("select public.my_save_log('{}')"), /permission denied/);
   await db.query("reset role");
 });
+
+test("your rating: rated first, then logged without one, then the rest; the scale is somebody's own", options, async () => {
+  await db.query("delete from public.logs");
+  const order = async () => (await as<{ rows: { id: string }[] }>(BEN, "select public.my_list_page(1, p_sort => 'stars') as r")).rows.map((r) => Number(r.id));
+  await tick(SIRO, true, BEN);
+  assert.deepEqual(await order(), [SIRO, NOU, PAOLO]); // nothing rated: what was logged still comes first
+  await save(PAOLO, { rating: 3 }, BEN);
+  assert.deepEqual(await order(), [PAOLO, SIRO, NOU]);
+  const scale = (uid: string, to: number) => as<number>(uid, `with u as (update public.profiles set rating_out_of = $1 where id = '${BEN}' returning 1) select count(*)::int as r from u`, [to]);
+  assert.equal(await scale(BEN, 10), 1);
+  assert.equal(await scale(ANNA, 5), 0);
+  await assert.rejects(scale(BEN, 7));
+});

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { device, isInstalled } from "@/lib/install";
 import { safeNextPath } from "@/lib/safe-next";
 
 type Status =
@@ -53,6 +54,8 @@ export function LoginForm() {
 
   const busy = status.kind === "busy";
   const [byEmail, setByEmail] = useState(false);
+  // An iPhone opens links from an email in Safari, and that doesn't sign in the app on the home screen.
+  const apart = useSyncExternalStore(() => () => {}, () => isInstalled() && device() === "iphone", () => false);
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -84,6 +87,7 @@ export function LoginForm() {
           >
             Email me a sign-in link
           </button>
+          {apart && <p className="text-center text-sm text-mut">The link opens in Safari, not in this app. Continue with Google signs you in here.</p>}
         </form>
       ) : (
         <button

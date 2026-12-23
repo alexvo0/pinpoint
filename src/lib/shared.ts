@@ -68,32 +68,22 @@ export async function sharedListBase(slug: string): Promise<ListBase | null> {
   return base?.rec.owner_id ? null : base;
 }
 
-export type PartRows = { trail: PartRow[]; continent: PartRow | null; country: PartRow | null; countries: PartRow[]; cities: PartRow[] };
-/** A part with the places it sits in, and the countries and cities next to it that have a chip of their own. */
-export async function readPartRows(db: Client, listId: number, part: string, byContinent: boolean): Promise<PartRows> {
+/** One part of a list, or null when the list has no such part. */
+export async function readPart(db: Client, listId: number, part: string): Promise<PartRow | null> {
   const { data, error } = await db.rpc("list_part_trail", { p_list_id: listId, p_part_id: Number(part) });
   if (error) throw new Error(error.message);
-  const trail = (data ?? []) as PartRow[];
-  const up = (...types: string[]) => trail.find((p) => types.includes(p.part_type ?? "")) ?? null;
-  const continent = byContinent ? up("continent") : null, country = up("country", "territory");
-  const none = Promise.resolve({ data: [], error: null });
-  const [countries, cities] = await Promise.all([
-    continent ? db.rpc("list_country_parts", { p_list_id: listId, p_continent: continent.entity_id }) : none,
-    country ? db.rpc("list_city_parts", { p_list_id: listId, p_country: country.entity_id }) : none,
-  ]);
-  const err = countries.error ?? cities.error;
-  if (err) throw new Error(err.message);
-  return { trail, continent, country, countries: (countries.data ?? []) as PartRow[], cities: (cities.data ?? []) as PartRow[] };
+  return ((data ?? []) as PartRow[]).find((p) => String(p.entity_id) === part) ?? null;
 }
-export async function sharedPartRows(listId: number, part: string, byContinent: boolean) {
+export async function sharedPart(listId: number, part: string) {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife(LIFE);
-  return readPartRows(publicClient(), listId, part, byContinent);
+  return readPart(publicClient(), listId, part);
 }
 
+export type SharedFn = "my_list_page" | "my_long_list_page" | "my_list_points" | "list_facts" | "my_part_pills";
 /** One page of a list, or the points of its map, as somebody without an account sees them. Not for searches. */
-export async function sharedRpc(fn: "my_list_page" | "my_long_list_page" | "my_list_points" | "list_facts", args: Record<string, string | number | null>): Promise<unknown> {
+export async function sharedRpc(fn: SharedFn, args: Record<string, string | number | null>): Promise<unknown> {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife(LIFE);

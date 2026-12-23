@@ -44,3 +44,9 @@ test("the facts of a category come first, stars with how many share them", () =>
   const raw = { done: 5, rated: { rating: 9, n: 3, ref: ref("Orbital") }, groups: { author: { n: 4, top: "Hilary Mantel", most: 2 } }, decade: { from: 1980, most: 2 }, first: { year: 2004, ref: ref("Flesh") }, dated: 2 };
   assert.deepEqual(says(raw, "book"), ["★ 4.5 best rated: Orbital +2", "2 most by one author: Hilary Mantel", "1980s most from: 2 of your 5", "2004 first: Flesh"]);
 });
+
+test("the best rated in stars, or out of 10 for who prefers that", () => {
+  const raw = { ...none, done: 3, rated: { rating: 9, n: 1, ref: ref("Cabaret") } };
+  const best = (outOf: 5 | 10) => listFacts(raw, "musical", (t) => t.name, undefined, outOf)[0].value;
+  assert.deepEqual([best(5), best(10)], ["★ 4.5", "9/10"]);
+});

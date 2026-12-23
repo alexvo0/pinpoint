@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getRatingOutOf } from "@/lib/data";
 import { logsFile, type ExportedLog } from "@/lib/logs-file";
 import { APP_NAME } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +13,7 @@ export async function GET(request: NextRequest) {
   if (typeof data?.claims?.sub !== "string") return NextResponse.redirect(new URL("/login?next=/settings", request.url));
 
   const defs = supabase.from("log_field_defs").select("key,label");
+  const outOf = getRatingOutOf();
   const logs: ExportedLog[] = [];
   for (let last = "0"; ;) {
     const { data: page, error } = await supabase.rpc("my_logs_export", { p_after: last, p_limit: PAGE });
@@ -23,7 +25,7 @@ export async function GET(request: NextRequest) {
   }
   const labels = Object.fromEntries(((await defs).data ?? []).map((d) => [d.key, d.label]));
   const file = `${APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-logs-${new Date().toISOString().slice(0, 10)}.xlsx`;
-  return new NextResponse(logsFile(logs, labels), {
+  return new NextResponse(logsFile(logs, labels, await outOf), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="${file}"`,

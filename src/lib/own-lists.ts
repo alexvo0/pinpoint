@@ -41,7 +41,7 @@ export type CategoryOption = { key: string; name: string; under: string | null; 
 export type OwnResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
 /** Log details a maker can add to a list. The database checks the same three. */
-export const EXTRA_DETAILS = [{ key: "rating", label: "Stars" }, { key: "companions", label: "Who you were with" }, { key: "note", label: "Note" }] as const;
+export const EXTRA_DETAILS = [{ key: "rating", label: "Rating" }, { key: "companions", label: "Who you were with" }, { key: "note", label: "Note" }] as const;
 
 /** The most names one paste can hold. The database checks the same number. */
 export const MAX_NAMES = 500;

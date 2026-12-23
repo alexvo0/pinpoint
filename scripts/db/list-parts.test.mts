@@ -348,3 +348,29 @@ test("a profile shows the parts somebody follows, and counts only those", option
   const row = Object.values(p).flatMap((v) => (Array.isArray(v) ? v : [])).find((r) => r?.name === "McDonald's");
   assert.deepEqual([row.done, row.total, row.parts], [1, 12, ["Amsterdam"]]);
 });
+
+test("the pills of a list: what you follow, where you ticked most and where you are, else the biggest parts", options, async () => {
+  await as(ALEX);
+  const pills = async (city: number | null = null, list = CHAIN) =>
+    (await db.query("select name from public.my_part_pills($1, $2)", [list, city])).rows.map((r) => r.name);
+  // Europe holds the whole list, so it is no part.
+  assert.deepEqual(await pills(), ["Netherlands", "France", "Amsterdam"]);
+  assert.deepEqual(await pills(AMS), ["Amsterdam", "Netherlands"]);
+  await log(FRENCH);
+  assert.deepEqual(await pills(), ["France", "Netherlands"]);
+  assert.deepEqual(await pills(AMS), ["France", "Amsterdam"]);
+  await log(FRENCH + 1); await log(BRANCH + 13);
+  await choose(CHAIN, AMS, true);
+  assert.deepEqual(await pills(), ["Amsterdam", "France", "Netherlands"]);
+  await as(null);
+  assert.deepEqual(await pills(AMS), ["Amsterdam", "Netherlands"]);
+});
+
+test("a part is found by its name or another name, only on lists that have it", options, async () => {
+  const find = async (q: string, list = CHAIN) =>
+    (await db.query("select name, members, inside from public.list_find_parts($1, $2)", [list, q])).rows.map((r) => [r.name, r.members, r.inside]);
+  assert.deepEqual(await find("amst"), [["Amsterdam", 12, "Netherlands"]]);
+  assert.deepEqual(await find("FRANCE"), [["France", 15, null]]);
+  assert.deepEqual(await find("a"), []);
+  assert.deepEqual(await find("%%%"), []);
+});

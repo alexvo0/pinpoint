@@ -1,0 +1,15 @@
+/** The question Android browsers let us ask: put this app on the home screen? Not in Safari. */
+export type InstallAsk = Event & { prompt: () => Promise<unknown>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+
+// The browser offers it once, soon after the page opens, and Settings needs it later.
+let kept: InstallAsk | null = null;
+export const keepAsk = (e: Event | null) => { kept = e as InstallAsk | null; };
+/** Can be used once. */
+export const takeAsk = () => { const e = kept; kept = null; return e; };
+
+/** Opened from the home screen, so without the bars of a browser. */
+export const isInstalled = () => matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+
+export type Device = "iphone" | "android" | "other";
+export const device = (): Device => (/iPhone|iPod|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iphone"
+  : /Android/.test(navigator.userAgent) ? "android" : "other");

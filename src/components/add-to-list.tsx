@@ -10,7 +10,7 @@ import { Sheet } from "@/components/profile/sheet";
 import type { ListFor } from "@/lib/own-lists";
 
 /** On a thing: put it on the lists you made. */
-export function AddToList({ entityId, signedIn }: { entityId: string; signedIn: boolean }) {
+export function AddToList({ entityId, signedIn, small = false }: { entityId: string; signedIn: boolean; /** Only the icon, beside the lists it counts for. */ small?: boolean }) {
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -40,7 +40,9 @@ export function AddToList({ entityId, signedIn }: { entityId: string; signedIn: 
   const row = "flex min-h-14 w-full items-center gap-3 px-3.5 text-left";
   return (
     <>
-      <button type="button" onClick={show} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-cl bg-card px-5 text-[17px] font-semibold"><ListPlus size={21} aria-hidden />Add to a list</button>
+      {small ? (
+        <button type="button" onClick={show} aria-label="Add to a list of your own" title="Add to a list of your own" className="-my-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:text-acc"><ListPlus size={21} aria-hidden /></button>
+      ) : <button type="button" onClick={show} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-cl bg-card px-5 text-[17px] font-semibold"><ListPlus size={21} aria-hidden />Add to a list</button>}
       {open && (
         <Sheet title="Add to your lists" onClose={() => setOpen(false)}>
           <ul className="overflow-hidden rounded-card border border-cl bg-card" aria-busy={pending}>

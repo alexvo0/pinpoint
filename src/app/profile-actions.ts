@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import type { OutOf } from "@/lib/rating";
 import { createClient } from "@/lib/supabase/server";
 
 type Result = { ok: boolean; error?: string };
@@ -43,6 +44,16 @@ export async function setShowLists(show: boolean): Promise<Result> {
   const { supabase, user } = await requireUser("/settings");
   const { data, error } = await supabase.from("profiles")
     .update({ show_lists: show === true, updated_at: new Date().toISOString() }).eq("id", user.id).select("id");
+  if (error || !data?.length) return { ok: false };
+  refresh();
+  return { ok: true };
+}
+
+/** Ratings in stars or out of 10. What was given stays as it is; only how it shows changes. */
+export async function setRatingOutOf(outOf: OutOf): Promise<Result> {
+  const { supabase, user } = await requireUser("/settings");
+  const { data, error } = await supabase.from("profiles")
+    .update({ rating_out_of: outOf === 10 ? 10 : 5, updated_at: new Date().toISOString() }).eq("id", user.id).select("id");
   if (error || !data?.length) return { ok: false };
   refresh();
   return { ok: true };

@@ -1,11 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CaretRight, Info, Moon, NotePencil, SignOut as SignOutIcon } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight, Info, Moon, NotePencil, SignOut as SignOutIcon, Star } from "@phosphor-icons/react/dist/ssr";
 import { ROW } from "@/components/settings-row-style";
 import { Row, Rows } from "@/components/settings-rows";
 import { ProfileSettings } from "@/components/profile/profile-settings";
+import { InstallRow } from "@/components/install-row";
 import { DeleteAccount, DownloadLogs } from "@/components/profile/your-data";
+import { RatingChoice } from "@/components/rating";
+import { getRatingOutOf, getUser } from "@/lib/data";
 import { ThemeChoice } from "@/components/theme-choice";
 import { getMyProfile } from "@/lib/profile";
 import { APP_NAME } from "@/lib/site";
@@ -38,6 +41,8 @@ export default function SettingsPage() {
           <span className="font-medium">Look</span>
           <span className="ml-auto w-[210px]"><ThemeChoice /></span>
         </div>
+        <Suspense><Ratings /></Suspense>
+        <InstallRow appName={APP_NAME} />
         <Row icon={<Info size={22} weight="duotone" />} label="Where things come from">
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {CREDITS.map((c) => (
@@ -55,6 +60,18 @@ export default function SettingsPage() {
 
       <Suspense><Account /></Suspense>
     </main>
+  );
+}
+
+/** Stars or out of 10. Only people with an account rate anything. */
+async function Ratings() {
+  if (!(await getUser())) return null;
+  return (
+    <div className={ROW}>
+      <Star size={22} weight="duotone" className="shrink-0 text-mut" aria-hidden />
+      <span className="font-medium">Ratings</span>
+      <span className="ml-auto w-[210px]"><RatingChoice outOf={await getRatingOutOf()} /></span>
+    </div>
   );
 }
 

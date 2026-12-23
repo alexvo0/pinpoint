@@ -32,3 +32,8 @@ test("a note is text, never a formula or markup", () => {
 });
 
 test("nothing logged gives a file with only the headings", () => assert.equal(cells(sheet([])).length, 1));
+
+test("ratings go along the way somebody sees them", () => {
+  const [head, row] = cells(strFromU8(unzipSync(logsFile([log({})], {}, 10))["xl/worksheets/sheet1.xml"]));
+  assert.equal(row[head.indexOf("Rating out of 10")], "9");
+});
