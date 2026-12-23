@@ -435,7 +435,13 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const themes = themeErr ? [] : ((themeRows ?? []) as { id: number; key: string; name: string }[]).filter((t) => withLists.has(t.id));
   const theme = themes.find((t) => t.key === themeKey) ?? null;
 
-  if (tab === "friends") return { themes, theme, lists: [] as ExploreList[] }; // friendships come later
+  // How many of your friends follow each list. Lists they hide are left out.
+  const byFriends = new Map<string, number>();
+  if (tab === "friends") {
+    const { data: rows } = user ? await supabase.rpc("my_friends_lists") : { data: [] };
+    for (const r of (rows ?? []) as { list_id: number; friends: number }[]) byFriends.set(s(r.list_id), Number(r.friends));
+    if (!byFriends.size) return { themes, theme, lists: [] as ExploreList[] };
+  }
 
   let q = supabase.from("lists").select(`${LIST_COLS},created_at`).eq("is_official", true).is("derived_from_entity_id", null);
   if (theme) {
@@ -444,6 +450,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   }
   const { data } = await q.limit(500);
   let recs = (data ?? []) as unknown as (ListRec & { created_at: string })[];
+  if (tab === "friends") recs = recs.filter((r) => byFriends.has(s(r.id)));
   if (user) {
     const { data: f } = await supabase.from("list_follows").select("list_id").eq("user_id", user.id);
     const followed = new Set((f ?? []).map((r) => s(r.list_id)));
@@ -460,7 +467,8 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
     .filter((l) => l.total > 0)
     .map((l) => ({ ...l, followers: followers.get(l.id) ?? 0 }));
   lists.sort((a, b) =>
-    tab === "new"
+    tab === "friends" ? byFriends.get(b.id)! - byFriends.get(a.id)! || b.followers - a.followers || a.name.localeCompare(b.name)
+      : tab === "new"
       ? (created.get(b.id) ?? "").localeCompare(created.get(a.id) ?? "")
       : b.followers - a.followers || a.total - b.total || a.name.localeCompare(b.name));
   return { themes, theme, lists: lists.slice(0, 200) };

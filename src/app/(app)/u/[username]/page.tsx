@@ -3,12 +3,16 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaretRight, GearSix, Heart } from "@phosphor-icons/react/dist/ssr";
+import { BadgeOffer } from "@/components/profile/badge-offer";
 import { DiaryRows } from "@/components/profile/diary-rows";
+import { FriendButton } from "@/components/profile/friend-button";
 import { ListRows } from "@/components/profile/list-rows";
+import { PhotoPicker } from "@/components/profile/photo-picker";
 import { PinPicker } from "@/components/profile/pin-picker";
-import { PinRow } from "@/components/profile/pins";
+import { Badge, PinRow } from "@/components/profile/pins";
+import { Round } from "@/components/profile/round";
 import { ShareProfile } from "@/components/profile/share-profile";
-import { getDiary, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
+import { badgeToOffer, getDiary, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
   const p = await getProfile((await params).username);
@@ -35,10 +39,16 @@ async function ProfileContent({ params }: { params: PageProps<"/u/[username]">["
   const p = await getProfile((await params).username);
   if (!p) notFound();
   const pins = p.lists.filter((l) => l.pin != null);
+  const badge = p.mine ? badgeToOffer(p.lists) : null;
   return (
     <>
       <div className="relative desk:flex desk:min-h-[132px] desk:items-center desk:gap-7">
         <Top p={p} />
+        {badge && (
+          <div className="desk:hidden">
+            <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} size={44} /></BadgeOffer>
+          </div>
+        )}
         {(pins.length > 0 || (p.mine && p.lists.length > 0)) && (
           <section aria-labelledby="pinned" className="mt-6 min-w-0 desk:mt-0 desk:flex desk:flex-1 desk:items-center desk:justify-end desk:gap-5">
             <div className={`mb-2.5 flex items-center justify-between px-1 desk:order-2 desk:mb-0 desk:shrink-0 desk:px-0 ${pins.length ? "" : "sr-only"}`}>
@@ -51,6 +61,11 @@ async function ProfileContent({ params }: { params: PageProps<"/u/[username]">["
           </section>
         )}
       </div>
+      {badge && (
+        <div className="hidden desk:block">
+          <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} size={44} /></BadgeOffer>
+        </div>
+      )}
       {p.mine ? <Mine p={p} /> : <Theirs p={p} />}
     </>
   );
@@ -61,19 +76,28 @@ function Top({ p }: { p: Profile }) {
   const count = "inline-flex min-h-11 items-center gap-1 -my-2.5";
   const things = <><b className="font-semibold text-ink">{num(p.things)}</b> {p.things === 1 ? "thing" : "things"}</>;
   const lists = <><b className="font-semibold text-ink">{num(p.listCount)}</b> {p.listCount === 1 ? "list" : "lists"}</>;
+  const friends = <><b className="font-semibold text-ink">{num(p.friends)}</b> {p.friends === 1 ? "friend" : "friends"}</>;
   return (
     <>
       <div className="flex flex-col items-center text-center desk:max-w-[330px] desk:shrink-0 desk:flex-row desk:gap-5 desk:text-left">
-        <span aria-hidden className={`inline-flex size-[84px] shrink-0 items-center justify-center rounded-full text-[32px] font-semibold ring-4 ring-card outline outline-1 outline-offset-4 outline-cl ${p.mine ? "bg-[#5B45F5] text-white" : "bg-tint text-tk"}`}>
-          {[...p.name][0]?.toUpperCase()}
-        </span>
+        {p.mine
+          ? <PhotoPicker name={p.name} photo={p.photo} />
+          : <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={p.name} photo={p.photo} /></span>}
         <div className="min-w-0">
           <h1 className="mt-3.5 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere] desk:mt-0">{p.name}</h1>
           {p.bio && <p className="mt-2 max-w-md text-[15px] text-mut">{p.bio}</p>}
-          <p className="mt-3 flex justify-center gap-6 text-sm text-mut desk:justify-start desk:gap-4">
+          <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-mut desk:justify-start desk:gap-4">
             {p.mine ? <Link href="/diary" className={count}>{things}</Link> : <span className={count}>{things}</span>}
             {p.mine || p.open ? <a href="#lists" className={count}>{lists}</a> : <span className={count}>{lists}</span>}
+            {p.mine
+              ? <Link href="/friends" className={count}>
+                  {p.friends > 0 || p.asks > 0 ? friends : <span className="font-medium text-acc">Add friends</span>}
+                  {p.asks > 0 && <span className="ml-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--b2)] px-1.5 text-xs font-semibold text-white"
+                    aria-label={`${p.asks} waiting for your answer`}>{p.asks}</span>}
+                </Link>
+              : p.friends > 0 && <span className={count}>{friends}</span>}
           </p>
+          {!p.mine && <FriendButton username={p.username} name={p.name} state={p.state} />}
         </div>
       </div>
       {p.mine && (
@@ -124,8 +148,8 @@ function Theirs({ p }: { p: Profile }) {
   if (!p.lists.length) return null;
   return (
     <div className="mt-8 max-w-[640px] desk:mx-auto">
-      <h2 id="lists" className={`${H2} mb-2.5 scroll-mt-24 px-1`}>Follows</h2>
-      <ListRows lists={p.lists} others />
+      <h2 id="lists" className={`${H2} mb-2.5 scroll-mt-24 px-1`}>{p.state === "friends" ? "Lists, tap one to compare" : "Follows"}</h2>
+      <ListRows lists={p.lists} others compareWith={p.state === "friends" ? p.username : undefined} />
     </div>
   );
 }

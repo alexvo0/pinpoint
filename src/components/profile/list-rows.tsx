@@ -10,8 +10,8 @@ import type { ProfileList } from "@/lib/profile";
 
 const FEW = 5;
 
-/** The lists someone follows: five, then all of them. */
-export function ListRows({ lists, others = false }: { lists: ProfileList[]; others?: boolean }) {
+/** The lists someone follows: five, then all of them. A friend's rows open the comparison (`compareWith` their username). */
+export function ListRows({ lists, others = false, compareWith }: { lists: ProfileList[]; others?: boolean; compareWith?: string }) {
   const [all, setAll] = useState(false);
   return (
     <ul className="overflow-hidden rounded-card border border-cl bg-card">
@@ -19,7 +19,7 @@ export function ListRows({ lists, others = false }: { lists: ProfileList[]; othe
         const sub = [l.part, others && l.yours ? "You follow it too" : null, l.hidden ? "Only you see it" : null].filter(Boolean).join(" · ");
         return (
           <li key={l.id} className="border-b border-line last:border-b-0">
-            <Link href={`/l/${l.slug}`} className="flex min-h-[60px] items-center gap-3.5 px-4 py-2 hover:bg-bg focus-visible:-outline-offset-2">
+            <Link href={compareWith ? `/u/${compareWith}/l/${l.slug}` : `/l/${l.slug}`} className="flex min-h-[60px] items-center gap-3.5 px-4 py-2 hover:bg-bg focus-visible:-outline-offset-2">
               <span className="relative inline-grid shrink-0 place-items-center" style={{ color: hueVars(category(l.categoryKey).hue).deep }}>
                 <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={42} />
                 <span className="absolute"><CategoryIcon name={category(l.categoryKey).icon} size={20} /></span>

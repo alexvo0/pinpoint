@@ -1,4 +1,5 @@
-import { getMyLists, getMyProfile } from "@/lib/profile";
+import { getMyLists, getMyProfile, photoUrl } from "@/lib/profile";
+import { PhotoPicker } from "@/components/profile/photo-picker";
 import { AboutYou, WhoSees } from "@/components/profile/settings-forms";
 
 /** The profile part of Settings: who sees what, and your name. Nothing when signed out. */
@@ -14,6 +15,11 @@ export async function ProfileSettings() {
       </section>
       <section className="mt-8" aria-labelledby="about-you">
         <h2 id="about-you" className="mb-2 text-sm font-medium text-mut">About you</h2>
+        <div className="mb-3 flex rounded-card border border-cl bg-card p-4">
+          <PhotoPicker name={me.display_name || me.username} photo={photoUrl(me.avatar_url)} size={60}>
+            <span className="font-medium">{photoUrl(me.avatar_url) ? "Change your photo" : "Add a photo"}</span>
+          </PhotoPicker>
+        </div>
         <AboutYou name={me.display_name} username={me.username} bio={me.bio ?? ""} />
       </section>
     </>

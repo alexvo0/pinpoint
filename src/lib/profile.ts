@@ -5,17 +5,23 @@ import { branchName, getFollowedLists, getUser } from "@/lib/data";
 
 export const MAX_PINS = 8;
 
+export type FriendState = "none" | "asked" | "asks_you" | "friends";
+
 export type ProfileList = {
   id: string; name: string; slug: string; categoryKey: string | null; done: number; total: number;
   /** The part of the list that counts for this person, such as Europe. */
   part: string | null; pin: number | null; hidden: boolean;
   /** Only on someone else's page: you follow this list as well. */
   yours: boolean;
+  /** Only on your own: the badge of this list was offered and the message closed. */
+  badgeAsked?: boolean;
 };
 export type Diary = {
   /** Different things, before any filter. */
   things: number; matched: number;
   categories: { key: string; n: number }[]; years: { year: number | null; n: number }[]; rows: DiaryRow[];
+  /** Only for later: where the things are, before any filter. */
+  countries: { code: string; name: string; n: number }[];
   failed: boolean;
 };
 export type DiaryRow = {
@@ -27,6 +33,12 @@ export type Profile = {
   /** Others may see all lists. Your own page always shows them to you. */
   open: boolean;
   things: number; listCount: number; lists: ProfileList[];
+  /** Address of the photo in the round, or null for the letter. */
+  photo: string | null; friends: number;
+  /** Where you two stand; on your own page always "none". */
+  state: FriendState;
+  /** Only on your own page: people waiting for your answer. */
+  asks: number;
 };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -37,13 +49,20 @@ type RawLog = {
 };
 type Raw = Omit<Diary, "rows" | "failed"> & { rows: RawLog[] };
 
+/** Where a profile photo is served from. Only files in our own bucket: an address from elsewhere gives null. */
+export function photoUrl(path: string | null | undefined): string | null {
+  if (!path || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/.test(path)) return null;
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${path}`;
+}
+
 /** Your logs, newest first; "wishlisted" gives what you keep for later. */
-export async function getDiary(opts: { status?: "logged" | "wishlisted"; category?: string | null; q?: string; limit?: number } = {}): Promise<Diary> {
+export async function getDiary(opts: { status?: "logged" | "wishlisted"; category?: string | null; q?: string; country?: string | null; limit?: number } = {}): Promise<Diary> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("my_logs_page", {
     p_status: opts.status ?? "logged", p_category: opts.category ?? null, p_q: opts.q?.trim().slice(0, 80) || null, p_limit: opts.limit ?? 100,
+    p_country: opts.country ?? null,
   });
-  const raw = (data ?? { things: 0, matched: 0, categories: [], years: [], rows: [] }) as Raw;
+  const raw = (data ?? { things: 0, matched: 0, categories: [], countries: [], years: [], rows: [] }) as Raw;
   return {
     ...raw, failed: !!error,
     rows: raw.rows.map((r) => {
@@ -59,14 +78,14 @@ export async function getDiary(opts: { status?: "logged" | "wishlisted"; categor
   };
 }
 
-type MyProfile = { username: string; display_name: string; bio: string | null; show_lists: boolean };
+type MyProfile = { username: string; display_name: string; bio: string | null; show_lists: boolean; avatar_url: string | null };
 
 /** Your own profile row, or null when signed out. */
 export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const user = await getUser();
   if (!user) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("username,display_name,bio,show_lists").eq("id", user.id).maybeSingle();
+  const { data } = await supabase.from("profiles").select("username,display_name,bio,show_lists,avatar_url").eq("id", user.id).maybeSingle();
   return data as MyProfile | null;
 });
 
@@ -77,16 +96,16 @@ export async function getMyLists(): Promise<ProfileList[]> {
   const supabase = await createClient();
   const [lists, { data }] = await Promise.all([
     getFollowedLists(),
-    supabase.from("user_list_settings").select("list_id,pin_position,progress_hidden,entities(canonical_name)").eq("user_id", user.id),
+    supabase.from("user_list_settings").select("list_id,pin_position,progress_hidden,badge_asked,entities(canonical_name)").eq("user_id", user.id),
   ]);
-  type Row = { list_id: number; pin_position: number | null; progress_hidden: boolean; entities: { canonical_name: string } | null };
+  type Row = { list_id: number; pin_position: number | null; progress_hidden: boolean; badge_asked: boolean; entities: { canonical_name: string } | null };
   const settings = new Map(((data ?? []) as unknown as Row[]).map((r) => [String(r.list_id), r]));
   return lists.map((l) => {
     const s = settings.get(l.id);
     return {
       id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, done: l.done, total: l.total,
       part: s?.entities?.canonical_name ?? null, pin: s?.progress_hidden ? null : s?.pin_position ?? null,
-      hidden: !!s?.progress_hidden, yours: false,
+      hidden: !!s?.progress_hidden, yours: false, badgeAsked: !!s?.badge_asked,
     };
   });
 }
@@ -95,25 +114,71 @@ export async function getMyLists(): Promise<ProfileList[]> {
 export const getProfile = cache(async (username: string): Promise<Profile | null> => {
   const me = await getMyProfile();
   if (me && me.username.toLowerCase() === username.toLowerCase()) {
-    const [lists, diary] = await Promise.all([getMyLists(), getDiary({ limit: 0 })]);
+    const [lists, diary, friends] = await Promise.all([getMyLists(), getDiary({ limit: 0 }), getMyFriends()]);
     return {
       username: me.username, name: me.display_name || me.username, bio: me.bio, mine: true, open: me.show_lists,
       things: diary.things, listCount: lists.length, lists,
+      photo: photoUrl(me.avatar_url), friends: friends.friends.length, state: "none", asks: friends.asks.length,
     };
   }
+  return getShownProfile(username);
+});
+
+/** A profile as its page shows it to others, also when it is your own. Null when it is closed to you. */
+export async function getShownProfile(username: string): Promise<Profile | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("profile_page", { p_username: username });
   if (error) throw new Error("The profile did not load.");
   if (!data) return null;
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number;
+    avatar: string | null; friends: number; state: FriendState;
     rows: { id: string; name: string; slug: string; category: string | null; pin: number | null; part: string | null; done: number; total: number; yours: boolean }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, things: p.things, listCount: p.lists,
+    photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0,
     lists: p.rows.map(({ category, ...r }) => ({ ...r, categoryKey: category, hidden: false })),
   };
+}
+
+/** The finished list whose badge to offer: not pinned, not hidden and not offered before. None when the row is full. */
+export function badgeToOffer(lists: ProfileList[]): ProfileList | null {
+  if (lists.filter((l) => l.pin != null).length >= MAX_PINS) return null;
+  return lists.find((l) => l.total > 0 && l.done >= l.total && l.pin == null && !l.hidden && !l.badgeAsked) ?? null;
+}
+
+export type Friend = { username: string; name: string; photo: string | null; page: boolean };
+
+/** Your friends, and who is waiting for your answer. */
+export const getMyFriends = cache(async (): Promise<{ asks: Friend[]; friends: Friend[]; failed: boolean }> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_friends");
+  type Raw = { username: string; name: string; avatar: string | null; page: boolean };
+  const d = (data ?? { asks: [], friends: [] }) as { asks: Raw[]; friends: Raw[] };
+  const person = (p: Raw): Friend => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), page: p.page });
+  return { asks: d.asks.map(person), friends: d.friends.map(person), failed: !!error };
 });
+
+export type CompareTab = "them" | "both" | "me";
+export type Comparison = {
+  list: string; slug: string; category: string | null; username: string; name: string; photo: string | null;
+  total: number; them: number; both: number; me: number;
+  rows: { id: string; name: string; slug: string; type: string; place: string | null }[];
+};
+
+/** One list, a friend and you. Null unless you are friends and they show the list. */
+export async function getComparison(username: string, slug: string, tab: CompareTab, limit: number): Promise<Comparison | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("compare_list", { p_username: username, p_slug: slug, p_tab: tab, p_limit: limit });
+  if (error) throw new Error("The comparison did not load.");
+  if (!data) return null;
+  const { avatar, rows, ...c } = data as Omit<Comparison, "photo" | "rows"> & { avatar: string | null; rows: (Comparison["rows"][number] & { street: string | null })[] };
+  return {
+    ...c, name: c.name || c.username, photo: photoUrl(avatar),
+    rows: rows.map(({ street, ...r }) => ({ ...r, name: branchName(r.type, r.name, street) })),
+  };
+}
 
 /** Pinned lists: finished ones first, then the ones on their way, each in the order they were pinned. */
 export function pinned(lists: ProfileList[]) {
