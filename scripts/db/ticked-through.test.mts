@@ -94,7 +94,7 @@ const stored = async (list: number) => {
   return rows[0]?.n ?? 0;
 };
 
-test("a row ticked through other logs names the newest one and how many there are", options, async () => {
+test("a row ticked through other logs of one kind names the newest one and how many there are", options, async () => {
   await as(ALEX);
   await log(MUSEUM);
   await db.query("update public.logs set created_at = now() - interval '1 day'");
@@ -107,6 +107,40 @@ test("a row ticked through other logs names the newest one and how many there ar
   assert.deepEqual((await page(CAPITALS, "through")).rows.map((r) => r.id), [String(AMS)]);
   const { rows } = await db.query("select public.my_through($1) as t", [AMS]);
   assert.deepEqual([rows[0].t.n, rows[0].t.items.map((i: { name: string }) => i.name)], [2, ["Arena", "Museum"]]);
+});
+
+test("the reason is the most telling log: a country before a sight, a sight before a chain", options, async () => {
+  // Europe > Netherlands > Amsterdam > (Arena, Museum), plus a World Heritage Site and a McDonald's in the Netherlands.
+  await db.query(`
+    insert into public.entity_types (key, name, primitive) values
+      ('continent', 'Continent', 'place'), ('whs', 'World Heritage Site', 'place'), ('mcdonalds', 'Chain restaurant', 'place');
+    insert into public.entities (id, entity_type_id, canonical_name, slug, source, natural_key, lat, lng) overriding system value values
+      (11, 4, 'Europe', 'europe', 't', '11', 50, 5), (12, 5, 'Canals', 'canals', 't', '12', 52, 5), (13, 6, 'McDonalds', 'mc', 't', '13', 52, 5);
+    insert into public.containment_edges (parent_id, child_id, kind) values
+      (11, ${NL}, 'geographic'), (${NL}, 12, 'geographic'), (${NL}, 13, 'geographic');
+    insert into public.list_members (list_id, entity_id) values (${COUNTRIES}, 11);
+    select public.rebuild_containment_closure();`);
+  await as(ALEX);
+  const reasons = async (id: number) => {
+    const things = (await db.query("select public.my_list_things($1, $2) as t", [COUNTRIES, [id]])).rows[0].t;
+    const why = (await db.query("select public.my_through($1) as t", [id])).rows[0].t;
+    const { via } = await row(COUNTRIES, id);
+    assert.deepEqual(things[0].via, via);
+    assert.deepEqual([why.items[0].name, why.n], [via!.name, via!.n]);
+    return why.items.map((i: { name: string }) => i.name);
+  };
+  await log(MUSEUM);
+  await log(ARENA);
+  await log(12);
+  await log(13);
+  await db.query("update public.logs set created_at = now() - interval '1 day' where entity_id <> 13");
+  await db.query("update public.logs set occurred_on = '2019-05-01' where entity_id = $1", [MUSEUM]);
+  // The Netherlands is only linked itself, so it is no reason for Europe.
+  assert.deepEqual(await reasons(NL), ["Canals", "Museum", "Arena", "McDonalds"]);
+  assert.deepEqual(await reasons(11), ["Canals", "Museum", "Arena", "McDonalds"]);
+  await log(NL);
+  await db.query("update public.logs set created_at = now() - interval '9 days' where entity_id = $1", [NL]);
+  assert.equal((await reasons(11))[0], "Netherlands");
 });
 
 test("unticking holds on that list only, in every count, and keeps the log", options, async () => {
