@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { getMyPlace } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
 import type { ListLook } from "@/lib/categories";
 import { followedName } from "@/lib/list-parts";
@@ -40,6 +41,8 @@ export type Profile = {
   state: FriendState;
   /** Only on your own page: people waiting for your answer. */
   asks: number;
+  /** Where somebody lives, if they show it to you. */
+  place: { city: string | null; country: string | null; code: string | null } | null;
 };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -115,11 +118,12 @@ export async function getMyLists(): Promise<ProfileList[]> {
 export const getProfile = cache(async (username: string): Promise<Profile | null> => {
   const me = await getMyProfile();
   if (me && me.username.toLowerCase() === username.toLowerCase()) {
-    const [lists, diary, friends] = await Promise.all([getMyLists(), getDiary({ limit: 0 }), getMyFriends()]);
+    const [lists, diary, friends, place] = await Promise.all([getMyLists(), getDiary({ limit: 0 }), getMyFriends(), getMyPlace()]);
     return {
       username: me.username, name: me.display_name || me.username, bio: me.bio, mine: true, open: me.show_lists,
       things: diary.things, listCount: lists.length, lists,
       photo: photoUrl(me.avatar_url), friends: friends.friends.length, state: "none", asks: friends.asks.length,
+      place: place?.countryId || place?.cityId ? place : null,
     };
   }
   return getShownProfile(username);
@@ -133,12 +137,12 @@ export async function getShownProfile(username: string): Promise<Profile | null>
   if (!data) return null;
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number;
-    avatar: string | null; friends: number; state: FriendState;
+    avatar: string | null; friends: number; state: FriendState; place: Profile["place"];
     rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; pin: number | null; done: number; total: number; yours: boolean; /** Only these parts are followed. */ parts?: string[] | null }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, things: p.things, listCount: p.lists,
-    photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0,
+    photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
       id: r.id, name: followedName(r.name, r.parts), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, done: r.done, total: r.total,
       pin: r.pin, hidden: false, yours: r.yours,
