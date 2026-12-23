@@ -21,7 +21,7 @@ export function ThemeChoice() {
     <div role="radiogroup" aria-label="Look" className="grid grid-cols-3 gap-1 rounded-full border border-cl bg-segb p-1">
       {opts.map((o) => (
         <button key={o.key} type="button" role="radio" aria-checked={theme === o.key} onClick={() => set(o.key)}
-          className={`min-h-9 rounded-full px-1 text-sm font-medium ${theme === o.key ? "bg-sel text-ink shadow-sm" : "text-mut"}`}>
+          className={`relative min-h-9 rounded-full after:absolute after:-inset-y-1 after:inset-x-0 px-1 text-sm font-medium ${theme === o.key ? "bg-sel text-ink shadow-sm" : "text-mut"}`}>
           {o.label}
         </button>
       ))}

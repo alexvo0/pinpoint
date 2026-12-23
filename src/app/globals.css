@@ -11,7 +11,7 @@
   --acc: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --b1: #6F5AF9; --b2: #5239EC;
   --sky: #C3B4FF; --sky2: #F3D9F3; --g1: rgba(255,255,255,.6); --g2: rgba(255,255,255,.34); --ge: rgba(255,255,255,.8);
   --p1: rgba(250,248,255,.9); --pe: rgba(255,255,255,.85); --sea: #E9EBEF; --land: #F9F9FA; --vis: #CFC8FB; --st: #D0D4DA;
-  --rg: #E7E7EC; --off: #DCDDE3; --ring: #8D909C; --segb: #E6E7EC; --sel: #fff;
+  --rg: #E7E7EC; --off: #DCDDE3; --ring: #828591; --segb: #E6E7EC; --sel: #fff;
   --thr: #C9ECE8; --thr-ink: #0A615C;
   --cycling-tint: #FBEFCF; --cycling-mid: #E2A526; --cycling-deep: #875B06;
   --lego-tint: #FBE1CF; --lego-mid: #E88B4E; --lego-deep: #9F450A;
@@ -128,6 +128,9 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @layer base { :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; } }
+
+/* "Use two fingers to move the map": darker than MapLibre has it, so the words read on a light map. */
+.maplibregl-cooperative-gesture-screen { background: rgba(0, 0, 0, .62) !important; }
 
 /* Item page: photo behind the top, solid to 38% and gone at 82%, over the category's soft colour. */
 .photo-top { height: clamp(208px, 27vh, 250px); -webkit-mask: linear-gradient(#000 38%, transparent 82%); mask: linear-gradient(#000 38%, transparent 82%); }

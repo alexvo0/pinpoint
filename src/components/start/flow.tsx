@@ -68,8 +68,8 @@ export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; l
             ? <button type="button" aria-label="Back" onClick={() => go(STEPS[at - 1])} className="inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card"><CaretLeft size={20} aria-hidden /></button>
             : <span className="w-24" />}
           <span role="img" aria-label={`Step ${at + 1} of 3`} className="flex gap-1.5">{STEPS.map((s, i) => <i key={s} className={`size-1.5 rounded-full ${i <= at ? "bg-ink" : "bg-ring/50"}`} />)}</span>
-          {signedIn ? <Link href="/" onClick={() => change(null)} className="inline-flex min-h-11 min-w-11 items-center justify-end px-1 text-[15px] font-medium text-acc">Skip</Link>
-            : <Link href="/login" className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-acc">Sign in</Link>}
+          {signedIn ? <Link href="/" onClick={() => change(null)} className="inline-flex min-h-11 min-w-11 items-center justify-end px-1 text-[15px] font-medium text-tk">Skip</Link>
+            : <Link href="/login" className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-tk">Sign in</Link>}
         </div>
         {step === "themes" ? <Themes themes={themes} lists={lists} /> : step === "lists" ? <Lists themes={mine} lists={lists} /> : <Ticks lists={chosen} />}
         {state === "failed" && <p role="alert" className="mt-4 px-1 text-[15px] font-medium">That didn&rsquo;t work. What you chose is still here, try again.</p>}
