@@ -1,0 +1,80 @@
+Name,Maker,Wikidata,Group,Versions
+Boeing 707,Boeing,Q6394,jet,
+Boeing 717,Boeing,Q6401,jet,
+Boeing 727,Boeing,Q6409,jet,
+Boeing 737,Boeing,Q6387,jet,-100/-200;-300/-400/-500;-600/-700;-800/-900;MAX 8;MAX 9
+Boeing 747,Boeing,Q179,jet,-100;-200;-300;SP;-400;-8
+Boeing 757,Boeing,Q6418,jet,-200;-300
+Boeing 767,Boeing,Q6423,jet,-200;-300;-400
+Boeing 777,Boeing,Q6425,jet,-200;-300;-300ER;-9
+Boeing 787 Dreamliner,Boeing,Q6428,jet,-8;-9;-10
+Airbus A220,Airbus,Q426074,jet,-100;-300
+Airbus A300,Airbus,Q6437,jet,B2/B4;-600
+Airbus A310,Airbus,Q6471,jet,
+Airbus A320 family,Airbus,Q6475,jet,A318;A319;A319neo;A320;A320neo;A321;A321neo
+Airbus A330,Airbus,Q6478,jet,-200;-300;-800neo;-900neo
+Airbus A340,Airbus,Q6481,jet,-200;-300;-500;-600
+Airbus A350,Airbus,Q6484,jet,-900;-1000
+Airbus A380,Airbus,Q5830,jet,
+McDonnell Douglas DC-8,McDonnell Douglas,Q223315,jet,
+McDonnell Douglas DC-9,McDonnell Douglas,Q221414,jet,
+McDonnell Douglas DC-10,McDonnell Douglas,Q208075,jet,
+McDonnell Douglas MD-11,McDonnell Douglas,Q62161,jet,
+McDonnell Douglas MD-80,McDonnell Douglas,Q207400,jet,
+McDonnell Douglas MD-90,McDonnell Douglas,Q862615,jet,
+Lockheed L-1011 TriStar,Lockheed,Q852,jet,
+Concorde,Aérospatiale/BAC,Q6505,jet,
+Tupolev Tu-134,Tupolev,Q159067,jet,
+Tupolev Tu-154,Tupolev,Q172957,jet,
+Tupolev Tu-204,Tupolev,Q466590,jet,
+Ilyushin Il-62,Ilyushin,Q182575,jet,
+Ilyushin Il-86,Ilyushin,Q62167,jet,
+Ilyushin Il-96,Ilyushin,Q272571,jet,
+Comac C919,Comac,Q429894,jet,
+Comac C909,Comac,Q44654,jet,
+Caravelle,Sud Aviation,Q6503,jet,
+BAe 146 / Avro RJ,British Aerospace,Q589498,regional,146-100;146-200;146-300;RJ70;RJ85;RJ100
+BAC One-Eleven,BAC,Q6504,regional,
+Hawker Siddeley Trident,Hawker Siddeley,Q1423689,regional,
+Vickers VC10,Vickers,Q947947,regional,
+Fokker F28,Fokker,Q725319,regional,
+Fokker 70,Fokker,Q723397,regional,
+Fokker 100,Fokker,Q257298,regional,
+Fokker F27,Fokker,Q506736,regional,
+Fokker 50,Fokker,Q751141,regional,
+Embraer ERJ family,Embraer,Q109423211,regional,ERJ135;ERJ140;ERJ145
+Embraer E-Jet,Embraer,Q3495319,regional,E170;E175;E190;E195
+Embraer E-Jet E2,Embraer,Q15266066,regional,E175-E2;E190-E2;E195-E2
+Embraer EMB 120 Brasilia,Embraer,Q1163407,regional,
+Bombardier CRJ,Bombardier,Q8109781,regional,CRJ100/200;CRJ700;CRJ900;CRJ1000
+De Havilland Dash 8,De Havilland Canada,Q736765,regional,-100;-200;-300;Q400
+De Havilland Dash 7,De Havilland Canada,Q178487,regional,
+ATR 42,ATR,Q218637,regional,
+ATR 72,ATR,Q219764,regional,
+Saab 340,Saab,Q277491,regional,
+Saab 2000,Saab,Q1136382,regional,
+Dornier 228,Dornier,Q312541,regional,
+Dornier 328,Dornier,Q937949,regional,
+BAe Jetstream 31,British Aerospace,Q647915,regional,
+BAe Jetstream 41,British Aerospace,Q2441974,regional,
+Short 360,Short,Q2140324,regional,
+Antonov An-24,Antonov,Q337467,regional,
+Antonov An-148,Antonov,Q607355,regional,
+Sukhoi Superjet 100,Sukhoi,Q486066,regional,
+Yakovlev Yak-40,Yakovlev,Q505663,regional,
+Yakovlev Yak-42,Yakovlev,Q505649,regional,
+Xian MA60,Xi'an,Q547934,regional,
+Douglas DC-3,Douglas,Q190211,classic,
+Douglas DC-6,Douglas,Q503761,classic,
+Lockheed Constellation,Lockheed,Q677122,classic,
+Vickers Viscount,Vickers,Q1137051,classic,
+de Havilland Comet,de Havilland,Q26159,classic,
+Junkers Ju 52,Junkers,Q26066,classic,
+Cessna 208 Caravan,Cessna,Q1056131,small,
+de Havilland Canada Twin Otter,De Havilland Canada,Q683041,small,
+de Havilland Canada Beaver,De Havilland Canada,Q291804,small,
+Britten-Norman Islander,Britten-Norman,Q921019,small,
+Pilatus PC-12,Pilatus,Q685211,small,
+Cessna 172,Cessna,Q244479,small,
+Beechcraft 1900,Beechcraft,Q661819,small,
+LET L-410 Turbolet,Let,Q157925,small,
