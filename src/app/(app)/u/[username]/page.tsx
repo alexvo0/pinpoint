@@ -119,12 +119,12 @@ function Top({ p }: { p: Profile }) {
 }
 
 async function Mine({ p }: { p: Profile }) {
-  const [notices, diary, later] = await Promise.all([getNotices(), getDiary({ limit: 4 }), getDiary({ status: "wishlisted", limit: 0 })]);
+  const [notices, diary, later] = await Promise.all([getNotices(), getDiary({ limit: 6 }), getDiary({ status: "wishlisted", limit: 0 })]);
   return (
-    <div className="mt-8 grid gap-7 desk:grid-cols-2 desk:items-start desk:gap-6">
-      <div className="desk:order-2">
+    <div className="mt-8 grid gap-7 desk:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] desk:items-start desk:gap-10">
+      <div>
         <Notices items={notices} />
-        <h2 id="lists" className={`${H2} mb-2.5 scroll-mt-24 px-1`}>My lists</h2>
+        <h2 id="lists" className="mb-3 scroll-mt-24 px-1 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] desk:text-[28px]">My lists</h2>
         {p.lists.length ? <ListRows lists={p.lists} /> : (
           <p className="rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
             Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.
@@ -138,7 +138,7 @@ async function Mine({ p }: { p: Profile }) {
         </Link>
       </div>
       <section aria-labelledby="diary">
-        <div className="mb-2.5 flex items-center justify-between px-1">
+        <div className="mb-1.5 flex items-center justify-between px-1 desk:min-h-[35px]">
           <h2 id="diary" className={H2}>Diary</h2>
           {diary.matched > 0 && <Link href="/diary" className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-acc">All {num(diary.matched)}</Link>}
         </div>
