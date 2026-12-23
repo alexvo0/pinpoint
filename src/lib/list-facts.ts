@@ -1,4 +1,5 @@
 import { priceText } from "./currency.ts";
+import { ratingText, type OutOf } from "./rating.ts";
 
 /** What my_list_facts() finds among the things you ticked on a list. */
 export type ThingRef = { id: string; name: string; slug: string; type: string; street: string | null; city: string | null };
@@ -50,7 +51,7 @@ const REST = ["countries", "far", "cities", "city", "continents", "price", "rate
  * is left out, so nobody sees an empty row. `name` is how a thing is called in the app;
  * `near` is shorter, for two in one line: the city of a restaurant.
  */
-export function listFacts(raw: RawFacts, category: string | null, name: (t: ThingRef) => string, near = name): Fact[] {
+export function listFacts(raw: RawFacts, category: string | null, name: (t: ThingRef) => string, near = name, outOf: OutOf = 5): Fact[] {
   const { places, nums, groups, far } = raw;
   const all = new Map<string, Fact>();
   const add = (key: string, value: string, label: string, thing: ThingRef | null = null, note: string | null = thing && name(thing)) =>
@@ -93,7 +94,7 @@ export function listFacts(raw: RawFacts, category: string | null, name: (t: Thin
   if ((category === "book" || category === "film") && raw.decade && raw.decade.most > 1) {
     add("decade", `${raw.decade.from}s`, "most from", null, `${num(raw.decade.most)} of your ${num(raw.done)}`);
   }
-  if (raw.rated) add("rated", `★ ${raw.rated.rating / 2}`, "best rated", raw.rated.ref, name(raw.rated.ref) + (raw.rated.n > 1 ? ` +${num(raw.rated.n - 1)}` : ""));
+  if (raw.rated) add("rated", outOf === 10 ? ratingText(raw.rated.rating, 10) : `★ ${ratingText(raw.rated.rating, 5)}`, "best rated", raw.rated.ref, name(raw.rated.ref) + (raw.rated.n > 1 ? ` +${num(raw.rated.n - 1)}` : ""));
   if (raw.price) {
     const { eur, currency, ref } = raw.price;
     all.set("price", { key: "price", value: priceText(raw.price), label: "most expensive", thing: ref, own: true,

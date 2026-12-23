@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { TabBar, TopBar } from "@/components/nav";
 import { APP_NAME } from "@/lib/site";
 import { hasNotices } from "@/lib/own-lists-data";
+import { RatingScale } from "@/components/rating";
+import { getRatingOutOf } from "@/lib/data";
 import { Toaster } from "@/components/toast";
 
 async function Top() { return <TopBar appName={APP_NAME} news={await hasNotices()} />; }
@@ -9,7 +11,7 @@ async function Tabs() { return <TabBar news={await hasNotices()} />; }
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <>
+    <RatingScale outOf={getRatingOutOf()}>
       <Suspense fallback={<div className="hidden h-16 desk:block" />}>
         <Top />
       </Suspense>
@@ -19,6 +21,6 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Tabs />
       </Suspense>
       <Toaster />
-    </>
+    </RatingScale>
   );
 }

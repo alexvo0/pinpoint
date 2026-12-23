@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CaretDown, Plus, Star } from "@phosphor-icons/react";
+import { CaretDown, Plus } from "@phosphor-icons/react";
 import type { Progress } from "@/app/actions";
 import { AddYear } from "@/components/add-year";
 import { sayMoved } from "@/components/log-button";
 import { LogForm } from "@/components/log-form";
+import { Rating } from "@/components/rating";
 import { showToast } from "@/components/toast";
 import type { EntityLog, FieldDef } from "@/lib/data";
 
@@ -67,7 +68,7 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, venue
                 <CaretDown size={14} weight="bold" className={`text-mut transition-transform ${open === l.id ? "rotate-180" : ""}`} aria-hidden />
                 <span className="flex-1">{statusLabels.logged ?? "Logged"}</span>
                 <span className="flex items-center gap-2 text-sm tabular-nums text-mut">
-                  {l.rating ? <span className="inline-flex items-center gap-1"><Star size={14} weight="fill" className="text-acc" aria-hidden />{l.rating / 2}</span> : null}
+                  {l.rating ? <Rating value={l.rating} /> : null}
                   {l.year}
                 </span>
               </button>
