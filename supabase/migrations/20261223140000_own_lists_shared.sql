@@ -51,13 +51,14 @@ language sql stable security definer set search_path = '' as $$
     where m.entity_id = p_entity and not m.excluded and (l.owner_id = auth.uid()
       or l.taken_down_at is null and exists (select 1 from public.list_people p where p.list_id = l.id and p.user_id = auth.uid())));
 $$;
+-- NULLIF instead of <> : the database may not look at its statistics for <> here, and then guesses far too few rows.
 drop policy "lists readable" on public.lists;
 create policy "lists readable" on public.lists for select to anon, authenticated
-  using (visibility <> 'private' or owner_id = (select auth.uid()) or (left_at is not null and public.i_follow(id))
+  using (nullif(visibility, 'private') is not null or owner_id = (select auth.uid()) or (left_at is not null and public.i_follow(id))
     or (owner_id is not null and taken_down_at is null and public.i_joined(id)));
 drop policy "entities are public" on public.entities;
 create policy "entities are public" on public.entities for select to anon, authenticated
-  using (status <> 'draft' or created_by = (select auth.uid()) or public.shared_draft(id));
+  using (nullif(status, 'draft') is not null or created_by = (select auth.uid()) or public.shared_draft(id));
 
 alter table public.notices drop constraint notices_kind_check,
   add constraint notices_kind_check check (kind in ('approved', 'declined', 'taken_down', 'followers', 'suggested', 'joined'));
