@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { setCategories } from "@/lib/categories";
 import { getCategoryRows } from "@/lib/category-rows";
@@ -9,6 +10,8 @@ import { getCategoryRows } from "@/lib/category-rows";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // The client reads the clock for the session, so it waits for a real request and never runs while prerendering.
+  await io();
   // Everything that draws a category reads data first, so its names are in place by then.
   setCategories(await getCategoryRows());
   return createServerClient(

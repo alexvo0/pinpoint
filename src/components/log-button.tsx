@@ -25,16 +25,15 @@ export function LogButton(p: Props) {
   const [open, setOpen] = useState<null | "new" | EntityLog>(fromUrl(q));
   const [seen, setSeen] = useState(q);
   if (q !== seen) { setSeen(q); setOpen(fromUrl(q)); }
+  const go = () => (p.signedIn ? setOpen(p.repeatable || !latest ? "new" : latest) : router.push(`/login?next=${encodeURIComponent(path + "?log=1")}`));
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.key.toLowerCase() === "l" && !open && !/input|select|textarea/i.test(t.tagName)) setOpen(p.repeatable || !latest ? "new" : latest);
+      if (e.key.toLowerCase() === "l" && !e.metaKey && !e.ctrlKey && !e.altKey && !open && !/input|select|textarea/i.test(t.tagName)) go();
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [open, p.repeatable, latest]);
-
-  const go = () => (p.signedIn ? setOpen(p.repeatable || !latest ? "new" : latest) : router.push(`/login?next=${encodeURIComponent(path + "?log=1")}`));
+  });
   return (
     <>
       <button type="button" onClick={go}

@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, updateTag } from "next/cache";
+import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type SameList } from "@/lib/own-lists";
 
@@ -13,7 +14,11 @@ async function call<T>(fn: string, args: Record<string, unknown>, changes = true
   const { data, error } = await supabase.rpc(fn, args);
   // P0001 is a message written for people; anything else is not.
   if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : error.code === "42501" ? "Sign in again." : ERR };
-  if (changes) revalidatePath("/", "layout");
+  if (changes) {
+    // Explore holds public lists of people too: a list that was made private must be gone at once.
+    updateTag(EXPLORE);
+    refresh();
+  }
   return { ok: true, data: data as T };
 }
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => (p.id !== undefined ? { id: String(p.id) } : { name: String(p.name) }));
@@ -67,7 +72,7 @@ export async function noticesSeen(ids: string[]): Promise<void> {
   const supabase = await createClient();
   await supabase.from("notices").update({ seen_at: new Date().toISOString() }).in("id", ids.map(Number)).is("seen_at", null);
   // The dot on Profile goes.
-  revalidatePath("/", "layout");
+  refresh();
 }
 export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_delete_list", { p_id: Number(id) }) : { ok: false, error: ERR };

@@ -87,7 +87,7 @@ export function OwnPhotos({ photos, logId, name }: { photos: OwnPhoto[]; logId: 
         <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       </div>
       {busy && <p className="mt-1 text-sm text-mut">Working on it…</p>}
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-[var(--motor-deep)]">{error}</p>}
       {open && (
         <div role="dialog" aria-modal="true" aria-label={`Your photo of ${name}`} onClick={() => setOpen(null)}
           onKeyDown={(e) => { if (e.key === "Escape") setOpen(null); }}

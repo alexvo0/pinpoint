@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getEntity } from "@/lib/data";
-import { createClient } from "@/lib/supabase/server";
+import { getEntity, getThingName } from "@/lib/data";
 import { category, hueVars } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
@@ -19,9 +18,7 @@ import { OwnPhotos } from "@/components/own-photos";
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
   if (!/^\d{1,18}$/.test(id)) return { title: "Not found" };
-  const supabase = await createClient();
-  const { data } = await supabase.from("entities").select("canonical_name").eq("id", id).maybeSingle();
-  return { title: (data?.canonical_name as string | undefined) ?? "Not found" };
+  return { title: (await getThingName(id)) ?? "Not found" };
 }
 
 export default function EntityPage({ params }: PageProps<"/e/[id]/[[...slug]]">) {
