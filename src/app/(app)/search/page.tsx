@@ -66,7 +66,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
   // From the log button on Home: only things, and a tap on one opens its log form.
   const log = sp.log === "1";
   const typed = q.trim().length >= 2;
-  const [{ best, things, lists, categories, failed }, start] = await Promise.all([search(q, cat), typed ? null : getSearchStart(cat)]);
+  const [{ best, things, lists, categories, close, failed }, start] = await Promise.all([search(q, cat), typed ? null : getSearchStart(cat)]);
   const single = things.filter((t) => !BRANCHES.has(t.type));
   const branches = things.filter((t) => BRANCHES.has(t.type));
   const href = (c: string | null) => {
@@ -125,6 +125,11 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
         )
       ) : (
         <>
+          {close && (
+            <p role="status" className="mt-5 px-1 text-[15px] [overflow-wrap:anywhere]">
+              Nothing is called &ldquo;{q.trim()}&rdquo;. <span className="text-mut">Did you mean one of these?</span>
+            </p>
+          )}
           {best && <Best t={best} log={log} />}
           {lists.length > 0 && !cat && !log && (
             <section className="mt-5" aria-labelledby="s-lists">
@@ -143,7 +148,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
             </section>
           )}
           {/* "mcdonalds france" finds a part of a list and no thing: that is an answer, not a miss. */}
-          {(things.length > 0 || ((log || lists.length === 0) && !best)) && <section className="mt-5" aria-labelledby="s-things">
+          {(things.length > 0 || (!close && (log || lists.length === 0) && !best)) && <section className="mt-5" aria-labelledby="s-things">
             <h2 id="s-things" className="mb-2 px-1 text-sm font-medium text-mut">
               {things.length ? `${things.length}${things.length === 40 ? "+" : ""} ${plural(cat, things.length)}` : "Things"}
             </h2>

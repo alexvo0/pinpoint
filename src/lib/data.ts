@@ -658,19 +658,25 @@ export async function getSearchStart(categoryKey: string | null) {
 /** Search things (name or alias, accents ignored) and lists. Category narrows the things. */
 export async function search(q: string, categoryKey: string | null) {
   const term = q.trim().slice(0, 80);
-  if (term.length < 2) return { best: null, things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[], failed: false };
+  if (term.length < 2) return { best: null, things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[], close: false, failed: false };
   const supabase = await createClient();
   const user = await getUser();
-  const [{ data: all, error }, { data: listRecs }, { data: partHits }, { data: follows }] = await Promise.all([
+  const listsById = async ({ data: ids }: { data: unknown }) => {
+    const listIds = ((ids ?? []) as (number | Record<string, number>)[]).map((x) => (typeof x === "number" ? x : Object.values(x)[0]));
+    return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
+  };
+  const [exact, exactLists, { data: partHits }, { data: follows }] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: categoryKey, p_limit: 60 }),
-    supabase.rpc("search_lists", { p_q: term, p_limit: 6 })
-      .then(async ({ data: ids }) => {
-        const listIds = ((ids ?? []) as (number | { search_lists: number })[]).map((x) => (typeof x === "number" ? x : x.search_lists));
-        return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
-      }),
+    supabase.rpc("search_lists", { p_q: term, p_limit: 6 }).then(listsById),
     supabase.rpc("search_list_parts", { p_q: term, p_limit: 6 }),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
   ]);
+  // Nothing at all: look for names that come close, so a typing mistake still finds it.
+  const close = !exact.error && !exact.data?.length && !exactLists.data?.length && !partHits?.length;
+  const [{ data: all, error }, { data: listRecs }] = close ? await Promise.all([
+    supabase.rpc("search_close", { p_q: term, p_category: categoryKey, p_limit: 8 }),
+    supabase.rpc("search_close_lists", { p_q: term, p_limit: 3 }).then(listsById),
+  ]) : [exact, exactLists];
   const recs = (listRecs ?? []) as unknown as ListRec[];
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
   const found = (partHits ?? []) as { list_id: number; part_id: number; name: string; code: string | null }[];
@@ -720,6 +726,8 @@ export async function search(q: string, categoryKey: string | null) {
       ...parts,
     ],
     categories,
+    /** Nothing has these words: what is here only comes close. */
+    close: close && hits.length + recs.length > 0,
     failed: !!error,
   };
 }
