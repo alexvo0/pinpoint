@@ -181,3 +181,20 @@ begin
           (select c.canonical_name from public.entity_locations el join public.entities c on c.id = el.place_id where el.entity_id = page.entity_id))
       ) order by');
 end $$;
+
+-- Which parts fit you, in "What do you follow?": where you logged counts here too.
+do $$
+declare d text := pg_get_functiondef('public.my_follow_choices(bigint,bigint,text,text)'::regprocedure);
+  a text := 'select cc.ancestor_id as part_id, count(distinct l.entity_id) as n
+    from public.logs l
+    join public.containment_closure cc on cc.descendant_id = l.entity_id and cc.kind = ''geographic'' and cc.depth > 0';
+begin
+  if strpos(d, a) = 0 then raise exception 'my_follow_choices has changed'; end if;
+  execute replace(d, a, 'select cc.ancestor_id as part_id, count(distinct l.entity_id) as n
+    from public.logs l
+    join (select descendant_id, ancestor_id from public.containment_closure where kind = ''geographic'' and depth > 0
+          union all
+          select el.entity_id, g.ancestor_id from public.entity_locations el
+          join public.containment_closure g on g.descendant_id = el.place_id and g.kind = ''geographic'') cc
+      on cc.descendant_id = l.entity_id');
+end $$;
