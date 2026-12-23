@@ -87,6 +87,13 @@ test("counts what somebody reached, on the lists they can see", options, async (
   assert.deepEqual(await as(ANNA, "select list_id, done, total from public.my_lists_reached() order by 1"), [[1, 1, 3], [2, 1, 2], [3, 1, 1]]);
 });
 
+test("how near each list is, and which can be offered", options, async () => {
+  // San Siro is on Stadiums itself; Countries is there through Italy. Anna's private list is hers and never offered.
+  const REACH = "select list_id, reach, total, offered::int from public.thing_list_reach(3) order by 1";
+  assert.deepEqual(await as(null, REACH), [[1, 0, 3, 1], [2, 3, 2, 1]]);
+  assert.deepEqual(await as(ANNA, REACH), [[1, 0, 3, 1], [2, 3, 2, 1], [3, 0, 1, 0]]);
+});
+
 test("an untick on one list and a thing taken off count", options, async () => {
   await db.query(`insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ANNA}', 2, 1)`);
   assert.deepEqual((await as(ANNA, ALL))[1], [2, 0, 2]);

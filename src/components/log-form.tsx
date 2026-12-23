@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import {
   CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, Armchair, Trophy, Car, Hash, AirplaneTilt, Timer, Receipt,
 } from "@phosphor-icons/react";
 import { removeLog, saveLog, type LogInput, type Progress, type SaveResult } from "@/app/actions";
 import { CURRENCIES, readPrice } from "@/lib/currency";
+import { MODE_LABEL } from "@/lib/log-lines";
 import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
   /** On the page of a thing: shows everything that is filled in, and the save button only once something changed. */
   standing?: boolean;
   /** Removing is offered elsewhere. */ keep?: boolean;
+  /** Something is filled in that isn't saved yet, or no longer. */ onChanged?: (changed: boolean) => void;
   onSaved: (removed: boolean, moved: Progress[]) => void; /** It finished a list, which opens now. */ onLeave?: () => void;
 };
 
@@ -29,7 +31,6 @@ const ICON: Record<string, typeof Star> = {
   stand: Armchair, series: Trophy, venue: Ticket, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
   flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer, price: Receipt,
 };
-const MODE_LABEL: Record<string, string> = { driven: "Driven", owned: "Owned", passenger: "Ridden in" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function Stars({ value, onChange }: { value: number; onChange: (v: number) => void }) {
@@ -51,7 +52,7 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
 }
 
 /** The questions of a log, with its save button. It is ticked already, so it never asks been or want to go. */
-export function LogForm({ entityId, fields, venues, generations, versions, currency, edit, another = false, standing = false, keep = false, onSaved, onLeave }: Props) {
+export function LogForm({ entityId, fields, venues, generations, versions, currency, edit, another = false, standing = false, keep = false, onChanged, onSaved, onLeave }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +74,7 @@ export function LogForm({ entityId, fields, venues, generations, versions, curre
   });
   const [v, setV] = useState(was);
   const changed = !edit || JSON.stringify(v) !== JSON.stringify(was);
+  useEffect(() => { onChanged?.(changed); }, [changed, onChanged]);
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((o) => ({ ...o, [k]: val }));
 
   const filled = (k: string) =>

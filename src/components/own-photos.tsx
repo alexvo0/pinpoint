@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X } from "@phosphor-icons/react";
+import { Camera, Plus, X } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { OwnPhoto } from "@/lib/data";
 
@@ -69,7 +69,7 @@ export function OwnPhotos({ photos, logId, name }: { photos: OwnPhoto[]; logId: 
 
   if (!logId && !photos.length) return null;
   return (
-    <section className="mt-4" aria-label="Your photos">
+    <section className="mt-3" aria-label="Your photos">
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0">
         {photos.map((p) => (
           <button key={p.id} type="button" onClick={() => setOpen(p)} aria-label={`Open your photo of ${name}`}
@@ -80,8 +80,8 @@ export function OwnPhotos({ photos, logId, name }: { photos: OwnPhoto[]; logId: 
         ))}
         {logId && (
           <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label="Add photos"
-            className="grid size-[92px] shrink-0 place-items-center rounded-[18px] border border-cl bg-card text-[var(--acc)] disabled:opacity-50">
-            <Plus size={26} />
+            className={`shrink-0 border border-cl bg-card text-[var(--acc)] disabled:opacity-50 ${photos.length ? "grid size-[92px] place-items-center rounded-[18px]" : "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium"}`}>
+            {photos.length ? <Plus size={26} /> : <><Camera size={19} aria-hidden />Add photos</>}
           </button>
         )}
         <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
