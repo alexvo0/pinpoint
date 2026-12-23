@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { CATALOGUE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import type { CategoryFields, Item, ListChanges, Match, Op, Ref, Result } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
@@ -16,6 +17,7 @@ async function edit(fn: string, args: Record<string, unknown>): Promise<Result> 
   // P0001 is a message written for people; anything else is not.
   if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : error.code === "42501" ? "Sign in again." : ERR };
   if (/categor|undo/.test(fn)) updateTag("categories");
+  updateTag(CATALOGUE);
   revalidatePath("/", "layout");
   return { ok: true, edit: data == null ? null : String(data) };
 }

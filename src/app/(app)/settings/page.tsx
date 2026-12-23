@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { ThemeChoice } from "@/components/theme-choice";
+import { getUser } from "@/lib/data";
 import { APP_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -47,9 +48,17 @@ export default function SettingsPage() {
         <p className="mt-2 text-sm text-mut">Photos of things show their maker and licence when you open them large. {APP_NAME} is not linked to any brand on its lists.</p>
       </section>
 
-      <form action="/auth/signout" method="post" className="mt-8">
-        <button className="min-h-11 text-sm font-medium text-mut">Sign out</button>
-      </form>
+      <Suspense><SignOut /></Suspense>
     </main>
+  );
+}
+
+/** Only for people who are signed in. */
+async function SignOut() {
+  if (!(await getUser())) return null;
+  return (
+    <form action="/auth/signout" method="post" className="mt-8">
+      <button className="min-h-11 text-sm font-medium text-mut">Sign out</button>
+    </form>
   );
 }

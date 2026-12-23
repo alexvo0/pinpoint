@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { showToast } from "@/components/toast";
 import { useRouter } from "next/navigation";
 import {
@@ -46,6 +46,9 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
 
 export function LogPanel({ entityId, name, fields, statusLabels, venues, generations, edit, onClose }: Props) {
   const router = useRouter();
+  // The panel takes the focus, so Escape closes it and a screen reader starts here.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.focus({ preventScroll: true }); }, []);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -232,8 +235,8 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Log ${name}`}
-      className="fixed inset-x-2 bottom-2 z-50 max-h-[85vh] overflow-y-auto rounded-sheet border border-cl bg-card p-5 shadow-2xl desk:inset-x-auto desk:inset-y-4 desk:right-4 desk:w-[420px] desk:max-h-none desk:rounded-map"
+    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Log ${name}`}
+      className="fixed inset-x-2 bottom-2 z-50 max-h-[85vh] overflow-y-auto rounded-sheet border border-cl bg-card p-5 shadow-2xl outline-none desk:inset-x-auto desk:inset-y-4 desk:right-4 desk:w-[420px] desk:max-h-none desk:rounded-map"
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-display text-2xl font-semibold tracking-[-0.03em]">{name}</h2>

@@ -12,6 +12,9 @@ function unproject(x: number, y: number): [number, number] {
   return [(x / 1000) * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 1000))) * 180) / Math.PI];
 }
 
+/** The shapes of all countries, one file every map points at. The version is what scripts/world/build-svg.mjs prints. */
+export const WORLD_SVG = "/world.svg?v=e41d43b3";
+
 type Box = [number, number, number, number]; // minX, minY, maxX, maxY
 type Dot = [number, number, 0 | 1, number?];
 const world = WORLD as unknown as Record<string, [string, number, number, number, number]>;
@@ -20,12 +23,13 @@ export type MapData = {
   viewBox: string; r: number;
   /** The same view as west, south, east, north, for the map you can explore. */
   bounds: [number, number, number, number];
-  countries: { iso: string; d: string; on: boolean }[];
+  /** Countries to fill in (ISO codes); the rest of the land is one shape. */
+  on: string[];
   /** x, y, done (1/0), and for a group: how many places it stands for. */
   dots: Dot[];
 };
 
-/** Pads the box, widens it to the aspect ratio, and picks the land to draw around it. */
+/** Pads the box, and widens it to the aspect ratio. */
 function fit(box: Box, aspect: number, on: Set<string>, dots: Dot[]): MapData {
   let [x0, y0, x1, y1] = box;
   const pad = Math.max((x1 - x0) * 0.08, (y1 - y0) * 0.08, 4);
@@ -34,15 +38,10 @@ function fit(box: Box, aspect: number, on: Set<string>, dots: Dot[]): MapData {
   if (w / h < aspect) { const nw = h * aspect; x0 -= (nw - w) / 2; w = nw; }
   else { const nh = w / aspect; y0 -= (nh - h) / 2; h = nh; }
   if (w > 1000) { x0 = 0; w = 1000; }
-  // Draw land a little beyond the view: the box may show more than the view on a wider or taller screen.
-  const view: Box = [x0 - w * 0.6, y0 - h * 0.6, x0 + w * 1.6, y0 + h * 1.6];
-  const countries = Object.entries(world)
-    .filter(([, c]) => c[3] >= view[0] && c[1] <= view[2] && c[4] >= view[1] && c[2] <= view[3])
-    .map(([iso, c]) => ({ iso, d: c[0], on: on.has(iso) }));
   const f = (n: number) => Math.round(n * 10) / 10;
   const r = w / (dots.length < 40 ? 75 : dots.length < 300 ? 130 : 210);
   const [west, north] = unproject(x0, Math.max(0, y0)), [east, south] = unproject(x0 + w, Math.min(1000, y0 + h));
-  return { bounds: [Math.max(-180, west), south, Math.min(180, east), north], viewBox: `${f(x0)} ${f(y0)} ${f(w)} ${f(h)}`, r, countries, dots };
+  return { bounds: [Math.max(-180, west), south, Math.min(180, east), north], viewBox: `${f(x0)} ${f(y0)} ${f(w)} ${f(h)}`, r, on: [...on], dots };
 }
 
 /** Countries filled when done, fitted to the countries on the list. */

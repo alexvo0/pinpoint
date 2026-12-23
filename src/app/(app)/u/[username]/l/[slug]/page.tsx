@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CategoryTile } from "@/components/icon";
 import { Back } from "@/components/profile/back";
 import { Round } from "@/components/profile/round";
+import { getUser } from "@/lib/data";
 import { getMyProfile, getComparison, photoUrl, type CompareTab } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Compare", robots: { index: false } };
@@ -27,6 +28,8 @@ async function Compare({ params, searchParams }: Props) {
   const [{ username, slug }, sp] = await Promise.all([params, searchParams]);
   const tab: CompareTab = sp.tab === "both" || sp.tab === "me" ? sp.tab : "them";
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), MOST);
+  // The database only compares for people who are signed in.
+  if (!(await getUser())) redirect(`/login?next=${encodeURIComponent(`/u/${username}/l/${slug}`)}`);
   const [c, me] = await Promise.all([getComparison(username, slug, tab, limit), getMyProfile()]);
   if (!c || !me) notFound();
   const base = `/u/${c.username}/l/${c.slug}`;

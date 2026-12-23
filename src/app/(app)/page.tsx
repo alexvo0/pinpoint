@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { MagnifyingGlass, Plus } from "@phosphor-icons/react/dist/ssr";
-import { getFollowedLists, getList, getUser, listOpts, type FollowedList } from "@/lib/data";
+import { onPhone } from "@/lib/phone";
+import type { ListLook } from "@/lib/categories";
+import { getHomeLists, getList, getUser, listOpts, type Counts, type HomeList } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
 import { PartLine } from "@/components/list-name";
@@ -25,7 +27,7 @@ function HomeSkeleton() {
 }
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const [user, lists, sp] = await Promise.all([getUser(), getFollowedLists(), searchParams]);
+  const [user, { lists, counts }, sp, phone] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone()]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
   // A line below a list is lit when you look at that part, otherwise the list itself.
   const part = typeof sp.part === "string" ? sp.part : null;
@@ -55,9 +57,9 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
                   <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-medium">{l.name}</span>
-                    <span className="mt-1.5 hidden desk:block"><Bar done={l.done} total={l.total} /></span>
+                    <span className="mt-1.5 hidden desk:block"><Suspense fallback={<Bar done={0} total={0} />}><Counted id={l.id} counts={counts} as="bar" /></Suspense></span>
                   </span>
-                  <Count done={l.done} total={l.total} />
+                  <Suspense fallback={<CountSoon />}><Counted id={l.id} counts={counts} as="count" /></Suspense>
                 </>
               );
               return (
@@ -65,8 +67,10 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
                   <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">
                     <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                     <span className="min-w-0 flex-1 truncate text-base font-medium">{l.name}</span>
-                    <Count done={l.done} total={l.total} />
-                    <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={36} />
+                    <Suspense fallback={<><CountSoon /><Ring done={0} total={0} categoryKey={l.categoryKey} look={l.look} size={36} /></>}>
+                      <Counted id={l.id} counts={counts} as="count" />
+                      <Counted id={l.id} counts={counts} as="ring" categoryKey={l.categoryKey} look={l.look} />
+                    </Suspense>
                   </Link>
                   <Link href={`/?l=${l.slug}`} scroll={false} aria-current={on ? "true" : undefined}
                     className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
@@ -83,7 +87,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         </Link>
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
-        {pick ? (
+        {pick && !phone ? (
           <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={sp} /></Suspense>
         ) : null}
       </section>
@@ -91,8 +95,18 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   );
 }
 
+/** One count of a list. The names stand there already; the numbers come in when they are counted. */
+async function Counted({ id, counts, as, categoryKey = null, look }: {
+  id: string; counts: Promise<Counts>; as: "bar" | "count" | "ring"; categoryKey?: string | null; look?: ListLook;
+}) {
+  const c = (await counts).get(id) ?? { done: 0, total: 0 };
+  return as === "bar" ? <Bar {...c} /> : as === "count" ? <Count {...c} /> : <Ring {...c} categoryKey={categoryKey} look={look} size={36} />;
+}
+
+const CountSoon = () => <span aria-hidden className="h-4 w-14 animate-pulse rounded-full bg-off" />;
+
 /** A few parts of a list, small and below it, each with its own count. */
-function Lines({ list, lit }: { list: FollowedList; lit: string | null }) {
+function Lines({ list, lit }: { list: HomeList; lit: string | null }) {
   if (!list.lines.length) return null;
   const row = "min-h-10 items-center gap-3 pl-[70px] pr-4";
   return (

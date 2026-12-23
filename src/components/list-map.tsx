@@ -1,5 +1,17 @@
-import type { MapData } from "@/lib/geo";
+import { WORLD_SVG, type MapData } from "@/lib/geo";
 import { MapExplorer } from "@/components/map/map-explorer";
+
+/** Dots by size, as [size, path]: a group of many places is a larger dot. Small ones last, so they stay on top. */
+function sizes(dots: MapData["dots"]): [number, string][] {
+  const by = new Map<number, string[]>();
+  for (const [x, y, , n] of dots) {
+    const k = n ? Math.round(10 + Math.log10(n) * 5) / 10 : 1;
+    const at = by.get(k) ?? [];
+    at.push(`M${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}h0`);
+    by.set(k, at);
+  }
+  return [...by].sort((a, b) => b[0] - a[0]).map(([k, d]) => [k, d.join("")]);
+}
 
 /** The drawing alone, for where the map can't be moved. */
 export function StillMap({ map, label }: { map: MapData; label: string }) {
@@ -8,17 +20,22 @@ export function StillMap({ map, label }: { map: MapData; label: string }) {
     <svg viewBox={map.viewBox} preserveAspectRatio="xMidYMid meet" role="img" className="block h-full w-full"
       aria-label={map.dots.length ? `Map of ${label}: ${done} of ${map.dots.length} places done` : `Map of ${label}`}>
       <g strokeWidth={map.r / 5} strokeLinejoin="round">
-        {map.countries.map((c) => (
-          <path key={c.iso} d={c.d} fill={c.on ? "var(--vis)" : "var(--land)"} stroke="var(--st)" />
-        ))}
+        <use href={`${WORLD_SVG}#land`} fill="var(--land)" stroke="var(--st)" />
+        {map.on.map((iso) => <use key={iso} href={`${WORLD_SVG}#${iso}`} fill="var(--vis)" stroke="var(--st)" />)}
       </g>
-      <g>
-        {/* A group of many places is a larger dot. */}
-        {map.dots.filter((d) => !d[2]).map(([x, y, , n], i) => (
-          <circle key={`o${i}`} cx={x} cy={y} r={map.r * 0.85 * (n ? 1 + Math.log10(n) / 2 : 1)} className="fill-card stroke-ring" strokeWidth={map.r / 2.6} />
+      {/* Dots of one size are one line of points with round ends: a circle each made these pages twice as heavy. */}
+      <g fill="none" strokeLinecap="round">
+        {sizes(map.dots.filter((d) => !d[2])).map(([k, d]) => (
+          <g key={`o${k}`}>
+            <path d={d} className="stroke-ring" strokeWidth={map.r * (1.7 * k + 0.385)} />
+            <path d={d} className="stroke-card" strokeWidth={map.r * (1.7 * k - 0.385)} />
+          </g>
         ))}
-        {map.dots.filter((d) => d[2]).map(([x, y, , n], i) => (
-          <circle key={`d${i}`} cx={x} cy={y} r={map.r * (n ? 1 + Math.log10(n) / 2 : 1)} className="fill-acc stroke-card" strokeWidth={map.r / 3} />
+        {sizes(map.dots.filter((d) => d[2])).map(([k, d]) => (
+          <g key={`d${k}`}>
+            <path d={d} className="stroke-card" strokeWidth={map.r * (2 * k + 1 / 3)} />
+            <path d={d} className="stroke-acc" strokeWidth={map.r * (2 * k - 1 / 3)} />
+          </g>
         ))}
       </g>
     </svg>

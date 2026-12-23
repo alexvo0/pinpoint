@@ -7,24 +7,21 @@ import { CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
 import { Count } from "@/components/progress";
 import { Tick } from "@/components/tick";
+import { Flag } from "@/components/flag";
 import { SearchBox } from "@/components/search-box";
 
 export const metadata = { title: "Search" };
 
-const flag = (cc: string | null) =>
-  cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : null;
-
 const BRANCHES = new Set(["mcdonalds"]);
 
 function ThingRow({ t }: { t: SearchHit }) {
-  const f = flag(t.country);
   return (
     <li className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0">
       <CategoryTile categoryKey={t.type} size={32} />
       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
         <span className="line-clamp-2 font-medium">{t.name}</span>
         <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
-          {f && t.type !== "country" && <span aria-hidden>{f}</span>}{category(t.type).label}
+          {t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}
         </span>
       </Link>
       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} />
@@ -47,7 +44,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   const cat = typeof sp.c === "string" ? sp.c : null;
-  const { things, lists, categories } = await search(q, cat);
+  const { things, lists, categories, failed } = await search(q, cat);
   const single = things.filter((t) => !BRANCHES.has(t.type));
   const branches = things.filter((t) => BRANCHES.has(t.type));
   const href = (c: string | null) => {
@@ -96,7 +93,9 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
             <h2 id="s-things" className="mb-2 px-1 text-sm font-medium text-mut">
               {things.length ? `${things.length}${things.length === 40 ? "+" : ""} ${plural(cat, things.length)}` : "Things"}
             </h2>
-            {things.length ? (
+            {failed ? (
+              <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">Search didn&apos;t answer in time. Try again.</p>
+            ) : things.length ? (
               <ul className="overflow-hidden rounded-card border border-cl bg-card">
                 {single.map((t) => <ThingRow key={t.id} t={t} />)}
                 {/* Branches (McDonald's) fold into one last row with their number; a tap shows them. */}
