@@ -77,3 +77,23 @@ test("logging it does not reach the country", options, async () => {
     join public.entities e on e.id = cc.ancestor_id`);
   assert.deepEqual(reached, [{ natural_key: "EHAM" }]);
 });
+
+test("the diary still says where it was", options, async () => {
+  await db.query(`set request.jwt.claim.sub = '${USER}'`);
+  const [{ p }] = await rows("select public.my_logs_page() as p");
+  assert.equal(p.rows[0].place, "Netherlands");
+});
+
+test("a change of category moves the place along, both ways", options, async () => {
+  const move = (key: string) => db.query(`
+    update public.entities set entity_type_id = (select id from public.entity_types where key = '${key}') where natural_key = 'EHAM'`);
+  const edges = async () => (await rows("select from public.containment_edges")).length;
+  const kept = async () => (await rows("select from public.entity_locations")).length;
+  const counted = async () => (await rows(`
+    select from public.containment_closure cc join public.entities e on e.id = cc.ancestor_id
+    where e.natural_key = 'NL' and cc.depth > 0`)).length;
+  await move("transport");
+  assert.deepEqual([await edges(), await kept(), await counted()], [1, 0, 1]);
+  await move("airport");
+  assert.deepEqual([await edges(), await kept(), await counted()], [0, 1, 0]);
+});

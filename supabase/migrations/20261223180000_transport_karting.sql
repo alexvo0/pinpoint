@@ -10,8 +10,9 @@ comment on column public.entity_types.ticks_places is
   'False: a log does not count for the country or city the thing is in. The place is in entity_locations.';
 
 create table public.entity_locations (
-  entity_id bigint primary key references public.entities(id) on delete cascade,
-  place_id bigint not null references public.entities(id) on delete cascade
+  entity_id bigint not null references public.entities(id) on delete cascade,
+  place_id bigint not null references public.entities(id) on delete cascade,
+  primary key (entity_id, place_id)
 );
 create index entity_locations_place_idx on public.entity_locations (place_id);
 alter table public.entity_locations enable row level security;
@@ -30,7 +31,7 @@ begin
      and exists (select 1 from public.entities p join public.entity_types t on t.id = p.entity_type_id
                  where p.id = new.parent_id and t.key in ('country', 'territory', 'city', 'continent')) then
     insert into public.entity_locations (entity_id, place_id) values (new.child_id, new.parent_id)
-      on conflict (entity_id) do update set place_id = excluded.place_id;
+      on conflict do nothing;
     return null;
   end if;
   return new;
@@ -38,6 +39,42 @@ end $$;
 revoke execute on function public.keep_location_apart() from public, anon, authenticated;
 create trigger containment_edges_location before insert on public.containment_edges
   for each row execute function public.keep_location_apart();
+
+-- A thing that moves to another category (edit, merge or undo in the back-end) takes its place along:
+-- from an edge that counts to a location, or back.
+create or replace function public.move_locations() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare off bigint[]; back bigint[];
+begin
+  select array_agg(n.id) filter (where not b.ticks_places), array_agg(n.id) filter (where b.ticks_places)
+    into off, back
+  from new_rows n
+  join old_rows o on o.id = n.id and o.entity_type_id <> n.entity_type_id
+  join public.entity_types a on a.id = o.entity_type_id
+  join public.entity_types b on b.id = n.entity_type_id and b.ticks_places <> a.ticks_places;
+  if off is null and back is null then return null; end if;
+
+  with gone as (
+    delete from public.containment_edges ce using public.entities p, public.entity_types t
+    where ce.child_id = any(off) and ce.kind = 'geographic' and p.id = ce.parent_id and t.id = p.entity_type_id
+      and t.key in ('country', 'territory', 'city', 'continent')
+    returning ce.child_id, ce.parent_id
+  )
+  insert into public.entity_locations (entity_id, place_id) select child_id, parent_id from gone on conflict do nothing;
+
+  with gone as (delete from public.entity_locations where entity_id = any(back) returning entity_id, place_id)
+  insert into public.containment_edges (child_id, parent_id, kind)
+  select entity_id, place_id, 'geographic' from gone on conflict do nothing;
+
+  off := coalesce(off, '{}') || coalesce(back, '{}');
+  perform public.refresh_entities(off);
+  perform public.recompute_touched(off);
+  return null;
+end $$;
+revoke execute on function public.move_locations() from public, anon, authenticated;
+create trigger entities_move_locations after update on public.entities
+  referencing old table as old_rows new table as new_rows
+  for each statement execute function public.move_locations();
 
 -- The places of a list, the countries of a thing and the back-end's country field read locations too.
 do $$
@@ -129,3 +166,18 @@ insert into public.lists (catalogue_id, name, slug, kind, is_official, visibilit
 select c.id, c.name, replace(c.key, '_', '-'), 'manual', true, 'public'
 from public.catalogues c where c.key in ('airports', 'airlines', 'plane_types', 'karting_tracks')
   and not exists (select 1 from public.lists l where l.catalogue_id = c.id);
+
+-- The diary and For later read the place of a thing as well.
+do $$ declare d text := pg_get_functiondef('public.my_logs_page(text,text,text,int,int,text)'::regprocedure); a text := 'select o.entity_id, o.entity_id as spot from base o
+      union';
+b text := 'where cc.descendant_id = page.entity_id and cc.kind = ''geographic'' and cc.depth > 0 order by cc.depth, c.id limit 1))
+      ) order by';
+begin
+  if strpos(d, a) = 0 or strpos(d, b) = 0 then raise exception 'my_logs_page has changed'; end if;
+  d := replace(d, a, a || '
+      select b.entity_id, el.place_id from base b join public.entity_locations el on el.entity_id = b.entity_id
+      union');
+  execute replace(d, b, 'where cc.descendant_id = page.entity_id and cc.kind = ''geographic'' and cc.depth > 0 order by cc.depth, c.id limit 1),
+          (select c.canonical_name from public.entity_locations el join public.entities c on c.id = el.place_id where el.entity_id = page.entity_id))
+      ) order by');
+end $$;
