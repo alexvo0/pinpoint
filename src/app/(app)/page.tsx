@@ -4,7 +4,7 @@ import { CaretDown, CaretRight, Compass, GearSix, Plus, Trophy } from "@phosphor
 import { onPhone } from "@/lib/phone";
 import { getHomeLists, getList, getUser, listOpts, type Count, type HomeList, type HomeNumbers } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
-import { Bar, Count as CountText, Ring } from "@/components/progress";
+import { CountRing, OfTotal } from "@/components/progress";
 import { PartLine } from "@/components/list-name";
 import { listHref, type PartCount } from "@/lib/list-parts";
 import { SearchLink } from "@/components/search-link";
@@ -118,25 +118,21 @@ async function Counted({ lists, numbers, ...lit }: Lit & { lists: HomeList[]; nu
 /** One list. Without its count yet, the name stands there already. */
 function Row({ list: l, count, lines = [], pick, part }: Lit & { list: HomeList; count?: Count; lines?: PartCount[] }) {
   const here = pick === l.slug, line = here ? lines.find((p) => p.id === part) : undefined, on = here && !line;
-  const c = count ?? { done: 0, total: 0 };
-  const number = count ? <CountText {...count} /> : <span aria-hidden className="h-4 w-14 animate-pulse rounded-full bg-off" />;
+  const inner = (
+    <>
+      <CategoryTile categoryKey={l.categoryKey} look={l.look} />
+      <span className="min-w-0 flex-1 py-2">
+        <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
+        {count ? <OfTotal {...count} /> : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
+      </span>
+      <CountRing done={count?.done} total={count?.total ?? 0} categoryKey={l.categoryKey} look={l.look} />
+    </>
+  );
   return (
     <li className="border-b border-line last:border-b-0">
-      <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">
-        <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-        <span className="line-clamp-2 min-w-0 flex-1 py-2 text-base font-medium leading-snug">{l.name}</span>
-        {number}
-        <Ring {...c} categoryKey={l.categoryKey} look={l.look} size={36} />
-      </Link>
+      <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">{inner}</Link>
       <Link href={`/?l=${l.slug}`} scroll={false} aria-current={on ? "true" : undefined}
-        className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
-        <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-        <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
-          <span className="mt-1.5 block"><Bar {...c} /></span>
-        </span>
-        {number}
-      </Link>
+        className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>{inner}</Link>
       <Lines list={l} lines={lines} lit={line?.id ?? null} />
     </li>
   );
