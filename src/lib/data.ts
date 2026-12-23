@@ -10,6 +10,7 @@ import {
 } from "@/lib/shared";
 import { followedName, listHref, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
+import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
 import { getNearCity, listsInCity } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
@@ -175,6 +176,18 @@ export type PartLevel = { of: { id: string; name: string } | null; parts: { id: 
 const BRANCH_TYPES = new Set(["mcdonalds"]);
 export function branchName(type: string, name: string, street?: string | null) {
   return BRANCH_TYPES.has(type) && street && !street.includes("+") && /[a-z]/i.test(street) ? street : name;
+}
+
+/** The facts about what you ticked on a list, or on one part of it. Nothing when it can't be read: the list itself is what counts. */
+export async function getListFacts(listId: string, part: string | null, category: string | null): Promise<Fact[]> {
+  const { data } = await (await createClient()).rpc("my_list_facts", { p_list_id: Number(listId), p_part: part ? Number(part) : null });
+  // A street says little without its city: "Damrak 8, Amsterdam". Two of them on one line go by their cities.
+  const branch = (t: ThingRef) => BRANCH_TYPES.has(t.type) && t.city;
+  const name = (t: ThingRef) => {
+    const short = branchName(t.type, t.name, t.street);
+    return branch(t) && short !== t.name ? `${short}, ${t.city}` : short;
+  };
+  return data ? listFacts(data as RawFacts, category, name, (t) => branch(t) || name(t)) : [];
 }
 
 const NO_PART: Awaited<ReturnType<typeof readPartRows>> = { trail: [], continent: null, country: null, countries: [], cities: [] };
