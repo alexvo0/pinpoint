@@ -50,7 +50,10 @@ export function HomeSetup({ lists: nowLists, themes: nowThemes }: { lists: HomeL
               <button type="button" role="switch" aria-checked={l.onHome} aria-label={`${l.name} on Home`} className="flex min-h-[62px] min-w-0 flex-1 items-center gap-3.5 text-left"
                 onClick={() => save(() => setLists(lists.map((x) => (x.id === l.id ? { ...x, onHome: !l.onHome } : x))), () => setListOnHome(l.id, !l.onHome))}>
                 <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-                <span className={`line-clamp-2 min-w-0 flex-1 py-2 font-medium leading-snug ${l.onHome ? "" : "text-mut"}`}>{l.name}</span>
+                <span className={`min-w-0 flex-1 py-2 font-medium leading-snug ${l.onHome ? "" : "text-mut"}`}>
+                  <span className="line-clamp-2">{l.name}</span>
+                  {l.parts && <span className="block truncate text-sm font-normal text-mut">{l.parts.map((p) => p.name).join(", ")}</span>}
+                </span>
                 <Switch on={l.onHome} />
               </button>
               <button type="button" aria-label={`Move ${l.name}, number ${i + 1} of ${lists.length}. Use the arrow keys`} onPointerDown={(e) => grab(e, i)}

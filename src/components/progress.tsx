@@ -29,8 +29,8 @@ export function CountRing({ done, total, categoryKey, look }: { done?: number; t
 }
 
 /** "of 195", small and grey below the name of a list, beside a <CountRing>. */
-export function OfTotal({ done, total }: { done: number; total: number }) {
-  return <span className="block text-sm font-normal text-mut"><span className="sr-only">{done.toLocaleString("en")} </span>of {total.toLocaleString("en")}</span>;
+export function OfTotal({ done, total, note = "" }: { done: number; total: number; note?: string }) {
+  return <span className="block text-sm font-normal text-mut"><span className="sr-only">{done.toLocaleString("en")} </span>of {total.toLocaleString("en")}{note}</span>;
 }
 
 /** Thin bar below a line of progress. */
