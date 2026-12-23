@@ -75,7 +75,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         </div>
       ) : !seen.length ? (
         <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
-          {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? <>Your lists are all off Home. <Link href="/home" className="font-medium text-acc">Set up Home</Link></> : "Lists you follow stand here."}
+          {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? <>Your lists are all off Home. <Link href="/?edit=1" className="font-medium text-acc">Set up Home</Link></> : "Lists you follow stand here."}
         </p>
       ) : several && !chip ? (
         groups.map((g) => {

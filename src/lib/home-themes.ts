@@ -31,3 +31,9 @@ export function groupByTheme(lists: Listed[], themes: HomeTheme[]): ThemeGroup[]
   for (const t of themes) if (t.shown && !groups.has(t.id)) groups.set(t.id, { theme: t, ids: [] });
   return [...groups.values(), ...(rest.ids.length ? [rest] : [])];
 }
+
+/** The lists with these ids in a new order. The rest keep their places: the lists of another theme, and those off Home. */
+export function inOrder<T extends { id: string }>(lists: T[], ids: string[]): T[] {
+  const by = new Map(lists.map((l) => [l.id, l])), moved = new Set(ids), next = ids.values();
+  return lists.map((l) => (moved.has(l.id) ? by.get(next.next().value!)! : l));
+}
