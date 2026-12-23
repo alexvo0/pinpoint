@@ -28,7 +28,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const top = lists.find((l) => l.onHome);
   const pick = typeof sp.l === "string" ? sp.l : top?.slug;
   // The part you look at, if any: its line below the list is lit then.
-  const part = typeof sp.part === "string" ? sp.part : typeof sp.l === "string" ? null : top?.parts?.[0]?.id ?? null;
+  const part = typeof sp.part === "string" ? sp.part : typeof sp.l === "string" ? null : (top?.parts?.length === 1 ? top.parts[0].id : null);
   const home = { lists, themes, pick, part };
 
   return (

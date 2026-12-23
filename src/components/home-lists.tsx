@@ -12,7 +12,7 @@ import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-/** A row: a whole list, or one part of it when that is what you follow. */
+/** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
 /** What a chip narrows your lists down to. */
 type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
@@ -47,7 +47,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
     && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
   const isDone = (r: Row) => { const c = count(r); return !!c && c.total > 0 && c.done >= c.total; };
   const seen = chip ? lists.filter(chip.has) : lists;
-  const each = seen.flatMap((l): Row[] => (l.parts ? l.parts.map((p) => ({ key: `${l.id}-${p.id}`, list: l, part: p })) : [{ key: l.id, list: l, part: null }]));
+  const each = seen.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
   const rows = (some: Row[]) => some.map((r) => (
     <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
