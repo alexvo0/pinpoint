@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { findThings, matchNames } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { autoPick, leadingType, MAX_NAMES, splitNames, type Found, type NameMatch, type OwnResult, type Pick } from "@/lib/own-lists";
+import { autoPick, leadingType, MAX_NAMES, splitNames, type Found, type NameMatch, type OwnResult, type Pick, type Place } from "@/lib/own-lists";
+import type { FileRow } from "@/lib/bring-in";
+import { BringIn } from "@/components/make/bring-in";
+import { PlaceSearch } from "@/components/make/place-search";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
 
@@ -40,7 +43,10 @@ const row = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 t
  */
 export function AddThings({ has, onAdd, onPaste, pending = false }: { has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean }) {
   const [text, setBare] = useState("");
-  const setText = (t: string) => { setBare(t); onPaste?.(t.trim().includes("\n")); };
+  // Rows from a file wait below the field, like pasted names do.
+  const [file, setFile] = useState<FileRow[] | null>(null);
+  const [bring, setBring] = useState(false);
+  const setText = (t: string) => { setBare(t); setFile(null); onPaste?.(t.trim().includes("\n")); };
   const many = text.trim().includes("\n");
   const term = !many && text.trim().length >= 2 ? text.trim() : "";
   const add = (picks: Pick[]) => { onAdd(picks); setText(""); };
@@ -52,9 +58,12 @@ export function AddThings({ has, onAdd, onPaste, pending = false }: { has: (p: P
           autoComplete="off" enterKeyHint="search"
           className="min-w-0 flex-1 resize-none bg-transparent py-3 text-base text-ink outline-none placeholder:text-mut focus-visible:outline-none" />
         {text && <button type="button" onClick={() => setText("")} aria-label="Clear" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center"><X size={16} aria-hidden /></button>}
+        {!text && <button type="button" onClick={() => setBring(true)} aria-label="Bring in a file" title="Bring in a file" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center text-acc"><FileArrowUp size={21} aria-hidden /></button>}
       </label>
       {term && <Hits key="one" term={term} has={has} add={add} pending={pending} />}
-      {many && <Pasted key="many" text={text} has={has} add={add} pending={pending} />}
+      {many && !file && <Pasted key="many" rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
+      {file && <Pasted key="file" rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
+      {bring && <BringIn onClose={() => setBring(false)} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); }} />}
     </div>
   );
 }
@@ -63,6 +72,8 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
   const { value, error, busy } = useLookup<Found[]>(term, () => findThings(term));
   const hits = value ?? [];
   const fresh: Pick = { name: term };
+  const [far, setFar] = useState(false);
+  if (far) return <PlaceSearch start={term} pending={pending} onBack={() => setFar(false)} onPick={(name, place, type) => add([{ name, place, type }])} onPlain={(name) => add([{ name }])} />;
   return (
     <ul aria-busy={busy} className="mt-2 max-h-[52vh] overflow-y-auto rounded-card border border-cl bg-card">
       {hits.map((h) => {
@@ -79,10 +90,19 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
       {(busy || error) && <li className={`${row} text-sm text-mut`} role="status">{error ?? "Looking"}</li>}
       {!busy && !error && (
         <li className="contents">
+          <button type="button" disabled={pending} onClick={() => setFar(true)} className={`${row} hover:bg-bg`}>
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-tile bg-tint text-tk"><MapPin size={17} weight="bold" aria-hidden /></span>
+            <span className="min-w-0 flex-1 py-2"><span className="block font-medium [overflow-wrap:anywhere]">Find “{term}” on the map</span>
+              <span className="block text-sm text-mut">Any place or address in the world</span></span>
+          </button>
+        </li>
+      )}
+      {!busy && !error && (
+        <li className="contents">
           <button type="button" disabled={has(fresh) || pending} onClick={() => add([fresh])} className={`${row} hover:bg-bg`}>
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-tile border border-dashed border-ring text-mut"><Plus size={16} weight="bold" aria-hidden /></span>
-            <span className="min-w-0 flex-1 py-2"><span className="block font-medium [overflow-wrap:anywhere]">{hits.length ? "None of these: add" : "Add"} “{term}”</span>
-              <span className="block text-sm text-mut">As something new</span></span>
+            <span className="min-w-0 flex-1 py-2"><span className="block font-medium [overflow-wrap:anywhere]">Add “{term}”</span>
+              <span className="block text-sm text-mut">As something new, without a place</span></span>
           </button>
         </li>
       )}
@@ -90,9 +110,10 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
   );
 }
 
-/** Each pasted name with what it is. Only names that could be several things ask for a choice. */
-function Pasted({ text, has, add, pending }: { text: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
-  const all = splitNames(text), names = all.slice(0, MAX_NAMES);
+/** Each pasted name, or line of a file, with what it is. Only names that could be several things ask for a choice. */
+function Pasted({ rows: all, has, add, pending, cancel }: { rows: FileRow[]; cancel?: () => void; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
+  const names = [...new Set(all.map((r) => r.name))].slice(0, MAX_NAMES), total = new Set(all.map((r) => r.name)).size;
+  const extra = new Map(all.toReversed().map((r) => [r.name, r]));
   const { value, error, busy } = useLookup<NameMatch[]>(names.join("\n"), () => matchNames(names));
   const [picked, setPicked] = useState<Record<string, string>>({});
   const rows = value ?? [];
@@ -102,7 +123,8 @@ function Pasted({ text, has, add, pending }: { text: string; has: (p: Pick) => b
   const picks = rows.flatMap((m): Pick[] => {
     const c = choice(m);
     if (!c || c === "skip") return [];
-    return c === "new" ? [{ name: m.name }] : (m.exact ?? m.like ?? []).filter((x) => x.id === c);
+    const { note, place } = extra.get(m.name) ?? {};
+    return c === "new" ? [{ name: m.name, note, place: place as Place | undefined }] : (m.exact ?? m.like ?? []).filter((x) => x.id === c).map((x) => ({ ...x, note }));
   });
   const fresh = picks.filter((p) => !has(p));
   const news = fresh.filter((p) => p.id === undefined).length;
@@ -110,7 +132,7 @@ function Pasted({ text, has, add, pending }: { text: string; has: (p: Pick) => b
     <div aria-busy={busy} className="mt-2 overflow-hidden rounded-card border border-cl bg-card">
       <p className="px-4 py-3 text-sm font-medium text-mut" role="status">
         {error ?? (busy ? `Looking up ${names.length} names` : [`${rows.length - open - rows.filter((m) => ["new", "skip"].includes(choice(m) ?? "")).length} found`, open ? `${open} to choose` : "", news ? `${news} new` : ""].filter(Boolean).join(", "))}
-        {all.length > MAX_NAMES && `. These are the first ${MAX_NAMES}; paste the rest after`}
+        {total > MAX_NAMES && `. These are the first ${MAX_NAMES}; bring in the rest after`}
       </p>
       <ul className="max-h-[46vh] overflow-y-auto border-t border-line">
         {rows.map((m) => {
@@ -127,13 +149,14 @@ function Pasted({ text, has, add, pending }: { text: string; has: (p: Pick) => b
                   <option value="new">Something new</option>
                   <option value="skip">Leave out</option>
                 </select>
-              ) : <span className="text-sm text-mut">New</span>)}
+              ) : <span className="flex items-center gap-1 text-sm text-mut">{extra.get(m.name)?.place && <MapPin size={15} role="img" aria-label="With a place" />}New</span>)}
             </li>
           );
         })}
       </ul>
-      <div className="border-t border-line p-3">
-        <button type="button" disabled={busy || pending || open > 0 || !fresh.length} onClick={() => add(fresh)} className="btn w-full px-5 disabled:opacity-50">
+      <div className="flex gap-2 border-t border-line p-3">
+        {cancel && <button type="button" onClick={cancel} className="min-h-12 rounded-button bg-segb px-5 font-medium">Cancel</button>}
+        <button type="button" disabled={busy || pending || open > 0 || !fresh.length} onClick={() => add(fresh)} className="btn min-w-0 flex-1 px-5 disabled:opacity-50">
           {open ? `Choose ${open} first` : `Add ${fresh.length || ""}`}
         </button>
       </div>

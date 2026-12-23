@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { InstagramLogo, LockSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
+import { InstagramLogo, LockSimple, Plus, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
@@ -58,10 +58,12 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
-        {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
-        <ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} signedIn={list.signedIn} />
+        {list.signedIn && <FollowButton listId={list.id} followed={list.followed} leaves={list.guest || list.left} />}
+        <ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} />
       </div>
-      {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : "Only you see this list"}</p>}
+      {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : list.shared ? "Only you, and who has the link" : "Only you see this list"}</p>}
+      {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
+      {list.canAdd && <Link href={`/make/${list.id}`} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-tint px-4 text-sm font-semibold text-tk"><Plus size={16} weight="bold" aria-hidden />Add things</Link>}
       {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. It stays here for you as it was.</p>}
       {!compact && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} slug={list.slug} show={list.showShare} />}
       {list.mine && !list.onlyMe && list.followers > 0 && (

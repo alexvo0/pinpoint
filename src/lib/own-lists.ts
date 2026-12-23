@@ -4,11 +4,15 @@ import type { Hue, IconName, ListLook } from "@/lib/categories";
 
 export type Found = { id: string; name: string; type: string; country: string | null };
 export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | null };
-/** One thing to put on a list: one that exists, or a new name. */
-export type Pick = Found | { id?: undefined; name: string };
-export type OwnRow = { id: string; name: string; type: string; rank: number | null; note: string | null; mine: boolean; countries: string[] | null };
+/** Where something is. country: ISO code. osm: its id on OpenStreetMap, such as N240109189. */
+export type Place = { lat: number; lng: number; country?: string; city?: string; address?: string; osm?: string };
+/** One thing to put on a list: one that exists, or a new name. `note` is the line below it. */
+export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string };
+/** Tells picks apart: two new things with one name are two when they stand somewhere else. */
+export const pickKey = (p: Pick) => p.id ?? `new ${p.name.toLowerCase()}${p.place ? ` ${p.place.lat} ${p.place.lng}` : ""}`;
+export type OwnRow = { id: string; name: string; type: string; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null };
 export type OwnList = {
-  id: string; name: string; slug: string; description: string | null; default_order: string | null; category: string; themes: string[] | null; details: string[] | null;
+  id: string; /** adder: somebody else's list that you may put things on. */ role: "maker" | "adder"; name: string; slug: string; description: string | null; default_order: string | null; category: string; themes: string[] | null; details: string[] | null;
   /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
   icon: string | null; hue: string | null; /** Out of sight after a report: it cannot be public. */ taken_down: boolean;
   public: boolean; review: "none" | "waiting" | "approved" | "declined"; followers: number;
@@ -20,6 +24,8 @@ export type ListFor = { id: string; name: string; category: string | null; icon:
 export type SameList = { slug: string; name: string; part: string | null; part_name: string | null; total: number };
 export type ListStats = { name: string; slug: string; followers: number; counted: number; enough: boolean; rows: { id: string; name: string; n: number }[] };
 export type ListSuggestion = { id: string; kind: "missing" | "not_here" | "text" | "category" | "other"; value: string; note: string | null };
+/** Links to a list, and who came in through one. */
+export type ListLinks = { look: string | null; add: string | null; people: { id: string; name: string; can_add: boolean }[] };
 /** `asks`: the log details this category has already, by key, with their label. */
 export type CategoryOption = { key: string; name: string; under: string | null; asks: { key: string; label: string }[] };
 export type OwnResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };

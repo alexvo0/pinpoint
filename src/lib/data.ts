@@ -135,7 +135,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   };
 
   const mine = !!user && l.owner_id === user.id, open = l.visibility !== "private";
-  const [{ data: partRows }, followedRes, settingsRes, explainedRes, ownerRes, sharedRes, countRes] = await Promise.all([
+  const [{ data: partRows }, followedRes, settingsRes, explainedRes, ownerRes, sharedRes, countRes, joinedRes, linksRes] = await Promise.all([
     supabase.rpc("list_parts", { p_list_id: l.id }),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("user_list_settings").select("part_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
@@ -144,7 +144,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The maker of a public list: was the line about sharing on screen, and how many others follow it?
     mine && open ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "share").eq("subject_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     mine && open ? supabase.rpc("list_follower_counts", { p_list_ids: [l.id] }) : Promise.resolve({ data: null }),
+    // Somebody else's: did you join it through a link? Your own private one: does anybody else see it?
+    user && l.owner_id && !mine ? supabase.from("list_people").select("can_add").eq("list_id", l.id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+    mine && !open ? supabase.rpc("my_list_links", { p_list: l.id }) : Promise.resolve({ data: null }),
   ]);
+  const joined = joinedRes.data as { can_add: boolean } | null, links = linksRes.data as { look: string | null; add: string | null; people: unknown[] } | null;
   const owner = ownerRes.data as { username: string | null; display_name: string | null } | null;
   const parts = ((partRows ?? []) as { entity_id: number; name: string; members: number }[])
     .map((p) => ({ id: s(p.entity_id), name: p.name, members: p.members }));
@@ -230,6 +234,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
     followed: !!followedRes.data, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
+    /** Private, and you came in through its link. */ guest: !open && !!joined, canAdd: !!joined?.can_add,
+    shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
     showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank", failed,
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,

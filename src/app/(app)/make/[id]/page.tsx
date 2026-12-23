@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getThemes } from "@/lib/admin";
 import { getUser } from "@/lib/data";
-import { getCategoryOptions, getListSuggestions, getOwnList, OWN_PAGE } from "@/lib/own-lists-data";
-import { EditDetails, EditHead, EditThings, Suggestions } from "@/components/make/edit-list";
+import { ShareBox } from "@/components/make/share-box";
+import { getCategoryOptions, getListLinks, getListSuggestions, getOwnList, OWN_PAGE } from "@/lib/own-lists-data";
+import { AddHead, EditDetails, EditHead, EditThings, Suggestions } from "@/components/make/edit-list";
 import { QuerySearch } from "@/components/admin/query-search";
 import { Pager } from "@/components/admin/paging";
 
@@ -24,19 +25,28 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
   if (!user) redirect(`/login?next=/make/${id}`);
   const q = typeof sp.q === "string" && sp.q.trim() ? sp.q.slice(0, 80) : null;
   const page = Math.min(1000, Math.max(0, Math.floor(Number(sp.p)) || 0));
-  const [list, options, themes, suggested] = await Promise.all([getOwnList(id, q, page), getCategoryOptions(), getThemes(), getListSuggestions(id)]);
+  const [list, options, themes, suggested, links] = await Promise.all([getOwnList(id, q, page), getCategoryOptions(), getThemes(), getListSuggestions(id), getListLinks(id)]);
   if (!list) notFound();
+  const things = (
+    <>
+      <EditThings list={list} options={options} filtered={q !== null}
+        tools={(list.things > 30 || q !== null) && <div className="mb-3"><QuerySearch label="Find on this list" /></div>} />
+      <Pager base={`/make/${id}`} keep={{ q }} page={page} size={OWN_PAGE} total={q ? list.found : list.things} />
+    </>
+  );
+  if (list.role === "adder") return <div className="mx-auto max-w-2xl"><AddHead list={list} />{things}</div>;
   return (
     <>
       <EditHead list={list} />
       <div className="mt-6 grid items-start gap-6 desk:grid-cols-[minmax(0,1fr)_340px]">
         <div>
           <Suggestions items={suggested} />
-          <EditThings list={list} options={options} filtered={q !== null}
-            tools={(list.things > 30 || q !== null) && <div className="mb-3"><QuerySearch label="Find on this list" /></div>} />
-          <Pager base={`/make/${id}`} keep={{ q }} page={page} size={OWN_PAGE} total={q ? list.found : list.things} />
+          {things}
         </div>
+        <div className="grid gap-5">
+        {links && !list.taken_down && <ShareBox listId={list.id} name={list.name} isPublic={list.public} links={links} />}
         <EditDetails key={`${list.category} ${list.name}`} list={list} options={options} themes={themes} />
+        </div>
       </div>
     </>
   );

@@ -2,10 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type SameList } from "@/lib/own-lists";
+import { countryAt } from "@/lib/where";
+import { MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type Place, type SameList } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
+const codeOk = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{32}$/.test(v);
 const ERR = "That did not work. Try again.";
 
 async function call<T>(fn: string, args: Record<string, unknown>, changes = true): Promise<OwnResult<T>> {
@@ -16,7 +18,15 @@ async function call<T>(fn: string, args: Record<string, unknown>, changes = true
   if (changes) revalidatePath("/", "layout");
   return { ok: true, data: data as T };
 }
-const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => (p.id !== undefined ? { id: String(p.id) } : { name: String(p.name) }));
+const some = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
+/** What a place turns into on a thing. A file often has only the spot: the country then comes from our own map. */
+const where = (p: Place) => {
+  const lat = Number(p.lat), lng = Number(p.lng);
+  return { lat, lng, country: some(p.country, 2) ?? countryAt(lat, lng) ?? undefined, city: some(p.city, 100), address: some(p.address, 200), osm: some(p.osm, 20) };
+};
+const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
+  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200),
+}));
 
 export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[] }) {
   return call<{ id: string; slug: string }>("my_new_list", {
@@ -58,6 +68,17 @@ export async function listsFor(entity: string): Promise<OwnResult<ListFor[]>> {
 export async function sameList(ids: string[]): Promise<OwnResult<SameList | null>> {
   return ids.every(idOk) ? call("my_same_list", { p_ids: ids.slice(0, MAX_NAMES).map(Number) }, false) : { ok: false, error: ERR };
 }
+/** Turns a link to your list on or off. Gives its code. */
+export async function setLink(id: string, kind: "look" | "add", on: boolean): Promise<OwnResult<string | null>> {
+  return idOk(id) ? call("my_set_link", { p_list: Number(id), p_kind: String(kind), p_on: on === true }) : { ok: false, error: ERR };
+}
+export async function removePerson(id: string, person: string): Promise<OwnResult<null>> {
+  return idOk(id) && /^[0-9a-f-]{36}$/.test(person) ? call("my_remove_person", { p_list: Number(id), p_user: person }) : { ok: false, error: ERR };
+}
+/** Joins a list through its link. Gives the address of the list. */
+export async function joinShared(code: string): Promise<OwnResult<string>> {
+  return codeOk(code) ? call("join_shared", { p_code: code }) : { ok: false, error: ERR };
+}
 export async function settleSuggestion(id: string, used: boolean): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_settle_suggestion", { p_id: Number(id), p_used: used === true }) : { ok: false, error: ERR };
 }
@@ -72,9 +93,11 @@ export async function noticesSeen(ids: string[]): Promise<void> {
 export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_delete_list", { p_id: Number(id) }) : { ok: false, error: ERR };
 }
-export async function saveOwnThing(id: string, fields: { name: string; countries: string[] }): Promise<OwnResult<null>> {
+export async function saveOwnThing(id: string, fields: { name: string; countries: string[]; place?: Place }): Promise<OwnResult<null>> {
   if (!idOk(id)) return { ok: false, error: ERR };
-  return call("my_save_thing", { p_id: Number(id), p_fields: { name: String(fields.name), countries: fields.countries.map(String) } });
+  const at = fields.place && where(fields.place);
+  return call("my_save_thing", { p_id: Number(id), p_fields: { name: String(fields.name), countries: fields.countries.map(String),
+    ...(at && { place: [at.lat, at.lng], "a.address": at.address ?? null, "a.city": at.city ?? null, "a.osm": at.osm ?? null }) } });
 }
 /** Looks pasted names up, a hundred at a time. */
 export async function matchNames(names: string[]): Promise<OwnResult<NameMatch[]>> {
