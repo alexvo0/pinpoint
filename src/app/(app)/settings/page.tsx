@@ -5,8 +5,9 @@ import { CaretRight, Info, Moon, NotePencil, SignOut as SignOutIcon } from "@pho
 import { ROW } from "@/components/settings-row-style";
 import { Row, Rows } from "@/components/settings-rows";
 import { ProfileSettings } from "@/components/profile/profile-settings";
+import { DeleteAccount, DownloadLogs } from "@/components/profile/your-data";
 import { ThemeChoice } from "@/components/theme-choice";
-import { getUser } from "@/lib/data";
+import { getMyProfile } from "@/lib/profile";
 import { APP_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -52,20 +53,23 @@ export default function SettingsPage() {
         </Row>
       </Rows>
 
-      <Suspense><SignOut /></Suspense>
+      <Suspense><Account /></Suspense>
     </main>
   );
 }
 
 /** Only for people who are signed in. */
-async function SignOut() {
-  if (!(await getUser())) return null;
+async function Account() {
+  const me = await getMyProfile();
+  if (!me) return null;
   return (
-    <Rows>
+    <Rows title="Your account">
       <Link href="/suggestions" className={ROW}><NotePencil size={22} weight="duotone" className="text-mut" aria-hidden /><span className="flex-1 font-medium">Your suggestions</span><CaretRight size={16} className="text-mut" aria-hidden /></Link>
+      <DownloadLogs />
       <form action="/auth/signout" method="post">
         <button className={`${ROW} font-medium`}><SignOutIcon size={22} weight="duotone" className="text-mut" aria-hidden />Sign out</button>
       </form>
+      <DeleteAccount username={me.username} />
     </Rows>
   );
 }
