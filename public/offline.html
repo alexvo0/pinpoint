@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No connection</title>
+<style>
+  /* Stands on its own: without a connection nothing else loads. Colours from src/app/globals.css. */
+  :root { --bg: #F4F4F6; --ink: #17181C; --mut: #5F616A; --sky: #C3B4FF; color-scheme: light; }
+  :root.dark { --bg: #120E26; --ink: #F6F5FB; --mut: #ADA8C6; --sky: #3D2C94; color-scheme: dark; }
+  body { margin: 0; min-height: 100dvh; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(120% 340px at 50% 0, color-mix(in srgb, var(--sky) 55%, transparent), transparent) var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+  h1 { margin: 20px 0 0; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; }
+  p { margin: 8px 0 0; max-width: 20em; color: var(--mut); }
+  button { margin-top: 24px; min-height: 50px; padding: 0 26px; border: 0; border-radius: 16px; background: linear-gradient(#6F5AF9, #5239EC); color: #fff; font: 600 17px system-ui, sans-serif; }
+</style>
+<script>
+  // The same choice as src/lib/look.ts.
+  (function () {
+    var t; try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark" && t !== "system") t = /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent) ? "dark" : "system";
+    if (t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+  })();
+  addEventListener("online", function () { location.reload(); });
+</script>
+</head>
+<body>
+  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M5 12.5a10 10 0 0 1 4-2.4M2 9a15 15 0 0 1 4.700-3M15.200 10.300A10 10 0 0 1 19 12.500M10.500 5.100A15 15 0 0 1 22 9M8.500 16a5 5 0 0 1 6 -.500"/><circle cx="12" cy="19.500" r=".8" fill="currentColor"/></svg>
+  <h1>No connection</h1>
+  <p>Your logs are safe. This page opens by itself as soon as you are back online.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</body>
+</html>
