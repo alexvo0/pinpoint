@@ -32,7 +32,7 @@ export function PlaceForm({ place }: { place: MyPlace | null }) {
     <div className="space-y-4 pb-2">
       {now && (
         <div className="flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card pl-4 pr-1.5">
-          <Flag code={place!.code} strong />
+          <Flag code={place!.code} />
           <span className="min-w-0 flex-1 font-medium">{[place!.city, place!.country].filter(Boolean).join(", ")}</span>
           {place!.cityId && place!.countryId && (
             <button type="button" disabled={pending} onClick={() => save(place!.countryId)} className="min-h-11 px-2 text-sm font-medium text-acc">Only country</button>
@@ -50,7 +50,7 @@ export function PlaceForm({ place }: { place: MyPlace | null }) {
             {found.hits.map((h) => (
               <li key={h.id} className="border-b border-line last:border-b-0">
                 <button type="button" disabled={pending} onClick={() => save(h.id)} className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left">
-                  <Flag code={h.code} strong />
+                  <Flag code={h.code} />
                   <span className="min-w-0 flex-1 font-medium">{h.name}</span>
                   <span className="text-sm text-mut">{h.country ? "Country" : "City"}</span>
                 </button>

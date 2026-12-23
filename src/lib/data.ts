@@ -511,8 +511,11 @@ export type ExploreList = ListSummary & { followers: number; mine: boolean };
 /** A list of ours that is about more than this city, narrowed down to it. */
 export type CityPart = { id: string; name: string; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; done: number; total: number };
 
-/** Explore: lists you don't follow yet, optionally inside one theme, ordered by tab. On Nearby and Popular the lists of the city you are in come apart, in `here`. */
-export async function getExplore(themeKey: string | null, tab: ExploreTab) {
+/**
+ * Explore: lists you don't follow yet, optionally inside one theme. One tab whole, or without a tab all three for the overview,
+ * where the lists of the city you are in stand under Nearby only.
+ */
+export async function getExplore(themeKey: string | null, tab: ExploreTab | null) {
   const [user, supabase] = [await getUser(), await createClient()];
   const [base, { data: f }, { data: reached }, { data: ownRecs }, { data: friendRows }, city] = await Promise.all([
     // Pinpoint's lists and lists people made for everyone.
@@ -522,8 +525,8 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
     user ? supabase.rpc("my_lists_reached") : Promise.resolve({ data: null }),
     // Your own, private ones too: read here, never from the cache everybody shares.
     user ? supabase.from("lists").select(EXPLORE_COLS).eq("owner_id", user.id).is("derived_from_entity_id", null) : Promise.resolve({ data: null }),
-    user && tab === "friends" ? supabase.rpc("my_friends_lists") : Promise.resolve({ data: null }),
-    tab === "friends" ? null : getNearCity(),
+    user && (!tab || tab === "friends") ? supabase.rpc("my_friends_lists") : Promise.resolve({ data: null }),
+    !tab || tab === "nearby" ? getNearCity() : null,
   ]);
   const own = (ownRecs ?? []) as unknown as ExploreRec[];
   const ownIds = new Set(own.map((r) => r.id));
@@ -551,21 +554,23 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
   const prog: Counts = new Map(((reached ?? []) as { list_id: number; done: number; total: number }[])
     .map((r) => [s(r.list_id), { done: r.done, total: r.total }]));
-  const shown = all.filter((x) => (x.total > 0 || x.mine) && !followed.has(s(x.rec.id)) && (!theme || x.under.includes(theme.id))
-    && (tab !== "friends" || byFriends.has(s(x.rec.id))));
+  const shown = all.filter((x) => (x.total > 0 || x.mine) && !followed.has(s(x.rec.id)) && (!theme || x.under.includes(theme.id)));
   for (const { rec, total } of shown) if (!prog.has(s(rec.id))) prog.set(s(rec.id), { done: 0, total });
   const by = new Map(shown.map((x) => [s(x.rec.id), x]));
   const lists: ExploreList[] = summarise(shown.map((x) => x.rec), prog, new Set())
     .map((l) => ({ ...l, followers: by.get(l.id)?.followers ?? 0, mine: !!by.get(l.id)?.mine }));
   const rec = (l: ExploreList) => by.get(l.id)?.rec;
   lists.sort((a, b) =>
-    tab === "friends" ? byFriends.get(b.id)! - byFriends.get(a.id)! || b.followers - a.followers || a.name.localeCompare(b.name)
-      // Lists about one city come after the others: they are for people who are there.
-      : b.followers - a.followers || Number(rec(b)?.is_official) - Number(rec(a)?.is_official) || Number(!!rec(a)?.city_id) - Number(!!rec(b)?.city_id) || a.total - b.total || a.name.localeCompare(b.name));
-  const inCity = (l: ExploreList) => !!city && s(rec(l)?.city_id) === city.id;
-  const here = lists.filter(inCity);
-  if (tab !== "nearby") return { themes, theme, city, here, parts: [], lists: lists.filter((l) => !inCity(l)).slice(0, 200) };
-  return { themes, theme, city, here, parts: city ? await cityParts(city.id, all.filter((x) => !theme || x.under.includes(theme.id)).map((x) => x.rec)) : [], lists: [] };
+    // Lists about one city come after the others: they are for people who are there.
+    b.followers - a.followers || Number(rec(b)?.is_official) - Number(rec(a)?.is_official) || Number(!!rec(a)?.city_id) - Number(!!rec(b)?.city_id) || a.total - b.total || a.name.localeCompare(b.name));
+  const here = lists.filter((l) => !!city && s(rec(l)?.city_id) === city.id);
+  const near = new Set(here.map((l) => l.id));
+  return {
+    themes, theme, city, here,
+    parts: city ? await cityParts(city.id, all.filter((x) => !theme || x.under.includes(theme.id)).map((x) => x.rec)) : [],
+    popular: tab && tab !== "popular" ? [] : lists.filter((l) => !near.has(l.id)).slice(0, 200),
+    friends: lists.filter((l) => byFriends.has(l.id)).sort((a, b) => byFriends.get(b.id)! - byFriends.get(a.id)!),
+  };
 }
 
 /** What our bigger lists have in one city, with your own count. Also for lists you follow: it is another look at them. */

@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CaretRight, Plus } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight, Plus, X } from "@phosphor-icons/react/dist/ssr";
 import { Peek } from "@/components/peek";
-import { getExplore, getList, getUser, listOpts, type ExploreList, type ExploreTab } from "@/lib/data";
+import { getExplore, getList, getUser, listOpts, type CityPart, type ExploreList, type ExploreTab } from "@/lib/data";
 import { onPhone } from "@/lib/phone";
 import { plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { FollowRow } from "@/components/follow-plus";
 import { SearchLink } from "@/components/search-link";
-import { LocateButton } from "@/components/locate-button";
+import { LocateButton, LocateQuietly } from "@/components/locate-button";
 import { ListView } from "@/components/list-view";
 
 export const metadata = { title: "Explore" };
@@ -18,6 +18,8 @@ const TABS: { key: ExploreTab; label: string }[] = [
 ];
 
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
+/** How many rows of each the overview shows. */
+const FEW = 4;
 const H2 = "mt-5 px-1 text-sm font-medium text-mut";
 
 export default function Explore({ searchParams }: PageProps<"/explore">) {
@@ -35,10 +37,10 @@ export default function Explore({ searchParams }: PageProps<"/explore">) {
   );
 }
 
-function href(theme: string | null, tab: ExploreTab, l?: string) {
+function href(theme: string | null, tab: ExploreTab | null, l?: string) {
   const p = new URLSearchParams();
   if (theme) p.set("theme", theme);
-  if (tab !== "popular") p.set("tab", tab);
+  if (tab) p.set("tab", tab);
   if (l) p.set("l", l);
   const q = p.toString();
   return q ? `/explore?${q}` : "/explore";
@@ -47,9 +49,9 @@ function href(theme: string | null, tab: ExploreTab, l?: string) {
 async function ExploreContent({ searchParams }: { searchParams: PageProps<"/explore">["searchParams"] }) {
   const sp = await searchParams;
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
-  const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "popular") as ExploreTab;
-  const [{ themes, theme, city, here, parts, lists }, phone, user] = await Promise.all([getExplore(themeKey, tab), onPhone(), getUser()]);
-  const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? lists[0])?.slug;
+  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
+  const [{ themes, theme, city, here, parts, popular, friends }, phone, user] = await Promise.all([getExplore(themeKey, tab), onPhone(), getUser()]);
+  const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0])?.slug;
   const tk = theme?.key ?? null;
 
   const chip = (on: boolean) => `inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
@@ -70,6 +72,19 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
       </Link>
     </FollowRow>
   );
+  const part = (l: CityPart) => (
+    <li key={l.id} className="border-b border-line last:border-b-0">
+      <Link href={l.href} className="flex min-h-[62px] items-center gap-3.5 px-4 py-3 hover:bg-bg">
+        <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
+          <span className="text-sm text-mut">{l.total} in {city!.name}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
+        </span>
+        <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
+      </Link>
+    </li>
+  );
+  const whole = tab === "friends" ? friends : popular;
 
   return (
     <div className="mt-4 desk:grid desk:grid-cols-[180px_minmax(320px,440px)_1fr] desk:gap-6">
@@ -82,14 +97,29 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
         </nav>
       )}
       <section className="mt-4 desk:mt-0">
-        <div className="flex rounded-tabs bg-segb p-1" role="tablist" aria-label="Order">
+        <nav className="flex rounded-tabs bg-segb p-1" aria-label="Show">
           {TABS.map((t) => (
-            <Link key={t.key} href={href(tk, t.key)} role="tab" aria-selected={tab === t.key}
-              className={`flex min-h-10 flex-1 items-center justify-center rounded-[11px] text-[15px] font-medium ${tab === t.key ? "bg-sel shadow-sm" : "text-mut"}`}>
-              {t.label}
+            <Link key={t.key} href={href(tk, tab === t.key ? null : t.key)} aria-current={tab === t.key ? "true" : undefined}
+              aria-label={tab === t.key ? `${t.label}, back to the overview` : undefined}
+              className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[11px] text-[15px] font-medium ${tab === t.key ? "bg-sel shadow-sm" : "text-mut"}`}>
+              {t.label}{tab === t.key && <X size={13} weight="bold" className="text-mut" aria-hidden />}
             </Link>
           ))}
-        </div>
+        </nav>
+        {!tab && (
+          <>
+            <LocateQuietly known={city?.from === "phone"} />
+            {city && here.length + parts.length > 0 && (
+              <Few title={`Nearby in ${city.name}`} all={href(tk, "nearby")}>
+                {here.slice(0, FEW).map(row)}
+                {parts.slice(0, Math.max(0, FEW - here.length)).map(part)}
+              </Few>
+            )}
+            {popular.length > 0 && <Few title="Popular" all={href(tk, "popular")}>{popular.slice(0, FEW).map(row)}</Few>}
+            {friends.length > 0 && <Few title="Friends" all={href(tk, "friends")}>{friends.slice(0, FEW).map(row)}</Few>}
+            {here.length + parts.length + popular.length + friends.length === 0 && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>}
+          </>
+        )}
         {tab === "nearby" && (city ? (
           <div className="mt-3 flex min-h-11 items-center justify-between gap-3 px-1">
             <h2 className="font-display text-[22px] font-semibold tracking-[-0.03em]">In {city.name}</h2>
@@ -102,48 +132,37 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
             <div className="mt-3"><LocateButton known={false} className="btn inline-flex items-center gap-2 px-5 disabled:opacity-60">Use my location</LocateButton></div>
           </div>
         ))}
-        {here.length > 0 && (
+        {tab === "nearby" && city && (
           <>
-            {tab !== "nearby" && <h2 className={H2}>In {city!.name}</h2>}
-            <ul className={`${CARD} ${tab === "nearby" ? "mt-1.5" : "mt-2"}`}>{here.map(row)}</ul>
+            {here.length > 0 && <ul className={`${CARD} mt-1.5`}>{here.map(row)}</ul>}
+            {here.length > 0 && parts.length > 0 && <h2 className={H2}>From bigger lists</h2>}
+            {parts.length > 0 && <ul className={`${CARD} ${here.length ? "mt-2" : "mt-1.5"}`}>{parts.map(part)}</ul>}
+            {!here.length && !parts.length && <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>{theme ? `Nothing in ${theme.name} here yet.` : "No lists here yet."}</p>}
           </>
         )}
-        {parts.length > 0 && (
-          <>
-            {here.length > 0 && <h2 className={H2}>From bigger lists</h2>}
-            <ul className={`${CARD} ${here.length ? "mt-2" : "mt-1.5"}`}>
-              {parts.map((l) => (
-                <li key={l.id} className="border-b border-line last:border-b-0">
-                  <Link href={l.href} className="flex min-h-[62px] items-center gap-3.5 px-4 py-3 hover:bg-bg">
-                    <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
-                    <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
-                      <span className="text-sm text-mut">{l.total} in {city!.name}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
-                    </span>
-                    <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {tab === "nearby" ? city && !here.length && !parts.length && (
-          <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>{theme ? `Nothing in ${theme.name} here yet.` : "No lists here yet."}</p>
-        ) : lists.length > 0 ? (
-          <>
-            {here.length > 0 && <h2 className={H2}>Everywhere</h2>}
-            <ul className={`${CARD} ${here.length ? "mt-2" : "mt-4"}`}>{lists.map(row)}</ul>
-          </>
-        ) : here.length === 0 && (
+        {(tab === "popular" || tab === "friends") && (whole.length > 0 ? <ul className={`${CARD} mt-4`}>{whole.map(row)}</ul> : (
           <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
             {tab === "friends" ? "Lists that friends follow and you don't will stand here." : "Nothing new to follow here."}
           </p>
-        )}
+        ))}
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone && <Suspense key={pick} fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><OpenList slug={pick} sp={sp} /></Suspense>}
       </section>
     </div>
+  );
+}
+
+/** One part of the overview: its first rows, and a heading that opens it whole. */
+function Few({ title, all, children }: { title: string; all: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={title} className="mt-4">
+      <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3 px-1">
+        <h2 className="min-w-0 truncate font-display text-[22px] font-semibold tracking-[-0.03em]">{title}</h2>
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
+      </Link>
+      <ul className={`${CARD} mt-1.5`}>{children}</ul>
+    </section>
   );
 }
 

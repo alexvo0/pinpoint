@@ -12,7 +12,7 @@ const DB_NAME = "nearby_test";
 const ALEX = "00000000-0000-0000-0000-000000000001", NOOR = "00000000-0000-0000-0000-000000000002";
 const root = path.join(import.meta.dirname, "../..");
 // Ids in the order they are inserted below. Haarlem has more on our lists than Amsterdam, but no list of its own.
-const NL = 1, AMS = 2, HAARLEM = 3, UTRECHT = 4;
+const NL = 1, AMS = 2, HAARLEM = 3;
 
 let db: Client;
 async function withServer(sql: string): Promise<void> {
@@ -77,8 +77,6 @@ async function as<T>(who: string | null, sql: string): Promise<T> {
   await db.query(`set test.uid = '${who ?? ""}'; set role ${who ? "authenticated" : "anon"}`);
   try { return Object.values((await db.query(sql)).rows[0] ?? {})[0] as T; } finally { await db.query("reset role"); }
 }
-const log = (from: number, to: number) => db.query(
-  `insert into public.logs (user_id, entity_id, status, visibility) select '${ALEX}', id, 'logged', 'public' from public.entities where id between ${from} and ${to}`);
 const placeSeenBy = async (who: string | null) => (await as<{ place: { city: string | null; code: string } | null }>(who, "select public.profile_page('alex')")).place;
 
 test("the city around a spot: one with its own list first, else where our lists have most", options, async () => {
@@ -95,20 +93,6 @@ test("the bigger lists in a city leave out the lists of one city", options, asyn
   const { rows } = await db.query(`select * from public.lists_in_city(${AMS})`);
   await db.query("reset role");
   assert.deepEqual(rows.map((r) => [Number(r.list_id), r.members]), [[1, 5]]);
-});
-
-test("the question comes from five ticks in one city, and stops after an answer", options, async () => {
-  const guess = () => as<{ name: string } | null>(ALEX, "select public.my_city_guess()");
-  await log(5, 8);
-  assert.equal((await guess()) ?? null, null);
-  await log(9, 9);
-  assert.equal((await guess())?.name, "Amsterdam");
-  await as(ALEX, `select public.my_not_here(${AMS})`);
-  assert.equal((await guess()) ?? null, null);
-  await log(10, 16);
-  assert.equal((await guess())?.name, "Haarlem");
-  await as(ALEX, `select public.my_set_place(${UTRECHT})`);
-  assert.equal((await guess()) ?? null, null);
 });
 
 test("where somebody lives is for friends, unless they choose otherwise", options, async () => {

@@ -5,7 +5,6 @@ import { onPhone } from "@/lib/phone";
 import { getHomeLists, getList, getUser, listOpts, type HomeNumbers } from "@/lib/data";
 import { HomeLists } from "@/components/home-lists";
 import { SearchLink } from "@/components/search-link";
-import { NearHomeAsk } from "@/components/live-here";
 import { ListView } from "@/components/list-view";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -43,7 +42,6 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           </nav>
         </div>
         <SearchLink />
-        {user && <Suspense><NearHomeAsk /></Suspense>}
         {!user && (
           <p className="mt-3 text-sm text-mut">
             <Link href="/login" className="font-medium text-acc">Sign in</Link> to keep what you tick.

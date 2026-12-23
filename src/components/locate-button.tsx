@@ -6,10 +6,10 @@ import { locate } from "@/app/near-actions";
 import { showToast } from "@/components/toast";
 
 /**
- * Finds the city you are in, after a tap. Somebody who allowed it before isn't asked again: then it looks by itself, unless
- * the page already goes by the phone's location (`known`). Only a rounded spot goes out, and only the city is remembered.
+ * Finds the city you are in. Somebody who allowed it before isn't asked again: then it looks by itself, unless the page
+ * already goes by the phone's location (`known`). Only a rounded spot goes out, and only the city is remembered.
  */
-export function LocateButton({ known, children, className }: { known: boolean; children: React.ReactNode; className?: string }) {
+function useLocate(known: boolean) {
   const [busy, setBusy] = useState(false);
   const tried = useRef(false);
   const find = useCallback((quiet: boolean) => {
@@ -32,6 +32,17 @@ export function LocateButton({ known, children, className }: { known: boolean; c
     tried.current = true;
     navigator.permissions?.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") find(true); }).catch(() => {});
   }, [known, find]);
+  return { busy, find };
+}
+
+/** Looks by itself for somebody who allowed it before, and never asks. */
+export function LocateQuietly({ known }: { known: boolean }) {
+  useLocate(known);
+  return null;
+}
+
+export function LocateButton({ known, children, className }: { known: boolean; children: React.ReactNode; className?: string }) {
+  const { busy, find } = useLocate(known);
   return (
     <button type="button" disabled={busy} onClick={() => find(false)} className={className ?? "inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc disabled:opacity-60"}>
       <NavigationArrow size={16} weight="bold" aria-hidden />{busy ? "Looking" : children}

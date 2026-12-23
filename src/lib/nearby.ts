@@ -89,12 +89,3 @@ export async function getCityLists(): Promise<{ city: NearCity; lists: { id: str
       .map((x) => ({ id: String(x.rec.id), name: x.rec.name, slug: x.rec.slug, total: x.total })),
   };
 }
-
-/** The city to ask about on Home: you ticked five things there and never said where you live. */
-export async function getCityGuess(): Promise<City | null> {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims?.sub) return null;
-  const { data } = await supabase.rpc("my_city_guess");
-  return (data as City | null) ?? null;
-}

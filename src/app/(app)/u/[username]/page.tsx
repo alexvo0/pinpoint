@@ -90,7 +90,7 @@ function Top({ p }: { p: Profile }) {
           <h1 className="mt-3.5 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere] desk:mt-0">{p.name}</h1>
           {p.place && (
             <p className="mt-2 flex items-center justify-center gap-1.5 text-[15px] text-mut desk:justify-start">
-              <Flag code={p.place.code} size={18} strong />{p.place.city ?? p.place.country}
+              <Flag code={p.place.code} size={18} />{p.place.city ?? p.place.country}
             </p>
           )}
           {p.bio && <p className="mt-2 max-w-md text-[15px] text-mut">{p.bio}</p>}

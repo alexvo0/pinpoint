@@ -34,15 +34,6 @@ export async function setMyPlace(placeId: string | null, audience?: Audience): P
   return { ok: true };
 }
 
-/** "Do you live in Amsterdam?" No. */
-export async function notHere(cityId: string): Promise<Result> {
-  if (!idOk(cityId)) return { ok: false };
-  const { error } = await (await createClient()).rpc("my_not_here", { p_city: Number(cityId) });
-  if (error) return { ok: false };
-  refresh();
-  return { ok: true };
-}
-
 /** Cities and countries by name, for the choice in Settings. */
 export async function findPlaces(q: string): Promise<(City & { code: string | null; country: boolean })[]> {
   const term = String(q ?? "").trim().slice(0, 60);

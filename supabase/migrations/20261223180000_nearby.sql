@@ -71,11 +71,9 @@ create table public.profile_places (
   country_id bigint references public.entities(id) on delete set null,
   city_id bigint references public.entities(id) on delete set null,
   audience text not null default 'friends' check (audience in ('private', 'friends', 'public')),
-  not_here bigint[] not null default '{}',
   updated_at timestamptz not null default now()
 );
 comment on table public.profile_places is 'The country and city a person chose to show, and who sees them. Others get them through profile_page() only.';
-comment on column public.profile_places.not_here is 'Cities the app asked about ("Do you live in ...?") and got a no for.';
 create index profile_places_country_idx on public.profile_places (country_id);
 create index profile_places_city_idx on public.profile_places (city_id);
 alter table public.profile_places enable row level security;
@@ -115,43 +113,6 @@ begin
 end $$;
 revoke all on function public.my_set_place(bigint, text) from public, anon;
 grant execute on function public.my_set_place(bigint, text) to authenticated;
-
--- "Do you live in Amsterdam?" No: never ask about it again.
-create function public.my_not_here(p_city bigint) returns void
-language plpgsql security definer set search_path = '' as $$
-declare v_me uuid := (select auth.uid());
-begin
-  if v_me is null then raise exception 'Sign in first'; end if;
-  insert into public.profile_places as x (user_id, not_here) values (v_me, array[p_city])
-  on conflict (user_id) do update set not_here = (array(select distinct unnest(x.not_here || p_city)))[1:20], updated_at = now();
-end $$;
-revoke all on function public.my_not_here(bigint) from public, anon;
-grant execute on function public.my_not_here(bigint) to authenticated;
-
--- The city to ask about: where you ticked most, from five things. Nothing once you have a place, or said no twice.
-create function public.my_city_guess() returns jsonb
-language sql stable set search_path = '' as $$
-  with me as (select (select auth.uid()) as id),
-  mine as (
-    select distinct coalesce(m.surviving_id, l.entity_id) as entity_id
-    from public.logs l left join public.entity_merges m on m.merged_id = l.entity_id and m.unmerged_at is null
-    where l.user_id = (select id from me) and l.status = 'logged'
-  )
-  select jsonb_build_object('id', c.id::text, 'name', c.canonical_name)
-  from mine
-  join public.containment_closure cc on cc.descendant_id = mine.entity_id and cc.kind = 'geographic' and cc.depth > 0
-  join public.entities c on c.id = cc.ancestor_id
-  join public.entity_types t on t.id = c.entity_type_id and t.key = 'city'
-  left join public.profile_places p on p.user_id = (select id from me)
-  where p.country_id is null and p.city_id is null and coalesce(cardinality(p.not_here), 0) < 2
-    and not c.id = any (coalesce(p.not_here, '{}'))
-  group by c.id, c.canonical_name
-  having count(distinct mine.entity_id) >= 5
-  order by count(distinct mine.entity_id) desc, c.id
-  limit 1
-$$;
-revoke all on function public.my_city_guess() from public, anon;
-grant execute on function public.my_city_guess() to authenticated;
 
 -- 4. The same as before, plus where somebody lives, for the people they chose.
 create or replace function public.profile_page(p_username text)
@@ -218,4 +179,3 @@ language sql stable security definer set search_path = '' as $$
       from shown sh left join counts c on c.id = sh.id), '[]'::jsonb))
   from who
 $$;
-
