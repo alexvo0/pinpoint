@@ -1,16 +1,24 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { startTransition, useId, useOptimistic, useRef } from "react";
 import Link from "next/link";
-import { CaretRight, X } from "@phosphor-icons/react";
+import { PushPin, X } from "@phosphor-icons/react";
+import { setFactPin } from "@/app/profile-actions";
 import { Panel } from "@/components/panel";
+import { showToast } from "@/components/toast";
 import type { Fact } from "@/lib/list-facts";
 
-/** Three small facts about what you ticked on a list. A tap opens a panel with all of them. */
-export function ListFacts({ facts, title }: { facts: Fact[]; title: string }) {
+/** Three small facts about what you ticked on a list. A tap opens a panel with all of them, where each can be pinned to your profile. */
+export function ListFacts({ listId, facts, title, pinned, canPin }: { listId: string; facts: Fact[]; title: string; pinned: string[]; canPin: boolean }) {
   const id = useId();
   const box = useRef<HTMLDialogElement>(null);
   const top = facts.slice(0, 3);
+  const [pins, setPin] = useOptimistic(pinned, (now, { key, on }: { key: string; on: boolean }) => (on ? [...now, key] : now.filter((k) => k !== key)));
+  const pin = (key: string, on: boolean) => startTransition(async () => {
+    setPin({ key, on });
+    const res = await setFactPin(listId, key, on).catch(() => ({ ok: false, error: undefined }));
+    if (!res.ok) { box.current?.close(); showToast({ title: "That is not pinned", line: res.error ?? "Try again in a moment" }); }
+  });
   return (
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => box.current?.showModal()}
@@ -32,7 +40,8 @@ export function ListFacts({ facts, title }: { facts: Fact[]; title: string }) {
           </div>
           <ul className="mt-2">
             {facts.map((f) => {
-              const row = "flex min-h-14 items-center gap-3 py-2";
+              const row = "flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2";
+              const on = pins.includes(f.key);
               const body = (
                 <>
                   <span className="min-w-0 flex-1">
@@ -40,16 +49,23 @@ export function ListFacts({ facts, title }: { facts: Fact[]; title: string }) {
                     {f.note && <span className="block text-sm text-mut [overflow-wrap:anywhere]">{f.note}</span>}
                   </span>
                   <span className="whitespace-nowrap font-display text-lg font-semibold tracking-[-0.03em]">{f.value}</span>
-                  <span className="w-4 shrink-0 text-mut">{f.thing && <CaretRight size={16} aria-hidden />}</span>
                 </>
               );
               return (
-                <li key={f.key} className="border-b border-line last:border-b-0">
+                <li key={f.key} className="flex items-center gap-1 border-b border-line last:border-b-0">
                   {f.thing ? <Link href={`/e/${f.thing.id}/${f.thing.slug}`} className={`${row} hover:text-acc`}>{body}</Link> : <div className={row}>{body}</div>}
+                  {/* Measured from home it would give away where you live, so that one stays here. */}
+                  {canPin && (f.home ? <span className="w-11 shrink-0" /> : (
+                    <button type="button" aria-pressed={on} aria-label={`Pin ${f.label} to your profile`} onClick={() => pin(f.key, !on)}
+                      className={`-mr-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-bg ${on ? "text-acc" : "text-mut"}`}>
+                      <PushPin size={19} weight={on ? "fill" : "regular"} aria-hidden />
+                    </button>
+                  ))}
                 </li>
               );
             })}
           </ul>
+          {canPin && <p className="mt-3 text-[13px] text-mut">Pinned facts show on your profile, for everybody who can see it.</p>}
         </div>
       </Panel>
     </>
