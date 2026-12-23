@@ -22,15 +22,23 @@ cd "$(dirname "$0")/../.."
 DIR=supabase/migrations
 PSQL=(psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 --no-psqlrc)
 
-# Runs the SQL on stdin, one transaction. When something else holds a table (an import that is loading), the lock runs out
-# after some seconds and everything rolls back: wait and try again. Any other error stops at once. Together this stays
-# below the 8 minutes a production build waits for its migrations.
+# Starts every transaction. A load of catalogues holds many rows for minutes, so first wait for it, holding nothing
+# ourselves. After that give up on a table within seconds: while we wait for one, everybody who only reads it waits behind us.
+START="begin;
+set local statement_timeout = 0;
+set local lock_timeout = '6min';
+do \$\$ begin perform pg_advisory_xact_lock(hashtext('catalogue-import')); end \$\$;
+set local statement_timeout = '5min';
+set local lock_timeout = '3s';"
+
+# Runs the SQL on stdin, one transaction. When something else holds a table, the lock runs out and everything rolls back:
+# wait and try again. Any other error stops at once. Together this stays below the 8 minutes a production build waits.
 run() {
-  local sql out try; sql="$(cat)"; out="$(mktemp)"
-  for try in 1 2 3 4 5 6 7 8; do
+  local sql out; sql="$(cat)"; out="$(mktemp)"
+  while true; do
     if "${PSQL[@]}" <<<"$sql" 2>&1 | tee "$out"; then return 0; fi
-    if ! grep -q "due to lock timeout" "$out" || [[ $try == 8 ]]; then return 1; fi
-    echo "Something else is using these tables. Trying again in ${LOCK_PAUSE:-30} seconds"; sleep "${LOCK_PAUSE:-30}"
+    if ! grep -q "due to lock timeout" "$out" || (( SECONDS > ${LOCK_GIVE_UP:-390} )); then return 1; fi
+    echo "Something else is using these tables. Trying again in ${LOCK_PAUSE:-15} seconds"; sleep "${LOCK_PAUSE:-15}"
   done
 }
 
@@ -56,7 +64,7 @@ echo "To apply, in this order:"; printf '  %s\n' "${pending[@]}"
 
 if [[ "$MODE" == "--check" ]]; then
   # All pending files together, in order, then rolled back, so a file may use what an earlier one makes.
-  { echo "begin;"; echo "set local lock_timeout = '10s';"; echo "set local statement_timeout = '5min';"
+  { echo "$START"
     for f in "${pending[@]}"; do echo "\\echo Trying $(basename "$f")"; cat "$f"; echo; done
     echo "rollback;"; } | run
   echo "All pending migrations ran and were rolled back."
@@ -68,7 +76,7 @@ for f in "${pending[@]}"; do
   label="${name#*_}"
   version="$(date -u +%Y%m%d%H%M%S)"; sleep 1
   echo "Applying $name…"
-  { echo "begin;"; echo "set local lock_timeout = '10s';"; echo "set local statement_timeout = '5min';"; cat "$f"; echo
+  { echo "$START"; cat "$f"; echo
     echo "insert into supabase_migrations.schema_migrations (version, name) values ('$version', '$label');"
     echo "commit;"; } | run
   echo "  done"
