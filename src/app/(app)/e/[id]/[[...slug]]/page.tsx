@@ -52,7 +52,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           <EntityRound image={e.image} categoryKey={e.categoryKey} name={e.name} deep={v.deep} />
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{e.name}</h1>
-            {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join(" · ")}</p>}
+            {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join("\u00a0· ").replaceAll("–", "\u2060–\u2060")}</p>}
             {e.closed && <p className="mt-2 inline-block rounded-full bg-card/80 px-2.5 py-1 text-sm font-medium text-mut">{e.closed}</p>}
           </div>
         </div>

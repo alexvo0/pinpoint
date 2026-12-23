@@ -90,10 +90,10 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, curre
           {/* The button at the top takes a single log off. */}
           {visits.map((l) => entry(l, { fields, keep: visits.length === 1 }))}
           {repeatable && (open === "new"
-            ? <div className="px-4 pb-4 pt-1">{head("Another visit", true)}<LogForm {...form} fields={fields} another onSaved={added} /></div>
+            ? <div className="px-4 pb-4 pt-1">{head("Another time", true)}<LogForm {...form} fields={fields} another onSaved={added} /></div>
             : (
               <button type="button" onClick={() => fold("new")} className="flex min-h-12 w-full items-center gap-2 px-4 text-[15px] font-medium text-acc">
-                <Plus size={15} weight="bold" aria-hidden />Log another visit
+                <Plus size={15} weight="bold" aria-hidden />Log another time
               </button>
             ))}
         </>
@@ -114,7 +114,7 @@ function Folded({ log, label, onOpen }: { log: EntityLog; label: string; onOpen:
           {log.rating ? <RatingStars value={log.rating} outline /> : null}
         </span>
         {log.note && <span className="mt-1 line-clamp-3 text-[15px] [overflow-wrap:anywhere]">{log.note}</span>}
-        {lines.length > 0 && <span className="mt-1 block text-sm text-mut [overflow-wrap:anywhere]">{lines.join(" · ")}</span>}
+        {lines.length > 0 && <span className="mt-1 block text-sm text-mut [overflow-wrap:anywhere]">{lines.join("\u00a0· ")}</span>}
       </span>
       {bare ? <span className="shrink-0 text-[15px] font-medium text-acc">Add details</span>
         : <><span className="sr-only">Change</span><PencilSimple size={19} className="shrink-0 text-mut" aria-hidden /></>}

@@ -50,8 +50,9 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             lists=all
           else
-            # A pull request is checked out as merged into main: its first parent is main.
-            base="${BEFORE:-HEAD^1}"
+            # A pull request is checked out as merged into main: its first parent is main. Not `before`, which on a
+            # second push is the previous commit of the branch, so that lists changed earlier would be left out.
+            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then base="HEAD^1"; else base="$BEFORE"; fi
             lists="$(git diff --name-only --diff-filter=d "$base" HEAD -- scripts/import/built | xargs -r -n1 basename -s .json | xargs)"
           fi
           echo "lists=$lists" >> "$GITHUB_OUTPUT"

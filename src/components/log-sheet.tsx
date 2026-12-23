@@ -176,7 +176,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
     setOn(!next); setBare(!next);
     setSaid("That didn\u2019t work. Check your connection and try again.");
   };
-  const word = bare ? "Add the date and more" : t.repeatable ? "Log another visit" : "Change your log";
+  const word = bare ? "Add the date and more" : t.repeatable ? "Log another time" : "Change your log";
 
   return (
     <li className="border-b border-line last:border-b-0">
