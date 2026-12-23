@@ -43,9 +43,10 @@ before(async () => {
   await db.query(`
     create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth, public, extensions to anon, authenticated;
-    grant select, insert, update, delete on public.logs to authenticated;
+    grant select, insert, update, delete on public.logs, public.list_follows to authenticated;
     grant select on public.logs, public.entity_merges, public.containment_closure, public.entities, public.entity_types,
-      public.lists, public.list_members, public.list_member_places, public.user_list_settings, public.profiles, public.entity_aliases to anon, authenticated;`);
+      public.lists, public.list_members, public.list_member_places, public.user_list_settings, public.profiles, public.entity_aliases,
+      public.list_browse_themes, public.list_themes, public.themes, public.entity_type_themes, public.catalogues to anon, authenticated;`);
   moved = {
     choices: (await db.query("select list_id::int, part_id::int, shown from public.list_part_choices")).rows,
     whole: (await db.query("select list_id::int from public.list_follows")).rows,
@@ -161,6 +162,19 @@ test("you can take a line off and add one without ticks; what you took off stays
   assert.deepEqual(await lines(), [["Amsterdam", 2, 12], ["France", 0, 15]]);
 });
 
+test("taking a line off brings in no other, and putting it back changes nothing else", options, async () => {
+  await as(ALEX);
+  await log(BRANCH); await log(BRANCH + 13); await log(FRENCH);
+  const all = [["Netherlands", 2, 15], ["Amsterdam", 1, 12], ["France", 1, 15]];
+  assert.deepEqual(await lines(), all);
+  await choose(CHAIN, NL, false);
+  assert.deepEqual(await lines(), all.slice(1));
+  await choose(CHAIN, NL, true);
+  assert.deepEqual(await lines(), all);
+  await choose(CHAIN, NL, false); await choose(CHAIN, AMS, false); await choose(CHAIN, FR, false);
+  assert.deepEqual(await lines(), []);
+});
+
 test("a line counts like the page it opens, unticked things left out", options, async () => {
   await as(ALEX);
   await log(BRANCH); await log(BRANCH + 1); await log(FRENCH);
@@ -205,4 +219,43 @@ test("search finds a part by place, by list and place, and by another name", opt
   assert.deepEqual(await find("mcdonalds"), []);
   assert.deepEqual(await find("stadiums netherlands"), []);
   assert.deepEqual(await find("%"), []);
+});
+
+const homeLists = async () => (await db.query("select list_id::int as id, position as nr, on_home from public.list_follows order by position")).rows.map((r) => [r.id, r.nr, r.on_home]);
+test("your order holds for every list you follow, and a list off Home comes back when you follow it again", options, async () => {
+  await db.query(`insert into public.list_follows (user_id, list_id, position) values ('${NOOR}', ${CHAIN}, 7)`);
+  await as(ALEX);
+  const follow = (list: number, nr: number) => db.query("insert into public.list_follows (user_id, list_id, position) values ($1, $2, $3)", [ALEX, list, nr]);
+  await follow(CHAIN, 0); await follow(SMALL, 0);
+  await db.query("select public.my_home_order($1)", [[SMALL]]);
+  assert.deepEqual(await homeLists(), [[SMALL, 0, true], [CHAIN, 1, true]]);
+  await db.query("select public.my_home_order($1)", [[CHAIN, SMALL, 999]]);
+  await db.query("update public.list_follows set on_home = false where list_id = $1", [CHAIN]);
+  assert.deepEqual(await homeLists(), [[CHAIN, 0, false], [SMALL, 1, true]]);
+  await db.query("delete from public.list_follows where list_id = $1", [CHAIN]);
+  await follow(CHAIN, 2);
+  assert.deepEqual(await homeLists(), [[SMALL, 1, true], [CHAIN, 2, true]]);
+  // Somebody else's order stays as it was.
+  await as(NOOR);
+  assert.deepEqual(await homeLists(), [[CHAIN, 7, true]]);
+});
+
+test("Home knows the themes of the lists you follow and what you chose yourself, and nobody else does", options, async () => {
+  await db.query(`insert into public.entity_type_themes (entity_type_id, theme_id) select 4, id from public.themes where key in ('food', 'travel');
+    insert into public.list_follows (user_id, list_id) values ('${ALEX}', ${CHAIN})`);
+  const theme = Object.fromEntries((await db.query("select key, id from public.themes")).rows.map((r) => [r.key, r.id]));
+  const mine = async () => (await db.query("select public.my_home_themes() as h")).rows[0].h as { themes: { key: string; shown: boolean | null }[]; lists: Record<string, number[]> };
+  await as(ALEX);
+  await db.query("insert into public.user_themes (user_id, theme_id, shown) values ($1, $2, false)", [ALEX, theme.travel]);
+  const h = await mine();
+  assert.deepEqual(h.lists[CHAIN].sort(), [theme.food, theme.travel].sort());
+  assert.deepEqual(Object.keys(h.lists), [String(CHAIN)]);
+  assert.deepEqual(h.themes.filter((t) => t.shown !== null).map((t) => [t.key, t.shown]), [["travel", false]]);
+  await as(NOOR);
+  assert.deepEqual([(await mine()).lists, (await mine()).themes.some((t) => t.shown !== null)], [{}, false]);
+  assert.equal((await db.query("select 1 from public.user_themes")).rowCount, 0);
+  await assert.rejects(db.query("insert into public.user_themes (user_id, theme_id, shown) values ($1, $2, true)", [ALEX, theme.food]), /row-level security/);
+  await as(null);
+  await assert.rejects(db.query("select 1 from public.user_themes"), /permission denied/);
+  await assert.rejects(mine(), /permission denied/);
 });

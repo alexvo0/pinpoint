@@ -9,6 +9,7 @@ import {
 } from "@/lib/shared";
 import { listHref, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
+import type { HomeTheme } from "@/lib/home-themes";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
@@ -74,22 +75,41 @@ function linesOf(rows: unknown): Map<string, PartCount[]> {
 
 export type Count = { done: number; total: number };
 export type Counts = Map<string, Count>;
-export type HomeList = Omit<FollowedList, "done" | "total" | "lines">;
+/** folded: the parts below it are hidden on Home. onHome: off means you follow it, but Home leaves it out. themes: ids. */
+export type HomeList = Omit<FollowedList, "done" | "total" | "lines"> & { folded: boolean; onHome: boolean; themes: number[]; /** The category it shows under (McDonald's under Restaurants). */ category: string | null };
 /** By list id. */
 export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]> };
-/** The lists you follow. The names don't wait for the numbers: those come together, as soon as they are counted. */
-export async function getHomeLists(): Promise<{ lists: HomeList[]; numbers: Promise<HomeNumbers> }> {
+/** The lists you follow, also those that are not on Home, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted. */
+export async function getHomeLists(): Promise<{ lists: HomeList[]; themes: HomeTheme[]; numbers: Promise<HomeNumbers> }> {
   const supabase = await createClient();
   const user = await getUser();
-  if (!user) return { lists: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map() }) };
+  if (!user) return { lists: [], themes: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map() }) };
   const numbers = Promise.all([supabase.rpc("my_followed_progress"), supabase.rpc("my_followed_lines")]).then(([c, l]) => ({
     counts: new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total }])),
     lines: linesOf(l.data),
   }));
-  const { data } = await supabase.from("list_follows").select(`position, lists(${LIST_COLS})`)
-    .eq("user_id", user.id).order("position").order("followed_at");
-  const recs = ((data ?? []) as unknown as { lists: ListRec | null }[]).flatMap((r) => (r.lists ? [r.lists] : []));
-  return { lists: summarise(recs, new Map(), new Set(recs.map((r) => s(r.id)))), numbers };
+  const [{ data }, { data: foldedRows }, { data: byTheme }] = await Promise.all([
+    supabase.from("list_follows").select(`position, on_home, lists(id,name,slug,icon,hue,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key))))`)
+      .eq("user_id", user.id).order("position").order("followed_at"),
+    supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_folded", true),
+    supabase.rpc("my_home_themes"),
+  ]);
+  const { themes = [], lists: themesOf = {} } = (byTheme ?? {}) as { themes?: HomeTheme[]; lists?: Record<string, number[]> };
+  const folded = new Set((foldedRows ?? []).map((r) => s(r.list_id)));
+  const rows = ((data ?? []) as unknown as { on_home: boolean; lists: (ListRec & { catalogues: { entity_types: { under: { key: string } | null } | null } | null }) | null }[])
+    .flatMap((r) => (r.lists ? [{ onHome: r.on_home, rec: r.lists }] : []));
+  const recs = rows.map((r) => r.rec);
+  const lists = summarise(recs, new Map(), new Set(recs.map((r) => s(r.id)))).map((l, i) => ({
+    ...l, folded: folded.has(l.id), onHome: rows[i].onHome, themes: themesOf[l.id] ?? [],
+    category: recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
+  }));
+  return { lists, themes, numbers };
+}
+
+/** Ids of the themes with at least one public list. */
+export async function usedThemes(): Promise<Set<number>> {
+  const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => null);
+  return new Set(Object.values(base?.under ?? {}).flat());
 }
 
 /** The same with the numbers filled in. */
@@ -170,7 +190,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const none = Promise.resolve({ data: null });
   // Everything about you goes out now and is read further down, together with the rows.
   const aboutYou = Promise.all([
-    user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : none,
+    user ? supabase.from("list_follows").select("on_home").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : none,
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "list").eq("subject_id", l.id).maybeSingle() : none,
     l.owner_id ? supabase.from("profiles").select("username,display_name").eq("id", l.owner_id).maybeSingle() : none,
     // The maker of a public list: was the line about sharing on screen, and how many others follow it?
@@ -274,7 +294,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
+    followed: !!followedRes.data, /** Off: you follow it, but Home leaves it out. */ listOnHome: (followedRes.data as { on_home: boolean } | null)?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
     /** Private, and you came in through its link. */ guest: !open && !!joined, canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),

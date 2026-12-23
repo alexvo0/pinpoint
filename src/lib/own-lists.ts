@@ -27,7 +27,7 @@ export type ListSuggestion = { id: string; kind: "missing" | "not_here" | "text"
 /** Links to a list, and who came in through one. */
 export type ListLinks = { look: string | null; add: string | null; people: { id: string; name: string; can_add: boolean }[] };
 /** `asks`: the log details this category has already, by key, with their label. */
-export type CategoryOption = { key: string; name: string; under: string | null; asks: { key: string; label: string }[] };
+export type CategoryOption = { key: string; name: string; under: string | null; asks: { key: string; label: string }[]; /** Where its lists stand in Explore. */ themes: string[] };
 export type OwnResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
 /** Log details a maker can add to a list. The database checks the same three. */

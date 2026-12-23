@@ -3,12 +3,14 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { X } from "@phosphor-icons/react";
-import { makeList, sameList, saveOwnList } from "@/app/own-list-actions";
+import { DotsSixVertical, X } from "@phosphor-icons/react";
+import { makeList, sameList } from "@/app/own-list-actions";
 import type { ListLook } from "@/lib/categories";
 import { guessCategory, guessLook, pickKey, type CategoryOption, type Found, type Pick, type SameList } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
-import { CategorySelect, LogDetails, LookButton, WhoSees } from "@/components/make/parts";
+import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
+import { Advanced, CategorySelect, LogDetails, LookButton, ThemeChoice, WhoSees } from "@/components/make/parts";
+import { Switch } from "@/components/switch";
 import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
 import { showToast } from "@/components/toast";
@@ -26,12 +28,15 @@ function useSame(ids: string[]): SameList | null {
   return key && got.key === key ? got.same : null;
 }
 
-export function MakeList({ options, start: first }: { options: CategoryOption[]; start: Found | null }) {
+export function MakeList({ options, themes, start: first }: { options: CategoryOption[]; themes: { key: string; name: string }[]; start: Found | null }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [picks, setPicks] = useState<Pick[]>(first ? [first] : []);
   // Follows the things on the list until the maker chooses one.
   const [chosen, setChosen] = useState<string | null>(null);
+  const [own, setOwn] = useState<string[] | null>(null);
+  const [about, setAbout] = useState("");
+  const [ranked, setRanked] = useState(false);
   const [picked, setLook] = useState<ListLook | null>(null);
   const [details, setDetails] = useState<string[]>([]);
   const [pasting, setPasting] = useState(false);
@@ -43,27 +48,33 @@ export function MakeList({ options, start: first }: { options: CategoryOption[];
   const same = useSame(picks.flatMap((p) => p.id ?? []));
   const on = new Set(picks.map(pickKey));
 
+  const move = (from: number, to: number) => setPicks((old) => { const next = [...old]; next.splice(to, 0, ...next.splice(from, 1)); return next; });
+  const { drag, grab } = useDrag(move);
+  const drags = ranked && picks.length > 1 && picks.length <= DRAG_MAX;
+
   const save = () => start(async () => {
     setError(null);
-    const r = await makeList({ name, category, picks, isPublic, details }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    const r = await makeList({ name, category, picks, isPublic, details, ranked, fields: { description: about, themes: own, icon: look.icon, hue: look.hue } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) return setError(r.error);
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
-    // Not worth stopping for: without it the list has the icon of its category.
-    if (look.icon || look.hue) await saveOwnList(r.data.id, look).catch(() => null);
     router.push(picks.length ? `/make/${r.data.id}/tick` : `/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]); setLook(null);
+    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]); setLook(null); setOwn(null); setAbout(""); setRanked(false);
   });
 
   return (
     <>
-      <Link href="/explore" aria-label="Close" className="-ml-3 mb-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
-      <div className="flex items-center gap-4">
+      <Link href="/explore" aria-label="Close" className="-ml-3 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
+      <div className="flex items-start gap-3.5">
       <LookButton category={category} look={look} onChange={setLook} />
+      <div className="min-w-0 flex-1">
       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your list" aria-label="Name of your list" autoFocus autoComplete="off"
-        className="min-w-0 flex-1 border-b border-cl bg-transparent pb-2 font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
+        className="w-full border-b border-cl bg-transparent pb-1 font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
+      <input value={about} onChange={(e) => setAbout(e.target.value)} maxLength={500} placeholder="One line about it" aria-label="One line about it" autoComplete="off"
+        className="mt-1 min-h-8 w-full bg-transparent text-base text-mut outline-none placeholder:text-mut focus-visible:text-ink focus-visible:outline-none" />
       </div>
-      <div className="mt-5">
+      </div>
+      <div className="mt-2.5">
         <AddThings has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
           onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
       </div>
@@ -75,11 +86,23 @@ export function MakeList({ options, start: first }: { options: CategoryOption[];
         </Link>
       )}
       {picks.length > 0 && (
-        <section className="mt-5" aria-labelledby="on-it">
-          <h2 id="on-it" className="mb-2 text-sm font-medium text-mut">{picks.length} on your list</h2>
+        <section className="mt-3" aria-labelledby="on-it">
+          <h2 id="on-it" className="mb-1 text-sm font-medium text-mut">{picks.length} on your list</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
-            {picks.map((p) => (
-              <li key={pickKey(p)} className="flex min-h-14 items-center gap-3 border-b border-line pl-4 pr-1 last:border-b-0">
+            {picks.map((p, i) => (
+              <li key={pickKey(p)} style={drags && (shiftOf(drag, i) || drag?.from === i) ? { transform: `translateY(${shiftOf(drag, i)}px)` } : undefined}
+                className={`flex min-h-14 items-center gap-3 border-b border-line pr-1 last:border-b-0 ${drags ? "" : "pl-4"} ${drag?.from === i ? "relative z-10 rounded-tabs bg-card shadow-xl" : ""}`}>
+                {drags ? (
+                  <button type="button" onPointerDown={(e) => grab(e, i)} aria-label={`Move ${p.name}, number ${i + 1}. Use the arrow keys`}
+                    onKeyDown={(e) => {
+                      const to = i + (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0);
+                      if (to === i || to < 0 || to >= picks.length) return;
+                      e.preventDefault(); move(i, to);
+                    }}
+                    className="-mr-2 flex min-h-14 shrink-0 cursor-grab touch-none select-none items-center gap-0.5 pl-2 pr-1 text-mut">
+                    <DotsSixVertical size={20} weight="bold" aria-hidden /><span className="w-6 text-right text-sm tabular-nums">{i + 1}</span>
+                  </button>
+                ) : ranked && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{i + 1}</span>}
                 <CategoryTile categoryKey={p.type ?? category} size={32} />
                 {p.id === undefined ? <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{p.name}</span><span className="block truncate text-sm text-mut">{p.place ? [p.place.address, p.place.city].filter(Boolean).join(", ") || "New, on the map" : "New"}</span></span> : <Line p={p} />}
                 <button type="button" aria-label={`Take ${p.name} off`} onClick={() => setPicks((old) => old.filter((x) => pickKey(x) !== pickKey(p)))}
@@ -89,13 +112,20 @@ export function MakeList({ options, start: first }: { options: CategoryOption[];
           </ul>
         </section>
       )}
-      <div className={pasting ? "hidden" : "mt-6 grid gap-5"}>
-        <div><span className="mb-1.5 block text-sm font-medium text-mut">Category</span><CategorySelect value={category} options={options} onChange={setChosen} /></div>
-        <LogDetails category={options.find((o) => o.key === category)} value={details} onChange={setDetails} />
+      <div className={pasting ? "hidden" : "mt-4 grid gap-3.5"}>
+        <ThemeChoice themes={themes} category={options.find((o) => o.key === category)} own={own} onChange={setOwn} />
         <div>
           <WhoSees value={isPublic} onChange={setPublic} />
-          <p className="mt-2 text-sm text-mut">{isPublic ? "It shows in Explore and in search, with your name behind the three dots." : "You can open it up later."}</p>
+          {isPublic && <p className="mt-1 text-[13px] text-mut">It shows in Explore and in search, with your name behind the three dots.</p>}
         </div>
+        <Advanced>
+          <button type="button" role="switch" aria-checked={ranked} onClick={() => setRanked(!ranked)} className="flex min-h-10 w-full items-center gap-3 text-left">
+            <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">Number the things</span>
+              <span className="block text-[13px] text-mut">{ranked && picks.length > 1 && drags ? "Drag them into order above" : "For a ranking, such as a top 10"}</span></span><Switch on={ranked} />
+          </button>
+          <LogDetails category={options.find((o) => o.key === category)} value={details} onChange={setDetails} />
+          <CategorySelect value={category} options={options} onChange={setChosen} />
+        </Advanced>
         {error && <p role="alert" className="text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
         <button type="button" onClick={save} disabled={pending || !name.trim() || (isPublic && !picks.length)} className="btn px-5 disabled:opacity-50">{pending ? "Making your list" : "Make this list"}</button>
       </div>

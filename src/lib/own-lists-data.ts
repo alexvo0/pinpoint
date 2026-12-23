@@ -75,10 +75,11 @@ export async function getPick(id: string): Promise<Found | null> {
 /** Categories a list can have, with what logging asks there. Parts of World Heritage Sites count as World Heritage. */
 export async function getCategoryOptions(): Promise<CategoryOption[]> {
   const supabase = await createClient();
-  const [{ data }, { data: fields }, { data: defs }] = await Promise.all([
+  const [{ data }, { data: fields }, { data: defs }, { data: themes }] = await Promise.all([
     supabase.from("entity_types").select("id,key,name,shown_under_id").is("merged_into_id", null).order("name"),
     supabase.from("entity_type_log_fields").select("entity_type_id,field_key,label_override").order("position"),
     supabase.from("log_field_defs").select("key,label"),
+    supabase.from("entity_type_themes").select("entity_type_id,themes(key)"),
   ]);
   const rows = (data ?? []) as { id: number; key: string; name: string; shown_under_id: number | null }[];
   const label = new Map([...((defs ?? []) as { key: string; label: string }[]).map((d) => [d.key, d.label] as const), ...EXTRA_DETAILS.map((d) => [d.key, d.label] as const)]);
@@ -87,5 +88,7 @@ export async function getCategoryOptions(): Promise<CategoryOption[]> {
     .filter((f) => f.entity_type_id === id && f.field_key !== "status" && f.field_key !== "visibility")
     .map((f) => ({ key: f.field_key, label: f.label_override ?? label.get(f.field_key) ?? f.field_key }));
   return rows.filter((r) => r.key !== "whs_component" && r.key !== "continent")
-    .map((r) => ({ key: r.key, name: r.name, under: rows.find((x) => x.id === r.shown_under_id)?.key ?? null, asks: asks(r.id) }));
+    .map((r) => ({ key: r.key, name: r.name, under: rows.find((x) => x.id === r.shown_under_id)?.key ?? null, asks: asks(r.id),
+      // A category that shows under another one stands where that one stands.
+      themes: ((themes ?? []) as unknown as { entity_type_id: number; themes: { key: string } | null }[]).flatMap((x) => (x.entity_type_id === (r.shown_under_id ?? r.id) && x.themes ? [x.themes.key] : [])) }));
 }

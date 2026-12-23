@@ -1,0 +1,120 @@
+"use client";
+
+import { startTransition, useId, useOptimistic } from "react";
+import Link from "next/link";
+import { CaretDown, X } from "@phosphor-icons/react";
+import { setListOnHome, setPartOnHome, setPartsFolded } from "@/app/actions";
+import type { Count, HomeList } from "@/lib/data";
+import { listHref, type PartCount } from "@/lib/list-parts";
+import { CategoryTile } from "@/components/icon";
+import { PartLine } from "@/components/list-name";
+import { CountRing, OfTotal } from "@/components/progress";
+import { SwipeOff } from "@/components/swipe-off";
+import { showToast } from "@/components/toast";
+
+/**
+ * One list on Home, with a few of its parts below it. Without its count yet, the name stands there already.
+ * The arrow beside the name folds the parts away, and that is remembered. Swiping a part to the right takes it off, and
+ * swiping the list itself takes the whole list off Home: you still follow it.
+ */
+export function HomeRow({ list: l, count, lines: now = [], pick, part, only }: {
+  list: HomeList; count?: Count; lines?: PartCount[]; pick: string | undefined; part: string | null; /** The theme or category Home is narrowed to. */ only?: string;
+}) {
+  const id = useId();
+  const keep = only ? `&show=${only}` : "";
+  const [gone, setGone] = useOptimistic(false);
+  const [folded, setFolded] = useOptimistic(l.folded);
+  const [lines, setLine] = useOptimistic(now, (some, { p, shown }: { p: PartCount; shown: boolean }) => {
+    const others = some.filter((x) => x.id !== p.id);
+    return shown ? [...others, p].sort((a, b) => b.done - a.done || a.name.localeCompare(b.name)) : others;
+  });
+  const here = pick === l.slug;
+  // A line is lit when you look at that part, otherwise the list itself. A folded line can't be.
+  const lit = here && !folded ? lines.find((p) => p.id === part)?.id : undefined;
+  const on = here && !lit;
+
+  const fold = () => startTransition(async () => { setFolded(!folded); failed(await setPartsFolded(l.id, !folded)); });
+  const show = (p: PartCount, shown: boolean) => startTransition(async () => {
+    setLine({ p, shown });
+    failed(await setPartOnHome(l.id, p.id, shown, "/"));
+  });
+  const takeOff = (p: PartCount) => {
+    show(p, false);
+    showToast({ title: `${p.name} is off Home`, line: l.name, action: { label: "Undo", run: () => show(p, true) } });
+  };
+
+  const listOff = () => {
+    startTransition(async () => { setGone(true); failed(await setListOnHome(l.id, false)); });
+    showToast({
+      title: `${l.name} is off Home`, line: "You still follow it",
+      action: { label: "Undo", run: () => startTransition(async () => failed(await setListOnHome(l.id, true))) },
+    });
+  };
+  if (gone) return null;
+
+  // The whole row opens the list; the arrow lies on top of it.
+  const link = "after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-acc";
+  const name = <span className="line-clamp-2">{l.name}</span>;
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <SwipeOff onOff={listOff}>
+        <div className={`relative flex min-h-[62px] items-center gap-3.5 px-4 ${on ? "desk:bg-tint/50" : "desk:hover:bg-bg"}`}>
+          <CategoryTile categoryKey={l.categoryKey} look={l.look} />
+          <div className="min-w-0 flex-1 py-2">
+            <div className="flex items-center text-base font-medium leading-snug">
+              <Link href={`/l/${l.slug}`} draggable={false} className={`min-w-0 desk:hidden ${link}`}>{name}</Link>
+              <Link href={`/?l=${l.slug}${keep}`} scroll={false} aria-current={on ? "true" : undefined} className={`hidden min-w-0 desk:block ${link}`}>{name}</Link>
+              {lines.length > 0 && (
+                <button type="button" aria-expanded={!folded} aria-controls={id} aria-label={`Parts of ${l.name}`} onClick={fold}
+                  className="relative z-[1] -my-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:text-ink">
+                  <CaretDown size={14} weight="bold" className={`transition-transform motion-reduce:transition-none ${folded ? "" : "rotate-180"}`} aria-hidden />
+                </button>
+              )}
+            </div>
+            {count ? <OfTotal {...count} /> : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
+          </div>
+          <CountRing done={count?.done} total={count?.total ?? 0} categoryKey={l.categoryKey} look={l.look} />
+        </div>
+      </SwipeOff>
+      {lines.length > 0 && (
+        <div id={id} inert={folded}
+          className={`grid transition-[grid-template-rows] duration-200 motion-reduce:transition-none ${folded ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
+          <ul aria-label={`Parts of ${l.name}`} className="min-h-0 overflow-hidden">
+            {lines.map((p) => <PartRow key={p.id} slug={l.slug} keep={keep} part={p} lit={lit === p.id} onTakeOff={() => takeOff(p)} />)}
+            <li aria-hidden className="h-2" />
+          </ul>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function failed(res: { ok: boolean } | undefined) {
+  if (res && !res.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+}
+
+/** A part, small and below its list. Swipe it to the right with a finger, or use the cross with a mouse, to take it off Home. */
+function PartRow({ slug, keep, part: p, lit, onTakeOff }: { slug: string; keep: string; part: PartCount; lit: boolean; onTakeOff: () => void }) {
+  const inner = (
+    <>
+      <PartLine part={p} className="flex-1" />
+      <span className="whitespace-nowrap text-sm text-mut">
+        <span className="font-semibold text-ink">{p.done.toLocaleString("en")}</span> of {p.total.toLocaleString("en")}
+      </span>
+    </>
+  );
+  const row = "min-h-10 items-center gap-3 pl-[70px] pr-4";
+  return (
+    <li className="group/part">
+      <SwipeOff onOff={onTakeOff}>
+        <Link href={listHref(slug, p.id)} draggable={false} className={`flex desk:hidden ${row}`}>{inner}</Link>
+        <Link href={`/?l=${slug}&part=${p.id}${keep}`} scroll={false} draggable={false} aria-current={lit ? "true" : undefined}
+          className={`hidden desk:flex ${row} ${lit ? "bg-tint/50" : "hover:bg-bg"}`}>{inner}</Link>
+        <button type="button" aria-label={`Take ${p.name} off Home`} title="Take off Home" onClick={onTakeOff}
+          className="absolute left-5 top-1/2 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full text-mut opacity-0 hover:bg-segb hover:text-ink focus-visible:opacity-100 group-hover/part:opacity-100 desk:inline-flex">
+          <X size={14} weight="bold" aria-hidden />
+        </button>
+      </SwipeOff>
+    </li>
+  );
+}
