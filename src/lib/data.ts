@@ -9,6 +9,7 @@ import {
 } from "@/lib/shared";
 import { listHref, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
+import { getNearCity, listsInCity } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
@@ -502,13 +503,15 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
   return out.filter((x): x is string => !!x);
 }
 
-export type ExploreTab = "popular" | "friends" | "new";
+export type ExploreTab = "nearby" | "popular" | "friends";
 export type ExploreList = ListSummary & { followers: number; mine: boolean };
+/** A list of ours that is about more than this city, narrowed down to it. */
+export type CityPart = { id: string; name: string; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; done: number; total: number };
 
-/** Explore: lists you don't follow yet, optionally inside one theme, ordered by tab. */
+/** Explore: lists you don't follow yet, optionally inside one theme, ordered by tab. On Nearby and Popular the lists of the city you are in come apart, in `here`. */
 export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const [user, supabase] = [await getUser(), await createClient()];
-  const [base, { data: f }, { data: reached }, { data: ownRecs }, { data: friendRows }] = await Promise.all([
+  const [base, { data: f }, { data: reached }, { data: ownRecs }, { data: friendRows }, city] = await Promise.all([
     // Pinpoint's lists and lists people made for everyone.
     shared(sharedExplore, () => readExplore(supabase)).catch(() => ({ themes: [], under: {}, lists: [] }) as ExploreBase),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id) : Promise.resolve({ data: null }),
@@ -517,6 +520,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
     // Your own, private ones too: read here, never from the cache everybody shares.
     user ? supabase.from("lists").select(EXPLORE_COLS).eq("owner_id", user.id).is("derived_from_entity_id", null) : Promise.resolve({ data: null }),
     user && tab === "friends" ? supabase.rpc("my_friends_lists") : Promise.resolve({ data: null }),
+    tab === "friends" ? null : getNearCity(),
   ]);
   const own = (ownRecs ?? []) as unknown as ExploreRec[];
   const ownIds = new Set(own.map((r) => r.id));
@@ -553,10 +557,30 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const rec = (l: ExploreList) => by.get(l.id)?.rec;
   lists.sort((a, b) =>
     tab === "friends" ? byFriends.get(b.id)! - byFriends.get(a.id)! || b.followers - a.followers || a.name.localeCompare(b.name)
-      : tab === "new"
-      ? (rec(b)?.created_at ?? "").localeCompare(rec(a)?.created_at ?? "")
-      : b.followers - a.followers || Number(rec(b)?.is_official) - Number(rec(a)?.is_official) || a.total - b.total || a.name.localeCompare(b.name));
-  return { themes, theme, lists: lists.slice(0, 200) };
+      // Lists about one city come after the others: they are for people who are there.
+      : b.followers - a.followers || Number(rec(b)?.is_official) - Number(rec(a)?.is_official) || Number(!!rec(a)?.city_id) - Number(!!rec(b)?.city_id) || a.total - b.total || a.name.localeCompare(b.name));
+  const inCity = (l: ExploreList) => !!city && s(rec(l)?.city_id) === city.id;
+  const here = lists.filter(inCity);
+  if (tab !== "nearby") return { themes, theme, city, here, parts: [], lists: lists.filter((l) => !inCity(l)).slice(0, 200) };
+  return { themes, theme, city, here, parts: city ? await cityParts(city.id, all.filter((x) => !theme || x.under.includes(theme.id)).map((x) => x.rec)) : [], lists: [] };
+}
+
+/** What our bigger lists have in one city, with your own count. Also for lists you follow: it is another look at them. */
+async function cityParts(cityId: string, recs: ExploreRec[]): Promise<CityPart[]> {
+  const by = new Map(recs.map((r) => [r.id, r]));
+  const rows = (await listsInCity(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).slice(0, 40);
+  if (!rows.length) return [];
+  const supabase = await createClient();
+  const { data } = await getUser()
+    ? await supabase.rpc("my_parts_progress", { p_list_ids: rows.map((r) => r.list_id), p_part_ids: rows.map(() => Number(cityId)) }) : { data: null };
+  const done = new Map(((data ?? []) as { list_id: number; done: number }[]).map((r) => [r.list_id, r.done]));
+  return rows.map(({ list_id, members }) => {
+    const l = by.get(list_id)!;
+    return {
+      id: s(l.id), name: l.name, href: listHref(l.slug, cityId), categoryKey: l.catalogues?.entity_types?.key ?? null,
+      look: { icon: l.icon, hue: l.hue }, mark: markOf(l), done: done.get(list_id) ?? 0, total: members,
+    };
+  });
 }
 
 export type SearchHit = { id: string; name: string; slug: string; type: string; category: string; done: boolean; logged: boolean; country: string | null };
