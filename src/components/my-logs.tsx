@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PencilSimple, Plus, Star } from "@phosphor-icons/react";
+import { PencilSimple, Plus } from "@phosphor-icons/react";
 import type { Progress } from "@/app/actions";
 import { FollowAsk, type AskList } from "@/components/follow-ask";
 import { sayMoved } from "@/components/log-button";
 import { LogForm } from "@/components/log-form";
+import { RatingStars } from "@/components/rating";
 import { showToast } from "@/components/toast";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import { isBare, logDate, logLines } from "@/lib/log-lines";
@@ -110,7 +111,7 @@ function Folded({ log, label, onOpen }: { log: EntityLog; label: string; onOpen:
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-medium">{label}{date && <span className="font-normal text-mut"> · {date}</span>}</span>
-          {log.rating ? <Rated value={log.rating} /> : null}
+          {log.rating ? <RatingStars value={log.rating} outline /> : null}
         </span>
         {log.note && <span className="mt-1 line-clamp-3 text-[15px] [overflow-wrap:anywhere]">{log.note}</span>}
         {lines.length > 0 && <span className="mt-1 block text-sm text-mut [overflow-wrap:anywhere]">{lines.join(" · ")}</span>}
@@ -118,18 +119,5 @@ function Folded({ log, label, onOpen }: { log: EntityLog; label: string; onOpen:
       {bare ? <span className="shrink-0 text-[15px] font-medium text-acc">Add details</span>
         : <><span className="sr-only">Change</span><PencilSimple size={19} className="shrink-0 text-mut" aria-hidden /></>}
     </button>
-  );
-}
-
-function Rated({ value }: { value: number }) {
-  return (
-    <span className="inline-flex gap-0.5" role="img" aria-label={`${value / 2} stars`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className="relative size-4">
-          <Star size={16} weight={value >= i * 2 ? "fill" : "regular"} className={value >= i * 2 - 1 ? "text-acc" : "text-ring"} />
-          {value === i * 2 - 1 && <span className="absolute inset-0 w-1/2 overflow-hidden text-acc"><Star size={16} weight="fill" /></span>}
-        </span>
-      ))}
-    </span>
   );
 }

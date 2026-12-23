@@ -13,6 +13,7 @@ import {
 } from "@/lib/shared";
 import { followedName, listHref, partItems, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
+import type { OutOf } from "@/lib/rating";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
 import { getNearCity, listsInCity } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
@@ -51,6 +52,14 @@ export const getUser = cache(async (): Promise<{ id: string } | null> => {
   const { data } = await supabase.auth.getClaims();
   const sub = data?.claims?.sub;
   return typeof sub === "string" ? { id: sub } : null;
+});
+
+/** How the person who looks wants ratings: in stars, or out of 10. Stars when signed out or when it can't be read. */
+export const getRatingOutOf = cache(async (): Promise<OutOf> => {
+  const user = await getUser();
+  if (!user) return 5;
+  const { data } = await (await createClient()).from("profiles").select("rating_out_of").eq("id", user.id).maybeSingle();
+  return data?.rating_out_of === 10 ? 10 : 5;
 });
 
 async function progressFor(ids: number[]) {
@@ -136,7 +145,7 @@ export async function getFollowedLists(): Promise<FollowedList[]> {
 export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars";
 export type ListFilter = "all" | "logged" | "through" | "notyet" | "later";
 export const SORT_LABEL: Record<ListSort, string> = {
-  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last", stars: "Your stars",
+  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last", stars: "Your rating",
 };
 export const FILTER_LABEL: Record<ListFilter, string> = {
   all: "Everything", logged: "Only logged", through: "Only through other logs", notyet: "Only not yet", later: "Only for later",
@@ -189,22 +198,23 @@ export function branchName(type: string, name: string, street?: string | null) {
 /** The facts about what you ticked on a list, or on one part of it. Nothing when it can't be read: the list itself is what counts. */
 export async function getListFacts(listId: string, part: string | null, category: string | null): Promise<{ facts: Fact[]; pinned: string[] }> {
   const supabase = await createClient();
-  const [{ data }, { data: pins }] = await Promise.all([
+  const [{ data }, { data: pins }, outOf] = await Promise.all([
     supabase.rpc("my_list_facts", { p_list_id: Number(listId), p_part: part ? Number(part) : null }),
     supabase.from("list_fact_pins").select("fact").eq("list_id", listId),
+    getRatingOutOf(),
   ]);
-  return { facts: data ? factsOf(data as RawFacts, category) : [], pinned: (pins ?? []).map((p) => String(p.fact)) };
+  return { facts: data ? factsOf(data as RawFacts, category, outOf) : [], pinned: (pins ?? []).map((p) => String(p.fact)) };
 }
 
 /** Facts with things named as everywhere in the app. */
-export function factsOf(raw: RawFacts, category: string | null): Fact[] {
+export function factsOf(raw: RawFacts, category: string | null, outOf: OutOf): Fact[] {
   // A street says little without its city: "Damrak 8, Amsterdam". Two of them on one line go by their cities.
   const branch = (t: ThingRef) => BRANCH_TYPES.has(t.type) && t.city;
   const name = (t: ThingRef) => {
     const short = branchName(t.type, t.name, t.street);
     return branch(t) && short !== t.name ? `${short}, ${t.city}` : short;
   };
-  return listFacts(raw, category, name, (t) => branch(t) || name(t));
+  return listFacts(raw, category, name, (t) => branch(t) || name(t), outOf);
 }
 
 /** The list itself, the same for everybody. Shared by the page and its title. */
@@ -306,7 +316,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const pills = parts.length ? getNearCity().catch(() => null).then((c) => rpc("my_part_pills", { p_list: l.id, p_city: c ? Number(c.id) : null })) : null;
   const facts = base.factKeys.length ? rpc("list_facts", { p_list: l.id, p_part: partId }) : null;
 
-  // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or stars you
+  // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or ratings you
   // never gave: then once more.
   const maybe = sortsFor({ ...known, rated: true });
   const guess = maybe.find((x) => x === opts.sort) ?? startFor(known, maybe);
