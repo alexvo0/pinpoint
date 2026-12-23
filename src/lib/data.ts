@@ -74,7 +74,8 @@ function linesOf(rows: unknown): Map<string, PartCount[]> {
 
 export type Count = { done: number; total: number };
 export type Counts = Map<string, Count>;
-export type HomeList = Omit<FollowedList, "done" | "total" | "lines">;
+/** folded: the parts below it are hidden on Home. */
+export type HomeList = Omit<FollowedList, "done" | "total" | "lines"> & { folded: boolean };
 /** By list id. */
 export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]> };
 /** The lists you follow. The names don't wait for the numbers: those come together, as soon as they are counted. */
@@ -86,10 +87,14 @@ export async function getHomeLists(): Promise<{ lists: HomeList[]; numbers: Prom
     counts: new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total }])),
     lines: linesOf(l.data),
   }));
-  const { data } = await supabase.from("list_follows").select(`position, lists(${LIST_COLS})`)
-    .eq("user_id", user.id).order("position").order("followed_at");
+  const [{ data }, { data: foldedRows }] = await Promise.all([
+    supabase.from("list_follows").select(`position, lists(${LIST_COLS})`)
+      .eq("user_id", user.id).order("position").order("followed_at"),
+    supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_folded", true),
+  ]);
+  const folded = new Set((foldedRows ?? []).map((r) => s(r.list_id)));
   const recs = ((data ?? []) as unknown as { lists: ListRec | null }[]).flatMap((r) => (r.lists ? [r.lists] : []));
-  return { lists: summarise(recs, new Map(), new Set(recs.map((r) => s(r.id)))), numbers };
+  return { lists: summarise(recs, new Map(), new Set(recs.map((r) => s(r.id)))).map((l) => ({ ...l, folded: folded.has(l.id) })), numbers };
 }
 
 /** The same with the numbers filled in. */
