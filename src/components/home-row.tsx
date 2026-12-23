@@ -8,7 +8,7 @@ import type { Count, HomeList } from "@/lib/data";
 import { listHref, type PartCount } from "@/lib/list-parts";
 import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
-import { Bar, Count as CountText, Ring } from "@/components/progress";
+import { CountRing, OfTotal } from "@/components/progress";
 import { SwipeOff } from "@/components/swipe-off";
 import { showToast } from "@/components/toast";
 
@@ -32,7 +32,6 @@ export function HomeRow({ list: l, count, lines: now = [], pick, part, only }: {
   // A line is lit when you look at that part, otherwise the list itself. A folded line can't be.
   const lit = here && !folded ? lines.find((p) => p.id === part)?.id : undefined;
   const on = here && !lit;
-  const c = count ?? { done: 0, total: 0 };
 
   const fold = () => startTransition(async () => { setFolded(!folded); failed(await setPartsFolded(l.id, !folded)); });
   const show = (p: PartCount, shown: boolean) => startTransition(async () => {
@@ -61,21 +60,20 @@ export function HomeRow({ list: l, count, lines: now = [], pick, part, only }: {
       <SwipeOff onOff={listOff}>
         <div className={`relative flex min-h-[62px] items-center gap-3.5 px-4 ${on ? "desk:bg-tint/50" : "desk:hover:bg-bg"}`}>
           <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 py-2">
             <div className="flex items-center text-base font-medium leading-snug">
-              <Link href={`/l/${l.slug}`} draggable={false} className={`min-w-0 py-2 desk:hidden ${link}`}>{name}</Link>
+              <Link href={`/l/${l.slug}`} draggable={false} className={`min-w-0 desk:hidden ${link}`}>{name}</Link>
               <Link href={`/?l=${l.slug}${keep}`} scroll={false} aria-current={on ? "true" : undefined} className={`hidden min-w-0 desk:block ${link}`}>{name}</Link>
               {lines.length > 0 && (
                 <button type="button" aria-expanded={!folded} aria-controls={id} aria-label={`Parts of ${l.name}`} onClick={fold}
-                  className="relative z-[1] -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:text-ink desk:-my-3">
+                  className="relative z-[1] -my-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:text-ink">
                   <CaretDown size={14} weight="bold" className={`transition-transform motion-reduce:transition-none ${folded ? "" : "rotate-180"}`} aria-hidden />
                 </button>
               )}
             </div>
-            <div className="mt-1.5 hidden desk:block"><Bar {...c} /></div>
+            {count ? <OfTotal {...count} /> : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
           </div>
-          {count ? <CountText {...count} /> : <span aria-hidden className="h-4 w-14 animate-pulse rounded-full bg-off" />}
-          <span className="desk:hidden"><Ring {...c} categoryKey={l.categoryKey} look={l.look} size={36} /></span>
+          <CountRing done={count?.done} total={count?.total ?? 0} categoryKey={l.categoryKey} look={l.look} />
         </div>
       </SwipeOff>
       {lines.length > 0 && (
