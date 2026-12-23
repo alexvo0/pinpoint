@@ -57,7 +57,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   const chip = (on: boolean) => `inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
 
   const row = (l: ExploreList) => (
-    <FollowRow key={l.id} listId={l.id} name={l.name}>
+    <FollowRow key={l.id} listId={l.id} name={l.name} long={l.total > 4000}>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
       <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
         sub={`${l.total.toLocaleString("en")} ${plural(l.categoryKey, l.total)}${l.done > 0 ? `, ${l.done} of yours count` : ""}`}
