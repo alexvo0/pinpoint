@@ -6,6 +6,7 @@ Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` b
 
 - A log points at an **entity**, never at a list. Never add `list_id` to `logs`. Which lists a log moves is derived: `logs -> containment_closure -> list_members`.
 - `containment_edges` is a DAG (many parents, kinds: component, geographic, organisational, taxonomic, temporal). `containment_closure` holds every ancestor per kind plus a depth-0 self row (kind geographic) for every entity.
+- A category with `entity_types.ticks_places` off (airports, airlines) is in a country without counting for it: a geographic edge from such a thing to a place is turned into a row in `entity_locations` (trigger), which list parts, `thing_countries()` and search read and the closure never does. New code that asks where a thing is must read both.
 - Roll-ups always use `COUNT(DISTINCT entity_id)`, so a place reached by two paths counts once.
 - Deduplicate on `(source, natural_key)`, never on names. Strip UNESCO `bis`/`ter` suffixes from reference numbers before matching.
 - UNESCO serial properties: parent has no location edges; components link with `component` edges. Components never sit in the main World Heritage list: `select * from check_whs_parent_only()` must return zero rows.

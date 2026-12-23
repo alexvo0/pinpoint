@@ -3,6 +3,8 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { Client } from "pg";
 import { buildCapitals } from "./catalogues/capitals.mts";
+import { buildKartingTracks } from "./catalogues/karting.mts";
+import { buildAirlines, buildAirports, buildPlaneTypes } from "./catalogues/transport.mts";
 import { CURATED_BUILDERS } from "./catalogues/curated.mts";
 import { buildMcDonalds } from "./catalogues/mcdonalds.mts";
 import { buildNationalParks } from "./catalogues/national-parks.mts";
@@ -22,6 +24,10 @@ const BUILDERS: Record<string, Builder> = {
   "f1-circuits": buildF1Circuits,
   "race-tracks": buildRaceTracks,
   mcdonalds: buildMcDonalds,
+  airports: buildAirports,
+  airlines: buildAirlines,
+  "plane-types": buildPlaneTypes,
+  "karting-tracks": buildKartingTracks,
   ...CURATED_BUILDERS,
 };
 /** Built files are committed, so a load puts in exactly what was reviewed. */
@@ -80,6 +86,7 @@ if (command === "build" && name === CITY_LINKS) {
   const db = new Client(await connection());
   await db.connect();
   try {
+    await waitForMigrations(db, lists, bundles);
     const reports = await loadBundles(db, bundles, {
       apply: values.apply,
       removeStale: values["remove-stale"],
@@ -90,6 +97,30 @@ if (command === "build" && name === CITY_LINKS) {
     console.log(values.apply ? "Loaded." : "Dry run: everything was rolled back. Add --apply to keep it.");
   } finally {
     await db.end();
+  }
+}
+
+/**
+ * A list made by a migration of the same merge: "Database migrations" runs beside this load. A real load
+ * waits for it. A dry run (a pull request, where it is not applied yet) leaves such lists out.
+ */
+async function waitForMigrations(db: Client, lists: string[], bundles: Bundle[]): Promise<void> {
+  const missing = async (name: string) =>
+    (await db.query("select 1 from supabase_migrations.schema_migrations where name = $1", [name])).rows.length === 0;
+  const deadline = Date.now() + 8 * 60_000;
+  for (let i = bundles.length - 1; i >= 0; i--) {
+    const name = bundles[i].needsMigration;
+    if (!name) continue;
+    while (await missing(name)) {
+      if (!values.apply) {
+        console.log(`${lists[i]}: left out of this dry run, migration "${name}" is not applied yet`);
+        lists.splice(i, 1);
+        bundles.splice(i, 1);
+        break;
+      }
+      if (Date.now() > deadline) throw new Error(`Migration "${name}" was not applied`);
+      await new Promise((resolve) => setTimeout(resolve, 15_000));
+    }
   }
 }
 

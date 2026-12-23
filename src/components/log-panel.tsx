@@ -5,7 +5,7 @@ import { Panel } from "@/components/panel";
 import { showToast } from "@/components/toast";
 import { useRouter } from "next/navigation";
 import {
-  CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, X, Armchair, Trophy, Car, Hash,
+  CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, X, Armchair, Trophy, Car, Hash, AirplaneTilt, Timer,
 } from "@phosphor-icons/react";
 import { removeLog, saveLog, type LogInput } from "@/app/actions";
 import type { EntityLog, FieldDef } from "@/lib/data";
@@ -15,6 +15,7 @@ type Props = {
   statusLabels: Record<string, string>;
   venues: { name: string; city?: string; wikidata?: string }[];
   generations: { from: number; name?: string }[];
+  /** Plane types: the versions to pick from. */ versions: string[];
   /** The log being edited, or none for a new one. */
   edit?: EntityLog | null;
   onClose: () => void;
@@ -23,6 +24,7 @@ type Props = {
 const ICON: Record<string, typeof Star> = {
   rating: Star, note: NotePencil, companions: Users, visibility: Lock, photos: Camera, date: CalendarBlank,
   stand: Armchair, series: Trophy, venue: Ticket, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
+  flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer,
 };
 const MODE_LABEL: Record<string, string> = { driven: "Driven", owned: "Owned", passenger: "Ridden in" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -45,7 +47,7 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
   );
 }
 
-export function LogPanel({ entityId, name, fields, statusLabels, venues, generations, edit, onClose }: Props) {
+export function LogPanel({ entityId, name, fields, statusLabels, venues, generations, versions, edit, onClose }: Props) {
   const router = useRouter();
   const box = useRef<HTMLDialogElement>(null);
   const [pending, start] = useTransition();
@@ -63,6 +65,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
     companions: (edit?.companions ?? []).join(", "), series: str("series"), stand: str("stand"), best_dish: str("best_dish"),
     venue: typeof ef.venue === "object" && ef.venue ? ((ef.venue as { name?: string }).name ?? "") : str("venue"),
     generation: (typeof ef.generation === "number" ? ef.generation : "") as number | "",
+    flight: str("flight"), cabin: str("cabin"), version: str("version"), lap_time: str("lap_time"),
     progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
   });
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((o) => ({ ...o, [k]: val }));
@@ -156,6 +159,21 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
             </select>
           </div>
         );
+      case "flight": case "cabin": case "version": {
+        const key = f.key as "flight" | "cabin" | "version";
+        const options = key === "version" ? versions : (f.options as string[]);
+        if (!options.length) return null;
+        return (
+          <div key={f.key}>{label}
+            <select className={input} value={v[key]} onChange={(e) => set(key, e.target.value)}>
+              <option value="">{key === "version" ? "Not sure" : "Pick one"}</option>
+              {options.map((o) => <option key={o}>{o}</option>)}
+            </select>
+          </div>
+        );
+      }
+      case "lap_time":
+        return <div key={f.key}>{label}<input className={input} value={v.lap_time} placeholder="0:45.3" onChange={(e) => set("lap_time", e.target.value)} /></div>;
       case "progress":
         return (
           <div key={f.key}>{label}
@@ -189,6 +207,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
     if (v.stand) fieldsOut.stand = v.stand;
     if (v.best_dish) fieldsOut.best_dish = v.best_dish;
     if (v.generation !== "") fieldsOut.generation = v.generation;
+    for (const k of ["flight", "cabin", "version", "lap_time"] as const) if (v[k]) fieldsOut[k] = v[k];
     if (v.venue) {
       const hit = venues.find((x) => x.name === v.venue);
       fieldsOut.venue = hit ?? { name: v.venue };
@@ -246,7 +265,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       </div>
       <div className="mt-3.5 flex items-center gap-2">
         <div className="flex flex-1 flex-wrap gap-2 desk:hidden">
-          {later.filter((f) => !open.has(f.key) && (f.key !== "generation" || generations.length)).map((f) => {
+          {later.filter((f) => !open.has(f.key) && (f.key !== "generation" || generations.length) && (f.key !== "version" || versions.length)).map((f) => {
             const I = ICON[f.key] ?? NotePencil;
             return (
               <button key={f.key} type="button" aria-label={f.label} title={f.label}

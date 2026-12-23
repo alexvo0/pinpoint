@@ -39,6 +39,11 @@ const MAP: Record<string, Look> = {
   museum: { hue: "art", icon: "Bank", label: "Museum" },
   rail_journey: { hue: "travel", icon: "Train", label: "Rail journey" },
   event: { hue: "any", icon: "Trophy", label: "Event" },
+  transport: { hue: "travel", icon: "AirplaneTilt", label: "Transport" },
+  airport: { hue: "travel", icon: "AirplaneTilt", label: "Airport" },
+  airline: { hue: "travel", icon: "AirplaneTilt", label: "Airline" },
+  plane_type: { hue: "travel", icon: "AirplaneTilt", label: "Plane type" },
+  karting_track: { hue: "motor", icon: "FlagCheckered", label: "Karting track" },
 };
 
 export const HUES: Hue[] = ["travel", "nature", "cycling", "lego", "burger", "food", "motor", "film", "music", "book", "football", "cars", "art", "any"];
