@@ -6,7 +6,8 @@ import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
-import { FactChips, ListSearch, PartChips, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
+import { PartPills } from "@/components/part-pills";
+import { ListSearch, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
 import { ListThroughLine, ShareLine } from "@/components/through";
@@ -39,19 +40,6 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
       </Link>
       <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} />
     </li>
-  );
-}
-
-/** The parts by a fact. Most facts are not known for everything, so a chosen one says for how many it is. */
-function FactsOfThings({ list, parts }: { list: List; parts: NonNullable<List["factParts"]> }) {
-  const chosen = parts.facts.find((f) => list.fact?.startsWith(`${f.key}:`));
-  return (
-    <div className="mt-2">
-      <FactChips facts={parts.facts} chosen={list.fact} slug={list.slug} />
-      {chosen && chosen.known < parts.total && (
-        <p className="mt-1 text-sm text-mut">Known for {chosen.known.toLocaleString("en")} of {parts.total.toLocaleString("en")}. Know one that is missing? Suggest it on its page.</p>
-      )}
-    </div>
   );
 }
 
@@ -112,10 +100,10 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     )}
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
-      {list.levels.length > 0 && (
-        <div className="mt-4"><PartChips listId={list.id} listName={list.name} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn} slug={list.slug} levels={list.levels} trail={list.trail} part={list.part?.id ?? null} onHome={list.onHome} /></div>
+      {(list.partChoices || !!list.factParts?.facts.length) && (
+        <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
+          places={list.partChoices} facts={list.factParts} fact={list.fact} onHome={list.onHome} />
       )}
-      {list.factParts && list.factParts.facts.length > 0 && <FactsOfThings list={list} parts={list.factParts} />}
       {list.total > 1 && (
         <StayOnTop>
           {(list.long || list.q) && <ListSearch q={list.q} />}

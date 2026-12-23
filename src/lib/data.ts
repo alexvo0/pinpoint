@@ -7,10 +7,10 @@ import { APP_NAME } from "@/lib/site";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import {
-  EXPLORE_COLS, readExplore, readFields, readListBase, readPartRows, shared, sharedExplore, sharedFields, sharedListBase,
-  sharedPartRows, sharedRpc, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase, type PartRow,
+  EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase,
+  sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase,
 } from "@/lib/shared";
-import { followedName, listHref, type PartCount, type PartRef } from "@/lib/list-parts";
+import { followedName, listHref, partItems, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
 import { getNearCity, listsInCity } from "@/lib/nearby";
@@ -173,7 +173,6 @@ const MAX_POINTS = 4000;
 const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
 
 /** One row of part chips. The first belongs to the whole list, the next ones to a continent or country. */
-export type PartLevel = { of: { id: string; name: string } | null; parts: { id: string; name: string; /** It can be followed on its own. */ can: boolean }[] };
 
 /**
  * One list, ticked and unticked together. A filter hides rows; a part (continent, country or city) changes
@@ -206,8 +205,6 @@ export function factsOf(raw: RawFacts, category: string | null): Fact[] {
   };
   return listFacts(raw, category, name, (t) => branch(t) || name(t));
 }
-
-const NO_PART: Awaited<ReturnType<typeof readPartRows>> = { trail: [], continent: null, country: null, countries: [], cities: [] };
 
 /** The list itself, the same for everybody. Shared by the page and its title. */
 const getListBase = cache(async (slug: string): Promise<ListBase | null> => {
@@ -243,23 +240,12 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     mine && !open ? supabase.rpc("my_list_links", { p_list: l.id }) : none,
   ]);
 
-  // The part you look at is in the address. Its trail (Amsterdam, Netherlands,
-  // Europe) says which chips are lit and which rows open: a continent opens its countries, a country its cities.
-  const direct = () => readPartRows(supabase, l.id, wanted!, byContinent);
-  const { trail, continent, country, countries, cities } = wanted
-    ? await (l.owner_id || !open ? direct() : shared(() => sharedPartRows(l.id, wanted, byContinent), direct)).catch(() => NO_PART)
-    : NO_PART;
-  const at = trail.find((p) => s(p.entity_id) === wanted) ?? null;
+  // The part you look at is in the address.
+  const direct = () => readPart(supabase, l.id, wanted!);
+  const at = wanted ? await (l.owner_id || !open ? direct() : shared(() => sharedPart(l.id, wanted), direct)).catch(() => null) : null;
   const part: PartRef | null = at ? { id: s(at.entity_id), name: at.name, code: at.code ?? null } : null;
-  // Which chips can be followed: a kind this list allows, and at least ten things.
+  // Which parts can be followed: a kind this list allows, and at least ten things.
   const partsToFollow = parts.length > 0 && base.followMode !== "whole";
-  const can = (kind: string, members: number) => partsToFollow && members >= 10 && members < base.total && (l.follow_parts?.includes(kind) ?? true);
-  const chips = (rows: PartRow[], kind: string) => rows.map((p) => ({ id: s(p.entity_id), name: p.name, can: can(kind, p.members) }));
-  const levels: PartLevel[] = [
-    ...(parts.length ? [{ of: null, parts: parts.map((p) => ({ id: p.id, name: p.name, can: can(byContinent ? "continent" : "country", p.members) })) }] : []),
-    ...(continent && countries.length > 1 && parts.some((p) => p.id === s(continent.entity_id)) ? [{ of: { id: s(continent.entity_id), name: continent.name }, parts: chips(countries, "country") }] : []),
-    ...(country && cities.length ? [{ of: { id: s(country.entity_id), name: country.name }, parts: chips(cities, "city") }] : []),
-  ];
 
   const catKey = l.catalogues?.entity_types?.key ?? null;
   const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
@@ -274,7 +260,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // As far as we know before asking: a part has its own number.
   const known = { ...base, total: at?.members ?? base.total };
   // Signed out, everybody sees the same, so it comes from the shared cache (somebody's own list never does).
-  const rpc = async (fn: "my_list_page" | "my_long_list_page" | "my_list_points" | "list_facts", args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
+  const rpc = async (fn: SharedFn, args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
     const direct = async () => (await supabase.rpc(fn, args)).data as unknown;
     return keep && !user && !l.owner_id ? shared(() => sharedRpc(fn, args), direct) : direct();
   };
@@ -315,6 +301,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       shared(() => sharedRpc("my_list_points", pointArgs), async () => (await supabase.rpc("my_list_points", pointArgs)).data as unknown) as Promise<Points | null>,
       supabase.rpc("my_ticked_points", { p_list_id: l.id, p_part: partId }),
     ]).then(([all, { data: ticked }]) => (all && ticked ? tickPoints(all, ticked as [number, number][]) : all));
+  // The few parts that fit you: what you follow, where you ticked most, where you are now.
+  const pills = parts.length ? getNearCity().catch(() => null).then((c) => rpc("my_part_pills", { p_list: l.id, p_city: c ? Number(c.id) : null })) : null;
   const facts = base.factKeys.length ? rpc("list_facts", { p_list: l.id, p_part: partId }) : null;
 
   // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or stars you
@@ -348,6 +336,12 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     if (p && p.count >= 2 && p.count > total / 2) map = pointsMap(p.points, 1.6);
   }
 
+  const partChoices: PartChoices | null = parts.length ? {
+    pills: partItems(await pills),
+    top: parts.map((p) => ({ ...p, kind: byContinent ? "continent" : "country" })),
+    kinds: partsToFollow ? l.follow_parts ?? ["continent", "country", "city"] : [], total: base.total,
+    chosen: at && partItems([at])[0],
+  } : null;
   const factParts = ((await facts) as FactParts | null) ?? null;
 
   const list: ListRow[] = rowsIn.map((r) => ({
@@ -364,7 +358,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, rows: list, done, total, matched, cut, long, map, more,
-    sort, sorts, filter, q: opts.q ?? "", part, levels, trail: trail.map((p) => s(p.entity_id)), onHome, fact, factParts,
+    sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts,
     mark: markOf(l),
     about: {
       by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id

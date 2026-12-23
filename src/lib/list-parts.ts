@@ -17,3 +17,15 @@ export type FollowChoices = {
 };
 /** on: you follow it. near: where you are or logged most. */
 export type FollowPart = PartRef & { total: number; on: boolean; near: boolean };
+
+export type PartKind = "continent" | "country" | "city";
+/** A part as something to filter by, with how many things it has. inside: the country of a city, when it was searched for. */
+export type PartItem = { id: string; name: string; kind: PartKind; members: number; inside?: string | null };
+/** What the filter pills of a list know: a few parts that fit you, the first level of all parts, and which kinds can be followed. */
+export type PartChoices = { pills: PartItem[]; top: PartItem[]; kinds: string[]; total: number; chosen: PartItem | null };
+
+export const partItems = (rows: unknown, kind?: PartKind): PartItem[] =>
+  ((rows ?? []) as { entity_id: number; name: string; members: number; part_type?: string; inside?: string | null }[]).map((r) => ({
+    id: String(r.entity_id), name: r.name, members: r.members, inside: r.inside ?? null,
+    kind: kind ?? (r.part_type === "territory" ? "country" : r.part_type as PartKind),
+  }));
