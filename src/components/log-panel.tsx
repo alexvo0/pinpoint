@@ -20,6 +20,10 @@ type Props = {
   edit?: EntityLog | null;
   onClose: () => void;
 };
+type FormProps = Omit<Props, "name"> & {
+  /** Below a thing in the pop-up on Home: ticked already, so it doesn't ask been or want to go, and the pop-up says itself what was saved. */
+  inline?: boolean; onSaved?: (removed: boolean) => void; /** It finished a list, which opens now. */ onLeave?: () => void;
+};
 
 const ICON: Record<string, typeof Star> = {
   rating: Star, note: NotePencil, companions: Users, visibility: Lock, photos: Camera, date: CalendarBlank,
@@ -47,9 +51,24 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
   );
 }
 
-export function LogPanel({ entityId, name, fields, statusLabels, venues, generations, versions, edit, onClose }: Props) {
-  const router = useRouter();
+export function LogPanel({ name, ...form }: Props) {
   const box = useRef<HTMLDialogElement>(null);
+  return (
+    <Panel shown ref={box} className="panel-side" aria-label={`Log ${name}`} onClose={form.onClose}>
+      <div className="px-5 pb-4 pt-2 desk:py-5">
+        <div className="mb-2.5 flex items-center justify-between gap-3">
+          <h2 tabIndex={-1} autoFocus className="outline-none font-display text-2xl font-semibold tracking-[-0.03em]">{name}</h2>
+          <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} /></button>
+        </div>
+        <LogForm {...form} />
+      </div>
+    </Panel>
+  );
+}
+
+/** The questions of a log, with its save button. */
+export function LogForm({ entityId, fields, statusLabels, venues, generations, versions, edit, onClose, inline = false, onSaved, onLeave }: FormProps) {
+  const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -70,7 +89,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
   });
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((o) => ({ ...o, [k]: val }));
 
-  const shown = fields.filter((f) => f.key !== "photos"); // photos come with the upload step
+  const shown = fields.filter((f) => f.key !== "photos" && !(inline && f.key === "status")); // photos come with the upload step
   const first = shown.filter((f) => f.placement === "first" || open.has(f.key));
   const later = shown.filter((f) => f.placement !== "first");
   const filled = (k: string) =>
@@ -227,7 +246,8 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       onClose();
       // Finishing a list you follow opens it, with its badge and this row lit; no message.
-      if (res.finished) { router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
+      if (res.finished) { onLeave?.(); router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
+      if (inline) { onSaved?.(false); return; }
       // One list: its name and new count. Several: "Logged, 3 lists moved" with their names below.
       const moved = res.moved ?? [];
       const m = moved[0];
@@ -250,24 +270,20 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       const res = await removeLog(edit.id);
       if (!res.ok) { setError("Could not remove it."); return; }
       onClose();
+      if (inline) { onSaved?.(true); return; }
       showToast({ title: "Log removed" });
       router.refresh();
     });
   }
 
   return (
-    <Panel shown ref={box} className="panel-side" aria-label={`Log ${name}`} onClose={onClose}>
-      <div className="px-5 pb-4 pt-2 desk:py-5">
-      <div className="mb-2.5 flex items-center justify-between gap-3">
-        <h2 tabIndex={-1} autoFocus className="outline-none font-display text-2xl font-semibold tracking-[-0.03em]">{name}</h2>
-        <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} /></button>
-      </div>
+    <>
       <div className="flex flex-col gap-3">
         {first.map(field)}
-        <div className="hidden flex-col gap-3 desk:flex">{later.filter((f) => !open.has(f.key)).map(field)}</div>
+        {!inline && <div className="hidden flex-col gap-3 desk:flex">{later.filter((f) => !open.has(f.key)).map(field)}</div>}
       </div>
       <div className="mt-3.5 flex items-center gap-2">
-        <div className="flex flex-1 flex-wrap gap-2 desk:hidden">
+        <div className={`flex flex-1 flex-wrap gap-2 ${inline ? "" : "desk:hidden"}`}>
           {later.filter((f) => !open.has(f.key) && (f.key !== "generation" || generations.length) && (f.key !== "version" || versions.length)).map((f) => {
             const I = ICON[f.key] ?? NotePencil;
             return (
@@ -279,10 +295,10 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
             );
           })}
         </div>
-        <span className="flex-1 desk:block hidden" />
+        {!inline && <span className="hidden flex-1 desk:block" />}
         <button type="button" onClick={submit} disabled={pending} aria-label="Save"
-          className="btn inline-flex size-14 items-center justify-center rounded-full disabled:opacity-60">
-          <Check size={26} weight="bold" />
+          className={`btn inline-flex shrink-0 items-center justify-center rounded-full disabled:opacity-60 ${inline ? "size-12" : "size-14"}`}>
+          <Check size={inline ? 22 : 26} weight="bold" />
         </button>
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-[var(--motor-deep)]">{error}</p>}
@@ -300,7 +316,6 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
           )}
         </div>
       )}
-      </div>
-    </Panel>
+    </>
   );
 }

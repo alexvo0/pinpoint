@@ -16,12 +16,11 @@ export function LogButton(p: Props) {
   const sp = useSearchParams();
   const router = useRouter();
   const path = usePathname();
-  // ?log=1 (the (i) on a list, or holding a tick) adds details to your latest log; ?log=<id> opens that log;
-  // ?log=new (the log button on Home) does what the button here does.
+  // ?log=1 (the (i) on a list, or holding a tick) adds details to your latest log; ?log=<id> opens that log.
   // The button edits your one log, or starts a new visit on things you can do again.
   const latest = [...p.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
   const fromUrl = (q: string | null): null | "new" | EntityLog =>
-    !q ? null : q === "1" ? (latest ?? "new") : q === "new" ? (p.repeatable || !latest ? "new" : latest) : (p.logs.find((l) => l.id === q) ?? null);
+    !q ? null : q === "1" ? (latest ?? "new") : (p.logs.find((l) => l.id === q) ?? null);
   const q = sp.get("log");
   const [open, setOpen] = useState<null | "new" | EntityLog>(fromUrl(q));
   const [seen, setSeen] = useState(q);

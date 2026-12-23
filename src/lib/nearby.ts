@@ -68,6 +68,21 @@ export const getNearCity = cache(async (): Promise<NearCity | null> => {
   return mine?.cityId && mine.city ? { id: mine.cityId, name: mine.city, from: "profile" } : null;
 });
 
+async function spotOf(id: string): Promise<{ lat: number; lng: number } | null> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  const { data, error } = await publicClient().from("entities").select("lat,lng").eq("id", Number(id)).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.lat != null && data.lng != null ? { lat: data.lat as number, lng: data.lng as number } : null;
+}
+/** The middle of that city, for what is close by when the phone doesn't say where it is. */
+export async function getNearSpot(): Promise<{ name: string; lat: number; lng: number } | null> {
+  const city = await getNearCity();
+  const spot = city && await spotOf(city.id);
+  return spot && { name: city.name, ...spot };
+}
+
 /** Which of our lists have something in a city, most first. */
 export async function listsInCity(cityId: string): Promise<{ list_id: number; members: number }[]> {
   "use cache: remote";
