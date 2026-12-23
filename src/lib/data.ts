@@ -4,16 +4,17 @@ import { createClient } from "@/lib/supabase/server";
 import { listMap, pointsMap, type MapData } from "@/lib/geo";
 import { APP_NAME } from "@/lib/site";
 import {
-  readContinentOf, readCountryParts, readExplore, readFields, readListBase, shared, sharedContinentOf, sharedCountryParts,
-  sharedExplore, sharedFields, sharedListBase, sharedRpc, type ExploreBase, type FieldSwitch, type ListBase, type Part,
+  EXPLORE_COLS, readContinentOf, readCountryParts, readExplore, readFields, readListBase, shared, sharedContinentOf, sharedCountryParts,
+  sharedExplore, sharedFields, sharedListBase, sharedRpc, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase, type Part,
 } from "@/lib/shared";
+import type { ListLook } from "@/lib/categories";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
 const s = (v: unknown) => (v == null ? "" : String(v));
 
 export type ListSummary = {
-  id: string; name: string; slug: string; categoryKey: string | null;
+  id: string; name: string; slug: string; categoryKey: string | null; look: ListLook;
   done: number; total: number; followed: boolean; mark: Mark | null;
 };
 export type ListRow = {
@@ -22,12 +23,13 @@ export type ListRow = {
   rating: number | null; year: number | null; country: string | null; via: Via | null;
   /** City, else country; and the year you logged it. */
   place: string | null; loggedYear: number | null;
+  /** Why it is on the list, by its maker. */ note: string | null;
 };
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
 export type Via = { name: string; n: number };
 
-type ListRec = MakerFacts & { id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
-const LIST_COLS = `id,name,slug,${MARK_COLS},catalogues(entity_types(key))` as const;
+type ListRec = MakerFacts & ListLook & { id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
+const LIST_COLS = `id,name,slug,icon,hue,${MARK_COLS},catalogues(entity_types(key))` as const;
 
 /**
  * The signed-in person, once per request. getClaims checks the session token locally
@@ -52,7 +54,7 @@ async function progressFor(ids: number[]) {
 function summarise(recs: ListRec[], prog: Map<string, { done: number; total: number }>, followed: Set<string>): ListSummary[] {
   return recs.map((l) => ({
     id: s(l.id), name: l.name, slug: l.slug,
-    categoryKey: l.catalogues?.entity_types?.key ?? null,
+    categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue },
     done: prog.get(s(l.id))?.done ?? 0, total: prog.get(s(l.id))?.total ?? 0,
     followed: followed.has(s(l.id)), mark: markOf(l),
   }));
@@ -105,7 +107,7 @@ export function listOpts(sp: SP): ListOpts {
 type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
-  place?: string | null; logged_year?: number | null; street?: string | null;
+  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null;
 };
 
 /** Lists longer than this open with a few names and "Show all". */
@@ -143,11 +145,15 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   if (!base) return null;
   const { rec: l, parts, byContinent } = base;
 
-  const [followedRes, settingsRes, explainedRes, ownerRes] = await Promise.all([
+  const mine = !!user && l.owner_id === user.id, open = l.visibility !== "private";
+  const [followedRes, settingsRes, explainedRes, ownerRes, sharedRes, countRes] = await Promise.all([
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("user_list_settings").select("part_id").eq("user_id", user.id).eq("list_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "list").eq("subject_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
     l.owner_id ? supabase.from("profiles").select("username,display_name").eq("id", l.owner_id).maybeSingle() : Promise.resolve({ data: null }),
+    // The maker of a public list: was the line about sharing on screen, and how many others follow it?
+    mine && open ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "share").eq("subject_id", l.id).maybeSingle() : Promise.resolve({ data: null }),
+    mine && open ? supabase.rpc("list_follower_counts", { p_list_ids: [l.id] }) : Promise.resolve({ data: null }),
   ]);
   const owner = ownerRes.data as { username: string | null; display_name: string | null } | null;
   // Signed in: the part you chose is kept. Signed out: it lives in the address only.
@@ -231,18 +237,20 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   const list: ListRow[] = rowsIn.map((r) => ({
     entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null,
+    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null,
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
-    followed: !!followedRes.data, signedIn: !!user, mine: !!user && l.owner_id === user.id, ranked: sort === "rank", failed,
+    followed: !!followedRes.data, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
+    /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
+    showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank", failed,
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
     sort, sorts, filter, q: opts.q ?? "", parts, part: part?.id ?? null, continent, subparts,
     mark: markOf(l),
     about: {
-      by: l.owner_id
+      by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id
         ? { kind: "person" as const, name: owner?.display_name || owner?.username || `Someone on ${APP_NAME}`, url: owner?.username ? `/u/${owner.username}` : null }
         : l.maker ? { kind: "organisation" as const, name: l.maker.name, url: webUrl(l.maker.website) }
         : { kind: "pinpoint" as const, name: APP_NAME, url: null },
@@ -283,7 +291,7 @@ const getThing = cache(async (id: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("entities")
-    .select("id,canonical_name,slug,summary,attributes,entity_type_id,entity_types(key,name,repeatable,status_labels)")
+    .select("id,canonical_name,slug,summary,attributes,status,entity_type_id,entity_types(key,name,repeatable,status_labels)")
     .eq("id", id).maybeSingle();
   return data;
 });
@@ -384,6 +392,9 @@ export async function getEntity(id: string) {
     }
   }
 
+  // Things people added are "draft" or "unchecked" until Pinpoint checked them; their maker may still change them.
+  const mine = !!user && e.status !== "active" && (await supabase.rpc("is_my_thing", { p_id: e.id })).data === true;
+
   // Ticked through something else, and not told before on this page.
   let via: Via | null = null;
   if (user && !logs.some((l) => l.status === "logged")) {
@@ -401,7 +412,7 @@ export async function getEntity(id: string) {
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
-    lists, logs, photos, via, signedIn: !!user,
+    lists, logs, photos, via, mine, signedIn: !!user,
   };
 }
 
@@ -434,35 +445,55 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
 }
 
 export type ExploreTab = "popular" | "friends" | "new";
-export type ExploreList = ListSummary & { followers: number };
+export type ExploreList = ListSummary & { followers: number; mine: boolean };
 
 /** Explore: lists you don't follow yet, optionally inside one theme, ordered by tab. */
 export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const [user, supabase] = [await getUser(), await createClient()];
-  const [base, { data: f }, { data: mine }] = await Promise.all([
+  const [base, { data: f }, { data: reached }, { data: ownRecs }] = await Promise.all([
+    // Pinpoint's lists and lists people made for everyone.
     shared(sharedExplore, () => readExplore(supabase)).catch(() => ({ themes: [], under: {}, lists: [] }) as ExploreBase),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id) : Promise.resolve({ data: null }),
     // Only the lists where something of yours counts.
     user ? supabase.rpc("my_lists_reached") : Promise.resolve({ data: null }),
+    // Your own, private ones too: read here, never from the cache everybody shares.
+    user ? supabase.from("lists").select(EXPLORE_COLS).eq("owner_id", user.id).is("derived_from_entity_id", null) : Promise.resolve({ data: null }),
   ]);
-  const { themes } = base;
+  const own = (ownRecs ?? []) as unknown as ExploreRec[];
+  const ownIds = new Set(own.map((r) => r.id));
+  const [{ data: ownSizes }, { data: ownUnder }] = own.length
+    ? await Promise.all([
+      supabase.from("list_sizes").select("list_id,members").in("list_id", [...ownIds]),
+      supabase.from("list_browse_themes").select("theme_id,list_id").in("list_id", [...ownIds]),
+    ]) : [{ data: null }, { data: null }];
+  const size = new Map((ownSizes ?? []).map((r) => [r.list_id as number, r.members as number]));
+  const others = base.lists.filter((x) => !ownIds.has(x.rec.id));
+  const all = [
+    ...others.map((x) => ({ ...x, mine: false, under: base.under[x.rec.id] ?? [] })),
+    ...own.map((rec) => ({
+      rec, total: size.get(rec.id) ?? 0, followers: base.lists.find((x) => x.rec.id === rec.id)?.followers ?? 0, mine: true,
+      under: (ownUnder ?? []).filter((r) => r.list_id === rec.id).map((r) => r.theme_id as number),
+    })),
+  ];
+  // Only themes that hold at least one list.
+  const used = new Set(all.flatMap((x) => x.under));
+  const themes = base.themes.filter((t) => used.has(t.id));
   const theme = themes.find((t) => t.key === themeKey) ?? null;
   if (tab === "friends") return { themes, theme, lists: [] as ExploreList[] }; // friendships come later
 
   const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
-  const prog: Counts = new Map(((mine ?? []) as { list_id: number; done: number; total: number }[])
+  const prog: Counts = new Map(((reached ?? []) as { list_id: number; done: number; total: number }[])
     .map((r) => [s(r.list_id), { done: r.done, total: r.total }]));
-  const shown = base.lists.filter(({ rec, total }) =>
-    total > 0 && !followed.has(s(rec.id)) && (!theme || base.under[rec.id]?.includes(theme.id)));
+  const shown = all.filter((x) => (x.total > 0 || x.mine) && !followed.has(s(x.rec.id)) && (!theme || x.under.includes(theme.id)));
   for (const { rec, total } of shown) if (!prog.has(s(rec.id))) prog.set(s(rec.id), { done: 0, total });
   const by = new Map(shown.map((x) => [s(x.rec.id), x]));
   const lists: ExploreList[] = summarise(shown.map((x) => x.rec), prog, new Set())
-    .map((l) => ({ ...l, followers: by.get(l.id)?.followers ?? 0 }));
-  const created = (l: ExploreList) => by.get(l.id)?.rec.created_at ?? "";
+    .map((l) => ({ ...l, followers: by.get(l.id)?.followers ?? 0, mine: !!by.get(l.id)?.mine }));
+  const rec = (l: ExploreList) => by.get(l.id)?.rec;
   lists.sort((a, b) =>
     tab === "new"
-      ? created(b).localeCompare(created(a))
-      : b.followers - a.followers || a.total - b.total || a.name.localeCompare(b.name));
+      ? (rec(b)?.created_at ?? "").localeCompare(rec(a)?.created_at ?? "")
+      : b.followers - a.followers || Number(rec(b)?.is_official) - Number(rec(a)?.is_official) || a.total - b.total || a.name.localeCompare(b.name));
   return { themes, theme, lists: lists.slice(0, 200) };
 }
 

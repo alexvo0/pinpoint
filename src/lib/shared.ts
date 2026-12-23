@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicClient } from "@/lib/supabase/public";
+import type { ListLook } from "@/lib/categories";
 import { MARK_COLS, type MakerFacts } from "@/lib/list-mark";
 
 /**
@@ -11,6 +12,8 @@ import { MARK_COLS, type MakerFacts } from "@/lib/list-mark";
  * ten minutes. A failed read throws, so it is never kept; `shared()` then reads it the ordinary way.
  */
 export const CATALOGUE = "catalogue";
+/** Only Explore. Cleared when somebody changes a list of their own, so a list made private is gone at once. */
+export const EXPLORE = "explore";
 const LIFE = { stale: 60, revalidate: 600, expire: 86400 };
 
 export async function shared<T>(cached: () => Promise<T>, direct: () => Promise<T>): Promise<T> {
@@ -19,7 +22,8 @@ export async function shared<T>(cached: () => Promise<T>, direct: () => Promise<
 
 type Client = SupabaseClient;
 type Org = { name: string; website: string | null };
-export type ListFacts = MakerFacts & {
+export type ListFacts = MakerFacts & ListLook & {
+  left_at: string | null; taken_down_at: string | null;
   id: number; name: string; slug: string; description: string | null; default_order: string | null;
   based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null;
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
@@ -33,7 +37,7 @@ const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) =
 /** A list with its parts and what decides its first order. Null when this reader can't see it. */
 export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
   const { data, error } = await db.from("lists")
-    .select(`id,name,slug,description,default_order,${MARK_COLS},based_on_note,based_on_url,`
+    .select(`id,name,slug,icon,hue,left_at,taken_down_at,description,default_order,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
       + "catalogues(attribution,licence,source_url,entity_types(key))")
     .eq("slug", slug).maybeSingle();
@@ -98,7 +102,10 @@ export async function sharedRpc(fn: "my_list_page" | "my_list_points", args: Rec
   return data;
 }
 
-type ExploreRec = MakerFacts & { id: number; name: string; slug: string; created_at: string; catalogues: { entity_types: { key: string } | null } | null };
+export const EXPLORE_COLS = `id,name,slug,icon,hue,is_official,created_at,${MARK_COLS},catalogues(entity_types(key))` as const;
+export type ExploreRec = MakerFacts & ListLook & {
+  id: number; name: string; slug: string; is_official: boolean; created_at: string; catalogues: { entity_types: { key: string } | null } | null;
+};
 export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];
   /** Theme ids per list id. */
@@ -110,8 +117,9 @@ export async function readExplore(db: Client): Promise<ExploreBase> {
   const [themes, browse, recs] = await Promise.all([
     db.from("themes").select("id,key,name,position").order("position"),
     db.from("list_browse_themes").select("theme_id,list_id"),
-    db.from("lists").select(`id,name,slug,created_at,${MARK_COLS},catalogues(entity_types(key))`)
-      .eq("is_official", true).is("derived_from_entity_id", null).limit(1000),
+    // Pinpoint's own first, then the newest of what people made for everyone.
+    db.from("lists").select(EXPLORE_COLS).or("is_official.eq.true,and(owner_id.not.is.null,visibility.eq.public,review_state.neq.declined)")
+      .is("derived_from_entity_id", null).order("is_official", { ascending: false }).order("created_at", { ascending: false }).limit(1000),
   ]);
   const err = themes.error ?? browse.error ?? recs.error;
   if (err) throw new Error(err.message);
@@ -127,16 +135,14 @@ export async function readExplore(db: Client): Promise<ExploreBase> {
   const followers = new Map(((follows.data ?? []) as { list_id: number; followers: number }[]).map((r) => [r.list_id, Number(r.followers)]));
   const under: Record<string, number[]> = {};
   for (const r of (browse.data ?? []) as { theme_id: number; list_id: number }[]) (under[r.list_id] ??= []).push(r.theme_id);
-  // Only themes that hold at least one of these lists.
-  const used = new Set(ids.flatMap((id) => under[id] ?? []));
   return {
-    themes: ((themes.data ?? []) as ExploreBase["themes"]).filter((t) => used.has(t.id)), under,
+    themes: (themes.data ?? []) as ExploreBase["themes"], under,
     lists: lists.map((rec) => ({ rec, total: total.get(rec.id) ?? 0, followers: followers.get(rec.id) ?? 0 })),
   };
 }
 export async function sharedExplore(): Promise<ExploreBase> {
   "use cache: remote";
-  cacheTag(CATALOGUE);
+  cacheTag(CATALOGUE, EXPLORE);
   cacheLife(LIFE);
   return readExplore(publicClient());
 }

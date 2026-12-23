@@ -7,6 +7,7 @@ import { category, hueVars } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
+import { AddToList } from "@/components/add-to-list";
 import { AddYear } from "@/components/add-year";
 import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
 import { hasPhoto } from "@/lib/images";
@@ -47,7 +48,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
         {photo && <PhotoBackdrop image={e.image!} name={e.name} />}
         <div className="pointer-events-none relative z-10 flex min-h-9 items-center justify-between gap-3">
           <span className={`text-sm font-medium ${photo ? "rounded-full bg-card/80 px-3 py-1 backdrop-blur" : ""}`} style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
-          <span className={`pointer-events-auto -my-1 ml-auto ${photo ? "rounded-full bg-card/80 backdrop-blur [&>div]:m-0" : ""}`} style={{ color: v.deep }}><ThingMenu entityId={e.id} name={e.name} signedIn={e.signedIn} /></span>
+          <span className={`pointer-events-auto -my-1 ml-auto ${photo ? "rounded-full bg-card/80 backdrop-blur [&>div]:m-0" : ""}`} style={{ color: v.deep }}><ThingMenu entityId={e.id} name={e.name} signedIn={e.signedIn} mine={e.mine} /></span>
         </div>
         <div className={`relative flex items-center gap-4 ${photo ? "photo-head pointer-events-none" : "mt-4"}`}>
           <EntityRound image={e.image} categoryKey={e.categoryKey} name={e.name} deep={v.deep} />
@@ -57,12 +58,13 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           </div>
         </div>
         {e.summary && <p className="relative mt-2 text-sm text-mut">{e.summary.charAt(0).toUpperCase() + e.summary.slice(1)}</p>}
-        <div className="relative mt-5">
+        <div className="relative mt-5 flex flex-wrap items-center gap-2.5">
           <Suspense>
             <LogButton entityId={e.id} name={e.name} fields={e.fields} statusLabels={e.statusLabels}
               venues={e.venues} generations={e.generations} logged={logged} signedIn={e.signedIn}
               repeatable={e.repeatable} logs={e.logs} />
           </Suspense>
+          <AddToList entityId={e.id} signedIn={e.signedIn} />
         </div>
       </div>
 
@@ -101,10 +103,10 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
             {e.lists.map((l) => (
               <li key={l.id} className="border-b border-line last:border-b-0">
                 <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4">
-                  <CategoryTile categoryKey={l.categoryKey} />
+                  <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                   <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
                   <Count done={l.done} total={l.total} />
-                  <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={32} />
+                  <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={32} />
                 </Link>
               </li>
             ))}

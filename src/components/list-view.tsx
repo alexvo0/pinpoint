@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { InstagramLogo } from "@phosphor-icons/react/dist/ssr";
+import { InstagramLogo, LockSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
@@ -8,7 +8,7 @@ import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
 import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
-import { ListThroughLine } from "@/components/through";
+import { ListThroughLine, ShareLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
 import { Flag } from "@/components/flag";
 import { ListArrival } from "@/components/list-arrival";
@@ -32,6 +32,7 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
       <Link href={`/e/${r.entityId}/${r.slug}`} className="min-w-0 flex-1 py-3">
         <span className="line-clamp-2 text-base font-medium">{r.name}</span>
         {sub && <span className="mt-0.5 block truncate text-sm text-mut">{sub}</span>}
+        {r.note && <span className="mt-0.5 block text-sm text-mut [overflow-wrap:anywhere]">{r.note}</span>}
       </Link>
       <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} />
     </li>
@@ -51,15 +52,21 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival name={list.name} /></Suspense>}
       <div className="flex items-start gap-3">
-        <CategoryTile categoryKey={list.categoryKey} size={compact ? 36 : 44} mark={list.mark} />
+        <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold hyphens-auto [overflow-wrap:anywhere] leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[28px] desk:text-[32px]"}`}>{list.name}</h1>
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} />}
-        <ListMenu listId={list.id} mark={list.mark} about={list.about} mine={list.mine} signedIn={list.signedIn} />
+        <ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} signedIn={list.signedIn} />
       </div>
+      {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : "Only you see this list"}</p>}
+      {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. It stays here for you as it was.</p>}
+      {!compact && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} slug={list.slug} show={list.showShare} />}
+      {list.mine && !list.onlyMe && list.followers > 0 && (
+        <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
+      )}
       <div className="mt-4"><Count done={list.done} total={list.total} /></div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}

@@ -1,0 +1,71 @@
+import "server-only";
+import { cache } from "react";
+import { getUser } from "@/lib/data";
+import { createClient } from "@/lib/supabase/server";
+import { EXTRA_DETAILS, type CategoryOption, type Found, type ListStats, type ListSuggestion, type OwnList } from "@/lib/own-lists";
+
+/** Rows on one page of the edit screen. */
+export const OWN_PAGE = 200;
+
+/** A list of the signed-in person, to change it. Null when it is somebody else's. */
+export async function getOwnList(id: string, q: string | null, page: number): Promise<OwnList | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_own_list", { p_id: Number(id), p_q: q, p_limit: OWN_PAGE, p_offset: page * OWN_PAGE });
+  if (error) throw new Error(`my_own_list: ${error.message}`);
+  return data as OwnList | null;
+}
+
+/** What the followers of your list did. Null when it is somebody else's. */
+export async function getListStats(id: string): Promise<ListStats | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_list_stats", { p_id: Number(id) });
+  if (error) throw new Error(`my_list_stats: ${error.message}`);
+  return data as ListStats | null;
+}
+/** Open suggestions for your list. */
+export async function getListSuggestions(id: string): Promise<ListSuggestion[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_list_suggestions", { p_list: Number(id) });
+  return (data ?? []) as ListSuggestion[];
+}
+
+export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested"; n: number; list: { id: string; name: string; slug: string } };
+/** What happened to your lists since you last looked, newest first. */
+export async function getNotices(): Promise<Notice[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("notices").select("id,kind,n,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
+  return ((data ?? []) as unknown as (Omit<Notice, "id" | "list"> & { id: number; lists: { id: number; name: string; slug: string } | null })[])
+    .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, list: { ...r.lists, id: String(r.lists.id) } }] : []));
+}
+/** For the dot on Profile. Once per request. */
+export const hasNotices = cache(async (): Promise<boolean> => {
+  if (!(await getUser())) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.from("notices").select("id").is("seen_at", null).limit(1);
+  return !!data?.length;
+});
+/** One thing to start a new list with. */
+export async function getPick(id: string): Promise<Found | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("entities").select("id,canonical_name,entity_types(key)").eq("id", id).maybeSingle();
+  const e = data as unknown as { id: number; canonical_name: string; entity_types: { key: string } | null } | null;
+  return e ? { id: String(e.id), name: e.canonical_name, type: e.entity_types?.key ?? "other", country: null } : null;
+}
+
+/** Categories a list can have, with what logging asks there. Parts of World Heritage Sites count as World Heritage. */
+export async function getCategoryOptions(): Promise<CategoryOption[]> {
+  const supabase = await createClient();
+  const [{ data }, { data: fields }, { data: defs }] = await Promise.all([
+    supabase.from("entity_types").select("id,key,name,shown_under_id").is("merged_into_id", null).order("name"),
+    supabase.from("entity_type_log_fields").select("entity_type_id,field_key,label_override").order("position"),
+    supabase.from("log_field_defs").select("key,label"),
+  ]);
+  const rows = (data ?? []) as { id: number; key: string; name: string; shown_under_id: number | null }[];
+  const label = new Map([...((defs ?? []) as { key: string; label: string }[]).map((d) => [d.key, d.label] as const), ...EXTRA_DETAILS.map((d) => [d.key, d.label] as const)]);
+  const asks = (id: number) => ((fields ?? []) as { entity_type_id: number; field_key: string; label_override: string | null }[])
+    // Every log has these two, so they say nothing about a category.
+    .filter((f) => f.entity_type_id === id && f.field_key !== "status" && f.field_key !== "visibility")
+    .map((f) => ({ key: f.field_key, label: f.label_override ?? label.get(f.field_key) ?? f.field_key }));
+  return rows.filter((r) => r.key !== "whs_component" && r.key !== "continent")
+    .map((r) => ({ key: r.key, name: r.name, under: rows.find((x) => x.id === r.shown_under_id)?.key ?? null, asks: asks(r.id) }));
+}

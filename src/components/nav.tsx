@@ -9,10 +9,13 @@ import { Compass, House, MagnifyingGlass, User } from "@phosphor-icons/react";
 const TABS = [
   { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") },
   { href: "/explore", label: "Explore", Icon: Compass, match: (p: string) => p.startsWith("/explore") },
-  { href: "/me", label: "Profile", Icon: User, match: (p: string) => p.startsWith("/u/") || p === "/me" },
+  { href: "/me", label: "Profile", Icon: User, match: (p: string) => p.startsWith("/u/") || ["/me", "/diary", "/later", "/settings"].includes(p) },
 ];
 
-export function TopBar({ appName }: { appName: string }) {
+/** Something happened to a list you made. */
+const Dot = ({ className = "" }: { className?: string }) => <span role="img" aria-label="New message" className={`size-2 rounded-full bg-acc ${className}`} />;
+
+export function TopBar({ appName, news }: { appName: string; news: boolean }) {
   const path = usePathname();
   const router = useRouter();
   // "/" opens search from anywhere, unless you're typing.
@@ -34,7 +37,7 @@ export function TopBar({ appName }: { appName: string }) {
           {TABS.map(({ href, label, match }) => (
             <Link key={href} href={href} aria-current={match(path) ? "page" : undefined}
               className={`rounded-tabs px-3 py-2 text-[15px] font-medium ${match(path) ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
-              {label}
+              {label}{href === "/me" && news && <Dot className="ml-1.5 inline-block align-middle" />}
             </Link>
           ))}
         </nav>
@@ -48,7 +51,7 @@ export function TopBar({ appName }: { appName: string }) {
   );
 }
 
-export function TabBar() {
+export function TabBar({ news }: { news: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main"
@@ -58,7 +61,7 @@ export function TabBar() {
         return (
           <Link key={href} href={href} aria-current={on ? "page" : undefined}
             className={`flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full text-[11px] font-medium ${on ? "text-ink" : "text-mut"}`}>
-            <Icon size={24} weight={on ? "fill" : "regular"} />
+            <span className="relative"><Icon size={24} weight={on ? "fill" : "regular"} />{href === "/me" && news && <Dot className="absolute -right-1 top-0 ring-2 ring-card" />}</span>
             {label}
           </Link>
         );

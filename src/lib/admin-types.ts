@@ -3,7 +3,7 @@ import type { Fields } from "@/lib/facts";
 /** What the admin_* database functions return. Ids are strings. */
 export type Ref = { id: string; name: string; type: string; country?: string | null; draft?: boolean };
 export type Suggestion = {
-  id: string; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "category" | "other";
+  id: string; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "category" | "other" | "report";
   /** The detail a fact is about, as in Fields, or "photo". Older ones have none. */
   field: string | null;
   value: string; note: string | null; at: string; who: string | null;
@@ -11,7 +11,9 @@ export type Suggestion = {
     countries: { code: string; name: string }[]; /** Its countries follow from its parts. */ parts: boolean } | null;
   list: { id: string; name: string; description: string | null; type: string | null } | null;
 };
-export type WaitingList = { id: string; name: string; description: string | null; type: string | null; who: string | null; things: number; /** Checked before, and changed since. */ again: boolean };
+export type WaitingList = { id: string; name: string; description: string | null; type: string | null; who: string | null; things: number; /** Checked before, and changed since. */ again: boolean; followers: number };
+/** What the maker changed since the list was last checked, and the things on it that are not checked yet. */
+export type ListChanges = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; notes: { name: string; note: string | null }[]; reordered: boolean; new: { id: string; name: string }[] };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
 export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[] };
 export type AdminListRow = {
@@ -53,6 +55,7 @@ export type Op =
   | { op: "add"; list: string; items: Item[] }
   | { op: "remove"; list: string; entity: string }
   | { op: "merge"; from: string; into: string }
-  | { op: "list"; id: string; fields: Fields };
+  | { op: "list"; id: string; fields: Fields }
+  | { op: "take_down"; id: string };
 
 export type Result = { ok: true; edit: string | null } | { ok: false; error: string };
