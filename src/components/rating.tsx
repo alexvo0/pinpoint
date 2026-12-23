@@ -27,14 +27,28 @@ export function Rating({ value }: { value: number }) {
   );
 }
 
-/** The same in the diary, where the stars are drawn one by one. */
-export function RatingStars({ value }: { value: number }) {
+/** The stars drawn one by one, or "9/10". `outline` is a little larger, with the empty stars there too. */
+export function RatingStars({ value, outline = false }: { value: number; outline?: boolean }) {
   const outOf = useOutOf();
   if (outOf === 10) return <span className="shrink-0 text-sm font-medium tabular-nums text-acc">{ratingText(value, 10)}</span>;
   return (
     <span role="img" aria-label={ratingWords(value, 5)} className="flex shrink-0 gap-0.5 text-acc">
-      {Array.from({ length: Math.floor(value / 2) }, (_, i) => <Star key={i} size={12} weight="fill" />)}
-      {value % 2 === 1 && <StarHalf size={12} weight="fill" />}
+      {outline ? [2, 4, 6, 8, 10].map((n) => <StarShape key={n} n={n} value={value} size={16} />) : (
+        <>
+          {Array.from({ length: Math.floor(value / 2) }, (_, i) => <Star key={i} size={12} weight="fill" />)}
+          {value % 2 === 1 && <StarHalf size={12} weight="fill" />}
+        </>
+      )}
+    </span>
+  );
+}
+
+/** One of five stars: full, half or empty. `n` is what a full one stands for: 2, 4, 6, 8 or 10. */
+function StarShape({ n, value, size }: { n: number; value: number; size: number }) {
+  return (
+    <span className="relative grid place-items-center" aria-hidden>
+      <Star size={size} weight={value >= n ? "fill" : "regular"} className={value >= n - 1 ? "text-acc" : "text-ring"} />
+      {value === n - 1 && <span className="absolute inset-0 grid place-items-center text-acc [clip-path:inset(0_50%_0_0)]"><Star size={size} weight="fill" /></span>}
     </span>
   );
 }
@@ -78,10 +92,7 @@ export function RatingInput({ label, value, onChange }: { label: string; value: 
         }}
         className={`cursor-pointer touch-pan-y select-none rounded-tabs ${outOf === 5 ? "-ml-1 flex w-[230px]" : "grid grid-cols-10 border border-cl bg-segb p-1"}`}>
         {outOf === 5 ? [2, 4, 6, 8, 10].map((n) => (
-          <span key={n} className="relative grid h-11 flex-1 place-items-center">
-            <Star size={38} weight={shown >= n ? "fill" : "regular"} className={shown >= n - 1 ? "text-acc" : "text-ring"} aria-hidden />
-            {shown === n - 1 && <span className="absolute inset-0 grid place-items-center text-acc [clip-path:inset(0_50%_0_0)]"><Star size={38} weight="fill" aria-hidden /></span>}
-          </span>
+          <span key={n} className="grid h-11 flex-1 place-items-center"><StarShape n={n} value={shown} size={38} /></span>
         )) : Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
           <span key={n} aria-hidden className={`grid h-10 place-items-center text-[15px] font-medium tabular-nums ${n === 1 ? "rounded-l-[11px]" : ""} ${n === shown ? "rounded-r-[11px] bg-acc text-bg" : n < shown ? "bg-tint text-tk" : "text-mut"}`}>{n}</span>
         ))}

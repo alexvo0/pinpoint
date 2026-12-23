@@ -1,30 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CaretDown, Plus } from "@phosphor-icons/react";
+import { PencilSimple, Plus } from "@phosphor-icons/react";
 import type { Progress } from "@/app/actions";
-import { AddYear } from "@/components/add-year";
+import { FollowAsk, type AskList } from "@/components/follow-ask";
 import { sayMoved } from "@/components/log-button";
 import { LogForm } from "@/components/log-form";
-import { Rating } from "@/components/rating";
+import { RatingStars } from "@/components/rating";
 import { showToast } from "@/components/toast";
 import type { EntityLog, FieldDef } from "@/lib/data";
+import { isBare, logDate, logLines } from "@/lib/log-lines";
 
 type Props = {
   entityId: string; fields: FieldDef[]; statusLabels: Record<string, string>; repeatable: boolean; logs: EntityLog[];
   venues: { name: string; city?: string; wikidata?: string }[]; generations: { from: number; name?: string }[]; versions: string[]; currency: string;
+  /** A list to offer once it is logged. */ ask: AskList | null;
 };
 /** What makes sense before you went. */
 const WISH = new Set(["note", "companions", "visibility"]);
-const CARD = "rounded-card border border-cl bg-card";
+const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 
 /**
- * On the page of a thing, once it is logged: the details, to fill in right there. One log stands open; several visits are
- * rows that fold open. `?log=1` (the (i) on a list) goes to your latest log, `?log=<id>` to that one. Without a log yet,
- * `?log=1` shows an empty form: nothing is logged until it is saved.
+ * On the page of a thing: what you logged, in a few lines. The pencil opens the form in its place, and saving folds it again.
+ * It opens by itself right after the first tap on "Log it". `?log=1` (the (i) on a list) opens your latest log, `?log=<id>`
+ * that one. Without a log yet, `?log=1` shows an empty form: nothing is logged until it is saved.
  */
-export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, venues, generations, versions, currency }: Props) {
+export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, venues, generations, versions, currency, ask }: Props) {
   const q = useSearchParams().get("log");
   const router = useRouter(), path = usePathname();
   const box = useRef<HTMLElement>(null);
@@ -32,60 +34,90 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, venue
   const latest = [...visits].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   const asked = q === "1" ? latest?.id ?? "new" : q && visits.some((l) => l.id === q) ? q : null;
   const [open, setOpen] = useState<string | null>(asked);
+  const [changed, setChanged] = useState(false);
+  const [offer, setOffer] = useState<AskList | null>(null);
   const [seen, setSeen] = useState(q);
   if (q !== seen) { setSeen(q); if (asked) setOpen(asked); }
+  const [had, setHad] = useState(visits.length);
+  if (visits.length !== had) {
+    setHad(visits.length);
+    if (!visits.length) { setOffer(null); setOpen(null); }
+    // Logged just now, or put back by Undo: then it has its details already.
+    if (!had) { setOffer(ask); if (visits.length === 1 && isBare(latest)) setOpen(latest.id); }
+  }
   useEffect(() => { if (asked) box.current?.scrollIntoView({ block: "center" }); }, [asked]);
 
-  const clean = () => { if (q) router.replace(path, { scroll: false }); };
-  const form = { entityId, venues, generations, versions, currency, standing: true };
-  const added = (_: boolean, moved: Progress[]) => { setOpen(null); clean(); sayMoved("Logged", moved); };
-  const saved = (removed: boolean) => { if (removed) setOpen(null); clean(); showToast({ title: removed ? "Log removed" : "Saved" }); };
-  const title = (t: string) => <h2 className="mb-2 text-sm font-medium text-mut">{t}</h2>;
+  const fold = (id: string | null) => {
+    setOpen(id);
+    setChanged(false);
+    if (q) router.replace(path, { scroll: false });
+    // A long form that folds would leave you further down the page.
+    if (!id) requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
+  };
+  const form = { entityId, venues, generations, versions, currency, onChanged: setChanged };
+  const added = (_: boolean, moved: Progress[]) => { fold(null); sayMoved("Logged", moved); };
+  const saved = (removed: boolean) => { fold(null); showToast({ title: removed ? "Log removed" : "Saved" }); };
+  const head = (title: string, isNew = false) => (
+    <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
+      <h3 className="font-medium">{title}</h3>
+      <button type="button" onClick={() => fold(null)} className="-mr-2 min-h-11 px-2 text-[15px] font-medium text-acc">{changed || isNew ? "Cancel" : "Done"}</button>
+    </div>
+  );
+  const entry = (l: EntityLog, more: { fields: FieldDef[]; keep: boolean }) => {
+    const label = (l.status === "wishlisted" ? statusLabels.wishlisted : statusLabels.logged) ?? "Logged";
+    return open === l.id
+      ? <div key={l.id} className={`${ROW} px-4 pb-4 pt-1`}>{head(label)}<LogForm {...form} {...more} edit={l} standing onSaved={saved} /></div>
+      : <Folded key={l.id} log={l} label={label} onOpen={() => fold(l.id)} />;
+  };
+  const section = (title: string, children: ReactNode) => (
+    <section ref={box} className="mt-6 scroll-mt-20">
+      <h2 className="mb-2 text-sm font-medium text-mut">{title}</h2>
+      <div className={CARD}>{children}</div>
+    </section>
+  );
 
   if (!visits.length) {
     if (open === "new") {
-      return <section ref={box} className="mt-6">{title("Your log")}<div className={`${CARD} p-4`}><LogForm {...form} fields={fields} edit={wish && { ...wish, status: "logged" }} standing={false} keep onSaved={added} /></div></section>;
+      return section("Your log", <div className="px-4 pb-4 pt-1">{head(statusLabels.logged ?? "Logged", true)}<LogForm {...form} fields={fields} edit={wish && { ...wish, status: "logged" }} keep onSaved={added} /></div>);
     }
-    if (!wish) return null;
-    return (
-      <section ref={box} className="mt-6">
-        {title(statusLabels.wishlisted ?? "For later")}
-        <div className={`${CARD} p-4`}><LogForm key={wish.id} {...form} fields={fields.filter((f) => WISH.has(f.key))} edit={wish} keep onSaved={saved} /></div>
-      </section>
-    );
+    return wish ? section("For later", entry(wish, { fields: fields.filter((f) => WISH.has(f.key)), keep: true })) : null;
   }
-  const fold = (id: string) => { setOpen(open === id ? null : id); clean(); };
   return (
-    <section ref={box} className="mt-6">
-      {title(visits.length > 1 ? "Your logs" : "Your log")}
-      <div className={`overflow-hidden ${CARD}`}>
-        {/* The button at the top takes a single log off. */}
-        {visits.length === 1 && <div className="p-4"><LogForm key={latest.id} {...form} fields={fields} edit={latest} keep onSaved={saved} /></div>}
-        {visits.length > 1 && visits.map((l) => (
-          <div key={l.id} className="border-b border-line last:border-b-0">
-            <div className="flex min-h-14 items-center gap-2 pr-4">
-              <button type="button" aria-expanded={open === l.id} onClick={() => fold(l.id)} className="flex min-h-14 flex-1 items-center gap-2 pl-4 text-left">
-                <CaretDown size={14} weight="bold" className={`text-mut transition-transform ${open === l.id ? "rotate-180" : ""}`} aria-hidden />
-                <span className="flex-1">{statusLabels.logged ?? "Logged"}</span>
-                <span className="flex items-center gap-2 text-sm tabular-nums text-mut">
-                  {l.rating ? <Rating value={l.rating} /> : null}
-                  {l.year}
-                </span>
+    <>
+      {offer && <FollowAsk entityId={entityId} list={offer} unsaved={!!open && changed} onClose={() => setOffer(null)} />}
+      {section(visits.length > 1 ? "Your logs" : "Your log", (
+        <>
+          {/* The button at the top takes a single log off. */}
+          {visits.map((l) => entry(l, { fields, keep: visits.length === 1 }))}
+          {repeatable && (open === "new"
+            ? <div className="px-4 pb-4 pt-1">{head("Another visit", true)}<LogForm {...form} fields={fields} another onSaved={added} /></div>
+            : (
+              <button type="button" onClick={() => fold("new")} className="flex min-h-12 w-full items-center gap-2 px-4 text-[15px] font-medium text-acc">
+                <Plus size={15} weight="bold" aria-hidden />Log another visit
               </button>
-              {!l.year && open !== l.id && <AddYear logId={l.id} />}
-            </div>
-            {open === l.id && <div className="px-4 pb-4"><LogForm {...form} fields={fields} edit={l} onSaved={saved} /></div>}
-          </div>
-        ))}
-        {repeatable && (
-          <div className="border-t border-line">
-            <button type="button" aria-expanded={open === "new"} onClick={() => fold("new")} className="flex min-h-14 w-full items-center gap-2 px-4 font-medium text-acc">
-              <Plus size={16} weight="bold" aria-hidden />Log another visit
-            </button>
-            {open === "new" && <div className="px-4 pb-4"><LogForm {...form} fields={fields} another onSaved={added} /></div>}
-          </div>
-        )}
-      </div>
-    </section>
+            ))}
+        </>
+      ))}
+    </>
+  );
+}
+const ROW = "border-b border-line last:border-b-0";
+
+/** One log, folded: when, how many stars, and what else you wrote down. */
+function Folded({ log, label, onOpen }: { log: EntityLog; label: string; onOpen: () => void }) {
+  const date = logDate(log), lines = logLines(log), bare = isBare(log);
+  return (
+    <button type="button" onClick={onOpen} className={`${ROW} flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left`}>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="font-medium">{label}{date && <span className="font-normal text-mut"> · {date}</span>}</span>
+          {log.rating ? <RatingStars value={log.rating} outline /> : null}
+        </span>
+        {log.note && <span className="mt-1 line-clamp-3 text-[15px] [overflow-wrap:anywhere]">{log.note}</span>}
+        {lines.length > 0 && <span className="mt-1 block text-sm text-mut [overflow-wrap:anywhere]">{lines.join(" · ")}</span>}
+      </span>
+      {bare ? <span className="shrink-0 text-[15px] font-medium text-acc">Add details</span>
+        : <><span className="sr-only">Change</span><PencilSimple size={19} className="shrink-0 text-mut" aria-hidden /></>}
+    </button>
   );
 }
