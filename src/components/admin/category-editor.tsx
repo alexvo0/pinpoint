@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, CaretLeft, Plus } from "@phosphor-icons/react";
 import { mergeCategory, newCategory, saveCategory } from "@/app/admin/actions";
 import type { AdminCategory, Detail, Option } from "@/lib/admin-types";
-import { category } from "@/lib/categories";
+import { category, countWord } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
 import { useAct } from "@/components/admin/shell";
@@ -52,13 +52,13 @@ export function CategoryEditor({ cat, all, themes, details }: {
   const router = useRouter();
   const f = cat.fields, look = category(cat.key);
   const [v, setV] = useState({
-    name: f.name, plural: f.plural ?? "", logged: f.logged, wishlisted: f.wishlisted, repeatable: f.repeatable,
+    name: f.name, plural: f.plural ?? "", counted: f.counted ?? countWord(cat.key), logged: f.logged, wishlisted: f.wishlisted, repeatable: f.repeatable,
     shown_under: f.shown_under ?? "", themes: f.themes, icon: f.icon ?? look.icon as string, hue: f.hue ?? look.hue as string,
   });
   const [rows, setRows] = useState<Detail[]>(f.details);
   const [into, setInto] = useState("");
   const [sure, setSure] = useState(false);
-  const text = (k: "name" | "plural" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
+  const text = (k: "name" | "plural" | "counted" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const label = (k: string) => details.find((d) => d.key === k)?.label ?? k;
   const target = all.find((c) => c.key === into);
   const hasUnder = all.some((c) => c.fields.shown_under === cat.key);
@@ -92,6 +92,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
           name: v.name.trim(), plural: v.plural.trim() || null, logged: v.logged.trim(), wishlisted: v.wishlisted.trim(), repeatable: v.repeatable,
           shown_under: v.shown_under || null, themes: v.themes, details: rows.map((d) => ({ ...d, label: d.label?.trim() || null })),
           // Left alone, the app's own icon and colour stay in charge.
+          ...(v.counted.trim() !== countWord(cat.key) ? { counted: v.counted.trim() || null } : {}),
           ...(v.icon !== look.icon ? { icon: v.icon } : {}), ...(v.hue !== look.hue ? { hue: v.hue } : {}),
         }), "Saved");
       }}>
@@ -101,6 +102,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
             <Field label="More than one"><input maxLength={60} value={v.plural} onChange={text("plural")} placeholder="things" className={inputClass} /></Field>
             <Field label="Word for done"><input required maxLength={30} value={v.logged} onChange={text("logged")} className={inputClass} /></Field>
             <Field label="Word for later"><input required maxLength={30} value={v.wishlisted} onChange={text("wishlisted")} className={inputClass} /></Field>
+            <Field label="Word beside a count"><input maxLength={20} value={v.counted} onChange={text("counted")} placeholder="visited" className={inputClass} /></Field>
           </div>
           {!hasUnder && (
             <Field label="Shown under">

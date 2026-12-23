@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { countWord } from "@/lib/categories";
 import { notFound, redirect } from "next/navigation";
 import { CategoryTile } from "@/components/icon";
 import { Back } from "@/components/profile/back";
@@ -41,7 +42,7 @@ async function Compare({ params, searchParams }: Props) {
       <Round name={name} photo={photo} mine={mine} size={44} />
       <span className="min-w-0">
         <span className="block truncate font-medium">{mine ? "You" : name}</span>
-        <span className="block text-sm text-mut">{done.toLocaleString("en")} of {c.total.toLocaleString("en")}</span>
+        <span className="block text-sm text-mut">{done.toLocaleString("en")} of {c.total.toLocaleString("en")} {countWord(c.category)}</span>
       </span>
     </div>
   );

@@ -376,13 +376,13 @@ test("a category changes its name, words, themes and log details, and undo puts 
   const get = async (key: string) => ((await admin("admin_categories()")) as { key: string; things: number; lists: number; fields: Record<string, unknown> }[]).find((c) => c.key === key)!;
   const before = (await get("climb")).fields;
   const first = await admin("admin_save_category('climb', $1)", JSON.stringify({
-    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", logged: "Climbed", repeatable: true, themes: ["travel", "sports"],
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", logged: "Climbed", repeatable: true, themes: ["travel", "sports"],
     details: [{ key: "rating", place: "first" }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
   }));
   const now = await get("climb");
   assert.deepEqual([now.things, now.lists], [2, 1]);
   assert.deepEqual(now.fields, {
-    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null,
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null,
     themes: ["sports", "travel"], details: [
       { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
   });
@@ -401,6 +401,10 @@ test("a new category works at once, and goes away again while nothing uses it", 
   assert.equal(await admin("admin_new_category('Long hike', true)"), "long_hike");
   const made = (await db.query("select max(id) as m from public.catalogue_edits")).rows[0].m;
   assert.equal(await admin("admin_new_category('Long hike!', true)"), "long_hike_2", "the same key gets a number");
+  const word = async (key: string) => (await db.query("select counted from public.entity_types where key = $1", [key])).rows[0].counted;
+  assert.equal(await word("long_hike_2"), "visited", "a new place is visited until somebody picks another word");
+  await admin("admin_save_category('long_hike_2', $1)", JSON.stringify({ counted: "walked" }));
+  assert.equal(await word("long_hike_2"), "walked");
   await assert.rejects(admin("admin_new_category('long hike', true)"), /name already/);
   const list = await admin("admin_new_list('Hikes', 'long_hike', $1)", JSON.stringify([{ name: "Pieterpad" }]));
   await assert.rejects(admin("admin_undo($1)", made), /in use/);
