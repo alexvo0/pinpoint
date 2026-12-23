@@ -751,11 +751,14 @@ test("an account goes with everything of it, and followers keep the lists", opti
   await assert.rejects(() => call(ADMIN, "my_delete_account()"), /admin/);
   await call(SANNE, "my_delete_account()");
 
-  const left = (await db.query(`
-    select (select count(*) from auth.users where id = $1) + (select count(*) from public.profiles where id = $1) + (select count(*) from public.logs where user_id = $1)
-      + (select count(*) from public.list_follows where user_id = $1) + (select count(*) from public.lists where owner_id = $1)
-      + (select count(*) from public.entities where created_by = $1) + (select count(*) from public.log_companions where companion_user_id = $1) as n`, [SANNE])).rows[0].n;
-  assert.equal(Number(left), 0);
+  // Every column in the database that names a person, so a new table can't be forgotten.
+  const columns = (await db.query<{ t: string; c: string }>(`
+    select f.conrelid::regclass::text as t, a.attname as c from pg_constraint f join pg_attribute a on a.attrelid = f.conrelid and a.attnum = f.conkey[1]
+    where f.contype = 'f' and f.confrelid in ('auth.users'::regclass, 'public.profiles'::regclass)`)).rows;
+  assert.ok(columns.length > 15);
+  for (const { t, c } of [...columns, { t: "auth.users", c: "id" }]) {
+    assert.equal((await db.query(`select 1 from ${t} where ${c} = $1`, [SANNE])).rowCount, 0, `${t}.${c}`);
+  }
   assert.equal(await idOf("Back garden"), undefined, "nobody else had it");
   const copy = (await as<{ list_id: string }>(TOM, "select list_id from public.list_follows where list_id not in (1, $1)", [toms.id]))[0].list_id;
   assert.deepEqual(await names(TOM, copy), ["Mont Ventoux", "Keutenberg"]);
