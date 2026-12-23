@@ -717,3 +717,54 @@ test("new things can come with a place, a category and a line, and the same plac
     await assert.rejects(add(l.id, [{ name: "Bad", ...bad }]), /not on the map|Unknown place|under 200|too long/);
   await assert.rejects(call(TOM, "my_save_thing($1, $2)", rows[0].id, json({ place: [1, 1] })), /Others use this/);
 });
+
+test("your logs come out page by page, only yours, with what they are about", options, async () => {
+  for (const e of [3, 4, 5]) await log(SANNE, e);
+  await log(TOM, 3);
+  await db.query("update public.logs set occurred_on = '2024-01-01', occurred_precision = 'year', rating = 9 where entity_id = 4");
+  await db.query("insert into public.log_companions (log_id, companion_name) select id, 'Mum' from public.logs where entity_id = 4");
+  type Out = { id: string; name: string; category: string; countries: string[] | null; day: string | null; prec: string; rating: number | null; with: string[] | null };
+  const page = (after: string, n: number, who = SANNE) => call<Out[]>(who, "my_logs_export($1, $2)", after, n);
+  const one = await page("0", 2);
+  assert.deepEqual(one.map((l) => [l.name, l.category, l.countries]), [["Mont Ventoux", "Climb", ["France"]], ["Stelvio", "Climb", ["Italy"]]]);
+  assert.deepEqual([one[1].day, one[1].prec, one[1].rating, one[1].with], ["2024-01-01", "year", 9, ["Mum"]]);
+  assert.deepEqual((await page(one[1].id, 2)).map((l) => l.name), ["Jaws"]);
+  assert.equal((await page("0", 1000, TOM)).length, 1);
+  await assert.rejects(() => page("0", 2, null as unknown as string), /permission denied/);
+});
+
+test("an account goes with everything of it, and followers keep the lists", options, async () => {
+  const open = await make("Sanne's climbs", [{ id: "3" }, { name: "Keutenberg" }], true);
+  await make("Just mine", [{ name: "Back garden" }]);
+  const toms = await make("Tom's list", [{ id: "4" }], false, "climb", TOM);
+  await as(TOM, "insert into public.list_follows (user_id, list_id) values ($1, $2)", [TOM, open.id]);
+  await log(SANNE, 3);
+  await log(TOM, 3);
+  await log(SANNE, (await idOf("Back garden"))!);
+  // Something Sanne put on Tom's private list, and a visit of Tom's with Sanne.
+  await db.query("insert into public.entities (entity_type_id, canonical_name, slug, source, status, created_by) values (2, 'Cauberg', 'cauberg', 'pinpoint', 'draft', $1)", [SANNE]);
+  await db.query("insert into public.list_members (list_id, entity_id) values ($1, $2)", [toms.id, await idOf("Cauberg")]);
+  await db.query("insert into public.log_companions (log_id, companion_user_id, companion_name) select id, $1, 'Sanne' from public.logs where user_id = $2", [SANNE, TOM]);
+  await as(SANNE, "insert into public.list_follows (user_id, list_id) values ($1, 1) on conflict do nothing", [SANNE]);
+
+  await as(SANNE, "select public.my_set_place(1)");
+  assert.equal((await db.query("select 1 from public.profile_places where user_id = $1", [SANNE])).rowCount, 1);
+
+  await assert.rejects(() => call(null, "my_delete_account()"), /permission denied/);
+  await assert.rejects(() => call(ADMIN, "my_delete_account()"), /admin/);
+  await call(SANNE, "my_delete_account()");
+
+  // Every column in the database that names a person, so a new table can't be forgotten.
+  const columns = (await db.query<{ t: string; c: string }>(`
+    select f.conrelid::regclass::text as t, a.attname as c from pg_constraint f join pg_attribute a on a.attrelid = f.conrelid and a.attnum = f.conkey[1]
+    where f.contype = 'f' and f.confrelid in ('auth.users'::regclass, 'public.profiles'::regclass)`)).rows;
+  assert.ok(columns.length > 15);
+  for (const { t, c } of [...columns, { t: "auth.users", c: "id" }]) {
+    assert.equal((await db.query(`select 1 from ${t} where ${c} = $1`, [SANNE])).rowCount, 0, `${t}.${c}`);
+  }
+  assert.equal(await idOf("Back garden"), undefined, "nobody else had it");
+  const copy = (await as<{ list_id: string }>(TOM, "select list_id from public.list_follows where list_id not in (1, $1)", [toms.id]))[0].list_id;
+  assert.deepEqual(await names(TOM, copy), ["Mont Ventoux", "Keutenberg"]);
+  assert.deepEqual((await names(TOM, toms.id)).sort(), ["Cauberg", "Stelvio"]);
+  assert.equal(Number((await db.query("select count(*) as n from public.logs where user_id = $1", [TOM])).rows[0].n), 1);
+});
