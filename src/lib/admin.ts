@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
+import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { createClient } from "@/lib/supabase/server";
-import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Edit, Option, Queue, Ref } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Edit, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -22,8 +23,14 @@ async function read<T>(fn: string, args: Record<string, unknown> = {}): Promise<
   return data as T;
 }
 
+/** fixed: from the source or for the whole category, so not to take off here. */
+export type ThingChoices = { field: string; label: string; shared: boolean; fixed: Choice[]; added: AddedChoice[] };
+
 export const PAGE = 100;
-export const getQueue = cache(() => read<Queue>("admin_queue"));
+export const getQueue = cache(async (): Promise<Queue> => {
+  const [queue, answers] = await Promise.all([read<Omit<Queue, "answers">>("admin_queue"), read<TypedAnswer[]>("admin_answers")]);
+  return { ...queue, answers };
+});
 export const getLists = (q: string | null, filter: string, page: number) =>
   read<{ total: number; rows: AdminListRow[] }>("admin_lists", { p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
 export const getAdminList = (id: string, q: string | null, filter: string, page: number) =>
@@ -45,6 +52,24 @@ export async function getThemes(): Promise<Option[]> {
   const supabase = await createClient();
   const { data } = await supabase.from("themes").select("key,name").order("position");
   return (data ?? []) as Option[];
+}
+/** The details of a log that people can answer in their own words, with what the back-end added for one thing. */
+export async function getThingChoices(id: string, type: string): Promise<ThingChoices[]> {
+  const supabase = await createClient();
+  const [{ data: on }, { data: defs }, { data: added }, { data: thing }] = await Promise.all([
+    supabase.from("entity_type_log_fields").select("field_key,label_override,options_override,entity_types!inner(key)").eq("entity_types.key", type).order("position"),
+    supabase.from("log_field_defs").select("key,label,options,choices_from,shared_choices").eq("own_answer", true),
+    supabase.rpc("log_choices_of", { p_entity: Number(id) }),
+    supabase.from("entities").select("attributes").eq("id", Number(id)).maybeSingle(),
+  ]);
+  return ((on ?? []) as { field_key: string; label_override: string | null; options_override: unknown[] | null }[]).flatMap((f) => {
+    const d = (defs ?? []).find((x) => x.key === f.field_key);
+    if (!d) return [];
+    const attributes = (thing?.attributes ?? {}) as Record<string, unknown>;
+    return [{ field: d.key as string, label: f.label_override ?? (d.label as string), shared: d.shared_choices as boolean,
+      fixed: uniqueChoices([...readChoices(d.choices_from ? attributes[d.choices_from as string] : null), ...readChoices(f.options_override ?? d.options)]),
+      added: ((added ?? []) as AddedChoice[]).filter((c) => c.field === d.key) }];
+  });
 }
 /** Every log detail there is. A new one goes into the register first, never through the back-end. */
 export async function getLogDetails(): Promise<{ key: string; label: string }[]> {

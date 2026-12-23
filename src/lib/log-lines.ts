@@ -17,7 +17,7 @@ export function logLines(l: Log): string[] {
   const venue = typeof f.venue === "object" && f.venue ? (f.venue as { name?: string }).name : text("venue");
   const p = f.progress as { done?: number; total?: number | null } | undefined;
   return [
-    MODE_LABEL[l.mode], venue, text("series"), text("stand"), text("best_dish"), typeof f.generation === "number" ? `From ${f.generation}` : null,
+    MODE_LABEL[l.mode], venue, text("series"), text("stand"), text("best_dish"), typeof f.generation === "number" ? `From ${f.generation}` : text("generation"),
     text("flight"), text("cabin"), text("version"), text("lap_time"), p ? `${p.done ?? 0}${p.total ? ` of ${p.total}` : ""}` : null,
     l.companions.length ? `With ${l.companions.join(", ")}` : null, l.price ? priceText(l.price) : null, l.private ? "Private" : null,
   ].filter((x): x is string => !!x);

@@ -14,7 +14,7 @@ import { isBare, logDate, logLines } from "@/lib/log-lines";
 
 type Props = {
   entityId: string; fields: FieldDef[]; statusLabels: Record<string, string>; repeatable: boolean; logs: EntityLog[];
-  venues: { name: string; city?: string; wikidata?: string }[]; generations: { from: number; name?: string }[]; versions: string[]; currency: string;
+  currency: string;
   /** A list to offer once it is logged. */ ask: AskList | null;
 };
 /** What makes sense before you went. */
@@ -26,7 +26,7 @@ const CARD = "overflow-hidden rounded-card border border-cl bg-card";
  * It opens by itself right after the first tap on "Log it". `?log=1` (the (i) on a list) opens your latest log, `?log=<id>`
  * that one. Without a log yet, `?log=1` shows an empty form: nothing is logged until it is saved.
  */
-export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, venues, generations, versions, currency, ask }: Props) {
+export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, currency, ask }: Props) {
   const q = useSearchParams().get("log");
   const router = useRouter(), path = usePathname();
   const box = useRef<HTMLElement>(null);
@@ -54,7 +54,7 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, venue
     // A long form that folds would leave you further down the page.
     if (!id) requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
   };
-  const form = { entityId, venues, generations, versions, currency, onChanged: setChanged };
+  const form = { entityId, currency, onChanged: setChanged };
   const added = (_: boolean, moved: Progress[]) => { fold(null); sayMoved("Logged", moved); };
   const saved = (removed: boolean) => { fold(null); showToast({ title: removed ? "Log removed" : "Saved" }); };
   const head = (title: string, isNew = false) => (

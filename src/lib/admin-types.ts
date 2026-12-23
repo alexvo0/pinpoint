@@ -11,11 +11,15 @@ export type Suggestion = {
     countries: { code: string; name: string }[]; /** Its countries follow from its parts. */ parts: boolean } | null;
   list: { id: string; name: string; description: string | null; type: string | null } | null;
 };
+/** What people typed at a detail of a log and nobody can pick yet, without who. `key` is the same answer however it was written. */
+export type TypedAnswer = { entity: string; name: string; type: string; field: string; label: string; key: string; answer: string; people: number; at: string; /** Another thing in the category can have it too. */ shared: boolean };
+/** Where a new answer shows: at this thing, at everything in its category, or only in the search. */
+export type ChoiceScope = "thing" | "all" | "search";
 export type WaitingList = { id: string; name: string; description: string | null; type: string | null; who: string | null; things: number; /** Checked before, and changed since. */ again: boolean; followers: number };
 /** What the maker changed since the list was last checked, and the things on it that are not checked yet. */
 export type ListChanges = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; notes: { name: string; note: string | null }[]; reordered: boolean; new: { id: string; name: string }[] };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
-export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[] };
+export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ answers: TypedAnswer[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
   imported: boolean; things: number; no_place: number; followers: number;

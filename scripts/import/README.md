@@ -19,6 +19,8 @@ Builds lists from open data and loads them into Supabase.
 | `lego-sets` | Well-known LEGO sets | [Rebrickable](https://rebrickable.com/downloads/), free for any use, chosen in the same sheet |
 | `mcdonalds` | McDonald's restaurants worldwide | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
 
+The theatres that a log of a musical can name are no list. `node scripts/import/theatres.mts` reads them from Wikidata (CC0), takes the city from Natural Earth (public domain) and writes the migration that adds them.
+
 To update a hand-picked list, edit the sheet, download that tab as CSV and replace the file in `curated/`. Only rows marked "Keep" are loaded.
 
 F1DB may be used commercially if it is credited. The load stores the credit in `catalogues`, and the app has to show it with both race track lists. Do not switch to Jolpica or Ergast: they only allow non-commercial use.
