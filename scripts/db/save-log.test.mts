@@ -103,6 +103,15 @@ test("a second visit is a log of its own, and a bare tick gets the details", opt
   assert.deepEqual((await logs(PAOLO)).map((l) => l.rating), [6]);
 });
 
+test("another visit never fills in the bare tick before it", options, async () => {
+  assert.equal(await tick(NOU, true, BEN), "ok");
+  await save(NOU, { another: true, on: "2025-01-01", precision: "year" }, BEN);
+  assert.deepEqual((await logs(NOU, BEN)).map((l) => l.on), [null, "2025-01-01"]);
+  await save(ITALY, { another: true }, BEN);
+  await save(ITALY, { another: true }, BEN);
+  assert.equal((await logs(ITALY, BEN)).length, 1);
+});
+
 test("things you do once keep one log, and saving again wipes nothing", options, async () => {
   await save(ITALY, { on: "2010-01-01", precision: "year", note: "Rome", fields: { venue: "x" }, with: ["Ben"] });
   await save(ITALY, { rating: 9, fields: { series: "y" } });
