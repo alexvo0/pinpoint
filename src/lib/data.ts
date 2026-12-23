@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
+import { tickPoints, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
 import { closedText } from "@/lib/closed";
 import {
@@ -162,6 +163,10 @@ const LONG = 30;
 export const FEW = 8, FEW_DESK = 16;
 /** Rows per page once "Show all" is on. */
 const PAGE = 500;
+/** From here on the first names come from my_long_list_page(), which doesn't read the whole list. */
+const VERY_LONG = 10_000;
+/** More places than this and the still map shows them in groups. */
+const MAX_POINTS = 4000;
 const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
 
 /** One row of part chips. The first belongs to the whole list, the next ones to a continent or country. */
@@ -260,8 +265,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   // The database sorts, filters and pages; only the rows on screen come back.
   type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; rows: ViewRow[] };
+  // As far as we know before asking: a part has its own number.
+  const known = { ...base, total: at?.members ?? base.total };
   // Signed out, everybody sees the same, so it comes from the shared cache (somebody's own list never does).
-  const rpc = async (fn: "my_list_page" | "my_list_points", args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
+  const rpc = async (fn: "my_list_page" | "my_long_list_page" | "my_list_points", args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
     const direct = async () => (await supabase.rpc(fn, args)).data as unknown;
     return keep && !user && !l.owner_id ? shared(() => sharedRpc(fn, args), direct) : direct();
   };
@@ -272,6 +279,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
       p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0,
     };
+    // Thousands of things: a function that finds the first ones without reading all. What it leaves out, we know already.
+    if (known.total > VERY_LONG && args.p_filter === "all" && !args.p_q && (sort === "logged" || sort === "az")) {
+      const quick = await rpc("my_long_list_page", { p_list_id: l.id, p_part: partId, p_sort: sort, p_limit: limit, p_offset: args.p_offset });
+      if (quick) return { ...(quick as Page), ranked: known.ranked, years: known.years };
+    }
     const data = await rpc("my_list_page", args, !args.p_q);
     if (!data) failed = true;
     return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
@@ -289,12 +301,17 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // The map only where it helps: countries as shapes, or places as dots (grouped when there are very many). It loads
   // together with the rows.
   const wholeMap = catKey === "country" ? page("az", PAGE, true) : null;
-  const points = catKey !== "country" && catKey !== "continent"
-    ? rpc("my_list_points", { p_list_id: l.id, p_part: partId, p_max: 4000 }) : null;
+  // The dots of our own lists are the same for everybody, so they come from the shared cache, and yours go on top of them.
+  const pointArgs = { p_list_id: l.id, p_part: partId, p_max: MAX_POINTS };
+  const points = catKey === "country" || catKey === "continent" ? null
+    : !user || l.owner_id ? rpc("my_list_points", pointArgs) as Promise<Points | null>
+    : Promise.all([
+      shared(() => sharedRpc("my_list_points", pointArgs), async () => (await supabase.rpc("my_list_points", pointArgs)).data as unknown) as Promise<Points | null>,
+      supabase.rpc("my_ticked_points", { p_list_id: l.id, p_part: partId }),
+    ]).then(([all, { data: ticked }]) => (all && ticked ? tickPoints(all, ticked as [number, number][]) : all));
 
   // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or stars you
   // never gave: then once more.
-  const known = { ...base, total: at?.members ?? base.total };
   const maybe = sortsFor({ ...known, rated: true });
   const guess = maybe.find((x) => x === opts.sort) ?? startFor(known, maybe);
   const guessLimit = limitFor(known.total);
@@ -320,7 +337,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   let map: MapData | null = null;
   if (wholeMap) map = listMap((await wholeMap).rows, { aspect: 1.6 });
   else if (points) {
-    const p = (await points) as { count: number; points: [number, number, number, number][] } | null;
+    const p = await points;
     if (p && p.count >= 2 && p.count > total / 2) map = pointsMap(p.points, 1.6);
   }
 

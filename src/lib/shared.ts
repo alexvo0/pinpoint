@@ -92,7 +92,7 @@ export async function sharedPartRows(listId: number, part: string, byContinent: 
 }
 
 /** One page of a list, or the points of its map, as somebody without an account sees them. Not for searches. */
-export async function sharedRpc(fn: "my_list_page" | "my_list_points", args: Record<string, string | number | null>): Promise<unknown> {
+export async function sharedRpc(fn: "my_list_page" | "my_long_list_page" | "my_list_points", args: Record<string, string | number | null>): Promise<unknown> {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife(LIFE);

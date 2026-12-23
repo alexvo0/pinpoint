@@ -4,7 +4,7 @@ name: Load catalogues
 # rolled back; the real load happens on main. See scripts/import/README.md.
 on:
   pull_request:
-    paths: ["scripts/import/**", ".github/workflows/load-catalogues.yml"]
+    paths: ["scripts/import/built/**", "scripts/import/*.mts", ".github/workflows/load-catalogues.yml"]
   push:
     branches: [main]
     paths: ["scripts/import/built/**", "scripts/import/*.mts"]
@@ -22,6 +22,8 @@ permissions:
 # group with a real load. Loads that do run at once wait for each other in the database.
 concurrency:
   group: load-catalogues-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  # A newer push of the same pull request makes the older trial pointless. A real load always finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   load:
