@@ -116,12 +116,12 @@ export async function matchNames(names: string[]): Promise<OwnResult<NameMatch[]
   return bad && !bad.ok ? bad : { ok: true, data: got.flatMap((g) => (g.ok ? g.data : [])) };
 }
 
-/** Things on one list, or a part of it, to pick a list of your own from: what you ticked first. */
-export async function thingsOn(list: string, part: string | null, q: string): Promise<OwnResult<{ found: number; rows: SourceThing[] }>> {
+/** Things on one list, or a part of it, to pick a list of your own from: what you ticked first. `all`: as many as fit in one go. */
+export async function thingsOn(list: string, part: string | null, q: string, all = false): Promise<OwnResult<{ found: number; rows: SourceThing[] }>> {
   if (!idOk(list) || (part !== null && !idOk(part)) || typeof q !== "string") return { ok: false, error: ERR };
   type Row = { id: string; name: string; type: string; street?: string | null; country: string | null; place?: string | null; done: boolean };
   const r = await call<{ matched: number; rows: Row[] } | null>("my_list_page", {
-    p_list_id: Number(list), p_part: part === null ? null : Number(part), p_filter: "all", p_sort: "logged", p_q: q.trim().slice(0, 80) || null, p_limit: 40, p_offset: 0,
+    p_list_id: Number(list), p_part: part === null ? null : Number(part), p_filter: "all", p_sort: "logged", p_q: q.trim().slice(0, 80) || null, p_limit: all === true ? MAX_NAMES : 40, p_offset: 0,
   }, false);
   if (!r.ok) return r;
   if (!r.data) return { ok: false, error: ERR };

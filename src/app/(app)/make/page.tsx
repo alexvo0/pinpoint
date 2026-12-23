@@ -20,10 +20,10 @@ export default function MakePage({ searchParams }: PageProps<"/make">) {
 async function Make({ searchParams }: Pick<PageProps<"/make">, "searchParams">) {
   const sp = await searchParams;
   const idOf = (v: unknown) => (typeof v === "string" && /^\d{1,18}$/.test(v) ? v : null);
-  // add: a thing to start with. from, part: the list to pick from.
-  const id = idOf(sp.add), from = idOf(sp.from), part = from && idOf(sp.part);
-  const back = id ? `?add=${id}` : from ? `?from=${from}${part ? `&part=${part}` : ""}` : "";
+  // add: a thing to start with. from, part: the list to pick from; some: a subset instead of a ranking.
+  const id = idOf(sp.add), from = idOf(sp.from), part = from && idOf(sp.part), some = sp.some === "1";
+  const back = id ? `?add=${id}` : from ? `?from=${from}${part ? `&part=${part}` : ""}${some ? "&some=1" : ""}` : "";
   if (!(await getUser())) redirect(`/login?next=${encodeURIComponent(`/make${back}`)}`);
-  const [options, themes, first, source] = await Promise.all([getCategoryOptions(), getThemes(), id ? getPick(id) : null, from ? getSource(from, part) : null]);
+  const [options, themes, first, source] = await Promise.all([getCategoryOptions(), getThemes(), id ? getPick(id) : null, from ? getSource(from, part, some) : null]);
   return <MakeList key={back} options={options} themes={themes} start={first} source={source} />;
 }

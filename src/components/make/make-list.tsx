@@ -36,7 +36,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
   const [chosen, setChosen] = useState<string | null>(null);
   const [own, setOwn] = useState<string[] | null>(null);
   const [about, setAbout] = useState("");
-  const [ranked, setRanked] = useState(source !== null);
+  const [ranked, setRanked] = useState(source !== null && !source.some);
   // The list to pick from, until they want to add anything else.
   const [from, setFrom] = useState(source);
   const [picked, setLook] = useState<ListLook | null>(null);
@@ -61,7 +61,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
     router.push(picks.length ? `/make/${r.data.id}/tick` : `/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]); setLook(null); setOwn(null); setAbout(""); setRanked(source !== null); setFrom(source);
+    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]); setLook(null); setOwn(null); setAbout(""); setRanked(source !== null && !source.some); setFrom(source);
   });
 
   return (

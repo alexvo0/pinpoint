@@ -4,7 +4,7 @@ import type { Hue, IconName, ListLook } from "@/lib/categories";
 
 export type Found = { id: string; name: string; type: string; country: string | null };
 /** The list, or the part of it, somebody picks from for a list of their own. */
-export type Source = { list: string; slug: string; name: string; part: { id: string; name: string } | null };
+export type Source = { list: string; slug: string; name: string; part: { id: string; name: string } | null; /** A subset of it, so not a ranking. */ some: boolean };
 /** A thing on it. done: they ticked it, and those come first. */
 export type SourceThing = Found & { done: boolean; place: string | null };
 export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | null };

@@ -125,7 +125,22 @@ function FromList({ from, term, has, add, pending }: { from: Source; term: strin
   const [last, setLast] = useState(value);
   if (value && value !== last) setLast(value);
   const rows = (value ?? last)?.rows ?? [], found = (value ?? last)?.found ?? 0;
+  // The words whose finds were all added: only the first of them are on screen.
+  const [added, setAdded] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false), [failed, setFailed] = useState(false);
+  const every = async () => {
+    setAdding(true); setFailed(false);
+    const r = await thingsOn(from.list, from.part?.id ?? null, term, true).catch(() => null);
+    setAdding(false);
+    if (!r?.ok) return setFailed(true);
+    add(r.data.rows.map(({ id, name, type, country }) => ({ id, name, type, country }))); setAdded(term);
+  };
   return (
+    <>
+    {from.some && !busy && !error && found > 1 && found <= MAX_NAMES && !(rows.every(has) && (found === rows.length || added === term)) && (
+      <button type="button" disabled={adding || pending} onClick={every} className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-acc disabled:opacity-50">
+        <Plus size={16} weight="bold" aria-hidden />{adding ? "Adding" : failed ? "That didn\u2019t work. Try again" : `Add all ${found.toLocaleString("en")}`}</button>
+    )}
     <ul aria-busy={busy} aria-label={`Things on ${from.name}`} className="mt-2 max-h-[44vh] overflow-y-auto rounded-card border border-cl bg-card">
       {rows.map(({ done, place, ...p }) => {
         const on = has(p);
@@ -145,6 +160,7 @@ function FromList({ from, term, has, add, pending }: { from: Source; term: strin
         : !rows.length ? <li className={`${row} text-sm text-mut`} role="status">{busy ? "Looking" : "Nothing on this list has that name"}</li>
         : found > rows.length && <li className={`${row} text-sm text-mut`}>{(found - rows.length).toLocaleString("en")} more. Search to find them</li>}
     </ul>
+    </>
   );
 }
 
