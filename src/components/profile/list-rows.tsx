@@ -16,7 +16,7 @@ export function ListRows({ lists, others = false }: { lists: ProfileList[]; othe
   return (
     <ul className="overflow-hidden rounded-card border border-cl bg-card">
       {(all ? lists : lists.slice(0, FEW)).map((l) => {
-        const sub = [l.part, others && l.yours ? "You follow it too" : null, l.hidden ? "Only you see it" : null].filter(Boolean).join(" · ");
+        const sub = [others && l.yours ? "You follow it too" : null, l.hidden ? "Only you see it" : null].filter(Boolean).join(" · ");
         return (
           <li key={l.id} className="border-b border-line last:border-b-0">
             <Link href={`/l/${l.slug}`} className="flex min-h-[60px] items-center gap-3.5 px-4 py-2 hover:bg-bg focus-visible:-outline-offset-2">

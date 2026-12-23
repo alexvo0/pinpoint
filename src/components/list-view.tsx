@@ -3,9 +3,11 @@ import { InstagramLogo, LockSimple, UsersThree } from "@phosphor-icons/react/dis
 import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
+import { PartLine } from "@/components/list-name";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
 import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter } from "@/components/list-controls";
+import { PartOnHome } from "@/components/part-on-home";
 import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
 import { ListThroughLine, ShareLine } from "@/components/through";
@@ -55,6 +57,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
         <div className="min-w-0 flex-1">
           <h1 className={`font-display font-semibold hyphens-auto [overflow-wrap:anywhere] leading-[1.05] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[28px] desk:text-[32px]"}`}>{list.name}</h1>
+          {list.part && <PartLine part={list.part} className="mt-1.5" />}
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
@@ -67,7 +70,13 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {list.mine && !list.onlyMe && list.followers > 0 && (
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
-      <div className="mt-4"><Count done={list.done} total={list.total} /></div>
+      <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
+        <Count done={list.done} total={list.total} />
+        {/* Following is the whole list; a part of it can stand below it on Home. */}
+        {list.part && list.followed && (
+          <PartOnHome key={list.part.id} listId={list.id} part={list.part} on={list.onHome.includes(list.part.id)} />
+        )}
+      </div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
     </div>
@@ -75,14 +84,14 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     {list.map && (
       <div className={`mt-4 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} listId={list.id} part={list.part} done={list.done} shapes={list.categoryKey === "country"} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
+          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} done={list.done} shapes={list.categoryKey === "country"} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
         </div>
       </div>
     )}
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
-      {list.parts.length > 0 && (
-        <div className="mt-4"><PartChips listId={list.id} parts={list.parts} part={list.part} signedIn={list.signedIn} continent={list.continent} subparts={list.subparts} /></div>
+      {list.levels.length > 0 && (
+        <div className="mt-4"><PartChips slug={list.slug} levels={list.levels} trail={list.trail} part={list.part?.id ?? null} onHome={list.onHome} /></div>
       )}
       {(list.long || list.q) && <div className="mt-4"><ListSearch q={list.q} /></div>}
       {list.total > 1 && (
