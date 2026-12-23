@@ -2,12 +2,12 @@ import "server-only";
 import { cache } from "react";
 import { getUser } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { EXTRA_DETAILS, type CategoryOption, type Found, type ListStats, type ListSuggestion, type OwnList } from "@/lib/own-lists";
+import { EXTRA_DETAILS, type CategoryOption, type Found, type ListLinks, type ListStats, type ListSuggestion, type OwnList } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
 
-/** A list of the signed-in person, to change it. Null when it is somebody else's. */
+/** A list to change, or to put things on. Null when that is not up to you. */
 export async function getOwnList(id: string, q: string | null, page: number): Promise<OwnList | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("my_own_list", { p_id: Number(id), p_q: q, p_limit: OWN_PAGE, p_offset: page * OWN_PAGE });
@@ -22,6 +22,26 @@ export async function getListStats(id: string): Promise<ListStats | null> {
   if (error) throw new Error(`my_list_stats: ${error.message}`);
   return data as ListStats | null;
 }
+/** The links to your list and who joined. Null when it is somebody else's. */
+export async function getListLinks(id: string): Promise<ListLinks | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_list_links", { p_list: Number(id) });
+  return data as ListLinks | null;
+}
+export type SharedList = {
+  id: string; slug: string; name: string; description: string | null; category: string; icon: string | null; hue: string | null;
+  can_add: boolean; by: string | null; mine: boolean; joined: boolean;
+  page: { total: number; rows: { id: string; name: string; type: string; rank: number | null; country: string | null; place: string | null; note: string | null }[] };
+  points: { count: number; points: [number, number, number, number][] };
+};
+/** A list through its secret link, also without an account. Null when the link is off. */
+export const getShared = cache(async (code: string): Promise<SharedList | null> => {
+  if (!/^[0-9a-f]{32}$/.test(code)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shared_list", { p_code: code });
+  if (error) throw new Error(`shared_list: ${error.message}`);
+  return data as SharedList | null;
+});
 /** Open suggestions for your list. */
 export async function getListSuggestions(id: string): Promise<ListSuggestion[]> {
   const supabase = await createClient();
@@ -29,7 +49,7 @@ export async function getListSuggestions(id: string): Promise<ListSuggestion[]> 
   return (data ?? []) as ListSuggestion[];
 }
 
-export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested"; n: number; list: { id: string; name: string; slug: string } };
+export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined"; n: number; list: { id: string; name: string; slug: string } };
 /** What happened to your lists since you last looked, newest first. */
 export async function getNotices(): Promise<Notice[]> {
   const supabase = await createClient();
