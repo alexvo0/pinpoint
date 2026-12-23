@@ -496,6 +496,7 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
     : key === "book" ? [t(a.author), a.year != null ? `Prize ${a.year}` : null]
     : key === "film" ? [t(a.released) ? `Released ${t(a.released)}` : null]
     : key === "museum" ? [t(a.area), t(a.museum_type)]
+    : key === "wonder" ? [t(a.area), t(a.landmark_type)]
     : key === "festival" ? [t(a.town), t(a.usual_month), a.first_year != null ? `Since ${a.first_year}` : null]
     : key === "race_track" ? [t(a.town), a.length_km != null ? `${n(a.length_km)} km` : null,
         a.f1_first_year != null ? `F1 ${a.f1_first_year}${a.f1_last_year && a.f1_last_year !== a.f1_first_year ? `–${a.f1_last_year}` : ""}` : null]

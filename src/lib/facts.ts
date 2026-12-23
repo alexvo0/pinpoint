@@ -18,6 +18,7 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   rail_journey: [["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"]],
   musical: [["first_year", "First year", "number"], ["venues", "Theatres", "hand"]],
   museum: [["area", "Area", "text"], ["museum_type", "Kind of museum", "text"]],
+  wonder: [["area", "Area", "text"], ["landmark_type", "What it is", "text"]],
   film: [["released", "Released", "text"], ["awards", "Prizes", "hand"]],
   book: [["author", "Author", "text"], ["year", "Year of the prize", "number"], ["awards", "Prizes", "hand"]],
   car: [["make", "Make", "text"], ["generations", "Generations", "hand"]],

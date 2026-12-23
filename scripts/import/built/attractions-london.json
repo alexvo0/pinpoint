@@ -1,0 +1,831 @@
+{
+ "catalogueKey": "attractions_london",
+ "entityTypeKey": "wonder",
+ "builtAt": "2026-12-23T09:34:39.875Z",
+ "entities": [
+  {
+   "qid": "Q62378",
+   "importKey": "museum/london/tower-of-london",
+   "whsRef": "488",
+   "name": "Tower of London",
+   "lat": 51.5082,
+   "lng": -0.0762,
+   "aliases": [],
+   "attributes": {
+    "area": "Tower Hill",
+    "museum_type": "History",
+    "whs_refs": [
+     "488"
+    ]
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 1
+  },
+  {
+   "qid": "Q6373",
+   "importKey": "museum/london/british-museum",
+   "name": "British Museum",
+   "lat": 51.51944,
+   "lng": -0.12694,
+   "aliases": [],
+   "attributes": {
+    "area": "Bloomsbury",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 2
+  },
+  {
+   "qid": "Q62408",
+   "importKey": "landmark/london/big-ben-and-the-houses-of-parliament",
+   "rank": 3,
+   "name": "Big Ben and the Houses of Parliament",
+   "lat": 51.49944,
+   "lng": -0.12417,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q42182",
+   "importKey": "landmark/london/buckingham-palace",
+   "rank": 4,
+   "name": "Buckingham Palace",
+   "lat": 51.501,
+   "lng": -0.142,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "landmark_type": "Palace"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q83125",
+   "importKey": "landmark/london/tower-bridge",
+   "rank": 5,
+   "name": "Tower Bridge",
+   "lat": 51.50556,
+   "lng": -0.07528,
+   "aliases": [],
+   "attributes": {
+    "area": "Tower Hill",
+    "landmark_type": "Bridge"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q5933",
+   "importKey": "landmark/london/westminster-abbey",
+   "rank": 6,
+   "name": "Westminster Abbey",
+   "lat": 51.4994,
+   "lng": -0.12737,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "landmark_type": "Church"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q173882",
+   "importKey": "landmark/london/st-pauls-cathedral",
+   "rank": 7,
+   "name": "St Paul's Cathedral",
+   "lat": 51.51378,
+   "lng": -0.09831,
+   "aliases": [],
+   "attributes": {
+    "area": "City",
+    "landmark_type": "Church"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q160659",
+   "importKey": "landmark/london/london-eye",
+   "rank": 8,
+   "name": "London Eye",
+   "lat": 51.50333,
+   "lng": -0.11972,
+   "aliases": [],
+   "attributes": {
+    "area": "South Bank",
+    "landmark_type": "Ferris wheel"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q129143",
+   "importKey": "landmark/london/trafalgar-square",
+   "rank": 9,
+   "name": "Trafalgar Square",
+   "lat": 51.50806,
+   "lng": -0.12806,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "landmark_type": "Square"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q215255",
+   "importKey": "landmark/london/piccadilly-circus",
+   "rank": 10,
+   "name": "Piccadilly Circus",
+   "lat": 51.51,
+   "lng": -0.13444,
+   "aliases": [],
+   "attributes": {
+    "area": "West End",
+    "landmark_type": "Square"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q55019",
+   "importKey": "landmark/london/covent-garden",
+   "rank": 11,
+   "name": "Covent Garden",
+   "lat": 51.5125,
+   "lng": -0.1225,
+   "aliases": [],
+   "attributes": {
+    "area": "West End",
+    "landmark_type": "Neighbourhood"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q123738",
+   "importKey": "landmark/london/hyde-park",
+   "rank": 12,
+   "name": "Hyde Park",
+   "lat": 51.50861,
+   "lng": -0.16361,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q207385",
+   "importKey": "museum/london/kensington-palace",
+   "name": "Kensington Palace",
+   "lat": 51.50528,
+   "lng": -0.18833,
+   "aliases": [],
+   "attributes": {
+    "area": "Kensington",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 13
+  },
+  {
+   "qid": "Q309388",
+   "importKey": "museum/london/natural-history-museum",
+   "name": "Natural History Museum",
+   "lat": 51.49611,
+   "lng": -0.17611,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 14
+  },
+  {
+   "qid": "Q193375",
+   "importKey": "museum/london/tate-modern",
+   "name": "Tate Modern",
+   "lat": 51.50778,
+   "lng": -0.09944,
+   "aliases": [],
+   "attributes": {
+    "area": "Bankside",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 15
+  },
+  {
+   "qid": "Q180788",
+   "importKey": "museum/london/national-gallery",
+   "name": "National Gallery",
+   "lat": 51.50889,
+   "lng": -0.12833,
+   "aliases": [],
+   "attributes": {
+    "area": "Trafalgar Square",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 16
+  },
+  {
+   "qid": "Q213322",
+   "importKey": "museum/london/v-a-south-kensington",
+   "name": "V&A South Kensington",
+   "lat": 51.49685,
+   "lng": -0.17162,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Design"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 17
+  },
+  {
+   "qid": "Q674773",
+   "importKey": "museum/london/science-museum",
+   "name": "Science Museum",
+   "lat": 51.4975,
+   "lng": -0.17472,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 18
+  },
+  {
+   "qid": "Q18536",
+   "importKey": "landmark/london/the-shard",
+   "rank": 19,
+   "name": "The Shard",
+   "lat": 51.50444,
+   "lng": -0.08667,
+   "aliases": [],
+   "attributes": {
+    "area": "London Bridge",
+    "landmark_type": "Viewpoint"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q7725501",
+   "importKey": "landmark/london/shakespeares-globe",
+   "rank": 20,
+   "name": "Shakespeare's Globe",
+   "lat": 51.5081,
+   "lng": -0.09722,
+   "aliases": [],
+   "attributes": {
+    "area": "Bankside",
+    "landmark_type": "Theatre"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q894072",
+   "importKey": "landmark/london/borough-market",
+   "rank": 21,
+   "name": "Borough Market",
+   "lat": 51.50556,
+   "lng": -0.09083,
+   "aliases": [],
+   "attributes": {
+    "area": "London Bridge",
+    "landmark_type": "Market"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1028420",
+   "importKey": "landmark/london/camden-market",
+   "rank": 22,
+   "name": "Camden Market",
+   "lat": 51.54139,
+   "lng": -0.14639,
+   "aliases": [],
+   "attributes": {
+    "area": "Camden",
+    "landmark_type": "Market"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q3414259",
+   "importKey": "landmark/london/portobello-road-market",
+   "rank": 23,
+   "name": "Portobello Road Market",
+   "lat": 51.51111,
+   "lng": -0.19917,
+   "aliases": [],
+   "attributes": {
+    "area": "Notting Hill",
+    "landmark_type": "Market"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q188617",
+   "importKey": "whs 1084",
+   "whsRef": "1084",
+   "rank": 24,
+   "name": "Kew Gardens",
+   "lat": 51.47889,
+   "lng": -0.29361,
+   "aliases": [],
+   "attributes": {
+    "area": "Kew",
+    "landmark_type": "Garden"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q192988",
+   "importKey": "museum/london/royal-observatory-greenwich",
+   "name": "Royal Observatory Greenwich",
+   "lat": 51.47783,
+   "lng": -0.00139,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Science",
+    "closed": "2026-11-02",
+    "reopens": "2028",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 25
+  },
+  {
+   "qid": "Q171255",
+   "importKey": "museum/london/cutty-sark",
+   "name": "Cutty Sark",
+   "lat": 51.48278,
+   "lng": -0.00972,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Maritime",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 26
+  },
+  {
+   "qid": "Q205666",
+   "importKey": "landmark/london/hampton-court-palace",
+   "rank": 27,
+   "name": "Hampton Court Palace",
+   "lat": 51.4034,
+   "lng": -0.3375,
+   "aliases": [],
+   "attributes": {
+    "area": "Richmond",
+    "landmark_type": "Palace"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q193639",
+   "importKey": "landmark/london/royal-albert-hall",
+   "rank": 28,
+   "name": "Royal Albert Hall",
+   "lat": 51.50105,
+   "lng": -0.17748,
+   "aliases": [],
+   "attributes": {
+    "area": "Kensington",
+    "landmark_type": "Concert hall"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q739341",
+   "importKey": "landmark/london/regents-park",
+   "rank": 29,
+   "name": "Regent's Park",
+   "lat": 51.53222,
+   "lng": -0.15667,
+   "aliases": [],
+   "attributes": {
+    "area": "Marylebone",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q270263",
+   "importKey": "landmark/london/london-zoo",
+   "rank": 30,
+   "name": "London Zoo",
+   "lat": 51.53556,
+   "lng": -0.15583,
+   "aliases": [],
+   "attributes": {
+    "area": "Regent's Park",
+    "landmark_type": "Zoo"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q216914",
+   "importKey": "landmark/london/st-jamess-park",
+   "rank": 31,
+   "name": "St James's Park",
+   "lat": 51.5025,
+   "lng": -0.135,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q929586",
+   "importKey": "landmark/london/greenwich-park",
+   "rank": 32,
+   "name": "Greenwich Park",
+   "lat": 51.4767,
+   "lng": 0.00013,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1570958",
+   "importKey": "landmark/london/hampstead-heath",
+   "rank": 33,
+   "name": "Hampstead Heath",
+   "lat": 51.56111,
+   "lng": -0.16111,
+   "aliases": [],
+   "attributes": {
+    "area": "Hampstead",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1142072",
+   "importKey": "landmark/london/richmond-park",
+   "rank": 34,
+   "name": "Richmond Park",
+   "lat": 51.44333,
+   "lng": -0.275,
+   "aliases": [],
+   "attributes": {
+    "area": "Richmond",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q186309",
+   "importKey": "landmark/london/madame-tussauds",
+   "rank": 35,
+   "name": "Madame Tussauds",
+   "lat": 51.52279,
+   "lng": -0.15517,
+   "aliases": [],
+   "attributes": {
+    "area": "Marylebone",
+    "landmark_type": "Wax museum"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q479469",
+   "importKey": "landmark/london/abbey-road-crossing",
+   "rank": 36,
+   "name": "Abbey Road crossing",
+   "lat": 51.53314,
+   "lng": -0.1785,
+   "aliases": [],
+   "attributes": {
+    "area": "St John's Wood",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q192687",
+   "importKey": "landmark/london/downing-street",
+   "rank": 37,
+   "name": "Downing Street",
+   "lat": 51.50333,
+   "lng": -0.1275,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "landmark_type": "Street"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1254964",
+   "importKey": "landmark/london/horse-guards",
+   "rank": 38,
+   "name": "Horse Guards",
+   "lat": 51.5047,
+   "lng": -0.1283,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q44057",
+   "importKey": "landmark/london/millennium-bridge",
+   "rank": 39,
+   "name": "Millennium Bridge",
+   "lat": 51.51017,
+   "lng": -0.09844,
+   "aliases": [],
+   "attributes": {
+    "area": "Bankside",
+    "landmark_type": "Bridge"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q61740755",
+   "importKey": "landmark/london/sky-garden",
+   "rank": 40,
+   "name": "Sky Garden",
+   "lat": 51.51134,
+   "lng": -0.08346,
+   "aliases": [],
+   "attributes": {
+    "area": "City",
+    "landmark_type": "Viewpoint"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q961148",
+   "importKey": "landmark/london/leadenhall-market",
+   "rank": 41,
+   "name": "Leadenhall Market",
+   "lat": 51.5127,
+   "lng": -0.0835,
+   "aliases": [],
+   "attributes": {
+    "area": "City",
+    "landmark_type": "Market"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q332474",
+   "importKey": "landmark/london/harrods",
+   "rank": 42,
+   "name": "Harrods",
+   "lat": 51.49959,
+   "lng": -0.16352,
+   "aliases": [],
+   "attributes": {
+    "area": "Knightsbridge",
+    "landmark_type": "Shop"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q38778",
+   "importKey": "landmark/london/carnaby-street",
+   "rank": 43,
+   "name": "Carnaby Street",
+   "lat": 51.51333,
+   "lng": -0.13889,
+   "aliases": [],
+   "attributes": {
+    "area": "Soho",
+    "landmark_type": "Street"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1988417",
+   "importKey": "landmark/london/chinatown",
+   "rank": 44,
+   "name": "Chinatown",
+   "lat": 51.51111,
+   "lng": -0.13139,
+   "aliases": [],
+   "attributes": {
+    "area": "Soho",
+    "landmark_type": "Neighbourhood"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q533697",
+   "importKey": "landmark/london/highgate-cemetery",
+   "rank": 45,
+   "name": "Highgate Cemetery",
+   "lat": 51.567,
+   "lng": -0.147,
+   "aliases": [],
+   "attributes": {
+    "area": "Highgate",
+    "landmark_type": "Cemetery"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q128468",
+   "importKey": "landmark/london/wembley-stadium",
+   "rank": 46,
+   "name": "Wembley Stadium",
+   "lat": 51.55556,
+   "lng": -0.27944,
+   "aliases": [],
+   "attributes": {
+    "area": "Wembley",
+    "landmark_type": "Stadium"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q2339207",
+   "importKey": "landmark/london/southbank-centre",
+   "rank": 47,
+   "name": "Southbank Centre",
+   "lat": 51.50606,
+   "lng": -0.11631,
+   "aliases": [],
+   "attributes": {
+    "area": "South Bank",
+    "landmark_type": "Arts centre"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q653858",
+   "importKey": "landmark/london/barbican-centre",
+   "rank": 48,
+   "name": "Barbican Centre",
+   "lat": 51.5202,
+   "lng": -0.095,
+   "aliases": [],
+   "attributes": {
+    "area": "City",
+    "landmark_type": "Arts centre"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q810953",
+   "importKey": "landmark/london/battersea-power-station",
+   "rank": 49,
+   "name": "Battersea Power Station",
+   "lat": 51.4811,
+   "lng": -0.14444,
+   "aliases": [],
+   "attributes": {
+    "area": "Battersea",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "qid": "Q1194528",
+   "importKey": "landmark/london/brick-lane",
+   "rank": 50,
+   "name": "Brick Lane",
+   "lat": 51.52194,
+   "lng": -0.07167,
+   "aliases": [],
+   "attributes": {
+    "area": "Spitalfields",
+    "landmark_type": "Street"
+   },
+   "countries": [
+    "GB"
+   ]
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 40,
+  "max": 60
+ }
+}
