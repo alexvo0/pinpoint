@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
 import { APP_NAME } from "@/lib/site";
+import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPartRows, shared, sharedExplore, sharedFields, sharedListBase,
@@ -367,7 +368,7 @@ export type EntityImage = {
 export type EntityLog = {
   id: string; status: string; occurred_on: string | null; rating: number | null;
   year: number | null; month: number | null; day: number | null;
-  note: string; private: boolean; mode: string; fields: Record<string, unknown>; companions: string[]; createdAt: string;
+  note: string; private: boolean; mode: string; fields: Record<string, unknown>; companions: string[]; price: Price | null; createdAt: string;
 };
 
 export type OwnPhoto = { id: string; logId: string; path: string; url: string };
@@ -425,7 +426,7 @@ export async function getEntity(id: string) {
     supabase.rpc("thing_countries", { p_id: Number(id) }),
     user ? supabase.from("list_follows").select("list_id,whole").eq("user_id", user.id) : none,
     user ? supabase.from("logs")
-      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(id,storage_path,position)")
+      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(id,storage_path,position),log_prices(amount,currency)")
       .eq("user_id", user.id).eq("entity_id", id)
       .order("occurred_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }) : none,
     user ? supabase.rpc("my_through", { p_entity_id: Number(id), p_limit: 1 }) : none,
@@ -491,6 +492,7 @@ export async function getEntity(id: string) {
         mode: x.mode && x.mode !== "default" ? (x.mode as string) : "",
         fields: (x.fields as Record<string, unknown>) ?? {},
         companions: ((x.log_companions as { companion_name: string }[] | null) ?? []).map((c) => c.companion_name),
+        price: priceOf(x.log_prices),
         createdAt: x.created_at as string,
       };
     });
@@ -527,6 +529,7 @@ export async function getEntity(id: string) {
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
     versions: (attrs.versions as string[] | undefined) ?? [],
+    currency: currencyOf(((at ?? []) as { code?: string }[])[0]?.code),
     closed: closedText(attrs.closed, attrs.reopens),
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     image: (img as EntityImage | null) ?? null,

@@ -46,7 +46,7 @@ export async function logForm(entityId: string) {
   if (!e?.signedIn) return null;
   const latest = [...e.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
   return {
-    fields: e.fields, venues: e.venues, generations: e.generations, versions: e.versions,
+    fields: e.fields, venues: e.venues, generations: e.generations, versions: e.versions, currency: e.currency,
     // Things you do once keep their one log; on the others the form is for a new visit.
     edit: e.repeatable ? null : latest,
   };
