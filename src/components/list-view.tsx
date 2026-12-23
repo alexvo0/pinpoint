@@ -72,7 +72,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
       <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
-        <Count done={list.done} total={list.total} />
+        <Count done={list.done} total={list.total} categoryKey={list.categoryKey} />
         {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? null} asks={list.partsToFollow} followed={list.followed} onHome={list.listOnHome} leaves={list.guest || list.left} />}
       </div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>

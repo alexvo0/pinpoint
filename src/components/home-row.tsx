@@ -83,9 +83,9 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], pick, par
               )}
             </div>
             {own ? (
-              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} /></span>}</span>
+              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} /></span>}</span>
             ) : count ? (
-              <OfTotal {...count} note={l.parts ? ` in ${l.parts.length} parts` : ""} />
+              <OfTotal {...count} categoryKey={l.categoryKey} note={l.parts ? `, ${l.parts.length} parts` : ""} />
             ) : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
           </div>
           <CountRing done={count?.done} total={count?.total ?? 0} categoryKey={l.categoryKey} look={l.look} />

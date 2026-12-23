@@ -133,7 +133,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
                     <Link href={l.href} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
                       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
                       <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={l.part} /></span>
-                      <Count done={l.done} total={l.total} />
+                      <Count done={l.done} total={l.total} categoryKey={l.categoryKey} />
                     </Link>
                   </li>
                 ))}
