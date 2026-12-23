@@ -467,6 +467,7 @@ export async function getEntity(id: string) {
     statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
+    versions: (attrs.versions as string[] | undefined) ?? [],
     closed: closedText(attrs.closed, attrs.reopens),
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     image: (img as EntityImage | null) ?? null,
@@ -501,6 +502,10 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
     : key === "rail_journey" ? [t(a.from) && t(a.to) ? `${t(a.from)} to ${t(a.to)}` : null, a.length_km != null ? `${n(a.length_km)} km` : null]
     : key === "musical" ? [a.first_year != null ? `Since ${a.first_year}` : null]
     : key === "restaurant" ? [t(a.city), a.michelin_three_stars_since != null ? `Three stars since ${a.michelin_three_stars_since}` : null]
+    : key === "airport" ? [t(a.city), t(a.iata)]
+    : key === "airline" ? [t(a.iata)]
+    : key === "plane_type" ? [t(a.maker)]
+    : key === "karting_track" ? [t(a.city), t(a.setting)]
     : [];
   return out.filter((x): x is string => !!x);
 }

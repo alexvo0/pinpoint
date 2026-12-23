@@ -1,12 +1,12 @@
 import type { Client } from "pg";
 import type { CityLinks } from "./city-links.mts";
 import type { CityInput } from "./mcdonalds-cities.mts";
-import { CURATED, F1DB, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
+import { CURATED, F1DB, OURAIRPORTS, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
 
 /** Sources whose entities may be reused when they carry the same Wikidata id. */
 const MATCHED_SOURCES = ["iso3166", "unesco"];
 /** Sources that these imports own, so they may change the geography of such entities. */
-const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE];
+const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE, OURAIRPORTS];
 /** Sources whose city links are all in the city links file. City edges of other sources are left alone. */
 const CITY_LINK_SOURCES = [WIKIDATA, CURATED, F1DB, OVERTURE, "unesco"];
 

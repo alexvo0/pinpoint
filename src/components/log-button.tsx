@@ -8,7 +8,7 @@ import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
   entityId: string; name: string; fields: FieldDef[]; statusLabels: Record<string, string>;
-  venues: { name: string; city?: string; wikidata?: string }[]; generations: { from: number; name?: string }[];
+  venues: { name: string; city?: string; wikidata?: string }[]; generations: { from: number; name?: string }[]; versions: string[];
   logged: boolean; signedIn: boolean; repeatable: boolean; logs: EntityLog[];
 };
 

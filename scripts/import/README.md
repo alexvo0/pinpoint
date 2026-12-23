@@ -10,6 +10,10 @@ Builds lists from open data and loads them into Supabase.
 | `race-tracks` | Tracks where cars or motorcycles race, in any series, including closed ones and every Formula 1 circuit | Wikidata, CC0, and [F1DB](https://github.com/f1db/f1db), CC BY 4.0 |
 | `f1-circuits` | Those that have held a Formula 1 championship race | F1DB, CC BY 4.0 |
 | `climbs`, `festivals`, `wonders`, `restaurants`, `modern-season`, `endurance-races`, `michelin-three-star`, `rail-journeys`, `london-museums`, `musicals`, `best-picture`, `booker-prize`, `womens-prize-fiction`, `pulitzer-fiction`, `international-booker` | Hand-picked lists | [Review sheet](https://claude.ai/artifact/V6XfrfKAuDsjaushdCvCBG), copied into `curated/` |
+| `airports` | Large and medium airports with scheduled flights, and well-known closed ones | [OurAirports](https://ourairports.com/data/), public domain, and `curated/closed-airports.csv` |
+| `airlines` | Passenger airlines that enough Wikipedias write about, ended ones marked closed | Wikidata, CC0, and `curated/closed-airlines.csv` |
+| `plane-types` | Families of passenger planes, with their versions | `curated/plane-types.csv` |
+| `karting-tracks` | Karting tracks worldwide | [Overture Maps](https://docs.overturemaps.org/attribution/) places and `curated/karting-extra.csv` |
 | `cars` | Well-known car models, some with their generations | Wikidata, CC0, chosen in the [big lists sheet](https://claude.ai/artifact/KR1jSbyNC4CMuZYAKf5nRp), copied into `curated/` |
 | `lego-sets` | Well-known LEGO sets | [Rebrickable](https://rebrickable.com/downloads/), free for any use, chosen in the same sheet |
 | `mcdonalds` | McDonald's restaurants worldwide | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
@@ -21,6 +25,12 @@ F1DB may be used commercially if it is credited. The load stores the credit in `
 LEGO box photos belong to the LEGO Group, so they are not used, and the credit says the LEGO Group is not involved.
 
 McDonald's comes from Overture and not from OpenStreetMap, whose licence would require sharing our own branch data under the same terms. Do not mix the two. To update it, run `python scripts/import/overture/mcdonalds.py <release>` and then the build. The build compares the result with McDonald's own count per country in `review`: update `OWN_COUNTS` once a year. China has under a quarter of its branches, and many Asian and Arabic addresses are only in the local script.
+
+Karting comes from Overture for the same reason as McDonald's: OpenStreetMap's licence would require sharing our data under the same terms. Run `python scripts/import/overture/karting.py <release>` and then the build. Overture has no indoor or outdoor field, so it is filled only where the name says it, and people suggest the rest. It misses some tracks, which go in `curated/karting-extra.csv`.
+
+A closed airport, airline or track stays on its list with `attributes.closed`.
+
+The four lists above need the migration `transport_karting`. A real load waits for it, and a dry run before it has run leaves them out.
 
 ## Running an import
 

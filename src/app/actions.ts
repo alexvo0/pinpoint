@@ -143,7 +143,7 @@ export type LogInput = {
 };
 
 const MODES = new Set(["driven", "owned", "passenger", "attended", "watched", "default"]);
-const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "generation"]);
+const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "generation", "flight", "cabin", "version", "lap_time"]);
 
 type Progress = { listId: string; slug: string; name: string; done: number; total: number };
 export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; finished?: string | null };

@@ -25,6 +25,12 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   whs: [["category", "Cultural or natural", "text"], ["dateInscribed", "World Heritage since", "number"]],
   country: [["capital", "Capital", "text"], ["officialName", "Official name", "text"]],
 };
+Object.assign(FACTS, {
+  airport: [["city", "City served", "text"], ["iata", "Airport code", "text"]],
+  airline: [["iata", "Airline code", "text"]],
+  plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
+  karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["website", "Website", "text"]],
+} satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */
 const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "festival", "museum", "wonder", "musical", "rail_journey", "airport", "airline", "karting_track"];
 for (const key of CAN_CLOSE) FACTS[key] = [...(FACTS[key] ?? []), ["closed", "Closed since", "text"], ["reopens", "Reopens", "text"]];
