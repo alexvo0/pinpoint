@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
-import { findThings, matchNames } from "@/app/own-list-actions";
-import { category } from "@/lib/categories";
-import { autoPick, leadingType, MAX_NAMES, splitNames, type Found, type NameMatch, type OwnResult, type Pick, type Place } from "@/lib/own-lists";
+import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
+import { category, countWord } from "@/lib/categories";
+import { autoPick, leadingType, MAX_NAMES, splitNames, type Found, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
 import type { FileRow } from "@/lib/bring-in";
 import { BringIn } from "@/components/make/bring-in";
 import { PlaceSearch } from "@/components/make/place-search";
@@ -39,9 +39,10 @@ const row = "flex min-h-14 w-full items-center gap-3 px-4 text-left";
 
 /**
  * One field to add things with: type a name and tap what it finds, or paste many names, one per line.
+ * With `from` it offers the things on that list, until they tap it away (`onLeave`).
  * `has` says what is on the list already; `onPaste` tells when pasted names still wait to be added.
  */
-export function AddThings({ has, onAdd, onPaste, pending = false }: { has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean }) {
+export function AddThings({ has, onAdd, onPaste, pending = false, from = null, onLeave }: { has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
   const [text, setBare] = useState("");
   // Rows from a file wait below the field, like pasted names do.
   const [file, setFile] = useState<FileRow[] | null>(null);
@@ -52,15 +53,22 @@ export function AddThings({ has, onAdd, onPaste, pending = false }: { has: (p: P
   const add = (picks: Pick[]) => { onAdd(picks); setText(""); };
   return (
     <div>
+      {from && (
+        <p className="mb-2 flex min-h-11 items-center gap-2 text-sm text-mut">
+          <span className="min-w-0 flex-1 truncate">Choosing from <b className="font-semibold text-ink">{from.name}{from.part && `, ${from.part.name}`}</b></span>
+          <button type="button" onClick={onLeave} className="-mr-2 min-h-11 shrink-0 px-2 font-medium text-acc">Add anything</button>
+        </p>
+      )}
       <label className="flex min-h-12 items-start gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
         <MagnifyingGlass size={20} aria-hidden className="mt-3.5 shrink-0" />
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={many ? 6 : 1} placeholder="Add anything, or paste names" aria-label="Add things to the list: type a name, or paste names, one per line"
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={many ? 6 : 1} placeholder={from ? "Search these" : "Add anything, or paste names"} aria-label="Add things to the list: type a name, or paste names, one per line"
           autoComplete="off" enterKeyHint="search"
           className="min-w-0 flex-1 resize-none bg-transparent py-3 text-base text-ink outline-none placeholder:text-mut focus-visible:outline-none" />
         {text && <button type="button" onClick={() => setText("")} aria-label="Clear" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center"><X size={16} aria-hidden /></button>}
         {!text && <button type="button" onClick={() => setBring(true)} aria-label="Bring in a spreadsheet or other file" title="Bring in a file" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center text-acc"><FileArrowUp size={21} aria-hidden /></button>}
       </label>
-      {term && <Hits key="one" term={term} has={has} add={add} pending={pending} />}
+      {from && !many && !file && <FromList from={from} term={term} has={has} add={onAdd} pending={pending} />}
+      {term && !from && <Hits key="one" term={term} has={has} add={add} pending={pending} />}
       {many && !file && <Pasted key="many" rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
       {file && <Pasted key="file" rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
       {bring && <BringIn onClose={() => setBring(false)} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); }} />}
@@ -106,6 +114,36 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
           </button>
         </li>
       )}
+    </ul>
+  );
+}
+
+/** What is on the list they choose from, their own ticks first. It stays open, so a tap adds one and the next is there. */
+function FromList({ from, term, has, add, pending }: { from: Source; term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
+  const { value, error, busy } = useLookup<{ found: number; rows: SourceThing[] }>(`${from.list} ${from.part?.id ?? ""} ${term}`, () => thingsOn(from.list, from.part?.id ?? null, term));
+  // What was there stays until the next answer, so the page doesn't jump.
+  const [last, setLast] = useState(value);
+  if (value && value !== last) setLast(value);
+  const rows = (value ?? last)?.rows ?? [], found = (value ?? last)?.found ?? 0;
+  return (
+    <ul aria-busy={busy} aria-label={`Things on ${from.name}`} className="mt-2 max-h-[44vh] overflow-y-auto rounded-card border border-cl bg-card">
+      {rows.map(({ done, place, ...p }) => {
+        const on = has(p);
+        return (
+          <li key={p.id} className="border-b border-line last:border-b-0">
+            <button type="button" disabled={on || pending} onClick={() => add([p])} className={`${row} hover:bg-bg`}>
+              <CategoryTile categoryKey={p.type} size={32} />
+              <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{p.name}</span>
+                <span className="flex items-center gap-1.5 text-sm text-mut">{p.country && p.type !== "country" && <Flag code={p.country} size={16} />}
+                  <span className="truncate">{[place, done && countWord(p.type)].filter(Boolean).join(", ")}</span></span></span>
+              {on ? <Check size={18} weight="bold" className="shrink-0 text-mut" aria-label="On the list" /> : <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />}
+            </button>
+          </li>
+        );
+      })}
+      {error ? <li className={`${row} text-sm text-mut`} role="status">{error}</li>
+        : !rows.length ? <li className={`${row} text-sm text-mut`} role="status">{busy ? "Looking" : "Nothing on this list has that name"}</li>
+        : found > rows.length && <li className={`${row} text-sm text-mut`}>{(found - rows.length).toLocaleString("en")} more. Search to find them</li>}
     </ul>
   );
 }

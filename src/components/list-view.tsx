@@ -61,7 +61,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
-        <span className="mt-1"><ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} /></span>
+        <span className="mt-1"><ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} pick={list.total > 10} /></span>
       </div>
       {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { DotsSixVertical, X } from "@phosphor-icons/react";
 import { makeList, sameList } from "@/app/own-list-actions";
 import type { ListLook } from "@/lib/categories";
-import { guessCategory, guessLook, pickKey, type CategoryOption, type Found, type Pick, type SameList } from "@/lib/own-lists";
+import { guessCategory, guessLook, pickKey, type CategoryOption, type Found, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Advanced, CategorySelect, LogDetails, LookButton, ThemeChoice, WhoSees } from "@/components/make/parts";
@@ -28,7 +28,7 @@ function useSame(ids: string[]): SameList | null {
   return key && got.key === key ? got.same : null;
 }
 
-export function MakeList({ options, themes, start: first }: { options: CategoryOption[]; themes: { key: string; name: string }[]; start: Found | null }) {
+export function MakeList({ options, themes, start: first, source = null }: { options: CategoryOption[]; themes: { key: string; name: string }[]; start: Found | null; source?: Source | null }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [picks, setPicks] = useState<Pick[]>(first ? [first] : []);
@@ -36,7 +36,9 @@ export function MakeList({ options, themes, start: first }: { options: CategoryO
   const [chosen, setChosen] = useState<string | null>(null);
   const [own, setOwn] = useState<string[] | null>(null);
   const [about, setAbout] = useState("");
-  const [ranked, setRanked] = useState(false);
+  const [ranked, setRanked] = useState(source !== null);
+  // The list to pick from, until they want to add anything else.
+  const [from, setFrom] = useState(source);
   const [picked, setLook] = useState<ListLook | null>(null);
   const [details, setDetails] = useState<string[]>([]);
   const [pasting, setPasting] = useState(false);
@@ -59,23 +61,23 @@ export function MakeList({ options, themes, start: first }: { options: CategoryO
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
     router.push(picks.length ? `/make/${r.data.id}/tick` : `/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]); setLook(null); setOwn(null); setAbout(""); setRanked(false);
+    setName(""); setPicks([]); setChosen(null); setPublic(false); setDetails([]); setLook(null); setOwn(null); setAbout(""); setRanked(source !== null); setFrom(source);
   });
 
   return (
     <>
-      <Link href="/explore" aria-label="Close" className="-ml-3 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
+      <Link href={source ? `/l/${source.slug}${source.part ? `?part=${source.part.id}` : ""}` : "/explore"} aria-label="Close" className="-ml-3 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
       <div className="flex items-start gap-3.5">
       <LookButton category={category} look={look} onChange={setLook} />
       <div className="min-w-0 flex-1">
-      <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your list" aria-label="Name of your list" autoFocus autoComplete="off"
+      <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your list" aria-label="Name of your list" autoFocus={!source} autoComplete="off"
         className="w-full border-b border-cl bg-transparent pb-1 font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
       <input value={about} onChange={(e) => setAbout(e.target.value)} maxLength={500} placeholder="One line about it" aria-label="One line about it" autoComplete="off"
         className="mt-1 min-h-8 w-full bg-transparent text-base text-mut outline-none placeholder:text-mut focus-visible:text-ink focus-visible:outline-none" />
       </div>
       </div>
       <div className="mt-2.5">
-        <AddThings has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
+        <AddThings from={from} onLeave={() => setFrom(null)} has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
           onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
       </div>
       {same && (

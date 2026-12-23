@@ -3,6 +3,10 @@ import type { Hue, IconName, ListLook } from "@/lib/categories";
 // What making a list needs on both sides: types, reading pasted names, and guessing the category.
 
 export type Found = { id: string; name: string; type: string; country: string | null };
+/** The list, or the part of it, somebody picks from for a list of their own. */
+export type Source = { list: string; slug: string; name: string; part: { id: string; name: string } | null };
+/** A thing on it. done: they ticked it, and those come first. */
+export type SourceThing = Found & { done: boolean; place: string | null };
 export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | null };
 /** Where something is. country: ISO code. osm: its id on OpenStreetMap, such as N240109189. */
 export type Place = { lat: number; lng: number; country?: string; city?: string; address?: string; osm?: string };

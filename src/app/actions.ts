@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { followedName, type FollowChoices } from "@/lib/list-parts";
+import type { FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
