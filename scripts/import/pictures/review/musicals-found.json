@@ -1,0 +1,61 @@
+[
+ {
+  "n": 0,
+  "key": "musical/wicked",
+  "name": "Wicked",
+  "title": "File:Wicked, oriental theater in chicago.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Wicked,_oriental_theater_in_chicago.jpg",
+  "width": 2897,
+  "height": 1931,
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "bradleypjohnson"
+ },
+ {
+  "n": 1,
+  "key": "musical/operation-mincemeat",
+  "name": "Operation Mincemeat",
+  "title": "File:John Golden Theatre Operation Mincemeat Marquis.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:John_Golden_Theatre_Operation_Mincemeat_Marquis.jpg",
+  "width": 3024,
+  "height": 4032,
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "author": "Engrigg22"
+ },
+ {
+  "n": 2,
+  "key": "musical/paddington",
+  "name": "Paddington",
+  "title": "File:Paddington The Musical London.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Paddington_The_Musical_London.jpg",
+  "width": 4000,
+  "height": 3000,
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "author": "Freddo"
+ },
+ {
+  "n": 3,
+  "key": "musical/guys-and-dolls",
+  "name": "Guys and Dolls",
+  "title": "File:Guys and Dolls musical poster, 1985 production, Colfax, Washington - DPLA - ba4193dad8d471288c8fe05bf8e689a7.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Guys_and_Dolls_musical_poster,_1985_production,_Colfax,_Washington_-_DPLA_-_ba4193dad8d471288c8fe05bf8e689a7.jpg",
+  "width": 1629,
+  "height": 2535,
+  "licence": "Public domain",
+  "author": "Colfax High School"
+ },
+ {
+  "n": 4,
+  "key": "musical/guys-and-dolls",
+  "name": "Guys and Dolls",
+  "title": "File:Guys and Dolls, Libretto and Vocal book, published 1978.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Guys_and_Dolls,_Libretto_and_Vocal_book,_published_1978.jpg",
+  "width": 893,
+  "height": 1000,
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Goldenrowley"
+ }
+]
