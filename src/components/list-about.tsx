@@ -3,6 +3,7 @@
 import { useId, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { ArrowSquareOut, InstagramLogo, ListBullets, X } from "@phosphor-icons/react";
+import { Panel } from "@/components/panel";
 import { ListMark } from "@/components/list-mark";
 import { onInstagram, type Mark } from "@/lib/list-mark";
 import { APP_NAME } from "@/lib/site";
@@ -57,9 +58,8 @@ export function ListAbout({ ref, mark, about }: { ref: RefObject<HTMLDialogEleme
   // The organisation that could approve this list: its maker, or the one it follows.
   const org = by.kind === "organisation" ? by.name : source?.org ?? null;
   return (
-    <dialog ref={ref} aria-labelledby={id} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
-      className="mx-auto mb-2 mt-auto max-h-[85dvh] w-[calc(100%-16px)] max-w-[440px] rounded-sheet border border-cl bg-card p-0 text-ink shadow-2xl backdrop:bg-black/40 desk:my-auto">
-      <div className="p-5">
+    <Panel ref={ref} aria-labelledby={id}>
+      <div className="p-5 pt-2 desk:pt-5">
         <div className="flex items-center justify-between gap-3">
           <h2 id={id} className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">Who is behind this list?</h2>
           <button type="button" aria-label="Close" onClick={() => ref.current?.close()}
@@ -85,6 +85,6 @@ export function ListAbout({ ref, mark, about }: { ref: RefObject<HTMLDialogEleme
           </p>
         )}
       </div>
-    </dialog>
+    </Panel>
   );
 }

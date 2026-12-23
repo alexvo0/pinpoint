@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { CaretRight, Export, LinkSimple, X } from "@phosphor-icons/react";
 import { explained, untickOnList, whyTicked, type Through } from "@/app/actions";
+import { Panel } from "@/components/panel";
 import { CategoryTile } from "@/components/icon";
 import { sharePath } from "@/lib/share";
 import { useHref } from "@/components/list-controls";
@@ -29,7 +30,6 @@ export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: st
 
   useEffect(() => {
     let on = true;
-    ref.current?.showModal();
     whyTicked(entityId).then((r) => { if (on) setWhy(r); }, () => { if (on) setFailed(true); });
     return () => { on = false; };
   }, [entityId]);
@@ -41,17 +41,15 @@ export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: st
   });
 
   return (
-    <dialog ref={ref} aria-labelledby={`why-${entityId}`} onClose={onClose}
-      onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}
-      className="fixed inset-x-2 bottom-2 top-auto m-0 w-auto max-w-none rounded-sheet border border-cl bg-card p-0 text-ink shadow-2xl backdrop:bg-black/40 desk:inset-0 desk:m-auto desk:h-fit desk:w-[420px] desk:rounded-map">
-      <div className="max-h-[80vh] overflow-y-auto p-5">
+    <Panel shown ref={ref} aria-labelledby={`why-${entityId}`} onClose={onClose}>
+      <div className="p-5 pt-2 desk:pt-5">
         <div className="flex items-start justify-between gap-3">
           <h2 id={`why-${entityId}`} className="pt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">Why is {name} ticked?</h2>
           <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} /></button>
         </div>
         <p className="mt-1 text-mut">Because of what you logged:</p>
         {why ? (
-          <ul className="mt-3 overflow-hidden rounded-card bg-bg">
+          <ul className="mt-3 overflow-hidden rounded-card bg-card">
             {why.items.map((t) => (
               <li key={t.id} className="border-b border-line last:border-b-0">
                 <Link href={`/e/${t.id}/${t.slug}`} className="flex min-h-14 items-center gap-3 px-3 py-2">
@@ -78,7 +76,7 @@ export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: st
           <button type="button" onClick={() => { ref.current?.close(); router.push(`/e/${entityId}?log=1`); }} className="btn min-h-12 flex-1">Add my own log</button>
         </div>
       </div>
-    </dialog>
+    </Panel>
   );
 }
 

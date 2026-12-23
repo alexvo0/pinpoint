@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { Panel } from "@/components/panel";
 import { showToast } from "@/components/toast";
 import { useRouter } from "next/navigation";
 import {
@@ -46,9 +47,7 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
 
 export function LogPanel({ entityId, name, fields, statusLabels, venues, generations, edit, onClose }: Props) {
   const router = useRouter();
-  // The panel takes the focus, so Escape closes it and a screen reader starts here.
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { box.current?.focus({ preventScroll: true }); }, []);
+  const box = useRef<HTMLDialogElement>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -76,7 +75,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
     (k === "visibility" && v.private) || (k in v && !!(v as Record<string, unknown>)[k] && k !== "status");
 
   function field(f: FieldDef) {
-    const label = <span className="mb-1.5 block text-sm font-medium text-mut">{f.label}</span>;
+    const label = <span className="mb-1 block text-sm font-medium text-mut">{f.label}</span>;
     const input = "min-h-11 w-full rounded-tabs border border-cl bg-card px-3 text-base";
     switch (f.key) {
       case "status":
@@ -235,18 +234,17 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
   }
 
   return (
-    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Log ${name}`}
-      className="fixed inset-x-2 bottom-2 z-50 max-h-[85vh] overflow-y-auto rounded-sheet border border-cl bg-card p-5 shadow-2xl outline-none desk:inset-x-auto desk:inset-y-4 desk:right-4 desk:w-[420px] desk:max-h-none desk:rounded-map"
-      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl font-semibold tracking-[-0.03em]">{name}</h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} /></button>
+    <Panel shown ref={box} className="panel-side" aria-label={`Log ${name}`} onClose={onClose}>
+      <div className="px-5 pb-4 pt-2 desk:py-5">
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <h2 tabIndex={-1} autoFocus className="outline-none font-display text-2xl font-semibold tracking-[-0.03em]">{name}</h2>
+        <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} /></button>
       </div>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {first.map(field)}
-        <div className="hidden flex-col gap-4 desk:flex">{later.filter((f) => !open.has(f.key)).map(field)}</div>
+        <div className="hidden flex-col gap-3 desk:flex">{later.filter((f) => !open.has(f.key)).map(field)}</div>
       </div>
-      <div className="mt-5 flex items-center gap-2">
+      <div className="mt-3.5 flex items-center gap-2">
         <div className="flex flex-1 flex-wrap gap-2 desk:hidden">
           {later.filter((f) => !open.has(f.key) && (f.key !== "generation" || generations.length)).map((f) => {
             const I = ICON[f.key] ?? NotePencil;
@@ -267,7 +265,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-[var(--motor-deep)]">{error}</p>}
       {edit && (
-        <div className="mt-4 border-t border-line pt-3">
+        <div className="mt-3 border-t border-line pt-1.5">
           {sure ? (
             <div className="flex items-center gap-2">
               <span className="flex-1 text-sm text-mut">Remove this log and its photos?</span>
@@ -280,6 +278,7 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
           )}
         </div>
       )}
-    </div>
+      </div>
+    </Panel>
   );
 }

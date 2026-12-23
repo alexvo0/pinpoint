@@ -63,6 +63,9 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
   const [groupPick, setGroup] = useState<Group | null>(null);
   const [changePick, setChange] = useState<Change | "all">("all");
   const [sel, setSel] = useState<string | null>(null);
+  // Its place in the row, so the next one comes after an answer, not the first again.
+  const [at, setAt] = useState(0);
+  const go = (i: number) => { setSel(shown[i].key); setAt(i); };
   const about = aboutPick ?? (count("lists") || !count("things") ? "lists" : "things");
   const group = groupPick ?? (count(about, "new") || !count(about, "changes") ? "new" : "changes");
   const changes = group === "changes" ? (Object.keys(CHANGE) as Change[]).filter((c) => count(about, group, c)) : [];
@@ -70,19 +73,22 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
 
   const shown = rows.filter((r) => r.about === about && r.group === group && (change === "all" || r.change === change));
   const total = count(about, group, change === "all" ? undefined : change);
-  const cur = shown.find((r) => r.key === sel) ?? shown[0];
-  const open = !!cur && cur.key === sel;
+  const cur = shown.find((r) => r.key === sel) ?? shown[Math.min(at, shown.length - 1)];
+  // On a phone they come one at a time, the next after each answer; "All" shows them in a list.
+  const [listed, setListed] = useState(false);
+  const open = !!cur && !listed;
+  const nr = cur ? shown.indexOf(cur) : 0;
   return (
     <>
       <h1 className="mb-4 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">To review</h1>
       <div className={`mb-4 grid gap-1 ${open ? "hidden desk:grid" : ""}`}>
-        <Choose big label="Lists or things" on={about} pick={(k) => { setAbout(k); setGroup(null); setChange("all"); setSel(null); }}
+        <Choose big label="Lists or things" on={about} pick={(k) => { setAbout(k); setGroup(null); setChange("all"); setSel(null); setAt(0); }}
           items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "things", label: "Things", n: count("things") }]} />
-        <Choose label="New or changes" on={group} pick={(k) => { setAbout(about); setGroup(k); setChange("all"); setSel(null); }}
+        <Choose label="New or changes" on={group} pick={(k) => { setAbout(about); setGroup(k); setChange("all"); setSel(null); setAt(0); }}
           items={[{ key: "new", label: "New", n: count(about, "new") }, { key: "changes", label: "Changes", n: count(about, "changes") }]} />
         {changes.length > 1 && (
           <label className="mt-1 block max-w-[320px]"><span className="sr-only">Type of change</span>
-            <select value={change} onChange={(e) => { setChange(e.target.value as Change | "all"); setSel(null); }} className={inputClass}>
+            <select value={change} onChange={(e) => { setChange(e.target.value as Change | "all"); setSel(null); setAt(0); }} className={inputClass}>
               <option value="all">All types of changes</option>
               {changes.map((c) => <option key={c} value={c}>{CHANGE[c]} ({count(about, group, c)})</option>)}
             </select></label>
@@ -104,7 +110,7 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
                 : isNew ? `For ${r.s.list?.name ?? r.s.entity?.name}, ${who}` : `${label(r.s)}, ${who}`;
               return (
                 <li key={r.key} className="border-b border-line last:border-b-0">
-                  <button type="button" aria-current={r.key === cur.key ? "true" : undefined} onClick={() => setSel(r.key)}
+                  <button type="button" aria-current={r.key === cur.key ? "true" : undefined} onClick={() => { go(shown.indexOf(r)); setListed(false); }}
                     className={`flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left ${r.key === cur.key ? "desk:bg-tint" : "hover:bg-bg"}`}>
                     <CategoryTile categoryKey={"l" in r ? r.l.type : (r.s.entity?.type ?? r.s.list?.type ?? null)} />
                     <span className="min-w-0 flex-1"><span className="block truncate font-medium">{name}</span>
@@ -117,7 +123,13 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
           {total > shown.length && <p className="border-t border-line px-4 py-3 text-sm text-mut">The oldest {shown.length} of {total}. The rest follow as you go.</p>}
         </Card>
         <div className={open ? "" : "hidden desk:block"}>
-          <button type="button" onClick={() => setSel(null)} className={`${secondary} mb-3 desk:hidden`}><CaretLeft size={16} aria-hidden />All</button>
+          <div className="mb-3 flex items-center justify-between desk:hidden">
+            <button type="button" onClick={() => setListed(true)} className={secondary}><CaretLeft size={16} aria-hidden />All</button>
+            <span className="flex items-center gap-1 text-sm text-mut">
+              {nr + 1} of {total}
+              {shown.length > 1 && <button type="button" aria-label="Skip to the next one" onClick={() => go((nr + 1) % shown.length)} className="inline-flex size-11 items-center justify-center text-ink"><CaretRight size={18} aria-hidden /></button>}
+            </span>
+          </div>
           {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} />}
         </div>
       </div>
@@ -138,6 +150,8 @@ function useKeys(yes: (() => void) | null, no: () => void) {
     return () => window.removeEventListener("keydown", on);
   }, [yes, no]);
 }
+/** The answers stay above your thumb on a phone, however long the suggestion is. */
+const ANSWER = "sticky bottom-2 z-10 flex flex-wrap gap-2.5 rounded-tabs bg-card/90 py-2 backdrop-blur [&>button]:min-h-12 [&>button]:flex-1 desk:static desk:p-0 desk:[&>button]:min-h-11 desk:[&>button]:flex-none";
 const Kbd = ({ k }: { k: string }) => <kbd className="hidden rounded-md border border-current px-1.5 font-sans text-xs opacity-60 desk:inline">{k}</kbd>;
 
 function ListAsk({ l }: { l: WaitingList }) {
@@ -154,7 +168,7 @@ function ListAsk({ l }: { l: WaitingList }) {
       </div>
       <p className={l.description ? "" : "text-mut"}>{l.description ?? "No line about it yet."}</p>
       <ListChanges id={l.id} again={l.again} />
-      <div className="flex flex-wrap gap-2.5">
+      <div className={ANSWER}>
         <button type="button" disabled={pending} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />Approve list <Kbd k="A" /></button>
         <Link href={`/admin/lists/${l.id}`} className={secondary}>Open and edit</Link>
         <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline <Kbd k="D" /></button>
@@ -314,7 +328,7 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
       {form}
       {e && <p className="text-sm text-mut">{category(e.type).label}{e.lists.length ? ` on ${e.lists.join(", ")}` : ", on no list"}. {e.logs === 0 ? "Nobody has logged it yet." : e.logs === 1 ? "1 person has logged it. The log stays." : `${e.logs} people have logged it. Their logs stay.`}</p>}
       <Field label={`Reply to ${s.who ?? "them"}, if you like`}><input value={reply} maxLength={500} onChange={(x) => setReply(x.target.value)} className={inputClass} /></Field>
-      <div className="flex flex-wrap gap-2.5">
+      <div className={ANSWER}>
         <button type="button" disabled={!ready} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />{byHand ? "Done" : s.kind === "report" ? "Take it out of sight" : "Accept"} <Kbd k="A" /></button>
         <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline <Kbd k="D" /></button>
       </div>

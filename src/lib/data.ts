@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { listMap, pointsMap, type MapData } from "@/lib/geo";
+import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
 import { APP_NAME } from "@/lib/site";
 import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPartRows, shared, sharedExplore, sharedFields, sharedListBase,
@@ -72,29 +72,31 @@ function linesOf(rows: unknown): Map<string, PartCount[]> {
   return out;
 }
 
-export type Counts = Map<string, { done: number; total: number }>;
-export type HomeList = Omit<FollowedList, "done" | "total">;
-/** The lists you follow. The names don't wait for the counts, which come by list id as soon as they are there. */
-export async function getHomeLists(): Promise<{ lists: HomeList[]; counts: Promise<Counts> }> {
+export type Count = { done: number; total: number };
+export type Counts = Map<string, Count>;
+export type HomeList = Omit<FollowedList, "done" | "total" | "lines">;
+/** By list id. */
+export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]> };
+/** The lists you follow. The names don't wait for the numbers: those come together, as soon as they are counted. */
+export async function getHomeLists(): Promise<{ lists: HomeList[]; numbers: Promise<HomeNumbers> }> {
   const supabase = await createClient();
   const user = await getUser();
-  if (!user) return { lists: [], counts: Promise.resolve(new Map()) };
-  const counts = Promise.resolve(supabase.rpc("my_followed_progress")).then(({ data }) =>
-    new Map(((data ?? []) as { list_id: number; done: number; total: number }[]).map((r) => [s(r.list_id), { done: r.done, total: r.total }])));
-  const [{ data }, { data: lineRows }] = await Promise.all([
-    supabase.from("list_follows").select(`position, lists(${LIST_COLS})`).eq("user_id", user.id).order("position").order("followed_at"),
-    supabase.rpc("my_followed_lines"),
-  ]);
-  const lines = linesOf(lineRows);
+  if (!user) return { lists: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map() }) };
+  const numbers = Promise.all([supabase.rpc("my_followed_progress"), supabase.rpc("my_followed_lines")]).then(([c, l]) => ({
+    counts: new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total }])),
+    lines: linesOf(l.data),
+  }));
+  const { data } = await supabase.from("list_follows").select(`position, lists(${LIST_COLS})`)
+    .eq("user_id", user.id).order("position").order("followed_at");
   const recs = ((data ?? []) as unknown as { lists: ListRec | null }[]).flatMap((r) => (r.lists ? [r.lists] : []));
-  return { lists: summarise(recs, new Map(), new Set(recs.map((r) => s(r.id)))).map((l) => ({ ...l, lines: lines.get(l.id) ?? [] })), counts };
+  return { lists: summarise(recs, new Map(), new Set(recs.map((r) => s(r.id)))), numbers };
 }
 
-/** The same with the counts filled in. */
+/** The same with the numbers filled in. */
 export async function getFollowedLists(): Promise<FollowedList[]> {
-  const { lists, counts } = await getHomeLists();
-  const c = await counts;
-  return lists.map((l) => ({ ...l, done: c.get(l.id)?.done ?? 0, total: c.get(l.id)?.total ?? 0 }));
+  const { lists, numbers } = await getHomeLists();
+  const { counts, lines } = await numbers;
+  return lists.map((l) => ({ ...l, done: counts.get(l.id)?.done ?? 0, total: counts.get(l.id)?.total ?? 0, lines: lines.get(l.id) ?? [] }));
 }
 
 export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars";
@@ -318,7 +320,7 @@ const getThing = cache(async (id: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("entities")
-    .select("id,canonical_name,slug,summary,attributes,status,entity_type_id,entity_types(key,name,repeatable,status_labels)")
+    .select("id,canonical_name,slug,summary,attributes,status,geog,entity_type_id,entity_types(key,name,repeatable,status_labels)")
     .eq("id", id).maybeSingle();
   return data;
 });
@@ -429,6 +431,7 @@ export async function getEntity(id: string) {
     if (r?.n && !told) via = { name: r.items[0].name, n: r.n };
   }
 
+  const spot = pointOf(e.geog);
   const attrs = (e.attributes ?? {}) as Record<string, unknown>;
   return {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
@@ -440,6 +443,8 @@ export async function getEntity(id: string) {
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
     lists, logs, photos, via, mine, signedIn: !!user,
+    /** Where it is, with a still map around it. */
+    spot, map: spot && placeMap(spot, logs.some((l) => l.status === "logged")),
   };
 }
 
@@ -535,20 +540,37 @@ export type SearchList = {
   categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null;
 };
 
+/** Before you type: the categories that have lists, most things first. The same for everybody. */
+export async function getSearchStart(categoryKey: string | null) {
+  const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => ({ themes: [], under: {}, lists: [] }) as ExploreBase);
+  const under = (rec: ExploreBase["lists"][number]["rec"]) => rec.catalogues?.entity_types?.under?.key ?? rec.catalogues?.entity_types?.key;
+  const by = new Map<string, number>();
+  for (const { rec, total } of base.lists) {
+    const k = under(rec);
+    if (k && rec.is_official && total) by.set(k, (by.get(k) ?? 0) + total);
+  }
+  return {
+    categories: [...by].sort((a, b) => b[1] - a[1]).map(([key, n]) => ({ key, n })),
+    lists: categoryKey ? base.lists.filter((x) => x.total > 0 && under(x.rec) === categoryKey)
+      .map(({ rec, total }) => ({ id: s(rec.id), name: rec.name, slug: rec.slug, categoryKey: rec.catalogues!.entity_types!.key, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), total })) : [],
+  };
+}
+
 /** Search things (name or alias, accents ignored) and lists. Category narrows the things. */
 export async function search(q: string, categoryKey: string | null) {
   const term = q.trim().slice(0, 80);
-  if (term.length < 2) return { things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[], failed: false };
+  if (term.length < 2) return { best: null, things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[], failed: false };
   const supabase = await createClient();
   const user = await getUser();
-  const [{ data: all, error }, { data: listRecs }, { data: partHits }] = await Promise.all([
-    supabase.rpc("search_things", { p_q: term, p_category: null, p_limit: 60 }),
+  const [{ data: all, error }, { data: listRecs }, { data: partHits }, { data: follows }] = await Promise.all([
+    supabase.rpc("search_things", { p_q: term, p_category: categoryKey, p_limit: 60 }),
     supabase.rpc("search_lists", { p_q: term, p_limit: 6 })
       .then(async ({ data: ids }) => {
         const listIds = ((ids ?? []) as (number | { search_lists: number })[]).map((x) => (typeof x === "number" ? x : x.search_lists));
         return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
       }),
     supabase.rpc("search_list_parts", { p_q: term, p_limit: 6 }),
+    user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
   ]);
   const recs = (listRecs ?? []) as unknown as ListRec[];
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
@@ -556,12 +578,19 @@ export async function search(q: string, categoryKey: string | null) {
   // Your own logs of these hits only: all of them would stop at 1,000 rows.
   const ids = ((all ?? []) as { id: string; done: boolean }[]).filter((h) => h.done).map((h) => Number(h.id));
   const nothing = Promise.resolve({ data: [] });
-  const [{ data: mine }, prog, { data: partLists }, { data: partProg }] = await Promise.all([
+  // The first hits whose name has these words: one of them can be "the best one".
+  const plain = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const words = plain(term).split(/\s+/);
+  const near = ((all ?? []) as SearchHit[]).slice(0, 20).filter((h) => words.every((w) => plain(h.name).includes(w)));
+  const mineToo = ((follows ?? []) as { list_id: number }[]).map((r) => r.list_id);
+  const [{ data: mine }, prog, { data: partLists }, { data: partProg }, { data: onMine }] = await Promise.all([
     user && ids.length ? supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged").in("entity_id", ids) : nothing,
     progressFor(recs.map((r) => r.id)),
     found.length ? supabase.from("lists").select(LIST_COLS).in("id", [...new Set(found.map((p) => p.list_id))]) : nothing,
     found.length
       ? supabase.rpc("my_parts_progress", { p_list_ids: found.map((p) => p.list_id), p_part_ids: found.map((p) => p.part_id) }) : nothing,
+    near.length && mineToo.length
+      ? supabase.from("list_members").select("entity_id").in("entity_id", near.map((h) => Number(h.id))).in("list_id", mineToo).eq("excluded", false) : nothing,
   ]);
   const own = new Set(((mine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
   const hits = ((all ?? []) as Omit<SearchHit, "logged">[]).map((h) => ({ ...h, logged: own.has(h.id) }));
@@ -579,8 +608,14 @@ export async function search(q: string, categoryKey: string | null) {
       categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue }, done: c.done, total: c.total, mark: markOf(l),
     }] : [];
   });
+  // What stands on a list you follow counts as best, then a name that is or starts with what you typed.
+  const followedHits = new Set(((onMine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
+  const top = near.find((h) => plain(h.name) === plain(term)) ?? near.find((h) => followedHits.has(h.id)) ?? near.find((h) => plain(h.name).startsWith(plain(term)));
+  // Somebody who types the name of a list wants the list.
+  const wantsList = recs.some((l) => plain(l.name).startsWith(plain(term))) && !(top && plain(top.name) === plain(term));
+  const best = (!wantsList && hits.find((h) => h.id === top?.id)) || null;
   return {
-    things: (categoryKey ? hits.filter((h) => h.category === categoryKey) : hits).slice(0, 40),
+    best, things: hits.filter((h) => h.id !== best?.id).slice(0, 40),
     lists: [
       ...summarise(recs, prog, new Set()).filter((l) => l.total > 0).map((l) => ({ ...l, key: l.id, href: listHref(l.slug), part: null })),
       ...parts,

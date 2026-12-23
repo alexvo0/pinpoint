@@ -13,7 +13,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<div className="hidden h-16 desk:block" />}>
         <Top />
       </Suspense>
-      <div className="flex-1 pb-28 desk:pb-10">{children}</div>
+      {/* The soft colour at the top of every page; a thing has the colour of its own category there. */}
+      <div className="hue-top flex-1 pb-28 has-[[data-own-hue]]:bg-none desk:pb-10">{children}</div>
       <Suspense>
         <Tabs />
       </Suspense>

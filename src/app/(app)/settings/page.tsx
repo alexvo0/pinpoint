@@ -1,5 +1,9 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
+import { CaretRight, Info, Moon, NotePencil, SignOut as SignOutIcon } from "@phosphor-icons/react/dist/ssr";
+import { ROW } from "@/components/settings-row-style";
+import { Row, Rows } from "@/components/settings-rows";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { ThemeChoice } from "@/components/theme-choice";
 import { getUser } from "@/lib/data";
@@ -17,36 +21,36 @@ const CREDITS: { what: string; who: string; url: string; licence: string }[] = [
   { what: "McDonald's branches", who: "Overture Maps Foundation", url: "https://overturemaps.org/", licence: "CDLA-Permissive-2.0" },
 ];
 
-/** Settings: the look of the app, and where the data and pictures come from. Photos credit their maker when opened large. */
+/** Settings: rows in groups. Photos credit their maker when opened large. */
 export default function SettingsPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-6 desk:px-6">
       <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Settings</h1>
 
-      <section className="mt-6" aria-labelledby="look">
-        <h2 id="look" className="mb-2 text-sm font-medium text-mut">Look</h2>
-        <ThemeChoice />
-        <p className="mt-2 text-sm text-mut">Kept on this device.</p>
-      </section>
-
       <Suspense>
         <ProfileSettings />
       </Suspense>
 
-      <section className="mt-8" aria-labelledby="credits">
-        <h2 id="credits" className="mb-2 text-sm font-medium text-mut">Where things come from</h2>
-        <ul className="overflow-hidden rounded-card border border-cl bg-card">
-          {CREDITS.map((c) => (
-            <li key={c.what} className="border-b border-line px-4 py-3 last:border-b-0">
-              <span className="block font-medium">{c.what}</span>
-              <span className="block text-sm text-mut">
-                <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline">{c.who}</a>, {c.licence}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-sm text-mut">Photos of things show their maker and licence when you open them large. {APP_NAME} is not linked to any brand on its lists.</p>
-      </section>
+      <Rows title="The app">
+        <div className={ROW}>
+          <Moon size={22} weight="duotone" className="shrink-0 text-mut" aria-hidden />
+          <span className="font-medium">Look</span>
+          <span className="ml-auto w-[210px]"><ThemeChoice /></span>
+        </div>
+        <Row icon={<Info size={22} weight="duotone" />} label="Where things come from">
+          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+            {CREDITS.map((c) => (
+              <li key={c.what} className="border-b border-line px-4 py-2.5 last:border-b-0">
+                <span className="block font-medium">{c.what}</span>
+                <span className="block text-sm text-mut">
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline">{c.who}</a>, {c.licence}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 px-1 text-sm text-mut">Photos of things show their maker and licence when you open them large. {APP_NAME} is not linked to any brand on its lists.</p>
+        </Row>
+      </Rows>
 
       <Suspense><SignOut /></Suspense>
     </main>
@@ -57,8 +61,11 @@ export default function SettingsPage() {
 async function SignOut() {
   if (!(await getUser())) return null;
   return (
-    <form action="/auth/signout" method="post" className="mt-8">
-      <button className="min-h-11 text-sm font-medium text-mut">Sign out</button>
-    </form>
+    <Rows>
+      <Link href="/suggestions" className={ROW}><NotePencil size={22} weight="duotone" className="text-mut" aria-hidden /><span className="flex-1 font-medium">Your suggestions</span><CaretRight size={16} className="text-mut" aria-hidden /></Link>
+      <form action="/auth/signout" method="post">
+        <button className={`${ROW} font-medium`}><SignOutIcon size={22} weight="duotone" className="text-mut" aria-hidden />Sign out</button>
+      </form>
+    </Rows>
   );
 }

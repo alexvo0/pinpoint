@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "@phosphor-icons/react/dist/ssr";
-import { getExplore, getList, listOpts, type ExploreTab } from "@/lib/data";
+import { Peek } from "@/components/peek";
+import { getExplore, getList, getUser, listOpts, type ExploreTab } from "@/lib/data";
 import { onPhone } from "@/lib/phone";
 import { plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
@@ -41,7 +42,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   const sp = await searchParams;
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "popular") as ExploreTab;
-  const [{ themes, theme, lists }, phone] = await Promise.all([getExplore(themeKey, tab), onPhone()]);
+  const [{ themes, theme, lists }, phone, user] = await Promise.all([getExplore(themeKey, tab), onPhone(), getUser()]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
   const tk = theme?.key ?? null;
 
@@ -75,12 +76,15 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
             {lists.map((l) => (
               <FollowRow key={l.id} listId={l.id} name={l.name}>
                 <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
-                <Link href={`/l/${l.slug}`} className="min-w-0 flex-1 py-3 desk:hidden">
-                  <span className="block truncate text-base font-medium">{l.name}</span>
+                <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
+                  sub={`${l.total.toLocaleString("en")} ${plural(l.categoryKey, l.total)}${l.done > 0 ? `, ${l.done} of yours count` : ""}`}
+                  tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
+                  className="min-w-0 flex-1 py-3 desk:hidden">
+                  <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
                   <span className="text-sm text-mut">{l.mine && "Your own list, "}{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
-                </Link>
+                </Peek>
                 <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 desk:block ${pick === l.slug ? "text-acc" : ""}`}>
-                  <span className="block truncate text-base font-medium">{l.name}</span>
+                  <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
                   <span className="text-sm text-mut">{l.mine && "Your own list, "}{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
                 </Link>
               </FollowRow>
