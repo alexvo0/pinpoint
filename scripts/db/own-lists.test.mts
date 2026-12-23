@@ -664,9 +664,13 @@ test("invited people stay when a public list goes private, and keep a copy when 
   const l = await make("Steep", [{ id: "3" }, { id: "4" }], true);
   await call(TOM, "join_shared($1)", await link(l.id, "add"));
   await follow(ADMIN, l.id);
+  await db.query("insert into public.list_part_choices (user_id, list_id, part_id, shown) select u, $1, 1, true from unnest($2::uuid[]) u", [l.id, [ADMIN, TOM]]);
   await save(l.id, { visibility: "private" });
   assert.deepEqual([await sees(TOM, l.id), await sees(ADMIN, l.id)], [true, false]);
   assert.equal((await as(ADMIN, "select 1 from public.list_follows f join public.lists l on l.id = f.list_id and l.left_at is not null where user_id = $1", [ADMIN])).length, 1);
+  // The parts chosen for Home follow the list each of them sees now.
+  assert.deepEqual((await db.query("select c.user_id, l.left_at is not null as copy from public.list_part_choices c join public.lists l on l.id = c.list_id where c.user_id = any($1::uuid[]) and c.part_id = 1 order by copy", [[ADMIN, TOM]])).rows,
+    [{ user_id: TOM, copy: false }, { user_id: ADMIN, copy: true }]);
   await call(SANNE, "my_delete_list($1)", l.id);
   assert.equal((await as(TOM, "select 1 from public.list_follows f join public.lists l on l.id = f.list_id and l.left_at is not null where user_id = $1", [TOM])).length, 1);
   await assertFresh();

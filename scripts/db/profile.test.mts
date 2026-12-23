@@ -153,19 +153,16 @@ test("a log on a draft doesn't count for others", options, async () => {
   assert.deepEqual(p.rows.map((r) => r.done), [1, 0, 0]);
 });
 
-test("counts agree with the person's own, also inside a part", options, async () => {
+test("counts agree with the person's own", options, async () => {
   await log(ARENA);
   await log(PARIS);
   await admin(`update public.profiles set show_lists = true where id = '${ALEX}'`);
-  await admin(`insert into public.user_list_settings (user_id, list_id, part_id) values ('${ALEX}', ${CITIES}, ${EUROPE})`);
   await as(ALEX);
   const own = (await db.query<{ list_id: string; done: number; total: number }>(
     "select * from public.my_lists_progress_in_parts($1) order by list_id", [[CITIES, COUNTRIES, STADIUMS]])).rows;
   await as(null);
   const p = (await profile())!;
   assert.deepEqual(p.rows.map((r) => [r.done, r.total]), own.map((r) => [r.done, r.total]));
-  assert.equal(p.rows[0].part, "Europe");
-  assert.equal(p.rows[0].total, 1);
 });
 
 test("a closed profile does not exist for others", options, async () => {

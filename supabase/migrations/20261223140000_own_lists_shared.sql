@@ -313,6 +313,9 @@ do $$ begin
   perform pg_temp.patch('public.refresh_list(bigint)', 'l.owner_id = g.user_id)', 'l.owner_id = g.user_id or exists (select 1 from public.list_people p where p.list_id = l.id and p.user_id = g.user_id))');
   perform pg_temp.patch('public.recompute_user_progress(uuid)', 'vl.owner_id = p_user_id)', 'vl.owner_id = p_user_id or exists (select 1 from public.list_people lp where lp.list_id = vl.id and lp.user_id = p_user_id))');
   -- Made private: the people who came in through a link stay with the list itself, other followers get their copy. Removed: everybody gets the copy.
+  -- The parts a follower chose for Home move along with the copy.
+  perform pg_temp.patch('public.leave_behind(public.lists)', 'update public.list_tick_exceptions set', 'update public.list_part_choices set list_id = v_new where list_id = l.id and user_id <> l.owner_id;
+  update public.list_tick_exceptions set');
   perform pg_temp.patch('public.leave_behind(public.lists)', 'user_id <> l.owner_id', 'user_id <> l.owner_id and user_id not in (select p.user_id from public.list_people p where p.list_id = l.id)');
   perform pg_temp.patch('public.my_delete_list(bigint)', 'if l.visibility <> ''private'' then perform public.leave_behind(l); end if;', 'delete from public.list_people where list_id = p_id;
   perform public.leave_behind(l);');
