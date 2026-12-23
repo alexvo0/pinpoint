@@ -44,8 +44,9 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
 
 /** Comes in after the list, so the page never waits for it. One fact alone is too little to show. */
 async function Facts({ list }: { list: List }) {
-  const facts = await getListFacts(list.id, list.part?.id ?? null, list.categoryKey);
-  return facts.length > 1 ? <ListFacts facts={facts} title={`Your ${list.name}${list.part ? `, ${list.part.name}` : ""}`} /> : null;
+  const { facts, pinned } = await getListFacts(list.id, list.part?.id ?? null, list.categoryKey);
+  // A pinned fact is always about the whole list, so a part has no pins.
+  return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed && !list.part} title={`Your ${list.name}${list.part ? `, ${list.part.name}` : ""}`} /> : null;
 }
 
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {

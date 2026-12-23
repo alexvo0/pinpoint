@@ -1,11 +1,9 @@
 import { Suspense, type ComponentProps } from "react";
 import Link from "next/link";
-import { Compass, GearSix, SlidersHorizontal } from "@phosphor-icons/react/dist/ssr";
 import { onPhone } from "@/lib/phone";
-import { getHomeLists, getList, getUser, listOpts, type HomeNumbers } from "@/lib/data";
+import { getHomeLists, getList, getUser, listOpts, usedThemes, type HomeNumbers } from "@/lib/data";
+import { HomeFrame } from "@/components/home-frame";
 import { HomeLists } from "@/components/home-lists";
-import { LogSheet } from "@/components/log-sheet";
-import { NewListIcon } from "@/components/new-list-icon";
 import { SearchLink } from "@/components/search-link";
 import { ListView } from "@/components/list-view";
 
@@ -36,25 +34,15 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
       <section aria-labelledby="my-lists">
-        <div className="flex items-center justify-between gap-3">
-          <h1 id="my-lists" className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Your lists</h1>
-          <nav aria-label="Shortcuts" className="flex shrink-0 gap-2">
-            <Link href="/explore" aria-label="Explore lists" title="Explore lists" className={`${ROUND} desk:hidden`}><Compass size={22} aria-hidden /></Link>
-            <Link href="/make" aria-label="Make a new list" title="Make a new list" className={ROUND}><NewListIcon size={23} /></Link>
-            {/* Settings are on your profile. Without an account there is no profile, so they stand here. */}
-            {!user
-              ? <Link href="/settings" aria-label="Settings" title="Settings" className={ROUND}><GearSix size={22} aria-hidden /></Link>
-              : lists.length > 0 && <Link href="/home" aria-label="Set up Home" title="Set up Home" className={ROUND}><SlidersHorizontal size={20} aria-hidden /></Link>}
-            <LogSheet signedIn={!!user} />
-          </nav>
-        </div>
-        <SearchLink />
-        {!user && (
-          <p className="mt-3 text-sm text-mut">
-            <Link href="/login" className="font-medium text-acc">Sign in</Link> to keep what you tick.
-          </p>
-        )}
-        <Suspense fallback={<HomeLists {...home} />}><Counted {...home} numbers={numbers} /></Suspense>
+        <HomeFrame signedIn={!!user} lists={lists} themes={themes} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
+          <SearchLink />
+          {!user && (
+            <p className="mt-3 text-sm text-mut">
+              <Link href="/login" className="font-medium text-acc">Sign in</Link> to keep what you tick.
+            </p>
+          )}
+          <Suspense fallback={<HomeLists {...home} />}><Counted {...home} numbers={numbers} /></Suspense>
+        </HomeFrame>
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
@@ -64,8 +52,6 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
     </div>
   );
 }
-
-const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card text-ink";
 
 /** The same lists with their numbers, as soon as those are counted. */
 async function Counted({ numbers, ...rest }: Omit<ComponentProps<typeof HomeLists>, "numbers"> & { numbers: Promise<HomeNumbers> }) {
