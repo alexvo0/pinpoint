@@ -1,6 +1,6 @@
 -- Switches per log type from the log fields register. Run after the data move creates
 -- entity_types (and again after adding a type). Rows for type keys that don't exist are skipped.
--- Stars only on restaurants, cities, climbs, films, books and musicals. Date on every type (year is enough).
+-- Stars only on restaurants (McDonald's too), cities, climbs, films, books and musicals. Date on every type (year is enough).
 -- Car generation only shows when the model has entities.attributes.generations.
 -- Switches and words are changed on /admin/categories. This file only fills in categories that have none yet.
 -- Repeat visits are always separate logs (entity_types.repeatable); the count is worked out from them.
@@ -66,7 +66,10 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('restaurant', 'best_dish',  'button', 5, null, null::jsonb),
   ('restaurant', 'note',       'button', 6, null, null::jsonb),
   ('restaurant', 'visibility', 'button', 7, null, null::jsonb),
+  ('restaurant', 'price',      'button', 5, null, null::jsonb),
   ('mcdonalds',  'date',       'first',  1, null, null::jsonb),
+  ('mcdonalds',  'rating',     'first',  2, null, null::jsonb),
+  ('mcdonalds',  'price',      'button', 3, null, null::jsonb),
   ('mcdonalds',  'photos',     'button', 2, null, null::jsonb),
   ('mcdonalds',  'visibility', 'button', 3, null, null::jsonb),
   ('car',        'mode',       'first',  1, null, null::jsonb),

@@ -46,14 +46,14 @@ export function StillMap({ map, label }: { map: MapData; label: string }) {
  * A calm map for a list: grey land, violet for what you did, open dots for what is left.
  * This drawing comes with the page; the map you can move and tap (MapExplorer) takes its place once it has loaded.
  */
-export function ListMap({ map, listId, part, done: count, shapes, label, className = "" }: {
-  map: MapData; listId: string; part: string | null; done: number;
+export function ListMap({ map, listId, part, fact = null, done: count, shapes, label, className = "" }: {
+  map: MapData; listId: string; part: string | null; /** A part by a fact. */ fact?: string | null; done: number;
   /** A list of countries: the shapes themselves are the things. */
   shapes: boolean;
   label: string; className?: string;
 }) {
   return (
-    <MapExplorer key={`${listId}-${part ?? ""}`} listId={listId} part={part} rev={count} shapes={shapes} bounds={map.bounds}
+    <MapExplorer key={`${listId}-${part ?? ""}-${fact ?? ""}`} listId={listId} part={part} fact={fact} rev={count} shapes={shapes} bounds={map.bounds}
       label={label} className={className}>
       <StillMap map={map} label={label} />
     </MapExplorer>

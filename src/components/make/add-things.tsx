@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
 import { category, countWord } from "@/lib/categories";
-import { autoPick, leadingType, MAX_NAMES, splitNames, type Found, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
+import { autoPick, leadingType, MAX_NAMES, sourceName, splitNames, type Found, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
 import type { FileRow } from "@/lib/bring-in";
 import { BringIn } from "@/components/make/bring-in";
 import { PlaceSearch } from "@/components/make/place-search";
@@ -55,7 +55,7 @@ export function AddThings({ has, onAdd, onPaste, pending = false, from = null, o
     <div>
       {from && (
         <p className="mb-2 flex min-h-11 items-center gap-2 text-sm text-mut">
-          <span className="min-w-0 flex-1 truncate">Choosing from <b className="font-semibold text-ink">{from.name}{from.part && `, ${from.part.name}`}</b></span>
+          <span className="min-w-0 flex-1 truncate">Choosing from <b className="font-semibold text-ink">{sourceName({ name: from.name, part: from.part?.name ?? null, fact: from.fact })}</b></span>
           <button type="button" onClick={onLeave} className="-mr-2 min-h-11 shrink-0 px-2 font-medium text-acc">Add anything</button>
         </p>
       )}
@@ -120,7 +120,7 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
 
 /** What is on the list they choose from, their own ticks first. It stays open, so a tap adds one and the next is there. */
 function FromList({ from, term, has, add, pending }: { from: Source; term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
-  const { value, error, busy } = useLookup<{ found: number; rows: SourceThing[] }>(`${from.list} ${from.part?.id ?? ""} ${term}`, () => thingsOn(from.list, from.part?.id ?? null, term));
+  const { value, error, busy } = useLookup<{ found: number; rows: SourceThing[] }>(`${from.list} ${from.part?.id ?? ""} ${from.fact ?? ""} ${term}`, () => thingsOn(from, term));
   // What was there stays until the next answer, so the page doesn't jump.
   const [last, setLast] = useState(value);
   if (value && value !== last) setLast(value);
@@ -130,7 +130,7 @@ function FromList({ from, term, has, add, pending }: { from: Source; term: strin
   const [adding, setAdding] = useState(false), [failed, setFailed] = useState(false);
   const every = async () => {
     setAdding(true); setFailed(false);
-    const r = await thingsOn(from.list, from.part?.id ?? null, term, true).catch(() => null);
+    const r = await thingsOn(from, term, true).catch(() => null);
     setAdding(false);
     if (!r?.ok) return setFailed(true);
     add(r.data.rows.map(({ id, name, type, country }) => ({ id, name, type, country }))); setAdded(term);

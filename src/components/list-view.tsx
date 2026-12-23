@@ -6,7 +6,7 @@ import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
 import { Bar, Count } from "@/components/progress";
 import { FollowButton } from "@/components/follow-button";
-import { ListSearch, PartChips, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
+import { FactChips, ListSearch, PartChips, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { ListMenu } from "@/components/list-menu";
 import { Tick } from "@/components/tick";
 import { ListThroughLine, ShareLine } from "@/components/through";
@@ -42,6 +42,19 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
   );
 }
 
+/** The parts by a fact. Most facts are not known for everything, so a chosen one says for how many it is. */
+function FactsOfThings({ list, parts }: { list: List; parts: NonNullable<List["factParts"]> }) {
+  const chosen = parts.facts.find((f) => list.fact?.startsWith(`${f.key}:`));
+  return (
+    <div className="mt-2">
+      <FactChips facts={parts.facts} chosen={list.fact} slug={list.slug} />
+      {chosen && chosen.known < parts.total && (
+        <p className="mt-1 text-sm text-mut">Known for {chosen.known.toLocaleString("en")} of {parts.total.toLocaleString("en")}. Know one that is missing? Suggest it on its page.</p>
+      )}
+    </div>
+  );
+}
+
 /** Comes in after the list, so the page never waits for it. One fact alone is too little to show. */
 async function Facts({ list }: { list: List }) {
   const { facts, pinned } = await getListFacts(list.id, list.part?.id ?? null, list.categoryKey);
@@ -69,7 +82,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
-        <span className="mt-1"><ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} copyable={list.copyable} /></span>
+        <span className="mt-1"><ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} fact={list.fact} copyable={list.copyable} /></span>
       </div>
       {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
@@ -84,7 +97,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? null} asks={list.partsToFollow} followed={list.followed} onHome={list.listOnHome} leaves={list.guest || list.left} />}
       </div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
-      {!compact && (list.followed || list.mine) && list.done > 1 && (
+      {!compact && !list.fact && (list.followed || list.mine) && list.done > 1 && (
         <Suspense key={list.part?.id ?? ""} fallback={<div aria-hidden className="mt-3 h-[76px] animate-pulse rounded-card bg-card/60" />}><Facts list={list} /></Suspense>
       )}
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
@@ -93,7 +106,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     {list.map && (
       <div className={`mt-4 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} done={list.done} shapes={list.categoryKey === "country"} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
+          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} label={list.name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
         </div>
       </div>
     )}
@@ -102,6 +115,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {list.levels.length > 0 && (
         <div className="mt-4"><PartChips listId={list.id} listName={list.name} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn} slug={list.slug} levels={list.levels} trail={list.trail} part={list.part?.id ?? null} onHome={list.onHome} /></div>
       )}
+      {list.factParts && list.factParts.facts.length > 0 && <FactsOfThings list={list} parts={list.factParts} />}
       {list.total > 1 && (
         <StayOnTop>
           {(list.long || list.q) && <ListSearch q={list.q} />}

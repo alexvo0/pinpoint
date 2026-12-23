@@ -5,7 +5,7 @@ import { branchName } from "@/lib/data";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { countryAt } from "@/lib/where";
-import { MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type SourceThing } from "@/lib/own-lists";
+import { FACT, MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -117,11 +117,12 @@ export async function matchNames(names: string[]): Promise<OwnResult<NameMatch[]
 }
 
 /** Things on one list, or a part of it, to pick a list of your own from: what you ticked first. `all`: as many as fit in one go. */
-export async function thingsOn(list: string, part: string | null, q: string, all = false): Promise<OwnResult<{ found: number; rows: SourceThing[] }>> {
-  if (!idOk(list) || (part !== null && !idOk(part)) || typeof q !== "string") return { ok: false, error: ERR };
+export async function thingsOn(from: Source, q: string, all = false): Promise<OwnResult<{ found: number; rows: SourceThing[] }>> {
+  const list = from?.list, part = from?.part?.id ?? null, fact = from?.fact ?? null;
+  if (!idOk(list) || (part !== null && !idOk(part)) || (fact !== null && !FACT.test(String(fact))) || typeof q !== "string") return { ok: false, error: ERR };
   type Row = { id: string; name: string; type: string; street?: string | null; country: string | null; place?: string | null; done: boolean };
   const r = await call<{ matched: number; rows: Row[] } | null>("my_list_page", {
-    p_list_id: Number(list), p_part: part === null ? null : Number(part), p_filter: "all", p_sort: "logged", p_q: q.trim().slice(0, 80) || null, p_limit: all === true ? MAX_NAMES : 40, p_offset: 0,
+    p_list_id: Number(list), p_part: part === null ? null : Number(part), p_filter: "all", p_sort: "logged", p_q: q.trim().slice(0, 80) || null, p_limit: all === true ? MAX_NAMES : 40, p_offset: 0, ...(fact && { p_fact: fact }),
   }, false);
   if (!r.ok) return r;
   if (!r.data) return { ok: false, error: ERR };

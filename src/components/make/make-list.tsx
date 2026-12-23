@@ -28,6 +28,11 @@ function useSame(ids: string[]): SameList | null {
   return key && got.key === key ? got.same : null;
 }
 
+const sourceHref = (s: Source) => {
+  const q = new URLSearchParams({ ...(s.part && { part: s.part.id }), ...(s.fact && { fact: s.fact }) }).toString();
+  return `/l/${s.slug}${q && `?${q}`}`;
+};
+
 export function MakeList({ options, themes, start: first, source = null }: { options: CategoryOption[]; themes: { key: string; name: string }[]; start: Found | null; source?: Source | null }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -66,7 +71,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
 
   return (
     <>
-      <Link href={source ? `/l/${source.slug}${source.part ? `?part=${source.part.id}` : ""}` : "/explore"} aria-label="Close" className="-ml-3 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
+      <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="-ml-3 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
       <div className="flex items-start gap-3.5">
       <LookButton category={category} look={look} onChange={setLook} />
       <div className="min-w-0 flex-1">

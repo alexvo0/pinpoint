@@ -12,13 +12,14 @@ import { SuggestEdit } from "@/components/suggest-edit";
 import { showToast } from "@/components/toast";
 import { VersionSheet } from "@/components/version-sheet";
 import type { Mark } from "@/lib/list-mark";
+import { sourceName } from "@/lib/own-lists";
 import type { FollowChoices } from "@/lib/list-parts";
 import { sharePath } from "@/lib/share";
 
 /** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
-export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, guest, signedIn, parts, part, partName, copyable }: {
+export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, guest, signedIn, parts, part, partName, fact, copyable }: {
   listId: string; name: string; slug: string; mark: Mark | null; about: About; mine: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
-  /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; copyable: boolean;
+  /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The part by a fact on screen, such as "setting:indoor". */ fact: string | null; copyable: boolean;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -53,7 +54,7 @@ export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, 
         ...(byPerson ? [{ label: "Report this list", icon: <Flag size={21} />, onSelect: () => report.current?.showModal() }] : []),
       ]} />
       {ask && <FollowSheet listId={listId} name={name} part={part} choices={ask} onClose={() => setAsk(null)} />}
-      {versions && <VersionSheet from={`/make?from=${listId}${part ? `&part=${part}` : ""}`} name={partName ? `${name}, ${partName}` : name} pending={pending} onCopy={copyable ? copy : null} onClose={() => setVersions(false)} />}
+      {versions && <VersionSheet from={`/make?from=${listId}${part ? `&part=${part}` : ""}${fact ? `&fact=${encodeURIComponent(fact)}` : ""}`} name={sourceName({ name, part: partName, fact })} pending={pending} onCopy={copyable ? copy : null} onClose={() => setVersions(false)} />}
       <ListAbout ref={who} mark={mark} about={about} />
       {!mine && !left && !guest && <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />}
       {byPerson && <SuggestEdit ref={report} listId={listId} signedIn={signedIn} report />}

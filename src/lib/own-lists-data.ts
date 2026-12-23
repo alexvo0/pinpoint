@@ -73,13 +73,13 @@ export async function getPick(id: string): Promise<Found | null> {
 }
 
 /** The list somebody makes their own version of. Null when it is gone or not theirs to see. */
-export async function getSource(list: string, part: string | null, some: boolean): Promise<Source | null> {
+export async function getSource(list: string, part: string | null, fact: string | null, some: boolean): Promise<Source | null> {
   const supabase = await createClient();
   const [{ data: l }, { data: p }] = await Promise.all([
     supabase.from("lists").select("name,slug").eq("id", list).maybeSingle(),
     part ? supabase.from("entities").select("canonical_name").eq("id", part).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  return l ? { list, slug: l.slug, name: l.name, part: part && p ? { id: part, name: p.canonical_name } : null, some } : null;
+  return l ? { list, slug: l.slug, name: l.name, part: part && p ? { id: part, name: p.canonical_name } : null, fact, some } : null;
 }
 
 /** Categories a list can have, with what logging asks there. Parts of World Heritage Sites count as World Heritage. */

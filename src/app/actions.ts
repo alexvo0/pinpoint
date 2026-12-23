@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
+import { CURRENCIES, priceOf, type Price } from "@/lib/currency";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
 // `revalidatePath`: that also empties the cache everybody shares (src/lib/shared.ts), so each tick would slow the app down.
@@ -151,6 +152,7 @@ export type LogInput = {
   mode?: string | null;
   companions?: string[];
   fields?: Record<string, unknown>;
+  /** What you paid. Null takes it off. */ price?: Price | null;
 };
 
 const MODES = new Set(["driven", "owned", "passenger", "attended", "watched", "default"]);
@@ -179,10 +181,12 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
   for (const [k, v] of Object.entries(input.fields ?? {})) {
     if (FIELD_KEYS.has(k) && v !== "" && v != null) fields[k] = v;
   }
+  const paid = input.price && Number(input.price.amount);
+  const price = paid && paid > 0 && paid < 1e10 && CURRENCIES.includes(input.price!.currency) ? { amount: Math.round(paid * 100) / 100, currency: input.price!.currency } : null;
   const { data, error } = await supabase.rpc("my_save_log", { p: {
     entity: input.entityId, log: input.logId ?? null, another: input.another === true, status: input.status === "wishlisted" ? "wishlisted" : "logged",
     on, precision, rating, note: String(input.note ?? "").trim().slice(0, 2000) || null, visibility: input.private ? "private" : "friends",
-    mode: input.mode && MODES.has(input.mode) ? input.mode : "default", fields,
+    mode: input.mode && MODES.has(input.mode) ? input.mode : "default", fields, price,
     with: (input.companions ?? []).map((n) => String(n).trim().slice(0, 80)).filter(Boolean).slice(0, 20),
   } });
   const saved = data as { error?: "logged" | "gone"; moved?: Progress[] } | null;
@@ -249,7 +253,7 @@ export async function removeLog(logId: string) {
 /** A log as it was before it was taken off, to put it back as it stood. */
 export type TakenOff = {
   entityId: string; status: "logged" | "wishlisted"; on: string | null; precision: string; rating: number | null; note: string | null;
-  visibility: string; mode: string; fields: Record<string, unknown>; with: string[]; createdAt: string;
+  visibility: string; mode: string; fields: Record<string, unknown>; with: string[]; price: Price | null; createdAt: string;
 };
 export type Unlogged = { ok: boolean; /** Can't be undone, so this has to be asked first. */ ask?: { visits: number; photos: number }; back?: TakenOff };
 
@@ -261,7 +265,7 @@ export async function unlog(entityId: string, status: "logged" | "wishlisted", s
   if (!idOk(entityId) || (status !== "logged" && status !== "wishlisted")) return { ok: false };
   const { supabase, user } = await requireUser(`/e/${entityId}`);
   const { data, error } = await supabase.from("logs")
-    .select("id,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(storage_path)")
+    .select("id,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(storage_path),log_prices(amount,currency)")
     .eq("user_id", user.id).eq("entity_id", Number(entityId)).eq("status", status).order("id", { referencedTable: "log_companions" });
   if (error) return { ok: false };
   if (!data.length) { refresh(); return { ok: true }; }
@@ -272,7 +276,8 @@ export async function unlog(entityId: string, status: "logged" | "wishlisted", s
   return data.length > 1 || photos > 0 ? { ok: true } : {
     ok: true, back: {
       entityId, status, on: l.occurred_on, precision: l.occurred_precision, rating: l.rating, note: l.note, visibility: l.visibility, mode: l.mode,
-      fields: l.fields ?? {}, with: (l.log_companions ?? []).map((c: { companion_name: string }) => c.companion_name), createdAt: l.created_at,
+      fields: l.fields ?? {}, with: (l.log_companions ?? []).map((c: { companion_name: string }) => c.companion_name),
+      price: priceOf(l.log_prices), createdAt: l.created_at,
     },
   };
 }
@@ -283,7 +288,7 @@ export async function putBack(b: TakenOff): Promise<{ ok: boolean }> {
   const { supabase, user } = await requireUser(`/e/${b.entityId}`);
   const { data, error } = await supabase.rpc("my_save_log", { p: {
     entity: b.entityId, log: null, status: b.status, on: b.on, precision: b.precision, rating: b.rating, note: b.note, visibility: b.visibility, mode: b.mode,
-    fields: b.fields, with: b.with,
+    fields: b.fields, with: b.with, price: b.price,
   } });
   const id = (data as { id?: string } | null)?.id;
   if (error || !id) return { ok: false };
