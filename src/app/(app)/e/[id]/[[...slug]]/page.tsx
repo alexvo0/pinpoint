@@ -57,6 +57,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{e.name}</h1>
             {e.facts.length > 0 && <p className="mt-2 text-sm font-medium" style={{ color: v.deep }}>{e.facts.join(" · ")}</p>}
+            {e.closed && <p className="mt-2 inline-block rounded-full bg-card/80 px-2.5 py-1 text-sm font-medium text-mut">{e.closed}</p>}
           </div>
         </div>
         {e.summary && <p className="relative mt-2 text-sm text-mut">{e.summary.charAt(0).toUpperCase() + e.summary.slice(1)}</p>}
