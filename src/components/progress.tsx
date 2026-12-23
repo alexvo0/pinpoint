@@ -1,4 +1,4 @@
-import { hueVars, listLook, type ListLook } from "@/lib/categories";
+import { countWord, hueVars, listLook, type ListLook } from "@/lib/categories";
 
 /** Ring for a list on its way: middle category colour on the empty ring. */
 export function Ring({ done, total, categoryKey, look, size = 44 }: { done: number; total: number; categoryKey: string | null; look?: ListLook | null; size?: number }) {
@@ -28,9 +28,9 @@ export function CountRing({ done, total, categoryKey, look }: { done?: number; t
   );
 }
 
-/** "of 195", small and grey below the name of a list, beside a <CountRing>. */
-export function OfTotal({ done, total, note = "" }: { done: number; total: number; note?: string }) {
-  return <span className="block text-sm font-normal text-mut"><span className="sr-only">{done.toLocaleString("en")} </span>of {total.toLocaleString("en")}{note}</span>;
+/** "of 195 visited", small and grey below the name of a list, beside a <CountRing>. */
+export function OfTotal({ done, total, categoryKey, note = "" }: { done: number; total: number; categoryKey: string | null; note?: string }) {
+  return <span className="block text-sm font-normal text-mut"><span className="sr-only">{done.toLocaleString("en")} </span>of {total.toLocaleString("en")} {countWord(categoryKey)}{note}</span>;
 }
 
 /** Thin bar below a line of progress. */
@@ -43,12 +43,12 @@ export function Bar({ done, total }: { done: number; total: number }) {
   );
 }
 
-/** Count large and crisp, the total small and grey. */
-export function Count({ done, total }: { done: number; total: number }) {
+/** Count large and crisp, the total small and grey, with the word for what a tick means. */
+export function Count({ done, total, categoryKey }: { done: number; total: number; categoryKey: string | null }) {
   return (
     <span className="whitespace-nowrap">
       <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{done.toLocaleString("en")}</span>
-      {total > 0 && <span className="ml-1 text-xs text-mut">of {total.toLocaleString("en")}</span>}
+      {total > 0 && <span className="ml-1 text-xs text-mut">of {total.toLocaleString("en")} {countWord(categoryKey)}</span>}
     </span>
   );
 }

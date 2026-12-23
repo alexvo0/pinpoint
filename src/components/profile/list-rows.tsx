@@ -23,7 +23,7 @@ export function ListRows({ lists, others = false, compareWith }: { lists: Profil
               <CategoryTile categoryKey={l.categoryKey} look={l.look} />
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-medium leading-snug desk:text-[17px]">{l.name}</span>
-                <OfTotal done={l.done} total={l.total} note={note} />
+                <OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} note={note} />
               </span>
               <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />
             </Link>

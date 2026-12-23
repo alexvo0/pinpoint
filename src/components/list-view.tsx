@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InstagramLogo, LockSimple, Plus, UsersThree } from "@phosphor-icons/react/dist/ssr";
-import { FEW, FILTER_LABEL, SORT_LABEL, type getList, type ListRow } from "@/lib/data";
+import { FEW, FILTER_LABEL, SORT_LABEL, getListFacts, type getList, type ListRow } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
@@ -12,6 +12,7 @@ import { Tick } from "@/components/tick";
 import { ListThroughLine, ShareLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
 import { Flag } from "@/components/flag";
+import { ListFacts } from "@/components/list-facts";
 import { ListArrival } from "@/components/list-arrival";
 import { Suspense } from "react";
 
@@ -39,6 +40,12 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
       <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} />
     </li>
   );
+}
+
+/** Comes in after the list, so the page never waits for it. One fact alone is too little to show. */
+async function Facts({ list }: { list: List }) {
+  const facts = await getListFacts(list.id, list.part?.id ?? null, list.categoryKey);
+  return facts.length > 1 ? <ListFacts facts={facts} title={`Your ${list.name}${list.part ? `, ${list.part.name}` : ""}`} /> : null;
 }
 
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
@@ -72,10 +79,13 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
       <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
-        <Count done={list.done} total={list.total} />
+        <Count done={list.done} total={list.total} categoryKey={list.categoryKey} />
         {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? null} asks={list.partsToFollow} followed={list.followed} onHome={list.listOnHome} leaves={list.guest || list.left} />}
       </div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
+      {!compact && (list.followed || list.mine) && list.done > 1 && (
+        <Suspense key={list.part?.id ?? ""} fallback={<div aria-hidden className="mt-3 h-[76px] animate-pulse rounded-card bg-card/60" />}><Facts list={list} /></Suspense>
+      )}
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
     </div>
     {/* One map: under the title on a phone, the right column on a computer. */}

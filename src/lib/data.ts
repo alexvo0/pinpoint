@@ -10,6 +10,7 @@ import {
 } from "@/lib/shared";
 import { followedName, listHref, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
+import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
 import { getNearCity, listsInCity } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
@@ -175,6 +176,18 @@ export type PartLevel = { of: { id: string; name: string } | null; parts: { id: 
 const BRANCH_TYPES = new Set(["mcdonalds"]);
 export function branchName(type: string, name: string, street?: string | null) {
   return BRANCH_TYPES.has(type) && street && !street.includes("+") && /[a-z]/i.test(street) ? street : name;
+}
+
+/** The facts about what you ticked on a list, or on one part of it. Nothing when it can't be read: the list itself is what counts. */
+export async function getListFacts(listId: string, part: string | null, category: string | null): Promise<Fact[]> {
+  const { data } = await (await createClient()).rpc("my_list_facts", { p_list_id: Number(listId), p_part: part ? Number(part) : null });
+  // A street says little without its city: "Damrak 8, Amsterdam". Two of them on one line go by their cities.
+  const branch = (t: ThingRef) => BRANCH_TYPES.has(t.type) && t.city;
+  const name = (t: ThingRef) => {
+    const short = branchName(t.type, t.name, t.street);
+    return branch(t) && short !== t.name ? `${short}, ${t.city}` : short;
+  };
+  return data ? listFacts(data as RawFacts, category, name, (t) => branch(t) || name(t)) : [];
 }
 
 const NO_PART: Awaited<ReturnType<typeof readPartRows>> = { trail: [], continent: null, country: null, countries: [], cities: [] };
@@ -504,6 +517,7 @@ export async function getEntity(id: string) {
     statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
+    versions: (attrs.versions as string[] | undefined) ?? [],
     closed: closedText(attrs.closed, attrs.reopens),
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     image: (img as EntityImage | null) ?? null,
@@ -539,6 +553,10 @@ function factsFor(key: string | null, a: Record<string, unknown>): string[] {
     : key === "rail_journey" ? [t(a.from) && t(a.to) ? `${t(a.from)} to ${t(a.to)}` : null, a.length_km != null ? `${n(a.length_km)} km` : null]
     : key === "musical" ? [a.first_year != null ? `Since ${a.first_year}` : null]
     : key === "restaurant" ? [t(a.city), a.michelin_three_stars_since != null ? `Three stars since ${a.michelin_three_stars_since}` : null]
+    : key === "airport" ? [t(a.city), t(a.iata)]
+    : key === "airline" ? [t(a.iata)]
+    : key === "plane_type" ? [t(a.maker)]
+    : key === "karting_track" ? [t(a.city), t(a.setting)]
     : [];
   return out.filter((x): x is string => !!x);
 }
@@ -654,19 +672,25 @@ export async function getSearchStart(categoryKey: string | null) {
 /** Search things (name or alias, accents ignored) and lists. Category narrows the things. */
 export async function search(q: string, categoryKey: string | null) {
   const term = q.trim().slice(0, 80);
-  if (term.length < 2) return { best: null, things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[], failed: false };
+  if (term.length < 2) return { best: null, things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[], close: false, failed: false };
   const supabase = await createClient();
   const user = await getUser();
-  const [{ data: all, error }, { data: listRecs }, { data: partHits }, { data: follows }] = await Promise.all([
+  const listsById = async ({ data: ids }: { data: unknown }) => {
+    const listIds = ((ids ?? []) as (number | Record<string, number>)[]).map((x) => (typeof x === "number" ? x : Object.values(x)[0]));
+    return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
+  };
+  const [exact, exactLists, { data: partHits }, { data: follows }] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: categoryKey, p_limit: 60 }),
-    supabase.rpc("search_lists", { p_q: term, p_limit: 6 })
-      .then(async ({ data: ids }) => {
-        const listIds = ((ids ?? []) as (number | { search_lists: number })[]).map((x) => (typeof x === "number" ? x : x.search_lists));
-        return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
-      }),
+    supabase.rpc("search_lists", { p_q: term, p_limit: 6 }).then(listsById),
     supabase.rpc("search_list_parts", { p_q: term, p_limit: 6 }),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
   ]);
+  // Nothing at all: look for names that come close, so a typing mistake still finds it.
+  const close = !exact.error && !exact.data?.length && !exactLists.data?.length && !partHits?.length;
+  const [{ data: all, error }, { data: listRecs }] = close ? await Promise.all([
+    supabase.rpc("search_close", { p_q: term, p_category: categoryKey, p_limit: 8 }),
+    supabase.rpc("search_close_lists", { p_q: term, p_limit: 3 }).then(listsById),
+  ]) : [exact, exactLists];
   const recs = (listRecs ?? []) as unknown as ListRec[];
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
   const found = (partHits ?? []) as { list_id: number; part_id: number; name: string; code: string | null }[];
@@ -716,6 +740,8 @@ export async function search(q: string, categoryKey: string | null) {
       ...parts,
     ],
     categories,
+    /** Nothing has these words: what is here only comes close. */
+    close: close && hits.length + recs.length > 0,
     failed: !!error,
   };
 }

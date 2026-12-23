@@ -1,0 +1,1074 @@
+{
+ "catalogueKey": "plane_types",
+ "entityTypeKey": "plane_type",
+ "builtAt": "2026-12-23T09:37:33.064Z",
+ "source": "wikidata",
+ "credit": {
+  "attribution": "Hand-picked. Identifiers from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "entities": [
+  {
+   "qid": "Q6394",
+   "name": "Boeing 707",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6401",
+   "name": "Boeing 717",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6409",
+   "name": "Boeing 727",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6387",
+   "name": "Boeing 737",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet",
+    "versions": [
+     "-100/-200",
+     "-300/-400/-500",
+     "-600/-700",
+     "-800/-900",
+     "MAX 8",
+     "MAX 9"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q179",
+   "name": "Boeing 747",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet",
+    "versions": [
+     "-100",
+     "-200",
+     "-300",
+     "SP",
+     "-400",
+     "-8"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6418",
+   "name": "Boeing 757",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet",
+    "versions": [
+     "-200",
+     "-300"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6423",
+   "name": "Boeing 767",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet",
+    "versions": [
+     "-200",
+     "-300",
+     "-400"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6425",
+   "name": "Boeing 777",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet",
+    "versions": [
+     "-200",
+     "-300",
+     "-300ER",
+     "-9"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6428",
+   "name": "Boeing 787 Dreamliner",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Boeing",
+    "group": "jet",
+    "versions": [
+     "-8",
+     "-9",
+     "-10"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q426074",
+   "name": "Airbus A220",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Airbus",
+    "group": "jet",
+    "versions": [
+     "-100",
+     "-300"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6437",
+   "name": "Airbus A300",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Airbus",
+    "group": "jet",
+    "versions": [
+     "B2/B4",
+     "-600"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6471",
+   "name": "Airbus A310",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Airbus",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6475",
+   "name": "Airbus A320 family",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Airbus",
+    "group": "jet",
+    "versions": [
+     "A318",
+     "A319",
+     "A319neo",
+     "A320",
+     "A320neo",
+     "A321",
+     "A321neo"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6478",
+   "name": "Airbus A330",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Airbus",
+    "group": "jet",
+    "versions": [
+     "-200",
+     "-300",
+     "-800neo",
+     "-900neo"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6481",
+   "name": "Airbus A340",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Airbus",
+    "group": "jet",
+    "versions": [
+     "-200",
+     "-300",
+     "-500",
+     "-600"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6484",
+   "name": "Airbus A350",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Airbus",
+    "group": "jet",
+    "versions": [
+     "-900",
+     "-1000"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q5830",
+   "name": "Airbus A380",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Airbus",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q223315",
+   "name": "McDonnell Douglas DC-8",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "McDonnell Douglas",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q221414",
+   "name": "McDonnell Douglas DC-9",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "McDonnell Douglas",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q208075",
+   "name": "McDonnell Douglas DC-10",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "McDonnell Douglas",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q62161",
+   "name": "McDonnell Douglas MD-11",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "McDonnell Douglas",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q207400",
+   "name": "McDonnell Douglas MD-80",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "McDonnell Douglas",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q862615",
+   "name": "McDonnell Douglas MD-90",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "McDonnell Douglas",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q852",
+   "name": "Lockheed L-1011 TriStar",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Lockheed",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6505",
+   "name": "Concorde",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Aérospatiale/BAC",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q159067",
+   "name": "Tupolev Tu-134",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Tupolev",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q172957",
+   "name": "Tupolev Tu-154",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Tupolev",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q466590",
+   "name": "Tupolev Tu-204",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Tupolev",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q182575",
+   "name": "Ilyushin Il-62",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Ilyushin",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q62167",
+   "name": "Ilyushin Il-86",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Ilyushin",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q272571",
+   "name": "Ilyushin Il-96",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Ilyushin",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q429894",
+   "name": "Comac C919",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Comac",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q44654",
+   "name": "Comac C909",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Comac",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6503",
+   "name": "Caravelle",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Sud Aviation",
+    "group": "jet"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q589498",
+   "name": "BAe 146 / Avro RJ",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "British Aerospace",
+    "group": "regional",
+    "versions": [
+     "146-100",
+     "146-200",
+     "146-300",
+     "RJ70",
+     "RJ85",
+     "RJ100"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q6504",
+   "name": "BAC One-Eleven",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "BAC",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1423689",
+   "name": "Hawker Siddeley Trident",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Hawker Siddeley",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q947947",
+   "name": "Vickers VC10",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Vickers",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q725319",
+   "name": "Fokker F28",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Fokker",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q723397",
+   "name": "Fokker 70",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Fokker",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q257298",
+   "name": "Fokker 100",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Fokker",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q506736",
+   "name": "Fokker F27",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Fokker",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q751141",
+   "name": "Fokker 50",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Fokker",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q109423211",
+   "name": "Embraer ERJ family",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Embraer",
+    "group": "regional",
+    "versions": [
+     "ERJ135",
+     "ERJ140",
+     "ERJ145"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q3495319",
+   "name": "Embraer E-Jet",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Embraer",
+    "group": "regional",
+    "versions": [
+     "E170",
+     "E175",
+     "E190",
+     "E195"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q15266066",
+   "name": "Embraer E-Jet E2",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Embraer",
+    "group": "regional",
+    "versions": [
+     "E175-E2",
+     "E190-E2",
+     "E195-E2"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1163407",
+   "name": "Embraer EMB 120 Brasilia",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Embraer",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q8109781",
+   "name": "Bombardier CRJ",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Bombardier",
+    "group": "regional",
+    "versions": [
+     "CRJ100/200",
+     "CRJ700",
+     "CRJ900",
+     "CRJ1000"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q736765",
+   "name": "De Havilland Dash 8",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "De Havilland Canada",
+    "group": "regional",
+    "versions": [
+     "-100",
+     "-200",
+     "-300",
+     "Q400"
+    ]
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q178487",
+   "name": "De Havilland Dash 7",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "De Havilland Canada",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q218637",
+   "name": "ATR 42",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "ATR",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q219764",
+   "name": "ATR 72",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "ATR",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q277491",
+   "name": "Saab 340",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Saab",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1136382",
+   "name": "Saab 2000",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Saab",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q312541",
+   "name": "Dornier 228",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Dornier",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q937949",
+   "name": "Dornier 328",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Dornier",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q647915",
+   "name": "BAe Jetstream 31",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "British Aerospace",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2441974",
+   "name": "BAe Jetstream 41",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "British Aerospace",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q2140324",
+   "name": "Short 360",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Short",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q337467",
+   "name": "Antonov An-24",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Antonov",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q607355",
+   "name": "Antonov An-148",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Antonov",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q486066",
+   "name": "Sukhoi Superjet 100",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Sukhoi",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q505663",
+   "name": "Yakovlev Yak-40",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Yakovlev",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q505649",
+   "name": "Yakovlev Yak-42",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Yakovlev",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q547934",
+   "name": "Xian MA60",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Xi'an",
+    "group": "regional"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q190211",
+   "name": "Douglas DC-3",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Douglas",
+    "group": "classic"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q503761",
+   "name": "Douglas DC-6",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Douglas",
+    "group": "classic"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q677122",
+   "name": "Lockheed Constellation",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Lockheed",
+    "group": "classic"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1137051",
+   "name": "Vickers Viscount",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Vickers",
+    "group": "classic"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q26159",
+   "name": "de Havilland Comet",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "de Havilland",
+    "group": "classic"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q26066",
+   "name": "Junkers Ju 52",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Junkers",
+    "group": "classic"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q1056131",
+   "name": "Cessna 208 Caravan",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Cessna",
+    "group": "small"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q683041",
+   "name": "de Havilland Canada Twin Otter",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "De Havilland Canada",
+    "group": "small"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q291804",
+   "name": "de Havilland Canada Beaver",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "De Havilland Canada",
+    "group": "small"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q921019",
+   "name": "Britten-Norman Islander",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Britten-Norman",
+    "group": "small"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q685211",
+   "name": "Pilatus PC-12",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Pilatus",
+    "group": "small"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q244479",
+   "name": "Cessna 172",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Cessna",
+    "group": "small"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q661819",
+   "name": "Beechcraft 1900",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Beechcraft",
+    "group": "small"
+   },
+   "countries": []
+  },
+  {
+   "qid": "Q157925",
+   "name": "LET L-410 Turbolet",
+   "lat": null,
+   "lng": null,
+   "aliases": [],
+   "attributes": {
+    "maker": "Let",
+    "group": "small"
+   },
+   "countries": []
+  }
+ ],
+ "review": [],
+ "keepWithoutCountry": true,
+ "similarNames": true,
+ "needsMigration": "transport_karting",
+ "expected": {
+  "min": 70,
+  "max": 120
+ }
+}

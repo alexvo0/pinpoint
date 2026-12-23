@@ -43,7 +43,7 @@ export type Option = { key: string; name: string };
 /** A log detail as a category uses it: asked first, or behind a button. */
 export type Detail = { key: string; place: "first" | "button"; label: string | null; options: unknown[] | null };
 export type CategoryFields = {
-  name: string; plural: string | null; icon: string | null; hue: string | null; logged: string; wishlisted: string;
+  name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null; logged: string; wishlisted: string;
   repeatable: boolean; shown_under: string | null; themes: string[]; details: Detail[];
 };
 /** fixed: the app or an import relies on it, so it cannot be merged away. */

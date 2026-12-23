@@ -1,12 +1,12 @@
 import type { Client } from "pg";
 import type { CityLinks } from "./city-links.mts";
 import type { CityInput } from "./mcdonalds-cities.mts";
-import { CURATED, F1DB, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
+import { CURATED, F1DB, OURAIRPORTS, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
 
 /** Sources whose entities may be reused when they carry the same Wikidata id. */
 const MATCHED_SOURCES = ["iso3166", "unesco"];
 /** Sources that these imports own, so they may change the geography of such entities. */
-const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE];
+const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE, OURAIRPORTS];
 /** Sources whose city links are all in the city links file. City edges of other sources are left alone. */
 const CITY_LINK_SOURCES = [WIKIDATA, CURATED, F1DB, OVERTURE, "unesco"];
 
@@ -254,6 +254,17 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
       and not exists (
         select 1 from incoming i
         where i.entity_id = ce.child_id and i.track_qid is null and c.iso2 = any(i.countries))`);
+  // The same for things that are in a country without counting for it. The table is not there before its migration.
+  if (await hasLocations(db)) {
+    await db.query(`
+      delete from public.entity_locations el
+      using country_ids c
+      where el.place_id = c.id
+        and el.entity_id in (select i.entity_id from incoming i where i.is_ours)
+        and not exists (select 1 from public.entities h where h.id = el.entity_id and h.overrides ? 'countries')
+        and not exists (
+          select 1 from incoming i where i.entity_id = el.entity_id and c.iso2 = any(i.countries))`);
+  }
   // Entities from another source keep the geography that source gave them. A serial World
   // Heritage property must have no location edges at all.
   await db.query(`
@@ -469,12 +480,27 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
      select label from gone order by 1`,
     [WIKIDATA, CITY_LINK_SOURCES],
   );
+  if (await hasLocations(db)) {
+    await db.query(
+      `delete from public.entity_locations el
+       using public.entities city, public.entity_types t, public.entities place
+       where city.id = el.place_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
+         and place.id = el.entity_id and place.source = any($2)
+         and not exists (select 1 from city_links l where l.place_id = el.entity_id and l.city_id = el.place_id)`,
+      [WIKIDATA, CITY_LINK_SOURCES],
+    );
+  }
   const added = await db.query(`
     insert into public.containment_edges (child_id, parent_id, kind)
     select distinct place_id, city_id, 'geographic'::public.containment_kind from city_links
     on conflict do nothing`);
   const linked = await db.query<{ n: number }>("select count(distinct place_id)::int as n from city_links");
   return { linked: linked.rows[0].n, added: added.rowCount ?? 0, removed, farAway, missingPlaces, missingCities };
+}
+
+async function hasLocations(db: Client): Promise<boolean> {
+  const found = await db.query<{ yes: boolean }>("select to_regclass('public.entity_locations') is not null as yes");
+  return found.rows[0].yes;
 }
 
 /** The catalogue, its entity type and its one official list must already exist. */

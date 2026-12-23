@@ -55,6 +55,8 @@ export type Bundle = {
   takenOff?: string[];
   /** A count outside this range means a broken download, not new data. */
   expected: { min: number; max: number };
+  /** Name of the migration that makes this list. The load waits for it, or skips the list in a dry run. */
+  needsMigration?: string;
 };
 
 export type Builder = () => Promise<Bundle>;
@@ -65,6 +67,7 @@ export const CURATED = "curated";
 export const F1DB = "f1db";
 export const REBRICKABLE = "rebrickable";
 export const OVERTURE = "overture";
+export const OURAIRPORTS = "ourairports";
 
 export const WIKIDATA_CREDIT: Credit = {
   attribution: "Wikidata contributors",

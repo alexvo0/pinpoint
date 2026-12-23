@@ -44,3 +44,4 @@ next-env.d.ts
 # downloads for the McDonald's import
 /scripts/import/overture/candidates.json
 /scripts/import/overture/city-names/
+/scripts/import/overture/karting-candidates.json
