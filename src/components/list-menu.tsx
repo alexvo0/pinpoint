@@ -53,7 +53,7 @@ export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, 
         ...(byPerson ? [{ label: "Report this list", icon: <Flag size={21} />, onSelect: () => report.current?.showModal() }] : []),
       ]} />
       {ask && <FollowSheet listId={listId} name={name} part={part} choices={ask} onClose={() => setAsk(null)} />}
-      {versions && <VersionSheet from={`/make?from=${listId}${part ? `&part=${part}` : ""}`} name={partName ? `${name}, ${partName}` : name} whole={name} pending={pending} onCopy={copyable ? copy : null} onClose={() => setVersions(false)} />}
+      {versions && <VersionSheet from={`/make?from=${listId}${part ? `&part=${part}` : ""}`} name={partName ? `${name}, ${partName}` : name} pending={pending} onCopy={copyable ? copy : null} onClose={() => setVersions(false)} />}
       <ListAbout ref={who} mark={mark} about={about} />
       {!mine && !left && !guest && <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />}
       {byPerson && <SuggestEdit ref={report} listId={listId} signedIn={signedIn} report />}
