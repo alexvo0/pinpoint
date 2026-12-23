@@ -24,16 +24,17 @@ async function get(url: string): Promise<Response> {
 }
 
 type Page = { title: string; index: number; imageinfo?: { thumburl: string; descriptionurl: string; width: number; height: number; extmetadata: Record<string, { value: string }> }[] };
-const missing = JSON.parse(await readFile(path.join(DIR, "musicals-missing.json"), "utf8")) as { key: string; name: string }[];
+const missing = JSON.parse(await readFile(path.join(DIR, "musicals-missing.json"), "utf8")) as { key: string; name: string; venues: string[] }[];
 const found: Record<string, unknown>[] = [];
 let n = 0;
 for (const m of missing) {
   const seen = new Set<string>();
-  for (const words of ["marquee", "theatre musical"]) {
+  const clean = (t: string) => t.replace(/["!]/g, "");
+  for (const words of [...m.venues.map((v) => `"${clean(v)}" "${clean(m.name)}"`), `"${clean(m.name)}" musical theatre sign`]) {
     if (seen.size >= 4 || Date.now() > deadline) break;
     const query = new URLSearchParams({
       action: "query", format: "json", formatversion: "2", generator: "search", gsrnamespace: "6", gsrlimit: "10",
-      gsrsearch: `intitle:"${m.name.replace(/["!]/g, "")}" ${words} filetype:bitmap`,
+      gsrsearch: `${words} filetype:bitmap`,
       prop: "imageinfo", iiurlwidth: "500", iiprop: "url|size|extmetadata", iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist",
     });
     const res = await get(`https://commons.wikimedia.org/w/api.php?${query}`);

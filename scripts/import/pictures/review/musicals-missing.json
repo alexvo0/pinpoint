@@ -1,150 +1,296 @@
 [
  {
   "key": "musical/hamilton",
-  "name": "Hamilton"
+  "name": "Hamilton",
+  "venues": [
+   "Victoria Palace Theatre",
+   "Richard Rodgers Theatre"
+  ]
  },
  {
   "key": "musical/the-phantom-of-the-opera",
-  "name": "The Phantom of the Opera"
+  "name": "The Phantom of the Opera",
+  "venues": [
+   "His Majesty's Theatre",
+   "Majestic Theatre"
+  ]
  },
  {
   "key": "musical/les-miserables",
-  "name": "Les Misérables"
- },
- {
-  "key": "musical/wicked",
-  "name": "Wicked"
+  "name": "Les Misérables",
+  "venues": [
+   "Sondheim Theatre",
+   "Barbican Theatre",
+   "Palace Theatre",
+   "Broadway Theatre",
+   "Imperial Theatre"
+  ]
  },
  {
   "key": "musical/mamma-mia",
-  "name": "Mamma Mia!"
+  "name": "Mamma Mia!",
+  "venues": [
+   "Novello Theatre",
+   "Prince Edward Theatre",
+   "Prince of Wales Theatre",
+   "Winter Garden Theatre",
+   "Broadhurst Theatre"
+  ]
  },
  {
   "key": "musical/chicago",
-  "name": "Chicago"
+  "name": "Chicago",
+  "venues": [
+   "Adelphi Theatre",
+   "Cambridge Theatre",
+   "Ambassador Theatre",
+   "46th Street Theatre (now Richard Rodgers)"
+  ]
  },
  {
   "key": "musical/matilda",
-  "name": "Matilda"
+  "name": "Matilda",
+  "venues": [
+   "Cambridge Theatre",
+   "Shubert Theatre"
+  ]
  },
  {
   "key": "musical/the-book-of-mormon",
-  "name": "The Book of Mormon"
+  "name": "The Book of Mormon",
+  "venues": [
+   "Prince of Wales Theatre",
+   "Eugene O'Neill Theatre"
+  ]
  },
  {
   "key": "musical/mj-the-musical",
-  "name": "MJ the Musical"
+  "name": "MJ the Musical",
+  "venues": [
+   "Prince Edward Theatre",
+   "Neil Simon Theatre"
+  ]
  },
  {
   "key": "musical/the-devil-wears-prada",
-  "name": "The Devil Wears Prada"
+  "name": "The Devil Wears Prada",
+  "venues": [
+   "Dominion Theatre"
+  ]
  },
  {
   "key": "musical/oliver",
-  "name": "Oliver!"
- },
- {
-  "key": "musical/operation-mincemeat",
-  "name": "Operation Mincemeat"
- },
- {
-  "key": "musical/paddington",
-  "name": "Paddington"
+  "name": "Oliver!",
+  "venues": [
+   "Gielgud Theatre",
+   "London Palladium",
+   "Theatre Royal Drury Lane",
+   "Imperial Theatre"
+  ]
  },
  {
   "key": "musical/sinatra",
-  "name": "Sinatra"
+  "name": "Sinatra",
+  "venues": [
+   "Aldwych Theatre"
+  ]
  },
  {
   "key": "musical/jesus-christ-superstar",
-  "name": "Jesus Christ Superstar"
+  "name": "Jesus Christ Superstar",
+  "venues": [
+   "Theatre Royal Drury Lane",
+   "Palace Theatre",
+   "Mark Hellinger Theatre",
+   "Neil Simon Theatre"
+  ]
  },
  {
   "key": "musical/into-the-woods",
-  "name": "Into the Woods"
+  "name": "Into the Woods",
+  "venues": [
+   "Noël Coward Theatre",
+   "Phoenix Theatre",
+   "Martin Beck Theatre (now Al Hirschfeld)",
+   "St. James Theatre"
+  ]
  },
  {
   "key": "musical/rent",
-  "name": "Rent"
+  "name": "Rent",
+  "venues": [
+   "Duke of York's Theatre",
+   "Shaftesbury Theatre",
+   "Nederlander Theatre"
+  ]
  },
  {
   "key": "musical/avenue-q",
-  "name": "Avenue Q"
+  "name": "Avenue Q",
+  "venues": [
+   "Shaftesbury Theatre",
+   "Noël Coward Theatre",
+   "John Golden Theatre"
+  ]
  },
  {
   "key": "musical/titanique",
-  "name": "Titanique"
+  "name": "Titanique",
+  "venues": [
+   "Criterion Theatre"
+  ]
  },
  {
   "key": "musical/the-rocky-horror-show",
-  "name": "The Rocky Horror Show"
+  "name": "The Rocky Horror Show",
+  "venues": [
+   "Royal Court Theatre",
+   "Studio 54"
+  ]
  },
  {
   "key": "musical/maybe-happy-ending",
-  "name": "Maybe Happy Ending"
+  "name": "Maybe Happy Ending",
+  "venues": [
+   "Belasco Theatre"
+  ]
  },
  {
   "key": "musical/the-outsiders",
-  "name": "The Outsiders"
+  "name": "The Outsiders",
+  "venues": [
+   "Bernard B. Jacobs Theatre"
+  ]
  },
  {
   "key": "musical/just-in-time",
-  "name": "Just in Time"
+  "name": "Just in Time",
+  "venues": [
+   "Circle in the Square Theatre"
+  ]
  },
  {
   "key": "musical/buena-vista-social-club",
-  "name": "Buena Vista Social Club"
+  "name": "Buena Vista Social Club",
+  "venues": [
+   "Gerald Schoenfeld Theatre"
+  ]
  },
  {
   "key": "musical/billy-elliot",
-  "name": "Billy Elliot"
+  "name": "Billy Elliot",
+  "venues": [
+   "Victoria Palace Theatre",
+   "Imperial Theatre"
+  ]
  },
  {
   "key": "musical/we-will-rock-you",
-  "name": "We Will Rock You"
+  "name": "We Will Rock You",
+  "venues": [
+   "Dominion Theatre"
+  ]
  },
  {
   "key": "musical/starlight-express",
-  "name": "Starlight Express"
+  "name": "Starlight Express",
+  "venues": [
+   "Apollo Victoria Theatre",
+   "Gershwin Theatre"
+  ]
  },
  {
   "key": "musical/sunset-boulevard",
-  "name": "Sunset Boulevard"
+  "name": "Sunset Boulevard",
+  "venues": [
+   "Adelphi Theatre",
+   "Savoy Theatre",
+   "Minskoff Theatre",
+   "St. James Theatre"
+  ]
  },
  {
   "key": "musical/evita",
-  "name": "Evita"
+  "name": "Evita",
+  "venues": [
+   "Prince Edward Theatre",
+   "London Palladium",
+   "Broadway Theatre",
+   "Marquis Theatre"
+  ]
  },
  {
   "key": "musical/west-side-story",
-  "name": "West Side Story"
+  "name": "West Side Story",
+  "venues": [
+   "His Majesty's Theatre",
+   "Winter Garden Theatre",
+   "Palace Theatre",
+   "Broadway Theatre"
+  ]
  },
  {
   "key": "musical/my-fair-lady",
-  "name": "My Fair Lady"
+  "name": "My Fair Lady",
+  "venues": [
+   "Theatre Royal Drury Lane",
+   "Mark Hellinger Theatre",
+   "Vivian Beaumont Theater"
+  ]
  },
  {
   "key": "musical/fiddler-on-the-roof",
-  "name": "Fiddler on the Roof"
+  "name": "Fiddler on the Roof",
+  "venues": [
+   "His Majesty's Theatre",
+   "Imperial Theatre",
+   "Broadway Theatre"
+  ]
  },
  {
   "key": "musical/grease",
-  "name": "Grease"
+  "name": "Grease",
+  "venues": [
+   "New London Theatre",
+   "Dominion Theatre",
+   "Broadhurst Theatre",
+   "Eugene O'Neill Theatre"
+  ]
  },
  {
   "key": "musical/guys-and-dolls",
-  "name": "Guys and Dolls"
+  "name": "Guys and Dolls",
+  "venues": [
+   "National Theatre",
+   "Bridge Theatre",
+   "46th Street Theatre (now Richard Rodgers)",
+   "Nederlander Theatre"
+  ]
  },
  {
   "key": "musical/hairspray",
-  "name": "Hairspray"
+  "name": "Hairspray",
+  "venues": [
+   "Shaftesbury Theatre",
+   "London Coliseum",
+   "Neil Simon Theatre"
+  ]
  },
  {
   "key": "musical/beauty-and-the-beast",
-  "name": "Beauty and the Beast"
+  "name": "Beauty and the Beast",
+  "venues": [
+   "Dominion Theatre",
+   "Palace Theatre",
+   "Lunt-Fontanne Theatre"
+  ]
  },
  {
   "key": "musical/mean-girls",
-  "name": "Mean Girls"
+  "name": "Mean Girls",
+  "venues": [
+   "Savoy Theatre",
+   "August Wilson Theatre"
+  ]
  }
 ]
