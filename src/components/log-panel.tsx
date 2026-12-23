@@ -3,11 +3,11 @@
 import { useRef, useState, useTransition } from "react";
 import { Panel } from "@/components/panel";
 import { showToast } from "@/components/toast";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import {
   CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, X, Armchair, Trophy, Car, Hash,
 } from "@phosphor-icons/react";
-import { removeLog, saveLog, type LogInput } from "@/app/actions";
+import { removeLog, saveLog, type LogInput, type SaveResult } from "@/app/actions";
 import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
@@ -201,7 +201,10 @@ export function LogPanel({ entityId, name, fields, statusLabels, venues, generat
       companions: v.companions.split(","), fields: fieldsOut,
     };
     start(async () => {
-      const res = await saveLog(input);
+      const res = await saveLog(input).catch((e: unknown): SaveResult => {
+        unstable_rethrow(e); // Signed out: on to the sign-in page.
+        return { ok: false, error: "Could not save. Check your connection and try again." };
+      });
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       onClose();
       // Finishing a list you follow opens it, with its badge and this row lit; no message.

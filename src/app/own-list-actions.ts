@@ -115,7 +115,7 @@ export async function matchNames(names: string[]): Promise<OwnResult<NameMatch[]
   return bad && !bad.ok ? bad : { ok: true, data: got.flatMap((g) => (g.ok ? g.data : [])) };
 }
 
-/** Things by name while you type: what search finds, and what you added yourself. */
+/** Things by name while you type: what search finds, and what you added yourself. Without any of those, names that come close. */
 export async function findThings(q: string): Promise<OwnResult<Found[]>> {
   const term = String(q).trim().slice(0, 80);
   if (term.length < 2) return { ok: true, data: [] };
@@ -126,6 +126,11 @@ export async function findThings(q: string): Promise<OwnResult<Found[]>> {
   if (!hits.ok) return hits;
   const more = own.ok ? own.data.flatMap((m) => m.exact ?? m.like ?? []) : [];
   const seen = new Set<string>();
-  const list = [...(own.ok ? own.data.flatMap((m) => m.exact ?? []) : []), ...hits.data, ...more];
+  let list = [...(own.ok ? own.data.flatMap((m) => m.exact ?? []) : []), ...hits.data, ...more];
+  // Nothing has these words: perhaps a typing mistake.
+  if (!list.length) {
+    const close = await call<Found[]>("search_close", { p_q: term, p_limit: 5 }, false);
+    if (close.ok) list = close.data;
+  }
   return { ok: true, data: list.filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, 14).map(({ id, name, type, country }) => ({ id, name, type, country: country ?? null })) };
 }

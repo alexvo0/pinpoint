@@ -64,29 +64,10 @@ export async function setHomeTheme(themeId: number, shown: boolean, byLists: boo
 /** A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos. */
 export async function setTick(entityId: string, on: boolean, from: string) {
   if (!idOk(entityId)) return { ok: false };
-  const { supabase, user } = await requireUser(from);
-  if (on) {
-    const { data: existing } = await supabase.from("logs").select("id").eq("user_id", user.id)
-      .eq("entity_id", Number(entityId)).eq("status", "logged").limit(1);
-    if (!existing?.length) {
-      const { error } = await supabase.from("logs").insert({
-        user_id: user.id, entity_id: Number(entityId), status: "logged", visibility: "friends",
-      });
-      if (error) return { ok: false };
-    }
-  } else {
-    const { data: bare, error: readError } = await supabase.from("logs").select("id,occurred_on,rating,note,mode,fields,log_companions(id),log_photos(id)")
-      .eq("user_id", user.id).eq("entity_id", Number(entityId)).eq("status", "logged");
-    if (readError) return { ok: false };
-    const rows = bare ?? [];
-    const removable = rows.filter((r) => !r.occurred_on && r.rating == null && !r.note && r.mode === "default"
-      && Object.keys(r.fields ?? {}).length === 0 && !r.log_companions.length && !r.log_photos.length);
-    if (removable.length !== rows.length) return { ok: false, reason: "has-details" as const };
-    if (removable.length) {
-      const { error } = await supabase.from("logs").delete().in("id", removable.map((r) => r.id));
-      if (error) return { ok: false };
-    }
-  }
+  const { supabase } = await requireUser(from);
+  const { data, error } = await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on });
+  if (error) return { ok: false };
+  if (data === "has-details") return { ok: false, reason: "has-details" as const };
   // Only the profile reads the kept progress; the tick doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
@@ -148,121 +129,40 @@ const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue",
 type Progress = { listId: string; slug: string; name: string; done: number; total: number };
 export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; finished?: string | null };
 
-/** Counts on the lists you follow: read before and after a save to say what moved. */
-async function followedProgress(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Map<string, Progress>> {
-  const [{ data: f }, { data }] = await Promise.all([
-    supabase.from("list_follows").select("lists(id,slug,name)").eq("user_id", userId),
-    supabase.rpc("my_followed_progress"),
-  ]);
-  const lists = ((f ?? []) as unknown as { lists: { id: number; slug: string; name: string } | null }[]).flatMap((x) => (x.lists ? [x.lists] : []));
-  const out = new Map<string, Progress>();
-  for (const r of (data ?? []) as { list_id: number; done: number; total: number }[]) {
-    const l = lists.find((x) => x.id === r.list_id);
-    if (l) out.set(String(l.id), { listId: String(l.id), slug: l.slug, name: l.name, done: r.done, total: r.total });
-  }
-  return out;
-}
-
-/** What a save changed: lists whose count went up, and the first one it finished. */
-function diff(before: Map<string, Progress>, after: Map<string, Progress>): Pick<SaveResult, "moved" | "finished"> {
-  const moved = [...after.values()].filter((a) => a.done > (before.get(a.listId)?.done ?? 0));
-  const fin = moved.find((a) => a.total > 0 && a.done >= a.total);
-  return { moved, finished: fin?.slug ?? null };
-}
-
+/** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. */
 export async function saveLog(input: LogInput): Promise<SaveResult> {
   if (!idOk(input.entityId)) return { ok: false, error: "Unknown thing." };
-  const { supabase, user } = await requireUser(`/e/${input.entityId}`);
-  const before = await followedProgress(supabase, user.id);
+  if (input.logId && !idOk(input.logId)) return { ok: false, error: "Unknown log." };
+  const { supabase } = await requireUser(`/e/${input.entityId}`);
 
-  let occurred_on: string | null = null;
-  let occurred_precision: "unknown" | "year" | "month" | "day" = "unknown";
+  let on: string | null = null;
+  let precision: "unknown" | "year" | "month" | "day" = "unknown";
   const y = input.year ?? null;
   if (y && y >= 1900 && y <= 2100) {
     const m = input.month && input.month >= 1 && input.month <= 12 ? input.month : null;
     const d = m && input.day && input.day >= 1 ? Math.min(input.day, new Date(y, m, 0).getDate()) : null;
-    occurred_on = `${y}-${String(m ?? 1).padStart(2, "0")}-${String(d ?? 1).padStart(2, "0")}`;
-    occurred_precision = d ? "day" : m ? "month" : "year";
+    on = `${y}-${String(m ?? 1).padStart(2, "0")}-${String(d ?? 1).padStart(2, "0")}`;
+    precision = d ? "day" : m ? "month" : "year";
   }
   const rating = input.rating && input.rating >= 1 && input.rating <= 10 ? Math.round(input.rating) : null;
   const fields: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(input.fields ?? {})) {
     if (FIELD_KEYS.has(k) && v !== "" && v != null) fields[k] = v;
   }
-  const row = {
-    user_id: user.id, entity_id: Number(input.entityId),
-    status: input.status === "wishlisted" ? "wishlisted" : "logged",
-    occurred_on, occurred_precision, rating,
-    note: input.note?.trim().slice(0, 2000) || null,
-    visibility: input.private ? "private" : "friends",
-    mode: input.mode && MODES.has(input.mode) ? input.mode : "default",
-    fields,
-  };
-
-  if (input.logId) {
-    if (!idOk(input.logId)) return { ok: false, error: "Unknown log." };
-    const { user_id: _u, entity_id: _e, ...rest } = row;
-    void _u; void _e;
-    const { data: upd, error } = await supabase.from("logs").update({ ...rest, updated_at: new Date().toISOString() })
-      .eq("id", Number(input.logId)).eq("user_id", user.id).eq("entity_id", row.entity_id).select("id");
-    if (error || !upd?.length) return { ok: false, error: "Could not save." };
-    const id = Number(input.logId);
-    const names = (input.companions ?? []).map((n) => n.trim()).filter(Boolean).slice(0, 20);
-    await supabase.from("log_companions").delete().eq("log_id", id);
-    if (names.length) await supabase.from("log_companions").insert(names.map((n) => ({ log_id: id, companion_name: n.slice(0, 80) })));
-    const [now] = await Promise.all([followedProgress(supabase, user.id), supabase.rpc("recompute_my_progress")]);
-    refresh();
-    return { ok: true, ...diff(before, now) };
-  }
-
-  // Things you do once get one log, updated in place; repeatable categories get a new log per visit.
-  // An update only changes what this form filled in, so saving never wipes an older date, stars or note.
-  const { data: ent } = await supabase.from("entities").select("entity_types(repeatable)").eq("id", row.entity_id).maybeSingle();
-  const repeatable = !!(ent as unknown as { entity_types: { repeatable: boolean } | null } | null)?.entity_types?.repeatable;
-  type Old = { id: number; status: string; occurred_on: string | null; rating: number | null; note: string | null; fields: Record<string, unknown> | null };
-  const { data: existingRows } = await supabase.from("logs").select("id,status,occurred_on,rating,note,fields")
-    .eq("user_id", user.id).eq("entity_id", row.entity_id).order("created_at");
-  const existing = (existingRows ?? []) as Old[];
-  const logged = existing.filter((l) => l.status === "logged");
-  const wish = existing.find((l) => l.status === "wishlisted");
-  const bare = (l: Old) => l.status === "logged" && !l.occurred_on && l.rating == null && !l.note && Object.keys(l.fields ?? {}).length === 0;
-
-  // A wish never turns a visit back into a wish.
-  if (row.status === "wishlisted" && logged.length) return { ok: false, error: "You have logged this already." };
-  const reuse: Old | undefined = row.status === "wishlisted" ? wish
-    : !repeatable ? (logged[0] ?? wish)
-    : (existing.find(bare) ?? wish);
-
-  let logId: number | null = null;
-  if (reuse) {
-    const patch: Record<string, unknown> = {
-      status: row.status, visibility: row.visibility, updated_at: new Date().toISOString(),
-      fields: { ...(reuse.fields ?? {}), ...fields },
-    };
-    if (occurred_on) { patch.occurred_on = occurred_on; patch.occurred_precision = occurred_precision; }
-    if (rating != null) patch.rating = rating;
-    if (row.note) patch.note = row.note;
-    if (row.mode !== "default") patch.mode = row.mode;
-    const { error } = await supabase.from("logs").update(patch).eq("id", reuse.id);
-    if (error) return { ok: false, error: "Could not save." };
-    logId = reuse.id;
-  } else {
-    const { data, error } = await supabase.from("logs").insert(row).select("id").single();
-    if (error) return { ok: false, error: "Could not save." };
-    logId = data.id as number;
-  }
-  // A wish that became a visit is done with.
-  if (row.status === "logged" && wish && wish.id !== logId) await supabase.from("logs").delete().eq("id", wish.id);
-
-  const names = (input.companions ?? []).map((n) => n.trim()).filter(Boolean).slice(0, 20);
-  if (names.length) {
-    await supabase.from("log_companions").delete().eq("log_id", logId);
-    await supabase.from("log_companions").insert(names.map((n) => ({ log_id: logId, companion_name: n.slice(0, 80) })));
-  }
-
-  const [now] = await Promise.all([followedProgress(supabase, user.id), supabase.rpc("recompute_my_progress")]);
+  const { data, error } = await supabase.rpc("my_save_log", { p: {
+    entity: input.entityId, log: input.logId ?? null, status: input.status === "wishlisted" ? "wishlisted" : "logged",
+    on, precision, rating, note: String(input.note ?? "").trim().slice(0, 2000) || null, visibility: input.private ? "private" : "friends",
+    mode: input.mode && MODES.has(input.mode) ? input.mode : "default", fields,
+    with: (input.companions ?? []).map((n) => String(n).trim().slice(0, 80)).filter(Boolean).slice(0, 20),
+  } });
+  const saved = data as { error?: "logged" | "gone"; moved?: Progress[] } | null;
+  if (error || !saved) return { ok: false, error: "Could not save." };
+  if (saved.error) return { ok: false, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
+  // Only the profile reads the kept progress; the save doesn't wait for it.
+  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
-  return { ok: true, ...diff(before, now) };
+  const moved = saved.moved ?? [];
+  return { ok: true, moved, finished: moved.find((l) => l.total > 0 && l.done >= l.total)?.slug ?? null };
 }
 
 /** Adds a part of a list (a continent, country or city) to the lines below it on Home, or takes it off. */
