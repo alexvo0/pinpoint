@@ -7,8 +7,8 @@ import { category, hueVars } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
+import { MyLogs } from "@/components/my-logs";
 import { AddToList } from "@/components/add-to-list";
-import { AddYear } from "@/components/add-year";
 import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
 import { hasPhoto } from "@/lib/images";
 import { EntityThroughLine } from "@/components/through";
@@ -33,8 +33,6 @@ export default function EntityPage({ params }: PageProps<"/e/[id]/[[...slug]]">)
   );
 }
 
-const YEAR = (d: string | null) => (d ? d.slice(0, 4) : null);
-
 async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]]">["params"] }) {
   const { id } = await params;
   if (!/^\d{1,18}$/.test(id)) notFound();
@@ -42,6 +40,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
   if (!e) notFound();
   const v = hueVars(category(e.categoryKey).hue);
   const logged = e.logs.some((l) => l.status === "logged");
+  const wish = e.logs.find((l) => l.status === "wishlisted");
   const photo = hasPhoto(e.image);
 
   return (
@@ -63,33 +62,18 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
         {e.summary && <p className="relative mt-2 text-sm text-mut">{e.summary.charAt(0).toUpperCase() + e.summary.slice(1)}</p>}
         <div className="relative mt-5 flex flex-wrap items-center gap-2.5">
           <Suspense>
-            <LogButton entityId={e.id} name={e.name} fields={e.fields} statusLabels={e.statusLabels}
-              venues={e.venues} generations={e.generations} versions={e.versions} logged={logged} signedIn={e.signedIn}
-              repeatable={e.repeatable} logs={e.logs} />
+            <LogButton entityId={e.id} name={e.name} logged={logged} wished={!!wish} hidden={wish?.private ?? false}
+              wishLabel={e.statusLabels.wishlisted ?? "For later"} signedIn={e.signedIn} />
           </Suspense>
           <AddToList entityId={e.id} signedIn={e.signedIn} />
         </div>
       </div>
 
-      {e.logs.length > 0 && (
-        <section className="mt-6">
-          <h2 className="mb-2 text-sm font-medium text-mut">Your logs</h2>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
-            {e.logs.map((l) => (
-              <li key={l.id} className="flex min-h-14 items-center gap-2 border-b border-line pr-4 text-base last:border-b-0">
-                {/* Tapping a log opens exactly that log, to change or remove it. */}
-                <Link href={`?log=${l.id}`} scroll={false} replace className="flex min-h-14 flex-1 items-center justify-between gap-2 pl-4">
-                  <span>{l.status === "wishlisted" ? (e.statusLabels.wishlisted ?? "Saved") : (e.statusLabels.logged ?? "Logged")}</span>
-                  <span className="flex items-center gap-2 text-sm text-mut">
-                    {l.rating ? <span>{l.rating / 2} stars</span> : null}
-                    {YEAR(l.occurred_on)}
-                  </span>
-                </Link>
-                {!l.occurred_on && l.status === "logged" && <AddYear logId={l.id} />}
-              </li>
-            ))}
-          </ul>
-        </section>
+      {e.signedIn && (
+        <Suspense>
+          <MyLogs key={e.id} entityId={e.id} fields={e.fields} statusLabels={e.statusLabels} repeatable={e.repeatable} logs={e.logs}
+            venues={e.venues} generations={e.generations} versions={e.versions} />
+        </Suspense>
       )}
 
       {e.signedIn && (logged || e.photos.length > 0) && (
