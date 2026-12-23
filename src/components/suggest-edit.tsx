@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowsMerge, CaretLeft, Check, Minus, PencilSimple, Plus, Question, SquaresFour, X } from "@phosphor-icons/react";
 import { loadDetails, suggestEdit } from "@/app/suggest-actions";
+import { Panel } from "@/components/panel";
 import { CountryPick } from "@/components/country-pick";
 import type { Detail, ThingDetails } from "@/lib/suggest-details";
 
@@ -44,11 +45,9 @@ export function SuggestEdit({ ref, entityId, listId, signedIn, open = false, rep
   // A new sheet every time it closes, so it starts empty again.
   const [round, setRound] = useState(0);
   return (
-    <dialog ref={ref} onClose={() => { setRound((n) => n + 1); onClose?.(); }} aria-labelledby="suggest-title"
-      onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
-      className="mx-auto mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-sheet bg-card text-left text-ink backdrop:bg-black/30 desk:mb-auto desk:max-w-md desk:rounded-map">
+    <Panel ref={ref} onClose={() => { setRound((n) => n + 1); onClose?.(); }} aria-labelledby="suggest-title">
       <Sheet key={round} entityId={entityId} listId={listId} signedIn={signedIn} open={open} report={report} path={path} close={() => ref.current?.close()} />
-    </dialog>
+    </Panel>
   );
 }
 
@@ -65,7 +64,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
   const [pending, start] = useTransition();
   const input = "min-h-11 w-full rounded-tabs border border-cl bg-card px-3 py-2.5 text-base";
   const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-mut";
-  const body = "grid gap-3 px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4";
+  const body = "grid gap-2.5 px-5 pb-5 pt-2 desk:pt-4";
 
   const load = open && signedIn ? entityId : undefined;
   useEffect(() => {
@@ -106,10 +105,10 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
         </>
       ) : !pick ? (
         <>
-          {entityId && !thing && <div className="h-72 animate-pulse rounded-tabs bg-bg" role="status" aria-label="Loading" />}
+          {entityId && !thing && <div className="h-72 animate-pulse rounded-tabs bg-card/60" role="status" aria-label="Loading" />}
           {thing === "failed" && <p role="alert" className="text-mut">The details did not load. Close this and try again, or pick one below.</p>}
           {all && (
-            <ul className="overflow-hidden rounded-tabs bg-bg">
+            <ul className="overflow-hidden rounded-tabs bg-card">
               {all.details.map((d) => (
                 <li key={d.key} className="border-b border-line last:border-b-0">
                   <button type="button" onClick={() => choose(choiceOf(d))} className="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 py-2 text-left">
@@ -121,7 +120,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
             </ul>
           )}
           {(listId ? LIST : thing ? THING : []).map((c) => (
-            <button key={c.kind} type="button" onClick={() => choose(c)} className="flex min-h-[52px] items-center gap-3 rounded-tabs bg-bg px-4 text-left font-medium">
+            <button key={c.kind} type="button" onClick={() => choose(c)} className="flex min-h-[52px] items-center gap-3 rounded-tabs bg-card px-4 text-left font-medium">
               {c.Icon && <c.Icon size={20} aria-hidden />}{c.label}
             </button>
           ))}

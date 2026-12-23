@@ -13,6 +13,35 @@ function sizes(dots: MapData["dots"]): [number, string][] {
   return [...by].sort((a, b) => b[0] - a[0]).map(([k, d]) => [k, d.join("")]);
 }
 
+/** The drawing by itself, for places too small to move a map in. */
+export function StillMap({ map, label }: { map: MapData; label: string }) {
+  const done = map.dots.filter((d) => d[2]).length;
+  return (
+    <svg viewBox={map.viewBox} preserveAspectRatio="xMidYMid meet" role="img" className="block h-full w-full"
+      aria-label={map.dots.length ? `Map of ${label}: ${done} of ${map.dots.length} places done` : `Map of ${label}`}>
+      <g strokeWidth={map.r / 5} strokeLinejoin="round">
+        <use href={`${WORLD_SVG}#land`} fill="var(--land)" stroke="var(--st)" />
+        {map.on.map((iso) => <use key={iso} href={`${WORLD_SVG}#${iso}`} fill="var(--vis)" stroke="var(--st)" />)}
+      </g>
+      {/* Dots of one size are one line of points with round ends: a circle each made these pages twice as heavy. */}
+      <g fill="none" strokeLinecap="round">
+        {sizes(map.dots.filter((d) => !d[2])).map(([k, d]) => (
+          <g key={`o${k}`}>
+            <path d={d} className="stroke-ring" strokeWidth={map.r * (1.7 * k + 0.385)} />
+            <path d={d} className="stroke-card" strokeWidth={map.r * (1.7 * k - 0.385)} />
+          </g>
+        ))}
+        {sizes(map.dots.filter((d) => d[2])).map(([k, d]) => (
+          <g key={`d${k}`}>
+            <path d={d} className="stroke-card" strokeWidth={map.r * (2 * k + 1 / 3)} />
+            <path d={d} className="stroke-acc" strokeWidth={map.r * (2 * k - 1 / 3)} />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 /**
  * A calm map for a list: grey land, violet for what you did, open dots for what is left.
  * This drawing comes with the page; the map you can move and tap (MapExplorer) takes its place once it has loaded.
@@ -23,32 +52,10 @@ export function ListMap({ map, listId, part, done: count, shapes, label, classNa
   shapes: boolean;
   label: string; className?: string;
 }) {
-  const done = map.dots.filter((d) => d[2]).length;
   return (
     <MapExplorer key={`${listId}-${part ?? ""}`} listId={listId} part={part} rev={count} shapes={shapes} bounds={map.bounds}
       label={label} className={className}>
-      <svg viewBox={map.viewBox} preserveAspectRatio="xMidYMid meet" role="img" className="block h-full w-full"
-        aria-label={map.dots.length ? `Map of ${label}: ${done} of ${map.dots.length} places done` : `Map of ${label}`}>
-        <g strokeWidth={map.r / 5} strokeLinejoin="round">
-          <use href={`${WORLD_SVG}#land`} fill="var(--land)" stroke="var(--st)" />
-          {map.on.map((iso) => <use key={iso} href={`${WORLD_SVG}#${iso}`} fill="var(--vis)" stroke="var(--st)" />)}
-        </g>
-        {/* Dots of one size are one line of points with round ends: a circle each made these pages twice as heavy. */}
-        <g fill="none" strokeLinecap="round">
-          {sizes(map.dots.filter((d) => !d[2])).map(([k, d]) => (
-            <g key={`o${k}`}>
-              <path d={d} className="stroke-ring" strokeWidth={map.r * (1.7 * k + 0.385)} />
-              <path d={d} className="stroke-card" strokeWidth={map.r * (1.7 * k - 0.385)} />
-            </g>
-          ))}
-          {sizes(map.dots.filter((d) => d[2])).map(([k, d]) => (
-            <g key={`d${k}`}>
-              <path d={d} className="stroke-card" strokeWidth={map.r * (2 * k + 1 / 3)} />
-              <path d={d} className="stroke-acc" strokeWidth={map.r * (2 * k - 1 / 3)} />
-            </g>
-          ))}
-        </g>
-      </svg>
+      <StillMap map={map} label={label} />
     </MapExplorer>
   );
 }

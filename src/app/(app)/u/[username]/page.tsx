@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
 
 export default function ProfilePage({ params }: PageProps<"/u/[username]">) {
   return (
-    <main className="hue-top min-h-dvh">
+    <main>
       <div className="mx-auto max-w-[1160px] px-4 pt-5 desk:px-6 desk:pt-8">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
           <ProfileContent params={params} />

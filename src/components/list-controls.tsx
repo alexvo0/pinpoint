@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CaretDown, Check, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
@@ -67,6 +67,25 @@ export function PartChips({ slug, levels, trail, part, onHome }: {
   );
 }
 
+/** Search, order and filter: they stay on top while you scroll through the list, on glass once they float. */
+export function StayOnTop({ children }: { children: React.ReactNode }) {
+  const mark = useRef<HTMLDivElement>(null);
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    // Below the bar of the app on a computer.
+    const top = window.matchMedia("(min-width: 1000px)").matches ? -65 : -1;
+    const seen = new IntersectionObserver(([e]) => setUp(!e.isIntersecting && e.boundingClientRect.top < 100), { rootMargin: `${top}px 0px 0px 0px` });
+    if (mark.current) seen.observe(mark.current);
+    return () => seen.disconnect();
+  }, []);
+  return (
+    <>
+      <div ref={mark} className="mt-3 h-px" />
+      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{children}</div>
+    </>
+  );
+}
+
 /** Search inside a long list. Runs on the server, so it finds names that aren't on screen yet. */
 export function ListSearch({ q }: { q: string }) {
   const href = useHref();
@@ -79,7 +98,7 @@ export function ListSearch({ q }: { q: string }) {
     t.current = setTimeout(() => router.replace(href({ q: val.trim() || null }), { scroll: false }), 250);
   };
   return (
-    <label className="flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+    <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
       <MagnifyingGlass size={19} aria-hidden />
       <input value={v} onChange={(e) => go(e.target.value)} placeholder="Search in this list" aria-label="Search in this list"
         autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
@@ -88,15 +107,16 @@ export function ListSearch({ q }: { q: string }) {
   );
 }
 
-function Menu({ label, icon, items, current, param, align = "right" }: {
+function Menu({ label, icon, items, current, param, align = "right", short }: {
+  /** Only the icon on a phone. */ short?: boolean;
   label: string; icon?: React.ReactNode; items: Sort[]; current: string; param: string; align?: "left" | "right";
 }) {
   const href = useHref();
   const ref = useRef<HTMLDetailsElement>(null);
   return (
     <details ref={ref} className="relative">
-      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-        {icon}{label}<CaretDown size={13} weight="bold" aria-hidden />
+      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full px-1.5 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+        {icon}<span className={short ? "sr-only desk:not-sr-only" : "whitespace-nowrap"}>{label}</span><CaretDown size={13} weight="bold" className={short ? "hidden desk:block" : ""} aria-hidden />
       </summary>
       <ul role="menu" className={`glass absolute ${align === "left" ? "left-0" : "right-0"} z-30 mt-1 w-max min-w-48 max-w-[calc(100vw-32px)] overflow-hidden rounded-tabs border border-cl py-1`}>
         {items.map((i) => (
@@ -115,20 +135,20 @@ function Menu({ label, icon, items, current, param, align = "right" }: {
 }
 
 /** Order and filter. A filter shows as a chip with a cross while it's on. */
-export function SortFilter({ sorts, sort, filters, filter }: { sorts: Sort[]; sort: string; filters: Sort[]; filter: string }) {
+export function SortFilter({ sorts, sort, filters, filter, row }: { sorts: Sort[]; sort: string; filters: Sort[]; filter: string; /** On one line with the search field. */ row?: boolean }) {
   const href = useHref();
   const on = filters.find((f) => f.key === filter && f.key !== "all");
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className={`flex items-center gap-1 ${row ? "shrink-0" : "flex-1 justify-between"}`}>
       <h2 className="sr-only">Everything on this list</h2>
-      <Menu label={sorts.find((x) => x.key === sort)?.label ?? "Order"} items={sorts} current={sort} param="sort" align="left" />
+      <Menu label={sorts.find((x) => x.key === sort)?.label ?? "Order"} items={sorts} current={sort} param="sort" align={row ? "right" : "left"} />
       {on ? (
         <Link replace scroll={false} href={href({ filter: null, all: null })} aria-label={`${on.label}, stop the filter`}
           className="flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-medium text-bg">
-          {on.label}<X size={14} aria-hidden />
+          {row ? <><FunnelSimple size={17} className="desk:hidden" aria-hidden /><span className="hidden desk:inline">{on.label}</span></> : on.label}<X size={14} aria-hidden />
         </Link>
       ) : (
-        <Menu label="Filter" icon={<FunnelSimple size={17} aria-hidden />} items={filters} current={filter} param="filter" />
+        <Menu label="Filter" short={row} icon={<FunnelSimple size={row ? 20 : 17} aria-hidden />} items={filters} current={filter} param="filter" />
       )}
     </div>
   );

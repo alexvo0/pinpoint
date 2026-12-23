@@ -13,6 +13,8 @@ import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
 import { hasPhoto } from "@/lib/images";
 import { EntityThroughLine } from "@/components/through";
 import { ThingMenu } from "@/components/thing-menu";
+import { StillMap } from "@/components/list-map";
+import { PlaceMap } from "@/components/map/place-map";
 import { OwnPhotos } from "@/components/own-photos";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]
 
 export default function EntityPage({ params }: PageProps<"/e/[id]/[[...slug]]">) {
   return (
-    <main className="mx-auto max-w-3xl px-4 pt-6 desk:px-6">
+    <main data-own-hue className="mx-auto max-w-3xl px-4 pt-6 desk:px-6">
       <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
         <EntityContent params={params} />
       </Suspense>
@@ -96,6 +98,12 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
 
       <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />
 
+      {e.spot && e.map && (
+        <section className="mt-6" aria-label="On the map">
+          <PlaceMap at={e.spot} name={e.name} done={e.logs.some((l) => l.status === "logged")}><StillMap map={e.map} label={e.name} /></PlaceMap>
+        </section>
+      )}
+
       {e.lists.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-2 text-sm font-medium text-mut">Counts for</h2>
@@ -104,7 +112,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
               <li key={l.id} className="border-b border-line last:border-b-0">
                 <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4">
                   <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-                  <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
+                  <span className="line-clamp-2 min-w-0 flex-1 py-2 font-medium leading-snug">{l.name}</span>
                   <Count done={l.done} total={l.total} />
                   <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={32} />
                 </Link>
