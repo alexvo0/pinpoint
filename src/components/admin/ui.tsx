@@ -26,5 +26,6 @@ export function Pill({ tone, children }: { tone: keyof typeof TONE; children: Re
 export function ListState({ live, review }: { live: boolean; review: string }) {
   if (review === "waiting") return <Pill tone="violet">Waiting for you</Pill>;
   if (review === "declined") return <Pill tone="grey">Not approved</Pill>;
+  if (live && review === "unchecked") return <Pill tone="amber">Live, not checked</Pill>;
   return live ? <Pill tone="green">Live</Pill> : <Pill tone="amber">Draft</Pill>;
 }

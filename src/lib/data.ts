@@ -366,9 +366,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
     /** Private, and you came in through its link. */ guest: !open && !!joined, canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
-    showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank", failed,
+    showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank" && l.review_state !== "unchecked", failed,
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
+    /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
     /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, rows: list, done, total, matched, cut, long, map, more,
     sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts,
     mark: markOf(l),
@@ -675,9 +676,12 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
     b.followers - a.followers || Number(rec(b)?.is_official) - Number(rec(a)?.is_official) || Number(!!rec(a)?.city_id) - Number(!!rec(b)?.city_id) || a.total - b.total || a.name.localeCompare(b.name));
   const here = lists.filter((l) => !!city && s(rec(l)?.city_id) === city.id);
   const near = new Set(here.map((l) => l.id));
+  const ownLists = new Set(all.filter((x) => city && s(x.rec.city_id) === city.id && x.total > 0).map((x) => x.rec.catalogues?.entity_types?.key));
   return {
     themes, theme, city, here,
-    parts: city ? await cityParts(city.id, all.filter((x) => !theme || x.under.includes(theme.id)).map((x) => x.rec)) : [],
+    parts: city ? await cityParts(city.id, all.filter((x) => (!theme || x.under.includes(theme.id))
+      // An unchecked list makes way for the city's own list in that category, which was picked by hand.
+      && !(x.rec.review_state === "unchecked" && ownLists.has(x.rec.catalogues?.entity_types?.key))).map((x) => x.rec)) : [],
     popular: tab && tab !== "popular" ? [] : lists.filter((l) => !near.has(l.id)).slice(0, 200),
     friends: lists.filter((l) => byFriends.has(l.id)).sort((a, b) => byFriends.get(b.id)! - byFriends.get(a.id)!),
   };
@@ -686,7 +690,9 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
 /** What our bigger lists have in one city, with your own count. Also for lists you follow: it is another look at them. */
 async function cityParts(cityId: string, recs: ExploreRec[]): Promise<CityPart[]> {
   const by = new Map(recs.map((r) => [r.id, r]));
-  const rows = (await listsInCity(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).slice(0, 40);
+  // Where a city has no lists of its own, its museums stand in for them. So they come first, unless there are only a few.
+  const first = (r: { list_id: number; members: number }) => Number(by.get(r.list_id)?.review_state === "unchecked" && r.members >= 5);
+  const rows = (await listsInCity(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).sort((a, b) => first(b) - first(a)).slice(0, 40);
   if (!rows.length) return [];
   const supabase = await createClient();
   const { data } = await getUser()
@@ -732,7 +738,10 @@ export async function search(q: string, categoryKey: string | null) {
   const user = await getUser();
   const listsById = async ({ data: ids }: { data: unknown }) => {
     const listIds = ((ids ?? []) as (number | Record<string, number>)[]).map((x) => (typeof x === "number" ? x : Object.values(x)[0]));
-    return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
+    if (!listIds.length) return { data: [] };
+    const { data } = await supabase.from("lists").select(LIST_COLS).in("id", listIds);
+    // Best match first, as the search gave them: a select has an order of its own.
+    return { data: ((data ?? []) as unknown as ListRec[]).sort((a, b) => listIds.indexOf(a.id) - listIds.indexOf(b.id)) };
   };
   const [exact, exactLists, { data: partHits }, { data: follows }] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: categoryKey, p_limit: 60 }),
