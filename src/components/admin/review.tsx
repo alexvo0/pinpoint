@@ -9,6 +9,7 @@ import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePl
 import { category } from "@/lib/categories";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
+import { ListChanges } from "@/components/admin/list-changes";
 import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { When } from "@/components/admin/when";
@@ -16,7 +17,7 @@ import { Card, Field, inputClass, primary, secondary } from "@/components/admin/
 
 const KIND: Record<Suggestion["kind"], string> = {
   name: "The name", place: "The place on the map", fact: "A fact", double: "On here twice", missing: "New thing",
-  not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else",
+  not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else", report: "Reported",
 };
 const label = (s: Suggestion) => (s.kind === "fact" && s.field ? detailLabel(s.field, s.entity?.type ?? null) : KIND[s.kind]);
 type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again";
@@ -99,7 +100,7 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
               const who = ("l" in r ? r.l.who : r.s.who) ?? "someone";
               const isNew = "s" in r && r.s.kind === "missing";
               const name = "l" in r ? r.l.name : isNew ? r.s.value : (r.s.entity?.name ?? r.s.list?.name ?? "");
-              const line = "l" in r ? (r.l.again ? `Changed since you checked it, ${who}` : `${r.l.things} things, by ${who}`)
+              const line = "l" in r ? (r.l.again ? `Changed since you checked it, ${who}` : `${r.l.followers === 1 ? "1 follower" : `${r.l.followers} followers`}, by ${who}`)
                 : isNew ? `For ${r.s.list?.name ?? r.s.entity?.name}, ${who}` : `${label(r.s)}, ${who}`;
               return (
                 <li key={r.key} className="border-b border-line last:border-b-0">
@@ -149,9 +150,10 @@ function ListAsk({ l }: { l: WaitingList }) {
       <div className="flex items-center gap-3.5">
         <CategoryTile categoryKey={l.type} size={52} />
         <div className="min-w-0"><h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{l.name}</h2>
-          <p className="text-mut">{l.things} things, by {l.who ?? "someone"}{l.again && ". Changed since you last checked it"}</p></div>
+          <p className="text-mut">{l.things} things, by {l.who ?? "someone"}, {l.followers === 1 ? "1 follower" : `${l.followers} followers`}{l.again && ". Changed since you last checked it"}</p></div>
       </div>
       <p className={l.description ? "" : "text-mut"}>{l.description ?? "No line about it yet."}</p>
+      <ListChanges id={l.id} again={l.again} />
       <div className="flex flex-wrap gap-2.5">
         <button type="button" disabled={pending} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />Approve list <Kbd k="A" /></button>
         <Link href={`/admin/lists/${l.id}`} className={secondary}>Open and edit</Link>
@@ -279,6 +281,9 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
         <Diff now={category(l.type).label} next={categories.find((c) => c.key === cat)?.name ?? ""} />
       </>
     );
+  } else if (s.kind === "report" && l) {
+    op = { op: "take_down", id: l.id };
+    form = <p>If you accept, only its maker still sees {l.name}, and it cannot be public again. You can undo that under History. <Link className="font-medium underline" href={`/admin/lists/${l.id}`}>Look at the list first</Link></p>;
   } else {
     byHand = true;
     if (s.field === "countries") why = "It is made of parts, and its countries follow from them. Change the country of the part instead. ";
@@ -310,7 +315,7 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
       {e && <p className="text-sm text-mut">{category(e.type).label}{e.lists.length ? ` on ${e.lists.join(", ")}` : ", on no list"}. {e.logs === 0 ? "Nobody has logged it yet." : e.logs === 1 ? "1 person has logged it. The log stays." : `${e.logs} people have logged it. Their logs stay.`}</p>}
       <Field label={`Reply to ${s.who ?? "them"}, if you like`}><input value={reply} maxLength={500} onChange={(x) => setReply(x.target.value)} className={inputClass} /></Field>
       <div className="flex flex-wrap gap-2.5">
-        <button type="button" disabled={!ready} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />{byHand ? "Done" : "Accept"} <Kbd k="A" /></button>
+        <button type="button" disabled={!ready} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />{byHand ? "Done" : s.kind === "report" ? "Take it out of sight" : "Accept"} <Kbd k="A" /></button>
         <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline <Kbd k="D" /></button>
       </div>
     </Card>

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import type { ListLook } from "@/lib/categories";
 import { branchName, getFollowedLists, getUser } from "@/lib/data";
 
 export const MAX_PINS = 8;
@@ -8,7 +9,7 @@ export const MAX_PINS = 8;
 export type FriendState = "none" | "asked" | "asks_you" | "friends";
 
 export type ProfileList = {
-  id: string; name: string; slug: string; categoryKey: string | null; done: number; total: number;
+  id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; done: number; total: number;
   /** The part of the list that counts for this person, such as Europe. */
   part: string | null; pin: number | null; hidden: boolean;
   /** Only on someone else's page: you follow this list as well. */
@@ -103,7 +104,7 @@ export async function getMyLists(): Promise<ProfileList[]> {
   return lists.map((l) => {
     const s = settings.get(l.id);
     return {
-      id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, done: l.done, total: l.total,
+      id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, look: l.look, done: l.done, total: l.total,
       part: s?.entities?.canonical_name ?? null, pin: s?.progress_hidden ? null : s?.pin_position ?? null,
       hidden: !!s?.progress_hidden, yours: false, badgeAsked: !!s?.badge_asked,
     };
@@ -133,12 +134,12 @@ export async function getShownProfile(username: string): Promise<Profile | null>
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number;
     avatar: string | null; friends: number; state: FriendState;
-    rows: { id: string; name: string; slug: string; category: string | null; pin: number | null; part: string | null; done: number; total: number; yours: boolean }[];
+    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; pin: number | null; part: string | null; done: number; total: number; yours: boolean }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0,
-    lists: p.rows.map(({ category, ...r }) => ({ ...r, categoryKey: category, hidden: false })),
+    lists: p.rows.map(({ category, icon, hue, ...r }) => ({ ...r, categoryKey: category, look: { icon, hue }, hidden: false })),
   };
 }
 

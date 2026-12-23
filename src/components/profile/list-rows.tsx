@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CaretDown } from "@phosphor-icons/react";
 import { CategoryIcon } from "@/components/icon";
 import { Count, Ring } from "@/components/progress";
-import { category, hueVars } from "@/lib/categories";
+import { hueVars, listLook } from "@/lib/categories";
 import type { ProfileList } from "@/lib/profile";
 
 const FEW = 5;
@@ -20,9 +20,9 @@ export function ListRows({ lists, others = false, compareWith }: { lists: Profil
         return (
           <li key={l.id} className="border-b border-line last:border-b-0">
             <Link href={compareWith ? `/u/${compareWith}/l/${l.slug}` : `/l/${l.slug}`} className="flex min-h-[60px] items-center gap-3.5 px-4 py-2 hover:bg-bg focus-visible:-outline-offset-2">
-              <span className="relative inline-grid shrink-0 place-items-center" style={{ color: hueVars(category(l.categoryKey).hue).deep }}>
-                <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={42} />
-                <span className="absolute"><CategoryIcon name={category(l.categoryKey).icon} size={20} /></span>
+              <span className="relative inline-grid shrink-0 place-items-center" style={{ color: hueVars(listLook(l.categoryKey, l.look).hue).deep }}>
+                <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={42} />
+                <span className="absolute"><CategoryIcon name={listLook(l.categoryKey, l.look).icon} size={20} /></span>
               </span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-medium">{l.name}</span>

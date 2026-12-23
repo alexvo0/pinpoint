@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 
+export const check = "size-5 accent-[var(--acc)]";
 export const inputClass = "min-h-11 w-full rounded-tabs border border-cl bg-card px-3 text-base text-ink placeholder:text-mut";
 export const primary = "btn inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 disabled:opacity-50";
 export const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-cl bg-card px-4 font-medium disabled:opacity-50";

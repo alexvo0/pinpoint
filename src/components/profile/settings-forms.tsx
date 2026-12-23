@@ -26,7 +26,7 @@ function HideRow({ list }: { list: ProfileList }) {
       <button type="button" role="switch" aria-checked={shown}
         onClick={() => start(async () => { setShown(!shown); const r = await setListHidden(list.id, shown).catch(() => ({ ok: false })); if (!r.ok) failed(); })}
         className="flex min-h-[60px] w-full items-center gap-3 px-4 text-left">
-        <CategoryTile categoryKey={list.categoryKey} />
+        <CategoryTile categoryKey={list.categoryKey} look={list.look} />
         <span className="min-w-0 flex-1 font-medium">{list.name}</span>
         <Switch on={shown} />
       </button>

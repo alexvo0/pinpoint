@@ -22,6 +22,7 @@ const LIST: Choice[] = [
   { kind: "text", label: "The name or text", Icon: PencilSimple, ask: "What should it say?", more: "Anything else?" },
   { kind: "other", label: "Something else", Icon: Question, ask: "What should change?", more: "Anything else?" },
 ];
+const REPORT: Choice = { kind: "report", label: "Report this list", ask: "What is wrong with it?", more: "Anything else?" };
 const ASK: Partial<Record<Detail["input"], string>> = {
   alias: "What else is it called?", countries: "Which country is it in?", place: "Where is it? An address or coordinates",
   category: "Which category fits better?", photo: "What is wrong with it, or where is a better one?", list: "What should it say? Put commas in between",
@@ -35,9 +36,9 @@ const choiceOf = (d: Detail): Choice => ({
 /** Boxes that start with what is there, because most edits are small. */
 const startOf = (d?: Detail) => (d && ["text", "number", "line", "list"].includes(d.input) ? d.now : "");
 
-/** "Suggest an edit" for a thing or a list, opened from the menu behind the three dots. `open` makes it read a thing's details. */
-export function SuggestEdit({ ref, entityId, listId, signedIn, open = false, onClose }: {
-  ref: React.RefObject<HTMLDialogElement | null>; entityId?: string; listId?: string; signedIn: boolean; open?: boolean; onClose?: () => void;
+/** "Suggest an edit" for a thing or a list, opened from the menu behind the three dots. `open` makes it read a thing's details, `report` goes straight to reporting a list. */
+export function SuggestEdit({ ref, entityId, listId, signedIn, open = false, report = false, onClose }: {
+  ref: React.RefObject<HTMLDialogElement | null>; entityId?: string; listId?: string; signedIn: boolean; open?: boolean; report?: boolean; onClose?: () => void;
 }) {
   const path = usePathname();
   // A new sheet every time it closes, so it starts empty again.
@@ -46,16 +47,16 @@ export function SuggestEdit({ ref, entityId, listId, signedIn, open = false, onC
     <dialog ref={ref} onClose={() => { setRound((n) => n + 1); onClose?.(); }} aria-labelledby="suggest-title"
       onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
       className="mx-auto mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-sheet bg-card text-left text-ink backdrop:bg-black/30 desk:mb-auto desk:max-w-md desk:rounded-map">
-      <Sheet key={round} entityId={entityId} listId={listId} signedIn={signedIn} open={open} path={path} close={() => ref.current?.close()} />
+      <Sheet key={round} entityId={entityId} listId={listId} signedIn={signedIn} open={open} report={report} path={path} close={() => ref.current?.close()} />
     </dialog>
   );
 }
 
-function Sheet({ entityId, listId, signedIn, open, path, close }: {
-  entityId?: string; listId?: string; signedIn: boolean; open: boolean; path: string; close: () => void;
+function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
+  entityId?: string; listId?: string; signedIn: boolean; open: boolean; report: boolean; path: string; close: () => void;
 }) {
   const [thing, setThing] = useState<ThingDetails | null | "failed">(null);
-  const [pick, setPick] = useState<Choice | null>(null);
+  const [pick, setPick] = useState<Choice | null>(report ? REPORT : null);
   const [value, setValue] = useState("");
   const [codes, setCodes] = useState<string[]>([]);
   const [note, setNote] = useState("");
@@ -94,13 +95,13 @@ function Sheet({ entityId, listId, signedIn, open, path, close }: {
   return (
     <div className={body}>
       <div className="flex items-center gap-1">
-        {pick && <button type="button" aria-label="Back" onClick={() => { setPick(null); setError(null); }} className={`${icon} -ml-3`}><CaretLeft size={20} /></button>}
+        {pick && !report && <button type="button" aria-label="Back" onClick={() => { setPick(null); setError(null); }} className={`${icon} -ml-3`}><CaretLeft size={20} /></button>}
         <h2 id="suggest-title" className="flex-1 font-display text-2xl font-semibold tracking-[-0.03em]">{pick?.label ?? "What should change?"}</h2>
         <button type="button" aria-label="Close" onClick={close} className={`${icon} -mr-3`}><X size={20} /></button>
       </div>
       {!signedIn ? (
         <>
-          <p className="text-mut">Sign in to suggest an edit, so you can see what happens with it.</p>
+          <p className="text-mut">Sign in to {report ? "report this list" : "suggest an edit"}, so you can see what happens with it.</p>
           <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn inline-flex items-center justify-center">Sign in</Link>
         </>
       ) : !pick ? (

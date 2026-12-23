@@ -3,13 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DownloadSimple, Export, LinkSimple } from "@phosphor-icons/react";
 import { Sheet } from "@/components/profile/sheet";
-import { showToast } from "@/components/toast";
-
-const copy = async (path: string) => {
-  const url = new URL(path, window.location.origin).toString();
-  try { await navigator.clipboard.writeText(url); showToast({ title: "Link copied", line: "Anyone can open it, without an account" }); }
-  catch { showToast({ title: "Copy this link", line: url }); }
-};
+import { copyLink } from "@/lib/share";
 
 /** Your profile as a picture (counts and pins) or as a link. */
 export function ShareProfile({ path, title }: { path: string; title: string }) {
@@ -65,7 +59,7 @@ function Share({ path, title }: { path: string; title: string }) {
         <button type="button" onClick={share} disabled={!url} className="btn inline-flex w-full items-center justify-center gap-2 disabled:opacity-50">
           <DownloadSimple size={20} weight="bold" aria-hidden />Share or save the picture
         </button>
-        <button type="button" onClick={() => copy(path)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-cl bg-card font-semibold">
+        <button type="button" onClick={() => copyLink(path)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-cl bg-card font-semibold">
           <LinkSimple size={20} weight="bold" aria-hidden />Copy the link
         </button>
       </div>
@@ -76,7 +70,7 @@ function Share({ path, title }: { path: string; title: string }) {
 /** Only the link, for asking friends to add you. */
 export function CopyProfileLink({ path }: { path: string }) {
   return (
-    <button type="button" onClick={() => copy(path)} className="btn inline-flex items-center justify-center gap-2 px-6">
+    <button type="button" onClick={() => copyLink(path)} className="btn inline-flex items-center justify-center gap-2 px-6">
       <LinkSimple size={20} weight="bold" aria-hidden />Copy your link
     </button>
   );

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CategoryIcon } from "@/components/icon";
-import { category, type Hue } from "@/lib/categories";
+import { listLook, type Hue } from "@/lib/categories";
 import { getProfile, getShownProfile, pinned, type ProfileList } from "@/lib/profile";
 import { APP_NAME } from "@/lib/site";
 
@@ -28,7 +28,7 @@ async function inline(url: string | null): Promise<string | null> {
 }
 
 function Pin({ list, done, size }: { list: ProfileList; done: boolean; size: number }) {
-  const c = category(list.categoryKey);
+  const c = listLook(list.categoryKey, list.look);
   const [mid, deep] = COLOURS[c.hue];
   const r = size / 2 - 9, round = 2 * Math.PI * r, p = list.total ? Math.min(list.done / list.total, 1) : 0;
   const side = size * 0.76, icon = Math.round(size * 0.42);

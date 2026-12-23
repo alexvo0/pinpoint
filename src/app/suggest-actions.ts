@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { thingDetails, type ThingDetails } from "@/lib/suggest-details";
 
-const KINDS = new Set(["name", "place", "fact", "double", "missing", "not_here", "text", "category", "other"]);
+const KINDS = new Set(["name", "place", "fact", "double", "missing", "not_here", "text", "category", "other", "report"]);
 const id = (v?: string) => (v && /^\d{1,18}$/.test(v) ? Number(v) : null);
 
 /** The details of a thing with what they say today, for "Suggest an edit". */
