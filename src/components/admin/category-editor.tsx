@@ -6,12 +6,12 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, CaretLeft, Plus } from "@phosphor-icons/react";
 import { mergeCategory, newCategory, saveCategory } from "@/app/admin/actions";
 import type { AdminCategory, Detail, Option } from "@/lib/admin-types";
-import { category, HUES, hueVars, ICON_NAMES } from "@/lib/categories";
-import { CategoryIcon, CategoryTile } from "@/components/icon";
+import { category } from "@/lib/categories";
+import { CategoryTile } from "@/components/icon";
+import { LookPicks } from "@/components/look-picks";
 import { useAct } from "@/components/admin/shell";
-import { Card, Field, inputClass, primary, secondary } from "@/components/admin/ui";
+import { Card, check, Field, inputClass, primary, secondary } from "@/components/admin/ui";
 
-const check = "size-5 accent-[var(--acc)]";
 
 export function ThemePicks({ themes, on, set }: { themes: Option[]; on: string[]; set: (v: string[]) => void }) {
   return (
@@ -60,7 +60,6 @@ export function CategoryEditor({ cat, all, themes, details }: {
   const [sure, setSure] = useState(false);
   const text = (k: "name" | "plural" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const label = (k: string) => details.find((d) => d.key === k)?.label ?? k;
-  const colour = hueVars(HUES.find((h) => h === v.hue) ?? "any");
   const target = all.find((c) => c.key === into);
   const hasUnder = all.some((c) => c.fields.shown_under === cat.key);
 
@@ -116,23 +115,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
               <ThemePicks themes={themes} on={v.themes} set={(t) => setV((o) => ({ ...o, themes: t }))} /></fieldset>
           )}
           <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className={check} checked={v.repeatable} onChange={(e) => setV({ ...v, repeatable: e.target.checked })} />People can log one more than once</label>
-          <fieldset><legend className="mb-1.5 text-sm font-medium text-mut">Icon</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {ICON_NAMES.map((i) => (
-                <button key={i} type="button" aria-label={i.replace(/([a-z])([A-Z])/g, "$1 $2")} aria-pressed={v.icon === i} onClick={() => setV({ ...v, icon: i })}
-                  className={`inline-flex size-11 items-center justify-center rounded-xl border ${v.icon === i ? "border-ink" : "border-transparent"}`}
-                  style={v.icon === i ? { background: colour.tint, color: colour.deep } : undefined}><CategoryIcon name={i} /></button>
-              ))}
-            </div></fieldset>
-          <fieldset><legend className="mb-1.5 text-sm font-medium text-mut">Colour</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {HUES.map((h, i) => (
-                <button key={h} type="button" aria-label={`Colour ${i + 1}`} aria-pressed={v.hue === h} onClick={() => setV({ ...v, hue: h })}
-                  className={`inline-flex size-11 items-center justify-center rounded-xl border ${v.hue === h ? "border-ink" : "border-transparent"}`}>
-                  <span className="size-7 rounded-lg" style={{ background: hueVars(h).mid }} />
-                </button>
-              ))}
-            </div></fieldset>
+          <LookPicks icon={v.icon} hue={v.hue} onChange={(l) => setV({ ...v, ...l })} />
         </Card>
         <div className="grid gap-5">
           <Card className="overflow-hidden">

@@ -81,7 +81,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
                 {lists.map((l) => (
                   <li key={l.id} className="border-b border-line last:border-b-0">
                     <Link href={`/l/${l.slug}`} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
-                      <CategoryTile categoryKey={l.categoryKey} size={32} mark={l.mark} />
+                      <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
                       <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
                       <Count done={l.done} total={l.total} />
                     </Link>
@@ -116,7 +116,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
               </ul>
             ) : (
               <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">
-                Nothing found for &ldquo;{q}&rdquo;. Adding missing things comes soon.
+                Nothing found for &ldquo;{q}&rdquo;. You can add it to <Link href="/make" className="font-medium text-acc">a list of your own</Link>.
               </p>
             )}
           </section>
