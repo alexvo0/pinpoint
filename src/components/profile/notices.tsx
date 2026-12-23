@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CaretRight, ChatText, EyeSlash, Prohibit, SealCheck, UsersThree } from "@phosphor-icons/react";
+import { CaretRight, ChatText, EyeSlash, Prohibit, SealCheck, UserPlus, UsersThree } from "@phosphor-icons/react";
 import { noticesSeen } from "@/app/own-list-actions";
 import type { Notice } from "@/lib/own-lists-data";
 import { APP_NAME } from "@/lib/site";
@@ -14,6 +14,7 @@ function show({ kind, n, list }: Notice) {
     case "declined": return { Icon: Prohibit, title: `${APP_NAME} did not approve ${list.name}`, line: "It left Explore. Its link still works", href: edit };
     case "taken_down": return { Icon: EyeSlash, title: `We took ${list.name} out of sight`, line: "Somebody reported it. Only you can see it now", href: edit };
     case "followers": return { Icon: UsersThree, title: `${n.toLocaleString("en")} people follow ${list.name}`, line: "See what they did", href: `${edit}/followers` };
+    case "joined": return { Icon: UserPlus, title: n === 1 ? `Somebody joined ${list.name}` : `${n} people joined ${list.name}`, line: "They can put things on it", href: edit };
     case "suggested": return { Icon: ChatText, title: n === 1 ? `Somebody suggested something for ${list.name}` : `${n} suggestions for ${list.name}`, line: null, href: edit };
   }
 }

@@ -178,6 +178,9 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     mine && open ? supabase.rpc("list_follower_counts", { p_list_ids: [l.id] }) : none,
     // On a list you follow, a part can stand on Home as a line below it. The button only shows when you look at a part.
     user && parts.length ? supabase.rpc("my_list_lines", { p_list_ids: [l.id] }) : none,
+    // Somebody else's: did you join it through a link? Your own private one: does anybody else see it?
+    user && l.owner_id && !mine ? supabase.from("list_people").select("can_add").eq("list_id", l.id).eq("user_id", user.id).maybeSingle() : none,
+    mine && !open ? supabase.rpc("my_list_links", { p_list: l.id }) : none,
   ]);
 
   // The part you look at is in the address; following is always the whole list. Its trail (Amsterdam, Netherlands,
@@ -253,7 +256,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const cut = limit === FEW_DESK && matched > FEW_DESK + 2;
   const more = !cut && matched > (opts.from ?? 0) + rowsIn.length ? (opts.from ?? 0) + rowsIn.length : null;
 
-  const [followedRes, explainedRes, ownerRes, sharedRes, countRes, lineRes] = await aboutYou;
+  const [followedRes, explainedRes, ownerRes, sharedRes, countRes, lineRes, joinedRes, linksRes] = await aboutYou;
+  const joined = joinedRes.data as { can_add: boolean } | null, links = linksRes.data as { look: string | null; add: string | null; people: unknown[] } | null;
   const owner = ownerRes.data as { username: string | null; display_name: string | null } | null;
   const onHome = followedRes.data ? (linesOf(lineRes.data).get(s(l.id)) ?? []).map((p) => p.id) : [];
 
@@ -272,6 +276,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
     followed: !!followedRes.data, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
+    /** Private, and you came in through its link. */ guest: !open && !!joined, canAdd: !!joined?.can_add,
+    shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
     showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank", failed,
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!followedRes.data && !explainedRes.data,

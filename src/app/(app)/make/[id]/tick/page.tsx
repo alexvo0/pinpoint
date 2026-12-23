@@ -24,7 +24,7 @@ async function Ticks({ params, searchParams }: Pick<PageProps<"/make/[id]/tick">
   if (!/^\d{1,18}$/.test(id)) notFound();
   if (!user) redirect(`/login?next=/make/${id}/tick`);
   const own = await getOwnList(id, null, 0);
-  if (!own) notFound();
+  if (!own || own.role !== "maker") notFound();
   const from = Math.max(0, Math.floor(Number(sp.from)) || 0);
   const list = await getList(own.slug, { all: true, ...(from ? { from } : {}) });
   if (!list) notFound();

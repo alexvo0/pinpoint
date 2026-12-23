@@ -5,18 +5,11 @@ import { CaretRight } from "@phosphor-icons/react";
 import { saveProfile, setListHidden, setShowLists } from "@/app/profile-actions";
 import { CategoryTile } from "@/components/icon";
 import { Sheet } from "@/components/profile/sheet";
+import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
 import type { ProfileList } from "@/lib/profile";
 
 const failed = () => showToast({ title: "That didn't save", line: "Please try again" });
-
-function Switch({ on }: { on: boolean }) {
-  return (
-    <span aria-hidden className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${on ? "bg-[var(--b2)]" : "bg-ring"}`}>
-      <span className={`absolute left-[3px] top-[3px] size-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
-    </span>
-  );
-}
 
 function HideRow({ list }: { list: ProfileList }) {
   const [shown, setShown] = useOptimistic(!list.hidden);
