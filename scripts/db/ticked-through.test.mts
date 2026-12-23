@@ -112,9 +112,8 @@ test("a row ticked through other logs of one kind names the newest one and how m
 test("the reason is the most telling log: a country before a sight, a sight before a chain", options, async () => {
   // Europe > Netherlands > Amsterdam > (Arena, Museum), plus a World Heritage Site and a McDonald's in the Netherlands.
   await db.query(`
-    insert into public.entity_types (key, name, primitive, reason_rank) values
-      ('continent', 'Continent', 'place', 10), ('whs', 'World Heritage Site', 'place', 30), ('mcdonalds', 'Chain restaurant', 'place', 90);
-    update public.entity_types set reason_rank = 10 where key = 'country';
+    insert into public.entity_types (key, name, primitive) values
+      ('continent', 'Continent', 'place'), ('whs', 'World Heritage Site', 'place'), ('mcdonalds', 'Chain restaurant', 'place');
     insert into public.entities (id, entity_type_id, canonical_name, slug, source, natural_key, lat, lng) overriding system value values
       (11, 4, 'Europe', 'europe', 't', '11', 50, 5), (12, 5, 'Canals', 'canals', 't', '12', 52, 5), (13, 6, 'McDonalds', 'mc', 't', '13', 52, 5);
     insert into public.containment_edges (parent_id, child_id, kind) values
