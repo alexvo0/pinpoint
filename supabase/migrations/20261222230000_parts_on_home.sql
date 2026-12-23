@@ -29,6 +29,8 @@ join public.list_follows f on f.user_id = s.user_id and f.list_id = s.list_id
 where s.part_id is not null
 on conflict do nothing;
 update public.user_list_settings set part_id = null where part_id is not null;
+-- profile_page() still reads it, so nothing may fill it again: a profile must count whole lists, like Home.
+alter table public.user_list_settings add constraint user_list_settings_part_unused check (part_id is null);
 comment on column public.user_list_settings.part_id is 'Not used any more: see list_part_choices.';
 
 -- The count of a list is always the whole list now. The name stays, because the app calls it.

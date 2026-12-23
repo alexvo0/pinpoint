@@ -290,7 +290,7 @@ export type FieldDef = {
 
 export async function getEntity(id: string) {
   const supabase = await createClient();
-  const [{ data: e }, user, { data: anc }, { data: img }] = await Promise.all([
+  const [{ data: e }, user, { data: anc }, { data: img }, { data: at }] = await Promise.all([
     supabase
       .from("entities")
       .select("id,canonical_name,slug,summary,attributes,entity_type_id,entity_types(key,name,repeatable,status_labels)")
@@ -301,6 +301,8 @@ export async function getEntity(id: string) {
     supabase.from("entity_images")
       .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes,focus_x,focus_y")
       .eq("entity_id", id).maybeSingle(),
+    // Through its parts too: a World Heritage Site with parts has no country of its own.
+    supabase.rpc("thing_countries", { p_id: Number(id) }),
   ]);
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
@@ -403,11 +405,18 @@ export async function getEntity(id: string) {
     statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
-    facts: factsFor(type?.key ?? null, attrs),
+    facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
     lists, logs, photos, via, signedIn: !!user,
   };
+}
+
+/** The country closes the line of facts, unless one of them names it already. */
+function withCountry(facts: string[], countries: string[]): string[] {
+  if (countries.length > 3) return [...facts, `${countries.length} countries`];
+  const extra = countries.filter((c) => !facts.some((f) => f.split(", ").includes(c)));
+  return extra.length ? [...facts, extra.join(", ")] : facts;
 }
 
 /** One line of facts we already have, per category. Missing ones are left out. */

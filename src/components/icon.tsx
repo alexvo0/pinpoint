@@ -13,10 +13,10 @@ const ICONS: Record<IconName, typeof Globe> = {
   PersonSimpleHike, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
 };
 
-/** One icon by its name, for choosing one in the back-end. */
-export function CategoryIcon({ name, size = 22 }: { name: IconName; size?: number }) {
+/** One bare icon by its name, in the colour around it. */
+export function CategoryIcon({ name, size = 22, weight = "duotone" }: { name: IconName; size?: number; weight?: "duotone" | "fill" }) {
   const I = ICONS[name];
-  return <I size={size} weight="duotone" aria-hidden />;
+  return <I size={size} weight={weight} aria-hidden />;
 }
 
 /** Category icon in its soft tile: deep colour on the tint, two tones. A list can carry its mark on the corner. */

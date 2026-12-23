@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowSquareOut, CaretLeft, Lock, X } from "@phosphor-icons/react";
+import { ArrowSquareOut, CaretLeft, Lock } from "@phosphor-icons/react";
 import { applySourceValue, mergeThings, saveEntity } from "@/app/admin/actions";
-import { factFields, parsePlace, placeText, type AdminEntity, type Fields, type FieldValue, type Option, type Ref } from "@/lib/admin-types";
+import type { AdminEntity, Option, Ref } from "@/lib/admin-types";
+import { factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText, type Fields, type FieldValue } from "@/lib/facts";
 import { category } from "@/lib/categories";
+import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
 import { ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
@@ -21,20 +23,17 @@ const show = (v: FieldValue | undefined, countries: Option[]): string =>
     ? typeof v[0] === "number" ? placeText(v) : list(v).map((x) => countries.find((c) => c.key === x)?.name ?? x).join(", ") || "empty"
     : String(v);
 
-/** The app relies on these, so things in them keep their category (the database refuses it too). */
-const FIXED = ["continent", "country", "territory", "whs", "whs_component"];
-
 export function ThingEditor({ thing, countries, categories }: { thing: AdminEntity; countries: Option[]; categories: Option[] }) {
   const { act, pending } = useAct();
   const router = useRouter();
-  const facts = factFields(thing.type, thing.fields);
+  const facts = factFields(thing.type, thing.fields).filter((x) => x.kind !== "hand");
   const start = {
     name: String(thing.fields.name ?? ""), aliases: list(thing.fields.aliases).join("\n"), place: placeText(thing.fields.place),
     summary: String(thing.fields.summary ?? ""), category: thing.type,
   };
   const [v, setV] = useState(start);
   const [cc, setCc] = useState(list(thing.fields.countries));
-  const [f, setF] = useState<Record<string, string>>(Object.fromEntries(facts.map((x) => [x.key, thing.fields[x.key] == null ? "" : String(thing.fields[x.key])])));
+  const [f, setF] = useState<Record<string, string>>(Object.fromEntries(facts.map((x) => [x.key, factText(thing.fields[x.key])])));
   const [twin, setTwin] = useState<Ref | null>(null);
   const place = parsePlace(v.place);
   const title = String(thing.fields.name);
@@ -49,12 +48,12 @@ export function ThingEditor({ thing, countries, categories }: { thing: AdminEnti
     if (v.place !== start.place && place !== undefined) out.place = place ?? [null, null];
     if ([...cc].sort().join() !== [...list(thing.fields.countries)].sort().join()) out.countries = cc;
     for (const x of facts) {
-      const was = thing.fields[x.key] == null ? "" : String(thing.fields[x.key]);
-      if (f[x.key] !== was) out[x.key] = f[x.key].trim() === "" ? null : x.number ? Number(f[x.key].replace(",", ".")) : f[x.key].trim();
+      const next = factValue(x.kind, f[x.key]);
+      if (f[x.key] !== factText(thing.fields[x.key]) && next !== undefined) out[x.key] = next;
     }
     return out;
   };
-  const badNumber = facts.some((x) => x.number && f[x.key].trim() !== "" && !Number.isFinite(Number(f[x.key].replace(",", "."))));
+  const badNumber = facts.some((x) => factValue(x.kind, f[x.key]) === undefined);
 
   const kept = (key: string) => key in thing.overrides && (
     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-tk">
@@ -80,30 +79,17 @@ export function ThingEditor({ thing, countries, categories }: { thing: AdminEnti
         <Card className="p-4">
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveEntity(thing.id, changed()), "Saved"); }}>
             <div><Field label="Name"><input required maxLength={200} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={inputClass} /></Field>{kept("name")}</div>
-            {!FIXED.includes(thing.type) && (
+            {!FIXED_CATEGORIES.includes(thing.type) && (
               <Field label="Category">
                 <select value={v.category} onChange={(e) => setV({ ...v, category: e.target.value })} className={inputClass}>
-                  {categories.filter((c) => !FIXED.includes(c.key)).map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
+                  {categories.filter((c) => !FIXED_CATEGORIES.includes(c.key)).map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
                 </select>
               </Field>
             )}
             <div><Field label="Other names, one per line"><textarea rows={Math.min(6, Math.max(2, v.aliases.split("\n").length))} value={v.aliases} onChange={(e) => setV({ ...v, aliases: e.target.value })} className={`${inputClass} py-2.5`} /></Field>{kept("aliases")}</div>
             {thing.type !== "country" && thing.type !== "continent" && !thing.parts && (
               <div>
-                <Field label="Countries">
-                  <select value="" onChange={(e) => setCc([...new Set([...cc, e.target.value])])} className={inputClass}>
-                    <option value="" disabled>Add a country</option>
-                    {countries.filter((c) => !cc.includes(c.key)).map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
-                  </select>
-                </Field>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {cc.map((k) => (
-                    <span key={k} className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-segb pl-3 text-[15px]">
-                      {countries.find((c) => c.key === k)?.name ?? k}
-                      <button type="button" aria-label={`Take ${countries.find((c) => c.key === k)?.name ?? k} off`} className="inline-flex size-10 items-center justify-center" onClick={() => setCc(cc.filter((x) => x !== k))}><X size={15} /></button>
-                    </span>
-                  ))}
-                </div>
+                <CountryPick label="Countries" countries={countries} value={cc} onChange={setCc} />
                 {kept("countries")}
               </div>
             )}
@@ -116,7 +102,7 @@ export function ThingEditor({ thing, countries, categories }: { thing: AdminEnti
             {facts.length > 0 && (
               <div className="grid items-start gap-4 sm:grid-cols-2">
                 {facts.map((x) => (
-                  <div key={x.key}><Field label={x.label}><input inputMode={x.number ? "decimal" : "text"} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} className={inputClass} /></Field>{kept(x.key)}</div>
+                  <div key={x.key}><Field label={x.kind === "list" ? `${x.label}, with commas` : x.label}><input inputMode={x.kind === "number" ? "decimal" : "text"} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} className={inputClass} /></Field>{kept(x.key)}</div>
                 ))}
               </div>
             )}

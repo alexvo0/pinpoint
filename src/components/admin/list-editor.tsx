@@ -7,7 +7,8 @@ import { ArrowCounterClockwise, ArrowSquareOut, CaretLeft, Trash, X } from "@pho
 import {
   addToList, deleteDraft, moveOnList, removeFromList, reviewList, saveList, saveOrganisation, setLive, setOrgApproval,
 } from "@/app/admin/actions";
-import type { AdminList, Fields, Item, Option } from "@/lib/admin-types";
+import type { AdminList, Item, Option } from "@/lib/admin-types";
+import type { Fields } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { APP_NAME } from "@/lib/site";
 import { CategoryTile } from "@/components/icon";

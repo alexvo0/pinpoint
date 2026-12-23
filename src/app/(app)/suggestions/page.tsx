@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/data";
+import { detailLabel } from "@/lib/facts";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Your suggestions" };
@@ -21,12 +22,12 @@ const STATE: Record<string, string> = { open: "We are looking at it", accepted: 
 async function Mine() {
   if (!(await getUser())) redirect("/login?next=/suggestions");
   const supabase = await createClient();
-  const { data } = await supabase.from("suggestions").select("id,value,status,reply,entities(id,canonical_name),lists(slug,name)").order("id", { ascending: false }).limit(100);
+  const { data } = await supabase.from("suggestions").select("id,field,value,status,reply,entities(id,canonical_name,entity_types(key)),lists(slug,name)").order("id", { ascending: false }).limit(100);
   const rows = (data ?? []) as unknown as {
-    id: number; value: string; status: string; reply: string | null;
-    entities: { id: number; canonical_name: string } | null; lists: { slug: string; name: string } | null;
+    id: number; field: string | null; value: string; status: string; reply: string | null;
+    entities: { id: number; canonical_name: string; entity_types: { key: string } | null } | null; lists: { slug: string; name: string } | null;
   }[];
-  if (!rows.length) return <p className="rounded-card border border-cl bg-card px-4 py-8 text-center text-mut">Nothing yet. Tap the pencil on a list or a place to suggest an edit.</p>;
+  if (!rows.length) return <p className="rounded-card border border-cl bg-card px-4 py-8 text-center text-mut">Nothing yet. Tap the three dots on a list or a thing to suggest an edit.</p>;
   return (
     <ul className="overflow-hidden rounded-card border border-cl bg-card">
       {rows.map((r) => (
@@ -36,7 +37,7 @@ async function Mine() {
               : <Link href={`/l/${r.lists?.slug ?? ""}`} className="min-w-0 truncate font-medium">{r.lists?.name ?? "A list"}</Link>}
             <span className="shrink-0 text-sm text-mut">{STATE[r.status]}</span>
           </div>
-          <p className="break-words text-mut">{r.value}</p>
+          <p className="break-words text-mut">{r.field && `${detailLabel(r.field, r.entities?.entity_types?.key ?? null)}: `}{r.value.split("\n").join(", ")}</p>
           {r.reply && <p className="mt-1.5 break-words rounded-tabs bg-bg px-3 py-2">{r.reply}</p>}
         </li>
       ))}
