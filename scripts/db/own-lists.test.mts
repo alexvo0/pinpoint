@@ -330,16 +330,28 @@ test("nobody adds a country, and what you added moves along with the category", 
   await assert.rejects(save(l.id, { category: "nope" }), /Pick a category/);
 });
 
-test("only 'Something else' has a theme of its own; the address follows the name while the list is private", options, async () => {
+test("a maker picks themes for any list; the address follows the name while the list is private", options, async () => {
   const l = await make("Hikes", [{ name: "Pieterpad" }], false, "other");
   const themes = async () => (await db.query("select t.key from public.list_themes lt join public.themes t on t.id = lt.theme_id where list_id = $1 order by 1", [l.id])).rows.map((r) => r.key);
   await save(l.id, { themes: ["travel", "sports", "travel"] });
   assert.deepEqual(await themes(), ["sports", "travel"]);
   await save(l.id, { category: "climb" });
+  assert.deepEqual(await themes(), ["sports", "travel"]);
+  await save(l.id, { themes: null });
   assert.deepEqual(await themes(), []);
   assert.equal(await save(l.id, { name: "Long hikes" }), "long-hikes");
   await save(l.id, { visibility: "public" });
   assert.equal(await save(l.id, { name: "Longest hikes" }), "long-hikes");
+});
+
+test("a list can be made with everything the edit page sets, in one go", options, async () => {
+  const made = await call<Made>(SANNE, "my_new_list($1, $2, $3, true, $4, $5, true)", "Best climbs", "climb", json([{ id: "4" }, { id: "3" }]), json(["note"]),
+    json({ description: " Mine ", themes: ["travel"], icon: "Star", hue: "food", name: "Not this one" }));
+  const l = await call<Own & { description: string; themes: string[]; details: string[]; icon: string; public: boolean }>(SANNE, "my_own_list($1)", made.id);
+  assert.deepEqual([l.name, l.description, l.themes, l.details, l.icon, l.public], ["Best climbs", "Mine", ["travel"], ["note"], "Star", true]);
+  assert.deepEqual(l.rows.map((r) => [r.id, r.rank]), [["4", 1], ["3", 2]]);
+  await assert.rejects(call(SANNE, "my_new_list($1, 'climb', '[]', false, null, $2)", "X", json({ themes: ["nope"] })), /Unknown theme/);
+  await assertFresh();
 });
 
 test("names are found by other names and by what looks like them, in any category", options, async () => {
@@ -592,7 +604,7 @@ test("the maker reads and settles what others suggest, but never sees a report",
 });
 
 // Round three -----------------------------------------------------------------------------------------
-type Own = { role: string; rows: { id: string; name: string; off: boolean; by: string | null; mine: boolean; countries: string[] | null }[] };
+type Own = { role: string; name: string; rows: { id: string; name: string; rank: number | null; off: boolean; by: string | null; mine: boolean; countries: string[] | null }[] };
 type Shared = { name: string; mine: boolean; joined: boolean; can_add: boolean; page: { total: number; done: number; rows: { name: string; country: string | null; place: string | null }[] } } | null;
 const sees = async (who: string | null, list: string) => (await as(who, "select 1 from public.lists where id = $1", [list])).length === 1;
 const link = (list: string, kind: string, on = true) => call<string>(SANNE, "my_set_link($1, $2, $3)", list, kind, on);

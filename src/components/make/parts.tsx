@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { GlobeHemisphereWest, LockSimple, PencilSimple } from "@phosphor-icons/react";
+import { useState, type ReactNode } from "react";
+import { CaretDown, GlobeHemisphereWest, LockSimple, PencilSimple } from "@phosphor-icons/react";
 import { EXTRA_DETAILS, type CategoryOption } from "@/lib/own-lists";
 import { check, inputClass } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
@@ -47,9 +47,43 @@ export function WhoSees({ value, onChange, disabled }: { value: boolean; onChang
 
 export function CategorySelect({ value, options, onChange }: { value: string; options: CategoryOption[]; onChange: (key: string) => void }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} aria-label="Category">
-      {options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
-    </select>
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-medium text-mut">Category</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+        {options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
+      </select>
+      <span className="mt-1.5 block text-sm text-mut">Follows from what is on the list. It decides what we ask when you log one.</span>
+    </label>
+  );
+}
+
+/** Where people find the list in Explore. `own` null: the themes of its category, until the maker picks. */
+export function ThemeChoice({ themes, category, own, onChange }: {
+  themes: { key: string; name: string }[]; category: CategoryOption | undefined; own: string[] | null; onChange: (own: string[] | null) => void;
+}) {
+  const standard = category?.themes ?? [], on = own ?? standard;
+  const set = (next: string[]) => onChange(!next.length || (next.length === standard.length && next.every((k) => standard.includes(k))) ? null : next);
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium text-mut">Theme</legend>
+      <div className="flex flex-wrap gap-2">
+        {themes.map((t) => (
+          <label key={t.key} className={`flex min-h-11 cursor-pointer items-center rounded-full px-4 text-[15px] font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-acc ${on.includes(t.key) ? "bg-ink text-bg" : "border border-cl bg-card"}`}>
+            <input type="checkbox" className="sr-only" checked={on.includes(t.key)} onChange={(e) => set(e.target.checked ? [...on, t.key] : on.filter((k) => k !== t.key))} />{t.name}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** What most people never need, folded away. */
+export function Advanced({ children }: { children: ReactNode }) {
+  return (
+    <details className="group rounded-tabs border border-cl bg-card">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3.5 font-medium [&::-webkit-details-marker]:hidden">Advanced settings<CaretDown size={17} className="text-mut transition-transform group-open:rotate-180" aria-hidden /></summary>
+      <div className="grid gap-5 border-t border-line p-3.5">{children}</div>
+    </details>
   );
 }
 
