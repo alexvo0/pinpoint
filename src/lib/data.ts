@@ -139,14 +139,16 @@ export const SORT_LABEL: Record<ListSort, string> = {
 export const FILTER_LABEL: Record<ListFilter, string> = {
   all: "Everything", logged: "Only logged", through: "Only through other logs", notyet: "Only not yet", later: "Only for later",
 };
-export type ListOpts = { sort?: string; filter?: string; q?: string; all?: boolean; part?: string; from?: number };
+/** The parts of a list by a fact: how many things say something, and how many say each. */
+export type FactParts = { total: number; facts: { key: string; known: number; values: { value: string; name: string; members: number }[] }[] };
+export type ListOpts = { sort?: string; filter?: string; q?: string; all?: boolean; part?: string; from?: number; fact?: string };
 type SP = Record<string, string | string[] | undefined>;
 /** List settings from the address: sort, filter, q, all, part. */
 export function listOpts(sp: SP): ListOpts {
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const from = Number(one("from"));
   return {
-    sort: one("sort"), filter: one("filter"), q: one("q")?.slice(0, 80), all: one("all") === "1", part: one("part"),
+    sort: one("sort"), filter: one("filter"), q: one("q")?.slice(0, 80), all: one("all") === "1", part: one("part"), fact: one("fact"),
     from: Number.isInteger(from) && from > 0 ? Math.min(from, 1_000_000) : undefined,
   };
 }
@@ -258,11 +260,14 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
   const q = (opts.q ?? "").trim().slice(0, 80);
   const partId = part ? Number(part.id) : null;
+  // A part by a fact ("setting:indoor"), only on a list that has that fact: Home keeps the address when you switch lists.
+  const fact = opts.fact && /^[a-z_]{1,30}:[a-z0-9 _-]{1,30}$/.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
+  const byFact: Record<string, string> = fact ? { p_fact: fact } : {};
 
   // The database sorts, filters and pages; only the rows on screen come back.
   type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; rows: ViewRow[] };
   // Signed out, everybody sees the same, so it comes from the shared cache (somebody's own list never does).
-  const rpc = async (fn: "my_list_page" | "my_list_points", args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
+  const rpc = async (fn: "my_list_page" | "my_list_points" | "list_facts", args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
     const direct = async () => (await supabase.rpc(fn, args)).data as unknown;
     return keep && !user && !l.owner_id ? shared(() => sharedRpc(fn, args), direct) : direct();
   };
@@ -271,7 +276,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const page = async (sort: ListSort, limit: number, whole = false) => {
     const args = {
       p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
-      p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0,
+      p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0, ...byFact,
     };
     const data = await rpc("my_list_page", args, !args.p_q);
     if (!data) failed = true;
@@ -291,7 +296,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // together with the rows.
   const wholeMap = catKey === "country" ? page("az", PAGE, true) : null;
   const points = catKey !== "country" && catKey !== "continent"
-    ? rpc("my_list_points", { p_list_id: l.id, p_part: partId, p_max: 4000 }) : null;
+    ? rpc("my_list_points", { p_list_id: l.id, p_part: partId, p_max: 4000, ...byFact }) : null;
+  const facts = base.factKeys.length ? rpc("list_facts", { p_list: l.id, p_part: partId }) : null;
 
   // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or stars you
   // never gave: then once more.
@@ -325,6 +331,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     if (p && p.count >= 2 && p.count > total / 2) map = pointsMap(p.points, 1.6);
   }
 
+  const factParts = ((await facts) as FactParts | null) ?? null;
+
   const list: ListRow[] = rowsIn.map((r) => ({
     entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
     done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens),
@@ -339,7 +347,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     rows: list, done, total, matched, cut, long, map, more,
-    sort, sorts, filter, q: opts.q ?? "", part, levels, trail: trail.map((p) => s(p.entity_id)), onHome,
+    sort, sorts, filter, q: opts.q ?? "", part, levels, trail: trail.map((p) => s(p.entity_id)), onHome, fact, factParts,
     mark: markOf(l),
     about: {
       by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id

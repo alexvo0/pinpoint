@@ -29,7 +29,7 @@ export type ListFacts = MakerFacts & ListLook & {
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
 };
 export type Part = { id: string; name: string; members: number };
-export type ListBase = { rec: ListFacts; parts: Part[]; byContinent: boolean; total: number; ranked: boolean; years: boolean; /** What Follow does, see list_follow_mode(). */ followMode: "whole" | "both" | "part" };
+export type ListBase = { rec: ListFacts; parts: Part[]; byContinent: boolean; total: number; ranked: boolean; years: boolean; /** What Follow does, see list_follow_mode(). */ followMode: "whole" | "both" | "part"; /** The facts this list has parts for (indoor or outdoor). */ factKeys: string[] };
 
 export type PartRow = { entity_id: number; name: string; members: number; part_type?: string; code?: string | null };
 const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) => ({ id: String(p.entity_id), name: p.name, members: p.members }));
@@ -39,7 +39,7 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   const { data, error } = await db.from("lists")
     .select(`id,name,slug,icon,hue,left_at,taken_down_at,description,default_order,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
-      + "catalogues(attribution,licence,source_url,entity_types(key))")
+      + "catalogues(attribution,licence,source_url,entity_types(key,category_facts(key)))")
     .eq("slug", slug).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
@@ -55,6 +55,7 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   return {
     rec, parts: partsOf(parts.data), byContinent: ((parts.data ?? []) as PartRow[])[0]?.part_type === "continent",
     total: f.total, ranked: !!f.ranked, years: !!f.years, followMode: mode.data as ListBase["followMode"],
+    factKeys: (data as unknown as { catalogues: { entity_types: { category_facts: { key: string }[] | null } | null } | null }).catalogues?.entity_types?.category_facts?.map((f) => f.key) ?? [],
   };
 }
 
@@ -92,7 +93,7 @@ export async function sharedPartRows(listId: number, part: string, byContinent: 
 }
 
 /** One page of a list, or the points of its map, as somebody without an account sees them. Not for searches. */
-export async function sharedRpc(fn: "my_list_page" | "my_list_points", args: Record<string, string | number | null>): Promise<unknown> {
+export async function sharedRpc(fn: "my_list_page" | "my_list_points" | "list_facts", args: Record<string, string | number | null>): Promise<unknown> {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife(LIFE);
