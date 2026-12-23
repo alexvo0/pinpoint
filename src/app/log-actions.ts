@@ -2,6 +2,7 @@
 
 import { branchName, getEntity } from "@/lib/data";
 import { closedText } from "@/lib/closed";
+import { readChoices, type Choice } from "@/lib/choices";
 import type { ListLook } from "@/lib/categories";
 import { getNearSpot } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
@@ -46,9 +47,16 @@ export async function logForm(entityId: string) {
   if (!e?.signedIn) return null;
   const latest = [...e.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
   return {
-    fields: e.fields, venues: e.venues, generations: e.generations, versions: e.versions, currency: e.currency,
+    fields: e.fields, currency: e.currency,
     // Things you do once keep their one log; on the others the form is for a new visit.
     edit: e.repeatable ? null : latest,
   };
 }
 export type LogFormData = NonNullable<Awaited<ReturnType<typeof logForm>>>;
+
+/** Answers for one detail that other things of the category have, for what somebody types. Null when it did not load. */
+export async function findChoices(entityId: string, field: string, q: string): Promise<Choice[] | null> {
+  if (!/^\d{1,18}$/.test(entityId) || typeof field !== "string" || typeof q !== "string") return null;
+  const { data, error } = await (await createClient()).rpc("find_log_choices", { p_entity: Number(entityId), p_field: field, p_q: q.slice(0, 80) });
+  return error ? null : readChoices(data);
+}

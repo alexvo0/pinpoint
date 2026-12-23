@@ -72,6 +72,7 @@ export function ListAbout({ ref, mark, about }: { ref: RefObject<HTMLDialogEleme
             <Item icon={<Round>{source.org ? initial(source.org) : <ListBullets size={17} />}</Round>}
               title={source.org ?? "Based on"} sub={source.org ? `made the original${source.note ? `: ${source.note}` : ""}` : source.note} url={source.url} />
           )}
+          {mark === "unapproved" && by.kind === "pinpoint" && <Item icon={<ListMark mark="unapproved" size={30} />} title="Nobody checked this list yet" sub="A computer made it from open data" />}
           {mark && by.kind !== "pinpoint" && mark !== "organisation" && (
             <Item icon={<ListMark mark={mark} size={30} />} title={mark === "approved" ? `Approved by ${APP_NAME}` : `Not approved by ${APP_NAME}`} />
           )}

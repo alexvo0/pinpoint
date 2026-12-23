@@ -15,9 +15,12 @@ Builds lists from open data and loads them into Supabase.
 | `plane-types` | Families of passenger planes, with their versions | `curated/plane-types.csv` |
 | `karting-tracks` | Karting tracks worldwide | [Overture Maps](https://docs.overturemaps.org/attribution/) places and `curated/karting-extra.csv` |
 | `museums-<city>`, `attractions-<city>` for `amsterdam`, `london`, `cape-town`, `brussels` | Top museums and attractions of a city, in the order of the sheet | [City lists sheet](https://claude.ai/artifact/6nwrasvSiS73V3Bu94wHBA), copied into `curated/` |
+| `museums` | Museums all over the world that at least five Wikipedias write about, best known first. Nobody checked them by hand | Wikidata, CC0 |
 | `cars` | Well-known car models, some with their generations | Wikidata, CC0, chosen in the [big lists sheet](https://claude.ai/artifact/KR1jSbyNC4CMuZYAKf5nRp), copied into `curated/` |
 | `lego-sets` | Well-known LEGO sets | [Rebrickable](https://rebrickable.com/downloads/), free for any use, chosen in the same sheet |
 | `mcdonalds` | McDonald's restaurants worldwide | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
+
+The theatres that a log of a musical can name are no list. `node scripts/import/theatres.mts` reads them from Wikidata (CC0), takes the city from Natural Earth (public domain) and writes the migration that adds them.
 
 To update a hand-picked list, edit the sheet, download that tab as CSV and replace the file in `curated/`. Only rows marked "Keep" are loaded.
 
@@ -82,6 +85,8 @@ One year's race is not an entity. A log is about the track, and the series, date
 The four book prizes share one file, `prize-books.csv`. A book that won two is one entity on both lists. For films and books, `attributes.year` is the year of the award, because the app sorts by it.
 
 A rail journey counts for the countries where it starts and ends, not for those it passes through.
+
+`museums` works out itself which museum is in which city (`cityOf`) and adds the cities that the app doesn't have yet (`newCities`), so `build city-links` leaves it alone. A museum on one of the hand-picked lists stays described as it is there: build `museums` again after changing a city list.
 
 The city lists share things with each other, with `london-museums` and with the stadiums. Such a thing is one entity and is described as on the first of those lists; only its place on the list is new. "whs 1349" as import key is the World Heritage site with that number. After changing `london-museums`, build the London lists again, and build the museums of a city before its attractions. Everything on a city list counts for that city, however far out (Cape Point), except what stands in `NOT_IN_CITY`.
 

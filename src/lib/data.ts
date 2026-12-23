@@ -11,6 +11,7 @@ import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase,
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase,
 } from "@/lib/shared";
+import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { followedName, listHref, partItems, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
 import type { OutOf } from "@/lib/rating";
@@ -365,9 +366,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
     /** Private, and you came in through its link. */ guest: !open && !!joined, canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
-    showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank", failed,
+    showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank" && l.review_state !== "unchecked", failed,
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
+    /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
     /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, rows: list, done, total, matched, cut, long, map, more,
     sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts,
     mark: markOf(l),
@@ -406,7 +408,11 @@ export type OwnPhoto = { id: string; logId: string; path: string; url: string };
 export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
   options: unknown[]; position: number;
+  /** Answers to pick from: those of this thing first, then of its category. */ choices: Choice[];
+  /** People may type another answer. */ own: boolean; /** More can be found among other things. */ shared: boolean;
 };
+
+const NO_CHOICES = { choices: [] as Choice[], own: false, shared: false };
 
 /** The thing itself. Shared by the page and its title. */
 const getThing = cache(async (id: string) => {
@@ -444,7 +450,7 @@ export async function getEntity(id: string) {
   const user = await getUser();
   // Everything that needs only the id goes out at once; asking one after the other is what made this page slow.
   const none = Promise.resolve({ data: null });
-  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }] = await Promise.all([
+  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }] = await Promise.all([
     getThing(id),
     // Lists this thing counts for: it or something that contains it is on them.
     supabase.rpc("thing_list_reach", { p_id: Number(id) }),
@@ -461,6 +467,7 @@ export async function getEntity(id: string) {
       .order("occurred_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }) : none,
     user ? supabase.rpc("my_through", { p_entity_id: Number(id), p_limit: 1 }) : none,
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "entity").eq("subject_id", id).maybeSingle() : none,
+    user ? supabase.rpc("log_choices_of", { p_entity: Number(id) }) : none,
   ]);
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
@@ -499,15 +506,20 @@ export async function getEntity(id: string) {
   for (const f of [...typeFields, ...ofLists]) {
     const d = defMap.get(f.field_key);
     if (!d || fields.has(f.field_key)) continue;
+    const options = f.options_override ?? d.options ?? [];
     fields.set(f.field_key, {
       key: f.field_key, label: f.label_override ?? d.label, input: d.input_type,
       placement: f.placement === "first" ? "first" : "button",
-      options: f.options_override ?? d.options ?? [], position: f.position,
+      options, position: f.position, own: !!d.own_answer, shared: !!d.shared_choices,
+      choices: uniqueChoices([
+        ...readChoices(d.choices_from ? ((e.attributes ?? {}) as Record<string, unknown>)[d.choices_from] : null),
+        ...readChoices(((added ?? []) as AddedChoice[]).filter((c) => c.field === f.field_key)), ...readChoices(options),
+      ]),
     });
   }
-  if (!fields.has("status")) fields.set("status", { key: "status", label: "Status", input: "select", placement: "first", options: [], position: 0 });
-  if (!fields.has("date")) fields.set("date", { key: "date", label: "When", input: "date", placement: "first", options: [], position: 1 });
-  if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], position: 99 });
+  if (!fields.has("status")) fields.set("status", { key: "status", label: "Status", input: "select", placement: "first", options: [], ...NO_CHOICES, position: 0 });
+  if (!fields.has("date")) fields.set("date", { key: "date", label: "When", input: "date", placement: "first", options: [], ...NO_CHOICES, position: 1 });
+  if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], ...NO_CHOICES, position: 99 });
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
@@ -558,9 +570,6 @@ export async function getEntity(id: string) {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
     categoryKey: type?.key ?? null, categoryName: type?.name ?? null, repeatable: !!type?.repeatable,
     statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
-    venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
-    generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
-    versions: (attrs.versions as string[] | undefined) ?? [],
     currency: currencyOf(((at ?? []) as { code?: string }[])[0]?.code),
     closed: closedText(attrs.closed, attrs.reopens),
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
@@ -667,9 +676,12 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
     b.followers - a.followers || Number(rec(b)?.is_official) - Number(rec(a)?.is_official) || Number(!!rec(a)?.city_id) - Number(!!rec(b)?.city_id) || a.total - b.total || a.name.localeCompare(b.name));
   const here = lists.filter((l) => !!city && s(rec(l)?.city_id) === city.id);
   const near = new Set(here.map((l) => l.id));
+  const ownLists = new Set(all.filter((x) => city && s(x.rec.city_id) === city.id && x.total > 0).map((x) => x.rec.catalogues?.entity_types?.key));
   return {
     themes, theme, city, here,
-    parts: city ? await cityParts(city.id, all.filter((x) => !theme || x.under.includes(theme.id)).map((x) => x.rec)) : [],
+    parts: city ? await cityParts(city.id, all.filter((x) => (!theme || x.under.includes(theme.id))
+      // An unchecked list makes way for the city's own list in that category, which was picked by hand.
+      && !(x.rec.review_state === "unchecked" && ownLists.has(x.rec.catalogues?.entity_types?.key))).map((x) => x.rec)) : [],
     popular: tab && tab !== "popular" ? [] : lists.filter((l) => !near.has(l.id)).slice(0, 200),
     friends: lists.filter((l) => byFriends.has(l.id)).sort((a, b) => byFriends.get(b.id)! - byFriends.get(a.id)!),
   };
@@ -678,7 +690,9 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
 /** What our bigger lists have in one city, with your own count. Also for lists you follow: it is another look at them. */
 async function cityParts(cityId: string, recs: ExploreRec[]): Promise<CityPart[]> {
   const by = new Map(recs.map((r) => [r.id, r]));
-  const rows = (await listsInCity(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).slice(0, 40);
+  // Where a city has no lists of its own, its museums stand in for them. So they come first, unless there are only a few.
+  const first = (r: { list_id: number; members: number }) => Number(by.get(r.list_id)?.review_state === "unchecked" && r.members >= 5);
+  const rows = (await listsInCity(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).sort((a, b) => first(b) - first(a)).slice(0, 40);
   if (!rows.length) return [];
   const supabase = await createClient();
   const { data } = await getUser()
@@ -724,7 +738,10 @@ export async function search(q: string, categoryKey: string | null) {
   const user = await getUser();
   const listsById = async ({ data: ids }: { data: unknown }) => {
     const listIds = ((ids ?? []) as (number | Record<string, number>)[]).map((x) => (typeof x === "number" ? x : Object.values(x)[0]));
-    return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
+    if (!listIds.length) return { data: [] };
+    const { data } = await supabase.from("lists").select(LIST_COLS).in("id", listIds);
+    // Best match first, as the search gave them: a select has an order of its own.
+    return { data: ((data ?? []) as unknown as ListRec[]).sort((a, b) => listIds.indexOf(a.id) - listIds.indexOf(b.id)) };
   };
   const [exact, exactLists, { data: partHits }, { data: follows }] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: categoryKey, p_limit: 60 }),

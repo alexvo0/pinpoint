@@ -145,12 +145,12 @@ export async function sharedExplore(): Promise<ExploreBase> {
 }
 
 export type FieldSwitch = { field_key: string; placement: string; position: number; label_override: string | null; options_override: unknown[] | null };
-export type FieldBase = { type: FieldSwitch[]; defs: { key: string; label: string; input_type: string; options: unknown[] | null }[] };
+export type FieldBase = { type: FieldSwitch[]; defs: { key: string; label: string; input_type: string; options: unknown[] | null; own_answer: boolean; shared_choices: boolean; choices_from: string | null }[] };
 /** The log fields of one category, with the register of all fields. */
 export async function readFields(db: Client, typeId: number): Promise<FieldBase> {
   const [type, defs] = await Promise.all([
     db.from("entity_type_log_fields").select("field_key,placement,position,label_override,options_override").eq("entity_type_id", typeId),
-    db.from("log_field_defs").select("key,label,input_type,options"),
+    db.from("log_field_defs").select("key,label,input_type,options,own_answer,shared_choices,choices_from"),
   ]);
   const err = type.error ?? defs.error;
   if (err) throw new Error(err.message);
