@@ -33,9 +33,11 @@ const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
   ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200),
 }));
 
-export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[] }) {
+export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[]; ranked: boolean;
+  fields: { description: string; themes: string[] | null; icon: string | null; hue: string | null } }) {
   return call<{ id: string; slug: string }>("my_new_list", {
     p_name: String(input.name), p_category: String(input.category), p_items: items(input.picks), p_public: input.isPublic === true, p_details: input.details.map(String),
+    p_ranked: input.ranked === true, p_fields: input.fields,
   });
 }
 /** Gives the address of the list back, because it can follow the name. */

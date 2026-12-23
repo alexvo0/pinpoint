@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CaretLeft, Check, DotsSixVertical, PencilSimple, UsersThree, X } from "@phosphor-icons/react";
 import { addToOwnList, askCheck, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
@@ -10,8 +10,8 @@ import { guessCategory, type CategoryOption, type ListSuggestion, type OwnList, 
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
-import { CategorySelect, LogDetails, LookButton, WhoSees } from "@/components/make/parts";
-import { ThemePicks } from "@/components/admin/category-editor";
+import { Advanced, CategorySelect, LogDetails, LookButton, ThemeChoice, WhoSees } from "@/components/make/parts";
+import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Field, inputClass, secondary } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
@@ -81,7 +81,7 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
   const { error, pending, run } = useChange();
   const who = useChange(), del = useChange();
   const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category });
-  const [own, setOwn] = useState<string[]>(list.themes ?? []);
+  const [own, setOwn] = useState<string[] | null>(list.themes);
   const [details, setDetails] = useState<string[]>(list.details ?? []);
   const [sure, setSure] = useState(false);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
@@ -90,15 +90,12 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
     <div className="grid gap-5">
       <form className="grid gap-4 rounded-card border border-cl bg-card p-4" onSubmit={(e) => {
         e.preventDefault();
-        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, themes: v.category === "other" && own.length ? own : null, details }), "Saved");
+        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, themes: own, details }), "Saved");
       }}>
         <Field label="Name"><input required maxLength={120} value={v.name} onChange={set("name")} className={inputClass} /></Field>
         <Field label="One line about it"><textarea rows={2} maxLength={500} value={v.description} onChange={set("description")} className={`${inputClass} py-2.5`} /></Field>
-        <div><span className="mb-1.5 block text-sm font-medium text-mut">Category</span>
-          <CategorySelect value={v.category} options={options} onChange={(k) => setV((o) => ({ ...o, category: k }))} /></div>
-        {v.category === "other" && (
-          <fieldset><legend className="mb-1.5 text-sm font-medium text-mut">Theme in Explore</legend><ThemePicks themes={themes} on={own} set={setOwn} /></fieldset>
-        )}
+        <ThemeChoice themes={themes} category={options.find((o) => o.key === v.category)} own={own} onChange={setOwn} />
+        <Advanced>
         <LogDetails category={options.find((o) => o.key === v.category)} value={details} onChange={setDetails} />
         <Field label="Opens sorted by">
           <select value={v.default_order} onChange={set("default_order")} className={inputClass}>
@@ -106,6 +103,8 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
             {ORDERS.filter(([k]) => k !== "rank" || list.ranked).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
+        <CategorySelect value={v.category} options={options} onChange={(k) => setV((o) => ({ ...o, category: k }))} />
+        </Advanced>
         <Wrong text={error} />
         <button type="submit" disabled={pending || !v.name.trim()} className="btn disabled:opacity-50">{pending ? "Saving" : "Save"}</button>
       </form>
@@ -173,58 +172,6 @@ export function EditThings({ list, options, filtered, tools }: { list: OwnList; 
       </ul>
     </section>
   );
-}
-
-const DRAG_MAX = 30;
-type Drag = { from: number; to: number; dy: number; height: number };
-
-/** How far a row stands from its own place while one is dragged over it. */
-function shiftOf(d: Drag | null, i: number): number {
-  if (!d) return 0;
-  if (i === d.from) return d.dy;
-  return i > d.from && i <= d.to ? -d.height : i < d.from && i >= d.to ? d.height : 0;
-}
-
-/** Drags a row of a list by its handle, and scrolls the page near the edges. The rows only move for real when you let go. */
-function useDrag(drop: (from: number, to: number) => void) {
-  const [drag, setDrag] = useState<Drag | null>(null);
-  const stop = useRef<(() => void) | null>(null);
-  useEffect(() => () => stop.current?.(), []);
-  const grab = (e: React.PointerEvent<HTMLElement>, from: number) => {
-    const li = e.currentTarget.closest("li");
-    if (e.button !== 0 || !li?.parentElement) return;
-    e.preventDefault();
-    const mids = [...li.parentElement.children].map((x) => { const b = x.getBoundingClientRect(); return b.top + window.scrollY + b.height / 2; });
-    const height = li.offsetHeight, start = e.clientY + window.scrollY;
-    let y = e.clientY, at: Drag = { from, to: from, dy: 0, height }, frame = 0;
-    const place = () => {
-      const dy = y + window.scrollY - start, mid = mids[from] + dy;
-      // Past the middle of a neighbour, on the way there: that is its new place.
-      const to = dy > 0 ? mids.reduce((k, m, i) => (i > from && mid + height / 2 > m ? i : k), from) : mids.reduceRight((k, m, i) => (i < from && mid - height / 2 < m ? i : k), from);
-      at = { from, to, dy, height };
-      setDrag(at);
-    };
-    const tick = () => {
-      const by = y < 90 ? -9 : y > window.innerHeight - 110 ? 9 : 0;
-      if (by) { window.scrollBy(0, by); place(); }
-      frame = requestAnimationFrame(tick);
-    };
-    const move = (m: PointerEvent) => { y = m.clientY; place(); };
-    const end = (m: Event) => {
-      stop.current?.();
-      if (m.type === "pointerup" && at.to !== from) drop(from, at.to);
-    };
-    const esc = (k: KeyboardEvent) => { if (k.key === "Escape") stop.current?.(); };
-    stop.current = () => {
-      cancelAnimationFrame(frame); stop.current = null; setDrag(null);
-      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end); window.removeEventListener("keydown", esc);
-    };
-    window.addEventListener("pointermove", move); window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end); window.addEventListener("keydown", esc);
-    setDrag(at); tick();
-  };
-  return { drag, grab };
 }
 
 function Row({ r, list, pending, numbered, move, off, handle, shift, held }: {

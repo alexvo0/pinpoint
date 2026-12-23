@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/data";
+import { getThemes } from "@/lib/admin";
 import { getCategoryOptions, getPick } from "@/lib/own-lists-data";
 import { MakeList } from "@/components/make/make-list";
 
@@ -20,6 +21,6 @@ async function Make({ searchParams }: Pick<PageProps<"/make">, "searchParams">) 
   const { add } = await searchParams;
   const id = typeof add === "string" && /^\d{1,18}$/.test(add) ? add : null;
   if (!(await getUser())) redirect(`/login?next=${encodeURIComponent(id ? `/make?add=${id}` : "/make")}`);
-  const [options, first] = await Promise.all([getCategoryOptions(), id ? getPick(id) : null]);
-  return <MakeList key={id ?? "new"} options={options} start={first} />;
+  const [options, themes, first] = await Promise.all([getCategoryOptions(), getThemes(), id ? getPick(id) : null]);
+  return <MakeList key={id ?? "new"} options={options} themes={themes} start={first} />;
 }
