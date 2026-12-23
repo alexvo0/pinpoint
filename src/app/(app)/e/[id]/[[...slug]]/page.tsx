@@ -1,14 +1,11 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getEntity, getThingName } from "@/lib/data";
 import { category, hueVars } from "@/lib/categories";
-import { CategoryTile } from "@/components/icon";
-import { CountRing, OfTotal } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
 import { MyLogs } from "@/components/my-logs";
-import { AddToList } from "@/components/add-to-list";
+import { CountsFor } from "@/components/counts-for";
 import { EntityRound, PhotoBackdrop } from "@/components/entity-round";
 import { hasPhoto } from "@/lib/images";
 import { EntityThroughLine } from "@/components/through";
@@ -65,13 +62,13 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
             <LogButton entityId={e.id} name={e.name} logged={logged} wished={!!wish} hidden={wish?.private ?? false}
               wishLabel={e.statusLabels.wishlisted ?? "For later"} signedIn={e.signedIn} />
           </Suspense>
-          <AddToList entityId={e.id} signedIn={e.signedIn} />
         </div>
       </div>
 
       {e.signedIn && (
         <Suspense>
-          <MyLogs key={e.id} entityId={e.id} fields={e.fields} statusLabels={e.statusLabels} repeatable={e.repeatable} logs={e.logs} currency={e.currency} />
+          <MyLogs key={e.id} entityId={e.id} fields={e.fields} statusLabels={e.statusLabels} repeatable={e.repeatable} logs={e.logs}
+            currency={e.currency} ask={e.ask} />
         </Suspense>
       )}
 
@@ -82,29 +79,11 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
 
       <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />
 
+      <CountsFor entityId={e.id} signedIn={e.signedIn} lists={e.lists} more={e.moreLists} />
+
       {e.spot && e.map && (
         <section className="mt-6" aria-label="On the map">
           <PlaceMap at={e.spot} name={e.name} done={e.logs.some((l) => l.status === "logged")}><StillMap map={e.map} label={e.name} /></PlaceMap>
-        </section>
-      )}
-
-      {e.lists.length > 0 && (
-        <section className="mt-6">
-          <h2 className="mb-2 text-sm font-medium text-mut">Counts for</h2>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
-            {e.lists.map((l) => (
-              <li key={l.id} className="border-b border-line last:border-b-0">
-                <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4">
-                  <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-                  <span className="min-w-0 flex-1 py-2">
-                    <span className="line-clamp-2 font-medium leading-snug">{l.name}</span>
-                    <OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} />
-                  </span>
-                  <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
       )}
     </article>

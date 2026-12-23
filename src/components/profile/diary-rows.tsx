@@ -1,18 +1,10 @@
 import Link from "next/link";
-import { Lock, Star, StarHalf } from "@phosphor-icons/react/dist/ssr";
+import { Lock } from "@phosphor-icons/react/dist/ssr";
 import { CategoryIcon } from "@/components/icon";
+import { RatingStars } from "@/components/rating";
 import { YearChip } from "@/components/add-year";
 import { category, hueVars } from "@/lib/categories";
 import type { DiaryRow } from "@/lib/profile";
-
-function Stars({ rating }: { rating: number }) {
-  return (
-    <span role="img" aria-label={`${rating / 2} stars`} className="flex shrink-0 gap-0.5 text-acc">
-      {Array.from({ length: Math.floor(rating / 2) }, (_, i) => <Star key={i} size={12} weight="fill" />)}
-      {rating % 2 === 1 && <StarHalf size={12} weight="fill" />}
-    </span>
-  );
-}
 
 /** Your diary: small entries along a line, so that they don't look like the lists. Under a year heading (`inYear`) the year is left out and the place takes its
  *  spot; without a date there is a chip to pick the year. */
@@ -33,10 +25,10 @@ export function DiaryRows({ rows, inYear = false }: { rows: DiaryRow[]; inYear?:
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-[15px] leading-snug">{r.name}</span>
                 {sub && <span className="block truncate text-xs text-mut">{sub}</span>}
-                {undated && r.rating ? <span className="mt-1 block"><Stars rating={r.rating} /></span> : null}
+                {undated && r.rating ? <span className="mt-1 block"><RatingStars value={r.rating} /></span> : null}
               </span>
               {r.private && <Lock size={14} role="img" aria-label="Only you see this" className="shrink-0 text-mut" />}
-              {r.rating && !undated ? <Stars rating={r.rating} /> : null}
+              {r.rating && !undated ? <RatingStars value={r.rating} /> : null}
             </Link>
             {undated && <YearChip logId={r.id} name={r.name} />}
           </li>

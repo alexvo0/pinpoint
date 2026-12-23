@@ -18,7 +18,7 @@ function DownloadButton({ quiet = false }: { quiet?: boolean }) {
 export function DownloadLogs() {
   return (
     <Row icon={<DownloadSimple size={22} weight="duotone" />} label="Download my logs">
-      <p className="mb-4 px-1 text-mut">A spreadsheet with everything you ticked, logged or kept for later: the place, the date, your stars, notes and other details. Photos are not in it.</p>
+      <p className="mb-4 px-1 text-mut">A spreadsheet with everything you ticked, logged or kept for later: the place, the date, your rating, notes and other details. Photos are not in it.</p>
       <DownloadButton />
     </Row>
   );

@@ -56,19 +56,37 @@ function Pin({ list, done }: { list: ProfileList; done?: boolean }) {
   );
 }
 
-/** A pinned fact: its number in a round of the category's colour, the unit small below it ("15,320" and "km"). */
-function FactPin({ fact: f }: { fact: PinnedFact }) {
-  const v = hueVars(listLook(f.list.categoryKey, f.list.look).hue);
+/** The edge of a stamp: a rectangle with half rounds bitten out of every side. */
+function perforated(w: number, h: number, across: number, down: number, r: number) {
+  const x = w / across, y = h / down;
+  const side = (count: number, bite: string) => Array.from({ length: count }, () => bite).join("");
+  return `M0 0${side(across, `h${x / 2 - r}a${r} ${r} 0 0 0 ${2 * r} 0h${x / 2 - r}`)}${side(down, `v${y / 2 - r}a${r} ${r} 0 0 0 0 ${2 * r}v${y / 2 - r}`)}`
+    + `${side(across, `h${r - x / 2}a${r} ${r} 0 0 0 ${-2 * r} 0h${r - x / 2}`)}${side(down, `v${r - y / 2}a${r} ${r} 0 0 0 0 ${-2 * r}v${r - y / 2}`)}Z`;
+}
+const STAMP = perforated(80, 72, 9, 8, 2.5);
+
+/** A fact is a stamp, so it never looks like a list on its way (ring) or a finished one (diamond). The unit stands small below the number. */
+function Stamp({ fact: f }: { fact: PinnedFact }) {
+  const look = listLook(f.list.categoryKey, f.list.look), v = hueVars(look.hue);
   const [, value, unit] = /^(.*\d) (km|m)$/.exec(f.value) ?? [null, f.value, null];
+  const size = value.length > 8 ? "text-[13px]" : value.length > 5 ? "text-[17px]" : value.length > 3 ? "text-[21px]" : "text-[27px]";
+  return (
+    <span className="relative grid h-[72px] w-20 place-items-center">
+      <svg aria-hidden width="80" height="72" className="absolute inset-0"><path d={STAMP} fill={v.mid} /></svg>
+      <span className="relative flex h-[58px] w-[66px] flex-col items-center justify-center gap-1 rounded-[3px]" style={{ background: v.tint, color: v.deep }}>
+        <CategoryIcon name={look.icon} size={unit ? 15 : 18} weight="fill" />
+        <span className={`whitespace-nowrap font-display font-semibold leading-none tracking-[-0.04em] ${size}`}>{value}</span>
+        {unit && <span className="-mt-0.5 text-[11px] font-medium leading-none">{unit}</span>}
+      </span>
+    </span>
+  );
+}
+
+function FactPin({ fact: f }: { fact: PinnedFact }) {
   return (
     <li className="w-[84px] shrink-0 desk:w-[88px]">
       <Link href={`/l/${f.list.slug}`} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight focus-visible:-outline-offset-2">
-        <span className="grid h-[72px] place-items-center">
-          <span className="grid size-[68px] place-content-center rounded-full" style={{ background: v.tint, color: v.deep }}>
-            <span className={`font-display font-semibold leading-none tracking-[-0.04em] ${value.length > 5 ? "text-base" : value.length > 3 ? "text-lg" : "text-[26px]"}`}>{value}</span>
-            {unit && <span className="mt-0.5 text-xs leading-none">{unit}</span>}
-          </span>
-        </span>
+        <Stamp fact={f} />
         <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words first-letter:uppercase">{f.label}</span>
         <span className="mt-0.5 line-clamp-2 max-w-full text-mut break-words">{f.list.name}</span>
       </Link>
