@@ -22,8 +22,8 @@ const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-ca
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
  */
-export function MapExplorer({ listId, part, rev, shapes, bounds, label, className, children }: {
-  listId: string; part: string | null;
+export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, className, children }: {
+  listId: string; part: string | null; fact: string | null;
   /** Changes when a tick changes, so the dots are read again. */
   rev: number;
   shapes: boolean; bounds: [number, number, number, number]; label: string; className: string; children: ReactNode;
@@ -45,6 +45,7 @@ export function MapExplorer({ listId, part, rev, shapes, bounds, label, classNam
     const mine = ++call.current;
     const { data, error } = await createClient().rpc("my_list_map", {
       p_list_id: Number(listId), p_part: part ? Number(part) : null,
+      ...(fact ? { p_fact: fact } : {}),
       p_west: v.west, p_south: v.south, p_east: v.east, p_north: v.north, p_cell: v.cell,
     });
     if (error) throw new Error(error.message);
@@ -52,7 +53,7 @@ export function MapExplorer({ listId, part, rev, shapes, bounds, label, classNam
     const d = data as { whole: boolean; points: MapPoint[] };
     whole.current = d.whole;
     engine.current?.setPoints(d.points, d.whole);
-  }, [listId, part]);
+  }, [listId, part, fact]);
 
   // Loads the map once it is on screen and the page itself has settled.
   useEffect(() => {

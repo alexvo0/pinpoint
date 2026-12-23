@@ -93,6 +93,39 @@ export function PartChips({ listId, listName, followed, whole, signedIn, slug, l
   );
 }
 
+/**
+ * Chips for the parts by a fact (indoor or outdoor), below the places. They only filter, and combine with a place:
+ * the choice is `?fact=` in the address. Tap the chosen one again to let go.
+ */
+export function FactChips({ facts, chosen: now, slug }: { facts: { key: string; values: { value: string; name: string }[] }[]; chosen: string | null; slug: string }) {
+  const href = useHref();
+  const router = useRouter();
+  const path = usePathname();
+  const [pending, start] = useTransition();
+  const [chosen, setChosen] = useOptimistic(now);
+  const choose = (fact: string | null) => start(() => {
+    setChosen(fact);
+    router.replace(href({ fact, all: null, ...(path === "/" ? { l: slug } : {}) }), { scroll: false });
+  });
+  return (
+    <div aria-busy={pending} className="space-y-2">
+      {facts.map((f) => (
+        <div key={f.key} role="group" aria-label="More parts of this list" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
+          {f.values.map((v) => {
+            const id = `${f.key}:${v.value}`, on = chosen === id;
+            return (
+              <button key={id} type="button" aria-pressed={on} onClick={() => choose(on ? null : id)}
+                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`}>
+                {v.name.charAt(0).toUpperCase() + v.name.slice(1)}{on && <X size={13} weight="bold" aria-hidden />}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Search, order and filter: they stay on top while you scroll through the list, on glass once they float. */
 export function StayOnTop({ children }: { children: React.ReactNode }) {
   const mark = useRef<HTMLDivElement>(null);
