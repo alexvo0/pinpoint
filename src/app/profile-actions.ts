@@ -63,3 +63,48 @@ export async function saveProfile(input: { name: string; username: string; bio: 
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/** Puts the badge of a finished list on your profile, behind the pins you have. */
+export async function pinBadge(listId: string): Promise<Result> {
+  if (!idOk(listId)) return { ok: false };
+  const { supabase, user } = await requireUser("/me");
+  const { data, error } = await supabase.from("user_list_settings").select("list_id")
+    .eq("user_id", user.id).not("pin_position", "is", null).order("pin_position");
+  if (error || (data?.length ?? 0) >= 8) return { ok: false };
+  const pinned = await setPins([...(data ?? []).map((r) => String(r.list_id)).filter((id) => id !== listId), listId]);
+  return pinned.ok ? closeBadge(listId) : pinned;
+}
+
+/** Closes the message that offers the badge. It doesn't come back for this list. */
+export async function closeBadge(listId: string): Promise<Result> {
+  if (!idOk(listId)) return { ok: false };
+  const { supabase, user } = await requireUser("/me");
+  const { error } = await supabase.from("user_list_settings").upsert(
+    { user_id: user.id, list_id: Number(listId), badge_asked: true, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" });
+  if (error) return { ok: false };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** The photo in the round: a file you just put in your own folder, or null for the letter. The old file goes. */
+export async function setPhoto(path: string | null): Promise<Result> {
+  const { supabase, user } = await requireUser("/settings");
+  if (path !== null && !(typeof path === "string" && path.startsWith(`${user.id}/`) && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/.test(path))) return { ok: false };
+  const { data: old } = await supabase.from("profiles").select("avatar_url").eq("id", user.id).maybeSingle();
+  const { data, error } = await supabase.from("profiles")
+    .update({ avatar_url: path, updated_at: new Date().toISOString() }).eq("id", user.id).select("id");
+  if (error || !data?.length) return { ok: false };
+  if (old?.avatar_url?.startsWith(`${user.id}/`) && old.avatar_url !== path) await supabase.storage.from("avatars").remove([old.avatar_url]);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Ask someone, say yes ("add" does both), say no, or stop being friends. */
+export async function setFriend(username: string, action: "add" | "decline" | "remove"): Promise<Result & { state?: string }> {
+  if (typeof username !== "string" || username.length > 40 || !["add", "decline", "remove"].includes(action)) return { ok: false };
+  const { supabase } = await requireUser(`/u/${username}`);
+  const { data, error } = await supabase.rpc("set_friend", { p_username: username, p_action: action });
+  if (error) return { ok: false };
+  revalidatePath("/", "layout");
+  return { ok: true, state: String(data) };
+}

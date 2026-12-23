@@ -39,7 +39,7 @@ export function WhoSees({ open, lists }: { open: boolean; lists: ProfileList[] }
         className="flex min-h-[68px] w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left">
         <span className="min-w-0 flex-1">
           <span className="block font-medium">Everyone sees all my lists</span>
-          <span className="block text-sm text-mut">{on ? "Your pins, counts and every list you follow" : "Now only your pins and counts"}</span>
+          <span className="block text-sm text-mut">{on ? "Your pins, counts and every list you follow" : "Now only your pins and counts. Friends always see your lists"}</span>
         </span>
         <Switch on={on} />
       </button>
@@ -49,7 +49,7 @@ export function WhoSees({ open, lists }: { open: boolean; lists: ProfileList[] }
         <CaretRight size={16} className="text-mut" aria-hidden />
       </button>
       {sheet && (
-        <Sheet title="Your lists" sub="Turn a list off and nobody else sees it" onClose={() => setSheet(false)}>
+        <Sheet title="Your lists" sub="Turn a list off and nobody else sees it, friends included" onClose={() => setSheet(false)}>
           {lists.length
             ? <ul className="overflow-hidden rounded-card border border-cl bg-card">{lists.map((l) => <HideRow key={l.id} list={l} />)}</ul>
             : <p className="px-1 pb-4 text-mut">You don&rsquo;t follow a list yet.</p>}
