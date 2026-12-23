@@ -8,7 +8,7 @@ import { setTick } from "@/app/actions";
 import { logForm, logThings, type LogFormData, type LogThing, type LogThings } from "@/app/log-actions";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
-import { LogForm } from "@/components/log-panel";
+import { LogForm } from "@/components/log-form";
 import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { category } from "@/lib/categories";
@@ -206,8 +206,8 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
             <div className="mb-1.5 mt-1 rounded-card border border-cl bg-card/70 p-3.5 text-ink">
               {form === null ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
                 : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={load} className="min-h-11 font-medium text-acc">Try again</button></p>
-                : <LogForm {...form} entityId={t.id} edit={bare ? null : form.edit} inline onLeave={onLeave} onClose={() => setOpen(false)}
-                    onSaved={(removed) => { setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
+                : <LogForm {...form} entityId={t.id} edit={bare ? null : form.edit} another={!bare && t.repeatable} onLeave={onLeave}
+                    onSaved={(removed) => { setOpen(false); setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
             </div>
           )}
         </div>

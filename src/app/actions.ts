@@ -143,6 +143,8 @@ export type LogInput = {
   entityId: string;
   /** Edit exactly this log: the form came filled in with it, so every field is written as sent. */
   logId?: string;
+  /** A new visit, never the details of a bare tick. */
+  another?: boolean;
   status: "logged" | "wishlisted";
   year?: number | null; month?: number | null; day?: number | null;
   rating?: number | null; note?: string; private?: boolean;
@@ -154,7 +156,7 @@ export type LogInput = {
 const MODES = new Set(["driven", "owned", "passenger", "attended", "watched", "default"]);
 const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "generation", "flight", "cabin", "version", "lap_time"]);
 
-type Progress = { listId: string; slug: string; name: string; done: number; total: number };
+export type Progress = { listId: string; slug: string; name: string; done: number; total: number };
 export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; finished?: string | null };
 
 /** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. */
@@ -178,7 +180,7 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
     if (FIELD_KEYS.has(k) && v !== "" && v != null) fields[k] = v;
   }
   const { data, error } = await supabase.rpc("my_save_log", { p: {
-    entity: input.entityId, log: input.logId ?? null, status: input.status === "wishlisted" ? "wishlisted" : "logged",
+    entity: input.entityId, log: input.logId ?? null, another: input.another === true, status: input.status === "wishlisted" ? "wishlisted" : "logged",
     on, precision, rating, note: String(input.note ?? "").trim().slice(0, 2000) || null, visibility: input.private ? "private" : "friends",
     mode: input.mode && MODES.has(input.mode) ? input.mode : "default", fields,
     with: (input.companions ?? []).map((n) => String(n).trim().slice(0, 80)).filter(Boolean).slice(0, 20),
@@ -216,23 +218,78 @@ export async function setLogYear(logId: string, year: number, from: string) {
   return { ok: true };
 }
 
-/** Removes one of your logs with its photos (files too), then counts again. Ticks through it go with it. */
+type Db = Awaited<ReturnType<typeof requireUser>>["supabase"];
+type LogRow = { id: number; log_photos: { storage_path: string }[] | null };
+
+/** Deletes these logs of yours with their photos (files too), then counts again. Ticks through them go with them. */
+async function deleteLogs(supabase: Db, userId: string, logs: LogRow[]): Promise<boolean> {
+  const ids = logs.map((l) => l.id);
+  const paths = logs.flatMap((l) => l.log_photos ?? []).map((p) => p.storage_path).filter((p) => p.startsWith(`${userId}/`));
+  if (paths.length) {
+    await supabase.from("log_photos").delete().in("log_id", ids);
+    await supabase.storage.from("log-photos").remove(paths);
+  }
+  // Who was there goes with the log (on delete cascade).
+  const { error } = await supabase.from("logs").delete().in("id", ids).eq("user_id", userId);
+  if (error) return false;
+  after(async () => { await supabase.rpc("recompute_my_progress"); });
+  refresh();
+  return true;
+}
+
+/** Removes one of your logs with its photos. */
 export async function removeLog(logId: string) {
   if (!idOk(logId)) return { ok: false };
   const { supabase, user } = await requireUser("/");
-  const { data: log } = await supabase.from("logs").select("id,entity_id,log_photos(storage_path)")
+  const { data: log } = await supabase.from("logs").select("id,log_photos(storage_path)")
     .eq("id", Number(logId)).eq("user_id", user.id).maybeSingle();
-  if (!log) return { ok: false };
-  const paths = ((log.log_photos as { storage_path: string }[] | null) ?? []).map((p) => p.storage_path)
-    .filter((p) => p.startsWith(`${user.id}/`));
-  if (paths.length) {
-    await supabase.from("log_photos").delete().eq("log_id", log.id);
-    await supabase.storage.from("log-photos").remove(paths);
-  }
-  await supabase.from("log_companions").delete().eq("log_id", log.id);
-  const { error } = await supabase.from("logs").delete().eq("id", log.id).eq("user_id", user.id);
+  return { ok: !!log && await deleteLogs(supabase, user.id, [log as LogRow]) };
+}
+
+/** A log as it was before it was taken off, to put it back as it stood. */
+export type TakenOff = {
+  entityId: string; status: "logged" | "wishlisted"; on: string | null; precision: string; rating: number | null; note: string | null;
+  visibility: string; mode: string; fields: Record<string, unknown>; with: string[]; createdAt: string;
+};
+export type Unlogged = { ok: boolean; /** Can't be undone, so this has to be asked first. */ ask?: { visits: number; photos: number }; back?: TakenOff };
+
+/**
+ * Takes something off again: your log of it, or the wish. One log without photos goes at once and comes back in the answer,
+ * for Undo. Several visits or photos can't be brought back, so without `sure` nothing happens and the numbers come back.
+ */
+export async function unlog(entityId: string, status: "logged" | "wishlisted", sure = false): Promise<Unlogged> {
+  if (!idOk(entityId) || (status !== "logged" && status !== "wishlisted")) return { ok: false };
+  const { supabase, user } = await requireUser(`/e/${entityId}`);
+  const { data, error } = await supabase.from("logs")
+    .select("id,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(storage_path)")
+    .eq("user_id", user.id).eq("entity_id", Number(entityId)).eq("status", status).order("id", { referencedTable: "log_companions" });
   if (error) return { ok: false };
-  await supabase.rpc("recompute_my_progress");
+  if (!data.length) { refresh(); return { ok: true }; }
+  const photos = data.reduce((n, l) => n + (l.log_photos?.length ?? 0), 0);
+  if (!sure && (data.length > 1 || photos > 0)) return { ok: true, ask: { visits: data.length, photos } };
+  if (!(await deleteLogs(supabase, user.id, data as LogRow[]))) return { ok: false };
+  const l = data[0];
+  return data.length > 1 || photos > 0 ? { ok: true } : {
+    ok: true, back: {
+      entityId, status, on: l.occurred_on, precision: l.occurred_precision, rating: l.rating, note: l.note, visibility: l.visibility, mode: l.mode,
+      fields: l.fields ?? {}, with: (l.log_companions ?? []).map((c: { companion_name: string }) => c.companion_name), createdAt: l.created_at,
+    },
+  };
+}
+
+/** Undo of `unlog()`: the same log again, also in its old place among logs without a date. */
+export async function putBack(b: TakenOff): Promise<{ ok: boolean }> {
+  if (!b || !idOk(b.entityId)) return { ok: false };
+  const { supabase, user } = await requireUser(`/e/${b.entityId}`);
+  const { data, error } = await supabase.rpc("my_save_log", { p: {
+    entity: b.entityId, log: null, status: b.status, on: b.on, precision: b.precision, rating: b.rating, note: b.note, visibility: b.visibility, mode: b.mode,
+    fields: b.fields, with: b.with,
+  } });
+  const id = (data as { id?: string } | null)?.id;
+  if (error || !id) return { ok: false };
+  const made = new Date(b.createdAt);
+  if (made.getTime() < Date.now()) await supabase.from("logs").update({ created_at: b.createdAt }).eq("id", Number(id)).eq("user_id", user.id);
+  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };
 }
