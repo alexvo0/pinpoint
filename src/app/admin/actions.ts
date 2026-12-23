@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import type { CategoryFields, Item, Match, Op, Ref, Result } from "@/lib/admin-types";
+import type { CategoryFields, Item, ListChanges, Match, Op, Ref, Result } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
 
 // Each database function checks that the caller is an admin, so these actions only pass things on.
@@ -81,6 +81,14 @@ export async function undoEdit(editId: string | null, suggestionId?: string): Pr
     if (!r.ok) return r;
   }
   return suggestionId && idOk(suggestionId) ? edit("admin_reopen", { p_id: Number(suggestionId) }) : { ok: true, edit: null };
+}
+
+/** What changed on a list since it was last checked. Null when it did not load. */
+export async function listChanges(id: string): Promise<ListChanges | null> {
+  if (!idOk(id)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("admin_list_changes", { p_id: Number(id) });
+  return data as ListChanges | null;
 }
 
 export async function matchNames(names: string[], type: string | null): Promise<Match[]> {

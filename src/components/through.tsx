@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CaretRight, LinkSimple, X } from "@phosphor-icons/react";
+import { CaretRight, Export, LinkSimple, X } from "@phosphor-icons/react";
 import { explained, untickOnList, whyTicked, type Through } from "@/app/actions";
 import { CategoryTile } from "@/components/icon";
+import { sharePath } from "@/lib/share";
 import { useHref } from "@/components/list-controls";
 
 /** The mark of a tick that comes from another log: a link in soft teal. */
@@ -82,7 +83,7 @@ export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: st
 }
 
 /** Shows a line until the visit ends, and remembers that it was really on screen. */
-function useOnce(show: boolean, subject: "list" | "entity", id: string) {
+export function useOnce(show: boolean, subject: "list" | "entity" | "share", id: string) {
   // Kept from the first render, so a refresh after a tick doesn't take the line away while you read it.
   const [visible] = useState(show);
   const ref = useRef<HTMLDivElement>(null);
@@ -99,7 +100,7 @@ function useOnce(show: boolean, subject: "list" | "entity", id: string) {
   return { visible, ref };
 }
 
-const LINE = "flex min-h-14 items-center gap-3 rounded-card bg-thr py-2.5 pl-3.5 text-thr-ink";
+export const LINE = "flex min-h-14 items-center gap-3 rounded-card bg-thr py-2.5 pl-3.5 text-thr-ink";
 
 /** Above a list you just started following: some things were ticked already. Only the first time. */
 export function ListThroughLine({ listId, count, show }: { listId: string; count: number; show: boolean }) {
@@ -111,6 +112,19 @@ export function ListThroughLine({ listId, count, show }: { listId: string; count
       <ThroughMark onTeal />
       <p className="min-w-0 flex-1"><b className="block font-semibold">{count.toLocaleString("en")} already ticked</b><span className="text-sm">Through other things you logged</span></p>
       <Link replace scroll={false} href={href({ filter: "through", all: null })} className="flex min-h-11 items-center px-4 font-semibold">Show</Link>
+    </div>
+  );
+}
+
+/** On a list you just opened up to everyone. Only the first time. */
+export function ShareLine({ listId, name, slug, show }: { listId: string; name: string; slug: string; show: boolean }) {
+  const { visible, ref } = useOnce(show, "share", listId);
+  if (!visible) return null;
+  return (
+    <div ref={ref} className={`mt-4 ${LINE}`}>
+      <span className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick bg-card"><Export size={16} weight="bold" aria-hidden /></span>
+      <p className="min-w-0 flex-1"><b className="block font-semibold">Everyone can find it now</b><span className="text-sm">Send it to your friends</span></p>
+      <button type="button" onClick={() => sharePath(`/l/${slug}`, name)} className="min-h-11 px-4 font-semibold">Share</button>
     </div>
   );
 }

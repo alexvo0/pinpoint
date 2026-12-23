@@ -1,11 +1,11 @@
-import { category, hueVars } from "@/lib/categories";
+import { hueVars, listLook, type ListLook } from "@/lib/categories";
 
 /** Ring for a list on its way: middle category colour on the empty ring. */
-export function Ring({ done, total, categoryKey, size = 44 }: { done: number; total: number; categoryKey: string | null; size?: number }) {
+export function Ring({ done, total, categoryKey, look, size = 44 }: { done: number; total: number; categoryKey: string | null; look?: ListLook | null; size?: number }) {
   const r = size / 2 - 3.5;
   const c = 2 * Math.PI * r;
   const p = total ? Math.min(done / total, 1) : 0;
-  const mid = hueVars(category(categoryKey).hue).mid;
+  const mid = hueVars(listLook(categoryKey, look).hue).mid;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="shrink-0 -rotate-90">
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--rg)" strokeWidth="4" />

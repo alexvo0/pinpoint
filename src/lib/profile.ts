@@ -1,12 +1,13 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import type { ListLook } from "@/lib/categories";
 import { branchName, getFollowedLists, getUser } from "@/lib/data";
 
 export const MAX_PINS = 8;
 
 export type ProfileList = {
-  id: string; name: string; slug: string; categoryKey: string | null; done: number; total: number;
+  id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; done: number; total: number;
   pin: number | null; hidden: boolean;
   /** Only on someone else's page: you follow this list as well. */
   yours: boolean;
@@ -83,7 +84,7 @@ export async function getMyLists(): Promise<ProfileList[]> {
   return lists.map((l) => {
     const s = settings.get(l.id);
     return {
-      id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, done: l.done, total: l.total,
+      id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, look: l.look, done: l.done, total: l.total,
       pin: s?.progress_hidden ? null : s?.pin_position ?? null,
       hidden: !!s?.progress_hidden, yours: false,
     };
@@ -106,12 +107,12 @@ export const getProfile = cache(async (username: string): Promise<Profile | null
   if (!data) return null;
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number;
-    rows: { id: string; name: string; slug: string; category: string | null; pin: number | null; done: number; total: number; yours: boolean }[];
+    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; pin: number | null; done: number; total: number; yours: boolean }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, things: p.things, listCount: p.lists,
     lists: p.rows.map((r) => ({
-      id: r.id, name: r.name, slug: r.slug, categoryKey: r.category, done: r.done, total: r.total,
+      id: r.id, name: r.name, slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, done: r.done, total: r.total,
       pin: r.pin, hidden: false, yours: r.yours,
     })),
   };

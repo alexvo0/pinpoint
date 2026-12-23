@@ -1,0 +1,142 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Check, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { findThings, matchNames } from "@/app/own-list-actions";
+import { category } from "@/lib/categories";
+import { autoPick, leadingType, MAX_NAMES, splitNames, type Found, type NameMatch, type OwnResult, type Pick } from "@/lib/own-lists";
+import { CategoryTile } from "@/components/icon";
+import { Flag } from "@/components/flag";
+
+/** Runs `load` a moment after `key` stops changing, and drops answers that come back too late. */
+function useLookup<T>(key: string, load: () => Promise<OwnResult<T>>): { value: T | null; error: string | null; busy: boolean } {
+  const [got, setGot] = useState<{ key: string; value: T | null; error: string | null }>({ key: "", value: null, error: null });
+  const fn = useRef(load);
+  useEffect(() => { fn.current = load; });
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    const done = (value: T | null, error: string | null) => { if (live) setGot({ key, value, error }); };
+    const t = setTimeout(() => fn.current().then((r) => (r.ok ? done(r.data, null) : done(null, r.error)), () => done(null, "No connection. Try again.")), 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [key]);
+  const now = key !== "" && got.key === key;
+  return { value: now ? got.value : null, error: now ? got.error : null, busy: key !== "" && !now };
+}
+
+export const Line = ({ p }: { p: Found }) => (
+  <span className="min-w-0 flex-1 py-2">
+    <span className="line-clamp-2 font-medium">{p.name}</span>
+    <span className="flex items-center gap-1.5 text-sm text-mut">{p.country && p.type !== "country" && <Flag code={p.country} size={16} />}{category(p.type).label}</span>
+  </span>
+);
+const regions = new Intl.DisplayNames("en", { type: "region", fallback: "code" });
+const countryName = (code: string) => { try { return regions.of(code) ?? code; } catch { return code; } };
+const row = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0";
+
+/**
+ * One field to add things with: type a name and tap what it finds, or paste many names, one per line.
+ * `has` says what is on the list already; `onPaste` tells when pasted names still wait to be added.
+ */
+export function AddThings({ has, onAdd, onPaste, pending = false }: { has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean }) {
+  const [text, setBare] = useState("");
+  const setText = (t: string) => { setBare(t); onPaste?.(t.trim().includes("\n")); };
+  const many = text.trim().includes("\n");
+  const term = !many && text.trim().length >= 2 ? text.trim() : "";
+  const add = (picks: Pick[]) => { onAdd(picks); setText(""); };
+  return (
+    <div>
+      <label className="flex min-h-12 items-start gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
+        <MagnifyingGlass size={20} aria-hidden className="mt-3.5 shrink-0" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={many ? 6 : 1} placeholder="Add anything, or paste names" aria-label="Add things to the list: type a name, or paste names, one per line"
+          autoComplete="off" enterKeyHint="search"
+          className="min-w-0 flex-1 resize-none bg-transparent py-3 text-base text-ink outline-none placeholder:text-mut focus-visible:outline-none" />
+        {text && <button type="button" onClick={() => setText("")} aria-label="Clear" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center"><X size={16} aria-hidden /></button>}
+      </label>
+      {term && <Hits key="one" term={term} has={has} add={add} pending={pending} />}
+      {many && <Pasted key="many" text={text} has={has} add={add} pending={pending} />}
+    </div>
+  );
+}
+
+function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
+  const { value, error, busy } = useLookup<Found[]>(term, () => findThings(term));
+  const hits = value ?? [];
+  const fresh: Pick = { name: term };
+  return (
+    <ul aria-busy={busy} className="mt-2 max-h-[52vh] overflow-y-auto rounded-card border border-cl bg-card">
+      {hits.map((h) => {
+        const on = has(h);
+        return (
+          <li key={h.id} className="contents">
+            <button type="button" disabled={on || pending} onClick={() => add([h])} className={`${row} hover:bg-bg`}>
+              <CategoryTile categoryKey={h.type} size={32} /><Line p={h} />
+              {on ? <Check size={18} weight="bold" className="shrink-0 text-mut" aria-label="On the list" /> : <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />}
+            </button>
+          </li>
+        );
+      })}
+      {(busy || error) && <li className={`${row} text-sm text-mut`} role="status">{error ?? "Looking"}</li>}
+      {!busy && !error && (
+        <li className="contents">
+          <button type="button" disabled={has(fresh) || pending} onClick={() => add([fresh])} className={`${row} hover:bg-bg`}>
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-tile border border-dashed border-ring text-mut"><Plus size={16} weight="bold" aria-hidden /></span>
+            <span className="min-w-0 flex-1 py-2"><span className="block font-medium [overflow-wrap:anywhere]">{hits.length ? "None of these: add" : "Add"} “{term}”</span>
+              <span className="block text-sm text-mut">As something new</span></span>
+          </button>
+        </li>
+      )}
+    </ul>
+  );
+}
+
+/** Each pasted name with what it is. Only names that could be several things ask for a choice. */
+function Pasted({ text, has, add, pending }: { text: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
+  const all = splitNames(text), names = all.slice(0, MAX_NAMES);
+  const { value, error, busy } = useLookup<NameMatch[]>(names.join("\n"), () => matchNames(names));
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const rows = value ?? [];
+  const lead = leadingType(rows);
+  const choice = (m: NameMatch) => picked[m.name] ?? autoPick(m, lead);
+  const open = rows.filter((m) => !choice(m)).length;
+  const picks = rows.flatMap((m): Pick[] => {
+    const c = choice(m);
+    if (!c || c === "skip") return [];
+    return c === "new" ? [{ name: m.name }] : (m.exact ?? m.like ?? []).filter((x) => x.id === c);
+  });
+  const fresh = picks.filter((p) => !has(p));
+  const news = fresh.filter((p) => p.id === undefined).length;
+  return (
+    <div aria-busy={busy} className="mt-2 overflow-hidden rounded-card border border-cl bg-card">
+      <p className="px-4 py-3 text-sm font-medium text-mut" role="status">
+        {error ?? (busy ? `Looking up ${names.length} names` : [`${rows.length - open - rows.filter((m) => ["new", "skip"].includes(choice(m) ?? "")).length} found`, open ? `${open} to choose` : "", news ? `${news} new` : ""].filter(Boolean).join(", "))}
+        {all.length > MAX_NAMES && `. These are the first ${MAX_NAMES}; paste the rest after`}
+      </p>
+      <ul className="max-h-[46vh] overflow-y-auto border-t border-line">
+        {rows.map((m) => {
+          const options = m.exact ?? m.like ?? [], c = choice(m);
+          const sure = m.exact?.length === 1 ? m.exact[0] : null;
+          return (
+            <li key={m.name} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-1.5 last:border-b-0">
+              {sure ? <><CategoryTile categoryKey={sure.type} size={32} /><Line p={sure} /></> : <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{m.name}</span>}
+              {!sure && (options.length ? (
+                <select aria-label={`What is ${m.name}?`} value={c ?? ""} onChange={(e) => setPicked((p) => ({ ...p, [m.name]: e.target.value }))}
+                  className={`min-h-11 max-w-[60%] rounded-xl border bg-card px-2 text-base ${c ? "border-cl" : "border-acc"}`}>
+                  <option value="" disabled>Which one?</option>
+                  {options.map((o) => <option key={o.id} value={o.id}>{o.name}, {category(o.type).label.toLowerCase()}{o.country && o.type !== "country" ? ` in ${countryName(o.country)}` : ""}</option>)}
+                  <option value="new">Something new</option>
+                  <option value="skip">Leave out</option>
+                </select>
+              ) : <span className="text-sm text-mut">New</span>)}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="border-t border-line p-3">
+        <button type="button" disabled={busy || pending || open > 0 || !fresh.length} onClick={() => add(fresh)} className="btn w-full px-5 disabled:opacity-50">
+          {open ? `Choose ${open} first` : `Add ${fresh.length || ""}`}
+        </button>
+      </div>
+    </div>
+  );
+}

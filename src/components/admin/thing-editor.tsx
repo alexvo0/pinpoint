@@ -72,7 +72,8 @@ export function ThingEditor({ thing, countries, categories }: { thing: AdminEnti
           <p className="text-[15px] text-mut">{category(thing.type).label}, {thing.logs === 1 ? "1 log" : `${thing.logs} logs`}</p>
         </div>
         {thing.status === "draft" && <Pill tone="amber">Draft</Pill>}
-        {thing.status === "active" && <Link href={`/e/${thing.id}`} className={secondary}><ArrowSquareOut size={18} aria-hidden />Open in the app</Link>}
+        {thing.status === "unchecked" && <Pill tone="amber">Not checked yet</Pill>}
+        {(thing.status === "active" || thing.status === "unchecked") && <Link href={`/e/${thing.id}`} className={secondary}><ArrowSquareOut size={18} aria-hidden />Open in the app</Link>}
       </div>
       {thing.merged_into && <Card className="mb-5 p-4">This was merged into <Link className="font-medium underline" href={`/admin/things/${thing.merged_into}`}>another one</Link>.</Card>}
       <div className="grid items-start gap-5 desk:grid-cols-[minmax(0,1fr)_340px]">

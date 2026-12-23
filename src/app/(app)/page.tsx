@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { MagnifyingGlass, Plus } from "@phosphor-icons/react/dist/ssr";
 import { getFollowedLists, getList, getUser, listOpts, type FollowedList } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
@@ -52,7 +52,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
               const here = pick === l.slug, line = here ? l.lines.find((p) => p.id === part) : undefined, on = here && !line;
               const inner = (
                 <>
-                  <CategoryTile categoryKey={l.categoryKey} />
+                  <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-medium">{l.name}</span>
                     <span className="mt-1.5 hidden desk:block"><Bar done={l.done} total={l.total} /></span>
@@ -63,10 +63,10 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
               return (
                 <li key={l.id} className="border-b border-line last:border-b-0">
                   <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">
-                    <CategoryTile categoryKey={l.categoryKey} />
+                    <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                     <span className="min-w-0 flex-1 truncate text-base font-medium">{l.name}</span>
                     <Count done={l.done} total={l.total} />
-                    <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={36} />
+                    <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={36} />
                   </Link>
                   <Link href={`/?l=${l.slug}`} scroll={false} aria-current={on ? "true" : undefined}
                     className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
@@ -78,6 +78,9 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
             })}
           </ul>
         )}
+        <Link href="/make" className="mt-3 flex min-h-14 items-center gap-3.5 rounded-card px-4 font-medium text-acc hover:bg-card">
+          <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile border border-dashed border-ring"><Plus size={18} weight="bold" /></span>Make a list
+        </Link>
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick ? (

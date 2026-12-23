@@ -79,8 +79,8 @@ export async function untickOnList(listId: string, entityId: string, from: strin
 }
 
 /** The line about ticks through other logs was on screen: don't show it again. No refresh, so it stays during this visit. */
-export async function explained(subject: "list" | "entity", id: string) {
-  if (!idOk(id) || (subject !== "list" && subject !== "entity")) return;
+export async function explained(subject: "list" | "entity" | "share", id: string) {
+  if (!idOk(id) || !["list", "entity", "share"].includes(subject)) return;
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const sub = data?.claims?.sub;

@@ -1,0 +1,50 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { CaretRight, ChatText, EyeSlash, Prohibit, SealCheck, UsersThree } from "@phosphor-icons/react";
+import { noticesSeen } from "@/app/own-list-actions";
+import type { Notice } from "@/lib/own-lists-data";
+import { APP_NAME } from "@/lib/site";
+
+function show({ kind, n, list }: Notice) {
+  const edit = `/make/${list.id}`;
+  switch (kind) {
+    case "approved": return { Icon: SealCheck, title: `${APP_NAME} approved ${list.name}`, line: null, href: `/l/${list.slug}` };
+    case "declined": return { Icon: Prohibit, title: `${APP_NAME} did not approve ${list.name}`, line: "It left Explore. Its link still works", href: edit };
+    case "taken_down": return { Icon: EyeSlash, title: `We took ${list.name} out of sight`, line: "Somebody reported it. Only you can see it now", href: edit };
+    case "followers": return { Icon: UsersThree, title: `${n.toLocaleString("en")} people follow ${list.name}`, line: "See what they did", href: `${edit}/followers` };
+    case "suggested": return { Icon: ChatText, title: n === 1 ? `Somebody suggested something for ${list.name}` : `${n} suggestions for ${list.name}`, line: null, href: edit };
+  }
+}
+
+/** What happened to the lists you made. Seen once it was on screen; it stays until you leave the page. */
+export function Notices({ items }: { items: Notice[] }) {
+  const [shown] = useState(items);
+  const ref = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!shown.length || !ref.current) return;
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { io.disconnect(); void noticesSeen(shown.map((x) => x.id)).catch(() => {}); }
+    });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [shown]);
+  if (!shown.length) return null;
+  return (
+    <ul ref={ref} aria-label="New about your lists" className="mb-5 overflow-hidden rounded-card bg-tint">
+      {shown.map((x) => {
+        const { Icon, title, line, href } = show(x);
+        return (
+          <li key={x.id} className="border-b border-line last:border-b-0">
+            <Link href={href} className="flex min-h-14 items-center gap-3 px-4 py-2.5">
+              <Icon size={23} className="shrink-0 text-tk" aria-hidden />
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><span className="block font-medium">{title}</span>{line && <span className="block text-sm text-mut">{line}</span>}</span>
+              <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

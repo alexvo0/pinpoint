@@ -1,24 +1,47 @@
 "use client";
 
-import { useRef } from "react";
-import { NotePencil, SealCheck } from "@phosphor-icons/react";
+import { useRef, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { CopySimple, Export, Flag, NotePencil, PencilSimple, SealCheck } from "@phosphor-icons/react";
+import { copyList } from "@/app/own-list-actions";
 import { ListAbout, type About } from "@/components/list-about";
 import { MoreMenu } from "@/components/more-menu";
 import { SuggestEdit } from "@/components/suggest-edit";
+import { showToast } from "@/components/toast";
 import type { Mark } from "@/lib/list-mark";
+import { sharePath } from "@/lib/share";
 
-/** The three dots on a list. Each item opens its own panel. Nobody suggests edits to a list of their own. */
-export function ListMenu({ listId, mark, about, mine, signedIn }: { listId: string; mark: Mark | null; about: About; mine: boolean; signedIn: boolean }) {
-  const who = useRef<HTMLDialogElement>(null);
-  const suggest = useRef<HTMLDialogElement>(null);
+/** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
+export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, signedIn }: {
+  listId: string; name: string; slug: string; mark: Mark | null; about: About; mine: boolean; onlyMe: boolean; left: boolean; signedIn: boolean;
+}) {
+  const router = useRouter();
+  const path = usePathname();
+  const who = useRef<HTMLDialogElement>(null), suggest = useRef<HTMLDialogElement>(null), report = useRef<HTMLDialogElement>(null);
+  const [, start] = useTransition();
+  const copy = () => {
+    if (!signedIn) return router.push(`/login?next=${encodeURIComponent(path)}`);
+    start(async () => {
+      const r = await copyList(listId).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+      if (!r.ok) return showToast({ title: "That didn\u2019t work", line: r.error });
+      showToast({ title: "This version is yours", line: "Only you see it" });
+      router.push(`/make/${r.data.id}`);
+    });
+  };
+  const byPerson = about.by.kind === "person" && !mine && !left;
   return (
     <>
       <MoreMenu label="More about this list" items={[
+        ...(onlyMe || left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => void sharePath(`/l/${slug}`, name) }]),
+        ...(mine ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }]
+          : [{ label: "Make your own version", icon: <CopySimple size={21} />, onSelect: copy }]),
+        ...(mine || left ? [] : [{ label: "Suggest an edit", icon: <NotePencil size={21} />, onSelect: () => suggest.current?.showModal() }]),
         { label: "Who is behind this list?", icon: <SealCheck size={21} />, onSelect: () => who.current?.showModal() },
-        ...(mine ? [] : [{ label: "Suggest an edit", icon: <NotePencil size={21} />, onSelect: () => suggest.current?.showModal() }]),
+        ...(byPerson ? [{ label: "Report this list", icon: <Flag size={21} />, onSelect: () => report.current?.showModal() }] : []),
       ]} />
       <ListAbout ref={who} mark={mark} about={about} />
-      {!mine && <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />}
+      {!mine && !left && <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />}
+      {byPerson && <SuggestEdit ref={report} listId={listId} signedIn={signedIn} report />}
     </>
   );
 }
