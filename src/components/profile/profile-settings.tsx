@@ -1,27 +1,27 @@
+import { Eye, User } from "@phosphor-icons/react/dist/ssr";
 import { getMyLists, getMyProfile, photoUrl } from "@/lib/profile";
+import { Row, Rows } from "@/components/settings-rows";
 import { PhotoPicker } from "@/components/profile/photo-picker";
 import { AboutYou, WhoSees } from "@/components/profile/settings-forms";
 
-/** The profile part of Settings: who sees what, and your name. Nothing when signed out. */
+/** The profile part of Settings: your name and photo, and who sees what. Nothing when signed out. */
 export async function ProfileSettings() {
   const me = await getMyProfile();
   if (!me) return null;
-  const lists = await getMyLists();
+  const lists = await getMyLists(), photo = photoUrl(me.avatar_url);
   return (
-    <>
-      <section className="mt-8" aria-labelledby="who-sees">
-        <h2 id="who-sees" className="mb-2 text-sm font-medium text-mut">Who sees what</h2>
-        <WhoSees open={me.show_lists} lists={lists} />
-      </section>
-      <section className="mt-8" aria-labelledby="about-you">
-        <h2 id="about-you" className="mb-2 text-sm font-medium text-mut">About you</h2>
+    <Rows title="You">
+      <Row icon={<User size={22} weight="duotone" />} label="Name and photo" now={me.display_name}>
         <div className="mb-3 flex rounded-card border border-cl bg-card p-4">
-          <PhotoPicker name={me.display_name || me.username} photo={photoUrl(me.avatar_url)} size={60}>
-            <span className="font-medium">{photoUrl(me.avatar_url) ? "Change your photo" : "Add a photo"}</span>
+          <PhotoPicker name={me.display_name || me.username} photo={photo} size={60}>
+            <span className="font-medium">{photo ? "Change your photo" : "Add a photo"}</span>
           </PhotoPicker>
         </div>
         <AboutYou name={me.display_name} username={me.username} bio={me.bio ?? ""} />
-      </section>
-    </>
+      </Row>
+      <Row icon={<Eye size={22} weight="duotone" />} label="Who sees my lists" now={me.show_lists ? "Everyone" : "Friends and pins"}>
+        <WhoSees open={me.show_lists} lists={lists} />
+      </Row>
+    </Rows>
   );
 }

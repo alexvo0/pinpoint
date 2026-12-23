@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { search, type SearchHit } from "@/lib/data";
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { getSearchStart, search, type SearchHit } from "@/lib/data";
+import { CaretDown, Check } from "@phosphor-icons/react/dist/ssr";
 import { category, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
@@ -29,6 +29,26 @@ function ThingRow({ t }: { t: SearchHit }) {
   );
 }
 
+/** The one you most likely mean, large and on top. */
+function Best({ t }: { t: SearchHit }) {
+  return (
+    <section aria-label="Best result" className="mt-4 rounded-card border border-cl bg-card p-4">
+      <Link href={`/e/${t.id}/${t.slug}`} className="flex items-center gap-3.5">
+        <CategoryTile categoryKey={t.type} size={56} />
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{t.name}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}</span>
+        </span>
+      </Link>
+      <div className="mt-3.5 flex gap-2.5">
+        <Link href={`/e/${t.id}/${t.slug}?log=1`} className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-button text-[17px] font-semibold ${t.logged ? "bg-tint text-tk" : "btn"}`}>
+          {t.logged && <Check size={18} weight="bold" aria-hidden />}{t.logged ? "Logged" : "Log it"}</Link>
+        <Link href={`/e/${t.id}/${t.slug}`} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-button border border-cl bg-card text-[17px] font-semibold">Look at it</Link>
+      </div>
+    </section>
+  );
+}
+
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <main className="mx-auto max-w-3xl px-4 pt-6 desk:px-6">
@@ -44,23 +64,24 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   const cat = typeof sp.c === "string" ? sp.c : null;
-  const { things, lists, categories, failed } = await search(q, cat);
+  const typed = q.trim().length >= 2;
+  const [{ best, things, lists, categories, failed }, start] = await Promise.all([search(q, cat), typed ? null : getSearchStart(cat)]);
   const single = things.filter((t) => !BRANCHES.has(t.type));
   const branches = things.filter((t) => BRANCHES.has(t.type));
   const href = (c: string | null) => {
-    const p = new URLSearchParams({ q });
+    const p = new URLSearchParams(q ? { q } : {});
     if (c) p.set("c", c);
-    return `/search?${p}`;
+    return p.size ? `/search?${p}` : "/search";
   };
   const chip = (on: boolean) => `inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-cl bg-card text-ink"}`;
 
   return (
     <div>
-      <SearchBox q={q} />
-      {q.trim().length >= 2 && categories.length > 1 && (
+      <SearchBox key={cat ?? ""} q={q} category={cat ? { key: cat, label: plural(cat, 2) } : null} />
+      {(typed ? categories.length > 1 || cat : cat) && (
         <div role="group" aria-label="Category" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
           <Link replace href={href(null)} aria-current={!cat ? "true" : undefined} className={chip(!cat)}>Everything</Link>
-          {categories.map((k) => (
+          {(cat && !categories.includes(cat) ? [cat, ...categories] : categories).map((k) => (
             <Link key={k} replace href={href(k)} aria-current={cat === k ? "true" : undefined} className={chip(cat === k)}>
               {category(k).label}
             </Link>
@@ -68,10 +89,40 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
         </div>
       )}
 
-      {q.trim().length < 2 ? (
-        <p className="mt-6 text-center text-sm text-mut">Find a place, a race track, a restaurant or a list.</p>
+      {start ? (
+        cat ? (
+          <section className="mt-4" aria-labelledby="c-lists">
+            <h2 id="c-lists" className="mb-2 px-1 text-sm font-medium text-mut">Lists with {plural(cat, 2)}</h2>
+            <ul className="overflow-hidden rounded-card border border-cl bg-card">
+              {start.lists.map((l) => (
+                <li key={l.id} className="border-b border-line last:border-b-0">
+                  <Link href={`/l/${l.slug}`} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
+                    <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
+                    <span className="min-w-0 flex-1 py-2 font-medium leading-snug">{l.name}</span>
+                    <span className="text-sm text-mut">{l.total.toLocaleString("en")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <section className="mt-4" aria-labelledby="s-cats">
+            <h2 id="s-cats" className="mb-2 px-1 text-sm font-medium text-mut">Look in one category</h2>
+            <ul className="grid grid-cols-2 gap-2.5 desk:grid-cols-3">
+              {start.categories.map((c) => (
+                <li key={c.key}>
+                  <Link href={href(c.key)} className="flex min-h-16 items-center gap-2.5 rounded-card border border-cl bg-card px-3 py-2">
+                    <CategoryTile categoryKey={c.key} size={36} />
+                    <span className="min-w-0 text-[15px] font-medium leading-tight first-letter:uppercase [overflow-wrap:anywhere]">{plural(c.key, 2)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
       ) : (
         <>
+          {best && <Best t={best} />}
           {lists.length > 0 && !cat && (
             <section className="mt-5" aria-labelledby="s-lists">
               <h2 id="s-lists" className="mb-2 px-1 text-sm font-medium text-mut">Lists</h2>
@@ -89,7 +140,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
             </section>
           )}
           {/* "mcdonalds france" finds a part of a list and no thing: that is an answer, not a miss. */}
-          {(things.length > 0 || lists.length === 0) && <section className="mt-5" aria-labelledby="s-things">
+          {(things.length > 0 || (lists.length === 0 && !best)) && <section className="mt-5" aria-labelledby="s-things">
             <h2 id="s-things" className="mb-2 px-1 text-sm font-medium text-mut">
               {things.length ? `${things.length}${things.length === 40 ? "+" : ""} ${plural(cat, things.length)}` : "Things"}
             </h2>

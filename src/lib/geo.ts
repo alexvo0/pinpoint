@@ -65,3 +65,19 @@ export function pointsMap(points: [number, number, number, number][], aspect: nu
   const dots: Dot[] = points.map(([x, y, d, n]) => (n > 1 ? [x, y, d > 0 ? 1 : 0, n] : [x, y, d > 0 ? 1 : 0]));
   return fit([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], aspect, new Set(), dots);
 }
+
+/** A calm map around one place, wide enough to see which country it is in. */
+export function placeMap([lng, lat]: [number, number], done: boolean): MapData {
+  const [x, y] = project(lng, lat);
+  const m = fit([x - 11, y - 5, x + 11, y + 5], 1.88, new Set(), [[x, y, done ? 1 : 0]]);
+  return { ...m, r: m.r * 1.5 };
+}
+
+/** The place of a thing as the database sends it: a point in hexadecimal (EWKB). */
+export function pointOf(geog: unknown): [number, number] | null {
+  if (typeof geog !== "string" || !/^([0-9a-f]{42}|[0-9a-f]{50})$/i.test(geog)) return null;
+  const b = Buffer.from(geog, "hex"), little = b[0] === 1, at = b.length - 16;
+  const read = (i: number) => (little ? b.readDoubleLE(i) : b.readDoubleBE(i));
+  const lng = read(at), lat = read(at + 8);
+  return Math.abs(lng) <= 180 && Math.abs(lat) <= 90 ? [lng, lat] : null;
+}

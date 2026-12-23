@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { MapPin, X } from "@phosphor-icons/react";
 import { loadDetails } from "@/app/suggest-actions";
 import { noteOnOwnList, saveOwnThing } from "@/app/own-list-actions";
+import { Panel } from "@/components/panel";
 import { CountryPick } from "@/components/country-pick";
 import type { Place } from "@/lib/own-lists";
 import { PlaceSearch } from "@/components/make/place-search";
@@ -16,10 +17,9 @@ type Props = { ref: RefObject<HTMLDialogElement | null>; /** With a list: also t
 /** Your line below a thing on your list, and the name and country of something you added yourself. */
 export function EditThing({ ref, listId, id, name, note, mine, open, onClose }: Props) {
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby={`edit-${id}`} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
-      className="mx-auto mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-sheet bg-card text-left text-ink backdrop:bg-black/30 desk:mb-auto desk:max-w-md desk:rounded-map">
+    <Panel ref={ref} onClose={onClose} aria-labelledby={`edit-${id}`}>
       {open && <Form listId={listId} id={id} name={name} note={note} mine={mine} close={() => ref.current?.close()} />}
-    </dialog>
+    </Panel>
   );
 }
 
@@ -38,7 +38,7 @@ function Form({ listId, id, name, note, mine, close }: Omit<Props, "ref" | "open
     return () => { live = false; };
   }, [id, mine]);
   return (
-    <form className="grid gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4" onSubmit={(e) => {
+    <form className="grid gap-3 px-5 pb-5 pt-2 desk:pt-4" onSubmit={(e) => {
       e.preventDefault();
       if (mine && !at) return;
       start(async () => {
@@ -62,7 +62,7 @@ function Form({ listId, id, name, note, mine, close }: Omit<Props, "ref" | "open
         <PlaceSearch start={v} pending={pending} onBack={() => setPlace(null)}
           onPick={(name, p) => { setPlace({ name, place: p }); if (p.country) setAt({ ...at, codes: [p.country] }); }} />
       ) : (
-        <button type="button" onClick={() => setPlace("find")} className="flex min-h-12 items-center gap-3 rounded-tabs border border-cl px-3.5 text-left font-medium">
+        <button type="button" onClick={() => setPlace("find")} className="flex min-h-12 items-center gap-3 rounded-tabs border border-cl bg-card px-3.5 text-left font-medium">
           <MapPin size={20} className="shrink-0 text-tk" aria-hidden />
           <span className="min-w-0 flex-1 truncate">{place ? [place.place.address ?? place.name, place.place.city].filter(Boolean).join(", ") : "Find it on the map"}</span>
         </button>

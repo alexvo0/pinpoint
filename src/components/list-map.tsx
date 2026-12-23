@@ -13,7 +13,7 @@ function sizes(dots: MapData["dots"]): [number, string][] {
   return [...by].sort((a, b) => b[0] - a[0]).map(([k, d]) => [k, d.join("")]);
 }
 
-/** The drawing alone, for where the map can't be moved. */
+/** The drawing by itself, for places too small to move a map in. */
 export function StillMap({ map, label }: { map: MapData; label: string }) {
   const done = map.dots.filter((d) => d[2]).length;
   return (
