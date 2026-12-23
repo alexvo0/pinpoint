@@ -26,6 +26,18 @@ export async function setPins(listIds: string[]): Promise<Result> {
   return { ok: true };
 }
 
+/** Shows a fact about one of your lists on your profile, or takes it off. */
+export async function setFactPin(listId: string, fact: string, on: boolean): Promise<Result> {
+  if (!idOk(listId) || typeof fact !== "string" || !/^[a-z_]{1,20}$/.test(fact)) return { ok: false };
+  const { supabase } = await requireUser("/me");
+  const { data, error } = await supabase.rpc("set_fact_pin", { p_list_id: Number(listId), p_fact: fact, p_on: on === true });
+  if (error) return { ok: false };
+  if (data === "full") return { ok: false, error: "Your profile has eight pins. Take one off first" };
+  if (data === "hidden") return { ok: false, error: "You keep this list to yourself" };
+  refresh();
+  return { ok: true };
+}
+
 /** What people who are not you may see: only counts and pins, or all your lists too. */
 export async function setShowLists(show: boolean): Promise<Result> {
   const { supabase, user } = await requireUser("/settings");
@@ -70,7 +82,7 @@ export async function pinBadge(listId: string): Promise<Result> {
   const { supabase, user } = await requireUser("/me");
   const { data, error } = await supabase.from("user_list_settings").select("list_id")
     .eq("user_id", user.id).not("pin_position", "is", null).order("pin_position");
-  if (error || (data?.length ?? 0) >= 8) return { ok: false };
+  if (error) return { ok: false };
   const pinned = await setPins([...(data ?? []).map((r) => String(r.list_id)).filter((id) => id !== listId), listId]);
   return pinned.ok ? closeBadge(listId) : pinned;
 }

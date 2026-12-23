@@ -15,7 +15,7 @@ import { Round } from "@/components/profile/round";
 import { ShareProfile } from "@/components/profile/share-profile";
 import { Notices } from "@/components/profile/notices";
 import { getNotices } from "@/lib/own-lists-data";
-import { badgeToOffer, getDiary, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
+import { badgeToOffer, getDiary, getPinnedFacts, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
   const p = await getProfile((await params).username);
@@ -39,10 +39,11 @@ const H2 = "text-sm font-medium text-mut";
 const num = (n: number) => n.toLocaleString("en");
 
 async function ProfileContent({ params }: { params: PageProps<"/u/[username]">["params"] }) {
-  const p = await getProfile((await params).username);
+  const { username } = await params;
+  const [p, facts] = await Promise.all([getProfile(username), getPinnedFacts(username)]);
   if (!p) notFound();
   const pins = p.lists.filter((l) => l.pin != null);
-  const badge = p.mine ? badgeToOffer(p.lists) : null;
+  const badge = p.mine ? badgeToOffer(p.lists, facts.length) : null;
   return (
     <>
       <div className="relative desk:flex desk:min-h-[132px] desk:items-center desk:gap-7">
@@ -52,15 +53,15 @@ async function ProfileContent({ params }: { params: PageProps<"/u/[username]">["
             <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>
           </div>
         )}
-        {(pins.length > 0 || (p.mine && p.lists.length > 0)) && (
+        {(pins.length + facts.length > 0 || (p.mine && p.lists.length > 0)) && (
           <section aria-labelledby="pinned" className="mt-6 min-w-0 desk:mt-0 desk:flex desk:flex-1 desk:items-center desk:justify-end desk:gap-5">
-            <div className={`mb-2.5 flex items-center justify-between px-1 desk:order-2 desk:mb-0 desk:shrink-0 desk:px-0 ${pins.length ? "" : "sr-only"}`}>
+            <div className={`mb-2.5 flex items-center justify-between px-1 desk:order-2 desk:mb-0 desk:shrink-0 desk:px-0 ${pins.length + facts.length ? "" : "sr-only"}`}>
               <h2 id="pinned" className={`${H2} desk:sr-only`}>Pinned</h2>
-              {p.mine && pins.length > 0 && <PinPicker lists={p.lists.filter((l) => !l.hidden)} max={MAX_PINS} empty={false} />}
+              {p.mine && pins.length + facts.length > 0 && <PinPicker lists={p.lists.filter((l) => !l.hidden)} facts={facts} max={MAX_PINS} empty={false} />}
             </div>
-            {pins.length > 0
-              ? <div className="min-w-0 desk:flex-1"><PinRow lists={p.lists} /></div>
-              : <PinPicker lists={p.lists.filter((l) => !l.hidden)} max={MAX_PINS} empty />}
+            {pins.length + facts.length > 0
+              ? <div className="min-w-0 desk:flex-1"><PinRow lists={p.lists} facts={facts} /></div>
+              : <PinPicker lists={p.lists.filter((l) => !l.hidden)} facts={[]} max={MAX_PINS} empty />}
           </section>
         )}
       </div>
