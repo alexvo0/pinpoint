@@ -124,13 +124,13 @@ create trigger list_types_moved after update of entity_type_id on public.entitie
 insert into public.list_types (list_id, entity_type_id)
   select distinct lm.list_id, e.entity_type_id from public.list_members lm join public.entities e on e.id = lm.entity_id;
 do $$
-declare d text := pg_get_functiondef('public.my_list_page(bigint,bigint,text,text,text,integer,integer)'::regprocedure); o text;
+declare d text := pg_get_functiondef('public.my_list_page(bigint,bigint,text,text,text,integer,integer,text)'::regprocedure); o text;
 begin
-  foreach o in array array['p_offset integer DEFAULT 0)', E'    from public.list_members lm\n    join public.entities e on e.id = lm.entity_id',
+  foreach o in array array['p_fact text DEFAULT NULL::text)', E'    from public.list_members lm\n    join public.entities e on e.id = lm.entity_id',
     'where pc.list_id = p_list_id and p_sort = ''logged'''] loop
     if position(o in d) = 0 then raise exception 'my_list_page() has changed, look at it again: %', o; end if;
   end loop;
-  d := replace(d, 'p_offset integer DEFAULT 0)', 'p_offset integer DEFAULT 0, p_only bigint[] DEFAULT NULL::bigint[])');
+  d := replace(d, 'p_fact text DEFAULT NULL::text)', 'p_fact text DEFAULT NULL::text, p_only bigint[] DEFAULT NULL::bigint[])');
   d := replace(d, E'    from public.list_members lm\n    join public.entities e on e.id = lm.entity_id', $new$    from (
       select a.* from public.list_members a where p_only is null and a.list_id = p_list_id
       union all
@@ -145,11 +145,11 @@ begin
       join public.entities pe on pe.id = pc.place_id
       join public.entity_types pt on pt.id = pe.entity_type_id and pt.key in ('country', 'territory')
       where pc.entity_id = o.id and pc.list_id = p_list_id)$new$);
-  drop function public.my_list_page(bigint, bigint, text, text, text, integer, integer);
+  drop function public.my_list_page(bigint, bigint, text, text, text, integer, integer, text);
   execute d;
 end $$;
-revoke all on function public.my_list_page(bigint, bigint, text, text, text, integer, integer, bigint[]) from public;
-grant execute on function public.my_list_page(bigint, bigint, text, text, text, integer, integer, bigint[]) to anon, authenticated;
+revoke all on function public.my_list_page(bigint, bigint, text, text, text, integer, integer, text, bigint[]) from public;
+grant execute on function public.my_list_page(bigint, bigint, text, text, text, integer, integer, text, bigint[]) to anon, authenticated;
 
 -- The same answer as my_list_page() without a filter or words, for the orders 'logged' and 'az', in a fraction of the time.
 -- It doesn't say whether the list is ranked or has years (that needs all of it): those are null.
@@ -216,7 +216,7 @@ begin
       where ty.list_id = p_list_id order by e.sort_key, e.id limit want) x;
   end if;
 
-  return public.my_list_page(p_list_id, p_part, 'all', p_sort, null, p_limit, p_offset, top || rest)
+  return public.my_list_page(p_list_id, p_part, 'all', p_sort, null, p_limit, p_offset, null, top || rest)
     || jsonb_build_object('total', coalesce(v_total, 0), 'matched', coalesce(v_total, 0), 'done', v_done, 'through', v_through, 'ranked', null, 'years', null,
       'rated', exists (select 1 from public.logs l left join public.entity_merges mg on mg.merged_id = l.entity_id and mg.unmerged_at is null
         where l.user_id = (select auth.uid()) and l.status = 'logged' and l.rating is not null and coalesce(mg.surviving_id, l.entity_id) = any (own)));

@@ -25,9 +25,10 @@ PSQL=(psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 --no-psqlrc)
 # Starts every transaction. A load of catalogues holds many rows for minutes, so first wait for it, holding nothing
 # ourselves. After that give up on a table within seconds: while we wait for one, everybody who only reads it waits behind us.
 START="begin;
-set local statement_timeout = '5min';
-set local lock_timeout = '4min';
+set local statement_timeout = 0;
+set local lock_timeout = '6min';
 do \$\$ begin perform pg_advisory_xact_lock(hashtext('catalogue-import')); end \$\$;
+set local statement_timeout = '5min';
 set local lock_timeout = '3s';"
 
 # Runs the SQL on stdin, one transaction. When something else holds a table, the lock runs out and everything rolls back:
@@ -36,7 +37,7 @@ run() {
   local sql out; sql="$(cat)"; out="$(mktemp)"
   while true; do
     if "${PSQL[@]}" <<<"$sql" 2>&1 | tee "$out"; then return 0; fi
-    if ! grep -q "due to lock timeout" "$out" || (( SECONDS > ${LOCK_GIVE_UP:-210} )); then return 1; fi
+    if ! grep -q "due to lock timeout" "$out" || (( SECONDS > ${LOCK_GIVE_UP:-390} )); then return 1; fi
     echo "Something else is using these tables. Trying again in ${LOCK_PAUSE:-15} seconds"; sleep "${LOCK_PAUSE:-15}"
   done
 }
