@@ -7,6 +7,7 @@ import { onPhone } from "@/lib/phone";
 import { plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { FollowRow } from "@/components/follow-plus";
+import { SearchLink } from "@/components/search-link";
 import { ListView } from "@/components/list-view";
 
 export const metadata = { title: "Explore" };
@@ -22,6 +23,7 @@ export default function Explore({ searchParams }: PageProps<"/explore">) {
         <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Explore</h1>
         <Link href="/make" aria-label="Make your own list" title="Make your own list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-bg"><Plus size={20} weight="bold" aria-hidden /></Link>
       </div>
+      <SearchLink />
       <Suspense fallback={<div className="mt-5 h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
         <ExploreContent searchParams={searchParams} />
       </Suspense>

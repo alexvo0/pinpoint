@@ -1,12 +1,13 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { CaretDown, MagnifyingGlass, Plus, Trophy } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown, CaretRight, Compass, Plus, Trophy } from "@phosphor-icons/react/dist/ssr";
 import { onPhone } from "@/lib/phone";
 import { getHomeLists, getList, getUser, listOpts, type Count, type HomeList, type HomeNumbers } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count as CountText, Ring } from "@/components/progress";
 import { PartLine } from "@/components/list-name";
 import { listHref, type PartCount } from "@/lib/list-parts";
+import { SearchLink } from "@/components/search-link";
 import { ListView } from "@/components/list-view";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -35,9 +36,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
       <section aria-labelledby="my-lists">
         <h1 id="my-lists" className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Your lists</h1>
-        <Link href="/search" className="mt-4 flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut desk:hidden">
-          <MagnifyingGlass size={20} aria-hidden />Place, list or race track
-        </Link>
+        <SearchLink />
         {!user && (
           <p className="mt-3 text-sm text-mut">
             <Link href="/login" className="font-medium text-acc">Sign in</Link> to keep what you tick.
@@ -45,16 +44,17 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         )}
         {lists.length === 0 ? (
           <p className="mt-5 rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
-            Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.
+            Lists you follow stand here.
           </p>
         ) : (
           <Suspense fallback={<ul className={CARD}>{lists.map((l) => <Row key={l.id} list={l} pick={pick} part={part} />)}</ul>}>
             <Counted lists={lists} numbers={numbers} pick={pick} part={part} />
           </Suspense>
         )}
-        <Link href="/make" className="mt-3 flex min-h-14 items-center gap-3.5 rounded-card px-4 font-medium text-acc hover:bg-card">
-          <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile border border-dashed border-ring"><Plus size={18} weight="bold" /></span>Make a list
-        </Link>
+        <ul className={CARD.replace("mt-5", "mt-3")}>
+          <More href="/explore" icon={<Compass size={22} weight="duotone" />}>Explore more lists</More>
+          <More href="/make" icon={<Plus size={18} weight="bold" />}>Add your own list</More>
+        </ul>
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
@@ -62,6 +62,19 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         ) : null}
       </section>
     </div>
+  );
+}
+
+/** The end of your lists: where the next one comes from. */
+function More({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <Link href={href} className="flex min-h-[58px] items-center gap-3.5 px-4 font-medium hover:bg-bg">
+        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk">{icon}</span>
+        <span className="flex-1">{children}</span>
+        <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
+      </Link>
+    </li>
   );
 }
 
