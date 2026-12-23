@@ -12,8 +12,8 @@ import type { Mark } from "@/lib/list-mark";
 import { sharePath } from "@/lib/share";
 
 /** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
-export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, signedIn }: {
-  listId: string; name: string; slug: string; mark: Mark | null; about: About; mine: boolean; onlyMe: boolean; left: boolean; signedIn: boolean;
+export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, guest, signedIn }: {
+  listId: string; name: string; slug: string; mark: Mark | null; about: About; mine: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -28,19 +28,19 @@ export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, 
       router.push(`/make/${r.data.id}`);
     });
   };
-  const byPerson = about.by.kind === "person" && !mine && !left;
+  const byPerson = about.by.kind === "person" && !mine && !left && !guest;
   return (
     <>
       <MoreMenu label="More about this list" items={[
-        ...(onlyMe || left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => void sharePath(`/l/${slug}`, name) }]),
+        ...(onlyMe ? (mine ? [{ label: "Share", icon: <Export size={21} />, onSelect: () => router.push(`/make/${listId}#share`) }] : []) : left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => void sharePath(`/l/${slug}`, name) }]),
         ...(mine ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }]
           : [{ label: "Make your own version", icon: <CopySimple size={21} />, onSelect: copy }]),
-        ...(mine || left ? [] : [{ label: "Suggest an edit", icon: <NotePencil size={21} />, onSelect: () => suggest.current?.showModal() }]),
+        ...(mine || left || guest ? [] : [{ label: "Suggest an edit", icon: <NotePencil size={21} />, onSelect: () => suggest.current?.showModal() }]),
         { label: "Who is behind this list?", icon: <SealCheck size={21} />, onSelect: () => who.current?.showModal() },
         ...(byPerson ? [{ label: "Report this list", icon: <Flag size={21} />, onSelect: () => report.current?.showModal() }] : []),
       ]} />
       <ListAbout ref={who} mark={mark} about={about} />
-      {!mine && !left && <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />}
+      {!mine && !left && !guest && <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />}
       {byPerson && <SuggestEdit ref={report} listId={listId} signedIn={signedIn} report />}
     </>
   );

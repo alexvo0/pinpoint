@@ -36,6 +36,19 @@ const Wrong = ({ text }: { text: string | null }) => (text ? <p role="alert" cla
 
 const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["az", "A to Z"], ["logged", "Logged last"]];
 
+/** Somebody else's list that you may put things on. */
+export function AddHead({ list }: { list: OwnList }) {
+  return (
+    <>
+      <Link href={`/l/${list.slug}`} className={secondary}><CaretLeft size={16} aria-hidden />Back to the list</Link>
+      <div className="mb-6 mt-4 flex items-center gap-4">
+        <CategoryTile categoryKey={list.category} look={list} size={48} />
+        <h1 className="min-w-0 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{list.name}</h1>
+      </div>
+    </>
+  );
+}
+
 export function EditHead({ list }: { list: OwnList }) {
   const { error, pending, run } = useChange();
   const [look, setLook] = useOptimistic({ icon: list.icon, hue: list.hue });
@@ -118,7 +131,7 @@ export function EditThings({ list, options, filtered, tools }: { list: OwnList; 
   const { error, pending, run } = useChange();
   const on = new Set(list.rows.map((r) => r.id));
   const [rows, setRows] = useOptimistic(list.rows);
-  const numbered = list.ranked && !filtered;
+  const maker = list.role === "maker", numbered = maker && list.ranked && !filtered;
   // Dragging works while the whole ranking is on screen; a longer one keeps its numbers to type in.
   const drags = numbered && list.things <= DRAG_MAX && list.things > 1;
   const move = (r: OwnRow, to: number) => run(() => moveOnOwnList(list.id, r.id, to), `${r.name} is number ${to}`, undefined, () => {
@@ -132,8 +145,8 @@ export function EditThings({ list, options, filtered, tools }: { list: OwnList; 
         onAdd={(picks) => run(async () => {
           const r = await addToOwnList(list.id, picks);
           // An empty list knew no category yet, so its first things decide it.
-          if (r.ok && !list.things && list.category === "other") {
-            const guess = guessCategory(picks.flatMap((p) => (p.id === undefined ? [] : [p.type])), options);
+          if (r.ok && list.role === "maker" && !list.things && list.category === "other") {
+            const guess = guessCategory(picks.flatMap((p) => p.type ?? []), options);
             if (guess !== "other") return saveOwnList(list.id, { category: guess });
           }
           return r as OwnResult<unknown>;
@@ -141,7 +154,7 @@ export function EditThings({ list, options, filtered, tools }: { list: OwnList; 
       <div className="mt-3 empty:hidden"><Wrong text={error} /></div>
       <div className="mb-2 mt-5 flex min-h-11 flex-wrap items-center justify-between gap-x-4">
         <h2 className="text-sm font-medium text-mut">{list.things} on this list</h2>
-        {!filtered && list.things > 1 && (
+        {!filtered && list.role === "maker" && list.things > 1 && (
           <button type="button" disabled={pending} className="min-h-11 text-[15px] font-medium text-acc"
             onClick={() => (list.ranked ? run(() => moveOnOwnList(list.id, list.rows[0].id, null), "The ranking is gone")
               : run(() => moveOnOwnList(list.id, list.rows[0].id, 1), list.things <= DRAG_MAX ? "Numbered. Drag to change the order" : "Numbered. Change a number to move something"))}>
@@ -244,12 +257,12 @@ function Row({ r, list, pending, numbered, move, off, handle, shift, held }: {
       <CategoryTile categoryKey={r.type} size={32} />
       <Link href={`/e/${r.id}`} className="min-w-0 flex-1 py-2.5">
         <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{r.name}</span>
-        {(r.mine || r.type !== list.category) && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}{r.mine ? "Added by you" : category(r.type).label}</span>}
+        {(r.mine || r.by || r.type !== list.category) && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}{r.by ? `Added by ${r.by}` : r.mine ? "Added by you" : category(r.type).label}</span>}
         {r.note && <span className="block text-sm text-mut [overflow-wrap:anywhere]">{r.note}</span>}
       </Link>
-      <button type="button" aria-label={`Edit ${r.name}, or write a line below it`} className={icon} onClick={() => { setOpen(true); edit.current?.showModal(); }}><PencilSimple size={18} aria-hidden /></button>
-      <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} className={`${icon} -ml-3`} onClick={off}><X size={18} aria-hidden /></button>
-      <EditThing ref={edit} listId={list.id} id={r.id} name={r.name} note={r.note} mine={r.mine} open={open} onClose={() => setOpen(false)} />
+      {(list.role === "maker" || r.mine) && <button type="button" aria-label={`Edit ${r.name}, or write a line below it`} className={icon} onClick={() => { setOpen(true); edit.current?.showModal(); }}><PencilSimple size={18} aria-hidden /></button>}
+      {r.off && <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} className={`${icon} -ml-3`} onClick={off}><X size={18} aria-hidden /></button>}
+      <EditThing ref={edit} listId={list.role === "maker" ? list.id : undefined} id={r.id} name={r.name} note={r.note} mine={r.mine} open={open} onClose={() => setOpen(false)} />
     </li>
   );
 }

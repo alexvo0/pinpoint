@@ -1,0 +1,149 @@
+// Reads names out of a file somebody has: a spreadsheet, or the places they saved in Google Maps. Runs in the browser,
+// so the file itself never leaves the phone or computer; only the rows somebody adds do.
+
+/** One line of a file. `place` when the file says where it is. */
+export type FileRow = { name: string; note?: string; place?: { lat: number; lng: number; address?: string; country?: string } };
+/** `name`: what to call it when a file holds more than one. */
+export type FileTable = { name: string; cells: string[][] };
+export type FileRead = { rows: FileRow[]; tables: FileTable[] };
+/** Which column is what. -1: none. */
+export type Columns = { name: number; note: number; lat: number; lng: number; address: number; url: number; heading: boolean };
+
+const MAX_FILE = 15_000_000;
+const HEADS: Record<Exclude<keyof Columns, "heading">, RegExp> = {
+  name: /^(name|naam|title|titel|titre|nombre|place|plaats|plek|what|wat|thing)$/i,
+  note: /^(notes?|notitie|notiz|comments?|opmerking(en)?|description|beschrijving|why|waarom)$/i,
+  lat: /^(lat(itude)?|breedtegraad)$/i, lng: /^(lng|lon|long(itude)?|lengtegraad)$/i,
+  address: /^(address|adres|location|locatie)$/i, url: /^(url|link)$/i,
+};
+const clean = (s: string) => s.replace(/\s+/g, " ").trim();
+const spot = (lat: unknown, lng: unknown) => {
+  const a = Number(String(lat).replace(",", ".")), o = Number(String(lng).replace(",", "."));
+  // Google writes 0, 0 for a place it has no spot for.
+  return Number.isFinite(a) && Number.isFinite(o) && Math.abs(a) <= 90 && Math.abs(o) <= 180 && (a !== 0 || o !== 0) ? { lat: a, lng: o } : null;
+};
+
+/** Text with commas, semicolons or tabs in between, with quotes around cells that need them. */
+export function parseTable(text: string): string[][] {
+  const t = text.replace(/^\uFEFF/, "");
+  const first = t.slice(0, t.search(/\r?\n|$/)).replace(/"[^"]*"/g, "");
+  const sep = ["\t", ";", ","].map((c) => [c, first.split(c).length] as const).sort((a, b) => b[1] - a[1])[0][0];
+  const rows: string[][] = [];
+  let row: string[] = [], cell = "", quoted = false;
+  const end = () => { row.push(cell); cell = ""; };
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quoted) { if (c !== '"') cell += c; else if (t[i + 1] === '"') { cell += c; i++; } else quoted = false; }
+    else if (c === '"' && !cell) quoted = true;
+    else if (c === sep) end();
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; end(); rows.push(row); row = []; }
+    else cell += c;
+  }
+  if (cell || row.length) { end(); rows.push(row); }
+  return rows.map((r) => r.map(clean)).filter((r) => r.some(Boolean));
+}
+
+/** A first idea of which column is what, from the headings, or from what stands in them. */
+export function guessColumns(cells: string[][]): Columns {
+  const head = cells[0] ?? [];
+  const at = (k: Exclude<keyof Columns, "heading">) => head.findIndex((h) => HEADS[k].test(h));
+  const c: Columns = { name: at("name"), note: at("note"), lat: at("lat"), lng: at("lng"), address: at("address"), url: at("url"), heading: false };
+  c.heading = Object.values(c).some((v) => typeof v === "number" && v >= 0);
+  if (c.name < 0) {
+    // The column with the most different words in it; a column of numbers or links is no name.
+    const width = Math.max(0, ...cells.slice(0, 200).map((r) => r.length));
+    const score = (i: number) => new Set(cells.slice(c.heading ? 1 : 0, 200).map((r) => r[i] ?? "").filter((v) => /\p{L}/u.test(v) && !/^https?:/.test(v))).size;
+    c.name = Array.from({ length: width }, (_, i) => i).filter((i) => ![c.note, c.lat, c.lng, c.address, c.url].includes(i))
+      .reduce((best, i) => (score(i) > (best < 0 ? 0 : score(best)) ? i : best), -1);
+  }
+  return c;
+}
+/** Some Google Maps links carry the spot; most only carry a number that nobody else can read. */
+export function spotInLink(url: string) {
+  const m = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(url) ?? /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(url) ?? /\/search\/(-?\d+\.\d+),\+?(-?\d+\.\d+)/.exec(url);
+  return m ? spot(m[1], m[2]) : null;
+}
+export function rowsOf(cells: string[][], c: Columns): FileRow[] {
+  const get = (r: string[], i: number) => (i >= 0 ? r[i] ?? "" : "");
+  return cells.slice(c.heading ? 1 : 0).flatMap((r): FileRow[] => {
+    const name = get(r, c.name).slice(0, 200), note = get(r, c.note).slice(0, 200), address = get(r, c.address).slice(0, 200);
+    if (!name) return [];
+    const at = (get(r, c.lat) && get(r, c.lng) ? spot(get(r, c.lat), get(r, c.lng)) : null) ?? spotInLink(get(r, c.url));
+    return [{ name, ...(note && { note }), ...(at && { place: { ...at, ...(address && { address }) } }) }];
+  });
+}
+
+type Feature = { geometry?: { coordinates?: unknown } | null; properties?: Record<string, unknown> | null };
+/** GeoJSON, which is how Google hands over starred and labelled places. */
+export function rowsOfGeo(json: unknown): FileRow[] {
+  const all = (json as { features?: Feature[] } | null)?.features;
+  if (!Array.isArray(all)) return [];
+  const text = (v: unknown) => (typeof v === "string" ? clean(v).slice(0, 200) : "");
+  return all.flatMap((f): FileRow[] => {
+    const p = f.properties ?? {}, loc = (p.location ?? p.Location ?? {}) as Record<string, unknown>;
+    const name = text(p.name) || text(p.Title) || text(p.title) || text(loc.name) || text(loc["Business Name"]);
+    if (!name) return [];
+    const at = Array.isArray(f.geometry?.coordinates) ? spot(f.geometry.coordinates[1], f.geometry.coordinates[0]) : null;
+    const address = text(p.address) || text(loc.address) || text(loc.Address), country = text(loc.country_code), note = text(p.Comment) || text(p.description);
+    return [{ name, ...(note && { note }), ...(at && { place: { ...at, ...(address && { address }), ...(/^[A-Z]{2}$/.test(country) && { country }) } }) }];
+  });
+}
+/** KML, from Google My Maps. */
+function rowsOfKml(text: string): FileRow[] {
+  const doc = new DOMParser().parseFromString(text, "text/xml");
+  const plain = (html: string) => clean(new DOMParser().parseFromString(html.replace(/<(br|\/p|\/div)\b/gi, " $&"), "text/html").body.textContent ?? "").slice(0, 200);
+  return [...doc.getElementsByTagName("Placemark")].flatMap((m): FileRow[] => {
+    const one = (tag: string) => m.getElementsByTagName(tag)[0]?.textContent ?? "";
+    const name = clean(one("name")).slice(0, 200), note = plain(one("description"));
+    const point = m.getElementsByTagName("Point")[0]?.getElementsByTagName("coordinates")[0]?.textContent?.trim().split(",");
+    const at = point ? spot(point[1], point[0]) : null;
+    return name ? [{ name, ...(note && { note }), ...(at && { place: at }) }] : [];
+  });
+}
+/** The first sheet of an Excel file. A cell says where it belongs ("C4"), because empty ones are left out. */
+function sheetOf(files: Record<string, string>): string[][] {
+  const xml = (path: string) => new DOMParser().parseFromString(files[path] ?? "<x/>", "text/xml");
+  const texts = (el: Element) => [...el.getElementsByTagName("t")].filter((t) => t.parentElement?.tagName !== "rPh").map((t) => t.textContent ?? "").join("");
+  const shared = [...xml("xl/sharedStrings.xml").getElementsByTagName("si")].map(texts);
+  const sheet = Object.keys(files).filter((f) => /^xl\/worksheets\/sheet\d+\.xml$/.test(f)).sort((a, b) => a.length - b.length || a.localeCompare(b))[0];
+  if (!sheet) return [];
+  return [...xml(sheet).getElementsByTagName("row")].map((r) => {
+    const out: string[] = [];
+    for (const c of r.getElementsByTagName("c")) {
+      const col = [...(c.getAttribute("r") ?? "").replace(/\d/g, "")].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1;
+      const v = c.getElementsByTagName("v")[0]?.textContent ?? "", type = c.getAttribute("t");
+      out[col < 0 ? out.length : Math.min(col, 200)] = clean(type === "s" ? shared[Number(v)] ?? "" : type === "inlineStr" ? texts(c) : v);
+    }
+    return Array.from(out, (x) => x ?? "");
+  }).filter((r) => r.some(Boolean));
+}
+
+const base = (path: string) => (path.split("/").pop() ?? path).replace(/\.[^.]+$/, "");
+/** Reads Excel, CSV, GeoJSON, KML, or a zip with those in it (what Google sends). Throws a message for people. */
+export async function readFile(file: File): Promise<FileRead> {
+  if (file.size > MAX_FILE) throw new Error("This file is too large. Up to 15 MB works.");
+  const out: FileRead = { rows: [], tables: [] };
+  const one = (path: string, text: string) => {
+    if (/\.(geo)?json$/i.test(path)) { try { out.rows.push(...rowsOfGeo(JSON.parse(text))); } catch { /* Not a file with places. */ } }
+    else if (/\.kml$/i.test(path)) out.rows.push(...rowsOfKml(text));
+    else { const cells = parseTable(text); if (cells.length) out.tables.push({ name: base(path), cells }); }
+  };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    const { unzipSync, strFromU8 } = await import("fflate");
+    let room = 60_000_000;
+    const wanted = /^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$|\.(csv|json|geojson|kml)$/i;
+    let files: Record<string, string>;
+    try {
+      files = Object.fromEntries(Object.entries(unzipSync(bytes, { filter: (f) => wanted.test(f.name) && (room -= f.originalSize) > 0 })).map(([k, v]) => [k, strFromU8(v)]));
+    } catch { throw new Error("This file does not open. Try saving it as CSV."); }
+    if (Object.keys(files).some((f) => f.startsWith("xl/"))) { const cells = sheetOf(files); if (cells.length) out.tables.push({ name: base(file.name), cells }); }
+    else for (const [path, text] of Object.entries(files)) one(path, text);
+  } else if (/\.xls$/i.test(file.name)) throw new Error("This is an old Excel file. Save it as .xlsx or CSV first.");
+  else if (!/\.(csv|tsv|txt|(geo)?json|kml)$/i.test(file.name)) throw new Error("We can't read this kind of file. Excel, CSV, KML and what Google sends work.");
+  else one(file.name, new TextDecoder().decode(bytes));
+  // A header without anything below it is no list.
+  out.tables = out.tables.filter((t) => rowsOf(t.cells, guessColumns(t.cells)).length > 0);
+  if (!out.rows.length && !out.tables.length) throw new Error("We found no names in this file.");
+  return out;
+}

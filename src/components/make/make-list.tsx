@@ -6,14 +6,12 @@ import { useRouter } from "next/navigation";
 import { X } from "@phosphor-icons/react";
 import { makeList, sameList, saveOwnList } from "@/app/own-list-actions";
 import type { ListLook } from "@/lib/categories";
-import { guessCategory, guessLook, type CategoryOption, type Found, type Pick, type SameList } from "@/lib/own-lists";
+import { guessCategory, guessLook, pickKey, type CategoryOption, type Found, type Pick, type SameList } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { CategorySelect, LogDetails, LookButton, WhoSees } from "@/components/make/parts";
 import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
 import { showToast } from "@/components/toast";
-
-const keyOf = (p: Pick) => p.id ?? `new ${p.name.toLowerCase()}`;
 
 /** What we have already, when these things are nearly the same as a list of ours or a part of one. */
 function useSame(ids: string[]): SameList | null {
@@ -40,10 +38,10 @@ export function MakeList({ options, start: first }: { options: CategoryOption[];
   const [isPublic, setPublic] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const category = chosen ?? guessCategory(picks.flatMap((p) => (p.id === undefined ? [] : [p.type])), options);
+  const category = chosen ?? guessCategory(picks.flatMap((p) => p.type ?? []), options);
   const look = picked ?? guessLook(name, category);
   const same = useSame(picks.flatMap((p) => p.id ?? []));
-  const on = new Set(picks.map(keyOf));
+  const on = new Set(picks.map(pickKey));
 
   const save = () => start(async () => {
     setError(null);
@@ -66,8 +64,8 @@ export function MakeList({ options, start: first }: { options: CategoryOption[];
         className="min-w-0 flex-1 border-b border-cl bg-transparent pb-2 font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
       </div>
       <div className="mt-5">
-        <AddThings has={(p) => on.has(keyOf(p))} pending={pending} onPaste={setPasting}
-          onAdd={(more) => setPicks((old) => { const have = new Set(old.map(keyOf)); return [...old, ...more.filter((p) => !have.has(keyOf(p)) && have.add(keyOf(p)))]; })} />
+        <AddThings has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
+          onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
       </div>
       {same && (
         <Link href={`/l/${same.slug}${same.part ? `?part=${same.part}` : ""}`} className={`mt-4 ${LINE} pr-4`}>
@@ -81,10 +79,10 @@ export function MakeList({ options, start: first }: { options: CategoryOption[];
           <h2 id="on-it" className="mb-2 text-sm font-medium text-mut">{picks.length} on your list</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {picks.map((p) => (
-              <li key={keyOf(p)} className="flex min-h-14 items-center gap-3 border-b border-line pl-4 pr-1 last:border-b-0">
-                <CategoryTile categoryKey={p.id === undefined ? category : p.type} size={32} />
-                {p.id === undefined ? <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{p.name}</span><span className="block text-sm text-mut">New</span></span> : <Line p={p} />}
-                <button type="button" aria-label={`Take ${p.name} off`} onClick={() => setPicks((old) => old.filter((x) => keyOf(x) !== keyOf(p)))}
+              <li key={pickKey(p)} className="flex min-h-14 items-center gap-3 border-b border-line pl-4 pr-1 last:border-b-0">
+                <CategoryTile categoryKey={p.type ?? category} size={32} />
+                {p.id === undefined ? <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{p.name}</span><span className="block truncate text-sm text-mut">{p.place ? [p.place.address, p.place.city].filter(Boolean).join(", ") || "New, on the map" : "New"}</span></span> : <Line p={p} />}
+                <button type="button" aria-label={`Take ${p.name} off`} onClick={() => setPicks((old) => old.filter((x) => pickKey(x) !== pickKey(p)))}
                   className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-mut hover:bg-segb"><X size={18} aria-hidden /></button>
               </li>
             ))}
