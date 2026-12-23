@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CaretDown, CaretRight, Compass, Plus, SlidersHorizontal, Trophy } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Compass, Plus, Trophy } from "@phosphor-icons/react";
 import { HomeRow } from "@/components/home-row";
 import { plural } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
@@ -74,7 +74,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         </div>
       ) : !seen.length ? (
         <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
-          {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? "Your lists are all off Home." : "Lists you follow stand here."}
+          {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? <>Your lists are all off Home. <Link href="/home" className="font-medium text-acc">Set up Home</Link></> : "Lists you follow stand here."}
         </p>
       ) : several && !chip ? (
         groups.map((g) => {
@@ -101,21 +101,18 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
       <ul className={`${CARD} mt-3`}>
         <More href={theme ? `/explore?theme=${theme.key}` : "/explore"} icon={<Compass size={22} weight="duotone" />}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</More>
         <More href="/make" icon={<Plus size={18} weight="bold" />}>Add your own list</More>
-        {all.length > 0 && (
-          <More href="/home" icon={<SlidersHorizontal size={20} weight="bold" />} sub={off ? `${off} ${off === 1 ? "list" : "lists"} off Home` : undefined}>Set up Home</More>
-        )}
       </ul>
     </>
   );
 }
 
-/** The end of your lists: where the next one comes from, and what stands here. */
-function More({ href, icon, sub, children }: { href: string; icon: ReactNode; sub?: string; children: ReactNode }) {
+/** The end of your lists: where the next one comes from. */
+function More({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
   return (
     <li className="border-b border-line last:border-b-0">
       <Link href={href} className="flex min-h-[58px] items-center gap-3.5 px-4 font-medium hover:bg-bg">
         <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk">{icon}</span>
-        <span className="flex-1">{children}{sub && <span className="block text-sm font-normal text-mut">{sub}</span>}</span>
+        <span className="flex-1">{children}</span>
         <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
       </Link>
     </li>
