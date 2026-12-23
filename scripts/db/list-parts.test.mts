@@ -161,6 +161,19 @@ test("you can take a line off and add one without ticks; what you took off stays
   assert.deepEqual(await lines(), [["Amsterdam", 2, 12], ["France", 0, 15]]);
 });
 
+test("taking a line off brings in no other, and putting it back changes nothing else", options, async () => {
+  await as(ALEX);
+  await log(BRANCH); await log(BRANCH + 13); await log(FRENCH);
+  const all = [["Netherlands", 2, 15], ["Amsterdam", 1, 12], ["France", 1, 15]];
+  assert.deepEqual(await lines(), all);
+  await choose(CHAIN, NL, false);
+  assert.deepEqual(await lines(), all.slice(1));
+  await choose(CHAIN, NL, true);
+  assert.deepEqual(await lines(), all);
+  await choose(CHAIN, NL, false); await choose(CHAIN, AMS, false); await choose(CHAIN, FR, false);
+  assert.deepEqual(await lines(), []);
+});
+
 test("a line counts like the page it opens, unticked things left out", options, async () => {
   await as(ALEX);
   await log(BRANCH); await log(BRANCH + 1); await log(FRENCH);

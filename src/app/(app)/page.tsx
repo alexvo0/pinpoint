@@ -2,11 +2,8 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { CaretDown, CaretRight, Compass, GearSix, Plus, Trophy } from "@phosphor-icons/react/dist/ssr";
 import { onPhone } from "@/lib/phone";
-import { getHomeLists, getList, getUser, listOpts, type Count, type HomeList, type HomeNumbers } from "@/lib/data";
-import { CategoryTile } from "@/components/icon";
-import { Bar, Count as CountText, Ring } from "@/components/progress";
-import { PartLine } from "@/components/list-name";
-import { listHref, type PartCount } from "@/lib/list-parts";
+import { getHomeLists, getList, getUser, listOpts, type HomeList, type HomeNumbers } from "@/lib/data";
+import { HomeRow } from "@/components/home-row";
 import { SearchLink } from "@/components/search-link";
 import { ListView } from "@/components/list-view";
 
@@ -29,7 +26,7 @@ function HomeSkeleton() {
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const [user, { lists, numbers }, sp, phone] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone()]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
-  // A line below a list is lit when you look at that part, otherwise the list itself.
+  // The part you look at, if any: its line below the list is lit then.
   const part = typeof sp.part === "string" ? sp.part : null;
 
   return (
@@ -54,7 +51,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
             Lists you follow stand here.
           </p>
         ) : (
-          <Suspense fallback={<ul className={CARD}>{lists.map((l) => <Row key={l.id} list={l} pick={pick} part={part} />)}</ul>}>
+          <Suspense fallback={<ul className={CARD}>{lists.map((l) => <HomeRow key={l.id} list={l} pick={pick} part={part} />)}</ul>}>
             <Counted lists={lists} numbers={numbers} pick={pick} part={part} />
           </Suspense>
         )}
@@ -96,7 +93,7 @@ async function Counted({ lists, numbers, ...lit }: Lit & { lists: HomeList[]; nu
   const of = (l: HomeList) => counts.get(l.id) ?? { done: 0, total: 0 };
   const finished = lists.filter((l) => of(l).total > 0 && of(l).done >= of(l).total);
   const going = lists.filter((l) => !finished.includes(l));
-  const rows = (some: HomeList[]) => some.map((l) => <Row key={l.id} list={l} count={of(l)} lines={lines.get(l.id)} {...lit} />);
+  const rows = (some: HomeList[]) => some.map((l) => <HomeRow key={l.id} list={l} count={of(l)} lines={lines.get(l.id)} {...lit} />);
   return (
     <>
       {going.length > 0 && <ul className={CARD}>{rows(going)}</ul>}
@@ -112,60 +109,6 @@ async function Counted({ lists, numbers, ...lit }: Lit & { lists: HomeList[]; nu
         </details>
       )}
     </>
-  );
-}
-
-/** One list. Without its count yet, the name stands there already. */
-function Row({ list: l, count, lines = [], pick, part }: Lit & { list: HomeList; count?: Count; lines?: PartCount[] }) {
-  const here = pick === l.slug, line = here ? lines.find((p) => p.id === part) : undefined, on = here && !line;
-  const c = count ?? { done: 0, total: 0 };
-  const number = count ? <CountText {...count} /> : <span aria-hidden className="h-4 w-14 animate-pulse rounded-full bg-off" />;
-  return (
-    <li className="border-b border-line last:border-b-0">
-      <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">
-        <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-        <span className="line-clamp-2 min-w-0 flex-1 py-2 text-base font-medium leading-snug">{l.name}</span>
-        {number}
-        <Ring {...c} categoryKey={l.categoryKey} look={l.look} size={36} />
-      </Link>
-      <Link href={`/?l=${l.slug}`} scroll={false} aria-current={on ? "true" : undefined}
-        className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
-        <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-        <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
-          <span className="mt-1.5 block"><Bar {...c} /></span>
-        </span>
-        {number}
-      </Link>
-      <Lines list={l} lines={lines} lit={line?.id ?? null} />
-    </li>
-  );
-}
-
-/** A few parts of a list, small and below it, each with its own count. */
-function Lines({ list, lines, lit }: { list: HomeList; lines: PartCount[]; lit: string | null }) {
-  if (!lines.length) return null;
-  const row = "min-h-10 items-center gap-3 pl-[70px] pr-4";
-  return (
-    <ul aria-label={`Parts of ${list.name}`} className="pb-2">
-      {lines.map((p) => {
-        const inner = (
-          <>
-            <PartLine part={p} className="flex-1" />
-            <span className="whitespace-nowrap text-sm text-mut">
-              <span className="font-semibold text-ink">{p.done.toLocaleString("en")}</span> of {p.total.toLocaleString("en")}
-            </span>
-          </>
-        );
-        return (
-          <li key={p.id}>
-            <Link href={listHref(list.slug, p.id)} className={`flex desk:hidden ${row}`}>{inner}</Link>
-            <Link href={`/?l=${list.slug}&part=${p.id}`} scroll={false} aria-current={lit === p.id ? "true" : undefined}
-              className={`hidden desk:flex ${row} ${lit === p.id ? "bg-tint/50" : "hover:bg-bg"}`}>{inner}</Link>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 

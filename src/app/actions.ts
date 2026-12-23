@@ -237,14 +237,26 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
 }
 
 /** Adds a part of a list (a continent, country or city) to the lines below it on Home, or takes it off. */
-export async function setPartOnHome(listId: string, partId: string, shown: boolean, from: string) {
-  if (!idOk(listId) || !idOk(partId)) return;
+export async function setPartOnHome(listId: string, partId: string, shown: boolean, from: string): Promise<{ ok: boolean }> {
+  if (!idOk(listId) || !idOk(partId)) return { ok: false };
   const { supabase, user } = await requireUser(from);
-  await supabase.from("list_part_choices").upsert(
+  const { error } = await supabase.from("list_part_choices").upsert(
     { user_id: user.id, list_id: Number(listId), part_id: Number(partId), shown, chosen_at: new Date().toISOString() },
     { onConflict: "user_id,list_id,part_id" },
   );
   refresh();
+  return { ok: !error };
+}
+
+/** Folds the parts below a list on Home away, or opens them again. */
+export async function setPartsFolded(listId: string, folded: boolean): Promise<{ ok: boolean }> {
+  if (!idOk(listId)) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const { error } = await supabase.from("user_list_settings").upsert(
+    { user_id: user.id, list_id: Number(listId), parts_folded: folded, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" },
+  );
+  refresh();
+  return { ok: !error };
 }
 
 /** "Add a year" on a log that has no date: sets only the year. */

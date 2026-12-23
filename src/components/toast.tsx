@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-export type ToastMsg = { title: string; line?: string; done?: number; total?: number };
+export type ToastMsg = { title: string; line?: string; done?: number; total?: number; action?: { label: string; run: () => void } };
 
-/** Shows the light glass message for 2.4 s. Call from any client component. */
+/** Shows the light glass message for 2.4 s, or 5 s when there is something to tap. Call from any client component. */
 export function showToast(msg: ToastMsg) {
   window.dispatchEvent(new CustomEvent<ToastMsg>("pp-toast", { detail: msg }));
 }
@@ -14,9 +14,10 @@ export function Toaster() {
   useEffect(() => {
     let t: ReturnType<typeof setTimeout> | undefined;
     const on = (e: Event) => {
-      setMsg((e as CustomEvent<ToastMsg>).detail);
+      const next = (e as CustomEvent<ToastMsg>).detail;
+      setMsg(next);
       clearTimeout(t);
-      t = setTimeout(() => setMsg(null), 2400);
+      t = setTimeout(() => setMsg(null), next.action ? 5000 : 2400);
     };
     window.addEventListener("pp-toast", on);
     return () => { window.removeEventListener("pp-toast", on); clearTimeout(t); };
@@ -36,6 +37,10 @@ export function Toaster() {
         <span className="block font-medium">{msg.title}</span>
         {msg.line && <span className="m block truncate text-sm">{msg.line}</span>}
       </span>
+      {msg.action && (
+        <button type="button" onClick={() => { msg.action?.run(); setMsg(null); }}
+          className="-my-2 -mr-2 ml-auto min-h-11 shrink-0 rounded-full px-3 font-medium text-acc hover:bg-segb">{msg.action.label}</button>
+      )}
     </div>
   );
 }
