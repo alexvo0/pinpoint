@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { countsFor, type Reach } from "../src/lib/counts-for.ts";
+import { isBare, logDate, logLines } from "../src/lib/log-lines.ts";
+
+const r = (list_id: number, reach: number, total: number, offered = true): Reach => ({ list_id, reach, total, offered });
+const ids = (all: Reach[]) => all.map((x) => x.list_id);
+const BAR = [r(1, 4, 7), r(2, 3, 195), r(3, 0, 50), r(4, 0, 9000), r(5, 2, 198), r(6, 0, 20)];
+
+test("near to far, and never a continent on a bar", () => {
+  const all = countsFor(BAR, new Set(["1", "2", "3", "4", "5", "6"]), "restaurant", true);
+  assert.deepEqual(ids(all.mine), [6, 3, 4, 5, 2]);
+  assert.deepEqual(ids(countsFor([r(1, 4, 7), r(2, 0, 195)], new Set(["1", "2"]), "country", true).mine), [2, 1]);
+});
+
+test("the largest few you don't follow, without its city and country", () => {
+  const c = countsFor([...BAR, r(7, 0, 300), r(8, 0, 5000, false)], new Set(["2"]), "restaurant", true);
+  assert.deepEqual([ids(c.mine), ids(c.others)], [[2], [3, 7, 4]]);
+  assert.deepEqual(ids(countsFor([r(2, 3, 195)], new Set(), "stadium", false).others), [2]);
+  assert.deepEqual(ids(countsFor([r(2, 3, 195)], new Set(), "stadium", true).others), []);
+});
+
+test("asks for the largest list it is on, unless you follow one with it", () => {
+  assert.equal(countsFor(BAR, new Set(["2"]), "restaurant", true).ask?.list_id, 3);
+  assert.equal(countsFor(BAR, new Set(["6"]), "restaurant", true).ask, null);
+  assert.equal(countsFor([r(4, 0, 9000)], new Set(), "restaurant", true).ask?.list_id, 4);
+  assert.equal(countsFor([r(2, 3, 195)], new Set(), "stadium", true).ask, null);
+  assert.equal(countsFor(BAR, new Set(), "restaurant", false).ask, null);
+});
+
+test("a log in a few words", () => {
+  const bare = { year: null, month: null, day: null, rating: null, note: "", private: false, mode: "", fields: {}, companions: [], price: null };
+  assert.equal(isBare(bare), true);
+  const full = { ...bare, year: 2024, month: 6, day: 3, companions: ["Ann", "Bo"], price: { amount: 12.5, currency: "EUR" }, fields: { venue: { name: "Kit Kat Club" }, progress: { done: 3, total: 10 } } };
+  assert.deepEqual(logLines(full), ["Kit Kat Club", "3 of 10", "With Ann, Bo", "€12.50"]);
+  assert.deepEqual([logDate(full), logDate({ ...full, day: null }), logDate({ ...full, month: null, day: null }), logDate(bare)], ["3 Jun 2024", "Jun 2024", "2024", ""]);
+  assert.equal(isBare({ ...bare, private: true }), false);
+});

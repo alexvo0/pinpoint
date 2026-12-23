@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
 import { tickPoints, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
+import { countsFor, type Reach } from "@/lib/counts-for";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import {
@@ -436,7 +437,7 @@ export async function getEntity(id: string) {
   const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }] = await Promise.all([
     getThing(id),
     // Lists this thing counts for: it or something that contains it is on them.
-    supabase.rpc("thing_lists", { p_id: Number(id) }),
+    supabase.rpc("thing_list_reach", { p_id: Number(id) }),
     // The picture is read here only: one row by entity id, never in list or search queries.
     supabase.from("entity_images")
       .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes,focus_x,focus_y")
@@ -454,10 +455,10 @@ export async function getEntity(id: string) {
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
 
-  const listIds = ((on ?? []) as (number | { thing_lists: number })[]).map((x) => (typeof x === "number" ? x : x.thing_lists));
+  const reach = (on ?? []) as Reach[], listIds = reach.map((r) => r.list_id);
   const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
-  // Signed in: only the lists you follow. Signed out: every list it counts for, so the page isn't empty.
-  const shownIds = listIds.filter((x) => !user || followed.has(s(x)));
+  const { mine: own, others: more, ask } = countsFor(reach, followed, type?.key ?? null, !!user);
+  const shownIds = [...own, ...more].map((r) => r.list_id);
   const inParts = ((f ?? []) as { list_id: number; whole: boolean }[]).flatMap((r) => (!r.whole && listIds.includes(r.list_id) ? [r.list_id] : []));
   const [{ data: listRecs }, prog, { data: listFields }, fieldBase] = await Promise.all([
     listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : Promise.resolve({ data: [] }),
@@ -470,11 +471,13 @@ export async function getEntity(id: string) {
   const recs = (listRecs ?? []) as unknown as ListRec[];
   const ofParts = user && inParts.length ? await followedParts(supabase, user.id, id, inParts) : null;
   // Of a list you follow only parts: the parts this thing is in, or nothing.
-  const lists = summarise(recs.filter((l) => !user || followed.has(s(l.id))), prog, followed).flatMap((l) => {
+  const pick = (some: Reach[]) => summarise(some.flatMap((r) => recs.find((l) => l.id === r.list_id) ?? []), prog, followed);
+  const lists = pick(own).flatMap((l) => {
     if (!ofParts || !inParts.includes(Number(l.id))) return [l];
-    const own = ofParts.get(l.id);
-    return own ? [{ ...l, name: followedName(l.name, own.names), done: own.done, total: own.total }] : [];
+    const part = ofParts.get(l.id);
+    return part ? [{ ...l, name: followedName(l.name, part.names), done: part.done, total: part.total }] : [];
   });
+  const askFor = ask && recs.find((l) => l.id === ask.list_id);
 
   // Form = core fields + this category's switches + those of the lists you follow or made. Anyone can make a list,
   // so somebody else's never adds a question to your form.
@@ -553,7 +556,10 @@ export async function getEntity(id: string) {
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
-    lists, logs, photos, via, mine, signedIn: !!user,
+    lists, /** A few it counts for that you don't follow. */ moreLists: pick(more),
+    /** To offer right after logging. */
+    ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
+    logs, photos, via, mine, signedIn: !!user,
     /** Where it is, with a still map around it. */
     spot, map: spot && placeMap(spot, logs.some((l) => l.status === "logged")),
   };
