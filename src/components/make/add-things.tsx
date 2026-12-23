@@ -58,7 +58,7 @@ export function AddThings({ has, onAdd, onPaste, pending = false }: { has: (p: P
           autoComplete="off" enterKeyHint="search"
           className="min-w-0 flex-1 resize-none bg-transparent py-3 text-base text-ink outline-none placeholder:text-mut focus-visible:outline-none" />
         {text && <button type="button" onClick={() => setText("")} aria-label="Clear" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center"><X size={16} aria-hidden /></button>}
-        {!text && <button type="button" onClick={() => setBring(true)} aria-label="Bring in a file" title="Bring in a file" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center text-acc"><FileArrowUp size={21} aria-hidden /></button>}
+        {!text && <button type="button" onClick={() => setBring(true)} aria-label="Bring in a spreadsheet or other file" title="Bring in a file" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center text-acc"><FileArrowUp size={21} aria-hidden /></button>}
       </label>
       {term && <Hits key="one" term={term} has={has} add={add} pending={pending} />}
       {many && !file && <Pasted key="many" rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
