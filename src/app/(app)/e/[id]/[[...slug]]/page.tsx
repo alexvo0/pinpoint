@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { getEntity, getThingName } from "@/lib/data";
 import { category, hueVars } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
-import { Count, Ring } from "@/components/progress";
+import { CountRing, OfTotal } from "@/components/progress";
 import { LogButton } from "@/components/log-button";
 import { AddToList } from "@/components/add-to-list";
 import { AddYear } from "@/components/add-year";
@@ -112,9 +112,11 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
               <li key={l.id} className="border-b border-line last:border-b-0">
                 <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4">
                   <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-                  <span className="line-clamp-2 min-w-0 flex-1 py-2 font-medium leading-snug">{l.name}</span>
-                  <Count done={l.done} total={l.total} />
-                  <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={32} />
+                  <span className="min-w-0 flex-1 py-2">
+                    <span className="line-clamp-2 font-medium leading-snug">{l.name}</span>
+                    <OfTotal done={l.done} total={l.total} />
+                  </span>
+                  <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />
                 </Link>
               </li>
             ))}
