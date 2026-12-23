@@ -221,3 +221,99 @@ test("for later leaves out what you did since", options, async () => {
   const d = await diary("wishlisted");
   assert.deepEqual(d.rows.map((r) => Number(r.entity)), [PARIS]);
 });
+
+test("for later by country", options, async () => {
+  await log(NL, { status: "wishlisted" });
+  await log(ARENA, { status: "wishlisted" });
+  await log(PARIS, { status: "wishlisted" });
+  await as(ALEX);
+  const d = await diary("wishlisted") as Logs & { countries: { code: string; name: string; n: number }[] };
+  assert.deepEqual(d.countries, [{ code: "1", name: "Netherlands", n: 2 }], "a country is in itself; Paris has no country here");
+  const nl = await diary("wishlisted", null, null, 100, 0, "1");
+  assert.deepEqual(nl.rows.map((r) => Number(r.entity)).sort(), [NL, ARENA]);
+  assert.equal(nl.things, 3, "the count of everything stays");
+});
+
+const friend = async (me: string, other: string, action = "add") => {
+  await as(me);
+  return (await db.query<{ s: string }>("select public.set_friend($1, $2) as s", [other, action])).rows[0].s;
+};
+const state = async (me: string, other: string) => { await as(me); return (await profile(other) as Page & { state: string } | null)?.state; };
+const compare = async (tab = "them", slug = "cities", who = "alex") =>
+  (await db.query<{ p: { total: number; them: number; both: number; me: number; rows: { id: string }[] } | null }>(
+    "select public.compare_list($1, $2, $3) as p", [who, slug, tab])).rows[0].p;
+
+test("friends: ask, yes, and stop", options, async () => {
+  await log(ARENA);
+  assert.equal(await friend(NOOR, "alex"), "asked");
+  assert.equal(await state(ALEX, "noor"), "asks_you");
+  assert.equal((await db.query("select public.my_friends() as f")).rows[0].f.asks.length, 1);
+  await as(NOOR);
+  assert.equal((await profile())!.open, false, "asking opens nothing");
+  assert.equal(await compare(), null);
+  assert.equal(await friend(ALEX, "noor"), "friends");
+  await as(NOOR);
+  const p = (await profile())! as Page & { friends: number };
+  assert.equal(p.open, true);
+  assert.equal(p.friends, 1);
+  assert.equal(p.rows.length, 3, "all lists but the private one");
+  // The tables stay closed, also to friends.
+  assert.equal(await n(`public.logs where user_id = '${ALEX}'`), 0);
+  assert.equal(await n(`public.list_follows where user_id = '${ALEX}'`), 0);
+  await assert.rejects(n("public.friendships"), /permission denied/);
+  assert.equal(await friend(NOOR, "alex", "remove"), "none");
+  assert.equal((await profile())!.open, false);
+  assert.equal(await state(ALEX, "noor"), "none");
+});
+
+test("friends: a no stays quiet and can't be asked around", options, async () => {
+  await friend(NOOR, "alex");
+  assert.equal(await friend(ALEX, "noor", "decline"), "none");
+  assert.equal(await state(NOOR, "alex"), "asked");
+  assert.equal(await friend(NOOR, "alex", "remove"), "asked");
+  assert.equal(await friend(NOOR, "alex"), "asked");
+  await as(ALEX);
+  assert.equal((await db.query("select public.my_friends() as f")).rows[0].f.asks.length, 0);
+  assert.equal(await friend(ALEX, "noor"), "friends", "a change of mind is a yes");
+});
+
+test("friends: not yourself, not a closed profile, not signed out", options, async () => {
+  await assert.rejects(friend(ALEX, "alex"), /Nobody/);
+  await admin(`update public.profiles set profile_public = false where id = '${ALEX}'`);
+  await assert.rejects(friend(NOOR, "alex"), /Nobody/);
+  assert.equal(await friend(ALEX, "noor"), "asked");
+  assert.equal(await friend(NOOR, "alex"), "friends", "whoever was asked can say yes");
+  assert.ok(await profile(), "a friend sees the closed page");
+  await as(null);
+  assert.equal(await profile(), null);
+  for (const f of ["set_friend('alex', 'add')", "my_friends()", "compare_list('alex', 'cities')", "my_friends_lists()", `friend_state('${ALEX}', '${NOOR}')`, `ticked_things('${ALEX}', true)`]) {
+    await assert.rejects(db.query(`select public.${f}`), /permission denied/, f);
+  }
+  await as(NOOR);
+  await assert.rejects(db.query(`select public.ticked_things('${ALEX}', true)`), /permission denied/);
+  await assert.rejects(db.query(`select public.friend_state('${ALEX}', '${NOOR}')`), /permission denied/);
+});
+
+test("comparing a list with a friend", options, async () => {
+  await friend(NOOR, "alex"); await friend(ALEX, "noor");
+  await log(ARENA);
+  await log(PARIS, { visibility: "private" });
+  await admin(`insert into public.logs (user_id, entity_id, status, visibility) values ('${NOOR}', ${PARIS}, 'logged', 'private')`);
+  await as(NOOR);
+  let c = (await compare())!;
+  assert.deepEqual([c.total, c.them, c.both, c.me], [2, 1, 0, 1], "Alex's private Paris stays private; Noor's own private log counts for Noor");
+  assert.deepEqual(c.rows.map((r) => Number(r.id)), [AMS]);
+  assert.deepEqual((await compare("me"))!.rows.map((r) => Number(r.id)), [PARIS]);
+  await admin(`insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ALEX}', ${CITIES}, ${AMS})`);
+  await as(NOOR);
+  c = (await compare())!;
+  assert.equal(c.them, 0, "unticked on this list");
+  assert.equal(await compare("them", "secret"), null, "a private list");
+  await admin(`insert into public.user_list_settings (user_id, list_id, progress_hidden) values ('${ALEX}', ${CITIES}, true)`);
+  await as(NOOR);
+  assert.equal(await compare(), null, "a hidden list");
+  const lists = (await db.query<{ list_id: string }>("select * from public.my_friends_lists() order by 1")).rows.map((r) => Number(r.list_id));
+  assert.deepEqual(lists, [COUNTRIES, STADIUMS]);
+  await as(ALEX);
+  assert.equal(await compare("them", "cities", "noor"), null, "Noor doesn't follow it");
+});

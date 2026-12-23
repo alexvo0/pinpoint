@@ -162,5 +162,22 @@ do $$ begin
     select f.list_id, (select count(*) from public.list_members lm where lm.list_id = f.list_id and not lm.excluded) as n
     from (select distinct found.list_id from found) f
   )', '  size as (select z.list_id, z.members as n from public.list_sizes z)');
+  -- "In itself or where its parts are" in one condition made the database compare every place in every country with
+  -- each of your logs. First the spots, then the countries of each.
+  perform pg_temp.patch('public.my_logs_page(text,text,text,integer,integer,text)',
+    '    from (select distinct entity_id from base) b
+    join public.containment_closure g on g.kind = ''geographic'' and (g.descendant_id = b.entity_id or g.descendant_id in (
+      select p.descendant_id from public.containment_closure p where p.ancestor_id = b.entity_id and p.kind = ''component'' and p.depth > 0))
+    join public.entities c on c.id = g.ancestor_id',
+    '    from (
+      select o.entity_id, o.entity_id as spot from base o
+      union
+      select o.entity_id, p.descendant_id from (select distinct entity_id from base) o
+      cross join lateral (select q.descendant_id from public.containment_closure q
+        where q.ancestor_id = o.entity_id and q.kind = ''component'' and q.depth > 0 offset 0) p
+    ) b
+    cross join lateral (select q.ancestor_id from public.containment_closure q
+      where q.descendant_id = b.spot and q.kind = ''geographic'' offset 0) g
+    join public.entities c on c.id = g.ancestor_id');
 end $$;
 drop function pg_temp.patch(regprocedure, text, text);

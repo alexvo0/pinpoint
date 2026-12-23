@@ -477,7 +477,7 @@ export type ExploreList = ListSummary & { followers: number; mine: boolean };
 /** Explore: lists you don't follow yet, optionally inside one theme, ordered by tab. */
 export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const [user, supabase] = [await getUser(), await createClient()];
-  const [base, { data: f }, { data: reached }, { data: ownRecs }] = await Promise.all([
+  const [base, { data: f }, { data: reached }, { data: ownRecs }, { data: friendRows }] = await Promise.all([
     // Pinpoint's lists and lists people made for everyone.
     shared(sharedExplore, () => readExplore(supabase)).catch(() => ({ themes: [], under: {}, lists: [] }) as ExploreBase),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id) : Promise.resolve({ data: null }),
@@ -485,6 +485,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
     user ? supabase.rpc("my_lists_reached") : Promise.resolve({ data: null }),
     // Your own, private ones too: read here, never from the cache everybody shares.
     user ? supabase.from("lists").select(EXPLORE_COLS).eq("owner_id", user.id).is("derived_from_entity_id", null) : Promise.resolve({ data: null }),
+    user && tab === "friends" ? supabase.rpc("my_friends_lists") : Promise.resolve({ data: null }),
   ]);
   const own = (ownRecs ?? []) as unknown as ExploreRec[];
   const ownIds = new Set(own.map((r) => r.id));
@@ -506,19 +507,22 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const used = new Set(all.flatMap((x) => x.under));
   const themes = base.themes.filter((t) => used.has(t.id));
   const theme = themes.find((t) => t.key === themeKey) ?? null;
-  if (tab === "friends") return { themes, theme, lists: [] as ExploreList[] }; // friendships come later
+  // How many of your friends follow each list. Lists they hide are left out.
+  const byFriends = new Map(((friendRows ?? []) as { list_id: number; friends: number }[]).map((r) => [s(r.list_id), Number(r.friends)]));
 
   const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
   const prog: Counts = new Map(((reached ?? []) as { list_id: number; done: number; total: number }[])
     .map((r) => [s(r.list_id), { done: r.done, total: r.total }]));
-  const shown = all.filter((x) => (x.total > 0 || x.mine) && !followed.has(s(x.rec.id)) && (!theme || x.under.includes(theme.id)));
+  const shown = all.filter((x) => (x.total > 0 || x.mine) && !followed.has(s(x.rec.id)) && (!theme || x.under.includes(theme.id))
+    && (tab !== "friends" || byFriends.has(s(x.rec.id))));
   for (const { rec, total } of shown) if (!prog.has(s(rec.id))) prog.set(s(rec.id), { done: 0, total });
   const by = new Map(shown.map((x) => [s(x.rec.id), x]));
   const lists: ExploreList[] = summarise(shown.map((x) => x.rec), prog, new Set())
     .map((l) => ({ ...l, followers: by.get(l.id)?.followers ?? 0, mine: !!by.get(l.id)?.mine }));
   const rec = (l: ExploreList) => by.get(l.id)?.rec;
   lists.sort((a, b) =>
-    tab === "new"
+    tab === "friends" ? byFriends.get(b.id)! - byFriends.get(a.id)! || b.followers - a.followers || a.name.localeCompare(b.name)
+      : tab === "new"
       ? (rec(b)?.created_at ?? "").localeCompare(rec(a)?.created_at ?? "")
       : b.followers - a.followers || Number(rec(b)?.is_official) - Number(rec(a)?.is_official) || a.total - b.total || a.name.localeCompare(b.name));
   return { themes, theme, lists: lists.slice(0, 200) };
