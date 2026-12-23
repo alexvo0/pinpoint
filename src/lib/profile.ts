@@ -4,9 +4,20 @@ import { getMyPlace } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
 import type { ListLook } from "@/lib/categories";
 import { followedName } from "@/lib/list-parts";
-import { branchName, getFollowedLists, getUser } from "@/lib/data";
+import { branchName, factsOf, getFollowedLists, getUser } from "@/lib/data";
+import type { PinnedFact, RawFacts } from "@/lib/list-facts";
 
 export const MAX_PINS = 8;
+
+/** The facts somebody pinned. A fact without an answer any more is left out. Nothing when it can't be read. */
+export async function getPinnedFacts(username: string): Promise<PinnedFact[]> {
+  const { data } = await (await createClient()).rpc("profile_facts", { p_username: username });
+  type Row = { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; fact: string; raw: RawFacts };
+  return ((data ?? []) as Row[]).flatMap((r) => {
+    const f = factsOf(r.raw, r.category).find((x) => x.key === r.fact);
+    return f ? [{ ...f, list: { id: r.id, name: r.name, slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue } } }] : [];
+  });
+}
 
 export type FriendState = "none" | "asked" | "asks_you" | "friends";
 
@@ -150,9 +161,9 @@ export async function getShownProfile(username: string): Promise<Profile | null>
   };
 }
 
-/** The finished list whose badge to offer: not pinned, not hidden and not offered before. None when the row is full. */
-export function badgeToOffer(lists: ProfileList[]): ProfileList | null {
-  if (lists.filter((l) => l.pin != null).length >= MAX_PINS) return null;
+/** The finished list whose badge to offer: not pinned, not hidden and not offered before. None when the row is full (`facts` are in it too). */
+export function badgeToOffer(lists: ProfileList[], facts = 0): ProfileList | null {
+  if (lists.filter((l) => l.pin != null).length + facts >= MAX_PINS) return null;
   return lists.find((l) => l.total > 0 && l.done >= l.total && l.pin == null && !l.hidden && !l.badgeAsked) ?? null;
 }
 

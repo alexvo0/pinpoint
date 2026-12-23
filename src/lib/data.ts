@@ -181,15 +181,24 @@ export function branchName(type: string, name: string, street?: string | null) {
 }
 
 /** The facts about what you ticked on a list, or on one part of it. Nothing when it can't be read: the list itself is what counts. */
-export async function getListFacts(listId: string, part: string | null, category: string | null): Promise<Fact[]> {
-  const { data } = await (await createClient()).rpc("my_list_facts", { p_list_id: Number(listId), p_part: part ? Number(part) : null });
+export async function getListFacts(listId: string, part: string | null, category: string | null): Promise<{ facts: Fact[]; pinned: string[] }> {
+  const supabase = await createClient();
+  const [{ data }, { data: pins }] = await Promise.all([
+    supabase.rpc("my_list_facts", { p_list_id: Number(listId), p_part: part ? Number(part) : null }),
+    supabase.from("list_fact_pins").select("fact").eq("list_id", listId),
+  ]);
+  return { facts: data ? factsOf(data as RawFacts, category) : [], pinned: (pins ?? []).map((p) => String(p.fact)) };
+}
+
+/** Facts with things named as everywhere in the app. */
+export function factsOf(raw: RawFacts, category: string | null): Fact[] {
   // A street says little without its city: "Damrak 8, Amsterdam". Two of them on one line go by their cities.
   const branch = (t: ThingRef) => BRANCH_TYPES.has(t.type) && t.city;
   const name = (t: ThingRef) => {
     const short = branchName(t.type, t.name, t.street);
     return branch(t) && short !== t.name ? `${short}, ${t.city}` : short;
   };
-  return data ? listFacts(data as RawFacts, category, name, (t) => branch(t) || name(t)) : [];
+  return listFacts(raw, category, name, (t) => branch(t) || name(t));
 }
 
 const NO_PART: Awaited<ReturnType<typeof readPartRows>> = { trail: [], continent: null, country: null, countries: [], cities: [] };

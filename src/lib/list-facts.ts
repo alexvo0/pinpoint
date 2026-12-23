@@ -18,7 +18,9 @@ export type RawFacts = {
 };
 
 /** One fact: "105,000", "most seats", "Camp Nou". `thing` opens when you tap it. */
-export type Fact = { key: string; value: string; label: string; note: string | null; thing: ThingRef | null };
+export type Fact = { key: string; value: string; label: string; note: string | null; thing: ThingRef | null; /** Measured from the home city: never on a profile. */ home?: boolean };
+/** One fact on a profile, with the list it is about. */
+export type PinnedFact = Fact & { list: { id: string; name: string; slug: string; categoryKey: string | null; look: { icon: string | null; hue: string | null } } };
 
 const num = (n: number) => n.toLocaleString("en");
 /** Places are points on a map, so a distance is only good to about ten kilometres. */
@@ -60,7 +62,7 @@ export function listFacts(raw: RawFacts, category: string | null, name: (t: Thin
   if (far && far.km >= 1) {
     const [a, b] = far.b && near(far.a) !== near(far.b) ? [near(far.a), near(far.b)] : [name(far.a), far.b && name(far.b)];
     if (b) add("far", km(far.km), "furthest apart", null, `${a} and ${b}`);
-    else add("far", km(far.km), "furthest from home", far.a);
+    else all.set("far", { key: "far", value: km(far.km), label: "furthest from home", note: name(far.a), thing: far.a, home: true });
   }
   // Only for the category that means it: a race track has a length too, and nobody travelled it.
   const cap = category === "stadium" && known("capacity"), high = category === "climb" && known("height_m");

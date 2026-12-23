@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CategoryIcon } from "@/components/icon";
 import { hueVars, listLook, type ListLook } from "@/lib/categories";
+import type { PinnedFact } from "@/lib/list-facts";
 import { pinned, type ProfileList } from "@/lib/profile";
 
 const n = (v: number) => v.toLocaleString("en");
@@ -55,14 +56,35 @@ function Pin({ list, done }: { list: ProfileList; done?: boolean }) {
   );
 }
 
-/** One row (Alex, 22 Dec): badges of finished lists, a line, then the pinned lists on their way. */
-export function PinRow({ lists }: { lists: ProfileList[] }) {
+/** A pinned fact: its number in a round of the category's colour, the unit small below it ("15,320" and "km"). */
+function FactPin({ fact: f }: { fact: PinnedFact }) {
+  const v = hueVars(listLook(f.list.categoryKey, f.list.look).hue);
+  const [, value, unit] = /^(.*\d) (km|m)$/.exec(f.value) ?? [null, f.value, null];
+  return (
+    <li className="w-[84px] shrink-0 desk:w-[88px]">
+      <Link href={`/l/${f.list.slug}`} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight focus-visible:-outline-offset-2">
+        <span className="grid h-[72px] place-items-center">
+          <span className="grid size-[68px] place-content-center rounded-full" style={{ background: v.tint, color: v.deep }}>
+            <span className={`font-display font-semibold leading-none tracking-[-0.04em] ${value.length > 5 ? "text-base" : value.length > 3 ? "text-lg" : "text-[26px]"}`}>{value}</span>
+            {unit && <span className="mt-0.5 text-xs leading-none">{unit}</span>}
+          </span>
+        </span>
+        <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words first-letter:uppercase">{f.label}</span>
+        <span className="mt-0.5 line-clamp-2 max-w-full text-mut break-words">{f.list.name}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** One row (Alex, 22 Dec): badges of finished lists, a line, then the pinned lists on their way, then pinned facts. */
+export function PinRow({ lists, facts }: { lists: ProfileList[]; facts: PinnedFact[] }) {
   const { badges, rings } = pinned(lists);
   return (
-    <ul aria-label="Pinned lists" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:ml-auto desk:w-max desk:max-w-full desk:gap-0.5 desk:px-0 desk:pt-1">
+    <ul aria-label="Pinned" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:ml-auto desk:w-max desk:max-w-full desk:gap-0.5 desk:px-0 desk:pt-1">
       {badges.map((l) => <Pin key={l.id} list={l} done />)}
-      {badges.length > 0 && rings.length > 0 && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
+      {badges.length > 0 && rings.length + facts.length > 0 && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
       {rings.map((l) => <Pin key={l.id} list={l} />)}
+      {facts.map((f) => <FactPin key={`${f.list.id}-${f.key}`} fact={f} />)}
     </ul>
   );
 }
