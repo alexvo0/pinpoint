@@ -24,7 +24,7 @@ export function ThroughMark({ onTeal }: { onTeal?: boolean }) {
 export function LinkedBox() {
   return (
     <span className="relative inline-flex size-[26px] items-center justify-center text-acc">
-      <svg viewBox="0 0 26 26" className="absolute inset-0 fill-thr" aria-hidden>
+      <svg viewBox="0 0 26 26" className="absolute inset-0 fill-rg" aria-hidden>
         <rect x="1" y="1" width="24" height="24" rx="8" pathLength={120} stroke="currentColor" strokeWidth="2" strokeDasharray="6 4" />
       </svg>
       <Check size={16} weight="bold" className="relative" aria-hidden />

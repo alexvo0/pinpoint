@@ -11,7 +11,7 @@ import type { Via } from "@/lib/data";
 
 /**
  * Tap ticks (a log without a date). Hold opens the log for this thing.
- * A thing ticked through another log has a dashed teal box: a tap makes it your own tick. The button before it names
+ * A thing ticked through another log has a light grey box with a dashed border: a tap makes it your own tick. The button before it names
  * that log; tapping that explains why, and can untick it on this list.
  */
 export function Tick({ entityId, done, logged, name, rating = null, listId, via = null, onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; onTicked?: (on: boolean) => void }) {
