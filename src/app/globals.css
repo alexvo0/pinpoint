@@ -113,7 +113,6 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(28px); } }
 @media (min-width: 1000px) {
   .panel { inset: 0; margin: auto; width: 440px; height: fit-content; border-radius: 26px; }
-  .panel-side { inset: 16px 16px 16px auto; margin: 0; height: auto; max-height: none; }
   .panel-grip { display: none; }
 }
 @media (prefers-reduced-transparency: reduce) { .panel { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }

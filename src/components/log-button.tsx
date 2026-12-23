@@ -1,47 +1,111 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Check } from "@phosphor-icons/react";
-import { LogPanel } from "@/components/log-panel";
-import type { EntityLog, FieldDef } from "@/lib/data";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
+import { Check, Heart, X } from "@phosphor-icons/react";
+import { putBack, saveLog, unlog, type Progress, type SaveResult, type TakenOff, type Unlogged } from "@/app/actions";
+import { Panel } from "@/components/panel";
+import { showToast } from "@/components/toast";
 
+type Kind = "logged" | "wishlisted";
 type Props = {
-  entityId: string; name: string; fields: FieldDef[]; statusLabels: Record<string, string>;
-  venues: { name: string; city?: string; wikidata?: string }[]; generations: { from: number; name?: string }[]; versions: string[];
-  logged: boolean; signedIn: boolean; repeatable: boolean; logs: EntityLog[];
+  entityId: string; name: string; logged: boolean; wished: boolean; /** The wish is private, and stays so as a log. */ hidden: boolean;
+  wishLabel: string; signedIn: boolean;
 };
 
-export function LogButton(p: Props) {
-  const sp = useSearchParams();
-  const router = useRouter();
-  const path = usePathname();
-  // ?log=1 (the (i) on a list, or holding a tick) adds details to your latest log; ?log=<id> opens that log.
-  // The button edits your one log, or starts a new visit on things you can do again.
-  const latest = [...p.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
-  const fromUrl = (q: string | null): null | "new" | EntityLog =>
-    !q ? null : q === "1" ? (latest ?? "new") : (p.logs.find((l) => l.id === q) ?? null);
-  const q = sp.get("log");
-  const [open, setOpen] = useState<null | "new" | EntityLog>(fromUrl(q));
-  const [seen, setSeen] = useState(q);
-  if (q !== seen) { setSeen(q); setOpen(fromUrl(q)); }
-  const go = () => (p.signedIn ? setOpen(p.repeatable || !latest ? "new" : latest) : router.push(`/login?next=${encodeURIComponent(path + "?log=1")}`));
+/** One list: its name and new count. Several: "Logged, 3 lists moved" with their names below. */
+export function sayMoved(word: string, moved: Progress[]) {
+  const m = moved[0];
+  showToast(moved.length > 1
+    ? { title: `${word}, ${moved.length} lists moved`, line: moved.map((x) => x.name).join(", ") }
+    : { title: word, line: m ? `${m.name} · ${m.done.toLocaleString("en")} of ${m.total.toLocaleString("en")}` : undefined, done: m?.done, total: m?.total });
+}
+
+/**
+ * On the page of a thing: one tap logs it, the next takes the log off again, with Undo. The details are never asked here;
+ * they stand further down the page (my-logs.tsx). What Undo can't bring back (photos, several visits) is asked first.
+ */
+export function LogButton({ entityId, name, logged, wished, hidden, wishLabel, signedIn }: Props) {
+  const router = useRouter(), path = usePathname();
+  const [state, setState] = useOptimistic({ logged, wished });
+  const [busy, start] = useTransition();
+  const [ask, setAsk] = useState<{ visits: number; photos: number } | null>(null);
+  const failed = (title: string) => showToast({ title, line: "Check your connection and try again" });
+
+  const undo = (b: TakenOff) => start(async () => {
+    const r = await putBack(b).catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
+    if (!r.ok) showToast({ title: "Couldn't put it back", line: "Check your connection", action: { label: "Try again", run: () => undo(b) } });
+  });
+  const add = (kind: Kind) => start(async () => {
+    setState({ logged: kind === "logged", wished: kind === "wishlisted" });
+    const r = await saveLog({ entityId, status: kind, private: hidden }).catch((e: unknown): SaveResult => { unstable_rethrow(e); return { ok: false }; });
+    if (!r.ok) return failed(kind === "logged" ? "Couldn't log it" : "Couldn't save it");
+    // Finishing a list you follow opens it, with its badge and this row lit; no message.
+    if (r.finished) return router.push(`/l/${r.finished}?finished=1&lit=${entityId}`);
+    sayMoved(kind === "logged" ? "Logged" : "Saved for later", r.moved ?? []);
+  });
+  const takeOff = (kind: Kind, sure = false) => start(async () => {
+    setState({ ...state, [kind === "logged" ? "logged" : "wished"]: false });
+    const r = await unlog(entityId, kind, sure).catch((e: unknown): Unlogged => { unstable_rethrow(e); return { ok: false }; });
+    if (!r.ok) return failed("Couldn't remove it");
+    if (r.ask) return setAsk(r.ask);
+    setAsk(null);
+    const back = r.back;
+    showToast({ title: kind === "logged" ? "Log removed" : "No longer saved for later", line: name, action: back && { label: "Undo", run: () => undo(back) } });
+  });
+
+  const tap = (kind: Kind) => {
+    if (busy) return;
+    if (!signedIn) return router.push(`/login?next=${encodeURIComponent(`${path}?log=1`)}`);
+    if (kind === "logged" ? state.logged : state.wished) takeOff(kind); else add(kind);
+  };
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.key.toLowerCase() === "l" && !e.metaKey && !e.ctrlKey && !e.altKey && !open && !/input|select|textarea/i.test(t.tagName)) go();
+      if (e.key.toLowerCase() !== "l" || e.metaKey || e.ctrlKey || e.altKey || /input|select|textarea/i.test((e.target as HTMLElement).tagName) || document.querySelector("dialog[open]")) return;
+      // A key pressed by accident never takes a log away: on something logged it goes to the details.
+      if (state.logged) router.replace(`${path}?log=1`, { scroll: false }); else tap("logged");
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
   return (
     <>
-      <button type="button" onClick={go}
-        className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-button px-6 text-[17px] font-semibold ${p.logged ? "bg-tint text-tk" : "btn"}`}>
-        {p.logged && <Check size={18} weight="bold" />}
-        {p.logged ? "Logged" : "Log it"}
+      <button type="button" onClick={() => tap("logged")} aria-pressed={state.logged} title={state.logged ? "Tap to remove your log" : undefined}
+        className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-button px-6 text-[17px] font-semibold ${state.logged ? "bg-tint text-tk" : "btn"}`}>
+        {state.logged && <Check size={18} weight="bold" aria-hidden />}
+        {state.logged ? "Logged" : "Log it"}
       </button>
-      {open && <LogPanel {...p} edit={open === "new" ? null : open} onClose={() => { setOpen(null); if (sp.get("log")) router.replace(path, { scroll: false }); }} />}
+      {!state.logged && (
+        <button type="button" onClick={() => tap("wishlisted")} aria-pressed={state.wished} aria-label={wishLabel} title={wishLabel}
+          className={`inline-flex size-12 shrink-0 items-center justify-center rounded-button border border-cl bg-card ${state.wished ? "text-acc" : ""}`}>
+          <Heart size={21} weight={state.wished ? "fill" : "regular"} aria-hidden />
+        </button>
+      )}
+      {ask && <AskFirst name={name} {...ask} busy={busy} onClose={() => setAsk(null)} onRemove={() => takeOff(state.logged ? "logged" : "wishlisted", true)} />}
     </>
+  );
+}
+
+function AskFirst({ name, visits, photos, busy, onClose, onRemove }: { name: string; visits: number; photos: number; busy: boolean; onClose: () => void; onRemove: () => void }) {
+  const box = useRef<HTMLDialogElement>(null);
+  const pics = photos === 1 ? "photo" : `${photos} photos`;
+  return (
+    <Panel shown ref={box} aria-labelledby="unlog-ask" onClose={onClose}>
+      <div className="p-5 pt-2 desk:pt-5">
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="unlog-ask" className="pt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{visits > 1 ? `Remove ${visits === 2 ? "both" : `all ${visits}`} visits?` : "Remove your log?"}</h2>
+          <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} /></button>
+        </div>
+        <p className="mt-1 text-mut">
+          {visits > 1
+            ? `Everything you logged for ${name} goes${photos ? `, with your ${pics}` : ""}. To remove one visit, open it further down the page.`
+            : `Your ${pics} of ${name} ${photos === 1 ? "goes" : "go"} with it.`} This can&rsquo;t be undone.
+        </p>
+        <div className="mt-4 flex gap-2.5">
+          <button type="button" autoFocus onClick={() => box.current?.close()} className="min-h-12 flex-1 rounded-button bg-rg font-semibold">Keep</button>
+          <button type="button" disabled={busy} onClick={onRemove} className="min-h-12 flex-1 rounded-button bg-[var(--motor-deep)] font-semibold text-card disabled:opacity-60">Remove</button>
+        </div>
+      </div>
+    </Panel>
   );
 }
