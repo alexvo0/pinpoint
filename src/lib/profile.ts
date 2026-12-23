@@ -10,8 +10,7 @@ export type FriendState = "none" | "asked" | "asks_you" | "friends";
 
 export type ProfileList = {
   id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; done: number; total: number;
-  /** The part of the list that counts for this person, such as Europe. */
-  part: string | null; pin: number | null; hidden: boolean;
+  pin: number | null; hidden: boolean;
   /** Only on someone else's page: you follow this list as well. */
   yours: boolean;
   /** Only on your own: the badge of this list was offered and the message closed. */
@@ -90,22 +89,22 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   return data as MyProfile | null;
 });
 
-/** The lists you follow, with your pins, parts and which ones you hide from others. */
+/** The lists you follow, with your pins and which ones you hide from others. */
 export async function getMyLists(): Promise<ProfileList[]> {
   const user = await getUser();
   if (!user) return [];
   const supabase = await createClient();
   const [lists, { data }] = await Promise.all([
     getFollowedLists(),
-    supabase.from("user_list_settings").select("list_id,pin_position,progress_hidden,badge_asked,entities(canonical_name)").eq("user_id", user.id),
+    supabase.from("user_list_settings").select("list_id,pin_position,progress_hidden,badge_asked").eq("user_id", user.id),
   ]);
-  type Row = { list_id: number; pin_position: number | null; progress_hidden: boolean; badge_asked: boolean; entities: { canonical_name: string } | null };
-  const settings = new Map(((data ?? []) as unknown as Row[]).map((r) => [String(r.list_id), r]));
+  type Row = { list_id: number; pin_position: number | null; progress_hidden: boolean; badge_asked: boolean };
+  const settings = new Map(((data ?? []) as Row[]).map((r) => [String(r.list_id), r]));
   return lists.map((l) => {
     const s = settings.get(l.id);
     return {
       id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, look: l.look, done: l.done, total: l.total,
-      part: s?.entities?.canonical_name ?? null, pin: s?.progress_hidden ? null : s?.pin_position ?? null,
+      pin: s?.progress_hidden ? null : s?.pin_position ?? null,
       hidden: !!s?.progress_hidden, yours: false, badgeAsked: !!s?.badge_asked,
     };
   });
@@ -134,12 +133,15 @@ export async function getShownProfile(username: string): Promise<Profile | null>
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number;
     avatar: string | null; friends: number; state: FriendState;
-    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; pin: number | null; part: string | null; done: number; total: number; yours: boolean }[];
+    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; pin: number | null; done: number; total: number; yours: boolean }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0,
-    lists: p.rows.map(({ category, icon, hue, ...r }) => ({ ...r, categoryKey: category, look: { icon, hue }, hidden: false })),
+    lists: p.rows.map((r) => ({
+      id: r.id, name: r.name, slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, done: r.done, total: r.total,
+      pin: r.pin, hidden: false, yours: r.yours,
+    })),
   };
 }
 

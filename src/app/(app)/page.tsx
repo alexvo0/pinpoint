@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { MagnifyingGlass, Plus } from "@phosphor-icons/react/dist/ssr";
-import { getFollowedLists, getList, getUser, listOpts } from "@/lib/data";
+import { getFollowedLists, getList, getUser, listOpts, type FollowedList } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
+import { PartLine } from "@/components/list-name";
+import { listHref } from "@/lib/list-parts";
 import { ListView } from "@/components/list-view";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -25,6 +27,8 @@ function HomeSkeleton() {
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const [user, lists, sp] = await Promise.all([getUser(), getFollowedLists(), searchParams]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
+  // A line below a list is lit when you look at that part, otherwise the list itself.
+  const part = typeof sp.part === "string" ? sp.part : null;
 
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
@@ -45,7 +49,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         ) : (
           <ul className="mt-5 overflow-hidden rounded-card border border-cl bg-card">
             {lists.map((l) => {
-              const on = pick === l.slug;
+              const here = pick === l.slug, line = here ? l.lines.find((p) => p.id === part) : undefined, on = here && !line;
               const inner = (
                 <>
                   <CategoryTile categoryKey={l.categoryKey} look={l.look} />
@@ -68,6 +72,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
                     className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
                     {inner}
                   </Link>
+                  <Lines list={l} lit={line?.id ?? null} />
                 </li>
               );
             })}
@@ -83,6 +88,33 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         ) : null}
       </section>
     </div>
+  );
+}
+
+/** A few parts of a list, small and below it, each with its own count. */
+function Lines({ list, lit }: { list: FollowedList; lit: string | null }) {
+  if (!list.lines.length) return null;
+  const row = "min-h-10 items-center gap-3 pl-[70px] pr-4";
+  return (
+    <ul aria-label={`Parts of ${list.name}`} className="pb-2">
+      {list.lines.map((p) => {
+        const inner = (
+          <>
+            <PartLine part={p} className="flex-1" />
+            <span className="whitespace-nowrap text-sm text-mut">
+              <span className="font-semibold text-ink">{p.done.toLocaleString("en")}</span> of {p.total.toLocaleString("en")}
+            </span>
+          </>
+        );
+        return (
+          <li key={p.id}>
+            <Link href={listHref(list.slug, p.id)} className={`flex desk:hidden ${row}`}>{inner}</Link>
+            <Link href={`/?l=${list.slug}&part=${p.id}`} scroll={false} aria-current={lit === p.id ? "true" : undefined}
+              className={`hidden desk:flex ${row} ${lit === p.id ? "bg-tint/50" : "hover:bg-bg"}`}>{inner}</Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

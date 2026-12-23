@@ -108,7 +108,7 @@ const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue",
 type Progress = { listId: string; slug: string; name: string; done: number; total: number };
 export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; finished?: string | null };
 
-/** Counts on the lists you follow, in your chosen parts: read before and after a save to say what moved. */
+/** Counts on the lists you follow: read before and after a save to say what moved. */
 async function followedProgress(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Map<string, Progress>> {
   const { data: f } = await supabase.from("list_follows").select("lists(id,slug,name)").eq("user_id", userId);
   const lists = ((f ?? []) as unknown as { lists: { id: number; slug: string; name: string } | null }[]).flatMap((x) => (x.lists ? [x.lists] : []));
@@ -224,13 +224,13 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
   return { ok: true, ...diff(before, await followedProgress(supabase, user.id)) };
 }
 
-/** The part of a list that counts for you (a continent or country), or the whole list with null. */
-export async function setPart(listId: string, partId: string | null, from: string) {
-  if (!idOk(listId) || (partId !== null && !idOk(partId))) return;
+/** Adds a part of a list (a continent, country or city) to the lines below it on Home, or takes it off. */
+export async function setPartOnHome(listId: string, partId: string, shown: boolean, from: string) {
+  if (!idOk(listId) || !idOk(partId)) return;
   const { supabase, user } = await requireUser(from);
-  await supabase.from("user_list_settings").upsert(
-    { user_id: user.id, list_id: Number(listId), part_id: partId === null ? null : Number(partId), updated_at: new Date().toISOString() },
-    { onConflict: "user_id,list_id" },
+  await supabase.from("list_part_choices").upsert(
+    { user_id: user.id, list_id: Number(listId), part_id: Number(partId), shown, chosen_at: new Date().toISOString() },
+    { onConflict: "user_id,list_id,part_id" },
   );
   revalidatePath("/", "layout");
 }

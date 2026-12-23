@@ -182,7 +182,7 @@ language sql stable security definer set search_path = '' as $$
     from mine join public.containment_closure cc on cc.descendant_id = mine.entity_id
   ),
   followed as (
-    select l.id, l.name, l.slug, l.icon, l.hue, t.key as category, f.position, f.followed_at, s.pin_position, s.part_id
+    select l.id, l.name, l.slug, l.icon, l.hue, t.key as category, f.position, f.followed_at, s.pin_position
     from who
     join public.list_follows f on f.user_id = who.id
     join public.lists l on l.id = f.list_id and l.visibility = 'public'
@@ -204,9 +204,6 @@ language sql stable security definer set search_path = '' as $$
     left join reached r on r.entity_id = lm.entity_id
     left join public.list_tick_exceptions x
       on x.user_id = (select id from who) and x.list_id = lm.list_id and x.entity_id = lm.entity_id
-    where sh.part_id is null or exists (
-      select 1 from public.list_member_places pc
-      where pc.list_id = lm.list_id and pc.place_id = sh.part_id and pc.entity_id = lm.entity_id)
     group by sh.id
   )
   select jsonb_build_object(
@@ -216,9 +213,9 @@ language sql stable security definer set search_path = '' as $$
     'rows', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', sh.id::text, 'name', sh.name, 'slug', sh.slug, 'category', sh.category, 'icon', sh.icon, 'hue', sh.hue, 'pin', sh.pin_position,
-        'part', pe.canonical_name, 'done', coalesce(c.done, 0), 'total', coalesce(c.total, 0),
+        'done', coalesce(c.done, 0), 'total', coalesce(c.total, 0),
         'yours', exists (select 1 from public.list_follows y where y.user_id = (select auth.uid()) and y.list_id = sh.id)
       ) order by sh.position, sh.followed_at, sh.id)
-      from shown sh left join counts c on c.id = sh.id left join public.entities pe on pe.id = sh.part_id), '[]'::jsonb))
+      from shown sh left join counts c on c.id = sh.id), '[]'::jsonb))
   from who
 $$;

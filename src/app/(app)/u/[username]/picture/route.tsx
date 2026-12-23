@@ -50,7 +50,6 @@ function Pin({ list, done, size }: { list: ProfileList; done: boolean; size: num
         <div style={{ display: "block", lineClamp: 2, textAlign: "center" }}>{list.name}</div>
       </div>
       <div style={{ display: "flex", marginTop: 4, fontSize: 25, color: MUT }}>{done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}</div>
-      {list.part && <div style={{ display: "flex", fontSize: 25, color: MUT }}>{list.part}</div>}
     </div>
   );
 }
