@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PencilSimple, Plus } from "@phosphor-icons/react";
+import { CalendarBlank, Lock, PencilSimple, Plus } from "@phosphor-icons/react";
 import type { Progress } from "@/app/actions";
 import { FollowAsk, type AskList } from "@/components/follow-ask";
 import { sayMoved } from "@/components/log-button";
@@ -22,7 +22,8 @@ const WISH = new Set(["note", "companions", "visibility"]);
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 
 /**
- * On the page of a thing: what you logged, in a few lines. The pencil opens the form in its place, and saving folds it again.
+ * On the page of a thing: what you logged. One log is a small card with what you filled in; several visits stand along a line, like
+ * the diary. The pencil opens the form in its place, and saving folds it again.
  * It opens by itself right after the first tap on "Log it". `?log=1` (the (i) on a list) opens your latest log, `?log=<id>`
  * that one. Without a log yet, `?log=1` shows an empty form: nothing is logged until it is saved.
  */
@@ -66,8 +67,10 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, curre
   const entry = (l: EntityLog, more: { fields: FieldDef[]; keep: boolean }) => {
     const label = (l.status === "wishlisted" ? statusLabels.wishlisted : statusLabels.logged) ?? "Logged";
     return open === l.id
-      ? <div key={l.id} className={`${ROW} px-4 pb-4 pt-1`}>{head(label)}<LogForm {...form} {...more} edit={l} standing onSaved={saved} /></div>
-      : <Folded key={l.id} log={l} label={label} onOpen={() => fold(l.id)} />;
+      ? <div key={l.id} className={visits.length > 1 ? "border-b border-line px-4 pb-4 pt-1" : "px-4 pb-4 pt-1"}>{head(label)}<LogForm {...form} {...more} edit={l} standing onSaved={saved} /></div>
+      : visits.length > 1 && l.status === "logged"
+        ? <Visit key={l.id} log={l} label={label} onOpen={() => fold(l.id)} />
+        : <Folded key={l.id} log={l} label={label} onOpen={() => fold(l.id)} />;
   };
   const section = (title: string, children: ReactNode) => (
     <section ref={box} className="mt-6 scroll-mt-20">
@@ -85,14 +88,14 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, curre
   return (
     <>
       {offer && <FollowAsk entityId={entityId} list={offer} unsaved={!!open && changed} onClose={() => setOffer(null)} />}
-      {section(visits.length > 1 ? "Your logs" : "Your log", (
+      {section(visits.length > 1 ? `Your ${visits.length} visits` : "Your log", (
         <>
           {/* The button at the top takes a single log off. */}
           {visits.map((l) => entry(l, { fields, keep: visits.length === 1 }))}
           {repeatable && (open === "new"
             ? <div className="px-4 pb-4 pt-1">{head("Another time", true)}<LogForm {...form} fields={fields} another onSaved={added} /></div>
             : (
-              <button type="button" onClick={() => fold("new")} className="flex min-h-12 w-full items-center gap-2 px-4 text-[15px] font-medium text-acc">
+              <button type="button" onClick={() => fold("new")} className={`flex min-h-12 w-full items-center gap-2 px-4 text-[15px] font-medium text-acc ${visits.length > 1 ? "" : "border-t border-line"}`}>
                 <Plus size={15} weight="bold" aria-hidden />Log another time
               </button>
             ))}
@@ -101,23 +104,51 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, curre
     </>
   );
 }
-const ROW = "border-b border-line last:border-b-0";
 
-/** One log, folded: when, how many stars, and what else you wrote down. */
+/** One log as a small card: when, your stars, your words, and the rest as small labels. */
 function Folded({ log, label, onOpen }: { log: EntityLog; label: string; onOpen: () => void }) {
-  const date = logDate(log), lines = logLines(log), bare = isBare(log);
+  const date = logDate(log), lines = logLines(log);
+  if (isBare(log)) {
+    return (
+      <button type="button" onClick={onOpen} className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left">
+        <span className="min-w-0 flex-1 font-medium">{label}</span>
+        <span className="shrink-0 text-[15px] font-medium text-acc">Add details</span>
+      </button>
+    );
+  }
   return (
-    <button type="button" onClick={onOpen} className={`${ROW} flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left`}>
+    <button type="button" onClick={onOpen} className="flex w-full items-start gap-3 px-4 py-3.5 text-left">
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-medium">{label}{date && <span className="font-normal text-mut"> · {date}</span>}</span>
+        <span className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1.5 font-medium">{date ? <><CalendarBlank size={17} className="text-mut" aria-hidden />{date}</> : label}</span>
           {log.rating ? <RatingStars value={log.rating} outline /> : null}
         </span>
-        {log.note && <span className="mt-1 line-clamp-3 text-[15px] [overflow-wrap:anywhere]">{log.note}</span>}
-        {lines.length > 0 && <span className="mt-1 block text-sm text-mut [overflow-wrap:anywhere]">{lines.join("\u00a0· ")}</span>}
+        {log.note && <span className="mt-1.5 line-clamp-3 text-[15px] leading-snug [overflow-wrap:anywhere]">{log.note}</span>}
+        {lines.length > 0 && (
+          <span className="mt-2.5 flex flex-wrap gap-1.5">
+            {lines.map((x) => <span key={x} className="inline-flex max-w-full items-center gap-1 rounded-full bg-rg px-2.5 py-1 text-[13px] font-medium leading-snug [overflow-wrap:anywhere]">{x === "Private" && <Lock size={12} aria-hidden />}{x}</span>)}
+          </span>
+        )}
       </span>
-      {bare ? <span className="shrink-0 text-[15px] font-medium text-acc">Add details</span>
-        : <><span className="sr-only">Change</span><PencilSimple size={19} className="shrink-0 text-mut" aria-hidden /></>}
+      <span className="sr-only">Change</span><PencilSimple size={19} className="mt-0.5 shrink-0 text-mut" aria-hidden />
+    </button>
+  );
+}
+
+/** One of several visits: a dot on the line, the date, and the rest small below it. */
+function Visit({ log, label, onOpen }: { log: EntityLog; label: string; onOpen: () => void }) {
+  const lines = logLines(log);
+  return (
+    <button type="button" onClick={onOpen} className="group/visit relative flex min-h-[50px] w-full items-center gap-3.5 px-4 py-2 text-left">
+      <span aria-hidden className="absolute bottom-0 left-[21px] top-0 w-px bg-cl group-first/visit:top-1/2" />
+      <span aria-hidden className="relative size-[11px] shrink-0 rounded-full bg-acc ring-4 ring-card" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-medium leading-snug">{logDate(log) || label}</span>
+        {log.note && <span className="line-clamp-2 text-sm leading-snug [overflow-wrap:anywhere]">{log.note}</span>}
+        {lines.length > 0 && <span className="block text-xs leading-snug text-mut [overflow-wrap:anywhere]">{lines.join("\u00a0· ")}</span>}
+      </span>
+      {log.rating ? <RatingStars value={log.rating} /> : null}
+      <span className="sr-only">Change</span><PencilSimple size={17} className="shrink-0 text-mut" aria-hidden />
     </button>
   );
 }

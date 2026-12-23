@@ -1,5 +1,7 @@
 import { Suspense, type ComponentProps } from "react";
 import Link from "next/link";
+import { ThisDayLine } from "@/components/this-day";
+import { getThisDay } from "@/lib/profile";
 import { onPhone } from "@/lib/phone";
 import { getHomeLists, getList, getUser, listOpts, usedThemes, type HomeNumbers } from "@/lib/data";
 import { HomeFrame } from "@/components/home-frame";
@@ -24,7 +26,7 @@ function HomeSkeleton() {
 }
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const [user, { lists, themes, numbers }, sp, phone] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone()]);
+  const [user, { lists, themes, numbers }, sp, phone, day] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone(), getThisDay()]);
   const top = lists.find((l) => l.onHome);
   const pick = typeof sp.l === "string" ? sp.l : top?.slug;
   // The part you look at, if any: its line below the list is lit then.
@@ -36,6 +38,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       <section aria-labelledby="my-lists">
         <HomeFrame signedIn={!!user} lists={lists} themes={themes} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
           <SearchLink />
+          <ThisDayLine rows={day} />
           {!user && (
             <p className="mt-3 text-sm text-mut">
               <Link href="/login" className="font-medium text-acc">Sign in</Link> to keep what you tick.

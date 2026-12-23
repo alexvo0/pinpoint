@@ -3,6 +3,8 @@ import Link from "next/link";
 import { CaretRight, Plus, X } from "@phosphor-icons/react/dist/ssr";
 import { Peek } from "@/components/peek";
 import { getExplore, getList, getUser, listOpts, type CityPart, type ExploreList, type ExploreTab } from "@/lib/data";
+import { FriendsNews } from "@/components/friends-news";
+import { getFriendsNews } from "@/lib/profile";
 import { onPhone } from "@/lib/phone";
 import { plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
@@ -50,7 +52,8 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   const sp = await searchParams;
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
-  const [{ themes, theme, city, here, parts, popular, friends }, phone, user] = await Promise.all([getExplore(themeKey, tab), onPhone(), getUser()]);
+  const [{ themes, theme, city, here, parts, popular, friends }, phone, user, news] = await Promise.all([getExplore(themeKey, tab), onPhone(), getUser(),
+    !themeKey && (!tab || tab === "friends") ? getFriendsNews() : []]);
   const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0])?.slug;
   const tk = theme?.key ?? null;
 
@@ -123,6 +126,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
             )}
             {popularToo.length > 0 && <Few title="Popular" all={href(tk, "popular")}>{popularToo.map(row)}</Few>}
             {amongFriends.length > 0 && <Few title="Friends" all={href(tk, "friends")}>{amongFriends.map(row)}</Few>}
+            <FriendsNews news={news} big />
             {here.length + parts.length + popular.length + friends.length === 0 && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>}
           </>
         )}
@@ -146,6 +150,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
             {!here.length && !parts.length && <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>{theme ? `Nothing in ${theme.name} here yet.` : "No lists here yet."}</p>}
           </>
         )}
+        {tab === "friends" && <FriendsNews news={news} />}
         {(tab === "popular" || tab === "friends") && (whole.length > 0 ? <ul className={`${CARD} mt-4`}>{whole.map(row)}</ul> : (
           <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
             {tab === "friends" ? "Lists that friends follow and you don't will stand here." : "Nothing new to follow here."}

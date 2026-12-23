@@ -5,12 +5,15 @@ import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import { Check, Heart, X } from "@phosphor-icons/react";
 import { putBack, saveLog, unlog, type Progress, type SaveResult, type TakenOff, type Unlogged } from "@/app/actions";
 import { Panel } from "@/components/panel";
+import { LinkedBox } from "@/components/through";
 import { showToast } from "@/components/toast";
 
 type Kind = "logged" | "wishlisted";
+const BUTTON = "inline-flex min-h-12 min-w-0 items-center justify-center gap-2.5 rounded-tabs border px-3 text-base font-semibold leading-tight";
 type Props = {
   entityId: string; name: string; logged: boolean; wished: boolean; /** The wish is private, and stays so as a log. */ hidden: boolean;
-  wishLabel: string; signedIn: boolean;
+  /** Ticked through another log, not logged itself. */ through: boolean;
+  /** In the words of the category: "Been here" and "Want to go". */ doneLabel: string; wishLabel: string; signedIn: boolean;
 };
 
 /** One list: its name and new count. Several: "Logged, 3 lists moved" with their names below. */
@@ -22,10 +25,10 @@ export function sayMoved(word: string, moved: Progress[]) {
 }
 
 /**
- * On the page of a thing: one tap logs it, the next takes the log off again, with Undo. The details are never asked here;
+ * On the page of a thing: a box to tick, as on a list. One tap logs it, the next takes the log off again, with Undo. The details are never asked here;
  * they stand further down the page (my-logs.tsx). What Undo can't bring back (photos, several visits) is asked first.
  */
-export function LogButton({ entityId, name, logged, wished, hidden, wishLabel, signedIn }: Props) {
+export function LogButton({ entityId, name, logged, wished, hidden, through, doneLabel, wishLabel, signedIn }: Props) {
   const router = useRouter(), path = usePathname();
   const [state, setState] = useOptimistic({ logged, wished });
   const [busy, start] = useTransition();
@@ -71,14 +74,18 @@ export function LogButton({ entityId, name, logged, wished, hidden, wishLabel, s
   return (
     <>
       <button type="button" onClick={() => tap("logged")} aria-pressed={state.logged} title={state.logged ? "Tap to remove your log" : undefined}
-        className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-button px-6 text-[17px] font-semibold ${state.logged ? "bg-tint text-tk" : "btn"}`}>
-        {state.logged && <Check size={18} weight="bold" aria-hidden />}
-        {state.logged ? "Logged" : "Log it"}
+        className={`${BUTTON} ${state.logged ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
+        {through && !state.logged ? <LinkedBox /> : (
+          <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state.logged ? "border-acc bg-acc text-card" : "border-ring text-transparent"}`}>
+            <Check size={15} weight="bold" />
+          </span>
+        )}
+        {doneLabel}
       </button>
       {!state.logged && (
-        <button type="button" onClick={() => tap("wishlisted")} aria-pressed={state.wished} aria-label={wishLabel} title={wishLabel}
-          className={`inline-flex size-12 shrink-0 items-center justify-center rounded-button border border-cl bg-card ${state.wished ? "text-acc" : ""}`}>
-          <Heart size={21} weight={state.wished ? "fill" : "regular"} aria-hidden />
+        <button type="button" onClick={() => tap("wishlisted")} aria-pressed={state.wished} className={`${BUTTON} ${state.wished ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
+          <Heart size={22} weight={state.wished ? "fill" : "regular"} aria-hidden className="shrink-0" />
+          {wishLabel}
         </button>
       )}
       {ask && <AskFirst name={name} {...ask} busy={busy} onClose={() => setAsk(null)} onRemove={() => takeOff(state.logged ? "logged" : "wishlisted", true)} />}

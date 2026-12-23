@@ -1,0 +1,90 @@
+import { factText, type FieldValue } from "./facts.ts";
+
+type Attrs = Record<string, unknown>;
+export type AboutRow = { label: string; value: string; href?: string };
+
+const num = (v: unknown): string | null => (typeof v === "number" ? v.toLocaleString("en") : null);
+const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" ? String(v) : null);
+const list = (v: unknown): string | null => factText(v as FieldValue) || null;
+const span = (from: unknown, to: unknown, sep = " to "): string | null => {
+  const a = text(from), b = text(to);
+  return a && b && a !== b ? `${a}${sep}${b}` : a;
+};
+
+/** What tells you which one it is, beside the country: the line below the name. */
+export function lineFor(key: string | null, a: Attrs): string[] {
+  const out =
+    key === "climb" || key === "museum" || key === "wonder" ? [text(a.area)]
+    : key === "stadium" ? [Array.isArray(a.clubs) ? text(a.clubs[0]) : null]
+    : key === "book" ? [text(a.author)]
+    : key === "film" ? [text(a.released)]
+    : key === "festival" || key === "event" || key === "race_track" ? [text(a.town)]
+    : key === "rail_journey" ? [text(a.from) && text(a.to) ? `${text(a.from)} to ${text(a.to)}` : null]
+    : key === "restaurant" || key === "mcdonalds" || key === "karting_track" ? [text(a.city)]
+    : key === "airport" ? [text(a.city), text(a.iata)]
+    : key === "airline" ? [text(a.iata)]
+    : key === "plane_type" ? [text(a.maker)]
+    : key === "car" ? [text(a.make)]
+    : [];
+  return out.filter((x): x is string => !!x);
+}
+
+/** A few facts further down the page: only what we know and what the line below the name doesn't say. None: no card. */
+export function aboutFor(key: string | null, a: Attrs, name: string): AboutRow[] {
+  const km = a.length_km != null ? `${num(a.length_km)} km` : null;
+  const clubs = Array.isArray(a.clubs) && a.clubs.length > 1 ? list(a.clubs.slice(0, 4)) : null;
+  const rows: [label: string, value: string | null][] =
+    key === "climb" ? [["Height", a.height_m != null ? `${num(a.height_m)} m` : null], ["Known for", text(a.known_for)]]
+    : key === "stadium" ? [["Seats", num(a.capacity)], ["Clubs", clubs]]
+    : key === "race_track" ? [["Length", km], ["Formula 1", span(a.f1_first_year, a.f1_last_year)]]
+    : key === "festival" ? [["Music", text(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
+    : key === "event" ? [["What", text(a.event_type)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
+    : key === "rail_journey" ? [["Length", km], ["Kind of journey", text(a.journey_type)]]
+    : key === "musical" ? [["First year", text(a.first_year)]]
+    : key === "museum" ? [["Kind of museum", text(a.museum_type)]]
+    : key === "wonder" ? [["What it is", text(a.landmark_type)], ["Today", text(a.today)]]
+    : key === "film" || key === "book" ? [["Prizes", list(a.awards)]]
+    : key === "car" ? [["Generations", Array.isArray(a.generations) && a.generations.length ? list(a.generations) : null]]
+    : key === "lego_set" ? [["Set number", text(a.set_number)], ["Year", text(a.year)], ["Pieces", num(a.pieces)]]
+    : key === "plane_type" ? [["Versions", list(a.versions)]]
+    : key === "restaurant" ? [["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
+    : key === "mcdonalds" ? [["Address", text(a.address)]]
+    : key === "karting_track" ? [["Indoor or outdoor", text(a.setting)?.replace(/^./, (c) => c.toUpperCase()) ?? null], ["Address", text(a.address)]]
+    : key === "whs" ? [["Cultural or natural", text(a.category)], ["World Heritage since", text(a.dateInscribed)]]
+    : key === "country" ? [["Capital", text(a.capital)], ["Region", text(a.subregion)], ["Official name", text(a.officialName) === name ? null : text(a.officialName)]]
+    : [];
+  const out = rows.flatMap(([label, value]): AboutRow[] => (value ? [{ label, value }] : []));
+  const site = siteOf(a.website);
+  return site ? [...out, site] : out;
+}
+
+/** Their own website, without what trackers hang on the address. */
+function siteOf(v: unknown): AboutRow | null {
+  if (typeof v !== "string" || !/^https?:\/\//i.test(v.trim())) return null;
+  try {
+    const u = new URL(v.trim());
+    for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|igsh)/.test(k)) u.searchParams.delete(k);
+    return { label: "Website", value: u.hostname.replace(/^www\./, ""), href: u.href };
+  } catch { return null; }
+}
+
+/** "3 friends were here", in the words of the category's own button ("Been here", "Seen"). */
+const DID: Record<string, [one: string, more: string]> = {
+  "Been here": ["was here", "were here"], "Eaten here": ["ate here", "ate here"], Been: ["was there", "were there"], Seen: ["saw this", "saw this"],
+  Read: ["read this", "read this"], Driven: ["drove this", "drove this"], Climbed: ["climbed this", "climbed this"], Own: ["has this", "have this"],
+  "Been in": ["was in one", "were in one"], Done: ["did this", "did this"],
+};
+export const didThis = (label: string | undefined, n: number): string => (DID[label ?? ""] ?? ["logged this", "logged this"])[n === 1 ? 0 : 1];
+
+const NUMBER = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+/** "Three years ago". */
+export const yearsAgo = (n: number): string => `${NUMBER[n] ?? n} ${n === 1 ? "year" : "years"} ago`;
+
+/** "Today", "Yesterday", "3 days ago", "2 weeks ago". Both are days as YYYY-MM-DD. */
+export function daysAgo(day: string, today: string): string {
+  const n = Math.round((Date.parse(today) - Date.parse(day)) / 86400000);
+  if (n <= 0) return "Today";
+  if (n === 1) return "Yesterday";
+  if (n < 14) return `${n} days ago`;
+  return `${Math.floor(n / 7)} weeks ago`;
+}
