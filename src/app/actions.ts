@@ -72,7 +72,7 @@ export async function setListOnHome(listId: string, shown: boolean): Promise<{ o
 /** The order of the lists you follow, first to last. */
 export async function setHomeOrder(listIds: string[]): Promise<{ ok: boolean }> {
   if (!Array.isArray(listIds) || listIds.length > 1000 || !listIds.every((id) => typeof id === "string" && idOk(id))) return { ok: false };
-  const { supabase } = await requireUser("/home");
+  const { supabase } = await requireUser("/?edit=1");
   const { error } = await supabase.rpc("my_home_order", { p_list_ids: listIds.map(Number) });
   refresh();
   return { ok: !error };
@@ -81,7 +81,7 @@ export async function setHomeOrder(listIds: string[]): Promise<{ ok: boolean }> 
 /** Adds a theme to Home or takes it off. `byLists`: that is what your lists say anyway, so there is no choice to keep. */
 export async function setHomeTheme(themeId: number, shown: boolean, byLists: boolean): Promise<{ ok: boolean }> {
   if (!Number.isInteger(themeId) || themeId < 1) return { ok: false };
-  const { supabase, user } = await requireUser("/home");
+  const { supabase, user } = await requireUser("/?edit=1");
   const { error } = byLists
     ? await supabase.from("user_themes").delete().eq("user_id", user.id).eq("theme_id", themeId)
     : await supabase.from("user_themes").upsert({ user_id: user.id, theme_id: themeId, shown, chosen_at: new Date().toISOString() }, { onConflict: "user_id,theme_id" });
