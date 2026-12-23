@@ -79,6 +79,12 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
       const report = await linkCities(db, options.cityLinks);
       console.log("city links", JSON.stringify(report, null, 2));
     }
+    // A trial stops here: what follows is worked out from the rows above, takes the longest, and would keep the
+    // live app waiting for something that is thrown away.
+    if (!options.apply) {
+      await db.query("rollback");
+      return reports;
+    }
     // Once for all lists together: this is by far the slowest part.
     await db.query("select public.rebuild_containment_closure()");
     await db.query("select public.refresh_list_member_places()");
@@ -87,7 +93,7 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
       ...(options.cityLinks ? ["capitals"] : []),
     ]);
     for (const report of reports) report.usersRecomputed = usersRecomputed;
-    await db.query(options.apply ? "commit" : "rollback");
+    await db.query("commit");
     return reports;
   } catch (error) {
     await db.query("rollback");

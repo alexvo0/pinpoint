@@ -81,7 +81,7 @@ export async function sharedPart(listId: number, part: string) {
   return readPart(publicClient(), listId, part);
 }
 
-export type SharedFn = "my_list_page" | "my_list_points" | "list_facts" | "my_part_pills";
+export type SharedFn = "my_list_page" | "my_long_list_page" | "my_list_points" | "list_facts" | "my_part_pills";
 /** One page of a list, or the points of its map, as somebody without an account sees them. Not for searches. */
 export async function sharedRpc(fn: SharedFn, args: Record<string, string | number | null>): Promise<unknown> {
   "use cache: remote";

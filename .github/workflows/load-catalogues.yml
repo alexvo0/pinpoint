@@ -1,13 +1,14 @@
 name: Load catalogues
 
-# Loads scripts/import/built into the live database. A pull request only gets a dry run, which is
-# rolled back; the real load happens on main. See scripts/import/README.md.
+# Loads the files of scripts/import/built that changed into the live database, not all of them: writing every list again
+# keeps the database busy for minutes. A pull request only gets a dry run, which is rolled back; the real load happens on
+# main. Start it by hand for all lists, for instance after changing the loader. See scripts/import/README.md.
 on:
   pull_request:
-    paths: ["scripts/import/**", ".github/workflows/load-catalogues.yml"]
+    paths: ["scripts/import/built/**", ".github/workflows/load-catalogues.yml"]
   push:
     branches: [main]
-    paths: ["scripts/import/built/**", "scripts/import/*.mts"]
+    paths: ["scripts/import/built/**"]
   workflow_dispatch:
     inputs:
       apply:
@@ -18,10 +19,11 @@ on:
 permissions:
   contents: read
 
-# GitHub keeps one waiting run per group and cancels the others, so a dry run must never share a
-# group with a real load. Loads that do run at once wait for each other in the database.
+# A newer push of a pull request makes its older dry run pointless. A real load has a group of its own, because GitHub
+# drops all but one waiting run of a group and each load has other lists. They wait for each other in the database.
 concurrency:
-  group: load-catalogues-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  group: load-catalogues-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   load:
@@ -37,12 +39,33 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Find the lists that changed
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            lists=all
+          else
+            # A pull request is checked out as merged into main: its first parent is main.
+            base="${BEFORE:-HEAD^1}"
+            lists="$(git diff --name-only --diff-filter=d "$base" HEAD -- scripts/import/built | xargs -r -n1 basename -s .json | xargs)"
+          fi
+          echo "lists=$lists" >> "$GITHUB_OUTPUT"
+          echo "To load: ${lists:-nothing}"
+      - if: steps.changed.outputs.lists
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - if: env.APPLY != 'true'
-        run: npm run import -- load all
-      - if: env.APPLY == 'true'
-        run: npm run import -- load all --apply
+      - if: steps.changed.outputs.lists
+        run: npm ci
+      - if: steps.changed.outputs.lists
+        env:
+          LISTS: ${{ steps.changed.outputs.lists }}
+        run: |
+          [ "$APPLY" = true ] && keep=--apply
+          npm run import -- load $LISTS $keep
