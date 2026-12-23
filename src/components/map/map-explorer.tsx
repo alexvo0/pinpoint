@@ -206,7 +206,7 @@ export function MapExplorer({ listId, part, rev, shapes, bounds, label, classNam
                         <span className="block truncate text-xs text-mut">{[t.place ?? category(t.type).label, t.year].filter(Boolean).join(", ")}</span>
                       </Link>
                       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} rating={t.rating} listId={listId} via={t.via}
-                        onTicked={(on) => setThings((all) => all?.map((x) => (x.id === t.id ? { ...x, done: on, logged: on, via: null } : x)) ?? null)} />
+                        onTicked={(on) => setThings((all) => all?.map((x) => (x.id === t.id ? { ...x, done: on || !!x.via, logged: on } : x)) ?? null)} />
                     </li>
                   ))}
                   {!things.length && <li className="px-3 py-4 text-sm text-mut">Nothing on this list here</li>}
