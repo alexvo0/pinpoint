@@ -22,12 +22,13 @@ export function ListFacts({ listId, facts, title, pinned, canPin }: { listId: st
   return (
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => box.current?.showModal()}
-        className="mt-3 grid w-full auto-cols-fr grid-flow-col divide-x divide-line rounded-card border border-cl bg-card py-3 text-left hover:border-ring">
+        className="mt-3 grid w-full auto-cols-[minmax(min-content,1fr)] grid-flow-col divide-x divide-line rounded-card border border-cl bg-card py-3 text-left hover:border-ring">
         {top.map((f) => (
           <span key={f.key} className="min-w-0 px-3">
             <span className="block whitespace-nowrap font-display text-[17px] font-semibold leading-tight tracking-[-0.03em]">{f.value}</span>
             <span className="block text-[13px] leading-tight text-mut">{f.label}</span>
-            {f.note && <span className="mt-0.5 line-clamp-2 text-[13px] leading-tight [overflow-wrap:anywhere]">{f.note}</span>}
+            {/* A column is as wide as its longest word; only a word that would fill the row breaks. */}
+            {f.note && <span className={`mt-0.5 line-clamp-2 text-[13px] leading-tight ${/\S{20}/.test(f.note) ? "[overflow-wrap:anywhere]" : ""}`}>{f.note}</span>}
           </span>
         ))}
       </button>

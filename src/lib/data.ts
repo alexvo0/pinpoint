@@ -273,7 +273,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // Signed out, everybody sees the same, so it comes from the shared cache (somebody's own list never does).
   const rpc = async (fn: SharedFn, args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
     const direct = async () => (await supabase.rpc(fn, args)).data as unknown;
-    return keep && !user && !l.owner_id ? shared(() => sharedRpc(fn, args), direct) : direct();
+    return keep && !user && !l.owner_id ? shared(() => sharedRpc(fn, args), direct).catch(() => null) : direct();
   };
   // A failed read (a time limit, say) must not look like an empty list: say so instead.
   let failed = false;
@@ -283,8 +283,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0, ...byFact,
     };
     // Thousands of things: a function that finds the first ones without reading all. What it leaves out, we know already.
-    if (known.total > VERY_LONG && !fact && args.p_filter === "all" && !args.p_q && (sort === "logged" || sort === "az")) {
-      const quick = await rpc("my_long_list_page", { p_list_id: l.id, p_part: partId, p_sort: sort, p_limit: limit, p_offset: args.p_offset });
+    if (known.total > VERY_LONG && !fact) {
+      const quick = await rpc("my_long_list_page", args, !args.p_q);
       if (quick) return { ...(quick as Page), ranked: known.ranked, years: known.years };
     }
     const data = await rpc("my_list_page", args, !args.p_q);
@@ -309,7 +309,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const points = catKey === "country" || catKey === "continent" ? null
     : !user || l.owner_id || fact ? rpc("my_list_points", pointArgs) as Promise<Points | null>
     : Promise.all([
-      shared(() => sharedRpc("my_list_points", pointArgs), async () => (await supabase.rpc("my_list_points", pointArgs)).data as unknown) as Promise<Points | null>,
+      shared(() => sharedRpc("my_list_points", pointArgs), async () => (await supabase.rpc("my_list_points", pointArgs)).data as unknown).catch(() => null) as Promise<Points | null>,
       supabase.rpc("my_ticked_points", { p_list_id: l.id, p_part: partId }),
     ]).then(([all, { data: ticked }]) => (all && ticked ? tickPoints(all, ticked as [number, number][]) : all));
   // The few parts that fit you: what you follow, where you ticked most, where you are now.

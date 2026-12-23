@@ -16,8 +16,15 @@ export const CATALOGUE = "catalogue";
 export const EXPLORE = "explore";
 const LIFE = { stale: 60, revalidate: 600, expire: 86400 };
 
+/** Longer than this and it was the database's time limit. */
+const TOO_LONG = 2500;
 export async function shared<T>(cached: () => Promise<T>, direct: () => Promise<T>): Promise<T> {
-  try { return await cached(); } catch { return direct(); }
+  const start = performance.now();
+  try { return await cached(); } catch (e) {
+    // Asking a database that is too busy the same thing again only makes it busier.
+    if (performance.now() - start > TOO_LONG) throw e;
+    return direct();
+  }
 }
 
 type Client = SupabaseClient;
@@ -46,7 +53,7 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   const rec = data as unknown as ListFacts;
   const [parts, first, mode] = await Promise.all([
     db.rpc("list_parts", { p_list_id: rec.id }),
-    db.rpc("my_list_page", { p_list_id: rec.id, p_sort: "az", p_limit: 1 }),
+    db.rpc("list_basics", { p_list: rec.id }),
     db.rpc("list_follow_mode", { p_list: rec.id }),
   ]);
   const err = parts.error ?? first.error ?? mode.error;

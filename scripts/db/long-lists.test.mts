@@ -67,23 +67,31 @@ beforeEach(async () => {
     insert into public.containment_edges (child_id, parent_id, kind) select id, case when id % 3 = 0 then 2 else 1 end, 'geographic' from public.entities where id > 2;
     select public.rebuild_containment_closure(); select public.refresh_list_member_places();
     insert into auth.users (id, email) values ('${SAM}', 's@x'), ('${NOOR}', 'n@x');
-    insert into public.logs (user_id, entity_id, status, rating) values ('${SAM}', 1, 'logged', null), ('${SAM}', 10, 'logged', 4), ('${SAM}', 11, 'logged', null), ('${SAM}', 12, 'logged', null);
+    insert into public.logs (user_id, entity_id, status, rating) values ('${SAM}', 1, 'logged', null), ('${SAM}', 10, 'logged', 4), ('${SAM}', 11, 'logged', null), ('${SAM}', 12, 'logged', null), ('${SAM}', 20, 'wishlisted', null);
     insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${SAM}', 1, 12);`);
 });
 
 const as = async (user: string) => { await db.query("select set_config('test.uid', $1, false)", [user]); await db.query(`set role ${user ? "authenticated" : "anon"}`); };
 const one = async <T,>(sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows[0].v as T;
 
-test("the quick page is the same as the full one, for everybody, in both orders and in a part", options, async () => {
+test("the quick page is the same as the full one, for everybody, in every order, filter, search and part", options, async () => {
   for (const user of [SAM, NOOR, ""]) {
     await as(user);
-    for (const part of [null, NL, FR]) for (const sort of ["logged", "az"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]]) {
+    for (const part of [null, NL, FR]) for (const sort of ["logged", "az", "stars", "oldest"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]])
+      for (const [filter, words] of [["all", null], ["notyet", null], ["logged", null], ["through", null], ["later", null], ["all", "place 1"], ["all", "neth"], ["notyet", "1"]]) {
       type Page = Record<string, unknown>;
-      const full = await one<Page>("select public.my_list_page($1, $2, 'all', $3, null, $4, $5) v", [LIST, part, sort, limit, offset]);
-      const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5) v", [LIST, part, sort, limit, offset]);
-      assert.deepEqual({ ...quick, ranked: 0, years: 0 }, { ...full, ranked: 0, years: 0 }, `${user} ${part} ${sort} ${limit} ${offset}`);
+      const full = await one<Page>("select public.my_list_page($1, $2, $6, $3, $7, $4, $5) v", [LIST, part, sort, limit, offset, filter, words]);
+      const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5, $6, $7) v", [LIST, part, sort, limit, offset, filter, words]);
+      assert.deepEqual({ ...quick, ranked: 0, years: 0 }, { ...full, ranked: 0, years: 0 }, `${user} ${part} ${sort} ${limit} ${offset} ${filter} ${words}`);
     }
   }
+});
+
+test("what the page of a list asks first is the same as reading the whole list", options, async () => {
+  await db.query("update public.list_members set rank = 3 where entity_id = 5");
+  await as("");
+  const { total, ranked, years } = await one<Record<string, unknown>>("select public.my_list_page(1, null, 'all', 'az', null, 1, 0) v");
+  assert.deepEqual(await one("select public.list_basics(1) v"), { total, ranked, years });
 });
 
 test("a thing that moves to another category stays on the quick page", options, async () => {
