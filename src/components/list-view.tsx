@@ -87,6 +87,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <Suspense key={list.part?.id ?? ""} fallback={<div aria-hidden className="mt-3 h-[76px] animate-pulse rounded-card bg-card/60" />}><Facts list={list} /></Suspense>
       )}
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
+      {list.unchecked && <p className={`${list.description ? "mt-1" : "mt-3"} text-sm text-mut`}>Made by computer, not checked yet. See something wrong? Suggest an edit.</p>}
     </div>
     {/* One map: under the title on a phone, the right column on a computer. */}
     {list.map && (
@@ -105,7 +106,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <StayOnTop>
           {(list.long || list.q) && <ListSearch q={list.q} />}
           <SortFilter row={list.long || !!list.q}
-            sorts={list.sorts.map((k) => ({ key: k, label: SORT_LABEL[k] }))} sort={list.sort}
+            sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
             filter={list.filter}
           />

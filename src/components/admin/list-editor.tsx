@@ -40,6 +40,8 @@ export function ListHead({ list }: { list: AdminList }) {
         {mine && (list.live
           ? <button type="button" disabled={pending} className={secondary} onClick={() => act(() => setLive(list.id, false), "Offline. People keep their logs")}>Take offline</button>
           : <button type="button" disabled={pending || !list.things} className={primary} onClick={() => act(() => setLive(list.id, true), "Live")}>Put live</button>)}
+        {list.review === "unchecked" && (
+          <button type="button" disabled={pending} className={primary} onClick={() => act(() => reviewList(list.id, true), "Marked as checked")}>Mark as checked</button>)}
         {(!mine || list.maker_org_id) && list.review !== "approved" && (
           <button type="button" disabled={pending} className={primary} onClick={() => act(() => reviewList(list.id, true), "Approved")}>Approve list</button>)}
         {(!mine || list.maker_org_id) && list.review === "approved" && (

@@ -8,6 +8,7 @@ import { buildAirlines, buildAirports, buildPlaneTypes } from "./catalogues/tran
 import { CURATED_BUILDERS } from "./catalogues/curated.mts";
 import { buildMcDonalds } from "./catalogues/mcdonalds.mts";
 import { buildNationalParks } from "./catalogues/national-parks.mts";
+import { buildMuseums, museumLinks, type Museums } from "./catalogues/museums.mts";
 import { buildF1Circuits, buildRaceTracks } from "./catalogues/race-tracks.mts";
 import { buildStadiums } from "./catalogues/stadiums.mts";
 import { buildCityLinks, type CityLinks } from "./city-links.mts";
@@ -29,6 +30,7 @@ const BUILDERS: Record<string, Builder> = {
   "plane-types": buildPlaneTypes,
   "karting-tracks": buildKartingTracks,
   ...CURATED_BUILDERS,
+  museums: buildMuseums,
 };
 /** Built files are committed, so a load puts in exactly what was reviewed. */
 const OUTPUT_DIR = path.join(import.meta.dirname, "built");
@@ -81,6 +83,7 @@ if (command === "build" && name === CITY_LINKS) {
   for (const list of lists) bundles.push(await readBuilt<Bundle>(list));
   const cityLinks = await readBuilt<CityLinks>(CITY_LINKS);
   const restaurantCities = await readBuilt<RestaurantCities>(RESTAURANT_CITIES);
+  const museums = await readBuilt<Museums>("museums");
   bundles.forEach(stopOnProblems);
 
   const db = new Client(await connection());
@@ -90,8 +93,8 @@ if (command === "build" && name === CITY_LINKS) {
     const reports = await loadBundles(db, bundles, {
       apply: values.apply,
       removeStale: values["remove-stale"],
-      cityLinks: { ...cityLinks, links: [...cityLinks.links, ...toCityLinks(restaurantCities)] },
-      cities: restaurantCities.cities,
+      cityLinks: { ...cityLinks, links: [...cityLinks.links, ...toCityLinks(restaurantCities), ...museumLinks(museums)] },
+      cities: [...restaurantCities.cities, ...museums.newCities],
     });
     reports.forEach((report, i) => console.log(lists[i], JSON.stringify(report, null, 2)));
     console.log(values.apply ? "Loaded." : "Dry run: everything was rolled back. Add --apply to keep it.");
@@ -126,7 +129,7 @@ async function waitForMigrations(db: Client, lists: string[], bundles: Bundle[])
 
 /** One line per entity on very long lists, which keeps the file a third smaller and the differences readable. */
 function bundleText(bundle: Bundle): string {
-  if (bundle.entities.length < 10_000) return JSON.stringify(bundle, null, 1);
+  if (bundle.entities.length < 5_000) return JSON.stringify(bundle, null, 1);
   const { entities, ...rest } = bundle;
   const lines = entities.map((entity) => JSON.stringify(entity)).join(",\n");
   return JSON.stringify({ ...rest, entities: [] }, null, 1).replace(/"entities": \[\]/, () => `"entities": [\n${lines}\n]`);
