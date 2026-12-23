@@ -1,5 +1,8 @@
 -- Search that forgives typing mistakes, and logs and ticks that are saved in one step.
 
+-- Loads pg_trgm in this session: its settings are unknown before that, and only a superuser may put an unknown one on a function.
+select extensions.similarity('a', 'b');
+
 -- Things whose name or other name looks like what was typed. The app asks this only when the exact search found nothing.
 -- Definer for the same reason as search_candidates(): the row rule on entities keeps this operator from using the index.
 -- The bar is on words, so "stelvo" finds "Alfa Romeo Stelvio" as well; whole names that look alike come first.
