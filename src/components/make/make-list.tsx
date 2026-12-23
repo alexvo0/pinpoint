@@ -10,7 +10,6 @@ import { guessCategory, guessLook, pickKey, type CategoryOption, type Found, typ
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Advanced, CategorySelect, LogDetails, LookButton, ThemeChoice, WhoSees } from "@/components/make/parts";
-import { Field, inputClass } from "@/components/admin/ui";
 import { Switch } from "@/components/switch";
 import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
@@ -65,13 +64,17 @@ export function MakeList({ options, themes, start: first }: { options: CategoryO
 
   return (
     <>
-      <Link href="/explore" aria-label="Close" className="-ml-3 mb-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
-      <div className="flex items-center gap-4">
+      <Link href="/explore" aria-label="Close" className="-ml-3 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
+      <div className="flex items-start gap-3.5">
       <LookButton category={category} look={look} onChange={setLook} />
+      <div className="min-w-0 flex-1">
       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your list" aria-label="Name of your list" autoFocus autoComplete="off"
-        className="min-w-0 flex-1 border-b border-cl bg-transparent pb-2 font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
+        className="w-full border-b border-cl bg-transparent pb-1 font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
+      <input value={about} onChange={(e) => setAbout(e.target.value)} maxLength={500} placeholder="One line about it" aria-label="One line about it" autoComplete="off"
+        className="mt-1 min-h-8 w-full bg-transparent text-base text-mut outline-none placeholder:text-mut focus-visible:text-ink focus-visible:outline-none" />
       </div>
-      <div className="mt-5">
+      </div>
+      <div className="mt-2.5">
         <AddThings has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
           onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
       </div>
@@ -83,8 +86,8 @@ export function MakeList({ options, themes, start: first }: { options: CategoryO
         </Link>
       )}
       {picks.length > 0 && (
-        <section className="mt-5" aria-labelledby="on-it">
-          <h2 id="on-it" className="mb-2 text-sm font-medium text-mut">{picks.length} on your list</h2>
+        <section className="mt-3" aria-labelledby="on-it">
+          <h2 id="on-it" className="mb-1 text-sm font-medium text-mut">{picks.length} on your list</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {picks.map((p, i) => (
               <li key={pickKey(p)} style={drags && (shiftOf(drag, i) || drag?.from === i) ? { transform: `translateY(${shiftOf(drag, i)}px)` } : undefined}
@@ -109,17 +112,16 @@ export function MakeList({ options, themes, start: first }: { options: CategoryO
           </ul>
         </section>
       )}
-      <div className={pasting ? "hidden" : "mt-6 grid gap-5"}>
+      <div className={pasting ? "hidden" : "mt-4 grid gap-3.5"}>
         <ThemeChoice themes={themes} category={options.find((o) => o.key === category)} own={own} onChange={setOwn} />
         <div>
           <WhoSees value={isPublic} onChange={setPublic} />
-          <p className="mt-2 text-sm text-mut">{isPublic ? "It shows in Explore and in search, with your name behind the three dots." : "You can open it up later."}</p>
+          {isPublic && <p className="mt-1 text-[13px] text-mut">It shows in Explore and in search, with your name behind the three dots.</p>}
         </div>
         <Advanced>
-          <Field label="One line about it"><textarea rows={2} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} className={`${inputClass} py-2.5`} /></Field>
-          <button type="button" role="switch" aria-checked={ranked} onClick={() => setRanked(!ranked)} className="flex min-h-12 w-full items-center gap-3 text-left">
-            <span className="min-w-0 flex-1"><span className="block font-medium">Number the things</span>
-              <span className="block text-sm text-mut">{ranked && picks.length > 1 && drags ? "Drag them into order above" : "For a ranking, such as a top 10"}</span></span><Switch on={ranked} />
+          <button type="button" role="switch" aria-checked={ranked} onClick={() => setRanked(!ranked)} className="flex min-h-10 w-full items-center gap-3 text-left">
+            <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">Number the things</span>
+              <span className="block text-[13px] text-mut">{ranked && picks.length > 1 && drags ? "Drag them into order above" : "For a ranking, such as a top 10"}</span></span><Switch on={ranked} />
           </button>
           <LogDetails category={options.find((o) => o.key === category)} value={details} onChange={setDetails} />
           <CategorySelect value={category} options={options} onChange={setChosen} />
