@@ -1,0 +1,423 @@
+{
+ "catalogueKey": "attractions_cape_town",
+ "entityTypeKey": "wonder",
+ "builtAt": "2026-12-23T09:34:40.152Z",
+ "entities": [
+  {
+   "qid": "Q213360",
+   "importKey": "landmark/cape-town/table-mountain",
+   "rank": 1,
+   "name": "Table Mountain",
+   "lat": -33.96216,
+   "lng": 18.41352,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Mountain"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q192493",
+   "importKey": "whs 916",
+   "whsRef": "916",
+   "rank": 2,
+   "name": "Robben Island",
+   "lat": -33.805,
+   "lng": 18.37,
+   "aliases": [],
+   "attributes": {
+    "area": "Table Bay",
+    "landmark_type": "Island"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q4092",
+   "importKey": "landmark/cape-town/cape-of-good-hope",
+   "rank": 3,
+   "name": "Cape of Good Hope",
+   "lat": -34.35806,
+   "lng": 18.47194,
+   "aliases": [],
+   "attributes": {
+    "area": "Cape Peninsula",
+    "landmark_type": "Headland"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q378109",
+   "importKey": "landmark/cape-town/cape-point",
+   "rank": 4,
+   "name": "Cape Point",
+   "lat": -34.35722,
+   "lng": 18.4975,
+   "aliases": [],
+   "attributes": {
+    "area": "Cape Peninsula",
+    "landmark_type": "Headland"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q2166975",
+   "importKey": "landmark/cape-town/vanda-waterfront",
+   "rank": 5,
+   "name": "V&A Waterfront",
+   "lat": -33.90306,
+   "lng": 18.42278,
+   "aliases": [],
+   "attributes": {
+    "area": "Waterfront",
+    "landmark_type": "Neighbourhood"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q289277",
+   "importKey": "landmark/cape-town/kirstenbosch",
+   "rank": 6,
+   "name": "Kirstenbosch",
+   "lat": -33.9875,
+   "lng": 18.4325,
+   "aliases": [],
+   "attributes": {
+    "area": "Newlands",
+    "landmark_type": "Garden"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q2418250",
+   "importKey": "landmark/cape-town/bo-kaap",
+   "rank": 7,
+   "name": "Bo-Kaap",
+   "lat": -33.92083,
+   "lng": 18.4125,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Neighbourhood"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q895056",
+   "importKey": "landmark/cape-town/boulders-beach",
+   "rank": 8,
+   "name": "Boulders Beach",
+   "lat": -34.197,
+   "lng": 18.451,
+   "aliases": [],
+   "attributes": {
+    "area": "Simon's Town",
+    "landmark_type": "Beach"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1718867",
+   "importKey": "landmark/cape-town/lions-head",
+   "rank": 9,
+   "name": "Lion's Head",
+   "lat": -33.93472,
+   "lng": 18.38917,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Mountain"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q2094786",
+   "importKey": "landmark/cape-town/signal-hill",
+   "rank": 10,
+   "name": "Signal Hill",
+   "lat": -33.91778,
+   "lng": 18.40278,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Viewpoint"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q21156258",
+   "importKey": "landmark/cape-town/chapmans-peak-drive",
+   "rank": 11,
+   "name": "Chapman's Peak Drive",
+   "lat": -34.06811,
+   "lng": 18.36983,
+   "aliases": [],
+   "attributes": {
+    "area": "Hout Bay",
+    "landmark_type": "Road"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1049562",
+   "importKey": "landmark/cape-town/castle-of-good-hope",
+   "rank": 12,
+   "name": "Castle of Good Hope",
+   "lat": -33.92591,
+   "lng": 18.42772,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Fort"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q590259",
+   "importKey": "landmark/cape-town/companys-garden",
+   "rank": 13,
+   "name": "Company's Garden",
+   "lat": -33.92778,
+   "lng": 18.41694,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q2616757",
+   "importKey": "museum/cape-town/district-six-museum",
+   "rank": 14,
+   "name": "District Six Museum",
+   "lat": -33.9277,
+   "lng": 18.4237,
+   "aliases": [],
+   "attributes": {
+    "area": "District Six",
+    "museum_type": "History"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q28003638",
+   "importKey": "museum/cape-town/zeitz-mocaa",
+   "rank": 15,
+   "name": "Zeitz MOCAA",
+   "lat": -33.90833,
+   "lng": 18.42278,
+   "aliases": [],
+   "attributes": {
+    "area": "V&A Waterfront",
+    "museum_type": "Modern art"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1783786",
+   "importKey": "landmark/cape-town/two-oceans-aquarium",
+   "rank": 16,
+   "name": "Two Oceans Aquarium",
+   "lat": -33.90806,
+   "lng": 18.41767,
+   "aliases": [],
+   "attributes": {
+    "area": "V&A Waterfront",
+    "landmark_type": "Aquarium"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q2935571",
+   "importKey": "landmark/cape-town/camps-bay",
+   "rank": 17,
+   "name": "Camps Bay",
+   "lat": -33.95,
+   "lng": 18.38333,
+   "aliases": [],
+   "attributes": {
+    "area": "Atlantic coast",
+    "landmark_type": "Beach"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q131613024",
+   "importKey": "landmark/cape-town/clifton-beaches",
+   "rank": 18,
+   "name": "Clifton beaches",
+   "lat": -33.9375,
+   "lng": 18.37722,
+   "aliases": [],
+   "attributes": {
+    "area": "Atlantic coast",
+    "landmark_type": "Beach"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q116448",
+   "importKey": "landmark/cape-town/muizenberg",
+   "rank": 19,
+   "name": "Muizenberg",
+   "lat": -34.10556,
+   "lng": 18.46806,
+   "aliases": [],
+   "attributes": {
+    "area": "False Bay",
+    "landmark_type": "Beach"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q2487774",
+   "importKey": "landmark/cape-town/groot-constantia",
+   "rank": 20,
+   "name": "Groot Constantia",
+   "lat": -34.03111,
+   "lng": 18.41889,
+   "aliases": [],
+   "attributes": {
+    "area": "Constantia",
+    "landmark_type": "Wine farm"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q600605",
+   "importKey": "landmark/cape-town/kalk-bay",
+   "rank": 21,
+   "name": "Kalk Bay",
+   "lat": -34.12778,
+   "lng": 18.44833,
+   "aliases": [],
+   "attributes": {
+    "area": "False Bay",
+    "landmark_type": "Neighbourhood"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1013375",
+   "importKey": "landmark/cape-town/hout-bay",
+   "rank": 22,
+   "name": "Hout Bay",
+   "lat": -34.03333,
+   "lng": 18.35,
+   "aliases": [],
+   "attributes": {
+    "area": "Hout Bay",
+    "landmark_type": "Harbour"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q4817466",
+   "importKey": "landmark/cape-town/cape-town-city-hall",
+   "rank": 23,
+   "name": "Cape Town City Hall",
+   "lat": -33.92528,
+   "lng": 18.42389,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q5604316",
+   "importKey": "landmark/cape-town/greenmarket-square",
+   "rank": 24,
+   "name": "Greenmarket Square",
+   "lat": -33.9228,
+   "lng": 18.42,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Market"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q173559",
+   "name": "Cape Town Stadium",
+   "lat": -33.903461,
+   "lng": 18.411153,
+   "aliases": [
+    "Green Point Stadium",
+    "DHL Stadium"
+   ],
+   "attributes": {
+    "clubs": [
+     "Cape Town City F.C."
+    ],
+    "capacity": 58309
+   },
+   "countries": [
+    "ZA"
+   ],
+   "rank": 25
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 20,
+  "max": 40
+ }
+}

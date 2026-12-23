@@ -1,0 +1,436 @@
+{
+ "catalogueKey": "museums_london",
+ "entityTypeKey": "museum",
+ "builtAt": "2026-12-23T09:34:38.886Z",
+ "entities": [
+  {
+   "qid": "Q6373",
+   "importKey": "museum/london/british-museum",
+   "name": "British Museum",
+   "lat": 51.51944,
+   "lng": -0.12694,
+   "aliases": [],
+   "attributes": {
+    "area": "Bloomsbury",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 1
+  },
+  {
+   "qid": "Q180788",
+   "importKey": "museum/london/national-gallery",
+   "name": "National Gallery",
+   "lat": 51.50889,
+   "lng": -0.12833,
+   "aliases": [],
+   "attributes": {
+    "area": "Trafalgar Square",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 2
+  },
+  {
+   "qid": "Q193375",
+   "importKey": "museum/london/tate-modern",
+   "name": "Tate Modern",
+   "lat": 51.50778,
+   "lng": -0.09944,
+   "aliases": [],
+   "attributes": {
+    "area": "Bankside",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 3
+  },
+  {
+   "qid": "Q213322",
+   "importKey": "museum/london/v-a-south-kensington",
+   "name": "V&A South Kensington",
+   "lat": 51.49685,
+   "lng": -0.17162,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Design"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 4
+  },
+  {
+   "qid": "Q309388",
+   "importKey": "museum/london/natural-history-museum",
+   "name": "Natural History Museum",
+   "lat": 51.49611,
+   "lng": -0.17611,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 5
+  },
+  {
+   "qid": "Q674773",
+   "importKey": "museum/london/science-museum",
+   "name": "Science Museum",
+   "lat": 51.4975,
+   "lng": -0.17472,
+   "aliases": [],
+   "attributes": {
+    "area": "South Kensington",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 6
+  },
+  {
+   "qid": "Q238587",
+   "importKey": "museum/london/national-portrait-gallery",
+   "name": "National Portrait Gallery",
+   "lat": 51.50944,
+   "lng": -0.12806,
+   "aliases": [],
+   "attributes": {
+    "area": "Trafalgar Square",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 7
+  },
+  {
+   "qid": "Q195436",
+   "importKey": "museum/london/tate-britain",
+   "name": "Tate Britain",
+   "lat": 51.49111,
+   "lng": -0.1275,
+   "aliases": [],
+   "attributes": {
+    "area": "Millbank",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 8
+  },
+  {
+   "qid": "Q62378",
+   "importKey": "museum/london/tower-of-london",
+   "whsRef": "488",
+   "name": "Tower of London",
+   "lat": 51.5082,
+   "lng": -0.0762,
+   "aliases": [],
+   "attributes": {
+    "area": "Tower Hill",
+    "museum_type": "History",
+    "whs_refs": [
+     "488"
+    ]
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 9
+  },
+  {
+   "qid": "Q749808",
+   "importKey": "museum/london/imperial-war-museum-london",
+   "name": "Imperial War Museum London",
+   "lat": 51.49583,
+   "lng": -0.10861,
+   "aliases": [],
+   "attributes": {
+    "area": "Lambeth",
+    "museum_type": "Military"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 10
+  },
+  {
+   "qid": "Q1199924",
+   "importKey": "museum/london/national-maritime-museum",
+   "name": "National Maritime Museum",
+   "lat": 51.4811,
+   "lng": -0.00556,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Maritime",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 11
+  },
+  {
+   "qid": "Q1024854",
+   "importKey": "museum/london/churchill-war-rooms",
+   "name": "Churchill War Rooms",
+   "lat": 51.50222,
+   "lng": -0.1293,
+   "aliases": [],
+   "attributes": {
+    "area": "Westminster",
+    "museum_type": "Military"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 12
+  },
+  {
+   "qid": "Q192988",
+   "importKey": "museum/london/royal-observatory-greenwich",
+   "name": "Royal Observatory Greenwich",
+   "lat": 51.47783,
+   "lng": -0.00139,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Science",
+    "closed": "2026-11-02",
+    "reopens": "2028",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 13
+  },
+  {
+   "qid": "Q171255",
+   "importKey": "museum/london/cutty-sark",
+   "name": "Cutty Sark",
+   "lat": 51.48278,
+   "lng": -0.00972,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenwich",
+    "museum_type": "Maritime",
+    "whs_refs": [
+     "795"
+    ]
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 14
+  },
+  {
+   "qid": "Q757178",
+   "importKey": "museum/london/hms-belfast",
+   "name": "HMS Belfast",
+   "lat": 51.50667,
+   "lng": -0.08139,
+   "aliases": [],
+   "attributes": {
+    "area": "Southwark",
+    "museum_type": "Military"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 15
+  },
+  {
+   "qid": "Q917820",
+   "importKey": "museum/london/london-museum-smithfield",
+   "name": "London Museum (Smithfield)",
+   "lat": 51.5179,
+   "lng": -0.1048,
+   "aliases": [],
+   "attributes": {
+    "area": "Smithfield",
+    "museum_type": "History"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 16
+  },
+  {
+   "qid": "Q1541098",
+   "importKey": "museum/london/london-transport-museum",
+   "name": "London Transport Museum",
+   "lat": 51.51194,
+   "lng": -0.12167,
+   "aliases": [],
+   "attributes": {
+    "area": "Covent Garden",
+    "museum_type": "Transport"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 17
+  },
+  {
+   "qid": "Q571249",
+   "importKey": "museum/london/design-museum",
+   "name": "Design Museum",
+   "lat": 51.4999,
+   "lng": -0.20024,
+   "aliases": [],
+   "attributes": {
+    "area": "Kensington",
+    "museum_type": "Design"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 18
+  },
+  {
+   "qid": "Q270920",
+   "importKey": "museum/london/royal-academy-of-arts",
+   "name": "Royal Academy of Arts",
+   "lat": 51.50917,
+   "lng": -0.13944,
+   "aliases": [],
+   "attributes": {
+    "area": "Piccadilly",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 19
+  },
+  {
+   "qid": "Q12110695",
+   "importKey": "museum/london/courtauld-gallery",
+   "name": "Courtauld Gallery",
+   "lat": 51.51157,
+   "lng": -0.11771,
+   "aliases": [],
+   "attributes": {
+    "area": "Strand",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 20
+  },
+  {
+   "qid": "Q1327919",
+   "importKey": "museum/london/wallace-collection",
+   "name": "Wallace Collection",
+   "lat": 51.51745,
+   "lng": -0.15302,
+   "aliases": [],
+   "attributes": {
+    "area": "Marylebone",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 21
+  },
+  {
+   "qid": "Q2060860",
+   "importKey": "museum/london/sir-john-soane-s-museum",
+   "name": "Sir John Soane's Museum",
+   "lat": 51.5171,
+   "lng": -0.11691,
+   "aliases": [],
+   "attributes": {
+    "area": "Holborn",
+    "museum_type": "House"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 22
+  },
+  {
+   "qid": null,
+   "importKey": "museum/london/v-a-east-museum",
+   "name": "V&A East Museum",
+   "lat": 51.5396,
+   "lng": -0.0107,
+   "aliases": [],
+   "attributes": {
+    "area": "Stratford",
+    "museum_type": "Design",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 23
+  },
+  {
+   "qid": "Q1628487",
+   "importKey": "museum/london/horniman-museum",
+   "name": "Horniman Museum",
+   "lat": 51.44056,
+   "lng": -0.06083,
+   "aliases": [],
+   "attributes": {
+    "area": "Forest Hill",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 24
+  },
+  {
+   "qid": "Q1241163",
+   "importKey": "museum/london/dulwich-picture-gallery",
+   "name": "Dulwich Picture Gallery",
+   "lat": 51.44611,
+   "lng": -0.08639,
+   "aliases": [],
+   "attributes": {
+    "area": "Dulwich",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "GB"
+   ],
+   "rank": 25
+  }
+ ],
+ "review": [
+  "V&A East Museum: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 20,
+  "max": 40
+ }
+}
