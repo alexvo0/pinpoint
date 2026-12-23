@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { after, before, beforeEach, test } from "node:test";
+import { Client } from "pg";
+import { tickPoints, type Points } from "../../src/lib/points.ts";
+
+// Very long lists: the quick first page, the ticks on the shared map, and rebuilds that write only what changed.
+// Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
+const serverUrl = process.env.TEST_DATABASE_URL;
+const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
+const DB_NAME = "long_lists_test";
+const SAM = "00000000-0000-0000-0000-000000000001", NOOR = "00000000-0000-0000-0000-000000000002";
+const root = path.join(import.meta.dirname, "../..");
+// Ids in the order they are inserted below.
+const LIST = 1, NL = 1, FR = 2;
+
+let db: Client;
+
+async function withServer(sql: string): Promise<void> {
+  const server = new Client({ connectionString: serverUrl });
+  await server.connect();
+  await server.query(sql);
+  await server.end();
+}
+
+before(async () => {
+  if (!serverUrl) return;
+  await withServer(`drop database if exists ${DB_NAME}`);
+  await withServer(`create database ${DB_NAME}`);
+  const url = new URL(serverUrl);
+  url.pathname = `/${DB_NAME}`;
+  db = new Client({ connectionString: url.toString() });
+  await db.connect();
+  await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
+  const migrations = path.join(root, "supabase/migrations");
+  for (const file of (await readdir(migrations)).sort()) {
+    await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
+  }
+  await db.query(`
+    create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth, public, extensions to anon, authenticated;
+    grant select, insert, update, delete on public.logs to authenticated;
+    grant select on public.logs, public.entity_merges, public.containment_closure, public.entities, public.entity_types,
+      public.lists, public.list_members, public.user_list_settings, public.profiles, public.list_member_places, public.list_place_counts, public.list_sizes, public.list_tick_exceptions, public.list_types to anon, authenticated;`);
+});
+
+after(async () => {
+  if (!serverUrl) return;
+  await db.end();
+  await withServer(`drop database ${DB_NAME}`);
+});
+
+beforeEach(async () => {
+  if (!serverUrl) return;
+  // Sixty restaurants and stadiums, two thirds of them in the Netherlands. Sam went to the Netherlands and to three of them, Noor nowhere.
+  await db.query(`
+    reset role; select set_config('test.uid', '', false);
+    truncate public.entity_types, public.catalogues, public.entities, public.lists, auth.users, public.tick_explained restart identity cascade;
+    insert into public.entity_types (key, name, primitive) values ('country', 'Country', 'place'), ('restaurant', 'Restaurant', 'place'), ('stadium', 'Stadium', 'place');
+    insert into public.entities (entity_type_id, canonical_name, slug, lng, lat, source, natural_key)
+      values (1, 'Netherlands', 'nl', 5, 52, 't', 'nl'), (1, 'France', 'fr', 2, 47, 't', 'fr');
+    insert into public.entities (entity_type_id, canonical_name, slug, lng, lat, source, natural_key)
+      select 2 + n % 2, 'Place ' || lpad((n * 37 % 61)::text, 2, '0'), 'p' || n, n % 10, 45 + n % 7, 't', n::text from generate_series(1, 60) n;
+    insert into public.lists (name, slug, kind, is_official) values ('Long', 'long', 'manual', true);
+    insert into public.list_members (list_id, entity_id) select 1, id from public.entities where id > 2;
+    insert into public.containment_edges (child_id, parent_id, kind) select id, case when id % 3 = 0 then 2 else 1 end, 'geographic' from public.entities where id > 2;
+    select public.rebuild_containment_closure(); select public.refresh_list_member_places();
+    insert into auth.users (id, email) values ('${SAM}', 's@x'), ('${NOOR}', 'n@x');
+    insert into public.logs (user_id, entity_id, status, rating) values ('${SAM}', 1, 'logged', null), ('${SAM}', 10, 'logged', 4), ('${SAM}', 11, 'logged', null), ('${SAM}', 12, 'logged', null);
+    insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${SAM}', 1, 12);`);
+});
+
+const as = async (user: string) => { await db.query("select set_config('test.uid', $1, false)", [user]); await db.query(`set role ${user ? "authenticated" : "anon"}`); };
+const one = async <T,>(sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows[0].v as T;
+
+test("the quick page is the same as the full one, for everybody, in both orders and in a part", options, async () => {
+  for (const user of [SAM, NOOR, ""]) {
+    await as(user);
+    for (const part of [null, NL, FR]) for (const sort of ["logged", "az"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]]) {
+      type Page = Record<string, unknown>;
+      const full = await one<Page>("select public.my_list_page($1, $2, 'all', $3, null, $4, $5) v", [LIST, part, sort, limit, offset]);
+      const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5) v", [LIST, part, sort, limit, offset]);
+      assert.deepEqual({ ...quick, ranked: 0, years: 0 }, { ...full, ranked: 0, years: 0 }, `${user} ${part} ${sort} ${limit} ${offset}`);
+    }
+  }
+});
+
+test("a thing that moves to another category stays on the quick page", options, async () => {
+  await db.query("insert into public.entity_types (key, name, primitive) values ('other', 'Other', 'place'); update public.entities set entity_type_id = 4 where id = 20");
+  const page = await one<{ rows: unknown[] }>("select public.my_long_list_page(1, null, 'az', 500, 0) v");
+  assert.equal(page.rows.length, 60);
+});
+
+test("own ticks on the shared points give the same map as asking for your own", options, async () => {
+  // As groups too: with room for only a few points the database puts them together.
+  for (const max of [4000, 5]) {
+    await as("");
+    const shared = await one<Points>("select public.my_list_points(1, null, $1) v", [max]);
+    await as(SAM);
+    const ticked = await one<[number, number][]>("select public.my_ticked_points(1) v");
+    const own = await one<Points>("select public.my_list_points(1, null, $1) v", [max]);
+    const order = (p: Points) => p.points.map(String).sort();
+    assert.equal(ticked.length, 2);
+    assert.equal(shared.grouped, max === 5);
+    assert.deepEqual(order(tickPoints(shared, ticked, max)), order(own));
+  }
+});
+
+test("a rebuild writes only what changed, and repairs what is wrong", options, async () => {
+  const state = () => one<string>(`select jsonb_build_array(
+    (select jsonb_agg(to_jsonb(c) order by to_jsonb(c)::text) from public.containment_closure c),
+    (select jsonb_agg(to_jsonb(p) order by to_jsonb(p)::text) from public.list_member_places p),
+    (select jsonb_agg(to_jsonb(p) order by to_jsonb(p)::text) from public.list_place_counts p))::text v`);
+  const rows = () => one<string>(`select (select string_agg(ctid::text || xmin::text, ',' order by ctid) from public.containment_closure)
+    || (select string_agg(ctid::text || xmin::text, ',' order by ctid) from public.list_member_places) || (select string_agg(ctid::text || xmin::text, ',' order by ctid) from public.list_place_counts) v`);
+  const rebuild = () => db.query("select public.rebuild_containment_closure(); select public.refresh_list_member_places()");
+  const [right, untouched] = [await state(), await rows()];
+  await rebuild();
+  assert.equal(await rows(), untouched);
+  await db.query(`delete from public.containment_closure where descendant_id = 10; delete from public.list_member_places where entity_id = 11;
+    insert into public.list_member_places (list_id, entity_id, place_id) values (1, 12, 1) on conflict do nothing; update public.list_place_counts set members = 3`);
+  await rebuild();
+  assert.equal(await state(), right);
+});
+
+test("somebody without an account can't ask for ticks", options, async () => {
+  await as("");
+  await assert.rejects(db.query("select public.my_ticked_points(1)"), /permission denied/);
+  await assert.rejects(db.query("insert into public.list_types values (1, 1)"), /permission denied/);
+});

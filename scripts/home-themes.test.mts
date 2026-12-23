@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { groupByTheme, type HomeTheme } from "../src/lib/home-themes.ts";
+import { groupByTheme, inOrder, type HomeTheme } from "../src/lib/home-themes.ts";
 
 const [TRAVEL, SPORTS, CARS] = [1, 2, 3];
 const themes = (own: Record<number, boolean> = {}): HomeTheme[] =>
@@ -21,4 +21,9 @@ test("a theme you took off is not used, one you added goes first or stands empty
   assert.deepEqual(says(groupByTheme(lists, themes({ [CARS]: true }))), ["cars:a", "sports:b", "travel:c"]);
   assert.deepEqual(says(groupByTheme([l("c", TRAVEL)], themes({ [CARS]: true }))), ["travel:c", "cars:"]);
   assert.deepEqual(groupByTheme([], themes()), []);
+});
+test("a new order within one theme leaves the other lists where they are", () => {
+  const lists = [l("a", SPORTS), l("b", TRAVEL), l("c", SPORTS), l("d"), l("e", SPORTS)];
+  assert.equal(inOrder(lists, ["e", "a", "c"]).map((x) => x.id).join(""), "ebadc");
+  assert.equal(inOrder(lists, ["b", "a", "c", "e"]).map((x) => x.id).join(""), "bacde");
 });

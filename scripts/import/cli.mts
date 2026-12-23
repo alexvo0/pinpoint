@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { Client } from "pg";
@@ -42,14 +42,16 @@ const CITY_LINKS = "city-links";
 const RESTAURANT_CITIES = "mcdonalds-cities";
 const USAGE = `Usage:
   npm run import -- build <${[...Object.keys(BUILDERS), CITY_LINKS, RESTAURANT_CITIES].join("|")}>
-  npm run import -- load <name|all> [--apply] [--remove-stale]`;
+  npm run import -- load <all|name...> [--apply] [--remove-stale]`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { apply: { type: "boolean", default: false }, "remove-stale": { type: "boolean", default: false } },
 });
-const [command, name] = positionals;
-const known = Object.hasOwn(BUILDERS, name ?? "") || (command === "load" ? name === "all" : [CITY_LINKS, RESTAURANT_CITIES].includes(name));
+const [command, name, ...more] = positionals;
+// The two files with links are part of every load; naming only them loads them without a list.
+const isKnown = (n: string | undefined) => Object.hasOwn(BUILDERS, n ?? "") || [CITY_LINKS, RESTAURANT_CITIES].includes(n ?? "");
+const known = command === "load" ? (name === "all" && !more.length) || [name, ...more].every(isKnown) : isKnown(name) && !more.length;
 if (!known || !["build", "load"].includes(command)) {
   console.error(USAGE);
   process.exit(1);
@@ -78,7 +80,7 @@ if (command === "build" && name === CITY_LINKS) {
   console.log(`${bundle.entities.length} entities and ${bundle.review.length} review notes written to ${fileOf(name)}`);
   stopOnProblems(bundle);
 } else {
-  const lists = name === "all" ? LOAD_ORDER : [name];
+  const lists = name === "all" ? [...LOAD_ORDER] : LOAD_ORDER.filter((list) => [name, ...more].includes(list));
   const bundles: Bundle[] = [];
   for (const list of lists) bundles.push(await readBuilt<Bundle>(list));
   const cityLinks = await readBuilt<CityLinks>(CITY_LINKS);
@@ -111,6 +113,17 @@ async function waitForMigrations(db: Client, lists: string[], bundles: Bundle[])
   const missing = async (name: string) =>
     (await db.query("select 1 from supabase_migrations.schema_migrations where name = $1", [name])).rows.length === 0;
   const deadline = Date.now() + 8 * 60_000;
+  // On main every migration of this commit goes first: a load that is quicker would keep them, and the new version of the app, waiting.
+  if (values.apply && process.env.GITHUB_ACTIONS) {
+    const files = (await readdir(path.join(import.meta.dirname, "../../supabase/migrations"))).filter((file) => file.endsWith(".sql"));
+    for (const file of files) {
+      const migration = file.replace(/^\d+_/, "").replace(/\.sql$/, "");
+      while (await missing(migration)) {
+        if (Date.now() > deadline) throw new Error(`Migration "${migration}" was not applied`);
+        await new Promise((resolve) => setTimeout(resolve, 10_000));
+      }
+    }
+  }
   for (let i = bundles.length - 1; i >= 0; i--) {
     const name = bundles[i].needsMigration;
     if (!name) continue;

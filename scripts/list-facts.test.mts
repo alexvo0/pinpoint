@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readPrice } from "../src/lib/currency.ts";
 import { listFacts, type RawFacts, type ThingRef } from "../src/lib/list-facts.ts";
 
 const ref = (name: string): ThingRef => ({ id: name, name, slug: name, type: "x", street: null, city: null });
@@ -29,6 +30,15 @@ test("a sum needs every number, a record nearly every one", () => {
 test("the length of a race track is not a distance you rode", () => {
   const length_km = { n: 2, sum: 9, max: 5, max_ref: ref("Spa"), min: 4, min_ref: ref("Zandvoort") };
   assert.deepEqual(says({ done: 2, nums: { length_km } }, "race_track"), []);
+});
+test("the highest price keeps its own currency, and is never for a profile", () => {
+  const price = { amount: 90, currency: "USD", eur: 81.4, ref: ref("Le Bernardin") };
+  assert.deepEqual(says({ done: 2, price }, "restaurant"), ["$90 most expensive: Le Bernardin, about €81"]);
+  assert.deepEqual(says({ done: 2, price: { ...price, currency: "EUR", amount: 12.5, eur: 12.5 } }, "restaurant"), ["€12.50 most expensive: Le Bernardin"]);
+  assert.equal(listFacts({ ...none, done: 2, price }, "restaurant", (t) => t.name)[0].own, true);
+});
+test("a price is read with a comma or a point", () => {
+  assert.deepEqual(["12,50", "12.5", "1.250", "1,250.75", "1.250,75", "35000", "0", "-3", "abc", ""].map(readPrice), [12.5, 12.5, 1250, 1250.75, 1250.75, 35000, null, null, null, null]);
 });
 test("the facts of a category come first, stars with how many share them", () => {
   const raw = { done: 5, rated: { rating: 9, n: 3, ref: ref("Orbital") }, groups: { author: { n: 4, top: "Hilary Mantel", most: 2 } }, decade: { from: 1980, most: 2 }, first: { year: 2004, ref: ref("Flesh") }, dated: 2 };

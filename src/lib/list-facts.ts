@@ -1,3 +1,5 @@
+import { priceText } from "./currency.ts";
+
 /** What my_list_facts() finds among the things you ticked on a list. */
 export type ThingRef = { id: string; name: string; slug: string; type: string; street: string | null; city: string | null };
 type Group = { n: number; top: string; most: number };
@@ -15,10 +17,14 @@ export type RawFacts = {
   best_year: { year: number; n: number } | null;
   visits: { n: number; ref: ThingRef } | null;
   rated: { rating: number; n: number; ref: ThingRef } | null;
+  /** Your highest price, for yourself only. eur: the same in euros, when there is a rate. */
+  price?: { amount: number; currency: string; eur: number | null; ref: ThingRef } | null;
 };
 
 /** One fact: "105,000", "most seats", "Camp Nou". `thing` opens when you tap it. */
-export type Fact = { key: string; value: string; label: string; note: string | null; thing: ThingRef | null };
+export type Fact = { key: string; value: string; label: string; note: string | null; thing: ThingRef | null; /** Says where you live or what you paid: never on a profile. */ own?: boolean };
+/** One fact on a profile, with the list it is about. */
+export type PinnedFact = Fact & { list: { id: string; name: string; slug: string; categoryKey: string | null; look: { icon: string | null; hue: string | null } } };
 
 const num = (n: number) => n.toLocaleString("en");
 /** Places are points on a map, so a distance is only good to about ten kilometres. */
@@ -37,7 +43,7 @@ const FIRST: Record<string, string[]> = {
   country: ["continents", "far", "best_year"],
   whs: ["countries", "far", "inscribed"],
 };
-const REST = ["countries", "far", "cities", "city", "continents", "rated", "visits", "best_year", "first"];
+const REST = ["countries", "far", "cities", "city", "continents", "price", "rated", "visits", "best_year", "first"];
 
 /**
  * The facts of a list, the ones that say most first. A fact without an answer, or with one that says nothing ("1 country"),
@@ -60,7 +66,7 @@ export function listFacts(raw: RawFacts, category: string | null, name: (t: Thin
   if (far && far.km >= 1) {
     const [a, b] = far.b && near(far.a) !== near(far.b) ? [near(far.a), near(far.b)] : [name(far.a), far.b && name(far.b)];
     if (b) add("far", km(far.km), "furthest apart", null, `${a} and ${b}`);
-    else add("far", km(far.km), "furthest from home", far.a);
+    else all.set("far", { key: "far", value: km(far.km), label: "furthest from home", note: name(far.a), thing: far.a, own: true });
   }
   // Only for the category that means it: a race track has a length too, and nobody travelled it.
   const cap = category === "stadium" && known("capacity"), high = category === "climb" && known("height_m");
@@ -88,6 +94,11 @@ export function listFacts(raw: RawFacts, category: string | null, name: (t: Thin
     add("decade", `${raw.decade.from}s`, "most from", null, `${num(raw.decade.most)} of your ${num(raw.done)}`);
   }
   if (raw.rated) add("rated", `★ ${raw.rated.rating / 2}`, "best rated", raw.rated.ref, name(raw.rated.ref) + (raw.rated.n > 1 ? ` +${num(raw.rated.n - 1)}` : ""));
+  if (raw.price) {
+    const { eur, currency, ref } = raw.price;
+    all.set("price", { key: "price", value: priceText(raw.price), label: "most expensive", thing: ref, own: true,
+      note: name(ref) + (eur && currency !== "EUR" ? `, about ${priceText({ amount: eur, currency: "EUR" }, eur >= 10)}` : "") });
+  }
   if (raw.visits) add("visits", `${num(raw.visits.n)}×`, "most often", raw.visits.ref);
   if (raw.first && raw.dated > 1) add("first", String(raw.first.year), "first", raw.first.ref);
   if (raw.best_year && raw.best_year.n > 1 && raw.dated > raw.best_year.n) add("best_year", num(raw.best_year.n), "most in one year", null, String(raw.best_year.year));

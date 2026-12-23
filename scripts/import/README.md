@@ -49,8 +49,9 @@ Read the `review` part of the built file before loading. It names what was left 
 
 The built files are committed, so what is loaded is what was reviewed. The "Load catalogues" workflow loads them into the live database:
 
-- on a pull request that changes the importer or a built file: a dry run, rolled back, with the report in its log;
-- when a built file or a `.mts` file of the importer changes on `main`, or when started by hand on `main` with "apply": the real load.
+- on a pull request that changes a built file: a dry run of the lists that changed, rolled back, with the report in its log. It skips the rebuild of the closure and the progress, which take longest;
+- when a built file changes on `main`: the real load of the lists that changed, after the migrations of the same merge;
+- when started by hand: every list, for real on `main` with "apply". Do this after changing the loader itself, at a quiet hour: it keeps the database busy for minutes.
 
 It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" address, because GitHub cannot reach the direct one. After loading, run `supabase/seed/list_themes.sql` if a list was added there.
 

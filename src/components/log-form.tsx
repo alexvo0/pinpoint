@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import {
-  CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, Armchair, Trophy, Car, Hash, AirplaneTilt, Timer,
+  CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, Armchair, Trophy, Car, Hash, AirplaneTilt, Timer, Receipt,
 } from "@phosphor-icons/react";
 import { removeLog, saveLog, type LogInput, type Progress, type SaveResult } from "@/app/actions";
+import { CURRENCIES, readPrice } from "@/lib/currency";
 import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
   venues: { name: string; city?: string; wikidata?: string }[];
   generations: { from: number; name?: string }[];
   /** Plane types: the versions to pick from. */ versions: string[];
+  /** What people pay with there. */ currency: string;
   /** The log being edited, or none for a new one. */
   edit?: EntityLog | null;
   /** A new visit beside the ones there are, instead of the details of a bare tick. */ another?: boolean;
@@ -25,7 +27,7 @@ type Props = {
 const ICON: Record<string, typeof Star> = {
   rating: Star, note: NotePencil, companions: Users, visibility: Lock, photos: Camera, date: CalendarBlank,
   stand: Armchair, series: Trophy, venue: Ticket, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
-  flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer,
+  flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer, price: Receipt,
 };
 const MODE_LABEL: Record<string, string> = { driven: "Driven", owned: "Owned", passenger: "Ridden in" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -49,7 +51,7 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
 }
 
 /** The questions of a log, with its save button. It is ticked already, so it never asks been or want to go. */
-export function LogForm({ entityId, fields, venues, generations, versions, edit, another = false, standing = false, keep = false, onSaved, onLeave }: Props) {
+export function LogForm({ entityId, fields, venues, generations, versions, currency, edit, another = false, standing = false, keep = false, onSaved, onLeave }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +68,7 @@ export function LogForm({ entityId, fields, venues, generations, versions, edit,
     venue: typeof ef.venue === "object" && ef.venue ? ((ef.venue as { name?: string }).name ?? "") : str("venue"),
     generation: (typeof ef.generation === "number" ? ef.generation : "") as number | "",
     flight: str("flight"), cabin: str("cabin"), version: str("version"), lap_time: str("lap_time"),
+    price: edit?.price ? String(edit.price.amount) : "", currency: edit?.price?.currency ?? currency,
     progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
   });
   const [v, setV] = useState(was);
@@ -165,6 +168,18 @@ export function LogForm({ entityId, fields, venues, generations, versions, edit,
       }
       case "lap_time":
         return <div key={f.key}>{label}<input className={input} value={v.lap_time} placeholder="0:45.3" onChange={(e) => set("lap_time", e.target.value)} /></div>;
+      case "price":
+        return (
+          <div key={f.key}>{label}
+            <div className="flex gap-2">
+              <input className={input} inputMode="decimal" autoComplete="off" aria-label={f.label} aria-describedby={`price-${entityId}`} value={v.price} placeholder="0.00" onChange={(e) => { setError(null); set("price", e.target.value); }} />
+              <select aria-label="Currency" className={`${input} max-w-28`} value={v.currency} onChange={(e) => set("currency", e.target.value)}>
+                {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <span id={`price-${entityId}`} className="mt-1 block text-[13px] text-mut">Only you see what you paid</span>
+          </div>
+        );
       case "progress":
         return (
           <div key={f.key}>{label}
@@ -204,11 +219,13 @@ export function LogForm({ entityId, fields, venues, generations, versions, edit,
       fieldsOut.venue = hit ?? { name: v.venue };
     }
     if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
+    const paid = readPrice(v.price);
+    if (v.price.trim() && !paid) { setError("That price is not a number."); return; }
     const wish = v.status === "wishlisted";
     const input: LogInput = {
       entityId, logId: edit?.id, another, status: v.status, year: wish ? null : v.year || null, month: wish ? null : v.month || null, day: wish ? null : v.day || null,
       rating: v.rating || null, note: v.note, private: v.private, mode: v.mode || null,
-      companions: v.companions.split(","), fields: fieldsOut,
+      companions: v.companions.split(","), fields: fieldsOut, price: paid ? { amount: paid, currency: v.currency } : null,
     };
     start(async () => {
       const res = await saveLog(input).catch((e: unknown): SaveResult => {
