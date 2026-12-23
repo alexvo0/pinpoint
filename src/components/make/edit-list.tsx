@@ -10,7 +10,7 @@ import { guessCategory, type CategoryOption, type ListSuggestion, type OwnList, 
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
-import { Advanced, CategorySelect, LogDetails, LookButton, ThemeChoice, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, Choice, LogDetails, LookButton, ThemeChoice, WhoSees } from "@/components/make/parts";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Field, inputClass, secondary } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
@@ -88,30 +88,28 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
   const others = list.followers === 1 ? "1 other person follows this list and keeps it as it is now, without your name" : `${n(list.followers)} others follow this list and keep it as it is now, without your name`;
   return (
     <div className="grid gap-5">
-      <form className="grid gap-4 rounded-card border border-cl bg-card p-4" onSubmit={(e) => {
+      <form className="grid gap-3.5 rounded-card border border-cl bg-card p-3.5" onSubmit={(e) => {
         e.preventDefault();
         run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, themes: own, details }), "Saved");
       }}>
         <Field label="Name"><input required maxLength={120} value={v.name} onChange={set("name")} className={inputClass} /></Field>
-        <Field label="One line about it"><textarea rows={2} maxLength={500} value={v.description} onChange={set("description")} className={`${inputClass} py-2.5`} /></Field>
+        <input maxLength={500} value={v.description} onChange={set("description")} placeholder="One line about it" aria-label="One line about it" className={`${inputClass} -mt-1.5`} />
         <ThemeChoice themes={themes} category={options.find((o) => o.key === v.category)} own={own} onChange={setOwn} />
         <Advanced>
         <LogDetails category={options.find((o) => o.key === v.category)} value={details} onChange={setDetails} />
-        <Field label="Opens sorted by">
-          <select value={v.default_order} onChange={set("default_order")} className={inputClass}>
-            <option value="">What fits the list</option>
-            {ORDERS.filter(([k]) => k !== "rank" || list.ranked).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-        </Field>
+        <Choice name="Opens sorted by" value={v.default_order} onChange={(k) => setV((o) => ({ ...o, default_order: k }))}>
+          <option value="">What fits the list</option>
+          {ORDERS.filter(([k]) => k !== "rank" || list.ranked).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </Choice>
         <CategorySelect value={v.category} options={options} onChange={(k) => setV((o) => ({ ...o, category: k }))} />
         </Advanced>
         <Wrong text={error} />
         <button type="submit" disabled={pending || !v.name.trim()} className="btn disabled:opacity-50">{pending ? "Saving" : "Save"}</button>
       </form>
 
-      {!list.taken_down && <div className="grid gap-2 rounded-card border border-cl bg-card p-4">
+      {!list.taken_down && <div className="grid gap-1.5 rounded-card border border-cl bg-card p-3.5">
         <WhoSees value={list.public} disabled={who.pending} onChange={(open) => who.run(() => saveOwnList(list.id, { visibility: open ? "public" : "private" }), open ? "Everyone can find it now" : "Only you see it now")} />
-        <p className="text-sm text-mut">{list.public ? (list.followers ? `If you choose Only me, ${others}.` : "It shows in Explore and in search.") : "Choose Everyone and it shows in Explore straight away."}</p>
+        <p className="text-[13px] text-mut">{list.public ? (list.followers ? `If you choose Only me, ${others}.` : "It shows in Explore and in search.") : "Choose Everyone and it shows in Explore straight away."}</p>
         <Wrong text={who.error} />
       </div>}
 
