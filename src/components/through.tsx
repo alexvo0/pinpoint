@@ -3,19 +3,48 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CaretRight, Export, LinkSimple, X } from "@phosphor-icons/react";
+import { CaretRight, Check, Export, LinkSimple, X } from "@phosphor-icons/react";
 import { explained, untickOnList, whyTicked, type Through } from "@/app/actions";
 import { Panel } from "@/components/panel";
 import { CategoryTile } from "@/components/icon";
+import type { Via } from "@/lib/data";
 import { sharePath } from "@/lib/share";
 import { useHref } from "@/components/list-controls";
 
-/** The mark of a tick that comes from another log: a link in soft teal. */
+/** The mark of ticks that come from another log, on the teal lines: a link. */
 export function ThroughMark({ onTeal }: { onTeal?: boolean }) {
   return (
     <span className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick text-thr-ink ${onTeal ? "bg-card" : "bg-thr"}`}>
       <LinkSimple size={16} weight="bold" aria-hidden />
     </span>
+  );
+}
+
+/** The box of a tick that comes from another log. Drawn, because a dashed CSS border has uneven gaps on a box this small. */
+export function LinkedBox() {
+  return (
+    <span className="relative inline-flex size-[26px] items-center justify-center text-acc">
+      <svg viewBox="0 0 26 26" className="absolute inset-0 fill-rg" aria-hidden>
+        <rect x="1" y="1" width="24" height="24" rx="8" pathLength={120} stroke="currentColor" strokeWidth="2" strokeDasharray="6 4" />
+      </svg>
+      <Check size={16} weight="bold" className="relative" aria-hidden />
+    </span>
+  );
+}
+
+/** Before that box: the log behind it. Tapping explains. */
+export function WhyButton({ name, via, onClick }: { name: string; via: Via | null; onClick: () => void }) {
+  const more = via && via.n > 1 ? via.n - 1 : 0;
+  return (
+    <button type="button" aria-haspopup="dialog" onClick={onClick}
+      aria-label={`${name} is ticked through ${via ? via.name + (more ? ` and ${more} more` : "") : "something else you logged"}. Why?`}
+      className="group -my-2 flex min-h-11 min-w-0 max-w-[48%] shrink-0 items-center text-xs font-medium text-thr-ink">
+      <span className="flex h-7 min-w-0 items-center gap-1 rounded-full border border-thr-ink/40 px-2 transition-colors group-hover:bg-thr">
+        <LinkSimple size={14} weight="bold" className="shrink-0" aria-hidden />
+        {via && <span className="truncate">{via.name}</span>}
+        {more > 0 && <span className="shrink-0 font-normal tabular-nums">+{more.toLocaleString("en")}</span>}
+      </span>
+    </button>
   );
 }
 
