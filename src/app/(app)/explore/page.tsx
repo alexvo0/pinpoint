@@ -99,7 +99,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
           <div className="mt-4 rounded-card border border-cl bg-card px-4 py-4">
             <p className="font-medium">See lists for where you are</p>
             <p className="mt-1 text-sm text-mut">Your location is only used to find the city. It isn&rsquo;t kept.</p>
-            <div className="mt-3"><LocateButton known={false} className="btn inline-flex items-center gap-2 disabled:opacity-60">Use my location</LocateButton></div>
+            <div className="mt-3"><LocateButton known={false} className="btn inline-flex items-center gap-2 px-5 disabled:opacity-60">Use my location</LocateButton></div>
           </div>
         ))}
         {here.length > 0 && (
