@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { publicClient } from "@/lib/supabase/public";
-import { CATALOGUE, readExplore, shared, sharedExplore } from "@/lib/shared";
+import { CATALOGUE } from "@/lib/shared";
 
 /** Holds only the id of the city found from the phone's location, for a few hours. Never the location itself. */
 export const NEAR_COOKIE = "near";
@@ -91,16 +91,4 @@ export async function listsInCity(cityId: string): Promise<{ list_id: number; me
   const { data, error } = await publicClient().rpc("lists_in_city", { p_city: Number(cityId) });
   if (error) throw new Error(error.message);
   return (data ?? []) as { list_id: number; members: number }[];
-}
-
-/** For the first minutes: the city you are in and its own lists, such as "Top museums in Amsterdam". Null when no city is known. */
-export async function getCityLists(): Promise<{ city: NearCity; lists: { id: string; name: string; slug: string; total: number }[] } | null> {
-  const city = await getNearCity();
-  if (!city) return null;
-  const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => null);
-  return {
-    city,
-    lists: (base?.lists ?? []).filter((x) => String(x.rec.city_id) === city.id && x.total > 0)
-      .map((x) => ({ id: String(x.rec.id), name: x.rec.name, slug: x.rec.slug, total: x.total })),
-  };
 }
