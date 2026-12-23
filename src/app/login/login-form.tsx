@@ -96,6 +96,7 @@ export function LoginForm() {
       )}
 
       <p role="status" aria-live="polite" className="text-center text-sm">
+        {status.kind === "idle" && params.get("bye") === "1" && "Your account is deleted."}
         {status.kind === "sent" && `Check ${status.email} for a sign-in link.`}
         {status.kind === "error" && <span className="text-[var(--motor-deep)]">{status.message}</span>}
       </p>
