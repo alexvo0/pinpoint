@@ -473,13 +473,20 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
   const themes = themeErr ? [] : ((themeRows ?? []) as { id: number; key: string; name: string }[]).filter((t) => withLists.has(t.id));
   const theme = themes.find((t) => t.key === themeKey) ?? null;
 
-  if (tab === "friends") return { themes, theme, lists: [] as ExploreList[] }; // friendships come later
+  // How many of your friends follow each list. Lists they hide are left out.
+  const byFriends = new Map<string, number>();
+  if (tab === "friends") {
+    const { data: rows } = user ? await supabase.rpc("my_friends_lists") : { data: [] };
+    for (const r of (rows ?? []) as { list_id: number; friends: number }[]) byFriends.set(s(r.list_id), Number(r.friends));
+    if (!byFriends.size) return { themes, theme, lists: [] as ExploreList[] };
+  }
 
   let q = supabase.from("lists").select(`${LIST_COLS},is_official,created_at`).or(open).is("derived_from_entity_id", null);
   if (theme) {
     const { data: ids } = await supabase.from("list_browse_themes").select("list_id").eq("theme_id", theme.id);
     q = q.in("id", (ids ?? []).map((r) => r.list_id as number));
   }
+  if (tab === "friends") q = q.in("id", [...byFriends.keys()]);
   const { data } = await q.order(tab === "new" ? "created_at" : "is_official", { ascending: false }).limit(500);
   let recs = (data ?? []) as unknown as (ListRec & { is_official: boolean; created_at: string })[];
   if (user) {
@@ -498,7 +505,8 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab) {
     .map((l) => ({ ...l, followers: followers.get(l.id) ?? 0, mine: !!user && rec.get(l.id)?.owner_id === user.id }))
     .filter((l) => l.total > 0 || l.mine);
   lists.sort((a, b) =>
-    tab === "new"
+    tab === "friends" ? byFriends.get(b.id)! - byFriends.get(a.id)! || b.followers - a.followers || a.name.localeCompare(b.name)
+      : tab === "new"
       ? (rec.get(b.id)?.created_at ?? "").localeCompare(rec.get(a.id)?.created_at ?? "")
       : b.followers - a.followers || Number(rec.get(b.id)?.is_official) - Number(rec.get(a.id)?.is_official) || a.total - b.total || a.name.localeCompare(b.name));
   return { themes, theme, lists: lists.slice(0, 200) };

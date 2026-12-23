@@ -67,7 +67,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
         </div>
         {lists.length === 0 ? (
           <p className="mt-4 rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
-            {tab === "friends" ? "Lists your friends follow show here once you add friends." : "Nothing new to follow here."}
+            {tab === "friends" ? "Lists that friends follow and you don't will stand here." : "Nothing new to follow here."}
           </p>
         ) : (
           <ul className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
