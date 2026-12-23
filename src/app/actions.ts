@@ -1,9 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+// After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
+// `revalidatePath`: that also empties the cache everybody shares (src/lib/shared.ts), so each tick would slow the app down.
 async function requireUser(next: string) {
   const supabase = await createClient();
   // getClaims checks the token locally, so a tick costs no round trip to the Auth server.
@@ -26,7 +29,7 @@ export async function setFollow(listId: string, follow: boolean, from: string) {
   } else {
     await supabase.from("list_follows").delete().eq("user_id", user.id).eq("list_id", Number(listId));
   }
-  revalidatePath("/", "layout");
+  refresh();
 }
 
 /** A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos. */
@@ -55,8 +58,9 @@ export async function setTick(entityId: string, on: boolean, from: string) {
       if (error) return { ok: false };
     }
   }
-  await supabase.rpc("recompute_my_progress");
-  revalidatePath("/", "layout");
+  // Only the profile reads the kept progress; the tick doesn't wait for it.
+  after(async () => { await supabase.rpc("recompute_my_progress"); });
+  refresh();
   return { ok: true };
 }
 
@@ -81,7 +85,7 @@ export async function untickOnList(listId: string, entityId: string, from: strin
   );
   if (error) return { ok: false };
   await supabase.rpc("recompute_my_progress");
-  revalidatePath("/", "layout");
+  refresh();
   return { ok: true };
 }
 
@@ -117,11 +121,12 @@ export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; fini
 
 /** Counts on the lists you follow, in your chosen parts: read before and after a save to say what moved. */
 async function followedProgress(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Map<string, Progress>> {
-  const { data: f } = await supabase.from("list_follows").select("lists(id,slug,name)").eq("user_id", userId);
+  const [{ data: f }, { data }] = await Promise.all([
+    supabase.from("list_follows").select("lists(id,slug,name)").eq("user_id", userId),
+    supabase.rpc("my_followed_progress"),
+  ]);
   const lists = ((f ?? []) as unknown as { lists: { id: number; slug: string; name: string } | null }[]).flatMap((x) => (x.lists ? [x.lists] : []));
   const out = new Map<string, Progress>();
-  if (!lists.length) return out;
-  const { data } = await supabase.rpc("my_lists_progress_in_parts", { p_list_ids: lists.map((l) => l.id) });
   for (const r of (data ?? []) as { list_id: number; done: number; total: number }[]) {
     const l = lists.find((x) => x.id === r.list_id);
     if (l) out.set(String(l.id), { listId: String(l.id), slug: l.slug, name: l.name, done: r.done, total: r.total });
@@ -176,9 +181,9 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
     const names = (input.companions ?? []).map((n) => n.trim()).filter(Boolean).slice(0, 20);
     await supabase.from("log_companions").delete().eq("log_id", id);
     if (names.length) await supabase.from("log_companions").insert(names.map((n) => ({ log_id: id, companion_name: n.slice(0, 80) })));
-    await supabase.rpc("recompute_my_progress");
-    revalidatePath("/", "layout");
-    return { ok: true, ...diff(before, await followedProgress(supabase, user.id)) };
+    const [now] = await Promise.all([followedProgress(supabase, user.id), supabase.rpc("recompute_my_progress")]);
+    refresh();
+    return { ok: true, ...diff(before, now) };
   }
 
   // Things you do once get one log, updated in place; repeatable categories get a new log per visit.
@@ -226,9 +231,9 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
     await supabase.from("log_companions").insert(names.map((n) => ({ log_id: logId, companion_name: n.slice(0, 80) })));
   }
 
-  await supabase.rpc("recompute_my_progress");
-  revalidatePath("/", "layout");
-  return { ok: true, ...diff(before, await followedProgress(supabase, user.id)) };
+  const [now] = await Promise.all([followedProgress(supabase, user.id), supabase.rpc("recompute_my_progress")]);
+  refresh();
+  return { ok: true, ...diff(before, now) };
 }
 
 /** The part of a list that counts for you (a continent or country), or the whole list with null. */
@@ -239,7 +244,7 @@ export async function setPart(listId: string, partId: string | null, from: strin
     { user_id: user.id, list_id: Number(listId), part_id: partId === null ? null : Number(partId), updated_at: new Date().toISOString() },
     { onConflict: "user_id,list_id" },
   );
-  revalidatePath("/", "layout");
+  refresh();
 }
 
 /** "Add a year" on a log that has no date: sets only the year. */
@@ -250,7 +255,7 @@ export async function setLogYear(logId: string, year: number, from: string) {
     .update({ occurred_on: `${year}-01-01`, occurred_precision: "year", updated_at: new Date().toISOString() })
     .eq("id", Number(logId)).eq("user_id", user.id).is("occurred_on", null).select("id");
   if (error || !data?.length) return { ok: false };
-  revalidatePath("/", "layout");
+  refresh();
   return { ok: true };
 }
 
@@ -271,6 +276,6 @@ export async function removeLog(logId: string) {
   const { error } = await supabase.from("logs").delete().eq("id", log.id).eq("user_id", user.id);
   if (error) return { ok: false };
   await supabase.rpc("recompute_my_progress");
-  revalidatePath("/", "layout");
+  refresh();
   return { ok: true };
 }

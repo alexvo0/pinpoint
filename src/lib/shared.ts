@@ -1,0 +1,161 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { publicClient } from "@/lib/supabase/public";
+import { MARK_COLS, type MakerFacts } from "@/lib/list-mark";
+
+/**
+ * What is the same for everybody (lists, their parts, the map somebody without ticks sees), kept in the cache that all
+ * servers share. Never put anything of one person in here: these functions read as somebody who is not signed in.
+ * Everything carries the tag "catalogue"; the back-end clears it after an edit (`updateTag`), an import shows after
+ * ten minutes. A failed read throws, so it is never kept; `shared()` then reads it the ordinary way.
+ */
+export const CATALOGUE = "catalogue";
+const LIFE = { stale: 60, revalidate: 600, expire: 86400 };
+
+export async function shared<T>(cached: () => Promise<T>, direct: () => Promise<T>): Promise<T> {
+  try { return await cached(); } catch { return direct(); }
+}
+
+type Client = SupabaseClient;
+type Org = { name: string; website: string | null };
+export type ListFacts = MakerFacts & {
+  id: number; name: string; slug: string; description: string | null; default_order: string | null;
+  based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null;
+  catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
+};
+export type Part = { id: string; name: string; members: number };
+export type ListBase = { rec: ListFacts; parts: Part[]; byContinent: boolean; total: number; ranked: boolean; years: boolean };
+
+type PartRow = { entity_id: number; name: string; members: number; part_type?: string };
+const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) => ({ id: String(p.entity_id), name: p.name, members: p.members }));
+
+/** A list with its parts and what decides its first order. Null when this reader can't see it. */
+export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
+  const { data, error } = await db.from("lists")
+    .select(`id,name,slug,description,default_order,${MARK_COLS},based_on_note,based_on_url,`
+      + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
+      + "catalogues(attribution,licence,source_url,entity_types(key))")
+    .eq("slug", slug).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const rec = data as unknown as ListFacts;
+  const [parts, first] = await Promise.all([
+    db.rpc("list_parts", { p_list_id: rec.id }),
+    db.rpc("my_list_page", { p_list_id: rec.id, p_sort: "az", p_limit: 1 }),
+  ]);
+  const err = parts.error ?? first.error;
+  if (err) throw new Error(err.message);
+  const f = first.data as { total: number; ranked: boolean | null; years: boolean | null };
+  return {
+    rec, parts: partsOf(parts.data), byContinent: ((parts.data ?? []) as PartRow[])[0]?.part_type === "continent",
+    total: f.total, ranked: !!f.ranked, years: !!f.years,
+  };
+}
+
+/** Only lists of Pinpoint and organisations: somebody's own list must show their edit at once. Null for the others. */
+export async function sharedListBase(slug: string): Promise<ListBase | null> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  const base = await readListBase(publicClient(), slug);
+  return base?.rec.owner_id ? null : base;
+}
+
+/** The continent among these parts that a country lies in. */
+export async function readContinentOf(db: Client, country: string, continents: string[]): Promise<string | null> {
+  const { data, error } = await db.from("containment_closure").select("ancestor_id")
+    .eq("descendant_id", country).in("ancestor_id", continents.map(Number)).limit(1);
+  if (error) throw new Error(error.message);
+  return data[0] ? String(data[0].ancestor_id) : null;
+}
+export async function sharedContinentOf(country: string, continents: string[]) {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readContinentOf(publicClient(), country, continents);
+}
+
+export async function readCountryParts(db: Client, listId: number, continent: string): Promise<Part[]> {
+  const { data, error } = await db.rpc("list_country_parts", { p_list_id: listId, p_continent: Number(continent) });
+  if (error) throw new Error(error.message);
+  return partsOf(data);
+}
+export async function sharedCountryParts(listId: number, continent: string) {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readCountryParts(publicClient(), listId, continent);
+}
+
+/** One page of a list, or the points of its map, as somebody without an account sees them. Not for searches. */
+export async function sharedRpc(fn: "my_list_page" | "my_list_points", args: Record<string, string | number | null>): Promise<unknown> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  const { data, error } = await publicClient().rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+type ExploreRec = MakerFacts & { id: number; name: string; slug: string; created_at: string; catalogues: { entity_types: { key: string } | null } | null };
+export type ExploreBase = {
+  themes: { id: number; key: string; name: string }[];
+  /** Theme ids per list id. */
+  under: Record<string, number[]>;
+  lists: { rec: ExploreRec; total: number; followers: number }[];
+};
+/** Explore without anything personal: themes, lists, how many things they have and how many people follow them. */
+export async function readExplore(db: Client): Promise<ExploreBase> {
+  const [themes, browse, recs] = await Promise.all([
+    db.from("themes").select("id,key,name,position").order("position"),
+    db.from("list_browse_themes").select("theme_id,list_id"),
+    db.from("lists").select(`id,name,slug,created_at,${MARK_COLS},catalogues(entity_types(key))`)
+      .eq("is_official", true).is("derived_from_entity_id", null).limit(1000),
+  ]);
+  const err = themes.error ?? browse.error ?? recs.error;
+  if (err) throw new Error(err.message);
+  const lists = (recs.data ?? []) as unknown as ExploreRec[];
+  const ids = lists.map((l) => l.id);
+  const [sizes, follows] = await Promise.all([
+    db.from("list_sizes").select("list_id,members").in("list_id", ids),
+    db.rpc("list_follower_counts", { p_list_ids: ids }),
+  ]);
+  const err2 = sizes.error ?? follows.error;
+  if (err2) throw new Error(err2.message);
+  const total = new Map((sizes.data ?? []).map((r) => [r.list_id as number, r.members as number]));
+  const followers = new Map(((follows.data ?? []) as { list_id: number; followers: number }[]).map((r) => [r.list_id, Number(r.followers)]));
+  const under: Record<string, number[]> = {};
+  for (const r of (browse.data ?? []) as { theme_id: number; list_id: number }[]) (under[r.list_id] ??= []).push(r.theme_id);
+  // Only themes that hold at least one of these lists.
+  const used = new Set(ids.flatMap((id) => under[id] ?? []));
+  return {
+    themes: ((themes.data ?? []) as ExploreBase["themes"]).filter((t) => used.has(t.id)), under,
+    lists: lists.map((rec) => ({ rec, total: total.get(rec.id) ?? 0, followers: followers.get(rec.id) ?? 0 })),
+  };
+}
+export async function sharedExplore(): Promise<ExploreBase> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readExplore(publicClient());
+}
+
+export type FieldSwitch = { field_key: string; placement: string; position: number; label_override: string | null; options_override: unknown[] | null };
+export type FieldBase = { type: FieldSwitch[]; defs: { key: string; label: string; input_type: string; options: unknown[] | null }[] };
+/** The log fields of one category, with the register of all fields. */
+export async function readFields(db: Client, typeId: number): Promise<FieldBase> {
+  const [type, defs] = await Promise.all([
+    db.from("entity_type_log_fields").select("field_key,placement,position,label_override,options_override").eq("entity_type_id", typeId),
+    db.from("log_field_defs").select("key,label,input_type,options"),
+  ]);
+  const err = type.error ?? defs.error;
+  if (err) throw new Error(err.message);
+  return { type: (type.data ?? []) as FieldSwitch[], defs: (defs.data ?? []) as FieldBase["defs"] };
+}
+export async function sharedFields(typeId: number) {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readFields(publicClient(), typeId);
+}

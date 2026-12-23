@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { onPhone } from "@/lib/phone";
-import { getFollowedLists, getList, getUser, listOpts } from "@/lib/data";
+import { getHomeLists, getList, getUser, listOpts, type Counts } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count, Ring } from "@/components/progress";
 import { ListView } from "@/components/list-view";
@@ -24,7 +24,7 @@ function HomeSkeleton() {
 }
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const [user, lists, sp, phone] = await Promise.all([getUser(), getFollowedLists(), searchParams, onPhone()]);
+  const [user, { lists, counts }, sp, phone] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone()]);
   const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
 
   return (
@@ -52,9 +52,9 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
                   <CategoryTile categoryKey={l.categoryKey} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-medium">{l.name}</span>
-                    <span className="mt-1.5 hidden desk:block"><Bar done={l.done} total={l.total} /></span>
+                    <span className="mt-1.5 hidden desk:block"><Suspense fallback={<Bar done={0} total={0} />}><Counted id={l.id} counts={counts} as="bar" /></Suspense></span>
                   </span>
-                  <Count done={l.done} total={l.total} />
+                  <Suspense fallback={<CountSoon />}><Counted id={l.id} counts={counts} as="count" /></Suspense>
                 </>
               );
               return (
@@ -62,8 +62,10 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
                   <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 desk:hidden">
                     <CategoryTile categoryKey={l.categoryKey} />
                     <span className="min-w-0 flex-1 truncate text-base font-medium">{l.name}</span>
-                    <Count done={l.done} total={l.total} />
-                    <Ring done={l.done} total={l.total} categoryKey={l.categoryKey} size={36} />
+                    <Suspense fallback={<><CountSoon /><Ring done={0} total={0} categoryKey={l.categoryKey} size={36} /></>}>
+                      <Counted id={l.id} counts={counts} as="count" />
+                      <Counted id={l.id} counts={counts} as="ring" categoryKey={l.categoryKey} />
+                    </Suspense>
                   </Link>
                   <Link href={`/?l=${l.slug}`} scroll={false} aria-current={on ? "true" : undefined}
                     className={`hidden min-h-[62px] items-center gap-3.5 px-4 desk:flex ${on ? "bg-tint/50" : "hover:bg-bg"}`}>
@@ -83,6 +85,16 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
     </div>
   );
 }
+
+/** One count of a list. The names stand there already; the numbers come in when they are counted. */
+async function Counted({ id, counts, as, categoryKey = null }: {
+  id: string; counts: Promise<Counts>; as: "bar" | "count" | "ring"; categoryKey?: string | null;
+}) {
+  const c = (await counts).get(id) ?? { done: 0, total: 0 };
+  return as === "bar" ? <Bar {...c} /> : as === "count" ? <Count {...c} /> : <Ring {...c} categoryKey={categoryKey} size={36} />;
+}
+
+const CountSoon = () => <span aria-hidden className="h-4 w-14 animate-pulse rounded-full bg-off" />;
 
 /** The list chosen on a computer. Streams on its own so the left half shows at once. */
 async function ChosenList({ slug, sp }: { slug: string; sp: Record<string, string | string[] | undefined> }) {
