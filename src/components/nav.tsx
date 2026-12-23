@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Compass, House, MagnifyingGlass, User } from "@phosphor-icons/react";
 
 const TABS = [
-  { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") },
+  { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p === "/home" || p.startsWith("/l/") || p.startsWith("/e/") },
   { href: "/explore", label: "Explore", Icon: Compass, match: (p: string) => p.startsWith("/explore") },
   { href: "/me", label: "Profile", Icon: User, match: (p: string) => p.startsWith("/u/") || ["/me", "/diary", "/later", "/friends", "/settings"].includes(p) },
 ];

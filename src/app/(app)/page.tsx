@@ -1,9 +1,9 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type ComponentProps } from "react";
 import Link from "next/link";
-import { CaretDown, CaretRight, Compass, GearSix, Plus, Trophy } from "@phosphor-icons/react/dist/ssr";
+import { Compass, GearSix, Plus } from "@phosphor-icons/react/dist/ssr";
 import { onPhone } from "@/lib/phone";
-import { getHomeLists, getList, getUser, listOpts, type HomeList, type HomeNumbers } from "@/lib/data";
-import { HomeRow } from "@/components/home-row";
+import { getHomeLists, getList, getUser, listOpts, type HomeNumbers } from "@/lib/data";
+import { HomeLists } from "@/components/home-lists";
 import { SearchLink } from "@/components/search-link";
 import { ListView } from "@/components/list-view";
 
@@ -24,10 +24,11 @@ function HomeSkeleton() {
 }
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const [user, { lists, numbers }, sp, phone] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone()]);
-  const pick = typeof sp.l === "string" ? sp.l : lists[0]?.slug;
+  const [user, { lists, themes, numbers }, sp, phone] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone()]);
+  const pick = typeof sp.l === "string" ? sp.l : lists.find((l) => l.onHome)?.slug;
   // The part you look at, if any: its line below the list is lit then.
   const part = typeof sp.part === "string" ? sp.part : null;
+  const home = { lists, themes, pick, part };
 
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
@@ -46,19 +47,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
             <Link href="/login" className="font-medium text-acc">Sign in</Link> to keep what you tick.
           </p>
         )}
-        {lists.length === 0 ? (
-          <p className="mt-5 rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
-            Lists you follow stand here.
-          </p>
-        ) : (
-          <Suspense fallback={<ul className={CARD}>{lists.map((l) => <HomeRow key={l.id} list={l} pick={pick} part={part} />)}</ul>}>
-            <Counted lists={lists} numbers={numbers} pick={pick} part={part} />
-          </Suspense>
-        )}
-        <ul className={CARD.replace("mt-5", "mt-3")}>
-          <More href="/explore" icon={<Compass size={22} weight="duotone" />}>Explore more lists</More>
-          <More href="/make" icon={<Plus size={18} weight="bold" />}>Add your own list</More>
-        </ul>
+        <Suspense fallback={<HomeLists {...home} />}><Counted {...home} numbers={numbers} /></Suspense>
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
@@ -71,45 +60,9 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
 
 const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card text-ink";
 
-/** The end of your lists: where the next one comes from. */
-function More({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
-  return (
-    <li className="border-b border-line last:border-b-0">
-      <Link href={href} className="flex min-h-[58px] items-center gap-3.5 px-4 font-medium hover:bg-bg">
-        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk">{icon}</span>
-        <span className="flex-1">{children}</span>
-        <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
-      </Link>
-    </li>
-  );
-}
-
-const CARD = "mt-5 overflow-hidden rounded-card border border-cl bg-card";
-type Lit = { pick: string | undefined; part: string | null };
-
-/** The same rows with their numbers. Finished lists are folded away at the end: Home is for what you are still doing. */
-async function Counted({ lists, numbers, ...lit }: Lit & { lists: HomeList[]; numbers: Promise<HomeNumbers> }) {
-  const { counts, lines } = await numbers;
-  const of = (l: HomeList) => counts.get(l.id) ?? { done: 0, total: 0 };
-  const finished = lists.filter((l) => of(l).total > 0 && of(l).done >= of(l).total);
-  const going = lists.filter((l) => !finished.includes(l));
-  const rows = (some: HomeList[]) => some.map((l) => <HomeRow key={l.id} list={l} count={of(l)} lines={lines.get(l.id)} {...lit} />);
-  return (
-    <>
-      {going.length > 0 && <ul className={CARD}>{rows(going)}</ul>}
-      {finished.length > 0 && (
-        <details className={`group ${going.length ? CARD.replace("mt-5", "mt-3") : CARD}`} open={!going.length || finished.some((l) => l.slug === lit.pick)}>
-          <summary className="flex min-h-[58px] cursor-pointer list-none items-center gap-3.5 px-4 [&::-webkit-details-marker]:hidden">
-            <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk"><Trophy size={22} weight="duotone" /></span>
-            <span className="flex-1 text-base font-medium">Finished</span>
-            <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{finished.length}</span>
-            <CaretDown size={16} weight="bold" className="text-mut transition-transform group-open:rotate-180" aria-hidden />
-          </summary>
-          <ul className="border-t border-line">{rows(finished)}</ul>
-        </details>
-      )}
-    </>
-  );
+/** The same lists with their numbers, as soon as those are counted. */
+async function Counted({ numbers, ...rest }: Omit<ComponentProps<typeof HomeLists>, "numbers"> & { numbers: Promise<HomeNumbers> }) {
+  return <HomeLists {...rest} numbers={await numbers} />;
 }
 
 /** The list chosen on a computer. Streams on its own so the left half shows at once. */

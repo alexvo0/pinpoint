@@ -32,6 +32,35 @@ export async function setFollow(listId: string, follow: boolean, from: string) {
   refresh();
 }
 
+/** Shows a list you follow on Home, or keeps it away from there. You go on following it. */
+export async function setListOnHome(listId: string, shown: boolean): Promise<{ ok: boolean }> {
+  if (!idOk(listId)) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const { error } = await supabase.from("list_follows").update({ on_home: shown }).eq("user_id", user.id).eq("list_id", Number(listId));
+  refresh();
+  return { ok: !error };
+}
+
+/** The order of the lists you follow, first to last. */
+export async function setHomeOrder(listIds: string[]): Promise<{ ok: boolean }> {
+  if (!Array.isArray(listIds) || listIds.length > 1000 || !listIds.every((id) => typeof id === "string" && idOk(id))) return { ok: false };
+  const { supabase } = await requireUser("/home");
+  const { error } = await supabase.rpc("my_home_order", { p_list_ids: listIds.map(Number) });
+  refresh();
+  return { ok: !error };
+}
+
+/** Adds a theme to Home or takes it off. `byLists`: that is what your lists say anyway, so there is no choice to keep. */
+export async function setHomeTheme(themeId: number, shown: boolean, byLists: boolean): Promise<{ ok: boolean }> {
+  if (!Number.isInteger(themeId) || themeId < 1) return { ok: false };
+  const { supabase, user } = await requireUser("/home");
+  const { error } = byLists
+    ? await supabase.from("user_themes").delete().eq("user_id", user.id).eq("theme_id", themeId)
+    : await supabase.from("user_themes").upsert({ user_id: user.id, theme_id: themeId, shown, chosen_at: new Date().toISOString() }, { onConflict: "user_id,theme_id" });
+  refresh();
+  return { ok: !error };
+}
+
 /** A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos. */
 export async function setTick(entityId: string, on: boolean, from: string) {
   if (!idOk(entityId)) return { ok: false };
