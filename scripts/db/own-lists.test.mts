@@ -747,6 +747,9 @@ test("an account goes with everything of it, and followers keep the lists", opti
   await db.query("insert into public.log_companions (log_id, companion_user_id, companion_name) select id, $1, 'Sanne' from public.logs where user_id = $2", [SANNE, TOM]);
   await as(SANNE, "insert into public.list_follows (user_id, list_id) values ($1, 1) on conflict do nothing", [SANNE]);
 
+  await as(SANNE, "select public.my_set_place(1)");
+  assert.equal((await db.query("select 1 from public.profile_places where user_id = $1", [SANNE])).rowCount, 1);
+
   await assert.rejects(() => call(null, "my_delete_account()"), /permission denied/);
   await assert.rejects(() => call(ADMIN, "my_delete_account()"), /admin/);
   await call(SANNE, "my_delete_account()");
