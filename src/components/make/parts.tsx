@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { GlobeHemisphereWest, LockSimple, PencilSimple } from "@phosphor-icons/react";
+import { useState, type ReactNode } from "react";
+import { CaretDown, GlobeHemisphereWest, LockSimple, PencilSimple } from "@phosphor-icons/react";
 import { EXTRA_DETAILS, type CategoryOption } from "@/lib/own-lists";
-import { check, inputClass } from "@/components/admin/ui";
+import { check } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
 import { Sheet } from "@/components/profile/sheet";
@@ -28,16 +28,57 @@ export function LookButton({ category, look, size = 48, onChange }: { category: 
   );
 }
 
+const label = "text-sm font-medium text-mut";
+
 /** Only you, or everyone. "Friends" joins here once people can add friends. */
 export function WhoSees({ value, onChange, disabled }: { value: boolean; onChange: (isPublic: boolean) => void; disabled?: boolean }) {
   return (
-    <fieldset disabled={disabled}>
-      <legend className="mb-1.5 text-sm font-medium text-mut">Who sees it</legend>
-      <div className="flex gap-1 rounded-tabs bg-segb p-1">
-        {([[false, "Only me", LockSimple], [true, "Everyone", GlobeHemisphereWest]] as const).map(([v, label, Icon]) => (
-          <label key={label} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[11px] text-[15px] font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
-            <input type="radio" name="who" className="sr-only" checked={value === v} onChange={() => onChange(v)} />
-            <Icon size={18} aria-hidden />{label}
+    <div role="radiogroup" aria-labelledby="who-sees" className="flex items-center justify-between gap-3">
+      <span id="who-sees" className={label}>Who sees it</span>
+      <div className="flex gap-0.5 rounded-xl bg-segb p-0.5">
+        {([[false, "Only me", LockSimple], [true, "Everyone", GlobeHemisphereWest]] as const).map(([v, name, Icon]) => (
+          <label key={name} className={`flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-3 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
+            <input type="radio" name="who" className="sr-only" disabled={disabled} checked={value === v} onChange={() => onChange(v)} />
+            <Icon size={16} aria-hidden />{name}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A choice on one line: what it is on the left, the menu on the right. */
+export function Choice({ name, value, onChange, children }: { name: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
+  return (
+    <label className="flex items-center justify-between gap-3">
+      <span className={`shrink-0 ${label}`}>{name}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="min-h-10 min-w-0 max-w-[60%] rounded-xl border border-cl bg-card px-2.5 text-base text-ink">{children}</select>
+    </label>
+  );
+}
+
+export function CategorySelect({ value, options, onChange }: { value: string; options: CategoryOption[]; onChange: (key: string) => void }) {
+  return (
+    <div>
+      <Choice name="Category" value={value} onChange={onChange}>{options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}</Choice>
+      <p className="mt-1 text-[13px] text-mut">Follows from what is on the list, and decides what we ask when you log one.</p>
+    </div>
+  );
+}
+
+/** Where people find the list in Explore. `own` null: the themes of its category, until the maker picks. */
+export function ThemeChoice({ themes, category, own, onChange }: {
+  themes: { key: string; name: string }[]; category: CategoryOption | undefined; own: string[] | null; onChange: (own: string[] | null) => void;
+}) {
+  const standard = category?.themes ?? [], on = own ?? standard;
+  const set = (next: string[]) => onChange(!next.length || (next.length === standard.length && next.every((k) => standard.includes(k))) ? null : next);
+  return (
+    <fieldset>
+      <legend className={`mb-1.5 ${label}`}>Theme</legend>
+      <div className="flex flex-wrap gap-1.5">
+        {themes.map((t) => (
+          <label key={t.key} className={`flex min-h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-acc ${on.includes(t.key) ? "bg-ink text-bg" : "border border-cl bg-card"}`}>
+            <input type="checkbox" className="sr-only" checked={on.includes(t.key)} onChange={(e) => set(e.target.checked ? [...on, t.key] : on.filter((k) => k !== t.key))} />{t.name}
           </label>
         ))}
       </div>
@@ -45,11 +86,13 @@ export function WhoSees({ value, onChange, disabled }: { value: boolean; onChang
   );
 }
 
-export function CategorySelect({ value, options, onChange }: { value: string; options: CategoryOption[]; onChange: (key: string) => void }) {
+/** What most people never need, folded away. */
+export function Advanced({ children }: { children: ReactNode }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} aria-label="Category">
-      {options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
-    </select>
+    <details className="group rounded-tabs border border-cl bg-card">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between px-3 text-[15px] font-medium [&::-webkit-details-marker]:hidden">Advanced settings<CaretDown size={15} className="text-mut transition-transform group-open:rotate-180" aria-hidden /></summary>
+      <div className="grid gap-3 border-t border-line p-3">{children}</div>
+    </details>
   );
 }
 
@@ -59,12 +102,12 @@ export function LogDetails({ category, value, onChange }: { category: CategoryOp
   const extra = EXTRA_DETAILS.filter((d) => !asks.some((a) => a.key === d.key));
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-medium text-mut">What you fill in when you log one</legend>
+      <legend className={`mb-0.5 ${label}`}>What you fill in when you log one</legend>
       <p className="text-[15px]">{asks.map((a) => a.label).join(", ")}</p>
       {extra.length > 0 && (
         <div className="flex flex-wrap gap-x-5">
           {extra.map((d) => (
-            <label key={d.key} className="flex min-h-11 items-center gap-2.5">
+            <label key={d.key} className="flex min-h-9 items-center gap-2 text-[15px]">
               <input type="checkbox" className={check} checked={value.includes(d.key)}
                 onChange={(e) => onChange(e.target.checked ? [...value, d.key] : value.filter((x) => x !== d.key))} />{d.label}
             </label>
