@@ -35,7 +35,7 @@ export const Line = ({ p }: { p: Found }) => (
 );
 const regions = new Intl.DisplayNames("en", { type: "region", fallback: "code" });
 const countryName = (code: string) => { try { return regions.of(code) ?? code; } catch { return code; } };
-const row = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0";
+const row = "flex min-h-14 w-full items-center gap-3 px-4 text-left";
 
 /**
  * One field to add things with: type a name and tap what it finds, or paste many names, one per line.
@@ -79,7 +79,7 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
       {hits.map((h) => {
         const on = has(h);
         return (
-          <li key={h.id} className="contents">
+          <li key={h.id} className="border-b border-line last:border-b-0">
             <button type="button" disabled={on || pending} onClick={() => add([h])} className={`${row} hover:bg-bg`}>
               <CategoryTile categoryKey={h.type} size={32} /><Line p={h} />
               {on ? <Check size={18} weight="bold" className="shrink-0 text-mut" aria-label="On the list" /> : <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />}
@@ -89,7 +89,7 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
       })}
       {(busy || error) && <li className={`${row} text-sm text-mut`} role="status">{error ?? "Looking"}</li>}
       {!busy && !error && (
-        <li className="contents">
+        <li className="border-b border-line last:border-b-0">
           <button type="button" disabled={pending} onClick={() => setFar(true)} className={`${row} hover:bg-bg`}>
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-tile bg-tint text-tk"><MapPin size={17} weight="bold" aria-hidden /></span>
             <span className="min-w-0 flex-1 py-2"><span className="block font-medium [overflow-wrap:anywhere]">Find “{term}” on the map</span>
@@ -98,7 +98,7 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
         </li>
       )}
       {!busy && !error && (
-        <li className="contents">
+        <li className="border-b border-line last:border-b-0">
           <button type="button" disabled={has(fresh) || pending} onClick={() => add([fresh])} className={`${row} hover:bg-bg`}>
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-tile border border-dashed border-ring text-mut"><Plus size={16} weight="bold" aria-hidden /></span>
             <span className="min-w-0 flex-1 py-2"><span className="block font-medium [overflow-wrap:anywhere]">Add “{term}”</span>

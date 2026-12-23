@@ -61,7 +61,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         {list.signedIn && <FollowButton listId={list.id} followed={list.followed} leaves={list.guest || list.left} />}
         <ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} />
       </div>
-      {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : list.shared ? "Only you, and who has the link" : "Only you see this list"}</p>}
+      {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
       {list.canAdd && <Link href={`/make/${list.id}`} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-tint px-4 text-sm font-semibold text-tk"><Plus size={16} weight="bold" aria-hidden />Add things</Link>}
       {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. It stays here for you as it was.</p>}
