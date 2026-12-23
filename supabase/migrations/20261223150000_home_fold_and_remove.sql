@@ -20,10 +20,5 @@ do $do$ begin
     'select a.list_id, a.place_id from auto a where a.nr <= 3',
     'select a.list_id, a.place_id from auto a where a.nr <= 3
       and not exists (select 1 from choice c where c.list_id = a.list_id and c.part_id = a.place_id and not c.shown)');
-  -- What followers chose about parts moves along when a maker takes a list back.
-  perform pg_temp.patch('public.leave_behind(public.lists)',
-    'update public.list_tick_exceptions set list_id = v_new',
-    'update public.list_part_choices set list_id = v_new where list_id = l.id and user_id <> l.owner_id;
-  update public.list_tick_exceptions set list_id = v_new');
 end $do$;
 drop function pg_temp.patch(regprocedure, text, text);
