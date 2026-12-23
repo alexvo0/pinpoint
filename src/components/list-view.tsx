@@ -23,8 +23,9 @@ function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
   const isCountry = list.categoryKey === "country";
   // Below the name: where it is (city, else country), plus the year you logged it; things without a place show their own year when sorted by it.
   const where = isCountry ? null : r.place;
-  const sub = [where ?? (byYear && r.year ? String(r.year) : null), r.logged && r.loggedYear ? String(r.loggedYear) : null]
-    .filter(Boolean).join(", ") || null;
+  const place = [where ?? (byYear && r.year ? String(r.year) : null), r.logged && r.loggedYear ? String(r.loggedYear) : null]
+    .filter(Boolean).join(", ");
+  const sub = [r.closed, place].filter(Boolean).join(" · ") || null;
   // A cut list sends 16 names; the phone shows the first 8.
   const phoneHidden = list.cut && i >= FEW;
   return (
