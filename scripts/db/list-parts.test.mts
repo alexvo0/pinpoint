@@ -93,6 +93,8 @@ beforeEach(async () => {
     insert into public.list_members (list_id, entity_id) select ${SMALL}, ${BRANCH} + n from generate_series(10, 19) n;
     select public.rebuild_containment_closure();
     select public.refresh_list_member_places();
+    -- Too short for parts by itself.
+    update public.lists set follow_mode = 'both' where id = ${CHAIN};
     insert into auth.users (id, email) values ('${ALEX}', 'alex@example.com'), ('${NOOR}', 'noor@example.com');`);
 });
 
@@ -258,4 +260,91 @@ test("Home knows the themes of the lists you follow and what you chose yourself,
   await as(null);
   await assert.rejects(db.query("select 1 from public.user_themes"), /permission denied/);
   await assert.rejects(mine(), /permission denied/);
+});
+
+const mode = async (list = CHAIN) => (await db.query("select public.list_follow_mode($1) as m", [list])).rows[0].m;
+const choices = async (part: number | null = null, q: string | null = null) =>
+  (await db.query("select public.my_follow_choices($1, $2, 'fr', $3) as c", [CHAIN, part, q])).rows[0].c as
+    { mode: string; total: number; followed: boolean; whole: boolean; parts: { id: string; name: string; on: boolean; near: boolean }[] };
+const follow = (whole: boolean, ...some: number[]) => db.query("select public.my_follow($1, $2, $3)", [CHAIN, whole, some]);
+const hold = async (part: number, on: boolean, position: number | null = null) =>
+  (await db.query("select public.my_follow_part($1, $2, $3, $4) as r", [CHAIN, part, on, position])).rows[0].r as { position: number | null; whole: boolean };
+const followed = async () => (await db.query("select list_id::int as id, done, total from public.my_followed_progress() order by 1")).rows.map((r) => [r.id, r.done, r.total]);
+
+test("what can be followed goes by the length of a list, or by what the back-end set", options, async () => {
+  assert.equal(await mode(), "both");
+  assert.equal(await mode(SMALL), "whole");
+  await db.query("update public.lists set follow_mode = null where id = $1", [CHAIN]);
+  assert.equal(await mode(), "whole");
+  await db.query("update public.lists set follow_mode = 'part', visibility = 'private' where id = $1", [CHAIN]);
+  assert.equal(await mode(), "whole");
+});
+
+test("the choices start with the part on screen, then where you ticked most, and keep to the kinds of the list", options, async () => {
+  await as(ALEX);
+  await log(BRANCH); await log(BRANCH + 1);
+  assert.deepEqual((await choices(FR)).parts.map((p) => [p.name, p.near]), [["France", true], ["Amsterdam", true], ["Netherlands", true]]);
+  assert.deepEqual((await choices(null, "nether")).parts.map((p) => p.name), ["Netherlands"]);
+  assert.deepEqual((await choices(null, "%")).parts, []);
+  await db.query("reset role; update public.lists set follow_parts = '{country}' where id = 1");
+  await as(ALEX);
+  assert.deepEqual((await choices()).parts.map((p) => p.name).sort(), ["France", "Netherlands"]);
+  await assert.rejects(follow(false, AMS), /followed on its own/);
+});
+
+test("following only parts counts those parts together, each thing once", options, async () => {
+  await as(ALEX);
+  await log(BRANCH); await log(BRANCH + 13); await log(FRENCH);
+  await follow(false, AMS);
+  assert.deepEqual(await followed(), [[CHAIN, 1, 12]]);
+  // Only what you follow stands on Home: no place comes by itself.
+  assert.deepEqual(await lines(), [["Amsterdam", 1, 12]]);
+  await follow(false, AMS, NL);
+  assert.deepEqual(await followed(), [[CHAIN, 2, 15]]);
+  const c = await choices();
+  assert.deepEqual([c.followed, c.whole, c.parts.filter((p) => p.on).length], [true, false, 2]);
+  await follow(true);
+  assert.deepEqual(await followed(), [[CHAIN, 3, 30]]);
+  await follow(false);
+  assert.deepEqual(await homeLists(), []);
+});
+
+test("holding a chip follows that part, and undoing puts it back in its place", options, async () => {
+  await as(ALEX);
+  await db.query("insert into public.list_follows (user_id, list_id, position) values ($1, $2, 0)", [ALEX, SMALL]);
+  assert.deepEqual(await hold(FR, true, 5), { position: null, whole: false });
+  await hold(NL, true);
+  assert.deepEqual(await followed(), [[CHAIN, 0, 30], [SMALL, 0, 10]]);
+  await hold(NL, false);
+  assert.deepEqual(await hold(FR, false), { position: 5, whole: false });
+  assert.deepEqual(await homeLists(), [[SMALL, 0, true]]);
+  await hold(FR, true, 5);
+  assert.deepEqual(await homeLists(), [[SMALL, 0, true], [CHAIN, 5, true]]);
+  // On a list you follow whole it is a line below it, and the whole list stays followed.
+  await follow(true);
+  await hold(FR, false);
+  assert.deepEqual([await homeLists(), await lines()], [[[SMALL, 0, true], [CHAIN, 5, true]], []]);
+});
+
+test("a setting that changes takes away nothing somebody follows already", options, async () => {
+  await as(ALEX);
+  await follow(false, AMS);
+  await db.query("reset role; update public.lists set follow_mode = 'whole' where id = 1");
+  await as(ALEX);
+  assert.deepEqual([await followed(), await lines()], [[[CHAIN, 0, 12]], [["Amsterdam", 0, 12]]]);
+  await as(NOOR);
+  await assert.rejects(hold(AMS, true), /followed on its own/);
+  await as(null);
+  await assert.rejects(follow(true), /permission denied/);
+});
+
+test("a profile shows the parts somebody follows, and counts only those", options, async () => {
+  await db.query(`update public.profiles set username = 'alex', profile_public = true, show_lists = true where id = '${ALEX}'`);
+  await as(ALEX);
+  await db.query("insert into public.logs (user_id, entity_id, status, visibility) select $1, x, 'logged', 'public' from unnest($2::bigint[]) x", [ALEX, [BRANCH, FRENCH]]);
+  await follow(false, AMS);
+  await as(NOOR);
+  const p = (await db.query("select public.profile_page('alex') as p")).rows[0].p as Record<string, unknown>;
+  const row = Object.values(p).flatMap((v) => (Array.isArray(v) ? v : [])).find((r) => r?.name === "McDonald's");
+  assert.deepEqual([row.done, row.total, row.parts], [1, 12, ["Amsterdam"]]);
 });

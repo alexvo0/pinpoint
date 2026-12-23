@@ -57,3 +57,8 @@ test("the built file links the Johan Cruijff ArenA to Amsterdam, and Jerusalem t
   assert.equal(new Set(links.map((link) => `${link.source} ${link.key}`)).size, links.length);
   assert.ok(!links.some((link) => link.cities.some((city) => ["Q1218", "Q212938"].includes(city))));
 });
+
+test("everything on a city list counts for the city, however far out", () => {
+  const far = { lat: 51, lng: 0.5 };
+  assert.deepEqual(linked([place("sight", "attractions-london", { at: far }), place("museum/amsterdam/cobra-museum", "museums-london")]), { sight: ["Q84"] });
+});

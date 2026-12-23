@@ -1,0 +1,492 @@
+{
+ "catalogueKey": "museums_brussels",
+ "entityTypeKey": "museum",
+ "builtAt": "2026-12-23T09:34:39.378Z",
+ "entities": [
+  {
+   "qid": "Q377500",
+   "importKey": "museum/brussels/royal-museums-of-fine-arts",
+   "rank": 1,
+   "name": "Royal Museums of Fine Arts",
+   "lat": 50.84168,
+   "lng": 4.35824,
+   "aliases": [],
+   "attributes": {
+    "area": "Mont des Arts",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q943581",
+   "importKey": "museum/brussels/magritte-museum",
+   "rank": 2,
+   "name": "Magritte Museum",
+   "lat": 50.84242,
+   "lng": 4.3588,
+   "aliases": [],
+   "attributes": {
+    "area": "Mont des Arts",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1995367",
+   "importKey": "museum/brussels/horta-museum",
+   "rank": 3,
+   "name": "Horta Museum",
+   "lat": 50.82417,
+   "lng": 4.35556,
+   "aliases": [],
+   "attributes": {
+    "area": "Saint-Gilles",
+    "museum_type": "Architecture"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q46012",
+   "importKey": "museum/brussels/house-of-european-history",
+   "rank": 4,
+   "name": "House of European History",
+   "lat": 50.83994,
+   "lng": 4.37876,
+   "aliases": [],
+   "attributes": {
+    "area": "European Quarter",
+    "museum_type": "History"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q52676370",
+   "importKey": "museum/brussels/kanal",
+   "rank": 5,
+   "name": "Kanal",
+   "lat": 50.85853,
+   "lng": 4.34833,
+   "aliases": [],
+   "attributes": {
+    "area": "Canal",
+    "museum_type": "Modern art"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q815542",
+   "importKey": "museum/brussels/belgian-comic-strip-center",
+   "rank": 6,
+   "name": "Belgian Comic Strip Center",
+   "lat": 50.85125,
+   "lng": 4.36016,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "museum_type": "Comics"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1131318",
+   "importKey": "museum/brussels/musical-instruments-museum",
+   "rank": 7,
+   "name": "Musical Instruments Museum",
+   "lat": 50.84278,
+   "lng": 4.35889,
+   "aliases": [],
+   "attributes": {
+    "area": "Mont des Arts",
+    "museum_type": "Music"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q222297",
+   "importKey": "museum/brussels/museum-of-natural-sciences",
+   "rank": 8,
+   "name": "Museum of Natural Sciences",
+   "lat": 50.83655,
+   "lng": 4.37656,
+   "aliases": [],
+   "attributes": {
+    "area": "European Quarter",
+    "museum_type": "Natural history"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q5121082",
+   "importKey": "museum/brussels/art-and-history-museum",
+   "rank": 9,
+   "name": "Art & History Museum",
+   "lat": 50.83903,
+   "lng": 4.39187,
+   "aliases": [],
+   "attributes": {
+    "area": "Cinquantenaire",
+    "museum_type": "History"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1395176",
+   "importKey": "museum/brussels/royal-museum-of-the-armed-forces",
+   "rank": 10,
+   "name": "Royal Museum of the Armed Forces",
+   "lat": 50.84082,
+   "lng": 4.39336,
+   "aliases": [],
+   "attributes": {
+    "area": "Cinquantenaire",
+    "museum_type": "History"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2277238",
+   "importKey": "museum/brussels/autoworld",
+   "rank": 11,
+   "name": "Autoworld",
+   "lat": 50.83927,
+   "lng": 4.39332,
+   "aliases": [],
+   "attributes": {
+    "area": "Cinquantenaire",
+    "museum_type": "Cars"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q14931504",
+   "importKey": "museum/brussels/train-world",
+   "rank": 12,
+   "name": "Train World",
+   "lat": 50.8781,
+   "lng": 4.37944,
+   "aliases": [],
+   "attributes": {
+    "area": "Schaerbeek",
+    "museum_type": "Trains"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q968055",
+   "importKey": "museum/brussels/brussels-city-museum",
+   "rank": 13,
+   "name": "Brussels City Museum",
+   "lat": 50.84696,
+   "lng": 4.35277,
+   "aliases": [],
+   "attributes": {
+    "area": "Grand-Place",
+    "museum_type": "History"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q728437",
+   "importKey": "museum/brussels/belvue-museum",
+   "rank": 14,
+   "name": "BELvue Museum",
+   "lat": 50.84261,
+   "lng": 4.36069,
+   "aliases": [],
+   "attributes": {
+    "area": "Royal Quarter",
+    "museum_type": "History"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q28149770",
+   "importKey": "museum/brussels/design-museum-brussels",
+   "rank": 15,
+   "name": "Design Museum Brussels",
+   "lat": 50.8975,
+   "lng": 4.34194,
+   "aliases": [],
+   "attributes": {
+    "area": "Heysel",
+    "museum_type": "Design"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2193737",
+   "importKey": "museum/brussels/fashion-and-lace-museum",
+   "rank": 16,
+   "name": "Fashion & Lace Museum",
+   "lat": 50.84578,
+   "lng": 4.35199,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "museum_type": "Fashion"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q107293126",
+   "importKey": "museum/brussels/garderobe-mannekenpis",
+   "rank": 17,
+   "name": "GardeRobe MannekenPis",
+   "lat": 50.84408,
+   "lng": 4.35098,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "museum_type": "Costumes"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1324786",
+   "importKey": "museum/brussels/villa-empain",
+   "rank": 18,
+   "name": "Villa Empain",
+   "lat": 50.8075,
+   "lng": 4.38431,
+   "aliases": [],
+   "attributes": {
+    "area": "Ixelles",
+    "museum_type": "Architecture"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q126810860",
+   "importKey": "museum/brussels/van-buuren-museum",
+   "rank": 19,
+   "name": "Van Buuren Museum",
+   "lat": 50.81005,
+   "lng": 4.35381,
+   "aliases": [],
+   "attributes": {
+    "area": "Uccle",
+    "museum_type": "Historic house"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q842660",
+   "importKey": "museum/brussels/meunier-museum",
+   "rank": 20,
+   "name": "Meunier Museum",
+   "lat": 50.81912,
+   "lng": 4.3671,
+   "aliases": [],
+   "attributes": {
+    "area": "Ixelles",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q11775274",
+   "importKey": "museum/brussels/choco-story-brussels",
+   "rank": 21,
+   "name": "Choco-Story Brussels",
+   "lat": 50.84533,
+   "lng": 4.35016,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "museum_type": "Chocolate"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q3152859",
+   "importKey": "museum/brussels/wiels",
+   "rank": 22,
+   "name": "WIELS",
+   "lat": 50.82436,
+   "lng": 4.32559,
+   "aliases": [],
+   "attributes": {
+    "area": "Forest",
+    "museum_type": "Modern art",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2671145",
+   "importKey": "museum/brussels/hotel-solvay",
+   "rank": 23,
+   "name": "Hôtel Solvay",
+   "lat": 50.82632,
+   "lng": 4.36528,
+   "aliases": [],
+   "attributes": {
+    "area": "Ixelles",
+    "museum_type": "Architecture"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2869992",
+   "importKey": "museum/brussels/cauchie-house",
+   "rank": 24,
+   "name": "Cauchie House",
+   "lat": 50.83837,
+   "lng": 4.39533,
+   "aliases": [],
+   "attributes": {
+    "area": "Etterbeek",
+    "museum_type": "Architecture"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q109937087",
+   "importKey": "museum/brussels/halle-gate",
+   "rank": 25,
+   "name": "Halle Gate",
+   "lat": 50.83302,
+   "lng": 4.3449,
+   "aliases": [],
+   "attributes": {
+    "area": "Saint-Gilles",
+    "museum_type": "City gate"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2007959",
+   "importKey": "museum/brussels/museum-of-ixelles",
+   "rank": 26,
+   "name": "Museum of Ixelles",
+   "lat": 50.83161,
+   "lng": 4.3723,
+   "aliases": [],
+   "attributes": {
+    "area": "Ixelles",
+    "museum_type": "Art",
+    "closed": "2018",
+    "reopens": "2027-03-19"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q488688",
+   "importKey": "museum/brussels/wiertz-museum",
+   "rank": 27,
+   "name": "Wiertz Museum",
+   "lat": 50.83718,
+   "lng": 4.37569,
+   "aliases": [],
+   "attributes": {
+    "area": "European Quarter",
+    "museum_type": "Art",
+    "closed": "2024-10",
+    "reopens": "yes"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1165167",
+   "importKey": "museum/brussels/jewish-museum-of-belgium",
+   "rank": 28,
+   "name": "Jewish Museum of Belgium",
+   "lat": 50.8408,
+   "lng": 4.3532,
+   "aliases": [],
+   "attributes": {
+    "area": "Sablon",
+    "museum_type": "History",
+    "closed": "yes",
+    "reopens": "2028"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q28151371",
+   "importKey": "museum/brussels/mima",
+   "rank": 29,
+   "name": "MIMA",
+   "lat": 50.85004,
+   "lng": 4.33567,
+   "aliases": [],
+   "attributes": {
+    "area": "Canal",
+    "museum_type": "Street art",
+    "closed": "2025-01"
+   },
+   "countries": [
+    "BE"
+   ]
+  }
+ ],
+ "review": [
+  "WIELS: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 20,
+  "max": 40
+ }
+}

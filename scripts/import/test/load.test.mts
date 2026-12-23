@@ -110,6 +110,14 @@ test("a climb that carries a park's Wikidata id stays a separate entity", option
   assert.deepEqual([report.inserted, report.reused], [1, []]);
 });
 
+test("a country on the list stays the one on it when another import brings the same thing", options, async () => {
+  await load(bundleOf(park("Q55", "City state")));
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, attributes)
+    values (2, 'City state', 'city-state', 'wikidata', 'Q55', '{"wikidata":"Q55"}')`);
+  const report = await load(bundleOf(park("Q55", "City state")));
+  assert.deepEqual([report.membersAdded, report.membersTotal, report.stale], [0, 1, []]);
+});
+
 test("something that is its own country gets no edge to itself", options, async () => {
   await load(bundleOf(park("Q55", "City state")));
   assert.equal(await count("public.containment_edges"), 0);

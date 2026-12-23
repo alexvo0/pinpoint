@@ -22,6 +22,18 @@ cd "$(dirname "$0")/../.."
 DIR=supabase/migrations
 PSQL=(psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 --no-psqlrc)
 
+# Runs the SQL on stdin, one transaction. When something else holds a table (an import that is loading), the lock runs out
+# after some seconds and everything rolls back: wait and try again. Any other error stops at once. Together this stays
+# below the 8 minutes a production build waits for its migrations.
+run() {
+  local sql out try; sql="$(cat)"; out="$(mktemp)"
+  for try in 1 2 3 4 5 6 7 8; do
+    if "${PSQL[@]}" <<<"$sql" 2>&1 | tee "$out"; then return 0; fi
+    if ! grep -q "due to lock timeout" "$out" || [[ $try == 8 ]]; then return 1; fi
+    echo "Something else is using these tables. Trying again in ${LOCK_PAUSE:-30} seconds"; sleep "${LOCK_PAUSE:-30}"
+  done
+}
+
 dupes="$(ls "$DIR"/*.sql | xargs -n1 basename | sed -E 's/^[0-9]+_//; s/\.sql$//' | sort | uniq -d)"
 if [[ -n "$dupes" ]]; then
   echo "::error::Two migration files share a name: $dupes. Rename one."; exit 1
@@ -46,7 +58,7 @@ if [[ "$MODE" == "--check" ]]; then
   # All pending files together, in order, then rolled back, so a file may use what an earlier one makes.
   { echo "begin;"; echo "set local lock_timeout = '10s';"; echo "set local statement_timeout = '5min';"
     for f in "${pending[@]}"; do echo "\\echo Trying $(basename "$f")"; cat "$f"; echo; done
-    echo "rollback;"; } | "${PSQL[@]}"
+    echo "rollback;"; } | run
   echo "All pending migrations ran and were rolled back."
   exit 0
 fi
@@ -58,6 +70,6 @@ for f in "${pending[@]}"; do
   echo "Applying $name…"
   { echo "begin;"; echo "set local lock_timeout = '10s';"; echo "set local statement_timeout = '5min';"; cat "$f"; echo
     echo "insert into supabase_migrations.schema_migrations (version, name) values ('$version', '$label');"
-    echo "commit;"; } | "${PSQL[@]}"
+    echo "commit;"; } | run
   echo "  done"
 done

@@ -21,7 +21,7 @@ export type AdminListRow = {
   imported: boolean; things: number; no_place: number; followers: number;
 };
 export type AdminList = {
-  id: string; name: string; slug: string; description: string | null; default_order: string | null; live: boolean; review: string;
+  id: string; name: string; slug: string; description: string | null; default_order: string | null; follow_mode: string | null; follow_parts: string[] | null; live: boolean; review: string;
   type: string | null; imported: string | null; credit: string | null; owner: string | null;
   maker_org_id: string | null; based_on_org_id: string | null; based_on_note: string | null; based_on_url: string | null; org_approved_at: string | null;
   ranked: boolean; things: number; off: number; new: number; no_place: number; found: number;

@@ -1,66 +1,66 @@
-Decision,Museum,Area,Kind,Inside World Heritage no.,Note,Latitude,Longitude,Point from,Country code,Wikidata ID,Import key
-Keep,British Museum,Bloomsbury,History,,,51.51944,-0.12694,Wikidata,GB,Q6373,museum/london/british-museum
-Keep,National Gallery,Trafalgar Square,Art,,,51.50889,-0.12833,Wikidata,GB,Q180788,museum/london/national-gallery
-Keep,National Portrait Gallery,Trafalgar Square,Art,,,51.50944,-0.12806,Wikidata,GB,Q238587,museum/london/national-portrait-gallery
-Keep,Tate Britain,Millbank,Art,,,51.49111,-0.1275,Wikidata,GB,Q195436,museum/london/tate-britain
-Keep,Tate Modern,Bankside,Art,,,51.50778,-0.09944,Wikidata,GB,Q193375,museum/london/tate-modern
-Keep,V&A South Kensington,South Kensington,Design,,,51.49685,-0.17162,Wikidata,GB,Q213322,museum/london/v-a-south-kensington
-Keep,Natural History Museum,South Kensington,Science,,,51.49611,-0.17611,Wikidata,GB,Q309388,museum/london/natural-history-museum
-Keep,Science Museum,South Kensington,Science,,,51.4975,-0.17472,Wikidata,GB,Q674773,museum/london/science-museum
-Keep,Royal Academy of Arts,Piccadilly,Art,,,51.50917,-0.13944,Wikidata,GB,Q270920,museum/london/royal-academy-of-arts
-Keep,Wallace Collection,Marylebone,Art,,,51.51745,-0.15302,Wikidata,GB,Q1327919,museum/london/wallace-collection
-Keep,Courtauld Gallery,Strand,Art,,,51.51157,-0.11771,Wikidata,GB,Q12110695,museum/london/courtauld-gallery
-Keep,Sir John Soane's Museum,Holborn,House,,,51.5171,-0.11691,Wikidata,GB,Q2060860,museum/london/sir-john-soane-s-museum
-Keep,Imperial War Museum London,Lambeth,Military,,,51.49583,-0.10861,Wikidata,GB,Q749808,museum/london/imperial-war-museum-london
-Keep,Churchill War Rooms,Westminster,Military,,,51.50222,-0.1293,Wikidata,GB,Q1024854,museum/london/churchill-war-rooms
-Keep,HMS Belfast,Southwark,Military,,,51.50667,-0.08139,Wikidata,GB,Q757178,museum/london/hms-belfast
-Keep,National Maritime Museum,Greenwich,Maritime,795,,51.4811,-0.00556,Wikidata,GB,Q1199924,museum/london/national-maritime-museum
-Keep,Royal Observatory Greenwich,Greenwich,Science,795,Closed for renovation from 2 Nov 2026 until 2028.,51.47783,-0.00139,Wikidata,GB,Q192988,museum/london/royal-observatory-greenwich
-Keep,Cutty Sark,Greenwich,Maritime,795,,51.48278,-0.00972,Wikidata,GB,Q171255,museum/london/cutty-sark
-Keep,Queen's House,Greenwich,Art,795,,51.4812,-0.00378,Wikidata,GB,Q564981,museum/london/queen-s-house
-Keep,London Museum (Smithfield),Smithfield,History,,Opened on the new site on 28 Nov 2026.,51.5179,-0.1048,Wikidata,GB,Q917820,museum/london/london-museum-smithfield
-Keep,London Museum Docklands,Canary Wharf,History,,,51.5075,-0.02361,Wikidata,GB,Q2904846,museum/london/london-museum-docklands
-Keep,Museum of the Home,Hoxton,History,,,51.53174,-0.07622,Wikidata,GB,Q2918086,museum/london/museum-of-the-home
-Keep,Young V&A,Bethnal Green,Design,,,51.52906,-0.05489,Wikidata,GB,Q644281,museum/london/young-v-a
-Keep,V&A East Museum,Stratford,Design,,Opened 18 April 2026.,51.5396,-0.0107,Placed by hand,GB,,museum/london/v-a-east-museum
-Keep,V&A East Storehouse,Stratford,Design,,,51.546,-0.0219,Placed by hand,GB,,museum/london/v-a-east-storehouse
-Keep,Design Museum,Kensington,Design,,,51.4999,-0.20024,Wikidata,GB,Q571249,museum/london/design-museum
-Keep,Saatchi Gallery,Chelsea,Art,,,51.4906,-0.1589,Wikidata,GB,Q1311497,museum/london/saatchi-gallery
-Keep,Serpentine Galleries,Hyde Park,Art,,,51.5047,-0.17505,Wikidata,GB,Q591086,museum/london/serpentine-galleries
-Keep,Whitechapel Gallery,Whitechapel,Art,,,51.516,-0.07049,Wikidata,GB,Q1814654,museum/london/whitechapel-gallery
-Keep,Hayward Gallery,South Bank,Art,,,51.5061,-0.11556,Wikidata,GB,Q779736,museum/london/hayward-gallery
-Keep,The Photographers' Gallery,Soho,Art,,,51.5148,-0.1389,Wikidata,GB,Q3522227,museum/london/the-photographers-gallery
-Keep,Dulwich Picture Gallery,Dulwich,Art,,,51.44611,-0.08639,Wikidata,GB,Q1241163,museum/london/dulwich-picture-gallery
-Keep,Horniman Museum,Forest Hill,Science,,,51.44056,-0.06083,Wikidata,GB,Q1628487,museum/london/horniman-museum
-Keep,William Morris Gallery,Walthamstow,House,,,51.5913,-0.02035,Wikidata,GB,Q8015837,museum/london/william-morris-gallery
-Keep,Leighton House,Kensington,House,,,51.4986,-0.20309,Wikidata,GB,Q6519762,museum/london/leighton-house
-Keep,Charles Dickens Museum,Bloomsbury,House,,,51.52363,-0.11626,Wikidata,GB,Q2723633,museum/london/charles-dickens-museum
-Keep,Sherlock Holmes Museum,Marylebone,House,,,51.52369,-0.161,Wikidata,GB,Q1990172,museum/london/sherlock-holmes-museum
-Keep,Freud Museum,Hampstead,House,,,51.5483,-0.17778,Wikidata,GB,Q1455777,museum/london/freud-museum
-Keep,Keats House,Hampstead,House,,,51.5555,-0.16795,Wikidata,GB,Q6382345,museum/london/keats-house
-Keep,Dr Johnson's House,City,House,,,51.515,-0.10806,Wikidata,GB,Q5304210,museum/london/dr-johnson-s-house
-Keep,Handel Hendrix House,Mayfair,House,,,51.513,-0.1459,Wikidata,GB,Q2920095,museum/london/handel-hendrix-house
-Keep,Kenwood House,Hampstead,House,,,51.57139,-0.1675,Wikidata,GB,Q764804,museum/london/kenwood-house
-Keep,Apsley House,Hyde Park Corner,House,,,51.50347,-0.15167,Wikidata,GB,Q622206,museum/london/apsley-house
-Keep,Tower of London,Tower Hill,History,488,,51.5082,-0.0762,Wikidata,GB,Q62378,museum/london/tower-of-london
-Keep,Kensington Palace,Kensington,House,,,51.50528,-0.18833,Wikidata,GB,Q207385,museum/london/kensington-palace
-Keep,London Transport Museum,Covent Garden,Transport,,,51.51194,-0.12167,Wikidata,GB,Q1541098,museum/london/london-transport-museum
-Keep,RAF Museum London,Hendon,Military,,,51.59889,-0.23861,Wikidata,GB,Q1890450,museum/london/raf-museum-london
-Keep,National Army Museum,Chelsea,Military,,,51.4861,-0.16,Wikidata,GB,Q731616,museum/london/national-army-museum
-Keep,Foundling Museum,Bloomsbury,History,,,51.52527,-0.12169,Wikidata,GB,Q5474645,museum/london/foundling-museum
-Keep,Wellcome Collection,Euston,Science,,,51.52594,-0.13389,Wikidata,GB,Q7981191,museum/london/wellcome-collection
-Keep,Hunterian Museum,Holborn,Science,,,51.5152,-0.1158,Placed by hand,GB,Q43883176,museum/london/hunterian-museum
-Keep,Grant Museum of Zoology,Bloomsbury,Science,,,51.5238,-0.1343,Wikidata,GB,Q5596372,museum/london/grant-museum-of-zoology
-Keep,Petrie Museum of Egyptian Archaeology,Bloomsbury,History,,,51.5236,-0.13306,Wikidata,GB,Q2002512,museum/london/petrie-museum-of-egyptian-archaeology
-Keep,Old Operating Theatre Museum,Southwark,Science,,,51.505,-0.0883,Wikidata,GB,Q7084660,museum/london/old-operating-theatre-museum
-Keep,Fashion and Textile Museum,Bermondsey,Design,,,51.49861,-0.08111,Wikidata,GB,Q5436764,museum/london/fashion-and-textile-museum
-Keep,Postal Museum,Clerkenwell,Transport,,,51.524,-0.1126,Wikidata,GB,Q3520122,museum/london/postal-museum
-Keep,Garden Museum,Lambeth,History,,,51.495,-0.1202,Wikidata,GB,Q15221398,museum/london/garden-museum
-Keep,Florence Nightingale Museum,Lambeth,Science,,,51.5003,-0.1175,Wikidata,GB,Q5460739,museum/london/florence-nightingale-museum
-Keep,Bank of England Museum,City,History,,,51.5141,-0.08806,Wikidata,GB,Q1893754,museum/london/bank-of-england-museum
-Keep,Guildhall Art Gallery,City,Art,,,51.5155,-0.0914,Wikidata,GB,Q4968030,museum/london/guildhall-art-gallery
-Keep,Estorick Collection,Islington,Art,,,51.5439,-0.1,Wikidata,GB,Q5401727,museum/london/estorick-collection
-Keep,London Mithraeum,City,History,,,51.51268,-0.09167,Wikidata,GB,Q1408799,museum/london/london-mithraeum
-Keep,Brunel Museum,Rotherhithe,Transport,,,51.5016,-0.053,Wikidata,GB,Q12053739,museum/london/brunel-museum
-Keep,Eltham Palace,Eltham,House,,,51.4471,0.0484,Wikidata,GB,Q62397,museum/london/eltham-palace
-Keep,Strawberry Hill House,Twickenham,House,,,51.438,-0.33511,Wikidata,GB,Q7622436,museum/london/strawberry-hill-house
+Decision,Museum,Area,Kind,Inside World Heritage no.,Note,Latitude,Longitude,Point from,Country code,Wikidata ID,Import key,Closed since,Reopens
+Keep,British Museum,Bloomsbury,History,,,51.51944,-0.12694,Wikidata,GB,Q6373,museum/london/british-museum,,
+Keep,National Gallery,Trafalgar Square,Art,,,51.50889,-0.12833,Wikidata,GB,Q180788,museum/london/national-gallery,,
+Keep,National Portrait Gallery,Trafalgar Square,Art,,,51.50944,-0.12806,Wikidata,GB,Q238587,museum/london/national-portrait-gallery,,
+Keep,Tate Britain,Millbank,Art,,,51.49111,-0.1275,Wikidata,GB,Q195436,museum/london/tate-britain,,
+Keep,Tate Modern,Bankside,Art,,,51.50778,-0.09944,Wikidata,GB,Q193375,museum/london/tate-modern,,
+Keep,V&A South Kensington,South Kensington,Design,,,51.49685,-0.17162,Wikidata,GB,Q213322,museum/london/v-a-south-kensington,,
+Keep,Natural History Museum,South Kensington,Science,,,51.49611,-0.17611,Wikidata,GB,Q309388,museum/london/natural-history-museum,,
+Keep,Science Museum,South Kensington,Science,,,51.4975,-0.17472,Wikidata,GB,Q674773,museum/london/science-museum,,
+Keep,Royal Academy of Arts,Piccadilly,Art,,,51.50917,-0.13944,Wikidata,GB,Q270920,museum/london/royal-academy-of-arts,,
+Keep,Wallace Collection,Marylebone,Art,,,51.51745,-0.15302,Wikidata,GB,Q1327919,museum/london/wallace-collection,,
+Keep,Courtauld Gallery,Strand,Art,,,51.51157,-0.11771,Wikidata,GB,Q12110695,museum/london/courtauld-gallery,,
+Keep,Sir John Soane's Museum,Holborn,House,,,51.5171,-0.11691,Wikidata,GB,Q2060860,museum/london/sir-john-soane-s-museum,,
+Keep,Imperial War Museum London,Lambeth,Military,,,51.49583,-0.10861,Wikidata,GB,Q749808,museum/london/imperial-war-museum-london,,
+Keep,Churchill War Rooms,Westminster,Military,,,51.50222,-0.1293,Wikidata,GB,Q1024854,museum/london/churchill-war-rooms,,
+Keep,HMS Belfast,Southwark,Military,,,51.50667,-0.08139,Wikidata,GB,Q757178,museum/london/hms-belfast,,
+Keep,National Maritime Museum,Greenwich,Maritime,795,,51.4811,-0.00556,Wikidata,GB,Q1199924,museum/london/national-maritime-museum,,
+Keep,Royal Observatory Greenwich,Greenwich,Science,795,Closed for renovation from 2 Nov 2026 until 2028.,51.47783,-0.00139,Wikidata,GB,Q192988,museum/london/royal-observatory-greenwich,2026-11-02,2028
+Keep,Cutty Sark,Greenwich,Maritime,795,,51.48278,-0.00972,Wikidata,GB,Q171255,museum/london/cutty-sark,,
+Keep,Queen's House,Greenwich,Art,795,,51.4812,-0.00378,Wikidata,GB,Q564981,museum/london/queen-s-house,,
+Keep,London Museum (Smithfield),Smithfield,History,,Opened on the new site on 28 Nov 2026.,51.5179,-0.1048,Wikidata,GB,Q917820,museum/london/london-museum-smithfield,,
+Keep,London Museum Docklands,Canary Wharf,History,,,51.5075,-0.02361,Wikidata,GB,Q2904846,museum/london/london-museum-docklands,,
+Keep,Museum of the Home,Hoxton,History,,,51.53174,-0.07622,Wikidata,GB,Q2918086,museum/london/museum-of-the-home,,
+Keep,Young V&A,Bethnal Green,Design,,,51.52906,-0.05489,Wikidata,GB,Q644281,museum/london/young-v-a,,
+Keep,V&A East Museum,Stratford,Design,,Opened 18 April 2026.,51.5396,-0.0107,Placed by hand,GB,,museum/london/v-a-east-museum,,
+Keep,V&A East Storehouse,Stratford,Design,,,51.546,-0.0219,Placed by hand,GB,,museum/london/v-a-east-storehouse,,
+Keep,Design Museum,Kensington,Design,,,51.4999,-0.20024,Wikidata,GB,Q571249,museum/london/design-museum,,
+Keep,Saatchi Gallery,Chelsea,Art,,,51.4906,-0.1589,Wikidata,GB,Q1311497,museum/london/saatchi-gallery,,
+Keep,Serpentine Galleries,Hyde Park,Art,,,51.5047,-0.17505,Wikidata,GB,Q591086,museum/london/serpentine-galleries,,
+Keep,Whitechapel Gallery,Whitechapel,Art,,,51.516,-0.07049,Wikidata,GB,Q1814654,museum/london/whitechapel-gallery,,
+Keep,Hayward Gallery,South Bank,Art,,,51.5061,-0.11556,Wikidata,GB,Q779736,museum/london/hayward-gallery,,
+Keep,The Photographers' Gallery,Soho,Art,,,51.5148,-0.1389,Wikidata,GB,Q3522227,museum/london/the-photographers-gallery,,
+Keep,Dulwich Picture Gallery,Dulwich,Art,,,51.44611,-0.08639,Wikidata,GB,Q1241163,museum/london/dulwich-picture-gallery,,
+Keep,Horniman Museum,Forest Hill,Science,,,51.44056,-0.06083,Wikidata,GB,Q1628487,museum/london/horniman-museum,,
+Keep,William Morris Gallery,Walthamstow,House,,,51.5913,-0.02035,Wikidata,GB,Q8015837,museum/london/william-morris-gallery,,
+Keep,Leighton House,Kensington,House,,,51.4986,-0.20309,Wikidata,GB,Q6519762,museum/london/leighton-house,,
+Keep,Charles Dickens Museum,Bloomsbury,House,,,51.52363,-0.11626,Wikidata,GB,Q2723633,museum/london/charles-dickens-museum,,
+Keep,Sherlock Holmes Museum,Marylebone,House,,,51.52369,-0.161,Wikidata,GB,Q1990172,museum/london/sherlock-holmes-museum,,
+Keep,Freud Museum,Hampstead,House,,,51.5483,-0.17778,Wikidata,GB,Q1455777,museum/london/freud-museum,,
+Keep,Keats House,Hampstead,House,,,51.5555,-0.16795,Wikidata,GB,Q6382345,museum/london/keats-house,,
+Keep,Dr Johnson's House,City,House,,,51.515,-0.10806,Wikidata,GB,Q5304210,museum/london/dr-johnson-s-house,,
+Keep,Handel Hendrix House,Mayfair,House,,,51.513,-0.1459,Wikidata,GB,Q2920095,museum/london/handel-hendrix-house,,
+Keep,Kenwood House,Hampstead,House,,,51.57139,-0.1675,Wikidata,GB,Q764804,museum/london/kenwood-house,,
+Keep,Apsley House,Hyde Park Corner,House,,,51.50347,-0.15167,Wikidata,GB,Q622206,museum/london/apsley-house,,
+Keep,Tower of London,Tower Hill,History,488,,51.5082,-0.0762,Wikidata,GB,Q62378,museum/london/tower-of-london,,
+Keep,Kensington Palace,Kensington,House,,,51.50528,-0.18833,Wikidata,GB,Q207385,museum/london/kensington-palace,,
+Keep,London Transport Museum,Covent Garden,Transport,,,51.51194,-0.12167,Wikidata,GB,Q1541098,museum/london/london-transport-museum,,
+Keep,RAF Museum London,Hendon,Military,,,51.59889,-0.23861,Wikidata,GB,Q1890450,museum/london/raf-museum-london,,
+Keep,National Army Museum,Chelsea,Military,,,51.4861,-0.16,Wikidata,GB,Q731616,museum/london/national-army-museum,,
+Keep,Foundling Museum,Bloomsbury,History,,,51.52527,-0.12169,Wikidata,GB,Q5474645,museum/london/foundling-museum,,
+Keep,Wellcome Collection,Euston,Science,,,51.52594,-0.13389,Wikidata,GB,Q7981191,museum/london/wellcome-collection,,
+Keep,Hunterian Museum,Holborn,Science,,,51.5152,-0.1158,Placed by hand,GB,Q43883176,museum/london/hunterian-museum,,
+Keep,Grant Museum of Zoology,Bloomsbury,Science,,,51.5238,-0.1343,Wikidata,GB,Q5596372,museum/london/grant-museum-of-zoology,,
+Keep,Petrie Museum of Egyptian Archaeology,Bloomsbury,History,,,51.5236,-0.13306,Wikidata,GB,Q2002512,museum/london/petrie-museum-of-egyptian-archaeology,,
+Keep,Old Operating Theatre Museum,Southwark,Science,,,51.505,-0.0883,Wikidata,GB,Q7084660,museum/london/old-operating-theatre-museum,,
+Keep,Fashion and Textile Museum,Bermondsey,Design,,,51.49861,-0.08111,Wikidata,GB,Q5436764,museum/london/fashion-and-textile-museum,,
+Keep,Postal Museum,Clerkenwell,Transport,,,51.524,-0.1126,Wikidata,GB,Q3520122,museum/london/postal-museum,,
+Keep,Garden Museum,Lambeth,History,,,51.495,-0.1202,Wikidata,GB,Q15221398,museum/london/garden-museum,,
+Keep,Florence Nightingale Museum,Lambeth,Science,,,51.5003,-0.1175,Wikidata,GB,Q5460739,museum/london/florence-nightingale-museum,,
+Keep,Bank of England Museum,City,History,,,51.5141,-0.08806,Wikidata,GB,Q1893754,museum/london/bank-of-england-museum,,
+Keep,Guildhall Art Gallery,City,Art,,,51.5155,-0.0914,Wikidata,GB,Q4968030,museum/london/guildhall-art-gallery,,
+Keep,Estorick Collection,Islington,Art,,,51.5439,-0.1,Wikidata,GB,Q5401727,museum/london/estorick-collection,,
+Keep,London Mithraeum,City,History,,,51.51268,-0.09167,Wikidata,GB,Q1408799,museum/london/london-mithraeum,,
+Keep,Brunel Museum,Rotherhithe,Transport,,,51.5016,-0.053,Wikidata,GB,Q12053739,museum/london/brunel-museum,,
+Keep,Eltham Palace,Eltham,House,,,51.4471,0.0484,Wikidata,GB,Q62397,museum/london/eltham-palace,,
+Keep,Strawberry Hill House,Twickenham,House,,,51.438,-0.33511,Wikidata,GB,Q7622436,museum/london/strawberry-hill-house,,

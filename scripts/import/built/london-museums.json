@@ -1,7 +1,7 @@
 {
  "catalogueKey": "london_museums",
  "entityTypeKey": "museum",
- "builtAt": "2026-12-22T14:18:06.256Z",
+ "builtAt": "2026-12-23T09:34:38.374Z",
  "entities": [
   {
    "qid": "Q6373",
@@ -256,6 +256,8 @@
    "attributes": {
     "area": "Greenwich",
     "museum_type": "Science",
+    "closed": "2026-11-02",
+    "reopens": "2028",
     "whs_refs": [
      "795"
     ]
