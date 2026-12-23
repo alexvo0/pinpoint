@@ -151,6 +151,21 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   if (missingSites.length > 0) {
     throw new Error(`World Heritage sites not in the database: ${missingSites.join("; ")}`);
   }
+  // 0b. A country or a World Heritage site that is on this list already stays the one on it, also when another
+  //     import has since brought the same thing as well: Singapore the country is on the capitals, and the
+  //     McDonald's cities added Singapore the city. Matching the city would put it on the list twice.
+  const reusedOnList = await names(
+    `update incoming i set entity_id = e.id
+     from (
+       select distinct on (e.attributes->>'wikidata') e.id, e.source, e.natural_key, e.attributes->>'wikidata' as qid
+       from public.list_members lm join public.entities e on e.id = lm.entity_id
+       where lm.list_id = $2 and e.source = any($1) and e.status <> 'merged'
+       order by e.attributes->>'wikidata', e.source = 'iso3166' desc, e.natural_key like '%-%', e.natural_key
+     ) e
+     where i.entity_id is null and e.qid = i.qid
+     returning i.name || ' [' || i.qid || '] is already ' || e.source || ' ' || coalesce(e.natural_key, '?') as label`,
+    [MATCHED_SOURCES, listId],
+  );
   // 1. Already loaded by an import.
   await db.query(`
     update incoming i set entity_id = e.id, is_ours = true
@@ -342,7 +357,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   return {
     inserted: inserted.rowCount ?? 0,
     updated: updated.rowCount ?? 0,
-    reused: [...reusedByRef, ...reusedByQid],
+    reused: [...reusedByRef, ...reusedOnList, ...reusedByQid],
     skipped,
     withoutCountry,
     membersAdded: added.rowCount ?? 0,

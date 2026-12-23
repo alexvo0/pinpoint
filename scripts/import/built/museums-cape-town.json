@@ -1,0 +1,298 @@
+{
+ "catalogueKey": "museums_cape_town",
+ "entityTypeKey": "museum",
+ "builtAt": "2026-12-23T09:34:39.143Z",
+ "entities": [
+  {
+   "qid": "Q28003638",
+   "importKey": "museum/cape-town/zeitz-mocaa",
+   "rank": 1,
+   "name": "Zeitz MOCAA",
+   "lat": -33.90833,
+   "lng": 18.42278,
+   "aliases": [],
+   "attributes": {
+    "area": "V&A Waterfront",
+    "museum_type": "Modern art"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q6102031",
+   "importKey": "museum/cape-town/iziko-south-african-museum",
+   "rank": 2,
+   "name": "Iziko South African Museum",
+   "lat": -33.92864,
+   "lng": 18.41522,
+   "aliases": [],
+   "attributes": {
+    "area": "Company's Garden",
+    "museum_type": "Natural history"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q1419469",
+   "importKey": "museum/cape-town/iziko-south-african-national-gallery",
+   "rank": 3,
+   "name": "Iziko South African National Gallery",
+   "lat": -33.92898,
+   "lng": 18.41717,
+   "aliases": [],
+   "attributes": {
+    "area": "Company's Garden",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q2616757",
+   "importKey": "museum/cape-town/district-six-museum",
+   "rank": 4,
+   "name": "District Six Museum",
+   "lat": -33.9277,
+   "lng": 18.4237,
+   "aliases": [],
+   "attributes": {
+    "area": "District Six",
+    "museum_type": "History"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q20981944",
+   "importKey": "museum/cape-town/iziko-slave-lodge",
+   "rank": 5,
+   "name": "Iziko Slave Lodge",
+   "lat": -33.92506,
+   "lng": 18.42039,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "museum_type": "History"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q113331283",
+   "importKey": "museum/cape-town/norval-foundation",
+   "rank": 6,
+   "name": "Norval Foundation",
+   "lat": -34.07653,
+   "lng": 18.4287,
+   "aliases": [],
+   "attributes": {
+    "area": "Steenberg",
+    "museum_type": "Modern art"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "museum/cape-town/iziko-bo-kaap-museum",
+   "rank": 7,
+   "name": "Iziko Bo-Kaap Museum",
+   "lat": -33.9213,
+   "lng": 18.4151,
+   "aliases": [],
+   "attributes": {
+    "area": "Bo-Kaap",
+    "museum_type": "History",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q55978914",
+   "importKey": "museum/cape-town/south-african-jewish-museum",
+   "rank": 8,
+   "name": "South African Jewish Museum",
+   "lat": -33.92986,
+   "lng": 18.41698,
+   "aliases": [],
+   "attributes": {
+    "area": "Gardens",
+    "museum_type": "History"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q17514353",
+   "importKey": "museum/cape-town/cape-town-holocaust-and-genocide-centre",
+   "rank": 9,
+   "name": "Cape Town Holocaust and Genocide Centre",
+   "lat": -33.9303,
+   "lng": 18.41663,
+   "aliases": [],
+   "attributes": {
+    "area": "Gardens",
+    "museum_type": "History"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q15223434",
+   "importKey": "museum/cape-town/heart-of-cape-town-museum",
+   "rank": 10,
+   "name": "Heart of Cape Town Museum",
+   "lat": -33.941,
+   "lng": 18.463,
+   "aliases": [],
+   "attributes": {
+    "area": "Observatory",
+    "museum_type": "Medicine"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q5088529",
+   "importKey": "museum/cape-town/chavonnes-battery-museum",
+   "rank": 11,
+   "name": "Chavonnes Battery Museum",
+   "lat": -33.90722,
+   "lng": 18.42139,
+   "aliases": [],
+   "attributes": {
+    "area": "V&A Waterfront",
+    "museum_type": "Fort"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q7565757",
+   "importKey": "museum/cape-town/south-african-naval-museum",
+   "rank": 12,
+   "name": "South African Naval Museum",
+   "lat": -34.19194,
+   "lng": 18.42806,
+   "aliases": [],
+   "attributes": {
+    "area": "Simon's Town",
+    "museum_type": "Ships"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q15243271",
+   "importKey": "museum/cape-town/cape-town-science-centre",
+   "rank": 13,
+   "name": "Cape Town Science Centre",
+   "lat": -33.93848,
+   "lng": 18.46386,
+   "aliases": [],
+   "attributes": {
+    "area": "Observatory",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q5712574",
+   "importKey": "museum/cape-town/iziko-rust-en-vreugd",
+   "rank": 14,
+   "name": "Iziko Rust en Vreugd",
+   "lat": -33.93032,
+   "lng": 18.42058,
+   "aliases": [],
+   "attributes": {
+    "area": "Gardens",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "museum/cape-town/iziko-old-town-house",
+   "rank": 15,
+   "name": "Iziko Old Town House",
+   "lat": -33.9226,
+   "lng": 18.4204,
+   "aliases": [],
+   "attributes": {
+    "area": "Greenmarket Square",
+    "museum_type": "Art",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q6430729",
+   "importKey": "museum/cape-town/iziko-koopmans-de-wet-house",
+   "rank": 16,
+   "name": "Iziko Koopmans-de Wet House",
+   "lat": -33.92094,
+   "lng": 18.42129,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "museum_type": "Historic house",
+    "closed": "yes",
+    "reopens": "yes"
+   },
+   "countries": [
+    "ZA"
+   ]
+  },
+  {
+   "qid": "Q113331159",
+   "importKey": "museum/cape-town/irma-stern-museum",
+   "rank": 17,
+   "name": "Irma Stern Museum",
+   "lat": -33.95276,
+   "lng": 18.46942,
+   "aliases": [],
+   "attributes": {
+    "area": "Rosebank",
+    "museum_type": "Art",
+    "closed": "2025-10"
+   },
+   "countries": [
+    "ZA"
+   ]
+  }
+ ],
+ "review": [
+  "Iziko Bo-Kaap Museum: position is approximate (placed by hand)",
+  "Iziko Old Town House: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 12,
+  "max": 30
+ }
+}

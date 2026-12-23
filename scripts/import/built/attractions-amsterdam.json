@@ -1,0 +1,424 @@
+{
+ "catalogueKey": "attractions_amsterdam",
+ "entityTypeKey": "wonder",
+ "builtAt": "2026-12-23T09:34:39.615Z",
+ "entities": [
+  {
+   "qid": "Q190804",
+   "importKey": "museum/amsterdam/rijksmuseum",
+   "rank": 1,
+   "name": "Rijksmuseum",
+   "lat": 52.36,
+   "lng": 4.88528,
+   "aliases": [],
+   "attributes": {
+    "area": "Museumplein",
+    "museum_type": "Art and history"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q165366",
+   "importKey": "museum/amsterdam/anne-frank-house",
+   "rank": 2,
+   "name": "Anne Frank House",
+   "lat": 52.37515,
+   "lng": 4.88404,
+   "aliases": [],
+   "attributes": {
+    "area": "Jordaan",
+    "museum_type": "History"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q224124",
+   "importKey": "museum/amsterdam/van-gogh-museum",
+   "rank": 3,
+   "name": "Van Gogh Museum",
+   "lat": 52.35833,
+   "lng": 4.88111,
+   "aliases": [],
+   "attributes": {
+    "area": "Museumplein",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q478707",
+   "importKey": "whs 1349",
+   "whsRef": "1349",
+   "rank": 4,
+   "name": "Canal ring",
+   "lat": 52.36639,
+   "lng": 4.88583,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Neighbourhood"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1056152",
+   "importKey": "landmark/amsterdam/royal-palace",
+   "rank": 5,
+   "name": "Royal Palace",
+   "lat": 52.37317,
+   "lng": 4.89136,
+   "aliases": [],
+   "attributes": {
+    "area": "Dam",
+    "landmark_type": "Palace"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q839050",
+   "importKey": "landmark/amsterdam/dam-square",
+   "rank": 6,
+   "name": "Dam Square",
+   "lat": 52.37306,
+   "lng": 4.89278,
+   "aliases": [],
+   "attributes": {
+    "area": "Dam",
+    "landmark_type": "Square"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1419691",
+   "importKey": "landmark/amsterdam/vondelpark",
+   "rank": 7,
+   "name": "Vondelpark",
+   "lat": 52.35694,
+   "lng": 4.86639,
+   "aliases": [],
+   "attributes": {
+    "area": "Zuid",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q713124",
+   "importKey": "landmark/amsterdam/artis-zoo",
+   "rank": 8,
+   "name": "ARTIS Zoo",
+   "lat": 52.36611,
+   "lng": 4.91667,
+   "aliases": [],
+   "attributes": {
+    "area": "Plantage",
+    "landmark_type": "Zoo"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1401387",
+   "importKey": "landmark/amsterdam/jordaan",
+   "rank": 9,
+   "name": "Jordaan",
+   "lat": 52.37917,
+   "lng": 4.88028,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Neighbourhood"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q447664",
+   "importKey": "landmark/amsterdam/de-wallen",
+   "rank": 10,
+   "name": "De Wallen",
+   "lat": 52.37342,
+   "lng": 4.89806,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Neighbourhood"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1629214",
+   "importKey": "landmark/amsterdam/begijnhof",
+   "rank": 11,
+   "name": "Begijnhof",
+   "lat": 52.36944,
+   "lng": 4.89,
+   "aliases": [],
+   "attributes": {
+    "area": "Spui",
+    "landmark_type": "Courtyard"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1130722",
+   "importKey": "landmark/amsterdam/westerkerk",
+   "rank": 12,
+   "name": "Westerkerk",
+   "lat": 52.3745,
+   "lng": 4.8839,
+   "aliases": [],
+   "attributes": {
+    "area": "Jordaan",
+    "landmark_type": "Church"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q623558",
+   "importKey": "landmark/amsterdam/oude-kerk",
+   "rank": 13,
+   "name": "Oude Kerk",
+   "lat": 52.37417,
+   "lng": 4.89806,
+   "aliases": [],
+   "attributes": {
+    "area": "De Wallen",
+    "landmark_type": "Church"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q849957",
+   "importKey": "landmark/amsterdam/concertgebouw",
+   "rank": 14,
+   "name": "Concertgebouw",
+   "lat": 52.35631,
+   "lng": 4.87908,
+   "aliases": [],
+   "attributes": {
+    "area": "Museumplein",
+    "landmark_type": "Concert hall"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q643079",
+   "importKey": "landmark/amsterdam/bloemenmarkt",
+   "rank": 15,
+   "name": "Bloemenmarkt",
+   "lat": 52.36678,
+   "lng": 4.89135,
+   "aliases": [],
+   "attributes": {
+    "area": "Singel",
+    "landmark_type": "Market"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q2342892",
+   "importKey": "landmark/amsterdam/albert-cuyp-market",
+   "rank": 16,
+   "name": "Albert Cuyp Market",
+   "lat": 52.35611,
+   "lng": 4.89694,
+   "aliases": [],
+   "attributes": {
+    "area": "De Pijp",
+    "landmark_type": "Market"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1344400",
+   "importKey": "landmark/amsterdam/magere-brug",
+   "rank": 17,
+   "name": "Magere Brug",
+   "lat": 52.36359,
+   "lng": 4.90236,
+   "aliases": [],
+   "attributes": {
+    "area": "Amstel",
+    "landmark_type": "Bridge"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q2087161",
+   "importKey": "landmark/amsterdam/heineken-experience",
+   "rank": 18,
+   "name": "Heineken Experience",
+   "lat": 52.35778,
+   "lng": 4.89111,
+   "aliases": [],
+   "attributes": {
+    "area": "De Pijp",
+    "landmark_type": "Brewery"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1576733",
+   "importKey": "landmark/amsterdam/hortus-botanicus",
+   "rank": 19,
+   "name": "Hortus Botanicus",
+   "lat": 52.36697,
+   "lng": 4.90844,
+   "aliases": [],
+   "attributes": {
+    "area": "Plantage",
+    "landmark_type": "Garden"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1853707",
+   "importKey": "landmark/amsterdam/portuguese-synagogue",
+   "rank": 20,
+   "name": "Portuguese Synagogue",
+   "lat": 52.3675,
+   "lng": 4.90528,
+   "aliases": [],
+   "attributes": {
+    "area": "Plantage",
+    "landmark_type": "Synagogue"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q207109",
+   "name": "Johan Cruyff Arena",
+   "lat": 52.314167,
+   "lng": 4.941944,
+   "aliases": [
+    "Amsterdam ArenA",
+    "ArenA",
+    "Johan Cruijff Arena"
+   ],
+   "attributes": {
+    "clubs": [
+     "AFC Ajax"
+    ],
+    "capacity": 54990
+   },
+   "countries": [
+    "NL"
+   ],
+   "rank": 21
+  },
+  {
+   "qid": "Q2529795",
+   "importKey": "landmark/amsterdam/adam-tower",
+   "rank": 22,
+   "name": "A'DAM Tower",
+   "lat": 52.38392,
+   "lng": 4.90207,
+   "aliases": [],
+   "attributes": {
+    "area": "Noord",
+    "landmark_type": "Viewpoint"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1422000",
+   "importKey": "museum/amsterdam/nemo-science-museum",
+   "rank": 23,
+   "name": "NEMO Science Museum",
+   "lat": 52.37411,
+   "lng": 4.91239,
+   "aliases": [],
+   "attributes": {
+    "area": "Oosterdok",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1538389",
+   "importKey": "museum/amsterdam/eye-filmmuseum",
+   "rank": 24,
+   "name": "Eye Filmmuseum",
+   "lat": 52.38441,
+   "lng": 4.90059,
+   "aliases": [],
+   "attributes": {
+    "area": "Noord",
+    "museum_type": "Film"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q50719",
+   "importKey": "landmark/amsterdam/amsterdam-central-station",
+   "rank": 25,
+   "name": "Amsterdam Central Station",
+   "lat": 52.37895,
+   "lng": 4.90016,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Station"
+   },
+   "countries": [
+    "NL"
+   ]
+  }
+ ],
+ "review": [],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 20,
+  "max": 40
+ }
+}

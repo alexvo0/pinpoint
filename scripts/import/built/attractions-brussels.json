@@ -1,0 +1,422 @@
+{
+ "catalogueKey": "attractions_brussels",
+ "entityTypeKey": "wonder",
+ "builtAt": "2026-12-23T09:34:40.417Z",
+ "entities": [
+  {
+   "qid": "Q215429",
+   "importKey": "whs 857",
+   "whsRef": "857",
+   "rank": 1,
+   "name": "Grand-Place",
+   "lat": 50.84671,
+   "lng": 4.35254,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Square"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q180901",
+   "importKey": "landmark/brussels/atomium",
+   "rank": 2,
+   "name": "Atomium",
+   "lat": 50.895,
+   "lng": 4.34139,
+   "aliases": [],
+   "attributes": {
+    "area": "Heysel",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q152072",
+   "importKey": "landmark/brussels/manneken-pis",
+   "rank": 3,
+   "name": "Manneken Pis",
+   "lat": 50.84498,
+   "lng": 4.34999,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Statue"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q635307",
+   "importKey": "landmark/brussels/royal-palace",
+   "rank": 4,
+   "name": "Royal Palace",
+   "lat": 50.84167,
+   "lng": 4.36222,
+   "aliases": [],
+   "attributes": {
+    "area": "Royal Quarter",
+    "landmark_type": "Palace"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q269654",
+   "importKey": "landmark/brussels/cathedral-of-st-michael-and-st-gudula",
+   "rank": 5,
+   "name": "Cathedral of St Michael and St Gudula",
+   "lat": 50.84778,
+   "lng": 4.36028,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Church"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q377500",
+   "importKey": "museum/brussels/royal-museums-of-fine-arts",
+   "rank": 6,
+   "name": "Royal Museums of Fine Arts",
+   "lat": 50.84168,
+   "lng": 4.35824,
+   "aliases": [],
+   "attributes": {
+    "area": "Mont des Arts",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q943581",
+   "importKey": "museum/brussels/magritte-museum",
+   "rank": 7,
+   "name": "Magritte Museum",
+   "lat": 50.84242,
+   "lng": 4.3588,
+   "aliases": [],
+   "attributes": {
+    "area": "Mont des Arts",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1491935",
+   "importKey": "landmark/brussels/galeries-royales-saint-hubert",
+   "rank": 8,
+   "name": "Galeries Royales Saint-Hubert",
+   "lat": 50.84778,
+   "lng": 4.355,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Shopping arcade"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1865794",
+   "importKey": "landmark/brussels/mont-des-arts",
+   "rank": 9,
+   "name": "Mont des Arts",
+   "lat": 50.84421,
+   "lng": 4.35761,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Garden"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1101790",
+   "importKey": "landmark/brussels/cinquantenaire-park",
+   "rank": 10,
+   "name": "Cinquantenaire Park",
+   "lat": 50.84056,
+   "lng": 4.39278,
+   "aliases": [],
+   "attributes": {
+    "area": "European Quarter",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q421992",
+   "importKey": "landmark/brussels/european-parliament",
+   "rank": 11,
+   "name": "European Parliament",
+   "lat": 50.83861,
+   "lng": 4.37528,
+   "aliases": [],
+   "attributes": {
+    "area": "European Quarter",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1067006",
+   "importKey": "landmark/brussels/mini-europe",
+   "rank": 12,
+   "name": "Mini-Europe",
+   "lat": 50.89417,
+   "lng": 4.33861,
+   "aliases": [],
+   "attributes": {
+    "area": "Heysel",
+    "landmark_type": "Miniature park"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1995367",
+   "importKey": "museum/brussels/horta-museum",
+   "rank": 13,
+   "name": "Horta Museum",
+   "lat": 50.82417,
+   "lng": 4.35556,
+   "aliases": [],
+   "attributes": {
+    "area": "Saint-Gilles",
+    "museum_type": "Architecture"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q815542",
+   "importKey": "museum/brussels/belgian-comic-strip-center",
+   "rank": 14,
+   "name": "Belgian Comic Strip Center",
+   "lat": 50.85125,
+   "lng": 4.36016,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "museum_type": "Comics"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q846006",
+   "importKey": "landmark/brussels/basilica-of-the-sacred-heart",
+   "rank": 15,
+   "name": "Basilica of the Sacred Heart",
+   "lat": 50.86667,
+   "lng": 4.31722,
+   "aliases": [],
+   "attributes": {
+    "area": "Koekelberg",
+    "landmark_type": "Church"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q850537",
+   "importKey": "landmark/brussels/palace-of-justice",
+   "rank": 16,
+   "name": "Palace of Justice",
+   "lat": 50.83667,
+   "lng": 4.35167,
+   "aliases": [],
+   "attributes": {
+    "area": "Marolles",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q34615733",
+   "importKey": "landmark/brussels/place-du-grand-sablon",
+   "rank": 17,
+   "name": "Place du Grand Sablon",
+   "lat": 50.84088,
+   "lng": 4.35498,
+   "aliases": [],
+   "attributes": {
+    "area": "Sablon",
+    "landmark_type": "Square"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2002492",
+   "importKey": "landmark/brussels/church-of-our-lady-of-the-sablon",
+   "rank": 18,
+   "name": "Church of Our Lady of the Sablon",
+   "lat": 50.84034,
+   "lng": 4.35621,
+   "aliases": [],
+   "attributes": {
+    "area": "Sablon",
+    "landmark_type": "Church"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q2217006",
+   "importKey": "landmark/brussels/place-du-jeu-de-balle-flea-market",
+   "rank": 19,
+   "name": "Place du Jeu de Balle flea market",
+   "lat": 50.83702,
+   "lng": 4.34581,
+   "aliases": [],
+   "attributes": {
+    "area": "Marolles",
+    "landmark_type": "Market"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": null,
+   "importKey": "landmark/brussels/jeanneke-pis",
+   "rank": 20,
+   "name": "Jeanneke Pis",
+   "lat": 50.8486,
+   "lng": 4.354,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Statue",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q28485845",
+   "importKey": "landmark/brussels/brussels-stock-exchange",
+   "rank": 21,
+   "name": "Brussels Stock Exchange",
+   "lat": 50.84811,
+   "lng": 4.35031,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Landmark"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q1644661",
+   "importKey": "landmark/brussels/royal-greenhouses-of-laeken",
+   "rank": 22,
+   "name": "Royal Greenhouses of Laeken",
+   "lat": 50.88833,
+   "lng": 4.36028,
+   "aliases": [],
+   "attributes": {
+    "area": "Laeken",
+    "landmark_type": "Garden"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q551479",
+   "importKey": "landmark/brussels/la-monnaie",
+   "rank": 23,
+   "name": "La Monnaie",
+   "lat": 50.84959,
+   "lng": 4.35425,
+   "aliases": [],
+   "attributes": {
+    "area": "Centre",
+    "landmark_type": "Opera house"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q833646",
+   "importKey": "landmark/brussels/bois-de-la-cambre",
+   "rank": 24,
+   "name": "Bois de la Cambre",
+   "lat": 50.80694,
+   "lng": 4.37778,
+   "aliases": [],
+   "attributes": {
+    "area": "Ixelles",
+    "landmark_type": "Park"
+   },
+   "countries": [
+    "BE"
+   ]
+  },
+  {
+   "qid": "Q52676370",
+   "importKey": "museum/brussels/kanal",
+   "rank": 25,
+   "name": "Kanal",
+   "lat": 50.85853,
+   "lng": 4.34833,
+   "aliases": [],
+   "attributes": {
+    "area": "Canal",
+    "museum_type": "Modern art"
+   },
+   "countries": [
+    "BE"
+   ]
+  }
+ ],
+ "review": [
+  "Jeanneke Pis: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 20,
+  "max": 40
+ }
+}

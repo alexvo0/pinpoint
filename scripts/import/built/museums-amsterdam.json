@@ -1,0 +1,440 @@
+{
+ "catalogueKey": "museums_amsterdam",
+ "entityTypeKey": "museum",
+ "builtAt": "2026-12-23T09:34:38.612Z",
+ "entities": [
+  {
+   "qid": "Q190804",
+   "importKey": "museum/amsterdam/rijksmuseum",
+   "rank": 1,
+   "name": "Rijksmuseum",
+   "lat": 52.36,
+   "lng": 4.88528,
+   "aliases": [],
+   "attributes": {
+    "area": "Museumplein",
+    "museum_type": "Art and history"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q224124",
+   "importKey": "museum/amsterdam/van-gogh-museum",
+   "rank": 2,
+   "name": "Van Gogh Museum",
+   "lat": 52.35833,
+   "lng": 4.88111,
+   "aliases": [],
+   "attributes": {
+    "area": "Museumplein",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q165366",
+   "importKey": "museum/amsterdam/anne-frank-house",
+   "rank": 3,
+   "name": "Anne Frank House",
+   "lat": 52.37515,
+   "lng": 4.88404,
+   "aliases": [],
+   "attributes": {
+    "area": "Jordaan",
+    "museum_type": "History"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q924335",
+   "importKey": "museum/amsterdam/stedelijk-museum",
+   "rank": 4,
+   "name": "Stedelijk Museum",
+   "lat": 52.35778,
+   "lng": 4.87972,
+   "aliases": [],
+   "attributes": {
+    "area": "Museumplein",
+    "museum_type": "Modern art"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q277316",
+   "importKey": "museum/amsterdam/rembrandt-house-museum",
+   "rank": 5,
+   "name": "Rembrandt House Museum",
+   "lat": 52.36944,
+   "lng": 4.90139,
+   "aliases": [],
+   "attributes": {
+    "area": "Nieuwmarkt",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1422000",
+   "importKey": "museum/amsterdam/nemo-science-museum",
+   "rank": 6,
+   "name": "NEMO Science Museum",
+   "lat": 52.37411,
+   "lng": 4.91239,
+   "aliases": [],
+   "attributes": {
+    "area": "Oosterdok",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1616123",
+   "importKey": "museum/amsterdam/national-maritime-museum",
+   "rank": 7,
+   "name": "National Maritime Museum",
+   "lat": 52.37139,
+   "lng": 4.91472,
+   "aliases": [],
+   "attributes": {
+    "area": "Oosterdok",
+    "museum_type": "Ships"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1350009",
+   "importKey": "museum/amsterdam/hart-museum",
+   "rank": 8,
+   "name": "H'ART Museum",
+   "lat": 52.365,
+   "lng": 4.9025,
+   "aliases": [],
+   "attributes": {
+    "area": "Amstel",
+    "museum_type": "Art"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q26832671",
+   "importKey": "museum/amsterdam/moco-museum",
+   "rank": 9,
+   "name": "Moco Museum",
+   "lat": 52.35871,
+   "lng": 4.88189,
+   "aliases": [],
+   "attributes": {
+    "area": "Museumplein",
+    "museum_type": "Modern art"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1131589",
+   "importKey": "museum/amsterdam/wereldmuseum-amsterdam",
+   "rank": 10,
+   "name": "Wereldmuseum Amsterdam",
+   "lat": 52.3625,
+   "lng": 4.92111,
+   "aliases": [],
+   "attributes": {
+    "area": "Oost",
+    "museum_type": "World cultures"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q702726",
+   "importKey": "museum/amsterdam/jewish-museum",
+   "rank": 11,
+   "name": "Jewish Museum",
+   "lat": 52.3673,
+   "lng": 4.90384,
+   "aliases": [],
+   "attributes": {
+    "area": "Plantage",
+    "museum_type": "History"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q26822174",
+   "importKey": "museum/amsterdam/national-holocaust-museum",
+   "rank": 12,
+   "name": "National Holocaust Museum",
+   "lat": 52.36686,
+   "lng": 4.91111,
+   "aliases": [],
+   "attributes": {
+    "area": "Plantage",
+    "museum_type": "History"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q828307",
+   "importKey": "museum/amsterdam/dutch-resistance-museum",
+   "rank": 13,
+   "name": "Dutch Resistance Museum",
+   "lat": 52.36786,
+   "lng": 4.91267,
+   "aliases": [],
+   "attributes": {
+    "area": "Plantage",
+    "museum_type": "History"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q493160",
+   "importKey": "museum/amsterdam/our-lord-in-the-attic-museum",
+   "rank": 14,
+   "name": "Our Lord in the Attic Museum",
+   "lat": 52.37508,
+   "lng": 4.89936,
+   "aliases": [],
+   "attributes": {
+    "area": "De Wallen",
+    "museum_type": "History"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1538389",
+   "importKey": "museum/amsterdam/eye-filmmuseum",
+   "rank": 15,
+   "name": "Eye Filmmuseum",
+   "lat": 52.38441,
+   "lng": 4.90059,
+   "aliases": [],
+   "attributes": {
+    "area": "Noord",
+    "museum_type": "Film"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q5422840",
+   "importKey": "museum/amsterdam/foam",
+   "rank": 16,
+   "name": "Foam",
+   "lat": 52.36389,
+   "lng": 4.89356,
+   "aliases": [],
+   "attributes": {
+    "area": "Canal ring",
+    "museum_type": "Photography"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q2141968",
+   "importKey": "museum/amsterdam/huis-marseille",
+   "rank": 17,
+   "name": "Huis Marseille",
+   "lat": 52.36756,
+   "lng": 4.88488,
+   "aliases": [],
+   "attributes": {
+    "area": "Canal ring",
+    "museum_type": "Photography"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q130736773",
+   "importKey": "museum/amsterdam/allard-pierson",
+   "rank": 18,
+   "name": "Allard Pierson",
+   "lat": 52.36883,
+   "lng": 4.89306,
+   "aliases": [],
+   "attributes": {
+    "area": "Rokin",
+    "museum_type": "Archaeology"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q2191110",
+   "importKey": "museum/amsterdam/museum-van-loon",
+   "rank": 19,
+   "name": "Museum Van Loon",
+   "lat": 52.36333,
+   "lng": 4.89278,
+   "aliases": [],
+   "attributes": {
+    "area": "Canal ring",
+    "museum_type": "Historic house"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1886176",
+   "importKey": "museum/amsterdam/willet-holthuysen-house",
+   "rank": 20,
+   "name": "Willet-Holthuysen House",
+   "lat": 52.36556,
+   "lng": 4.89917,
+   "aliases": [],
+   "attributes": {
+    "area": "Canal ring",
+    "museum_type": "Historic house"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q1820897",
+   "importKey": "museum/amsterdam/amsterdam-museum",
+   "rank": 21,
+   "name": "Amsterdam Museum",
+   "lat": 52.3868,
+   "lng": 4.8735,
+   "aliases": [],
+   "attributes": {
+    "area": "Amstel",
+    "museum_type": "History",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q18169481",
+   "importKey": "museum/amsterdam/micropia",
+   "rank": 22,
+   "name": "Micropia",
+   "lat": 52.36686,
+   "lng": 4.91258,
+   "aliases": [],
+   "attributes": {
+    "area": "Plantage",
+    "museum_type": "Science"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q110322021",
+   "importKey": "museum/amsterdam/straat-museum",
+   "rank": 23,
+   "name": "STRAAT Museum",
+   "lat": 52.4013,
+   "lng": 4.8949,
+   "aliases": [],
+   "attributes": {
+    "area": "Noord",
+    "museum_type": "Street art",
+    "approximate_position": "yes"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q113759644",
+   "importKey": "museum/amsterdam/museum-het-schip",
+   "rank": 24,
+   "name": "Museum Het Schip",
+   "lat": 52.39051,
+   "lng": 4.87323,
+   "aliases": [],
+   "attributes": {
+    "area": "Spaarndammerbuurt",
+    "museum_type": "Architecture"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q2161858",
+   "importKey": "museum/amsterdam/cobra-museum",
+   "rank": 25,
+   "name": "Cobra Museum",
+   "lat": 52.30396,
+   "lng": 4.85789,
+   "aliases": [],
+   "attributes": {
+    "area": "Amstelveen",
+    "museum_type": "Modern art"
+   },
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "qid": "Q2077489",
+   "importKey": "museum/amsterdam/museum-of-bags-and-purses",
+   "rank": 26,
+   "name": "Museum of Bags and Purses",
+   "lat": 52.3652,
+   "lng": 4.8969,
+   "aliases": [],
+   "attributes": {
+    "area": "Canal ring",
+    "museum_type": "Fashion",
+    "closed": "2020-03"
+   },
+   "countries": [
+    "NL"
+   ]
+  }
+ ],
+ "review": [
+  "Amsterdam Museum: position is approximate (placed by hand)",
+  "STRAAT Museum: position is approximate (placed by hand)"
+ ],
+ "credit": {
+  "attribution": "Hand-picked. Identifiers and most coordinates from Wikidata",
+  "licence": null,
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "keepWithoutCountry": true,
+ "expected": {
+  "min": 20,
+  "max": 40
+ }
+}

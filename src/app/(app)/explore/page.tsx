@@ -18,7 +18,7 @@ const TABS: { key: ExploreTab; label: string }[] = [
 ];
 
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
-/** How many rows of each the overview shows. */
+/** How many rows of each the overview shows. A phone shows the first two, so all three parts fit on its screen. */
 const FEW = 4;
 const H2 = "mt-5 px-1 text-sm font-medium text-mut";
 
@@ -56,38 +56,44 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
 
   const chip = (on: boolean) => `inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
 
+  // The heading already names the city, so "Top museums in Amsterdam" is "Top museums" below it.
+  const short = (l: ExploreList) => (city && here.includes(l) && l.name.endsWith(` in ${city.name}`) ? l.name.slice(0, -` in ${city.name}`.length) : l.name);
+  const pad = tab ? "py-3" : "py-1.5 desk:py-3", lines = tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2";
   const row = (l: ExploreList) => (
     <FollowRow key={l.id} listId={l.id} name={l.name} long={l.total > 4000}>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
       <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
         sub={`${l.total.toLocaleString("en")} ${plural(l.categoryKey, l.total)}${l.done > 0 ? `, ${l.done} of yours count` : ""}`}
         tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
-        className="min-w-0 flex-1 py-3 desk:hidden">
-        <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
+        className={`min-w-0 flex-1 ${pad} desk:hidden`}>
+        <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>
         <span className="text-sm text-mut">{l.mine && "Your own list, "}{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
       </Peek>
       <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 desk:block ${pick === l.slug ? "text-acc" : ""}`}>
-        <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
+        <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>
         <span className="text-sm text-mut">{l.mine && "Your own list, "}{l.total} {plural(l.categoryKey, l.total)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
       </Link>
     </FollowRow>
   );
   const part = (l: CityPart) => (
     <li key={l.id} className="border-b border-line last:border-b-0">
-      <Link href={l.href} className="flex min-h-[62px] items-center gap-3.5 px-4 py-3 hover:bg-bg">
+      <Link href={l.href} className={`flex ${tab ? "min-h-[62px]" : "min-h-14 desk:min-h-[62px]"} items-center gap-3.5 px-4 ${pad} hover:bg-bg`}>
         <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-base font-medium leading-snug">{l.name}</span>
+          <span className={`${lines} text-base font-medium leading-snug`}>{l.name}</span>
           <span className="text-sm text-mut">{l.total} in {city!.name}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
         </span>
         <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
       </Link>
     </li>
   );
+  // The overview shows a list once: near you first, then among friends, then popular.
+  const amongFriends = friends.filter((l) => !here.includes(l)).slice(0, FEW);
+  const popularToo = popular.filter((l) => !amongFriends.includes(l)).slice(0, FEW);
   const whole = tab === "friends" ? friends : popular;
 
   return (
-    <div className="mt-4 desk:grid desk:grid-cols-[180px_minmax(320px,440px)_1fr] desk:gap-6">
+    <div className="mt-3 desk:mt-4 desk:grid desk:grid-cols-[180px_minmax(320px,440px)_1fr] desk:gap-6">
       {themes.length > 0 && (
         <nav aria-label="Themes" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 desk:mx-0 desk:flex-col desk:px-0">
           <Link href={href(null, tab)} className={chip(!tk)} aria-current={!tk ? "page" : undefined}>All</Link>
@@ -96,7 +102,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
           ))}
         </nav>
       )}
-      <section className="mt-4 desk:mt-0">
+      <section className="mt-2.5 desk:mt-0">
         <nav className="flex rounded-tabs bg-segb p-1" aria-label="Show">
           {TABS.map((t) => (
             <Link key={t.key} href={href(tk, tab === t.key ? null : t.key)} aria-current={tab === t.key ? "true" : undefined}
@@ -115,8 +121,8 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
                 {parts.slice(0, Math.max(0, FEW - here.length)).map(part)}
               </Few>
             )}
-            {popular.length > 0 && <Few title="Popular" all={href(tk, "popular")}>{popular.slice(0, FEW).map(row)}</Few>}
-            {friends.length > 0 && <Few title="Friends" all={href(tk, "friends")}>{friends.slice(0, FEW).map(row)}</Few>}
+            {popularToo.length > 0 && <Few title="Popular" all={href(tk, "popular")}>{popularToo.map(row)}</Few>}
+            {amongFriends.length > 0 && <Few title="Friends" all={href(tk, "friends")}>{amongFriends.map(row)}</Few>}
             {here.length + parts.length + popular.length + friends.length === 0 && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>}
           </>
         )}
@@ -156,12 +162,12 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
 /** One part of the overview: its first rows, and a heading that opens it whole. */
 function Few({ title, all, children }: { title: string; all: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="mt-4">
+    <section aria-label={title} className="mt-1.5 desk:mt-4">
       <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3 px-1">
-        <h2 className="min-w-0 truncate font-display text-[22px] font-semibold tracking-[-0.03em]">{title}</h2>
+        <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-[-0.03em] desk:text-[22px]">{title}</h2>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
       </Link>
-      <ul className={`${CARD} mt-1.5`}>{children}</ul>
+      <ul className={`${CARD} desk:mt-1.5 max-desk:[&>li]:min-h-14 max-desk:[&>li:nth-child(2)]:border-b-0 max-desk:[&>li:nth-child(n+3)]:hidden`}>{children}</ul>
     </section>
   );
 }

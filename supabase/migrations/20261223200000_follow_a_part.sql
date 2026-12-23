@@ -3,7 +3,7 @@ set lock_timeout = '8s';
 -- the whole list. For some lists that is silly (like countries)." A follow stays one row per list. With `whole` off, only
 -- the parts chosen in list_part_choices are followed, and what the app says about that list counts those parts together.
 alter table public.list_follows add column whole boolean not null default true;
-comment on column public.list_follows.whole is 'Off: only the parts in list_part_choices (shown) are followed, and each stands on Home as a row of its own.';
+comment on column public.list_follows.whole is 'Off: only the parts in list_part_choices (shown) are followed. Home shows one part as a row of its own, several below one row of their list.';
 
 -- What Follow does on a list. Empty: it goes by how long the list is, see list_follow_mode().
 alter table public.lists add column follow_mode text check (follow_mode in ('whole', 'both', 'part'));

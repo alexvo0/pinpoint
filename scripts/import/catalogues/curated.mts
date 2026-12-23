@@ -23,11 +23,15 @@ type CuratedList = {
   source?: string;
   /** Import key to the number of the World Heritage site that is the same thing. */
   sameAsHeritage?: Record<string, string>;
+  /** The column "No." is the order of the list. */
+  ranked?: boolean;
   /** Which of the row's countries a log counts for. All of them if left out. */
   countries?: (all: string[]) => string[];
   /** Import key to the Wikidata id of the race track where the event is held. */
   tracks?: Record<string, string>;
 };
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const HAND_PICKED: Credit = {
   attribution: "Hand-picked. Identifiers and most coordinates from Wikidata",
@@ -189,6 +193,7 @@ const LISTS: Record<string, CuratedList> = {
     attributes: (row) => ({
       area: row.Area,
       museum_type: row.Kind,
+      ...closed(row),
       whs_refs: row["Inside World Heritage no."] ? [row["Inside World Heritage no."]] : undefined,
     }),
     expected: { min: 60, max: 80 },
@@ -253,6 +258,28 @@ const LISTS: Record<string, CuratedList> = {
   "pulitzer-fiction": prizeBooks("Pulitzer Prize for Fiction", "pulitzer_fiction", { min: 90, max: 130 }),
   "international-booker": prizeBooks("International Booker Prize", "international_booker", { min: 10, max: 40 }),
 };
+
+/** The city lists: the top attractions and museums of a city, from the city lists sheet. */
+export const CITIES: Record<string, { name: string; attractions: Bundle["expected"]; museums: Bundle["expected"] }> = {
+  amsterdam: { name: "Amsterdam", attractions: { min: 20, max: 40 }, museums: { min: 20, max: 40 } },
+  london: { name: "London", attractions: { min: 40, max: 60 }, museums: { min: 20, max: 40 } },
+  "cape-town": { name: "Cape Town", attractions: { min: 20, max: 40 }, museums: { min: 12, max: 30 } },
+  brussels: { name: "Brussels", attractions: { min: 20, max: 40 }, museums: { min: 20, max: 40 } },
+};
+for (const [city, { attractions, museums }] of Object.entries(CITIES)) {
+  const shared = { nameColumn: "Name", credit: HAND_PICKED, ranked: true };
+  LISTS[`museums-${city}`] = {
+    ...shared, file: `museums-${city}.csv`, catalogueKey: `museums_${city.replace("-", "_")}`, entityTypeKey: "museum", expected: museums,
+    attributes: (row) => ({ area: row.Area, museum_type: row["What it is"], ...closed(row) }),
+    sameAsHeritage: { "museum/london/tower-of-london": "488" },
+  };
+  LISTS[`attractions-${city}`] = {
+    ...shared, file: `attractions-${city}.csv`, catalogueKey: `attractions_${city.replace("-", "_")}`, entityTypeKey: "wonder", expected: attractions,
+    attributes: (row) => ({ area: row.Area, landmark_type: row["What it is"], ...closed(row) }),
+    // "whs 1349" is the World Heritage site with that number.
+    sameAsHeritage: { "museum/london/tower-of-london": "488", "whs 1349": "1349", "whs 857": "857", "whs 916": "916", "whs 1084": "1084" },
+  };
+}
 const PRIZE_BOOK_LISTS = ["booker-prize", "womens-prize-fiction", "pulitzer-fiction", "international-booker"];
 
 export const CURATED_BUILDERS: Record<string, Builder> = Object.fromEntries(
@@ -268,6 +295,39 @@ CURATED_BUILDERS.musicals = async () =>
     curatedBundle(LISTS.musicals, await readCsv("musicals.csv")),
     parseRows(await readCsv("musical-theatres.csv")),
   );
+
+for (const city of Object.keys(CITIES)) {
+  const museums = `museums-${city}`, attractions = `attractions-${city}`;
+  const build = async (name: string) => curatedBundle(LISTS[name], await readCsv(`${name}.csv`));
+  const older = async () => (city === "london" ? [await CURATED_BUILDERS["london-museums"]()] : []);
+  CURATED_BUILDERS[museums] = async () => withKnownThings(await build(museums), await older());
+  CURATED_BUILDERS[attractions] = async () =>
+    withKnownThings(await build(attractions), [...(await older()), await CURATED_BUILDERS[museums](), await builtBundle("stadiums")]);
+}
+
+/** Built before from Wikidata, not made again here. */
+async function builtBundle(name: string): Promise<Bundle> {
+  return JSON.parse(await readFile(path.join(import.meta.dirname, "../built", `${name}.json`), "utf8")) as Bundle;
+}
+
+/**
+ * "October 2024", "Year 2018", "19 March 2027" or "Date unknown", as the sheet says it, in the form the app reads
+ * (src/lib/closed.ts): 2024-10, 2018, 2027-03-19 or yes.
+ */
+export function closedDate(text: string | undefined): string | undefined {
+  if (!text) return undefined;
+  if (text === "Date unknown") return "yes";
+  if (/^\d{4}(-\d{2}){0,2}$/.test(text)) return text;
+  const match = /^(?:Year (\d{4})|(?:(\d{1,2}) )?([A-Z][a-z]+) (\d{4}))$/.exec(text);
+  const month = match?.[3] ? MONTHS.indexOf(match[3]) + 1 : 0;
+  if (!match || (match[3] && month === 0)) throw new Error(`Not a date: "${text}"`);
+  if (match[1]) return match[1];
+  return [match[4], String(month).padStart(2, "0"), match[2]?.padStart(2, "0")].filter(Boolean).join("-");
+}
+
+function closed(row: Row): Record<string, unknown> {
+  return { closed: closedDate(row["Closed since"]), reopens: closedDate(row.Reopens) };
+}
 
 /**
  * "1974 Mk1; 1983 Mk2" becomes the choices of the generation field. A log stores the first year, so
@@ -326,6 +386,21 @@ export function withSharedRestaurants(michelin: Bundle, fiftyBest: Bundle): Bund
           ...known.attributes,
         },
       };
+    }),
+  };
+}
+
+/**
+ * A thing that an earlier list describes already stays described that way, so that loading one list never undoes the
+ * other. Only its place on this list is new.
+ */
+export function withKnownThings(bundle: Bundle, earlier: Bundle[]): Bundle {
+  const known = new Map(earlier.toReversed().flatMap((b) => b.entities.map((entity) => [keyOf(entity), entity] as const)));
+  return {
+    ...bundle,
+    entities: bundle.entities.map((entity) => {
+      const same = known.get(keyOf(entity));
+      return same ? { ...same, rank: entity.rank } : entity;
     }),
   };
 }
@@ -399,6 +474,7 @@ export function curatedBundle(list: CuratedList, csv: string): Bundle {
       qid: isNearby ? null : qid,
       ...(key === qid ? {} : { importKey: key }),
       ...(isHeritageSite ? { whsRef: heritageRef } : {}),
+      ...(list.ranked ? { rank: Number(row["No."]) } : {}),
       ...(row["Rank 2026"] ? { rank: Number(row["Rank 2026"]) } : {}),
       ...(trackQid ? { trackQid } : {}),
       name,
