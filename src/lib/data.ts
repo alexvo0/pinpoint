@@ -730,7 +730,10 @@ export async function search(q: string, categoryKey: string | null) {
   const user = await getUser();
   const listsById = async ({ data: ids }: { data: unknown }) => {
     const listIds = ((ids ?? []) as (number | Record<string, number>)[]).map((x) => (typeof x === "number" ? x : Object.values(x)[0]));
-    return listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : { data: [] };
+    if (!listIds.length) return { data: [] };
+    const { data } = await supabase.from("lists").select(LIST_COLS).in("id", listIds);
+    // Best match first, as the search gave them: a select has an order of its own.
+    return { data: ((data ?? []) as unknown as ListRec[]).sort((a, b) => listIds.indexOf(a.id) - listIds.indexOf(b.id)) };
   };
   const [exact, exactLists, { data: partHits }, { data: follows }] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: categoryKey, p_limit: 60 }),
