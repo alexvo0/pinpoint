@@ -132,7 +132,7 @@ function PartRow({ slug, part: p, lit, onTakeOff }: { slug: string; part: PartCo
       onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
       onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; } }}>
       {x > 0 && (
-        <span aria-hidden className={`absolute inset-0 flex items-center gap-1.5 pl-4 text-sm font-medium transition-colors ${x >= FAR ? "bg-acc text-white" : "bg-tint text-tk"}`}>
+        <span aria-hidden className={`absolute inset-0 flex items-center gap-1.5 pl-4 text-sm font-medium transition-colors ${x >= FAR ? "bg-[var(--b2)] text-white" : "bg-tint text-tk"}`}>
           <X size={15} weight="bold" />Take off
         </span>
       )}
