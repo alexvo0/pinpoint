@@ -1,0 +1,257 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CaretDown, CaretLeft, Check, MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import { finishStart, startThings, type StartThings } from "@/app/start-actions";
+import { Flag } from "@/components/flag";
+import { CategoryIcon, CategoryTile } from "@/components/icon";
+import { change, useDraft } from "@/components/start/draft";
+import { hueVars, plural, type Hue, type IconName } from "@/lib/categories";
+import { groupByTheme } from "@/lib/home-themes";
+import type { StartList, StartTheme } from "@/lib/start-data";
+
+const LOOK: Record<string, [IconName, Hue]> = {
+  travel: ["Globe", "travel"], food: ["ForkKnife", "food"], sports: ["Trophy", "football"], cars: ["Car", "cars"], films: ["FilmSlate", "film"],
+  books: ["BookOpen", "book"], culture: ["Bank", "art"], games: ["GameController", "lego"], music: ["MusicNotes", "music"],
+};
+const CARD = "overflow-hidden rounded-card border border-cl bg-card";
+const FEW_LISTS = 6, FEW_THINGS = 12;
+const STEPS = ["themes", "lists", "ticks"] as const;
+type Step = (typeof STEPS)[number];
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const flip = <T,>(all: T[], x: T) => (all.includes(x) ? all.filter((y) => y !== x) : [...all, x]);
+const plain = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const kindsOf = (lists: StartList[], theme: number) => [...new Set(lists.filter((l) => l.themes.includes(theme)).flatMap((l) => l.category ?? []))];
+
+export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; lists: StartList[]; signedIn: boolean }) {
+  const d = useDraft(), router = useRouter(), sp = useSearchParams();
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  const mine = themes.filter((t) => d.themes.includes(t.id)), chosen = d.lists.flatMap((id) => lists.find((l) => l.id === id && l.themes.some((t) => d.themes.includes(t))) ?? []);
+  // A tick counts as long as the list it was made on is still chosen.
+  const things = Object.keys(d.ticks).filter((id) => chosen.some((l) => l.id === d.ticks[id]));
+  // In the address, so the back button of the phone goes one step back.
+  const want = sp.get("step"), step: Step = want === "ticks" && chosen.length ? "ticks" : (want === "lists" || want === "ticks") && mine.length ? "lists" : "themes";
+  const go = (s: Step) => { window.history.pushState(null, "", s === "themes" ? "/start" : `/start?step=${s}`); window.scrollTo(0, 0); };
+
+  const finish = async () => {
+    if (!signedIn) { change({ save: true }); return router.push("/login?next=/start"); }
+    setState("busy");
+    // A theme somebody picked that their lists alone would not show, such as Cars for race tracks.
+    const shown = new Set(groupByTheme(chosen, themes.map((t) => ({ ...t, shown: null }))).flatMap((g) => g.theme?.id ?? []));
+    const extra = mine.filter((t) => !shown.has(t.id) && chosen.some((l) => l.themes.includes(t.id))).map((t) => t.id);
+    const r = await finishStart({ themes: extra, lists: chosen.map((l) => l.id), things }).catch(() => ({ ok: false }));
+    if (!r.ok) { change({ save: false }); return setState("failed"); }
+    router.replace("/");
+    change(null);
+  };
+  // Back from signing in with the last button pressed: save it, once.
+  const saving = signedIn && d.save, started = useRef(false), run = useRef(finish);
+  useEffect(() => { run.current = finish; });
+  useEffect(() => {
+    if (!saving) { started.current = false; return; }
+    if (started.current) return;
+    started.current = true;
+    void run.current();
+  }, [saving]);
+  // Next keeps a page you left: coming back starts fresh, not on the last message.
+  useEffect(() => () => setState("idle"), []);
+  if (saving || state === "busy") return <p role="status" className="m-auto px-6 py-24 text-lg font-medium">Putting your lists on Home…</p>;
+
+  const n = things.length, at = STEPS.indexOf(step);
+  return (
+    <>
+      <div className="mx-auto w-full max-w-xl flex-1 px-4 pb-32 pt-4">
+        <div className="flex min-h-11 items-center justify-between">
+          {at > 0
+            ? <button type="button" aria-label="Back" onClick={() => go(STEPS[at - 1])} className="inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card"><CaretLeft size={20} aria-hidden /></button>
+            : <span className="w-24" />}
+          <span role="img" aria-label={`Step ${at + 1} of 3`} className="flex gap-1.5">{STEPS.map((s, i) => <i key={s} className={`size-1.5 rounded-full ${i <= at ? "bg-ink" : "bg-ring/50"}`} />)}</span>
+          {signedIn ? <Link href="/" onClick={() => change(null)} className="inline-flex min-h-11 min-w-11 items-center justify-end px-1 text-[15px] font-medium text-acc">Skip</Link>
+            : <Link href="/login" className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-acc">Sign in</Link>}
+        </div>
+        {step === "themes" ? <Themes themes={themes} lists={lists} /> : step === "lists" ? <Lists themes={mine} lists={lists} /> : <Ticks lists={chosen} />}
+        {state === "failed" && <p role="alert" className="mt-4 px-1 text-[15px] font-medium">That didn&rsquo;t work. What you chose is still here, try again.</p>}
+      </div>
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg from-60% to-transparent px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-8">
+        {step === "themes" ? <Main off={!mine.length} onClick={() => go("lists")}>Next</Main>
+          : step === "lists" ? <Main off={!chosen.length} onClick={() => go("ticks")}>{chosen.length ? `Next, with ${chosen.length} ${chosen.length === 1 ? "list" : "lists"}` : "Follow at least one"}</Main>
+          : <Main onClick={finish}>{signedIn ? "Go to Home" : n ? `Sign in to keep ${n} ${n === 1 ? "tick" : "ticks"}` : "Sign in to keep your lists"}</Main>}
+      </div>
+    </>
+  );
+}
+
+function Main({ off = false, onClick, children }: { off?: boolean; onClick: () => void; children: ReactNode }) {
+  return <button type="button" disabled={off} onClick={onClick} className="btn pointer-events-auto mx-auto block min-h-[54px] w-full max-w-xl px-5 disabled:opacity-45">{children}</button>;
+}
+function Title({ children, sub }: { children: ReactNode; sub?: string }) {
+  return (
+    <>
+      <h1 className="mt-4 text-balance px-1 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{children}</h1>
+      {sub && <p className="mt-2 px-1 text-mut">{sub}</p>}
+    </>
+  );
+}
+
+/** Themes, and below them the categories inside the ones you tapped, to narrow it down. */
+function Themes({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) {
+  const d = useDraft();
+  const wide = themes.filter((t) => d.themes.includes(t.id)).map((t) => ({ t, kinds: kindsOf(lists, t.id) })).filter((x) => x.kinds.length > 1);
+  const tap = (t: StartTheme) => change({ themes: flip(d.themes, t.id), kinds: d.kinds.filter((k) => !k.startsWith(`${t.id}:`)) });
+  return (
+    <>
+      <Title>What do you like to keep track of?</Title>
+      <div role="group" aria-label="Themes" className="mt-5 grid grid-cols-3 gap-2.5">
+        {themes.map((t) => {
+          const on = d.themes.includes(t.id), [icon, hue] = LOOK[t.key] ?? ["Shapes", "any"], v = hueVars(hue);
+          return (
+            <button key={t.id} type="button" aria-pressed={on} onClick={() => tap(t)} style={on ? { background: v.tint, borderColor: v.mid } : undefined}
+              className="relative flex min-h-[104px] flex-col justify-between rounded-card border border-cl bg-card p-3.5 text-left font-medium">
+              <span style={{ color: v.deep }}><CategoryIcon name={icon} size={32} /></span>
+              {on && <span aria-hidden className="absolute right-3 top-3 inline-flex size-6 items-center justify-center rounded-lg bg-[var(--b2)] text-white"><Check size={14} weight="bold" /></span>}
+              {t.name}
+            </button>
+          );
+        })}
+      </div>
+      {wide.length > 0 && (
+        <section aria-labelledby="narrow" className="mt-7">
+          <h2 id="narrow" className="px-1 text-lg font-semibold">Only a part of it?</h2>
+          <p className="px-1 text-[15px] text-mut">Tap what you want. Tap nothing and you see everything.</p>
+          {wide.map(({ t, kinds }) => (
+            <div key={t.id} role="group" aria-label={t.name} className="mt-4">
+              <h3 className="mb-2 px-1 text-sm font-medium text-mut">{t.name}</h3>
+              <div className="flex flex-wrap gap-2">
+                {kinds.map((k) => {
+                  const id = `${t.id}:${k}`, on = d.kinds.includes(id);
+                  return <button key={k} type="button" aria-pressed={on} onClick={() => change({ kinds: flip(d.kinds, id) })}
+                    className={`min-h-11 rounded-full border px-4 text-[15px] font-medium ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card"}`}>{cap(plural(k, 2))}</button>;
+                })}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
+
+function Lists({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) {
+  const d = useDraft();
+  const [open, setOpen] = useState<number[]>([]);
+  // A list in two of your themes stands under the first one only.
+  const groups = themes.reduce<{ t: StartTheme; some: StartList[] }[]>((all, t) => {
+    const kinds = d.kinds.filter((k) => k.startsWith(`${t.id}:`)).map((k) => k.slice(k.indexOf(":") + 1));
+    const seen = new Set(all.flatMap((g) => g.some));
+    return [...all, { t, some: lists.filter((l) => l.themes.includes(t.id) && !seen.has(l) && (!kinds.length || d.lists.includes(l.id) || (l.category !== null && kinds.includes(l.category)))) }];
+  }, []).filter((g) => g.some.length > 0);
+  return (
+    <>
+      <Title sub="Follow what you like. You can change this at any time.">Lists for you</Title>
+      {groups.map(({ t, some }) => {
+        const all = open.includes(t.id) || some.length <= FEW_LISTS + 1;
+        return (
+          <section key={t.id} aria-labelledby={`t${t.id}`} className="mt-5">
+            <h2 id={`t${t.id}`} className="mb-2 px-1 text-sm font-medium text-mut">{t.name}</h2>
+            <ul className={CARD}>
+              {(all ? some : some.slice(0, FEW_LISTS)).map((l) => {
+                const on = d.lists.includes(l.id);
+                return (
+                  <li key={l.id} className="border-b border-line last:border-b-0">
+                    <button type="button" aria-pressed={on} onClick={() => change({ lists: flip(d.lists, l.id) })} className="flex min-h-[66px] w-full items-center gap-3.5 px-4 py-2 text-left focus-visible:-outline-offset-2">
+                      <CategoryTile categoryKey={l.categoryKey} look={l.look} />
+                      <span className="min-w-0 flex-1"><span className="line-clamp-2 font-medium leading-snug">{l.name}</span><span className="block text-sm text-mut">{l.total.toLocaleString("en")} {plural(l.categoryKey, l.total)}</span></span>
+                      <span aria-hidden className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full ${on ? "bg-[var(--b2)] text-white" : "bg-tint text-tk"}`}>{on ? <Check size={18} weight="bold" /> : <Plus size={18} weight="bold" />}</span>
+                    </button>
+                  </li>
+                );
+              })}
+              {!all && <li><button type="button" onClick={() => setOpen([...open, t.id])} className="flex min-h-[52px] w-full items-center justify-between px-4 font-medium text-acc focus-visible:-outline-offset-2">Show all {some.length}<CaretDown size={16} className="text-mut" aria-hidden /></button></li>}
+            </ul>
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+function Ticks({ lists }: { lists: StartList[] }) {
+  const d = useDraft();
+  const [pick, setPick] = useState(lists[0].id);
+  const list = lists.find((l) => l.id === pick) ?? lists[0];
+  return (
+    <>
+      <Title sub="Tick what you remember, the rest can wait.">What did you do before?</Title>
+      {lists.length > 1 && (
+        <div role="group" aria-label="Your lists" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]">
+          {lists.map((l) => {
+            const n = Object.values(d.ticks).filter((x) => x === l.id).length;
+            return <button key={l.id} type="button" aria-pressed={l === list} onClick={() => setPick(l.id)}
+              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${l === list ? "border-ink bg-ink text-bg" : "border-cl bg-card"}`}>{l.name}{n > 0 && <span className="tabular-nums opacity-70">{n}</span>}</button>;
+          })}
+        </div>
+      )}
+      <Things key={list.id} list={list} />
+    </>
+  );
+}
+
+// What was read already, so going back and forth between lists doesn't wait again.
+const kept = new Map<string, StartThings>();
+
+function Things({ list }: { list: StartList }) {
+  const d = useDraft();
+  const [q, setQ] = useState(""), [all, setAll] = useState(false), [again, setAgain] = useState(0);
+  const [got, setGot] = useState<{ key: string; data: StartThings | null } | null>(null);
+  const long = list.total > 500, find = plain(q.trim()), key = long ? `${list.slug}?${find}` : list.slug;
+  const idle = long && find.length < 2;
+  const data = kept.get(key) ?? (got?.key === key ? got.data : undefined);
+  useEffect(() => {
+    if (idle || kept.has(key)) return;
+    let gone = false;
+    const t = setTimeout(async () => {
+      const r = await startThings(list.slug, long ? find : "").catch(() => null);
+      if (r) kept.set(key, r);
+      if (!gone) setGot({ key, data: r });
+    }, long ? 250 : 0);
+    return () => { gone = true; clearTimeout(t); };
+  }, [key, idle, long, find, list.slug, again]);
+  const found = (data?.rows ?? []).filter((r) => long || !find || plain(`${r.name} ${r.place ?? ""}`).includes(find));
+  const rows = long || find || all ? found : found.slice(0, FEW_THINGS);
+  const tick = (id: string) => {
+    const ticks = { ...d.ticks };
+    if (ticks[id]) delete ticks[id]; else ticks[id] = list.id;
+    change({ ticks });
+  };
+  return (
+    <section aria-label={list.name} className="mt-4">
+      <label className="flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 focus-within:border-acc">
+        <MagnifyingGlass size={20} className="shrink-0 text-mut" aria-hidden />
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={long ? `Search ${list.total.toLocaleString("en")} ${plural(list.categoryKey, 2)}` : `Search in ${list.name}`}
+          aria-label={`Search in ${list.name}`} className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-mut" />
+      </label>
+      {idle ? <p className="px-1 py-5 text-[15px] text-mut">This is a long list. Type a name or a city and tick what you know.</p>
+        : data === undefined ? <div className="mt-3 h-64 animate-pulse rounded-card bg-card/60" role="status" aria-label="Loading" />
+        : data === null ? <p className={`${CARD} mt-3 flex items-center justify-between gap-3 px-4 py-2 text-[15px] text-mut`}>This list didn&rsquo;t load.<button type="button" onClick={() => { setGot(null); setAgain(again + 1); }} className="min-h-11 font-medium text-acc">Try again</button></p>
+        : !rows.length ? <p className="px-1 py-5 text-[15px] text-mut">Nothing found with that name.</p> : (
+          <ul className={`${CARD} mt-3`}>
+            {rows.map((r) => {
+              const on = !!d.ticks[r.id], sub = [r.place, r.year].filter(Boolean).join(", ");
+              return (
+                <li key={r.id} className="border-b border-line last:border-b-0">
+                  <button type="button" role="checkbox" aria-checked={on} onClick={() => tick(r.id)} className="flex min-h-[58px] w-full items-center gap-3 px-4 py-2 text-left focus-visible:-outline-offset-2">
+                    {r.country && <Flag code={r.country} size={20} />}
+                    <span className="min-w-0 flex-1"><span className="line-clamp-2 font-medium leading-snug">{r.name}</span>{sub && <span className="block truncate text-sm text-mut">{sub}</span>}</span>
+                    <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-[var(--b2)] bg-[var(--b2)] text-white" : "border-ring"}`}>{on && <Check size={15} weight="bold" />}</span>
+                  </button>
+                </li>
+              );
+            })}
+            {rows.length < found.length && <li><button type="button" onClick={() => setAll(true)} className="flex min-h-[52px] w-full items-center justify-between px-4 font-medium text-acc focus-visible:-outline-offset-2">Show all {found.length}<CaretDown size={16} className="text-mut" aria-hidden /></button></li>}
+          </ul>
+        )}
+    </section>
+  );
+}
