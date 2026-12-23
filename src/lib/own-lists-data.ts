@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getUser } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { EXTRA_DETAILS, type CategoryOption, type Found, type ListLinks, type ListStats, type ListSuggestion, type OwnList } from "@/lib/own-lists";
+import { EXTRA_DETAILS, type CategoryOption, type Found, type ListLinks, type ListStats, type ListSuggestion, type OwnList, type Source } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -70,6 +70,16 @@ export async function getPick(id: string): Promise<Found | null> {
   const { data } = await supabase.from("entities").select("id,canonical_name,entity_types(key)").eq("id", id).maybeSingle();
   const e = data as unknown as { id: number; canonical_name: string; entity_types: { key: string } | null } | null;
   return e ? { id: String(e.id), name: e.canonical_name, type: e.entity_types?.key ?? "other", country: null } : null;
+}
+
+/** The list somebody makes their own version of. Null when it is gone or not theirs to see. */
+export async function getSource(list: string, part: string | null, fact: string | null, some: boolean): Promise<Source | null> {
+  const supabase = await createClient();
+  const [{ data: l }, { data: p }] = await Promise.all([
+    supabase.from("lists").select("name,slug").eq("id", list).maybeSingle(),
+    part ? supabase.from("entities").select("canonical_name").eq("id", part).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  return l ? { list, slug: l.slug, name: l.name, part: part && p ? { id: part, name: p.canonical_name } : null, fact, some } : null;
 }
 
 /** Categories a list can have, with what logging asks there. Parts of World Heritage Sites count as World Heritage. */

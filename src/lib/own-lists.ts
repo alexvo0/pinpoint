@@ -3,6 +3,16 @@ import type { Hue, IconName, ListLook } from "@/lib/categories";
 // What making a list needs on both sides: types, reading pasted names, and guessing the category.
 
 export type Found = { id: string; name: string; type: string; country: string | null };
+/** The list, or the part of it, somebody picks from for a list of their own. */
+export type Source = { list: string; slug: string; name: string; part: { id: string; name: string } | null; /** A part by a fact, such as "setting:indoor". */ fact: string | null; /** A subset of it, so not a ranking. */ some: boolean };
+export const FACT = /^[a-z_]{1,30}:[a-z0-9 _-]{1,30}$/;
+/** "Karting tracks, Netherlands, Indoor" */
+export const sourceName = (s: { name: string; part: string | null; fact: string | null }) => {
+  const value = s.fact?.split(":")[1];
+  return [s.name, s.part, value && value[0].toUpperCase() + value.slice(1)].filter(Boolean).join(", ");
+};
+/** A thing on it. done: they ticked it, and those come first. */
+export type SourceThing = Found & { done: boolean; place: string | null };
 export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | null };
 /** Where something is. country: ISO code. osm: its id on OpenStreetMap, such as N240109189. */
 export type Place = { lat: number; lng: number; country?: string; city?: string; address?: string; osm?: string };
