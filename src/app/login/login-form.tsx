@@ -52,46 +52,50 @@ export function LoginForm() {
   }
 
   const busy = status.kind === "busy";
+  const [byEmail, setByEmail] = useState(false);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2.5">
       <button
         type="button"
         onClick={signInWithGoogle}
         disabled={busy}
-        className="btn min-h-12 rounded-button px-4 text-base font-semibold disabled:opacity-60"
+        className="btn min-h-[54px] rounded-button px-4 text-[17px] font-semibold disabled:opacity-60"
       >
         Continue with Google
       </button>
 
-      <div className="flex items-center gap-3 text-sm text-mut" aria-hidden="true">
-        <span className="h-px flex-1 bg-line" />
-        or
-        <span className="h-px flex-1 bg-line" />
-      </div>
-
-      <form onSubmit={sendEmailLink} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-mut">
-          Email
+      {byEmail ? (
+        <form onSubmit={sendEmailLink} className="flex flex-col gap-2.5">
           <input
             type="email"
             name="email"
             required
+            autoFocus
             autoComplete="email"
+            aria-label="Email"
             placeholder="you@example.com"
-            className="min-h-12 rounded-tabs border border-cl bg-card px-3.5 text-base font-normal text-ink placeholder:text-mut"
+            className="min-h-[54px] rounded-button border border-cl bg-card px-4 text-base text-ink placeholder:text-mut"
           />
-        </label>
+          <button
+            type="submit"
+            disabled={busy}
+            className="min-h-[54px] rounded-button bg-tint px-4 text-[17px] font-semibold text-tk disabled:opacity-60"
+          >
+            Email me a sign-in link
+          </button>
+        </form>
+      ) : (
         <button
-          type="submit"
-          disabled={busy}
-          className="min-h-12 rounded-button bg-tint px-4 text-base font-semibold text-tk disabled:opacity-60"
+          type="button"
+          onClick={() => setByEmail(true)}
+          className="min-h-[54px] rounded-button border border-cl bg-card px-4 text-[17px] font-semibold"
         >
-          Email me a sign-in link
+          Use my email
         </button>
-      </form>
+      )}
 
-      <p role="status" aria-live="polite" className="min-h-6 text-sm">
+      <p role="status" aria-live="polite" className="text-center text-sm">
         {status.kind === "sent" && `Check ${status.email} for a sign-in link.`}
         {status.kind === "error" && <span className="text-[var(--motor-deep)]">{status.message}</span>}
       </p>

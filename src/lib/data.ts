@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
 import { APP_NAME } from "@/lib/site";
+import { closedText } from "@/lib/closed";
 import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPartRows, shared, sharedExplore, sharedFields, sharedListBase,
   sharedPartRows, sharedRpc, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase, type PartRow,
@@ -28,6 +29,7 @@ export type ListRow = {
   rating: number | null; year: number | null; country: string | null; via: Via | null;
   /** City, else country; and the year you logged it. */
   place: string | null; loggedYear: number | null;
+  /** "Closed November 2026", when it is. */ closed?: string | null;
   /** Why it is on the list, by its maker. */ note: string | null;
 };
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
@@ -143,7 +145,7 @@ export function listOpts(sp: SP): ListOpts {
 type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
-  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null;
+  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; closed?: string | null; reopens?: string | null;
 };
 
 /** Lists longer than this open with a few names and "Show all". */
@@ -291,7 +293,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   const list: ListRow[] = rowsIn.map((r) => ({
     entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null,
+    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens),
   }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
@@ -466,6 +468,7 @@ export async function getEntity(id: string) {
     statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
     generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
+    closed: closedText(attrs.closed, attrs.reopens),
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),

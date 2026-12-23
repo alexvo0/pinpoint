@@ -13,8 +13,13 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data: signed, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      // Somebody who follows nothing yet starts with choosing what to follow. If this can't be read, Home it is.
+      if (next === "/") {
+        const { data, error: failed } = await supabase.from("list_follows").select("list_id").eq("user_id", signed.user.id).limit(1);
+        if (!failed && !data.length) return NextResponse.redirect(new URL("/start", request.url));
+      }
       return NextResponse.redirect(new URL(next, request.url));
     }
   }

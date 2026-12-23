@@ -17,6 +17,22 @@ export function Ring({ done, total, categoryKey, look, size = 44 }: { done: numb
   );
 }
 
+/** The ring with the number in it. The total stands below the name as <OfTotal>, which also reads the number out. */
+export function CountRing({ done, total, categoryKey, look }: { done?: number; total: number; categoryKey: string | null; look?: ListLook | null }) {
+  const text = done?.toLocaleString("en") ?? "";
+  return (
+    <span aria-hidden className="relative inline-grid shrink-0 place-items-center">
+      <Ring done={done ?? 0} total={total} categoryKey={categoryKey} look={look} size={46} />
+      <span className={`absolute font-display font-semibold leading-none tracking-[-0.04em] ${text.length > 5 ? "text-[10px]" : text.length > 3 ? "text-[12px]" : "text-base"}`}>{text}</span>
+    </span>
+  );
+}
+
+/** "of 195", small and grey below the name of a list, beside a <CountRing>. */
+export function OfTotal({ done, total }: { done: number; total: number }) {
+  return <span className="block text-sm font-normal text-mut"><span className="sr-only">{done.toLocaleString("en")} </span>of {total.toLocaleString("en")}</span>;
+}
+
 /** Thin bar below a line of progress. */
 export function Bar({ done, total }: { done: number; total: number }) {
   const p = total ? Math.min(done / total, 1) : 0;

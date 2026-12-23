@@ -1,0 +1,34 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+/** What somebody chose so far. Kept on this device until it is saved, so signing in halfway loses nothing. */
+export type Draft = {
+  themes: number[]; /** "theme id:category", only what they narrowed a theme down to. */ kinds: string[]; lists: string[];
+  /** Ticked things, by id: the list they were ticked on. */ ticks: Record<string, string>;
+  /** They pressed the last button and went to sign in: save when they come back. */ save: boolean;
+};
+const KEY = "start", EMPTY: Draft = { themes: [], kinds: [], lists: [], ticks: {}, save: false };
+let now: Draft | null = null;
+const listeners = new Set<() => void>();
+
+function read(): Draft {
+  if (now) return now;
+  now = EMPTY;
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Draft> | null;
+    const texts = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+    if (d) now = {
+      themes: Array.isArray(d.themes) ? d.themes.filter((x) => Number.isInteger(x)) : [], kinds: texts(d.kinds), lists: texts(d.lists),
+      ticks: d.ticks && typeof d.ticks === "object" ? Object.fromEntries(Object.entries(d.ticks).filter(([, v]) => typeof v === "string")) : {}, save: d.save === true,
+    };
+  } catch { /* private mode, or something else wrote there */ }
+  return now;
+}
+export function change(part: Partial<Draft> | null) {
+  now = part ? { ...read(), ...part } : EMPTY;
+  try { if (part) localStorage.setItem(KEY, JSON.stringify(now)); else localStorage.removeItem(KEY); } catch { /* then it only lasts as long as the page */ }
+  listeners.forEach((f) => f());
+}
+const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+export const useDraft = () => useSyncExternalStore(subscribe, read, () => EMPTY);
