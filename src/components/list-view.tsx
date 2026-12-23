@@ -78,7 +78,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           {list.part && list.followed && (
             <PartOnHome key={list.part.id} listId={list.id} part={list.part} on={list.onHome.includes(list.part.id)} />
           )}
-          {list.signedIn && <FollowButton listId={list.id} followed={list.followed} leaves={list.guest || list.left} />}
+          {list.signedIn && <FollowButton listId={list.id} followed={list.followed} onHome={list.listOnHome} leaves={list.guest || list.left} />}
         </span>
       </div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
