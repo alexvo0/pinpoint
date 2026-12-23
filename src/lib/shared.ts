@@ -100,9 +100,9 @@ export async function sharedRpc(fn: "my_list_page" | "my_list_points", args: Rec
   return data;
 }
 
-export const EXPLORE_COLS = `id,name,slug,icon,hue,is_official,created_at,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key)))` as const;
+export const EXPLORE_COLS = `id,name,slug,icon,hue,is_official,created_at,city_id,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key)))` as const;
 export type ExploreRec = MakerFacts & ListLook & {
-  id: number; name: string; slug: string; is_official: boolean; created_at: string; catalogues: { entity_types: { key: string; /** The category it shows under (McDonald's under Restaurants). */ under: { key: string } | null } | null } | null;
+  id: number; name: string; slug: string; is_official: boolean; created_at: string; /** The city the whole list is about. */ city_id: number | null; catalogues: { entity_types: { key: string; /** The category it shows under (McDonald's under Restaurants). */ under: { key: string } | null } | null } | null;
 };
 export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];
