@@ -5,6 +5,7 @@ import { CaretRight, Info, Moon, NotePencil, SignOut as SignOutIcon } from "@pho
 import { ROW } from "@/components/settings-row-style";
 import { Row, Rows } from "@/components/settings-rows";
 import { ProfileSettings } from "@/components/profile/profile-settings";
+import { InstallRow } from "@/components/install-row";
 import { DeleteAccount, DownloadLogs } from "@/components/profile/your-data";
 import { ThemeChoice } from "@/components/theme-choice";
 import { getMyProfile } from "@/lib/profile";
@@ -38,6 +39,7 @@ export default function SettingsPage() {
           <span className="font-medium">Look</span>
           <span className="ml-auto w-[210px]"><ThemeChoice /></span>
         </div>
+        <InstallRow appName={APP_NAME} />
         <Row icon={<Info size={22} weight="duotone" />} label="Where things come from">
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {CREDITS.map((c) => (

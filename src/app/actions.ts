@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import type { FollowChoices } from "@/lib/list-parts";
+import { followedName, type FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
 import { CURRENCIES, priceOf, type Price } from "@/lib/currency";
 
@@ -161,11 +161,26 @@ const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue",
 export type Progress = { listId: string; slug: string; name: string; done: number; total: number };
 export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; finished?: string | null };
 
+/** Calls a list by what you follow of it: "McDonald's, Amsterdam" when that is all. */
+async function asFollowed(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, moved: Progress[]): Promise<Progress[]> {
+  if (!moved.length) return moved;
+  const ids = moved.map((l) => Number(l.listId));
+  const [{ data: inParts }, { data: chosen }] = await Promise.all([
+    supabase.from("list_follows").select("list_id").eq("user_id", userId).eq("whole", false).in("list_id", ids),
+    supabase.from("list_part_choices").select("list_id,entities(canonical_name)").eq("user_id", userId).eq("shown", true).in("list_id", ids)
+      .order("chosen_at").order("part_id"),
+  ]);
+  const only = new Set(((inParts ?? []) as { list_id: number }[]).map((f) => String(f.list_id)));
+  const parts = (chosen ?? []) as unknown as { list_id: number; entities: { canonical_name: string } | null }[];
+  return moved.map((l) => (only.has(l.listId)
+    ? { ...l, name: followedName(l.name, parts.flatMap((p) => (String(p.list_id) === l.listId && p.entities ? [p.entities.canonical_name] : []))) } : l));
+}
+
 /** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. */
 export async function saveLog(input: LogInput): Promise<SaveResult> {
   if (!idOk(input.entityId)) return { ok: false, error: "Unknown thing." };
   if (input.logId && !idOk(input.logId)) return { ok: false, error: "Unknown log." };
-  const { supabase } = await requireUser(`/e/${input.entityId}`);
+  const { supabase, user } = await requireUser(`/e/${input.entityId}`);
 
   let on: string | null = null;
   let precision: "unknown" | "year" | "month" | "day" = "unknown";
@@ -195,7 +210,7 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
   // Only the profile reads the kept progress; the save doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
-  const moved = saved.moved ?? [];
+  const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
   return { ok: true, moved, finished: moved.find((l) => l.total > 0 && l.done >= l.total)?.slug ?? null };
 }
 
