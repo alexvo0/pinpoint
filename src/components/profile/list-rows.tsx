@@ -28,7 +28,7 @@ export function ListRows({ lists, others = false, compareWith }: { lists: Profil
                 <span className="line-clamp-2 font-medium">{l.name}</span>
                 {sub && <span className="block truncate text-sm text-mut">{sub}</span>}
               </span>
-              <Count done={l.done} total={l.total} />
+              <Count done={l.done} total={l.total} categoryKey={l.categoryKey} />
             </Link>
           </li>
         );

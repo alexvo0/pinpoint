@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { countWord } from "@/lib/categories";
 import { getList, getUser } from "@/lib/data";
 import { getOwnList } from "@/lib/own-lists-data";
 import { Flag } from "@/components/flag";
@@ -31,7 +32,7 @@ async function Ticks({ params, searchParams }: Pick<PageProps<"/make/[id]/tick">
   return (
     <>
       <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Tick what you have done</h1>
-      <p className="mt-2 text-mut [overflow-wrap:anywhere]">{own.name}, <b className="font-semibold text-ink">{list.done.toLocaleString("en")}</b> of {list.total.toLocaleString("en")}</p>
+      <p className="mt-2 text-mut [overflow-wrap:anywhere]">{own.name}, <b className="font-semibold text-ink">{list.done.toLocaleString("en")}</b> of {list.total.toLocaleString("en")} {countWord(list.categoryKey)}</p>
       <ul className="mt-5 overflow-hidden rounded-card border border-cl bg-card">
         {list.rows.map((r) => (
           <li key={r.entityId} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0">

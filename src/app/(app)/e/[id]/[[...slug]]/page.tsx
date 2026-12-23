@@ -115,7 +115,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
                   <CategoryTile categoryKey={l.categoryKey} look={l.look} />
                   <span className="min-w-0 flex-1 py-2">
                     <span className="line-clamp-2 font-medium leading-snug">{l.name}</span>
-                    <OfTotal done={l.done} total={l.total} />
+                    <OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} />
                   </span>
                   <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />
                 </Link>

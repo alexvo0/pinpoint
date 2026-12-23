@@ -11,8 +11,8 @@ export type IconName =
   | "MicrophoneStage" | "PaintBrush" | "AirplaneTilt" | "Boat" | "Bicycle" | "Barbell" | "Flower" | "PawPrint" | "Guitar" | "Medal"
   | "BeerStein" | "Martini" | "IceCream" | "Pizza" | "Tent" | "Lighthouse" | "Bridge" | "CastleTurret" | "Church" | "Footprints" | "Camera" | "DiceFive" | "Dog" | "Fish" | "Star" | "Heart";
 
-/** Name, plural, icon and colour of a category as set in the back-end (/admin/categories). Empty ones fall back to MAP. */
-export type CategoryRow = { key: string; name: string; plural: string | null; icon: string | null; hue: string | null };
+/** Name, plural, icon, colour and the word beside a count of a category as set in the back-end (/admin/categories). Empty ones fall back to MAP. */
+export type CategoryRow = { key: string; name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null };
 type Look = { hue: Hue; icon: IconName; label: string };
 
 // What the app falls back to, and the icon and colour of the categories it started with.
@@ -86,3 +86,11 @@ const PLURAL: Record<string, string> = {
 };
 export const plural = (key: string | null | undefined, n: number) =>
   n === 1 ? category(key).label.toLowerCase() : (key && (live.get(key)?.plural || PLURAL[key])) || "things";
+
+// What a tick means, as the word beside a count: "7 of 1,132 visited". Not in here: a place is visited, the rest is done.
+const COUNTED: Record<string, string> = {
+  climb: "climbed", restaurant: "eaten at", mcdonalds: "eaten at", car: "been in", lego_set: "owned", musical: "seen", film: "seen", book: "read",
+  rail_journey: "done", other: "done", airport: "used", transport: "used", airline: "flown", plane_type: "flown", karting_track: "driven",
+};
+export const countWord = (key: string | null | undefined) =>
+  (key && (live.get(key)?.counted || COUNTED[key] || (MAP[key] || key === "continent" ? "visited" : null))) || "done";
