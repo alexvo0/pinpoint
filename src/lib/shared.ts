@@ -24,12 +24,12 @@ type Client = SupabaseClient;
 type Org = { name: string; website: string | null };
 export type ListFacts = MakerFacts & ListLook & {
   left_at: string | null; taken_down_at: string | null;
-  id: number; name: string; slug: string; description: string | null; default_order: string | null;
+  id: number; name: string; slug: string; description: string | null; default_order: string | null; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
   based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null;
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
 };
 export type Part = { id: string; name: string; members: number };
-export type ListBase = { rec: ListFacts; parts: Part[]; byContinent: boolean; total: number; ranked: boolean; years: boolean };
+export type ListBase = { rec: ListFacts; parts: Part[]; byContinent: boolean; total: number; ranked: boolean; years: boolean; /** What Follow does, see list_follow_mode(). */ followMode: "whole" | "both" | "part" };
 
 export type PartRow = { entity_id: number; name: string; members: number; part_type?: string; code?: string | null };
 const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) => ({ id: String(p.entity_id), name: p.name, members: p.members }));
@@ -37,23 +37,24 @@ const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) =
 /** A list with its parts and what decides its first order. Null when this reader can't see it. */
 export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
   const { data, error } = await db.from("lists")
-    .select(`id,name,slug,icon,hue,left_at,taken_down_at,description,default_order,${MARK_COLS},based_on_note,based_on_url,`
+    .select(`id,name,slug,icon,hue,left_at,taken_down_at,description,default_order,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
       + "catalogues(attribution,licence,source_url,entity_types(key))")
     .eq("slug", slug).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
   const rec = data as unknown as ListFacts;
-  const [parts, first] = await Promise.all([
+  const [parts, first, mode] = await Promise.all([
     db.rpc("list_parts", { p_list_id: rec.id }),
     db.rpc("my_list_page", { p_list_id: rec.id, p_sort: "az", p_limit: 1 }),
+    db.rpc("list_follow_mode", { p_list: rec.id }),
   ]);
-  const err = parts.error ?? first.error;
+  const err = parts.error ?? first.error ?? mode.error;
   if (err) throw new Error(err.message);
   const f = first.data as { total: number; ranked: boolean | null; years: boolean | null };
   return {
     rec, parts: partsOf(parts.data), byContinent: ((parts.data ?? []) as PartRow[])[0]?.part_type === "continent",
-    total: f.total, ranked: !!f.ranked, years: !!f.years,
+    total: f.total, ranked: !!f.ranked, years: !!f.years, followMode: mode.data as ListBase["followMode"],
   };
 }
 
@@ -100,9 +101,9 @@ export async function sharedRpc(fn: "my_list_page" | "my_list_points", args: Rec
   return data;
 }
 
-export const EXPLORE_COLS = `id,name,slug,icon,hue,is_official,created_at,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key)))` as const;
+export const EXPLORE_COLS = `id,name,slug,icon,hue,is_official,created_at,city_id,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key)))` as const;
 export type ExploreRec = MakerFacts & ListLook & {
-  id: number; name: string; slug: string; is_official: boolean; created_at: string; catalogues: { entity_types: { key: string; /** The category it shows under (McDonald's under Restaurants). */ under: { key: string } | null } | null } | null;
+  id: number; name: string; slug: string; is_official: boolean; created_at: string; /** The city the whole list is about. */ city_id: number | null; catalogues: { entity_types: { key: string; /** The category it shows under (McDonald's under Restaurants). */ under: { key: string } | null } | null } | null;
 };
 export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];

@@ -14,6 +14,7 @@ Builds lists from open data and loads them into Supabase.
 | `airlines` | Passenger airlines that enough Wikipedias write about, ended ones marked closed | Wikidata, CC0, and `curated/closed-airlines.csv` |
 | `plane-types` | Families of passenger planes, with their versions | `curated/plane-types.csv` |
 | `karting-tracks` | Karting tracks worldwide | [Overture Maps](https://docs.overturemaps.org/attribution/) places and `curated/karting-extra.csv` |
+| `museums-<city>`, `attractions-<city>` for `amsterdam`, `london`, `cape-town`, `brussels` | Top museums and attractions of a city, in the order of the sheet | [City lists sheet](https://claude.ai/artifact/6nwrasvSiS73V3Bu94wHBA), copied into `curated/` |
 | `cars` | Well-known car models, some with their generations | Wikidata, CC0, chosen in the [big lists sheet](https://claude.ai/artifact/KR1jSbyNC4CMuZYAKf5nRp), copied into `curated/` |
 | `lego-sets` | Well-known LEGO sets | [Rebrickable](https://rebrickable.com/downloads/), free for any use, chosen in the same sheet |
 | `mcdonalds` | McDonald's restaurants worldwide | [Overture Maps](https://docs.overturemaps.org/attribution/) places, CDLA-Permissive-2.0, Apache-2.0 and CC0 |
@@ -80,6 +81,10 @@ One year's race is not an entity. A log is about the track, and the series, date
 The four book prizes share one file, `prize-books.csv`. A book that won two is one entity on both lists. For films and books, `attributes.year` is the year of the award, because the app sorts by it.
 
 A rail journey counts for the countries where it starts and ends, not for those it passes through.
+
+The city lists share things with each other, with `london-museums` and with the stadiums. Such a thing is one entity and is described as on the first of those lists; only its place on the list is new. "whs 1349" as import key is the World Heritage site with that number. After changing `london-museums`, build the London lists again, and build the museums of a city before its attractions. Everything on a city list counts for that city, however far out (Cape Point), except what stands in `NOT_IN_CITY`.
+
+Something that has closed stays on its list. The columns "Closed since" and "Reopens" take a date, a month and year, "Year 2018" or "Date unknown", and become `attributes.closed` and `attributes.reopens`.
 
 A restaurant on both 50 Best and Michelin is one entity, described as in `restaurants.csv`. The Tower of London and the Semmering Railway reuse their World Heritage site.
 

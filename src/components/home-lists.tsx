@@ -3,14 +3,17 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CaretDown, CaretRight, Compass, Plus, SlidersHorizontal, Trophy } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Compass, Plus, Trophy } from "@phosphor-icons/react";
 import { HomeRow } from "@/components/home-row";
 import { plural } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
+import type { PartRef } from "@/lib/list-parts";
 import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
+type Row = { key: string; list: HomeList; part: PartRef | null };
 /** What a chip narrows your lists down to. */
 type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
 
@@ -40,12 +43,14 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
     window.history.replaceState(null, "", q.size ? `/?${q}` : "/");
   };
 
-  const count = (l: HomeList) => numbers && (numbers.counts.get(l.id) ?? { done: 0, total: 0 });
-  const isDone = (l: HomeList) => { const c = count(l); return !!c && c.total > 0 && c.done >= c.total; };
+  const count = ({ list: l, part: p }: Row) => numbers
+    && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
+  const isDone = (r: Row) => { const c = count(r); return !!c && c.total > 0 && c.done >= c.total; };
   const seen = chip ? lists.filter(chip.has) : lists;
-  const going = seen.filter((l) => !isDone(l)), finished = seen.filter(isDone);
-  const rows = (some: HomeList[]) => some.map((l) => (
-    <HomeRow key={l.id} list={l} count={count(l)} lines={numbers?.lines.get(l.id)} pick={pick} part={part} only={chip?.key} />
+  const each = seen.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
+  const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
+  const rows = (some: Row[]) => some.map((r) => (
+    <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
   ));
   const theme = chip?.theme ?? only;
 
@@ -69,11 +74,11 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         </div>
       ) : !seen.length ? (
         <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
-          {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? "Your lists are all off Home." : "Lists you follow stand here."}
+          {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? <>Your lists are all off Home. <Link href="/home" className="font-medium text-acc">Set up Home</Link></> : "Lists you follow stand here."}
         </p>
       ) : several && !chip ? (
         groups.map((g) => {
-          const some = going.filter((l) => g.ids.includes(l.id));
+          const some = going.filter((r) => g.ids.includes(r.list.id));
           return some.length > 0 && (
             <section key={g.theme?.key ?? ""} aria-label={g.theme?.name ?? "Other lists"} className="mt-4">
               <h2 className="mb-2 px-1 text-sm font-medium text-mut">{g.theme?.name ?? "Other lists"}</h2>
@@ -83,7 +88,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         })
       ) : going.length > 0 && <ul className={`${CARD} mt-4`}>{rows(going)}</ul>}
       {finished.length > 0 && (
-        <details key={chip?.key} className={`group ${CARD} ${going.length ? "mt-3" : "mt-4"}`} open={!going.length || finished.some((l) => l.slug === pick)}>
+        <details key={chip?.key} className={`group ${CARD} ${going.length ? "mt-3" : "mt-4"}`} open={!going.length || finished.some((r) => r.list.slug === pick)}>
           <summary className="flex min-h-[58px] cursor-pointer list-none items-center gap-3.5 px-4 [&::-webkit-details-marker]:hidden">
             <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk"><Trophy size={22} weight="duotone" /></span>
             <span className="flex-1 text-base font-medium">Finished</span>
@@ -96,21 +101,18 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
       <ul className={`${CARD} mt-3`}>
         <More href={theme ? `/explore?theme=${theme.key}` : "/explore"} icon={<Compass size={22} weight="duotone" />}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</More>
         <More href="/make" icon={<Plus size={18} weight="bold" />}>Add your own list</More>
-        {all.length > 0 && (
-          <More href="/home" icon={<SlidersHorizontal size={20} weight="bold" />} sub={off ? `${off} ${off === 1 ? "list" : "lists"} off Home` : undefined}>Set up Home</More>
-        )}
       </ul>
     </>
   );
 }
 
-/** The end of your lists: where the next one comes from, and what stands here. */
-function More({ href, icon, sub, children }: { href: string; icon: ReactNode; sub?: string; children: ReactNode }) {
+/** The end of your lists: where the next one comes from. */
+function More({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
   return (
     <li className="border-b border-line last:border-b-0">
       <Link href={href} className="flex min-h-[58px] items-center gap-3.5 px-4 font-medium hover:bg-bg">
         <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk">{icon}</span>
-        <span className="flex-1">{children}{sub && <span className="block text-sm font-normal text-mut">{sub}</span>}</span>
+        <span className="flex-1">{children}</span>
         <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
       </Link>
     </li>

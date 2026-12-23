@@ -1,3 +1,4 @@
+import { CITIES } from "./catalogues/curated.mts";
 import { CURATED, WIKIDATA, type Bundle, type EntityInput } from "./types.mts";
 import { sparql } from "./wikidata.mts";
 
@@ -38,7 +39,13 @@ const ITEMS_PER_QUERY = 120;
 const LISTS_WITH_PLACES = [
   "stadiums", "race-tracks", "national-parks", "festivals", "wonders", "restaurants",
   "michelin-three-star", "modern-season", "london-museums", "rail-journeys",
+  ...Object.keys(CITIES).flatMap((city) => [`museums-${city}`, `attractions-${city}`]),
 ];
+/** The city that a whole list is about. Checked by hand, so distance doesn't matter: Cape Point is 50 km out. */
+const CITY_OF_LIST = new Map([
+  ["london-museums", "London"],
+  ...Object.entries(CITIES).flatMap(([key, { name }]) => [`museums-${key}`, `attractions-${key}`].map((list) => [list, name] as const)),
+]);
 
 /** City states, whose capital is the country itself, and Jerusalem, which two countries on the list claim. */
 const NOT_LINKED = new Set(["Q237", "Q235", "Q334", "Q1218", "Q212938"]);
@@ -101,6 +108,7 @@ const ADDED_BY_HAND: Record<string, string> = {
 /** The evidence names the city, but the place is outside it or in more places than that. */
 const NOT_IN_CITY = new Set([
   "restaurant/jordnr-copenhagen", // in Gentofte
+  "museum/amsterdam/cobra-museum", // in Amstelveen
   "1338", // Jantar Mantar in Jaipur; Wikidata also puts this number on the one in New Delhi
   "1708", // Appian Way, from Rome to Brindisi
 ]);
@@ -121,7 +129,7 @@ export async function buildCityLinks(bundles: Record<string, Bundle>): Promise<C
     ),
     ...(await heritageSites()),
   ];
-  const near = places.filter((place) => place.at && cities.some((city) => isNear(place, city)));
+  const near = places.filter((place) => place.at && (CITY_OF_LIST.has(place.list) || cities.some((city) => isNear(place, city))));
   const sites = near.filter((place) => place.list === "world-heritage");
   const names = await fetchNames(sites.flatMap((site) => site.qid ?? []));
   for (const site of sites) site.name = names.get(site.qid ?? "") ?? site.key;
@@ -138,8 +146,8 @@ export function linkPlaces(places: Place[], cities: City[], areas: Map<string, S
     const near = cities.filter((city) => isNear(place, city));
     const towns = townsOf(place);
     let found: City[];
-    if (place.list === "rail-journeys") {
-      // Only the names count: the far end of a journey is not near its start.
+    if (place.list === "rail-journeys" || CITY_OF_LIST.has(place.list)) {
+      // Only the names count: the far end of a journey is not near its start, nor Cape Point near the centre.
       found = cities.filter((city) => towns.includes(city.name) && inSameCountry(place, city));
     } else {
       const byHand = ADDED_BY_HAND[place.key];
@@ -174,7 +182,8 @@ function toPlace(list: string, e: EntityInput, bundle: Bundle): Place {
 
 /** Names of the towns that our own columns give, such as "Chelsea, London" or "Paris 8e". */
 function townsOf({ list, attributes }: Place): string[] {
-  if (list === "london-museums") return ["London"];
+  const city = CITY_OF_LIST.get(list);
+  if (city) return [city];
   // The town of a track is the nearest well-known one, often not the one it is in.
   if (list === "race-tracks") return [];
   const given = list === "rail-journeys" ? [attributes.from, attributes.to] : [attributes.city ?? attributes.town];

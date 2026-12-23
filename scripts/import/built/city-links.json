@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-12-22",
+ "builtAt": "2026-12-23",
  "links": [
   {
    "source": "curated",
@@ -143,6 +143,1518 @@
    "name": "Wimbledon",
    "cities": [
     "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/adam-tower",
+   "qid": "Q2529795",
+   "name": "A'DAM Tower",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/albert-cuyp-market",
+   "qid": "Q2342892",
+   "name": "Albert Cuyp Market",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/amsterdam-central-station",
+   "qid": "Q50719",
+   "name": "Amsterdam Central Station",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/artis-zoo",
+   "qid": "Q713124",
+   "name": "ARTIS Zoo",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/begijnhof",
+   "qid": "Q1629214",
+   "name": "Begijnhof",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/bloemenmarkt",
+   "qid": "Q643079",
+   "name": "Bloemenmarkt",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/concertgebouw",
+   "qid": "Q849957",
+   "name": "Concertgebouw",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/dam-square",
+   "qid": "Q839050",
+   "name": "Dam Square",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/de-wallen",
+   "qid": "Q447664",
+   "name": "De Wallen",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/heineken-experience",
+   "qid": "Q2087161",
+   "name": "Heineken Experience",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/hortus-botanicus",
+   "qid": "Q1576733",
+   "name": "Hortus Botanicus",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/jordaan",
+   "qid": "Q1401387",
+   "name": "Jordaan",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/magere-brug",
+   "qid": "Q1344400",
+   "name": "Magere Brug",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/oude-kerk",
+   "qid": "Q623558",
+   "name": "Oude Kerk",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/portuguese-synagogue",
+   "qid": "Q1853707",
+   "name": "Portuguese Synagogue",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/royal-palace",
+   "qid": "Q1056152",
+   "name": "Royal Palace",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/vondelpark",
+   "qid": "Q1419691",
+   "name": "Vondelpark",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/amsterdam/westerkerk",
+   "qid": "Q1130722",
+   "name": "Westerkerk",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/atomium",
+   "qid": "Q180901",
+   "name": "Atomium",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/basilica-of-the-sacred-heart",
+   "qid": "Q846006",
+   "name": "Basilica of the Sacred Heart",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/bois-de-la-cambre",
+   "qid": "Q833646",
+   "name": "Bois de la Cambre",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/brussels-stock-exchange",
+   "qid": "Q28485845",
+   "name": "Brussels Stock Exchange",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/cathedral-of-st-michael-and-st-gudula",
+   "qid": "Q269654",
+   "name": "Cathedral of St Michael and St Gudula",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/church-of-our-lady-of-the-sablon",
+   "qid": "Q2002492",
+   "name": "Church of Our Lady of the Sablon",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/cinquantenaire-park",
+   "qid": "Q1101790",
+   "name": "Cinquantenaire Park",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/european-parliament",
+   "qid": "Q421992",
+   "name": "European Parliament",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/galeries-royales-saint-hubert",
+   "qid": "Q1491935",
+   "name": "Galeries Royales Saint-Hubert",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/jeanneke-pis",
+   "qid": null,
+   "name": "Jeanneke Pis",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/la-monnaie",
+   "qid": "Q551479",
+   "name": "La Monnaie",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/manneken-pis",
+   "qid": "Q152072",
+   "name": "Manneken Pis",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/mini-europe",
+   "qid": "Q1067006",
+   "name": "Mini-Europe",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/mont-des-arts",
+   "qid": "Q1865794",
+   "name": "Mont des Arts",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/palace-of-justice",
+   "qid": "Q850537",
+   "name": "Palace of Justice",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/place-du-grand-sablon",
+   "qid": "Q34615733",
+   "name": "Place du Grand Sablon",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/place-du-jeu-de-balle-flea-market",
+   "qid": "Q2217006",
+   "name": "Place du Jeu de Balle flea market",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/royal-greenhouses-of-laeken",
+   "qid": "Q1644661",
+   "name": "Royal Greenhouses of Laeken",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/brussels/royal-palace",
+   "qid": "Q635307",
+   "name": "Royal Palace",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/bo-kaap",
+   "qid": "Q2418250",
+   "name": "Bo-Kaap",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/boulders-beach",
+   "qid": "Q895056",
+   "name": "Boulders Beach",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/camps-bay",
+   "qid": "Q2935571",
+   "name": "Camps Bay",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/cape-of-good-hope",
+   "qid": "Q4092",
+   "name": "Cape of Good Hope",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/cape-point",
+   "qid": "Q378109",
+   "name": "Cape Point",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/cape-town-city-hall",
+   "qid": "Q4817466",
+   "name": "Cape Town City Hall",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/castle-of-good-hope",
+   "qid": "Q1049562",
+   "name": "Castle of Good Hope",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/chapmans-peak-drive",
+   "qid": "Q21156258",
+   "name": "Chapman's Peak Drive",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/clifton-beaches",
+   "qid": "Q131613024",
+   "name": "Clifton beaches",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/companys-garden",
+   "qid": "Q590259",
+   "name": "Company's Garden",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/greenmarket-square",
+   "qid": "Q5604316",
+   "name": "Greenmarket Square",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/groot-constantia",
+   "qid": "Q2487774",
+   "name": "Groot Constantia",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/hout-bay",
+   "qid": "Q1013375",
+   "name": "Hout Bay",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/kalk-bay",
+   "qid": "Q600605",
+   "name": "Kalk Bay",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/kirstenbosch",
+   "qid": "Q289277",
+   "name": "Kirstenbosch",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/lions-head",
+   "qid": "Q1718867",
+   "name": "Lion's Head",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/muizenberg",
+   "qid": "Q116448",
+   "name": "Muizenberg",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/signal-hill",
+   "qid": "Q2094786",
+   "name": "Signal Hill",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/table-mountain",
+   "qid": "Q213360",
+   "name": "Table Mountain",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/two-oceans-aquarium",
+   "qid": "Q1783786",
+   "name": "Two Oceans Aquarium",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/cape-town/vanda-waterfront",
+   "qid": "Q2166975",
+   "name": "V&A Waterfront",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/abbey-road-crossing",
+   "qid": "Q479469",
+   "name": "Abbey Road crossing",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/barbican-centre",
+   "qid": "Q653858",
+   "name": "Barbican Centre",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/battersea-power-station",
+   "qid": "Q810953",
+   "name": "Battersea Power Station",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/big-ben-and-the-houses-of-parliament",
+   "qid": "Q62408",
+   "name": "Big Ben and the Houses of Parliament",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/borough-market",
+   "qid": "Q894072",
+   "name": "Borough Market",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/brick-lane",
+   "qid": "Q1194528",
+   "name": "Brick Lane",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/buckingham-palace",
+   "qid": "Q42182",
+   "name": "Buckingham Palace",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/camden-market",
+   "qid": "Q1028420",
+   "name": "Camden Market",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/carnaby-street",
+   "qid": "Q38778",
+   "name": "Carnaby Street",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/chinatown",
+   "qid": "Q1988417",
+   "name": "Chinatown",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/covent-garden",
+   "qid": "Q55019",
+   "name": "Covent Garden",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/downing-street",
+   "qid": "Q192687",
+   "name": "Downing Street",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/greenwich-park",
+   "qid": "Q929586",
+   "name": "Greenwich Park",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/hampstead-heath",
+   "qid": "Q1570958",
+   "name": "Hampstead Heath",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/hampton-court-palace",
+   "qid": "Q205666",
+   "name": "Hampton Court Palace",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/harrods",
+   "qid": "Q332474",
+   "name": "Harrods",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/highgate-cemetery",
+   "qid": "Q533697",
+   "name": "Highgate Cemetery",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/horse-guards",
+   "qid": "Q1254964",
+   "name": "Horse Guards",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/hyde-park",
+   "qid": "Q123738",
+   "name": "Hyde Park",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/leadenhall-market",
+   "qid": "Q961148",
+   "name": "Leadenhall Market",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/london-eye",
+   "qid": "Q160659",
+   "name": "London Eye",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/london-zoo",
+   "qid": "Q270263",
+   "name": "London Zoo",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/madame-tussauds",
+   "qid": "Q186309",
+   "name": "Madame Tussauds",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/millennium-bridge",
+   "qid": "Q44057",
+   "name": "Millennium Bridge",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/piccadilly-circus",
+   "qid": "Q215255",
+   "name": "Piccadilly Circus",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/portobello-road-market",
+   "qid": "Q3414259",
+   "name": "Portobello Road Market",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/regents-park",
+   "qid": "Q739341",
+   "name": "Regent's Park",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/richmond-park",
+   "qid": "Q1142072",
+   "name": "Richmond Park",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/royal-albert-hall",
+   "qid": "Q193639",
+   "name": "Royal Albert Hall",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/shakespeares-globe",
+   "qid": "Q7725501",
+   "name": "Shakespeare's Globe",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/sky-garden",
+   "qid": "Q61740755",
+   "name": "Sky Garden",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/southbank-centre",
+   "qid": "Q2339207",
+   "name": "Southbank Centre",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/st-jamess-park",
+   "qid": "Q216914",
+   "name": "St James's Park",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/st-pauls-cathedral",
+   "qid": "Q173882",
+   "name": "St Paul's Cathedral",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/the-shard",
+   "qid": "Q18536",
+   "name": "The Shard",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/tower-bridge",
+   "qid": "Q83125",
+   "name": "Tower Bridge",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/trafalgar-square",
+   "qid": "Q129143",
+   "name": "Trafalgar Square",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/wembley-stadium",
+   "qid": "Q128468",
+   "name": "Wembley Stadium",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "landmark/london/westminster-abbey",
+   "qid": "Q5933",
+   "name": "Westminster Abbey",
+   "cities": [
+    "Q84"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/allard-pierson",
+   "qid": "Q130736773",
+   "name": "Allard Pierson",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/amsterdam-museum",
+   "qid": "Q1820897",
+   "name": "Amsterdam Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/anne-frank-house",
+   "qid": "Q165366",
+   "name": "Anne Frank House",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/dutch-resistance-museum",
+   "qid": "Q828307",
+   "name": "Dutch Resistance Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/eye-filmmuseum",
+   "qid": "Q1538389",
+   "name": "Eye Filmmuseum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/foam",
+   "qid": "Q5422840",
+   "name": "Foam",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/hart-museum",
+   "qid": "Q1350009",
+   "name": "H'ART Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/huis-marseille",
+   "qid": "Q2141968",
+   "name": "Huis Marseille",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/jewish-museum",
+   "qid": "Q702726",
+   "name": "Jewish Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/micropia",
+   "qid": "Q18169481",
+   "name": "Micropia",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/moco-museum",
+   "qid": "Q26832671",
+   "name": "Moco Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/museum-het-schip",
+   "qid": "Q113759644",
+   "name": "Museum Het Schip",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/museum-of-bags-and-purses",
+   "qid": "Q2077489",
+   "name": "Museum of Bags and Purses",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/museum-van-loon",
+   "qid": "Q2191110",
+   "name": "Museum Van Loon",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/national-holocaust-museum",
+   "qid": "Q26822174",
+   "name": "National Holocaust Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/national-maritime-museum",
+   "qid": "Q1616123",
+   "name": "National Maritime Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/nemo-science-museum",
+   "qid": "Q1422000",
+   "name": "NEMO Science Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/our-lord-in-the-attic-museum",
+   "qid": "Q493160",
+   "name": "Our Lord in the Attic Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/rembrandt-house-museum",
+   "qid": "Q277316",
+   "name": "Rembrandt House Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/rijksmuseum",
+   "qid": "Q190804",
+   "name": "Rijksmuseum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/stedelijk-museum",
+   "qid": "Q924335",
+   "name": "Stedelijk Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/straat-museum",
+   "qid": "Q110322021",
+   "name": "STRAAT Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/van-gogh-museum",
+   "qid": "Q224124",
+   "name": "Van Gogh Museum",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/wereldmuseum-amsterdam",
+   "qid": "Q1131589",
+   "name": "Wereldmuseum Amsterdam",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/amsterdam/willet-holthuysen-house",
+   "qid": "Q1886176",
+   "name": "Willet-Holthuysen House",
+   "cities": [
+    "Q727"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/art-and-history-museum",
+   "qid": "Q5121082",
+   "name": "Art & History Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/autoworld",
+   "qid": "Q2277238",
+   "name": "Autoworld",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/belgian-comic-strip-center",
+   "qid": "Q815542",
+   "name": "Belgian Comic Strip Center",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/belvue-museum",
+   "qid": "Q728437",
+   "name": "BELvue Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/brussels-city-museum",
+   "qid": "Q968055",
+   "name": "Brussels City Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/cauchie-house",
+   "qid": "Q2869992",
+   "name": "Cauchie House",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/choco-story-brussels",
+   "qid": "Q11775274",
+   "name": "Choco-Story Brussels",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/design-museum-brussels",
+   "qid": "Q28149770",
+   "name": "Design Museum Brussels",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/fashion-and-lace-museum",
+   "qid": "Q2193737",
+   "name": "Fashion & Lace Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/garderobe-mannekenpis",
+   "qid": "Q107293126",
+   "name": "GardeRobe MannekenPis",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/halle-gate",
+   "qid": "Q109937087",
+   "name": "Halle Gate",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/horta-museum",
+   "qid": "Q1995367",
+   "name": "Horta Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/hotel-solvay",
+   "qid": "Q2671145",
+   "name": "Hôtel Solvay",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/house-of-european-history",
+   "qid": "Q46012",
+   "name": "House of European History",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/jewish-museum-of-belgium",
+   "qid": "Q1165167",
+   "name": "Jewish Museum of Belgium",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/kanal",
+   "qid": "Q52676370",
+   "name": "Kanal",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/magritte-museum",
+   "qid": "Q943581",
+   "name": "Magritte Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/meunier-museum",
+   "qid": "Q842660",
+   "name": "Meunier Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/mima",
+   "qid": "Q28151371",
+   "name": "MIMA",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/museum-of-ixelles",
+   "qid": "Q2007959",
+   "name": "Museum of Ixelles",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/museum-of-natural-sciences",
+   "qid": "Q222297",
+   "name": "Museum of Natural Sciences",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/musical-instruments-museum",
+   "qid": "Q1131318",
+   "name": "Musical Instruments Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/royal-museum-of-the-armed-forces",
+   "qid": "Q1395176",
+   "name": "Royal Museum of the Armed Forces",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/royal-museums-of-fine-arts",
+   "qid": "Q377500",
+   "name": "Royal Museums of Fine Arts",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/train-world",
+   "qid": "Q14931504",
+   "name": "Train World",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/van-buuren-museum",
+   "qid": "Q126810860",
+   "name": "Van Buuren Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/villa-empain",
+   "qid": "Q1324786",
+   "name": "Villa Empain",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/wiels",
+   "qid": "Q3152859",
+   "name": "WIELS",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/brussels/wiertz-museum",
+   "qid": "Q488688",
+   "name": "Wiertz Museum",
+   "cities": [
+    "Q239"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/cape-town-holocaust-and-genocide-centre",
+   "qid": "Q17514353",
+   "name": "Cape Town Holocaust and Genocide Centre",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/cape-town-science-centre",
+   "qid": "Q15243271",
+   "name": "Cape Town Science Centre",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/chavonnes-battery-museum",
+   "qid": "Q5088529",
+   "name": "Chavonnes Battery Museum",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/district-six-museum",
+   "qid": "Q2616757",
+   "name": "District Six Museum",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/heart-of-cape-town-museum",
+   "qid": "Q15223434",
+   "name": "Heart of Cape Town Museum",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/irma-stern-museum",
+   "qid": "Q113331159",
+   "name": "Irma Stern Museum",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/iziko-bo-kaap-museum",
+   "qid": null,
+   "name": "Iziko Bo-Kaap Museum",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/iziko-koopmans-de-wet-house",
+   "qid": "Q6430729",
+   "name": "Iziko Koopmans-de Wet House",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/iziko-old-town-house",
+   "qid": null,
+   "name": "Iziko Old Town House",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/iziko-rust-en-vreugd",
+   "qid": "Q5712574",
+   "name": "Iziko Rust en Vreugd",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/iziko-slave-lodge",
+   "qid": "Q20981944",
+   "name": "Iziko Slave Lodge",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/iziko-south-african-museum",
+   "qid": "Q6102031",
+   "name": "Iziko South African Museum",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/iziko-south-african-national-gallery",
+   "qid": "Q1419469",
+   "name": "Iziko South African National Gallery",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/norval-foundation",
+   "qid": "Q113331283",
+   "name": "Norval Foundation",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/south-african-jewish-museum",
+   "qid": "Q55978914",
+   "name": "South African Jewish Museum",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/south-african-naval-museum",
+   "qid": "Q7565757",
+   "name": "South African Naval Museum",
+   "cities": [
+    "Q5465"
+   ]
+  },
+  {
+   "source": "curated",
+   "key": "museum/cape-town/zeitz-mocaa",
+   "qid": "Q28003638",
+   "name": "Zeitz MOCAA",
+   "cities": [
+    "Q5465"
    ]
   },
   {
@@ -2395,6 +3907,15 @@
    "name": "Basilica of Saint Paul Outside the Walls",
    "cities": [
     "Q220"
+   ]
+  },
+  {
+   "source": "unesco",
+   "key": "916",
+   "qid": "Q192493",
+   "name": "Robben Island",
+   "cities": [
+    "Q5465"
    ]
   },
   {

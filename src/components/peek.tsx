@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { Check, X } from "@phosphor-icons/react";
-import { setFollow } from "@/app/actions";
+import { followOrAsk } from "@/app/actions";
+import { FollowSheet } from "@/components/follow-sheet";
 import { peekList } from "@/app/peek-actions";
 import { showToast } from "@/components/toast";
 import { Panel } from "@/components/panel";
+import type { FollowChoices } from "@/lib/list-parts";
 import { hueVars, listLook, type ListLook } from "@/lib/categories";
 
 type Look = Awaited<ReturnType<typeof peekList>>;
@@ -20,6 +22,7 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
   const [open, setOpen] = useState(false);
   const [inside, setInside] = useState<Look | "failed">(null);
   const [followed, setFollowed] = useState(false);
+  const [ask, setAsk] = useState<FollowChoices | null>(null);
   const [pending, start] = useTransition();
   const c = hueVars(listLook(categoryKey, look).hue);
   const show = () => {
@@ -29,11 +32,19 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
       peekList(slug).then((r) => setInside(r ?? "failed"), () => setInside("failed"));
     }
   };
+  const done = () => { setFollowed(true); showToast({ title: `You follow ${name}` }); setOpen(false); };
+  const follow = () => start(async () => {
+    const r = await followOrAsk(listId, null, path).catch(() => ({ ok: false, ask: undefined }));
+    if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+    else if (r.ask) { setOpen(false); setAsk(r.ask); }
+    else done();
+  });
   const got = inside === "failed" ? null : inside;
   return (
     <>
       <Link href={`/l/${slug}`} prefetch={false} className={className} aria-haspopup="dialog"
         onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(); }}>{children}</Link>
+      {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} onSaved={done} />}
       {open && (
         <Panel shown aria-label={name} onClose={() => setOpen(false)} style={{ "--ph": c.mid } as CSSProperties}>
           <div className="px-5 pb-5 pt-2 desk:pt-5">
@@ -61,7 +72,7 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
             </div>
             <div className="mt-3 flex gap-2.5">
               {signedIn ? (
-                <button type="button" disabled={pending || followed} onClick={() => start(async () => { setFollowed(true); await setFollow(listId, true, path); showToast({ title: `You follow ${name}` }); setOpen(false); })}
+                <button type="button" disabled={pending || followed} onClick={follow}
                   className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-button text-[17px] font-semibold ${followed ? "bg-tint text-tk" : "btn"}`}>
                   {followed && <Check size={18} weight="bold" aria-hidden />}{followed ? "Following" : "Follow"}</button>
               ) : <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn inline-flex min-h-12 flex-1 items-center justify-center">Sign in to follow</Link>}

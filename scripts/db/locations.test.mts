@@ -97,3 +97,9 @@ test("a change of category moves the place along, both ways", options, async () 
   await move("airport");
   assert.deepEqual([await edges(), await kept(), await counted()], [0, 1, 0]);
 });
+
+test("an export and the parts to follow still know the country", options, async () => {
+  const [{ x }] = await rows("select public.my_logs_export() as x");
+  assert.deepEqual(x[0].countries, ["Netherlands"]);
+  await db.query(`select public.my_follow_choices((select id from public.lists where slug = 'airports'))`);
+});

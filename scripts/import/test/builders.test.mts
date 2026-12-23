@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { capitalsBundle } from "../catalogues/capitals.mts";
-import { CURATED_BUILDERS, parseGenerations } from "../catalogues/curated.mts";
+import { closedDate, CURATED_BUILDERS, parseGenerations } from "../catalogues/curated.mts";
 import { cleanBranches, type Candidate } from "../catalogues/mcdonalds.mts";
 import { nationalParksBundle } from "../catalogues/national-parks.mts";
 import { f1CircuitsBundle, raceTracksBundle } from "../catalogues/race-tracks.mts";
@@ -231,4 +231,21 @@ test("McDonald's: two well-supported branches in one city centre both stay", () 
     branch("b", { bbox: nextStreet, addresses: [{ freeform: "Nieuwendijk 200", locality: null, country: "NL" }] }),
   ]);
   assert.deepEqual(kept.map((b) => [b.id, b.city]), [["a", "Amsterdam"], ["b", "Amsterdam"]]);
+});
+
+test("closed dates in words become the form the app reads", () => {
+  const given = ["Year 2018", "October 2024", "19 March 2027", "2027-03-19", "Date unknown", ""];
+  assert.deepEqual(given.map(closedDate), ["2018", "2024-10", "2027-03-19", "2027-03-19", "yes", undefined]);
+  assert.throws(() => closedDate("sometime"), /Not a date/);
+});
+
+test("a thing on a museum list and an attraction list is one thing, with its own place on each", async () => {
+  const [museums, sights] = [await CURATED_BUILDERS["museums-amsterdam"](), await CURATED_BUILDERS["attractions-amsterdam"]()];
+  const find = (b: typeof museums, key: string) => b.entities.find((e) => (e.importKey ?? e.qid) === key);
+  const nemo = "museum/amsterdam/nemo-science-museum";
+  assert.deepEqual({ ...find(sights, nemo), rank: 0 }, { ...find(museums, nemo), rank: 0 });
+  assert.equal(find(sights, nemo)?.rank, 23);
+  assert.equal(find(sights, "whs 1349")?.whsRef, "1349");
+  assert.ok(find(sights, "Q207109")?.attributes.clubs);
+  assert.equal(find(museums, "museum/amsterdam/museum-of-bags-and-purses")?.attributes.closed, "2020-03");
 });

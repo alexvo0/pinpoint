@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaretRight, GearSix, Heart } from "@phosphor-icons/react/dist/ssr";
+import { Flag } from "@/components/flag";
 import { BadgeOffer } from "@/components/profile/badge-offer";
 import { DiaryRows } from "@/components/profile/diary-rows";
 import { FriendButton } from "@/components/profile/friend-button";
@@ -87,6 +88,11 @@ function Top({ p }: { p: Profile }) {
           : <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={p.name} photo={p.photo} /></span>}
         <div className="min-w-0">
           <h1 className="mt-3.5 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere] desk:mt-0">{p.name}</h1>
+          {p.place && (
+            <p className="mt-2 flex items-center justify-center gap-1.5 text-[15px] text-mut desk:justify-start">
+              <Flag code={p.place.code} size={18} />{p.place.city ?? p.place.country}
+            </p>
+          )}
           {p.bio && <p className="mt-2 max-w-md text-[15px] text-mut">{p.bio}</p>}
           <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-mut desk:justify-start desk:gap-4">
             {p.mine ? <Link href="/diary" className={count}>{things}</Link> : <span className={count}>{things}</span>}
