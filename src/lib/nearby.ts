@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { publicClient } from "@/lib/supabase/public";
-import { CATALOGUE, readExplore, shared, sharedExplore } from "@/lib/shared";
+import { CATALOGUE } from "@/lib/shared";
 
 /** Holds only the id of the city found from the phone's location, for a few hours. Never the location itself. */
 export const NEAR_COOKIE = "near";
@@ -68,6 +68,21 @@ export const getNearCity = cache(async (): Promise<NearCity | null> => {
   return mine?.cityId && mine.city ? { id: mine.cityId, name: mine.city, from: "profile" } : null;
 });
 
+async function spotOf(id: string): Promise<{ lat: number; lng: number } | null> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  const { data, error } = await publicClient().from("entities").select("lat,lng").eq("id", Number(id)).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.lat != null && data.lng != null ? { lat: data.lat as number, lng: data.lng as number } : null;
+}
+/** The middle of that city, for what is close by when the phone doesn't say where it is. */
+export async function getNearSpot(): Promise<{ name: string; lat: number; lng: number } | null> {
+  const city = await getNearCity();
+  const spot = city && await spotOf(city.id);
+  return spot && { name: city.name, ...spot };
+}
+
 /** Which of our lists have something in a city, most first. */
 export async function listsInCity(cityId: string): Promise<{ list_id: number; members: number }[]> {
   "use cache: remote";
@@ -76,16 +91,4 @@ export async function listsInCity(cityId: string): Promise<{ list_id: number; me
   const { data, error } = await publicClient().rpc("lists_in_city", { p_city: Number(cityId) });
   if (error) throw new Error(error.message);
   return (data ?? []) as { list_id: number; members: number }[];
-}
-
-/** For the first minutes: the city you are in and its own lists, such as "Top museums in Amsterdam". Null when no city is known. */
-export async function getCityLists(): Promise<{ city: NearCity; lists: { id: string; name: string; slug: string; total: number }[] } | null> {
-  const city = await getNearCity();
-  if (!city) return null;
-  const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => null);
-  return {
-    city,
-    lists: (base?.lists ?? []).filter((x) => String(x.rec.city_id) === city.id && x.total > 0)
-      .map((x) => ({ id: String(x.rec.id), name: x.rec.name, slug: x.rec.slug, total: x.total })),
-  };
 }

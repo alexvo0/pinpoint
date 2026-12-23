@@ -1,0 +1,218 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { unstable_rethrow, useRouter, useSearchParams } from "next/navigation";
+import { CaretDown, CaretRight, Check, MagnifyingGlass, NavigationArrow, Plus, X } from "@phosphor-icons/react";
+import { setTick } from "@/app/actions";
+import { logForm, logThings, type LogFormData, type LogThing, type LogThings } from "@/app/log-actions";
+import { Flag } from "@/components/flag";
+import { CategoryTile } from "@/components/icon";
+import { LogForm } from "@/components/log-panel";
+import { Panel } from "@/components/panel";
+import { LinkedBox } from "@/components/through";
+import { category } from "@/lib/categories";
+
+type Spot = { lat: number; lng: number };
+
+/** The plus on Home and its pop-up: tick something close by, or search for it. Floats near the thumb on a phone. */
+export function LogSheet({ signedIn }: { signedIn: boolean }) {
+  const router = useRouter(), sp = useSearchParams();
+  // ?log=1 is where somebody comes back to after signing in.
+  const [open, setOpen] = useState(signedIn && sp.get("log") === "1");
+  const close = () => {
+    setOpen(false);
+    if (sp.get("log")) window.history.replaceState(null, "", "/");
+  };
+  return (
+    <>
+      <button type="button" aria-label="Log something" title="Log something" aria-haspopup="dialog"
+        onClick={() => (signedIn ? setOpen(true) : router.push(`/login?next=${encodeURIComponent("/?log=1")}`))}
+        className="btn fixed bottom-[calc(max(12px,env(safe-area-inset-bottom))+70px)] right-4 z-20 inline-flex size-14 items-center justify-center rounded-full! shadow-lg shadow-black/25 desk:static desk:size-11 desk:min-h-11! desk:shadow-none">
+        <Plus size={24} weight="bold" aria-hidden />
+      </button>
+      {open && <Sheet onClose={close} />}
+    </>
+  );
+}
+
+const km = (m: number) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0)} km`);
+
+function Sheet({ onClose }: { onClose: () => void }) {
+  const box = useRef<HTMLDialogElement>(null);
+  const [q, setQ] = useState(""), [at, setAt] = useState<Spot | null>(null), [again, setAgain] = useState(0);
+  const [got, setGot] = useState<{ key: string; data: LogThings | null } | null>(null);
+  const [looking, setLooking] = useState(false), [noSpot, setNoSpot] = useState(false);
+  const find = q.trim().length >= 2 ? q.trim() : "", key = `${find}|${at?.lat},${at?.lng}|${again}`;
+
+  useEffect(() => {
+    let gone = false;
+    const t = setTimeout(async () => {
+      const data = await logThings(find, at).catch(() => null);
+      if (!gone) setGot({ key, data });
+    }, find ? 220 : 0);
+    return () => { gone = true; clearTimeout(t); };
+  }, [key, find, at]);
+
+  // On a computer you type at once. On a phone the keyboard would cover what is close by, so it waits for a tap.
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (window.matchMedia("(hover: hover) and (min-width: 1000px)").matches) field.current?.focus(); }, []);
+
+  // About a hundred metres: enough to put what is near first. It goes along with the question and is not kept.
+  const locate = useCallback((quiet: boolean) => {
+    if (!("geolocation" in navigator)) { setNoSpot(true); return; }
+    if (!quiet) setLooking(true);
+    const round = (v: number) => Math.round(v * 1000) / 1000;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => { setLooking(false); setAt({ lat: round(coords.latitude), lng: round(coords.longitude) }); },
+      () => { setLooking(false); if (!quiet) setNoSpot(true); }, { maximumAge: 120_000, timeout: 10_000 });
+  }, []);
+  // Somebody who allowed it before isn't asked again; everybody else only after a tap.
+  useEffect(() => {
+    navigator.permissions?.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") locate(true); }).catch(() => {});
+  }, [locate]);
+
+  // The keyboard of a phone lies over the page: keep the pop-up above it.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const fit = () => {
+      const el = box.current, keys = window.innerHeight - vv.height - vv.offsetTop, up = keys > 120 && window.innerWidth < 1000;
+      el?.style.setProperty("bottom", up ? `${keys + 8}px` : "");
+      el?.style.setProperty("--room", up ? `${vv.height - 130}px` : "");
+    };
+    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); };
+  }, []);
+
+  // While the next answer is on its way the last one stays, a little faded.
+  const data = got?.data, stale = got?.key !== key;
+  const empty = !!data && !data.mine.length && !data.others.length && !data.lists.length;
+  const near = data?.near === "phone" ? "Near you, on your lists" : data?.near ? `Around ${data.near}` : null;
+  const locateButton = !find && !at && !noSpot && (
+    <button type="button" disabled={looking} onClick={() => locate(false)} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-acc disabled:opacity-60">
+      <NavigationArrow size={15} weight="bold" aria-hidden />{looking ? "Looking" : "Use my location"}
+    </button>
+  );
+  const rows = (some: LogThing[]) => some.map((t) => <Row key={t.id} t={t} onLeave={() => box.current?.close()} />);
+
+  return (
+    <Panel shown ref={box} aria-label="Log something" onClose={onClose}>
+      <div className="px-4 pb-3 pt-2 desk:pt-4">
+        <h1 tabIndex={-1} className="sr-only">Log something</h1>
+        <div className="flex items-center gap-1.5">
+          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
+            <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
+            <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder="What do you want to log?" aria-label="Search something to log"
+              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
+            {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="-mr-1.5 inline-flex size-9 items-center justify-center"><X size={16} /></button>}
+          </label>
+          <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="-mr-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut"><X size={20} /></button>
+        </div>
+        <div aria-busy={stale} className={`-mx-4 mt-2 max-h-[min(56dvh,var(--room,100dvh))] overflow-y-auto overscroll-contain px-4 transition-opacity ${stale && got ? "opacity-60" : ""} ${find ? "min-h-[min(30dvh,var(--room,100dvh))]" : ""}`}>
+          {got === null ? <div role="status" aria-label="Loading" className="mt-2 h-44 animate-pulse rounded-card bg-segb/60" />
+            : !data ? <p className="flex min-h-14 items-center justify-between gap-3 px-1 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => setAgain(again + 1)} className="min-h-11 font-medium text-acc">Try again</button></p>
+            : (
+              <>
+                {(data.mine.length > 0 || locateButton || data.close) && (
+                  <div className="flex min-h-9 items-center justify-between gap-3 px-1">
+                    <h2 className="text-sm font-medium text-mut">{data.close ? `Nothing is called "${find}". Did you mean:` : find ? "On your lists" : near ?? "Near you"}</h2>
+                    {locateButton}
+                  </div>
+                )}
+                {data.mine.length > 0 && <ul>{rows(data.mine)}</ul>}
+                {!find && !data.mine.length && <p className="px-1 pb-2 text-[15px] text-mut">{data.near ? "Nothing close by that is still open on your lists." : "Search for anything, or see what is near you."}</p>}
+                {find && empty && <p className="px-1 py-3 text-[15px] text-mut">Nothing found for &ldquo;{find}&rdquo;. You can add it to <Link href="/make" onClick={() => box.current?.close()} className="font-medium text-acc">a list of your own</Link>.</p>}
+                {(data.others.length > 0 || data.lists.length > 0) && (
+                  // Opens by itself when your own lists have nothing: then this is the answer.
+                  <details key={`${find}${data.mine.length > 0}`} open={!!find && !data.mine.length} className="group mt-1.5 text-mut">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-1 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                      Not on your lists<span className="tabular-nums">{data.others.length + data.lists.length}</span>
+                      <CaretDown size={14} weight="bold" className="transition-transform group-open:rotate-180" aria-hidden />
+                    </summary>
+                    <ul>{rows(data.others)}</ul>
+                    {data.lists.length > 0 && (
+                      <ul>
+                        {data.lists.map((l) => (
+                          <li key={l.id}>
+                            <Link href={`/l/${l.slug}`} onClick={() => box.current?.close()} className="flex min-h-[52px] items-center gap-3 px-1">
+                              <span className="opacity-60"><CategoryTile categoryKey={l.type} look={l.look} size={32} /></span>
+                              <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
+                              <span className="text-sm tabular-nums">List of {l.total.toLocaleString("en")}</span><CaretRight size={14} aria-hidden />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </details>
+                )}
+              </>
+            )}
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+/** One thing. Its name opens its page; the box ticks it, and then the date and the rest can be added right below. */
+function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
+  const [on, setOn] = useState(t.logged), [busy, setBusy] = useState(false);
+  /** Ticked here just now, and nothing more than that: the box takes it off again. */
+  const [bare, setBare] = useState(false);
+  const [open, setOpen] = useState(false), [form, setForm] = useState<LogFormData | "failed" | null>(null);
+  const [said, setSaid] = useState<string | null>(null);
+  const through = !on && t.done;
+
+  const load = async () => { setForm(null); setForm((await logForm(t.id).catch(() => null)) ?? "failed"); };
+  const unfold = () => { setOpen(!open); setSaid(null); if (!open) void load(); };
+  const tick = async () => {
+    // Logged before: the box opens that log, or a new visit. It never takes a log away by itself.
+    if (on && !bare) return unfold();
+    const next = !on;
+    setBusy(true); setSaid(null); setOn(next); setBare(next); setOpen(false);
+    const r = await setTick(t.id, next, "/").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
+    setBusy(false);
+    if (r?.ok) return;
+    setOn(!next); setBare(!next);
+    setSaid("That didn\u2019t work. Check your connection and try again.");
+  };
+  const word = bare ? "Add the date and more" : t.repeatable ? "Log another visit" : "Change your log";
+
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <div className="flex min-h-[54px] items-center gap-3 px-1">
+        <Link href={`/e/${t.id}/${t.slug}`} onClick={onLeave} className="flex min-w-0 flex-1 items-center gap-3 py-2">
+          <span className={t.list ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} size={34} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
+            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.metres !== null && t.metres < 100_000 ? km(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
+          </span>
+        </Link>
+        <button type="button" disabled={busy} aria-pressed={on} aria-label={on && !bare ? `${word}: ${t.name}` : on ? `Untick ${t.name}` : `Tick ${t.name}`} onClick={tick}
+          className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center">
+          {through ? <LinkedBox /> : (
+            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+          )}
+        </button>
+      </div>
+      {said && <p role="status" className="pb-2.5 pl-[50px] pr-1 text-sm">{said}</p>}
+      {on && (bare || open) && (
+        <div className="px-1 pb-2">
+          <button type="button" aria-expanded={open} onClick={unfold} className="-mt-1.5 inline-flex min-h-10 items-center gap-1.5 pl-[46px] text-sm font-medium text-acc">
+            {word}<CaretDown size={13} weight="bold" className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+          </button>
+          {bare && t.list && <p className="pb-1.5 pl-[46px] text-sm text-mut">On <Link href={`/l/${t.list.slug}`} onClick={onLeave} className="font-medium text-acc">{t.list.name}</Link>, a list you don&rsquo;t follow yet.</p>}
+          {open && (
+            <div className="mb-1.5 mt-1 rounded-card border border-cl bg-card/70 p-3.5 text-ink">
+              {form === null ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
+                : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={load} className="min-h-11 font-medium text-acc">Try again</button></p>
+                : <LogForm {...form} entityId={t.id} edit={bare ? null : form.edit} inline onLeave={onLeave} onClose={() => setOpen(false)}
+                    onSaved={(removed) => { setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
+            </div>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+const Small = ({ children }: { children: ReactNode }) => <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-mut">{children}</span>;

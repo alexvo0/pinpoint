@@ -1,12 +1,13 @@
 "use client";
 
 import { useOptimistic, useRef, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Info, Star } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
+import { showToast } from "@/components/toast";
 import type { Via } from "@/lib/data";
 
 /**
@@ -38,10 +39,17 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
     start(async () => {
       setState({ on: next, own: next });
       setFresh(next);
-      const res = await setTick(entityId, next, path);
+      const res = await setTick(entityId, next, path).catch((e: unknown) => {
+        unstable_rethrow(e); // Signed out: on to the sign-in page.
+        return { ok: false };
+      });
       // For a tick outside the page's own data, such as the pop-up on a map. Same transition, so it doesn't flicker.
       if (res?.ok && onTicked) start(() => onTicked(next));
-      if (res && !res.ok && "reason" in res) router.push(`/e/${entityId}`);
+      if (!res || res.ok) return;
+      if ("reason" in res) { router.push(`/e/${entityId}`); return; }
+      // The box falls back by itself; without a word it looks as if the tap was missed.
+      setFresh(false);
+      showToast({ title: next ? "Couldn't tick it" : "Couldn't untick it", line: "Check your connection and try again" });
     });
   };
 

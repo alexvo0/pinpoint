@@ -3,8 +3,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CaretDown, CaretRight, Compass, Plus, Trophy } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Compass, Trophy } from "@phosphor-icons/react";
 import { HomeRow } from "@/components/home-row";
+import { NewListIcon } from "@/components/new-list-icon";
 import { plural } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
 import type { PartRef } from "@/lib/list-parts";
@@ -100,7 +101,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
       )}
       <ul className={`${CARD} mt-3`}>
         <More href={theme ? `/explore?theme=${theme.key}` : "/explore"} icon={<Compass size={22} weight="duotone" />}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</More>
-        <More href="/make" icon={<Plus size={18} weight="bold" />}>Add your own list</More>
+        <More href="/make" icon={<NewListIcon size={23} />}>Add your own list</More>
       </ul>
     </>
   );
