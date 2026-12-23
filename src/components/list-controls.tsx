@@ -3,6 +3,8 @@
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { setPartFollow } from "@/app/actions";
+import { showToast } from "@/components/toast";
 import { CaretDown, Check, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
 
 type Sort = { key: string; label: string };
@@ -23,32 +25,56 @@ export function useHref() {
   };
 }
 
-type Chip = { id: string; name: string };
+/** can: it can be followed on its own. */
+type Chip = { id: string; name: string; can?: boolean };
+const HOLD = 450;
 
 /**
  * Chips that choose which part of the list you look at: continents, then the countries of one, then its cities.
- * The choice lives in the address. A part that stands on your Home has a small tick.
+ * The choice lives in the address. Holding a chip (or a right click, or Shift and Enter) follows that part, or stops it. A part you follow
+ * or that stands on your Home has a small tick.
  */
-export function PartChips({ slug, levels, trail, part, onHome }: {
-  slug: string; levels: { of: Chip | null; parts: Chip[] }[]; trail: string[]; part: string | null; onHome: string[];
+export function PartChips({ listId, listName, followed, whole, signedIn, slug, levels, trail, part, onHome: now }: {
+  listId: string; listName: string; followed: boolean; /** You follow the whole list, not only parts of it. */ whole: boolean; signedIn: boolean; slug: string; levels: { of: Chip | null; parts: Chip[] }[]; trail: string[]; part: string | null; onHome: string[];
 }) {
   const href = useHref();
   const router = useRouter();
   const path = usePathname();
   const [pending, start] = useTransition();
   const [chosen, setChosen] = useOptimistic(part);
+  const [onHome, setMine] = useOptimistic(now, (some, { id, on }: { id: string; on: boolean }) => (on ? [...some, id] : some.filter((x) => x !== id)));
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null), held = useRef(false);
+  const follow = (p: Chip, on: boolean, position: number | null = null) => start(async () => {
+    setMine({ id: p.id, on });
+    const r = await setPartFollow(listId, p.id, on, path, position).catch(() => ({ ok: false, position: null }));
+    if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+    if (position !== null) return;
+    showToast({
+      title: on ? (followed && whole ? `${p.name} is on Home` : `You follow ${p.name}`) : followed && whole ? `${p.name} is off Home` : `You don\u2019t follow ${p.name} any more`,
+      line: listName, action: { label: "Undo", run: () => follow(p, !on, r.position ?? -1) },
+    });
+  });
+  const hold = (p: Chip) => { held.current = true; navigator.vibrate?.(10); follow(p, !onHome.includes(p.id)); };
+  const letGo = () => { if (timer.current) clearTimeout(timer.current); };
   const choose = (id: string | null) => start(() => {
     setChosen(id);
     // On Home the list itself must be in the address too, or "Whole list" falls back to the first row.
     router.replace(href({ part: id, all: null, ...(path === "/" ? { l: slug } : {}) }), { scroll: false });
   });
-  const chip = (id: string | null, name: string, on: boolean, small: boolean, all = false) => {
+  const chip = (id: string | null, name: string, on: boolean, small: boolean, all = false, can = false) => {
     // The first chip of a row repeats the one above it, so only that one has the tick.
     const mine = !!id && !all && onHome.includes(id);
+    const p: Chip | null = signedIn && id && !all && (can || mine) ? { id, name } : null;
     return (
-      <button key={id ?? "all"} type="button" aria-pressed={on} onClick={() => choose(id)}
-        className={`${small ? "min-h-9 px-3 text-[13px]" : "min-h-10 px-3.5 text-sm"} inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`}>
-        {name}{mine && <><Check size={13} weight="bold" className={on ? "" : "text-acc"} aria-hidden /><span className="sr-only">, on Home</span></>}
+      <button key={id ?? "all"} type="button" aria-pressed={on} aria-keyshortcuts={p ? "Shift+Enter" : undefined}
+        onPointerDown={(e) => { held.current = false; if (p && e.button === 0) timer.current = setTimeout(() => hold(p), HOLD); }}
+        onPointerUp={letGo} onPointerLeave={letGo} onPointerCancel={letGo}
+        // A long press on Android opens this menu too; the timer was first then.
+        onContextMenu={(e) => { if (!p) return; e.preventDefault(); letGo(); if (!held.current) hold(p); }}
+        onKeyDown={(e) => { if (p && e.shiftKey && e.key === "Enter") { e.preventDefault(); hold(p); } }}
+        onClick={() => { if (!held.current || !p) choose(id); held.current = false; }}
+        className={`select-none [-webkit-touch-callout:none] ${small ? "min-h-9 px-3 text-[13px]" : "min-h-10 px-3.5 text-sm"} inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`}>
+        {name}{mine && <><Check size={13} weight="bold" className={on ? "" : "text-acc"} aria-hidden /><span className="sr-only">, you follow this</span></>}
       </button>
     );
   };
@@ -60,7 +86,7 @@ export function PartChips({ slug, levels, trail, part, onHome }: {
         <div key={of?.id ?? "all"} role="group" aria-label={of ? `Parts of ${of.name}` : "Parts of this list"}
           className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
           {of ? chip(of.id, `All of ${of.name}`, chosen === of.id, true, true) : chip(null, "Whole list", chosen === null, false)}
-          {parts.map((p) => chip(p.id, p.name, lit(p.id), !!of))}
+          {parts.map((p) => chip(p.id, p.name, lit(p.id), !!of, false, p.can))}
         </div>
       ))}
     </div>

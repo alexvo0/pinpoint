@@ -7,10 +7,13 @@ import { CaretDown, CaretRight, Compass, Plus, SlidersHorizontal, Trophy } from 
 import { HomeRow } from "@/components/home-row";
 import { plural } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
+import type { PartRef } from "@/lib/list-parts";
 import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** A row: a whole list, or one part of it when that is what you follow. */
+type Row = { key: string; list: HomeList; part: PartRef | null };
 /** What a chip narrows your lists down to. */
 type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
 
@@ -40,12 +43,14 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
     window.history.replaceState(null, "", q.size ? `/?${q}` : "/");
   };
 
-  const count = (l: HomeList) => numbers && (numbers.counts.get(l.id) ?? { done: 0, total: 0 });
-  const isDone = (l: HomeList) => { const c = count(l); return !!c && c.total > 0 && c.done >= c.total; };
+  const count = ({ list: l, part: p }: Row) => numbers
+    && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
+  const isDone = (r: Row) => { const c = count(r); return !!c && c.total > 0 && c.done >= c.total; };
   const seen = chip ? lists.filter(chip.has) : lists;
-  const going = seen.filter((l) => !isDone(l)), finished = seen.filter(isDone);
-  const rows = (some: HomeList[]) => some.map((l) => (
-    <HomeRow key={l.id} list={l} count={count(l)} lines={numbers?.lines.get(l.id)} pick={pick} part={part} only={chip?.key} />
+  const each = seen.flatMap((l): Row[] => (l.parts ? l.parts.map((p) => ({ key: `${l.id}-${p.id}`, list: l, part: p })) : [{ key: l.id, list: l, part: null }]));
+  const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
+  const rows = (some: Row[]) => some.map((r) => (
+    <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
   ));
   const theme = chip?.theme ?? only;
 
@@ -73,7 +78,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         </p>
       ) : several && !chip ? (
         groups.map((g) => {
-          const some = going.filter((l) => g.ids.includes(l.id));
+          const some = going.filter((r) => g.ids.includes(r.list.id));
           return some.length > 0 && (
             <section key={g.theme?.key ?? ""} aria-label={g.theme?.name ?? "Other lists"} className="mt-4">
               <h2 className="mb-2 px-1 text-sm font-medium text-mut">{g.theme?.name ?? "Other lists"}</h2>
@@ -83,7 +88,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         })
       ) : going.length > 0 && <ul className={`${CARD} mt-4`}>{rows(going)}</ul>}
       {finished.length > 0 && (
-        <details key={chip?.key} className={`group ${CARD} ${going.length ? "mt-3" : "mt-4"}`} open={!going.length || finished.some((l) => l.slug === pick)}>
+        <details key={chip?.key} className={`group ${CARD} ${going.length ? "mt-3" : "mt-4"}`} open={!going.length || finished.some((r) => r.list.slug === pick)}>
           <summary className="flex min-h-[58px] cursor-pointer list-none items-center gap-3.5 px-4 [&::-webkit-details-marker]:hidden">
             <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk"><Trophy size={22} weight="duotone" /></span>
             <span className="flex-1 text-base font-medium">Finished</span>

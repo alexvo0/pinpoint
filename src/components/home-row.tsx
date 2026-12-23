@@ -3,9 +3,9 @@
 import { startTransition, useId, useOptimistic } from "react";
 import Link from "next/link";
 import { CaretDown, X } from "@phosphor-icons/react";
-import { setListOnHome, setPartOnHome, setPartsFolded } from "@/app/actions";
+import { setListOnHome, setPartFollow, setPartsFolded } from "@/app/actions";
 import type { Count, HomeList } from "@/lib/data";
-import { listHref, type PartCount } from "@/lib/list-parts";
+import { followedName, listHref, type PartCount, type PartRef } from "@/lib/list-parts";
 import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
 import { CountRing, OfTotal } from "@/components/progress";
@@ -15,10 +15,11 @@ import { showToast } from "@/components/toast";
 /**
  * One list on Home, with a few of its parts below it. Without its count yet, the name stands there already.
  * The arrow beside the name folds the parts away, and that is remembered. Swiping a part to the right takes it off, and
- * swiping the list itself takes the whole list off Home: you still follow it.
+ * swiping the list itself takes the whole list off Home: you still follow it. `own`: only this part of the list is followed,
+ * so the row is about that part, and swiping it stops following it.
  */
-export function HomeRow({ list: l, count, lines: now = [], pick, part, only }: {
-  list: HomeList; count?: Count; lines?: PartCount[]; pick: string | undefined; part: string | null; /** The theme or category Home is narrowed to. */ only?: string;
+export function HomeRow({ list: l, own = null, count, lines: now = [], pick, part, only }: {
+  list: HomeList; own?: PartRef | null; count?: Count; lines?: PartCount[]; pick: string | undefined; part: string | null; /** The theme or category Home is narrowed to. */ only?: string;
 }) {
   const id = useId();
   const keep = only ? `&show=${only}` : "";
@@ -28,7 +29,7 @@ export function HomeRow({ list: l, count, lines: now = [], pick, part, only }: {
     const others = some.filter((x) => x.id !== p.id);
     return shown ? [...others, p].sort((a, b) => b.done - a.done || a.name.localeCompare(b.name)) : others;
   });
-  const here = pick === l.slug;
+  const here = pick === l.slug && (!own || own.id === part);
   // A line is lit when you look at that part, otherwise the list itself. A folded line can't be.
   const lit = here && !folded ? lines.find((p) => p.id === part)?.id : undefined;
   const on = here && !lit;
@@ -36,14 +37,24 @@ export function HomeRow({ list: l, count, lines: now = [], pick, part, only }: {
   const fold = () => startTransition(async () => { setFolded(!folded); failed(await setPartsFolded(l.id, !folded)); });
   const show = (p: PartCount, shown: boolean) => startTransition(async () => {
     setLine({ p, shown });
-    failed(await setPartOnHome(l.id, p.id, shown, "/"));
+    failed(await setPartFollow(l.id, p.id, shown, "/"));
   });
   const takeOff = (p: PartCount) => {
     show(p, false);
     showToast({ title: `${p.name} is off Home`, line: l.name, action: { label: "Undo", run: () => show(p, true) } });
   };
 
+  const partOff = (p: PartRef) => startTransition(async () => {
+    setGone(true);
+    const r = await setPartFollow(l.id, p.id, false, "/");
+    if (!r.ok) return failed(r);
+    showToast({
+      title: `You don\u2019t follow ${followedName(l.name, [p.name])} any more`, line: "What you ticked stays",
+      action: { label: "Undo", run: () => startTransition(async () => failed(await setPartFollow(l.id, p.id, true, "/", r.position))) },
+    });
+  });
   const listOff = () => {
+    if (own) return partOff(own);
     startTransition(async () => { setGone(true); failed(await setListOnHome(l.id, false)); });
     showToast({
       title: `${l.name} is off Home`, line: "You still follow it",
@@ -62,8 +73,8 @@ export function HomeRow({ list: l, count, lines: now = [], pick, part, only }: {
           <CategoryTile categoryKey={l.categoryKey} look={l.look} />
           <div className="min-w-0 flex-1 py-2">
             <div className="flex items-center text-base font-medium leading-snug">
-              <Link href={`/l/${l.slug}`} draggable={false} className={`min-w-0 desk:hidden ${link}`}>{name}</Link>
-              <Link href={`/?l=${l.slug}${keep}`} scroll={false} aria-current={on ? "true" : undefined} className={`hidden min-w-0 desk:block ${link}`}>{name}</Link>
+              <Link href={listHref(l.slug, own?.id)} draggable={false} className={`min-w-0 desk:hidden ${link}`}>{name}</Link>
+              <Link href={`/?l=${l.slug}${own ? `&part=${own.id}` : ""}${keep}`} scroll={false} aria-current={on ? "true" : undefined} className={`hidden min-w-0 desk:block ${link}`}>{name}</Link>
               {lines.length > 0 && (
                 <button type="button" aria-expanded={!folded} aria-controls={id} aria-label={`Parts of ${l.name}`} onClick={fold}
                   className="relative z-[1] -my-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:text-ink">
@@ -71,7 +82,9 @@ export function HomeRow({ list: l, count, lines: now = [], pick, part, only }: {
                 </button>
               )}
             </div>
-            {count ? <OfTotal {...count} /> : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
+            {own ? (
+              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} /></span>}</span>
+            ) : count ? <OfTotal {...count} /> : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
           </div>
           <CountRing done={count?.done} total={count?.total ?? 0} categoryKey={l.categoryKey} look={l.look} />
         </div>

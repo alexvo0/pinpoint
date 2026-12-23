@@ -110,6 +110,8 @@ export function ListRows({ list, filter, offset, tools }: { list: AdminList; fil
 
 const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["logged", "Logged last"], ["az", "A to Z"]];
 
+const PARTS: [string, string][] = [["continent", "Continents"], ["country", "Countries"], ["city", "Cities"]];
+
 export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
   list: AdminList; categories: Option[]; orgs: { id: string; name: string }[]; themes: Option[]; ownThemes: string[] | null;
 }) {
@@ -117,8 +119,9 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
   const [v, setV] = useState({
     name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.type ?? "",
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
-    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "",
+    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "",
   });
+  const [kinds, setKinds] = useState(list.follow_parts ?? PARTS.map(([k]) => k));
   // World Heritage shares its category with the lists of its parts, so it stays.
   const fixed = list.type === "whs";
   const [picked, setPicked] = useState<string[] | null>(ownThemes);
@@ -130,6 +133,7 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
     name: v.name.trim(), description: v.description.trim() || null, default_order: v.default_order || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
+    follow_mode: v.follow_mode || null, follow_parts: kinds.length % PARTS.length ? kinds : null,
     themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
@@ -155,6 +159,27 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
               {ORDERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
           </Field>
+          <Field label="What people can follow">
+            <select value={v.follow_mode} onChange={set("follow_mode")} className={inputClass}>
+              <option value="">The app chooses, by how long it is</option>
+              <option value="whole">Only the whole list</option>
+              <option value="both">The whole list, or a part</option>
+              <option value="part">Ask which part first</option>
+            </select>
+          </Field>
+          {v.follow_mode !== "whole" && (
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium text-mut">Parts people can follow</legend>
+              <div className="flex flex-wrap gap-x-5">
+                {PARTS.map(([k, l]) => (
+                  <label key={k} className="flex min-h-11 items-center gap-2.5">
+                    <input type="checkbox" className="size-5 accent-[var(--acc)]" checked={kinds.includes(k)} disabled={kinds.length === 1 && kinds.includes(k)}
+                      onChange={(e) => setKinds(PARTS.map(([x]) => x).filter((x) => (x === k ? e.target.checked : kinds.includes(x))))} />{l}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <Field label="By">
             <select value={v.maker_org_id} onChange={set("maker_org_id")} className={inputClass}><option value="">{list.owner ?? APP_NAME}</option>{orgOptions}</select>
           </Field>

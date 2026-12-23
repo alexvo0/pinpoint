@@ -1,8 +1,10 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { followedName, type FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
@@ -18,18 +20,44 @@ async function requireUser(next: string) {
 
 const idOk = (v: string) => /^\d{1,18}$/.test(v);
 
-export async function setFollow(listId: string, follow: boolean, from: string) {
-  if (!idOk(listId)) return;
-  const { supabase, user } = await requireUser(from);
-  if (follow) {
-    // After the last one: a count would give a place twice once you have unfollowed something.
-    const { data: last } = await supabase.from("list_follows").select("position").eq("user_id", user.id)
-      .order("position", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
-    await supabase.from("list_follows").upsert({ user_id: user.id, list_id: Number(listId), position: (last?.position ?? -1) + 1 });
-  } else {
-    await supabase.from("list_follows").delete().eq("user_id", user.id).eq("list_id", Number(listId));
-  }
+/** What somebody can follow of a list and follows now, or the parts with this name. Null when it didn't load. */
+export async function followChoices(listId: string, part: string | null = null, q: string | null = null): Promise<FollowChoices | null> {
+  if (!idOk(listId) || (part !== null && !idOk(part)) || (q !== null && typeof q !== "string")) return null;
+  const [supabase, head] = [await createClient(), await headers()];
+  // The country of the connection, for one of the first choices. It is not kept.
+  const country = head.get("x-vercel-ip-country");
+  const { data, error } = await supabase.rpc("my_follow_choices", {
+    p_list: Number(listId), p_part: part && Number(part), p_country: country && /^[A-Z]{2}$/.test(country) ? country : null, p_q: q?.trim().slice(0, 60) ?? null,
+  });
+  return error ? null : (data as FollowChoices);
+}
+
+/** Follows a list. When it should ask which part first, nothing happens yet and the choices come back. `part`: the one on screen. */
+export async function followOrAsk(listId: string, part: string | null, from: string): Promise<{ ok: boolean; ask?: FollowChoices }> {
+  if (!idOk(listId)) return { ok: false };
+  await requireUser(from);
+  const c = await followChoices(listId, part);
+  if (!c) return { ok: false };
+  if (c.mode === "part" || (c.mode === "both" && c.parts.some((p) => p.id === part))) return { ok: true, ask: c };
+  return setFollow(listId, true, [], from);
+}
+
+/** Follows the whole list, or only these parts of it. Not whole and no parts: stops following. */
+export async function setFollow(listId: string, whole: boolean, parts: string[], from: string): Promise<{ ok: boolean }> {
+  if (!idOk(listId) || !Array.isArray(parts) || parts.length > 100 || !parts.every((p) => typeof p === "string" && idOk(p))) return { ok: false };
+  const { supabase } = await requireUser(from);
+  const { error } = await supabase.rpc("my_follow", { p_list: Number(listId), p_whole: whole === true, p_parts: parts.map(Number) });
   refresh();
+  return { ok: !error };
+}
+
+/** One part on or off: a line below a list you follow whole, or else what you follow. `position` puts it back where it was. */
+export async function setPartFollow(listId: string, partId: string, on: boolean, from: string, position: number | null = null): Promise<{ ok: boolean; position: number | null }> {
+  if (!idOk(listId) || !idOk(partId) || (position !== null && !Number.isInteger(position))) return { ok: false, position: null };
+  const { supabase } = await requireUser(from);
+  const { data, error } = await supabase.rpc("my_follow_part", { p_list: Number(listId), p_part: Number(partId), p_on: on === true, p_position: position });
+  refresh();
+  return { ok: !error, position: (data as { position: number | null } | null)?.position ?? null };
 }
 
 /** Shows a list you follow on Home, or keeps it away from there. You go on following it. */
@@ -150,15 +178,18 @@ export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; fini
 
 /** Counts on the lists you follow: read before and after a save to say what moved. */
 async function followedProgress(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Map<string, Progress>> {
-  const [{ data: f }, { data }] = await Promise.all([
-    supabase.from("list_follows").select("lists(id,slug,name)").eq("user_id", userId),
+  const [{ data: f }, { data }, { data: chosen }] = await Promise.all([
+    supabase.from("list_follows").select("whole,lists(id,slug,name)").eq("user_id", userId),
     supabase.rpc("my_followed_progress"),
+    supabase.from("list_part_choices").select("list_id,entities(canonical_name)").eq("user_id", userId).eq("shown", true),
   ]);
-  const lists = ((f ?? []) as unknown as { lists: { id: number; slug: string; name: string } | null }[]).flatMap((x) => (x.lists ? [x.lists] : []));
+  const lists = ((f ?? []) as unknown as { whole: boolean; lists: { id: number; slug: string; name: string } | null }[]).flatMap((x) => (x.lists ? [{ ...x.lists, whole: x.whole }] : []));
+  const parts = (id: number) => ((chosen ?? []) as unknown as { list_id: number; entities: { canonical_name: string } | null }[])
+    .flatMap((x) => (x.list_id === id && x.entities ? [x.entities.canonical_name] : []));
   const out = new Map<string, Progress>();
   for (const r of (data ?? []) as { list_id: number; done: number; total: number }[]) {
     const l = lists.find((x) => x.id === r.list_id);
-    if (l) out.set(String(l.id), { listId: String(l.id), slug: l.slug, name: l.name, done: r.done, total: r.total });
+    if (l) out.set(String(l.id), { listId: String(l.id), slug: l.slug, name: followedName(l.name, l.whole ? null : parts(l.id)), done: r.done, total: r.total });
   }
   return out;
 }
@@ -263,18 +294,6 @@ export async function saveLog(input: LogInput): Promise<SaveResult> {
   const [now] = await Promise.all([followedProgress(supabase, user.id), supabase.rpc("recompute_my_progress")]);
   refresh();
   return { ok: true, ...diff(before, now) };
-}
-
-/** Adds a part of a list (a continent, country or city) to the lines below it on Home, or takes it off. */
-export async function setPartOnHome(listId: string, partId: string, shown: boolean, from: string): Promise<{ ok: boolean }> {
-  if (!idOk(listId) || !idOk(partId)) return { ok: false };
-  const { supabase, user } = await requireUser(from);
-  const { error } = await supabase.from("list_part_choices").upsert(
-    { user_id: user.id, list_id: Number(listId), part_id: Number(partId), shown, chosen_at: new Date().toISOString() },
-    { onConflict: "user_id,list_id,part_id" },
-  );
-  refresh();
-  return { ok: !error };
 }
 
 /** Folds the parts below a list on Home away, or opens them again. */

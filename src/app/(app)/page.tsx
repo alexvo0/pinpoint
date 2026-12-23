@@ -25,9 +25,10 @@ function HomeSkeleton() {
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const [user, { lists, themes, numbers }, sp, phone] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone()]);
-  const pick = typeof sp.l === "string" ? sp.l : lists.find((l) => l.onHome)?.slug;
+  const top = lists.find((l) => l.onHome);
+  const pick = typeof sp.l === "string" ? sp.l : top?.slug;
   // The part you look at, if any: its line below the list is lit then.
-  const part = typeof sp.part === "string" ? sp.part : null;
+  const part = typeof sp.part === "string" ? sp.part : typeof sp.l === "string" ? null : top?.parts?.[0]?.id ?? null;
   const home = { lists, themes, pick, part };
 
   return (
@@ -51,7 +52,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
-          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={sp} /></Suspense>
+          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={part ? { ...sp, part } : sp} /></Suspense>
         ) : null}
       </section>
     </div>
