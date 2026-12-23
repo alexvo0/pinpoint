@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { CaretDown, CaretRight, Compass, Plus, Trophy } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown, CaretRight, Compass, GearSix, Plus, Trophy } from "@phosphor-icons/react/dist/ssr";
 import { onPhone } from "@/lib/phone";
 import { getHomeLists, getList, getUser, listOpts, type Count, type HomeList, type HomeNumbers } from "@/lib/data";
 import { CategoryTile } from "@/components/icon";
@@ -35,7 +35,14 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
       <section aria-labelledby="my-lists">
-        <h1 id="my-lists" className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Your lists</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 id="my-lists" className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Your lists</h1>
+          <nav aria-label="Shortcuts" className="flex shrink-0 gap-2">
+            <Link href="/explore" aria-label="Explore lists" title="Explore lists" className={`${ROUND} desk:hidden`}><Compass size={22} aria-hidden /></Link>
+            <Link href="/make" aria-label="Add your own list" title="Add your own list" className={ROUND}><Plus size={20} aria-hidden /></Link>
+            <Link href="/settings" aria-label="Settings" title="Settings" className={ROUND}><GearSix size={22} aria-hidden /></Link>
+          </nav>
+        </div>
         <SearchLink />
         {!user && (
           <p className="mt-3 text-sm text-mut">
@@ -64,6 +71,8 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
     </div>
   );
 }
+
+const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card text-ink";
 
 /** The end of your lists: where the next one comes from. */
 function More({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {

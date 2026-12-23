@@ -1,27 +1,20 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { currentLook, LOOK_KEY, type Look } from "@/lib/look";
 
-type Theme = "system" | "light" | "dark";
-const KEY = "theme";
-
-function read(): Theme {
-  try { const t = localStorage.getItem(KEY); return t === "light" || t === "dark" ? t : "system"; } catch { return "system"; }
-}
 const listeners = new Set<() => void>();
 function subscribe(f: () => void) { listeners.add(f); return () => listeners.delete(f); }
 
-/** Light, Dark or the device's choice. Kept on this device; applied as a class on <html>. */
+/** Light, Dark or the device's choice. Phones start dark. Kept on this device; applied as a class on <html>. */
 export function ThemeChoice() {
-  const theme = useSyncExternalStore(subscribe, read, () => "system" as Theme);
-  const set = (t: Theme) => {
-    try { if (t === "system") localStorage.removeItem(KEY); else localStorage.setItem(KEY, t); } catch { /* private mode */ }
-    const c = document.documentElement.classList;
-    c.remove("light", "dark");
-    if (t !== "system") c.add(t);
+  const theme = useSyncExternalStore(subscribe, currentLook, () => null);
+  const set = (t: Look) => {
+    try { localStorage.setItem(LOOK_KEY, t); } catch { /* private mode: it lasts until the page is loaded again */ }
+    window.applyLook?.(t);
     listeners.forEach((f) => f());
   };
-  const opts: { key: Theme; label: string }[] = [
+  const opts: { key: Look; label: string }[] = [
     { key: "system", label: "Device" }, { key: "light", label: "Light" }, { key: "dark", label: "Dark" },
   ];
   return (

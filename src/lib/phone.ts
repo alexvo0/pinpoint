@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { PHONE } from "@/lib/look";
 
 /**
  * True when the request surely comes from a phone, which never shows the computer half of a page. Those halves load a
@@ -6,5 +7,5 @@ import { headers } from "next/headers";
  */
 export async function onPhone(): Promise<boolean> {
   const h = await headers();
-  return h.get("sec-ch-ua-mobile") === "?1" || /iPhone|iPod|Android.+Mobile/.test(h.get("user-agent") ?? "");
+  return h.get("sec-ch-ua-mobile") === "?1" || PHONE.test(h.get("user-agent") ?? "");
 }
