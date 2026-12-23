@@ -71,8 +71,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
 
       {e.signedIn && (
         <Suspense>
-          <MyLogs key={e.id} entityId={e.id} fields={e.fields} statusLabels={e.statusLabels} repeatable={e.repeatable} logs={e.logs}
-            venues={e.venues} generations={e.generations} versions={e.versions} currency={e.currency} />
+          <MyLogs key={e.id} entityId={e.id} fields={e.fields} statusLabels={e.statusLabels} repeatable={e.repeatable} logs={e.logs} currency={e.currency} />
         </Suspense>
       )}
 

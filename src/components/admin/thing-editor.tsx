@@ -5,11 +5,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowSquareOut, CaretLeft, Lock } from "@phosphor-icons/react";
 import { applySourceValue, mergeThings, saveEntity } from "@/app/admin/actions";
+import type { ThingChoices } from "@/lib/admin";
 import type { AdminEntity, Option, Ref } from "@/lib/admin-types";
 import { factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText, type Fields, type FieldValue } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
+import { ThingAnswers } from "@/components/admin/choices";
 import { ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { Card, Field, inputClass, Pill, primary, secondary } from "@/components/admin/ui";
@@ -23,7 +25,7 @@ const show = (v: FieldValue | undefined, countries: Option[]): string =>
     ? typeof v[0] === "number" ? placeText(v) : list(v).map((x) => countries.find((c) => c.key === x)?.name ?? x).join(", ") || "empty"
     : String(v);
 
-export function ThingEditor({ thing, countries, categories }: { thing: AdminEntity; countries: Option[]; categories: Option[] }) {
+export function ThingEditor({ thing, details, countries, categories }: { thing: AdminEntity; details: ThingChoices[]; countries: Option[]; categories: Option[] }) {
   const { act, pending } = useAct();
   const router = useRouter();
   const facts = factFields(thing.type, thing.fields).filter((x) => x.kind !== "hand");
@@ -118,6 +120,7 @@ export function ThingEditor({ thing, countries, categories }: { thing: AdminEnti
             <ul>{thing.lists.map((l) => <li key={l.id}><Link href={`/admin/lists/${l.id}`} className="flex min-h-14 items-center gap-3 px-4 hover:bg-bg"><CategoryTile categoryKey={l.type} size={32} /><span className="font-medium">{l.name}</span></Link></li>)}
               {!thing.lists.length && <li className="px-4 pb-4 pt-1">None</li>}</ul>
           </Card>
+          {thing.status !== "merged" && <ThingAnswers id={thing.id} name={title} type={thing.type} details={details} />}
           <Card className="p-4">
             <h2 className="mb-1 text-sm font-medium text-mut">Comes from</h2>
             {thing.source_ref && /^https:\/\//.test(thing.source_ref) ? <a className="underline" target="_blank" rel="noreferrer" href={thing.source_ref}>{SOURCE[thing.source] ?? thing.source}</a> : <p>{SOURCE[thing.source] ?? thing.source}</p>}

@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { CATALOGUE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
-import type { CategoryFields, Item, ListChanges, Match, Op, Ref, Result } from "@/lib/admin-types";
+import type { CategoryFields, ChoiceScope, Item, ListChanges, Match, Op, Ref, Result } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
 
 // Each database function checks that the caller is an admin, so these actions only pass things on.
@@ -75,6 +75,16 @@ export async function moveOnList(id: string, entity: string, to: number | null) 
 }
 export async function decide(id: string, accept: boolean, op: Op | null, reply: string) {
   return idOk(id) ? edit("admin_decide", { p_id: Number(id), p_accept: accept, p_op: op, p_reply: reply }) : BAD;
+}
+/** Puts an answer among those to pick when logging. `answer` is the typed one this settles. */
+export async function addChoice(entity: string, field: string, name: string, city: string, scope: ChoiceScope, answer: string | null) {
+  return idOk(entity) ? edit("admin_add_choice", { p_entity: Number(entity), p_field: field, p_name: name, p_city: city, p_scope: scope, p_answer: answer }) : BAD;
+}
+export async function declineAnswer(entity: string, field: string, answer: string) {
+  return idOk(entity) ? edit("admin_decline_answer", { p_entity: Number(entity), p_field: field, p_answer: answer }) : BAD;
+}
+export async function removeChoice(entity: string, choice: string) {
+  return idOk(entity) && idOk(choice) ? edit("admin_remove_choice", { p_entity: Number(entity), p_choice: Number(choice) }) : BAD;
 }
 export async function undoEdit(editId: string | null, suggestionId?: string): Promise<Result> {
   if (editId !== null) {

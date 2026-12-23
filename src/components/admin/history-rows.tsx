@@ -12,6 +12,7 @@ const ACTION: Record<string, string> = {
   edit_entity: "Edited", edit_list: "Edited", merge: "Merged", new_list: "New list", list_add: "Added", list_remove: "Taken off",
   list_order: "Order", list_note: "Line", take_down: "Taken out of sight", live: "Put live", offline: "Taken offline", approve: "Approved", decline: "Not approved",
   org_approve: "Gold mark given", org_unapprove: "Gold mark taken away", delete_draft: "Draft deleted",
+  add_choice: "New answer", decline_answer: "Answer not used", remove_choice: "Answer taken off",
   edit_category: "Category", new_category: "New category", merge_category: "Category",
 };
 

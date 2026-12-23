@@ -7,13 +7,12 @@ import {
 } from "@phosphor-icons/react";
 import { removeLog, saveLog, type LogInput, type Progress, type SaveResult } from "@/app/actions";
 import { CURRENCIES, readPrice } from "@/lib/currency";
+import { ChoicePick } from "@/components/choice-pick";
+import { choiceValue, readChoice, type Choice } from "@/lib/choices";
 import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
   entityId: string; fields: FieldDef[];
-  venues: { name: string; city?: string; wikidata?: string }[];
-  generations: { from: number; name?: string }[];
-  /** Plane types: the versions to pick from. */ versions: string[];
   /** What people pay with there. */ currency: string;
   /** The log being edited, or none for a new one. */
   edit?: EntityLog | null;
@@ -51,23 +50,27 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
 }
 
 /** The questions of a log, with its save button. It is ticked already, so it never asks been or want to go. */
-export function LogForm({ entityId, fields, venues, generations, versions, currency, edit, another = false, standing = false, keep = false, onSaved, onLeave }: Props) {
+export function LogForm({ entityId, fields, currency, edit, another = false, standing = false, keep = false, onSaved, onLeave }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const now = new Date().getFullYear();
   const ef = (edit?.fields ?? {}) as Record<string, unknown>;
   const str = (k: string) => (typeof ef[k] === "string" ? (ef[k] as string) : "");
+  /** A picked answer; the year of a generation gets its name from the choices. */
+  const picked = (k: string): Choice | null => {
+    const c = readChoice(ef[k]);
+    return c?.from != null ? fields.find((f) => f.key === k)?.choices.find((x) => x.from === c.from) ?? c : c;
+  };
   const prog = (ef.progress ?? {}) as { done?: number; total?: number | null };
   // A new log starts at this year; an edited one keeps its own date, or none.
   const [was, setWas] = useState({
     status: (edit?.status === "wishlisted" ? "wishlisted" : "logged") as "logged" | "wishlisted",
     year: (edit ? edit.year ?? "" : now) as number | "", month: (edit?.month ?? "") as number | "", day: (edit?.day ?? "") as number | "",
     rating: edit?.rating ?? 0, note: edit?.note ?? "", private: edit?.private ?? false, mode: edit?.mode ?? "",
-    companions: (edit?.companions ?? []).join(", "), series: str("series"), stand: str("stand"), best_dish: str("best_dish"),
-    venue: typeof ef.venue === "object" && ef.venue ? ((ef.venue as { name?: string }).name ?? "") : str("venue"),
-    generation: (typeof ef.generation === "number" ? ef.generation : "") as number | "",
-    flight: str("flight"), cabin: str("cabin"), version: str("version"), lap_time: str("lap_time"),
+    companions: (edit?.companions ?? []).join(", "), best_dish: str("best_dish"),
+    series: picked("series"), stand: picked("stand"), venue: picked("venue"), generation: picked("generation"), version: picked("version"),
+    flight: str("flight"), cabin: str("cabin"), lap_time: str("lap_time"),
     price: edit?.price ? String(edit.price.amount) : "", currency: edit?.price?.currency ?? currency,
     progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
   });
@@ -79,8 +82,9 @@ export function LogForm({ entityId, fields, venues, generations, versions, curre
     k === "visibility" ? v.private : k === "progress" ? v.progressDone !== "" || v.progressTotal !== "" : !!(v as Record<string, unknown>)[k];
   const shown = fields.filter((f) => f.key !== "photos" && f.key !== "status"); // photos have a row of their own on the page
   const [open, setOpen] = useState<Set<string>>(() => new Set(standing ? shown.map((f) => f.key).filter(filled) : []));
-  const first = shown.filter((f) => f.placement === "first" || open.has(f.key));
-  const later = shown.filter((f) => f.placement !== "first" && !open.has(f.key) && (f.key !== "generation" || generations.length) && (f.key !== "version" || versions.length));
+  // A car or plane without known generations or versions keeps that question behind its button.
+  const upFront = (f: FieldDef) => open.has(f.key) || (f.placement === "first" && !((f.key === "generation" || f.key === "version") && !f.choices.length));
+  const first = shown.filter(upFront), later = shown.filter((f) => !upFront(f));
 
   function field(f: FieldDef) {
     const label = <span className="mb-1 block text-sm font-medium text-mut">{f.label}</span>;
@@ -127,41 +131,17 @@ export function LogForm({ entityId, fields, venues, generations, versions, curre
             ))}
           </div>
         );
-      case "series":
-        return (
-          <div key={f.key}>{label}
-            <select className={input} value={v.series} onChange={(e) => set("series", e.target.value)}>
-              <option value="">Pick a series</option>
-              {(f.options as string[]).map((o) => <option key={o}>{o}</option>)}
-            </select>
-          </div>
-        );
-      case "venue":
-        return (
-          <div key={f.key}>{label}
-            <input className={input} list={`venues-${entityId}`} value={v.venue} placeholder="Theatre" onChange={(e) => set("venue", e.target.value)} />
-            <datalist id={`venues-${entityId}`}>{venues.map((x) => <option key={x.name} value={x.name}>{x.city}</option>)}</datalist>
-          </div>
-        );
-      case "generation":
-        if (!generations.length) return null;
-        return (
-          <div key={f.key}>{label}
-            <select className={input} value={v.generation} onChange={(e) => set("generation", e.target.value ? Number(e.target.value) : "")}>
-              <option value="">Not sure</option>
-              {generations.map((g) => <option key={g.from} value={g.from}>from {g.from}{g.name ? ` (${g.name})` : ""}</option>)}
-            </select>
-          </div>
-        );
-      case "flight": case "cabin": case "version": {
-        const key = f.key as "flight" | "cabin" | "version";
-        const options = key === "version" ? versions : (f.options as string[]);
-        if (!options.length) return null;
+      case "series": case "stand": case "venue": case "generation": case "version": {
+        const key = f.key as "series" | "stand" | "venue" | "generation" | "version";
+        return <ChoicePick key={f.key} label={f.label} field={f.key} entityId={entityId} choices={f.choices} shared={f.shared} own={f.own} isPrivate={v.private} start={open.has(f.key) && !filled(f.key)} value={v[key]} onChange={(c) => set(key, c)} />;
+      }
+      case "flight": case "cabin": {
+        const key = f.key as "flight" | "cabin";
         return (
           <div key={f.key}>{label}
             <select className={input} value={v[key]} onChange={(e) => set(key, e.target.value)}>
-              <option value="">{key === "version" ? "Not sure" : "Pick one"}</option>
-              {options.map((o) => <option key={o}>{o}</option>)}
+              <option value="">Pick one</option>
+              {(f.options as string[]).map((o) => <option key={o}>{o}</option>)}
             </select>
           </div>
         );
@@ -192,13 +172,6 @@ export function LogForm({ entityId, fields, venues, generations, versions, curre
         );
       case "companions":
         return <div key={f.key}>{label}<input className={input} value={v.companions} placeholder="Names, separated by commas" onChange={(e) => set("companions", e.target.value)} /></div>;
-      case "stand":
-        return (
-          <div key={f.key}>{label}
-            <input className={input} list={`opts-${f.key}`} value={v.stand} onChange={(e) => set("stand", e.target.value)} />
-            <datalist id={`opts-${f.key}`}>{(f.options as string[]).map((o) => <option key={o} value={o} />)}</datalist>
-          </div>
-        );
       case "note": case "best_dish":
         return <div key={f.key}>{label}<input className={input} value={v[f.key]} onChange={(e) => set(f.key as "note", e.target.value)} /></div>;
       default:
@@ -209,15 +182,9 @@ export function LogForm({ entityId, fields, venues, generations, versions, curre
   function submit() {
     setError(null);
     const fieldsOut: Record<string, unknown> = {};
-    if (v.series) fieldsOut.series = v.series;
-    if (v.stand) fieldsOut.stand = v.stand;
+    for (const k of ["series", "stand", "venue", "generation", "version"] as const) if (v[k]) fieldsOut[k] = choiceValue(k, v[k]);
     if (v.best_dish) fieldsOut.best_dish = v.best_dish;
-    if (v.generation !== "") fieldsOut.generation = v.generation;
-    for (const k of ["flight", "cabin", "version", "lap_time"] as const) if (v[k]) fieldsOut[k] = v[k];
-    if (v.venue) {
-      const hit = venues.find((x) => x.name === v.venue);
-      fieldsOut.venue = hit ?? { name: v.venue };
-    }
+    for (const k of ["flight", "cabin", "lap_time"] as const) if (v[k]) fieldsOut[k] = v[k];
     if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
     const paid = readPrice(v.price);
     if (v.price.trim() && !paid) { setError("That price is not a number."); return; }

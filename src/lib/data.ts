@@ -10,6 +10,7 @@ import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase,
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase,
 } from "@/lib/shared";
+import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { followedName, listHref, partItems, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
@@ -395,7 +396,11 @@ export type OwnPhoto = { id: string; logId: string; path: string; url: string };
 export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
   options: unknown[]; position: number;
+  /** Answers to pick from: those of this thing first, then of its category. */ choices: Choice[];
+  /** People may type another answer. */ own: boolean; /** More can be found among other things. */ shared: boolean;
 };
+
+const NO_CHOICES = { choices: [] as Choice[], own: false, shared: false };
 
 /** The thing itself. Shared by the page and its title. */
 const getThing = cache(async (id: string) => {
@@ -433,7 +438,7 @@ export async function getEntity(id: string) {
   const user = await getUser();
   // Everything that needs only the id goes out at once; asking one after the other is what made this page slow.
   const none = Promise.resolve({ data: null });
-  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }] = await Promise.all([
+  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }] = await Promise.all([
     getThing(id),
     // Lists this thing counts for: it or something that contains it is on them.
     supabase.rpc("thing_lists", { p_id: Number(id) }),
@@ -450,6 +455,7 @@ export async function getEntity(id: string) {
       .order("occurred_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }) : none,
     user ? supabase.rpc("my_through", { p_entity_id: Number(id), p_limit: 1 }) : none,
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "entity").eq("subject_id", id).maybeSingle() : none,
+    user ? supabase.rpc("log_choices_of", { p_entity: Number(id) }) : none,
   ]);
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
@@ -486,15 +492,20 @@ export async function getEntity(id: string) {
   for (const f of [...typeFields, ...ofLists]) {
     const d = defMap.get(f.field_key);
     if (!d || fields.has(f.field_key)) continue;
+    const options = f.options_override ?? d.options ?? [];
     fields.set(f.field_key, {
       key: f.field_key, label: f.label_override ?? d.label, input: d.input_type,
       placement: f.placement === "first" ? "first" : "button",
-      options: f.options_override ?? d.options ?? [], position: f.position,
+      options, position: f.position, own: !!d.own_answer, shared: !!d.shared_choices,
+      choices: uniqueChoices([
+        ...readChoices(d.choices_from ? ((e.attributes ?? {}) as Record<string, unknown>)[d.choices_from] : null),
+        ...readChoices(((added ?? []) as AddedChoice[]).filter((c) => c.field === f.field_key)), ...readChoices(options),
+      ]),
     });
   }
-  if (!fields.has("status")) fields.set("status", { key: "status", label: "Status", input: "select", placement: "first", options: [], position: 0 });
-  if (!fields.has("date")) fields.set("date", { key: "date", label: "When", input: "date", placement: "first", options: [], position: 1 });
-  if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], position: 99 });
+  if (!fields.has("status")) fields.set("status", { key: "status", label: "Status", input: "select", placement: "first", options: [], ...NO_CHOICES, position: 0 });
+  if (!fields.has("date")) fields.set("date", { key: "date", label: "When", input: "date", placement: "first", options: [], ...NO_CHOICES, position: 1 });
+  if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], ...NO_CHOICES, position: 99 });
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
@@ -545,9 +556,6 @@ export async function getEntity(id: string) {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
     categoryKey: type?.key ?? null, categoryName: type?.name ?? null, repeatable: !!type?.repeatable,
     statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
-    venues: (attrs.venues as { name: string; city?: string; wikidata?: string }[] | undefined) ?? [],
-    generations: (attrs.generations as { from: number; name?: string }[] | undefined) ?? [],
-    versions: (attrs.versions as string[] | undefined) ?? [],
     currency: currencyOf(((at ?? []) as { code?: string }[])[0]?.code),
     closed: closedText(attrs.closed, attrs.reopens),
     facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),

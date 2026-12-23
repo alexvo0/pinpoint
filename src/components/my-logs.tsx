@@ -12,7 +12,7 @@ import type { EntityLog, FieldDef } from "@/lib/data";
 
 type Props = {
   entityId: string; fields: FieldDef[]; statusLabels: Record<string, string>; repeatable: boolean; logs: EntityLog[];
-  venues: { name: string; city?: string; wikidata?: string }[]; generations: { from: number; name?: string }[]; versions: string[]; currency: string;
+  currency: string;
 };
 /** What makes sense before you went. */
 const WISH = new Set(["note", "companions", "visibility"]);
@@ -23,7 +23,7 @@ const CARD = "rounded-card border border-cl bg-card";
  * rows that fold open. `?log=1` (the (i) on a list) goes to your latest log, `?log=<id>` to that one. Without a log yet,
  * `?log=1` shows an empty form: nothing is logged until it is saved.
  */
-export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, venues, generations, versions, currency }: Props) {
+export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, currency }: Props) {
   const q = useSearchParams().get("log");
   const router = useRouter(), path = usePathname();
   const box = useRef<HTMLElement>(null);
@@ -36,7 +36,7 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, venue
   useEffect(() => { if (asked) box.current?.scrollIntoView({ block: "center" }); }, [asked]);
 
   const clean = () => { if (q) router.replace(path, { scroll: false }); };
-  const form = { entityId, venues, generations, versions, currency, standing: true };
+  const form = { entityId, currency, standing: true };
   const added = (_: boolean, moved: Progress[]) => { setOpen(null); clean(); sayMoved("Logged", moved); };
   const saved = (removed: boolean) => { if (removed) setOpen(null); clean(); showToast({ title: removed ? "Log removed" : "Saved" }); };
   const title = (t: string) => <h2 className="mb-2 text-sm font-medium text-mut">{t}</h2>;
