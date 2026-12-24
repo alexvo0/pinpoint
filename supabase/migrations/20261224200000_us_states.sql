@@ -156,7 +156,7 @@ do $$
 declare f text; d text; a text; b text;
 begin
   foreach f in array array['public.my_part_pills(bigint,bigint)', 'public.list_find_parts(bigint,text)', 'public.list_part_trail(bigint,bigint)',
-    'public.search_list_parts(text,integer)', 'public.my_list_lines(bigint[])', 'public.list_follow_parts(bigint)'] loop
+    'public.search_places(text[])', 'public.my_list_lines(bigint[])', 'public.list_follow_parts(bigint)'] loop
     d := pg_get_functiondef(f::regprocedure);
     a := 't.key in (''continent'', ''country'', ''territory'', ''city'')';
     if strpos(d, a) = 0 then raise exception '% has changed', f; end if;
@@ -168,6 +168,11 @@ begin
     if strpos(d, a) = 0 then raise exception '% has changed', f; end if;
     execute replace(d, a, 't.key in (''country'', ''territory'', ''state'', ''city'', ''continent'')');
   end loop;
+  -- The pills always look at every country and continent; states belong with them.
+  d := pg_get_functiondef('public.my_part_pills(bigint,bigint)'::regprocedure);
+  a := 't.key in (''continent'', ''country'', ''territory'')';
+  if strpos(d, a) = 0 then raise exception 'my_part_pills has changed'; end if;
+  execute replace(d, a, 't.key in (''continent'', ''country'', ''territory'', ''state'')');
   -- Where somebody is now: the city, then the state around it, then the country.
   d := pg_get_functiondef('public.my_part_pills(bigint,bigint)'::regprocedure);
   a := 'order by cc.depth limit 1';

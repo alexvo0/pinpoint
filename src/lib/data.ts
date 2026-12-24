@@ -718,7 +718,7 @@ export async function getSearchStart(categoryKey: string | null) {
   }
   return {
     categories: [...by].sort((a, b) => b[1] - a[1]).map(([key, n]) => ({ key, n })),
-    lists: categoryKey ? base.lists.filter((x) => x.total > 0 && under(x.rec) === categoryKey)
+    lists: categoryKey ? base.lists.filter((x) => x.total > 0 && under(x.rec) === categoryKey).slice(0, 200)
       .map(({ rec, total }) => ({ id: s(rec.id), name: rec.name, slug: rec.slug, categoryKey: rec.catalogues!.entity_types!.key, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), total })) : [],
   };
 }

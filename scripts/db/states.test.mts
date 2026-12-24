@@ -119,6 +119,7 @@ test("the states of a country on a list, and the cities of a state", options, as
   const names = async (sql: string) => (await db.query(sql)).rows.map((r) => `${r.name} ${r.members}`);
   assert.deepEqual(await names(`select * from public.list_state_parts(${list}, ${await id("United States")})`), ["Washington 16"]);
   assert.deepEqual(await names(`select * from public.list_city_parts(${list}, ${await id("Washington")})`), ["Seattle 13"]);
+  assert.deepEqual(await names(`select name, members from public.search_list_parts('museums washington')`), ["Washington 16"]);
   // Where somebody is now: the state, when the city has too little.
   assert.deepEqual((await db.query(`select name, part_type from public.my_part_pills(${list}, ${await id("Spokane")})`)).rows[0], { name: "Washington", part_type: "state" });
 });
