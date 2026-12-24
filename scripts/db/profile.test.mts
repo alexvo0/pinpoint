@@ -368,3 +368,31 @@ test("on this day: your own logs of earlier years, only with a whole date", opti
   await as(NOOR);
   assert.deepEqual(await day(), []);
 });
+
+test("a profile shows lists and pins in the order of its owner, and says nothing about a hidden or private one", options, async () => {
+  await db.query("update public.profiles set show_lists = true where id = $1", [ALEX]);
+  await db.query("delete from public.list_follows where user_id = $1", [ALEX]);
+  await db.query("insert into public.list_follows (user_id, list_id, position) select $1, l, l from generate_series(1, 4) l", [ALEX]);
+  await db.query(`insert into public.user_list_settings (user_id, list_id, progress_hidden) values ($1, ${COUNTRIES}, true)
+    on conflict (user_id, list_id) do update set progress_hidden = true, pin_position = null`, [ALEX]);
+  const look = async () => {
+    const p = await profile() as unknown as { rows: { id: string }[]; pin_order: string[] };
+    return [p.rows.map((r) => Number(r.id)), p.pin_order];
+  };
+  assert.deepEqual(await look(), [[CITIES, STADIUMS], []]);
+  await db.query("insert into public.profile_layouts (user_id, lists, pins) values ($1, $2, $3)",
+    [ALEX, [SECRET, STADIUMS, COUNTRIES], [`${COUNTRIES}`, `${STADIUMS}:far`, `${SECRET}`, `${CITIES}`]]);
+  assert.deepEqual(await look(), [[STADIUMS, CITIES], [`${STADIUMS}:far`, `${CITIES}`]]);
+});
+
+test("only you read and change how your profile is arranged", options, async () => {
+  await db.query("insert into public.profile_layouts (user_id, parts) values ($1, '{diary}')", [ALEX]);
+  await db.query("select set_config('test.uid', $1, false)", [NOOR]);
+  await db.query("set role authenticated");
+  try {
+    assert.equal((await db.query("select 1 from public.profile_layouts")).rowCount, 0);
+    assert.equal((await db.query("update public.profile_layouts set parts = '{lists}'")).rowCount, 0);
+    await assert.rejects(db.query("insert into public.profile_layouts (user_id) values ($1)", [ALEX]), /row-level security|duplicate/);
+    await assert.rejects(db.query("insert into public.profile_layouts (user_id, parts) values ($1, '{other}')", [NOOR]), /check/);
+  } finally { await db.query("reset role"); }
+});

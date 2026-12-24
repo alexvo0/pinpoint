@@ -447,11 +447,16 @@ test("followers keep a list that its maker removes or makes private, and nobody 
     await as(SANNE, "select public.my_list_add($1, '[{\"name\": \"Keutenberg\"}]')", [v.id]);
     await as(SANNE, "select public.my_list_note($1, 3, 'Bring a jacket')", [v.id]);
     await follow(TOM, v.id);
+    await as(TOM, "insert into public.profile_layouts (user_id, lists, pins) values ($1, array[$2::bigint, 999], array['999', $2 || ':far', $2::text])", [TOM, v.id]);
     await as(SANNE, how, [v.id]);
     const kept = await as<{ id: string; name: string; owner_id: string | null }>(TOM, "select l.id, l.name, l.owner_id from public.list_follows f join public.lists l on l.id = f.list_id");
     assert.equal(kept.length, 1);
     assert.deepEqual([kept[0].name, kept[0].owner_id], ["Best climbs", null]);
     assert.notEqual(kept[0].id, v.id);
+    // It keeps its place on the profile.
+    assert.deepEqual(await as(TOM, "select lists, pins from public.profile_layouts"),
+      [{ lists: [String(kept[0].id), "999"], pins: ["999", `${kept[0].id}:far`, String(kept[0].id)] }]);
+    await db.query("delete from public.profile_layouts");
     const [{ p }] = await as<{ p: { total: number; rows: { name: string; note: string | null }[] } }>(TOM, "select public.my_list_page($1) as p", [kept[0].id]);
     assert.equal(p.total, 3);
     assert.deepEqual(p.rows.map((r) => [r.name, r.note]), [["Keutenberg", null], ["Mont Ventoux", "Bring a jacket"], ["Stelvio", null]]);
