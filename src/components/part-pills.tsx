@@ -59,12 +59,12 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const typePills = types.filter((t, i) => t.id === fact || (!places && i < 3));
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
 
-  const look = (on: boolean) => `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`;
+  const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`;
   const cross = <X size={13} weight="bold" aria-hidden />;
   return (
     <div className="mt-4" aria-busy={pending}>
       <div className="flex items-center gap-2">
-        <div role="group" aria-label="Parts of this list" className="-ml-4 flex min-w-0 gap-2 overflow-x-auto pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
+        <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
           {typePills.map((t) => (
             <button key={t.id} type="button" aria-pressed={t.id === fact} onClick={() => chooseFact(t.id === fact ? null : t.id)} className={look(t.id === fact)}>
               {t.name}{t.id === fact && cross}
@@ -112,7 +112,7 @@ function useHold(onHold: (p: PartItem) => void) {
   });
 }
 
-/** Every part, in a pop-up: the types as pills, the places as rows that open (continent, country, city), and a search. */
+/** Every part, in a pop-up: the types as pills, the places as rows that open (continent, country, US state, city), and a search. */
 function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onPart, onFact, onClose }: {
   listId: string; places: PartChoices | null; facts: Facts | null; part: PartItem | null; fact: string | null;
   mine: (p: PartItem) => boolean; press: Press; canHold: (p: PartItem) => boolean;
@@ -197,7 +197,7 @@ function PlaceRow({ listId, p, depth, flat, chosen, mine, press, canHold, onPick
   const [below, setBelow] = useState<PartItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   // A city has a row of its own from ten things, so a smaller country has none to show.
-  const opens = !flat && (p.kind === "continent" || (p.kind === "country" && p.members >= 10));
+  const opens = !flat && (p.kind === "continent" || ((p.kind === "country" || p.kind === "state") && p.members >= 10));
   const toggle = () => {
     setOpen(!open);
     if (open || below) return;
@@ -218,7 +218,7 @@ function PlaceRow({ listId, p, depth, flat, chosen, mine, press, canHold, onPick
           <span className="text-sm tabular-nums text-mut">{count(p.members)}</span>
         </button>
         {opens && (
-          <button type="button" aria-expanded={open} aria-label={`${p.kind === "continent" ? "Countries" : "Cities"} in ${p.name}`} onClick={toggle} className="inline-flex w-12 shrink-0 items-center justify-center text-mut">
+          <button type="button" aria-expanded={open} aria-label={`${p.kind === "continent" ? "Countries" : p.kind === "country" ? "Places" : "Cities"} in ${p.name}`} onClick={toggle} className="inline-flex w-12 shrink-0 items-center justify-center text-mut">
             <CaretDown size={16} weight="bold" className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
           </button>
         )}
@@ -229,7 +229,7 @@ function PlaceRow({ listId, p, depth, flat, chosen, mine, press, canHold, onPick
         </ul>
       ) : (
         <p style={{ paddingLeft: 32 + depth * 16 }} className="border-t border-line py-3 pr-4 text-sm text-mut" aria-live="polite">
-          {failed ? "That didn\u2019t load. Try again in a moment." : below ? (p.kind === "country" ? "No city here has ten or more" : "Nothing smaller here") : "Loading"}
+          {failed ? "That didn\u2019t load. Try again in a moment." : below ? (p.kind === "country" || p.kind === "state" ? "No city here has ten or more" : "Nothing smaller here") : "Loading"}
         </p>
       ))}
     </li>

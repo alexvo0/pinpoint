@@ -6,8 +6,9 @@ import { notFound, redirect } from "next/navigation";
 import { CategoryTile } from "@/components/icon";
 import { Back } from "@/components/profile/back";
 import { Round } from "@/components/profile/round";
-import { getUser } from "@/lib/data";
-import { getMyProfile, getComparison, photoUrl, type CompareTab } from "@/lib/profile";
+import { getMyProfile, getUser } from "@/lib/data";
+import { photoUrl } from "@/lib/images";
+import { getComparison, type CompareTab } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Compare", robots: { index: false } };
 

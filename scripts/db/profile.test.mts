@@ -317,3 +317,82 @@ test("comparing a list with a friend", options, async () => {
   await as(ALEX);
   assert.equal(await compare("them", "cities", "noor"), null, "Noor doesn't follow it");
 });
+
+type Person = { username: string; rating: number | null };
+const friendsOf = async (id: number) => (await db.query<{ v: Person[] }>("select public.thing_friends($1) v", [id])).rows[0].v.map((p) => [p.username, p.rating]);
+const newest = async () => (await db.query<{ v: { id: string; more: number; rating: number | null }[] }>("select public.friends_newest() v")).rows[0].v.map((r) => [r.id, r.more, r.rating]);
+const friends = () => admin(`insert into public.friendships (asker, asked, status) values ('${ALEX}', '${NOOR}', 'friends')`);
+
+test("friends see who logged a thing or something in it, with the stars for the thing itself", options, async () => {
+  await log(ARENA); await log(PARIS);
+  await admin(`update public.logs set rating = 9 where entity_id = ${ARENA}`);
+  await as(NOOR);
+  assert.deepEqual([await friendsOf(ARENA), await newest()], [[], []], "a stranger sees nothing");
+  await admin(`insert into public.friendships (asker, asked) values ('${ALEX}', '${NOOR}')`);
+  await as(NOOR);
+  assert.deepEqual(await friendsOf(ARENA), [], "asking is not being friends");
+  await admin("update public.friendships set status = 'friends'");
+  await as(NOOR);
+  assert.deepEqual([await friendsOf(ARENA), await friendsOf(NL), await friendsOf(BURGER)], [[["alex", 9]], [["alex", null]], []]);
+  assert.deepEqual(await newest(), [[String(ARENA), 1, 9]], "one card a day, best rated in front");
+  await as(ALEX);
+  assert.deepEqual([await friendsOf(ARENA), await newest()], [[], []], "never your own");
+});
+
+test("what friends did leaves out private logs, drafts, hidden lists and wishes", options, async () => {
+  await friends();
+  await log(ARENA); await log(PARIS, { visibility: "private" }); await log(BURGER, { status: "wishlisted" });
+  await as(NOOR);
+  assert.deepEqual([await friendsOf(PARIS), await friendsOf(BURGER), await newest()], [[], [], [[String(ARENA), 0, null]]]);
+  await admin(`insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ALEX}', ${COUNTRIES}, ${NL})`);
+  await as(NOOR);
+  assert.deepEqual([await friendsOf(NL), await friendsOf(AMS)], [[], [["alex", null]]], "unticked by hand");
+  await admin(`insert into public.user_list_settings (user_id, list_id, progress_hidden) values ('${ALEX}', ${STADIUMS}, true)`);
+  await as(NOOR);
+  assert.deepEqual([await friendsOf(ARENA), await friendsOf(AMS), await newest()], [[], [], []], "on a list they hide");
+  await admin(`delete from public.user_list_settings; update public.entities set status = 'draft' where id = ${ARENA}`);
+  await as(NOOR);
+  assert.deepEqual([await friendsOf(ARENA), await newest()], [[], []], "a draft");
+  await assert.rejects(db.query("select * from public.friends_logs()"), /permission denied/);
+  await as(null);
+  await assert.rejects(db.query("select public.thing_friends(1)"), /permission denied/);
+  await assert.rejects(db.query("select public.friends_newest()"), /permission denied/);
+});
+
+test("on this day: your own logs of earlier years, only with a whole date", options, async () => {
+  await log(ARENA, { day: "2023-12-24" }); await log(PARIS, { day: "2025-12-24", visibility: "private" });
+  await log(AMS, { day: "2024-12-24", prec: "month" }); await log(NL, { day: "2026-12-24" }); await log(BURGER, { day: "2024-12-23" });
+  const day = async () => (await db.query<{ v: { entity: string; years: number; private: boolean }[] }>("select public.my_this_day('2026-12-24') v")).rows[0].v.map((r) => [r.entity, r.years, r.private]);
+  await as(ALEX);
+  assert.deepEqual(await day(), [[String(PARIS), 1, true], [String(ARENA), 3, false]]);
+  await as(NOOR);
+  assert.deepEqual(await day(), []);
+});
+
+test("a profile shows lists and pins in the order of its owner, and says nothing about a hidden or private one", options, async () => {
+  await db.query("update public.profiles set show_lists = true where id = $1", [ALEX]);
+  await db.query("delete from public.list_follows where user_id = $1", [ALEX]);
+  await db.query("insert into public.list_follows (user_id, list_id, position) select $1, l, l from generate_series(1, 4) l", [ALEX]);
+  await db.query(`insert into public.user_list_settings (user_id, list_id, progress_hidden) values ($1, ${COUNTRIES}, true)
+    on conflict (user_id, list_id) do update set progress_hidden = true, pin_position = null`, [ALEX]);
+  const look = async () => {
+    const p = await profile() as unknown as { rows: { id: string }[]; pin_order: string[] };
+    return [p.rows.map((r) => Number(r.id)), p.pin_order];
+  };
+  assert.deepEqual(await look(), [[CITIES, STADIUMS], []]);
+  await db.query("insert into public.profile_layouts (user_id, lists, pins) values ($1, $2, $3)",
+    [ALEX, [SECRET, STADIUMS, COUNTRIES], [`${COUNTRIES}`, `${STADIUMS}:far`, `${SECRET}`, `${CITIES}`]]);
+  assert.deepEqual(await look(), [[STADIUMS, CITIES], [`${STADIUMS}:far`, `${CITIES}`]]);
+});
+
+test("only you read and change how your profile is arranged", options, async () => {
+  await db.query("insert into public.profile_layouts (user_id, parts) values ($1, '{diary}')", [ALEX]);
+  await db.query("select set_config('test.uid', $1, false)", [NOOR]);
+  await db.query("set role authenticated");
+  try {
+    assert.equal((await db.query("select 1 from public.profile_layouts")).rowCount, 0);
+    assert.equal((await db.query("update public.profile_layouts set parts = '{lists}'")).rowCount, 0);
+    await assert.rejects(db.query("insert into public.profile_layouts (user_id) values ($1)", [ALEX]), /row-level security|duplicate/);
+    await assert.rejects(db.query("insert into public.profile_layouts (user_id, parts) values ($1, '{other}')", [NOOR]), /check/);
+  } finally { await db.query("reset role"); }
+});

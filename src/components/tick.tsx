@@ -4,12 +4,11 @@ import { useOptimistic, useRef, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Clock, Info } from "@phosphor-icons/react";
+import { Check, Info } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
 import { Rating } from "@/components/rating";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
 import { showToast } from "@/components/toast";
-import { sayWaiting } from "@/components/waiting";
 import type { Via } from "@/lib/data";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
@@ -50,7 +49,8 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
           unstable_rethrow(e); // Signed out: on to the sign-in page.
           return { ok: false };
         });
-      if (res === "waiting") return sayWaiting();
+      // Without a connection it looks like any other tick; it goes by itself later (Alex, 24 Dec 2026).
+      if (res === "waiting") return;
       // For a tick outside the page's own data, such as the pop-up on a map. Same transition, so it doesn't flicker.
       if (res?.ok && onTicked) start(() => onTicked(next));
       if (!res || res.ok) return;
@@ -66,7 +66,7 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   const mine = state && own;
   return (
     <>
-    {mine && !kept.length && (
+    {mine && (
       <Link href={`/e/${entityId}?log=1`} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
         className={`-my-2 inline-flex h-11 min-w-10 shrink-0 items-center justify-center gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
         {rating ? <Rating value={rating} /> : <Info size={21} aria-hidden />}
@@ -76,14 +76,14 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
     <button
       type="button"
       aria-pressed={mine}
-      aria-label={through ? `Tick ${name} yourself` : kept.length ? `${name}, ticked, not sent yet` : state ? `${name}, done` : `Tick ${name}`}
+      aria-label={through ? `Tick ${name} yourself` : state ? `${name}, done` : `Tick ${name}`}
       onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click}
       onContextMenu={(e) => e.preventDefault()}
       className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"
     >
       {through ? <LinkedBox /> : (
-        <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${kept.length ? "border-acc text-acc" : state ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}>
-          {kept.length ? <Clock size={16} weight="bold" /> : <Check size={16} weight="bold" />}
+        <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${state ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
+          <Check size={16} weight="bold" />
         </span>
       )}
     </button>

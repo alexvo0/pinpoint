@@ -67,6 +67,63 @@ export function withoutDoubles(rows: Candidate[]): Candidate[] {
   return kept;
 }
 
+const plain = (text: string | null | undefined) =>
+  (text ?? "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/** Words that many streets share, so that they say nothing about which address it is. */
+const STREET_WORDS = new Set(
+  "avenida avenue calle carrer carretera contrada road route strada street strasse ulitsa prospekt poligono industrial estate".split(" "),
+);
+
+/** The same street and number, however they were written. */
+function sameAddress(a: Candidate, b: Candidate): boolean {
+  const x = plain(a.addresses?.[0]?.freeform), y = plain(b.addresses?.[0]?.freeform);
+  if (x.length >= 8 && x === y) return true;
+  const numbers = (s: string) => s.split(" ").filter((w) => /\d/.test(w)).sort().join(" ");
+  if (!numbers(x) || numbers(x) !== numbers(y)) return false;
+  const words = new Set(x.split(" ").filter((w) => w.length >= 4 && !/\d/.test(w) && !STREET_WORDS.has(w)));
+  return y.split(" ").some((w) => words.has(w));
+}
+
+/**
+ * Whether two entries further apart than withoutDoubles() looks are still one track: Overture often has
+ * the same business twice with two pins. Branches of a chain share a name or a website, not an address.
+ */
+export function sameTrack(a: Candidate, b: Candidate): boolean {
+  const country = (row: Candidate) => row.addresses?.[0]?.country ?? "";
+  const far = km(a, b);
+  if (far >= 10 || country(a) !== country(b)) return false;
+  const x = plain(a.names.primary), y = plain(b.names.primary);
+  // A track for children beside the big one is a track of its own.
+  if (/\b(mini|junior)\b/.test(x) !== /\b(mini|junior)\b/.test(y)) return false;
+  if (x === y) {
+    if (far < 1.5 || sameAddress(a, b)) return true;
+    const [s, t] = [a, b].map((row) => plain(row.addresses?.[0]?.locality));
+    const noAddress = [a, b].some((row) => !plain(row.addresses?.[0]?.freeform));
+    return noAddress && far < 5 && (!s || !t || s === t);
+  }
+  if (!sameAddress(a, b)) return false;
+  if (host(a) !== "" && host(a) === host(b)) return true;
+  const [less, more] = [x.split(" "), y.split(" ")].sort((p, q) => p.length - q.length);
+  return far < 5 && less.length >= 2 && less.every((w) => more.includes(w));
+}
+
+/** The rows that are one track, together, the surest first. */
+export function sameTracks(rows: Candidate[]): Candidate[][] {
+  const group = rows.map((_, i) => i);
+  const find = (i: number): number => (group[i] === i ? i : (group[i] = find(group[i])));
+  const byLatitude = rows.map((_, i) => i).sort((a, b) => rows[a].bbox.ymin - rows[b].bbox.ymin);
+  for (let i = 0; i < byLatitude.length; i++) {
+    for (let j = i + 1; j < byLatitude.length; j++) {
+      const a = byLatitude[i], b = byLatitude[j];
+      if (rows[b].bbox.ymin - rows[a].bbox.ymin > 0.1) break;
+      if (sameTrack(rows[a], rows[b])) group[find(b)] = find(a);
+    }
+  }
+  const groups = new Map<number, Candidate[]>();
+  rows.forEach((row, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), row]));
+  return [...groups.values()];
+}
+
 /** Indoor or outdoor only where the name or address of the website says so. People can suggest the rest. */
 export function setting(row: Candidate): string | undefined {
   const text = `${row.names.primary} ${row.websites?.[0] ?? ""}`;
@@ -77,13 +134,16 @@ const round = (n: number) => Math.round(n * 1e6) / 1e6;
 
 export function kartingBundle(rows: Candidate[], extra: Record<string, string>[], release: string): Bundle {
   const tracks = withoutDoubles(rows.filter((row) => row.confidence >= MIN_CONFIDENCE && isTrack(row)));
-  const entities: EntityInput[] = tracks.map((row) => {
+  const entities: EntityInput[] = sameTracks(tracks).map((same) => {
+    const [row] = same;
     const address = row.addresses?.[0];
+    // What the surest entry doesn't say, another entry for the same track may.
+    const first = <T,>(read: (r: Candidate) => T) => same.map(read).find(Boolean);
     const attributes: Record<string, unknown> = {
-      city: address?.locality || undefined,
-      address: address?.freeform || undefined,
-      website: row.websites?.[0],
-      setting: setting(row),
+      city: first((r) => r.addresses?.[0]?.locality) || undefined,
+      address: first((r) => r.addresses?.[0]?.freeform) || undefined,
+      website: first((r) => r.websites?.[0]),
+      setting: first(setting),
       closed: row.operating_status === "permanently_closed" ? "yes" : undefined,
     };
     return {
@@ -91,6 +151,7 @@ export function kartingBundle(rows: Candidate[], extra: Record<string, string>[]
       aliases: [], attributes, countries: address?.country ? [address.country] : [],
     };
   });
+  const merged = tracks.length - entities.length;
   for (const row of extra) {
     entities.push({
       qid: null, importKey: row.Key, name: row.Name, lat: Number(row.Latitude), lng: Number(row.Longitude), aliases: [],
@@ -112,7 +173,7 @@ export function kartingBundle(rows: Candidate[], extra: Record<string, string>[]
       sourceUrl: "https://docs.overturemaps.org/attribution/",
     },
     entities,
-    review: [`${tracks.length} tracks from ${rows.length} candidates, ${extra.length} added by hand`],
+    review: [`${entities.length} tracks from ${rows.length} candidates, ${extra.length} added by hand, ${merged} second entries left out`],
     keepWithoutCountry: true,
     similarNames: true,
     needsMigration: "transport_karting",

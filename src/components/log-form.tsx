@@ -26,7 +26,7 @@ type Props = {
   standing?: boolean;
   /** Removing is offered elsewhere. */ keep?: boolean;
   /** Something is filled in that isn't saved yet, or no longer. */ onChanged?: (changed: boolean) => void;
-  onSaved: (removed: boolean, moved: Progress[], /** Kept on this device, not sent yet. */ waiting?: boolean) => void; /** It finished a list, which opens now. */ onLeave?: () => void;
+  onSaved: (removed: boolean, moved: Progress[]) => void; /** It finished a list, which opens now. */ onLeave?: () => void;
 };
 
 const ICON: Record<string, typeof Star> = {
@@ -190,7 +190,7 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
           return { ok: false, error: "Could not save. Check your connection and try again." };
         })
         : await keepAndSend({ entity: entityId, name, log: input }, (key) => saveLog(input, key));
-      if (res === "waiting") { setWas(v); onSaved(false, [], true); return; }
+      if (res === "waiting") { setWas(v); onSaved(false, []); return; }
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       setWas(v);
       // Finishing a list you follow opens it, with its badge and this row lit; no message.

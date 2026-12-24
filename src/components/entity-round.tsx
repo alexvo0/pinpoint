@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { X } from "@phosphor-icons/react";
 import type { EntityImage } from "@/lib/data";
-import { CategoryTile } from "@/components/icon";
-import { hasPhoto } from "@/lib/images";
+import { CategoryIcon, CategoryTile } from "@/components/icon";
+import { category } from "@/lib/categories";
 
 const BUCKET = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/entity-images`;
 
@@ -50,24 +50,26 @@ export function PhotoBackdrop({ image, name }: { image: EntityImage; name: strin
   );
 }
 
-/**
- * The round beside the name. With a photo behind the page it always holds the category icon (84 px);
- * otherwise a drawn outline or shape, or the icon (96 px).
- */
-export function EntityRound({ image, categoryKey, name, deep }: {
-  image: EntityImage | null; categoryKey: string | null; name: string; deep: string;
-}) {
-  const round = "relative shrink-0 overflow-hidden rounded-full border border-cl bg-card inline-flex items-center justify-center";
-  if (!image || hasPhoto(image) || image.kind === "photo") {
-    const size = hasPhoto(image) ? 84 : 96;
-    return <span className={round} style={{ width: size, height: size }}><CategoryTile categoryKey={categoryKey} size={size * 0.5} /></span>;
-  }
+/** The round with the category icon beside the name, over a photo. */
+export function EntityRound({ categoryKey }: { categoryKey: string | null }) {
   return (
-    <span className={`${round} p-3`} style={{ width: 96, height: 96 }}>
-      <svg viewBox={image.svg_viewbox ?? "0 0 100 100"} className="h-full w-full" role="img" aria-label={`Drawing of ${name}`}>
-        <path d={image.svg_path ?? ""} fill={image.kind === "shape" ? deep : "none"} stroke={deep}
-          strokeWidth={image.kind === "outline" ? 3 : 0} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      </svg>
+    <span className="relative inline-flex size-[84px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-cl bg-card">
+      <CategoryTile categoryKey={categoryKey} size={42} />
+    </span>
+  );
+}
+
+/** Without a photo: the category icon, or the drawing we have (a country, a circuit), very large behind the name and cut off by the edge. */
+export function BigIcon({ image, categoryKey, deep }: { image: EntityImage | null; categoryKey: string | null; deep: string }) {
+  const drawn = image?.svg_path ? image : null;
+  return (
+    <span aria-hidden className={`pointer-events-none absolute opacity-20 ${drawn ? "-bottom-6 -right-6 size-[210px] rotate-[-4deg]" : "-bottom-11 -right-8 rotate-[-10deg]"}`} style={{ color: deep }}>
+      {drawn ? (
+        <svg viewBox={drawn.svg_viewbox ?? "0 0 100 100"} className="size-full">
+          <path d={drawn.svg_path!} fill={drawn.kind === "shape" ? "currentColor" : "none"} stroke="currentColor"
+            strokeWidth={drawn.kind === "outline" ? 7 : 0} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+      ) : <CategoryIcon name={category(categoryKey).icon} size={230} />}
     </span>
   );
 }

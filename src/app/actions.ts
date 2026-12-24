@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { withFlags } from "@/lib/countries";
 import type { FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
 import { priceOf, type Price } from "@/lib/currency";
@@ -33,7 +34,9 @@ export async function followChoices(listId: string, part: string | null = null, 
   const { data, error } = await supabase.rpc("my_follow_choices", {
     p_list: Number(listId), p_part: part && Number(part), p_country: country && /^[A-Z]{2}$/.test(country) ? country : null, p_q: q?.trim().slice(0, 60) ?? null,
   });
-  return error ? null : (data as FollowChoices);
+  if (error || !data) return null;
+  const choices = data as FollowChoices;
+  return { ...choices, parts: await withFlags(supabase, choices.parts) };
 }
 
 /** Follows a list. When it should ask which part first, nothing happens yet and the choices come back. `part`: the one on screen. */

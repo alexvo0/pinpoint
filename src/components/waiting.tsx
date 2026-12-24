@@ -3,15 +3,13 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Clock, WarningCircle } from "@phosphor-icons/react";
-import { sayMoved } from "@/components/log-button";
+import { WarningCircle } from "@phosphor-icons/react";
+import { Noted, NoticePill } from "@/components/noted";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
 import { isInstalled } from "@/lib/install";
 import { logDate } from "@/lib/log-lines";
 import { flush, setMe, setOnNews, settle, takeBack, tryAgain, useAllWaiting, type Sent, type Waiting as Log } from "@/lib/waiting";
-
-export const sayWaiting = () => showToast({ title: "Saved on this device", line: "Sends itself once you\u2019re online" });
 
 const KEPT = "kept", BOX = "mine-1", HOUR = 3_600_000;
 
@@ -30,7 +28,7 @@ async function keepThings(me: string | null, changed: boolean) {
   } catch { /* the page without a connection does without, or with what it had */ }
 }
 
-/** Sends the logs that wait on this device, and shows how many there are. On every page, for whoever is signed in. */
+/** Sends the logs that wait on this device, and says so when one can't be saved. On every page, for whoever is signed in. */
 export function Waiting({ me }: { me: string | null }) {
   const router = useRouter(), path = usePathname();
   const logs = useAllWaiting();
@@ -41,12 +39,11 @@ export function Waiting({ me }: { me: string | null }) {
     const saved = sent.flatMap((s) => (s.answer.state === "saved" ? [{ w: s.w, ...s.answer }] : []));
     if (sent.some((s) => s.answer.state === "kept")) showToast({ title: "It was saved already", line: "Take it off on its own page" });
     if (!saved.length) return;
-    const done = saved.find((s) => s.finished), one = saved.length === 1 ? saved[0] : null;
-    const title = one ? `${one.w.name} is saved` : `${saved.length} logs are saved`;
-    if (done) {
-      const list = done.moved.find((l) => l.slug === done.finished);
-      showToast({ title, line: `You finished ${list?.name ?? "a list"}`, action: { label: "Show", run: () => router.push(`/l/${done.finished}?finished=1&lit=${done.w.entity}`) } });
-    } else if (one) sayMoved(title, one.moved); else showToast({ title });
+    // What arrives does so without a word, as it looked like any other tick all along. Only a finished list is news.
+    const done = saved.find((s) => s.finished);
+    if (!done) return;
+    const list = done.moved.find((l) => l.slug === done.finished);
+    showToast({ title: `You finished ${list?.name ?? "a list"}`, action: { label: "Show", run: () => router.push(`/l/${done.finished}?finished=1&lit=${done.w.entity}`) } });
   }, [router]);
 
   useEffect(() => {
@@ -72,25 +69,18 @@ export function Waiting({ me }: { me: string | null }) {
   const some = logs.length > 0;
   useEffect(() => { if (some && isInstalled()) navigator.storage?.persist?.().catch(() => {}); }, [some]);
 
-  if (!some) return null;
-  const refused = logs.filter((w) => w.refused).length, waits = logs.length - refused;
-  const Icon = refused ? WarningCircle : Clock;
+  // Quiet while they wait. Only what needs the person shows: something that can't be saved, or that they were signed out.
+  const refused = logs.filter((w) => w.refused), ask = signIn && some;
+  if (!refused.length && !ask) return path === "/" ? <Noted /> : null;
+  const list = ask ? logs : refused;
   return (
     <>
-      <button type="button" data-waiting aria-haspopup="dialog" onClick={() => setOpen(true)}
-        className="glass fixed bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)] left-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-full pl-3 pr-4 text-[15px] font-medium desk:bottom-6 desk:left-6">
-        <Icon size={20} weight="bold" className={refused ? "text-[var(--motor-deep)]" : "text-acc"} aria-hidden />
-        {refused ? `${refused} not saved` : `${waits} waiting to send`}
-      </button>
+      <NoticePill icon={WarningCircle} bad={!ask} onClick={() => setOpen(true)}>{ask ? `Sign in to save ${list.length}` : `${list.length} not saved`}</NoticePill>
       {open && (
-        <Sheet title={refused ? "Not everything is saved" : waits === 1 ? "One log is waiting" : `${waits} logs are waiting`} onClose={() => setOpen(false)}>
-          <p className="px-1 pb-3 text-[15px] text-mut">
-            {signIn ? "You were signed out. Sign in again and they send themselves." : waits ? "They are safe on this device. Open the app when you\u2019re online and they send themselves." : "These can\u2019t be saved as they are."}
-          </p>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">{logs.map((w) => <Row key={w.key} w={w} />)}</ul>
-          {signIn
-            ? <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn mt-4 flex min-h-12 items-center justify-center">Sign in</Link>
-            : waits > 0 && <button type="button" onClick={() => { setOpen(false); if (navigator.onLine) void flush(); else showToast({ title: "Still no connection", line: "Your logs stay on this device" }); }} className="btn mt-4 min-h-12 w-full">Send now</button>}
+        <Sheet title={ask ? "You were signed out" : list.length === 1 ? "One log isn\u2019t saved" : `${list.length} logs aren\u2019t saved`} onClose={() => setOpen(false)}>
+          <p className="px-1 pb-3 text-[15px] text-mut">{ask ? "Sign in again and these are saved by themselves." : list.length === 1 ? "It can\u2019t be saved as it is." : "They can\u2019t be saved as they are."}</p>
+          <ul className="overflow-hidden rounded-card border border-cl bg-card">{list.map((w) => <Row key={w.key} w={w} />)}</ul>
+          {ask && <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn mt-4 flex min-h-12 items-center justify-center">Sign in</Link>}
         </Sheet>
       )}
     </>

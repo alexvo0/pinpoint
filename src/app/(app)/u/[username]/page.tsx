@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CaretRight, GearSix, Heart } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight, Heart } from "@phosphor-icons/react/dist/ssr";
 import { Flag } from "@/components/flag";
+import { ArrangeProfile, NotWhileArranging, ProfileButtons } from "@/components/profile/arrange";
 import { BadgeOffer } from "@/components/profile/badge-offer";
 import { DiaryRows } from "@/components/profile/diary-rows";
 import { FriendButton } from "@/components/profile/friend-button";
@@ -15,7 +16,8 @@ import { Round } from "@/components/profile/round";
 import { ShareProfile } from "@/components/profile/share-profile";
 import { Notices } from "@/components/profile/notices";
 import { getNotices } from "@/lib/own-lists-data";
-import { badgeToOffer, getDiary, getPinnedFacts, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
+import { badgeToOffer, getDiary, getDiaryTop, getPinnedFacts, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
+import { columns, pinned, type Part } from "@/lib/profile-layout";
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
   const p = await getProfile((await params).username);
@@ -42,41 +44,39 @@ async function ProfileContent({ params }: { params: PageProps<"/u/[username]">["
   const { username } = await params;
   const [p, facts] = await Promise.all([getProfile(username), getPinnedFacts(username)]);
   if (!p) notFound();
-  const pins = p.lists.filter((l) => l.pin != null);
+  const pins = pinned(p.lists, facts, p.layout.pins), any = pins.length > 0;
+  const picker = p.mine && <PinPicker lists={p.lists.filter((l) => !l.hidden)} facts={facts} max={MAX_PINS} empty={!any} />;
   const badge = p.mine ? badgeToOffer(p.lists, facts.length) : null;
   return (
     <>
       <div className="relative desk:flex desk:min-h-[132px] desk:items-center desk:gap-7">
         <Top p={p} />
-        {badge && (
+        <NotWhileArranging>{badge && (
           <div className="desk:hidden">
             <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>
           </div>
         )}
-        {(pins.length + facts.length > 0 || (p.mine && p.lists.length > 0)) && (
+        {(any || (p.mine && p.lists.length > 0)) && (
           <section aria-labelledby="pinned" className="mt-6 min-w-0 desk:mt-0 desk:flex desk:flex-1 desk:items-center desk:justify-end desk:gap-5">
-            <div className={`mb-2.5 flex items-center justify-between px-1 desk:order-2 desk:mb-0 desk:shrink-0 desk:px-0 ${pins.length + facts.length ? "" : "sr-only"}`}>
+            <div className={`mb-2.5 flex items-center justify-between px-1 desk:order-2 desk:mb-0 desk:shrink-0 desk:px-0 ${any ? "" : "sr-only"}`}>
               <h2 id="pinned" className={`${H2} desk:sr-only`}>Pinned</h2>
-              {p.mine && pins.length + facts.length > 0 && <PinPicker lists={p.lists.filter((l) => !l.hidden)} facts={facts} max={MAX_PINS} empty={false} />}
+              {any && picker}
             </div>
-            {pins.length + facts.length > 0
-              ? <div className="min-w-0 desk:flex-1"><PinRow lists={p.lists} facts={facts} /></div>
-              : <PinPicker lists={p.lists.filter((l) => !l.hidden)} facts={[]} max={MAX_PINS} empty />}
+            {any ? <div className="min-w-0 desk:flex-1"><PinRow pins={pins} line={!p.layout.pins.length} /></div> : picker}
           </section>
-        )}
+        )}</NotWhileArranging>
       </div>
-      {badge && (
+      <NotWhileArranging>{badge && (
         <div className="hidden desk:block">
           <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>
         </div>
-      )}
-      {p.mine ? <Mine p={p} /> : <Theirs p={p} />}
+      )}</NotWhileArranging>
+      {p.mine ? <><NotWhileArranging><Mine p={p} /></NotWhileArranging><ArrangeProfile lists={p.lists} facts={facts} layout={p.layout} pins={picker} /></> : <Theirs p={p} />}
     </>
   );
 }
 
 function Top({ p }: { p: Profile }) {
-  const round = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card hover:bg-bg";
   const count = "inline-flex min-h-11 items-center gap-1 -my-2.5";
   const things = <><b className="font-semibold text-ink">{num(p.things)}</b> {p.things === 1 ? "thing" : "things"}</>;
   const lists = <><b className="font-semibold text-ink">{num(p.listCount)}</b> {p.listCount === 1 ? "list" : "lists"}</>;
@@ -110,9 +110,8 @@ function Top({ p }: { p: Profile }) {
         </div>
       </div>
       {p.mine && (
-        <div className="absolute inset-x-0 top-0 flex justify-between desk:static desk:order-3 desk:shrink-0 desk:gap-2">
-          <ShareProfile path={`/u/${p.username}`} title={p.name} />
-          <Link href="/settings" aria-label="Settings" className={round}><GearSix size={22} aria-hidden /></Link>
+        <div className="absolute inset-x-0 top-0 flex justify-between desk:static desk:order-3 desk:ml-auto desk:shrink-0 desk:gap-2">
+          <ProfileButtons share={<ShareProfile path={`/u/${p.username}`} title={p.name} />} />
         </div>
       )}
     </>
@@ -120,25 +119,29 @@ function Top({ p }: { p: Profile }) {
 }
 
 async function Mine({ p }: { p: Profile }) {
-  const [notices, diary, later] = await Promise.all([getNotices(), getDiary({ limit: 6 }), getDiary({ status: "wishlisted", limit: 0 })]);
-  return (
-    <div className="mt-8 grid gap-7 desk:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] desk:items-start desk:gap-10">
-      <div>
-        <Notices items={notices} />
+  const [notices, diary, later] = await Promise.all([getNotices(), getDiaryTop(), getDiary({ status: "wishlisted", limit: 0 })]);
+  const lists = p.lists.filter((l) => !l.hidden);
+  const part: Record<Part, ReactNode> = {
+    lists: (
+      <section key="lists" aria-labelledby="lists">
         <h2 id="lists" className="mb-3 scroll-mt-24 px-1 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] desk:text-[28px]">My lists</h2>
-        {p.lists.length ? <ListRows lists={p.lists} /> : (
+        {lists.length ? <ListRows lists={lists} /> : (
           <p className="rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
-            Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.
+            {p.lists.length ? "Your lists are all off your profile." : <>Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.</>}
           </p>
         )}
-        <Link href="/later" className="mt-3.5 flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card px-4 hover:bg-bg">
-          <Heart size={23} weight="fill" className="text-acc" aria-hidden />
-          <span className="flex-1 font-medium">For later</span>
-          <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{num(later.things)}</span>
-          <CaretRight size={16} className="text-mut" aria-hidden />
-        </Link>
-      </div>
-      <section aria-labelledby="diary">
+      </section>
+    ),
+    later: (
+      <Link key="later" href="/later" className="flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card px-4 hover:bg-bg">
+        <Heart size={23} weight="fill" className="text-acc" aria-hidden />
+        <span className="flex-1 font-medium">For later</span>
+        <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{num(later.things)}</span>
+        <CaretRight size={16} className="text-mut" aria-hidden />
+      </Link>
+    ),
+    diary: (
+      <section key="diary" aria-labelledby="diary">
         <div className="mb-1.5 flex items-center justify-between px-1 desk:min-h-[35px]">
           <h2 id="diary" className={H2}>Diary</h2>
           {diary.matched > 0 && <Link href="/diary" className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-acc">All {num(diary.matched)}</Link>}
@@ -149,6 +152,15 @@ async function Mine({ p }: { p: Profile }) {
           </p>
         )}
       </section>
+    ),
+  };
+  const cols = columns(p.layout.parts);
+  return (
+    <div className="mt-8">
+      <Notices items={notices} />
+      <div className={`grid gap-7 desk:items-start desk:gap-10 ${cols.length > 1 ? "desk:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]" : "desk:mx-auto desk:max-w-[720px]"}`}>
+        {cols.map((c) => <div key={c.join()} className="space-y-3.5">{c.map((k) => part[k])}</div>)}
+      </div>
     </div>
   );
 }

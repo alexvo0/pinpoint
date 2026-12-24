@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { unstable_rethrow, useRouter, useSearchParams } from "next/navigation";
-import { CaretDown, CaretRight, Check, MagnifyingGlass, NavigationArrow, Plus, X } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Check, MagnifyingGlass, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
 import { logForm, logThings, type LogFormData, type LogThing, type LogThings } from "@/app/log-actions";
 import { Flag } from "@/components/flag";
@@ -12,9 +12,8 @@ import { LogForm } from "@/components/log-form";
 import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { category } from "@/lib/categories";
-import { keepAndSend, takeBack, waitingFor } from "@/lib/waiting";
-
-type Spot = { lat: number; lng: number };
+import { distance, type Spot } from "@/lib/spot";
+import { keepAndSend, takeBack, waitingFor, writeDown } from "@/lib/waiting";
 
 /** The plus on Home and its pop-up: tick something close by, or search for it. Floats near the thumb on a phone. */
 export function LogSheet({ signedIn }: { signedIn: boolean }) {
@@ -36,8 +35,6 @@ export function LogSheet({ signedIn }: { signedIn: boolean }) {
     </>
   );
 }
-
-const km = (m: number) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0)} km`);
 
 function Sheet({ onClose }: { onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
@@ -106,13 +103,18 @@ function Sheet({ onClose }: { onClose: () => void }) {
             <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
             <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder="What do you want to log?" aria-label="Search something to log"
               className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
-            {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="-mr-1.5 inline-flex size-9 items-center justify-center"><X size={16} /></button>}
+            {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="relative -mr-1.5 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
           </label>
           <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="-mr-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut"><X size={20} /></button>
         </div>
         <div aria-busy={stale} className={`-mx-4 mt-2 max-h-[min(56dvh,var(--room,100dvh))] overflow-y-auto overscroll-contain px-4 transition-opacity ${stale && got ? "opacity-60" : ""} ${find ? "min-h-[min(30dvh,var(--room,100dvh))]" : ""}`}>
           {got === null ? <div role="status" aria-label="Loading" className="mt-2 h-44 animate-pulse rounded-card bg-segb/60" />
-            : !data ? <p className="flex min-h-14 items-center justify-between gap-3 px-1 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => setAgain(again + 1)} className="min-h-11 font-medium text-acc">Try again</button></p>
+            : !data ? (
+              <>
+                <p className="flex min-h-14 items-center justify-between gap-3 px-1 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => setAgain(again + 1)} className="min-h-11 font-medium text-acc">Try again</button></p>
+                {find && <WriteDown key={find} name={find} />}
+              </>
+            )
             : (
               <>
                 {(data.mine.length > 0 || locateButton || data.close) && (
@@ -155,7 +157,20 @@ function Sheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-const KEPT = "Saved on this device. It sends itself once you\u2019re back online.";
+/** Without a connection there is nothing to pick from: the name is kept, and the right one is picked later (noted.tsx). */
+function WriteDown({ name }: { name: string }) {
+  const [state, setState] = useState<"ask" | "done" | "full">("ask");
+  if (state !== "ask") return <p role="status" className="px-1 pb-2 text-[15px]">{state === "done" ? <>&ldquo;{name}&rdquo; is written down. Pick the right one on Home once you&rsquo;re online.</> : "This device has no room left to keep it."}</p>;
+  return (
+    <button type="button" onClick={() => setState(writeDown(name) ? "done" : "full")} className="flex min-h-[58px] w-full items-center gap-3 border-t border-line px-1 py-2 text-left">
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium [overflow-wrap:anywhere]">Write down &ldquo;{name}&rdquo;</span>
+        <span className="block text-[13px] text-mut">Pick the right one once you&rsquo;re online</span>
+      </span>
+      <NotePencil size={22} className="mr-1.5 shrink-0 text-mut" aria-hidden />
+    </button>
+  );
+}
 
 /** One thing. Its name opens its page; the box ticks it, and then the date and the rest can be added right below. */
 function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
@@ -178,8 +193,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
     const r = next ? await keepAndSend({ entity: t.id, name: t.name }, (key) => setTick(t.id, true, "/", key))
       : await setTick(t.id, false, "/").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
     setBusy(false);
-    if (r === "waiting") return setSaid(KEPT);
-    if (r?.ok) return;
+    if (r === "waiting" || r?.ok) return;
     setOn(!next); setBare(!next);
     setSaid("That didn\u2019t work. Check your connection and try again.");
   };
@@ -192,13 +206,13 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
           <span className={t.list ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} size={34} /></span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
-            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.metres !== null && t.metres < 100_000 ? km(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
+            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
           </span>
         </Link>
         <button type="button" disabled={busy} aria-pressed={on} aria-label={on && !bare ? `${word}: ${t.name}` : on ? `Untick ${t.name}` : `Tick ${t.name}`} onClick={tick}
           className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center">
           {through ? <LinkedBox /> : (
-            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
           )}
         </button>
       </div>
@@ -214,7 +228,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
               {form === null ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
                 : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={load} className="min-h-11 font-medium text-acc">Try again</button></p>
                 : <LogForm {...form} entityId={t.id} name={t.name} edit={bare ? null : form.edit} another={!bare && t.repeatable} onLeave={onLeave}
-                    onSaved={(removed, _, waiting) => { setOpen(false); setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : waiting ? KEPT : "Saved."); }} />}
+                    onSaved={(removed) => { setOpen(false); setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
             </div>
           )}
         </div>

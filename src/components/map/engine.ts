@@ -69,7 +69,7 @@ function tileLayers(c: Colours): LayerSpecification[] {
     name("t-village", ["village", "hamlet"], 11, 16, 12, c.mut),
     name("t-town", ["town"], 8, 15, 12, c.mut),
     name("t-city", ["city"], 5, 14, 13, c.ink),
-    name("t-country", ["country"], TILES_FROM, 7, 12, c.mut),
+    name("t-country", ["country"], TILES_FROM, 7, 12, c.ink),
   ];
 }
 

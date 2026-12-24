@@ -51,17 +51,17 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
   const each = seen.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
   const rows = (some: Row[]) => some.map((r) => (
-    <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
+    <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} scope={r.list.parts ? undefined : numbers?.scopes.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
   ));
   const theme = chip?.theme ?? only;
 
   return (
     <>
       {chips.length > 0 && (
-        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
+        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mx-4 -mb-0.5 mt-2.5 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
           {[null, ...chips].map((c) => (
             <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
-              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
+              className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
               {c?.name ?? "All"}
             </button>
           ))}

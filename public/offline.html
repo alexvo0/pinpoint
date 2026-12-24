@@ -6,8 +6,8 @@
 <title>No connection</title>
 <style>
   /* Stands on its own: without a connection nothing else loads. Colours from src/app/globals.css. */
-  :root { --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF; --acc: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --ring: #8D909C; --rg: #E7E7EC; --sky: #C3B4FF; --bad: #AD3B34; color-scheme: light; }
-  :root.dark { --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650; --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --ring: #7E78A0; --rg: #352D5C; --sky: #3D2C94; --bad: #F6A29B; color-scheme: dark; }
+  :root { --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF; --acc: #5B45F5; --done: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --ring: #8D909C; --rg: #E7E7EC; --sky: #C3B4FF; --bad: #AD3B34; color-scheme: light; }
+  :root.dark { --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650; --acc: #A99CFF; --done: #705BF5; --tint: #33296A; --tk: #D5CEFF; --ring: #7E78A0; --rg: #352D5C; --sky: #3D2C94; --bad: #F6A29B; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100dvh; padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased;
     background: radial-gradient(120% 340px at 50% 0, color-mix(in srgb, var(--sky) 55%, transparent), transparent) no-repeat var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
@@ -37,8 +37,8 @@
   .row small.bad { color: var(--bad); }
   .box { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 9px; border: 2px solid var(--ring); }
   .box svg { display: none; }
-  .wait .box { border-color: var(--acc); color: var(--acc); } .wait .clock { display: block; }
-  .done .box { border-color: #5B45F5; background: #5B45F5; color: #fff; } .done .tick { display: block; }
+  .done .box { border-color: var(--done); background: var(--done); color: #fff; } .done .tick { display: block; }
+  .name .box { border-style: dashed; }
   .more { padding: 2px 14px 14px; display: grid; gap: 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { min-height: 44px; padding: 0 15px; border-radius: 14px; border: 1px solid var(--cl); font-size: 15px; font-weight: 500; }
@@ -81,22 +81,23 @@
   // to log was kept by src/components/waiting.tsx.
   (function () {
     var $ = function (id) { return document.getElementById(id); };
-    var PRE = "waiting:", me = null, kept = null, spot = null, open = null, said = null;
+    var PRE = "waiting:", NOTE = "noted:", me = null, kept = null, spot = null, open = null, said = null;
     try { me = localStorage.getItem("me"); } catch (e) {}
 
-    var read = function (key) { try { return JSON.parse(localStorage.getItem(PRE + key)); } catch (e) { return null; } };
+    var where = function (key) { return (localStorage.getItem(NOTE + key) ? NOTE : PRE) + key; };
+    var read = function (key) { try { return JSON.parse(localStorage.getItem(where(key))); } catch (e) { return null; } };
     function waiting() {
       var out = [];
       try {
         for (var i = 0; i < localStorage.length; i++) {
-          var k = localStorage.key(i), w = k.indexOf(PRE) === 0 ? read(k.slice(PRE.length)) : null;
+          var k = localStorage.key(i), note = k.indexOf(NOTE) === 0, w = note || k.indexOf(PRE) === 0 ? read(k.slice((note ? NOTE : PRE).length)) : null;
           if (w && w.user === me && !w.back) out.push(w);
         }
       } catch (e) {}
       return out.sort(function (a, b) { return b.at - a.at; });
     }
     function write(w) {
-      try { localStorage.setItem(PRE + w.key, JSON.stringify(w)); return true; } catch (e) { said = "This device has no room left to keep it."; return false; }
+      try { localStorage.setItem(w.entity ? PRE + w.key : NOTE + w.key, JSON.stringify(w)); return true; } catch (e) { said = "This device has no room left to keep it."; return false; }
     }
     function newKey() {
       var h = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
@@ -111,7 +112,7 @@
     }
     function takeBack(key) {
       var w = read(key);
-      if (w && w.tried) { w.back = true; delete w.refused; write(w); } else localStorage.removeItem(PRE + key);
+      if (w && w.tried) { w.back = true; delete w.refused; write(w); } else localStorage.removeItem(where(key));
       if (open === key) open = null;
       draw();
     }
@@ -121,9 +122,16 @@
       draw();
     }
 
+    // Not among what was kept: only its name. The right one is picked on Home (src/components/noted.tsx).
+    function writeDown(name) {
+      var w = { key: newKey(), user: me, name: name, at: Date.now(), log: null };
+      if (write(w)) { open = w.key; $("q").value = ""; }
+      draw();
+    }
+
     var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     var button = function (text, run) { var b = el("button", "", text); b.type = "button"; b.onclick = run; return b; };
-    var MARKS = '<svg class="tick" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.500l3.300 3.300L13 4.700"/></svg><svg class="clock" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.800V8l2.200 1.400"/></svg>';
+    var MARKS = '<svg class="tick" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.500l3.300 3.300L13 4.700"/></svg>';
     var MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     function when(l) { return !l || !l.year ? "" : (l.day ? l.day + " " : "") + (l.month ? MONTH[l.month - 1] + " " : "") + l.year; }
     function row(name, line, cls, run) {
@@ -190,27 +198,32 @@
       }
       $("found").replaceChildren.apply($("found"), list.map(function (t) {
         var li = el("li"), type = kept.types[t[2]] || {}, m = metres(t), w = all.find(function (x) { return x.entity === t[0] && !x.refused; }), again = t[3] === 2 && type.repeatable;
-        var line = [type.label, m != null && m < 100000 ? km(m) : null, w ? "Waiting to send" : again ? "Tap to log another visit" : null].filter(Boolean).join(" \u00b7 ");
-        var b = row(t[1], line, w ? "wait" : t[3] === 2 ? "done" : "", function () { if (w) { open = open === w.key ? null : w.key; draw(); } else if (t[3] !== 2 || type.repeatable) add(t); });
+        var line = [type.label, m != null && m < 100000 ? km(m) : null, !w && again ? "Tap to log another visit" : null].filter(Boolean).join(" \u00b7 ");
+        var b = row(t[1], line, w || t[3] === 2 ? "done" : "", function () { if (w) { open = open === w.key ? null : w.key; draw(); } else if (t[3] !== 2 || type.repeatable) add(t); });
         if (w) b.setAttribute("aria-expanded", open === w.key); else if (t[3] === 2 && !type.repeatable) b.disabled = true;
         li.append(b);
         if (w && !w.tried && open === w.key) li.append(details(w));
         return li;
       }));
-      $("found").hidden = !list.length;
+      if (q.length >= 2 && !list.some(function (t) { return plain(t[1]) === plain(q); })) {
+        var li = el("li");
+        li.append(row("Write down \u201c" + q.slice(0, 80) + "\u201d", "Pick the right one once you\u2019re online", "name", function () { writeDown(q.slice(0, 80)); }));
+        $("found").append(li);
+      }
+      $("found").hidden = !$("found").childElementCount;
       $("head").hidden = !list.length || q.length >= 2;
       $("head").textContent = "Near you, on your lists";
-      var none = said || (kept && !list.length && q.length >= 2 ? "Nothing on your lists is called that." + (kept.left.length ? " Too long to keep on this device: " + kept.left.join(", ") + "." : "") : kept && !list.length && spot ? "Nothing on your lists is close by." : "");
+      var none = said || (kept && !list.length && q.length >= 2 && kept.left.length ? "Too long to keep on this device: " + kept.left.join(", ") + "." : kept && !list.length && spot ? "Nothing on your lists is close by." : "");
       $("none").hidden = !none; $("none").textContent = none; said = null;
 
       // What is open among the results isn't shown twice.
       var out = all.filter(function (w) { return w.refused || !list.some(function (t) { return t[0] === w.entity; }); });
       $("unsent").hidden = !out.length;
-      $("count").textContent = (out.length < all.length ? "Also waiting to send" : out.length === 1 ? "1 log waiting to send" : out.length + " logs waiting to send");
+      $("count").textContent = out.length < all.length ? "Also logged here" : "Logged here";
       $("waits").replaceChildren.apply($("waits"), out.map(function (w) {
         var li = el("li"), l = w.log || {};
-        var line = w.refused || [l.status === "wishlisted" ? "For later" : null, when(l), l.rating ? (kept && kept.outOf === 10 ? l.rating + "/10" : "\u2605 " + l.rating / 2) : null, l.note].filter(Boolean).join(" \u00b7 ");
-        var b = row(w.name, line, "wait", function () { open = open === w.key ? null : w.key; draw(); });
+        var line = w.refused || [!w.entity && open !== w.key ? "Pick the right one once you\u2019re online" : null, l.status === "wishlisted" ? "For later" : null, when(l), l.rating ? (kept && kept.outOf === 10 ? l.rating + "/10" : "\u2605 " + l.rating / 2) : null, l.note].filter(Boolean).join(" \u00b7 ");
+        var b = row(w.name, line, w.entity ? w.refused ? "" : "done" : "name", function () { open = open === w.key ? null : w.key; draw(); });
         li.append(b);
         if (open === w.key) {
           if (!w.tried) li.append(details(w));
@@ -235,14 +248,15 @@
       $("back").hidden = false; $("again").hidden = true;
     });
     addEventListener("offline", function () { $("back").hidden = true; $("again").hidden = false; });
-    addEventListener("storage", function (e) { if (document.activeElement.tagName !== "TEXTAREA" && (!e.key || e.key.indexOf(PRE) === 0)) draw(); });
+    addEventListener("storage", function (e) { if (document.activeElement.tagName !== "TEXTAREA" && (!e.key || e.key.indexOf(PRE) === 0 || e.key.indexOf(NOTE) === 0)) draw(); });
 
     var plainPage = function () {
       $("title").textContent = "No connection";
-      $("intro").textContent = me ? "Open the app once with a connection. After that you can also log here without one." : "This page opens by itself as soon as you are back online.";
+      $("intro").textContent = "This page opens by itself as soon as you are back online.";
     };
     (me && window.caches ? caches.match("/kept").then(function (r) { return r && r.json(); }) : Promise.resolve(null)).then(function (d) {
-      if (d && d.user === me && d.things.length) { kept = d; $("log").hidden = false; } else plainPage();
+      if (d && d.user === me && d.things.length) { kept = d; } else if (me) { kept = { things: [], types: {}, left: [] }; $("near").hidden = true; $("q").placeholder = "Write down a name"; $("q").setAttribute("aria-label", "Write down a name"); } else return plainPage();
+      $("log").hidden = false;
     }).catch(plainPage).then(draw);
   })();
 </script>

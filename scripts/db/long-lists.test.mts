@@ -77,11 +77,11 @@ const one = async <T,>(sql: string, params: unknown[] = []) => (await db.query(s
 test("the quick page is the same as the full one, for everybody, in every order, filter, search and part", options, async () => {
   for (const user of [SAM, NOOR, ""]) {
     await as(user);
-    for (const part of [null, NL, FR]) for (const sort of ["logged", "az", "stars", "oldest"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]])
+    for (const part of [null, NL, FR]) for (const sort of ["logged", "az", "stars", "oldest", "near"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]])
       for (const [filter, words] of [["all", null], ["notyet", null], ["logged", null], ["through", null], ["later", null], ["all", "place 1"], ["all", "neth"], ["notyet", "1"]]) {
       type Page = Record<string, unknown>;
-      const full = await one<Page>("select public.my_list_page($1, $2, $6, $3, $7, $4, $5) v", [LIST, part, sort, limit, offset, filter, words]);
-      const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5, $6, $7) v", [LIST, part, sort, limit, offset, filter, words]);
+      const full = await one<Page>("select public.my_list_page($1, $2, $6, $3, $7, $4, $5, p_lat => 48.3, p_lng => 4.2) v", [LIST, part, sort, limit, offset, filter, words]);
+      const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5, $6, $7, 48.3, 4.2) v", [LIST, part, sort, limit, offset, filter, words]);
       assert.deepEqual({ ...quick, ranked: 0, years: 0 }, { ...full, ranked: 0, years: 0 }, `${user} ${part} ${sort} ${limit} ${offset} ${filter} ${words}`);
     }
   }
@@ -91,7 +91,46 @@ test("what the page of a list asks first is the same as reading the whole list",
   await db.query("update public.list_members set rank = 3 where entity_id = 5");
   await as("");
   const { total, ranked, years } = await one<Record<string, unknown>>("select public.my_list_page(1, null, 'all', 'az', null, 1, 0) v");
-  assert.deepEqual(await one("select public.list_basics(1) v"), { total, ranked, years });
+  assert.deepEqual(await one("select public.list_basics(1) v"), { total, ranked, years, placed: true });
+  await db.query("reset role; update public.entities set lat = null, lng = null where id > 25");
+  assert.equal((await one<{ placed: boolean }>("select public.list_basics(1) v")).placed, false);
+});
+
+test("nearest first goes by the distance from the spot, and what has no place comes last", options, async () => {
+  await db.query("update public.entities set lat = null, lng = null where id = 30");
+  await as(SAM);
+  type Page = { rows: { id: string; metres: number | null }[] };
+  for (const fn of ["my_list_page(1, p_sort => 'near', p_limit => 500, p_lat => 52, p_lng => 5)", "my_long_list_page(1, p_sort => 'near', p_limit => 500, p_lat => 52, p_lng => 5)"]) {
+    const { rows } = await one<Page>(`select public.${fn} v`);
+    const far = rows.slice(0, -1).map((r) => r.metres!);
+    assert.equal(rows.length, 60);
+    assert.deepEqual(far, [...far].sort((a, b) => a - b));
+    assert.deepEqual([rows.at(-1)!.id, rows.at(-1)!.metres], ["30", null]);
+  }
+  // No spot, a spot that can't be, or another order: nothing is measured, and it goes by name.
+  const az = (await one<Page>("select public.my_list_page(1, p_limit => 500) v")).rows;
+  assert.ok(az.every((r) => r.metres === null));
+  for (const at of ["", ", p_lat => 120, p_lng => 5"])
+    assert.deepEqual((await one<Page>(`select public.my_long_list_page(1, p_sort => 'near', p_limit => 500${at}) v`)).rows.map((r) => r.id), az.map((r) => r.id));
+});
+
+test("what is closed is not among the nearest, but is found by its name", options, async () => {
+  const set = (id: number, at: object) => db.query("update public.entities set attributes = attributes || $2::jsonb where id = $1", [id, JSON.stringify(at)]);
+  await set(21, { closed: "2020-03" }); await set(22, { closed: "yes" }); await set(23, { closed: "2020", reopens: "yes" });
+  // Open: closes later, or opened again.
+  await set(24, { closed: "2999" }); await set(25, { closed: "2020", reopens: "2021-01-01" });
+  await as(SAM);
+  type Page = { total: number; matched: number; rows: { id: string }[] };
+  const name = (await one<string>("select to_jsonb(canonical_name) v from public.entities where id = 21"));
+  for (const fn of ["my_list_page", "my_long_list_page"]) for (const spot of [", p_lat => 52, p_lng => 5", ""]) {
+    const page = await one<Page>(`select public.${fn}(1, p_sort => 'near', p_limit => 500${spot}) v`);
+    const ids = page.rows.map((r) => r.id);
+    assert.deepEqual([page.total, page.matched, ids.length], [60, 57, 57]);
+    assert.ok(!["21", "22", "23"].some((id) => ids.includes(id)) && ids.includes("24") && ids.includes("25"));
+    const found = await one<Page>(`select public.${fn}(1, p_sort => 'near', p_q => '${name.replaceAll("'", "''")}'${spot}) v`);
+    assert.ok(found.rows.some((r) => r.id === "21"));
+    assert.equal((await one<Page>(`select public.${fn}(1, p_sort => 'az', p_limit => 500) v`)).rows.length, 60);
+  }
 });
 
 test("a thing that moves to another category stays on the quick page", options, async () => {
@@ -130,6 +169,35 @@ test("a rebuild writes only what changed, and repairs what is wrong", options, a
     insert into public.list_member_places (list_id, entity_id, place_id) values (1, 12, 1) on conflict do nothing; update public.list_place_counts set members = 3`);
   await rebuild();
   assert.equal(await state(), right);
+});
+
+test("what a list keeps to order and draw follows the thing, and is no change of the list", options, async () => {
+  const off = "select count(*)::int v from public.list_members m join public.entities e on e.id = m.entity_id where (m.sort_key, m.year_num, m.lat, m.lng) is distinct from (e.sort_key, e.year_num, e.lat, e.lng)";
+  await db.query("update public.lists set review_state = 'approved', owner_id = $1 where id = 1", [SAM]);
+  await db.query("select set_config('test.uid', $1, false)", [SAM]);
+  await db.query("update public.entities set canonical_name = 'The Aaa', lat = 1, lng = 2, attributes = '{\"year\": \"1999\"}' where id = 30; update public.entities set lat = null where id = 31");
+  assert.equal(await one(off), 0);
+  assert.equal(await one("select sort_key || ' ' || year_num v from public.list_members where entity_id = 30"), "aaa 1999");
+  assert.equal(await one("select review_state v from public.lists where id = 1"), "approved");
+  // A real change still sends it back.
+  await db.query("update public.list_members set note = 'Go early' where entity_id = 30");
+  assert.equal(await one("select review_state v from public.lists where id = 1"), "waiting");
+});
+
+test("progress is kept by writing only what changed", options, async () => {
+  const kept = () => one<string>("select string_agg(concat_ws(' ', ctid, list_id, logged_count, total_count), ',') v from public.user_list_progress");
+  const again = () => db.query("select public.recompute_user_progress($1)", [SAM]);
+  await again();
+  const first = await kept();
+  assert.match(first, / 1 2 60$/);
+  await again();
+  assert.equal(await kept(), first);
+  await db.query("insert into public.logs (user_id, entity_id, status) values ($1, 13, 'logged')", [SAM]);
+  await again();
+  assert.match(await kept(), / 1 3 60$/);
+  await db.query("delete from public.logs where user_id = $1", [SAM]);
+  await again();
+  assert.equal(await kept(), null);
 });
 
 test("somebody without an account can't ask for ticks", options, async () => {

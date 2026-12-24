@@ -10,8 +10,8 @@
   --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF;
   --acc: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --b1: #6F5AF9; --b2: #5239EC;
   --sky: #C3B4FF; --sky2: #F3D9F3; --g1: rgba(255,255,255,.6); --g2: rgba(255,255,255,.34); --ge: rgba(255,255,255,.8);
-  --p1: rgba(250,248,255,.9); --pe: rgba(255,255,255,.85); --sea: #E9EBEF; --land: #F9F9FA; --vis: #CFC8FB; --st: #D0D4DA;
-  --rg: #E7E7EC; --off: #DCDDE3; --ring: #8D909C; --segb: #E6E7EC; --sel: #fff;
+  --p1: rgba(250,248,255,.9); --pe: rgba(255,255,255,.85); --sea: #E9EBEF; --land: #F9F9FA; --vis: #8A7BF5; --done: #5B45F5; --st: #D0D4DA;
+  --rg: #E7E7EC; --off: #DCDDE3; --ring: #828591; --segb: #E6E7EC; --sel: #fff;
   --thr: #C9ECE8; --thr-ink: #0A615C;
   --cycling-tint: #FBEFCF; --cycling-mid: #E2A526; --cycling-deep: #875B06;
   --lego-tint: #FBE1CF; --lego-mid: #E88B4E; --lego-deep: #9F450A;
@@ -35,7 +35,7 @@
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
     --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
-    --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #5648B0; --st: #3A3260;
+    --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
     --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
     --thr: #14504B; --thr-ink: #8CE6DB;
     --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
@@ -53,7 +53,7 @@
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
     --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
-    --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #5648B0; --st: #3A3260;
+    --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
     --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
     --thr: #14504B; --thr-ink: #8CE6DB;
     --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
@@ -70,7 +70,7 @@
   --color-bg: var(--bg); --color-card: var(--card); --color-ink: var(--ink); --color-mut: var(--mut);
   --color-cl: var(--cl); --color-line: var(--line); --color-acc: var(--acc); --color-tint: var(--tint);
   --color-tk: var(--tk); --color-rg: var(--rg); --color-off: var(--off); --color-ring: var(--ring);
-  --color-thr: var(--thr); --color-thr-ink: var(--thr-ink);
+  --color-done: var(--done); --color-thr: var(--thr); --color-thr-ink: var(--thr-ink);
   --color-segb: var(--segb); --color-sel: var(--sel);
   --font-sans: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-funnel), "Segoe UI", sans-serif;
@@ -81,6 +81,9 @@
 
 html { background: var(--bg); color: var(--ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+/* A pill of 40 px that takes a tap over 44. A row that scrolls sideways needs py-1 for it, or it cuts this off. */
+@utility tap-tall { position: relative; &::after { content: ""; position: absolute; inset: -3px 0; } }
 
 /* Glass, only on what floats. */
 .glass {
@@ -129,6 +132,9 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 }
 @layer base { :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; } }
 
+/* "Use two fingers to move the map": darker than MapLibre has it, so the words read on a light map. */
+.maplibregl-cooperative-gesture-screen { background: rgba(0, 0, 0, .62) !important; }
+
 /* Item page: photo behind the top, solid to 38% and gone at 82%, over the category's soft colour. */
 .photo-top { height: clamp(208px, 27vh, 250px); -webkit-mask: linear-gradient(#000 38%, transparent 82%); mask: linear-gradient(#000 38%, transparent 82%); }
 @media (min-width: 1000px) { .photo-top { height: 250px; } }
@@ -152,5 +158,5 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .row-lit { animation: row-lit 2.4s ease-out; }
 @keyframes row-lit { 0%, 40% { background: color-mix(in srgb, var(--acc) 14%, transparent); } }
 
-/* The message stands above the line with logs that wait to be sent, not over it. */
+/* The message stands above the pill of src/components/noted.tsx, not over it. */
 @media (max-width: 999px) { body:has([data-waiting]) .toast { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px); } }

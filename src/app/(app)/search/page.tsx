@@ -68,14 +68,14 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
     if (c) p.set("c", c);
     return p.size ? `/search?${p}` : "/search";
   };
-  const chip = (on: boolean) => `inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-cl bg-card text-ink"}`;
+  const chip = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-cl bg-card text-ink"}`;
 
   return (
     <div>
       <h1 className="sr-only">Search</h1>
       <SearchBox key={cat ?? ""} q={q} category={cat ? { key: cat, label: plural(cat, 2) } : null} />
       {(typed ? categories.length > 1 || cat : cat) && (
-        <div role="group" aria-label="Category" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
+        <div role="group" aria-label="Category" className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
           <Link replace href={href(null)} aria-current={!cat ? "true" : undefined} className={chip(!cat)}>Everything</Link>
           {(cat && !categories.includes(cat) ? [cat, ...categories] : categories).map((k) => (
             <Link key={k} replace href={href(k)} aria-current={cat === k ? "true" : undefined} className={chip(cat === k)}>
@@ -132,7 +132,7 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
                   <li key={l.key} className="border-b border-line last:border-b-0">
                     <Link href={l.href} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
                       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
-                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={l.part} /></span>
+                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={l.part} scope={l.scope} /></span>
                       <Count done={l.done} total={l.total} categoryKey={l.categoryKey} />
                     </Link>
                   </li>

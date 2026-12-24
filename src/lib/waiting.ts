@@ -19,7 +19,9 @@ export type Waiting = {
   /** Removed here after it was tried: the server still has to hear that. */ back?: boolean;
   /** The server can't save it, and why. It stays until the person decides. */ refused?: string;
 };
-const PRE = "waiting:", ME = "me";
+/** Something without a connection that wasn't among the kept lists: only its name, until the person picks the thing it is. */
+export type Noted = Pick<Waiting, "key" | "user" | "name" | "at"> & { log: Omit<LogInput, "entityId"> | null };
+const PRE = "waiting:", NOTE = "noted:", ME = "me";
 
 let me: string | null = null, cache: Waiting[] | null = null;
 /** Being sent from this page right now, since when. */
@@ -45,7 +47,7 @@ function all(): Waiting[] {
   } catch { /* no storage in this browser */ }
   return (cache = out.filter((w) => w.user === me).sort((a, b) => a.at - b.at));
 }
-function tell() { cache = null; shown = null; listeners.forEach((f) => f()); }
+function tell() { cache = null; shown = null; notes = null; listeners.forEach((f) => f()); }
 function write(w: Waiting): boolean {
   try { localStorage.setItem(PRE + w.key, JSON.stringify(w)); } catch { return false; }
   tell();
@@ -62,7 +64,7 @@ const NONE: Waiting[] = [];
 let shown: Waiting[] | null = null;
 const visible = () => (shown ??= all().filter((w) => !w.back && (!w.tried || failed.has(w.key) || !!w.refused || Date.now() - w.at > PATIENCE)));
 const subscribe = (f: () => void) => {
-  const other = (e: StorageEvent) => { if (!e.key || e.key.startsWith(PRE)) tell(); };
+  const other = (e: StorageEvent) => { if (!e.key || e.key.startsWith(PRE) || e.key.startsWith(NOTE)) tell(); };
   if (!listeners.size) window.addEventListener("storage", other);
   listeners.add(f);
   return () => { listeners.delete(f); if (!listeners.size) window.removeEventListener("storage", other); };
@@ -89,6 +91,42 @@ export function useWaiting(entity: string, status: "logged" | "wishlisted") {
   }, () => NONE);
 }
 export const waitingFor = (entity: string) => all().filter((w) => w.entity === entity && !w.back && !w.refused);
+
+const NO_NOTES: Noted[] = [];
+let notes: Noted[] | null = null;
+function allNoted(): Noted[] {
+  if (notes) return notes;
+  const out: Noted[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k?.startsWith(NOTE)) continue;
+      try { const w: unknown = JSON.parse(localStorage.getItem(k) ?? "null"); if (isWaiting({ entity: "", ...(w as object) })) out.push(w as Noted); } catch { /* not ours */ }
+    }
+  } catch { /* no storage in this browser */ }
+  return (notes = out.filter((w) => w.user === me).sort((a, b) => a.at - b.at));
+}
+/** The names written down here, oldest first. */
+export const useNoted = () => useSyncExternalStore(subscribe, allNoted, () => NO_NOTES);
+export function writeDown(name: string): boolean {
+  if (!me) return false;
+  const n: Noted = { key: newKey(), user: me, name, at: Date.now(), log: null };
+  try { localStorage.setItem(NOTE + n.key, JSON.stringify(n)); } catch { return false; }
+  tell();
+  return true;
+}
+export function dropNoted(key: string) {
+  try { localStorage.removeItem(NOTE + key); } catch { /* nothing was kept then */ }
+  tell();
+}
+/** This is the one: from here on it is a log like any other. It keeps its key, so picking twice still saves once. */
+export function pickNoted(n: Noted, thing: { id: string; name: string; /** Logged before, and it can be again. */ another: boolean }): boolean {
+  const log = thing.another ? { status: "logged" as const, ...n.log, another: true } : n.log;
+  if (!write({ key: n.key, user: n.user, entity: thing.id, name: thing.name, at: n.at, log, tried: false })) return false;
+  dropNoted(n.key);
+  void flush();
+  return true;
+}
 
 /** Who is signed in, as the page says. Without that nothing is kept. */
 export function setMe(id: string | null) {

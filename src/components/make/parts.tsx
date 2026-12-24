@@ -37,7 +37,7 @@ export function WhoSees({ value, onChange, disabled }: { value: boolean; onChang
       <span id="who-sees" className={label}>Who sees it</span>
       <div className="flex gap-0.5 rounded-xl bg-segb p-0.5">
         {([[false, "Only me", LockSimple], [true, "Everyone", GlobeHemisphereWest]] as const).map(([v, name, Icon]) => (
-          <label key={name} className={`flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-3 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
+          <label key={name} className={`relative flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] after:absolute after:-inset-y-1 after:inset-x-0 px-3 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
             <input type="radio" name="who" className="sr-only" disabled={disabled} checked={value === v} onChange={() => onChange(v)} />
             <Icon size={16} aria-hidden />{name}
           </label>
@@ -75,9 +75,9 @@ export function ThemeChoice({ themes, category, own, onChange }: {
   return (
     <fieldset>
       <legend className={`mb-1.5 ${label}`}>Theme</legend>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {themes.map((t) => (
-          <label key={t.key} className={`flex min-h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-acc ${on.includes(t.key) ? "bg-ink text-bg" : "border border-cl bg-card"}`}>
+          <label key={t.key} className={`relative flex min-h-8 cursor-pointer items-center rounded-full px-3 after:absolute after:-inset-1 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-acc ${on.includes(t.key) ? "bg-ink text-bg" : "border border-cl bg-card"}`}>
             <input type="checkbox" className="sr-only" checked={on.includes(t.key)} onChange={(e) => set(e.target.checked ? [...on, t.key] : on.filter((k) => k !== t.key))} />{t.name}
           </label>
         ))}
@@ -107,7 +107,7 @@ export function LogDetails({ category, value, onChange }: { category: CategoryOp
       {extra.length > 0 && (
         <div className="flex flex-wrap gap-x-5">
           {extra.map((d) => (
-            <label key={d.key} className="flex min-h-9 items-center gap-2 text-[15px]">
+            <label key={d.key} className="flex min-h-11 items-center gap-2 text-[15px]">
               <input type="checkbox" className={check} checked={value.includes(d.key)}
                 onChange={(e) => onChange(e.target.checked ? [...value, d.key] : value.filter((x) => x !== d.key))} />{d.label}
             </label>

@@ -35,7 +35,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
   if (!all.categories.length) {
     return (
       <p className="px-8 py-8 text-center text-sm leading-relaxed text-mut">
-        {all.failed ? "This didn't load. Reload to try again." : "Open anything you still want to do, tap Log it and choose the second option, such as Want to go. Then it waits here."}
+        {all.failed ? "This didn't load. Reload to try again." : "Open anything you still want to do and tap the heart, such as Want to go. Then it waits here."}
       </p>
     );
   }
