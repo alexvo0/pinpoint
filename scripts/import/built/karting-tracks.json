@@ -1,7 +1,7 @@
 {
  "catalogueKey": "karting_tracks",
  "entityTypeKey": "karting_track",
- "builtAt": "2026-12-23T09:37:33.633Z",
+ "builtAt": "2026-12-23T15:29:31.811Z",
  "source": "overture",
  "credit": {
   "attribution": "Overture Maps Foundation places, release 2026-12-16.0",
@@ -6630,7 +6630,8 @@
    "aliases": [],
    "attributes": {
     "city": "Auengrund",
-    "address": "Am Merbelsroder Weg 11"
+    "address": "Am Merbelsroder Weg 11",
+    "website": "http://www.kartbahn-schwarzbach.de/"
    },
    "countries": [
     "DE"
@@ -6776,7 +6777,8 @@
    "attributes": {
     "city": "Ballymena",
     "address": "1 Woodside Rd Industrial Estate",
-    "website": "https://chng.it/5sVzFNPX2r"
+    "website": "https://chng.it/5sVzFNPX2r",
+    "setting": "Indoor"
    },
    "countries": [
     "GB"
@@ -9358,7 +9360,8 @@
    "aliases": [],
    "attributes": {
     "city": "Steinsoultz",
-    "address": "1 Voie Romaine"
+    "address": "1 Voie Romaine",
+    "website": "http://www.sundgaukart.com/"
    },
    "countries": [
     "FR"
@@ -13665,8 +13668,7 @@
    "aliases": [],
    "attributes": {
     "city": "Manchester",
-    "address": "Unit 27, Froxmer Street Industrial Esta",
-    "website": ""
+    "address": "Unit 27, Froxmer Street Industrial Esta"
    },
    "countries": [
     "GB"
@@ -14709,22 +14711,6 @@
   },
   {
    "qid": null,
-   "importKey": "ab0d4744-5741-41ca-b602-d12237bd43ee",
-   "name": "Kartodromo Napoli",
-   "lat": 40.923344,
-   "lng": 14.310287,
-   "aliases": [],
-   "attributes": {
-    "city": "AFRAGOLA",
-    "address": "VIA SANTA MARIA 1",
-    "website": "http://www.kartodromonapoli.it/"
-   },
-   "countries": [
-    "IT"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "cb9aa748-8f8a-497e-aa88-3bdee6a5cb30",
    "name": "Actioncenter Karting Activities",
    "lat": 50.190125,
@@ -14750,21 +14736,6 @@
     "city": "CORIANO",
     "address": "VIA RAIBANO 40",
     "website": "https://i-kart.it/"
-   },
-   "countries": [
-    "IT"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "f8368371-fe70-4a9d-a295-5b02cceb69c8",
-   "name": "Kartodromo 90",
-   "lat": 40.919281,
-   "lng": 17.015076,
-   "aliases": [],
-   "attributes": {
-    "address": "S.S. 172, 116A",
-    "website": "http://www.kartodromo90.it/"
    },
    "countries": [
     "IT"
@@ -15405,7 +15376,8 @@
    "aliases": [],
    "attributes": {
     "city": "Perris",
-    "address": "18700 Lake Perris Dr"
+    "address": "18700 Lake Perris Dr",
+    "website": "https://www.apexracingcenter.com"
    },
    "countries": [
     "US"
@@ -17841,7 +17813,9 @@
    "aliases": [],
    "attributes": {
     "city": "Townsville",
-    "address": "233 Shaw Rd"
+    "address": "233 Shaw Rd",
+    "website": "http://www.townsvillekartclub.com.au",
+    "setting": "Indoor"
    },
    "countries": [
     "AU"
@@ -18707,22 +18681,6 @@
    },
    "countries": [
     "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "c950f83b-8beb-4516-81d7-b991a29efd77",
-   "name": "Karting La Vila",
-   "lat": 38.534554,
-   "lng": -0.18537,
-   "aliases": [],
-   "attributes": {
-    "city": "Villajoyosa",
-    "address": "Partida Cala Saladar, 5",
-    "website": "https://www.gokartbenidorm.com/"
-   },
-   "countries": [
-    "ES"
    ]
   },
   {
@@ -19660,7 +19618,8 @@
    "aliases": [],
    "attributes": {
     "city": "Chipping Norton",
-    "address": "Unnamed RD Cheltenham"
+    "address": "Unnamed RD Cheltenham",
+    "website": "https://www.yumping.co.uk/karting/rissington-kart-club--e16032"
    },
    "countries": [
     "GB"
@@ -20239,21 +20198,6 @@
   },
   {
    "qid": null,
-   "importKey": "6fc466ac-163b-4edb-958f-04ce3428c755",
-   "name": "Karting Kz2",
-   "lat": 39.98122,
-   "lng": -4.724098,
-   "aliases": [],
-   "attributes": {
-    "city": "Cazalegas",
-    "address": "Polígono Sector Iii 16"
-   },
-   "countries": [
-    "ES"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "71f2a0fa-5677-4a11-9ea7-89ffc656d786",
    "name": "Pista Kart Indoor Albenga",
    "lat": 44.046394,
@@ -20267,37 +20211,6 @@
    },
    "countries": [
     "IT"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "754acba6-019c-44da-af5d-62ef2d31530f",
-   "name": "Kartbahn Ampfing",
-   "lat": 48.245026,
-   "lng": 12.437033,
-   "aliases": [],
-   "attributes": {
-    "city": "Ampfing",
-    "address": "Notzen 8",
-    "website": "http://www.kartbahn-ampfing.de/"
-   },
-   "countries": [
-    "DE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "76a2fdcc-e49f-49d2-aa2f-aed84f6e4c56",
-   "name": "Sundgau Karting",
-   "lat": 47.500492,
-   "lng": 7.297446,
-   "aliases": [],
-   "attributes": {
-    "address": "1 Voie Romaine",
-    "website": "http://www.sundgaukart.com/"
-   },
-   "countries": [
-    "FR"
    ]
   },
   {
@@ -20698,22 +20611,6 @@
    },
    "countries": [
     "GR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "811b629f-8b57-42d5-a98e-1ed147dc7ce6",
-   "name": "Hollywood Kart Planet Udine",
-   "lat": 46.085621,
-   "lng": 13.179353,
-   "aliases": [],
-   "attributes": {
-    "city": "Martignacco",
-    "address": "Via Antonio Guareschi, 4",
-    "website": "http://www.hollywoodkart.it/"
-   },
-   "countries": [
-    "IT"
    ]
   },
   {
@@ -21221,22 +21118,6 @@
    },
    "countries": [
     "IT"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "faa02094-c3d2-468d-bb77-be20d7cd1465",
-   "name": "Karting Javea",
-   "lat": 38.769581,
-   "lng": 0.180898,
-   "aliases": [],
-   "attributes": {
-    "city": "Jávea",
-    "address": "Calle Cannes, 1",
-    "website": "https://www.kartingjavea.es/"
-   },
-   "countries": [
-    "ES"
    ]
   },
   {
@@ -21750,21 +21631,6 @@
    },
    "countries": [
     "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "87293e64-829c-422b-b438-d3dbb2420f2a",
-   "name": "Pista Kart e Minimoto Sbiello Park",
-   "lat": 45.482262,
-   "lng": 8.865478,
-   "aliases": [],
-   "attributes": {
-    "city": "Mesero",
-    "address": "Via Enrico Mattei, 22"
-   },
-   "countries": [
-    "IT"
    ]
   },
   {
@@ -22498,22 +22364,6 @@
    "name": "Grenfell Kart Club",
    "lat": -33.844982,
    "lng": 148.089783,
-   "aliases": [],
-   "attributes": {
-    "city": "Grenfell",
-    "address": "Bogolong, 972 Henry Lawson Way",
-    "website": "http://www.grenfellkartclub.org.au/"
-   },
-   "countries": [
-    "AU"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "db1a7b54-2728-4831-90be-d1031e2bb09e",
-   "name": "Grenfell Kart Club",
-   "lat": -33.811401,
-   "lng": 148.091125,
    "aliases": [],
    "attributes": {
     "city": "Grenfell",
@@ -24492,21 +24342,6 @@
   },
   {
    "qid": null,
-   "importKey": "27ab9ed1-3823-45bc-8bcf-40d5125a06d6",
-   "name": "Havoana Land Karting",
-   "lat": -18.930321,
-   "lng": 47.606503,
-   "aliases": [],
-   "attributes": {
-    "city": "Antananarivo",
-    "address": "Ambohimalaza - Imerikasinina, environ 500 mètres après l'usine UBP en montant. "
-   },
-   "countries": [
-    "MG"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "198b5804-12fc-474e-98f3-73817ee993ef",
    "name": "Одеса Картинг Клуб",
    "lat": 46.444889,
@@ -25533,22 +25368,6 @@
   },
   {
    "qid": null,
-   "importKey": "d91cc347-d73a-4954-807a-f0f351f77ceb",
-   "name": "All Star Karting at Prairie City",
-   "lat": 38.613327,
-   "lng": -121.154175,
-   "aliases": [],
-   "attributes": {
-    "city": "Rancho Cordova",
-    "address": "13300 White Rock Rd",
-    "website": "http://www.allstarkarting.com"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "f6367db7-bec7-4cad-908f-b221a7bdd2f9",
    "name": "Badger Kart Club - Mill-Rite Raceway",
    "lat": 43.010933,
@@ -26327,21 +26146,6 @@
   },
   {
    "qid": null,
-   "importKey": "af3ac885-c861-4ef7-8f26-2bdc5ccc6953",
-   "name": "Kartódromo de Itajubá",
-   "lat": -22.41581,
-   "lng": -45.439091,
-   "aliases": [],
-   "attributes": {
-    "city": "Itajubá",
-    "address": "Av. Dr. Jerson Dias, 1001"
-   },
-   "countries": [
-    "BR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "e84cfbc6-37f3-44e0-b229-88783b10cd83",
    "name": "Kartbahn Urloffen",
    "lat": 48.568241,
@@ -27082,8 +26886,7 @@
    "aliases": [],
    "attributes": {
     "city": "Swindon",
-    "address": "Hangar C2, Wroughton Airfield",
-    "website": ""
+    "address": "Hangar C2, Wroughton Airfield"
    },
    "countries": [
     "GB"
@@ -27098,8 +26901,7 @@
    "aliases": [],
    "attributes": {
     "city": "Ammanford",
-    "address": "90 Colonel Road, Betws",
-    "website": ""
+    "address": "90 Colonel Road, Betws"
    },
    "countries": [
     "GB"
@@ -27621,22 +27423,6 @@
   },
   {
    "qid": null,
-   "importKey": "50938809-215a-4b45-b888-35a1bdb4108e",
-   "name": "South Garda Karting",
-   "lat": 45.421722,
-   "lng": 10.502363,
-   "aliases": [],
-   "attributes": {
-    "city": "LONATO DEL GARDA",
-    "address": "VIA CORTE FERRARINI 2",
-    "website": "http://www.southgardakarting.it"
-   },
-   "countries": [
-    "IT"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "51776544-fa14-4668-9bd6-d1f47d79ac1b",
    "name": "Circuito Masquekarting",
    "lat": 28.14608,
@@ -27959,7 +27745,8 @@
    "attributes": {
     "city": "Janesville",
     "address": "8747 415th Ave",
-    "website": "https://emma-rene-photography.mypixhome.com/?fbclid=IwdGRleAPQndRleHRuA2FlbQIxMQBzcnRjBmFwcF9pZAo2NjI4NTY4Mzc5AAEeklUypkU_prdjB9TtVDik0eb8xVJXOKfQ__545_gCoq48V_mRTIg6fgm_ziM_aem_Q-7kbD3LB_BcPIqZ7twXsA"
+    "website": "https://emma-rene-photography.mypixhome.com/?fbclid=IwdGRleAPQndRleHRuA2FlbQIxMQBzcnRjBmFwcF9pZAo2NjI4NTY4Mzc5AAEeklUypkU_prdjB9TtVDik0eb8xVJXOKfQ__545_gCoq48V_mRTIg6fgm_ziM_aem_Q-7kbD3LB_BcPIqZ7twXsA",
+    "setting": "Indoor"
    },
    "countries": [
     "US"
@@ -28614,21 +28401,6 @@
    },
    "countries": [
     "MY"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "fbc90bc6-9e4e-4621-913c-2509b92e1570",
-   "name": "Karting Ciuperceni Satu Mare",
-   "lat": 47.858112,
-   "lng": 22.983328,
-   "aliases": [],
-   "attributes": {
-    "city": "Ciuperceni",
-    "address": "loc. Ciuperceni, str. Principala nr.1/A"
-   },
-   "countries": [
-    "RO"
    ]
   },
   {
@@ -29420,21 +29192,6 @@
   },
   {
    "qid": null,
-   "importKey": "7be9ccc8-07c1-4cbb-a1c7-d452fc37d7d7",
-   "name": "Go Karts Sta. Eulàlia",
-   "lat": 38.959274,
-   "lng": 1.450128,
-   "aliases": [],
-   "attributes": {
-    "city": "Santa Eulària des Riu",
-    "address": "Carr. Sta Eulàlia"
-   },
-   "countries": [
-    "ES"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "604e5881-521b-4c45-86ff-66c34ff122c4",
    "name": "Kentuckiana Kart Racing",
    "lat": 38.313469,
@@ -29477,22 +29234,6 @@
    },
    "countries": [
     "TH"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "c355deaa-3b8b-40b0-ac9c-1b550f41aff0",
-   "name": "gokartas.lt",
-   "lat": 55.734482,
-   "lng": 21.126564,
-   "aliases": [],
-   "attributes": {
-    "city": "Klaipeda",
-    "address": "Dubysos g 8a ",
-    "website": "http://www.gokartas.lt/"
-   },
-   "countries": [
-    "LT"
    ]
   },
   {
@@ -30380,21 +30121,6 @@
   },
   {
    "qid": null,
-   "importKey": "4386e1cb-07d0-43ae-87d3-1ccb0c5e255c",
-   "name": "High Caliber Karting And Entertainment",
-   "lat": 42.722893,
-   "lng": -84.420448,
-   "aliases": [],
-   "attributes": {
-    "city": "Okemos",
-    "address": "1982 W Grand River Ave  Ste 800"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "657b6bbd-c907-4bc5-be5f-0d61fc9979d3",
    "name": "Pure Karting Llc",
    "lat": 33.636707,
@@ -30614,7 +30340,8 @@
    "attributes": {
     "city": "Казань",
     "address": "Фуд-Корт Казаньмолл, улица Павлюхина 91",
-    "website": "https://t.me/electro_karting"
+    "website": "https://t.me/electro_karting",
+    "setting": "Indoor"
    },
    "countries": [
     "RU"
@@ -32123,23 +31850,6 @@
   },
   {
    "qid": null,
-   "importKey": "d26257ec-5f35-4500-8b0c-a8b74de1cbe8",
-   "name": "Paris Kart Indoor",
-   "lat": 48.692444,
-   "lng": 2.21887,
-   "aliases": [],
-   "attributes": {
-    "city": "Villebon-sur-Yvette",
-    "address": "30 Avenue de la Baltique",
-    "website": "http://pariskart.com/",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "FR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "a84cb019-d2f1-4dff-a7f3-7b232535d55c",
    "name": "Circuito MasQuekarting",
    "lat": 42.928787,
@@ -32620,21 +32330,6 @@
   },
   {
    "qid": null,
-   "importKey": "27d93faf-2aff-4c99-a936-ba3660dc1790",
-   "name": "Tor Kartingowy Pole Position",
-   "lat": 52.0975,
-   "lng": 20.897018,
-   "aliases": [],
-   "attributes": {
-    "city": "Raszyn",
-    "address": "ulica Graniczna 15"
-   },
-   "countries": [
-    "PL"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "0939c9ab-0c05-4739-90cc-4a4b379796aa",
    "name": "Adventure Raceway",
    "lat": 35.7966,
@@ -32765,21 +32460,6 @@
    "name": "Kart cwb",
    "lat": -25.51482,
    "lng": -49.273746,
-   "aliases": [],
-   "attributes": {
-    "city": "Curitiba",
-    "address": "Rua Barão de Santo Ângelo, 116"
-   },
-   "countries": [
-    "BR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "3f9d86f2-da69-49d0-aa23-7d70562334d0",
-   "name": "Kart cwb",
-   "lat": -25.508341,
-   "lng": -49.28363,
    "aliases": [],
    "attributes": {
     "city": "Curitiba",
@@ -33697,22 +33377,6 @@
   },
   {
    "qid": null,
-   "importKey": "89bf3520-f996-4f59-b299-0fa9a0a03dbb",
-   "name": "Hot Kart Racing Galleria Mall Arad",
-   "lat": 46.180698,
-   "lng": 21.322289,
-   "aliases": [],
-   "attributes": {
-    "city": "Arad",
-    "address": "Calea Aurel Vlaicu",
-    "website": "https://kartingarad.ro/"
-   },
-   "countries": [
-    "RO"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "3c8b1c39-71f2-468d-a82a-71045a425e2e",
    "name": "Kartodromo Fasano",
    "lat": 40.863457,
@@ -33732,21 +33396,6 @@
    "name": "Carson Kart Track",
    "lat": 31.560513,
    "lng": -89.812561,
-   "aliases": [],
-   "attributes": {
-    "city": "Carson",
-    "address": "218 Ross McPhail Rd"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "90bba572-c432-4464-8f7e-b25434a0e2a4",
-   "name": "Carson Kart Track",
-   "lat": 31.546556,
-   "lng": -89.799034,
    "aliases": [],
    "attributes": {
     "city": "Carson",
@@ -33878,21 +33527,6 @@
    },
    "countries": [
     "TR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "66b6454c-f826-4ba0-b450-e6ca9472c08c",
-   "name": "Pista D'Oro Kartodromo",
-   "lat": 41.910198,
-   "lng": 12.5308,
-   "aliases": [],
-   "attributes": {
-    "city": "Roma",
-    "address": "Piazzale della Stazione Tiburtina, 12"
-   },
-   "countries": [
-    "IT"
    ]
   },
   {
@@ -34098,22 +33732,6 @@
   },
   {
    "qid": null,
-   "importKey": "4b082e07-3577-4d48-a587-3f0930e0be8b",
-   "name": "Circuit Karting de Douvrin",
-   "lat": 50.513081,
-   "lng": 2.842397,
-   "aliases": [],
-   "attributes": {
-    "city": "Douvrin",
-    "address": "Rue Émile Dubois",
-    "website": "https://www.kll.fr"
-   },
-   "countries": [
-    "FR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "394182f4-6fcd-4534-af13-acfb7b07c0e7",
    "name": "Kartódromo Bené Maranhense",
    "lat": -1.30421,
@@ -34192,22 +33810,6 @@
    "name": "Karting by drivingcamp",
    "lat": 47.54752,
    "lng": 18.719803,
-   "aliases": [],
-   "attributes": {
-    "city": "Zsámbék",
-    "address": "Drivingcamp út. 1.",
-    "website": "http://www.dckarting.hu/"
-   },
-   "countries": [
-    "HU"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "955cb8e8-c19c-4117-80b8-8b224733f237",
-   "name": "Karting by drivingcamp",
-   "lat": 47.51638,
-   "lng": 18.731489,
    "aliases": [],
    "attributes": {
     "city": "Zsámbék",
@@ -34360,22 +33962,6 @@
   },
   {
    "qid": null,
-   "importKey": "2bee713d-2d51-4887-8a5f-fdcd2abe7f6e",
-   "name": "Ada Karting",
-   "lat": 40.800449,
-   "lng": 30.356287,
-   "aliases": [],
-   "attributes": {
-    "city": "Erenler",
-    "address": "Yeni Sakarya Cad.",
-    "website": "http://adakarting54.com"
-   },
-   "countries": [
-    "TR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "3f1f879a-9741-4d95-b894-8ad25ce231f9",
    "name": "Circuit One - Central India's first indoor gokarting",
    "lat": 22.744762,
@@ -34416,7 +34002,7 @@
    "attributes": {
     "city": "Liverpool",
     "address": "52 - 60 St Anne Street",
-    "website": "",
+    "website": "http://www.merseykarting.co.uk/",
     "setting": "Indoor"
    },
    "countries": [
@@ -34568,22 +34154,6 @@
   },
   {
    "qid": null,
-   "importKey": "4083c603-9049-4459-b03a-2da9241b0009",
-   "name": "Formula Karting",
-   "lat": 3.150925,
-   "lng": 101.59465,
-   "aliases": [],
-   "attributes": {
-    "city": "Petaling Jaya",
-    "address": "Strand Mall, Level 5 CarPark ",
-    "website": "https://linktr.ee/formulakarting.my"
-   },
-   "countries": [
-    "MY"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "0ab993ab-bddd-4837-a568-d8a338fbd632",
    "name": "Kartodromo de Buenos Aires",
    "lat": -34.689442,
@@ -34706,21 +34276,6 @@
    },
    "countries": [
     "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "90aa6578-2904-4450-9744-c7feb75c9570",
-   "name": "Safari Kart",
-   "lat": 44.1964,
-   "lng": 27.335426,
-   "aliases": [],
-   "attributes": {
-    "city": "Călărași",
-    "address": "Parcul Dumbrava"
-   },
-   "countries": [
-    "RO"
    ]
   },
   {
@@ -36310,22 +35865,6 @@
   },
   {
    "qid": null,
-   "importKey": "a46ef77f-c436-46c7-939f-1f0bca8195fa",
-   "name": "Red River Kart Club",
-   "lat": 46.87413,
-   "lng": -96.926781,
-   "aliases": [],
-   "attributes": {
-    "city": "West Fargo",
-    "address": "1805 Main Ave W",
-    "website": "http://fmkennelclub.com/index.htm"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "a5cfdf3c-bf3f-41ac-81b3-458e7d622e84",
    "name": "Arkansas Kart Speedway",
    "lat": 35.099281,
@@ -36965,21 +36504,6 @@
   },
   {
    "qid": null,
-   "importKey": "7f85e286-2acd-43d2-ad55-a224c5194957",
-   "name": "Kartodromo Internacional De Zarate",
-   "lat": -34.15028,
-   "lng": -59.092201,
-   "aliases": [],
-   "attributes": {
-    "city": "Zárate",
-    "address": "Ruta 193 Km. 8.700"
-   },
-   "countries": [
-    "AR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "bed76eee-9c9f-4fe0-b96f-f759876e146f",
    "name": "STRIKE ZONE Gotcha Go karts",
    "lat": 14.600471,
@@ -37254,22 +36778,6 @@
    },
    "countries": [
     "AU"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "5d69710f-fbf0-40b3-b16a-1b43829c5060",
-   "name": "Planet Kart Cross Middle East",
-   "lat": 34.012096,
-   "lng": 35.764599,
-   "aliases": [],
-   "attributes": {
-    "city": "كفردبيان",
-    "address": "Ouyoun El Simane, Mzaar",
-    "website": "http://www.planetkartcross.me/"
-   },
-   "countries": [
-    "LB"
    ]
   },
   {
@@ -37888,37 +37396,6 @@
   },
   {
    "qid": null,
-   "importKey": "fdf3988d-7529-4756-bb5b-383d1d26df03",
-   "name": "Pista D'Oro Kartodromo",
-   "lat": 41.908718,
-   "lng": 12.545794,
-   "aliases": [],
-   "attributes": {
-    "city": "Roma",
-    "address": "Piazzale della Stazione Tiburtina, 12"
-   },
-   "countries": [
-    "IT"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "aa7ec377-78ab-4870-a4fc-5574773cf8f2",
-   "name": "Speed Garden Kart Indoor",
-   "lat": -27.786251,
-   "lng": -50.265594,
-   "aliases": [],
-   "attributes": {
-    "city": "Lages",
-    "address": "Lages Garden Shopping",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "BR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "8e3c4320-5c29-400a-9b9f-81e3f8d47f2b",
    "name": "Kart Océan",
    "lat": 45.715328,
@@ -38363,20 +37840,6 @@
    },
    "countries": [
     "BG"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "1f64edd6-7991-43b2-8e8d-eb28388b6804",
-   "name": "Kartodromo Felipe Rojas",
-   "lat": 5.031755,
-   "lng": -75.477837,
-   "aliases": [],
-   "attributes": {
-    "city": "Manizales"
-   },
-   "countries": [
-    "CO"
    ]
   },
   {
@@ -38902,7 +38365,10 @@
    "lat": -12.401159,
    "lng": -76.746864,
    "aliases": [],
-   "attributes": {},
+   "attributes": {
+    "city": "Lurin",
+    "address": "Carretera Panamericana sur km 50.5"
+   },
    "countries": [
     "PE"
    ]
@@ -39086,21 +38552,6 @@
    "name": "Pistă de karting",
    "lat": 46.526119,
    "lng": 26.942926,
-   "aliases": [],
-   "attributes": {
-    "city": "Bacău",
-    "address": "Strada Chimiei 6"
-   },
-   "countries": [
-    "RO"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "a543c690-5182-4c99-89fa-d919c1f9fa9c",
-   "name": "Pistă de karting",
-   "lat": 46.533298,
-   "lng": 26.939247,
    "aliases": [],
    "attributes": {
     "city": "Bacău",
@@ -39814,22 +39265,6 @@
    "name": "Grand Prix Go Kart&Kızılören et mangal&Kafeterya&Lunapark",
    "lat": 37.798397,
    "lng": 32.525879,
-   "aliases": [],
-   "attributes": {
-    "city": "Meram",
-    "address": "Hatıp Caddesi 281",
-    "website": "http://www.konyagrandprix.com/"
-   },
-   "countries": [
-    "TR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "fb05037a-53d2-4382-bc2c-50f79e581035",
-   "name": "Grand Prix Go Kart&Kızılören et mangal&Kafeterya&Lunapark",
-   "lat": 37.808357,
-   "lng": 32.432358,
    "aliases": [],
    "attributes": {
     "city": "Meram",
@@ -41124,22 +40559,6 @@
   },
   {
    "qid": null,
-   "importKey": "978da9ef-bcda-4b30-bae9-2461b61337bd",
-   "name": "Karting Centar F1 Budva Jaz Beach",
-   "lat": 42.283371,
-   "lng": 18.814566,
-   "aliases": [],
-   "attributes": {
-    "city": "Budva",
-    "address": "Jaz",
-    "website": "http://f1kartingcentar.wix.com/kartingcentar"
-   },
-   "countries": [
-    "ME"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "42532e51-83a2-4760-ae06-17ffa5e071b5",
    "name": "Kart Park Panevėžys",
    "lat": 55.730957,
@@ -41152,22 +40571,6 @@
    },
    "countries": [
     "LT"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "e2181fc7-4bef-4a3a-a37e-8c7e99433119",
-   "name": "Kart Landes 40 - Circuit de Karting Escource",
-   "lat": 44.156708,
-   "lng": -0.968565,
-   "aliases": [],
-   "attributes": {
-    "city": "Escource",
-    "address": "La Brûle",
-    "website": "http://kartlandes.com/"
-   },
-   "countries": [
-    "FR"
    ]
   },
   {
@@ -41916,21 +41319,6 @@
   },
   {
    "qid": null,
-   "importKey": "9b185a6e-41e4-4a71-8b5b-08783277cb1c",
-   "name": "Karting de Beauvais",
-   "lat": 49.403351,
-   "lng": 2.186894,
-   "aliases": [],
-   "attributes": {
-    "city": "Rochy-Condé",
-    "address": "route départementale 12"
-   },
-   "countries": [
-    "FR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "25a79df7-331a-454f-b1ed-b55329c65d3b",
    "name": "Kart São Carlos",
    "lat": -22.017506,
@@ -42248,8 +41636,7 @@
    "aliases": [],
    "attributes": {
     "city": "Peterborough",
-    "address": "4 Venture Park, Stirling Way",
-    "website": ""
+    "address": "4 Venture Park, Stirling Way"
    },
    "countries": [
     "GB"
@@ -42292,21 +41679,6 @@
    "name": "L'Afriklub Karting Lome",
    "lat": 6.175633,
    "lng": 1.243757,
-   "aliases": [],
-   "attributes": {
-    "city": "Lomé",
-    "address": "Kegue, à côté de la fédération togolaise du football"
-   },
-   "countries": [
-    "TG"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "b0fedd0f-08bd-4067-a195-267c08a79731",
-   "name": "L'Afriklub Karting Lome",
-   "lat": 6.1397,
-   "lng": 1.22959,
    "aliases": [],
    "attributes": {
     "city": "Lomé",
@@ -42965,8 +42337,7 @@
    "aliases": [],
    "attributes": {
     "city": "Southampton",
-    "address": "Sovereign Close",
-    "website": ""
+    "address": "Sovereign Close"
    },
    "countries": [
     "GB"
@@ -42981,8 +42352,7 @@
    "aliases": [],
    "attributes": {
     "city": "Elgin",
-    "address": "Chanonry Industrial Estate",
-    "website": ""
+    "address": "Chanonry Industrial Estate"
    },
    "countries": [
     "GB"
@@ -43018,23 +42388,6 @@
    },
    "countries": [
     "ZA"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "6ab7e3d5-78fb-413f-87ad-9bb9b9185fc9",
-   "name": "Raceview Indoor Karting",
-   "lat": 54.878429,
-   "lng": -6.241454,
-   "aliases": [],
-   "attributes": {
-    "city": "Ballymena",
-    "address": "1 Woodside Road East",
-    "website": "http://www.raceviewkarting.co.uk/",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "GB"
    ]
   },
   {
@@ -43136,22 +42489,6 @@
   },
   {
    "qid": null,
-   "importKey": "83467e30-35ca-43c6-8658-9419a1444c5e",
-   "name": "Bradford Kart Racing",
-   "lat": 53.781467,
-   "lng": -1.751975,
-   "aliases": [],
-   "attributes": {
-    "city": "Bradford",
-    "address": "Springmill Street",
-    "website": ""
-   },
-   "countries": [
-    "GB"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "97ce4e55-c1b1-4d7d-a25c-5cfbaae16244",
    "name": "Mad Dog Karts",
    "lat": 43.077129,
@@ -43175,8 +42512,7 @@
    "aliases": [],
    "attributes": {
     "city": "Manchester",
-    "address": "Legh Road, Trafford",
-    "website": ""
+    "address": "Legh Road, Trafford"
    },
    "countries": [
     "GB"
@@ -43191,8 +42527,7 @@
    "aliases": [],
    "attributes": {
     "city": "East Grinstead",
-    "address": "19 Manor Road",
-    "website": ""
+    "address": "19 Manor Road"
    },
    "countries": [
     "GB"
@@ -43233,22 +42568,6 @@
   },
   {
    "qid": null,
-   "importKey": "b1737162-92c5-4557-a9b1-794937d8fbc4",
-   "name": "Midland Karting",
-   "lat": 52.720196,
-   "lng": -1.789917,
-   "aliases": [],
-   "attributes": {
-    "city": "Lichfield",
-    "address": "Fradley Business Park, Wood End Lane",
-    "website": ""
-   },
-   "countries": [
-    "GB"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "b19d3077-826e-4f0e-b757-cd0c418a461d",
    "name": "Interlagos Kart Indoor",
    "lat": -10.19349,
@@ -43257,7 +42576,6 @@
    "attributes": {
     "city": "Palmas",
     "address": "Qd. 901 Sul Avenida Joaquim Teotônio Segurado 8, lt. 6",
-    "website": "",
     "setting": "Indoor"
    },
    "countries": [
@@ -43289,8 +42607,7 @@
    "aliases": [],
    "attributes": {
     "city": "Peterborough",
-    "address": "28 Highway",
-    "website": ""
+    "address": "28 Highway"
    },
    "countries": [
     "CA"
@@ -43321,8 +42638,7 @@
    "aliases": [],
    "attributes": {
     "city": "Wrexham",
-    "address": "Rhosddu Industrial Estate, Rhosrobin",
-    "website": ""
+    "address": "Rhosddu Industrial Estate, Rhosrobin"
    },
    "countries": [
     "GB"
@@ -43342,22 +42658,6 @@
    },
    "countries": [
     "IT"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "e9899ecc-2652-42f4-baeb-552c103b8881",
-   "name": "Gateway Kartplex",
-   "lat": 38.679359,
-   "lng": -90.145027,
-   "aliases": [],
-   "attributes": {
-    "city": "Madison",
-    "address": "700 Raceway Blvd",
-    "website": "http://www.gatewaykartplex.com/"
-   },
-   "countries": [
-    "US"
    ]
   },
   {
@@ -43677,22 +42977,6 @@
    "name": "Somabay Raceway Go-Kart",
    "lat": 26.83235,
    "lng": 33.940598,
-   "aliases": [],
-   "attributes": {
-    "city": "سفاجا",
-    "address": "soma bay - marina ",
-    "website": "http://www.somaraceway.net/"
-   },
-   "countries": [
-    "EG"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "7d34888f-77ad-49df-9061-4a282ce7490d",
-   "name": "Somabay Raceway Go-Kart",
-   "lat": 26.84981,
-   "lng": 33.985706,
    "aliases": [],
    "attributes": {
     "city": "سفاجا",
@@ -44028,21 +43312,6 @@
   },
   {
    "qid": null,
-   "importKey": "5f321ec8-67a6-46d4-bb7c-0bddd392c330",
-   "name": "Point Pelee Karting",
-   "lat": 42.020023,
-   "lng": -82.569084,
-   "aliases": [],
-   "attributes": {
-    "city": "Leamington",
-    "address": "538 Bevel Line Rd"
-   },
-   "countries": [
-    "CA"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "0d9e3eae-8fe7-4131-b4cf-4e62053ebd8f",
    "name": "Kart Station by DIB Club",
    "lat": 11.549403,
@@ -44121,21 +43390,6 @@
   },
   {
    "qid": null,
-   "importKey": "d74ad90a-1ee2-4db3-a4eb-ed6783fc57cc",
-   "name": "Lemans Go-Karts",
-   "lat": 38.181877,
-   "lng": -92.631538,
-   "aliases": [],
-   "attributes": {
-    "city": "Lake Ozark",
-    "address": "2620 Bagnell Dam Blvd"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "1da4afe4-7324-4999-918c-1789da41212f",
    "name": "K1 Speed ​​Le Mans",
    "lat": 47.962723,
@@ -44206,21 +43460,6 @@
    "attributes": {
     "city": "Gordon",
     "address": "Hwy 510"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "b5330f1c-7650-4e42-8a25-7ecff027d6a6",
-   "name": "Aberdeen Karting Club",
-   "lat": 45.491158,
-   "lng": -98.473946,
-   "aliases": [],
-   "attributes": {
-    "city": "Aberdeen",
-    "address": "281 NW 24th Ave"
    },
    "countries": [
     "US"
@@ -44426,21 +43665,6 @@
    },
    "countries": [
     "UA"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "fce2f893-d437-4d68-8a3a-e68f40c24bbb",
-   "name": "Yreka Outlaw Karts",
-   "lat": 41.706993,
-   "lng": -122.641853,
-   "aliases": [],
-   "attributes": {
-    "city": "Yreka",
-    "address": "1750 Fairlane Rd"
-   },
-   "countries": [
-    "US"
    ]
   },
   {
@@ -44788,21 +44012,6 @@
   },
   {
    "qid": null,
-   "importKey": "37e0dd88-9fb3-4ec9-9800-096d448bbb96",
-   "name": "Kartódromo Arena Kart Moc",
-   "lat": -16.750324,
-   "lng": -43.884918,
-   "aliases": [],
-   "attributes": {
-    "city": "Montes Claros",
-    "address": "Rua Barão de Mauá, 365"
-   },
-   "countries": [
-    "BR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "229d92aa-0a34-4911-8bb0-7c6e01ff000c",
    "name": "My Kart",
    "lat": 43.308491,
@@ -45130,21 +44339,6 @@
   },
   {
    "qid": null,
-   "importKey": "ccc39ac8-a0c3-40c9-abe9-daf361e7ee18",
-   "name": "Taç Mahal Go Karting",
-   "lat": 41.03223,
-   "lng": 40.555317,
-   "aliases": [],
-   "attributes": {
-    "city": "Rize",
-    "address": "Şehitler Cad"
-   },
-   "countries": [
-    "TR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "5a077c00-0459-477e-801f-942aaea5974f",
    "name": "Exprit Kart",
    "lat": 47.45665,
@@ -45298,21 +44492,6 @@
    },
    "countries": [
     "BR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "e2409d2e-d88a-4820-8b0a-efcd4edee3b4",
-   "name": "Circuit Karting Elceka",
-   "lat": 43.652073,
-   "lng": 3.7867,
-   "aliases": [],
-   "attributes": {
-    "address": "route de Bel Air",
-    "website": "http://www.elceka-1max2karting.com"
-   },
-   "countries": [
-    "FR"
    ]
   },
   {
@@ -45991,22 +45170,6 @@
   },
   {
    "qid": null,
-   "importKey": "c73907af-6c7e-4dc9-9da1-50b0581b6b27",
-   "name": "Geelong Karting Club",
-   "lat": -38.059662,
-   "lng": 144.382828,
-   "aliases": [],
-   "attributes": {
-    "city": "Geelong",
-    "address": "Beckley Park, Melbourne Road, Corio, Geelong",
-    "website": "http://www.geelongkartingclub.com.au/"
-   },
-   "countries": [
-    "AU"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "7db591fc-e0ff-4b0a-9629-8dd13bb12c50",
    "name": "M 140 Go-Karts",
    "lat": 42.348618,
@@ -46125,54 +45288,6 @@
    },
    "countries": [
     "NA"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "03b69d48-7b03-4772-a185-4527c49e8c35",
-   "name": "TeamSport Go Karting Bournemouth",
-   "lat": 50.747456,
-   "lng": -1.8934,
-   "aliases": [],
-   "attributes": {
-    "city": "Bournemouth",
-    "address": "510 Wallisdown Road",
-    "website": "https://www.team-sport.co.uk/go-kart-tracks/bournemouth"
-   },
-   "countries": [
-    "GB"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "47995e83-c969-42df-a659-9dfc65c8b451",
-   "name": "TeamSport Go Karting Sheffield",
-   "lat": 53.414272,
-   "lng": -1.398068,
-   "aliases": [],
-   "attributes": {
-    "city": "Sheffield",
-    "address": "Tinsley Industrial Estate, Unit 7 and 8, Shepcote Way",
-    "website": "https://www.team-sport.co.uk/go-kart-tracks/sheffield"
-   },
-   "countries": [
-    "GB"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "4a5c0b49-6526-49cc-bb5f-d1f6ca9cad8c",
-   "name": "TeamSport Go Karting Gosport",
-   "lat": 50.818771,
-   "lng": -1.152405,
-   "aliases": [],
-   "attributes": {
-    "city": "Gosport",
-    "address": "166 Fareham Road",
-    "website": "https://www.team-sport.co.uk/go-kart-tracks/gosport"
-   },
-   "countries": [
-    "GB"
    ]
   },
   {
@@ -46341,22 +45456,6 @@
     "city": "Рівне",
     "address": "Рівненська вулиця, 7",
     "website": "https://karting.rv.ua/"
-   },
-   "countries": [
-    "UA"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "437d60ba-8eca-4b90-b1e9-72942ec93867",
-   "name": "Картинг-центр «Жага Швидкості». Буковель.",
-   "lat": 48.347374,
-   "lng": 24.449837,
-   "aliases": [],
-   "attributes": {
-    "city": "Яремче",
-    "address": "Поляниця, паркінг №1",
-    "website": "https://instagram.com/karting_bukovel"
    },
    "countries": [
     "UA"
@@ -46709,21 +45808,6 @@
   },
   {
    "qid": null,
-   "importKey": "f9f43a0d-f03b-4356-8a48-0fb5fe6dfdd5",
-   "name": "Kartdrive",
-   "lat": 49.257519,
-   "lng": -1.140393,
-   "aliases": [],
-   "attributes": {
-    "city": "Carentan-Les-Marais",
-    "address": "2 route des Joncs"
-   },
-   "countries": [
-    "FR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "b8cac30a-99e7-4dba-9ef8-4b60be82500f",
    "name": "Bay Karts Outdoor Racing",
    "lat": -37.681496,
@@ -46789,20 +45873,6 @@
    "name": "F1 Go-Kart Polychrono",
    "lat": 40.018497,
    "lng": 23.527399,
-   "aliases": [],
-   "attributes": {
-    "address": "Πολύχρονο"
-   },
-   "countries": [
-    "GR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "ca838118-acbf-4a90-979e-2035c3db9802",
-   "name": "F1 Go-Kart Polychrono",
-   "lat": 40.018955,
-   "lng": 23.517454,
    "aliases": [],
    "attributes": {
     "address": "Πολύχρονο"
@@ -46953,20 +46023,6 @@
   },
   {
    "qid": null,
-   "importKey": "57065035-46d0-4d1e-8c6c-2f135b7d3b76",
-   "name": "F1 Go-Kart Polychrono",
-   "lat": 40.0303,
-   "lng": 23.500198,
-   "aliases": [],
-   "attributes": {
-    "address": "Πολύχρονο"
-   },
-   "countries": [
-    "GR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "86f11b23-864a-4796-bb26-773dc8ff7d06",
    "name": "DigiMarketers",
    "lat": 45.779785,
@@ -47056,21 +46112,6 @@
    },
    "countries": [
     "CA"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "87205d6a-0da2-4c23-a491-2645044fe645",
-   "name": "Mow Karts of Marshall County",
-   "lat": 41.236614,
-   "lng": -86.252983,
-   "aliases": [],
-   "attributes": {
-    "city": "Argos",
-    "address": "211 W Walnut St"
-   },
-   "countries": [
-    "US"
    ]
   },
   {
@@ -47275,21 +46316,6 @@
    "name": "Kartbahn Emslandring",
    "lat": 52.802914,
    "lng": 7.163852,
-   "aliases": [],
-   "attributes": {
-    "city": "Haren (Ems)",
-    "website": "http://www.golf-emsland.de/"
-   },
-   "countries": [
-    "DE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "e0a3f96d-09d6-4d61-9b91-69c857d38354",
-   "name": "Kartbahn Emslandring",
-   "lat": 52.828754,
-   "lng": 7.206268,
    "aliases": [],
    "attributes": {
     "city": "Haren (Ems)",
@@ -47524,22 +46550,6 @@
    },
    "countries": [
     "LT"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "503f0958-a1be-4bce-9807-a447d0e1fbe4",
-   "name": "Super Kart in-door speed",
-   "lat": 4.533719,
-   "lng": -75.690804,
-   "aliases": [],
-   "attributes": {
-    "city": "Armenia",
-    "address": "centro comercial avenida centenario armenia quindio",
-    "website": "http://www.karts.zone/"
-   },
-   "countries": [
-    "CO"
    ]
   },
   {
@@ -48272,23 +47282,6 @@
   },
   {
    "qid": null,
-   "importKey": "144ac97b-7617-4fbe-8fff-18b454debe3c",
-   "name": "Electro Karting",
-   "lat": 55.76862,
-   "lng": 49.148396,
-   "aliases": [],
-   "attributes": {
-    "city": "Казань",
-    "address": "ул. Павлюхина, 91",
-    "website": "https://ekart.pro",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "RU"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "14bb84b2-672b-49ba-b71e-c69649c8f83c",
    "name": "Formula kart",
    "lat": 45.014217,
@@ -48425,22 +47418,6 @@
    },
    "countries": [
     "CZ"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "196d7a66-ec32-410f-b99e-6a83f486c842",
-   "name": "Kartodromo Touch & Go",
-   "lat": 40.680168,
-   "lng": 17.289631,
-   "aliases": [],
-   "attributes": {
-    "city": "MARTINA FRANCA",
-    "address": "STRADA PORCILE 57",
-    "website": "https://www.palmisanokartingmartinafranca.com"
-   },
-   "countries": [
-    "IT"
    ]
   },
   {
@@ -49237,21 +48214,6 @@
   },
   {
    "qid": null,
-   "importKey": "3c38003f-6b4c-4e85-866a-738ac3402815",
-   "name": "Lockarps Gokart",
-   "lat": 55.543705,
-   "lng": 13.032513,
-   "aliases": [],
-   "attributes": {
-    "city": "Lockarp",
-    "address": "Larsbovägen 6"
-   },
-   "countries": [
-    "SE"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "3c8e844a-5290-40b6-afa3-8951cb13103a",
    "name": "Gocars Karting&Cafe",
    "lat": 40.58791,
@@ -49263,23 +48225,6 @@
    },
    "countries": [
     "TR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "3d578503-5096-410a-b915-7387eb0cae28",
-   "name": "Toners Lake Karting",
-   "lat": 44.166061,
-   "lng": -93.59272,
-   "aliases": [],
-   "attributes": {
-    "city": "Janesville",
-    "address": "8747 415th Ave",
-    "website": "http://www.tonerslakekarting.org",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "US"
    ]
   },
   {
@@ -49526,7 +48471,8 @@
    "lng": 101.615967,
    "aliases": [],
    "attributes": {
-    "city": "Puchong"
+    "city": "Puchong",
+    "address": "1 Jalan Puteri 1/1"
    },
    "countries": [
     "MY"
@@ -50153,22 +49099,6 @@
   },
   {
    "qid": null,
-   "importKey": "6d83f094-ba51-4ada-8c00-cb8f1cf7158c",
-   "name": "Karting Es Course",
-   "lat": 44.163849,
-   "lng": -1.032938,
-   "aliases": [],
-   "attributes": {
-    "city": "Escource",
-    "address": "1000 la Brule",
-    "website": "http://www.afkartlandes.fr"
-   },
-   "countries": [
-    "FR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "6dfa4c5c-3da5-4f73-bcbd-ceae9d2c9c88",
    "name": "Kartarena Marktzeuln",
    "lat": 50.170353,
@@ -50181,37 +49111,6 @@
    },
    "countries": [
     "DE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "6ec87f89-0820-4853-98be-d6ceccf59ed0",
-   "name": "Karting 92",
-   "lat": 48.891994,
-   "lng": 2.18919,
-   "aliases": [],
-   "attributes": {
-    "city": "Nanterre",
-    "address": "1 rue Noël Pons",
-    "website": "http://www.karting92.com"
-   },
-   "countries": [
-    "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "6ef30418-f824-49d1-9827-2b2ea684e540",
-   "name": "Karting centar „Podgorica\"",
-   "lat": 42.393234,
-   "lng": 19.135176,
-   "aliases": [],
-   "attributes": {
-    "city": "Podgorica",
-    "address": "Liješnje bb"
-   },
-   "countries": [
-    "ME"
    ]
   },
   {
@@ -51016,23 +49915,6 @@
   },
   {
    "qid": null,
-   "importKey": "95823512-6586-4bd4-8b35-f2dcba3e2eba",
-   "name": "Townsville Kart Club",
-   "lat": -19.229052,
-   "lng": 146.658218,
-   "aliases": [],
-   "attributes": {
-    "city": "Townsville",
-    "address": "233 Shaw Rd",
-    "website": "http://www.townsvillekartclub.com.au",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "AU"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "95a19cbb-e0b5-4b76-9633-42d6cd3191cb",
    "name": "Albury-Wodonga Kart Club",
    "lat": -36.120007,
@@ -51121,22 +50003,6 @@
    },
    "countries": [
     "TW"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "980ff9e7-b2a6-460e-a163-c9d370b462b2",
-   "name": "Punto Kart Garage",
-   "lat": 43.768562,
-   "lng": 13.138742,
-   "aliases": [],
-   "attributes": {
-    "city": "MONDOLFO",
-    "address": "VIA LITORANEA 232",
-    "website": "http://www.kartgarage.it"
-   },
-   "countries": [
-    "IT"
    ]
   },
   {
@@ -51588,22 +50454,6 @@
    },
    "countries": [
     "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "b030f325-8dc2-410f-b54c-1ede9051784f",
-   "name": "Kartodromo de Ascurra",
-   "lat": -26.917967,
-   "lng": -49.365925,
-   "aliases": [],
-   "attributes": {
-    "city": "Ascurra",
-    "address": "Rua Ribeirão São Paulo, 2465",
-    "website": "http://www.kartodromoascurra.com"
-   },
-   "countries": [
-    "BR"
    ]
   },
   {
@@ -52805,22 +51655,6 @@
   },
   {
    "qid": null,
-   "importKey": "e1bd95a2-0fa1-4a1e-8414-1c4c175d774c",
-   "name": "Kart Circuit Autobahn",
-   "lat": 41.451111,
-   "lng": -88.123718,
-   "aliases": [],
-   "attributes": {
-    "city": "Joliet",
-    "address": "1801 Centerpoint Way",
-    "website": "https://kartcircuitautobahn.com"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "e2df94da-21ba-46dc-894e-4f6aaf8e2150",
    "name": "カートンパーツセンター",
    "lat": 34.134285,
@@ -53120,22 +51954,6 @@
   },
   {
    "qid": null,
-   "importKey": "ebbe8a2a-7573-47e9-8c58-0739c465eb32",
-   "name": "Lucena Karting Évora",
-   "lat": 38.572483,
-   "lng": -7.909106,
-   "aliases": [],
-   "attributes": {
-    "city": "Évora",
-    "address": "Estrada Nacional 114 Km. 182, 9",
-    "website": "http://www.kartevora.pt"
-   },
-   "countries": [
-    "PT"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "eca792a8-02b6-4221-89eb-5cd6ba0247cb",
    "name": "Sancak Go Kart",
    "lat": 41.010174,
@@ -53427,21 +52245,6 @@
    },
    "countries": [
     "HR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "80ea3a3f-c488-47d7-a842-e9d4c56eea1c",
-   "name": "Kartódromo La Chutana",
-   "lat": -12.390347,
-   "lng": -76.72567,
-   "aliases": [],
-   "attributes": {
-    "city": "Lurin",
-    "address": "Carretera Panamericana sur km 50.5"
-   },
-   "countries": [
-    "PE"
    ]
   },
   {
@@ -54105,41 +52908,11 @@
    "lng": 23.519156,
    "aliases": [],
    "attributes": {
-    "city": "Σέρρες"
+    "city": "Σέρρες",
+    "address": "Πάρκο Ομονοίας οβας Σέρρες "
    },
    "countries": [
     "GR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "b02d3ac4-7a61-48f3-b559-d51e3c7eba09",
-   "name": "Go Kart Kallithea",
-   "lat": 40.078983,
-   "lng": 23.448006,
-   "aliases": [],
-   "attributes": {
-    "city": "Κασσάνδρα",
-    "address": "kallithea kassndra, thessaloniki greece",
-    "website": "https://www.gokartkallithea.com/"
-   },
-   "countries": [
-    "GR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "5ea4e3d5-1dc2-4c18-96fb-9b46460f8a9d",
-   "name": "Puchong Go Kart",
-   "lat": 3.026119,
-   "lng": 101.617271,
-   "aliases": [],
-   "attributes": {
-    "city": "Puchong",
-    "address": "1 Jalan Puteri 1/1"
-   },
-   "countries": [
-    "MY"
    ]
   },
   {
@@ -54178,21 +52951,6 @@
    "name": "Corozal Karting Club",
    "lat": 7.727273,
    "lng": -72.563507,
-   "aliases": [],
-   "attributes": {
-    "city": "Los Patios",
-    "address": "Recta Corozal, Los Patios Norte de Santander"
-   },
-   "countries": [
-    "CO"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "aae45af4-1924-49f3-8947-f504a2a98793",
-   "name": "Corozal Karting Club",
-   "lat": 7.724029,
-   "lng": -72.567596,
    "aliases": [],
    "attributes": {
     "city": "Los Patios",
@@ -54893,21 +53651,6 @@
   },
   {
    "qid": null,
-   "importKey": "646e9995-6744-4e38-a74f-016de6e51a4e",
-   "name": "On track karting - קארטינג טייבה",
-   "lat": 32.264698,
-   "lng": 35.008099,
-   "aliases": [],
-   "attributes": {
-    "city": "טייבה",
-    "address": "444"
-   },
-   "countries": [
-    "IL"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "7c854565-625d-449a-9d2b-91c99af51399",
    "name": "Buggy-Zone Offroad Karting CLUJ",
    "lat": 46.801521,
@@ -55015,22 +53758,6 @@
   },
   {
    "qid": null,
-   "importKey": "a992829a-9e79-41f2-9faa-555327216202",
-   "name": "Pista Go Kart Due Mari",
-   "lat": 38.91114,
-   "lng": 16.408058,
-   "aliases": [],
-   "attributes": {
-    "city": "Marcellinara",
-    "address": "Loc. Varra",
-    "website": "http://gmail.com/"
-   },
-   "countries": [
-    "IT"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "a963facd-aef4-4bfd-9183-eb47e2f28c3b",
    "name": "Upfront Karting",
    "lat": -33.140491,
@@ -55043,22 +53770,6 @@
    },
    "countries": [
     "AU"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "46b6c939-73ef-4a03-b765-1306121410dd",
-   "name": "Rusty Go Karting",
-   "lat": -25.730141,
-   "lng": 27.304384,
-   "aliases": [],
-   "attributes": {
-    "city": "Rustenburg",
-    "address": "1 Augrabies Avenue",
-    "website": "http://www.kartingedge.co.za/"
-   },
-   "countries": [
-    "ZA"
    ]
   },
   {
@@ -55083,21 +53794,6 @@
    "name": "I-45 Karting Complex",
    "lat": 32.303867,
    "lng": -96.512772,
-   "aliases": [],
-   "attributes": {
-    "city": "Ennis",
-    "address": "873 Zmolek Rd"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "95da2b35-2054-4c48-b60c-db5092ed9b55",
-   "name": "I-45 Karting Complex",
-   "lat": 32.308659,
-   "lng": -96.513184,
    "aliases": [],
    "attributes": {
     "city": "Ennis",
@@ -55398,21 +54094,6 @@
   },
   {
    "qid": null,
-   "importKey": "acca08a8-7789-4d21-8be8-951a892488c1",
-   "name": "Karting Centar Bijeljina",
-   "lat": 44.744274,
-   "lng": 19.203947,
-   "aliases": [],
-   "attributes": {
-    "city": "Bijeljina",
-    "address": "Baje Pivljanina bb"
-   },
-   "countries": [
-    "BA"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "093747a4-7d60-42a2-acdc-52a5b99d72e6",
    "name": "Circuit de Karting de l'indre",
    "lat": 46.969471,
@@ -55593,20 +54274,6 @@
   },
   {
    "qid": null,
-   "importKey": "ac26efd5-bcfd-4b33-a4a2-90aa0cba92c8",
-   "name": "Kartodrom Driloni",
-   "lat": 40.898827,
-   "lng": 20.668997,
-   "aliases": [],
-   "attributes": {
-    "city": "Pogradec"
-   },
-   "countries": [
-    "AL"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "d96adb68-ff26-46c5-9a89-cad1ccc3214c",
    "name": "Rally Kart",
    "lat": -27.370615,
@@ -55618,21 +54285,6 @@
    },
    "countries": [
     "CL"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "0e64614e-2892-4a08-a7e9-b43ef79fcb86",
-   "name": "Go kart Kuala Selangor",
-   "lat": 3.318225,
-   "lng": 101.256783,
-   "aliases": [],
-   "attributes": {
-    "city": "Kuala Selangor",
-    "address": "stadium kuala selangor"
-   },
-   "countries": [
-    "MY"
    ]
   },
   {
@@ -55925,21 +54577,6 @@
   },
   {
    "qid": null,
-   "importKey": "869dc395-5a98-4bf0-9182-af3926998cdf",
-   "name": "Karting Arena - Adrenalin Kart",
-   "lat": 44.716549,
-   "lng": 18.825611,
-   "aliases": [],
-   "attributes": {
-    "city": "Čelić",
-    "address": "Mevludina Ljaljića Grge"
-   },
-   "countries": [
-    "BA"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "2f808793-6fb6-49a0-9a89-9166c80f7f11",
    "name": "Karting Patagonia",
    "lat": -39.071445,
@@ -56168,21 +54805,6 @@
   },
   {
    "qid": null,
-   "importKey": "db9b8fd6-1d99-48f6-ac2c-4e4428ef2b08",
-   "name": "カートショップ ヒーローズ",
-   "lat": 34.753223,
-   "lng": 135.51651,
-   "aliases": [],
-   "attributes": {
-    "city": "吹田市",
-    "address": "大阪府吹田市南吹田1-11-19"
-   },
-   "countries": [
-    "JP"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "f2e10471-2998-41aa-acf5-bdc096f8417d",
    "name": "Картинг клуб Рукавишников",
    "lat": 56.454243,
@@ -56377,21 +54999,6 @@
    },
    "countries": [
     "SE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "a93aba43-5ff5-40df-b11c-8a6190629fa9",
-   "name": "Kartodromo Fray Bentos",
-   "lat": -33.121181,
-   "lng": -58.30558,
-   "aliases": [],
-   "attributes": {
-    "city": "Río Negro",
-    "address": "Kartodromo Playa Ubici"
-   },
-   "countries": [
-    "UY"
    ]
   },
   {
@@ -56712,22 +55319,6 @@
    },
    "countries": [
     "IL"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "45e0e1a0-2ab4-4df9-acc4-97897b8b399d",
-   "name": "Rissington Kart Club",
-   "lat": 51.865139,
-   "lng": -1.685819,
-   "aliases": [],
-   "attributes": {
-    "city": "Oxfordshire",
-    "address": "Unnamed Rd",
-    "website": "https://www.yumping.co.uk/karting/rissington-kart-club--e16032"
-   },
-   "countries": [
-    "GB"
    ]
   },
   {
@@ -57146,22 +55737,6 @@
   },
   {
    "qid": null,
-   "importKey": "d814a61d-0110-43d4-8090-b9027eb2169a",
-   "name": "Sunraysia Kart Center",
-   "lat": -34.191273,
-   "lng": 142.142456,
-   "aliases": [],
-   "attributes": {
-    "city": "Mildura",
-    "address": "5 Finch Ct",
-    "website": "http://www.99motorsport.com.au/"
-   },
-   "countries": [
-    "AU"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "c78d6ad7-319a-4bfe-931d-f119d7491cdc",
    "name": "Go Karts Kartodromo de Matamoros",
    "lat": 25.833055,
@@ -57254,21 +55829,6 @@
   },
   {
    "qid": null,
-   "importKey": "bb655c16-62be-4b07-ade5-85b4e2015ab1",
-   "name": "Karting vallenar",
-   "lat": -28.567924,
-   "lng": -70.763031,
-   "aliases": [],
-   "attributes": {
-    "city": "Vallenar",
-    "address": "Hotel Atacama, Calle Serrano 873"
-   },
-   "countries": [
-    "CL"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "f24e0d8e-0ab8-4053-acfd-4d32ce9e672d",
    "name": "O.K.S. Objectif Karting Sensation",
    "lat": 43.461941,
@@ -57351,22 +55911,6 @@
    "name": "Go Kart Pro - Karting Electrique",
    "lat": 33.490841,
    "lng": -7.599015,
-   "aliases": [],
-   "attributes": {
-    "city": "بوسكورة",
-    "address": "km6 route bouskoura",
-    "website": "http://www.gokartpro.ma/"
-   },
-   "countries": [
-    "MA"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "619cd764-a136-4d49-b5fc-5fca0bb71611",
-   "name": "Go Kart Pro - Karting Electrique",
-   "lat": 33.480705,
-   "lng": -7.63523,
    "aliases": [],
    "attributes": {
     "city": "بوسكورة",
@@ -57594,36 +56138,6 @@
   },
   {
    "qid": null,
-   "importKey": "1b12e50b-77f2-4d46-a245-e4cf423d844c",
-   "name": "Pınar Kart Beauty",
-   "lat": 41.052414,
-   "lng": 28.795799,
-   "aliases": [],
-   "attributes": {
-    "city": "Küçükçekmece",
-    "address": "İkitelli Caddesi 161B"
-   },
-   "countries": [
-    "TR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "caa3c2fe-cd4a-48ed-af55-7cb4316d94e2",
-   "name": "Pista Kart Serrwn",
-   "lat": 41.077244,
-   "lng": 23.536346,
-   "aliases": [],
-   "attributes": {
-    "city": "Σέρρες",
-    "address": "Πάρκο Ομονοίας οβας Σέρρες "
-   },
-   "countries": [
-    "GR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "2f1776fd-02c6-4b4a-b9fe-79ab548486af",
    "name": "Kartódromo de Trindade",
    "lat": -16.666935,
@@ -57649,20 +56163,6 @@
    },
    "countries": [
     "BR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "fe1d1472-a8a2-4db7-8592-291a5dd5fa0f",
-   "name": "Langkawi Go-kart",
-   "lat": 6.306777,
-   "lng": 99.724564,
-   "aliases": [],
-   "attributes": {
-    "city": "Langkawi"
-   },
-   "countries": [
-    "MY"
    ]
   },
   {
@@ -57817,21 +56317,6 @@
   },
   {
    "qid": null,
-   "importKey": "e88dd013-fbdb-4302-a2ff-4316225cb168",
-   "name": "Weirs Beach Go-Kart Track",
-   "lat": 43.618809,
-   "lng": -71.470963,
-   "aliases": [],
-   "attributes": {
-    "city": "Laconia",
-    "address": "Rt. 3"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "e0804d9c-e9f9-4093-98a4-8ddd4c85a61c",
    "name": "Rēzeknes Kartadroms",
    "lat": 56.540657,
@@ -57873,21 +56358,6 @@
    },
    "countries": [
     "MX"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "c74d677b-0928-4f25-8c0d-849ed8d12c8b",
-   "name": "Raycer Powerhouse MAEPS Karting Circuit",
-   "lat": 2.981215,
-   "lng": 101.698685,
-   "aliases": [],
-   "attributes": {
-    "city": "Seri Kembangan",
-    "address": "Pintu 1, Malaysia Agro Exposition Park Serdang , UPM Mardi"
-   },
-   "countries": [
-    "MY"
    ]
   },
   {
@@ -57980,21 +56450,6 @@
    },
    "countries": [
     "GB"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "1c16b469-91e3-4232-b2f1-5a6037e9c227",
-   "name": "Marc Gené Karting",
-   "lat": 41.44241,
-   "lng": 2.229851,
-   "aliases": [],
-   "attributes": {
-    "city": "Badalona",
-    "address": "Carrer de Ramon Llull, 45"
-   },
-   "countries": [
-    "ES"
    ]
   },
   {
@@ -58445,21 +56900,6 @@
   },
   {
    "qid": null,
-   "importKey": "fac47962-d9ef-4d86-9030-089ec9cdf23a",
-   "name": "Neo Go-Kart",
-   "lat": 11.578899,
-   "lng": 104.916603,
-   "aliases": [],
-   "attributes": {
-    "city": "ភ្នំពេញ",
-    "address": "Chip Mong 271 Mega Mall"
-   },
-   "countries": [
-    "KH"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "5b5005ef-9d04-4fac-9bf1-4b3fc63655e8",
    "name": "Epic Karting The Pavilion",
    "lat": -29.84996,
@@ -58564,22 +57004,6 @@
     "city": "Largo",
     "address": "12900 Starkey Rd  Unit 6",
     "closed": "yes"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "deb26208-a53c-4638-89db-d2d5738bbdeb",
-   "name": "Apex Kart Racing",
-   "lat": 33.847767,
-   "lng": -117.201332,
-   "aliases": [],
-   "attributes": {
-    "city": "Perris",
-    "address": "18700 Lake Perris Dr",
-    "website": "https://www.apexracingcenter.com"
    },
    "countries": [
     "US"
@@ -58799,20 +57223,6 @@
    },
    "countries": [
     "VN"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "a34c2bcd-26f1-4bcd-9d14-87e510c9099b",
-   "name": "Kartodromo de Pelotas",
-   "lat": -32.03458,
-   "lng": -52.09848,
-   "aliases": [],
-   "attributes": {
-    "city": "Rio Grande"
-   },
-   "countries": [
-    "BR"
    ]
   },
   {
@@ -59152,22 +57562,6 @@
   },
   {
    "qid": null,
-   "importKey": "f7141574-7d67-4bf2-8a54-d4feddb788e4",
-   "name": "KIT International Karting Circuit",
-   "lat": 18.75618,
-   "lng": 99.061134,
-   "aliases": [],
-   "attributes": {
-    "city": "สันกำแพง",
-    "address": "118/18 moo 3 San Klang San Kamphaeng",
-    "website": "https://www.facebook.com/KITInternationalKartingCircuit/"
-   },
-   "countries": [
-    "TH"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "ae35fd95-2204-463f-bafb-801b847b6389",
    "name": "Kartódromo Raceland Internacional",
    "lat": -25.414543,
@@ -59282,21 +57676,6 @@
    },
    "countries": [
     "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "42520001-d8cd-45f1-8497-9479f92c52b0",
-   "name": "Kartodromo Internacional Aldeia da Serra",
-   "lat": -23.504805,
-   "lng": -46.861404,
-   "aliases": [],
-   "attributes": {
-    "city": "Barueri",
-    "address": "Estrada Dr Yoshiro Takaoka, 88"
-   },
-   "countries": [
-    "BR"
    ]
   },
   {
@@ -59451,20 +57830,6 @@
   },
   {
    "qid": null,
-   "importKey": "2dd48ab1-32a9-4781-a3a5-317a90e08c22",
-   "name": "Go Karts",
-   "lat": 53.177658,
-   "lng": 0.349637,
-   "aliases": [],
-   "attributes": {
-    "city": "Skegness"
-   },
-   "countries": [
-    "GB"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "4f2b6912-bede-442e-856c-05c0a299edc0",
    "name": "Pro Kart Indoor Racing",
    "lat": 44.776661,
@@ -59494,21 +57859,6 @@
    },
    "countries": [
     "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "e8d2ddcd-25d3-4b6d-88bc-380579dd79db",
-   "name": "Neo Go-Kart",
-   "lat": 11.52522,
-   "lng": 104.890686,
-   "aliases": [],
-   "attributes": {
-    "city": "ភ្នំពេញ",
-    "address": "Chip Mong 271 Mega Mall"
-   },
-   "countries": [
-    "KH"
    ]
   },
   {
@@ -59995,21 +58345,6 @@
   },
   {
    "qid": null,
-   "importKey": "80e659d4-427d-416c-896a-27778961e2fb",
-   "name": "Ice Kart Lavarone",
-   "lat": 45.951317,
-   "lng": 11.258022,
-   "aliases": [],
-   "attributes": {
-    "city": "LAVARONE",
-    "address": "FRAZIONE BERTOLDI 70"
-   },
-   "countries": [
-    "IT"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "bf8ff8ac-dc9f-4f59-9cc8-57c583c58637",
    "name": "Karting Cuges Les Pins",
    "lat": 43.276066,
@@ -60036,21 +58371,6 @@
    },
    "countries": [
     "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "d74e5553-5bbf-4a2e-be7d-79f81bea905b",
-   "name": "Karting W28",
-   "lat": 36.342949,
-   "lng": -6.093156,
-   "aliases": [],
-   "attributes": {
-    "city": "Chiclana De La Frontera",
-    "address": "Carril De Los Mirlos 4"
-   },
-   "countries": [
-    "ES"
    ]
   },
   {
@@ -60537,37 +58857,6 @@
    },
    "countries": [
     "TR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "4f5e8af9-5fed-413d-9d04-423d728aa53e",
-   "name": "Vara kart",
-   "lat": -34.650002,
-   "lng": -58.533306,
-   "aliases": [],
-   "attributes": {
-    "city": "Lomas del Mirador",
-    "address": "Av. Gral Paz 13929",
-    "website": "http://www.varakart.com/"
-   },
-   "countries": [
-    "AR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "64665309-603c-4e9e-93ae-0e103562904b",
-   "name": "Kartódromo Montalegre",
-   "lat": 41.825134,
-   "lng": -7.788801,
-   "aliases": [],
-   "attributes": {
-    "city": "Montalegre",
-    "address": "Pista automóvel de Montalegre"
-   },
-   "countries": [
-    "PT"
    ]
   },
   {
@@ -61093,22 +59382,6 @@
   },
   {
    "qid": null,
-   "importKey": "3e8e3677-3ce6-4227-b125-1dcd44735301",
-   "name": "360 Karting",
-   "lat": 45.5369,
-   "lng": 13.6619,
-   "aliases": [],
-   "attributes": {
-    "city": "Izola",
-    "address": "Industrijska cesta 10",
-    "website": "http://www.360karting.com/"
-   },
-   "countries": [
-    "SI"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "a38fc752-9831-4288-bf08-75268788c5ea",
    "name": "Kart-Mania",
    "lat": 18.46596,
@@ -61230,22 +59503,6 @@
    },
    "countries": [
     "PL"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "a592c4da-700d-43f6-ac28-0403c36f5555",
-   "name": "Mas Gokart İstinye",
-   "lat": 41.110859,
-   "lng": 29.02998,
-   "aliases": [],
-   "attributes": {
-    "city": "Sarıyer",
-    "address": "Emirgan Caddesi 12",
-    "website": "https://maseglencemerkezi.com/"
-   },
-   "countries": [
-    "TR"
    ]
   },
   {
@@ -61453,21 +59710,6 @@
   },
   {
    "qid": null,
-   "importKey": "e0e35996-c72a-4900-8ff8-5f650d1410fb",
-   "name": "Team Karting",
-   "lat": 53.59087,
-   "lng": -2.17678,
-   "aliases": [],
-   "attributes": {
-    "city": "Rochdale",
-    "address": "Ensor Mill, Queens Road"
-   },
-   "countries": [
-    "GB"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "75b8eb72-1d4a-455a-98c8-f618ff043b5f",
    "name": "KartodromoSantaGiulia",
    "lat": 42.227234,
@@ -61510,21 +59752,6 @@
    },
    "countries": [
     "BR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "619b7ee2-4c3a-4b6c-8b4c-28375abcd6ed",
-   "name": "Checkered Go Kart Ilocos",
-   "lat": 17.548016,
-   "lng": 120.379135,
-   "aliases": [],
-   "attributes": {
-    "city": "San Vicente",
-    "address": "Poblacion, San Vicente, Ilocos Sur"
-   },
-   "countries": [
-    "PH"
    ]
   },
   {
@@ -61974,22 +60201,6 @@
   },
   {
    "qid": null,
-   "importKey": "69b31e60-becc-48d1-b6cd-ec7cf985b49c",
-   "name": "Maharakarting",
-   "lat": 26.441662,
-   "lng": 50.056412,
-   "aliases": [],
-   "attributes": {
-    "city": "الدمام",
-    "address": "منتزة الملك فهد",
-    "website": "https://mahara.com.sa/ar/"
-   },
-   "countries": [
-    "SA"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "7b66e595-f42d-4867-8b82-6cba23287fdb",
    "name": "US Karting Nation",
    "lat": 47.909119,
@@ -62281,21 +60492,6 @@
   },
   {
    "qid": null,
-   "importKey": "a940ff27-e152-4e2f-9806-121973862cae",
-   "name": "Phoenix Karts",
-   "lat": -32.921497,
-   "lng": 17.985548,
-   "aliases": [],
-   "attributes": {
-    "city": "Vredenburg",
-    "address": "Weskus Mall, 72 Saldanha Rd"
-   },
-   "countries": [
-    "ZA"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "a4b15d55-2cab-4401-a2d4-a60fef2fdf3c",
    "name": "Fréjus Kart Indoor",
    "lat": 43.467564,
@@ -62387,21 +60583,6 @@
   },
   {
    "qid": null,
-   "importKey": "faedaf0b-1795-401e-8ea3-086c64ea4dd0",
-   "name": "Plentong Karting Circuit",
-   "lat": 1.502761,
-   "lng": 103.853386,
-   "aliases": [],
-   "attributes": {
-    "city": "Masai",
-    "address": "Johor Bahru"
-   },
-   "countries": [
-    "MY"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "d33c42fe-e458-430c-9b1b-8cc5a777a122",
    "name": "Karting Burgas Kolodruma",
    "lat": 42.509724,
@@ -62459,22 +60640,6 @@
    },
    "countries": [
     "PR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "224233e3-9bea-4daa-b926-81a57e324e1f",
-   "name": "Kart drivers Club",
-   "lat": -29.914597,
-   "lng": -51.164101,
-   "aliases": [],
-   "attributes": {
-    "city": "Canoas",
-    "address": "Avenida Farroupilha, 4545",
-    "website": "https://www.instagram.com/kartdriversclub/"
-   },
-   "countries": [
-    "BR"
    ]
   },
   {
@@ -62978,21 +61143,6 @@
   },
   {
    "qid": null,
-   "importKey": "20218ffe-2eb2-46ce-aee3-8a380eb5af04",
-   "name": "Simraceway Kart Track",
-   "lat": 38.15485,
-   "lng": -122.452637,
-   "aliases": [],
-   "attributes": {
-    "city": "Sonoma",
-    "address": "29355 Arnold Dr"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "ff009077-46e8-4460-9dbc-936e146564df",
    "name": "Go Karts L'Estartit",
    "lat": 42.044373,
@@ -63111,21 +61261,6 @@
    },
    "countries": [
     "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "47dedf90-aa95-4d19-a31d-f9b26dd7a7f7",
-   "name": "Kartodrom",
-   "lat": 46.773064,
-   "lng": 23.62775,
-   "aliases": [],
-   "attributes": {
-    "city": "Cluj-Napoca",
-    "address": "Cartierul Gheorgheni"
-   },
-   "countries": [
-    "RO"
    ]
   },
   {
@@ -63275,21 +61410,6 @@
    },
    "countries": [
     "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "3a2b3a6b-95d3-4a1b-bc6b-efe07b4ca70b",
-   "name": "Xtreme Karts Medellín",
-   "lat": 6.203506,
-   "lng": -75.570755,
-   "aliases": [],
-   "attributes": {
-    "city": "Medellín",
-    "address": "San Fernando Plaza, Carrera 43A 1-15"
-   },
-   "countries": [
-    "CO"
    ]
   },
   {
@@ -63545,22 +61665,6 @@
   },
   {
    "qid": null,
-   "importKey": "61da8c05-fbe0-4cfc-a8b5-3ad59ed80a28",
-   "name": "Drift Kart Brasil",
-   "lat": -23.48637,
-   "lng": -46.940586,
-   "aliases": [],
-   "attributes": {
-    "city": "Barueri",
-    "address": "Estrada Dr. Cicero Borges de Morais, 100B",
-    "website": "https://www.driftkartbrasil.com.br/"
-   },
-   "countries": [
-    "BR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "d250cced-bee1-4435-88e5-aaba541eceb3",
    "name": "Euro kart",
    "lat": -22.75086,
@@ -63632,21 +61736,6 @@
    },
    "countries": [
     "AU"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "834d786b-f6eb-434e-b41b-cdf3f8c9f157",
-   "name": "Clobs Karting",
-   "lat": -17.84132,
-   "lng": 31.04155,
-   "aliases": [],
-   "attributes": {
-    "city": "Harare",
-    "address": "Sunshine Bazaar Shoppingmall Harare"
-   },
-   "countries": [
-    "ZW"
    ]
   },
   {
@@ -64058,22 +62147,6 @@
   },
   {
    "qid": null,
-   "importKey": "1881361e-a686-4030-bb57-eefa659cfb27",
-   "name": "Falls Kart",
-   "lat": -25.553059,
-   "lng": -54.569714,
-   "aliases": [],
-   "attributes": {
-    "city": "Foz do Iguaçu",
-    "address": "Gerar Foz do Iguacu, Avenida das Cataratas, 1118",
-    "website": "https://www.instagram.com/fallskart.of/"
-   },
-   "countries": [
-    "BR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "38f81ec9-33b3-4b51-b0cd-05a4cc6bcc26",
    "name": "Chequered flag go-karting",
    "lat": 53.505753,
@@ -64140,21 +62213,6 @@
    "name": "Go-Kart Circuit",
    "lat": 2.452703,
    "lng": 101.857681,
-   "aliases": [],
-   "attributes": {
-    "city": "Si Rusa",
-    "address": "Eagle Ranch Resort"
-   },
-   "countries": [
-    "MY"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "ce2e6692-89f3-45df-b1b4-24d42a1c9988",
-   "name": "Go-Kart Circuit",
-   "lat": 2.418423,
-   "lng": 101.873703,
    "aliases": [],
    "attributes": {
     "city": "Si Rusa",
@@ -64255,21 +62313,6 @@
   },
   {
    "qid": null,
-   "importKey": "62ab65d5-c6a2-4aeb-8963-825e635ff72b",
-   "name": "Kartbahn Root",
-   "lat": 47.109432,
-   "lng": 8.383746,
-   "aliases": [],
-   "attributes": {
-    "city": "Root",
-    "address": "Oberfeld Strasse"
-   },
-   "countries": [
-    "CH"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "81d3e8af-1390-4a2b-8521-d4d7a43e10a3",
    "name": "Axion Go Kart Carting",
    "lat": 36.850193,
@@ -64280,22 +62323,6 @@
    },
    "countries": [
     "TR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "d98b24b5-985f-456c-9559-83f395e23ac4",
-   "name": "Conkas Kart",
-   "lat": -27.667883,
-   "lng": -52.291348,
-   "aliases": [],
-   "attributes": {
-    "city": "Erechim",
-    "address": "R. Henrique P Salomoni, 403 ",
-    "website": "https://linktr.ee/conkaskart"
-   },
-   "countries": [
-    "BR"
    ]
   },
   {
@@ -64354,21 +62381,6 @@
    },
    "countries": [
     "RS"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "d76a2f5f-3f98-4e48-ad36-10554c77aa5e",
-   "name": "Cina Racing Kart",
-   "lat": 43.722984,
-   "lng": 15.90811,
-   "aliases": [],
-   "attributes": {
-    "city": "Šibenik",
-    "address": "Velimira Škropika"
-   },
-   "countries": [
-    "HR"
    ]
   },
   {
@@ -64451,21 +62463,6 @@
    "name": "Furkan Go-kart Oyun Ve Eglence Merkezi",
    "lat": 38.304981,
    "lng": 31.164824,
-   "aliases": [],
-   "attributes": {
-    "city": "Yalvaç",
-    "address": "Furkan Go-kart Oyun ve Eglence Merkezi"
-   },
-   "countries": [
-    "TR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "be0739cc-29d3-4f69-949a-fe6e887d4118",
-   "name": "Furkan Go-kart Oyun Ve Eglence Merkezi",
-   "lat": 38.29409,
-   "lng": 31.183493,
    "aliases": [],
    "attributes": {
     "city": "Yalvaç",
@@ -64888,21 +62885,6 @@
   },
   {
    "qid": null,
-   "importKey": "8feceacb-9dea-4702-ab94-ac6d24a0a047",
-   "name": "Go-Kart Circuit",
-   "lat": 2.428705,
-   "lng": 101.894661,
-   "aliases": [],
-   "attributes": {
-    "city": "Si Rusa",
-    "address": "Eagle Ranch Resort"
-   },
-   "countries": [
-    "MY"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "95ca1db3-b168-4f9e-9438-396f4cf1b169",
    "name": "Satyam Kart",
    "lat": 16.71113,
@@ -65078,21 +63060,6 @@
    },
    "countries": [
     "AE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "b0572f21-4d9b-4854-81ac-df56d5803c3c",
-   "name": "Satyam Kart",
-   "lat": 16.705099,
-   "lng": 74.243744,
-   "aliases": [],
-   "attributes": {
-    "city": "Kolhapur",
-    "address": "Near Hotel Maratha Regency, 315 'E' New Shahupuri"
-   },
-   "countries": [
-    "IN"
    ]
   },
   {
@@ -65282,36 +63249,6 @@
   },
   {
    "qid": null,
-   "importKey": "51f4f55a-410d-4338-b0d3-816bf862a021",
-   "name": "Autocross d'aurel & Kartcross",
-   "lat": 44.680241,
-   "lng": 5.293024,
-   "aliases": [],
-   "attributes": {
-    "city": "Aurel",
-    "address": "Auberet tout terrain"
-   },
-   "countries": [
-    "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "0c9efa63-bf58-4de6-944f-f04158077414",
-   "name": "Kart Fight Bela Vista",
-   "lat": -12.989734,
-   "lng": -38.48357,
-   "aliases": [],
-   "attributes": {
-    "city": "Salvador",
-    "address": "Shopping Bela Vista, Alameda Euvaldo Luz, 92"
-   },
-   "countries": [
-    "BR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "68064b25-a142-40dd-9254-f68f04258739",
    "name": "Karting RUSH Odessa",
    "lat": 46.445061,
@@ -65323,23 +63260,6 @@
    },
    "countries": [
     "UA"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "6bda9675-a439-4481-b76a-f140d6b87c4c",
-   "name": "Mersey Indoor Karting",
-   "lat": 53.41391,
-   "lng": -2.984142,
-   "aliases": [],
-   "attributes": {
-    "city": "Liverpool",
-    "address": "52 St Anne Street",
-    "website": "http://www.merseykarting.co.uk/",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "GB"
    ]
   },
   {
@@ -65385,39 +63305,6 @@
    },
    "countries": [
     "PE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "25b84725-8dce-49df-9c6b-652c69c48b07",
-   "name": "K1 Speed Indoor Go Karts",
-   "lat": 21.338591,
-   "lng": -158.045761,
-   "aliases": [],
-   "attributes": {
-    "city": "Ewa Beach",
-    "address": "91-1085 Lexington St",
-    "website": "https://www.k1speed.com/hawaii-location.html",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "US"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "e6cbdc6f-7ca4-43bc-a3f9-346ec23f7e5e",
-   "name": "KGV Drifting",
-   "lat": -23.515173,
-   "lng": -46.855797,
-   "aliases": [],
-   "attributes": {
-    "city": "Barueri",
-    "address": "Shopping Tamboré, Avenida Piracema, 669",
-    "website": "http://www.kartodromogranjaviana.com.br/go-kart/"
-   },
-   "countries": [
-    "BR"
    ]
   },
   {
@@ -65589,21 +63476,6 @@
   },
   {
    "qid": null,
-   "importKey": "298b64c2-143d-4821-b3ac-481b3d5ed56f",
-   "name": "Pista Kart",
-   "lat": -15.225431,
-   "lng": -59.347641,
-   "aliases": [],
-   "attributes": {
-    "city": "Pontes e Lacerda",
-    "address": "Rua Cuiabá, 243"
-   },
-   "countries": [
-    "BR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "79f04fab-a10f-4020-97fc-58c742730441",
    "name": "Litar Go Kart Durian Tunggal",
    "lat": 2.298365,
@@ -65725,22 +63597,6 @@
    },
    "countries": [
     "BE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "0e170c68-9f27-41da-a2ed-30fd0fd3ef20",
-   "name": "Monza Kart Arena - Pista Kart Monza",
-   "lat": 45.66526,
-   "lng": 9.274989,
-   "aliases": [],
-   "attributes": {
-    "city": "Lesmo",
-    "address": "Via Carlo Maria Maggi, 13",
-    "website": "http://monzakart.it/"
-   },
-   "countries": [
-    "IT"
    ]
   },
   {
@@ -65948,21 +63804,6 @@
   },
   {
    "qid": null,
-   "importKey": "3b4750eb-325a-4f9b-a195-3c6e86584e6a",
-   "name": "Go Karts Can Pastilla",
-   "lat": 39.534832,
-   "lng": 2.714168,
-   "aliases": [],
-   "attributes": {
-    "city": "Ca'n Pastilla",
-    "address": "Camí de Can Pastilla, 39 S N"
-   },
-   "countries": [
-    "ES"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "3c70b2c8-5625-4db5-93d1-d7f6036a5add",
    "name": "Tb Kart",
    "lat": 49.484802,
@@ -66132,22 +63973,6 @@
    },
    "countries": [
     "DE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "4cf0d561-97d2-4c42-8763-91e076b00afc",
-   "name": "Karting Soto De Dueñas",
-   "lat": 43.370529,
-   "lng": -5.183428,
-   "aliases": [],
-   "attributes": {
-    "city": "Soto de Dueñas",
-    "address": "N-634, km 350,2",
-    "website": "http://www.xn--kartingsotodedueas-20b.com/"
-   },
-   "countries": [
-    "ES"
    ]
   },
   {
@@ -66473,22 +64298,6 @@
   },
   {
    "qid": null,
-   "importKey": "648c5e40-d1df-4226-b497-d0e827b81a0a",
-   "name": "Karting Indoor Tenerife",
-   "lat": 28.46475,
-   "lng": -16.276546,
-   "aliases": [],
-   "attributes": {
-    "city": "Santa Cruz De Tenerife",
-    "address": "Rambla General García Escámez 2",
-    "setting": "Indoor"
-   },
-   "countries": [
-    "ES"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "66658776-b414-4972-b1b3-92f2b6c8d239",
    "name": "Karting M4 Massanassa",
    "lat": 39.411316,
@@ -66537,22 +64346,6 @@
   },
   {
    "qid": null,
-   "importKey": "67e2bd65-a7ff-4775-b2d4-98538ae7775b",
-   "name": "Frasnelli Kart",
-   "lat": 46.412262,
-   "lng": 11.311829,
-   "aliases": [],
-   "attributes": {
-    "city": "VADENA",
-    "address": "VIA ISCHIA FRIZZI 3",
-    "website": "http://www.frasnelli-kart.com/"
-   },
-   "countries": [
-    "IT"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "685c659d-6bc5-471a-ab74-c69a891b8c14",
    "name": "Castellet Kart Racing",
    "lat": 43.256943,
@@ -66596,22 +64389,6 @@
    },
    "countries": [
     "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "6e95c10a-5bd1-42a1-9b09-1bce2d7a3717",
-   "name": "Kartodromo Napoli",
-   "lat": 40.867615,
-   "lng": 14.402987,
-   "aliases": [],
-   "attributes": {
-    "city": "AFRAGOLA",
-    "address": "VIA SANTA MARIA LA NOVA 1",
-    "website": "http://www.kartodromonapoli.it/"
-   },
-   "countries": [
-    "IT"
    ]
   },
   {
@@ -67011,22 +64788,6 @@
   },
   {
    "qid": null,
-   "importKey": "948a77d3-6ed5-4d99-9906-13fe82169094",
-   "name": "Karting Vallée De L'arc",
-   "lat": 43.481319,
-   "lng": 5.698677,
-   "aliases": [],
-   "attributes": {
-    "city": "Trets",
-    "address": "2521 chemin de la Grande Pugere",
-    "website": "https://kart-trets.com/"
-   },
-   "countries": [
-    "FR"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "96824677-134f-4866-9fb4-82dc0fcd1874",
    "name": "Drakenburg Ring - The Kart Track On The Weser",
    "lat": 52.753258,
@@ -67102,21 +64863,6 @@
    },
    "countries": [
     "FR"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "a04fa8b5-cee6-423a-8f4a-3d125c184505",
-   "name": "Rc Kart",
-   "lat": 37.205742,
-   "lng": -3.632735,
-   "aliases": [],
-   "attributes": {
-    "city": "Maracena",
-    "address": "Calle De La Ermita 2"
-   },
-   "countries": [
-    "ES"
    ]
   },
   {
@@ -67222,22 +64968,6 @@
    "attributes": {
     "city": "Kaisersbach",
     "address": "Hofwiesen 11"
-   },
-   "countries": [
-    "DE"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "a9914c15-b48c-4d70-a9b1-3f3537413636",
-   "name": "Kartbahn Schwarzbach",
-   "lat": 50.473461,
-   "lng": 10.84868,
-   "aliases": [],
-   "attributes": {
-    "city": "Auengrund",
-    "address": "Am Merbelsroder Weg 11",
-    "website": "http://www.kartbahn-schwarzbach.de/"
    },
    "countries": [
     "DE"
@@ -67660,22 +65390,6 @@
   },
   {
    "qid": null,
-   "importKey": "dd5f49d9-5dad-45a9-b8cf-307bb8b305c2",
-   "name": "Kartbahn Amberg",
-   "lat": 49.41983,
-   "lng": 11.877434,
-   "aliases": [],
-   "attributes": {
-    "city": "Kümmersbruck",
-    "address": "Schwandorfer Str B 85 nahe",
-    "website": "https://www.kartmotodromamberg.de/"
-   },
-   "countries": [
-    "DE"
-   ]
-  },
-  {
-   "qid": null,
    "importKey": "dd8cd7f8-cc6a-4c63-a2b6-7015ad72a506",
    "name": "Kartodromo Barimax",
    "lat": 41.113407,
@@ -67813,22 +65527,6 @@
    "attributes": {
     "city": "CARINI",
     "address": "VIA CARBOLANGI 54"
-   },
-   "countries": [
-    "IT"
-   ]
-  },
-  {
-   "qid": null,
-   "importKey": "e9bdf9c2-9af8-497b-9215-c05c6bee8bc2",
-   "name": "Pista Kart Bosco",
-   "lat": 44.832626,
-   "lng": 8.738899,
-   "aliases": [],
-   "attributes": {
-    "city": "ALESSANDRIA",
-    "address": "BIS DEI GIOVI 35",
-    "website": "https://www.pistakartbosco.it/"
    },
    "countries": [
     "IT"
@@ -68164,7 +65862,7 @@
   }
  ],
  "review": [
-  "4335 tracks from 58535 candidates, 3 added by hand"
+  "4189 tracks from 58535 candidates, 3 added by hand, 149 second entries left out"
  ],
  "keepWithoutCountry": true,
  "similarNames": true,
