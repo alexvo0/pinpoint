@@ -5,6 +5,7 @@ import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
 import { Bar, Count } from "@/components/progress";
+import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
@@ -46,6 +47,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival name={list.name} /></Suspense>}
       <div className="flex items-start gap-3">
+        {!compact && <BackButton />}
         <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
         <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2"}`}>
           <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[25px] desk:text-[32px]"}`}>{list.name}</h1>
@@ -91,7 +93,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           places={list.partChoices} facts={list.factParts} fact={list.fact} onHome={list.onHome} />
       )}
       {list.total > 1 && (
-        <StayOnTop>
+        <StayOnTop back={!compact}>
           {(list.long || list.q) && <ListSearch q={list.q} />}
           <SortFilter row={list.long || !!list.q}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}

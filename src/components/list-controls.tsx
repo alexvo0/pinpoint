@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { BackButton } from "@/components/back-button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { findSpot } from "@/lib/spot";
 import { CaretDown, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
@@ -25,7 +26,7 @@ export function useHref() {
 }
 
 /** Search, order and filter: they stay on top while you scroll through the list, on glass once they float. */
-export function StayOnTop({ children }: { children: React.ReactNode }) {
+export function StayOnTop({ children, back }: { children: React.ReactNode; /** On a page of its own: the way back comes along. */ back?: boolean }) {
   const mark = useRef<HTMLDivElement>(null);
   const [up, setUp] = useState(false);
   useEffect(() => {
@@ -38,7 +39,7 @@ export function StayOnTop({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div ref={mark} className="mt-3 h-px" />
-      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{children}</div>
+      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{back && up && <BackButton className="-ml-1" />}{children}</div>
     </>
   );
 }
