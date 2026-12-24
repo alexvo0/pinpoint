@@ -41,7 +41,7 @@ function Choose<T extends string>({ label, items, on, pick, big }: { label: stri
       {items.map((i) => (
         <button key={i.key} type="button" aria-pressed={i.key === on} onClick={() => pick(i.key)}
           className={`inline-flex min-h-11 items-center gap-2 rounded-tabs px-4 font-medium ${big ? "font-display text-xl tracking-[-0.02em]" : "text-sm"} ${i.key === on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
-          {i.label}<span className={`tabular-nums ${big ? "text-base" : ""} ${i.n ? "" : "opacity-60"}`}>{i.n}</span>
+          {i.label}<span className={`tabular-nums ${big ? "text-base" : ""} ${i.n ? "" : "font-normal"}`}>{i.n}</span>
         </button>
       ))}
     </div>
@@ -164,7 +164,7 @@ function useKeys(yes: (() => void) | null, no: () => void) {
 }
 /** The answers stay above your thumb on a phone, however long the suggestion is. */
 const ANSWER = "sticky bottom-2 z-10 flex flex-wrap gap-2.5 rounded-tabs bg-card/90 py-2 backdrop-blur [&>button]:min-h-12 [&>button]:flex-1 desk:static desk:p-0 desk:[&>button]:min-h-11 desk:[&>button]:flex-none";
-const Kbd = ({ k }: { k: string }) => <kbd className="hidden rounded-md border border-current px-1.5 font-sans text-xs opacity-60 desk:inline">{k}</kbd>;
+const Kbd = ({ k }: { k: string }) => <kbd className="hidden rounded-md border border-current px-1.5 font-sans text-xs desk:inline">{k}</kbd>;
 
 /** Something people typed when they logged, such as a theatre that nobody could pick yet. */
 function AnswerAsk({ a }: { a: TypedAnswer }) {

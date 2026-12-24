@@ -58,7 +58,7 @@ export function ListSearch({ q }: { q: string }) {
       <MagnifyingGlass size={19} aria-hidden />
       <input value={v} onChange={(e) => go(e.target.value)} placeholder="Search in this list" aria-label="Search in this list"
         autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
-      {v && <button type="button" onClick={() => go("")} aria-label="Clear search" className="-mr-1 inline-flex size-9 items-center justify-center"><X size={16} /></button>}
+      {v && <button type="button" onClick={() => go("")} aria-label="Clear search" className="relative -mr-1 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
     </label>
   );
 }
@@ -71,7 +71,7 @@ function Menu({ label, icon, items, current, param, align = "right", short }: {
   const ref = useRef<HTMLDetailsElement>(null);
   return (
     <details ref={ref} className="relative">
-      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full px-1.5 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+      <summary className={`relative flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full px-1.5 text-sm font-medium text-ink after:absolute after:-inset-y-0.5 ${short ? "after:-inset-x-1.5" : "after:inset-x-0"} [&::-webkit-details-marker]:hidden`}>
         {icon}<span className={short ? "sr-only desk:not-sr-only" : "whitespace-nowrap"}>{label}</span><CaretDown size={13} weight="bold" className={short ? "hidden desk:block" : ""} aria-hidden />
       </summary>
       <ul role="menu" className={`glass absolute ${align === "left" ? "left-0" : "right-0"} z-30 mt-1 w-max min-w-48 max-w-[calc(100vw-32px)] overflow-hidden rounded-tabs border border-cl py-1`}>

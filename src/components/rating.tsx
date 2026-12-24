@@ -114,7 +114,7 @@ export function RatingChoice({ outOf }: { outOf: OutOf }) {
     <div role="radiogroup" aria-label="Ratings" className="grid grid-cols-2 gap-1 rounded-full border border-cl bg-segb p-1">
       {([[5, "Stars"], [10, "Out of 10"]] as const).map(([k, name]) => (
         <button key={k} type="button" role="radio" aria-checked={now === k} onClick={() => pick(k)}
-          className={`min-h-9 rounded-full px-1 text-sm font-medium ${now === k ? "bg-sel text-ink shadow-sm" : "text-mut"}`}>
+          className={`relative min-h-9 rounded-full after:absolute after:-inset-y-1 after:inset-x-0 px-1 text-sm font-medium ${now === k ? "bg-sel text-ink shadow-sm" : "text-mut"}`}>
           {name}
         </button>
       ))}

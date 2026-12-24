@@ -55,7 +55,7 @@ export function FollowSheet({ listId, name, part = null, choices, onClose, onSav
 
   const row = "flex min-h-[52px] w-full items-center gap-3 px-4 text-left";
   const mark = (on: boolean) => (
-    <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+    <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
   );
   return (
     <Panel ref={box} shown aria-label={`What do you follow of ${name}?`} onClose={onClose}>

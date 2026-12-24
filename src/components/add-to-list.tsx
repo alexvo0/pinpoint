@@ -52,7 +52,7 @@ export function AddToList({ entityId, signedIn, small = false }: { entityId: str
                 <button type="button" role="checkbox" aria-checked={l.on} disabled={busy === l.id} onClick={() => toggle(l)} className={row}>
                   <CategoryTile categoryKey={l.category} look={l} size={36} />
                   <span className="min-w-0 flex-1 py-2 font-medium [overflow-wrap:anywhere]">{l.name}</span>
-                  <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${l.on ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+                  <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${l.on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
                 </button>
               </li>
             ))}

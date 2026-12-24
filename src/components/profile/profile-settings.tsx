@@ -1,6 +1,7 @@
 import { Eye, HouseLine, User } from "@phosphor-icons/react/dist/ssr";
 import { getMyProfile } from "@/lib/data";
-import { getMyLists, photoUrl } from "@/lib/profile";
+import { photoUrl } from "@/lib/images";
+import { getMyLists } from "@/lib/profile";
 import { Row, Rows } from "@/components/settings-rows";
 import { PhotoPicker } from "@/components/profile/photo-picker";
 import { getMyPlace } from "@/lib/nearby";

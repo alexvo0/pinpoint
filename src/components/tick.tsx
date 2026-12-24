@@ -75,7 +75,7 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
       className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"
     >
       {through ? <LinkedBox /> : (
-        <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${state ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}>
+        <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${state ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
           <Check size={16} weight="bold" />
         </span>
       )}

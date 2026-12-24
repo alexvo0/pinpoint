@@ -69,7 +69,7 @@ export function EditHead({ list }: { list: OwnList }) {
           : list.review === "declined" ? `${APP_NAME} did not approve this list, so it is not in Explore. Its link still works. Change it first, then you can ask again.`
           : list.review === "waiting" ? `${APP_NAME} is going to check this list. Until then it has a grey question mark.`
           : <>This list has a grey question mark until it is approved. {checks}{" "}
-            <button type="button" disabled={pending} className="min-h-8 font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check now</button></>}
+            <button type="button" disabled={pending} className="relative min-h-8 font-medium text-acc after:absolute after:-inset-y-1.5 after:inset-x-0" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check now</button></>}
       </p>}
       <Wrong text={error} />
     </>
