@@ -4,9 +4,11 @@ import { startTransition, useId, useOptimistic } from "react";
 import Link from "next/link";
 import { CaretDown, X } from "@phosphor-icons/react";
 import { setListOnHome, setPartFollow, setPartsFolded } from "@/app/actions";
+import type { Scope } from "@/lib/countries";
 import type { Count, HomeList } from "@/lib/data";
 import { followedName, listHref, type PartCount, type PartRef } from "@/lib/list-parts";
 import { CategoryTile } from "@/components/icon";
+import { Flag } from "@/components/flag";
 import { PartLine } from "@/components/list-name";
 import { CountRing, OfTotal } from "@/components/progress";
 import { SwipeOff } from "@/components/swipe-off";
@@ -18,8 +20,8 @@ import { showToast } from "@/components/toast";
  * swiping the list itself takes the whole list off Home: you still follow it. `own`: this part is all you follow of
  * the list, so the row is about that part, and swiping it stops following it. Of several parts the row counts them together.
  */
-export function HomeRow({ list: l, own = null, count, lines: now = [], pick, part, only }: {
-  list: HomeList; own?: PartRef | null; count?: Count; lines?: PartCount[]; pick: string | undefined; part: string | null; /** The theme or category Home is narrowed to. */ only?: string;
+export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pick, part, only }: {
+  list: HomeList; own?: PartRef | null; count?: Count; lines?: PartCount[]; /** Said of a whole list that has parts below it. */ scope?: Scope; pick: string | undefined; part: string | null; /** The theme or category Home is narrowed to. */ only?: string;
 }) {
   const id = useId();
   const keep = only ? `&show=${only}` : "";
@@ -84,6 +86,11 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], pick, par
             </div>
             {own ? (
               <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} /></span>}</span>
+            ) : count && scope && lines.length > 0 ? (
+              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">
+                {scope.code && <Flag code={scope.code} size={16} />}<span className="truncate">{scope.name}</span>
+                <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} /></span>
+              </span>
             ) : count ? (
               <OfTotal {...count} categoryKey={l.categoryKey} note={l.parts ? `, ${l.parts.length} parts` : ""} />
             ) : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}

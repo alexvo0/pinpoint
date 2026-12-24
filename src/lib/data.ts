@@ -14,6 +14,7 @@ import {
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase,
 } from "@/lib/shared";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
+import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { followedName, listHref, partItems, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
 import type { OutOf } from "@/lib/rating";
@@ -89,9 +90,10 @@ function summarise(recs: ListRec[], prog: Map<string, { done: number; total: num
 }
 
 /** The lines below your lists: parts you added, and the places where you ticked most. By list id. */
-function linesOf(rows: unknown): Map<string, PartCount[]> {
+type LineRow = { list_id: number; part_id: number; name: string; code: string | null; done: number; total: number };
+function linesOf(rows: LineRow[]): Map<string, PartCount[]> {
   const out = new Map<string, PartCount[]>();
-  for (const r of (rows ?? []) as { list_id: number; part_id: number; name: string; code: string | null; done: number; total: number }[]) {
+  for (const r of rows) {
     const line = { id: s(r.part_id), name: r.name, code: r.code, done: r.done, total: r.total };
     out.set(s(r.list_id), [...(out.get(s(r.list_id)) ?? []), line]);
   }
@@ -103,17 +105,19 @@ export type Counts = Map<string, Count>;
 /** folded: the parts below it are hidden on Home. onHome: off means you follow it, but Home leaves it out. themes: ids. */
 export type HomeList = Omit<FollowedList, "done" | "total" | "lines" | "parts"> & { folded: boolean; onHome: boolean; themes: number[]; /** Only these parts of it are followed; null when it is the whole list. */ parts: PartRef[] | null; /** The category it shows under (McDonald's under Restaurants). */ category: string | null };
 /** By list id. */
-export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]> };
+export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]>; /** What a list with lines below it says of itself. */ scopes: Map<string, Scope> };
 /** The lists you follow, also those that are not on Home, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted.
  *  countsOnly: for the profile, without what only Home shows (the lines below a list, themes, what is folded). */
 export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeList[]; themes: HomeTheme[]; numbers: Promise<HomeNumbers> }> {
   const supabase = await createClient();
   const user = await getUser();
-  if (!user) return { lists: [], themes: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map() }) };
-  const numbers = Promise.all([supabase.rpc("my_followed_progress"), countsOnly ? { data: [] } : supabase.rpc("my_followed_lines")]).then(([c, l]) => ({
-    counts: new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total }])),
-    lines: linesOf(l.data),
-  }));
+  if (!user) return { lists: [], themes: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map(), scopes: new Map() }) };
+  const numbers = Promise.all([supabase.rpc("my_followed_progress"), countsOnly ? { data: [] } : supabase.rpc("my_followed_lines")]).then(async ([c, l]) => {
+    const counts = new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total }]));
+    const lines = linesOf(await withFlags(supabase, ((l.data ?? []) as LineRow[]).map((r) => ({ ...r, id: r.part_id }))));
+    const scopes = await scopesOf(supabase, [...lines].map(([id, some]) => ({ id: Number(id), total: counts.get(id)?.total ?? 0, parts: some.map((p) => Number(p.id)) })));
+    return { counts, lines, scopes: new Map([...scopes].map(([id, x]) => [s(id), x])) };
+  });
   const [{ data }, { data: foldedRows }, { data: byTheme }, { data: partRows }] = await Promise.all([
     supabase.from("list_follows").select(`position, on_home, whole, lists(id,name,slug,icon,hue,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key))))`)
       .eq("user_id", user.id).order("position").order("followed_at"),
@@ -132,6 +136,9 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
     const flag = ["country", "territory"].includes(r.entities.entity_types?.key ?? "") ? r.entities.natural_key : null;
     partsOf.set(s(r.list_id), [...(partsOf.get(s(r.list_id)) ?? []), { id: s(r.part_id), name: r.entities.canonical_name, code: flag }]);
   }
+  const flagged = await withFlags(supabase, [...partsOf.values()].flat());
+  const codes = new Map(flagged.map((p) => [p.id, p.code]));
+  for (const parts of partsOf.values()) for (const p of parts) p.code = codes.get(p.id) ?? null;
   const lists = summarise(recs, new Map(), new Set(recs.map((r) => s(r.id)))).map((l, i) => ({
     ...l, folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
     category: recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
@@ -267,7 +274,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // The part you look at is in the address.
   const direct = () => readPart(supabase, l.id, wanted!);
   const at = wanted ? await (l.owner_id || !open ? direct() : shared(() => sharedPart(l.id, wanted), direct)).catch(() => null) : null;
-  const part: PartRef | null = at ? { id: s(at.entity_id), name: at.name, code: at.code ?? null } : null;
+  const part: PartRef | null = at ? (await withFlags(supabase, [{ id: s(at.entity_id), name: at.name, code: at.code ?? null }]))[0] : null;
   // Which parts can be followed: a kind this list allows, and at least ten things.
   const partsToFollow = parts.length > 0 && base.followMode !== "whole";
 
@@ -705,7 +712,7 @@ export type SearchHit = { id: string; name: string; slug: string; type: string; 
 export type SearchList = {
   key: string; name: string; href: string; part: PartRef | null;
   /** Where a whole list is, said when a part of it stands below. */
-  scope?: { name: string; code: string | null };
+  scope?: Scope;
   categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null;
 };
 
@@ -761,26 +768,8 @@ export async function search(q: string, categoryKey: string | null) {
   const nearParts = close_by.map((r) => ({ list_id: r.list_id, part_id: r.place_id, name: r.place, code: null as string | null }));
   const allParts = [...nearParts, ...found];
   // A state or a city shows the flag of its country.
-  const unflagged = allParts.filter((p) => !p.code);
-  const { data: up } = unflagged.length ? await supabase.from("containment_closure").select("descendant_id,ancestor_id")
-    .in("descendant_id", [...new Set(unflagged.map((p) => p.part_id))]).eq("kind", "geographic") : { data: [] };
-  const links = (up ?? []) as { descendant_id: number; ancestor_id: number }[];
-  const { data: around } = links.length ? await supabase.from("entities").select("id,natural_key,canonical_name,t:entity_types!inner(key)")
-    .in("id", [...new Set(links.map((l) => l.ancestor_id))]).in("t.key", ["country", "territory"]) : { data: [] };
-  const byPlace = new Map(((around ?? []) as unknown as { id: number; natural_key: string; canonical_name: string }[]).map((c) => [c.id, c]));
-  const countryOf = new Map(links.flatMap((l) => byPlace.has(l.ancestor_id) ? [[l.descendant_id, byPlace.get(l.ancestor_id)!] as const] : []));
-  for (const p of unflagged) p.code = countryOf.get(p.part_id)?.natural_key ?? null;
-  // The whole list says it is worldwide, unless all of it is in the country of the part near you.
-  const homes = nearParts.flatMap((p) => countryOf.get(p.part_id) ?? []);
-  const { data: inHome } = homes.length ? await supabase.from("list_place_counts").select("list_id,place_id,members")
-    .in("list_id", nearParts.map((p) => p.list_id)).in("place_id", [...new Set(homes.map((h) => h.id))]) : { data: [] };
-  const scope = (listId: string, total: number) => {
-    const near = nearParts.find((p) => s(p.list_id) === listId), home = near && countryOf.get(near.part_id);
-    if (!near) return undefined;
-    const all = home && ((inHome ?? []) as { list_id: number; place_id: number; members: number }[])
-      .some((r) => s(r.list_id) === listId && r.place_id === home.id && r.members >= total);
-    return all ? { name: home.canonical_name, code: home.natural_key } : { name: "Worldwide", code: null };
-  };
+  const flagged = await withFlags(supabase, allParts.map((p) => ({ ...p, id: p.part_id })));
+  flagged.forEach((p, i) => { allParts[i].code = p.code; });
   // Your own logs of these hits only: all of them would stop at 1,000 rows.
   const ids = ((all ?? []) as { id: string; done: boolean }[]).filter((h) => h.done).map((h) => Number(h.id));
   const nothing = Promise.resolve({ data: [] });
@@ -820,13 +809,16 @@ export async function search(q: string, categoryKey: string | null) {
   // Somebody who types the name of a list wants the list.
   const wantsList = recs.some((l) => plain(l.name).startsWith(plain(term))) && !(top && plain(top.name) === plain(term));
   const best = (!wantsList && hits.find((h) => h.id === top?.id)) || null;
+  const whole = summarise(recs, prog, new Set()).filter((l) => l.total > 0);
+  // The part near you, unless that part is the whole list.
+  const under = (l: ListSummary) => nearParts.filter((p) => s(p.list_id) === l.id).flatMap(partRow).filter((p) => p.total < l.total);
+  const scopes = await scopesOf(supabase, whole.map((l) => ({ id: Number(l.id), total: l.total, parts: under(l).map((p) => Number(p.part!.id)) })));
   return {
     best, things: hits.filter((h) => h.id !== best?.id).slice(0, 40),
     lists: [
-      // Each list with its part near you right below it, unless that part is the whole list.
-      ...summarise(recs, prog, new Set()).filter((l) => l.total > 0).flatMap((l) => {
-        const under = nearParts.filter((p) => s(p.list_id) === l.id).flatMap(partRow).filter((p) => p.total < l.total);
-        return [{ ...l, key: l.id, href: listHref(l.slug), part: null, scope: under.length ? scope(l.id, l.total) : undefined }, ...under];
+      // Each list with its part near you right below it.
+      ...whole.flatMap((l) => {
+        return [{ ...l, key: l.id, href: listHref(l.slug), part: null, scope: scopes.get(Number(l.id)) }, ...under(l)];
       }),
       ...found.flatMap(partRow),
     ],

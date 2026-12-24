@@ -51,7 +51,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
   const each = seen.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
   const rows = (some: Row[]) => some.map((r) => (
-    <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
+    <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} scope={r.list.parts ? undefined : numbers?.scopes.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
   ));
   const theme = chip?.theme ?? only;
 
