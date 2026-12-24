@@ -5,6 +5,7 @@ import { branchName } from "@/lib/data";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { countryAt } from "@/lib/where";
+import { cleanLog } from "@/lib/log-input";
 import { FACT, MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
@@ -32,6 +33,7 @@ const where = (p: Place) => {
 };
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
   ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200),
+  ...(Array.isArray(p.visits) && p.visits.length > 0 && { logs: p.visits.slice(0, 50).map(cleanLog) }),
 }));
 
 export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[]; ranked: boolean;

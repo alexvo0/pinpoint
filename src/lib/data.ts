@@ -9,9 +9,10 @@ import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import { photoUrl } from "@/lib/images";
+import { readMoments, type Moment } from "@/lib/log-lines";
 import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase,
-  sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase,
+  sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldBase, type FieldSwitch, type ListBase,
 } from "@/lib/shared";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
@@ -41,6 +42,7 @@ export type ListRow = {
   /** "Closed November 2026", when it is. */ closed?: string | null;
   /** How far it is, when the phone said where it is and the nearest come first. */ metres?: number | null;
   /** Why it is on the list, by its maker. */ note: string | null;
+  /** Your logs of it, when they say where or who: the concerts of an artist. Newest first. */ moments?: Moment[];
 };
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
 export type Via = { name: string; n: number };
@@ -186,11 +188,11 @@ export function listOpts(sp: SP): ListOpts {
 type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
-  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; closed?: string | null; reopens?: string | null; metres?: number | null;
+  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; closed?: string | null; reopens?: string | null; metres?: number | null; moments?: unknown;
 };
 const rowOf = (r: ViewRow): ListRow => ({
   entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens), metres: r.metres ?? null,
+  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens), metres: r.metres ?? null, moments: readMoments(r.moments),
 });
 
 /** Lists longer than this open with a few names and "Show all". */
@@ -304,7 +306,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const byFact: Record<string, string> = fact ? { p_fact: fact } : {};
 
   // The database sorts, filters and pages; only the rows on screen come back.
-  type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; rows: ViewRow[] };
+  type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; visits?: number | null; rows: ViewRow[] };
   // As far as we know before asking: a part has its own number.
   const known = { ...base, total: at?.members ?? base.total };
   // Signed out, everybody sees the same, so it comes from the shared cache (somebody's own list never does).
@@ -410,7 +412,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
-    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, rows: list, done, total, matched, cut, long, map, more,
+    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, done, total, matched, cut, long, map, more,
     /** Nearest first: the city it goes by for now, and what the page asks again once the phone says where it is. */
     near: sort === "near" && !failed ? {
       city: spot?.name ?? null,
@@ -458,6 +460,30 @@ export type FieldDef = {
 };
 
 const NO_CHOICES = { choices: [] as Choice[], own: false, shared: false };
+
+/** The questions of a log form: the first switch for a field counts. `attributes` and `added` hold the answers of one thing. */
+export function formFields(switches: FieldSwitch[], defs: FieldBase["defs"], attributes: Record<string, unknown> = {}, added: AddedChoice[] = []): FieldDef[] {
+  const defMap = new Map(defs.map((d) => [d.key, d]));
+  const fields = new Map<string, FieldDef>();
+  for (const f of switches) {
+    const d = defMap.get(f.field_key);
+    if (!d || fields.has(f.field_key)) continue;
+    const options = f.options_override ?? d.options ?? [];
+    fields.set(f.field_key, {
+      key: f.field_key, label: f.label_override ?? d.label, input: d.input_type,
+      placement: f.placement === "first" ? "first" : "button",
+      options, position: f.position, own: !!d.own_answer, shared: !!d.shared_choices,
+      choices: uniqueChoices([
+        ...readChoices(d.choices_from ? attributes[d.choices_from] : null),
+        ...readChoices(added.filter((c) => c.field === f.field_key)), ...readChoices(options),
+      ]),
+    });
+  }
+  if (!fields.has("status")) fields.set("status", { key: "status", label: "Status", input: "select", placement: "first", options: [], ...NO_CHOICES, position: 0 });
+  if (!fields.has("date")) fields.set("date", { key: "date", label: "When", input: "date", placement: "first", options: [], ...NO_CHOICES, position: 1 });
+  if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], ...NO_CHOICES, position: 99 });
+  return [...fields.values()].sort((a, b) => a.position - b.position);
+}
 
 /** The thing itself. Shared by the page and its title. */
 const getThing = cache(async (id: string) => {
@@ -546,26 +572,8 @@ export async function getEntity(id: string) {
   // so somebody else's never adds a question to your form.
   const formLists = new Set(recs.filter((l) => user && (l.owner_id === user.id || followed.has(s(l.id)))).map((l) => l.id));
   const { type: typeFields, defs } = fieldBase;
-  const defMap = new Map(defs.map((d) => [d.key, d]));
-  const fields = new Map<string, FieldDef>();
   const ofLists = ((listFields ?? []) as (FieldSwitch & { list_id: number })[]).filter((x) => formLists.has(x.list_id));
-  for (const f of [...typeFields, ...ofLists]) {
-    const d = defMap.get(f.field_key);
-    if (!d || fields.has(f.field_key)) continue;
-    const options = f.options_override ?? d.options ?? [];
-    fields.set(f.field_key, {
-      key: f.field_key, label: f.label_override ?? d.label, input: d.input_type,
-      placement: f.placement === "first" ? "first" : "button",
-      options, position: f.position, own: !!d.own_answer, shared: !!d.shared_choices,
-      choices: uniqueChoices([
-        ...readChoices(d.choices_from ? ((e.attributes ?? {}) as Record<string, unknown>)[d.choices_from] : null),
-        ...readChoices(((added ?? []) as AddedChoice[]).filter((c) => c.field === f.field_key)), ...readChoices(options),
-      ]),
-    });
-  }
-  if (!fields.has("status")) fields.set("status", { key: "status", label: "Status", input: "select", placement: "first", options: [], ...NO_CHOICES, position: 0 });
-  if (!fields.has("date")) fields.set("date", { key: "date", label: "When", input: "date", placement: "first", options: [], ...NO_CHOICES, position: 1 });
-  if (!fields.has("visibility")) fields.set("visibility", { key: "visibility", label: "Private", input: "toggle", placement: "button", options: [], ...NO_CHOICES, position: 99 });
+  const fields = formFields([...typeFields, ...ofLists], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]);
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
@@ -625,7 +633,7 @@ export async function getEntity(id: string) {
     friends: ((friendRows ?? []) as { username: string; name: string; avatar: string | null; rating: number | null }[])
       .map((p) => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), rating: p.rating })),
     image: (img as EntityImage | null) ?? null,
-    fields: [...fields.values()].sort((a, b) => a.position - b.position),
+    fields,
     lists, /** A few it counts for that you don't follow. */ moreLists: pick(more),
     /** To offer right after logging. */
     ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,

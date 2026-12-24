@@ -16,7 +16,7 @@ export type LogInput = {
 };
 
 const MODES = new Set(["driven", "owned", "passenger", "attended", "watched", "default"]);
-const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "generation", "flight", "cabin", "version", "lap_time"]);
+const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "acts", "generation", "flight", "cabin", "version", "lap_time"]);
 
 /** What a form or a phone sent, cleaned: the row `my_save_log()` takes, without the thing itself. */
 export function cleanLog(input: Omit<LogInput, "entityId">) {

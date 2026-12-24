@@ -12,7 +12,9 @@ const SEES: Record<string, string> = { private: "Only me", friends: "Friends", p
 const upper = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 const show = (v: unknown): Cell =>
   v === null || v === undefined ? null : typeof v === "number" ? v : typeof v === "boolean" ? (v ? "Yes" : "No") : typeof v === "string" ? v
-    : Array.isArray(v) ? v.map(show).join(", ") : JSON.stringify(v);
+    : Array.isArray(v) ? v.map(show).join(", ")
+    // A venue or an artist.
+    : typeof (v as { name?: unknown }).name === "string" ? [(v as { name: string }).name, (v as { city?: string }).city].filter(Boolean).join(", ") : JSON.stringify(v);
 
 /** Your logs as a spreadsheet. Columns that would be empty for everything you logged stay out. */
 export function logsFile(logs: ExportedLog[], labels: Record<string, string>, outOf: OutOf = 5) {
