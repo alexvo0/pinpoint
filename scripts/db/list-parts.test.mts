@@ -374,3 +374,28 @@ test("a part is found by its name or another name, only on lists that have it", 
   assert.deepEqual(await find("a"), []);
   assert.deepEqual(await find("%%%"), []);
 });
+
+test("the parts search finds places by every word and other name, and never a draft", options, async () => {
+  await as(null);
+  assert.deepEqual(await find("holl"), ["Netherlands"]);
+  assert.deepEqual(await find("mcdonald amsterdam"), ["Amsterdam"]);
+  assert.deepEqual(await find("100% \\ _"), []);
+  await db.query(`reset role; update public.entities set status = 'draft' where id = ${AMS}`);
+  await as(null);
+  assert.deepEqual((await db.query("select x::int as id from public.search_places('{amsterdam,holland}') x")).rows, [{ id: NL }]);
+});
+
+test("all lists for Explore come in one answer, without private ones", options, async () => {
+  await db.query(`insert into public.lists (name, slug, kind, owner_id, visibility) values
+      ('Mine', 'mine', 'manual', '${ALEX}', 'private'), ('For all', 'for-all', 'manual', '${ALEX}', 'public');
+    insert into public.lists (name, slug, kind, is_official) select 'List ' || n, 'list-' || n, 'manual', true from generate_series(1, 1100) n;
+    insert into public.list_follows (user_id, list_id) values ('${NOOR}', ${CHAIN})`);
+  for (const who of [null, NOOR, ALEX]) {
+    await as(who);
+    const { lists } = (await db.query("select public.explore_lists() as x")).rows[0].x as { lists: Record<string, unknown>[] };
+    assert.equal(lists.length, 1103);
+    assert.ok(!lists.some((l) => l.slug === "mine"));
+    assert.deepEqual(lists.at(-1), { id: lists.at(-1)!.id, name: "For all", slug: "for-all", owner: ALEX });
+    assert.deepEqual(lists.find((l) => l.slug === "mcdonalds"), { id: CHAIN, name: "McDonald's", slug: "mcdonalds", official: true, type: "mcdonalds", total: 30, followers: 1 });
+  }
+});
