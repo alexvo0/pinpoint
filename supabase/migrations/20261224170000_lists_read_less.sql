@@ -94,7 +94,8 @@ AS $function$
     union
     select o.id from unnest(p_only) o(id)
     where exists (
-      select 1 from public.list_member_places pc where pc.entity_id = o.id and pc.list_id = p_list_id and pc.place_id in (select entity_id from been))
+      select 1 from (select x.place_id from public.list_member_places x where x.entity_id = o.id and x.list_id = p_list_id offset 0) pc
+      where pc.place_id in (select entity_id from been))
   ),
   base as (
     select lm.entity_id, lm.rank, lm.sort_key as sort_name, lm.year_num as year,
@@ -103,7 +104,8 @@ AS $function$
     from (
       select a.entity_id, a.rank, a.sort_key, a.year_num from public.list_members a where p_only is null and a.list_id = p_list_id and not a.excluded
       union all
-      select a.entity_id, a.rank, a.sort_key, a.year_num from unnest(p_only) o(id) join public.list_members a on a.list_id = p_list_id and a.entity_id = o.id and not a.excluded
+      select a.entity_id, a.rank, a.sort_key, a.year_num from unnest(p_only) o(id)
+        cross join lateral (select x.* from public.list_members x where x.list_id = p_list_id and x.entity_id = o.id and not x.excluded offset 0) a
     ) lm
     left join r on r.entity_id = lm.entity_id
     left join mine on mine.entity_id = lm.entity_id
@@ -205,9 +207,8 @@ AS $function$
   pts as (
     select (lm.lng::double precision + 180) / 360 * 1000 as x,
            (1 - ln(tan(pi() / 4 + radians(greatest(-82, least(82, lm.lat::double precision))) / 2)) / pi()) / 2 * 1000 as y,
-           r.entity_id is not null and not exists (select 1 from public.list_tick_exceptions x where x.user_id = (select auth.uid()) and x.list_id = p_list_id and x.entity_id = lm.entity_id) as done
+           lm.entity_id in (select entity_id from r) and not exists (select 1 from public.list_tick_exceptions x where x.user_id = (select auth.uid()) and x.list_id = p_list_id and x.entity_id = lm.entity_id) as done
     from public.list_members lm
-    left join r on r.entity_id = lm.entity_id
     where lm.list_id = p_list_id and not lm.excluded and lm.lat is not null and lm.lng is not null
       and (p_fact is null or exists (select 1 from public.entities e where e.id = lm.entity_id and public.fact_matches(e.attributes, p_fact)))
       and (p_part is null or exists (select 1 from public.list_member_places pc where pc.list_id = p_list_id and pc.place_id = p_part and pc.entity_id = lm.entity_id))
@@ -246,12 +247,11 @@ AS $function$
            -- Web Mercator on a 1000 x 1000 square, as in src/lib/geo.ts.
            (lm.lng + 180) / 360 * 1000 as x,
            (1 - ln(tan(pi() / 4 + radians(greatest(-82, least(82, lm.lat))) / 2)) / pi()) / 2 * 1000 as y,
-           r.entity_id is not null and not exists (
+           lm.entity_id in (select entity_id from r) and not exists (
              select 1 from public.list_tick_exceptions x
              where x.user_id = (select auth.uid()) and x.list_id = p_list_id and x.entity_id = lm.entity_id) as done
     from public.list_members lm
     left join land on land.id = lm.entity_id
-    left join r on r.entity_id = lm.entity_id
     where lm.list_id = p_list_id and not lm.excluded and lm.lat is not null and lm.lng is not null
       and (p_fact is null or exists (select 1 from public.entities e where e.id = lm.entity_id and public.fact_matches(e.attributes, p_fact)))
       and ((select whole from size) or (lm.lng between p_west and p_east and lm.lat between p_south and p_north))
