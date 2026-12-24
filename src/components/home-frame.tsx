@@ -3,7 +3,7 @@
 import { createContext, Suspense, use, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { GearSix, ArrowsDownUp } from "@phosphor-icons/react";
+import { GearSix, SlidersHorizontal } from "@phosphor-icons/react";
 import { HomeEdit } from "@/components/home-edit";
 import { LogSheet } from "@/components/log-sheet";
 import { NewListIcon } from "@/components/new-list-icon";
@@ -14,12 +14,12 @@ const ROUND = "inline-flex size-11 items-center justify-center rounded-full bord
 /** Starts rearranging Home. Null when there is nothing to rearrange. `focus`: you just came back from it. */
 const Arrange = createContext<{ start: () => void; focus: boolean } | null>(null);
 
-/** Rearrange your lists. Stands at the end of the row above them. Not the sliders: those mean filters on the page of a list. */
+/** Rearrange your lists. Stands at the end of the row above them, with the sliders (Alex, 24 Dec 2026). */
 export function ArrangeButton() {
   const arrange = use(Arrange);
   return arrange && (
     <button type="button" autoFocus={arrange.focus} aria-label="Set up Home" title="Set up Home" onClick={arrange.start}
-      className="tap-tall inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-cl bg-card text-ink hover:bg-bg"><ArrowsDownUp size={19} aria-hidden /></button>
+      className="tap-tall inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-cl bg-card text-ink hover:bg-bg"><SlidersHorizontal size={19} aria-hidden /></button>
   );
 }
 
