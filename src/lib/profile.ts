@@ -9,6 +9,7 @@ import { photoUrl } from "@/lib/images";
 import { todayHere } from "@/lib/today";
 import { daysAgo } from "@/lib/about";
 import type { PinnedFact, RawFacts } from "@/lib/list-facts";
+import { partsOf, type Layout } from "@/lib/profile-layout";
 
 export const MAX_PINS = 8;
 
@@ -49,6 +50,7 @@ export type Profile = {
   /** Others may see all lists. Your own page always shows them to you. */
   open: boolean;
   things: number; listCount: number; lists: ProfileList[];
+  layout: Layout;
   /** Address of the photo in the round, or null for the letter. */
   photo: string | null; friends: number;
   /** Where you two stand; on your own page always "none". */
@@ -93,18 +95,27 @@ export async function getDiary(opts: { status?: "logged" | "wishlisted"; categor
 /** The top of your diary, on your own profile. Once per request: the number of things beside your name comes from it too. */
 export const getDiaryTop = cache((): Promise<Diary> => getDiary({ limit: 6 }));
 
-/** The lists you follow, with your pins and which ones you hide from others. */
+/** How you arranged your profile. */
+const getMyLayout = cache(async () => {
+  const user = await getUser();
+  if (!user) return null;
+  const { data } = await (await createClient()).from("profile_layouts").select("parts,lists,pins").eq("user_id", user.id).maybeSingle();
+  return data as { parts: string[] | null; lists: number[] | null; pins: string[] | null } | null;
+});
+
+/** The lists you follow in the order of your profile, with your pins and which ones you hide from others. */
 export async function getMyLists(): Promise<ProfileList[]> {
   const user = await getUser();
   if (!user) return [];
   const supabase = await createClient();
-  const [lists, { data }] = await Promise.all([
-    getFollowedLists(),
+  const [lists, layout, { data }] = await Promise.all([
+    getFollowedLists(), getMyLayout(),
     supabase.from("user_list_settings").select("list_id,pin_position,progress_hidden,badge_asked").eq("user_id", user.id),
   ]);
   type Row = { list_id: number; pin_position: number | null; progress_hidden: boolean; badge_asked: boolean };
   const settings = new Map(((data ?? []) as Row[]).map((r) => [String(r.list_id), r]));
-  return lists.map((l) => {
+  const place = new Map((layout?.lists ?? []).map((id, i) => [String(id), i])), at = (l: { id: string }) => place.get(l.id) ?? place.size;
+  return lists.sort((a, b) => at(a) - at(b)).map((l) => {
     const s = settings.get(l.id);
     return {
       id: l.id, name: followedName(l.name, l.parts?.map((p) => p.name)), slug: l.slug, categoryKey: l.categoryKey, look: l.look, done: l.done, total: l.total,
@@ -118,10 +129,10 @@ export async function getMyLists(): Promise<ProfileList[]> {
 export const getProfile = cache(async (username: string): Promise<Profile | null> => {
   const me = await getMyProfile();
   if (me && me.username.toLowerCase() === username.toLowerCase()) {
-    const [lists, diary, friends, place] = await Promise.all([getMyLists(), getDiaryTop(), getMyFriends(), getMyPlace()]);
+    const [lists, diary, friends, place, layout] = await Promise.all([getMyLists(), getDiaryTop(), getMyFriends(), getMyPlace(), getMyLayout()]);
     return {
       username: me.username, name: me.display_name || me.username, bio: me.bio, mine: true, open: me.show_lists,
-      things: diary.things, listCount: lists.length, lists,
+      layout: { parts: partsOf(layout?.parts), pins: layout?.pins ?? [] }, things: diary.things, listCount: lists.filter((l) => !l.hidden).length, lists,
       photo: photoUrl(me.avatar_url), friends: friends.friends.length, state: "none", asks: friends.asks.length,
       place: place?.countryId || place?.cityId ? place : null,
     };
@@ -136,12 +147,12 @@ export async function getShownProfile(username: string): Promise<Profile | null>
   if (error) throw new Error("The profile did not load.");
   if (!data) return null;
   const p = data as {
-    username: string; name: string; bio: string | null; open: boolean; things: number; lists: number;
+    username: string; name: string; bio: string | null; open: boolean; things: number; lists: number; pin_order: string[] | null;
     avatar: string | null; friends: number; state: FriendState; place: Profile["place"];
     rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; pin: number | null; done: number; total: number; yours: boolean; /** Only these parts are followed. */ parts?: string[] | null }[];
   };
   return {
-    username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, things: p.things, listCount: p.lists,
+    username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: [], pins: p.pin_order ?? [] }, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
       id: r.id, name: followedName(r.name, r.parts), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, done: r.done, total: r.total,
@@ -186,13 +197,6 @@ export async function getComparison(username: string, slug: string, tab: Compare
     ...c, name: c.name || c.username, photo: photoUrl(avatar),
     rows: rows.map(({ street, ...r }) => ({ ...r, name: branchName(r.type, r.name, street) })),
   };
-}
-
-/** Pinned lists: finished ones first, then the ones on their way, each in the order they were pinned. */
-export function pinned(lists: ProfileList[]) {
-  const pins = lists.filter((l) => l.pin != null).sort((a, b) => a.pin! - b.pin!);
-  const finished = (l: ProfileList) => l.total > 0 && l.done >= l.total;
-  return { badges: pins.filter(finished), rings: pins.filter((l) => !finished(l)) };
 }
 
 export type ThisDay = { id: string; entityId: string; name: string; slug: string; type: string; years: number; rating: number | null; private: boolean };
