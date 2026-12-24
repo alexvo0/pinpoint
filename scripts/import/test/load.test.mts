@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { after, before, beforeEach, test } from "node:test";
+import { after, afterEach, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
 import { loadBundle, loadBundles } from "../load.mts";
 import type { Bundle, EntityInput } from "../types.mts";
@@ -49,7 +49,7 @@ after(async () => {
 beforeEach(async () => {
   if (!serverUrl) return;
   await db.query(`
-    truncate public.entity_types, public.catalogues, public.entities, public.lists, auth.users restart identity cascade;
+    truncate public.entity_types, public.catalogues, public.entities, public.lists, auth.users, public.containment_closure restart identity cascade;
     insert into public.entity_types (key, name, primitive) values
       ('country', 'Country', 'place'), ('whs', 'World Heritage site', 'place'), ('national_park', 'National park', 'place');
     insert into public.catalogues (key, name, entity_type_id, size_class)
@@ -60,7 +60,8 @@ beforeEach(async () => {
       (1, 'Netherlands', 'netherlands', 'iso3166', 'NL', '{"wikidata":"Q55"}'),
       (2, 'Heritage Park', 'heritage-park', 'unesco', '28', '{"wikidata":"Q100"}');
     insert into public.list_members (list_id, entity_id) values (2, 2);
-    insert into auth.users (id, email) values ('${ALEX}', 'alex@example.com');`);
+    insert into auth.users (id, email) values ('${ALEX}', 'alex@example.com');
+    select public.rebuild_containment_closure(); select public.refresh_list_member_places();`);
 });
 
 const park = (qid: string, name: string, extra: Partial<EntityInput> = {}): EntityInput => ({
@@ -76,6 +77,18 @@ test("a dry run leaves nothing behind", options, async () => {
   const report = await load(bundleOf(park("Q1", "Veluwe")), false);
   assert.equal(report.inserted, 1);
   assert.equal(await count("public.entities where source = 'wikidata'"), 0);
+});
+
+// A load works out only what it touched. That has to give the same as working out everything.
+afterEach(async () => {
+  if (!serverUrl) return;
+  const state = async () => (await db.query<{ v: string }>(`select jsonb_build_array(
+    (select jsonb_agg(to_jsonb(c) order by to_jsonb(c)::text) from public.containment_closure c),
+    (select jsonb_agg(to_jsonb(p) order by to_jsonb(p)::text) from public.list_member_places p),
+    (select jsonb_agg(to_jsonb(p) order by to_jsonb(p)::text) from public.list_place_counts p))::text v`)).rows[0].v;
+  const kept = await state();
+  await db.query("select public.rebuild_containment_closure(); select public.refresh_list_member_places()");
+  assert.equal(kept, await state());
 });
 
 test("loading twice changes nothing the second time", options, async () => {

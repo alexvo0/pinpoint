@@ -53,7 +53,7 @@ after(async () => {
 beforeEach(async () => {
   if (!serverUrl) return;
   await db.query(`
-    truncate public.entity_types, public.catalogues, public.entities, public.lists, public.organisations, auth.users restart identity cascade;
+    truncate public.entity_types, public.catalogues, public.entities, public.lists, public.organisations, auth.users, public.containment_closure restart identity cascade;
     insert into public.entity_types (key, name, primitive) values ('country', 'Country', 'place'), ('climb', 'Climb', 'place'), ('film', 'Film', 'work');
     insert into public.catalogues (key, name, entity_type_id, size_class) values ('climbs', 'climbs', 2, 'finite'), ('countries', 'countries', 1, 'finite');
     insert into public.lists (catalogue_id, name, slug, kind, is_official) select id, name, key, 'manual', true from public.catalogues;
