@@ -1,0 +1,104 @@
+"use client";
+
+import { useCallback, useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { WarningCircle } from "@phosphor-icons/react";
+import { Noted, NoticePill } from "@/components/noted";
+import { Sheet } from "@/components/profile/sheet";
+import { showToast } from "@/components/toast";
+import { isInstalled } from "@/lib/install";
+import { logDate } from "@/lib/log-lines";
+import { flush, setMe, setOnNews, settle, takeBack, tryAgain, useAllWaiting, type Sent, type Waiting as Log } from "@/lib/waiting";
+
+const KEPT = "kept", BOX = "mine-1", HOUR = 3_600_000;
+
+/** Fetches what public/offline.html offers to log, a few times a day or after new logs. Signed out: everything goes. */
+async function keepThings(me: string | null, changed: boolean) {
+  if (!("caches" in window)) return;
+  try {
+    if (!me) { localStorage.removeItem(KEPT); await caches.delete(BOX); return; }
+    const had = JSON.parse(localStorage.getItem(KEPT) ?? "null") as { user: string; at: number } | null;
+    if (had?.user === me && Date.now() - had.at < (changed ? HOUR / 6 : 6 * HOUR)) return;
+    if (had && had.user !== me) await caches.delete(BOX);
+    const r = await fetch("/kept", { cache: "no-store" });
+    if (!r.ok || !r.headers.get("content-type")?.includes("json")) return;
+    await (await caches.open(BOX)).put("/kept", r);
+    localStorage.setItem(KEPT, JSON.stringify({ user: me, at: Date.now() }));
+  } catch { /* the page without a connection does without, or with what it had */ }
+}
+
+/** Sends the logs that wait on this device, and says so when one can't be saved. On every page, for whoever is signed in. */
+export function Waiting({ me }: { me: string | null }) {
+  const router = useRouter(), path = usePathname();
+  const logs = useAllWaiting();
+  const [open, setOpen] = useState(false), [signIn, setSignIn] = useState(false);
+  const [loading, start] = useTransition();
+
+  const tellSent = useCallback((sent: Sent[]) => {
+    const saved = sent.flatMap((s) => (s.answer.state === "saved" ? [{ w: s.w, ...s.answer }] : []));
+    if (sent.some((s) => s.answer.state === "kept")) showToast({ title: "It was saved already", line: "Take it off on its own page" });
+    if (!saved.length) return;
+    // What arrives does so without a word, as it looked like any other tick all along. Only a finished list is news.
+    const done = saved.find((s) => s.finished);
+    if (!done) return;
+    const list = done.moved.find((l) => l.slug === done.finished);
+    showToast({ title: `You finished ${list?.name ?? "a list"}`, action: { label: "Show", run: () => router.push(`/l/${done.finished}?finished=1&lit=${done.w.entity}`) } });
+  }, [router]);
+
+  useEffect(() => {
+    setMe(me);
+    setOnNews((n) => {
+      setSignIn(n.signIn);
+      if (!n.sent.length) return;
+      start(() => router.refresh());
+      tellSent(n.sent);
+      void keepThings(me, true);
+    });
+    void flush();
+    const t = setTimeout(() => { if (navigator.onLine) void keepThings(me, false); }, me ? 4000 : 0);
+    const go = () => { if (document.visibilityState === "visible") void flush(); };
+    window.addEventListener("online", go);
+    document.addEventListener("visibilitychange", go);
+    return () => { clearTimeout(t); window.removeEventListener("online", go); document.removeEventListener("visibilitychange", go); };
+  }, [me, router, tellSent]);
+  // The new page is in, with these logs on it.
+  useEffect(() => { if (!loading) settle(); }, [loading]);
+
+  // A browser may clear what a site keeps when nobody opens it for a while. From the home screen it can promise not to.
+  const some = logs.length > 0;
+  useEffect(() => { if (some && isInstalled()) navigator.storage?.persist?.().catch(() => {}); }, [some]);
+
+  // Quiet while they wait. Only what needs the person shows: something that can't be saved, or that they were signed out.
+  const refused = logs.filter((w) => w.refused), ask = signIn && some;
+  if (!refused.length && !ask) return path === "/" ? <Noted /> : null;
+  const list = ask ? logs : refused;
+  return (
+    <>
+      <NoticePill icon={WarningCircle} bad={!ask} onClick={() => setOpen(true)}>{ask ? `Sign in to save ${list.length}` : `${list.length} not saved`}</NoticePill>
+      {open && (
+        <Sheet title={ask ? "You were signed out" : list.length === 1 ? "One log isn\u2019t saved" : `${list.length} logs aren\u2019t saved`} onClose={() => setOpen(false)}>
+          <p className="px-1 pb-3 text-[15px] text-mut">{ask ? "Sign in again and these are saved by themselves." : list.length === 1 ? "It can\u2019t be saved as it is." : "They can\u2019t be saved as they are."}</p>
+          <ul className="overflow-hidden rounded-card border border-cl bg-card">{list.map((w) => <Row key={w.key} w={w} />)}</ul>
+          {ask && <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn mt-4 flex min-h-12 items-center justify-center">Sign in</Link>}
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+function Row({ w }: { w: Log }) {
+  const l = w.log;
+  const date = l?.year ? logDate({ year: l.year, month: l.month ?? null, day: l.day ?? null }) : null;
+  const more = [l?.status === "wishlisted" ? "For later" : null, date, l?.note].filter(Boolean).join(" · ");
+  return (
+    <li className="flex min-h-14 items-center gap-2 border-b border-line py-2 pl-4 pr-1.5 last:border-b-0">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{w.name}</span>
+        {(w.refused || more) && <span className={`block text-sm ${w.refused ? "text-[var(--motor-deep)]" : "truncate text-mut"}`}>{w.refused ?? more}</span>}
+      </span>
+      {w.refused && <button type="button" onClick={() => tryAgain(w)} className="min-h-11 shrink-0 px-2 text-[15px] font-medium text-acc">Try again</button>}
+      <button type="button" aria-label={`Remove ${w.name}`} onClick={() => takeBack(w)} className="min-h-11 shrink-0 px-2.5 text-[15px] font-medium text-mut">Remove</button>
+    </li>
+  );
+}

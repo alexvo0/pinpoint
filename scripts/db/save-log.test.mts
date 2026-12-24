@@ -173,3 +173,92 @@ test("your rating: rated first, then logged without one, then the rest; the scal
   assert.equal(await scale(ANNA, 5), 0);
   await assert.rejects(scale(BEN, 7));
 });
+
+type Answer = { state: string; id?: string; error?: string; moved?: { listId: string }[] };
+const send = (key: string, entity: number, log: Record<string, unknown> | null = null, at: string | null = null, uid = ANNA) =>
+  as<Answer>(uid, "select public.my_send_log($1, $2, $3, $4) as r", [key, entity, log, at]);
+const takeBack = (key: string, uid = ANNA) => as<string>(uid, "select public.my_take_back($1) as r", [key]);
+const key = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const VISIT = { status: "logged", visibility: "friends", another: true };
+
+test("a log sent twice is saved once, also after it was taken off", options, async () => {
+  await db.query("delete from public.logs");
+  const first = await send(key(1), SIRO, { ...VISIT, rating: 8 });
+  assert.equal(first.state, "saved");
+  assert.ok(first.moved?.length);
+  assert.deepEqual(await send(key(1), SIRO, { ...VISIT, rating: 8 }), { state: "again", id: first.id });
+  assert.equal((await send(key(2), SIRO, { ...VISIT, rating: 6 })).state, "saved");
+  assert.deepEqual((await logs(SIRO)).map((l) => l.rating), [8, 6]);
+  await db.query("delete from public.logs where entity_id = $1", [SIRO]);
+  assert.equal((await send(key(1), SIRO, { ...VISIT, rating: 8 })).state, "again");
+  assert.deepEqual(await logs(SIRO), []);
+  // Keys are somebody's own.
+  assert.equal((await send(key(1), SIRO, VISIT, null, BEN)).state, "saved");
+});
+
+test("the same log arriving at the same moment is saved once", options, async () => {
+  const url = new URL(serverUrl!);
+  url.pathname = `/${DB_NAME}`;
+  const two = [new Client({ connectionString: url.toString() }), new Client({ connectionString: url.toString() })];
+  const states = await Promise.all(two.map(async (c) => {
+    await c.connect();
+    await c.query("select set_config('test.uid', $1, false)", [ANNA]);
+    await c.query("set role authenticated");
+    const { r } = (await c.query("select public.my_send_log($1, $2, $3) as r", [key(3), PAOLO, VISIT])).rows[0];
+    await c.end();
+    return (r as Answer).state;
+  }));
+  assert.deepEqual(states.sort(), ["again", "saved"]);
+  assert.equal((await logs(PAOLO)).length, 1);
+});
+
+test("a tick that waited keeps its moment, and never makes a second log", options, async () => {
+  assert.equal((await send(key(4), NOU, null, "2026-01-02T10:00:00Z")).state, "saved");
+  assert.equal((await send(key(5), NOU, null)).state, "saved");
+  assert.equal((await logs(NOU)).length, 1);
+  const { rows } = await db.query("select created_at from public.logs where entity_id = $1 and user_id = $2", [NOU, ANNA]);
+  const kept = new Date("2026-01-02T10:00:00Z"), old = Date.now() - kept.getTime() > 365 * 86_400_000;
+  if (!old) assert.equal(rows[0].created_at.toISOString(), kept.toISOString());
+});
+
+test("taking back works before and after it arrived, and leaves alone what was there or changed", options, async () => {
+  assert.equal(await takeBack(key(6)), "taken_back"); // never arrived
+  assert.equal((await send(key(6), SIRO, VISIT)).state, "taken_back"); // and now it does
+  assert.deepEqual(await logs(SIRO), []);
+  await send(key(7), SIRO, null, "2026-06-01T10:00:00Z");
+  assert.equal(await takeBack(key(7)), "taken_back");
+  assert.deepEqual(await logs(SIRO), []);
+  assert.equal(await takeBack(key(5)), "kept"); // it was ticked before
+  const { id } = await send(key(8), SIRO, VISIT);
+  await save(SIRO, { log: id, rating: 9 });
+  assert.equal(await takeBack(key(8)), "kept");
+  assert.equal((await logs(SIRO)).length, 1);
+});
+
+test("what is refused leaves no key behind, and nobody sends without an account", options, async () => {
+  assert.deepEqual(await send(key(9), NOU, { status: "wishlisted", visibility: "friends" }), { error: "logged", state: "refused" });
+  await assert.rejects(send(key(9), 999, null), /foreign key/);
+  assert.equal((await db.query("select 1 from public.sent_logs where key = $1", [key(9)])).rowCount, 0);
+  await assert.rejects(send(key(9), NOU, null, null, ""), /Sign in first/);
+  await db.query("set role anon");
+  await assert.rejects(db.query("select public.my_send_log($1, 3)", [key(9)]), /permission denied/);
+  await assert.rejects(db.query("select public.my_take_back($1)", [key(9)]), /permission denied/);
+  await assert.rejects(db.query("select public.my_offline_things()"), /permission denied/);
+  await db.query("reset role");
+});
+
+test("the phone keeps what is on the lists somebody follows, the shortest first", options, async () => {
+  type Kept = { things: [string, string, string, number][]; left: string[] };
+  const kept = (max: number, uid = ANNA) => as<Kept>(uid, "select public.my_offline_things($1) as r", [max]);
+  await db.query("delete from public.logs");
+  await tick(SIRO, true);
+  const all = await kept(100);
+  assert.deepEqual(all.things.map((t) => [t[1], t[3]]), [["Camp Nou", 0], ["Italy", 1], ["San Paolo", 0], ["San Siro", 2], ["Spain", 0]]);
+  assert.deepEqual(all.left, []);
+  const few = await kept(3);
+  assert.deepEqual([few.things.length, few.left], [2, ["Stadiums"]]);
+  await db.query("update public.list_follows set whole = false where user_id = $1 and list_id = 1", [ANNA]);
+  await db.query("insert into public.list_part_choices (user_id, list_id, part_id, shown) values ($1, 1, $2, true)", [ANNA, SPAIN]);
+  assert.deepEqual((await kept(100)).things.map((t) => t[1]), ["Camp Nou", "Italy", "Spain"]);
+  assert.deepEqual((await kept(100, BEN)).things, []);
+});

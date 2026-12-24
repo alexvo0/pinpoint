@@ -5,9 +5,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { withFlags } from "@/lib/countries";
-import { followedName, type FollowChoices } from "@/lib/list-parts";
+import type { FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
-import { CURRENCIES, priceOf, type Price } from "@/lib/currency";
+import { priceOf, type Price } from "@/lib/currency";
+import { cleanLog, type LogInput } from "@/lib/log-input";
+import { asFollowed, type Progress } from "@/lib/moved";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
 // `revalidatePath`: that also empties the cache everybody shares (src/lib/shared.ts), so each tick would slow the app down.
@@ -21,6 +23,7 @@ async function requireUser(next: string) {
 }
 
 const idOk = (v: string) => /^\d{1,18}$/.test(v);
+const keyOk = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
 
 /** What somebody can follow of a list and follows now, or the parts with this name. Null when it didn't load. */
 export async function followChoices(listId: string, part: string | null = null, q: string | null = null): Promise<FollowChoices | null> {
@@ -93,11 +96,16 @@ export async function setHomeTheme(themeId: number, shown: boolean, byLists: boo
   return { ok: !error };
 }
 
-/** A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos. */
-export async function setTick(entityId: string, on: boolean, from: string) {
+/**
+ * A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos.
+ * `key`: the browser keeps this tick until it is sure (src/lib/waiting.ts) and may send it again, which then changes nothing.
+ */
+export async function setTick(entityId: string, on: boolean, from: string, key?: string) {
   if (!idOk(entityId)) return { ok: false };
   const { supabase } = await requireUser(from);
-  const { data, error } = await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on });
+  const { data, error } = on && keyOk(key)
+    ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(entityId) })
+    : await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on });
   if (error) return { ok: false };
   if (data === "has-details") return { ok: false, reason: "has-details" as const };
   // Only the profile reads the kept progress; the tick doesn't wait for it.
@@ -143,73 +151,21 @@ export async function explained(subject: "list" | "entity" | "share", id: string
   );
 }
 
-export type LogInput = {
-  entityId: string;
-  /** Edit exactly this log: the form came filled in with it, so every field is written as sent. */
-  logId?: string;
-  /** A new visit, never the details of a bare tick. */
-  another?: boolean;
-  status: "logged" | "wishlisted";
-  year?: number | null; month?: number | null; day?: number | null;
-  rating?: number | null; note?: string; private?: boolean;
-  mode?: string | null;
-  companions?: string[];
-  fields?: Record<string, unknown>;
-  /** What you paid. Null takes it off. */ price?: Price | null;
-};
+export type SaveResult = { ok: boolean; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
 
-const MODES = new Set(["driven", "owned", "passenger", "attended", "watched", "default"]);
-const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "generation", "flight", "cabin", "version", "lap_time"]);
-
-export type Progress = { listId: string; slug: string; name: string; done: number; total: number };
-export type SaveResult = { ok: boolean; error?: string; moved?: Progress[]; finished?: string | null };
-
-/** Calls a list by what you follow of it: "McDonald's, Amsterdam" when that is all. */
-async function asFollowed(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, moved: Progress[]): Promise<Progress[]> {
-  if (!moved.length) return moved;
-  const ids = moved.map((l) => Number(l.listId));
-  const [{ data: inParts }, { data: chosen }] = await Promise.all([
-    supabase.from("list_follows").select("list_id").eq("user_id", userId).eq("whole", false).in("list_id", ids),
-    supabase.from("list_part_choices").select("list_id,entities(canonical_name)").eq("user_id", userId).eq("shown", true).in("list_id", ids)
-      .order("chosen_at").order("part_id"),
-  ]);
-  const only = new Set(((inParts ?? []) as { list_id: number }[]).map((f) => String(f.list_id)));
-  const parts = (chosen ?? []) as unknown as { list_id: number; entities: { canonical_name: string } | null }[];
-  return moved.map((l) => (only.has(l.listId)
-    ? { ...l, name: followedName(l.name, parts.flatMap((p) => (String(p.list_id) === l.listId && p.entities ? [p.entities.canonical_name] : []))) } : l));
-}
-
-/** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. */
-export async function saveLog(input: LogInput): Promise<SaveResult> {
-  if (!idOk(input.entityId)) return { ok: false, error: "Unknown thing." };
+/** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. `key`: see `setTick()`. */
+export async function saveLog(input: LogInput, key?: string): Promise<SaveResult> {
+  if (!idOk(input.entityId)) return { ok: false, refused: true, error: "Unknown thing." };
   if (input.logId && !idOk(input.logId)) return { ok: false, error: "Unknown log." };
   const { supabase, user } = await requireUser(`/e/${input.entityId}`);
 
-  let on: string | null = null;
-  let precision: "unknown" | "year" | "month" | "day" = "unknown";
-  const y = input.year ?? null;
-  if (y && y >= 1900 && y <= 2100) {
-    const m = input.month && input.month >= 1 && input.month <= 12 ? input.month : null;
-    const d = m && input.day && input.day >= 1 ? Math.min(input.day, new Date(y, m, 0).getDate()) : null;
-    on = `${y}-${String(m ?? 1).padStart(2, "0")}-${String(d ?? 1).padStart(2, "0")}`;
-    precision = d ? "day" : m ? "month" : "year";
-  }
-  const rating = input.rating && input.rating >= 1 && input.rating <= 10 ? Math.round(input.rating) : null;
-  const fields: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(input.fields ?? {})) {
-    if (FIELD_KEYS.has(k) && v !== "" && v != null) fields[k] = v;
-  }
-  const paid = input.price && Number(input.price.amount);
-  const price = paid && paid > 0 && paid < 1e10 && CURRENCIES.includes(input.price!.currency) ? { amount: Math.round(paid * 100) / 100, currency: input.price!.currency } : null;
-  const { data, error } = await supabase.rpc("my_save_log", { p: {
-    entity: input.entityId, log: input.logId ?? null, another: input.another === true, status: input.status === "wishlisted" ? "wishlisted" : "logged",
-    on, precision, rating, note: String(input.note ?? "").trim().slice(0, 2000) || null, visibility: input.private ? "private" : "friends",
-    mode: input.mode && MODES.has(input.mode) ? input.mode : "default", fields, price,
-    with: (input.companions ?? []).map((n) => String(n).trim().slice(0, 80)).filter(Boolean).slice(0, 20),
-  } });
+  const log = cleanLog(input);
+  const { data, error } = keyOk(key) && !input.logId
+    ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(input.entityId), p_log: log })
+    : await supabase.rpc("my_save_log", { p: { entity: input.entityId, log: input.logId ?? null, ...log } });
   const saved = data as { error?: "logged" | "gone"; moved?: Progress[] } | null;
   if (error || !saved) return { ok: false, error: "Could not save." };
-  if (saved.error) return { ok: false, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
+  if (saved.error) return { ok: false, refused: true, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
   // Only the profile reads the kept progress; the save doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
