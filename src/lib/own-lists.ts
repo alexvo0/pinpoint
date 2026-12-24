@@ -1,4 +1,6 @@
 import type { Hue, IconName, ListLook } from "@/lib/categories";
+import type { LogInput } from "@/lib/log-input";
+import type { Moment } from "@/lib/log-lines";
 
 // What making a list needs on both sides: types, reading pasted names, and guessing the category.
 
@@ -17,10 +19,11 @@ export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | n
 /** Where something is. country: ISO code. osm: its id on OpenStreetMap, such as N240109189. */
 export type Place = { lat: number; lng: number; country?: string; city?: string; address?: string; osm?: string };
 /** One thing to put on a list: one that exists, or a new name. `note` is the line below it. */
-export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string };
+export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[] };
 /** Tells picks apart: two new things with one name are two when they stand somewhere else. */
 export const pickKey = (p: Pick) => p.id ?? `new ${p.name.toLowerCase()}${p.place ? ` ${p.place.lat} ${p.place.lng}` : ""}`;
-export type OwnRow = { id: string; name: string; type: string; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null };
+export type OwnRow = { id: string; name: string; type: string; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null; /** As `my_moments()` gives them: for `readMoments()`. */ moments?: unknown };
+export type { Moment };
 export type OwnList = {
   id: string; /** adder: somebody else's list that you may put things on. */ role: "maker" | "adder"; name: string; slug: string; description: string | null; default_order: string | null; category: string; themes: string[] | null; details: string[] | null;
   /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
@@ -37,11 +40,11 @@ export type ListSuggestion = { id: string; kind: "missing" | "not_here" | "text"
 /** Links to a list, and who came in through one. */
 export type ListLinks = { look: string | null; add: string | null; people: { id: string; name: string; can_add: boolean }[] };
 /** `asks`: the log details this category has already, by key, with their label. */
-export type CategoryOption = { key: string; name: string; under: string | null; asks: { key: string; label: string }[]; /** Where its lists stand in Explore. */ themes: string[] };
+export type CategoryOption = { key: string; name: string; under: string | null; asks: { key: string; label: string; /** Asked at once, not behind a button. */ first: boolean }[]; /** Where its lists stand in Explore. */ themes: string[] };
 export type OwnResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
-/** Log details a maker can add to a list. The database checks the same three. */
-export const EXTRA_DETAILS = [{ key: "rating", label: "Rating" }, { key: "companions", label: "Who you were with" }, { key: "note", label: "Note" }] as const;
+/** Log details a maker can add to a list. The database checks the same four. */
+export const EXTRA_DETAILS = [{ key: "venue", label: "Where" }, { key: "rating", label: "Rating" }, { key: "companions", label: "Who you were with" }, { key: "note", label: "Note" }] as const;
 
 /** The most names one paste can hold. The database checks the same number. */
 export const MAX_NAMES = 500;
@@ -49,6 +52,43 @@ export const MAX_NAMES = 500;
 /** Splits pasted text into names: one per line, without bullets or numbers in front. */
 export const splitNames = (text: string, max = 2000) =>
   [...new Set(text.split(/\r?\n/).map((l) => l.replace(/^\s*(?:[-*•]|\d{1,4}[.)])\s+/, "").trim()).filter(Boolean))].slice(0, max);
+
+/**
+ * What somebody says their list is of. It gives the list its category, or only a theme when the things on it decide that,
+ * and so what logging asks. `words`: names that say it by themselves, in English and Dutch.
+ */
+export const KINDS: { key: string; label: string; category: string | null; themes?: string[]; words: RegExp; add?: string }[] = [
+  { key: "concerts", label: "Concerts", category: "artist", words: /\b(concert(s|en)?|gigs?|live music|bands?|artists?|artiesten|optredens?|festivals?)\b/, add: "Add an artist, show or festival" },
+  { key: "shows", label: "Shows", category: "musical", words: /\b(musicals?|theat(re|er)s?|shows?|voorstellingen|plays|comedy|cabaret|opera'?s?)\b/, add: "Add a show" },
+  { key: "places", label: "Places", category: null, themes: ["travel"], words: /\b(places|plekken|cities|steden|beach(es)?|strand(en)?|trips?|holidays?|walks?|hikes?|viewpoints?|parks?|lakes?)\b/ },
+  { key: "food", label: "Food", category: null, themes: ["food"], words: /\b(food|eten|restaurants?|snacks?|dish(es)?|pizza'?s?|burgers?|ice ?creams?|beers?|bier(en|tjes)?|wines?|wijnen|coffees?|caf[eé]s?|bars?)\b/, add: "Add a dish, a place or paste names" },
+  { key: "films", label: "Films", category: "film", words: /\b(films?|movies?|cinema)\b/, add: "Add a film, or paste names" },
+  { key: "books", label: "Books", category: "book", words: /\b(books?|boeken|novels?|reading)\b/, add: "Add a book, or paste names" },
+  { key: "else", label: "Something else", category: null, words: /(?!)/ },
+];
+export const guessKind = (name: string) => KINDS.find((k) => k.words.test(name.toLowerCase()))?.key ?? null;
+const EATEN = new Set(["restaurant", "mcdonalds"]);
+/** The other way round, for a list that is there: from its category and, without one of its own, its theme. */
+export function kindOf(category: string, themes: string[]): string {
+  if (category === "festival") return "concerts";
+  if (EATEN.has(category)) return "food";
+  return KINDS.find((k) => k.category === category)?.key
+    ?? (category === "other" ? KINDS.find((k) => k.themes?.some((t) => themes.includes(t)))?.key : themes.includes("travel") ? "places" : undefined) ?? "else";
+}
+const ASK: Record<string, string> = { date: "date", companions: "who with", acts: "who you saw", visibility: "" };
+/** "venue, date, who with": what is asked at once, and what the maker added. */
+export function askWords(category: CategoryOption | undefined, details: string[]): string[] {
+  const asks = category?.asks.length ? category.asks.filter((a) => a.first) : [{ key: "date", label: "When" }];
+  const extra = EXTRA_DETAILS.filter((d) => details.includes(d.key) && !asks.some((a) => a.key === d.key));
+  return [...asks, ...extra].map((a) => ASK[a.key] ?? a.label.toLowerCase()).filter(Boolean);
+}
+/** What stands below a name that has nothing filled in: "Add venue and date". Null when there is no where or who to ask. */
+export function askLine(category: CategoryOption | undefined, details: string[]): string | null {
+  const venue = category?.asks.find((a) => a.key === "venue");
+  if (category?.asks.some((a) => a.key === "acts")) return "Add date and who you saw";
+  if (venue) return `Add ${venue.label.toLowerCase()} and date`;
+  return details.includes("venue") ? "Add where and when" : null;
+}
 
 /** The category most of these things share, when that is at least half of them. Otherwise "Something else". */
 export function guessCategory(types: string[], options: CategoryOption[]): string {
