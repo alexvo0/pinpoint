@@ -3,11 +3,16 @@ import { TabBar, TopBar } from "@/components/nav";
 import { APP_NAME } from "@/lib/site";
 import { hasNotices } from "@/lib/own-lists-data";
 import { RatingScale } from "@/components/rating";
-import { getRatingOutOf } from "@/lib/data";
+import { getMyProfile, getRatingOutOf } from "@/lib/data";
 import { Toaster } from "@/components/toast";
 
-async function Top() { return <TopBar appName={APP_NAME} news={await hasNotices()} />; }
-async function Tabs() { return <TabBar news={await hasNotices()} />; }
+/** Straight to your own page. Through /me the browser loaded that page twice, the second time from scratch. */
+async function me() {
+  const [news, p] = await Promise.all([hasNotices(), getMyProfile()]);
+  return { news, me: p?.username ? `/u/${p.username}` : "/me" };
+}
+async function Top() { return <TopBar appName={APP_NAME} {...await me()} />; }
+async function Tabs() { return <TabBar {...await me()} />; }
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (

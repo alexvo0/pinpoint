@@ -137,3 +137,12 @@ test("somebody without an account can't ask for ticks", options, async () => {
   await assert.rejects(db.query("select public.my_ticked_points(1)"), /permission denied/);
   await assert.rejects(db.query("insert into public.list_types values (1, 1)"), /permission denied/);
 });
+
+test("the database can read its busy tables, and nobody else can ask for it", options, async () => {
+  await db.query("reset role");
+  await db.query("select public.keep_warm()");
+  // The settings it needs for itself don't stay behind.
+  assert.equal(await one("select current_setting('enable_seqscan') || current_setting('enable_sort') v"), "onon");
+  await as(SAM);
+  await assert.rejects(db.query("select public.keep_warm()"), /permission denied/);
+});

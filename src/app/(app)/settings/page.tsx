@@ -8,9 +8,9 @@ import { ProfileSettings } from "@/components/profile/profile-settings";
 import { InstallRow } from "@/components/install-row";
 import { DeleteAccount, DownloadLogs } from "@/components/profile/your-data";
 import { RatingChoice } from "@/components/rating";
-import { getRatingOutOf, getUser } from "@/lib/data";
+import { getRatingOutOf, getUser, getMyProfile } from "@/lib/data";
 import { ThemeChoice } from "@/components/theme-choice";
-import { getMyProfile } from "@/lib/profile";
+
 import { APP_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Settings" };

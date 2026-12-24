@@ -15,7 +15,7 @@ const TABS = [
 /** Something happened to a list you made. */
 const Dot = ({ className = "" }: { className?: string }) => <span role="img" aria-label="New message" className={`size-2 rounded-full bg-acc ${className}`} />;
 
-export function TopBar({ appName, news }: { appName: string; news: boolean }) {
+export function TopBar({ appName, news, me }: { appName: string; news: boolean; /** Address of your profile. */ me: string }) {
   const path = usePathname();
   const router = useRouter();
   // "/" opens search from anywhere, unless you're typing.
@@ -35,7 +35,7 @@ export function TopBar({ appName, news }: { appName: string; news: boolean }) {
         <Link href="/" className="font-display text-[22px] font-semibold tracking-[-0.03em] lowercase">{appName}</Link>
         <nav className="flex gap-1" aria-label="Main">
           {TABS.map(({ href, label, match }) => (
-            <Link key={href} href={href} aria-current={match(path) ? "page" : undefined}
+            <Link key={href} href={href === "/me" ? me : href} aria-current={match(path) ? "page" : undefined}
               className={`rounded-tabs px-3 py-2 text-[15px] font-medium ${match(path) ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
               {label}{href === "/me" && news && <Dot className="ml-1.5 inline-block align-middle" />}
             </Link>
@@ -51,7 +51,7 @@ export function TopBar({ appName, news }: { appName: string; news: boolean }) {
   );
 }
 
-export function TabBar({ news }: { news: boolean }) {
+export function TabBar({ news, me }: { news: boolean; me: string }) {
   const path = usePathname();
   return (
     <nav aria-label="Main"
@@ -59,7 +59,7 @@ export function TabBar({ news }: { news: boolean }) {
       {TABS.map(({ href, label, Icon, match }) => {
         const on = match(path);
         return (
-          <Link key={href} href={href} aria-current={on ? "page" : undefined}
+          <Link key={href} href={href === "/me" ? me : href} aria-current={on ? "page" : undefined}
             className={`flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full text-[11px] font-medium ${on ? "text-ink" : "text-mut"}`}>
             <span className="relative"><Icon size={24} weight={on ? "fill" : "regular"} />{href === "/me" && news && <Dot className="absolute -right-1 top-0 ring-2 ring-card" />}</span>
             {label}
