@@ -25,7 +25,7 @@ begin
   end loop;
 end $$;
 revoke execute on function public.search_places(text[]) from public;
-grant execute on function public.search_places(text[]) to anon, authenticated, service_role;
+grant execute on function public.search_places(text[]) to anon, authenticated;
 
 create or replace function public.search_list_parts(p_q text, p_limit integer default 6)
 returns table(list_id bigint, part_id bigint, name text, part_type text, code text, members integer)

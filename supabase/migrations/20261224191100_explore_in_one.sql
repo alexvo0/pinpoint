@@ -35,4 +35,4 @@ as $$
       left join under b on b.list_id = l.id), '[]'))
 $$;
 revoke execute on function public.explore_lists() from public;
-grant execute on function public.explore_lists() to anon, authenticated, service_role;
+grant execute on function public.explore_lists() to anon, authenticated;
