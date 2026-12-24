@@ -704,6 +704,8 @@ export type SearchHit = { id: string; name: string; slug: string; type: string; 
 /** A list found by name, or a part of one found by its place. */
 export type SearchList = {
   key: string; name: string; href: string; part: PartRef | null;
+  /** Where a whole list is, said when a part of it stands below. */
+  scope?: { name: string; code: string | null };
   categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null;
 };
 
@@ -756,11 +758,29 @@ export async function search(q: string, categoryKey: string | null) {
   const byName = new Set(recs.map((r) => r.id));
   const close_by = city ? (await listsNear(city.id).catch(() => []))
     .filter((r) => byName.has(r.list_id) && !found.some((p) => p.list_id === r.list_id && p.part_id === r.place_id)) : [];
-  const countries = close_by.filter((r) => r.kind === "country" || r.kind === "territory").map((r) => r.place_id);
-  const { data: codes } = countries.length ? await supabase.from("entities").select("id,natural_key").in("id", countries) : { data: [] };
-  const codeOf = new Map(((codes ?? []) as { id: number; natural_key: string }[]).map((r) => [r.id, r.natural_key]));
-  const nearParts = close_by.map((r) => ({ list_id: r.list_id, part_id: r.place_id, name: r.place, code: codeOf.get(r.place_id) ?? null }));
+  const nearParts = close_by.map((r) => ({ list_id: r.list_id, part_id: r.place_id, name: r.place, code: null as string | null }));
   const allParts = [...nearParts, ...found];
+  // A state or a city shows the flag of its country.
+  const unflagged = allParts.filter((p) => !p.code);
+  const { data: up } = unflagged.length ? await supabase.from("containment_closure").select("descendant_id,ancestor_id")
+    .in("descendant_id", [...new Set(unflagged.map((p) => p.part_id))]).eq("kind", "geographic") : { data: [] };
+  const links = (up ?? []) as { descendant_id: number; ancestor_id: number }[];
+  const { data: around } = links.length ? await supabase.from("entities").select("id,natural_key,canonical_name,t:entity_types!inner(key)")
+    .in("id", [...new Set(links.map((l) => l.ancestor_id))]).in("t.key", ["country", "territory"]) : { data: [] };
+  const byPlace = new Map(((around ?? []) as unknown as { id: number; natural_key: string; canonical_name: string }[]).map((c) => [c.id, c]));
+  const countryOf = new Map(links.flatMap((l) => byPlace.has(l.ancestor_id) ? [[l.descendant_id, byPlace.get(l.ancestor_id)!] as const] : []));
+  for (const p of unflagged) p.code = countryOf.get(p.part_id)?.natural_key ?? null;
+  // The whole list says it is worldwide, unless all of it is in the country of the part near you.
+  const homes = nearParts.flatMap((p) => countryOf.get(p.part_id) ?? []);
+  const { data: inHome } = homes.length ? await supabase.from("list_place_counts").select("list_id,place_id,members")
+    .in("list_id", nearParts.map((p) => p.list_id)).in("place_id", [...new Set(homes.map((h) => h.id))]) : { data: [] };
+  const scope = (listId: string, total: number) => {
+    const near = nearParts.find((p) => s(p.list_id) === listId), home = near && countryOf.get(near.part_id);
+    if (!near) return undefined;
+    const all = home && ((inHome ?? []) as { list_id: number; place_id: number; members: number }[])
+      .some((r) => s(r.list_id) === listId && r.place_id === home.id && r.members >= total);
+    return all ? { name: home.canonical_name, code: home.natural_key } : { name: "Worldwide", code: null };
+  };
   // Your own logs of these hits only: all of them would stop at 1,000 rows.
   const ids = ((all ?? []) as { id: string; done: boolean }[]).filter((h) => h.done).map((h) => Number(h.id));
   const nothing = Promise.resolve({ data: [] });
@@ -804,10 +824,10 @@ export async function search(q: string, categoryKey: string | null) {
     best, things: hits.filter((h) => h.id !== best?.id).slice(0, 40),
     lists: [
       // Each list with its part near you right below it, unless that part is the whole list.
-      ...summarise(recs, prog, new Set()).filter((l) => l.total > 0).flatMap((l) => [
-        { ...l, key: l.id, href: listHref(l.slug), part: null },
-        ...nearParts.filter((p) => s(p.list_id) === l.id).flatMap(partRow).filter((p) => p.total < l.total),
-      ]),
+      ...summarise(recs, prog, new Set()).filter((l) => l.total > 0).flatMap((l) => {
+        const under = nearParts.filter((p) => s(p.list_id) === l.id).flatMap(partRow).filter((p) => p.total < l.total);
+        return [{ ...l, key: l.id, href: listHref(l.slug), part: null, scope: under.length ? scope(l.id, l.total) : undefined }, ...under];
+      }),
       ...found.flatMap(partRow),
     ],
     categories,
