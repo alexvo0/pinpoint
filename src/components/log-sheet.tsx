@@ -191,7 +191,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
         <button type="button" disabled={busy} aria-pressed={on} aria-label={on && !bare ? `${word}: ${t.name}` : on ? `Untick ${t.name}` : `Tick ${t.name}`} onClick={tick}
           className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center">
           {through ? <LinkedBox /> : (
-            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
           )}
         </button>
       </div>

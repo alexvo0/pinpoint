@@ -54,7 +54,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0])?.slug;
   const tk = theme?.key ?? null;
 
-  const chip = (on: boolean) => `inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
+  const chip = (on: boolean) => `tap-tall inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
 
   // The heading already names the city, so "Top museums in Amsterdam" is "Top museums" below it.
   const short = (l: ExploreList) => (city && here.includes(l) && l.name.endsWith(` in ${city.name}`) ? l.name.slice(0, -` in ${city.name}`.length) : l.name);
@@ -95,7 +95,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   return (
     <div className="mt-3 desk:mt-4 desk:grid desk:grid-cols-[180px_minmax(320px,440px)_1fr] desk:gap-6">
       {themes.length > 0 && (
-        <nav aria-label="Themes" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 desk:mx-0 desk:flex-col desk:px-0">
+        <nav aria-label="Themes" className="-mx-4 -mt-1 flex gap-2 overflow-x-auto px-4 py-1 desk:mx-0 desk:flex-col desk:px-0">
           <Link href={href(null, tab)} className={chip(!tk)} aria-current={!tk ? "page" : undefined}>All</Link>
           {themes.map((t) => (
             <Link key={t.key} href={href(t.key, tab)} className={chip(tk === t.key)} aria-current={tk === t.key ? "page" : undefined}>{t.name}</Link>
