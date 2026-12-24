@@ -1,8 +1,10 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/icon";
 import { hueVars, listLook, type ListLook } from "@/lib/categories";
 import type { PinnedFact } from "@/lib/list-facts";
-import { pinned, type ProfileList } from "@/lib/profile";
+import type { ProfileList } from "@/lib/profile";
+import type { Pinned } from "@/lib/profile-layout";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -94,15 +96,17 @@ function FactPin({ fact: f }: { fact: PinnedFact }) {
   );
 }
 
-/** One row (Alex, 22 Dec): badges of finished lists, a line, then the pinned lists on their way, then pinned facts. */
-export function PinRow({ lists, facts }: { lists: ProfileList[]; facts: PinnedFact[] }) {
-  const { badges, rings } = pinned(lists);
+/** One row (Alex, 22 Dec): in the order somebody chose; else (`line`) badges of finished lists, a line, then the lists on their way and facts. */
+export function PinRow({ pins, line }: { pins: Pinned[]; line: boolean }) {
+  const turn = line ? pins.findIndex((p) => !p.done) : 0;
   return (
     <ul aria-label="Pinned" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:ml-auto desk:w-max desk:max-w-full desk:gap-0.5 desk:px-0 desk:pt-1">
-      {badges.map((l) => <Pin key={l.id} list={l} done />)}
-      {badges.length > 0 && rings.length + facts.length > 0 && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
-      {rings.map((l) => <Pin key={l.id} list={l} />)}
-      {facts.map((f) => <FactPin key={`${f.list.id}-${f.key}`} fact={f} />)}
+      {pins.map((p, i) => (
+        <Fragment key={p.key}>
+          {i > 0 && i === turn && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
+          {p.list ? <Pin list={p.list} done={p.done} /> : <FactPin fact={p.fact} />}
+        </Fragment>
+      ))}
     </ul>
   );
 }
