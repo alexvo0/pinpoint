@@ -10,7 +10,7 @@ const serverUrl = process.env.TEST_DATABASE_URL;
 const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
 const DB_NAME = "karting_doubles_test";
 const root = path.join(import.meta.dirname, "../..");
-const FILE = "20261224110000_karting_double_entries.sql";
+const FILE = "20261225090000_karting_double_entries.sql";
 const USER = "00000000-0000-0000-0000-000000000001";
 const OTHER = "00000000-0000-0000-0000-000000000002";
 let db: Client;
