@@ -34,21 +34,21 @@ export function NearRows({ rows, list, ask, city }: { rows: ListRow[]; list: Row
   // Nothing measured yet: the rows wait a little faded, so they don't seem to jump about.
   const show = mine ? got.rows : rows;
   const ticked = (id: string) => (on: boolean) => setGot((g) => g && { ...g, rows: g.rows.map((r) => (r.entityId === id ? { ...r, done: on, logged: on, via: null } : r)) });
-  const line = mine ? "From where you are now"
-    : waiting ? "Looking where you are"
-    : failed === "denied" ? (city ? `Your location is off for this site, so this is from the middle of ${city}` : "Your location is off for this site. You can allow it in your browser's settings")
-    : failed || broke === key ? `Couldn't tell where you are${city ? `, so this is from the middle of ${city}` : ""}`
-    : city ? `From the middle of ${city}` : "Use your location to see what is nearest";
+  // The order speaks for itself. Only when there is nothing to measure from at all, it says what is needed.
+  const lost = !mine && !waiting && !city;
   return (
     <>
-      <div role="status" className="mb-2 flex min-h-6 items-center justify-between gap-3 text-sm text-mut">
-        <span className="min-w-0">{line}</span>
-        {!mine && !waiting && failed !== "denied" && (
-          <button type="button" onClick={() => { setAgain((n) => n + 1); findSpot(); }} className="-my-2.5 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-acc">
-            <NavigationArrow size={15} weight="bold" aria-hidden />{failed ? "Try again" : "Use my location"}
-          </button>
-        )}
-      </div>
+      <p role="status" className="sr-only">{waiting ? "Looking where you are" : ""}</p>
+      {lost && (
+        <div className="mb-2 flex min-h-6 items-center justify-between gap-3 text-sm text-mut">
+          <span className="min-w-0">{failed === "denied" ? "Your location is off for this site. You can allow it in your browser's settings" : failed || broke === key ? "Couldn't tell where you are" : "Use your location to see what is nearest"}</span>
+          {failed !== "denied" && (
+            <button type="button" onClick={() => { setAgain((n) => n + 1); findSpot(); }} className="-my-2.5 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-acc">
+              <NavigationArrow size={15} weight="bold" aria-hidden />{failed ? "Try again" : "Use my location"}
+            </button>
+          )}
+        </div>
+      )}
       <ul aria-busy={waiting} className={`overflow-hidden rounded-card border border-cl bg-card transition-opacity ${waiting ? "opacity-60" : ""}`}>
         {show.map((r, i) => <Row key={r.entityId} r={r} list={list} i={i} onTicked={mine ? ticked(r.entityId) : undefined} />)}
       </ul>

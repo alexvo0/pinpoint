@@ -114,6 +114,25 @@ test("nearest first goes by the distance from the spot, and what has no place co
     assert.deepEqual((await one<Page>(`select public.my_long_list_page(1, p_sort => 'near', p_limit => 500${at}) v`)).rows.map((r) => r.id), az.map((r) => r.id));
 });
 
+test("what is closed is not among the nearest, but is found by its name", options, async () => {
+  const set = (id: number, at: object) => db.query("update public.entities set attributes = attributes || $2::jsonb where id = $1", [id, JSON.stringify(at)]);
+  await set(21, { closed: "2020-03" }); await set(22, { closed: "yes" }); await set(23, { closed: "2020", reopens: "yes" });
+  // Open: closes later, or opened again.
+  await set(24, { closed: "2999" }); await set(25, { closed: "2020", reopens: "2021-01-01" });
+  await as(SAM);
+  type Page = { total: number; matched: number; rows: { id: string }[] };
+  const name = (await one<string>("select to_jsonb(canonical_name) v from public.entities where id = 21"));
+  for (const fn of ["my_list_page", "my_long_list_page"]) for (const spot of [", p_lat => 52, p_lng => 5", ""]) {
+    const page = await one<Page>(`select public.${fn}(1, p_sort => 'near', p_limit => 500${spot}) v`);
+    const ids = page.rows.map((r) => r.id);
+    assert.deepEqual([page.total, page.matched, ids.length], [60, 57, 57]);
+    assert.ok(!["21", "22", "23"].some((id) => ids.includes(id)) && ids.includes("24") && ids.includes("25"));
+    const found = await one<Page>(`select public.${fn}(1, p_sort => 'near', p_q => '${name.replaceAll("'", "''")}'${spot}) v`);
+    assert.ok(found.rows.some((r) => r.id === "21"));
+    assert.equal((await one<Page>(`select public.${fn}(1, p_sort => 'az', p_limit => 500) v`)).rows.length, 60);
+  }
+});
+
 test("a thing that moves to another category stays on the quick page", options, async () => {
   await db.query("insert into public.entity_types (key, name, primitive) values ('other', 'Other', 'place'); update public.entities set entity_type_id = 4 where id = 20");
   const page = await one<{ rows: unknown[] }>("select public.my_long_list_page(1, null, 'az', 500, 0) v");

@@ -2,6 +2,20 @@
 -- my_list_page() and my_long_list_page() as they are live, with one order and one answer (metres) more.
 set local lock_timeout = '3s';
 
+-- What is closed now is no use when you look for something close by. The same rule as closedText() in src/lib/closed.ts:
+-- not what closes later, nor what opened again.
+create function public.is_closed(p_attributes jsonb) returns boolean language sql stable set search_path to '' as $$
+  select case when c = '' then false
+    when r ~ '^\d{4}-\d{2}-\d{2}$' then r > today
+    when r <> '' then true
+    when c ~ '^\d{4}(-\d{2}(-\d{2})?)?$' then c <= left(today, length(c))
+    else true end
+  from (select trim(coalesce(p_attributes->>'closed', '')) as c, trim(coalesce(p_attributes->>'reopens', '')) as r,
+    to_char(now() at time zone 'utc', 'YYYY-MM-DD') as today) x
+$$;
+-- Few things are closed, so they are found per category without reading the others.
+create index entities_closed on public.entities (entity_type_id, id) where attributes ? 'closed';
+
 -- Changes the text of a function; stops when it isn't what this was written for.
 create function pg_temp.swap(d text, was text, now text, times int) returns text language plpgsql as $$
 declare n int := (length(d) - length(replace(d, was, ''))) / length(was);
@@ -24,6 +38,17 @@ begin
     from (', 'mine.last_at, mine.logged_year,
            case when p_sort = ''near'' then extensions.st_setsrid(extensions.st_makepoint(lm.lng, lm.lat), 4326)::extensions.geography operator(extensions.<->) (select g from spot) end as metres
     from (', 1);
+  -- Closed things are not among the nearest, unless somebody types their name.
+  d := pg_temp.swap(d, '  hit as (', '  shut as (
+    select e.id from public.entities e
+    where p_sort = ''near'' and e.attributes ? ''closed'' and public.is_closed(e.attributes)
+      and e.entity_type_id in (select ty.entity_type_id from public.list_types ty where ty.list_id = p_list_id)
+  ),
+  hit as (', 1);
+  d := pg_temp.swap(d, 'else true end
+  ),', 'else true end
+      and (p_sort <> ''near'' or qs.q is not null or b.entity_id not in (select id from shut))
+  ),', 1);
   d := pg_temp.swap(d, 'sort_name, entity_id
     limit', 'metres nulls last, sort_name, entity_id
     limit', 1);
@@ -41,6 +66,15 @@ begin
   d := pg_temp.swap(d, 'p_offset, null, top || rest)', 'p_offset, null, top || rest, p_lat, p_lng)', 1);
   d := pg_temp.swap(d, 'p_sort not in (''logged'', ''az'', ''stars'') then', 'p_sort not in (''logged'', ''az'', ''stars'') and (p_sort <> ''near'' or p_lat is null or p_lng is null) then', 1);
   d := pg_temp.swap(d, 'if p_sort = ''stars'' then top := reached; end if;', 'if p_sort = ''stars'' then top := reached; end if;
+  if p_sort = ''near'' then
+    -- What is closed is left out, and not counted among the rows either.
+    select coalesce(array_agg(e.id), ''{}'') into shut from public.entities e
+      where e.attributes ? ''closed'' and public.is_closed(e.attributes) and e.id <> all (skip)
+        and e.entity_type_id in (select ty.entity_type_id from public.list_types ty where ty.list_id = p_list_id)
+        and exists (select 1 from public.list_members lm where lm.list_id = p_list_id and lm.entity_id = e.id and not lm.excluded offset 0)
+        and (p_part is null or exists (select 1 from public.list_member_places pc where pc.list_id = p_list_id and pc.place_id = p_part and pc.entity_id = e.id offset 0));
+    skip := skip || shut;
+  end if;
   if p_sort = ''near'' and p_part is not null then
     top := array(select lm.entity_id from public.list_members lm
       where lm.list_id = p_list_id and not lm.excluded and lm.entity_id <> all (skip)
@@ -61,6 +95,8 @@ begin
     -- What you unticked on this list stands in its own place already.
     reached := ''{}'';
   end if;', 1);
+  d := pg_temp.swap(d, 'skip bigint[] := ''{}'';', 'skip bigint[] := ''{}''; shut bigint[] := ''{}'';', 1);
+  d := pg_temp.swap(d, 'then v_done else 0 end, ''done''', 'then v_done else 0 end - cardinality(shut), ''done''', 1);
   drop function public.my_long_list_page(bigint, bigint, text, integer, integer, text, text);
   execute d;
 end $$;
