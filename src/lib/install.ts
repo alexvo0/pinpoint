@@ -11,5 +11,6 @@ export const takeAsk = () => { const e = kept; kept = null; return e; };
 export const isInstalled = () => matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 
 export type Device = "iphone" | "android" | "other";
-export const device = (): Device => (/iPhone|iPod|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iphone"
-  : /Android/.test(navigator.userAgent) ? "android" : "other");
+/** What the browser calls itself. A newer iPad says it is a Mac, which only the browser itself can tell apart. */
+export const deviceOf = (agent: string): Device => (/iPhone|iPod|iPad/.test(agent) ? "iphone" : /Android/.test(agent) ? "android" : "other");
+export const device = (): Device => (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? "iphone" : deviceOf(navigator.userAgent));
