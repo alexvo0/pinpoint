@@ -1,5 +1,5 @@
 import type { DoubleCase } from "@/lib/doubles";
-import type { Fields } from "@/lib/facts";
+import type { Fields, FieldValue } from "@/lib/facts";
 
 /** What the admin_* database functions return. Ids are strings. */
 export type Ref = { id: string; name: string; type: string; country?: string | null; draft?: boolean };
@@ -39,7 +39,7 @@ export type AdminEntity = {
 export type Double = { a: string; b: string; name: string; km: number };
 export type Edit = {
   id: string; action: string; title: string; detail: string | null; entity: string | null; list: string | null;
-  at: string; undone: boolean; who: string | null;
+  at: string; undone: boolean; who: string | null; /** The new list or update that this put live. It is undone on its own page. */ draft: string | null;
 };
 export type Match = { name: string; exact: Ref[] | null; like: Ref[] | null };
 export type Item = { id: string } | { name: string };
@@ -65,3 +65,33 @@ export type Op =
 /** One answer in the table of doubles: `into` stays and `from` goes into it; without `into` they stay apart. */
 export type Settled = { into: string | null; from: string[]; pairs: string[]; reports: string[]; /** Found by hand, for a report that only had a name. */ other?: string; reply: string };
 export type Result = { ok: true; edit: string | null; /** Several at once; undone together. */ edits?: string[]; /** What did not work, while the rest did. */ note?: string } | { ok: false; error: string };
+
+/** A list, or an update to one, that waits to be looked at (list_drafts). */
+export type DraftRow = {
+  id: string; name: string; kind: "new" | "update"; status: DraftStatus; type: string | null; icon: string | null; hue: string | null;
+  questions: number; on: number; open: number; new: number; changed: number; gone: number;
+};
+export type DraftStatus = "waiting" | "going" | "live" | "leaving";
+export type DraftQuestion = { key: string; label: string } & (
+  | { kind: "score"; options: number[]; answer: number; /** For every option, how many things without remarks stay. */ counts: Record<string, number> }
+  | { kind: "tag"; on: string; off: string; offShort?: string; answer: "on" | "off"; things: string; such: string; n: number });
+export type DraftGroup = { key: string; label: string; on?: string; answer: "on" | "off" | "each" | null; n: number; open: number; examples: string[] };
+export type DraftPair = {
+  a: string; b: string; answer: "one" | "two" | null; name: string; name_b: string; place: string; km: number | null;
+  what_a: string; what_b: string; score_a: number; score_b: number; qid_a: string | null; qid_b: string | null; closed_a: boolean; closed_b: boolean;
+};
+export type Draft = {
+  id: string; kind: "new" | "update"; status: DraftStatus; name: string; source: string; prepared: string; list: string | null; slug: string | null;
+  /** What the number of a thing counts: "Wikipedia pages". */
+  score: string | null; category: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
+  on: number; open: number; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
+  changes: { new: number; changed: number; gone: number }; questions: DraftQuestion[]; groups: DraftGroup[]; pairs: DraftPair[];
+};
+export type DraftThing = {
+  id: string; name: string; place: string; what: string; score: number; qid: string | null; closed: boolean; state: "on" | "off" | "open"; answer: "on" | "off" | "closed" | null;
+  fields: Record<string, { was: FieldValue; now: FieldValue }>; own: boolean; logs: number | null;
+};
+export type DraftShow = { total: number; rows: DraftThing[] };
+/** A list of ours that waits says with every answer how it stands now. */
+export type DraftResult = { ok: true; draft: Draft } | { ok: false; error: string };
+export type DraftStep = { ok: true; ready: boolean; done: number; left: number } | { ok: false; error: string };

@@ -1,0 +1,66 @@
+import type { CityInput } from "../mcdonalds-cities.mts";
+import type { Credit } from "../types.mts";
+
+/** One thing of a list that somebody still has to look at. */
+export type WaitingThing = {
+  /** `entities.source` and `entities.natural_key` that it gets. */
+  source: string;
+  key: string;
+  /** Wikidata id of this exact thing. */
+  qid: string | null;
+  name: string;
+  /** To read and search: "London, United Kingdom". */
+  place: string;
+  /** What the source calls it. Only needed when it stands in a group. */
+  what?: string;
+  lat: number | null;
+  lng: number | null;
+  /** ISO 3166-1 alpha-2 codes. */
+  countries: string[];
+  /** Wikidata id of its city. */
+  city: string | null;
+  aliases: string[];
+  attributes: Record<string, unknown>;
+  rank?: number;
+  /** How well known it is, for a question of kind `score` and for the order: best known first. */
+  score: number;
+  /** Keys of the questions of kind `tag` that it falls under. */
+  tags?: string[];
+  /** Key of the group it needs a look in. Without one it is on the list unless somebody takes it off. */
+  group?: string;
+};
+
+/** Asked once for the whole list. */
+export type Question =
+  /** Only things with at least this score. */
+  | { key: string; kind: "score"; label: string; options: number[]; start: number }
+  /** Whether the things with this tag are on it. `such`: how the example reads in a sentence. */
+  | { key: string; kind: "tag"; label: string; on: string; off: string; offShort?: string; start: "on" | "off"; things: string; such: string };
+
+/** A reason to look. `on` is what keeping all of them is called, "Keep all" if left out. */
+export type Group = { key: string; label: string; on?: string; start?: "on" | "off" };
+
+export type WaitingFile = {
+  /** The same in every later version of this list. */
+  key: string;
+  name: string;
+  description?: string;
+  /** Slug of a list that is live already and did not come in this way. */
+  list?: string;
+  /** Where it comes from, as people know it. */
+  source: string;
+  credit: Credit;
+  builtAt: string;
+  order?: string;
+  /** What the score counts, "Wikipedia pages". */
+  score?: string;
+  /** An existing category, or everything about a new one, with the keys of category_fields() in the database. */
+  category: { key: string } & Partial<{
+    primitive: "place" | "work" | "product" | "event"; name: string; plural: string; icon: string; hue: string; logged: string; wishlisted: string;
+    counted: string; repeatable: boolean; themes: string[]; details: { key: string; place: "first" | "button" }[];
+  }>;
+  questions: Question[];
+  groups: Group[];
+  cities: CityInput[];
+  things: WaitingThing[];
+};

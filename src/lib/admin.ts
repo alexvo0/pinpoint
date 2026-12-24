@@ -3,7 +3,7 @@ import { cache } from "react";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { createClient } from "@/lib/supabase/server";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
-import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Edit, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -42,6 +42,11 @@ export const getDoubles = (id: string) => read<Double[]>("admin_doubles", { p_li
 export const getAdminEntity = (id: string) => read<AdminEntity | null>("admin_entity", { p_id: Number(id) });
 export const findThings = (q: string, type: string | null = null) => read<Ref[]>("admin_find", { p_q: q, p_type: type });
 export const getHistory = (before: string | null) => read<Edit[]>("admin_history", { p_before: before ? Number(before) : null });
+
+export const getDrafts = cache(() => read<DraftRow[]>("admin_drafts"));
+export const getDraft = (id: string) => read<Draft | null>("admin_draft", { p_id: Number(id) });
+export const getDraftThings = (id: string, show: string, limit = 20) => read<DraftShow>("admin_draft_things", { p_id: Number(id), p_show: show, p_limit: limit });
+export const getDraftPoints = (id: string) => read<[lat: number, lng: number, n: number][]>("admin_draft_points", { p_id: Number(id) });
 
 /** Categories a list or a new thing can have. */
 export async function getCategories(): Promise<Option[]> {

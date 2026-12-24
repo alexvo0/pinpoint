@@ -6,6 +6,7 @@ import { onPhone } from "@/lib/phone";
 import { getHomeLists, getList, getUser, listOpts, usedThemes, type HomeNumbers } from "@/lib/data";
 import { HomeFrame } from "@/components/home-frame";
 import { HomeLists } from "@/components/home-lists";
+import { HomeLeft, KeptLists, LastHome } from "@/components/last-home";
 import { SearchLink } from "@/components/search-link";
 import { ListView } from "@/components/list-view";
 
@@ -13,7 +14,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main>
       <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-6 desk:px-6 desk:pb-0">
-        <Suspense fallback={<HomeSkeleton />}>
+        <Suspense fallback={<HomeLoading />}>
           <HomeContent searchParams={searchParams} />
         </Suspense>
       </div>
@@ -23,6 +24,16 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
 function HomeSkeleton() {
   return <div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />;
+}
+
+/** Your last Home on this device, until the new one is in. */
+function HomeLoading() {
+  return (
+    <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
+      <section aria-label="Your lists"><LastHome piece="all"><HomeSkeleton /></LastHome></section>
+      <div className="hidden desk:block"><HomeSkeleton /></div>
+    </div>
+  );
 }
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
@@ -36,16 +47,18 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
       <section aria-labelledby="my-lists">
+        <HomeLeft>
         <HomeFrame signedIn={!!user} lists={lists} themes={themes} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
           <SearchLink />
-          <ThisDayLine rows={day} />
+          {day.length > 0 && <div data-day-only><ThisDayLine rows={day} /></div>}
           {!user && (
             <p className="mt-3 text-sm text-mut">
               <Link href="/login" className="font-medium text-acc">Sign in</Link> to keep what you tick.
             </p>
           )}
-          <Suspense fallback={<HomeLists {...home} />}><Counted {...home} numbers={numbers} /></Suspense>
+          <Suspense fallback={<LastHome piece="lists"><HomeLists {...home} /></LastHome>}><KeptLists user={lists.length ? user?.id ?? null : null}><Counted {...home} numbers={numbers} /></KeptLists></Suspense>
         </HomeFrame>
+        </HomeLeft>
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
