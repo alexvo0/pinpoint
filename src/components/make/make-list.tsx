@@ -78,7 +78,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your list" aria-label="Name of your list" autoFocus={!source} autoComplete="off"
         className="w-full border-b border-cl bg-transparent pb-1 font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
       <input value={about} onChange={(e) => setAbout(e.target.value)} maxLength={500} placeholder="One line about it" aria-label="One line about it" autoComplete="off"
-        className="mt-1 min-h-8 w-full bg-transparent text-base text-mut outline-none placeholder:text-mut focus-visible:text-ink focus-visible:outline-none" />
+        className="min-h-11 w-full bg-transparent text-base text-mut outline-none placeholder:text-mut focus-visible:text-ink focus-visible:outline-none" />
       </div>
       </div>
       <div className="mt-2.5">

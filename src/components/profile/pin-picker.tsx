@@ -11,7 +11,7 @@ import type { PinnedFact } from "@/lib/list-facts";
 import type { ProfileList } from "@/lib/profile";
 
 const Box = ({ on }: { on: boolean }) => (
-  <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}>
+  <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
     <Check size={16} weight="bold" />
   </span>
 );
