@@ -52,7 +52,7 @@ export function AdminShell({ appName, waiting, children }: { appName: string; wa
               {appName}<span className="ml-1.5 font-sans text-sm font-medium normal-case tracking-normal text-mut">back-end</span>
             </span>
             {NAV.map(({ href, label, Icon }) => {
-              const on = href === "/admin" ? path === href : path.startsWith(href);
+              const on = href === "/admin" ? path === href || path.startsWith("/admin/drafts/") : path.startsWith(href);
               return (
                 <Link key={href} href={href} aria-current={on ? "page" : undefined}
                   className={`flex min-h-11 shrink-0 items-center gap-2.5 rounded-tabs px-3 font-medium ${on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>

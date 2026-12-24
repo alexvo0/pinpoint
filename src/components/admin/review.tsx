@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
 import { addChoice, decide, declineAnswer, reviewList } from "@/app/admin/actions";
-import type { ChoiceScope, Item, Op, Option, Queue, Ref, Suggestion, TypedAnswer, WaitingList } from "@/lib/admin-types";
+import type { ChoiceScope, DraftRow, Item, Op, Option, Queue, Ref, Suggestion, TypedAnswer, WaitingList } from "@/lib/admin-types";
 import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { ChoicePick } from "@/components/choice-pick";
@@ -15,6 +15,7 @@ import { ListChanges } from "@/components/admin/list-changes";
 import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { When } from "@/components/admin/when";
+import { DraftRows } from "@/components/admin/draft-inbox";
 import { Card, Field, inputClass, primary, secondary } from "@/components/admin/ui";
 
 const KIND: Record<Suggestion["kind"], string> = {
@@ -22,8 +23,8 @@ const KIND: Record<Suggestion["kind"], string> = {
   not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else", report: "Reported",
 };
 const label = (s: Suggestion) => (s.kind === "fact" && s.field ? detailLabel(s.field, s.entity?.type ?? null) : KIND[s.kind]);
-type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again" | "answer";
-const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", again: "Changed by its maker", answer: "New answer when logging" };
+type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again" | "answer" | "source";
+const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", again: "Changed by its maker", source: "Update from a source", answer: "New answer when logging" };
 /** Country, photo and so on are types of their own in the filter; all other facts are one. */
 const changeOf = (kind: Suggestion["kind"], field: string | null): Change =>
   kind === "fact" && field && !field.startsWith("a.") ? (field as Change) : kind;
@@ -34,6 +35,9 @@ type Group = "new" | "changes";
 /** Something missing from a list is a new thing to check; every other suggestion changes what is there. */
 const where = (thing: boolean, kind: Suggestion["kind"]): { about: About; group: Group } =>
   kind === "missing" ? { about: "things", group: "new" } : { about: thing ? "things" : "lists", group: "changes" };
+
+/** Lists of our own that wait: each opens on its own page, above the rest. */
+const groupOf = (d: DraftRow): Group => (d.kind === "update" ? "changes" : "new");
 
 function Choose<T extends string>({ label, items, on, pick, big }: { label: string; items: { key: T; label: string; n: number }[]; on: T; pick: (k: T) => void; big?: boolean }) {
   return (
@@ -48,7 +52,7 @@ function Choose<T extends string>({ label, items, on, pick, big }: { label: stri
   );
 }
 
-export function ReviewQueue({ queue, categories, countries }: { queue: Queue; categories: Option[]; countries: Option[] }) {
+export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Queue; drafts: DraftRow[]; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
     ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: changeOf(s.kind, s.field), s })),
@@ -56,6 +60,7 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
   ];
   const tally = [
     ...queue.lists.map((l) => ({ about: "lists" as About, group: (l.again ? "changes" : "new") as Group, change: "again" as Change, n: 1 })),
+    ...drafts.map((d) => ({ about: "lists" as About, group: groupOf(d), change: "source" as Change, n: 1 })),
     ...queue.counts.map((c) => ({ ...where(c.thing, c.kind), change: changeOf(c.kind, c.field), n: c.n })),
     { about: "things" as About, group: "changes" as Group, change: "answer" as Change, n: queue.answers.length },
   ].filter((t) => t.n > 0);
@@ -76,10 +81,11 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
   const change = changePick !== "all" && changes.includes(changePick) ? changePick : "all";
 
   const shown = rows.filter((r) => r.about === about && r.group === group && (change === "all" || r.change === change));
-  const total = count(about, group, change === "all" ? undefined : change);
+  const ours = about === "lists" && (change === "all" || change === "source") ? drafts.filter((d) => groupOf(d) === group) : [];
+  const total = count(about, group, change === "all" ? undefined : change) - ours.length;
   const cur = shown.find((r) => r.key === sel) ?? shown[Math.min(at, shown.length - 1)];
   // On a phone they come one at a time, the next after each answer; "All" shows them in a list.
-  const [listed, setListed] = useState(false);
+  const [listed, setListed] = useState(drafts.length > 0);
   const open = !!cur && !listed;
   const nr = cur ? shown.indexOf(cur) : 0;
   return (
@@ -98,7 +104,8 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
             </select></label>
         )}
       </div>
-      {!cur ? (
+      {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows drafts={ours} /></div>}
+      {!cur ? ours.length === 0 && (
         <Card className="px-4 py-14 text-center text-mut">
           {tally.length === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
         </Card>
