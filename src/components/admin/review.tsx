@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
 import { addChoice, decide, declineAnswer, reviewList } from "@/app/admin/actions";
-import type { ChoiceScope, Item, Op, Option, Queue, Ref, Suggestion, TypedAnswer, WaitingList } from "@/lib/admin-types";
+import type { ChoiceScope, DraftRow, Item, Op, Option, Queue, Ref, Suggestion, TypedAnswer, WaitingList } from "@/lib/admin-types";
 import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { ChoicePick } from "@/components/choice-pick";
@@ -16,6 +16,7 @@ import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { When } from "@/components/admin/when";
 import { Card, Choose, Field, inputClass, primary, secondary } from "@/components/admin/ui";
+import { DraftRows } from "@/components/admin/draft-inbox";
 import { DoublesTable } from "@/components/admin/doubles-table";
 
 const KIND: Record<Suggestion["kind"], string> = {
@@ -36,7 +37,10 @@ type Group = "new" | "changes";
 const where = (thing: boolean, kind: Suggestion["kind"]): { about: About; group: Group } =>
   kind === "missing" ? { about: "things", group: "new" } : { about: thing ? "things" : "lists", group: "changes" };
 
-export function ReviewQueue({ queue, categories, countries }: { queue: Queue; categories: Option[]; countries: Option[] }) {
+/** Lists of our own that wait: each opens on its own page, above what people made. */
+const groupOf = (d: DraftRow): Group => (d.kind === "update" ? "changes" : "new");
+
+export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Queue; drafts: DraftRow[]; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
     ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: changeOf(s.kind, s.field), s })),
@@ -47,8 +51,9 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
     ...queue.counts.map((c) => ({ ...where(c.thing, c.kind), change: changeOf(c.kind, c.field), n: c.n })),
     { about: "things" as About, group: "changes" as Group, change: "answer" as Change, n: queue.answers.length },
   ].filter((t) => t.n > 0);
-  const count = (about: About, group?: Group, change?: Change) => tally
+  const waits = (about: About, group?: Group, change?: Change) => tally
     .filter((t) => t.about === about && (!group || t.group === group) && (!change || t.change === change)).reduce((n, t) => n + t.n, 0);
+  const count = (about: About, group?: Group) => waits(about, group) + (about === "lists" ? drafts.filter((d) => !group || groupOf(d) === group).length : 0);
 
   // Until you choose, it opens where something waits.
   const [tabPick, setTab] = useState<About | "doubles" | null>(null);
@@ -61,15 +66,16 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
   const tab = tabPick ?? (count("lists") ? "lists" : count("things") ? "things" : queue.doubles.length ? "doubles" : "lists");
   const about: About = tab === "doubles" ? "things" : tab;
   const group = groupPick ?? (count(about, "new") || !count(about, "changes") ? "new" : "changes");
-  const changes = group === "changes" ? (Object.keys(CHANGE) as Change[]).filter((c) => count(about, group, c)) : [];
+  const changes = group === "changes" ? (Object.keys(CHANGE) as Change[]).filter((c) => waits(about, group, c)) : [];
   const change = changePick !== "all" && changes.includes(changePick) ? changePick : "all";
 
   const shown = rows.filter((r) => r.about === about && r.group === group && (change === "all" || r.change === change));
-  const total = count(about, group, change === "all" ? undefined : change);
+  const total = waits(about, group, change === "all" ? undefined : change);
+  const ours = tab === "lists" ? drafts.filter((d) => groupOf(d) === group) : [];
   const cur = shown.find((r) => r.key === sel) ?? shown[Math.min(at, shown.length - 1)];
   // On a phone they come one at a time, the next after each answer; "All" shows them in a list.
-  const [listed, setListed] = useState(false);
-  const open = !!cur && !listed;
+  const [listed, setListed] = useState<boolean | null>(null);
+  const open = !!cur && !(listed ?? ours.length > 0);
   const nr = cur ? shown.indexOf(cur) : 0;
   return (
     <>
@@ -83,13 +89,14 @@ export function ReviewQueue({ queue, categories, countries }: { queue: Queue; ca
           <label className="mt-1 block max-w-[320px]"><span className="sr-only">Type of change</span>
             <select value={change} onChange={(e) => { setChange(e.target.value as Change | "all"); setSel(null); setAt(0); }} className={inputClass}>
               <option value="all">All types of changes</option>
-              {changes.map((c) => <option key={c} value={c}>{CHANGE[c]} ({count(about, group, c)})</option>)}
+              {changes.map((c) => <option key={c} value={c}>{CHANGE[c]} ({waits(about, group, c)})</option>)}
             </select></label>
         )}
       </div>
-      {tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? (
+      {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows drafts={ours} /></div>}
+      {tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? ours.length === 0 && (
         <Card className="px-4 py-14 text-center text-mut">
-          {tally.length === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
+          {tally.length + drafts.length === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
         </Card>
       ) : (
       <div className="grid items-start gap-5 desk:grid-cols-[320px_minmax(0,1fr)]">

@@ -566,12 +566,15 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
     where place_id is null or city_id is null or place_id = city_id
       or exists (select 1 from public.containment_edges part where part.parent_id = l.place_id and part.kind = 'component')`);
 
+  // What came in through the back-end (list_drafts) has its city from there, and is in no file here.
+  const drafts = await db.query<{ yes: boolean }>("select to_regclass('public.list_draft_things') is not null as yes");
+  const ours = drafts.rows[0].yes ? " and not exists (select 1 from public.list_draft_things t where t.entity_id = ce.child_id and t.made)" : "";
   const removed = await names(
     `with gone as (
        delete from public.containment_edges ce
        using public.entities city, public.entity_types t, public.entities place
        where city.id = ce.parent_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
-         and place.id = ce.child_id and place.source = any($2) and ce.kind = 'geographic'
+         and place.id = ce.child_id and place.source = any($2) and ce.kind = 'geographic'${ours}
          and not exists (select 1 from city_links l where l.place_id = ce.child_id and l.city_id = ce.parent_id)
        returning ce.child_id as id, place.canonical_name || ' in ' || city.canonical_name as label
      ), noted as (insert into touched select distinct id from gone on conflict do nothing)
@@ -584,7 +587,7 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
       `delete from public.entity_locations el
        using public.entities city, public.entity_types t, public.entities place
        where city.id = el.place_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
-         and place.id = el.entity_id and place.source = any($2)
+         and place.id = el.entity_id and place.source = any($2)${ours.replace("ce.child_id", "el.entity_id")}
          and not exists (select 1 from city_links l where l.place_id = el.entity_id and l.city_id = el.place_id)
        returning el.entity_id as id`,
       [WIKIDATA, CITY_LINK_SOURCES],
