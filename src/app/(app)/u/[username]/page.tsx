@@ -15,7 +15,7 @@ import { Round } from "@/components/profile/round";
 import { ShareProfile } from "@/components/profile/share-profile";
 import { Notices } from "@/components/profile/notices";
 import { getNotices } from "@/lib/own-lists-data";
-import { badgeToOffer, getDiary, getPinnedFacts, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
+import { badgeToOffer, getDiary, getDiaryTop, getPinnedFacts, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
   const p = await getProfile((await params).username);
@@ -120,7 +120,7 @@ function Top({ p }: { p: Profile }) {
 }
 
 async function Mine({ p }: { p: Profile }) {
-  const [notices, diary, later] = await Promise.all([getNotices(), getDiary({ limit: 6 }), getDiary({ status: "wishlisted", limit: 0 })]);
+  const [notices, diary, later] = await Promise.all([getNotices(), getDiaryTop(), getDiary({ status: "wishlisted", limit: 0 })]);
   return (
     <div className="mt-8 grid gap-7 desk:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] desk:items-start desk:gap-10">
       <div>

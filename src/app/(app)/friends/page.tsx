@@ -7,7 +7,8 @@ import { Back } from "@/components/profile/back";
 import { AnswerButtons } from "@/components/profile/friend-button";
 import { Round } from "@/components/profile/round";
 import { CopyProfileLink } from "@/components/profile/share-profile";
-import { getMyFriends, getMyProfile, type Friend } from "@/lib/profile";
+import { getMyProfile } from "@/lib/data";
+import { getMyFriends, type Friend } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Friends" };
 

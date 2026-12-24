@@ -55,13 +55,19 @@ export const getUser = cache(async (): Promise<{ id: string } | null> => {
   return typeof sub === "string" ? { id: sub } : null;
 });
 
-/** How the person who looks wants ratings: in stars, or out of 10. Stars when signed out or when it can't be read. */
-export const getRatingOutOf = cache(async (): Promise<OutOf> => {
+export type MyProfile = { username: string; display_name: string; bio: string | null; show_lists: boolean; avatar_url: string | null; rating_out_of: number };
+
+/** Your own profile row, once per request, or null when signed out. Every page needs something from it. */
+export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const user = await getUser();
-  if (!user) return 5;
-  const { data } = await (await createClient()).from("profiles").select("rating_out_of").eq("id", user.id).maybeSingle();
-  return data?.rating_out_of === 10 ? 10 : 5;
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("username,display_name,bio,show_lists,avatar_url,rating_out_of").eq("id", user.id).maybeSingle();
+  return data as MyProfile | null;
 });
+
+/** How the person who looks wants ratings: in stars, or out of 10. Stars when signed out or when it can't be read. */
+export const getRatingOutOf = async (): Promise<OutOf> => ((await getMyProfile())?.rating_out_of === 10 ? 10 : 5);
 
 async function progressFor(ids: number[]) {
   if (!ids.length) return new Map<string, { done: number; total: number }>();
@@ -96,20 +102,21 @@ export type Counts = Map<string, Count>;
 export type HomeList = Omit<FollowedList, "done" | "total" | "lines" | "parts"> & { folded: boolean; onHome: boolean; themes: number[]; /** Only these parts of it are followed; null when it is the whole list. */ parts: PartRef[] | null; /** The category it shows under (McDonald's under Restaurants). */ category: string | null };
 /** By list id. */
 export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]> };
-/** The lists you follow, also those that are not on Home, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted. */
-export async function getHomeLists(): Promise<{ lists: HomeList[]; themes: HomeTheme[]; numbers: Promise<HomeNumbers> }> {
+/** The lists you follow, also those that are not on Home, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted.
+ *  countsOnly: for the profile, without what only Home shows (the lines below a list, themes, what is folded). */
+export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeList[]; themes: HomeTheme[]; numbers: Promise<HomeNumbers> }> {
   const supabase = await createClient();
   const user = await getUser();
   if (!user) return { lists: [], themes: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map() }) };
-  const numbers = Promise.all([supabase.rpc("my_followed_progress"), supabase.rpc("my_followed_lines")]).then(([c, l]) => ({
+  const numbers = Promise.all([supabase.rpc("my_followed_progress"), countsOnly ? { data: [] } : supabase.rpc("my_followed_lines")]).then(([c, l]) => ({
     counts: new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total }])),
     lines: linesOf(l.data),
   }));
   const [{ data }, { data: foldedRows }, { data: byTheme }, { data: partRows }] = await Promise.all([
     supabase.from("list_follows").select(`position, on_home, whole, lists(id,name,slug,icon,hue,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key))))`)
       .eq("user_id", user.id).order("position").order("followed_at"),
-    supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_folded", true),
-    supabase.rpc("my_home_themes"),
+    countsOnly ? { data: [] } : supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_folded", true),
+    countsOnly ? { data: null } : supabase.rpc("my_home_themes"),
     supabase.from("list_part_choices").select("list_id,part_id,entities(canonical_name,natural_key,entity_types(key))").eq("user_id", user.id).eq("shown", true).order("chosen_at").order("part_id"),
   ]);
   const { themes = [], lists: themesOf = {} } = (byTheme ?? {}) as { themes?: HomeTheme[]; lists?: Record<string, number[]> };
@@ -136,11 +143,11 @@ export async function usedThemes(): Promise<Set<number>> {
   return new Set(Object.values(base?.under ?? {}).flat());
 }
 
-/** The same with the numbers filled in. */
-export async function getFollowedLists(): Promise<FollowedList[]> {
-  const { lists, numbers } = await getHomeLists();
-  const { counts, lines } = await numbers;
-  return lists.map((l) => ({ ...l, done: counts.get(l.id)?.done ?? 0, total: counts.get(l.id)?.total ?? 0, lines: lines.get(l.id) ?? [] }));
+/** The lists you follow with their numbers, for the profile. */
+export async function getFollowedLists(): Promise<Omit<FollowedList, "lines">[]> {
+  const { lists, numbers } = await getHomeLists(true);
+  const { counts } = await numbers;
+  return lists.map((l) => ({ ...l, done: counts.get(l.id)?.done ?? 0, total: counts.get(l.id)?.total ?? 0 }));
 }
 
 export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars";
@@ -283,8 +290,9 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
       p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0, ...byFact,
     };
-    // Thousands of things: a function that finds the first ones without reading all. What it leaves out, we know already.
-    if (known.total > VERY_LONG && !fact) {
+    // Thousands of things, also when you look at one part of them: a function that finds the first ones without reading all.
+    // What it leaves out, we know already.
+    if (base.total > VERY_LONG && !fact) {
       const quick = await rpc("my_long_list_page", args, !args.p_q);
       if (quick) return { ...(quick as Page), ranked: known.ranked, years: known.years };
     }

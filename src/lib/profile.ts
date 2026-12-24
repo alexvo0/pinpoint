@@ -4,7 +4,7 @@ import { getMyPlace } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
 import type { ListLook } from "@/lib/categories";
 import { followedName } from "@/lib/list-parts";
-import { branchName, factsOf, getFollowedLists, getRatingOutOf, getUser } from "@/lib/data";
+import { branchName, factsOf, getFollowedLists, getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
 import type { PinnedFact, RawFacts } from "@/lib/list-facts";
 
 export const MAX_PINS = 8;
@@ -93,16 +93,8 @@ export async function getDiary(opts: { status?: "logged" | "wishlisted"; categor
   };
 }
 
-type MyProfile = { username: string; display_name: string; bio: string | null; show_lists: boolean; avatar_url: string | null };
-
-/** Your own profile row, or null when signed out. */
-export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
-  const user = await getUser();
-  if (!user) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("username,display_name,bio,show_lists,avatar_url").eq("id", user.id).maybeSingle();
-  return data as MyProfile | null;
-});
+/** The top of your diary, on your own profile. Once per request: the number of things beside your name comes from it too. */
+export const getDiaryTop = cache((): Promise<Diary> => getDiary({ limit: 6 }));
 
 /** The lists you follow, with your pins and which ones you hide from others. */
 export async function getMyLists(): Promise<ProfileList[]> {
@@ -129,7 +121,7 @@ export async function getMyLists(): Promise<ProfileList[]> {
 export const getProfile = cache(async (username: string): Promise<Profile | null> => {
   const me = await getMyProfile();
   if (me && me.username.toLowerCase() === username.toLowerCase()) {
-    const [lists, diary, friends, place] = await Promise.all([getMyLists(), getDiary({ limit: 0 }), getMyFriends(), getMyPlace()]);
+    const [lists, diary, friends, place] = await Promise.all([getMyLists(), getDiaryTop(), getMyFriends(), getMyPlace()]);
     return {
       username: me.username, name: me.display_name || me.username, bio: me.bio, mine: true, open: me.show_lists,
       things: diary.things, listCount: lists.length, lists,
