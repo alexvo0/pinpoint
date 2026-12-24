@@ -2,89 +2,106 @@
 
 import { useState, useTransition } from "react";
 import { Check, PushPin } from "@phosphor-icons/react";
-import { setFactPin, setPins } from "@/app/profile-actions";
-import { CategoryTile } from "@/components/icon";
-import { CountRing, OfTotal } from "@/components/progress";
+import { savePins, statIdeas } from "@/app/profile-actions";
+import { PIN_LOOK, PinFace } from "@/components/profile/pins";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
 import type { PinnedFact } from "@/lib/list-facts";
 import type { ProfileList } from "@/lib/profile";
+import { factPin, listPin, type Pinned } from "@/lib/profile-layout";
 
-const Box = ({ on }: { on: boolean }) => (
-  <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
-    <Check size={16} weight="bold" />
-  </span>
-);
+const H3 = "mb-2 px-1 text-sm font-medium text-mut";
+/** How many lists and stats show before "Show all", and of how many lists the stats are asked at once. */
+const FEW = 8, AT_ONCE = 30;
 
-/** "Change" beside the pinned row, or an invitation when nothing is pinned. Pins are by hand only, up to eight, lists and facts together. */
+/** A pin to choose: grey with an empty box until it is ticked, then as on the profile. */
+function PinTick({ pin, on, off, onPick }: { pin: Pinned; on: boolean; off: boolean; onPick: () => void }) {
+  const name = pin.list ? pin.list.name : `${pin.fact.value} ${pin.fact.label}, ${pin.fact.list.name}`;
+  return (
+    <li className="relative w-full max-w-[88px]">
+      <button type="button" aria-pressed={on} disabled={off} aria-label={name} onClick={onPick} className={`${PIN_LOOK} disabled:opacity-40`}>
+        <span className={`flex w-full flex-col items-center [&>span:first-child]:transition motion-reduce:[&>span:first-child]:transition-none ${on ? "" : "[&>span:first-child]:opacity-75 [&>span:first-child]:grayscale-[.8] [&>span:nth-child(2)]:text-mut"}`}><PinFace pin={pin} /></span>
+        <span aria-hidden className={`absolute right-0 top-[-6px] grid size-[25px] place-items-center rounded-tick border-2 ${on ? "border-done bg-done text-white" : "border-ring bg-card text-transparent"}`}><Check size={14} weight="bold" /></span>
+      </button>
+    </li>
+  );
+}
+
+/** "Change" beside the pinned row, or an invitation when nothing is pinned. Lists and stats look as they will on the profile (Alex, 24 Dec 2026). By hand only, up to eight together. */
 export function PinPicker({ lists, facts, max, empty }: { lists: ProfileList[]; facts: PinnedFact[]; max: number; empty: boolean }) {
   const [open, setOpen] = useState(false);
-  const saved = lists.filter((l) => l.pin != null).sort((a, b) => a.pin! - b.pin!).map((l) => l.id);
-  const [pins, setLocal] = useState(saved);
-  const [off, setOff] = useState<string[]>([]);
-  const [, start] = useTransition();
-  const keyOf = (f: PinnedFact) => `${f.list.id}-${f.key}`;
-  const count = pins.length + facts.length - off.length;
-  const show = () => { setLocal(saved); setOff([]); setOpen(true); };
+  const mine = lists.map(listPin), pinnedFacts = facts.map(factPin);
+  const saved = [...lists.filter((l) => l.pin != null).sort((a, b) => a.pin! - b.pin!).map((l) => l.id), ...pinnedFacts.map((p) => p.key)];
+  const [chosen, setChosen] = useState(saved);
+  const [ideas, setIdeas] = useState<PinnedFact[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
+  const [allOf, setAllOf] = useState({ lists: false, stats: false });
+  const [loading, load] = useTransition();
+  const [, save] = useTransition();
+  const full = chosen.length >= max;
+  // A stat needs two ticks to say something.
+  const withStats = lists.filter((l) => l.done > 1).map((l) => l.id), left = withStats.length > asked;
+
+  const ask = (many: number) => load(async () => {
+    const ids = withStats.slice(asked, asked + many);
+    const got = ids.length ? await statIdeas(ids, facts.map((f) => f.key)).catch(() => null) : [];
+    setFailed(!got);
+    if (!got) return;
+    setIdeas((now) => [...(now ?? []), ...got]);
+    setAsked(asked + ids.length);
+  });
+  const show = () => { setChosen(saved); setAllOf({ lists: false, stats: false }); setOpen(true); if (!ideas) ask(FEW); };
   const close = () => {
     setOpen(false);
-    if (pins.join() === saved.join() && !off.length) return;
-    start(async () => {
-      const fail = () => ({ ok: false });
-      // Facts first, so that a list can take the place of one.
-      const res = await Promise.all(facts.filter((f) => off.includes(keyOf(f))).map((f) => setFactPin(f.list.id, f.key, false).catch(fail)));
-      if (pins.join() !== saved.join()) res.push(await setPins(pins).catch(fail));
-      if (res.some((r) => !r.ok)) showToast({ title: "Your pins didn't save", line: "Please try again" });
+    const isStat = (k: string) => k.includes(":"), stat = (k: string) => { const [list, key] = k.split(":"); return { list, key }; };
+    const off = saved.filter((k) => !chosen.includes(k)), on = chosen.filter((k) => !saved.includes(k));
+    if (!off.length && !on.length) return;
+    save(async () => {
+      const res = await savePins({
+        lists: [...off, ...on].every(isStat) ? undefined : chosen.filter((k) => !isStat(k)),
+        off: off.filter(isStat).map(stat), on: on.filter(isStat).map(stat),
+      }).catch(() => ({ ok: false }));
+      if (!res.ok) showToast({ title: "Your pins didn't save", line: "Please try again" });
     });
   };
+  const stats = [...pinnedFacts, ...(ideas ?? []).map(factPin).filter((p) => !pinnedFacts.some((f) => f.key === p.key))];
+  /** What you chose shows too when it comes after the first eight, and stays when you take it off. */
+  const grid = (pins: Pinned[], all: boolean) => (
+    <ul className="grid grid-cols-4 justify-items-center gap-x-1 gap-y-4 pt-1.5 max-[359px]:grid-cols-3">
+      {pins.filter((p, i) => all || i < FEW || saved.includes(p.key) || chosen.includes(p.key)).map((p) => {
+        const on = chosen.includes(p.key);
+        return <PinTick key={p.key} pin={p} on={on} off={!on && full} onPick={() => setChosen(on ? chosen.filter((k) => k !== p.key) : [...chosen, p.key])} />;
+      })}
+    </ul>
+  );
+  const more = (label: string, onClick: () => void) => <button type="button" onClick={onClick} disabled={loading} className="mt-1 min-h-11 px-1 text-sm font-medium text-acc disabled:opacity-50">{label}</button>;
   return (
     <>
       {empty ? (
         <button type="button" onClick={show}
           className="flex min-h-14 w-full items-center justify-center gap-2 rounded-card border border-dashed border-ring px-6 font-medium text-acc desk:w-auto">
-          <PushPin size={18} aria-hidden />Pin up to eight lists
+          <PushPin size={18} aria-hidden />Pin lists and stats
         </button>
       ) : (
         <button type="button" onClick={show} aria-label="Change what is pinned" className="-my-3 min-h-11 px-1 text-sm font-medium text-acc">Change</button>
       )}
       {open && (
-        <Sheet title="Pinned" sub={`${count} of ${max}. This is what others see first`} onClose={close}>
-          {facts.length > 0 && (
-            <ul aria-label="Facts" className="mb-3 overflow-hidden rounded-card border border-cl bg-card">
-              {facts.map((f) => {
-                const k = keyOf(f), on = !off.includes(k);
-                return (
-                  <li key={k} className="border-b border-line last:border-b-0">
-                    <button type="button" aria-pressed={on} disabled={!on && count >= max} onClick={() => setOff(on ? [...off, k] : off.filter((x) => x !== k))}
-                      className="flex min-h-[60px] w-full items-center gap-3 px-4 text-left disabled:opacity-45">
-                      <CategoryTile categoryKey={f.list.categoryKey} look={f.list.look} />
-                      <span className="min-w-0 flex-1"><span className="block font-medium first-letter:uppercase">{f.label}</span><span className="block text-sm text-mut">{f.list.name}</span></span>
-                      <span className="whitespace-nowrap font-display text-lg font-semibold tracking-[-0.03em]">{f.value}</span>
-                      <Box on={on} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+        <Sheet title="Pinned" sub={`${chosen.length} of ${max}${full ? ". Take one off to pin another" : " for the row on your profile"}`} onClose={close}>
+          <section aria-labelledby="pin-lists">
+            <h3 id="pin-lists" className={H3}>Lists</h3>
+            {grid(mine, allOf.lists)}
+            {!allOf.lists && mine.length > FEW && more(`Show all ${mine.length}`, () => setAllOf({ ...allOf, lists: true }))}
+          </section>
+          {(stats.length > 0 || withStats.length > 0) && (
+            <section aria-labelledby="pin-stats" className="mt-5 pb-1">
+              <h3 id="pin-stats" className={H3}>Stats</h3>
+              {stats.length > 0 && grid(stats, allOf.stats)}
+              {failed ? more("Your stats didn't load. Try again", () => ask(ideas ? AT_ONCE : FEW))
+                : !ideas ? <div aria-label="Loading" className="mt-1.5 h-[120px] animate-pulse rounded-card bg-card/60" />
+                : (left || (!allOf.stats && stats.length > FEW)) && more(left ? "Show all" : `Show all ${stats.length}`, () => { setAllOf({ ...allOf, stats: true }); if (left) ask(AT_ONCE); })}
+            </section>
           )}
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
-            {lists.map((l) => {
-              const on = pins.includes(l.id);
-              return (
-                <li key={l.id} className="border-b border-line last:border-b-0">
-                  <button type="button" aria-pressed={on} disabled={!on && count >= max}
-                    onClick={() => setLocal(on ? pins.filter((x) => x !== l.id) : [...pins, l.id])}
-                    className="flex min-h-[60px] w-full items-center gap-3 px-4 text-left disabled:opacity-45">
-                    <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-                    <span className="min-w-0 flex-1 py-2"><span className="block font-medium leading-snug">{l.name}</span><OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} /></span>
-                    <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />
-                    <Box on={on} />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="px-1 pt-3 text-[13px] text-mut">Pin a fact, such as how many countries, from the page of a list.</p>
         </Sheet>
       )}
     </>
