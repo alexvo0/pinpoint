@@ -3,6 +3,8 @@ import Link from "next/link";
 import { CaretRight, Plus, X } from "@phosphor-icons/react/dist/ssr";
 import { Peek } from "@/components/peek";
 import { getExplore, getList, getUser, listOpts, type CityPart, type ExploreList, type ExploreTab } from "@/lib/data";
+import { FriendsNews } from "@/components/friends-news";
+import { getFriendsNews } from "@/lib/profile";
 import { onPhone } from "@/lib/phone";
 import { plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
@@ -50,11 +52,12 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   const sp = await searchParams;
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
-  const [{ themes, theme, city, here, parts, popular, friends }, phone, user] = await Promise.all([getExplore(themeKey, tab), onPhone(), getUser()]);
+  const [{ themes, theme, city, here, parts, popular, friends }, phone, user, news] = await Promise.all([getExplore(themeKey, tab), onPhone(), getUser(),
+    !themeKey && (!tab || tab === "friends") ? getFriendsNews() : []]);
   const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0])?.slug;
   const tk = theme?.key ?? null;
 
-  const chip = (on: boolean) => `inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
+  const chip = (on: boolean) => `tap-tall inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
 
   // The heading already names the city, so "Top museums in Amsterdam" is "Top museums" below it.
   const short = (l: ExploreList) => (city && here.includes(l) && l.name.endsWith(` in ${city.name}`) ? l.name.slice(0, -` in ${city.name}`.length) : l.name);
@@ -95,7 +98,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
   return (
     <div className="mt-3 desk:mt-4 desk:grid desk:grid-cols-[180px_minmax(320px,440px)_1fr] desk:gap-6">
       {themes.length > 0 && (
-        <nav aria-label="Themes" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 desk:mx-0 desk:flex-col desk:px-0">
+        <nav aria-label="Themes" className="-mx-4 -mt-1 flex gap-2 overflow-x-auto px-4 py-1 desk:mx-0 desk:flex-col desk:px-0">
           <Link href={href(null, tab)} className={chip(!tk)} aria-current={!tk ? "page" : undefined}>All</Link>
           {themes.map((t) => (
             <Link key={t.key} href={href(t.key, tab)} className={chip(tk === t.key)} aria-current={tk === t.key ? "page" : undefined}>{t.name}</Link>
@@ -123,6 +126,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
             )}
             {popularToo.length > 0 && <Few title="Popular" all={href(tk, "popular")}>{popularToo.map(row)}</Few>}
             {amongFriends.length > 0 && <Few title="Friends" all={href(tk, "friends")}>{amongFriends.map(row)}</Few>}
+            <FriendsNews news={news} big />
             {here.length + parts.length + popular.length + friends.length === 0 && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>}
           </>
         )}
@@ -146,6 +150,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
             {!here.length && !parts.length && <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>{theme ? `Nothing in ${theme.name} here yet.` : "No lists here yet."}</p>}
           </>
         )}
+        {tab === "friends" && <FriendsNews news={news} />}
         {(tab === "popular" || tab === "friends") && (whole.length > 0 ? <ul className={`${CARD} mt-4`}>{whole.map(row)}</ul> : (
           <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
             {tab === "friends" ? "Lists that friends follow and you don't will stand here." : "Nothing new to follow here."}

@@ -6,9 +6,10 @@ import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { Back } from "@/components/profile/back";
 import { AnswerButtons } from "@/components/profile/friend-button";
 import { Round } from "@/components/profile/round";
+import { FriendsNews } from "@/components/friends-news";
 import { CopyProfileLink } from "@/components/profile/share-profile";
 import { getMyProfile } from "@/lib/data";
-import { getMyFriends, type Friend } from "@/lib/profile";
+import { getFriendsNews, getMyFriends, type Friend } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Friends" };
 
@@ -40,7 +41,7 @@ function Person({ f }: { f: Friend }) {
 }
 
 async function FriendsContent() {
-  const [me, { asks, friends, failed }] = await Promise.all([getMyProfile(), getMyFriends()]);
+  const [me, { asks, friends, failed }, news] = await Promise.all([getMyProfile(), getMyFriends(), getFriendsNews()]);
   if (!me) redirect("/login?next=/friends");
   if (failed) return <p className="px-5 py-8 text-center text-sm text-mut">This didn&rsquo;t load. Reload to try again.</p>;
   const row = "flex min-h-[64px] min-w-0 flex-1 items-center gap-3.5 px-4 py-2";
@@ -59,6 +60,7 @@ async function FriendsContent() {
           </ul>
         </section>
       )}
+      <FriendsNews news={news} />
       {friends.length > 0 && (
         <section className="mt-5" aria-labelledby="friends">
           <h2 id="friends" className={H2}>Your friends</h2>

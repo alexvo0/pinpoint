@@ -59,12 +59,12 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const typePills = types.filter((t, i) => t.id === fact || (!places && i < 3));
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
 
-  const look = (on: boolean) => `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`;
+  const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`;
   const cross = <X size={13} weight="bold" aria-hidden />;
   return (
     <div className="mt-4" aria-busy={pending}>
       <div className="flex items-center gap-2">
-        <div role="group" aria-label="Parts of this list" className="-ml-4 flex min-w-0 gap-2 overflow-x-auto pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
+        <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
           {typePills.map((t) => (
             <button key={t.id} type="button" aria-pressed={t.id === fact} onClick={() => chooseFact(t.id === fact ? null : t.id)} className={look(t.id === fact)}>
               {t.name}{t.id === fact && cross}

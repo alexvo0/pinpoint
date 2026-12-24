@@ -27,7 +27,7 @@ export function FollowRow({ listId, name, long = false, children }: { listId: st
           else if (r.ask) setAsk(r.ask);
           else done();
         }); }}
-        className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full ${state === "done" ? "bg-acc text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
+        className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full ${state === "done" ? "bg-done text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
         {state === "done" ? <Check size={20} weight="bold" /> : <Plus size={20} weight="bold" />}
       </button>
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} onSaved={done} />}

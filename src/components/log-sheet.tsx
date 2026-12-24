@@ -105,7 +105,7 @@ function Sheet({ onClose }: { onClose: () => void }) {
             <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
             <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder="What do you want to log?" aria-label="Search something to log"
               className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
-            {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="-mr-1.5 inline-flex size-9 items-center justify-center"><X size={16} /></button>}
+            {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="relative -mr-1.5 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
           </label>
           <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="-mr-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut"><X size={20} /></button>
         </div>
@@ -191,7 +191,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
         <button type="button" disabled={busy} aria-pressed={on} aria-label={on && !bare ? `${word}: ${t.name}` : on ? `Untick ${t.name}` : `Tick ${t.name}`} onClick={tick}
           className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center">
           {through ? <LinkedBox /> : (
-            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-acc bg-acc text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
           )}
         </button>
       </div>

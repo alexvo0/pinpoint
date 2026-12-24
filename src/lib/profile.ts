@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import type { ListLook } from "@/lib/categories";
 import { followedName } from "@/lib/list-parts";
 import { branchName, factsOf, getFollowedLists, getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
+import { photoUrl } from "@/lib/images";
+import { todayHere } from "@/lib/today";
+import { daysAgo } from "@/lib/about";
 import type { PinnedFact, RawFacts } from "@/lib/list-facts";
 
 export const MAX_PINS = 8;
@@ -63,12 +66,6 @@ type RawLog = {
   day: string | null; prec: "day" | "month" | "year" | "unknown"; rating: number | null; private: boolean;
 };
 type Raw = Omit<Diary, "rows" | "failed"> & { rows: RawLog[] };
-
-/** Where a profile photo is served from. Only files in our own bucket: an address from elsewhere gives null. */
-export function photoUrl(path: string | null | undefined): string | null {
-  if (!path || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/.test(path)) return null;
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${path}`;
-}
 
 /** Your logs, newest first; "wishlisted" gives what you keep for later. */
 export async function getDiary(opts: { status?: "logged" | "wishlisted"; category?: string | null; q?: string; country?: string | null; limit?: number } = {}): Promise<Diary> {
@@ -196,4 +193,32 @@ export function pinned(lists: ProfileList[]) {
   const pins = lists.filter((l) => l.pin != null).sort((a, b) => a.pin! - b.pin!);
   const finished = (l: ProfileList) => l.total > 0 && l.done >= l.total;
   return { badges: pins.filter(finished), rings: pins.filter((l) => !finished(l)) };
+}
+
+export type ThisDay = { id: string; entityId: string; name: string; slug: string; type: string; years: number; rating: number | null; private: boolean };
+
+/** What you did on this day in earlier years, newest first. Only logs with a whole date; nothing when it can't be read. */
+export const getThisDay = cache(async (): Promise<ThisDay[]> => {
+  if (!await getUser()) return [];
+  const [supabase, today] = await Promise.all([createClient(), todayHere()]);
+  const { data } = await supabase.rpc("my_this_day", { p_day: today });
+  type Row = Omit<ThisDay, "entityId"> & { entity: string; street: string | null };
+  return ((data ?? []) as Row[]).map(({ entity, street, ...r }) => ({ ...r, entityId: entity, name: branchName(r.type, r.name, street) }));
+});
+
+export type FriendNews = {
+  username: string; name: string; photo: string | null; /** "Yesterday" */ when: string; /** How many more things that day. */ more: number;
+  entityId: string; thing: string; slug: string; type: string; rating: number | null;
+};
+
+/** The newest logs of your friends, one entry per friend per day. Never private logs or what stands on a list they hide. */
+export async function getFriendsNews(limit = 12): Promise<FriendNews[]> {
+  if (!await getUser()) return [];
+  const [supabase, today] = await Promise.all([createClient(), todayHere()]);
+  const { data } = await supabase.rpc("friends_newest", { p_limit: limit });
+  type Row = { username: string; name: string; avatar: string | null; at: string; more: number; rating: number | null; id: string; thing: string; slug: string; type: string; street: string | null };
+  return ((data ?? []) as Row[]).map((r) => ({
+    username: r.username, name: r.name || r.username, photo: photoUrl(r.avatar), when: daysAgo(r.at.slice(0, 10), today), more: r.more,
+    entityId: r.id, thing: branchName(r.type, r.thing, r.street), slug: r.slug, type: r.type, rating: r.rating,
+  }));
 }

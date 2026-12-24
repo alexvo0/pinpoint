@@ -58,10 +58,10 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
   return (
     <>
       {chips.length > 0 && (
-        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
+        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mx-4 -mb-0.5 mt-2.5 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
           {[null, ...chips].map((c) => (
             <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
-              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
+              className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
               {c?.name ?? "All"}
             </button>
           ))}
