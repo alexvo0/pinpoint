@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { createClient } from "@/lib/supabase/server";
+import { doubleCases, type DoublesQueue } from "@/lib/doubles";
 import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
 
 /**
@@ -28,8 +29,10 @@ export type ThingChoices = { field: string; label: string; shared: boolean; fixe
 
 export const PAGE = 100;
 export const getQueue = cache(async (): Promise<Queue> => {
-  const [queue, answers] = await Promise.all([read<Omit<Queue, "answers">>("admin_queue"), read<TypedAnswer[]>("admin_answers")]);
-  return { ...queue, answers };
+  const [queue, answers, doubles] = await Promise.all([
+    read<Omit<Queue, "answers" | "doubles">>("admin_queue"), read<TypedAnswer[]>("admin_answers"), read<DoublesQueue>("admin_doubles_queue"),
+  ]);
+  return { ...queue, answers, doubles: doubleCases(doubles) };
 });
 export const getLists = (q: string | null, filter: string, page: number) =>
   read<{ total: number; rows: AdminListRow[] }>("admin_lists", { p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });

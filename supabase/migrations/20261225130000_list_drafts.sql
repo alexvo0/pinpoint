@@ -455,10 +455,17 @@ begin
       perform public.note_double(a.source, a.key, b.source, b.key) from public.list_draft_pairs p
         join public.list_draft_things a on a.id = p.a join public.list_draft_things b on b.id = p.b
         where p.draft_id = p_id and p.answer is distinct from 'one' and a.done and b.done;
+      -- A pair can be older than its things, for instance after going live a second time.
+      update public.double_pairs x set a_id = a.id, b_id = b.id from public.entities a, public.entities b
+        where (x.a_id is null or x.b_id is null) and (a.source, a.natural_key) = (x.a_source, x.a_key) and (b.source, b.natural_key) = (x.b_source, x.b_key);
       update public.double_pairs x set state = 'kept', kept_at = now() from public.list_draft_pairs p
         join public.list_draft_things a on a.id = p.a join public.list_draft_things b on b.id = p.b
         where p.draft_id = p_id and p.answer = 'two' and x.state = 'open' and x.a_id is not null
           and (x.a_id, x.b_id) in ((a.entity_id, b.entity_id), (b.entity_id, a.entity_id));
+      -- Others close by that may be the same one, as after every import.
+      if d.kind = 'update' then
+        perform public.note_doubles(array(select entity_id from public.list_draft_things where draft_id = p_id and done and made));
+      end if;
       -- New things have no logs yet.
       select array_agg(entity_id) into v_old from public.list_draft_things where draft_id = p_id and done and not made;
       perform public.recompute_touched(coalesce(v_old, '{}'), d.list_id);

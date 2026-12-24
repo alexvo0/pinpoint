@@ -1,3 +1,4 @@
+import type { DoubleCase } from "@/lib/doubles";
 import type { Fields, FieldValue } from "@/lib/facts";
 
 /** What the admin_* database functions return. Ids are strings. */
@@ -19,7 +20,7 @@ export type WaitingList = { id: string; name: string; description: string | null
 /** What the maker changed since the list was last checked, and the things on it that are not checked yet. */
 export type ListChanges = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; notes: { name: string; note: string | null }[]; reordered: boolean; new: { id: string; name: string }[] };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
-export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ answers: TypedAnswer[] };
+export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
   imported: boolean; things: number; no_place: number; followers: number;
@@ -58,11 +59,12 @@ export type Op =
   | { op: "entity"; id: string; fields: Fields }
   | { op: "add"; list: string; items: Item[] }
   | { op: "remove"; list: string; entity: string }
-  | { op: "merge"; from: string; into: string }
   | { op: "list"; id: string; fields: Fields }
   | { op: "take_down"; id: string };
 
-export type Result = { ok: true; edit: string | null } | { ok: false; error: string };
+/** One answer in the table of doubles: `into` stays and `from` goes into it; without `into` they stay apart. */
+export type Settled = { into: string | null; from: string[]; pairs: string[]; reports: string[]; /** Found by hand, for a report that only had a name. */ other?: string; reply: string };
+export type Result = { ok: true; edit: string | null; /** Several at once; undone together. */ edits?: string[]; /** What did not work, while the rest did. */ note?: string } | { ok: false; error: string };
 
 /** A list, or an update to one, that waits to be looked at (list_drafts). */
 export type DraftRow = {

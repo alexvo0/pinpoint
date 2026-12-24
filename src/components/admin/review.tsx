@@ -15,16 +15,17 @@ import { ListChanges } from "@/components/admin/list-changes";
 import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { When } from "@/components/admin/when";
+import { Card, Choose, Field, inputClass, primary, secondary } from "@/components/admin/ui";
 import { DraftRows } from "@/components/admin/draft-inbox";
-import { Card, Field, inputClass, primary, secondary } from "@/components/admin/ui";
+import { DoublesTable } from "@/components/admin/doubles-table";
 
 const KIND: Record<Suggestion["kind"], string> = {
   name: "The name", place: "The place on the map", fact: "A fact", double: "On here twice", missing: "New thing",
   not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else", report: "Reported",
 };
 const label = (s: Suggestion) => (s.kind === "fact" && s.field ? detailLabel(s.field, s.entity?.type ?? null) : KIND[s.kind]);
-type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again" | "answer" | "source";
-const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", again: "Changed by its maker", source: "Update from a source", answer: "New answer when logging" };
+type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again" | "answer";
+const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", again: "Changed by its maker", answer: "New answer when logging" };
 /** Country, photo and so on are types of their own in the filter; all other facts are one. */
 const changeOf = (kind: Suggestion["kind"], field: string | null): Change =>
   kind === "fact" && field && !field.startsWith("a.") ? (field as Change) : kind;
@@ -36,21 +37,8 @@ type Group = "new" | "changes";
 const where = (thing: boolean, kind: Suggestion["kind"]): { about: About; group: Group } =>
   kind === "missing" ? { about: "things", group: "new" } : { about: thing ? "things" : "lists", group: "changes" };
 
-/** Lists of our own that wait: each opens on its own page, above the rest. */
+/** Lists of our own that wait: each opens on its own page, above what people made. */
 const groupOf = (d: DraftRow): Group => (d.kind === "update" ? "changes" : "new");
-
-function Choose<T extends string>({ label, items, on, pick, big }: { label: string; items: { key: T; label: string; n: number }[]; on: T; pick: (k: T) => void; big?: boolean }) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {items.map((i) => (
-        <button key={i.key} type="button" aria-pressed={i.key === on} onClick={() => pick(i.key)}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-tabs px-4 font-medium ${big ? "font-display text-xl tracking-[-0.02em]" : "text-sm"} ${i.key === on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
-          {i.label}<span className={`tabular-nums ${big ? "text-base" : ""} ${i.n ? "" : "font-normal"}`}>{i.n}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Queue; drafts: DraftRow[]; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
@@ -60,54 +48,55 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
   ];
   const tally = [
     ...queue.lists.map((l) => ({ about: "lists" as About, group: (l.again ? "changes" : "new") as Group, change: "again" as Change, n: 1 })),
-    ...drafts.map((d) => ({ about: "lists" as About, group: groupOf(d), change: "source" as Change, n: 1 })),
     ...queue.counts.map((c) => ({ ...where(c.thing, c.kind), change: changeOf(c.kind, c.field), n: c.n })),
     { about: "things" as About, group: "changes" as Group, change: "answer" as Change, n: queue.answers.length },
   ].filter((t) => t.n > 0);
-  const count = (about: About, group?: Group, change?: Change) => tally
+  const waits = (about: About, group?: Group, change?: Change) => tally
     .filter((t) => t.about === about && (!group || t.group === group) && (!change || t.change === change)).reduce((n, t) => n + t.n, 0);
+  const count = (about: About, group?: Group) => waits(about, group) + (about === "lists" ? drafts.filter((d) => !group || groupOf(d) === group).length : 0);
 
   // Until you choose, it opens where something waits.
-  const [aboutPick, setAbout] = useState<About | null>(null);
+  const [tabPick, setTab] = useState<About | "doubles" | null>(null);
   const [groupPick, setGroup] = useState<Group | null>(null);
   const [changePick, setChange] = useState<Change | "all">("all");
   const [sel, setSel] = useState<string | null>(null);
   // Its place in the row, so the next one comes after an answer, not the first again.
   const [at, setAt] = useState(0);
   const go = (i: number) => { setSel(shown[i].key); setAt(i); };
-  const about = aboutPick ?? (count("lists") || !count("things") ? "lists" : "things");
+  const tab = tabPick ?? (count("lists") ? "lists" : count("things") ? "things" : queue.doubles.length ? "doubles" : "lists");
+  const about: About = tab === "doubles" ? "things" : tab;
   const group = groupPick ?? (count(about, "new") || !count(about, "changes") ? "new" : "changes");
-  const changes = group === "changes" ? (Object.keys(CHANGE) as Change[]).filter((c) => count(about, group, c)) : [];
+  const changes = group === "changes" ? (Object.keys(CHANGE) as Change[]).filter((c) => waits(about, group, c)) : [];
   const change = changePick !== "all" && changes.includes(changePick) ? changePick : "all";
 
   const shown = rows.filter((r) => r.about === about && r.group === group && (change === "all" || r.change === change));
-  const ours = about === "lists" && (change === "all" || change === "source") ? drafts.filter((d) => groupOf(d) === group) : [];
-  const total = count(about, group, change === "all" ? undefined : change) - ours.length;
+  const total = waits(about, group, change === "all" ? undefined : change);
+  const ours = tab === "lists" ? drafts.filter((d) => groupOf(d) === group) : [];
   const cur = shown.find((r) => r.key === sel) ?? shown[Math.min(at, shown.length - 1)];
   // On a phone they come one at a time, the next after each answer; "All" shows them in a list.
-  const [listed, setListed] = useState(drafts.length > 0);
-  const open = !!cur && !listed;
+  const [listed, setListed] = useState<boolean | null>(null);
+  const open = !!cur && !(listed ?? ours.length > 0);
   const nr = cur ? shown.indexOf(cur) : 0;
   return (
     <>
       <h1 className="mb-4 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">To review</h1>
-      <div className={`mb-4 grid gap-1 ${open ? "hidden desk:grid" : ""}`}>
-        <Choose big label="Lists or things" on={about} pick={(k) => { setAbout(k); setGroup(null); setChange("all"); setSel(null); setAt(0); }}
-          items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "things", label: "Things", n: count("things") }]} />
-        <Choose label="New or changes" on={group} pick={(k) => { setAbout(about); setGroup(k); setChange("all"); setSel(null); setAt(0); }}
-          items={[{ key: "new", label: "New", n: count(about, "new") }, { key: "changes", label: "Changes", n: count(about, "changes") }]} />
-        {changes.length > 1 && (
+      <div className={`mb-4 grid gap-1 ${open && tab !== "doubles" ? "hidden desk:grid" : ""}`}>
+        <Choose big label="Lists, things or doubles" on={tab} pick={(k) => { setTab(k); setGroup(null); setChange("all"); setSel(null); setAt(0); }}
+          items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "things", label: "Things", n: count("things") }, { key: "doubles", label: "Doubles", n: queue.doubles.length }]} />
+        {tab !== "doubles" && <Choose label="New or changes" on={group} pick={(k) => { setTab(about); setGroup(k); setChange("all"); setSel(null); setAt(0); }}
+          items={[{ key: "new", label: "New", n: count(about, "new") }, { key: "changes", label: "Changes", n: count(about, "changes") }]} />}
+        {tab !== "doubles" && changes.length > 1 && (
           <label className="mt-1 block max-w-[320px]"><span className="sr-only">Type of change</span>
             <select value={change} onChange={(e) => { setChange(e.target.value as Change | "all"); setSel(null); setAt(0); }} className={inputClass}>
               <option value="all">All types of changes</option>
-              {changes.map((c) => <option key={c} value={c}>{CHANGE[c]} ({count(about, group, c)})</option>)}
+              {changes.map((c) => <option key={c} value={c}>{CHANGE[c]} ({waits(about, group, c)})</option>)}
             </select></label>
         )}
       </div>
       {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows drafts={ours} /></div>}
-      {!cur ? ours.length === 0 && (
+      {tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? ours.length === 0 && (
         <Card className="px-4 py-14 text-center text-mut">
-          {tally.length === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
+          {tally.length + drafts.length === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
         </Card>
       ) : (
       <div className="grid items-start gap-5 desk:grid-cols-[320px_minmax(0,1fr)]">
@@ -314,14 +303,6 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
           <Field label="What it should be"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
         </div>
         {f && <Diff now={factText(e.fields[f.key])} next={next === undefined ? "This should be a number" : text} />}
-      </>
-    );
-  } else if (s.kind === "double" && e) {
-    if (twin) op = { op: "merge", from: twin.id, into: e.id };
-    form = (
-      <>
-        <ThingPicker label="Find the other one" type={e.type} not={e.id} start={s.value} onPick={setTwin} />
-        {twin && <p><b className="font-semibold">{twin.name}</b> goes into {e.name}. Logs and lists move along.</p>}
       </>
     );
   } else if (s.kind === "missing" && l?.type) {

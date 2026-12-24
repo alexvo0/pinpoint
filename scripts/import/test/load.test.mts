@@ -171,6 +171,28 @@ test("a country that the source no longer gives is taken off", options, async ()
   assert.equal(await count("public.containment_edges"), 1);
 });
 
+test("things that may be the same go to the table of doubles, and an answer lasts", options, async () => {
+  const pairs = async () => (await db.query("select a_key, b_key, state from public.double_pairs order by id")).rows;
+  const both = bundleOf(park("Q1", "Veluwe"), park("Q2", "Veluwe"));
+  assert.equal((await load(both)).doublesNoted, 1);
+  assert.deepEqual(await pairs(), [{ a_key: "Q1", b_key: "Q2", state: "open" }]);
+  await db.query("update public.double_pairs set state = 'kept', kept_at = now()");
+  assert.equal((await load(both)).doublesNoted, 0);
+  // Also when it moves: it was looked at already.
+  assert.equal((await load(bundleOf(park("Q1", "Veluwe", { lat: 52.15 }), park("Q2", "Veluwe")))).doublesNoted, 0);
+  assert.equal((await pairs())[0].state, "kept");
+  // Something that moves beside another one is looked at.
+  await load(bundleOf(park("Q3", "Biesbosch", { lat: 40 }), park("Q4", "Biesbosch")));
+  assert.equal((await load(bundleOf(park("Q3", "Biesbosch"), park("Q4", "Biesbosch")))).doublesNoted, 1);
+});
+
+test("a pair noted before the thing was there gets it when it is loaded", options, async () => {
+  await db.query("select public.note_double('wikidata', 'Q9', 'wikidata', 'Q1')");
+  await load(bundleOf(park("Q1", "Veluwe"), park("Q9", "Far away", { lat: 10, lng: 10 })));
+  const { rows } = await db.query("select a.natural_key as a, b.natural_key as b from public.double_pairs p join public.entities a on a.id = p.a_id join public.entities b on b.id = p.b_id");
+  assert.deepEqual(rows, [{ a: "Q1", b: "Q9" }]);
+});
+
 test("one log on a park ticks the park list and its country", options, async () => {
   await load(bundleOf(park("Q1", "Veluwe")));
   await db.query("insert into public.logs (user_id, entity_id, status) select $1, id, 'logged' from public.entities where natural_key = 'Q1'", [ALEX]);

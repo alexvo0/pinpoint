@@ -15,5 +15,5 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
 async function Gate({ children }: { children: React.ReactNode }) {
   if (!(await isAdmin())) notFound();
   const [q, drafts] = await Promise.all([getQueue(), getDrafts()]);
-  return <AdminShell appName={APP_NAME} waiting={q.counts.reduce((n, c) => n + c.n, q.lists.length + q.answers.length + drafts.length)}>{children}</AdminShell>;
+  return <AdminShell appName={APP_NAME} waiting={q.counts.reduce((n, c) => n + c.n, q.lists.length + q.answers.length + q.doubles.length + drafts.length)}>{children}</AdminShell>;
 }

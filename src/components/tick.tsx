@@ -10,6 +10,7 @@ import { Rating } from "@/components/rating";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
 import { showToast } from "@/components/toast";
 import type { Via } from "@/lib/data";
+import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 /**
  * Tap ticks (a log without a date). Hold opens the log for this thing.
@@ -21,7 +22,9 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   const [fresh, setFresh] = useState(false);
   const path = usePathname();
   const router = useRouter();
-  const [{ on: state, own }, setState] = useOptimistic({ on: done, own: logged });
+  const [{ on: ticked, own: ownTick }, setState] = useOptimistic({ on: done, own: logged });
+  // Kept on this device, not sent yet.
+  const kept = useWaiting(entityId, "logged"), state = ticked || kept.length > 0, own = ownTick || kept.length > 0;
   const [, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
@@ -36,14 +39,18 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   const up = () => { if (timer.current) clearTimeout(timer.current); };
   const click = () => {
     if (held.current) return;
+    if (kept.length) return kept.forEach(takeBack);
     const next = through || !state;
     start(async () => {
       setState({ on: next, own: next });
       setFresh(next);
-      const res = await setTick(entityId, next, path).catch((e: unknown) => {
-        unstable_rethrow(e); // Signed out: on to the sign-in page.
-        return { ok: false };
-      });
+      const res = next ? await keepAndSend({ entity: entityId, name }, (key) => setTick(entityId, true, path, key))
+        : await setTick(entityId, false, path).catch((e: unknown) => {
+          unstable_rethrow(e); // Signed out: on to the sign-in page.
+          return { ok: false };
+        });
+      // Without a connection it looks like any other tick; it goes by itself later (Alex, 24 Dec 2026).
+      if (res === "waiting") return;
       // For a tick outside the page's own data, such as the pop-up on a map. Same transition, so it doesn't flicker.
       if (res?.ok && onTicked) start(() => onTicked(next));
       if (!res || res.ok) return;

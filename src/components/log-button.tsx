@@ -3,10 +3,12 @@
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import { Check, Heart, X } from "@phosphor-icons/react";
-import { putBack, saveLog, unlog, type Progress, type SaveResult, type TakenOff, type Unlogged } from "@/app/actions";
+import { putBack, saveLog, unlog, type TakenOff, type Unlogged } from "@/app/actions";
 import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { showToast } from "@/components/toast";
+import type { Progress } from "@/lib/moved";
+import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 type Kind = "logged" | "wishlisted";
 const BUTTON = "inline-flex min-h-12 min-w-0 items-center justify-center gap-2.5 rounded-tabs border px-3 text-base font-semibold leading-tight";
@@ -30,7 +32,10 @@ export function sayMoved(word: string, moved: Progress[]) {
  */
 export function LogButton({ entityId, name, logged, wished, hidden, through, doneLabel, wishLabel, signedIn }: Props) {
   const router = useRouter(), path = usePathname();
-  const [state, setState] = useOptimistic({ logged, wished });
+  const [now, setState] = useOptimistic({ logged, wished });
+  // Kept on this device, not sent yet.
+  const been = useWaiting(entityId, "logged"), wish = useWaiting(entityId, "wishlisted");
+  const state = { logged: now.logged || been.length > 0, wished: now.wished || wish.length > 0 };
   const [busy, start] = useTransition();
   const [ask, setAsk] = useState<{ visits: number; photos: number } | null>(null);
   const failed = (title: string) => showToast({ title, line: "Check your connection and try again" });
@@ -41,7 +46,9 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
   });
   const add = (kind: Kind) => start(async () => {
     setState({ logged: kind === "logged", wished: kind === "wishlisted" });
-    const r = await saveLog({ entityId, status: kind, private: hidden }).catch((e: unknown): SaveResult => { unstable_rethrow(e); return { ok: false }; });
+    const input = { entityId, status: kind, private: hidden };
+    const r = await keepAndSend({ entity: entityId, name, log: input }, (key) => saveLog(input, key));
+    if (r === "waiting") return sayMoved(kind === "logged" ? "Logged" : "Saved for later", []);
     if (!r.ok) return failed(kind === "logged" ? "Couldn't log it" : "Couldn't save it");
     // Finishing a list you follow opens it, with its badge and this row lit; no message.
     if (r.finished) return router.push(`/l/${r.finished}?finished=1&lit=${entityId}`);
@@ -60,6 +67,8 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
   const tap = (kind: Kind) => {
     if (busy) return;
     if (!signedIn) return router.push(`/login?next=${encodeURIComponent(`${path}?log=1`)}`);
+    const kept = kind === "logged" ? been : wish;
+    if (kept.length) return kept.forEach(takeBack);
     if (kind === "logged" ? state.logged : state.wished) takeOff(kind); else add(kind);
   };
   useEffect(() => {

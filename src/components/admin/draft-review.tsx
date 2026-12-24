@@ -82,17 +82,19 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
       </Bar>
       {asking && (
         <Panel shown onClose={() => setAsking(false)} aria-labelledby="live-q">
-          <h2 id="live-q" className="mb-4 font-display text-[22px] font-semibold tracking-[-0.02em]">Put {draft.name} live?</h2>
-          <ul className="mb-5 grid gap-2.5">
-            <Point>{num(draft.on)} {things(draft.on)} in {num(draft.countries)} {draft.countries === 1 ? "country" : "countries"}, for everybody to see</Point>
-            {look && <Point>A new category: {look.name}</Point>}
-            {draft.open > 0 && <Point>The {num(draft.open)} you left open stay off, and keep waiting here</Point>}
-            {draft.pairs.some((p) => !p.answer) && <Point>The possible doubles you left open go to Doubles</Point>}
-            <Point>You can undo it from History. What people logged by then stays.</Point>
-          </ul>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button type="button" onClick={() => setAsking(false)} className={button.secondary}>Not yet</button>
-            <button type="button" onClick={() => go(true)} className={button.primary}>Put live</button>
+          <div className="p-5 pt-2 desk:pt-5">
+            <h2 id="live-q" className="mb-4 font-display text-[22px] font-semibold tracking-[-0.02em]">Put {draft.name} live?</h2>
+            <ul className="mb-5 grid gap-2.5">
+              <Point>{num(draft.on)} {things(draft.on)} in {num(draft.countries)} {draft.countries === 1 ? "country" : "countries"}, for everybody to see</Point>
+              {look && <Point>A new category: {look.name}</Point>}
+              {draft.open > 0 && <Point>The {num(draft.open)} you left open stay off, and keep waiting here</Point>}
+              {draft.pairs.some((p) => !p.answer) && <Point>The possible doubles you left open go to Doubles</Point>}
+              <Point>You can undo it from History. What people logged by then stays.</Point>
+            </ul>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button type="button" onClick={() => setAsking(false)} className={button.secondary}>Not yet</button>
+              <button type="button" onClick={() => go(true)} className={button.primary}>Put live</button>
+            </div>
           </div>
         </Panel>
       )}

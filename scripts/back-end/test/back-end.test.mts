@@ -3,8 +3,10 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
+import { check, handIn } from "../../import/hand-in.mts";
 import { loadBundle } from "../../import/load.mts";
 import type { Bundle, EntityInput } from "../../import/types.mts";
+import type { WaitingFile, WaitingThing } from "../../import/waiting/types.mts";
 
 // Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
 const serverUrl = process.env.TEST_DATABASE_URL;
@@ -27,6 +29,8 @@ before(async () => {
   if (!serverUrl) return;
   await withServer(`drop database if exists ${DB_NAME}`);
   await withServer(`create database ${DB_NAME}`);
+  // As in the live database: working out how to run a long query fast takes longer than running it here.
+  await withServer(`alter database ${DB_NAME} set jit = off`);
   const url = new URL(serverUrl);
   url.pathname = `/${DB_NAME}`;
   db = new Client({ connectionString: url.toString() });
@@ -238,6 +242,77 @@ test("merging keeps logs and lists, and can be undone", options, async () => {
   assert.deepEqual(await done(), { logged_count: 1, total_count: 3 });
   await assertFresh();
   await assert.rejects(admin("admin_merge($1, 1)", into), /different categories/);
+});
+
+const pairs = async () => (await db.query("select state, kept_at is not null as kept from public.double_pairs order by id")).rows;
+const settle = (cases: unknown[]) => admin("admin_settle_doubles($1)", JSON.stringify(cases)) as Promise<unknown> as Promise<{ edits: string[]; failed: { i: number; error: string }[] }>;
+const table = () => admin("admin_doubles_queue()") as Promise<unknown> as Promise<{ pairs: { id: string; a: string; b: string; kept: string | null }[]; reports: { id: string; pair: string | null }[]; things: unknown[] }>;
+
+test("a report is a row in the table of doubles, and merging answers it", options, async () => {
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("v2", "Le Ventoux", { attributes: { height_m: 1900, side: "Bédoin", closed: "yes" } }), climb("v3", "Ventoux"));
+  const [a, b, c] = [await id("Mont Ventoux"), await id("Le Ventoux"), await id("Ventoux")];
+  await db.query("truncate public.double_pairs cascade");
+  await as(SANNE, "select public.suggest_double($1, $2, 'The same road')", [a, [b, c]]);
+  await as(SANNE, "select public.suggest_double($1, $2, 'Again')", [b, [a]]);
+  let t = await table();
+  assert.deepEqual([t.pairs.length, t.reports.length, t.things.length], [2, 2, 3], "twice the same report is one");
+  assert.deepEqual(((await admin("admin_queue()")) as unknown as { suggestions: unknown[] }).suggestions, [], "not in the row of suggestions too");
+
+  // Two of the three are one; the third stays.
+  const done = await settle([{ into: a, from: [b], pairs: t.pairs.map((p) => p.id), reports: t.reports.map((r) => r.id), reply: "Well spotted" }]);
+  assert.deepEqual([done.edits.length, done.failed.length], [2, 0]);
+  assert.deepEqual((await pairs()).map((p) => p.state), ["merged", "kept"]);
+  const answers = async () => (await db.query("select status, reply from public.suggestions order by id")).rows;
+  assert.deepEqual(await answers(), [{ status: "accepted", reply: "Well spotted" }, { status: "declined", reply: "Well spotted" }]);
+  const facts = async () => (await db.query("select attributes from public.entities where id = $1", [a])).rows[0].attributes;
+  assert.deepEqual(await facts(), { height_m: 1800, side: "Bédoin" }, "only what was missing, and never that it is closed");
+  await assertFresh();
+
+  await admin("admin_undo_many($1)", done.edits);
+  assert.deepEqual(await pairs(), [{ state: "open", kept: false }, { state: "open", kept: false }]);
+  assert.deepEqual(await answers(), [{ status: "open", reply: null }, { status: "open", reply: null }]);
+  assert.deepEqual(await facts(), { height_m: 1800 });
+  await assertFresh();
+  t = await table();
+  assert.equal(t.pairs.length, 2);
+});
+
+test("kept apart stays away until somebody reports it again", options, async () => {
+  const [a, b] = [await id("Mont Ventoux"), await id("Alpe d'Huez")];
+  await admin("admin_keep_apart($1, $2)", a, b);
+  assert.deepEqual([(await table()).pairs.length, await pairs()], [0, [{ state: "kept", kept: true }]]);
+  await as(SANNE, "select public.suggest_double($1, $2, null)", [b, [a]]);
+  const { pairs: [again] } = await table();
+  assert.ok(again.kept);
+  await assert.rejects(as(SANNE, "select public.suggest_double($1, $2, null)", [b, [1]]), /different categories/);
+  for (const fn of ["admin_doubles_queue()", "admin_settle_doubles('[]')", "admin_undo_many('{}')"]) await assert.rejects(as(SANNE, `select public.${fn}`), /./);
+  for (const fn of ["merge_into(1, 2)", "note_double(1, 2)", "double_thing(1)"]) await assert.rejects(as(SANNE, `select public.${fn}`), /permission denied/);
+  await assert.rejects(as(SANNE, "select * from public.double_pairs"), /permission denied/);
+});
+
+test("a report with only a name: the other one is found by hand, or there is none", options, async () => {
+  const [a, b] = [await id("Mont Ventoux"), await id("Alpe d'Huez")];
+  const ask = async (thing: string) => as(SANNE, "select public.suggest('double', $1, null, 'The windy one', null, null)", [thing]);
+  await ask(a); await ask(b);
+  const { reports } = await table();
+  // The first can't be done: that must not hold up the second.
+  const r = await settle([{ into: a, from: [a], other: a, pairs: [], reports: [reports[0].id] }, { into: null, from: [], pairs: [], reports: [reports[1].id] }]);
+  assert.deepEqual([r.edits.length, r.failed.map((f) => f.i)], [1, [0]]);
+  await settle([{ into: a, from: [b], other: b, pairs: [], reports: [reports[0].id] }]);
+  assert.deepEqual((await db.query("select status from public.suggestions order by id")).rows.map((x) => x.status), ["accepted", "declined"]);
+  assert.deepEqual((await pairs()).map((p) => p.state), ["merged"]);
+});
+
+test("what was merged into something goes along when that is merged too", options, async () => {
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("v2", "Le Ventoux"));
+  const [a, b, c] = [await id("Mont Ventoux"), await id("Le Ventoux"), await id("Alpe d'Huez")];
+  await admin("admin_merge($1, $2)", b, a);
+  const second = await admin("admin_merge($1, $2)", a, c);
+  const goes = async () => (await db.query("select public.resolve_entity($1) as r", [b])).rows[0].r;
+  assert.equal(String(await goes()), String(c));
+  await admin("admin_undo($1)", second);
+  assert.equal(String(await goes()), String(a));
+  await assertFresh();
 });
 
 test("changing a country moves the count of whoever logged it", options, async () => {
@@ -452,4 +527,157 @@ test("a thing and an imported list change category, a list takes its own themes"
   await admin("admin_undo($1)", (await db.query("select max(id) as m from public.catalogue_edits")).rows[0].m);
   await admin("admin_undo($1)", edit);
   assert.deepEqual(await read(), ["climb", null]);
+});
+
+// Lists of our own that wait in the back-end ---------------------------------------------------
+
+const stage = (key: string, name: string, extra: Partial<WaitingThing> = {}): WaitingThing => ({
+  source: "wikidata", key, qid: key, name, place: "Lyon, France", lat: 45.76, lng: 4.83, countries: ["FR"], city: "Q456", aliases: [], attributes: { wikidata: key }, score: 5, ...extra,
+});
+const stages = (things: WaitingThing[], extra: Partial<WaitingFile> = {}): WaitingFile => ({
+  key: "theatres", name: "Theatres", source: "Wikidata", credit: { attribution: "Wikidata", licence: "CC0", sourceUrl: "https://www.wikidata.org" }, builtAt: "2026-12-24",
+  score: "Wikipedia pages",
+  category: { key: "theatre", primitive: "place", name: "Theatre", plural: "theatres", icon: "MaskHappy", hue: "films", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, themes: ["culture"] },
+  questions: [
+    { key: "pages", kind: "score", label: "Wikipedia pages, at least", options: [2, 5], start: 2 },
+    { key: "music", kind: "tag", label: "Which places", on: "Music venues too", off: "Theatres", start: "off", things: "music venues", such: "the Concertgebouw" },
+  ],
+  groups: [{ key: "else", label: "Mainly something else" }, { key: "ruin", label: "Ruins", start: "off" }],
+  cities: [{ qid: "Q456", name: "Lyon", country: "FR", lat: 45.76, lng: 4.83 } as never],
+  things, ...extra,
+});
+const all = [
+  stage("Q1", "Opera"), stage("Q2", "Celestins", { lat: 45.7597, attributes: { wikidata: "Q2", closed: "2019" } }), stage("Q3", "Celestins", { score: 3, lat: 45.77 }),
+  stage("Q4", "Palace", { group: "else" }), stage("Q5", "Old stones", { group: "ruin" }), stage("Q6", "Concert hall", { tags: ["music"] }), stage("Q7", "Small one", { score: 2 }),
+];
+type Seen = { status: string; on: number; open: number; pairs: { a: string; b: string; answer: string | null }[] };
+const seen = async (draft: string) => (await admin("admin_draft($1)", draft)) as Seen;
+const thing = async (draft: string, name: string) =>
+  (await db.query("select * from public.list_draft_things where draft_id = $1 and name = $2 order by score desc limit 1", [draft, name])).rows[0];
+/** What the page does: start, then a step at a time until it is ready. */
+async function steps(draft: string, go: boolean) {
+  await admin("admin_draft_start($1, $2)", draft, go);
+  await goOn(draft);
+}
+async function goOn(draft: string) {
+  for (let i = 0; i < 50; i++) if (((await admin("admin_draft_step($1, 3)", draft)) as { ready: boolean }).ready) return;
+  assert.fail("never ready");
+}
+const theatres = async () => (await db.query("select * from public.lists where slug = 'theatres'")).rows[0];
+
+test("a new list waits unseen, goes live with what was decided, and can be taken back", options, async () => {
+  const { draft, pairs, kind } = (await handIn(db, stages(all)))!;
+  assert.deepEqual([kind, pairs], ["new", 1]);
+  assert.equal(await theatres(), undefined, "nothing in the catalogue yet");
+  await assert.rejects(as(SANNE, "select * from public.list_draft_things"), /permission denied/);
+  assert.deepEqual([(await seen(draft)).on, (await seen(draft)).open], [4, 1]);
+
+  await admin("admin_draft_save($1, $2)", draft, JSON.stringify({ questions: { pages: 5 } }));
+  assert.equal((await seen(draft)).on, 2);
+  await admin("admin_draft_save($1, $2)", draft, JSON.stringify({ questions: { pages: 2, music: "on" }, name: "Theatres of the world" }));
+  assert.equal((await seen(draft)).on, 5);
+  await admin("admin_draft_answer($1, 'off')", (await thing(draft, "Small one")).id);
+  await admin("admin_draft_answer($1, 'on')", (await thing(draft, "Old stones")).id);
+  const [pair] = (await seen(draft)).pairs;
+  await admin("admin_draft_pair($1, $2, 'one')", pair.a, pair.b);
+  assert.deepEqual([(await seen(draft)).on, (await seen(draft)).open], [4, 1]);
+
+  // Half way nobody sees it.
+  await admin("admin_draft_start($1, true)", draft);
+  await admin("admin_draft_step($1, 2)", draft);
+  await assert.rejects(admin("admin_draft_answer($1, 'on')", (await thing(draft, "Palace")).id));
+  assert.deepEqual(await as(null, "select 1 from public.entities where source = 'wikidata' and natural_key like 'Q_'"), []);
+  assert.deepEqual(await as(null, "select 1 from public.lists where name = 'Theatres of the world'"), []);
+  await goOn(draft);
+  const [list] = await as<{ id: string; name: string }>(null, "select id, name from public.lists where name = 'Theatres of the world'");
+  assert.deepEqual(await members(list.id), ["Celestins", "Concert hall", "Old stones", "Opera"]);
+  assert.equal((await entity("Celestins")).attributes.closed, "2019");
+  assert.deepEqual((await db.query("select t.key from public.entity_types t join public.entity_type_themes x on x.entity_type_id = t.id where t.key = 'theatre'")).rows, [{ key: "theatre" }]);
+  assert.equal((await seen(draft)).status, "live");
+  await assertFresh();
+
+  // What was left open can still follow.
+  await admin("admin_draft_answer($1, 'on')", (await thing(draft, "Palace")).id);
+  await steps(draft, true);
+  assert.equal((await members(list.id)).length, 5);
+  assert.equal((await db.query("select count(*)::int as n from public.catalogue_edits where action = 'draft_live'")).rows[0].n, 1);
+
+  // Undo is on its own page, and leaves what somebody logged.
+  const edit = (await db.query("select id from public.catalogue_edits where action = 'draft_live'")).rows[0].id;
+  await assert.rejects(admin("admin_undo($1)", edit), /on the page of the list/);
+  await db.query("insert into public.logs (user_id, entity_id, status) values ($1, $2, 'logged')", [SANNE, await id("Opera")]);
+  await steps(draft, false);
+  assert.equal((await seen(draft)).status, "waiting");
+  assert.deepEqual((await db.query("select canonical_name as n from public.entities where natural_key ~ '^Q\\d$' and source = 'wikidata'")).rows, [{ n: "Opera" }]);
+  assert.deepEqual(await as(SANNE, "select 1 from public.lists where name = 'Theatres of the world'"), []);
+  assert.equal((await as(SANNE, "select 1 from public.logs")).length, 1);
+  await assertFresh();
+  await steps(draft, true);
+  assert.equal((await members((await db.query("select list_id from public.list_drafts")).rows[0].list_id)).length, 5, "and again, with the one that stayed");
+  await assertFresh();
+});
+
+test("two of one name: kept apart for good, or left for the doubles", options, async () => {
+  const { draft } = (await handIn(db, stages(all)))!;
+  await steps(draft, true);
+  const state = async () => (await db.query("select a_key, b_key, state from public.double_pairs")).rows;
+  assert.deepEqual(await state(), [{ a_key: "Q2", b_key: "Q3", state: "open" }]);
+  await steps(draft, false);
+  const [pair] = (await seen(draft)).pairs;
+  await admin("admin_draft_pair($1, $2, 'two')", pair.a, pair.b);
+  await steps(draft, true);
+  assert.deepEqual(await state(), [{ a_key: "Q2", b_key: "Q3", state: "kept" }]);
+});
+
+test("undo leaves things that were merged since", options, async () => {
+  const { draft } = (await handIn(db, stages(all)))!;
+  await steps(draft, true);
+  await admin("admin_merge($1, $2)", await id("Small one"), await id("Opera"));
+  await steps(draft, false);
+  assert.deepEqual((await db.query("select canonical_name as n, status::text as s from public.entities where natural_key ~ '^Q\\d$' order by 1")).rows, [{ n: "Opera", s: "active" }, { n: "Small one", s: "merged" }]);
+  await assertFresh();
+});
+
+test("a newer version keeps the answers; once live only what differs comes in", options, async () => {
+  const first = (await handIn(db, stages(all)))!;
+  await admin("admin_draft_answer($1, 'off')", (await thing(first.draft, "Small one")).id);
+  assert.equal((await handIn(db, stages([...all, stage("Q8", "Odeon", { lat: 45.9 })])))!.draft, first.draft);
+  assert.equal((await thing(first.draft, "Small one")).answer, "off");
+  await steps(first.draft, true);
+  assert.equal(await handIn(db, stages([...all, stage("Q8", "Odeon", { lat: 45.9 })])), null, "nothing changed, nothing to look at");
+
+  await admin("admin_save_entity($1, $2)", await id("Opera"), JSON.stringify({ name: "Our opera" }));
+  const next = [stage("Q1", "Opera de Lyon"), ...all.slice(1, 2), stage("Q3", "Celestins", { score: 3, lat: 45.8 }), ...all.slice(3), stage("Q9", "Brand new", { lat: 45.6 })];
+  const { draft, kind } = (await handIn(db, stages(next)))!;
+  assert.equal(kind, "update");
+  const rows = (await db.query("select name, change, answer, own from public.list_draft_things where draft_id = $1 order by change, name", [draft])).rows;
+  assert.deepEqual(rows.map((r) => [r.change, r.name, r.answer, r.own ?? false]), [
+    ["changed", "Celestins", "on", false], ["changed", "Opera de Lyon", "off", true], ["gone", "Odeon", "on", false], ["new", "Brand new", "on", false]]);
+  await admin("admin_draft_answer($1, 'off')", (await thing(draft, "Odeon")).id);
+  await steps(draft, true);
+  assert.equal((await entity("Our opera")).overrides.name, "Opera de Lyon");
+  const list = (await theatres()).id;
+  assert.deepEqual(await members(list), ["Brand new", "Celestins", "Celestins", "Our opera"]);
+  assert.equal(await handIn(db, stages(next)), null);
+  await assertFresh();
+  await steps(draft, false);
+  assert.deepEqual(await members(list), ["Celestins", "Celestins", "Odeon", "Our opera"]);
+  assert.equal((await entity("Our opera")).overrides.name, "Opera");
+  await assertFresh();
+});
+
+test("a load of another list leaves the cities of a reviewed list alone", options, async () => {
+  const { draft } = (await handIn(db, stages(all)))!;
+  await steps(draft, true);
+  const cities = async () => (await db.query("select x.child_id, x.parent_id from public.containment_edges x join public.entities e on e.id = x.child_id where e.natural_key ~ '^Q\\d$' order by 1, 2")).rows;
+  const had = await cities();
+  assert.ok(had.length > 0);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("cauberg", "Cauberg"));
+  assert.deepEqual(await cities(), had);
+});
+
+test("a file with mistakes is refused before it reaches the database", () => {
+  assert.deepEqual(check(stages(all)), []);
+  const wrong = check(stages([stage("Q1", "A"), stage("Q1", "A"), stage("Q2", " "), stage("Q3", "C", { lat: null }), stage("Q4", "D", { group: "x" }), stage("Q5", "E", { tags: ["y"] })]));
+  assert.equal(wrong.length, 5);
 });

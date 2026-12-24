@@ -92,9 +92,10 @@ function summarise(recs: ListRec[], prog: Map<string, { done: number; total: num
 
 /** The lines below your lists: parts you added, and the places where you ticked most. By list id. */
 type LineRow = { list_id: number; part_id: number; name: string; code: string | null; done: number; total: number };
-function linesOf(rows: LineRow[]): Map<string, PartCount[]> {
+/** Null when nobody asked: a list without parts, such as films or the sights of one city. */
+function linesOf(rows: LineRow[] | null): Map<string, PartCount[]> {
   const out = new Map<string, PartCount[]>();
-  for (const r of rows) {
+  for (const r of rows ?? []) {
     const line = { id: s(r.part_id), name: r.name, code: r.code, done: r.done, total: r.total };
     out.set(s(r.list_id), [...(out.get(s(r.list_id)) ?? []), line]);
   }

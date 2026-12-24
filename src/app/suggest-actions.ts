@@ -1,6 +1,8 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { branchName } from "@/lib/data";
+import type { Same } from "@/lib/doubles";
 import { thingDetails, type ThingDetails } from "@/lib/suggest-details";
 
 const KINDS = new Set(["name", "place", "fact", "double", "missing", "not_here", "text", "category", "other", "report"]);
@@ -10,6 +12,25 @@ const id = (v?: string) => (v && /^\d{1,18}$/.test(v) ? Number(v) : null);
 export async function loadDetails(entityId: string): Promise<ThingDetails | null> {
   const entity = id(entityId);
   return entity === null ? null : thingDetails(entity);
+}
+
+/** What somebody may mean with "it is on here twice": the same category, close by. Null when it did not load. */
+export async function maybeSame(entityId: string): Promise<Same[] | null> {
+  const entity = id(entityId);
+  if (entity === null) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("maybe_same", { p_entity: entity });
+  return error ? null : (data as (Same & { type: string; street: string | null })[]).map(({ type, street, ...s }) => ({ ...s, name: branchName(type, s.name, street) }));
+}
+
+/** Says that these are the same thing. Each one is a row in the back-end's table of doubles. */
+export async function suggestDouble(entityId: string, others: string[], note: string): Promise<{ ok: boolean; error?: string }> {
+  const entity = id(entityId), ids = Array.isArray(others) ? others.map((o) => id(String(o))) : [];
+  if (entity === null || !ids.length || ids.includes(null)) return { ok: false, error: "That did not work." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("suggest_double", { p_entity: entity, p_others: ids, p_note: String(note) });
+  if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : "That did not work. Try again." };
+  return { ok: true };
 }
 
 /** Sends an edit someone suggests to the back-end. Nothing changes until it is accepted there. */
