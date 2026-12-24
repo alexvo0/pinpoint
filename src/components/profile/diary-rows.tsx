@@ -14,7 +14,9 @@ export function DiaryRows({ rows, inYear = false }: { rows: DiaryRow[]; inYear?:
       {rows.map((r) => {
         const look = hueVars(category(r.type).hue);
         const undated = inYear && r.year === null;
-        const sub = (inYear ? r.shortDate : r.date) ?? r.place;
+        const when = inYear ? r.shortDate : r.date;
+        // The place of an artist is the venue of that evening, so it says more than the date alone.
+        const sub = r.type === "artist" ? [r.place, when].filter(Boolean).join(", ") : when ?? r.place;
         return (
           <li key={r.id} className="group/entry relative flex items-center">
             <span aria-hidden className="absolute bottom-0 left-[21px] top-0 w-px bg-cl group-first/entry:top-1/2 group-last/entry:bottom-1/2 group-only/entry:hidden" />
