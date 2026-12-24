@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isTrack, kartingBundle, withoutDoubles, type Candidate } from "../catalogues/karting.mts";
+import { isTrack, kartingBundle, sameTrack, sameTracks, withoutDoubles, type Candidate } from "../catalogues/karting.mts";
 import { airlinesBundle, airportsBundle } from "../catalogues/transport.mts";
 
 const place = (id: string, name: string, type: string, extra: Partial<Candidate> = {}): Candidate => ({
@@ -47,4 +47,19 @@ test("airlines: cargo left out, ended ones marked, hand rows win", () => {
     new Set(["Q3"]), new Set(), [{ Name: "Mango", Wikidata: "Q4", IATA: "JE", Country: "ZA", Closed: "2021" }],
   );
   assert.deepEqual(bundle.entities.map((e) => [e.name, e.attributes.closed]), [["Flying", undefined], ["Gone", "2019"], ["Mango", "2021"]]);
+});
+
+test("a second entry with its own pin is the same track, a branch of a chain is not", () => {
+  const at = (id: string, name: string, north: number, freeform: string, website?: string) =>
+    place(id, name, "go_kart_track", {
+      bbox: { xmin: 5, ymin: 52 + north / 111 }, addresses: [{ freeform, locality: "Ede", country: "NL" }],
+      websites: website ? [website] : null,
+    });
+  const first = at("a", "45 Kart Indoor", 0, "Via Enzo Ferrari 40", "https://45.example");
+  assert.ok(sameTrack(first, at("b", "45 Kart Indoor", 1, "Somewhere else 3")));
+  assert.ok(sameTrack(first, at("c", "45 Kart Indoor", 6, "via Enzo Ferrari, 40")));
+  assert.ok(sameTrack(first, at("d", "45 Kart", 3, "Via Enzo Ferrari 40")));
+  assert.ok(!sameTrack(first, at("e", "45 Kart Indoor", 6, "Via Roma 1", "https://45.example")));
+  assert.ok(!sameTrack(first, at("f", "45 Kart Indoor Mini", 0.5, "Via Enzo Ferrari 40", "https://45.example")));
+  assert.deepEqual(sameTracks([first, at("b", "45 Kart Indoor", 1, ""), at("e", "Other", 8, "")]).map((g) => g.map((r) => r.id)), [["a", "b"], ["e"]]);
 });
