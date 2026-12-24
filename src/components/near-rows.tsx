@@ -41,10 +41,10 @@ export function NearRows({ rows, list, ask, city }: { rows: ListRow[]; list: Row
     : city ? `From the middle of ${city}` : "Use your location to see what is nearest";
   return (
     <>
-      <div role="status" className="mb-1.5 flex min-h-11 items-center justify-between gap-3 text-sm text-mut">
+      <div role="status" className="mb-2 flex min-h-6 items-center justify-between gap-3 text-sm text-mut">
         <span className="min-w-0">{line}</span>
         {!mine && !waiting && failed !== "denied" && (
-          <button type="button" onClick={() => { setAgain((n) => n + 1); findSpot(); }} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-acc">
+          <button type="button" onClick={() => { setAgain((n) => n + 1); findSpot(); }} className="-my-2.5 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-acc">
             <NavigationArrow size={15} weight="bold" aria-hidden />{failed ? "Try again" : "Use my location"}
           </button>
         )}
