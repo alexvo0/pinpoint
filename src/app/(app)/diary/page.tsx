@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { CategoryIcon } from "@/components/icon";
 import { Back } from "@/components/profile/back";
 import { DiaryRows } from "@/components/profile/diary-rows";
+import { ThisDayCard } from "@/components/this-day";
 import { DiarySearch } from "@/components/profile/diary-search";
 import { getUser } from "@/lib/data";
 import { category, plural } from "@/lib/categories";
-import { getDiary, type DiaryRow } from "@/lib/profile";
+import { getDiary, getThisDay, type DiaryRow } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Diary" };
 
@@ -33,7 +34,7 @@ async function DiaryContent({ searchParams }: { searchParams: PageProps<"/diary"
   const q = typeof sp.q === "string" ? sp.q : "";
   const c = typeof sp.c === "string" && /^[a-z_]{1,40}$/.test(sp.c) ? sp.c : null;
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), MOST);
-  const d = await getDiary({ category: c, q, limit });
+  const [d, day] = await Promise.all([getDiary({ category: c, q, limit }), q || c ? [] : getThisDay()]);
 
   const href = (change: { c?: string | null; n?: number }) => {
     const next = new URLSearchParams();
@@ -61,6 +62,7 @@ async function DiaryContent({ searchParams }: { searchParams: PageProps<"/diary"
           {d.categories.map((k) => chip(k.key, cap(plural(k.key, 2))))}
         </nav>
       )}
+      <ThisDayCard rows={day} />
       {d.rows.length === 0 && (
         <p className="px-5 py-8 text-center text-sm text-mut">
           {d.failed ? "Your diary didn't load. Reload to try again."

@@ -7,6 +7,8 @@ import { APP_NAME } from "@/lib/site";
 import { countsFor, type Reach } from "@/lib/counts-for";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
+import { aboutFor, lineFor } from "@/lib/about";
+import { photoUrl } from "@/lib/images";
 import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase,
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldSwitch, type ListBase,
@@ -458,7 +460,7 @@ export async function getEntity(id: string) {
   const user = await getUser();
   // Everything that needs only the id goes out at once; asking one after the other is what made this page slow.
   const none = Promise.resolve({ data: null });
-  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }] = await Promise.all([
+  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }, { data: friendRows }] = await Promise.all([
     getThing(id),
     // Lists this thing counts for: it or something that contains it is on them.
     supabase.rpc("thing_list_reach", { p_id: Number(id) }),
@@ -476,6 +478,7 @@ export async function getEntity(id: string) {
     user ? supabase.rpc("my_through", { p_entity_id: Number(id), p_limit: 1 }) : none,
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "entity").eq("subject_id", id).maybeSingle() : none,
     user ? supabase.rpc("log_choices_of", { p_entity: Number(id) }) : none,
+    user ? supabase.rpc("thing_friends", { p_id: Number(id) }) : none,
   ]);
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
@@ -566,9 +569,10 @@ export async function getEntity(id: string) {
   const mine = !!user && e.status !== "active" && (await supabase.rpc("is_my_thing", { p_id: e.id })).data === true;
 
   // Ticked through something else, and not told before on this page.
-  let via: Via | null = null;
+  let via: Via | null = null, through = false;
   if (user && !logs.some((l) => l.status === "logged")) {
     const r = t as { n: number; items: { name: string }[] } | null;
+    through = !!r?.n;
     if (r?.n && !told) via = { name: r.items[0].name, n: r.n };
   }
 
@@ -580,13 +584,17 @@ export async function getEntity(id: string) {
     statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     currency: currencyOf(((at ?? []) as { code?: string }[])[0]?.code),
     closed: closedText(attrs.closed, attrs.reopens),
-    facts: withCountry(factsFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
+    facts: withCountry(lineFor(type?.key ?? null, attrs, e.canonical_name as string), ((at ?? []) as { name: string }[]).map((c) => c.name)),
+    about: aboutFor(type?.key ?? null, attrs, e.canonical_name as string),
+    /** Friends who logged it, or something in it. */
+    friends: ((friendRows ?? []) as { username: string; name: string; avatar: string | null; rating: number | null }[])
+      .map((p) => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), rating: p.rating })),
     image: (img as EntityImage | null) ?? null,
     fields: [...fields.values()].sort((a, b) => a.position - b.position),
     lists, /** A few it counts for that you don't follow. */ moreLists: pick(more),
     /** To offer right after logging. */
     ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
-    logs, photos, via, mine, signedIn: !!user,
+    logs, photos, via, through, mine, signedIn: !!user,
     /** Where it is, with a still map around it. */
     spot, map: spot && placeMap(spot, logs.some((l) => l.status === "logged")),
   };
@@ -597,32 +605,6 @@ function withCountry(facts: string[], countries: string[]): string[] {
   if (countries.length > 3) return [...facts, `${countries.length} countries`];
   const extra = countries.filter((c) => !facts.some((f) => f.split(", ").includes(c)));
   return extra.length ? [...facts, extra.join(", ")] : facts;
-}
-
-/** One line of facts we already have, per category. Missing ones are left out. */
-function factsFor(key: string | null, a: Record<string, unknown>): string[] {
-  const n = (v: unknown) => (typeof v === "number" ? v.toLocaleString("en") : null);
-  const t = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
-  const out: (string | null)[] =
-    key === "climb" ? [a.height_m != null ? `${n(a.height_m)} m` : null, t(a.area), t(a.known_for)]
-    : key === "stadium" ? [Array.isArray(a.clubs) && a.clubs.length ? (a.clubs as string[]).slice(0, 3).join(", ") : null,
-        a.capacity != null ? `${n(a.capacity)} seats` : null]
-    : key === "book" ? [t(a.author), a.year != null ? `Prize ${a.year}` : null]
-    : key === "film" ? [t(a.released) ? `Released ${t(a.released)}` : null]
-    : key === "museum" ? [t(a.area), t(a.museum_type)]
-    : key === "wonder" ? [t(a.area), t(a.landmark_type)]
-    : key === "festival" ? [t(a.town), t(a.usual_month), a.first_year != null ? `Since ${a.first_year}` : null]
-    : key === "race_track" ? [t(a.town), a.length_km != null ? `${n(a.length_km)} km` : null,
-        a.f1_first_year != null ? `F1 ${a.f1_first_year}${a.f1_last_year && a.f1_last_year !== a.f1_first_year ? `–${a.f1_last_year}` : ""}` : null]
-    : key === "rail_journey" ? [t(a.from) && t(a.to) ? `${t(a.from)} to ${t(a.to)}` : null, a.length_km != null ? `${n(a.length_km)} km` : null]
-    : key === "musical" ? [a.first_year != null ? `Since ${a.first_year}` : null]
-    : key === "restaurant" ? [t(a.city), a.michelin_three_stars_since != null ? `Three stars since ${a.michelin_three_stars_since}` : null]
-    : key === "airport" ? [t(a.city), t(a.iata)]
-    : key === "airline" ? [t(a.iata)]
-    : key === "plane_type" ? [t(a.maker)]
-    : key === "karting_track" ? [t(a.city), t(a.setting)]
-    : [];
-  return out.filter((x): x is string => !!x);
 }
 
 export type ExploreTab = "nearby" | "popular" | "friends";
