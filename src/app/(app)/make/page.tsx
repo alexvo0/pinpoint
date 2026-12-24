@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Make a list" };
 
 export default function MakePage({ searchParams }: PageProps<"/make">) {
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-4 desk:px-6">
+    <main className="mx-auto max-w-2xl px-4 pt-4 desk:max-w-5xl desk:px-6">
       <h1 className="sr-only">Make a list</h1>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><Make searchParams={searchParams} /></Suspense>
     </main>

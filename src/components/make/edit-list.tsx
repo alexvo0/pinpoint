@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CaretLeft, Check, DotsSixVertical, PencilSimple, UsersThree, X } from "@phosphor-icons/react";
+import { CaretLeft, Check, DotsSixVertical, PencilSimple, Plus, UsersThree, X } from "@phosphor-icons/react";
 import { addToOwnList, askCheck, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { guessCategory, type CategoryOption, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
+import { askLine, guessCategory, kindOf, KINDS, type CategoryOption, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
-import { Advanced, CategorySelect, Choice, LogDetails, LookButton, ThemeChoice, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { VisitPanel } from "@/components/make/visit-panel";
+import { momentsLine, readMoments } from "@/lib/log-lines";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Field, inputClass, secondary } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
@@ -85,6 +87,16 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
   const [details, setDetails] = useState<string[]>(list.details ?? []);
   const [sure, setSure] = useState(false);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
+  const option = options.find((o) => o.key === v.category), themesNow = own ?? option?.themes ?? [];
+  // What it is of sets the category where that is one, else only the theme. Things on it keep their own category.
+  const [kind, setKind] = useState(() => kindOf(list.category, list.themes ?? options.find((o) => o.key === list.category)?.themes ?? []));
+  const pickKind = (key: string) => {
+    const k = KINDS.find((x) => x.key === key)!, was = KINDS.some((x) => x.category === v.category);
+    setKind(key);
+    const next = options.find((o) => o.key === k.category)?.key ?? (was ? "other" : v.category);
+    setV((o) => ({ ...o, category: next }));
+    setOwn(next === "other" ? k.themes ?? null : null);
+  };
   const others = list.followers === 1 ? "1 other person follows this list and keeps it as it is now, without your name" : `${n(list.followers)} others follow this list and keep it as it is now, without your name`;
   return (
     <div className="grid gap-5">
@@ -94,9 +106,9 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
       }}>
         <Field label="Name"><input required maxLength={120} value={v.name} onChange={set("name")} className={inputClass} /></Field>
         <input maxLength={500} value={v.description} onChange={set("description")} placeholder="One line about it" aria-label="One line about it" className={`${inputClass} -mt-1.5`} />
-        <ThemeChoice themes={themes} category={options.find((o) => o.key === v.category)} own={own} onChange={setOwn} />
+        <WhatIsIt kind={kind} onKind={pickKind} category={option} details={details} onDetails={setDetails} />
         <Advanced>
-        <LogDetails category={options.find((o) => o.key === v.category)} value={details} onChange={setDetails} />
+        <ThemeChoice themes={themes} category={option} own={own && themesNow} onChange={setOwn} />
         <Choice name="Opens sorted by" value={v.default_order} onChange={(k) => setV((o) => ({ ...o, default_order: k }))}>
           <option value="">What fits the list</option>
           {ORDERS.filter(([k]) => k !== "rank" || list.ranked).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -127,6 +139,7 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
 export function EditThings({ list, options, filtered, tools }: { list: OwnList; options: CategoryOption[]; filtered: boolean; tools: React.ReactNode }) {
   const { error, pending, run } = useChange();
   const on = new Set(list.rows.map((r) => r.id));
+  const [filling, setFilling] = useState<OwnRow | null>(null);
   const [rows, setRows] = useOptimistic(list.rows);
   const maker = list.role === "maker", numbered = maker && list.ranked && !filtered;
   // Dragging works while the whole ranking is on screen; a longer one keeps its numbers to type in.
@@ -138,7 +151,7 @@ export function EditThings({ list, options, filtered, tools }: { list: OwnList; 
   const { drag, grab } = useDrag((from, to) => move(rows[from], to + 1));
   return (
     <section aria-label="On this list">
-      <AddThings has={(p) => p.id !== undefined && on.has(p.id)} pending={pending}
+      <AddThings hint={KINDS.find((k) => k.category === list.category)?.add} has={(p) => p.id !== undefined && on.has(p.id)} pending={pending}
         onAdd={(picks) => run(async () => {
           const r = await addToOwnList(list.id, picks);
           // An empty list knew no category yet, so its first things decide it.
@@ -162,26 +175,28 @@ export function EditThings({ list, options, filtered, tools }: { list: OwnList; 
       {tools}
       <ul className="overflow-hidden rounded-card border border-cl bg-card">
         {rows.map((r, i) => (
-          <Row key={r.id} r={r} list={list} pending={pending} numbered={numbered} move={(to) => move(r, to)}
+          <Row key={r.id} r={r} list={list} ask={askLine(options.find((o) => o.key === r.type), list.details ?? [])} filling={filling?.id === r.id} fill={() => setFilling(r)} pending={pending} numbered={numbered} move={(to) => move(r, to)}
             handle={drags ? (e) => grab(e, i) : undefined} shift={shiftOf(drag, i)} held={drag?.from === i}
             off={() => run(() => removeFromOwnList(list.id, r.id), `${r.name} is off this list`)} />
         ))}
         {!list.rows.length && <li className="px-4 py-8 text-center text-sm text-mut">{filtered ? "Nothing on this list with that name" : "Still empty. Add the first things above."}</li>}
       </ul>
+      {filling && <VisitPanel key={filling.id} name={filling.name} type={filling.type} entityId={filling.id} details={list.details ?? []} onClose={() => setFilling(null)} />}
     </section>
   );
 }
 
-function Row({ r, list, pending, numbered, move, off, handle, shift, held }: {
-  r: OwnRow; list: OwnList; pending: boolean; numbered: boolean; move: (to: number) => void; off: () => void;
+function Row({ r, list, ask, filling, fill, pending, numbered, move, off, handle, shift, held }: {
+  r: OwnRow; list: OwnList; /** "Add venue and date", when it has a where or who to ask. */ ask: string | null; filling: boolean; fill: () => void; pending: boolean; numbered: boolean; move: (to: number) => void; off: () => void;
   handle?: (e: React.PointerEvent<HTMLElement>) => void; shift: number; held: boolean;
 }) {
   const edit = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-mut hover:bg-segb";
+  const been = readMoments(r.moments);
   return (
     <li style={shift || held ? { transform: `translateY(${shift}px)` } : undefined}
-      className={`flex min-h-14 items-center gap-3 border-b border-line pr-1 last:border-b-0 ${handle ? "pl-0" : "pl-4"} ${held ? "relative z-10 rounded-tabs bg-card shadow-xl" : ""}`}>
+      className={`flex min-h-14 items-center gap-3 border-b border-line pr-1 last:border-b-0 ${filling ? "desk:bg-tint/50" : ""} ${handle ? "pl-0" : "pl-4"} ${held ? "relative z-10 rounded-tabs bg-card shadow-xl" : ""}`}>
       {handle && (
         <button type="button" disabled={pending} onPointerDown={handle} aria-label={`Move ${r.name}, number ${r.rank}. Use the arrow keys`}
           onKeyDown={(e) => {
@@ -200,11 +215,18 @@ function Row({ r, list, pending, numbered, move, off, handle, shift, held }: {
           className="min-h-11 w-14 shrink-0 rounded-xl border border-cl bg-card px-2 text-center text-base tabular-nums" />
       )}
       <CategoryTile categoryKey={r.type} size={32} />
-      <Link href={`/e/${r.id}`} className="min-w-0 flex-1 py-2.5">
+      <div className="min-w-0 flex-1 py-2.5">
+      <Link href={`/e/${r.id}`} className="block">
         <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{r.name}</span>
-        {(r.mine || r.by || r.type !== list.category) && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}{r.by ? `Added by ${r.by}` : r.mine ? "Added by you" : category(r.type).label}</span>}
+        {(r.by || !ask && (r.mine || r.type !== list.category)) && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}{r.by ? `Added by ${r.by}` : r.mine ? "Added by you" : category(r.type).label}</span>}
         {r.note && <span className="block text-sm text-mut [overflow-wrap:anywhere]">{r.note}</span>}
       </Link>
+      {(ask || been.length > 0) && (
+        <button type="button" onClick={fill} className={`relative inline-flex min-h-7 max-w-full items-center gap-1.5 text-left text-sm after:absolute after:-inset-y-1.5 after:inset-x-0 ${been.length ? "text-mut" : "font-medium text-acc"}`}>
+          {been.length ? <span className="truncate">{momentsLine(been) || "Logged, without details"}</span> : <><Plus size={13} weight="bold" aria-hidden />{ask}</>}
+        </button>
+      )}
+      </div>
       {(list.role === "maker" || r.mine) && <button type="button" aria-label={`Edit ${r.name}, or write a line below it`} className={icon} onClick={() => { setOpen(true); edit.current?.showModal(); }}><PencilSimple size={18} aria-hidden /></button>}
       {r.off && <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} className={`${icon} -ml-3`} onClick={off}><X size={18} aria-hidden /></button>}
       <EditThing ref={edit} listId={list.role === "maker" ? list.id : undefined} id={r.id} name={r.name} note={r.note} mine={r.mine} open={open} onClose={() => setOpen(false)} />

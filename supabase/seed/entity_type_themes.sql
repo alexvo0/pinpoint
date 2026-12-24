@@ -22,7 +22,8 @@ with s(type_key, theme_key) as (values
   ('musical',       'culture'),
   ('lego_set',      'games'),
   ('mcdonalds',     'food'),
-  ('festival',      'music')
+  ('festival',      'music'),
+  ('artist',        'music')
 )
 insert into public.entity_type_themes (entity_type_id, theme_id)
 select t.id, th.id

@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import {
-  CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, Armchair, Trophy, Car, Hash, AirplaneTilt, Timer, Receipt,
+  CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, Armchair, Trophy, Car, Hash, AirplaneTilt, Timer, Receipt, MicrophoneStage,
 } from "@phosphor-icons/react";
 import { removeLog, saveLog, type SaveResult } from "@/app/actions";
 import { RatingInput } from "@/components/rating";
 import { CURRENCIES, readPrice } from "@/lib/currency";
 import { MODE_LABEL } from "@/lib/log-lines";
+import { ActsPick } from "@/components/acts-pick";
 import { ChoicePick } from "@/components/choice-pick";
-import { choiceValue, readChoice, type Choice } from "@/lib/choices";
+import { actsValue, choiceValue, readChoice, readChoices, type Choice } from "@/lib/choices";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
 import type { Progress } from "@/lib/moved";
@@ -27,17 +28,20 @@ type Props = {
   /** Removing is offered elsewhere. */ keep?: boolean;
   /** Something is filled in that isn't saved yet, or no longer. */ onChanged?: (changed: boolean) => void;
   onSaved: (removed: boolean, moved: Progress[]) => void; /** It finished a list, which opens now. */ onLeave?: () => void;
+  /** Beside a list you make or change: a wide Save, no date filled in, and a finished list doesn't open. `more` stands above Save. */
+  beside?: { more?: (submit: () => void) => ReactNode };
+  /** The list isn't there yet, so its logs wait: this gets them instead of the server. */ hold?: { save: (input: LogInput) => void; remove: () => void };
 };
 
 const ICON: Record<string, typeof Star> = {
   rating: Star, note: NotePencil, companions: Users, visibility: Lock, photos: Camera, date: CalendarBlank,
-  stand: Armchair, series: Trophy, venue: Ticket, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
+  stand: Armchair, series: Trophy, venue: Ticket, acts: MicrophoneStage, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
   flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer, price: Receipt,
 };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** The questions of a log, with its save button. It is ticked already, so it never asks been or want to go. */
-export function LogForm({ entityId, name, fields, currency, edit, another = false, standing = false, keep = false, onChanged, onSaved, onLeave }: Props) {
+export function LogForm({ entityId, name, fields, currency, edit, another = false, standing = false, keep = false, onChanged, onSaved, onLeave, beside, hold }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -53,10 +57,10 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
   // A new log starts at this year; an edited one keeps its own date, or none.
   const [was, setWas] = useState({
     status: (edit?.status === "wishlisted" ? "wishlisted" : "logged") as "logged" | "wishlisted",
-    year: (edit ? edit.year ?? "" : now) as number | "", month: (edit?.month ?? "") as number | "", day: (edit?.day ?? "") as number | "",
+    year: (edit || beside ? edit?.year ?? "" : now) as number | "", month: (edit?.month ?? "") as number | "", day: (edit?.day ?? "") as number | "",
     rating: edit?.rating ?? 0, note: edit?.note ?? "", private: edit?.private ?? false, mode: edit?.mode ?? "",
     companions: (edit?.companions ?? []).join(", "), best_dish: str("best_dish"),
-    series: picked("series"), stand: picked("stand"), venue: picked("venue"), generation: picked("generation"), version: picked("version"),
+    series: picked("series"), stand: picked("stand"), venue: picked("venue"), acts: readChoices(ef.acts), generation: picked("generation"), version: picked("version"),
     flight: str("flight"), cabin: str("cabin"), lap_time: str("lap_time"),
     price: edit?.price ? String(edit.price.amount) : "", currency: edit?.price?.currency ?? currency,
     progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
@@ -67,7 +71,7 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((o) => ({ ...o, [k]: val }));
 
   const filled = (k: string) =>
-    k === "visibility" ? v.private : k === "progress" ? v.progressDone !== "" || v.progressTotal !== "" : !!(v as Record<string, unknown>)[k];
+    k === "visibility" ? v.private : k === "acts" ? v.acts.length > 0 : k === "progress" ? v.progressDone !== "" || v.progressTotal !== "" : !!(v as Record<string, unknown>)[k];
   const shown = fields.filter((f) => f.key !== "photos" && f.key !== "status"); // photos have a row of their own on the page
   const [open, setOpen] = useState<Set<string>>(() => new Set(standing ? shown.map((f) => f.key).filter(filled) : []));
   // A car or plane without known generations or versions keeps that question behind its button.
@@ -123,6 +127,8 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
         const key = f.key as "series" | "stand" | "venue" | "generation" | "version";
         return <ChoicePick key={f.key} label={f.label} field={f.key} entityId={entityId} choices={f.choices} shared={f.shared} own={f.own} isPrivate={v.private} start={open.has(f.key) && !filled(f.key)} value={v[key]} onChange={(c) => set(key, c)} />;
       }
+      case "acts":
+        return <ActsPick key={f.key} label={f.label} value={v.acts} onChange={(all) => set("acts", all)} />;
       case "flight": case "cabin": {
         const key = f.key as "flight" | "cabin";
         return (
@@ -171,6 +177,7 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
     setError(null);
     const fieldsOut: Record<string, unknown> = {};
     for (const k of ["series", "stand", "venue", "generation", "version"] as const) if (v[k]) fieldsOut[k] = choiceValue(k, v[k]);
+    if (v.acts.length) fieldsOut.acts = actsValue(v.acts);
     if (v.best_dish) fieldsOut.best_dish = v.best_dish;
     for (const k of ["flight", "cabin", "lap_time"] as const) if (v[k]) fieldsOut[k] = v[k];
     if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
@@ -182,6 +189,7 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
       rating: v.rating || null, note: v.note, private: v.private, mode: v.mode || null,
       companions: v.companions.split(","), fields: fieldsOut, price: paid ? { amount: paid, currency: v.currency } : null,
     };
+    if (hold) { hold.save(input); setWas(v); onSaved(false, []); return; }
     start(async () => {
       // A new log is kept on this device until it arrived. A change to one that is there already needs a connection.
       const res = edit
@@ -194,13 +202,14 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       setWas(v);
       // Finishing a list you follow opens it, with its badge and this row lit; no message.
-      if (res.finished) { onLeave?.(); router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
+      if (res.finished && !beside) { onLeave?.(); router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
       onSaved(false, res.moved ?? []);
     });
   }
 
   const [sure, setSure] = useState(false);
   function remove() {
+    if (hold) { hold.remove(); onSaved(true, []); return; }
     if (!edit) return;
     start(async () => {
       const res = await removeLog(edit.id).catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
@@ -227,13 +236,18 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
             );
           })}
         </div>
-        {(!standing || changed) && (
+        {!beside && (!standing || changed) && (
           <button type="button" onClick={submit} disabled={pending} aria-label="Save"
             className="btn inline-flex size-12 shrink-0 items-center justify-center rounded-full disabled:opacity-60">
             <Check size={22} weight="bold" />
           </button>
         )}
       </div>}
+      {beside && (
+        <div className="mt-3 grid gap-3">{beside.more?.(submit)}
+          <button type="button" onClick={submit} disabled={pending || !changed} className="btn w-full disabled:opacity-60">{pending ? "Saving" : "Save"}</button>
+        </div>
+      )}
       {error && <p role="alert" className="mt-3 text-sm text-[var(--motor-deep)]">{error}</p>}
       {edit && !keep && (
         <div className="mt-3 border-t border-line pt-1.5">
