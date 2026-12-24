@@ -18,7 +18,7 @@ import { followedName, listHref, partItems, type PartChoices, type PartCount, ty
 import type { ListLook } from "@/lib/categories";
 import type { OutOf } from "@/lib/rating";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
-import { getNearCity, listsInCity } from "@/lib/nearby";
+import { getNearCity, getNearSpot, listsInCity } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
@@ -38,6 +38,7 @@ export type ListRow = {
   /** City, else country; and the year you logged it. */
   place: string | null; loggedYear: number | null;
   /** "Closed November 2026", when it is. */ closed?: string | null;
+  /** How far it is, when the phone said where it is and the nearest come first. */ metres?: number | null;
   /** Why it is on the list, by its maker. */ note: string | null;
 };
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
@@ -152,10 +153,10 @@ export async function getFollowedLists(): Promise<Omit<FollowedList, "lines">[]>
   return lists.map((l) => ({ ...l, done: counts.get(l.id)?.done ?? 0, total: counts.get(l.id)?.total ?? 0 }));
 }
 
-export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars";
+export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars" | "near";
 export type ListFilter = "all" | "logged" | "through" | "notyet" | "later";
 export const SORT_LABEL: Record<ListSort, string> = {
-  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last", stars: "Your rating",
+  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last", stars: "Your rating", near: "Nearest first",
 };
 export const FILTER_LABEL: Record<ListFilter, string> = {
   all: "Everything", logged: "Only logged", through: "Only through other logs", notyet: "Only not yet", later: "Only for later",
@@ -177,8 +178,12 @@ export function listOpts(sp: SP): ListOpts {
 type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
-  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; closed?: string | null; reopens?: string | null;
+  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; closed?: string | null; reopens?: string | null; metres?: number | null;
 };
+const rowOf = (r: ViewRow): ListRow => ({
+  entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
+  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens), metres: r.metres ?? null,
+});
 
 /** Lists longer than this open with a few names and "Show all". */
 const LONG = 30;
@@ -237,6 +242,17 @@ export async function getListName(slug: string): Promise<string | null> {
   return (await getListBase(slug))?.rec.name ?? null;
 }
 
+/** One page of a list, nearest first. */
+export type NearAsk = { listId: string; part: string | null; filter: ListFilter; q: string; fact: string | null; limit: number; from: number; long: boolean };
+/** The same rows as the page itself has, measured from the spot of the phone. Null when it didn't load. */
+export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }): Promise<ListRow[] | null> {
+  const { data, error } = await (await createClient()).rpc(a.long ? "my_long_list_page" : "my_list_page", {
+    p_list_id: Number(a.listId), p_part: a.part ? Number(a.part) : null, p_filter: a.filter, p_sort: "near", p_q: a.q || null,
+    p_limit: a.limit, p_offset: a.from, ...(a.fact ? { p_fact: a.fact } : {}), p_lat: at.lat, p_lng: at.lng,
+  });
+  return error || !data ? null : (data as { rows: ViewRow[] }).rows.map(rowOf);
+}
+
 export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [base, user] = await Promise.all([getListBase(slug), getUser()]);
@@ -287,18 +303,23 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   };
   // A failed read (a time limit, say) must not look like an empty list: say so instead.
   let failed = false;
+  // Nearest first: until the phone says where it is, the middle of the city somebody seems to be in will do.
+  const measurable = base.placed && catKey !== "country" && catKey !== "continent";
+  const spot = measurable && opts.sort === "near" ? await getNearSpot().catch(() => null) : null;
   const page = async (sort: ListSort, limit: number, whole = false) => {
     const args = {
       p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
       p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0, ...byFact,
+      ...(sort === "near" && spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}),
     };
+    const keep = !args.p_q && sort !== "near";
     // Thousands of things, also when you look at one part of them: a function that finds the first ones without reading all.
     // What it leaves out, we know already.
     if (base.total > VERY_LONG && !fact) {
-      const quick = await rpc("my_long_list_page", args, !args.p_q);
+      const quick = await rpc("my_long_list_page", args, keep);
       if (quick) return { ...(quick as Page), ranked: known.ranked, years: known.years };
     }
-    const data = await rpc("my_list_page", args, !args.p_q);
+    const data = await rpc("my_list_page", args, keep);
     if (!data) failed = true;
     return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
   };
@@ -306,7 +327,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     total > LONG && !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
   const sortsFor = (f: { ranked: boolean; years: boolean; rated: boolean }): ListSort[] => [
     ...(f.ranked ? ["rank" as const] : []), ...(f.years ? ["newest" as const, "oldest" as const] : []),
-    "az", ...(f.rated ? ["stars" as const] : []), "logged",
+    ...(measurable ? ["near" as const] : []), "az", ...(f.rated ? ["stars" as const] : []), "logged",
   ];
   const startFor = (f: { ranked: boolean; years: boolean; total: number }, sorts: ListSort[]): ListSort =>
     sorts.find((x) => x === l.default_order)
@@ -366,10 +387,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   } : null;
   const factParts = ((await facts) as FactParts | null) ?? null;
 
-  const list: ListRow[] = rowsIn.map((r) => ({
-    entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-    done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens),
-  }));
+  // From the middle of a city a distance per thing would say nothing: that needs the phone.
+  const list: ListRow[] = rowsIn.map((r) => ({ ...rowOf(r), metres: null }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, partsToFollow, /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
@@ -381,6 +400,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
     /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, rows: list, done, total, matched, cut, long, map, more,
+    /** Nearest first: the city it goes by for now, and what the page asks again once the phone says where it is. */
+    near: sort === "near" && !failed ? {
+      city: spot?.name ?? null,
+      ask: { listId: s(l.id), part: part?.id ?? null, filter, q, fact, limit, from: opts.from ?? 0, long: base.total > VERY_LONG && !fact } satisfies NearAsk,
+    } : null,
     sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts,
     mark: markOf(l),
     about: {

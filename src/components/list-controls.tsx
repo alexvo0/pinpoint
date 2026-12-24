@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { findSpot } from "@/lib/spot";
 import { CaretDown, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
 
 type Sort = { key: string; label: string };
@@ -79,7 +80,7 @@ function Menu({ label, icon, items, current, param, align = "right", short }: {
           <li key={i.key} role="none">
             <Link role="menuitemradio" aria-checked={i.key === current} replace scroll={false}
               href={href({ [param]: i.key === "all" ? null : i.key, all: null })}
-              onClick={() => ref.current?.removeAttribute("open")}
+              onClick={() => { ref.current?.removeAttribute("open"); if (param === "sort" && i.key === "near") findSpot(); }}
               className={`flex min-h-11 items-center px-4 text-sm ${i.key === current ? "font-semibold text-acc" : "text-ink hover:bg-bg"}`}>
               {i.label}
             </Link>
