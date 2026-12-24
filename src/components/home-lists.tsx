@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CaretDown, CaretRight, Compass, Trophy } from "@phosphor-icons/react";
+import { ArrangeButton } from "@/components/home-frame";
 import { HomeRow } from "@/components/home-row";
 import { NewListIcon } from "@/components/new-list-icon";
 import { plural } from "@/lib/categories";
@@ -57,14 +58,23 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
 
   return (
     <>
-      {chips.length > 0 && (
-        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mx-4 -mb-0.5 mt-2.5 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
-          {[null, ...chips].map((c) => (
-            <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
-              className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
-              {c?.name ?? "All"}
-            </button>
-          ))}
+      {chips.length > 0 ? (
+        <div className="-mb-0.5 mt-2.5 flex items-start gap-2">
+          <div role="group" aria-label={several ? "Themes" : "Categories"} className="-ml-4 flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 pl-4 pr-6 [mask-image:linear-gradient(to_left,transparent,#000_24px)] [scrollbar-width:none] desk:ml-0 desk:flex-wrap desk:px-0 desk:[mask-image:none]">
+            {[null, ...chips].map((c) => (
+              <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
+                className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
+                {c?.name ?? "All"}
+              </button>
+            ))}
+          </div>
+          <div className="py-1"><ArrangeButton /></div>
+        </div>
+      ) : lists.length > 0 && (
+        // Nothing to choose between: the name of what you follow, with the same button in the same place.
+        <div className="-mb-2 mt-3.5 flex min-h-10 items-center justify-between gap-2">
+          <h2 className="px-1 text-sm font-medium text-mut">{only?.name ?? "Lists"}</h2>
+          <ArrangeButton />
         </div>
       )}
       {!all.length && !chip ? (
