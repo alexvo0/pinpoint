@@ -11,8 +11,12 @@ const span = (from: unknown, to: unknown, sep = " to "): string | null => {
   return a && b && a !== b ? `${a}${sep}${b}` : a;
 };
 
+/** "First (2002), Second (2009)". */
+const generations = (v: unknown): string | null => (Array.isArray(v) ? v : [])
+  .flatMap((g: { name?: string; from?: number }) => (g?.name ? [g.from ? `${g.name} (${g.from})` : g.name] : [])).join(", ") || null;
+
 /** What tells you which one it is, beside the country: the line below the name. */
-export function lineFor(key: string | null, a: Attrs): string[] {
+export function lineFor(key: string | null, a: Attrs, name: string): string[] {
   const out =
     key === "climb" || key === "museum" || key === "wonder" ? [text(a.area)]
     : key === "stadium" ? [Array.isArray(a.clubs) ? text(a.clubs[0]) : null]
@@ -26,7 +30,8 @@ export function lineFor(key: string | null, a: Attrs): string[] {
     : key === "plane_type" ? [text(a.maker)]
     : key === "car" ? [text(a.make)]
     : [];
-  return out.filter((x): x is string => !!x);
+  // "Citroën C3" says its make already.
+  return out.filter((x): x is string => !!x && !name.startsWith(x));
 }
 
 /** A few facts further down the page: only what we know and what the line below the name doesn't say. None: no card. */
@@ -44,7 +49,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string): AboutRow[]
     : key === "museum" ? [["Kind of museum", text(a.museum_type)]]
     : key === "wonder" ? [["What it is", text(a.landmark_type)], ["Today", text(a.today)]]
     : key === "film" || key === "book" ? [["Prizes", list(a.awards)]]
-    : key === "car" ? [["Generations", Array.isArray(a.generations) && a.generations.length ? list(a.generations) : null]]
+    : key === "car" ? [["Generations", generations(a.generations)]]
     : key === "lego_set" ? [["Set number", text(a.set_number)], ["Year", text(a.year)], ["Pieces", num(a.pieces)]]
     : key === "plane_type" ? [["Versions", list(a.versions)]]
     : key === "restaurant" ? [["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]

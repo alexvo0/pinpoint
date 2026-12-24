@@ -584,7 +584,7 @@ export async function getEntity(id: string) {
     statusLabels: type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     currency: currencyOf(((at ?? []) as { code?: string }[])[0]?.code),
     closed: closedText(attrs.closed, attrs.reopens),
-    facts: withCountry(lineFor(type?.key ?? null, attrs), ((at ?? []) as { name: string }[]).map((c) => c.name)),
+    facts: withCountry(lineFor(type?.key ?? null, attrs, e.canonical_name as string), ((at ?? []) as { name: string }[]).map((c) => c.name)),
     about: aboutFor(type?.key ?? null, attrs, e.canonical_name as string),
     /** Friends who logged it, or something in it. */
     friends: ((friendRows ?? []) as { username: string; name: string; avatar: string | null; rating: number | null }[])

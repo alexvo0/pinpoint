@@ -140,7 +140,7 @@ function Visit({ log, label, onOpen }: { log: EntityLog; label: string; onOpen: 
   const lines = logLines(log);
   return (
     <button type="button" onClick={onOpen} className="group/visit relative flex min-h-[50px] w-full items-center gap-3.5 px-4 py-2 text-left">
-      <span aria-hidden className="absolute bottom-0 left-[21px] top-0 w-px bg-cl group-first/visit:top-1/2" />
+      <span aria-hidden className="absolute bottom-0 left-[21px] top-0 w-px bg-cl group-first/visit:top-1/2 group-last/visit:bottom-1/2" />
       <span aria-hidden className="relative size-[11px] shrink-0 rounded-full bg-acc ring-4 ring-card" />
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-medium leading-snug">{logDate(log) || label}</span>

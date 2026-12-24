@@ -32,7 +32,7 @@ export function ThingFriends({ friends, label }: { friends: Person[]; label: str
               {rounds(friends.slice(0, ROUNDS))}
               <span className="min-w-0 flex-1 leading-snug">
                 <b className="font-semibold">{friends.length} friends</b> {didThis(label, friends.length)}
-                {best?.rating ? <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-mut group-open/friends:hidden">{best.name} gave it <RatingStars value={best.rating} /></span> : null}
+                {best?.rating ? <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-mut group-open/friends:hidden">{best.name.split(" ")[0]} gave it <RatingStars value={best.rating} /></span> : null}
               </span>
               <CaretDown size={16} className="shrink-0 text-mut group-open/friends:rotate-180" aria-hidden />
             </summary>
