@@ -7,6 +7,7 @@ import { ArrowsMerge, CaretLeft, Check, Minus, PencilSimple, Plus, Question, Squ
 import { loadDetails, suggestEdit } from "@/app/suggest-actions";
 import { Panel } from "@/components/panel";
 import { CountryPick } from "@/components/country-pick";
+import { SuggestDouble } from "@/components/suggest-double";
 import type { Detail, ThingDetails } from "@/lib/suggest-details";
 
 type Choice = { kind: string; field?: string; label: string; Icon?: typeof Plus; ask: string; more: string; detail?: Detail };
@@ -125,6 +126,8 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
             </button>
           ))}
         </>
+      ) : pick.kind === "double" && entityId ? (
+        <SuggestDouble entityId={entityId} type={all?.type ?? null} onSent={() => setSent(true)} />
       ) : (
         <form className="grid gap-4" onSubmit={(e) => {
           e.preventDefault();
