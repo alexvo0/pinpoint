@@ -69,6 +69,9 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
     // database's two minutes per statement.
     await db.query("set local statement_timeout = '10min'");
     await db.query("select pg_advisory_xact_lock(hashtext('catalogue-import'))");
+    // Everything that got another place, another list or is new. Only that is worked out again at the end.
+    await db.query("drop table if exists pg_temp.touched");
+    await db.query("create temp table touched (id bigint primary key) on commit drop");
     const reports: LoadReport[] = [];
     for (const bundle of bundles) {
       await db.query("drop table if exists pg_temp.incoming, pg_temp.country_ids");
@@ -85,9 +88,7 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
       await db.query("rollback");
       return reports;
     }
-    // Once for all lists together: this is by far the slowest part.
-    await db.query("select public.rebuild_containment_closure()");
-    await db.query("select public.refresh_list_member_places()");
+    await refreshTouched(db);
     const usersRecomputed = await recomputeProgress(db, [
       ...bundles.map((bundle) => bundle.catalogueKey),
       ...(options.cityLinks ? ["capitals"] : []),
@@ -99,6 +100,50 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
     await db.query("rollback");
     throw error;
   }
+}
+
+/** More than this and working out everything again is quicker than one thing at a time. */
+const REBUILD_FROM = 20_000;
+
+/**
+ * Brings the closure and the places of lists up to date, once for all lists together. Only for what this load touched:
+ * a rebuild reads the whole catalogue and sorts it on disk, however little changed.
+ */
+async function refreshTouched(db: Client): Promise<void> {
+  // A country of something that is in it without counting for it (an airport) is put apart by a trigger, which reports nothing back.
+  if (await hasLocations(db)) {
+    await db.query(`
+      insert into touched
+      select distinct el.entity_id from public.entity_locations el
+      join public.list_members lm on lm.entity_id = el.entity_id and not lm.excluded
+      where not exists (select 1 from public.list_member_places p
+        where p.list_id = lm.list_id and p.place_id = el.place_id and p.entity_id = el.entity_id)
+      on conflict do nothing`);
+  }
+  // Something added by hand, in a migration for instance, that nobody worked out yet.
+  await db.query(`
+    insert into touched
+    select e.id from public.entities e
+    where not exists (select 1 from public.containment_closure c where c.descendant_id = e.id and c.kind = 'geographic' and c.ancestor_id = e.id)
+    on conflict do nothing`);
+  const { rows } = await db.query<{ n: number }>("select count(*)::int as n from touched");
+  console.log(`${rows[0].n} things to work out again`);
+  if (rows[0].n > REBUILD_FROM) {
+    await db.query("select public.rebuild_containment_closure()");
+    await db.query("select public.refresh_list_member_places()");
+  } else if (rows[0].n > 0) {
+    await db.query("select public.refresh_entities(array(select id from touched))");
+  }
+}
+
+/** Runs an insert, update or delete that ends in `returning <the thing> as id` and remembers those things. */
+async function touching(db: Client, sql: string, params: unknown[] = []): Promise<number> {
+  const done = await db.query<{ n: number }>(
+    `with changed as (${sql}), noted as (insert into touched select distinct id from changed on conflict do nothing)
+     select count(*)::int as n from changed`,
+    params,
+  );
+  return done.rows[0].n;
 }
 
 async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOptions): Promise<Omit<LoadReport, "usersRecomputed">> {
@@ -125,6 +170,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
        as x(qid text, "importKey" text, "whsRef" text, rank int, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb, "trackQid" text)`,
     [JSON.stringify(bundle.entities), WIKIDATA, bundle.source ?? CURATED],
   );
+  await db.query("analyze incoming");
 
   // Countries and territories, such as Hong Kong. A thing is linked to either, but only a country
   // decides whether it is loaded: a territory must not put new capitals or parks on a list.
@@ -207,6 +253,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
      from added a where a.source = i.source and a.natural_key = i.key`,
     [typeId],
   );
+  await db.query("insert into touched select distinct entity_id from incoming where is_new on conflict do nothing");
   // The entity's own type and status are left alone: another catalogue may have loaded it first.
   // Fields in overrides were changed by hand in the back-end. They keep their value, and only the
   // source's value kept beside them is brought up to date.
@@ -251,7 +298,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   );
   // A country that the source no longer gives, on any of the rows that ended up on this entity.
   // Countries set by hand stay as they are, here and below.
-  await db.query(`
+  await touching(db, `
     delete from public.containment_edges ce
     using country_ids c
     where ce.parent_id = c.id and ce.kind = 'geographic'
@@ -259,27 +306,29 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
       and not exists (select 1 from public.entities h where h.id = ce.child_id and h.overrides ? 'countries')
       and not exists (
         select 1 from incoming i
-        where i.entity_id = ce.child_id and i.track_qid is null and c.iso2 = any(i.countries))`);
+        where i.entity_id = ce.child_id and i.track_qid is null and c.iso2 = any(i.countries))
+    returning ce.child_id as id`);
   // The same for things that are in a country without counting for it. The table is not there before its migration.
   if (await hasLocations(db)) {
-    await db.query(`
+    await touching(db, `
       delete from public.entity_locations el
       using country_ids c
       where el.place_id = c.id
         and el.entity_id in (select i.entity_id from incoming i where i.is_ours)
         and not exists (select 1 from public.entities h where h.id = el.entity_id and h.overrides ? 'countries')
         and not exists (
-          select 1 from incoming i where i.entity_id = el.entity_id and c.iso2 = any(i.countries))`);
+          select 1 from incoming i where i.entity_id = el.entity_id and c.iso2 = any(i.countries))
+      returning el.entity_id as id`);
   }
   // Entities from another source keep the geography that source gave them. A serial World
   // Heritage property must have no location edges at all.
-  await db.query(`
+  await touching(db, `
     insert into public.containment_edges (child_id, parent_id, kind)
     select distinct i.entity_id, c.id, 'geographic'::public.containment_kind
-    from incoming i join country_ids c on c.iso2 = any(i.countries)
+    from incoming i cross join unnest(i.countries) x(iso2) join country_ids c on c.iso2 = x.iso2
     where i.is_ours and c.id <> i.entity_id and i.track_qid is null
       and not exists (select 1 from public.entities h where h.id = i.entity_id and h.overrides ? 'countries')
-    on conflict do nothing`);
+    on conflict do nothing returning child_id as id`);
   const missingTracks = await names(
     `select i.name || ' (' || i.track_qid || ')' as label from incoming i
      where i.track_qid is not null and not exists (
@@ -289,12 +338,13 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   if (missingTracks.length > 0) {
     throw new Error(`Load the race tracks first, these are held on one: ${missingTracks.join("; ")}`);
   }
-  await db.query(
+  await touching(
+    db,
     `insert into public.containment_edges (child_id, parent_id, kind)
      select distinct i.entity_id, public.resolve_entity(e.id), 'geographic'::public.containment_kind
      from incoming i join public.entities e on e.source = $1 and e.natural_key = i.track_qid
      where i.is_ours
-     on conflict do nothing`,
+     on conflict do nothing returning child_id as id`,
     [WIKIDATA],
   );
 
@@ -307,26 +357,32 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [listId],
   );
   if (options.removeStale) {
-    await db.query(
+    await touching(
+      db,
       `delete from public.list_members lm
        where lm.list_id = $1 and not lm.pinned and not lm.excluded
-         and not exists (select 1 from incoming i where i.entity_id = lm.entity_id)`,
+         and not exists (select 1 from incoming i where i.entity_id = lm.entity_id)
+       returning lm.entity_id as id`,
       [listId],
     );
   }
   if (bundle.takenOff) {
-    await db.query(
+    await touching(
+      db,
       `update public.list_members lm set excluded = true
        from public.entities e
-       where lm.list_id = $1 and e.id = lm.entity_id and e.source = $2 and e.natural_key = any($3)`,
+       where lm.list_id = $1 and e.id = lm.entity_id and e.source = $2 and e.natural_key = any($3)
+         and not lm.excluded
+       returning lm.entity_id as id`,
       [listId, bundle.source ?? CURATED, bundle.takenOff],
     );
   }
   // An existing row wins, so an entity that an editor excluded stays excluded.
-  const added = await db.query(
+  const added = await touching(
+    db,
     `insert into public.list_members (list_id, entity_id, rank)
      select $1::bigint, i.entity_id, min(i.rank) from incoming i group by i.entity_id
-     on conflict do nothing`,
+     on conflict do nothing returning entity_id as id`,
     [listId],
   );
   // Not when the order was set by hand.
@@ -366,7 +422,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     reused: [...reusedByRef, ...reusedOnList, ...reusedByQid],
     skipped,
     withoutCountry,
-    membersAdded: added.rowCount ?? 0,
+    membersAdded: added,
     membersTotal: total.rows[0].n,
     stale,
     possibleDuplicates,
@@ -385,12 +441,14 @@ export async function loadCities(db: Client, cities: CityInput[]): Promise<void>
      from jsonb_to_recordset($1::jsonb) as x(qid text, name text, lat float8, lng float8, country text, aliases jsonb)`,
     [JSON.stringify(cities)],
   );
-  const added = await db.query(
+  const added = await touching(
+    db,
     `insert into public.entities (entity_type_id, canonical_name, slug, source, source_ref, natural_key, lat, lng, attributes)
      select t.id, c.name, public.slugify(c.name), $1, 'https://www.wikidata.org/wiki/' || c.qid, c.qid, c.lat, c.lng,
             jsonb_build_object('wikidata', c.qid)
      from incoming_cities c join public.entity_types t on t.key = 'city'
-     where not exists (select 1 from public.entities e where e.source = $1 and e.natural_key = c.qid)`,
+     where not exists (select 1 from public.entities e where e.source = $1 and e.natural_key = c.qid)
+     returning id`,
     [WIKIDATA],
   );
   await db.query(
@@ -401,16 +459,17 @@ export async function loadCities(db: Client, cities: CityInput[]): Promise<void>
      on conflict do nothing`,
     [WIKIDATA],
   );
-  await db.query(
+  await touching(
+    db,
     `insert into public.containment_edges (child_id, parent_id, kind)
      select city.id, public.resolve_entity(country.id), 'geographic'::public.containment_kind
      from incoming_cities c
      join public.entities city on city.source = $1 and city.natural_key = c.qid
      join public.entities country on country.source = 'iso3166' and country.natural_key = c.country
-     on conflict do nothing`,
+     on conflict do nothing returning child_id as id`,
     [WIKIDATA],
   );
-  console.log(`cities: ${added.rowCount} added, ${cities.length} in the file`);
+  console.log(`cities: ${added} added, ${cities.length} in the file`);
 }
 
 /**
@@ -481,27 +540,29 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
        where city.id = ce.parent_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
          and place.id = ce.child_id and place.source = any($2) and ce.kind = 'geographic'
          and not exists (select 1 from city_links l where l.place_id = ce.child_id and l.city_id = ce.parent_id)
-       returning place.canonical_name || ' in ' || city.canonical_name as label
-     )
+       returning ce.child_id as id, place.canonical_name || ' in ' || city.canonical_name as label
+     ), noted as (insert into touched select distinct id from gone on conflict do nothing)
      select label from gone order by 1`,
     [WIKIDATA, CITY_LINK_SOURCES],
   );
   if (await hasLocations(db)) {
-    await db.query(
+    await touching(
+      db,
       `delete from public.entity_locations el
        using public.entities city, public.entity_types t, public.entities place
        where city.id = el.place_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
          and place.id = el.entity_id and place.source = any($2)
-         and not exists (select 1 from city_links l where l.place_id = el.entity_id and l.city_id = el.place_id)`,
+         and not exists (select 1 from city_links l where l.place_id = el.entity_id and l.city_id = el.place_id)
+       returning el.entity_id as id`,
       [WIKIDATA, CITY_LINK_SOURCES],
     );
   }
-  const added = await db.query(`
+  const added = await touching(db, `
     insert into public.containment_edges (child_id, parent_id, kind)
     select distinct place_id, city_id, 'geographic'::public.containment_kind from city_links
-    on conflict do nothing`);
+    on conflict do nothing returning child_id as id`);
   const linked = await db.query<{ n: number }>("select count(distinct place_id)::int as n from city_links");
-  return { linked: linked.rows[0].n, added: added.rowCount ?? 0, removed, farAway, missingPlaces, missingCities };
+  return { linked: linked.rows[0].n, added, removed, farAway, missingPlaces, missingCities };
 }
 
 async function hasLocations(db: Client): Promise<boolean> {

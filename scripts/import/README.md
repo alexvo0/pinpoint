@@ -71,7 +71,7 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 
 ## What a load does
 
-- Runs in one transaction, ending with the closure, the list places and one progress recompute per affected person.
+- Runs in one transaction, ending with the closure and the list places of what it touched (all of them only when that is more than 20,000 things) and one progress recompute per affected person.
 - Matches on `(source, natural_key)`: the Wikidata id, or the import key of a hand-picked entry or of a circuit that is not on Wikidata. A country or World Heritage site with the same id in `attributes.wikidata` is reused, not copied, and keeps its own name and geography. If several carry the id, the country wins, then the whole site, then its first part.
 - Never matches on names. Similar names close together are printed as `possibleDuplicates` for a person to check.
 - Never creates catalogues, entity types or themes. They must exist first, with the keys that the scripts name.
