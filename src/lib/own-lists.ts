@@ -132,6 +132,3 @@ export function leadingType(rows: NameMatch[]): string | null {
   for (const r of rows) if (r.exact?.length === 1) n.set(r.exact[0].type, (n.get(r.exact[0].type) ?? 0) + 1);
   return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
-
-/** A thing of ours with the name somebody typed on their own list. */
-export type Known = { id: string; name: string; type: string; typed: string };
