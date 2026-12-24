@@ -9,9 +9,10 @@ import { When } from "@/components/admin/when";
 import { Card } from "@/components/admin/ui";
 
 const ACTION: Record<string, string> = {
-  edit_entity: "Edited", edit_list: "Edited", merge: "Merged", new_list: "New list", list_add: "Added", list_remove: "Taken off",
+  edit_entity: "Edited", edit_list: "Edited", merge: "Merged", keep_both: "Kept apart", new_list: "New list", list_add: "Added", list_remove: "Taken off",
   list_order: "Order", list_note: "Line", take_down: "Taken out of sight", live: "Put live", offline: "Taken offline", approve: "Approved", decline: "Not approved",
   org_approve: "Gold mark given", org_unapprove: "Gold mark taken away", delete_draft: "Draft deleted",
+  draft_live: "Put live", draft_update: "Updated",
   add_choice: "New answer", decline_answer: "Answer not used", remove_choice: "Answer taken off",
   edit_category: "Category", new_category: "New category", merge_category: "Category",
 };
@@ -30,7 +31,8 @@ export function HistoryRows({ edits }: { edits: Edit[] }) {
                 {h.detail && <span className="block text-sm text-mut">{h.detail}</span>}
               </span>
               <span className="text-right text-sm text-mut"><When at={h.at} /></span>
-              {h.undone || h.action === "delete_draft" ? <span className="w-14 text-center text-sm text-mut">{h.undone ? "Undone" : ""}</span> : (
+              {h.draft && !h.undone ? <Link href={`/admin/drafts/${h.draft}`} aria-label={`Undo: ${h.title}`} title="Undo" className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb"><ArrowCounterClockwise size={20} /></Link>
+              : h.undone || h.action === "delete_draft" ? <span className="w-14 text-center text-sm text-mut">{h.undone ? "Undone" : ""}</span> : (
                 <button type="button" disabled={pending} aria-label={`Undo: ${h.title}`} title="Undo" className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb"
                   onClick={() => act(() => undoEdit(h.id), "Undone", { noUndo: true })}><ArrowCounterClockwise size={20} /></button>
               )}

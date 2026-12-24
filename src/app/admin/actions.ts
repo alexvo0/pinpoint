@@ -3,7 +3,8 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { CATALOGUE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
-import type { CategoryFields, ChoiceScope, Item, ListChanges, Match, Op, Ref, Result } from "@/lib/admin-types";
+import type { DoubleThing } from "@/lib/doubles";
+import type { CategoryFields, ChoiceScope, Item, ListChanges, Match, Op, Ref, Result, Settled } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
 
 // Each database function checks that the caller is an admin, so these actions only pass things on.
@@ -30,6 +31,33 @@ export async function applySourceValue(id: string, field: string) {
 }
 export async function mergeThings(from: string, into: string) {
   return idOk(from) && idOk(into) ? edit("admin_merge", { p_from: Number(from), p_into: Number(into) }) : BAD;
+}
+/** Two things on a list that look alike and are not the same one. */
+export async function keepApart(a: string, b: string) {
+  return idOk(a) && idOk(b) ? edit("admin_keep_apart", { p_a: Number(a), p_b: Number(b) }) : BAD;
+}
+/** Saves many answers from the table of doubles at once. What can't be done is said, and doesn't hold up the rest. */
+export async function settleDoubles(cases: Settled[]): Promise<Result> {
+  const ids = (v: unknown) => Array.isArray(v) && v.every(idOk);
+  if (!Array.isArray(cases) || !cases.length || !cases.every((c) => (c.into === null || idOk(c.into)) && (c.other === undefined || idOk(c.other)) && ids(c.from) && ids(c.pairs) && ids(c.reports))) return BAD;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_settle_doubles", { p_cases: cases });
+  if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : ERR };
+  const { edits, failed } = data as { edits: string[]; failed: { i: number; error: string }[] };
+  if (!edits.length) return { ok: false, error: failed[0] ? `${failed[0].error}.` : ERR };
+  updateTag(CATALOGUE);
+  revalidatePath("/", "layout");
+  return { ok: true, edit: null, edits, note: failed.length ? `${failed.length} not saved: ${failed[0].error}` : undefined };
+}
+export async function undoEdits(edits: string[]): Promise<Result> {
+  return edits.length && edits.every(idOk) ? edit("admin_undo_many", { p_edits: edits.map(Number) }) : BAD;
+}
+/** One thing, for a row that somebody finds the other one for. */
+export async function doubleThing(id: string): Promise<DoubleThing | null> {
+  if (!idOk(id)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("admin_double_thing", { p_id: Number(id) });
+  return data as DoubleThing | null;
 }
 export async function newList(name: string, type: string, items: Item[]) {
   return edit("admin_new_list", { p_name: name, p_type: type, p_items: items });

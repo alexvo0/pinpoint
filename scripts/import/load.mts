@@ -48,6 +48,8 @@ export type LoadReport = {
   stale: string[];
   /** Another entity with a similar name close by. For a person to check, never merged here. */
   possibleDuplicates: string[];
+  /** Pairs new to the table of doubles in the back-end. */
+  doublesNoted: number;
   /** For all lists of the load together. */
   usersRecomputed: number;
 };
@@ -254,6 +256,14 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [typeId],
   );
   await db.query("insert into touched select distinct entity_id from incoming where is_new on conflict do nothing");
+  // What is here already and moves more than 500 metres may land beside another one.
+  await db.query("drop table if exists pg_temp.moved");
+  await db.query(`
+    create temp table moved on commit drop as
+    select e.id from incoming i join public.entities e on e.id = i.entity_id
+    where i.is_ours and not i.is_new and not e.overrides ? 'place' and i.lat is not null and i.lng is not null
+      and (e.geog is null or not extensions.st_dwithin(e.geog,
+        extensions.st_setsrid(extensions.st_makepoint(i.lng, i.lat), 4326)::extensions.geography, 500))`);
   // The entity's own type and status are left alone: another catalogue may have loaded it first.
   // Fields in overrides were changed by hand in the back-end. They keep their value, and only the
   // source's value kept beside them is brought up to date.
@@ -405,6 +415,28 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [bundle.catalogueKey, credit.attribution, credit.licence, credit.sourceUrl],
   );
 
+  // Pairs that may be one thing go to the back-end ("To review", Doubles). Only what is new or moved is looked at, and a
+  // pair that was settled before stays settled. The table is not there before its migration.
+  let doublesNoted = 0;
+  const canNote = await db.query<{ yes: boolean }>("select to_regclass('public.double_pairs') is not null as yes");
+  if (canNote.rows[0].yes) {
+    // A pair can be older than the thing, for a list that waited to go live.
+    await db.query(`
+      update public.double_pairs p set a_id = i.entity_id from incoming i
+      where p.a_id is null and p.a_source = i.source and p.a_key = i.key and i.is_new`);
+    await db.query(`
+      update public.double_pairs p set b_id = i.entity_id from incoming i
+      where p.b_id is null and p.b_source = i.source and p.b_key = i.key and i.is_new`);
+    const before = "select count(*)::int as n from public.double_pairs";
+    const had = (await db.query<{ n: number }>(before)).rows[0].n;
+    await db.query(
+      `select public.note_doubles(array(
+         select entity_id from incoming where is_new union select public.resolve_entity(id) from moved), $1)`,
+      [!bundle.similarNames],
+    );
+    doublesNoted = (await db.query<{ n: number }>(before)).rows[0].n - had;
+  }
+
   const possibleDuplicates = bundle.similarNames ? [] : await names(`
     select distinct i.name || ' [' || i.key || '] and ' || e.canonical_name || ' [' || e.source || ' ' || coalesce(e.natural_key, '?') || ']' as label
     from incoming i
@@ -426,6 +458,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     membersTotal: total.rows[0].n,
     stale,
     possibleDuplicates,
+    doublesNoted,
   };
 }
 
@@ -533,12 +566,15 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
     where place_id is null or city_id is null or place_id = city_id
       or exists (select 1 from public.containment_edges part where part.parent_id = l.place_id and part.kind = 'component')`);
 
+  // What came in through the back-end (list_drafts) has its city from there, and is in no file here.
+  const drafts = await db.query<{ yes: boolean }>("select to_regclass('public.list_draft_things') is not null as yes");
+  const ours = drafts.rows[0].yes ? " and not exists (select 1 from public.list_draft_things t where t.entity_id = ce.child_id and t.made)" : "";
   const removed = await names(
     `with gone as (
        delete from public.containment_edges ce
        using public.entities city, public.entity_types t, public.entities place
        where city.id = ce.parent_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
-         and place.id = ce.child_id and place.source = any($2) and ce.kind = 'geographic'
+         and place.id = ce.child_id and place.source = any($2) and ce.kind = 'geographic'${ours}
          and not exists (select 1 from city_links l where l.place_id = ce.child_id and l.city_id = ce.parent_id)
        returning ce.child_id as id, place.canonical_name || ' in ' || city.canonical_name as label
      ), noted as (insert into touched select distinct id from gone on conflict do nothing)
@@ -551,7 +587,7 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
       `delete from public.entity_locations el
        using public.entities city, public.entity_types t, public.entities place
        where city.id = el.place_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
-         and place.id = el.entity_id and place.source = any($2)
+         and place.id = el.entity_id and place.source = any($2)${ours.replace("ce.child_id", "el.entity_id")}
          and not exists (select 1 from city_links l where l.place_id = el.entity_id and l.city_id = el.place_id)
        returning el.entity_id as id`,
       [WIKIDATA, CITY_LINK_SOURCES],

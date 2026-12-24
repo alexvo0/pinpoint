@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { CaretDown, GlobeHemisphereWest, LockSimple, PencilSimple } from "@phosphor-icons/react";
-import { EXTRA_DETAILS, type CategoryOption } from "@/lib/own-lists";
+import { useId, useState, type ReactNode } from "react";
+import { CaretDown, GlobeHemisphereWest, LockSimple, PencilSimple, PencilSimpleLine } from "@phosphor-icons/react";
+import { askWords, EXTRA_DETAILS, KINDS, type CategoryOption } from "@/lib/own-lists";
 import { check } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
@@ -66,6 +66,38 @@ export function CategorySelect({ value, options, onChange }: { value: string; op
   );
 }
 
+const pill = (on: boolean) => `relative flex min-h-9 cursor-pointer items-center rounded-full px-3.5 after:absolute after:-inset-1 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-acc ${on ? "bg-ink text-bg" : "border border-cl bg-card"}`;
+
+/** What the list is of, and what that asks when you log one. The rest follows: its category, its theme. */
+export function WhatIsIt({ kind, onKind, category, details, onDetails }: {
+  kind: string | null; onKind: (key: string) => void; category: CategoryOption | undefined; details: string[]; onDetails: (keys: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="grid gap-2">
+      <fieldset>
+        <legend className={`mb-1.5 ${label}`}>What is it a list of?</legend>
+        <div className="flex flex-wrap gap-2">
+          {KINDS.map((k) => (
+            <label key={k.key} className={pill(kind === k.key)}>
+              <input type="radio" name={id} className="sr-only" checked={kind === k.key} onChange={() => onKind(k.key)} />{k.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="rounded-tabs bg-tint text-tk">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-1.5 text-left text-sm">
+          <PencilSimpleLine size={17} className="shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">Asks <b className="font-semibold">{askWords(category, details).join(", ")}</b></span>
+          <span className="font-semibold">{open ? "Done" : "Change"}</span>
+        </button>
+        {open && <div className="mx-0.5 mb-0.5 rounded-[14px] bg-card px-3 py-2.5 text-ink"><LogDetails category={category} value={details} onChange={onDetails} /></div>}
+      </div>
+    </div>
+  );
+}
+
 /** Where people find the list in Explore. `own` null: the themes of its category, until the maker picks. */
 export function ThemeChoice({ themes, category, own, onChange }: {
   themes: { key: string; name: string }[]; category: CategoryOption | undefined; own: string[] | null; onChange: (own: string[] | null) => void;
@@ -98,7 +130,7 @@ export function Advanced({ children }: { children: ReactNode }) {
 
 /** What people fill in when they log something on the list: what the category asks anyway, and what the maker adds. */
 export function LogDetails({ category, value, onChange }: { category: CategoryOption | undefined; value: string[]; onChange: (keys: string[]) => void }) {
-  const asks = category?.asks.length ? category.asks : [{ key: "date", label: "When" }];
+  const asks = category?.asks.length ? category.asks : [{ key: "date", label: "When", first: true }];
   const extra = EXTRA_DETAILS.filter((d) => !asks.some((a) => a.key === d.key));
   return (
     <fieldset>

@@ -96,6 +96,16 @@ A restaurant on both 50 Best and Michelin is one entity, described as in `restau
 
 Parks inside a World Heritage site get no edge to it. Those pairs are in the review notes until there is an edge kind for them.
 
+## A new list, or a new version of one
+
+New content is looked at in the back-end (`/admin`, To review), not in a sheet and not in a merge.
+
+1. A builder writes `scripts/import/waiting/<name>.json` (format: `waiting/types.mts`; example: `node scripts/import/waiting/theatres.mts`). It asks as little as possible: a few questions about the whole list, and groups with a reason to look at them. Everything without a remark is on the list.
+2. Commit that file on a branch and push it. The workflow "Hand in lists to review" puts it in the database, in tables of its own (`list_drafts`, `list_draft_things`, `list_draft_pairs`), where only an admin sees it. Don't merge the file.
+3. An admin answers and taps "Put live". That goes a few hundred things at a time; Undo on the same page takes it all back, except what somebody logged or merged since.
+
+A later version under the same `key` (or with `list`, the slug of a list that was not made this way) comes in as an update with only what is new, changed or gone. Edits by hand stay unless an admin picks the new value. Handing in an unchanged file does nothing.
+
 ## Pictures
 
 `pictures/pictures.json` names the picture of each thing that has one, with its credit. A photo is either a file in `pictures/files` or a `download` address on Wikimedia, which the load fetches, turns into one webp of at most 1280 pixels wide and uploads; the repository holds no copy. `focus` is the point the crop keeps. A photo already loaded from the same page is not fetched again. Country shapes come from Natural Earth 1:50m, simplified; countries that end up as specks or a few corners are left out and keep the category icon.

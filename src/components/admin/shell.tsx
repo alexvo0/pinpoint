@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ClockCounterClockwise, Cube, ListBullets, SquaresFour, Tray } from "@phosphor-icons/react";
-import { undoEdit } from "@/app/admin/actions";
+import { undoEdit, undoEdits } from "@/app/admin/actions";
 import type { Result } from "@/lib/admin-types";
 
 const NAV = [
@@ -15,7 +15,7 @@ const NAV = [
   { href: "/admin/history", label: "History", Icon: ClockCounterClockwise },
 ];
 
-type Toast = { text: string; bad?: boolean; undo?: { edit: string | null; suggestion?: string } };
+type Toast = { text: string; bad?: boolean; undo?: { edit: string | null; edits?: string[]; suggestion?: string } };
 type Act = (run: () => Promise<Result>, done: string, opts?: { suggestion?: string; noUndo?: boolean; then?: (edit: string | null) => void }) => void;
 const Ctx = createContext<{ act: Act; pending: boolean }>({ act: () => {}, pending: false });
 /** Runs an edit, says what happened and offers undo. */
@@ -34,12 +34,12 @@ export function AdminShell({ appName, waiting, children }: { appName: string; wa
   const act = useCallback<Act>((run, done, opts) => start(async () => {
     const r = await run().catch((): Result => ({ ok: false, error: "No connection. Try again." }));
     if (!r.ok) return say({ text: r.error, bad: true });
-    const undo = !opts?.noUndo && (r.edit || opts?.suggestion) ? { edit: r.edit, suggestion: opts?.suggestion } : undefined;
-    say({ text: r.edit || opts?.suggestion || opts?.noUndo ? done : "Nothing changed", undo });
+    const undo = !opts?.noUndo && (r.edit || r.edits || opts?.suggestion) ? { edit: r.edit, edits: r.edits, suggestion: opts?.suggestion } : undefined;
+    say({ text: r.edit || r.edits || opts?.suggestion || opts?.noUndo ? (r.note ? `${done}. ${r.note}` : done) : "Nothing changed", undo });
     opts?.then?.(r.edit);
   }), [say]);
   const undo = (u: NonNullable<Toast["undo"]>) => start(async () => {
-    const r = await undoEdit(u.edit, u.suggestion);
+    const r = await (u.edits ? undoEdits(u.edits) : undoEdit(u.edit, u.suggestion));
     say(r.ok ? { text: "Undone" } : { text: r.error, bad: true });
   });
 
@@ -52,7 +52,7 @@ export function AdminShell({ appName, waiting, children }: { appName: string; wa
               {appName}<span className="ml-1.5 font-sans text-sm font-medium normal-case tracking-normal text-mut">back-end</span>
             </span>
             {NAV.map(({ href, label, Icon }) => {
-              const on = href === "/admin" ? path === href : path.startsWith(href);
+              const on = href === "/admin" ? path === href || path.startsWith("/admin/drafts/") : path.startsWith(href);
               return (
                 <Link key={href} href={href} aria-current={on ? "page" : undefined}
                   className={`flex min-h-11 shrink-0 items-center gap-2.5 rounded-tabs px-3 font-medium ${on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>

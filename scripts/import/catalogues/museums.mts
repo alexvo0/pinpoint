@@ -24,7 +24,7 @@ const PART_OF_CITY = new Set([
   "Q1136771", "Q2750534", "Q1025838", "Q125378", "Q837211", "Q1029159", // in Melbourne, Prague, Bangkok, Shanghai, The Hague, Ankara
 ]);
 /** City states, which are on the list as a country, and Jerusalem, which two countries on the list claim. */
-const NOT_LINKED = new Set(["Q237", "Q235", "Q1218"]);
+export const NOT_LINKED = new Set(["Q237", "Q235", "Q1218"]);
 /** Territories that are a place of their own in the app. Wikidata puts what is there in the country they belong to. */
 const TERRITORIES = new Map([["Q8646", "HK"], ["Q14773", "MO"], ["Q1183", "PR"]]);
 /** An unknown city with at least this many museums is added to the cities. */
@@ -81,11 +81,15 @@ export type Museums = Bundle & {
 
 export async function buildMuseums(): Promise<Museums> {
   const rows = await wd.sparql(IDS_QUERY);
-  const known = new Map(rows.map((row) => [row.i, Number(row.n)]));
   const handPicked = new Map<string, EntityInput>();
   for (const list of HAND_PICKED) {
     for (const entity of (await built<Bundle>(list)).entities) if (entity.qid && !handPicked.has(entity.qid)) handPicked.set(entity.qid, entity);
   }
+  return museumsBundle({ ...(await readFacts(new Map(rows.map((row) => [row.i, Number(row.n)])))), handPicked });
+}
+
+/** All that Wikidata says about these buildings and the areas they are in, with the cities that the app knows. */
+export async function readFacts(known: Map<string, number>): Promise<Omit<MuseumFacts, "handPicked">> {
   const items = await wd.fetchItems(known.keys(), ["P31", "P17", "P131", "P276", "P159", "P625", ...wd.END_PROPERTIES]);
   const isoByCountry = await wd.isoCodes([...items.values()].flatMap((item) => wd.values(item, "P17")));
 
@@ -107,7 +111,7 @@ export async function buildMuseums(): Promise<Museums> {
   );
   const withoutPlace = [...items.values()].filter((item) => !wd.coordinates(item)).map((item) => item.id);
   const offices = new Map((await perItem(withoutPlace, "?i p:P159/pq:P625 ?point")).flatMap(({ i, point }) => spotOf(i, point)));
-  return museumsBundle({ items, known, isoByCountry, names, above, areaCities, offices, cities: await allCities(), handPicked });
+  return { items, known, isoByCountry, names, above, areaCities, offices, cities: await allCities() };
 }
 
 function spotOf(id: string, point: string): [string, { lat: number; lng: number }][] {
@@ -115,7 +119,7 @@ function spotOf(id: string, point: string): [string, { lat: number; lng: number 
   return match ? [[id, { lat: Number(match[2]), lng: Number(match[1]) }]] : [];
 }
 
-async function perItem(ids: string[], where: string): Promise<Record<string, string>[]> {
+export async function perItem(ids: string[], where: string): Promise<Record<string, string>[]> {
   const rows: Record<string, string>[] = [];
   for (let i = 0; i < ids.length; i += VALUES_PER_QUERY) {
     const values = ids.slice(i, i + VALUES_PER_QUERY).map((id) => `wd:${id}`).join(" ");
@@ -143,7 +147,7 @@ async function allCities(): Promise<City[]> {
 /** The place it is in and its office, too: some museums are only said to be in a building or a park. */
 const areasOf = (item: wd.Item) => ["P131", "P276", "P159"].flatMap((property) => wd.values(item, property));
 
-function territoryOf(item: wd.Item, above: Map<string, string[]>): string | undefined {
+export function territoryOf(item: wd.Item, above: Map<string, string[]>): string | undefined {
   const areas = new Set(areasOf(item));
   // A set also goes over what is added on the way.
   for (const id of areas) {
@@ -206,10 +210,10 @@ export function isMuseum(name: string, classes: string[]): boolean {
   return SAYS_MUSEUM.test(name) || !classes.some((c) => !/museum/i.test(c) && OTHER_PLACE.test(c));
 }
 
-type Found = { item: wd.Item; at: { lat: number; lng: number }; country: string };
+export type Found = { item: wd.Item; at: { lat: number; lng: number }; country: string };
 
 /** Cities with museums that no list needed before, such as Saint Petersburg, which has no McDonald's. */
-function unknownCities(facts: MuseumFacts, museums: Found[]): CityInput[] {
+export function unknownCities(facts: Omit<MuseumFacts, "handPicked">, museums: Found[]): CityInput[] {
   const cityOf = cityFinder(facts), have = new Set(facts.cities.map((city) => city.qid));
   const cities = new Map<string, { city: CityInput; museums: number }>();
   for (const { item, at, country } of museums) {
@@ -235,7 +239,7 @@ function unknownCities(facts: MuseumFacts, museums: Found[]): CityInput[] {
  * The city whose area the museum is in, by Wikidata's chain of areas. Wikidata often has the municipality apart from the
  * city, so an area with the city's name counts too. Being near a city is never enough.
  */
-function cityFinder({ names, above, cities }: MuseumFacts) {
+export function cityFinder({ names, above, cities }: Pick<MuseumFacts, "names" | "above" | "cities">) {
   const byId = new Map(cities.map((city) => [city.qid, city]));
   const byName = new Map<string, City[]>();
   for (const city of cities) for (const name of new Set([...city.names].map(plain))) byName.set(name, [...(byName.get(name) ?? []), city]);
@@ -259,7 +263,7 @@ function cityFinder({ names, above, cities }: MuseumFacts) {
 const plain = (name: string) =>
   name.toLowerCase().replace(/ (city municipality|urban okrug)$/, "").replace(/^(city|municipality|commune|metropolitan city|city and county|greater) (of )?/, "").replace(/[ -](municipality|city|commune|capital region|urban agglomeration|district|province|governorate|prefecture)$/, "");
 
-function kilometres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+export function kilometres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const rad = Math.PI / 180;
   return 111.2 * Math.hypot(b.lat - a.lat, (((b.lng - a.lng + 540) % 360) - 180) * Math.cos(((a.lat + b.lat) / 2) * rad));
 }

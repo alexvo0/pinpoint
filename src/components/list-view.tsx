@@ -45,6 +45,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
         <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2"}`}>
           <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[25px] desk:text-[32px]"}`}>{list.name}</h1>
+          {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{list.total.toLocaleString("en")} on it, {list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
           {list.part && <PartLine part={list.part} className="mt-1.5" />}
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}

@@ -35,6 +35,7 @@ const MAP: Record<string, Look> = {
   lego_set: { hue: "lego", icon: "Cube", label: "LEGO set" },
   musical: { hue: "music", icon: "MaskHappy", label: "Musical" },
   festival: { hue: "music", icon: "MusicNotes", label: "Festival" },
+  artist: { hue: "music", icon: "MicrophoneStage", label: "Artist" },
   film: { hue: "film", icon: "FilmSlate", label: "Film" },
   book: { hue: "book", icon: "BookOpen", label: "Book" },
   museum: { hue: "art", icon: "Bank", label: "Museum" },
@@ -88,14 +89,14 @@ const PLURAL: Record<string, string> = {
   country: "countries", territory: "territories", state: "states", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
   wonder: "landmarks", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "stadiums",
   restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
-  festival: "festivals", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
+  festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
 };
 export const plural = (key: string | null | undefined, n: number) =>
   n === 1 ? category(key).label.toLowerCase() : (key && (live.get(key)?.plural || PLURAL[key])) || "things";
 
 // What a tick means, as the word beside a count: "7 of 1,132 visited". Not in here: a place is visited, the rest is done.
 const COUNTED: Record<string, string> = {
-  climb: "climbed", restaurant: "eaten at", mcdonalds: "eaten at", car: "been in", lego_set: "owned", musical: "seen", film: "seen", book: "read",
+  climb: "climbed", restaurant: "eaten at", mcdonalds: "eaten at", car: "been in", lego_set: "owned", musical: "seen", artist: "seen", film: "seen", book: "read",
   rail_journey: "done", other: "done", airport: "used", transport: "used", airline: "flown", plane_type: "flown", karting_track: "driven",
 };
 export const countWord = (key: string | null | undefined) =>

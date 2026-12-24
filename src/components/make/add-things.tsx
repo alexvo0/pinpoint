@@ -27,10 +27,11 @@ function useLookup<T>(key: string, load: () => Promise<OwnResult<T>>): { value: 
   return { value: now ? got.value : null, error: now ? got.error : null, busy: key !== "" && !now };
 }
 
-export const Line = ({ p }: { p: Found }) => (
-  <span className="min-w-0 flex-1 py-2">
+/** `inside`: the space around it is there already. `bare`: only the name, because what is filled in stands below it. */
+export const Line = ({ p, inside, bare }: { p: Found; inside?: boolean; bare?: boolean }) => (
+  <span className={inside ? "block" : "min-w-0 flex-1 py-2"}>
     <span className="line-clamp-2 font-medium">{p.name}</span>
-    <span className="flex items-center gap-1.5 text-sm text-mut">{p.country && p.type !== "country" && <Flag code={p.country} size={16} />}{category(p.type).label}</span>
+    {!bare && <span className="flex items-center gap-1.5 text-sm text-mut">{p.country && p.type !== "country" && <Flag code={p.country} size={16} />}{category(p.type).label}</span>}
   </span>
 );
 const regions = new Intl.DisplayNames("en", { type: "region", fallback: "code" });
@@ -42,7 +43,7 @@ const row = "flex min-h-14 w-full items-center gap-3 px-4 text-left";
  * With `from` it offers the things on that list, until they tap it away (`onLeave`).
  * `has` says what is on the list already; `onPaste` tells when pasted names still wait to be added.
  */
-export function AddThings({ has, onAdd, onPaste, pending = false, from = null, onLeave }: { has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
+export function AddThings({ has, onAdd, onPaste, pending = false, from = null, onLeave, hint }: { /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
   const [text, setBare] = useState("");
   // Rows from a file wait below the field, like pasted names do.
   const [file, setFile] = useState<FileRow[] | null>(null);
@@ -61,7 +62,7 @@ export function AddThings({ has, onAdd, onPaste, pending = false, from = null, o
       )}
       <label className="flex min-h-12 items-start gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
         <MagnifyingGlass size={20} aria-hidden className="mt-3.5 shrink-0" />
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={many ? 6 : 1} placeholder={from ? "Search these" : "Add anything, or paste names"} aria-label="Add things to the list: type a name, or paste names, one per line"
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={many ? 6 : 1} placeholder={from ? "Search these" : hint ?? "Add anything, or paste names"} aria-label="Add things to the list: type a name, or paste names, one per line"
           autoComplete="off" enterKeyHint="search"
           className="min-w-0 flex-1 resize-none bg-transparent py-3 text-base text-ink outline-none placeholder:text-mut focus-visible:outline-none" />
         {text && <button type="button" onClick={() => setText("")} aria-label="Clear" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center"><X size={16} aria-hidden /></button>}

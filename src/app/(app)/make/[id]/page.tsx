@@ -7,6 +7,7 @@ import { ShareBox } from "@/components/make/share-box";
 import { getCategoryOptions, getListLinks, getListSuggestions, getOwnList, OWN_PAGE } from "@/lib/own-lists-data";
 import { AddHead, EditDetails, EditHead, EditThings, Suggestions } from "@/components/make/edit-list";
 import { QuerySearch } from "@/components/admin/query-search";
+import { Beside } from "@/components/make/visit-panel";
 import { Pager } from "@/components/admin/paging";
 
 export const metadata: Metadata = { title: "Edit your list" };
@@ -44,6 +45,7 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
           {things}
         </div>
         <div className="grid gap-5">
+        <Beside />
         {links && !list.taken_down && <ShareBox listId={list.id} name={list.name} isPublic={list.public} links={links} />}
         <EditDetails key={`${list.category} ${list.name}`} list={list} options={options} themes={themes} />
         </div>
