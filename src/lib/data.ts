@@ -18,7 +18,7 @@ import { followedName, listHref, partItems, type PartChoices, type PartCount, ty
 import type { ListLook } from "@/lib/categories";
 import type { OutOf } from "@/lib/rating";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
-import { getNearCity, listsInCity } from "@/lib/nearby";
+import { getNearCity, listsNear, type NearList } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
@@ -237,6 +237,9 @@ export async function getListName(slug: string): Promise<string | null> {
   return (await getListBase(slug))?.rec.name ?? null;
 }
 
+/** A list that allows following a country allows a US state too. */
+const followKinds = (set: string[] | null) => (!set ? ["continent", "country", "state", "city"] : set.includes("country") ? [...set, "state"] : set);
+
 export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [base, user] = await Promise.all([getListBase(slug), getUser()]);
@@ -361,7 +364,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const partChoices: PartChoices | null = parts.length ? {
     pills: partItems(await pills),
     top: parts.map((p) => ({ ...p, kind: byContinent ? "continent" : "country" })),
-    kinds: partsToFollow ? l.follow_parts ?? ["continent", "country", "city"] : [], total: base.total,
+    kinds: partsToFollow ? followKinds(l.follow_parts) : [], total: base.total,
     chosen: at && partItems([at])[0],
   } : null;
   const factParts = ((await facts) as FactParts | null) ?? null;
@@ -610,7 +613,7 @@ function withCountry(facts: string[], countries: string[]): string[] {
 export type ExploreTab = "nearby" | "popular" | "friends";
 export type ExploreList = ListSummary & { followers: number; mine: boolean };
 /** A list of ours that is about more than this city, narrowed down to it. */
-export type CityPart = { id: string; name: string; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; done: number; total: number };
+export type CityPart = { id: string; name: string; /** The city, state or country the numbers are about. */ place: string; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; done: number; total: number };
 
 /**
  * Explore: lists you don't follow yet, optionally inside one theme. One tab whole, or without a tab all three for the overview,
@@ -677,21 +680,21 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   };
 }
 
-/** What our bigger lists have in one city, with your own count. Also for lists you follow: it is another look at them. */
+/** What our bigger lists have near a city (the city, else its state or country), with your own count. Also for lists you follow: it is another look at them. */
 async function cityParts(cityId: string, recs: ExploreRec[]): Promise<CityPart[]> {
   const by = new Map(recs.map((r) => [r.id, r]));
   // Where a city has no lists of its own, its museums stand in for them. So they come first, unless there are only a few.
-  const first = (r: { list_id: number; members: number }) => Number(by.get(r.list_id)?.review_state === "unchecked" && r.members >= 5);
-  const rows = (await listsInCity(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).sort((a, b) => first(b) - first(a)).slice(0, 40);
+  const first = (r: NearList) => Number(r.kind === "city" && by.get(r.list_id)?.review_state === "unchecked" && r.members >= 5);
+  const rows = (await listsNear(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).sort((a, b) => first(b) - first(a)).slice(0, 40);
   if (!rows.length) return [];
   const supabase = await createClient();
   const { data } = await getUser()
-    ? await supabase.rpc("my_parts_progress", { p_list_ids: rows.map((r) => r.list_id), p_part_ids: rows.map(() => Number(cityId)) }) : { data: null };
+    ? await supabase.rpc("my_parts_progress", { p_list_ids: rows.map((r) => r.list_id), p_part_ids: rows.map((r) => r.place_id) }) : { data: null };
   const done = new Map(((data ?? []) as { list_id: number; done: number }[]).map((r) => [r.list_id, r.done]));
-  return rows.map(({ list_id, members }) => {
+  return rows.map(({ list_id, place_id, place, members }) => {
     const l = by.get(list_id)!;
     return {
-      id: s(l.id), name: l.name, href: listHref(l.slug, cityId), categoryKey: l.catalogues?.entity_types?.key ?? null,
+      id: s(l.id), name: l.name, place, href: listHref(l.slug, s(place_id)), categoryKey: l.catalogues?.entity_types?.key ?? null,
       look: { icon: l.icon, hue: l.hue }, mark: markOf(l), done: done.get(list_id) ?? 0, total: members,
     };
   });

@@ -15,7 +15,7 @@ export async function thingDetails(id: number): Promise<ThingDetails | null> {
     supabase.from("entity_aliases").select("alias").eq("entity_id", id).order("alias").limit(50),
     supabase.rpc("thing_countries", { p_id: id }),
     supabase.from("entity_images").select("kind").eq("entity_id", id).maybeSingle(),
-    supabase.from("entities").select("natural_key,canonical_name").eq("source", "iso3166").order("canonical_name").limit(400),
+    supabase.from("entities").select("natural_key,canonical_name").eq("source", "iso3166").not("natural_key", "like", "%-%").order("canonical_name").limit(400),
     supabase.from("entity_types").select("key,name").is("merged_into_id", null).order("name"),
   ]);
   if (!e) return null;

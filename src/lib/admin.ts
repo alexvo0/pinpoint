@@ -79,7 +79,7 @@ export async function getLogDetails(): Promise<{ key: string; label: string }[]>
 }
 export async function getCountries(): Promise<Option[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("entities").select("natural_key,canonical_name").eq("source", "iso3166").order("canonical_name").limit(400);
+  const { data } = await supabase.from("entities").select("natural_key,canonical_name").eq("source", "iso3166").not("natural_key", "like", "%-%").order("canonical_name").limit(400);
   return ((data ?? []) as { natural_key: string; canonical_name: string }[]).map((c) => ({ key: c.natural_key, name: c.canonical_name }));
 }
 export async function getOrganisations(): Promise<{ id: string; name: string }[]> {

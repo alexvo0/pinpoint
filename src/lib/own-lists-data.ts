@@ -97,7 +97,7 @@ export async function getCategoryOptions(): Promise<CategoryOption[]> {
     // Every log has these two, so they say nothing about a category.
     .filter((f) => f.entity_type_id === id && f.field_key !== "status" && f.field_key !== "visibility")
     .map((f) => ({ key: f.field_key, label: f.label_override ?? label.get(f.field_key) ?? f.field_key }));
-  return rows.filter((r) => r.key !== "whs_component" && r.key !== "continent")
+  return rows.filter((r) => r.key !== "whs_component" && r.key !== "continent" && r.key !== "state")
     .map((r) => ({ key: r.key, name: r.name, under: rows.find((x) => x.id === r.shown_under_id)?.key ?? null, asks: asks(r.id),
       // A category that shows under another one stands where that one stands.
       themes: ((themes ?? []) as unknown as { entity_type_id: number; themes: { key: string } | null }[]).flatMap((x) => (x.entity_type_id === (r.shown_under_id ?? r.id) && x.themes ? [x.themes.key] : [])) }));
