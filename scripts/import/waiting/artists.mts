@@ -14,8 +14,11 @@ import type { WaitingFile, WaitingThing } from "./types.mts";
 const OUT = path.join(import.meta.dirname, "artists.json");
 /** The fewest Wikipedia pages somebody can pick in the back-end. */
 const MIN_PAGES = 20;
-/** Where the test users are. Fewer Wikipedias write about their artists, so their pages count this many times. */
-const NEAR = new Set(["NL", "BE", "ZA"]), NEAR_TIMES = 3;
+/**
+ * Where the test users are. Fewer Wikipedias write about their artists, even ones who fill halls: from NEAR_MIN pages
+ * their pages count NEAR_TIMES, and never less than NEAR_FLOOR, so they are on at the start.
+ */
+const NEAR = new Set(["NL", "BE", "ZA"]), NEAR_TIMES = 3, NEAR_MIN = 4, NEAR_FLOOR = 25;
 /** Musical group, with everything below it. */
 const GROUP = "Q215380";
 /** Singer, rapper, disc jockey (with everything below), and the instruments people go and hear. */
@@ -46,11 +49,10 @@ add(await found("P31", groupTypes, MIN_PAGES), true);
 add(await found("P106", jobs, MIN_PAGES), false);
 console.log(`${known.size} with ${MIN_PAGES} pages or more`);
 // Netherlands, Belgium and South Africa again, with fewer pages.
-const nearMin = Math.ceil(MIN_PAGES / NEAR_TIMES);
-for (const country of ["Q55", "Q31", "Q258"]) add(await found("P31", groupTypes, nearMin, `?i wdt:P495 wd:${country} .`), true);
+for (const country of ["Q55", "Q31", "Q258"]) add(await found("P31", groupTypes, NEAR_MIN, `?i wdt:P495 wd:${country} .`), true);
 // People are asked for by their page at MusicBrainz or Spotify: by occupation, the service gives up.
 for (const citizen of ["Q29999", "Q31", "Q258"]) {
-  add(await wd.sparql(`SELECT DISTINCT ?i ?n WHERE { ?i wdt:P27 wd:${citizen} ; wikibase:sitelinks ?n . FILTER(?n >= ${nearMin}) { ?i wdt:P434 [] } UNION { ?i wdt:P1902 [] } }`), false);
+  add(await wd.sparql(`SELECT DISTINCT ?i ?n WHERE { ?i wdt:P27 wd:${citizen} ; wikibase:sitelinks ?n . FILTER(?n >= ${NEAR_MIN}) { ?i wdt:P434 [] } UNION { ?i wdt:P1902 [] } }`), false);
 }
 console.log(`${known.size} with the three countries near by`);
 
@@ -82,7 +84,7 @@ for (const item of items.values()) {
   const description = said.get(item.id) ?? "";
   const from = [...new Set(wd.values(item, group ? "P495" : "P27").flatMap((id) => codes.get(id) ?? []))];
   const pages = known.get(item.id)!;
-  const score = from.some((c) => NEAR.has(c)) ? pages * NEAR_TIMES : pages;
+  const score = from.some((c) => NEAR.has(c)) ? Math.max(pages * NEAR_TIMES, NEAR_FLOOR) : pages;
   if (score < MIN_PAGES) continue;
   const elsewhere = !group && first(description, ELSE) < first(description, MUSIC);
   if (elsewhere && !MUSIC.test(description)) continue;
@@ -113,7 +115,7 @@ for (const r of rows) if (r.group) r.what = r.place;
 
 const file: WaitingFile = {
   key: "artists", name: "Artists", source: "Wikidata", credit: WIKIDATA_CREDIT, builtAt: new Date().toISOString(),
-  score: "Wikipedia pages (three times for Dutch, Belgian and South African artists)",
+  score: "Wikipedia pages (Dutch, Belgian and South African artists count for more)",
   description: "Singers, bands, DJs and rappers from all over the world.",
   category: { key: "artist" },
   questions: [
