@@ -5,7 +5,7 @@ import { detailLabel, factFields, factText, FIXED_CATEGORIES, type FactKind, typ
 type Option = { key: string; name: string };
 /** One detail someone can suggest an edit to. `now` is what it says today, empty when it is not filled in yet. */
 export type Detail = { key: string; label: string; now: string; input: FactKind | "line" | "alias" | "countries" | "place" | "category" | "photo" };
-export type ThingDetails = { details: Detail[]; countries: Option[]; codes: string[]; categories: Option[] };
+export type ThingDetails = { details: Detail[]; countries: Option[]; codes: string[]; categories: Option[]; /** The key of its category. */ type: string };
 
 /** Everything there is to say about a thing, filled in or not. Read when someone opens "Suggest an edit", not with the page. */
 export async function thingDetails(id: number): Promise<ThingDetails | null> {
@@ -37,7 +37,7 @@ export async function thingDetails(id: number): Promise<ThingDetails | null> {
     d("photo", photo ? "There is one" : "", "photo"),
   ];
   return {
-    details, codes: at.map((c) => c.code),
+    details, type: type.key, codes: at.map((c) => c.code),
     countries: ((countries ?? []) as { natural_key: string; canonical_name: string }[]).map((c) => ({ key: c.natural_key, name: c.canonical_name })),
     categories: ((categories ?? []) as Option[]).filter((c) => !FIXED_CATEGORIES.includes(c.key)),
   };

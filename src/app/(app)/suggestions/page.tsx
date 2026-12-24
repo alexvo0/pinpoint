@@ -18,13 +18,15 @@ export default function SuggestionsPage() {
 }
 
 const STATE: Record<string, string> = { open: "We are looking at it", accepted: "Used, thank you", declined: "Not used" };
+/** The same for "it is on here twice", where the answer is about two things. */
+const DOUBLE: Record<string, string> = { ...STATE, accepted: "One thing now, thank you", declined: "They stay apart" };
 
 async function Mine() {
   if (!(await getUser())) redirect("/login?next=/suggestions");
   const supabase = await createClient();
-  const { data } = await supabase.from("suggestions").select("id,field,value,status,reply,entities(id,canonical_name,entity_types(key)),lists(slug,name)").order("id", { ascending: false }).limit(100);
+  const { data } = await supabase.from("suggestions").select("id,kind,field,value,status,reply,entities(id,canonical_name,entity_types(key)),lists(slug,name)").order("id", { ascending: false }).limit(100);
   const rows = (data ?? []) as unknown as {
-    id: number; field: string | null; value: string; status: string; reply: string | null;
+    id: number; kind: string; field: string | null; value: string; status: string; reply: string | null;
     entities: { id: number; canonical_name: string; entity_types: { key: string } | null } | null; lists: { slug: string; name: string } | null;
   }[];
   if (!rows.length) return <p className="rounded-card border border-cl bg-card px-4 py-8 text-center text-mut">Nothing yet. Tap the three dots on a list or a thing to suggest an edit.</p>;
@@ -35,9 +37,9 @@ async function Mine() {
           <div className="flex items-baseline justify-between gap-3">
             {r.entities ? <Link href={`/e/${r.entities.id}`} className="min-w-0 truncate font-medium">{r.entities.canonical_name}</Link>
               : <Link href={`/l/${r.lists?.slug ?? ""}`} className="min-w-0 truncate font-medium">{r.lists?.name ?? "A list"}</Link>}
-            <span className="shrink-0 text-sm text-mut">{STATE[r.status]}</span>
+            <span className="shrink-0 text-sm text-mut">{(r.kind === "double" ? DOUBLE : STATE)[r.status]}</span>
           </div>
-          <p className="break-words text-mut">{r.field && `${detailLabel(r.field, r.entities?.entity_types?.key ?? null)}: `}{r.value.split("\n").join(", ")}</p>
+          <p className="break-words text-mut">{r.kind === "double" && "The same as "}{r.field && `${detailLabel(r.field, r.entities?.entity_types?.key ?? null)}: `}{r.value.split("\n").join(", ")}</p>
           {r.reply && <p className="mt-1.5 break-words rounded-tabs bg-bg px-3 py-2">{r.reply}</p>}
         </li>
       ))}

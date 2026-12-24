@@ -12,6 +12,20 @@ export function Card({ className = "", ...p }: ComponentProps<"div">) {
   return <div className={`rounded-card border border-cl bg-card ${className}`} {...p} />;
 }
 
+/** Buttons to choose what shows, each with how many there are. */
+export function Choose<T extends string>({ label, items, on, pick, big }: { label: string; items: { key: T; label: string; n: number }[]; on: T; pick: (k: T) => void; big?: boolean }) {
+  return (
+    <div role="group" aria-label={label} className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:gap-2 desk:px-0">
+      {items.map((i) => (
+        <button key={i.key} type="button" aria-pressed={i.key === on} onClick={() => pick(i.key)}
+          className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-tabs px-3.5 desk:px-4 font-medium ${big ? "font-display text-xl tracking-[-0.02em]" : "text-sm"} ${i.key === on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
+          {i.label}<span className={`tabular-nums ${big ? "text-base" : ""} ${i.n ? "" : "font-normal"}`}>{i.n}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const TONE = { green: "nature", violet: "", amber: "cycling", grey: "any" } as const;
 export function Pill({ tone, children }: { tone: keyof typeof TONE; children: React.ReactNode }) {
   const h = TONE[tone];

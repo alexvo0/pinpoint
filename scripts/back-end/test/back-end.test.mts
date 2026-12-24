@@ -240,6 +240,77 @@ test("merging keeps logs and lists, and can be undone", options, async () => {
   await assert.rejects(admin("admin_merge($1, 1)", into), /different categories/);
 });
 
+const pairs = async () => (await db.query("select state, kept_at is not null as kept from public.double_pairs order by id")).rows;
+const settle = (cases: unknown[]) => admin("admin_settle_doubles($1)", JSON.stringify(cases)) as Promise<unknown> as Promise<{ edits: string[]; failed: { i: number; error: string }[] }>;
+const table = () => admin("admin_doubles_queue()") as Promise<unknown> as Promise<{ pairs: { id: string; a: string; b: string; kept: string | null }[]; reports: { id: string; pair: string | null }[]; things: unknown[] }>;
+
+test("a report is a row in the table of doubles, and merging answers it", options, async () => {
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("v2", "Le Ventoux", { attributes: { height_m: 1900, side: "Bédoin", closed: "yes" } }), climb("v3", "Ventoux"));
+  const [a, b, c] = [await id("Mont Ventoux"), await id("Le Ventoux"), await id("Ventoux")];
+  await db.query("truncate public.double_pairs cascade");
+  await as(SANNE, "select public.suggest_double($1, $2, 'The same road')", [a, [b, c]]);
+  await as(SANNE, "select public.suggest_double($1, $2, 'Again')", [b, [a]]);
+  let t = await table();
+  assert.deepEqual([t.pairs.length, t.reports.length, t.things.length], [2, 2, 3], "twice the same report is one");
+  assert.deepEqual(((await admin("admin_queue()")) as unknown as { suggestions: unknown[] }).suggestions, [], "not in the row of suggestions too");
+
+  // Two of the three are one; the third stays.
+  const done = await settle([{ into: a, from: [b], pairs: t.pairs.map((p) => p.id), reports: t.reports.map((r) => r.id), reply: "Well spotted" }]);
+  assert.deepEqual([done.edits.length, done.failed.length], [2, 0]);
+  assert.deepEqual((await pairs()).map((p) => p.state), ["merged", "kept"]);
+  const answers = async () => (await db.query("select status, reply from public.suggestions order by id")).rows;
+  assert.deepEqual(await answers(), [{ status: "accepted", reply: "Well spotted" }, { status: "declined", reply: "Well spotted" }]);
+  const facts = async () => (await db.query("select attributes from public.entities where id = $1", [a])).rows[0].attributes;
+  assert.deepEqual(await facts(), { height_m: 1800, side: "Bédoin" }, "only what was missing, and never that it is closed");
+  await assertFresh();
+
+  await admin("admin_undo_many($1)", done.edits);
+  assert.deepEqual(await pairs(), [{ state: "open", kept: false }, { state: "open", kept: false }]);
+  assert.deepEqual(await answers(), [{ status: "open", reply: null }, { status: "open", reply: null }]);
+  assert.deepEqual(await facts(), { height_m: 1800 });
+  await assertFresh();
+  t = await table();
+  assert.equal(t.pairs.length, 2);
+});
+
+test("kept apart stays away until somebody reports it again", options, async () => {
+  const [a, b] = [await id("Mont Ventoux"), await id("Alpe d'Huez")];
+  await admin("admin_keep_apart($1, $2)", a, b);
+  assert.deepEqual([(await table()).pairs.length, await pairs()], [0, [{ state: "kept", kept: true }]]);
+  await as(SANNE, "select public.suggest_double($1, $2, null)", [b, [a]]);
+  const { pairs: [again] } = await table();
+  assert.ok(again.kept);
+  await assert.rejects(as(SANNE, "select public.suggest_double($1, $2, null)", [b, [1]]), /different categories/);
+  for (const fn of ["admin_doubles_queue()", "admin_settle_doubles('[]')", "admin_undo_many('{}')"]) await assert.rejects(as(SANNE, `select public.${fn}`), /./);
+  for (const fn of ["merge_into(1, 2)", "note_double(1, 2)", "double_thing(1)"]) await assert.rejects(as(SANNE, `select public.${fn}`), /permission denied/);
+  await assert.rejects(as(SANNE, "select * from public.double_pairs"), /permission denied/);
+});
+
+test("a report with only a name: the other one is found by hand, or there is none", options, async () => {
+  const [a, b] = [await id("Mont Ventoux"), await id("Alpe d'Huez")];
+  const ask = async (thing: string) => as(SANNE, "select public.suggest('double', $1, null, 'The windy one', null, null)", [thing]);
+  await ask(a); await ask(b);
+  const { reports } = await table();
+  // The first can't be done: that must not hold up the second.
+  const r = await settle([{ into: a, from: [a], other: a, pairs: [], reports: [reports[0].id] }, { into: null, from: [], pairs: [], reports: [reports[1].id] }]);
+  assert.deepEqual([r.edits.length, r.failed.map((f) => f.i)], [1, [0]]);
+  await settle([{ into: a, from: [b], other: b, pairs: [], reports: [reports[0].id] }]);
+  assert.deepEqual((await db.query("select status from public.suggestions order by id")).rows.map((x) => x.status), ["accepted", "declined"]);
+  assert.deepEqual((await pairs()).map((p) => p.state), ["merged"]);
+});
+
+test("what was merged into something goes along when that is merged too", options, async () => {
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("v2", "Le Ventoux"));
+  const [a, b, c] = [await id("Mont Ventoux"), await id("Le Ventoux"), await id("Alpe d'Huez")];
+  await admin("admin_merge($1, $2)", b, a);
+  const second = await admin("admin_merge($1, $2)", a, c);
+  const goes = async () => (await db.query("select public.resolve_entity($1) as r", [b])).rows[0].r;
+  assert.equal(String(await goes()), String(c));
+  await admin("admin_undo($1)", second);
+  assert.equal(String(await goes()), String(a));
+  await assertFresh();
+});
+
 test("changing a country moves the count of whoever logged it", options, async () => {
   await db.query("insert into public.logs (user_id, entity_id, status) values ($1, $2, 'logged')", [SANNE, await id("Mont Ventoux")]);
   const count = async () => (await db.query("select logged_count from public.user_list_progress where user_id = $1 and list_id = 2", [SANNE])).rows[0]?.logged_count;
