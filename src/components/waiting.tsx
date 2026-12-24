@@ -8,6 +8,7 @@ import { Noted, NoticePill } from "@/components/noted";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
 import { isInstalled } from "@/lib/install";
+import { forgetHome } from "@/lib/last-home";
 import { logDate } from "@/lib/log-lines";
 import { flush, setMe, setOnNews, settle, takeBack, tryAgain, useAllWaiting, type Sent, type Waiting as Log } from "@/lib/waiting";
 
@@ -15,6 +16,7 @@ const KEPT = "kept", BOX = "mine-1", HOUR = 3_600_000;
 
 /** Fetches what public/offline.html offers to log, a few times a day or after new logs. Signed out: everything goes. */
 async function keepThings(me: string | null, changed: boolean) {
+  if (!me) forgetHome();
   if (!("caches" in window)) return;
   try {
     if (!me) { localStorage.removeItem(KEPT); await caches.delete(BOX); return; }

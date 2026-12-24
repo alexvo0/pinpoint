@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { TabBar, TopBar } from "@/components/nav";
 import { APP_NAME } from "@/lib/site";
+import { FILL_SCRIPT } from "@/lib/last-home";
 import { hasNotices } from "@/lib/own-lists-data";
 import { RatingScale } from "@/components/rating";
 import { getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
@@ -19,12 +20,14 @@ async function Unsent() { return <Waiting me={(await getUser())?.id ?? null} />;
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <RatingScale outOf={getRatingOutOf()}>
+      <script dangerouslySetInnerHTML={{ __html: FILL_SCRIPT }} />
       <Suspense fallback={<div className="hidden h-16 desk:block" />}>
         <Top />
       </Suspense>
       {/* The soft colour at the top of every page; a thing has the colour of its own category there. */}
       <div className="hue-top flex-1 pb-28 has-[[data-own-hue]]:bg-none desk:pb-10">{children}</div>
-      <Suspense>
+      {/* The same tabs, without the dot for news: they are there before anything is read. */}
+      <Suspense fallback={<Suspense><TabBar news={false} me="/me" /></Suspense>}>
         <Tabs />
       </Suspense>
       <Suspense>

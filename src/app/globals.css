@@ -164,3 +164,11 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 /* The message stands above the pill of src/components/noted.tsx, not over it. */
 @media (max-width: 999px) { body:has([data-waiting]) .toast { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px); } }
+
+/* Your last Home while the new one loads: says so only when it takes a moment. */
+[data-last]::after {
+  content: "Updating"; position: fixed; z-index: 20; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 80px); transform: translateX(-50%);
+  padding: 7px 15px; border-radius: 999px; border: 1px solid var(--cl); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 500; animation: appear .2s .8s both;
+}
+@keyframes appear { from { opacity: 0; } }
+@media (min-width: 1000px) { [data-last]::after { bottom: 24px; } }

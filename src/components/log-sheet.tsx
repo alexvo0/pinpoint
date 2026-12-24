@@ -20,13 +20,18 @@ export function LogSheet({ signedIn }: { signedIn: boolean }) {
   const router = useRouter(), sp = useSearchParams();
   // ?log=1 is where somebody comes back to after signing in.
   const [open, setOpen] = useState(signedIn && sp.get("log") === "1");
+  useEffect(() => {
+    if (!window.wantLog) return;
+    window.wantLog = false;
+    if (signedIn) setTimeout(() => setOpen(true));
+  }, [signedIn]);
   const close = () => {
     setOpen(false);
     if (sp.get("log")) window.history.replaceState(null, "", "/");
   };
   return (
     <>
-      <button type="button" aria-label="Log something" title="Log something" aria-haspopup="dialog"
+      <button type="button" data-log aria-label="Log something" title="Log something" aria-haspopup="dialog"
         onClick={() => (signedIn ? setOpen(true) : router.push(`/login?next=${encodeURIComponent("/?log=1")}`))}
         className="btn fixed bottom-[calc(max(12px,env(safe-area-inset-bottom))+70px)] right-4 z-20 inline-flex size-14 items-center justify-center rounded-full! shadow-lg shadow-black/25 desk:static desk:size-11 desk:min-h-11! desk:shadow-none">
         <Plus size={24} weight="bold" aria-hidden />
