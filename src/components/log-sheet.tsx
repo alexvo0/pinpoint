@@ -12,8 +12,7 @@ import { LogForm } from "@/components/log-form";
 import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { category } from "@/lib/categories";
-
-type Spot = { lat: number; lng: number };
+import { distance, type Spot } from "@/lib/spot";
 
 /** The plus on Home and its pop-up: tick something close by, or search for it. Floats near the thumb on a phone. */
 export function LogSheet({ signedIn }: { signedIn: boolean }) {
@@ -35,8 +34,6 @@ export function LogSheet({ signedIn }: { signedIn: boolean }) {
     </>
   );
 }
-
-const km = (m: number) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0)} km`);
 
 function Sheet({ onClose }: { onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
@@ -185,7 +182,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
           <span className={t.list ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} size={34} /></span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
-            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.metres !== null && t.metres < 100_000 ? km(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
+            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
           </span>
         </Link>
         <button type="button" disabled={busy} aria-pressed={on} aria-label={on && !bare ? `${word}: ${t.name}` : on ? `Untick ${t.name}` : `Tick ${t.name}`} onClick={tick}

@@ -77,11 +77,11 @@ const one = async <T,>(sql: string, params: unknown[] = []) => (await db.query(s
 test("the quick page is the same as the full one, for everybody, in every order, filter, search and part", options, async () => {
   for (const user of [SAM, NOOR, ""]) {
     await as(user);
-    for (const part of [null, NL, FR]) for (const sort of ["logged", "az", "stars", "oldest"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]])
+    for (const part of [null, NL, FR]) for (const sort of ["logged", "az", "stars", "oldest", "near"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]])
       for (const [filter, words] of [["all", null], ["notyet", null], ["logged", null], ["through", null], ["later", null], ["all", "place 1"], ["all", "neth"], ["notyet", "1"]]) {
       type Page = Record<string, unknown>;
-      const full = await one<Page>("select public.my_list_page($1, $2, $6, $3, $7, $4, $5) v", [LIST, part, sort, limit, offset, filter, words]);
-      const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5, $6, $7) v", [LIST, part, sort, limit, offset, filter, words]);
+      const full = await one<Page>("select public.my_list_page($1, $2, $6, $3, $7, $4, $5, p_lat => 48.3, p_lng => 4.2) v", [LIST, part, sort, limit, offset, filter, words]);
+      const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5, $6, $7, 48.3, 4.2) v", [LIST, part, sort, limit, offset, filter, words]);
       assert.deepEqual({ ...quick, ranked: 0, years: 0 }, { ...full, ranked: 0, years: 0 }, `${user} ${part} ${sort} ${limit} ${offset} ${filter} ${words}`);
     }
   }
@@ -91,7 +91,27 @@ test("what the page of a list asks first is the same as reading the whole list",
   await db.query("update public.list_members set rank = 3 where entity_id = 5");
   await as("");
   const { total, ranked, years } = await one<Record<string, unknown>>("select public.my_list_page(1, null, 'all', 'az', null, 1, 0) v");
-  assert.deepEqual(await one("select public.list_basics(1) v"), { total, ranked, years });
+  assert.deepEqual(await one("select public.list_basics(1) v"), { total, ranked, years, placed: true });
+  await db.query("reset role; update public.entities set lat = null, lng = null where id > 25");
+  assert.equal((await one<{ placed: boolean }>("select public.list_basics(1) v")).placed, false);
+});
+
+test("nearest first goes by the distance from the spot, and what has no place comes last", options, async () => {
+  await db.query("update public.entities set lat = null, lng = null where id = 30");
+  await as(SAM);
+  type Page = { rows: { id: string; metres: number | null }[] };
+  for (const fn of ["my_list_page(1, p_sort => 'near', p_limit => 500, p_lat => 52, p_lng => 5)", "my_long_list_page(1, p_sort => 'near', p_limit => 500, p_lat => 52, p_lng => 5)"]) {
+    const { rows } = await one<Page>(`select public.${fn} v`);
+    const far = rows.slice(0, -1).map((r) => r.metres!);
+    assert.equal(rows.length, 60);
+    assert.deepEqual(far, [...far].sort((a, b) => a - b));
+    assert.deepEqual([rows.at(-1)!.id, rows.at(-1)!.metres], ["30", null]);
+  }
+  // No spot, a spot that can't be, or another order: nothing is measured, and it goes by name.
+  const az = (await one<Page>("select public.my_list_page(1, p_limit => 500) v")).rows;
+  assert.ok(az.every((r) => r.metres === null));
+  for (const at of ["", ", p_lat => 120, p_lng => 5"])
+    assert.deepEqual((await one<Page>(`select public.my_long_list_page(1, p_sort => 'near', p_limit => 500${at}) v`)).rows.map((r) => r.id), az.map((r) => r.id));
 });
 
 test("a thing that moves to another category stays on the quick page", options, async () => {
