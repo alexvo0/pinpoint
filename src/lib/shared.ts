@@ -99,9 +99,9 @@ export async function sharedRpc(fn: SharedFn, args: Record<string, string | numb
   return data;
 }
 
-export const EXPLORE_COLS = `id,name,slug,icon,hue,is_official,created_at,city_id,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key)))` as const;
+export const EXPLORE_COLS = `id,name,slug,icon,hue,is_official,city_id,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key)))` as const;
 export type ExploreRec = MakerFacts & ListLook & {
-  id: number; name: string; slug: string; is_official: boolean; created_at: string; /** The city the whole list is about. */ city_id: number | null; catalogues: { entity_types: { key: string; /** The category it shows under (McDonald's under Restaurants). */ under: { key: string } | null } | null } | null;
+  id: number; name: string; slug: string; is_official: boolean; /** The city the whole list is about. */ city_id: number | null; catalogues: { entity_types: { key: string; /** The category it shows under (McDonald's under Restaurants). */ under: { key: string } | null } | null } | null;
 };
 export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];
@@ -109,40 +109,40 @@ export type ExploreBase = {
   under: Record<string, number[]>;
   lists: { rec: ExploreRec; total: number; followers: number }[];
 };
-/** Explore without anything personal: themes, lists, how many things they have and how many people follow them. */
-export async function readExplore(db: Client): Promise<ExploreBase> {
-  const [themes, browse, recs] = await Promise.all([
-    db.from("themes").select("id,key,name,position").order("position"),
-    db.from("list_browse_themes").select("theme_id,list_id"),
-    // Pinpoint's own first, then the newest of what people made for everyone.
-    db.from("lists").select(EXPLORE_COLS).or("is_official.eq.true,and(owner_id.not.is.null,visibility.eq.public,review_state.neq.declined)")
-      .is("derived_from_entity_id", null).order("is_official", { ascending: false }).order("created_at", { ascending: false }).limit(1000),
-  ]);
-  const err = themes.error ?? browse.error ?? recs.error;
-  if (err) throw new Error(err.message);
-  const lists = (recs.data ?? []) as unknown as ExploreRec[];
-  const ids = lists.map((l) => l.id);
-  const [sizes, follows] = await Promise.all([
-    db.from("list_sizes").select("list_id,members").in("list_id", ids),
-    db.rpc("list_follower_counts", { p_list_ids: ids }),
-  ]);
-  const err2 = sizes.error ?? follows.error;
-  if (err2) throw new Error(err2.message);
-  const total = new Map((sizes.data ?? []).map((r) => [r.list_id as number, r.members as number]));
-  const followers = new Map(((follows.data ?? []) as { list_id: number; followers: number }[]).map((r) => [r.list_id, Number(r.followers)]));
-  const under: Record<string, number[]> = {};
-  for (const r of (browse.data ?? []) as { theme_id: number; list_id: number }[]) (under[r.list_id] ??= []).push(r.theme_id);
+/** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
+type ExploreRow = {
+  id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
+  review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number;
+};
+type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[] };
+async function readRows(db: Client): Promise<ExploreRows> {
+  const { data, error } = await db.rpc("explore_lists");
+  if (error) throw new Error(error.message);
+  return data as ExploreRows;
+}
+function unpack({ themes, lists }: ExploreRows): ExploreBase {
   return {
-    themes: (themes.data ?? []) as ExploreBase["themes"], under,
-    lists: lists.map((rec) => ({ rec, total: total.get(rec.id) ?? 0, followers: followers.get(rec.id) ?? 0 })),
+    themes, under: Object.fromEntries(lists.flatMap((l) => (l.themes ? [[l.id, l.themes]] : []))),
+    lists: lists.map((l) => ({
+      rec: {
+        id: l.id, name: l.name, slug: l.slug, icon: l.icon ?? null, hue: l.hue ?? null, is_official: !!l.official, city_id: l.city ?? null,
+        visibility: l.visibility ?? "public", owner_id: l.owner ?? null, maker_org_id: l.org ?? null,
+        review_state: l.review ?? "none", org_approved_at: l.approved ?? null,
+        catalogues: l.type ? { entity_types: { key: l.type, under: l.under ? { key: l.under } : null } } : null,
+      },
+      total: l.total ?? 0, followers: l.followers ?? 0,
+    })),
   };
 }
-export async function sharedExplore(): Promise<ExploreBase> {
+/** Explore without anything personal: themes, lists, how many things they have and how many people follow them. */
+export const readExplore = async (db: Client): Promise<ExploreBase> => unpack(await readRows(db));
+async function sharedRows(): Promise<ExploreRows> {
   "use cache: remote";
   cacheTag(CATALOGUE, EXPLORE);
   cacheLife(LIFE);
-  return readExplore(publicClient());
+  return readRows(publicClient());
 }
+export const sharedExplore = async (): Promise<ExploreBase> => unpack(await sharedRows());
 
 export type FieldSwitch = { field_key: string; placement: string; position: number; label_override: string | null; options_override: unknown[] | null };
 export type FieldBase = { type: FieldSwitch[]; defs: { key: string; label: string; input_type: string; options: unknown[] | null; own_answer: boolean; shared_choices: boolean; choices_from: string | null }[] };
