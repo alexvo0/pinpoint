@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { Suspense, use, useOptimistic, useState, useTransition } from "react";
 import { CaretRight } from "@phosphor-icons/react";
 import { saveProfile, setListHidden, setShowLists } from "@/app/profile-actions";
 import { CategoryTile } from "@/components/icon";
@@ -27,11 +27,9 @@ function HideRow({ list }: { list: ProfileList }) {
   );
 }
 
-export function WhoSees({ open, lists }: { open: boolean; lists: ProfileList[] }) {
+export function WhoSees({ open, lists }: { open: boolean; lists: Promise<ProfileList[]> }) {
   const [on, setOn] = useOptimistic(open);
   const [, start] = useTransition();
-  const [sheet, setSheet] = useState(false);
-  const hidden = lists.filter((l) => l.hidden).length;
   return (
     <div className="overflow-hidden rounded-card border border-cl bg-card">
       <button type="button" role="switch" aria-checked={on}
@@ -43,6 +41,16 @@ export function WhoSees({ open, lists }: { open: boolean; lists: ProfileList[] }
         </span>
         <Switch on={on} />
       </button>
+      <Suspense fallback={<div className="min-h-14" role="status" aria-label="Loading" />}><HiddenLists lists={lists} /></Suspense>
+    </div>
+  );
+}
+
+function HiddenLists({ lists: coming }: { lists: Promise<ProfileList[]> }) {
+  const lists = use(coming), hidden = lists.filter((l) => l.hidden).length;
+  const [sheet, setSheet] = useState(false);
+  return (
+    <>
       <button type="button" onClick={() => setSheet(true)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left">
         <span className="flex-1 font-medium">Hidden lists</span>
         <span className="text-mut">{hidden || "None"}</span>
@@ -55,7 +63,7 @@ export function WhoSees({ open, lists }: { open: boolean; lists: ProfileList[] }
             : <p className="px-1 pb-4 text-mut">You don&rsquo;t follow a list yet.</p>}
         </Sheet>
       )}
-    </div>
+    </>
   );
 }
 

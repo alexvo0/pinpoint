@@ -21,9 +21,9 @@ const STEPS: Record<Device, Step[]> = {
   other: [],
 };
 
-/** How to put the app on a home screen. Only on a phone or tablet, and gone once it is opened from there. */
-export function InstallRow({ appName }: { appName: string }) {
-  const on = useSyncExternalStore<Device>(never, () => (isInstalled() ? "other" : device()), () => "other");
+/** How to put the app on a home screen. Only on a phone or tablet, and gone once it is opened from there. `guess`: what the server made of the browser, so the row is there from the start. */
+export function InstallRow({ appName, guess }: { appName: string; guess: Device }) {
+  const on = useSyncExternalStore<Device>(never, () => (isInstalled() ? "other" : device()), () => guess);
   const [open, setOpen] = useState(false);
   if (on === "other") return null;
   const tap = async () => {
@@ -33,7 +33,7 @@ export function InstallRow({ appName }: { appName: string }) {
     try { await ask.prompt(); } catch { setOpen(true); }
   };
   return (
-    <div>
+    <div className="[@media(display-mode:standalone)]:hidden">
       <button type="button" aria-haspopup="dialog" onClick={tap} className={ROW}>
         <DeviceMobile size={22} weight="duotone" className="shrink-0 text-mut" aria-hidden />
         <span className="flex-1 font-medium">Put it on your home screen</span>
