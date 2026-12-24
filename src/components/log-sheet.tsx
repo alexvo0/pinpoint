@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { unstable_rethrow, useRouter, useSearchParams } from "next/navigation";
-import { CaretDown, CaretRight, Check, MagnifyingGlass, NavigationArrow, Plus, X } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Check, MagnifyingGlass, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
 import { logForm, logThings, type LogFormData, type LogThing, type LogThings } from "@/app/log-actions";
 import { Flag } from "@/components/flag";
@@ -13,6 +13,7 @@ import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { category } from "@/lib/categories";
 import { distance, type Spot } from "@/lib/spot";
+import { keepAndSend, takeBack, waitingFor, writeDown } from "@/lib/waiting";
 
 /** The plus on Home and its pop-up: tick something close by, or search for it. Floats near the thumb on a phone. */
 export function LogSheet({ signedIn }: { signedIn: boolean }) {
@@ -108,7 +109,12 @@ function Sheet({ onClose }: { onClose: () => void }) {
         </div>
         <div aria-busy={stale} className={`-mx-4 mt-2 max-h-[min(56dvh,var(--room,100dvh))] overflow-y-auto overscroll-contain px-4 transition-opacity ${stale && got ? "opacity-60" : ""} ${find ? "min-h-[min(30dvh,var(--room,100dvh))]" : ""}`}>
           {got === null ? <div role="status" aria-label="Loading" className="mt-2 h-44 animate-pulse rounded-card bg-segb/60" />
-            : !data ? <p className="flex min-h-14 items-center justify-between gap-3 px-1 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => setAgain(again + 1)} className="min-h-11 font-medium text-acc">Try again</button></p>
+            : !data ? (
+              <>
+                <p className="flex min-h-14 items-center justify-between gap-3 px-1 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => setAgain(again + 1)} className="min-h-11 font-medium text-acc">Try again</button></p>
+                {find && <WriteDown key={find} name={find} />}
+              </>
+            )
             : (
               <>
                 {(data.mine.length > 0 || locateButton || data.close) && (
@@ -151,6 +157,21 @@ function Sheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Without a connection there is nothing to pick from: the name is kept, and the right one is picked later (noted.tsx). */
+function WriteDown({ name }: { name: string }) {
+  const [state, setState] = useState<"ask" | "done" | "full">("ask");
+  if (state !== "ask") return <p role="status" className="px-1 pb-2 text-[15px]">{state === "done" ? <>&ldquo;{name}&rdquo; is written down. Pick the right one on Home once you&rsquo;re online.</> : "This device has no room left to keep it."}</p>;
+  return (
+    <button type="button" onClick={() => setState(writeDown(name) ? "done" : "full")} className="flex min-h-[58px] w-full items-center gap-3 border-t border-line px-1 py-2 text-left">
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium [overflow-wrap:anywhere]">Write down &ldquo;{name}&rdquo;</span>
+        <span className="block text-[13px] text-mut">Pick the right one once you&rsquo;re online</span>
+      </span>
+      <NotePencil size={22} className="mr-1.5 shrink-0 text-mut" aria-hidden />
+    </button>
+  );
+}
+
 /** One thing. Its name opens its page; the box ticks it, and then the date and the rest can be added right below. */
 function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
   const [on, setOn] = useState(t.logged), [busy, setBusy] = useState(false);
@@ -167,9 +188,12 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
     if (on && !bare) return unfold();
     const next = !on;
     setBusy(true); setSaid(null); setOn(next); setBare(next); setOpen(false);
-    const r = await setTick(t.id, next, "/").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
+    const kept = waitingFor(t.id);
+    if (!next && kept.length) { kept.forEach(takeBack); setBusy(false); return; }
+    const r = next ? await keepAndSend({ entity: t.id, name: t.name }, (key) => setTick(t.id, true, "/", key))
+      : await setTick(t.id, false, "/").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
     setBusy(false);
-    if (r?.ok) return;
+    if (r === "waiting" || r?.ok) return;
     setOn(!next); setBare(!next);
     setSaid("That didn\u2019t work. Check your connection and try again.");
   };
@@ -203,7 +227,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
             <div className="mb-1.5 mt-1 rounded-card border border-cl bg-card/70 p-3.5 text-ink">
               {form === null ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
                 : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={load} className="min-h-11 font-medium text-acc">Try again</button></p>
-                : <LogForm {...form} entityId={t.id} edit={bare ? null : form.edit} another={!bare && t.repeatable} onLeave={onLeave}
+                : <LogForm {...form} entityId={t.id} name={t.name} edit={bare ? null : form.edit} another={!bare && t.repeatable} onLeave={onLeave}
                     onSaved={(removed) => { setOpen(false); setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
             </div>
           )}

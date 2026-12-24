@@ -161,3 +161,6 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 /* A row just finished from the item page lights up when its list opens. */
 .row-lit { animation: row-lit 2.4s ease-out; }
 @keyframes row-lit { 0%, 40% { background: color-mix(in srgb, var(--acc) 14%, transparent); } }
+
+/* The message stands above the pill of src/components/noted.tsx, not over it. */
+@media (max-width: 999px) { body:has([data-waiting]) .toast { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px); } }

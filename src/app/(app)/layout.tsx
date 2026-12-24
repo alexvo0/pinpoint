@@ -3,8 +3,9 @@ import { TabBar, TopBar } from "@/components/nav";
 import { APP_NAME } from "@/lib/site";
 import { hasNotices } from "@/lib/own-lists-data";
 import { RatingScale } from "@/components/rating";
-import { getMyProfile, getRatingOutOf } from "@/lib/data";
+import { getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
 import { Toaster } from "@/components/toast";
+import { Waiting } from "@/components/waiting";
 
 /** Straight to your own page. Through /me the browser loaded that page twice, the second time from scratch. */
 async function me() {
@@ -13,6 +14,7 @@ async function me() {
 }
 async function Top() { return <TopBar appName={APP_NAME} {...await me()} />; }
 async function Tabs() { return <TabBar {...await me()} />; }
+async function Unsent() { return <Waiting me={(await getUser())?.id ?? null} />; }
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -24,6 +26,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <div className="hue-top flex-1 pb-28 has-[[data-own-hue]]:bg-none desk:pb-10">{children}</div>
       <Suspense>
         <Tabs />
+      </Suspense>
+      <Suspense>
+        <Unsent />
       </Suspense>
       <Toaster />
     </RatingScale>

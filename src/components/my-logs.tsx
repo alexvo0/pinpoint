@@ -3,17 +3,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarBlank, Lock, PencilSimple, Plus } from "@phosphor-icons/react";
-import type { Progress } from "@/app/actions";
 import { FollowAsk, type AskList } from "@/components/follow-ask";
 import { sayMoved } from "@/components/log-button";
 import { LogForm } from "@/components/log-form";
 import { RatingStars } from "@/components/rating";
 import { showToast } from "@/components/toast";
 import type { EntityLog, FieldDef } from "@/lib/data";
+import type { Progress } from "@/lib/moved";
 import { isBare, logDate, logLines } from "@/lib/log-lines";
 
 type Props = {
-  entityId: string; fields: FieldDef[]; statusLabels: Record<string, string>; repeatable: boolean; logs: EntityLog[];
+  entityId: string; name: string; fields: FieldDef[]; statusLabels: Record<string, string>; repeatable: boolean; logs: EntityLog[];
   currency: string;
   /** A list to offer once it is logged. */ ask: AskList | null;
 };
@@ -27,7 +27,7 @@ const CARD = "overflow-hidden rounded-card border border-cl bg-card";
  * It opens by itself right after the first tap on "Log it". `?log=1` (the (i) on a list) opens your latest log, `?log=<id>`
  * that one. Without a log yet, `?log=1` shows an empty form: nothing is logged until it is saved.
  */
-export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, currency, ask }: Props) {
+export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs, currency, ask }: Props) {
   const q = useSearchParams().get("log");
   const router = useRouter(), path = usePathname();
   const box = useRef<HTMLElement>(null);
@@ -55,7 +55,7 @@ export function MyLogs({ entityId, fields, statusLabels, repeatable, logs, curre
     // A long form that folds would leave you further down the page.
     if (!id) requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
   };
-  const form = { entityId, currency, onChanged: setChanged };
+  const form = { entityId, name, currency, onChanged: setChanged };
   const added = (_: boolean, moved: Progress[]) => { fold(null); sayMoved("Logged", moved); };
   const saved = (removed: boolean) => { fold(null); showToast({ title: removed ? "Log removed" : "Saved" }); };
   const head = (title: string, isNew = false) => (

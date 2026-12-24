@@ -6,13 +6,46 @@
 <title>No connection</title>
 <style>
   /* Stands on its own: without a connection nothing else loads. Colours from src/app/globals.css. */
-  :root { --bg: #F4F4F6; --ink: #17181C; --mut: #5F616A; --sky: #C3B4FF; color-scheme: light; }
-  :root.dark { --bg: #120E26; --ink: #F6F5FB; --mut: #ADA8C6; --sky: #3D2C94; color-scheme: dark; }
-  body { margin: 0; min-height: 100dvh; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    background: radial-gradient(120% 340px at 50% 0, color-mix(in srgb, var(--sky) 55%, transparent), transparent) var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
-  h1 { margin: 20px 0 0; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; }
-  p { margin: 8px 0 0; max-width: 20em; color: var(--mut); }
-  button { margin-top: 24px; min-height: 50px; padding: 0 26px; border: 0; border-radius: 16px; background: linear-gradient(#6F5AF9, #5239EC); color: #fff; font: 600 17px system-ui, sans-serif; }
+  :root { --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF; --acc: #5B45F5; --done: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --ring: #8D909C; --rg: #E7E7EC; --sky: #C3B4FF; --bad: #AD3B34; color-scheme: light; }
+  :root.dark { --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650; --acc: #A99CFF; --done: #705BF5; --tint: #33296A; --tk: #D5CEFF; --ring: #7E78A0; --rg: #352D5C; --sky: #3D2C94; --bad: #F6A29B; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(120% 340px at 50% 0, color-mix(in srgb, var(--sky) 55%, transparent), transparent) no-repeat var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; }
+  [hidden] { display: none !important; }
+  h1 { margin: 14px 0 0; font-size: 30px; line-height: 1.1; letter-spacing: -.03em; }
+  h2 { margin: 22px 4px 6px; font-size: 14px; font-weight: 500; color: var(--mut); }
+  p { margin: 6px 0 0; color: var(--mut); }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .no { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px 0 10px; border-radius: 17px; background: var(--card); border: 1px solid var(--cl); font-size: 14px; font-weight: 500; }
+  .find { display: flex; gap: 8px; margin-top: 18px; }
+  .find input { flex: 1; min-width: 0; }
+  input, textarea { min-height: 48px; width: 100%; padding: 0 14px; border-radius: 14px; border: 1px solid var(--cl); background: var(--card); }
+  textarea { min-height: 72px; padding: 11px 14px; display: block; }
+  .soft { min-height: 48px; padding: 0 16px; border-radius: 14px; background: var(--rg); font-weight: 600; white-space: nowrap; }
+  .main { margin-top: 24px; width: 100%; min-height: 50px; border-radius: 20px; background: linear-gradient(#6F5AF9, #5239EC); color: #fff; font-weight: 600; font-size: 17px; }
+  ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--cl); border-radius: 18px; background: var(--card); overflow: hidden; }
+  #none { margin: 12px 4px 0; }
+  #head[hidden] + #found { margin-top: 12px; }
+  li + li { border-top: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 14px; text-align: left; }
+  .row > span:first-child { flex: 1; min-width: 0; }
+  .row b { display: block; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+  .row small { display: block; font-size: 13.5px; color: var(--mut); }
+  .row small.bad { color: var(--bad); }
+  .box { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 9px; border: 2px solid var(--ring); }
+  .box svg { display: none; }
+  .done .box { border-color: var(--done); background: var(--done); color: #fff; } .done .tick { display: block; }
+  .name .box { border-style: dashed; }
+  .more { padding: 2px 14px 14px; display: grid; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { min-height: 44px; padding: 0 15px; border-radius: 14px; border: 1px solid var(--cl); font-size: 15px; font-weight: 500; }
+  .chips [aria-pressed=true] { background: var(--tint); color: var(--tk); border-color: var(--acc); }
+  .stars { display: flex; margin-left: -8px; } .stars button { width: 44px; height: 44px; color: var(--ring); font-size: 26px; line-height: 1; } .stars .on { color: var(--acc); }
+  .nums { gap: 5px; } .nums button { min-width: 40px; padding: 0; flex: 1; }
+  .take { justify-self: start; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--bad); }
 </style>
 <script>
   // The same choice as src/lib/look.ts.
@@ -21,13 +54,211 @@
     if (t !== "light" && t !== "dark" && t !== "system") t = /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent) ? "dark" : "system";
     if (t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
   })();
-  addEventListener("online", function () { location.reload(); });
 </script>
 </head>
 <body>
-  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M5 12.5a10 10 0 0 1 4-2.4M2 9a15 15 0 0 1 4.700-3M15.200 10.300A10 10 0 0 1 19 12.500M10.500 5.100A15 15 0 0 1 22 9M8.500 16a5 5 0 0 1 6 -.500"/><circle cx="12" cy="19.500" r=".8" fill="currentColor"/></svg>
-  <h1>No connection</h1>
-  <p>Your logs are safe. This page opens by itself as soon as you are back online.</p>
-  <button type="button" onclick="location.reload()">Try again</button>
+<main>
+  <span class="no"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M5 12.5a10 10 0 0 1 4-2.4M2 9a15 15 0 0 1 4.700-3M15.200 10.300A10 10 0 0 1 19 12.500M10.500 5.100A15 15 0 0 1 22 9M8.500 16a5 5 0 0 1 6 -.500"/><circle cx="12" cy="19.500" r=".8" fill="currentColor"/></svg>No connection</span>
+  <h1 id="title">You can still log</h1>
+  <p id="intro">It stays on this device and sends itself the next time you open the app online.</p>
+  <button type="button" class="main" id="back" hidden>You&rsquo;re back online. Continue</button>
+  <div id="log" hidden>
+    <div class="find">
+      <input id="q" type="search" autocomplete="off" placeholder="Search your lists" aria-label="Search your lists">
+      <button type="button" class="soft" id="near">Near me</button>
+    </div>
+    <div aria-live="polite">
+      <h2 id="head" hidden></h2>
+      <ul id="found" hidden></ul>
+      <p id="none" hidden></p>
+    </div>
+  </div>
+  <div id="unsent" hidden><h2 id="count"></h2><ul id="waits"></ul></div>
+  <button type="button" class="main" id="again">Try again</button>
+</main>
+<script>
+  // Logs from here are the same entries as those of src/lib/waiting.ts, which sends them once the app opens. What there is
+  // to log was kept by src/components/waiting.tsx.
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var PRE = "waiting:", NOTE = "noted:", me = null, kept = null, spot = null, open = null, said = null;
+    try { me = localStorage.getItem("me"); } catch (e) {}
+
+    var where = function (key) { return (localStorage.getItem(NOTE + key) ? NOTE : PRE) + key; };
+    var read = function (key) { try { return JSON.parse(localStorage.getItem(where(key))); } catch (e) { return null; } };
+    function waiting() {
+      var out = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i), note = k.indexOf(NOTE) === 0, w = note || k.indexOf(PRE) === 0 ? read(k.slice((note ? NOTE : PRE).length)) : null;
+          if (w && w.user === me && !w.back) out.push(w);
+        }
+      } catch (e) {}
+      return out.sort(function (a, b) { return b.at - a.at; });
+    }
+    function write(w) {
+      try { localStorage.setItem(w.entity ? PRE + w.key : NOTE + w.key, JSON.stringify(w)); return true; } catch (e) { said = "This device has no room left to keep it."; return false; }
+    }
+    function newKey() {
+      var h = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-");
+    }
+    // Only what surely never left can still change. Another tab may have sent it in the meantime.
+    function change(key, part) {
+      var w = read(key);
+      if (!w || w.tried) { said = "This one was sent already. Add the rest on its own page."; open = null; return draw(); }
+      w.log = Object.assign({ status: "logged" }, w.log, part);
+      write(w);
+    }
+    function takeBack(key) {
+      var w = read(key);
+      if (w && w.tried) { w.back = true; delete w.refused; write(w); } else localStorage.removeItem(where(key));
+      if (open === key) open = null;
+      draw();
+    }
+    function add(t) {
+      var type = kept.types[t[2]] || {}, w = { key: newKey(), user: me, entity: t[0], name: t[1], at: Date.now(), log: t[3] === 2 && type.repeatable ? { status: "logged", another: true } : null, tried: false };
+      if (write(w)) open = w.key;
+      draw();
+    }
+
+    // Not among what was kept: only its name. The right one is picked on Home (src/components/noted.tsx).
+    function writeDown(name) {
+      var w = { key: newKey(), user: me, name: name, at: Date.now(), log: null };
+      if (write(w)) { open = w.key; $("q").value = ""; }
+      draw();
+    }
+
+    var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    var button = function (text, run) { var b = el("button", "", text); b.type = "button"; b.onclick = run; return b; };
+    var MARKS = '<svg class="tick" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.500l3.300 3.300L13 4.700"/></svg>';
+    var MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function when(l) { return !l || !l.year ? "" : (l.day ? l.day + " " : "") + (l.month ? MONTH[l.month - 1] + " " : "") + l.year; }
+    function row(name, line, cls, run) {
+      var b = button(null, run), text = el("span"), box = el("span", "box");
+      b.className = "row " + cls;
+      text.append(el("b", "", name));
+      if (line) text.append(el("small", "", line));
+      box.innerHTML = MARKS;
+      b.append(text, box);
+      return b;
+    }
+
+    /** Date, rating and a note of a log that waits. Each tap is kept at once. */
+    function details(w) {
+      var box = el("div", "more"), now = new Date(), l = w.log || {}, type = kept && kept.types[(byId(w.entity) || [])[2]];
+      var chips = el("div", "chips");
+      [["Today", { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() }], ["This year", { year: now.getFullYear(), month: null, day: null }], ["No date", { year: null, month: null, day: null }]].forEach(function (d) {
+        var b = button(d[0], function () { change(w.key, d[1]); draw(); });
+        b.setAttribute("aria-pressed", ["year", "month", "day"].every(function (k) { return (l[k] || null) === d[1][k]; }));
+        chips.append(b);
+      });
+      box.append(chips);
+      if (type && type.rating) {
+        var ten = kept.outOf === 10, rate = el("div", ten ? "chips nums" : "stars");
+        for (var i = 1; i <= (ten ? 10 : 5); i++) (function (n) {
+          var worth = ten ? n : n * 2, b = button(ten ? n : "\u2605", function () { change(w.key, { rating: l.rating === worth ? null : worth }); draw(); });
+          b.setAttribute("aria-label", ten ? n + " out of 10" : n === 1 ? "1 star" : n + " stars");
+          if (ten) b.setAttribute("aria-pressed", l.rating === worth); else if (l.rating >= worth) b.className = "on";
+          rate.append(b);
+        })(i);
+        box.append(rate);
+      }
+      var note = el("textarea");
+      note.placeholder = "Note"; note.setAttribute("aria-label", "Note"); note.maxLength = 2000; note.value = l.note || "";
+      note.oninput = function () { change(w.key, { note: note.value }); };
+      var take = button("Remove this log", function () { takeBack(w.key); });
+      take.className = "take";
+      box.append(note, take);
+      return box;
+    }
+
+    var byId = function (id) { return kept && kept.things.find(function (t) { return t[0] === id; }); };
+    var plain = function (s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+    function metres(t) {
+      if (!spot || t[4] == null || t[5] == null) return null;
+      var r = Math.PI / 180, x = (t[5] - spot.lng) * r * Math.cos((t[4] + spot.lat) / 2 * r), y = (t[4] - spot.lat) * r;
+      return Math.sqrt(x * x + y * y) * 6371000;
+    }
+    var km = function (m) { return m < 950 ? Math.max(50, Math.round(m / 50) * 50) + " m" : (m / 1000).toFixed(m < 9500 ? 1 : 0) + " km"; };
+    function find(q) {
+      var words = plain(q).split(/\s+/).filter(Boolean);
+      return kept.things.filter(function (t) { var n = plain(t[1]); return words.every(function (w) { return n.indexOf(w) >= 0; }); })
+        .sort(function (a, b) { return (plain(b[1]).indexOf(words[0]) === 0) - (plain(a[1]).indexOf(words[0]) === 0) || (metres(a) || 0) - (metres(b) || 0); }).slice(0, 30);
+    }
+
+    function draw() {
+      var all = waiting(), q = $("q").value.trim(), list = [];
+      if (kept) {
+        if (q.length >= 2) list = find(q);
+        else if (spot) list = kept.things.map(function (t) { return [metres(t), t]; }).filter(function (x) { return x[0] != null && x[0] < 50000; })
+          .sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+        // As in the app: after three of one category the rest goes first.
+        if (spot && q.length < 2) { var n = {}, rest = []; list = list.filter(function (t) { n[t[2]] = (n[t[2]] || 0) + 1; return n[t[2]] <= 3 || !rest.push(t); }).concat(rest).slice(0, 12); }
+      }
+      $("found").replaceChildren.apply($("found"), list.map(function (t) {
+        var li = el("li"), type = kept.types[t[2]] || {}, m = metres(t), w = all.find(function (x) { return x.entity === t[0] && !x.refused; }), again = t[3] === 2 && type.repeatable;
+        var line = [type.label, m != null && m < 100000 ? km(m) : null, !w && again ? "Tap to log another visit" : null].filter(Boolean).join(" \u00b7 ");
+        var b = row(t[1], line, w || t[3] === 2 ? "done" : "", function () { if (w) { open = open === w.key ? null : w.key; draw(); } else if (t[3] !== 2 || type.repeatable) add(t); });
+        if (w) b.setAttribute("aria-expanded", open === w.key); else if (t[3] === 2 && !type.repeatable) b.disabled = true;
+        li.append(b);
+        if (w && !w.tried && open === w.key) li.append(details(w));
+        return li;
+      }));
+      if (q.length >= 2 && !list.some(function (t) { return plain(t[1]) === plain(q); })) {
+        var li = el("li");
+        li.append(row("Write down \u201c" + q.slice(0, 80) + "\u201d", "Pick the right one once you\u2019re online", "name", function () { writeDown(q.slice(0, 80)); }));
+        $("found").append(li);
+      }
+      $("found").hidden = !$("found").childElementCount;
+      $("head").hidden = !list.length || q.length >= 2;
+      $("head").textContent = "Near you, on your lists";
+      var none = said || (kept && !list.length && q.length >= 2 && kept.left.length ? "Too long to keep on this device: " + kept.left.join(", ") + "." : kept && !list.length && spot ? "Nothing on your lists is close by." : "");
+      $("none").hidden = !none; $("none").textContent = none; said = null;
+
+      // What is open among the results isn't shown twice.
+      var out = all.filter(function (w) { return w.refused || !list.some(function (t) { return t[0] === w.entity; }); });
+      $("unsent").hidden = !out.length;
+      $("count").textContent = out.length < all.length ? "Also logged here" : "Logged here";
+      $("waits").replaceChildren.apply($("waits"), out.map(function (w) {
+        var li = el("li"), l = w.log || {};
+        var line = w.refused || [!w.entity && open !== w.key ? "Pick the right one once you\u2019re online" : null, l.status === "wishlisted" ? "For later" : null, when(l), l.rating ? (kept && kept.outOf === 10 ? l.rating + "/10" : "\u2605 " + l.rating / 2) : null, l.note].filter(Boolean).join(" \u00b7 ");
+        var b = row(w.name, line, w.entity ? w.refused ? "" : "done" : "name", function () { open = open === w.key ? null : w.key; draw(); });
+        li.append(b);
+        if (open === w.key) {
+          if (!w.tried) li.append(details(w));
+          else { var box = el("div", "more"), take = button("Remove this log", function () { takeBack(w.key); }); take.className = "take"; box.append(take); li.append(box); }
+        }
+        return li;
+      }));
+    }
+
+    $("q").oninput = function () { open = null; draw(); };
+    $("near").onclick = function () {
+      if (!navigator.geolocation) { said = "This device can\u2019t tell where you are."; return draw(); }
+      $("near").textContent = "Looking";
+      // Used here only and kept nowhere. A phone finds its place without internet too, though slower.
+      navigator.geolocation.getCurrentPosition(function (p) { $("near").textContent = "Near me"; spot = { lat: p.coords.latitude, lng: p.coords.longitude }; $("q").value = ""; open = null; draw(); },
+        function () { $("near").textContent = "Near me"; said = "Your location didn\u2019t come through. Search by name instead."; draw(); }, { maximumAge: 120000, timeout: 30000 });
+    };
+    $("again").onclick = $("back").onclick = function () { location.reload(); };
+    // Halfway through something the page doesn't jump away.
+    addEventListener("online", function () {
+      if (!open && !$("q").value) return location.reload();
+      $("back").hidden = false; $("again").hidden = true;
+    });
+    addEventListener("offline", function () { $("back").hidden = true; $("again").hidden = false; });
+    addEventListener("storage", function (e) { if (document.activeElement.tagName !== "TEXTAREA" && (!e.key || e.key.indexOf(PRE) === 0 || e.key.indexOf(NOTE) === 0)) draw(); });
+
+    var plainPage = function () {
+      $("title").textContent = "No connection";
+      $("intro").textContent = "This page opens by itself as soon as you are back online.";
+    };
+    (me && window.caches ? caches.match("/kept").then(function (r) { return r && r.json(); }) : Promise.resolve(null)).then(function (d) {
+      if (d && d.user === me && d.things.length) { kept = d; } else if (me) { kept = { things: [], types: {}, left: [] }; $("near").hidden = true; $("q").placeholder = "Write down a name"; $("q").setAttribute("aria-label", "Write down a name"); } else return plainPage();
+      $("log").hidden = false;
+    }).catch(plainPage).then(draw);
+  })();
+</script>
 </body>
 </html>
