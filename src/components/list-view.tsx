@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InstagramLogo, LockSimple, Plus, UsersThree } from "@phosphor-icons/react/dist/ssr";
-import { FEW, FILTER_LABEL, SORT_LABEL, getListFacts, type getList } from "@/lib/data";
+import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
@@ -14,6 +14,7 @@ import { NearRows } from "@/components/near-rows";
 import { ListThroughLine, ShareLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
 import { ListFacts } from "@/components/list-facts";
+import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
 import { Suspense } from "react";
 
@@ -24,6 +25,11 @@ async function Facts({ list }: { list: List }) {
   const { facts, pinned } = await getListFacts(list.id, list.part?.id ?? null, list.categoryKey);
   // A pinned fact is always about the whole list, so a part has no pins.
   return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed && !list.part} title={`Your ${list.name}${list.part ? `, ${list.part.name}` : ""}`} /> : null;
+}
+
+async function KnownNow({ id }: { id: string }) {
+  const known = await getKnown(id);
+  return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
@@ -55,6 +61,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {list.canAdd && <Link href={`/make/${list.id}`} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-tint px-4 text-sm font-semibold text-tk"><Plus size={16} weight="bold" aria-hidden />Add things</Link>}
       {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. It stays here for you as it was.</p>}
       {!compact && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} slug={list.slug} show={list.showShare} />}
+      {!compact && list.mine && <Suspense><KnownNow id={list.id} /></Suspense>}
       {list.mine && !list.onlyMe && list.followers > 0 && (
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}

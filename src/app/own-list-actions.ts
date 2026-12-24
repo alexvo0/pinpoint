@@ -55,6 +55,11 @@ export async function addToOwnList(id: string, picks: Pick[]): Promise<OwnResult
 export async function removeFromOwnList(id: string, entity: string): Promise<OwnResult<null>> {
   return idOk(id) && idOk(entity) ? call("my_list_remove", { p_list: Number(id), p_entity: Number(entity) }) : { ok: false, error: ERR };
 }
+/** What somebody typed is one of ours (yes), or isn't (no, and then it isn't asked again). */
+export async function joinKnown(list: string, yes: string[], no: string[]): Promise<OwnResult<number>> {
+  const ids = (v: unknown) => Array.isArray(v) && v.length <= 1000 && v.every(idOk);
+  return idOk(list) && ids(yes) && ids(no) ? call("my_join_known", { p_list: Number(list), p_yes: yes.map(Number), p_no: no.map(Number) }) : { ok: false, error: ERR };
+}
 /** Moves a thing to a place in the ranking; null takes the ranking away. */
 export async function moveOnOwnList(id: string, entity: string, to: number | null): Promise<OwnResult<null>> {
   if (!idOk(id) || !idOk(entity) || (to !== null && (!Number.isInteger(to) || to < 1 || to > 5000))) return { ok: false, error: ERR };
