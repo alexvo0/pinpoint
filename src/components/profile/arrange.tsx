@@ -6,11 +6,12 @@ import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, GearSix, Minus, Plus, SlidersHorizontal } from "@phosphor-icons/react";
 import { arrangeProfile, setFactPin, setListHidden, setPins } from "@/app/profile-actions";
 import { EditRows, OffRows } from "@/components/edit-rows";
+import { PinEdit } from "@/components/profile/pin-edit";
 import { showToast } from "@/components/toast";
 import { inOrder } from "@/lib/home-themes";
 import type { PinnedFact } from "@/lib/list-facts";
 import type { ProfileList } from "@/lib/profile";
-import { PARTS, pinned, type Layout, type Part } from "@/lib/profile-layout";
+import { PARTS, pinned, type Layout, type Part, type Pinned } from "@/lib/profile-layout";
 
 const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card hover:bg-bg";
 const HEAD = "px-1 text-sm font-medium text-mut", NOTE = "rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut";
@@ -59,14 +60,10 @@ export function ArrangeProfile(now: { lists: ProfileList[]; facts: PinnedFact[];
     const r = await work().catch(() => ({ ok: false }));
     if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
   });
-  const row = pinned(lists, facts, layout.pins).map((p) => {
-    const l = p.list ?? p.fact.list;
-    return { id: p.key, name: p.list ? p.list.name : p.fact.label.charAt(0).toUpperCase() + p.fact.label.slice(1), categoryKey: l.categoryKey, look: l.look, parts: p.fact ? [{ name: p.fact.list.name }] : null, pin: p };
-  });
-  const unpin = (key: string) => {
-    const { list, fact } = row.find((r) => r.id === key)!.pin;
+  const row = pinned(lists, facts, layout.pins);
+  const unpin = ({ key, list, fact }: Pinned) => {
     if (fact) save(() => setFacts(facts.filter((f) => f !== fact)), () => setFactPin(fact.list.id, fact.key, false));
-    else save(() => setLists(lists.map((l) => (l === list ? { ...l, pin: null } : l))), () => setPins(row.flatMap((r) => (r.pin.list && r.id !== key ? r.id : []))));
+    else save(() => setLists(lists.map((l) => (l === list ? { ...l, pin: null } : l))), () => setPins(row.flatMap((r) => (r.list && r.key !== key ? r.key : []))));
   };
   const orderPins = (pins: string[]) => save(() => setLayout({ ...layout, pins }), () => arrangeProfile({ pins }));
   const orderLists = (ids: string[]) => { const next = inOrder(lists, ids); save(() => setLists(next), () => arrangeProfile({ lists: next.map((l) => l.id) })); };
@@ -79,7 +76,7 @@ export function ArrangeProfile(now: { lists: ProfileList[]; facts: PinnedFact[];
     <div className="mx-auto mt-6 max-w-2xl pb-4">
       <section aria-labelledby="edit-pins">
         <div className="mb-1 flex min-h-11 items-center justify-between"><h2 id="edit-pins" className={HEAD}>Pinned</h2>{row.length > 0 && now.pins}</div>
-        {row.length ? <EditRows place="your pins" lists={row} onOrder={orderPins} onOff={(r) => unpin(r.id)} /> : now.pins}
+        {row.length ? <PinEdit pins={row} onOrder={orderPins} onOff={unpin} /> : now.pins}
       </section>
       {layout.parts.map((part, i) => (
         <section key={part} aria-labelledby={`edit-${part}`} className="mt-4">

@@ -44,17 +44,15 @@ function PinRing({ list, size = 68 }: { list: ProfileList; size?: number }) {
   );
 }
 
-function Pin({ list, done }: { list: ProfileList; done?: boolean }) {
+function ListFace({ list, done }: { list: ProfileList; done: boolean }) {
   return (
-    <li className="w-[84px] shrink-0 desk:w-[88px]">
-      <Link href={`/l/${list.slug}`} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight focus-visible:-outline-offset-2">
-        <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : <PinRing list={list} />}</span>
-        <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
-        <span className="mt-0.5 text-mut">
-          {done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}
-        </span>
-      </Link>
-    </li>
+    <>
+      <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : <PinRing list={list} />}</span>
+      <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
+      <span className="mt-0.5 text-mut">
+        {done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}
+      </span>
+    </>
   );
 }
 
@@ -84,17 +82,19 @@ function Stamp({ fact: f }: { fact: PinnedFact }) {
   );
 }
 
-function FactPin({ fact: f }: { fact: PinnedFact }) {
+function FactFace({ fact: f }: { fact: PinnedFact }) {
   return (
-    <li className="w-[84px] shrink-0 desk:w-[88px]">
-      <Link href={`/l/${f.list.slug}`} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight focus-visible:-outline-offset-2">
-        <Stamp fact={f} />
-        <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words first-letter:uppercase">{f.label}</span>
-        <span className="mt-0.5 line-clamp-2 max-w-full text-mut break-words">{f.list.name}</span>
-      </Link>
-    </li>
+    <>
+      <Stamp fact={f} />
+      <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words first-letter:uppercase">{f.label}</span>
+      <span className="mt-0.5 line-clamp-2 max-w-full text-mut break-words">{f.list.name}</span>
+    </>
   );
 }
+
+export const PIN_BOX = "w-[84px] shrink-0 desk:w-[88px]", PIN_LOOK = "flex w-full flex-col items-center rounded-tile text-center text-[13px] leading-tight";
+/** How a pin looks, on the profile and while it is dragged there. */
+export const PinFace = ({ pin: p }: { pin: Pinned }) => (p.list ? <ListFace list={p.list} done={p.done} /> : <FactFace fact={p.fact} />);
 
 /** One row (Alex, 22 Dec): in the order somebody chose; else (`line`) badges of finished lists, a line, then the lists on their way and facts. */
 export function PinRow({ pins, line }: { pins: Pinned[]; line: boolean }) {
@@ -104,7 +104,7 @@ export function PinRow({ pins, line }: { pins: Pinned[]; line: boolean }) {
       {pins.map((p, i) => (
         <Fragment key={p.key}>
           {i > 0 && i === turn && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
-          {p.list ? <Pin list={p.list} done={p.done} /> : <FactPin fact={p.fact} />}
+          <li className={PIN_BOX}><Link href={`/l/${(p.list ?? p.fact.list).slug}`} className={`${PIN_LOOK} focus-visible:-outline-offset-2`}><PinFace pin={p} /></Link></li>
         </Fragment>
       ))}
     </ul>
