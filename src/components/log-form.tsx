@@ -5,16 +5,19 @@ import { unstable_rethrow, useRouter } from "next/navigation";
 import {
   CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, Armchair, Trophy, Car, Hash, AirplaneTilt, Timer, Receipt,
 } from "@phosphor-icons/react";
-import { removeLog, saveLog, type LogInput, type Progress, type SaveResult } from "@/app/actions";
+import { removeLog, saveLog, type SaveResult } from "@/app/actions";
 import { RatingInput } from "@/components/rating";
 import { CURRENCIES, readPrice } from "@/lib/currency";
 import { MODE_LABEL } from "@/lib/log-lines";
 import { ChoicePick } from "@/components/choice-pick";
 import { choiceValue, readChoice, type Choice } from "@/lib/choices";
 import type { EntityLog, FieldDef } from "@/lib/data";
+import type { LogInput } from "@/lib/log-input";
+import type { Progress } from "@/lib/moved";
+import { keepAndSend } from "@/lib/waiting";
 
 type Props = {
-  entityId: string; fields: FieldDef[];
+  entityId: string; name: string; fields: FieldDef[];
   /** What people pay with there. */ currency: string;
   /** The log being edited, or none for a new one. */
   edit?: EntityLog | null;
@@ -23,7 +26,7 @@ type Props = {
   standing?: boolean;
   /** Removing is offered elsewhere. */ keep?: boolean;
   /** Something is filled in that isn't saved yet, or no longer. */ onChanged?: (changed: boolean) => void;
-  onSaved: (removed: boolean, moved: Progress[]) => void; /** It finished a list, which opens now. */ onLeave?: () => void;
+  onSaved: (removed: boolean, moved: Progress[], /** Kept on this device, not sent yet. */ waiting?: boolean) => void; /** It finished a list, which opens now. */ onLeave?: () => void;
 };
 
 const ICON: Record<string, typeof Star> = {
@@ -34,7 +37,7 @@ const ICON: Record<string, typeof Star> = {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** The questions of a log, with its save button. It is ticked already, so it never asks been or want to go. */
-export function LogForm({ entityId, fields, currency, edit, another = false, standing = false, keep = false, onChanged, onSaved, onLeave }: Props) {
+export function LogForm({ entityId, name, fields, currency, edit, another = false, standing = false, keep = false, onChanged, onSaved, onLeave }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -180,10 +183,14 @@ export function LogForm({ entityId, fields, currency, edit, another = false, sta
       companions: v.companions.split(","), fields: fieldsOut, price: paid ? { amount: paid, currency: v.currency } : null,
     };
     start(async () => {
-      const res = await saveLog(input).catch((e: unknown): SaveResult => {
-        unstable_rethrow(e); // Signed out: on to the sign-in page.
-        return { ok: false, error: "Could not save. Check your connection and try again." };
-      });
+      // A new log is kept on this device until it arrived. A change to one that is there already needs a connection.
+      const res = edit
+        ? await saveLog(input).catch((e: unknown): SaveResult => {
+          unstable_rethrow(e); // Signed out: on to the sign-in page.
+          return { ok: false, error: "Could not save. Check your connection and try again." };
+        })
+        : await keepAndSend({ entity: entityId, name, log: input }, (key) => saveLog(input, key));
+      if (res === "waiting") { setWas(v); onSaved(false, [], true); return; }
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       setWas(v);
       // Finishing a list you follow opens it, with its badge and this row lit; no message.

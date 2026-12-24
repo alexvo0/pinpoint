@@ -2,10 +2,13 @@
 
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
-import { Check, Heart, X } from "@phosphor-icons/react";
-import { putBack, saveLog, unlog, type Progress, type SaveResult, type TakenOff, type Unlogged } from "@/app/actions";
+import { Check, Clock, Heart, X } from "@phosphor-icons/react";
+import { putBack, saveLog, unlog, type TakenOff, type Unlogged } from "@/app/actions";
 import { Panel } from "@/components/panel";
 import { showToast } from "@/components/toast";
+import { sayWaiting } from "@/components/waiting";
+import type { Progress } from "@/lib/moved";
+import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 type Kind = "logged" | "wishlisted";
 type Props = {
@@ -27,7 +30,10 @@ export function sayMoved(word: string, moved: Progress[]) {
  */
 export function LogButton({ entityId, name, logged, wished, hidden, wishLabel, signedIn }: Props) {
   const router = useRouter(), path = usePathname();
-  const [state, setState] = useOptimistic({ logged, wished });
+  const [now, setState] = useOptimistic({ logged, wished });
+  // Kept on this device, not sent yet.
+  const been = useWaiting(entityId, "logged"), wish = useWaiting(entityId, "wishlisted");
+  const state = { logged: now.logged || been.length > 0, wished: now.wished || wish.length > 0 };
   const [busy, start] = useTransition();
   const [ask, setAsk] = useState<{ visits: number; photos: number } | null>(null);
   const failed = (title: string) => showToast({ title, line: "Check your connection and try again" });
@@ -38,7 +44,9 @@ export function LogButton({ entityId, name, logged, wished, hidden, wishLabel, s
   });
   const add = (kind: Kind) => start(async () => {
     setState({ logged: kind === "logged", wished: kind === "wishlisted" });
-    const r = await saveLog({ entityId, status: kind, private: hidden }).catch((e: unknown): SaveResult => { unstable_rethrow(e); return { ok: false }; });
+    const input = { entityId, status: kind, private: hidden };
+    const r = await keepAndSend({ entity: entityId, name, log: input }, (key) => saveLog(input, key));
+    if (r === "waiting") return sayWaiting();
     if (!r.ok) return failed(kind === "logged" ? "Couldn't log it" : "Couldn't save it");
     // Finishing a list you follow opens it, with its badge and this row lit; no message.
     if (r.finished) return router.push(`/l/${r.finished}?finished=1&lit=${entityId}`);
@@ -57,6 +65,8 @@ export function LogButton({ entityId, name, logged, wished, hidden, wishLabel, s
   const tap = (kind: Kind) => {
     if (busy) return;
     if (!signedIn) return router.push(`/login?next=${encodeURIComponent(`${path}?log=1`)}`);
+    const kept = kind === "logged" ? been : wish;
+    if (kept.length) return kept.forEach(takeBack);
     if (kind === "logged" ? state.logged : state.wished) takeOff(kind); else add(kind);
   };
   useEffect(() => {
@@ -72,7 +82,7 @@ export function LogButton({ entityId, name, logged, wished, hidden, wishLabel, s
     <>
       <button type="button" onClick={() => tap("logged")} aria-pressed={state.logged} title={state.logged ? "Tap to remove your log" : undefined}
         className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-button px-6 text-[17px] font-semibold ${state.logged ? "bg-tint text-tk" : "btn"}`}>
-        {state.logged && <Check size={18} weight="bold" aria-hidden />}
+        {been.length > 0 ? <Clock size={18} weight="bold" aria-hidden /> : state.logged && <Check size={18} weight="bold" aria-hidden />}
         {state.logged ? "Logged" : "Log it"}
       </button>
       {!state.logged && (
@@ -81,6 +91,7 @@ export function LogButton({ entityId, name, logged, wished, hidden, wishLabel, s
           <Heart size={21} weight={state.wished ? "fill" : "regular"} aria-hidden />
         </button>
       )}
+      {(been.length > 0 || wish.length > 0) && <p className="basis-full text-sm font-medium text-mut">Saved on this device. It sends itself once you&rsquo;re back online.</p>}
       {ask && <AskFirst name={name} {...ask} busy={busy} onClose={() => setAsk(null)} onRemove={() => takeOff(state.logged ? "logged" : "wishlisted", true)} />}
     </>
   );

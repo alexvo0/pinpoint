@@ -12,6 +12,7 @@ import { LogForm } from "@/components/log-form";
 import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { category } from "@/lib/categories";
+import { keepAndSend, takeBack, waitingFor } from "@/lib/waiting";
 
 type Spot = { lat: number; lng: number };
 
@@ -154,6 +155,8 @@ function Sheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+const KEPT = "Saved on this device. It sends itself once you\u2019re back online.";
+
 /** One thing. Its name opens its page; the box ticks it, and then the date and the rest can be added right below. */
 function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
   const [on, setOn] = useState(t.logged), [busy, setBusy] = useState(false);
@@ -170,8 +173,12 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
     if (on && !bare) return unfold();
     const next = !on;
     setBusy(true); setSaid(null); setOn(next); setBare(next); setOpen(false);
-    const r = await setTick(t.id, next, "/").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
+    const kept = waitingFor(t.id);
+    if (!next && kept.length) { kept.forEach(takeBack); setBusy(false); return; }
+    const r = next ? await keepAndSend({ entity: t.id, name: t.name }, (key) => setTick(t.id, true, "/", key))
+      : await setTick(t.id, false, "/").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
     setBusy(false);
+    if (r === "waiting") return setSaid(KEPT);
     if (r?.ok) return;
     setOn(!next); setBare(!next);
     setSaid("That didn\u2019t work. Check your connection and try again.");
@@ -206,8 +213,8 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
             <div className="mb-1.5 mt-1 rounded-card border border-cl bg-card/70 p-3.5 text-ink">
               {form === null ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
                 : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={load} className="min-h-11 font-medium text-acc">Try again</button></p>
-                : <LogForm {...form} entityId={t.id} edit={bare ? null : form.edit} another={!bare && t.repeatable} onLeave={onLeave}
-                    onSaved={(removed) => { setOpen(false); setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
+                : <LogForm {...form} entityId={t.id} name={t.name} edit={bare ? null : form.edit} another={!bare && t.repeatable} onLeave={onLeave}
+                    onSaved={(removed, _, waiting) => { setOpen(false); setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : waiting ? KEPT : "Saved."); }} />}
             </div>
           )}
         </div>
