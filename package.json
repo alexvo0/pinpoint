@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test 'scripts/**/*.test.mts'",
     "import": "node scripts/import/cli.mts",
-    "pictures": "node scripts/import/pictures/cli.mts"
+    "pictures": "node scripts/import/pictures/cli.mts",
+    "rates": "node scripts/rates/cli.mts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
