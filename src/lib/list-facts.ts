@@ -23,13 +23,16 @@ export type RawFacts = {
 };
 
 /** One fact: "105,000", "most seats", "Camp Nou". `thing` opens when you tap it. */
-export type Fact = { key: string; value: string; label: string; note: string | null; thing: ThingRef | null; /** Says where you live or what you paid: never on a profile. */ own?: boolean };
+export type Fact = { key: string; value: string; label: string; /** A word or two for the card on a list: what it is about stands only in the pop-up. */ short: string; note: string | null; thing: ThingRef | null; /** Says where you live or what you paid: never on a profile. */ own?: boolean };
 /** One fact on a profile, with the list it is about. */
 export type PinnedFact = Fact & { list: { id: string; name: string; slug: string; categoryKey: string | null; look: { icon: string | null; hue: string | null } } };
 
 const num = (n: number) => n.toLocaleString("en");
 /** Places are points on a map, so a distance is only good to about ten kilometres. */
 const km = (n: number) => `${num(n >= 100 ? Math.round(n / 10) * 10 : Math.round(n))} km`;
+
+/** Where the label is too long for a third of a phone, or says nothing without its note. */
+const SHORT: Record<string, string> = { city: "in one city", make: "of one make", author: "by one author", decade: "top decade", inscribed: "earliest", best_year: "in one year", price: "priciest", ridden: "ridden", pieces: "pieces" };
 
 /** Which facts come first, per category. Anything else that has an answer follows after these. */
 const FIRST: Record<string, string[]> = {
@@ -55,7 +58,7 @@ export function listFacts(raw: RawFacts, category: string | null, name: (t: Thin
   const { places, nums, groups, far } = raw;
   const all = new Map<string, Fact>();
   const add = (key: string, value: string, label: string, thing: ThingRef | null = null, note: string | null = thing && name(thing)) =>
-    all.set(key, { key, value, label, note, thing });
+    all.set(key, { key, value, label, short: SHORT[key] ?? label, note, thing });
   // A record only counts when nearly everything you ticked has the number, a sum when all of it has.
   const known = (k: keyof RawFacts["nums"], share = 0.8) => { const x = nums[k]; return x && x.n >= 2 && x.n >= raw.done * share ? x : null; };
 
@@ -67,7 +70,7 @@ export function listFacts(raw: RawFacts, category: string | null, name: (t: Thin
   if (far && far.km >= 1) {
     const [a, b] = far.b && near(far.a) !== near(far.b) ? [near(far.a), near(far.b)] : [name(far.a), far.b && name(far.b)];
     if (b) add("far", km(far.km), "furthest apart", null, `${a} and ${b}`);
-    else all.set("far", { key: "far", value: km(far.km), label: "furthest from home", note: name(far.a), thing: far.a, own: true });
+    else all.set("far", { key: "far", value: km(far.km), label: "furthest from home", short: "furthest", note: name(far.a), thing: far.a, own: true });
   }
   // Only for the category that means it: a race track has a length too, and nobody travelled it.
   const cap = category === "stadium" && known("capacity"), high = category === "climb" && known("height_m");
@@ -97,7 +100,7 @@ export function listFacts(raw: RawFacts, category: string | null, name: (t: Thin
   if (raw.rated) add("rated", outOf === 10 ? ratingText(raw.rated.rating, 10) : `★ ${ratingText(raw.rated.rating, 5)}`, "best rated", raw.rated.ref, name(raw.rated.ref) + (raw.rated.n > 1 ? ` +${num(raw.rated.n - 1)}` : ""));
   if (raw.price) {
     const { eur, currency, ref } = raw.price;
-    all.set("price", { key: "price", value: priceText(raw.price), label: "most expensive", thing: ref, own: true,
+    all.set("price", { key: "price", value: priceText(raw.price), label: "most expensive", short: SHORT.price, thing: ref, own: true,
       note: name(ref) + (eur && currency !== "EUR" ? `, about ${priceText({ amount: eur, currency: "EUR" }, eur >= 10)}` : "") });
   }
   if (raw.visits) add("visits", `${num(raw.visits.n)}×`, "most often", raw.visits.ref);
