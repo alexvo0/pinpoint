@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InstagramLogo, LockSimple, Plus, UsersThree } from "@phosphor-icons/react/dist/ssr";
-import { FEW, FILTER_LABEL, SORT_LABEL, getListFacts, type getList, type ListRow } from "@/lib/data";
+import { FEW, FILTER_LABEL, SORT_LABEL, getListFacts, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
@@ -9,39 +9,15 @@ import { FollowButton } from "@/components/follow-button";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { ListMenu } from "@/components/list-menu";
-import { Tick } from "@/components/tick";
+import { Row, type RowList } from "@/components/list-row";
+import { NearRows } from "@/components/near-rows";
 import { ListThroughLine, ShareLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
-import { Flag } from "@/components/flag";
 import { ListFacts } from "@/components/list-facts";
 import { ListArrival } from "@/components/list-arrival";
 import { Suspense } from "react";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
-
-function Row({ r, list, i }: { r: ListRow; list: List; i: number }) {
-  const byYear = list.sort === "newest" || list.sort === "oldest";
-  const isCountry = list.categoryKey === "country";
-  // Below the name: where it is (city, else country), plus the year you logged it; things without a place show their own year when sorted by it.
-  const where = isCountry ? null : r.place;
-  const place = [where ?? (byYear && r.year ? String(r.year) : null), r.logged && r.loggedYear ? String(r.loggedYear) : null]
-    .filter(Boolean).join(", ");
-  const sub = [r.closed, place].filter(Boolean).join(" · ") || null;
-  // A cut list sends 16 names; the phone shows the first 8.
-  const phoneHidden = list.cut && i >= FEW;
-  return (
-    <li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:flex" : "flex"} min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0`}>
-      {list.ranked && r.rank != null && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{r.rank}</span>}
-      {r.country && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
-      <Link href={`/e/${r.entityId}/${r.slug}`} className="min-w-0 flex-1 py-3">
-        <span className="line-clamp-2 text-base font-medium">{r.name}</span>
-        {sub && <span className="mt-0.5 block truncate text-sm text-mut">{sub}</span>}
-        {r.note && <span className="mt-0.5 block text-sm text-mut [overflow-wrap:anywhere]">{r.note}</span>}
-      </Link>
-      <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} />
-    </li>
-  );
-}
 
 /** Comes in after the list, so the page never waits for it. One fact alone is too little to show. */
 async function Facts({ list }: { list: List }) {
@@ -57,6 +33,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
+  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null };
   const two = !compact && !!list.map;
   return (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>
@@ -117,9 +94,11 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       )}
 
       <div className="mt-2">
-        {list.rows.length ? (
+        {list.rows.length && list.near ? (
+          <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} city={list.near.city} />
+        ) : list.rows.length ? (
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
-            {list.rows.map((r, i) => <Row key={r.entityId} r={r} list={list} i={i} />)}
+            {list.rows.map((r, i) => <Row key={r.entityId} r={r} list={forRows} i={i} />)}
           </ul>
         ) : (
           <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>

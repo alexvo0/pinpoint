@@ -36,7 +36,7 @@ export type ListFacts = MakerFacts & ListLook & {
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
 };
 export type Part = { id: string; name: string; members: number };
-export type ListBase = { rec: ListFacts; parts: Part[]; byContinent: boolean; total: number; ranked: boolean; years: boolean; /** What Follow does, see list_follow_mode(). */ followMode: "whole" | "both" | "part"; /** The facts this list has parts for (indoor or outdoor). */ factKeys: string[] };
+export type ListBase = { rec: ListFacts; parts: Part[]; byContinent: boolean; total: number; ranked: boolean; years: boolean; /** Most things on it have a spot on the map. */ placed: boolean; /** What Follow does, see list_follow_mode(). */ followMode: "whole" | "both" | "part"; /** The facts this list has parts for (indoor or outdoor). */ factKeys: string[] };
 
 export type PartRow = { entity_id: number; name: string; members: number; part_type?: string; code?: string | null };
 const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) => ({ id: String(p.entity_id), name: p.name, members: p.members }));
@@ -58,10 +58,10 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   ]);
   const err = parts.error ?? first.error ?? mode.error;
   if (err) throw new Error(err.message);
-  const f = first.data as { total: number; ranked: boolean | null; years: boolean | null };
+  const f = first.data as { total: number; ranked: boolean | null; years: boolean | null; placed?: boolean };
   return {
     rec, parts: partsOf(parts.data), byContinent: ((parts.data ?? []) as PartRow[])[0]?.part_type === "continent",
-    total: f.total, ranked: !!f.ranked, years: !!f.years, followMode: mode.data as ListBase["followMode"],
+    total: f.total, ranked: !!f.ranked, years: !!f.years, placed: !!f.placed, followMode: mode.data as ListBase["followMode"],
     factKeys: (data as unknown as { catalogues: { entity_types: { category_facts: { key: string }[] | null } | null } | null }).catalogues?.entity_types?.category_facts?.map((f) => f.key) ?? [],
   };
 }
