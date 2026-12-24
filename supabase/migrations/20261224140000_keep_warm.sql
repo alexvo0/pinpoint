@@ -33,11 +33,12 @@ declare what text; begin
 end $$;
 revoke all on function public.keep_warm() from public, anon, authenticated;
 
--- Every two minutes, by the database itself. A test database doesn't have pg_cron and does without.
+-- Every thirty seconds, by the database itself. Measured live: after 20 to 50 seconds a table is still (nearly) as fast as right
+-- after reading it, after two minutes everything is gone again (39 ms became 1,058). A test database doesn't have pg_cron and does without.
 do $$ begin
   if exists (select 1 from pg_available_extensions where name = 'pg_cron') and current_setting('shared_preload_libraries') like '%pg_cron%' then
     create extension if not exists pg_cron;
-    perform cron.schedule('keep-warm', '*/2 * * * *', 'select public.keep_warm()');
+    perform cron.schedule('keep-warm', '30 seconds', 'select public.keep_warm()');
     -- It writes down every run; a day of that is plenty.
     perform cron.schedule('keep-warm-tidy', '17 3 * * *', 'delete from cron.job_run_details where end_time < now() - make_interval(days => 1)');
   end if;
