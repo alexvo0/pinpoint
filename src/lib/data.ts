@@ -751,6 +751,16 @@ export async function search(q: string, categoryKey: string | null) {
   const recs = (listRecs ?? []) as unknown as ListRec[];
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
   const found = (partHits ?? []) as { list_id: number; part_id: number; name: string; code: string | null }[];
+  // A list found by its name also shows what it has near you: "Zoos" in Washington.
+  const city = recs.length ? await getNearCity() : null;
+  const byName = new Set(recs.map((r) => r.id));
+  const close_by = city ? (await listsNear(city.id).catch(() => []))
+    .filter((r) => byName.has(r.list_id) && !found.some((p) => p.list_id === r.list_id && p.part_id === r.place_id)) : [];
+  const countries = close_by.filter((r) => r.kind === "country" || r.kind === "territory").map((r) => r.place_id);
+  const { data: codes } = countries.length ? await supabase.from("entities").select("id,natural_key").in("id", countries) : { data: [] };
+  const codeOf = new Map(((codes ?? []) as { id: number; natural_key: string }[]).map((r) => [r.id, r.natural_key]));
+  const nearParts = close_by.map((r) => ({ list_id: r.list_id, part_id: r.place_id, name: r.place, code: codeOf.get(r.place_id) ?? null }));
+  const allParts = [...nearParts, ...found];
   // Your own logs of these hits only: all of them would stop at 1,000 rows.
   const ids = ((all ?? []) as { id: string; done: boolean }[]).filter((h) => h.done).map((h) => Number(h.id));
   const nothing = Promise.resolve({ data: [] });
@@ -762,9 +772,9 @@ export async function search(q: string, categoryKey: string | null) {
   const [{ data: mine }, prog, { data: partLists }, { data: partProg }, { data: onMine }] = await Promise.all([
     user && ids.length ? supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged").in("entity_id", ids) : nothing,
     progressFor(recs.map((r) => r.id)),
-    found.length ? supabase.from("lists").select(LIST_COLS).in("id", [...new Set(found.map((p) => p.list_id))]) : nothing,
-    found.length
-      ? supabase.rpc("my_parts_progress", { p_list_ids: found.map((p) => p.list_id), p_part_ids: found.map((p) => p.part_id) }) : nothing,
+    allParts.length ? supabase.from("lists").select(LIST_COLS).in("id", [...new Set(allParts.map((p) => p.list_id))]) : nothing,
+    allParts.length
+      ? supabase.rpc("my_parts_progress", { p_list_ids: allParts.map((p) => p.list_id), p_part_ids: allParts.map((p) => p.part_id) }) : nothing,
     near.length && mineToo.length
       ? supabase.from("list_members").select("entity_id").in("entity_id", near.map((h) => Number(h.id))).in("list_id", mineToo).eq("excluded", false) : nothing,
   ]);
@@ -777,13 +787,13 @@ export async function search(q: string, categoryKey: string | null) {
   const byId = new Map(((partLists ?? []) as unknown as ListRec[]).map((l) => [l.id, l]));
   const partCounts = new Map(((partProg ?? []) as { list_id: number; part_id: number; done: number; total: number }[])
     .map((r) => [`${r.list_id}-${r.part_id}`, r]));
-  const parts: SearchList[] = found.flatMap((p) => {
+  const partRow = (p: (typeof allParts)[number]): SearchList[] => {
     const l = byId.get(p.list_id), key = `${p.list_id}-${p.part_id}`, c = partCounts.get(key);
     return l && c ? [{
       key, name: l.name, href: listHref(l.slug, s(p.part_id)), part: { id: s(p.part_id), name: p.name, code: p.code },
       categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue }, done: c.done, total: c.total, mark: markOf(l),
     }] : [];
-  });
+  };
   // What stands on a list you follow counts as best, then a name that is or starts with what you typed.
   const followedHits = new Set(((onMine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
   const top = near.find((h) => plain(h.name) === plain(term)) ?? near.find((h) => followedHits.has(h.id)) ?? near.find((h) => plain(h.name).startsWith(plain(term)));
@@ -793,8 +803,12 @@ export async function search(q: string, categoryKey: string | null) {
   return {
     best, things: hits.filter((h) => h.id !== best?.id).slice(0, 40),
     lists: [
-      ...summarise(recs, prog, new Set()).filter((l) => l.total > 0).map((l) => ({ ...l, key: l.id, href: listHref(l.slug), part: null })),
-      ...parts,
+      // Each list with its part near you right below it, unless that part is the whole list.
+      ...summarise(recs, prog, new Set()).filter((l) => l.total > 0).flatMap((l) => [
+        { ...l, key: l.id, href: listHref(l.slug), part: null },
+        ...nearParts.filter((p) => s(p.list_id) === l.id).flatMap(partRow).filter((p) => p.total < l.total),
+      ]),
+      ...found.flatMap(partRow),
     ],
     categories,
     /** Nothing has these words: what is here only comes close. */
