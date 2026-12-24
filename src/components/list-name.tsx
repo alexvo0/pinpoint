@@ -11,11 +11,12 @@ export function PartLine({ part, className = "" }: { part: PartRef; className?: 
 }
 
 /** The name of a list in a row; a part has its place below. */
-export function ListName({ name, part }: { name: string; part: PartRef | null }) {
+export function ListName({ name, part, scope }: { name: string; part: PartRef | null; scope?: { name: string; code: string | null } }) {
   return (
     <>
       <span className="block truncate text-base font-medium">{name}</span>
       {part && <PartLine part={part} className="mt-0.5" />}
+      {!part && scope && <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">{scope.code && <Flag code={scope.code} size={16} />}{scope.name}</span>}
     </>
   );
 }

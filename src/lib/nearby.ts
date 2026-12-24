@@ -83,12 +83,13 @@ export async function getNearSpot(): Promise<{ name: string; lat: number; lng: n
   return spot && { name: city.name, ...spot };
 }
 
-/** Which of our lists have something in a city, most first. */
-export async function listsInCity(cityId: string): Promise<{ list_id: number; members: number }[]> {
+export type NearList = { list_id: number; place_id: number; place: string; kind: "city" | "state" | "country" | "territory"; members: number };
+/** Our lists near a city, each on the city, else its state, else its country: the smallest with ten of its things. */
+export async function listsNear(cityId: string): Promise<NearList[]> {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife({ stale: 60, revalidate: 600, expire: 86400 });
-  const { data, error } = await publicClient().rpc("lists_in_city", { p_city: Number(cityId) });
+  const { data, error } = await publicClient().rpc("lists_near", { p_city: Number(cityId) });
   if (error) throw new Error(error.message);
-  return (data ?? []) as { list_id: number; members: number }[];
+  return (data ?? []) as NearList[];
 }

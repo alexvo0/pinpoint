@@ -24,6 +24,9 @@ const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 const FEW = 4;
 const H2 = "mt-5 px-1 text-sm font-medium text-mut";
 
+/** "in the Netherlands", "in Cape Town". */
+const inPlace = (name: string) => (/^(Netherlands|United |Philippines|Bahamas|Gambia|Maldives|District of)/.test(name) ? `the ${name}` : name);
+
 export default function Explore({ searchParams }: PageProps<"/explore">) {
   return (
     <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
@@ -84,7 +87,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
         <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
         <span className="min-w-0 flex-1">
           <span className={`${lines} text-base font-medium leading-snug`}>{l.name}</span>
-          <span className="text-sm text-mut">{l.total} in {city!.name}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
+          <span className="text-sm text-mut">{l.total} in {inPlace(l.place)}{l.done > 0 ? `, ${l.done} of yours count` : ""}</span>
         </span>
         <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
       </Link>

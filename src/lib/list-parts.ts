@@ -1,4 +1,4 @@
-/** A part of a list: a continent, country or city. Code is the flag of a country. */
+/** A part of a list: a continent, country, US state or city. Code is the flag of a country. */
 export type PartRef = { id: string; name: string; code: string | null };
 /** A line below a list on Home: one of its parts, with your own count. */
 export type PartCount = PartRef & { done: number; total: number };
@@ -18,7 +18,7 @@ export type FollowChoices = {
 /** on: you follow it. near: where you are or logged most. */
 export type FollowPart = PartRef & { total: number; on: boolean; near: boolean };
 
-export type PartKind = "continent" | "country" | "city";
+export type PartKind = "continent" | "country" | "state" | "city";
 /** A part as something to filter by, with how many things it has. inside: the country of a city, when it was searched for. */
 export type PartItem = { id: string; name: string; kind: PartKind; members: number; inside?: string | null };
 /** What the filter pills of a list know: a few parts that fit you, the first level of all parts, and which kinds can be followed. */

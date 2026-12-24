@@ -76,7 +76,7 @@ export const detailLabel = (key: string, type: string | null) =>
   DETAILS[key] ?? factFields(type ?? "", { [key]: "" }).find((f) => f.key === key)?.label ?? "A fact";
 
 /** The app relies on these, so things in them keep their category (the database refuses it too). */
-export const FIXED_CATEGORIES = ["continent", "country", "territory", "whs", "whs_component"];
+export const FIXED_CATEGORIES = ["continent", "country", "territory", "state", "whs", "whs_component"];
 
 /** "45.055, 6.03" to numbers; null when it is empty, undefined when it is not a place. */
 export function parsePlace(text: string): [number, number] | null | undefined {
