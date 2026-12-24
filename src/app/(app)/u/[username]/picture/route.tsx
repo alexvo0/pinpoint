@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CategoryIcon } from "@/components/icon";
 import { listLook, type Hue } from "@/lib/categories";
-import { getProfile, getShownProfile, pinned, type ProfileList } from "@/lib/profile";
+import { getProfile, getShownProfile, type ProfileList } from "@/lib/profile";
+import { pinned } from "@/lib/profile-layout";
 import { APP_NAME } from "@/lib/site";
 
 // A picture can't read the tokens in globals.css, so the middle and deep colours of the light look stand here.
@@ -61,8 +62,7 @@ export async function GET(_: Request, { params }: RouteContext<"/u/[username]/pi
   const p = await getShownProfile(username).then((x) => x ?? getProfile(username)).catch(() => null);
   if (!p) return new Response("Not found", { status: 404 });
   const photo = await inline(p.photo);
-  const { badges, rings } = pinned(p.lists);
-  const pins = [...badges.map((l) => ({ l, done: true })), ...rings.map((l) => ({ l, done: false }))];
+  const pins = pinned(p.lists, [], p.layout.pins).flatMap(({ list, done }) => (list ? [{ l: list, done }] : []));
   const [display, regular, bold] = await Promise.all([font("FunnelDisplay-SemiBold.ttf"), font("Geist-Regular.ttf"), font("Geist-SemiBold.ttf")]);
   const counts = [[p.things, p.things === 1 ? "thing" : "things"], [p.listCount, p.listCount === 1 ? "list" : "lists"]] as const;
   const few = pins.length <= 4;

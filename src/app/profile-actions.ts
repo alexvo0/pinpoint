@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { PARTS, type Part } from "@/lib/profile-layout";
 import type { OutOf } from "@/lib/rating";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,6 +23,19 @@ export async function setPins(listIds: string[]): Promise<Result> {
   if (!Array.isArray(listIds) || listIds.length > 8 || !listIds.every(idOk)) return { ok: false };
   const { supabase } = await requireUser("/me");
   const { error } = await supabase.rpc("set_my_pins", { p_list_ids: listIds.map(Number) });
+  if (error) return { ok: false };
+  refresh();
+  return { ok: true };
+}
+
+/** How your profile is arranged: which parts show and the order of parts, lists and pins. Only what you give changes. */
+export async function arrangeProfile(input: { parts?: Part[]; lists?: string[]; pins?: string[] }): Promise<Result> {
+  const { parts, lists, pins } = input ?? {};
+  const texts = (v: unknown, most: number, ok: (x: string) => boolean) => v === undefined || (Array.isArray(v) && v.length <= most && new Set(v).size === v.length && v.every((x) => typeof x === "string" && ok(x)));
+  if (!texts(parts, PARTS.length, (x) => PARTS.some((p) => p === x)) || !texts(lists, 1000, idOk) || !texts(pins, 16, (x) => /^\d{1,18}(:[a-z_]{1,20})?$/.test(x))) return { ok: false };
+  const { supabase, user } = await requireUser("/me");
+  const { error } = await supabase.from("profile_layouts").upsert(
+    { user_id: user.id, ...(parts && { parts }), ...(lists && { lists: lists.map(Number) }), ...(pins && { pins }), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) return { ok: false };
   refresh();
   return { ok: true };
