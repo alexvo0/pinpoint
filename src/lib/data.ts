@@ -19,6 +19,7 @@ import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { followedName, listHref, partItems, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
 import type { OutOf } from "@/lib/rating";
+import type { Known } from "@/lib/own-lists";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
 import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
@@ -229,6 +230,12 @@ export async function getListFacts(listId: string, part: string | null, category
     getRatingOutOf(),
   ]);
   return { facts: data ? factsOf(data as RawFacts, category, outOf) : [], pinned: (pins ?? []).map((p) => String(p.fact)) };
+}
+
+/** What somebody typed on their own list and we have by now. */
+export async function getKnown(listId: string): Promise<Known[]> {
+  const { data } = await (await createClient()).rpc("my_known", { p_list: Number(listId) });
+  return (data ?? []) as Known[];
 }
 
 /** Facts with things named as everywhere in the app. */

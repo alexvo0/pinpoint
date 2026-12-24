@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { InstagramLogo, LockSimple, Plus, UsersThree } from "@phosphor-icons/react/dist/ssr";
-import { FEW, FILTER_LABEL, SORT_LABEL, getListFacts, type getList } from "@/lib/data";
+import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
 import { Bar, Count } from "@/components/progress";
+import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
@@ -14,6 +15,7 @@ import { NearRows } from "@/components/near-rows";
 import { ListThroughLine, ShareLine } from "@/components/through";
 import { ListMap } from "@/components/list-map";
 import { ListFacts } from "@/components/list-facts";
+import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
 import { Suspense } from "react";
 
@@ -24,6 +26,11 @@ async function Facts({ list }: { list: List }) {
   const { facts, pinned } = await getListFacts(list.id, list.part?.id ?? null, list.categoryKey);
   // A pinned fact is always about the whole list, so a part has no pins.
   return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed && !list.part} title={`Your ${list.name}${list.part ? `, ${list.part.name}` : ""}`} /> : null;
+}
+
+async function KnownNow({ id }: { id: string }) {
+  const known = await getKnown(id);
+  return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
@@ -40,6 +47,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival name={list.name} /></Suspense>}
       <div className="flex items-start gap-3">
+        {!compact && <BackButton />}
         <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
         <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2"}`}>
           <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[25px] desk:text-[32px]"}`}>{list.name}</h1>
@@ -55,6 +63,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {list.canAdd && <Link href={`/make/${list.id}`} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-tint px-4 text-sm font-semibold text-tk"><Plus size={16} weight="bold" aria-hidden />Add things</Link>}
       {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. It stays here for you as it was.</p>}
       {!compact && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} slug={list.slug} show={list.showShare} />}
+      {!compact && list.mine && <Suspense><KnownNow id={list.id} /></Suspense>}
       {list.mine && !list.onlyMe && list.followers > 0 && (
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
@@ -84,7 +93,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           places={list.partChoices} facts={list.factParts} fact={list.fact} onHome={list.onHome} />
       )}
       {list.total > 1 && (
-        <StayOnTop>
+        <StayOnTop back={!compact}>
           {(list.long || list.q) && <ListSearch q={list.q} />}
           <SortFilter row={list.long || !!list.q}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}

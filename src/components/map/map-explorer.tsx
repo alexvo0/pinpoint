@@ -155,7 +155,12 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
   };
   useEffect(() => {
     document.documentElement.style.overflow = big ? "hidden" : "";
-    return () => { document.documentElement.style.overflow = ""; };
+    const el = box.current;
+    return () => {
+      document.documentElement.style.overflow = "";
+      // A link on the large map led to another page: small again, because on a hidden page it would block every tap (see Panel).
+      if (big) setTimeout(() => { if (el?.isConnected && el.matches(":modal") && !el.getClientRects().length) { el.close(); el.show(); setBig(false); } });
+    };
   }, [big]);
 
   return (

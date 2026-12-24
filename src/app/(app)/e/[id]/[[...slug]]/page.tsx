@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getEntity, getThingName } from "@/lib/data";
 import { category, hueVars } from "@/lib/categories";
+import { BackButton } from "@/components/back-button";
 import { LogButton } from "@/components/log-button";
 import { MyLogs } from "@/components/my-logs";
 import { CountsFor } from "@/components/counts-for";
@@ -47,7 +48,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
       <div className="relative -mx-4 -mt-6 overflow-hidden rounded-b-map px-4 pb-6 pt-5 desk:mx-0 desk:mt-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
         {photo ? <PhotoBackdrop image={e.image!} name={e.name} /> : <BigIcon image={e.image} categoryKey={e.categoryKey} deep={v.deep} />}
         <div className="pointer-events-none relative z-10 flex min-h-9 items-center justify-between gap-3">
-          <span className={`text-sm font-medium ${photo ? "rounded-full bg-card/90 px-3 py-1 backdrop-blur" : ""}`} style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span>
+          <span className="flex min-w-0 items-center gap-3"><BackButton className="pointer-events-auto -my-1" /><span className={`text-sm font-medium ${photo ? "rounded-full bg-card/90 px-3 py-1 backdrop-blur" : ""}`} style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span></span>
           <span className={`pointer-events-auto -my-1 ml-auto ${photo ? "rounded-full bg-card/90 backdrop-blur [&>div]:m-0" : ""}`} style={{ color: v.deep }}><ThingMenu entityId={e.id} name={e.name} signedIn={e.signedIn} mine={e.mine} /></span>
         </div>
         <div className={`relative flex items-center gap-4 ${photo ? "photo-head pointer-events-none" : "mt-10 desk:mt-12"}`}>
