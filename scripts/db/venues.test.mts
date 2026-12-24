@@ -271,3 +271,17 @@ test("what is another one stays apart, and nobody else can look or join", option
   assert.deepEqual(await call<Known[]>(SANNE, "my_known($1)", list), []);
   assert.equal(await call(SANNE, "my_join_known($1, $2, '{}')", list, [6]), 0);
 });
+
+test("a name goes before somebody else's other name, and The Beatles are found without The", options, async () => {
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key)
+    select id, n, lower(n), 'wikidata', n from public.entity_types, unnest(array['Santana', 'Carlos Santana', 'The Beatles', 'P!nk', 'Pearl', 'The Pearl']) n where key = 'artist'`);
+  await db.query("insert into public.entity_aliases (entity_id, alias) select id, case canonical_name when 'P!nk' then 'Pink' else 'Santana' end from public.entities where canonical_name in ('Carlos Santana', 'P!nk')");
+  // Sanne typed them before we had them, so they are hers.
+  await db.query(`insert into public.lists (catalogue_id, name, slug, kind, owner_id, visibility) values (3, 'Mine', 'mine', 'manual', '${SANNE}', 'private')`);
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, status, created_by)
+    select id, n, n, 'pinpoint', 'own-' || n, 'draft', '${SANNE}' from public.entity_types, unnest(array['santana', 'beatles', 'pink', 'the pearl']) n where key = 'artist'`);
+  await db.query("insert into public.list_members (list_id, entity_id) select (select id from public.lists where slug = 'mine'), id from public.entities where source = 'pinpoint'");
+  const list = (await db.query("select id from public.lists where slug = 'mine'")).rows[0].id;
+  assert.deepEqual((await call<Known[]>(SANNE, "my_known($1)", list)).map((k) => [k.typed, k.name]),
+    [["pink", "P!nk"], ["santana", "Santana"], ["beatles", "The Beatles"], ["the pearl", "The Pearl"]]);
+});
