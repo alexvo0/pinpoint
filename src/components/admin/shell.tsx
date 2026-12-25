@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useRef, useState, useTransition } from "react";
-import { ArrowLeft, ClockCounterClockwise, Cube, ListBullets, SquaresFour, Tray } from "@phosphor-icons/react";
+import { ArrowLeft, ClockCounterClockwise, Cube, Heartbeat, ListBullets, SquaresFour, Tray } from "@phosphor-icons/react";
 import { undoEdit, undoEdits } from "@/app/admin/actions";
 import type { Result } from "@/lib/admin-types";
 
 const NAV = [
   { href: "/admin", label: "To review", Icon: Tray },
+  { href: "/admin/health", label: "Health", Icon: Heartbeat },
   { href: "/admin/lists", label: "Lists", Icon: ListBullets },
   { href: "/admin/things", label: "Things", Icon: Cube },
   { href: "/admin/categories", label: "Categories", Icon: SquaresFour },
@@ -21,7 +22,7 @@ const Ctx = createContext<{ act: Act; pending: boolean }>({ act: () => {}, pendi
 /** Runs an edit, says what happened and offers undo. */
 export const useAct = () => useContext(Ctx);
 
-export function AdminShell({ appName, waiting, children }: { appName: string; waiting: number; children: React.ReactNode }) {
+export function AdminShell({ appName, waiting, off, children }: { appName: string; waiting: number; /** Parts of Health that need a look. */ off: number; children: React.ReactNode }) {
   const path = usePathname();
   const [toast, setToast] = useState<Toast | null>(null);
   const [pending, start] = useTransition();
@@ -58,6 +59,7 @@ export function AdminShell({ appName, waiting, children }: { appName: string; wa
                   className={`flex min-h-11 shrink-0 items-center gap-2.5 rounded-tabs px-3 font-medium ${on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
                   <Icon size={21} aria-hidden />{label}
                   {href === "/admin" && waiting > 0 && <span className="rounded-full bg-tint px-2 text-sm font-semibold text-tk desk:ml-auto">{waiting}</span>}
+                  {href === "/admin/health" && off > 0 && <span className="rounded-full bg-[var(--cycling-tint)] px-2 text-sm font-semibold text-[var(--cycling-deep)] desk:ml-auto">{off}</span>}
                 </Link>
               );
             })}

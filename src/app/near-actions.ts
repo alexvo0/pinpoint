@@ -62,3 +62,11 @@ export async function findPlaces(q: string): Promise<(City & { code: string | nu
   const hits = (r: { data: unknown }, country: boolean) => ((r.data ?? []) as Hit[]).map((h) => ({ id: h.id, name: h.name, code: h.country, country }));
   return [...hits(countries, true).slice(0, 3), ...hits(cities, false)];
 }
+
+/** Words a search found nothing for. The back-end shows them once two people typed the same; never who (note_missed()). */
+export async function noteMissed(words: string): Promise<void> {
+  if (typeof words !== "string") return;
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (data?.claims?.sub) await supabase.rpc("note_missed", { p_words: words.slice(0, 80) });
+}

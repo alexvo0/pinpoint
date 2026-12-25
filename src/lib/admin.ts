@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { createClient } from "@/lib/supabase/server";
+import type { Health } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
 import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
 
@@ -42,6 +43,14 @@ export const getDoubles = (id: string) => read<Double[]>("admin_doubles", { p_li
 export const getAdminEntity = (id: string) => read<AdminEntity | null>("admin_entity", { p_id: Number(id) });
 export const findThings = (q: string, type: string | null = null) => read<Ref[]>("admin_find", { p_q: q, p_type: type });
 export const getHistory = (before: string | null) => read<Edit[]>("admin_history", { p_before: before ? Number(before) : null });
+
+export const getHealth = () => read<Health>("admin_health");
+/** How many parts of Health need a look, for the menu. A failure here never keeps the rest of the back-end away. */
+export const getHealthOff = () => read<number>("admin_health_off").catch(() => 0);
+export const getLacking = (type: string, detail: string, page: number) =>
+  read<{ total: number; rows: Ref[] } | null>("admin_lacking", { p_type: type, p_detail: detail, p_limit: PAGE, p_offset: page * PAGE });
+/** Words at least two people searched for and found nothing. */
+export const getMissed = () => read<{ words: string; people: number; at: string }[]>("admin_missed");
 
 export const getDrafts = cache(() => read<DraftRow[]>("admin_drafts"));
 export const getDraft = (id: string) => read<Draft | null>("admin_draft", { p_id: Number(id) });
