@@ -25,7 +25,7 @@ type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 async function Facts({ list }: { list: List }) {
   const { facts, pinned } = await getListFacts(list.id, list.part?.id ?? null, list.categoryKey);
   // A pinned fact is always about the whole list, so a part has no pins.
-  return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed && !list.part} title={`Your ${list.name}${list.part ? `, ${list.part.name}` : ""}`} /> : null;
+  return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed && !list.part} title={`${list.name}${list.part ? `, ${list.part.name}` : ""}`} /> : null;
 }
 
 async function KnownNow({ id }: { id: string }) {

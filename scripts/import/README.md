@@ -115,7 +115,7 @@ npm run pictures              # dry run: checks everything, changes nothing
 npm run pictures -- --apply   # uploads the photos and keeps the rows
 ```
 
-Besides `DATABASE_URL`, `--apply` needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the photos. Without them it loads the shapes and outlines and says which photos it left out. The "Load pictures" workflow does a dry run on a pull request and the real load on `main`. Loading again replaces a thing's picture. It never removes one.
+Besides `DATABASE_URL`, `--apply` needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the photos. Without them it loads the shapes and outlines and says which photos it left out. The "Load pictures" workflow does a dry run on a pull request and the real load on `main`. Loading again replaces a thing's picture. It never removes one, only files of a photo in a size that it no longer has (at most 25 at once; the dry run names them).
 
 Add only photos that are public domain, CC BY or CC BY-SA, and only for things on short, well-known lists or that someone logged.
 
