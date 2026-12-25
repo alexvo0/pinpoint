@@ -5,7 +5,7 @@ import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { category, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
-import { Count } from "@/components/progress";
+import { CountRing, OfTotal } from "@/components/progress";
 import { Tick } from "@/components/tick";
 import { Flag } from "@/components/flag";
 import { SearchBox } from "@/components/search-box";
@@ -132,8 +132,8 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
                   <li key={l.key} className="border-b border-line last:border-b-0">
                     <Link href={l.href} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
                       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
-                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={l.part} scope={l.scope} /></span>
-                      <Count done={l.done} total={l.total} categoryKey={l.categoryKey} />
+                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={l.part} scope={l.scope} total={<OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} />} /></span>
+                      <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />
                     </Link>
                   </li>
                 ))}

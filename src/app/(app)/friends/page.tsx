@@ -31,7 +31,7 @@ export default function FriendsPage() {
 function Person({ f }: { f: Friend }) {
   return (
     <>
-      <Round name={f.name} photo={f.photo} size={42} />
+      <Round name={f.name} username={f.username} photo={f.photo} size={42} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{f.name}</span>
         <span className="block truncate text-sm text-mut">{f.username}</span>

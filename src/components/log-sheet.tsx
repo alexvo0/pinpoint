@@ -100,7 +100,7 @@ function Sheet({ onClose }: { onClose: () => void }) {
   const rows = (some: LogThing[]) => some.map((t) => <Row key={t.id} t={t} onLeave={() => box.current?.close()} />);
 
   return (
-    <Panel shown ref={box} aria-label="Log something" onClose={onClose}>
+    <Panel shown ref={box} aria-label="Log something" onClose={onClose} className="panel-side">
       <div className="px-4 pb-3 pt-2 desk:pt-4">
         <h1 tabIndex={-1} className="sr-only">Log something</h1>
         <div className="flex items-center gap-1.5">
@@ -112,7 +112,7 @@ function Sheet({ onClose }: { onClose: () => void }) {
           </label>
           <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="-mr-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut"><X size={20} /></button>
         </div>
-        <div aria-busy={stale} className={`-mx-4 mt-2 max-h-[min(56dvh,var(--room,100dvh))] overflow-y-auto overscroll-contain px-4 transition-opacity ${stale && got ? "opacity-60" : ""} ${find ? "min-h-[min(30dvh,var(--room,100dvh))]" : ""}`}>
+        <div aria-busy={stale} className={`-mx-4 mt-2 max-h-[min(56dvh,var(--room,100dvh))] overflow-y-auto overscroll-contain px-4 transition-opacity desk:max-h-[calc(100dvh-110px)] ${stale && got ? "opacity-60" : ""} ${find ? "min-h-[min(30dvh,var(--room,100dvh))]" : ""}`}>
           {got === null ? <div role="status" aria-label="Loading" className="mt-2 h-44 animate-pulse rounded-card bg-segb/60" />
             : !data ? (
               <>
