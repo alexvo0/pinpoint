@@ -26,16 +26,17 @@ export function ListFacts({ listId, facts, title, pinned, canPin }: { listId: st
         {top.map((f) => (
           <span key={f.key} className="min-w-0 px-3">
             <span className="block whitespace-nowrap font-display text-[17px] font-semibold leading-tight tracking-[-0.03em]">{f.value}</span>
-            <span className="block text-[13px] leading-tight text-mut">{f.label}</span>
-            {/* A column is as wide as its longest word; only a word that would fill the row breaks. */}
-            {f.note && <span className={`mt-0.5 line-clamp-2 text-[13px] leading-tight ${/\S{20}/.test(f.note) ? "[overflow-wrap:anywhere]" : ""}`}>{f.note}</span>}
+            <span className="block text-[13px] leading-tight text-mut">{f.short}</span>
           </span>
         ))}
       </button>
       <Panel ref={box} aria-labelledby={id}>
         <div className="p-5 pt-2 desk:pt-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 id={id} className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{title}</h2>
+            <div className="min-w-0">
+              <h2 id={id} className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">Your stats</h2>
+              <p className="mt-0.5 text-sm text-mut [overflow-wrap:anywhere]">{title}</p>
+            </div>
             <button type="button" aria-label="Close" onClick={() => box.current?.close()}
               className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} aria-hidden /></button>
           </div>
@@ -67,7 +68,7 @@ export function ListFacts({ listId, facts, title, pinned, canPin }: { listId: st
             })}
           </ul>
           {facts.some((f) => f.key === "price") && <p className="mt-3 text-[13px] text-mut">Only you see what you paid. Compared in euros, at the European Central Bank&rsquo;s rate for that year.</p>}
-          {canPin && <p className="mt-3 text-[13px] text-mut">Pinned facts show on your profile, for everybody who can see it.</p>}
+          {canPin && <p className="mt-3 text-[13px] text-mut">Pinned stats show on your profile</p>}
         </div>
       </Panel>
     </>

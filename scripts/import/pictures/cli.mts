@@ -3,7 +3,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { Client } from "pg";
 import { connection } from "../connection.mts";
-import { loadPictures, pictureProblems, storageUpload, type Picture } from "./load.mts";
+import { loadPictures, pictureProblems, removeOldSizes, storageRemove, storageUpload, type Picture } from "./load.mts";
 
 const { values } = parseArgs({ options: { apply: { type: "boolean", default: false } } });
 const pictures = JSON.parse(await readFile(path.join(import.meta.dirname, "pictures.json"), "utf8")) as Picture[];
@@ -20,6 +20,8 @@ await db.connect();
 try {
   const report = await loadPictures(db, pictures, { apply: values.apply, upload });
   console.log(JSON.stringify(report, null, 2));
+  const remove = values.apply && SUPABASE_URL && SUPABASE_SECRET_KEY ? storageRemove(SUPABASE_URL, SUPABASE_SECRET_KEY) : undefined;
+  console.log(`${remove ? "Removed" : "Would remove"} files in a size no photo uses:`, await removeOldSizes(db, remove));
   if (report.failed.length > 0) process.exitCode = 1;
   console.log(values.apply ? "Loaded." : "Dry run, nothing kept. Add --apply to keep the result.");
   if (!upload) console.log("SUPABASE_URL and SUPABASE_SECRET_KEY are not both set, so --apply leaves the photos out.");

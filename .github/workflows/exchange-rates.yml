@@ -1,0 +1,31 @@
+name: Exchange rates
+
+# Once a month the average euro rates of this year and last year, from the European Central Bank, for the most expensive
+# meal. About thirty small rows, and only those that differ are written. A branch that changes this only shows what
+# would change.
+on:
+  schedule:
+    - cron: "17 5 5 * *"
+  push:
+    paths: ["scripts/rates/**", ".github/workflows/exchange-rates.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: exchange-rates
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run rates -- ${{ github.ref == 'refs/heads/main' && '--apply' || '' }}

@@ -18,7 +18,7 @@ export function Sheet({ title, sub, onClose, children }: { title: string; sub?: 
           <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} aria-label="Close"
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cl bg-card"><X size={20} /></button>
         </div>
-        <div className="min-h-0 overflow-y-auto">{children}</div>
+        <div className="-mx-4 min-h-0 overflow-y-auto px-4">{children}</div>
       </div>
     </Panel>
   );

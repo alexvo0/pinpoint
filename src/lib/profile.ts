@@ -8,19 +8,31 @@ import { branchName, factsOf, getFollowedLists, getMyProfile, getRatingOutOf, ge
 import { photoUrl } from "@/lib/images";
 import { todayHere } from "@/lib/today";
 import { daysAgo } from "@/lib/about";
-import type { PinnedFact, RawFacts } from "@/lib/list-facts";
+import type { Fact, PinnedFact, RawFacts } from "@/lib/list-facts";
 import { partsOf, type Layout } from "@/lib/profile-layout";
 
 export const MAX_PINS = 8;
 
+type RawPin = { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; raw: RawFacts };
+const onList = (f: Fact, r: RawPin): PinnedFact => ({ ...f, list: { id: r.id, name: r.name, slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue } } });
+
 /** The facts somebody pinned. A fact without an answer any more is left out. Nothing when it can't be read. */
 export async function getPinnedFacts(username: string): Promise<PinnedFact[]> {
   const [{ data }, outOf] = await Promise.all([(await createClient()).rpc("profile_facts", { p_username: username }), getRatingOutOf()]);
-  type Row = { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; fact: string; raw: RawFacts };
-  return ((data ?? []) as Row[]).flatMap((r) => {
+  return ((data ?? []) as (RawPin & { fact: string })[]).flatMap((r) => {
     const f = factsOf(r.raw, r.category, outOf).find((x) => x.key === r.fact);
-    return f ? [{ ...f, list: { id: r.id, name: r.name, slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue } } }] : [];
+    return f ? [onList(f, r)] : [];
   });
+}
+
+/** The stats of these lists that may stand on your profile, the ones to suggest first in front: one per list, a kind you don't have yet where it can. */
+export async function getStatIdeas(listIds: string[], pinned: string[]): Promise<PinnedFact[]> {
+  const [{ data, error }, outOf] = await Promise.all([(await createClient()).rpc("my_stat_ideas", { p_list_ids: listIds.map(Number) }), getRatingOutOf()]);
+  if (error) throw new Error("Your stats did not load.");
+  const lists = ((data ?? []) as RawPin[]).map((r) => factsOf(r.raw, r.category, outOf).filter((f) => !f.own).map((f) => onList(f, r)));
+  const seen = new Set(pinned);
+  const first = lists.flatMap((fs) => { const f = fs.find((x) => !seen.has(x.key)) ?? fs[0]; if (f) seen.add(f.key); return f ?? []; });
+  return [...first, ...lists.flat().filter((f) => !first.includes(f))];
 }
 
 export type FriendState = "none" | "asked" | "asks_you" | "friends";

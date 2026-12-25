@@ -396,3 +396,25 @@ test("only you read and change how your profile is arranged", options, async () 
     await assert.rejects(db.query("insert into public.profile_layouts (user_id, parts) values ($1, '{other}')", [NOOR]), /check/);
   } finally { await db.query("reset role"); }
 });
+
+test("stats to pin: only lists you follow and show, with two ticks, never from your home city", options, async () => {
+  await log(ARENA);
+  await log(PARIS);
+  await admin("update public.entities set lat = 52.37, lng = 4.9 where id = $1", [AMS]);
+  await admin("update public.entities set lat = 48.86, lng = 2.35 where id = $1", [PARIS]);
+  await admin(`insert into public.profile_places (user_id, city_id) values ('${ALEX}', ${AMS})`);
+  type Idea = { id: string; raw: { done: number; far: { km: number; b: unknown } | null } };
+  const ideas = async (...ids: number[]) => (await db.query<{ p: Idea[] }>("select public.my_stat_ideas($1) as p", [ids])).rows[0].p;
+  await as(ALEX);
+  const got = await ideas(STADIUMS, SECRET, CITIES, COUNTRIES);
+  assert.deepEqual(got.map((x) => [x.id, x.raw.done]), [[String(CITIES), 2]]);
+  assert.ok(got[0].raw.far!.b, "between two places, not from home");
+  assert.deepEqual(await ideas(), []);
+  await admin(`insert into public.user_list_settings (user_id, list_id, progress_hidden) values ('${ALEX}', ${CITIES}, true)`);
+  await as(ALEX);
+  assert.deepEqual(await ideas(CITIES), [], "a hidden list");
+  await as(NOOR);
+  assert.deepEqual(await ideas(CITIES), [], "a list you don't follow");
+  await as(null);
+  await assert.rejects(ideas(CITIES), /permission denied/);
+});
