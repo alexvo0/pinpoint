@@ -22,7 +22,7 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   film: [["released", "Released", "text"], ["awards", "Prizes", "hand"]],
   book: [["author", "Author", "text"], ["year", "Year of the prize", "number"], ["awards", "Prizes", "hand"]],
   car: [["make", "Make", "text"], ["generations", "Generations", "hand"]],
-  lego_set: [["set_number", "Set number", "text"], ["year", "Year", "number"], ["pieces", "Pieces", "number"]],
+  lego_set: [["set_number", "Set number", "text"], ["group", "Series", "text"], ["year", "Year", "number"], ["pieces", "Pieces", "number"]],
   whs: [["category", "Cultural or natural", "text"], ["dateInscribed", "World Heritage since", "number"]],
   country: [["capital", "Capital", "text"], ["officialName", "Official name", "text"]],
 };
