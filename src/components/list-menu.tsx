@@ -17,9 +17,9 @@ import type { FollowChoices } from "@/lib/list-parts";
 import { sharePath } from "@/lib/share";
 
 /** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
-export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, guest, signedIn, parts, part, partName, fact, copyable }: {
+export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable }: {
   listId: string; name: string; slug: string; mark: Mark | null; about: About; mine: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
-  /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The part by a fact on screen, such as "setting:indoor". */ fact: string | null; copyable: boolean;
+  /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The type on screen: its number, and how the address says it ("setting:indoor"). */ typeId: string | null; fact: string | null; copyable: boolean;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -28,7 +28,7 @@ export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, 
   const [versions, setVersions] = useState(false);
   const [pending, start] = useTransition();
   const choose = () => start(async () => {
-    const c = await followChoices(listId, part).catch(() => null);
+    const c = await followChoices(listId, part ?? typeId).catch(() => null);
     if (c) setAsk({ ...c, mode: "part" }); else showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
   });
   const copy = () => {
@@ -53,7 +53,7 @@ export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, 
         { label: "Who is behind this list?", icon: <SealCheck size={21} />, onSelect: () => who.current?.showModal() },
         ...(byPerson ? [{ label: "Report this list", icon: <Flag size={21} />, onSelect: () => report.current?.showModal() }] : []),
       ]} />
-      {ask && <FollowSheet listId={listId} name={name} part={part} choices={ask} onClose={() => setAsk(null)} />}
+      {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} />}
       {versions && <VersionSheet from={`/make?from=${listId}${part ? `&part=${part}` : ""}${fact ? `&fact=${encodeURIComponent(fact)}` : ""}`} name={sourceName({ name, part: partName, fact })} pending={pending} onCopy={copyable ? copy : null} onClose={() => setVersions(false)} />}
       <ListAbout ref={who} mark={mark} about={about} />
       {!mine && !left && !guest && <SuggestEdit ref={suggest} listId={listId} signedIn={signedIn} />}

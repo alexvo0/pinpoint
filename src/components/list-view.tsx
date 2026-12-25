@@ -52,11 +52,12 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2"}`}>
           <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[25px] desk:text-[32px]"}`}>{list.name}</h1>
           {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{list.total.toLocaleString("en")} on it, {list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
-          {list.part && <PartLine part={list.part} className="mt-1.5" />}
+          {list.typeName && <PartLine part={{ id: "", name: list.typeName, code: null }} className="mt-1.5" />}
+          {list.part && <PartLine part={list.part} className={list.typeName ? "mt-0.5" : "mt-1.5"} />}
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
-        <span className="mt-1"><ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} fact={list.fact} copyable={list.copyable} /></span>
+        <span className="mt-1"><ListMenu listId={list.id} name={list.name} slug={list.slug} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} typeId={list.typeId} fact={list.fact} copyable={list.copyable} /></span>
       </div>
       {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
@@ -69,7 +70,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       )}
       <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
         <Count done={list.done} total={list.total} categoryKey={list.categoryKey} />
-        {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? null} asks={list.partsToFollow} followed={list.followed} onHome={list.listOnHome} leaves={list.guest || list.left} />}
+        {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? null} onScreen={list.onScreen} asks={list.asksPart} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome} leaves={list.guest || list.left} />}
       </div>
       <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
       {!compact && !list.fact && (list.followed || list.mine) && list.done > 1 && (
@@ -90,7 +91,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
       {(list.partChoices || !!list.factParts?.facts.length) && (
         <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
-          places={list.partChoices} facts={list.factParts} fact={list.fact} onHome={list.onHome} />
+          places={list.partChoices} facts={list.factParts} fact={list.fact} top={list.topTypes} onHome={list.onHome} />
       )}
       {list.total > 1 && (
         <StayOnTop back={!compact}>

@@ -7,7 +7,6 @@ import type { Moment } from "@/lib/log-lines";
 export type Found = { id: string; name: string; type: string; country: string | null };
 /** The list, or the part of it, somebody picks from for a list of their own. */
 export type Source = { list: string; slug: string; name: string; part: { id: string; name: string } | null; /** A part by a fact, such as "setting:indoor". */ fact: string | null; /** A subset of it, so not a ranking. */ some: boolean };
-export const FACT = /^[a-z_]{1,30}:[a-z0-9 _-]{1,30}$/;
 /** "Karting tracks, Netherlands, Indoor" */
 export const sourceName = (s: { name: string; part: string | null; fact: string | null }) => {
   const value = s.fact?.split(":")[1];
@@ -34,7 +33,9 @@ export type OwnList = {
 /** One list you made, for "Add to a list" on a thing. */
 export type ListFor = { id: string; name: string; category: string | null; icon: string | null; hue: string | null; on: boolean };
 /** A list of ours, or a part of one, that is nearly the same as what somebody is making. */
-export type SameList = { slug: string; name: string; part: string | null; part_name: string | null; total: number };
+export type SameList = { slug: string; name: string; part: string | null; part_name: string | null; /** Only of a type, see PartRef. */ fact: string | null; own: string | null; total: number };
+/** A type of one of our lists that somebody names: "Ferrari cars". name: what following it is called. */
+export type NamedType = { list: string; slug: string; name: string; part: string; fact: string; total: number; followed: boolean };
 export type ListStats = { name: string; slug: string; followers: number; counted: number; enough: boolean; rows: { id: string; name: string; n: number }[] };
 export type ListSuggestion = { id: string; kind: "missing" | "not_here" | "text" | "category" | "other"; value: string; note: string | null };
 /** Links to a list, and who came in through one. */

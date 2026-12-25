@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/data";
 import { getThemes } from "@/lib/admin";
 import { getCategoryOptions, getPick, getSource } from "@/lib/own-lists-data";
-import { FACT } from "@/lib/own-lists";
+import { FACT } from "@/lib/list-parts";
 import { MakeList } from "@/components/make/make-list";
 
 export const metadata: Metadata = { title: "Make a list" };
