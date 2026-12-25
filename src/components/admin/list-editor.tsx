@@ -179,7 +179,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
             </Field>
             <p className="mt-1.5 text-sm text-mut">Its parts do the same. People can switch it for themselves under Following.</p>
           </div>
-          <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.yours_first} onChange={(e) => setV((o) => ({ ...o, yours_first: e.target.checked }))} />Opens on what you logged, the rest is found by searching</label>
+          <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.yours_first} onChange={(e) => setV((o) => ({ ...o, yours_first: e.target.checked }))} />A catalogue: opens on what you logged, the rest is found by searching</label>
           <Field label="What people can follow">
             <select value={v.follow_mode} onChange={set("follow_mode")} className={inputClass}>
               <option value="">The app chooses, by how long it is</option>

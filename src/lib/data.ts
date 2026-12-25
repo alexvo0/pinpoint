@@ -316,7 +316,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const catKey = l.catalogues?.entity_types?.key ?? null;
   // Nobody ticks off every artist: Concerts opens on who you saw, and a search finds the rest.
   const yoursFirst = !!user && l.yours_first;
-  const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? (yoursFirst && !opts.filter && !(opts.q ?? "").trim() && !opts.all ? "logged" : "all");
+  let filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? (yoursFirst && !opts.filter && !(opts.q ?? "").trim() && !opts.all ? "logged" : "all");
   const q = (opts.q ?? "").trim().slice(0, 80);
   // A part by a fact ("setting:indoor"), only on a list that has that fact: Home keeps the address when you switch lists.
   const fact = opts.fact && FACT.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
@@ -395,6 +395,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const guess = maybe.find((x) => x === opts.sort) ?? startFor(known, maybe);
   const guessLimit = limitFor(known.total);
   let pg = await page(guess, guessLimit);
+  // A catalogue opens on what you logged. With nothing yet there is only the rest to show.
+  if (filter === "logged" && !opts.filter && !failed && pg.matched === 0) { filter = "all"; pg = await page(guess, limitFor(known.total)); }
   const sorts = sortsFor(pg);
   const long = pg.total > LONG;
   const sort: ListSort = failed ? guess : sorts.find((x) => x === opts.sort) ?? startFor(pg, sorts);
@@ -689,7 +691,7 @@ function withCountry(facts: string[], countries: string[]): string[] {
 }
 
 export type ExploreTab = "nearby" | "popular" | "friends";
-export type ExploreList = ListSummary & { followers: number; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** The category it shows under. */ under: string | null };
+export type ExploreList = ListSummary & { followers: number; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** Nobody ticks it off: it opens on what somebody logged. */ catalogue: boolean; /** The category it shows under. */ under: string | null };
 /** A part of one of our lists as a row of its own: what a big list has near you, or a part that people follow ("Ferrari cars"). */
 export type PartRow = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about; null for a type, whose name says it. */ place: string | null; /** It can be followed by itself, and you don’t yet. */ open: boolean; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; done: number; total: number };
 
@@ -723,7 +725,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   const all = [
     ...others.map((x) => ({ ...x, mine: false, under: base.under[x.rec.id] ?? [] })),
     ...own.map((rec) => ({
-      rec, total: size.get(rec.id) ?? 0, followers: base.lists.find((x) => x.rec.id === rec.id)?.followers ?? 0, mine: true, flat: !!base.lists.find((x) => x.rec.id === rec.id)?.flat,
+      rec, total: size.get(rec.id) ?? 0, followers: base.lists.find((x) => x.rec.id === rec.id)?.followers ?? 0, mine: true, flat: !!base.lists.find((x) => x.rec.id === rec.id)?.flat, catalogue: false,
       under: (ownUnder ?? []).filter((r) => r.list_id === rec.id).map((r) => r.theme_id as number),
     })),
   ];
@@ -742,7 +744,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   for (const { rec, total } of shown) if (!prog.has(s(rec.id))) prog.set(s(rec.id), { done: 0, total });
   const by = new Map(shown.map((x) => [s(x.rec.id), x]));
   const lists: ExploreList[] = summarise(shown.map((x) => x.rec), prog, followed, await getTotalRules())
-    .map((l) => { const x = by.get(l.id), t = x?.rec.catalogues?.entity_types; return { ...l, followers: x?.followers ?? 0, mine: !!x?.mine, flat: !!x?.flat, under: t?.under?.key ?? t?.key ?? null }; });
+    .map((l) => { const x = by.get(l.id), t = x?.rec.catalogues?.entity_types; return { ...l, followers: x?.followers ?? 0, mine: !!x?.mine, flat: !!x?.flat, catalogue: !!x?.catalogue, under: t?.under?.key ?? t?.key ?? null }; });
   const rec = (l: ExploreList) => by.get(l.id)?.rec;
   lists.sort((a, b) =>
     // Lists about one city come after the others: they are for people who are there.

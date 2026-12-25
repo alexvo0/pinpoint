@@ -114,6 +114,17 @@ export function SortFilter({ sorts, sort, filters, filter, usual = "all", row }:
   );
 }
 
+/** Everything on a list that opens on what you logged. */
+export function SeeWhole({ count }: { count: number }) {
+  const href = useHref();
+  return (
+    <Link replace scroll={false} href={href({ filter: "all" })}
+      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
+      See all {count.toLocaleString("en")}
+    </Link>
+  );
+}
+
 export function ShowAll({ count }: { count: number }) {
   const href = useHref();
   return (

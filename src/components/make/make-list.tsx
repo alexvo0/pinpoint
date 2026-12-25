@@ -61,6 +61,17 @@ function HaveIt({ type: t }: { type: NamedType }) {
     </div>
   );
 }
+/** "Best K-pop artists": somebody's own pick, so what we know of it is offered to choose from. */
+const PICKED = /\b(best|top|favou?rites?|my|beste|favoriete?)\b/i;
+function PickFrom({ type: t, onPick }: { type: NamedType; onPick: () => void }) {
+  return (
+    <button type="button" onClick={onPick} className={`mt-4 ${LINE} w-full pr-4 text-left`}>
+      <span className="min-w-0 flex-1"><b className="block font-semibold">Choose from {t.name}</b>
+        <span className="text-sm">We know {t.total.toLocaleString("en")}, those you logged come first</span></span>
+      <span className="font-semibold">Choose</span>
+    </button>
+  );
+}
 
 const sourceHref = (s: Source) => {
   const q = new URLSearchParams({ ...(s.part && { part: s.part.id }), ...(s.fact && { fact: s.fact }) }).toString();
@@ -137,7 +148,7 @@ export function MakeList({ options, headings, themes, start: first, source = nul
         <AddThings hint={what?.add} from={from} onLeave={() => setFrom(null)} has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
           onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
       </div>
-      {named && !same && <HaveIt key={named.part} type={named} />}
+      {named && !same && !from && (PICKED.test(name) ? <PickFrom type={named} onPick={() => { setFrom({ list: named.list, slug: named.slug, name: named.name, part: null, fact: named.fact, some: false }); setRanked(true); }} /> : <HaveIt key={named.part} type={named} />)}
       {same && (
         <Link href={listHref(same.slug, same.part ? { id: same.part, fact: same.fact } : null)} className={`mt-4 ${LINE} pr-4`}>
           <span className="min-w-0 flex-1"><b className="block font-semibold">We have this already</b>
@@ -166,7 +177,7 @@ export function MakeList({ options, headings, themes, start: first, source = nul
                 <CategoryTile categoryKey={p.type ?? category} size={32} />
                 <span className="min-w-0 flex-1 py-2">
                 {p.id === undefined ? <span className="block"><span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{p.name}</span><span className="block truncate text-sm text-mut">{p.place ? [p.place.address, p.place.city].filter(Boolean).join(", ") || "New, on the map" : askLine(optionOf(p), details) ? null : "New"}</span></span> : <Line p={p} inside bare={!!askLine(optionOf(p), details)} />}
-                {(askLine(optionOf(p), details) || !!p.visits?.length) && (
+                {((!from && askLine(optionOf(p), details)) || !!p.visits?.length) && (
                   <button type="button" onClick={() => setFilling(pickKey(p))} className={`relative inline-flex min-h-7 max-w-full items-center gap-1.5 text-left text-sm after:absolute after:-inset-y-2 after:inset-x-0 ${p.visits?.length ? "text-mut" : "font-medium text-acc"}`}>
                     {p.visits?.length ? <span className="truncate">{momentsLine(p.visits.map(visitText)) || "Logged"}</span> : <><Plus size={13} weight="bold" aria-hidden />{askLine(optionOf(p), details)}</>}
                   </button>

@@ -534,6 +534,23 @@ test("a list has a category of its own, which merging moves along and undo puts 
   assert.equal((await db.query("select heading from public.entity_types where key = 'climb'")).rows[0].heading, "Cycling");
 });
 
+test("a catalogue is told apart, and a thing with several genres is in the part of each", options, async () => {
+  await db.query(`insert into public.category_facts (entity_type_id, key, own_name, many) values (2, 'genres', '{} climbs', true)`);
+  await db.query(`update public.entities set attributes = attributes || '{"genres": ["K-pop", "Rock"]}' where canonical_name = 'Mont Ventoux'`);
+  await db.query(`update public.entities set attributes = attributes || '{"genres": ["Rock"]}' where canonical_name = 'Alpe d''Huez'`);
+  const facts = (await db.query("select public.list_facts(1) as f")).rows[0].f.facts.find((f: { key: string }) => f.key === "genres");
+  assert.equal(facts.known, 2, "things, not answers");
+  assert.deepEqual(facts.values.map((v: { name: string; members: number }) => [v.name, v.members]), [["Rock", 2], ["K-pop", 1]]);
+  const matches = async (fact: string) => (await db.query("select count(*)::int as n from public.entities where public.fact_matches(attributes, $1)", [fact])).rows[0].n;
+  assert.deepEqual([await matches("genres:rock"), await matches("genres:k-pop"), await matches("genres:pop")], [2, 1, 0]);
+  await db.query(`update public.entities set attributes = attributes || '{"genres": ["Rock"]}' where canonical_name = 'Mont Ventoux'`);
+  assert.equal(await matches("genres:k-pop"), 0);
+  const rows = async (f: string) => ((await admin("admin_lists(null, $1)", f)) as { rows: { name: string; yours_first: boolean }[] }).rows;
+  assert.equal((await rows("catalogues")).length, 0);
+  await admin("admin_save_list(1, $1)", JSON.stringify({ yours_first: true }));
+  assert.deepEqual((await rows("catalogues")).map((l) => l.yours_first), [true]);
+});
+
 test("a thing and an imported list change category, a list takes its own themes", options, async () => {
   const thing = await save("Mont Ventoux", { category: "film" });
   assert.deepEqual((await entity("Mont Ventoux")).overrides, {}, "an import never writes a category, so there is nothing to lock");

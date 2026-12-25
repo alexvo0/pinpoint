@@ -9,7 +9,7 @@ import { showsTotal, usualTotal } from "@/lib/total";
 import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { PartPills } from "@/components/part-pills";
-import { ListSearch, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
+import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { ListMenu } from "@/components/list-menu";
 import { Row, type RowList } from "@/components/list-row";
 import { NearRows } from "@/components/near-rows";
@@ -115,6 +115,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         ) : (
           <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
         )}
+        {list.yoursFirst && list.filter === "logged" && !list.q && !list.cut && list.more == null && list.total > list.matched && <SeeWhole count={list.total} />}
         {list.cut && <ShowAll count={list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}
       </div>

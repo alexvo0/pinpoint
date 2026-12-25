@@ -106,6 +106,9 @@ export const headingOf = (key: string): string => {
 export const asCategory = (key: string | null | undefined): string | null =>
   key && (live.get(key)?.used_for ?? (key === "stadium" || key === "event" || key === "other" ? "things" : "both")) !== "things" ? key : null;
 
+/** "Artists": what a catalogue is called in the back-end. People follow it by its own name, Concerts. */
+export const catalogueName = (key: string | null | undefined, name: string): string => { if (!key || !live.get(key)?.heading) return name; const t = plural(key, 2); return t.charAt(0).toUpperCase() + t.slice(1); };
+
 /** Rugby holds lists and no thing is one. */
 export const onlyLists = (key: string | null | undefined): boolean => !!key && live.get(key)?.used_for === "lists";
 

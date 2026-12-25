@@ -7,10 +7,11 @@ import { QuerySearch } from "@/components/admin/query-search";
 import { Card, ListState, Pill, primary } from "@/components/admin/ui";
 import { Chips, Pager } from "@/components/admin/paging";
 import { CategoryTile } from "@/components/icon";
+import { catalogueName } from "@/lib/categories";
 import { APP_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Lists" };
-const FILTERS = [["all", "All"], ["live", "Live"], ["offline", "Drafts"], ["waiting", "Waiting for you"], ["people", "Made by people"]] as const;
+const FILTERS = [["all", "All"], ["catalogues", "Catalogues"], ["live", "Live"], ["offline", "Drafts"], ["waiting", "Waiting for you"], ["people", "Made by people"]] as const;
 
 export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
   return <AdminPage load={async () => {
@@ -35,9 +36,9 @@ export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
                 <Link href={`/admin/lists/${l.id}`} className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5 hover:bg-bg sm:flex-nowrap">
                   <CategoryTile categoryKey={l.type} />
                   <span className="min-w-0 flex-[1_1_70%] sm:flex-1">
-                    <span className="block truncate font-medium">{l.name}</span>
+                    <span className="block truncate font-medium">{l.yours_first ? catalogueName(l.type, l.name) : l.name}</span>
                     <span className="block text-sm text-mut">
-                      {l.things.toLocaleString("en")} things, by {l.by ?? APP_NAME}{l.imported ? ", imported" : ""}{l.followers ? `, ${l.followers} following` : ""}
+                      {l.yours_first && (catalogueName(l.type, l.name) === l.name ? "Catalogue, " : `Catalogue, followed as ${l.name}, `)}{l.things.toLocaleString("en")} things, by {l.by ?? APP_NAME}{l.imported ? ", imported" : ""}{l.followers ? `, ${l.followers} following` : ""}
                     </span>
                   </span>
                   <span className="flex flex-wrap gap-1.5 pl-[52px] sm:shrink-0 sm:pl-0">

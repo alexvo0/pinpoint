@@ -169,6 +169,56 @@ do $do$ begin
       select v_cat, d.name, v_slug, d.about ->> ''description'', ''manual'', ''private'', d.about ->> ''order'', g.id, g.icon, g.hue, coalesce((d.about ->> ''yours_first'')::boolean, false)
       from (select 1) one left join public.entity_types g on g.id = public.heading_id(d.about ->> ''under'')');
 end $do$;
+
+-- Genres: a thing with several answers to one fact ----------------------------
+-- An artist has several genres (attributes.genres, the main one first), and is in the part of each: Beyoncé is pop and soul.
+alter table public.category_facts add column many boolean not null default false;
+comment on column public.category_facts.many is 'The attribute is an array, and a thing is in the part of every answer.';
+insert into public.category_facts (entity_type_id, key, own_name, many) select id, 'genres', '{} artists', true from public.entity_types where key = 'artist';
+
+create or replace function public.fact_matches(p_attributes jsonb, p_fact text) returns boolean language sql immutable as $$
+  select p_fact is null or coalesce(case jsonb_typeof(p_attributes -> split_part(p_fact, ':', 1))
+    when 'array' then exists (select 1 from jsonb_array_elements_text(p_attributes -> split_part(p_fact, ':', 1)) a where lower(a) = split_part(p_fact, ':', 2))
+    else lower(p_attributes ->> split_part(p_fact, ':', 1)) = split_part(p_fact, ':', 2) end, false)
+$$;
+
+create or replace function public.list_facts_of() returns table (list_id bigint, entity_id bigint, entity_type_id integer, key text, name text)
+language sql stable as $$
+  select m.list_id, m.entity_id, f.entity_type_id, f.key, a.name
+  from public.category_facts f
+  join public.catalogues c on c.entity_type_id = f.entity_type_id
+  join public.lists l on l.catalogue_id = c.id
+  join public.list_members m on m.list_id = l.id and not m.excluded
+  join public.entities e on e.id = m.entity_id
+  cross join lateral (
+    select trim(e.attributes ->> f.key) as name where not f.many
+    union select trim(x) from jsonb_array_elements_text(case when f.many and jsonb_typeof(e.attributes -> f.key) = 'array' then e.attributes -> f.key else '[]' end) x) a
+  where a.name <> ''
+$$;
+
+do $do$ begin
+  -- A catalogue (lists.yours_first) is told apart from a list in the back-end and in Explore.
+  perform pg_temp.put_in('public.admin_lists(text,text,integer,integer)', '''imported'', b.last_synced_at is not null,', '''imported'', b.last_synced_at is not null, ''yours_first'', b.yours_first,');
+  perform pg_temp.put_in('public.admin_lists(text,text,integer,integer)', 'when ''people'' then', 'when ''catalogues'' then l.yours_first when ''people'' then');
+  perform pg_temp.put_in('public.admin_drafts()', '''name'', d.name,', '''name'', d.name, ''yours_first'', coalesce((d.about ->> ''yours_first'')::boolean, false),');
+  perform pg_temp.put_in('public.admin_drafts()', '''icon'', d.about -> ''category'' ->> ''icon'', ''hue'', d.about -> ''category'' ->> ''hue'',',
+    '''icon'', coalesce((select g.icon from public.entity_types g where g.key = d.about ->> ''under''), d.about -> ''category'' ->> ''icon''), ''hue'', coalesce((select g.hue from public.entity_types g where g.key = d.about ->> ''under''), d.about -> ''category'' ->> ''hue''),');
+  perform pg_temp.put_in('public.admin_draft(bigint)', '''score'', d.about ->> ''score'',', '''score'', d.about ->> ''score'', ''yours_first'', coalesce((d.about ->> ''yours_first'')::boolean, false),');
+  perform pg_temp.put_in('public.explore_lists()', '''show_total'', l.show_total,', '''show_total'', l.show_total, ''yours_first'', nullif(l.yours_first, false),');
+  -- For how many it is known: things, not answers.
+  perform pg_temp.put_in('public.list_facts(bigint,bigint)', 'sum(h.members)::int as known,', 'sum(h.members)::int as known,
+                   case when exists (select 1 from public.category_facts f join public.category_types ft on ft.entity_type_id = f.entity_type_id and ft.key = f.key where ft.id = min(t.id) and f.many) then (
+                     select count(distinct p.entity_id)::int from public.list_member_places p
+                     where p.list_id = p_list and p.place_id = any (array_agg(t.id))
+                       and (p_part is null or exists (select 1 from public.list_member_places w where w.list_id = p_list and w.entity_id = p.entity_id and w.place_id = p_part))) end as things,');
+  perform pg_temp.put_in('public.list_facts(bigint,bigint)', '''known'', x.known,', '''known'', coalesce(x.things, x.known),');
+  -- "Best K-pop artists" and "my favourite kpop bands" are about K-pop artists.
+  perform pg_temp.put_in('public.type_by_name(text)', '''of'', ''every'')', '''of'', ''every'', ''best'', ''top'', ''favourite'', ''favorite'', ''favourites'', ''favorites'', ''ever'', ''i'', ''saw'', ''seen'') and w !~ ''^[0-9]+$''');
+  perform pg_temp.put_in('public.type_by_name(text)', 'public.f_unaccent(left(p_name, 80))', 'regexp_replace(public.f_unaccent(left(p_name, 80)), ''\m([a-z])-(?=[a-z])'', ''\1'', ''g'')');
+  perform pg_temp.put_in('public.type_by_name(text)', 'regexp_split_to_table(p.name_key,', 'regexp_split_to_table(regexp_replace(p.name_key, ''\m([a-z])-(?=[a-z])'', ''\1'', ''g''),');
+  perform pg_temp.put_in('public.type_by_name(text)', 'public.f_unaccent(l.name || '' '' || p.own || '' '' || t.name)', 'regexp_replace(public.f_unaccent(concat_ws('' '', l.name, p.own, t.name, t.words)), ''\m([a-z])-(?=[a-z])'', ''\1'', ''g'')');
+  perform pg_temp.put_in('public.type_by_name(text)', 'public.f_unaccent(l.name || '' '' || t.name)', 'public.f_unaccent(concat_ws('' '', l.name, t.name, t.words))');
+end $do$;
 drop function pg_temp.put_in(regprocedure, text, text);
 
 -- The lists that wait in the back-end -------------------------------------------
@@ -203,3 +253,8 @@ begin
   end loop;
   delete from public.list_drafts where id = d.id;
 end $$;
+
+-- Theatres too: nobody ticks off six thousand of them.
+update public.list_drafts set about = about || '{"yours_first": true}' where status = 'waiting' and key = 'theatres';
+-- Rugby and cricket grounds that went live before this get the look of their sport.
+update public.lists l set icon = g.icon, hue = g.hue from public.entity_types g where g.id = l.category_id and g.key in ('rugby', 'cricket') and l.icon is null and l.hue is null;

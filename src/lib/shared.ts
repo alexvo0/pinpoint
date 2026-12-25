@@ -108,7 +108,7 @@ export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];
   /** Theme ids per list id. */
   under: Record<string, number[]>;
-  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
+  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
   /** Parts of lists by type ("Ferrari cars"), the largest first. can: they may be followed. */
   types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean }[];
   /** The parts most people follow by themselves, of any kind. */
@@ -119,7 +119,7 @@ export type ExploreBase = {
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
-  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; words?: string; flat?: true; parts?: "all" | string[];
+  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; words?: string; flat?: true; yours_first?: true; parts?: "all" | string[];
 };
 type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
   followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
@@ -141,7 +141,7 @@ function unpack({ themes, lists, words, types, followed }: ExploreRows): Explore
         review_state: l.review ?? "none", org_approved_at: l.approved ?? null,
         catalogues: l.type ? { entity_types: { key: l.type, under: l.under ? { key: l.under } : null } } : null,
       },
-      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, flat: !!l.flat, parts: l.parts ?? null,
+      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
     })),
   };
 }

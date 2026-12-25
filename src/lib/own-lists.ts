@@ -10,7 +10,8 @@ export type Source = { list: string; slug: string; name: string; part: { id: str
 /** "Karting tracks, Netherlands, Indoor" */
 export const sourceName = (s: { name: string; part: string | null; fact: string | null }) => {
   const value = s.fact?.split(":")[1];
-  return [s.name, s.part, value && value[0].toUpperCase() + value.slice(1)].filter(Boolean).join(", ");
+  // "K-pop artists" says it already.
+  return [s.name, s.part, value && !s.name.toLowerCase().includes(value) && value[0].toUpperCase() + value.slice(1)].filter(Boolean).join(", ");
 };
 /** A thing on it. done: they ticked it, and those come first. */
 export type SourceThing = Found & { done: boolean; place: string | null };

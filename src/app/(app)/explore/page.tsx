@@ -156,7 +156,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const pad = tab ? "py-3" : "py-1.5 desk:py-3", lines = tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2";
   // A category with one list has no heading of its own: the small line names it, unless the list or its count does already.
   const small = (l: ExploreList, alone: boolean) => {
-    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = countText(l.total, l.done, l.categoryKey);
+    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = l.catalogue ? `${countText(l.total, 0, l.categoryKey)} to pick from` : countText(l.total, l.done, l.categoryKey);
     return `${l.mine ? "Your own list, " : ""}${about && !`${l.name} ${count}`.toLowerCase().includes(about.toLowerCase()) ? `${about}, ` : ""}${count}`;
   };
   const row = (l: ExploreList, alone = false) => (

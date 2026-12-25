@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react";
 import type { DraftRow } from "@/lib/admin-types";
 import { CategoryTile } from "@/components/icon";
+import { catalogueName } from "@/lib/categories";
 import { Card, Pill } from "@/components/admin/ui";
 
 const num = (n: number) => n.toLocaleString("en");
@@ -10,7 +11,7 @@ function line(d: DraftRow): string {
   if (d.status === "going" || d.status === "leaving") return "Half way. Open it to go on";
   if (d.kind === "update") return `An update from its source: ${[d.new && `${num(d.new)} new`, d.changed && `${num(d.changed)} changed`, d.gone && `${num(d.gone)} gone`].filter(Boolean).join(", ")}`;
   if (d.status === "live") return `${num(d.open)} left to decide`;
-  return `${num(d.on)} on it, ${d.questions + 2} choices, ${d.open ? `${num(d.open)} to decide` : "nothing left to decide"}`;
+  return `${d.yours_first && catalogueName(d.type, d.name) !== d.name ? `Followed as ${d.name}, ` : ""}${num(d.on)} ${d.yours_first ? "in it" : "on it"}, ${d.questions + 2} choices, ${d.open ? `${num(d.open)} to decide` : "nothing left to decide"}`;
 }
 
 /** Lists of our own that wait, each on a page of its own. */
@@ -22,8 +23,8 @@ export function DraftRows({ drafts }: { drafts: DraftRow[] }) {
           <Link href={`/admin/drafts/${d.id}`} className="flex min-h-16 items-center gap-3 px-4 py-2.5 hover:bg-bg">
             <CategoryTile categoryKey={d.type} look={{ icon: d.icon, hue: d.hue }} />
             <span className="min-w-0 flex-1 desk:flex desk:items-center desk:justify-between desk:gap-4">
-              <span className="block min-w-0"><span className="block font-medium">{d.name}</span><span className="block text-sm text-mut">{line(d)}</span></span>
-              <Pill tone={d.kind === "update" ? "amber" : d.status === "live" ? "green" : "violet"}>{d.kind === "update" ? "Update" : d.status === "live" ? "Live" : "New, by us"}</Pill>
+              <span className="block min-w-0"><span className="block font-medium">{d.yours_first ? catalogueName(d.type, d.name) : d.name}</span><span className="block text-sm text-mut">{line(d)}</span></span>
+              <Pill tone={d.kind === "update" ? "amber" : d.status === "live" ? "green" : "violet"}>{d.kind === "update" ? "Update" : d.status === "live" ? "Live" : d.yours_first ? "New catalogue" : "New list"}</Pill>
             </span>
             <CaretRight size={18} aria-hidden className="shrink-0 text-mut" />
           </Link>
