@@ -222,8 +222,8 @@ test("a month of nights: rows and photos are copied, come back, and go after thi
   await bringPhotosBack(db, store, true);
   assert.equal(store.files.get(photo)?.toString(), "a photo");
 
-  assert.equal((await night(32)).removed, 1, "only the first night is older than thirty days");
-  assert.equal((await night(34)).removed, 3, "the second and third night, and the photo that was gone by then");
+  assert.equal((await night(32)).removed, 2, "the first two nights are thirty days old or more");
+  assert.equal((await night(34)).removed, 2, "the third night, and the photo that was gone by then");
   assert.equal(await findCopy(db), "rows/2026-02-03T02-23-00.gz");
   await assert.rejects(findCopy(db, "2026-01-01"), /no copy of that day/);
 });

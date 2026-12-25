@@ -20,7 +20,7 @@ async function files(db: Client, bucket: string, folder = ""): Promise<string[]>
 
 /**
  * One night: `rows/<moment>.gz` with every row, and in `photos/` one copy of each photo. A photo that somebody removed
- * moves to `gone/<day>/`. What is older than thirty days goes, but only after tonight's copy is saved and read back.
+ * moves to `gone/<day>/`. What is thirty days old goes, so nothing outlives its deletion by more than 31 days, but only after tonight's copy is saved and read back.
  */
 export async function nightly(db: Client, store: Store, now = new Date()): Promise<Night> {
   const lines: string[] = [];
@@ -46,7 +46,7 @@ export async function nightly(db: Client, store: Store, now = new Date()): Promi
   }
 
   const oldest = new Date(now.getTime() - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
-  const old = [...await files(db, BUCKET, "rows/"), ...await files(db, BUCKET, "gone/")].filter((f) => f.split("/")[1].slice(0, 10) < oldest);
+  const old = [...await files(db, BUCKET, "rows/"), ...await files(db, BUCKET, "gone/")].filter((f) => f.split("/")[1].slice(0, 10) <= oldest);
   if (old.length) await store.remove(old.map((f) => `${BUCKET}/${f}`));
   night.removed = old.length;
   const { rows: [{ bytes }] } = await db.query("select coalesce(sum((metadata->>'size')::bigint), 0) as bytes from storage.objects");
