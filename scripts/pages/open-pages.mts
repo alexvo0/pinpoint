@@ -1,0 +1,257 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import { createHmac } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import http from "node:http";
+import path from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import { Client } from "pg";
+import { chromium, type Browser } from "playwright-core";
+import { category as lookOf } from "../../src/lib/categories.ts";
+
+// Opens the pages of the app in a browser, signed in and signed out, on a phone and a computer, with a small made-up
+// database. It fails when a page breaks, a script on it breaks, or the database refuses a question of the app.
+// The unit tests can't see that: on 24 December 2026 every list without parts was broken for its followers, with all checks green.
+//
+//   NEXT_PUBLIC_SUPABASE_URL=http://localhost:3900 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=anon npm run build
+//   TEST_DATABASE_URL=postgres://postgres:postgres@localhost/postgres POSTGREST=/path/to/postgrest npm run test:pages
+//
+// It makes and drops its own database. Never point it at Supabase. CHROME is the path of a browser when Google Chrome isn't installed.
+const SERVER = process.env.TEST_DATABASE_URL, POSTGREST = process.env.POSTGREST ?? "postgrest";
+if (!SERVER) throw new Error("TEST_DATABASE_URL is not set");
+if (!["localhost", "127.0.0.1"].includes(new URL(SERVER).hostname)) throw new Error("Only a database on this computer");
+const DB = "open_pages_test", APP = 3100, API = 3900, REST = 3901;
+const SECRET = "only-for-this-test-and-at-least-32-characters";
+const root = path.join(import.meta.dirname, "../..");
+/** Follows every list and is an admin; has just signed up; nobody. */
+const PEOPLE = [
+  { id: "11111111-1111-1111-1111-111111111111", name: "sam" },
+  { id: "22222222-2222-2222-2222-222222222222", name: "noor" },
+  null,
+];
+
+// ── The database ─────────────────────────────────────────────────────────────────────────────
+async function onServer(...sql: string[]): Promise<void> {
+  const c = new Client({ connectionString: SERVER });
+  await c.connect();
+  for (const q of sql) await c.query(q);
+  await c.end();
+}
+
+/** One list per kind that has a page of its own: with parts and without, long, very long, ranked, empty, and somebody's own. */
+const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
+  ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
+  ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["empty", "stadium", 0, false], ["own", "city", 5, true],
+];
+
+async function fill(db: Client): Promise<void> {
+  for (const p of PEOPLE) {
+    if (p) await db.query("insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)", [p.id, `${p.name}@example.com`, { full_name: p.name }]);
+  }
+  const places = ["continent", "country", "city", "stadium", "mcdonalds", "museum", "restaurant", "race_track", "whs"];
+  // With the names the app starts with: the build had no database, so the first page after it still has those.
+  for (const key of new Set(["continent", ...LISTS.map((l) => l[1])])) {
+    await db.query("insert into entity_types (key, name, primitive, repeatable) values ($1, $2, $3, true) on conflict (key) do nothing",
+      [key, lookOf(key).label, places.includes(key) ? "place" : key === "festival" ? "event" : key === "car" ? "product" : "work"]);
+  }
+  const type = `(select id from entity_types where key = $1)`;
+  const thing = async (category: string, name: string, source: string, key: string) => Number((await db.query<{ id: string }>(
+    `insert into entities (entity_type_id, canonical_name, slug, source, natural_key) values (${type}, $2, lower($2), $3, $4) returning id`, [category, name, source, key])).rows[0].id);
+  const europe = await thing("continent", "Europe", "iso3166", "continent:Europe");
+  const countries: number[] = [], cities: number[] = [];
+  for (const [name, code] of [["Netherlands", "NL"], ["Belgium", "BE"], ["France", "FR"], ["Spain", "ES"], ["Italy", "IT"], ["Germany", "DE"]]) {
+    countries.push(await thing("country", name, "iso3166", code));
+  }
+  await db.query("insert into containment_edges (parent_id, child_id, kind) select $1, unnest($2::bigint[]), 'geographic'", [europe, countries]);
+
+  for (const [slug, category, n, inPlaces] of LISTS) {
+    const own = slug === "own";
+    const cat = own ? null : (await db.query(`insert into catalogues (key, name, entity_type_id, size_class) values ($2, $2, ${type}, 'finite')
+      on conflict (key) do update set name = excluded.name returning id`, [category, `test ${slug}`])).rows[0].id;
+    const list = Number((await db.query<{ id: string }>(`insert into lists (catalogue_id, name, slug, kind, is_official, visibility, owner_id)
+      values ($1, $2, $2, 'manual', $3, $4, $5) returning id`, [cat, slug, !own, own ? "private" : "public", own ? PEOPLE[0]!.id : null])).rows[0].id);
+    if (category === "country") {
+      await db.query("insert into list_members (list_id, entity_id) select $1, unnest($2::bigint[])", [list, countries]);
+      continue;
+    }
+    const made = (await db.query<{ id: string }>(`insert into entities (entity_type_id, canonical_name, slug, source, natural_key, lat, lng, attributes)
+      select ${type}, $2 || ' ' || i, $2 || '-' || i, 'test', $2 || ':' || i, case when $4 then 42 + i % 90 / 10.0 end, case when $4 then i % 97 / 10.0 end,
+        case when i = 2 then '{"closed": "2019"}' else '{}' end::jsonb
+      from generate_series(1, $3::int) i order by i returning id`, [category, slug, n, inPlaces])).rows.map((r) => Number(r.id));
+    if (slug === "cities") cities.push(...made);
+    await db.query("insert into list_members (list_id, entity_id, rank) select $1, id, case when $3 then n end from unnest($2::bigint[]) with ordinality x (id, n)", [list, made, slug === "ranked"]);
+    // Cities lie in a country and the rest in a city; "one-city" as a whole in the first.
+    const parents = slug === "cities" || own ? countries : slug === "one-city" ? cities.slice(0, 1) : cities;
+    if (inPlaces) await db.query(`insert into containment_edges (parent_id, child_id, kind)
+      select ($1::bigint[])[1 + n % cardinality($1::bigint[])], id, 'geographic' from unnest($2::bigint[]) with ordinality x (id, n)`, [parents, made]);
+  }
+
+  const [sam, noor] = PEOPLE.map((p) => p?.id);
+  await db.query("update profiles set username = 'sam', role = 'admin', profile_public = true, show_lists = true where id = $1", [sam]);
+  await db.query("update profiles set username = 'noor' where id = $1", [noor]);
+  await db.query(`insert into friendships (asker, asked, status) values ($1, $2, 'friends')`, [sam, noor]);
+  // Three things on every list, with and without a date (one of them a year ago today), a rating and a wish.
+  await db.query(`insert into logs (user_id, entity_id, status, visibility, occurred_on, occurred_precision, rating)
+    select $1, entity_id, case when n = 4 then 'wishlisted' else 'logged' end::log_status, 'friends',
+      case n when 1 then current_date - interval '1 year' when 2 then date '2020-05-01' end, case n when 1 then 'day' when 2 then 'month' else 'unknown' end::date_precision, case n when 1 then 9 end
+    from (select m.entity_id, row_number() over (partition by m.list_id order by m.entity_id) n from list_members m) x where n <= 4`, [sam]);
+  await db.query("insert into logs (user_id, entity_id, status, visibility) select $1, unnest($2::bigint[]), 'logged', 'friends'", [noor, cities.slice(0, 3)]);
+  await db.query("insert into list_follows (user_id, list_id, position) select $1, id, id from lists", [sam]);
+  await db.query("select rebuild_containment_closure()");
+  await db.query("select refresh_list_member_places()");
+  await db.query("select recompute_user_progress(id) from auth.users");
+  await db.query("analyze");
+}
+
+async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit: string[] }> {
+  await onServer(`drop database if exists ${DB} with (force)`, `create database ${DB}`, `alter database ${DB} set jit = off`);
+  const url = new URL(SERVER!);
+  url.pathname = `/${DB}`;
+  const db = new Client({ connectionString: url.toString() });
+  // A mistake below ends this connection from outside; the mistake itself is what should be shown.
+  db.on("error", () => {});
+  await db.connect();
+  await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
+  // What Supabase has by itself: the role that asks, and rights on everything that is made later.
+  await db.query(`
+    create or replace function auth.uid() returns uuid language sql stable as $$ select (nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub')::uuid $$;
+    do $$ begin create role authenticator login noinherit; exception when duplicate_object then null; end $$;
+    alter role authenticator password 'test';
+    do $$ begin create role service_role bypassrls; exception when duplicate_object then null; end $$;
+    grant anon, authenticated, service_role to authenticator;
+    grant usage on schema public, extensions, auth, storage to anon, authenticated, service_role;
+    grant execute on all functions in schema auth to anon, authenticated;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+    alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
+  const migrations = path.join(root, "supabase/migrations");
+  for (const file of (await readdir(migrations)).sort()) {
+    await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
+  }
+  await fill(db);
+  const col = async (sql: string) => (await db.query<{ v: string }>(sql)).rows.map((r) => r.v);
+  const found = {
+    lists: await col("select slug v from lists order by id"),
+    things: await col("select (min(id))::text v from entities group by entity_type_id order by 1"),
+    edit: await col("select id::text v from lists where owner_id is not null"),
+  };
+  await db.end();
+  return found;
+}
+
+// ── In between: PostgREST, and a stand-in for signing in ─────────────────────────────────────
+const refused: string[] = [];
+const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+function token(role: string, sub?: string): string {
+  const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ role, sub, aud: "authenticated", iat: 1, exp: 2e9 })}`;
+  return `${body}.${createHmac("sha256", SECRET).update(body).digest("base64url")}`;
+}
+const userOf = (id: string) => ({ id, email: "test@example.com", aud: "authenticated", role: "authenticated", user_metadata: {}, app_metadata: {} });
+
+function standIn(): http.Server {
+  return http.createServer((req, res) => {
+    const url = req.url ?? "/", sent = (req.headers.authorization ?? "").replace("Bearer ", "");
+    if (url.startsWith("/auth/v1/user")) {
+      const claims = JSON.parse(Buffer.from(sent.split(".")[1] ?? "", "base64url").toString() || "{}");
+      return void res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(userOf(claims.sub)));
+    }
+    if (!url.startsWith("/rest/v1")) return void res.writeHead(404).end();
+    const ask = http.request({
+      host: "127.0.0.1", port: REST, path: url.slice(8) || "/", method: req.method,
+      headers: { ...req.headers, authorization: `Bearer ${sent.split(".").length === 3 ? sent : token("anon")}` },
+    }, (answer) => {
+      const status = answer.statusCode ?? 502;
+      if (status >= 400) {
+        let text = "";
+        answer.on("data", (d) => (text += d)).on("end", () => refused.push(`${status} ${url.slice(8, 90)} ${text.slice(0, 200)}`));
+      }
+      res.writeHead(status, answer.headers);
+      answer.pipe(res);
+    });
+    ask.on("error", () => void res.writeHead(502).end());
+    req.pipe(ask);
+  }).listen(API);
+}
+
+async function until(url: string): Promise<void> {
+  for (let i = 0; i < 120; i++) {
+    if (await fetch(url).then((r) => r.status < 500, () => false)) return;
+    await wait(250);
+  }
+  throw new Error(`Nothing answers at ${url}`);
+}
+
+// ── The pages ────────────────────────────────────────────────────────────────────────────────
+async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: boolean, pages: string[]): Promise<string[]> {
+  const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1360, height: 860 } });
+  // Map tiles and the like come from elsewhere: not part of this test.
+  await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
+  if (person) {
+    const session = { access_token: token("authenticated", person.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(person.id) };
+    await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
+  }
+  const who = `${person?.name ?? "signed out"}, ${phone ? "phone" : "computer"}`, bad: string[] = [], queue = [...pages];
+  await Promise.all([1, 2, 3, 4].map(async () => {
+    const page = await context.newPage();
+    let at = "";
+    page.on("pageerror", (e) => bad.push(`${at} (${who}): ${e.message.slice(0, 200)}`));
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      at = next;
+      try {
+        const answer = await page.goto(`http://localhost:${APP}${at}`, { waitUntil: "load" });
+        // What the server sends later, and the scripts of the page.
+        await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+        if (!answer || answer.status() >= 400) bad.push(`${at} (${who}): status ${answer?.status()}`);
+        // Sent somewhere else, such as to sign in: then the page itself was not looked at.
+        else if (new URL(page.url()).pathname.split("/")[1] !== at.split(/[/?]/)[1]) bad.push(`${at} (${who}): went to ${new URL(page.url()).pathname}`);
+        else if (await page.getByText(/This page couldn.t load/).count()) bad.push(`${at} (${who}): this page couldn't load`);
+      } catch (e) {
+        bad.push(`${at} (${who}): ${(e as Error).message.split("\n")[0]}`);
+      }
+    }
+  }));
+  await context.close();
+  return bad;
+}
+
+const running: ChildProcess[] = [];
+let api: http.Server | undefined, browser: Browser | undefined;
+try {
+  const { lists, things, edit } = await makeDatabase();
+  const url = new URL(SERVER);
+  running.push(spawn(POSTGREST, [], { stdio: "ignore", env: {
+    ...process.env, PGRST_DB_URI: `postgres://authenticator:test@${url.host}/${DB}`, PGRST_DB_SCHEMAS: "public", PGRST_DB_EXTRA_SEARCH_PATH: "public, extensions",
+    PGRST_DB_ANON_ROLE: "anon", PGRST_DB_MAX_ROWS: "1000", PGRST_JWT_SECRET: SECRET, PGRST_SERVER_PORT: String(REST), PGRST_LOG_LEVEL: "crit",
+  } }));
+  api = standIn();
+  await until(`http://127.0.0.1:${REST}/lists?limit=1`);
+  running.push(spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(APP)], { cwd: root, stdio: ["ignore", "ignore", "inherit"] }));
+  await until(`http://localhost:${APP}/login`);
+  browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
+
+  const everybody = ["/", "/explore", "/explore?tab=popular", "/search?q=stadiums", "/search?q=nothing+like+this", "/u/sam", "/start", "/login",
+    ...lists.filter((l) => l !== "own").map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`)];
+  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), "/?edit=1", "/explore?tab=friends", "/explore?tab=nearby",
+    "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
+  const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}/tick`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
+    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history"];
+  const bad: string[] = [];
+  let opened = 0;
+  for (const phone of [true, false]) {
+    for (const [i, pages] of [[...signedIn, ...admin], signedIn, everybody].entries()) {
+      // The new person can't open somebody's private list.
+      const mine = i === 0 ? pages : pages.filter((p) => p !== "/?l=own");
+      bad.push(...(await open(browser, PEOPLE[i], phone, mine)));
+      opened += mine.length;
+    }
+  }
+  for (const line of new Set(bad)) console.error(`BROKEN  ${line}`);
+  for (const line of new Set(refused)) console.error(`REFUSED ${line}`);
+  console.log(`${opened} pages opened, ${new Set(bad).size} broken, ${new Set(refused).size} questions refused by the database`);
+  if (bad.length || refused.length) process.exitCode = 1;
+} finally {
+  await browser?.close();
+  for (const p of running) p.kill();
+  api?.close();
+  await onServer(`drop database if exists ${DB} with (force)`);
+}

@@ -97,3 +97,5 @@ Vercel builds only `main` (`git.deploymentEnabled` in `vercel.json`), because th
 ## Checks before pushing
 
 `npm run lint && npm run typecheck && npm run build`
+
+On every pull request `scripts/pages/open-pages.mts` also opens every kind of page, signed in and out, on a phone and a computer, with a small made-up database, and fails when one breaks or the database refuses a question. A new page goes into its lists of addresses; a new kind of list goes into `LISTS`.
