@@ -117,7 +117,12 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @media (min-width: 1000px) {
   .panel { inset: 0; margin: auto; width: 440px; height: fit-content; border-radius: 26px; }
   .panel-grip { display: none; }
+  /* Logging comes from the right, and the page stays light: your lists count along while you tick. */
+  .panel-side { inset: 12px 12px 12px auto; margin: 0; width: 420px; height: auto; max-height: none; border-color: var(--cl); }
+  .panel-side[open] { animation-name: panel-side-in; }
+  .panel-side::backdrop { background: transparent; }
 }
+@keyframes panel-side-in { from { opacity: 0; transform: translateX(40px); } }
 @media (prefers-reduced-transparency: reduce) { .panel { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .btn {
   background: linear-gradient(180deg, var(--b1), var(--b2));
