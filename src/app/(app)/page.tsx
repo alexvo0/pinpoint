@@ -63,7 +63,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
-          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={part ? { ...sp, ...partQuery(part) } : sp} /></Suspense>
+          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={part ? { ...sp, ...partQuery(part), ...(typeof sp.l !== "string" && { own: "1" }) } : sp} /></Suspense>
         ) : null}
       </section>
     </div>

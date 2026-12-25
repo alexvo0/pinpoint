@@ -52,7 +52,7 @@ function Pin({ list, done, size }: { list: ProfileList; done: boolean; size: num
       <div style={{ display: "flex", justifyContent: "center", marginTop: 14, width: 210, fontSize: 27, lineHeight: 1.2, fontWeight: 600 }}>
         <div style={{ display: "block", lineClamp: 2, textAlign: "center" }}>{list.name}</div>
       </div>
-      <div style={{ display: "flex", marginTop: 4, fontSize: 25, color: MUT }}>{done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : goal ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey)}`}</div>
+      <div style={{ display: "flex", marginTop: 4, fontSize: 25, color: MUT }}>{done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : goal ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey, list.word)}`}</div>
     </div>
   );
 }

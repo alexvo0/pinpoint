@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { Check, Plus } from "@phosphor-icons/react";
-import { followOrAsk, setPartFollow } from "@/app/actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { showToast } from "@/components/toast";
+import { followList, followPart } from "@/components/way-sheet";
 import type { FollowChoices } from "@/lib/list-parts";
 
 /** Plus follows the list; it turns into a tick, and a second later the row leaves. A very long list asks which part first. `long`: it probably will, so no tick yet.
@@ -22,11 +22,11 @@ export function FollowRow({ listId, name, long = false, part = null, stay = fals
         onClick={() => { if (!long) setState("done"); start(async () => {
           // Somebody who has to sign in first comes back to the same search.
           const from = `${location.pathname}${location.search}`;
-          const r = await (part ? setPartFollow(listId, part, true, from).then((x) => ({ ok: x.ok, ask: undefined })) : followOrAsk(listId, null, from)).catch(() => ({ ok: false, ask: undefined }));
-          if (!r.ok || r.ask) setState("idle");
+          const r = await (part ? followPart(listId, part, from).then((x) => ({ ...x, ask: undefined })) : followList(listId, null, from)).catch(() => ({ ok: false, ask: undefined, stopped: false }));
+          if (!r.ok || r.ask || r.stopped) setState("idle");
           if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
           else if (r.ask) setAsk(r.ask);
-          else done();
+          else if (!r.stopped) done();
         }); }}
         className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full ${state === "done" ? "bg-done text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
         {state === "done" ? <Check size={20} weight="bold" /> : <Plus size={20} weight="bold" />}

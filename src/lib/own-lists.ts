@@ -26,7 +26,7 @@ export type { Moment };
 export type OwnList = {
   id: string; /** adder: somebody else's list that you may put things on. */ role: "maker" | "adder"; name: string; slug: string; description: string | null; default_order: string | null; category: string; themes: string[] | null; details: string[] | null;
   /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
-  /** Its counts show a total: always, never, or what fits. */ show_total: boolean | null;
+  tick_word: string | null; /** Its counts show a total: always, never, or what fits. */ show_total: boolean | null;
   icon: string | null; hue: string | null; /** Out of sight after a report: it cannot be public. */ taken_down: boolean;
   public: boolean; review: "none" | "waiting" | "approved" | "declined"; followers: number;
   ranked: boolean; things: number; found: number; rows: OwnRow[];

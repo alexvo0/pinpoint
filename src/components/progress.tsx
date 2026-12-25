@@ -43,8 +43,8 @@ export function CountRing({ done, total, rule, categoryKey, look }: { done?: num
 }
 
 /** "of 197 visited", small and grey below the name of a list, beside a <CountRing>. Without a total only the note, if there is one. */
-export function OfTotal({ done, total, rule, categoryKey, note = "" }: { done: number; total: number; rule: TotalRule; categoryKey: string | null; note?: string }) {
-  const word = countWord(categoryKey), n = done.toLocaleString("en");
+export function OfTotal({ done, total, rule, categoryKey, word: own, note = "" }: { done: number; total: number; rule: TotalRule; categoryKey: string | null; /** Of the list itself, see countWord(). */ word?: string | null; note?: string }) {
+  const word = countWord(categoryKey, own), n = done.toLocaleString("en");
   if (showsTotal({ done, total }, rule)) {
     return <span className="block text-sm font-normal text-mut"><span className="sr-only">{n} </span>of {total.toLocaleString("en")} {word}{note}</span>;
   }
@@ -63,12 +63,12 @@ export function Bar({ done, total }: { done: number; total: number }) {
 }
 
 /** Count large and crisp, the total small and grey, with the word for what a tick means. */
-export function Count({ done, total, rule, categoryKey }: { done: number; total: number; rule: TotalRule; categoryKey: string | null }) {
+export function Count({ done, total, rule, categoryKey, word }: { done: number; total: number; rule: TotalRule; categoryKey: string | null; /** Of the list itself, see countWord(). */ word?: string | null }) {
   const goal = total > 0 && showsTotal({ done, total }, rule);
   return (
     <span className="whitespace-nowrap">
       <span className={`text-[21px] ${FACE}`}>{done.toLocaleString("en")}</span>
-      {total > 0 && <span className={`ml-1 text-mut ${goal ? "text-xs" : "text-sm"}`}>{goal && `of ${total.toLocaleString("en")} `}{countWord(categoryKey)}</span>}
+      {total > 0 && <span className={`ml-1 text-mut ${goal ? "text-xs" : "text-sm"}`}>{goal && `of ${total.toLocaleString("en")} `}{countWord(categoryKey, word)}</span>}
     </span>
   );
 }

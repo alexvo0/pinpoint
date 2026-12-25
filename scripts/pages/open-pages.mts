@@ -104,13 +104,17 @@ async function fill(db: Client): Promise<void> {
   await db.query("update lists set follow_mode = 'both' where slug = 'cars'");
   await db.query("select refresh_list_member_places()");
   await db.query("insert into list_follows (user_id, list_id, position, whole) select $1, id, 0, false from lists where slug = 'cars'", [noor]);
+  // Sam tracks the cars they spotted and the tracks they drove on.
+  await db.query("update entity_types set ways = case key when 'car' then '{driven,spotted}'::text[] else '{visited,driven}' end where key in ('car', 'race_track')");
+  await db.query("update list_follows f set way = t.ways[2] from lists l join catalogues c on c.id = l.catalogue_id join entity_types t on t.id = c.entity_type_id where l.id = f.list_id and f.user_id = $1 and l.owner_id is null", [sam]);
+  await db.query("insert into way_ticks (user_id, entity_id, way) select $1, min(m.entity_id), f.way from list_follows f join list_members m using (list_id) where f.user_id = $1 and f.way is not null group by f.way", [sam]);
   await db.query(`insert into list_part_choices (user_id, list_id, part_id, shown) select u, c.list_id, c.place_id, true
     from unnest($1::uuid[]) u, list_place_counts c join category_types t on t.id = c.place_id where t.value = 'citroën'`, [[sam, noor]]);
   await db.query("select recompute_user_progress(id) from auth.users");
   await db.query("analyze");
 }
 
-async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit: string[] }> {
+async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit: string[]; /** A country. */ place: string }> {
   await onServer(`drop database if exists ${DB} with (force)`, `create database ${DB}`, `alter database ${DB} set jit = off`);
   const url = new URL(SERVER!);
   url.pathname = `/${DB}`;
@@ -141,6 +145,7 @@ async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit
     lists: await col("select slug v from lists order by id"),
     things: await col("select (min(id))::text v from entities group by entity_type_id order by 1"),
     edit: await col("select id::text v from lists where owner_id is not null"),
+    place: (await col("select id::text v from entities where natural_key = 'NL'"))[0],
   };
   await db.end();
   return found;
@@ -226,7 +231,7 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
 const running: ChildProcess[] = [];
 let api: http.Server | undefined, browser: Browser | undefined;
 try {
-  const { lists, things, edit } = await makeDatabase();
+  const { lists, things, edit, place } = await makeDatabase();
   const url = new URL(SERVER);
   running.push(spawn(POSTGREST, [], { stdio: "ignore", env: {
     ...process.env, PGRST_DB_URI: `postgres://authenticator:test@${url.host}/${DB}`, PGRST_DB_SCHEMAS: "public", PGRST_DB_EXTRA_SEARCH_PATH: "public, extensions",
@@ -239,8 +244,9 @@ try {
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 
   const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/login",
-    ...lists.filter((l) => l !== "own").map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`];
-  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", "/explore?tab=friends", "/explore?tab=nearby",
+    ...lists.filter((l) => l !== "own").map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
+    `/l/stadiums/${place}`];
+  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}/tick`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history"];

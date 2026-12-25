@@ -96,8 +96,9 @@ export const plural = (key: string | null | undefined, n: number) =>
 
 // What a tick means, as the word beside a count: "7 of 1,132 visited". Not in here: a place is visited, the rest is done.
 const COUNTED: Record<string, string> = {
-  climb: "climbed", car: "been in", lego_set: "owned", musical: "seen", artist: "seen", film: "seen", book: "read",
+  climb: "climbed", car: "driven", lego_set: "owned", musical: "seen", artist: "seen", film: "seen", book: "read",
   rail_journey: "done", other: "done", airline: "flown", plane_type: "flown", karting_track: "driven",
 };
-export const countWord = (key: string | null | undefined) =>
-  (key && (live.get(key)?.counted || COUNTED[key] || (MAP[key] || key === "continent" ? "visited" : null))) || "done";
+/** `own`: the word of the list itself, or what somebody tracks on it. Without one the category says it. */
+export const countWord = (key: string | null | undefined, own?: string | null) =>
+  own || (key && (live.get(key)?.counted || COUNTED[key] || (MAP[key] || key === "continent" ? "visited" : null))) || "done";

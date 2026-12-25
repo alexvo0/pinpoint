@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getEntity, getThingName } from "@/lib/data";
 import { category, hueVars } from "@/lib/categories";
 import { BackButton } from "@/components/back-button";
-import { LogButton } from "@/components/log-button";
+import { LogButton, WayButton } from "@/components/log-button";
 import { MyLogs } from "@/components/my-logs";
 import { CountsFor } from "@/components/counts-for";
 import { AboutThing } from "@/components/about-thing";
@@ -65,6 +65,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
             <LogButton entityId={e.id} name={e.name} logged={logged} wished={!!wish} hidden={wish?.private ?? false}
               through={e.through} doneLabel={e.statusLabels.logged ?? "Done"} wishLabel={e.statusLabels.wishlisted ?? "For later"} signedIn={e.signedIn} />
           </Suspense>
+          {e.way && <WayButton key={e.way.key} entityId={e.id} name={e.name} way={e.way.key} on={e.way.on} />}
         </div>
       </div>
 

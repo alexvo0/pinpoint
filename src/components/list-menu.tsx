@@ -17,8 +17,8 @@ import type { FollowChoices } from "@/lib/list-parts";
 import { sharePath } from "@/lib/share";
 
 /** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
-export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable }: {
-  listId: string; name: string; slug: string; mark: Mark | null; about: About; mine: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
+export function ListMenu({ listId, name, mark, about, mine, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable, share }: {
+  listId: string; name: string; /** What Share sends: this list, or the part that stands here as one. */ share: { path: string; name: string }; mark: Mark | null; about: About; mine: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
   /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The type on screen: its number, and how the address says it ("setting:indoor"). */ typeId: string | null; fact: string | null; copyable: boolean;
 }) {
   const router = useRouter();
@@ -45,7 +45,7 @@ export function ListMenu({ listId, name, slug, mark, about, mine, onlyMe, left, 
   return (
     <>
       <MoreMenu label="More about this list" items={[
-        ...(onlyMe ? (mine ? [{ label: "Share", icon: <Export size={21} />, onSelect: () => router.push(`/make/${listId}#share`) }] : []) : left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => void sharePath(`/l/${slug}`, name) }]),
+        ...(onlyMe ? (mine ? [{ label: "Share", icon: <Export size={21} />, onSelect: () => router.push(`/make/${listId}#share`) }] : []) : left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => void sharePath(share.path, share.name) }]),
         ...(signedIn && parts ? [{ label: "Choose what you follow", icon: <ListChecks size={21} />, onSelect: choose }] : []),
         ...(mine ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }]
           : [{ label: "Make your own version", icon: <CopySimple size={21} />, onSelect: () => setVersions(true) }]),

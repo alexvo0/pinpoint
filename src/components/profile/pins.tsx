@@ -61,7 +61,7 @@ function ListFace({ list, done }: { list: ProfileList; done: boolean }) {
       <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : showsTotal(list, list.rule) ? <PinRing list={list} /> : <PinPlain list={list} />}</span>
       <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
       <span className="mt-0.5 text-mut">
-        {done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : showsTotal(list, list.rule) ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey)}`}
+        {done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : showsTotal(list, list.rule) ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey, list.word)}`}
       </span>
     </>
   );

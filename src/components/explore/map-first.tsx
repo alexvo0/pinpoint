@@ -8,12 +8,13 @@ import { CategoryTile } from "@/components/icon";
 import { MapExplorer, type MapThing } from "@/components/map/map-explorer";
 import type { MapPoint } from "@/components/map/engine";
 import type { ListLook } from "@/lib/categories";
+import type { Way } from "@/lib/ways";
 import type { Mark } from "@/lib/list-mark";
 
 /** One list, or part of it, that the map can show; or what a search found (`given`). */
 export type MapRow = {
   key: string; listId: string; part: string | null; name: string; sub: string; code: string | null; href: string | null;
-  categoryKey: string | null; look: ListLook | null; mark: Mark | null; shapes: boolean; done: number;
+  categoryKey: string | null; look: ListLook | null; mark: Mark | null; shapes: boolean; done: number; /** What you track on it. */ way?: Way | null;
   given: { points: MapPoint[]; things: MapThing[] } | null;
 };
 const WORLD: [number, number, number, number] = [-160, -56, 178, 74];
@@ -39,7 +40,7 @@ export function MapFirst({ rows, chips = false }: { rows: MapRow[]; /** A row of
   return (
     <div className="mt-3 desk:mt-4 desk:grid desk:grid-cols-[minmax(320px,400px)_1fr] desk:gap-6">
       <div className="desk:order-2">
-        <MapExplorer listId={r.listId} part={r.part} fact={null} rev={r.done} shapes={r.shapes} bounds={WORLD} label={r.name} given={r.given} roam
+        <MapExplorer listId={r.listId} part={r.part} fact={null} rev={r.done} shapes={r.shapes} bounds={WORLD} label={r.name} given={r.given} way={r.way} roam
           className={`h-[44svh] min-h-[280px] desk:min-h-[420px] ${chips ? "desk:h-[calc(100dvh-222px)]" : "desk:h-[calc(100dvh-176px)]"}`}>
           <span className="block h-full animate-pulse bg-[var(--sea)]" />
         </MapExplorer>

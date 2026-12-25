@@ -85,12 +85,12 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
       code: null, href: found.best ? `/e/${found.best.id}/${found.best.slug}` : null, categoryKey: placed[0].type, look: null, mark: null, shapes: false, done: 0,
       given: {
         points: placed.map((h) => [...found.at.get(h.id)!, h.done ? 1 : 0, 1, h.id, null]),
-        things: placed.map((h) => ({ id: h.id, name: h.name, slug: h.slug, type: h.type, year: null, place: null, done: h.done, logged: h.logged, rating: null, via: null })),
+        things: placed.map((h) => ({ id: h.id, name: h.name, slug: h.slug, type: h.type, year: null, place: null, done: h.done, logged: h.logged, rating: null, via: null, way: h.way })),
       },
     }] : [];
     const lists: MapRow[] = found.lists.filter((l) => !l.flat).map((l) => ({
       key: l.key, listId: l.id, part: l.part?.id ?? null, name: l.name, sub: countText(l.total, l.done, l.categoryKey, l.part?.own ? null : (l.part ?? l.scope)?.name),
-      code: l.part?.code ?? null, href: l.href, categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country" && !l.part, done: l.done, given: null,
+      code: l.part?.code ?? null, href: l.href, categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country" && !l.part, done: l.done, way: l.way, given: null,
     }));
     const rows = found.best ? [...things, ...lists] : [...lists, ...things];
     // "Cars" is a list without places: then the race tracks alone would be a strange answer.
@@ -100,12 +100,12 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
   const same = (l: SearchList) => l.slug === sp.l && (l.part ? sp[l.part.fact ? "fact" : "part"] === partKey(l.part) : !sp.part && !sp.fact);
   const open = typeof sp.l === "string" ? found.lists.find(same) ?? null : found.lists[0] ?? null;
   const chosen = typeof sp.l === "string" ? sp.l : open?.slug ?? null;
-  const beside: SP = typeof sp.l === "string" || !open?.part ? sp : { ...sp, ...partQuery(partKey(open.part)) };
+  const beside: SP = typeof sp.l === "string" || !open?.part ? sp : { ...sp, ...partQuery(partKey(open.part)), own: "1" };
   return (
     <div className="desk:mt-5 desk:grid desk:grid-cols-[minmax(320px,560px)_1fr] desk:gap-6">
       <div className="[&>:first-child]:mt-4 desk:[&>:first-child]:mt-0">
         {map && <p className="px-1 text-sm text-mut">This has no spot on the map, so you see lists.</p>}
-        <SearchResults q={q} cat={cat} found={found} href={(c) => to({ c })} pick={{ chosen: open?.key ?? null, href: (l) => to({ l: l.slug, ...(l.part && partQuery(partKey(l.part))) }) }} />
+        <SearchResults q={q} cat={cat} found={found} href={(c) => to({ c })} pick={{ chosen: open?.key ?? null, href: (l) => to({ l: l.slug, ...(l.part && { ...partQuery(partKey(l.part)), own: "1" }) }) }} />
       </div>
       <section className="hidden desk:block" aria-label="Chosen list">
         {chosen && !phone && <Suspense key={`${chosen}-${beside.part}-${beside.fact}`} fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><OpenList slug={chosen} sp={beside} /></Suspense>}
@@ -139,11 +139,11 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   if (map) {
     const ofList = (l: ExploreList): MapRow => ({
       key: l.id, listId: l.id, part: null, name: short(l), sub: countText(l.total, l.done, l.categoryKey), code: null, href: `/l/${l.slug}`,
-      categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country", done: l.done, given: null,
+      categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country", done: l.done, way: l.way, given: null,
     });
     const ofPart = (l: PartRow): MapRow => ({
       key: `${l.id}-${l.partId}`, listId: l.id, part: l.partId, name: l.name, sub: size(l), code: null, href: l.href,
-      categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: false, done: l.done, given: null,
+      categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: false, done: l.done, way: l.way, given: null,
     });
     const flat = new Set(quick.lists.filter((l) => l.flat).map((l) => l.id));
     // What is near you first, then the rest of the world.
@@ -189,7 +189,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   };
   // Up to three of its parts by type stand below a list in its theme ("Ferrari cars" below Cars): what most people follow, then the largest. The page of the list has them all.
   const typesOf = (id: string) => types.filter((t) => t.type!.listId === id && !chosen.has(`${id}-${t.type!.id}`)).slice(0, 3).map((t) => part({
-    id, partId: t.type!.id, slug: t.slug, name: t.name, place: null, open: true, href: listHref(t.slug, t.type), categoryKey: t.categoryKey, look: t.look, mark: t.mark, done: 0, total: t.total }, true));
+    id, partId: t.type!.id, slug: t.slug, name: t.name, place: null, open: true, href: listHref(t.slug, t.type), categoryKey: t.categoryKey, look: t.look, mark: t.mark, way: null, done: 0, total: t.total }, true));
   // The overview shows a list once: near you first, then popular, then among friends.
   const either = (l: (typeof ranked)[number]) => ("partId" in l ? part(l) : row(l));
   const popularNow = ranked.slice(0, FEW);
@@ -240,7 +240,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
                       <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 hover:bg-bg">
                         <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
                         <span className="min-w-0 flex-1 py-2"><span className="block truncate text-base font-medium">{l.name}</span>
-                          <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} /></span>
+                          <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>
                         <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
                       </Link>
                     </li>

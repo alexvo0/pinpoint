@@ -15,8 +15,8 @@ export function CountsFor({ entityId, signedIn, lists, more }: { entityId: strin
       <CategoryTile categoryKey={l.categoryKey} look={l.look} />
       <span className="min-w-0 flex-1 py-2">
         <span className="line-clamp-2 font-medium leading-snug">{l.name}</span>
-        {follows ? <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} />
-          : <span className="block text-sm text-mut">{l.done > 0 ? doneText(l, l.rule, countWord(l.categoryKey)) : `List of ${l.total.toLocaleString("en")}`}</span>}
+        {follows ? <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} />
+          : <span className="block text-sm text-mut">{l.done > 0 ? doneText(l, l.rule, countWord(l.categoryKey, l.word)) : `List of ${l.total.toLocaleString("en")}`}</span>}
       </span>
       {follows && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
     </Link>

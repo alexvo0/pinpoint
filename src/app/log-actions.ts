@@ -8,12 +8,14 @@ import { getNearSpot } from "@/lib/nearby";
 import type { Place } from "@/lib/own-lists";
 import { readFields, sharedFields } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
+import type { Way } from "@/lib/ways";
 import { countryAt } from "@/lib/where";
 
 export type LogThing = {
   id: string; name: string; slug: string; type: string; country: string | null; closed: string | null; repeatable: boolean;
   /** From the spot of the phone; without that a distance would say nothing. */ metres: number | null;
   /** Ticked through another log, or logged itself. */ done: boolean; logged: boolean;
+  /** On lists where you track that: spotted, or driven on a track. */ way: Way | null;
   /** For something on none of your lists: a list it is on. */ list: { name: string; slug: string } | null;
 };
 export type LogThings = {
@@ -36,7 +38,7 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
   type Row = Omit<LogThing, "closed"> & { street: string | null; closed: unknown; reopens: unknown };
   const d = data as { mine: Row[]; others: Row[]; lists: (Omit<LogThings["lists"][number], "look"> & ListLook)[]; close: boolean };
   const thing = ({ street, closed, reopens, ...r }: Row): LogThing =>
-    ({ ...r, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null });
+    ({ ...r, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null });
   return {
     mine: d.mine.map(thing), others: d.others.map(thing), lists: d.lists.map(({ icon, hue, ...l }) => ({ ...l, look: { icon, hue } })),
     close: d.close, near: phone ? "phone" : city?.name ?? null,

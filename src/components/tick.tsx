@@ -11,14 +11,16 @@ import { useFresh } from "@/components/row-text";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
 import { showToast } from "@/components/toast";
 import type { Via } from "@/lib/data";
+import type { Way } from "@/lib/ways";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 /**
  * Tap ticks (a log without a date). Hold opens the log for this thing.
  * A thing ticked through another log has a light grey box with a dashed border: a tap makes it your own tick. The button before it names
  * that log; tapping that explains why, and can untick it on this list.
+ * `way`: on a list where somebody tracks spotted (or driven, on a track) a tick is that. Spotted has no details, and a car they drove counts too.
  */
-export function Tick({ entityId, done, logged, name, rating = null, listId, via = null, onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; onTicked?: (on: boolean) => void }) {
+export function Tick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; onTicked?: (on: boolean) => void }) {
   const [why, setWhy] = useState(false);
   const [freshHere, setFreshHere] = useState(false), row = useFresh();
   // In a list the line below the name wants to know too.
@@ -27,7 +29,7 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   const router = useRouter();
   const [{ on: ticked, own: ownTick }, setState] = useOptimistic({ on: done, own: logged });
   // Kept on this device, not sent yet.
-  const kept = useWaiting(entityId, "logged"), state = ticked || kept.length > 0, own = ownTick || kept.length > 0;
+  const kept = useWaiting(entityId, way ?? "logged"), state = ticked || kept.length > 0, own = ownTick || kept.length > 0;
   const [, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
@@ -35,8 +37,11 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   // Done through something inside it, not logged itself.
   const through = state && !own;
 
+  const bare = way === "spotted", via = bare && through ? { name: "Driven", n: 1 } : other;
+
   const down = () => {
     held.current = false;
+    if (bare) return;
     timer.current = setTimeout(() => { held.current = true; router.push(`/e/${entityId}?log=1`); }, 450);
   };
   const up = () => { if (timer.current) clearTimeout(timer.current); };
@@ -46,9 +51,9 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
     const next = through || !state;
     start(async () => {
       setState({ on: next, own: next });
-      setFresh(next);
-      const res = next ? await keepAndSend({ entity: entityId, name }, (key) => setTick(entityId, true, path, key))
-        : await setTick(entityId, false, path).catch((e: unknown) => {
+      setFresh(next && !bare);
+      const res = next ? await keepAndSend({ entity: entityId, name, way }, (key) => setTick(entityId, true, path, key, way))
+        : await setTick(entityId, false, path, undefined, way).catch((e: unknown) => {
           unstable_rethrow(e); // Signed out: on to the sign-in page.
           return { ok: false };
         });
@@ -69,7 +74,7 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   const mine = state && own;
   return (
     <>
-    {mine && (
+    {mine && !bare && (
       <Link href={`/e/${entityId}?log=1`} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
         className={`-my-2 -ml-2 -mr-1.5 inline-flex h-11 min-w-7 shrink-0 items-center justify-end gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
         {rating ? <Rating value={rating} /> : <PencilSimple size={16} aria-hidden />}
@@ -90,7 +95,7 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
         </span>
       )}
     </button>
-    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} onClose={() => setWhy(false)} />}
+    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} drove={bare} onClose={() => setWhy(false)} />}
     </>
   );
 }
