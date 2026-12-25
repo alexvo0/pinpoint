@@ -1,44 +1,53 @@
-import { once } from "node:events";
-import { createInterface } from "node:readline";
-import { finished } from "node:stream/promises";
 import { parseArgs } from "node:util";
-import { createGunzip, createGzip } from "node:zlib";
-import { Client } from "pg";
+import { Client, DatabaseError } from "pg";
 import { connection } from "../import/connection.mts";
-import { bringBack, readCopy } from "./bring-back.mts";
-import { writeCopy } from "./copy.mts";
+import { bringBack } from "./bring-back.mts";
+import { bringPhotosBack, findCopy, nightly, openCopy } from "./nightly.mts";
+import { supabaseStore } from "./store.mts";
 
-// `copy` writes to the next command and `bring-back` reads from the one before, so a copy is never on disk unlocked. See README.md.
+// The log of a run on GitHub is public: only counts are printed, and of an error of the database never what a row says.
 const { values, positionals: [what] } = parseArgs({
   allowPositionals: true,
   options: {
     apply: { type: "boolean" }, changed: { type: "boolean" }, accounts: { type: "boolean" },
-    person: { type: "string" }, table: { type: "string", multiple: true },
+    person: { type: "string" }, tables: { type: "string" }, day: { type: "string" },
   },
 });
-if (what !== "copy" && what !== "bring-back") throw new Error("Say copy or bring-back");
-if (what === "copy" && process.stdout.isTTY) throw new Error("A copy holds private logs. Send it to age, as README.md says");
 
-const copy = what === "bring-back" ? await readCopy(createInterface({ input: process.stdin.pipe(createGunzip()), crlfDelay: Infinity })) : null;
-const db = new Client(await connection());
-await db.connect();
-try {
-  if (copy) {
-    const results = await bringBack(db, copy, { apply: values.apply, changed: values.changed, accounts: values.accounts, username: values.person, tables: values.table });
+async function run(): Promise<void> {
+  if (what !== "nightly" && what !== "bring-back") throw new Error("Say nightly or bring-back");
+  if (values.day && !/^\d{4}-\d\d-\d\d$/.test(values.day)) throw new Error("Write the day as 2026-12-25");
+  const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) throw new Error("Set SUPABASE_URL and SUPABASE_SECRET_KEY");
+  const store = supabaseStore(SUPABASE_URL, SUPABASE_SECRET_KEY);
+  const db = new Client({ ...(await connection()), keepAlive: true });
+  await db.connect();
+  try {
+    if (what === "nightly") {
+      const night = await nightly(db, store);
+      console.log(night);
+      // The free plan has 1 GB for all files together.
+      if (night.megabytes > 700) console.log(`::warning::All files together take ${night.megabytes} MB of the 1,000 MB there is`);
+      return;
+    }
+    const copy = await openCopy(store, await findCopy(db, values.day));
+    const tables = values.tables?.split(/[\s,]+/).filter(Boolean);
+    const results = await bringBack(db, copy, {
+      apply: values.apply, changed: values.changed, accounts: values.accounts, username: values.person, tables: tables?.length ? tables : undefined,
+    });
     console.log(`Copy of ${copy.at}`);
     console.table(results.filter((r) => r.gone || r.differs || r.leftOut));
+    const photos = await bringPhotosBack(db, store, values.apply ?? false);
+    console.log(`Photo files that come back: ${photos.back}. Without a copy: ${photos.lost}.`);
     console.log(values.apply ? "Put back." : "Nothing is changed. Add --apply to put it back.");
-  } else {
-    const zip = createGzip();
-    zip.pipe(process.stdout);
-    const counts = await writeCopy(db, async (line) => {
-      if (!zip.write(line + "\n")) await once(zip, "drain");
-    });
-    zip.end();
-    await finished(zip);
-    // Only how many: the log of a run in GitHub is public.
-    console.error(`${[...counts.values()].reduce((a, b) => a + b, 0)} rows from ${counts.size} tables`);
+  } finally {
+    await db.end();
   }
-} finally {
-  await db.end();
+}
+
+try {
+  await run();
+} catch (e) {
+  console.error(e instanceof DatabaseError ? `The database refused it: error ${e.code}${e.table ? ` on ${e.table}` : ""}` : e instanceof Error ? e.message : "Failed");
+  process.exitCode = 1;
 }

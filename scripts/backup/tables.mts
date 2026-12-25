@@ -9,6 +9,8 @@ export type Table = {
   quiet?: boolean;
   /** Only ever put back when it is gone, never changed back. */
   neverChanged?: boolean;
+  /** What must still be there, on `t`, where no foreign key says it. */
+  needs?: string;
 };
 
 // What people added themselves, on indexes, so that a copy never reads the whole catalogue.
@@ -45,7 +47,10 @@ export const COPIED: Table[] = [
   // After the logs: a log clears the exceptions of the thing it is about.
   { name: "public.list_tick_exceptions", owner: "t.user_id" },
   { name: "public.list_follows", owner: "t.user_id", quiet: true },
-  { name: "public.list_part_choices", owner: "t.user_id" },
+  {
+    name: "public.list_part_choices", owner: "t.user_id",
+    needs: "exists (select 1 from public.entities e where e.id = t.part_id) or exists (select 1 from public.category_types c where c.id = t.part_id)",
+  },
   { name: "public.list_fact_pins", owner: "t.user_id" },
   { name: "public.user_list_settings", owner: "t.user_id" },
   { name: "public.user_themes", owner: "t.user_id" },
@@ -65,7 +70,7 @@ export const COPIED: Table[] = [
 /** Not in a copy, with the reason. A new table goes in one of the two; a test fails until it does. */
 export const LEFT_OUT: Record<string, string[]> = {
   "the catalogue, which comes from the imports, the seeds and the migrations": [
-    "catalogues", "category_facts", "currency_rates", "entity_images", "entity_type_log_fields", "entity_type_themes", "entity_types",
+    "catalogues", "category_facts", "category_types", "currency_rates", "entity_images", "entity_type_log_fields", "entity_type_themes", "entity_types",
     "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
   ],
   "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],

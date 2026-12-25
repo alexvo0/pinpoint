@@ -110,6 +110,7 @@ async function putBack(db: Client, table: Table, rows: string[], person: string 
     // Again as long as a row goes, since another row may point at it.
     for (const l of links.filter((l) => !l.empties && columns.includes(l.col))) left += (await db.query(`delete from wanted w where ${lost(l)}`)).rowCount ?? 0;
   }
+  if (table.needs) await db.query(`delete from wanted t where not (${table.needs})`);
   const possible = await count(db, "select count(*) n from wanted");
 
   const { rows: key } = await db.query(

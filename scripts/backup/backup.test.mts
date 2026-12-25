@@ -5,6 +5,8 @@ import { after, before, test } from "node:test";
 import { Client } from "pg";
 import { bringBack, readCopy } from "./bring-back.mts";
 import { writeCopy } from "./copy.mts";
+import { bringPhotosBack, findCopy, nightly, openCopy } from "./nightly.mts";
+import type { Store } from "./store.mts";
 import { COPIED, LEFT_OUT } from "./tables.mts";
 
 // Copying what people added and putting it back after something went wrong, with made-up people.
@@ -47,7 +49,8 @@ before(async () => {
   await db.connect();
   await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
   await db.query(`create table auth.identities (id uuid primary key, user_id uuid not null references auth.users on delete cascade, provider text);
-    alter table auth.users add encrypted_password varchar, add recovery_token varchar`);
+    alter table auth.users add encrypted_password varchar, add recovery_token varchar;
+    alter table storage.objects add metadata jsonb`);
   const migrations = path.join(root, "supabase/migrations");
   for (const file of (await readdir(migrations)).sort()) {
     await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
@@ -75,6 +78,7 @@ before(async () => {
     insert into public.log_companions (log_id, companion_name) values (9007199254740993, 'Mum');
     insert into public.log_photos (log_id, storage_path, width, height) values (9007199254740993, '${ANNA}/1.jpg', 10, 10);
     insert into public.list_follows (user_id, list_id) values ('${ANNA}', 1), ('${BEN}', 1);
+    insert into public.list_part_choices (user_id, list_id, part_id, shown) values ('${ANNA}', 1, 1, true);
     insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ANNA}', 1, 3);
     select public.recompute_user_progress('${ANNA}'), public.recompute_user_progress('${BEN}');`);
   await writeCopy(db, (line) => { lines.push(line); });
@@ -160,7 +164,66 @@ test("a deleted account stays deleted unless asked", options, async () => {
 });
 
 test("a log of a thing that is gone from the catalogue stays out, the rest comes back", options, async () => {
-  await db.query("delete from public.logs; delete from public.entities where id = 4");
+  await db.query("delete from public.logs; delete from public.entities where id = 4; delete from public.list_part_choices");
   const logs = (await bringBack(db, await theCopy(), { apply: true })).find((r) => r.table === "public.logs")!;
   assert.deepEqual([logs.gone, logs.leftOut], [3, 1]);
+  assert.equal(await n("public.list_part_choices"), 1);
+});
+
+test("a followed part that is no place or type any more stays out", options, async () => {
+  await db.query("delete from public.list_part_choices");
+  const copy = await theCopy();
+  copy.rows.set("public.list_part_choices", copy.rows.get("public.list_part_choices")!.map((r) => r.replace('"part_id":1,', '"part_id":999,')));
+  const parts = (await bringBack(db, copy, { apply: true })).find((r) => r.table === "public.list_part_choices")!;
+  assert.deepEqual([parts.gone, parts.leftOut], [0, 1]);
+  await bringBack(db, await theCopy(), { apply: true });
+});
+
+/** Files in memory, with their names in the database as Supabase keeps them. */
+function memoryStore(): Store & { files: Map<string, Buffer> } {
+  const files = new Map<string, Buffer>();
+  const split = (name: string) => [name.slice(0, name.indexOf("/")), name.slice(name.indexOf("/") + 1)];
+  const put = async (name: string, body: Buffer) => {
+    assert.ok(!files.has(name), "never writes over a file");
+    files.set(name, body);
+    await db.query("insert into storage.objects (bucket_id, name, metadata) values ($1, $2, jsonb_build_object('size', $3::int))", [...split(name), body.length]);
+  };
+  const get = (name: string) => files.get(name) ?? assert.fail("no such file");
+  const drop = async (name: string) => {
+    get(name);
+    files.delete(name);
+    await db.query("delete from storage.objects where bucket_id = $1 and name = $2", split(name));
+  };
+  return {
+    files, upload: put, download: async (name) => get(name), copy: (from, to) => put(to, get(from)),
+    move: async (from, to) => { await put(to, get(from)); await drop(from); },
+    remove: async (names) => { for (const name of names) await drop(name); },
+  };
+}
+
+test("a month of nights: rows and photos are copied, come back, and go after thirty days", options, async () => {
+  const store = memoryStore();
+  const night = (day: number) => nightly(db, store, new Date(Date.UTC(2026, 0, day, 2, 23)));
+  const photo = `log-photos/${ANNA}/1.jpg`;
+  await store.upload(photo, Buffer.from("a photo"));
+  assert.deepEqual(await night(1).then((n) => [n.photosCopied, n.photosGone, n.removed]), [1, 0, 0]);
+  assert.equal((await night(2)).photosCopied, 0);
+
+  // Everything of Anna's log is deleted, file included. The night after, the copy of the photo is kept apart.
+  await store.remove([photo]);
+  await db.query("delete from public.logs where user_id = $1", [ANNA]);
+  assert.equal((await night(3)).photosGone, 1);
+  assert.deepEqual(await bringPhotosBack(db, store, true), { back: 0, lost: 0 });
+
+  const name = await findCopy(db, "2026-01-02");
+  await bringBack(db, await openCopy(store, name), { apply: true });
+  assert.deepEqual(await bringPhotosBack(db, store, false), { back: 1, lost: 0 });
+  assert.ok(!store.files.has(photo));
+  await bringPhotosBack(db, store, true);
+  assert.equal(store.files.get(photo)?.toString(), "a photo");
+
+  assert.equal((await night(32)).removed, 1, "only the first night is older than thirty days");
+  assert.equal((await night(34)).removed, 3, "the second and third night, and the photo that was gone by then");
+  assert.equal(await findCopy(db), "rows/2026-02-03T02-23-00.gz");
+  await assert.rejects(findCopy(db, "2026-01-01"), /no copy of that day/);
 });
