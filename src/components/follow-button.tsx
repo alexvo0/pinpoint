@@ -37,7 +37,7 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, leave
     <>
       <FollowMenu on={on} pending={pending} label={name} onFollow={() => follow(true)} onClose={() => setSure(false)}>
         <OnHome listId={listId} now={onHome} />
-        {leaves && !sure ? <Choice stays onSelect={() => setSure(true)}>Stop following</Choice> : <Choice onSelect={() => follow(false)}>{sure ? "Leave for good?" : "Stop following"}</Choice>}
+        {leaves && !sure ? <Choice ends stays onSelect={() => setSure(true)}>Stop following</Choice> : <Choice ends onSelect={() => follow(false)}>{sure ? "Leave for good?" : "Stop following"}</Choice>}
       </FollowMenu>
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} />}
     </>
@@ -64,7 +64,7 @@ export function FollowPartButton({ listId, name, part, called, followed, whole, 
   return (
     <FollowMenu on={on} pending={pending} label={called} onFollow={() => follow(true)}>
       {!whole && <OnHome listId={listId} now={onHome} />}
-      <Choice onSelect={() => follow(false)}>{whole ? "Take it off Home" : "Stop following"}</Choice>
+      <Choice ends onSelect={() => follow(false)}>{whole ? "Take it off Home" : "Stop following"}</Choice>
     </FollowMenu>
   );
 }
@@ -80,8 +80,9 @@ function OnHome({ listId, now }: { listId: string; now: boolean }) {
   return <li role="none"><button type="button" role="menuitemcheckbox" aria-checked={home} tabIndex={-1} onClick={() => show(!home)} className={ITEM}>Show on Home<Switch on={home} /></button></li>;
 }
 const ITEM = "flex min-h-12 w-full items-center justify-between gap-6 px-4 text-left text-[15px] font-medium text-ink hover:bg-bg focus-visible:bg-bg focus-visible:-outline-offset-2";
-const Choice = ({ stays, onSelect, children }: { /** The menu stays open. */ stays?: boolean; onSelect: () => void; children: ReactNode }) => (
-  <li role="none"><button type="button" role="menuitem" data-closes={stays ? undefined : ""} tabIndex={-1} onClick={onSelect} className={ITEM}>{children}</button></li>
+/** `ends`: it takes something away, so it stands apart from the settings, in red (Alex, 25 Dec 2026). */
+const Choice = ({ stays, ends, onSelect, children }: { /** The menu stays open. */ stays?: boolean; ends?: boolean; onSelect: () => void; children: ReactNode }) => (
+  <li role="none" className={ends ? "not-first:mt-1 not-first:border-t not-first:border-line not-first:pt-1" : ""}><button type="button" role="menuitem" data-closes={stays ? undefined : ""} tabIndex={-1} onClick={onSelect} className={ends ? ITEM.replace("text-ink", "text-bad") : ITEM}>{children}</button></li>
 );
 
 /** "Follow", or "Following" with a small menu below it. */

@@ -112,7 +112,7 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
 
 /** The list on Home itself, for a computer. */
 const homeHref = (slug: string, part: PartRef | null, only?: string) =>
-  `/?${new URLSearchParams({ l: slug, ...(part && partQuery(partKey(part))), ...(only && { show: only }) })}`;
+  `/?${new URLSearchParams({ l: slug, ...(part && { ...partQuery(partKey(part)), own: "1" }), ...(only && { show: only }) })}`;
 
 function failed(res: { ok: boolean } | undefined) {
   if (res && !res.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });

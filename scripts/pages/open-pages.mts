@@ -110,7 +110,7 @@ async function fill(db: Client): Promise<void> {
   await db.query("analyze");
 }
 
-async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit: string[] }> {
+async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit: string[]; /** A country. */ place: string }> {
   await onServer(`drop database if exists ${DB} with (force)`, `create database ${DB}`, `alter database ${DB} set jit = off`);
   const url = new URL(SERVER!);
   url.pathname = `/${DB}`;
@@ -141,6 +141,7 @@ async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit
     lists: await col("select slug v from lists order by id"),
     things: await col("select (min(id))::text v from entities group by entity_type_id order by 1"),
     edit: await col("select id::text v from lists where owner_id is not null"),
+    place: (await col("select id::text v from entities where natural_key = 'NL'"))[0],
   };
   await db.end();
   return found;
@@ -225,7 +226,7 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
 const running: ChildProcess[] = [];
 let api: http.Server | undefined, browser: Browser | undefined;
 try {
-  const { lists, things, edit } = await makeDatabase();
+  const { lists, things, edit, place } = await makeDatabase();
   const url = new URL(SERVER);
   running.push(spawn(POSTGREST, [], { stdio: "ignore", env: {
     ...process.env, PGRST_DB_URI: `postgres://authenticator:test@${url.host}/${DB}`, PGRST_DB_SCHEMAS: "public", PGRST_DB_EXTRA_SEARCH_PATH: "public, extensions",
@@ -238,8 +239,9 @@ try {
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 
   const everybody = ["/", "/explore", "/explore?tab=popular", "/search?q=stadiums", "/search?q=nothing+like+this", "/u/sam", "/start", "/login",
-    ...lists.filter((l) => l !== "own").map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`];
-  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", "/explore?tab=friends", "/explore?tab=nearby",
+    ...lists.filter((l) => l !== "own").map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
+    `/l/stadiums/${place}`];
+  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}/tick`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history"];

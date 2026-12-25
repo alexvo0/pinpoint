@@ -25,8 +25,8 @@ export const partKey = (p: Pick<PartRef, "id" | "fact">) => p.fact ?? p.id;
 export const partQuery = (key: string): { fact: string } | { part: string } => (key.includes(":") ? { fact: key } : { part: key });
 /** A type in the address: the attribute and its answer. */
 export const FACT = /^[a-z_]{1,30}:[^:]{1,60}$/;
-/** The address of a list, or of one part of it. */
-export const listHref = (slug: string, part?: Pick<PartRef, "id" | "fact"> | null) => `/l/${slug}${part ? `?${new URLSearchParams(partQuery(partKey(part)))}` : ""}`;
+/** The address of a list, or of one part of it as a list of its own ("/l/cars/make:ferrari"). */
+export const listHref = (slug: string, part?: Pick<PartRef, "id" | "fact"> | null) => `/l/${slug}${part ? `/${encodeURIComponent(partKey(part)).replace("%3A", ":")}` : ""}`;
 
 /** What the panel that asks what you follow shows. `mode`: what Follow does on this list, see list_follow_mode() in the database. */
 export type FollowChoices = {

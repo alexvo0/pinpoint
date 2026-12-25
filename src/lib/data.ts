@@ -174,14 +174,14 @@ export const SORT_LABEL: Record<ListSort, string> = {
 export const FILTER_LABEL: Record<ListFilter, string> = {
   all: "Everything", logged: "Only logged", through: "Only through other logs", notyet: "Only not yet", later: "Only for later",
 };
-export type ListOpts = { sort?: string; filter?: string; q?: string; all?: boolean; part?: string; from?: number; fact?: string };
+export type ListOpts = { sort?: string; filter?: string; q?: string; all?: boolean; part?: string; from?: number; fact?: string; /** That part as a list of its own, not as a filter on the big one. */ own?: boolean };
 type SP = Record<string, string | string[] | undefined>;
 /** List settings from the address: sort, filter, q, all, part. */
 export function listOpts(sp: SP): ListOpts {
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const from = Number(one("from"));
   return {
-    sort: one("sort"), filter: one("filter"), q: one("q")?.slice(0, 80), all: one("all") === "1", part: one("part"), fact: one("fact"),
+    sort: one("sort"), filter: one("filter"), q: one("q")?.slice(0, 80), all: one("all") === "1", part: one("part"), fact: one("fact"), own: one("own") === "1",
     from: Number.isInteger(from) && from > 0 ? Math.min(from, 1_000_000) : undefined,
   };
 }
@@ -255,8 +255,23 @@ const getListBase = cache(async (slug: string): Promise<ListBase | null> => {
   // Not in the shared cache: a list somebody made, or one only you can see.
   return (await shared(() => sharedListBase(slug), own)) ?? own();
 });
-export async function getListName(slug: string): Promise<string | null> {
-  return (await getListBase(slug))?.rec.name ?? null;
+/** key: of a part of it, as listHref() writes it. */
+export async function getListName(slug: string, key?: string): Promise<string | null> {
+  const base = await getListBase(slug);
+  if (!base || !key) return base?.rec.name ?? null;
+  const { rec: l } = base, open = !l.owner_id && l.visibility !== "private";
+  const ask = async (fn: SharedFn, args: Record<string, string | number | null>) => {
+    const direct = async () => (await (await createClient()).rpc(fn, args)).data as unknown;
+    return open ? shared(() => sharedRpc(fn, args), direct).catch(() => null) : direct();
+  };
+  if (key.includes(":")) {
+    const type = typeItems((await ask("list_facts", { p_list: l.id, p_part: null })) as FactParts | null).find((t) => t.fact === key);
+    return type ? followedName(l.name, [type]) : l.name;
+  }
+  if (!/^\d{1,18}$/.test(key)) return l.name;
+  const direct = async () => readPart(await createClient(), l.id, key);
+  const part = await (open ? shared(() => sharedPart(l.id, key), direct) : direct()).catch(() => null);
+  return part ? followedName(l.name, [part]) : l.name;
 }
 
 /** A list that allows following a country allows a US state too. */
@@ -321,6 +336,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     : shared(() => sharedRpc("list_facts", factArgs), async () => (await supabase.rpc("list_facts", factArgs)).data as unknown).catch(() => null);
   // A type has a number like a place has, so on its own it is found the same way. Together with a place it is a filter.
   const alone = fact && !part ? typeItems((await facts) as FactParts | null).find((t) => t.fact === fact) ?? null : null;
+  const ownPage = !!opts.own && !!part !== !!fact;
   const partId = part ? Number(part.id) : alone ? Number(alone.id) : null;
   const byFact: Record<string, string> = fact && !alone ? { p_fact: fact } : {};
   // As far as we know before asking: a part has its own number.
@@ -369,9 +385,9 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       supabase.rpc("my_ticked_points", { p_list_id: l.id, p_part: partId }),
     ]).then(([all, { data: ticked }]) => (all && ticked ? tickPoints(all, ticked as [number, number][]) : all));
   // The few parts that fit you: what you follow, where you ticked most, where you are now.
-  const pills = parts.length ? getNearCity().catch(() => null).then((c) => rpc("my_part_pills", { p_list: l.id, p_city: c ? Number(c.id) : null })) : null;
+  const pills = parts.length && !ownPage ? getNearCity().catch(() => null).then((c) => rpc("my_part_pills", { p_list: l.id, p_city: c ? Number(c.id) : null })) : null;
   // Looking at a part, the top of the page still counts the whole list.
-  const whole = user && (partId || byFact.p_fact) ? progressFor([l.id]) : null;
+  const whole = user && !ownPage && (partId || byFact.p_fact) ? progressFor([l.id]) : null;
   // When every row would say the same city or country, they say something else.
   const sameArgs = { p_list: l.id, p_part: part ? Number(part.id) : null };
   const same = (l.owner_id || !open ? rpc("list_same_place", sameArgs)
@@ -451,7 +467,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       city: spot?.name ?? null,
       ask: { listId: s(l.id), part: part?.id ?? alone?.id ?? null, filter, q, fact: byFact.p_fact ?? null, limit, from: opts.from ?? 0, long: base.total > VERY_LONG && !byFact.p_fact } satisfies NearAsk,
     } : null,
-    same: await same, sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen, /** Of the whole list, also when you look at a part. */ allDone, allTotal,
+    same: await same, sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen, /** The part on screen stands here as a list of its own. */ own: ownPage ? onScreen : null, /** Of the whole list, also when you look at a part. */ allDone, allTotal,
     mark: markOf(l),
     about: {
       by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id
