@@ -117,9 +117,9 @@
       draw();
     }
     function add(t) {
-      var type = kept.types[t[2]] || {}, w = { key: newKey(), user: me, entity: t[0], name: t[1], at: Date.now(), log: !t[7] && t[3] === 2 && type.repeatable ? { status: "logged", another: true } : null, tried: false };
+      var type = kept.types[t[2]] || {}, w = { key: newKey(), user: me, entity: t[0], name: t[1], at: Date.now(), log: !t[6] && t[3] === 2 && type.repeatable ? { status: "logged", another: true } : null, tried: false };
       // Spotted, or driven on a track: a tick without details.
-      if (t[7]) w.way = t[7];
+      if (t[6]) w.way = t[6];
       if (write(w)) open = w.key;
       draw();
     }
@@ -205,8 +205,8 @@
         if (spot && q.length < 2) { var n = {}, rest = []; list = list.filter(function (t) { n[t[2]] = (n[t[2]] || 0) + 1; return n[t[2]] <= 3 || !rest.push(t); }).concat(rest).slice(0, 12); }
       }
       $("found").replaceChildren.apply($("found"), list.map(function (t) {
-        var li = el("li"), type = kept.types[t[2]] || {}, m = metres(t), w = all.find(function (x) { return x.entity === t[0] && !x.refused; }), again = t[3] === 2 && type.repeatable && !t[7];
-        var line = [type.label, t[7] ? t[7].charAt(0).toUpperCase() + t[7].slice(1) : null, m != null && m < 100000 ? km(m) : null, !w && again ? "Tap to log another visit" : null].filter(Boolean).join(" \u00b7 ");
+        var li = el("li"), type = kept.types[t[2]] || {}, m = metres(t), w = all.find(function (x) { return x.entity === t[0] && !x.refused; }), again = t[3] === 2 && type.repeatable && !t[6];
+        var line = [type.label, t[6] ? t[6].charAt(0).toUpperCase() + t[6].slice(1) : null, m != null && m < 100000 ? km(m) : null, !w && again ? "Tap to log another visit" : null].filter(Boolean).join(" \u00b7 ");
         var b = row(t[1], line, w || t[3] === 2 ? "done" : "", function () { if (w) { open = open === w.key ? null : w.key; draw(); } else if (t[3] !== 2 || again) add(t); });
         if (w) b.setAttribute("aria-expanded", open === w.key); else if (t[3] === 2 && !again) b.disabled = true;
         li.append(b);
