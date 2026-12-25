@@ -54,7 +54,7 @@ language sql stable security definer set search_path = '' as $$
   select c.list_id, c.part_id, count(*) from public.list_part_choices c where c.shown and c.list_id = any (p_list_ids) group by 1, 2
 $$;
 revoke execute on function public.part_follower_counts(bigint[]) from public;
-grant execute on function public.part_follower_counts(bigint[]) to anon, authenticated, service_role;
+grant execute on function public.part_follower_counts(bigint[]) to anon, authenticated;
 
 do $$
 declare d text; a text; b text; f text;
