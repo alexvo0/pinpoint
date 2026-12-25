@@ -168,7 +168,8 @@ function standIn(): http.Server {
       headers: { ...req.headers, authorization: `Bearer ${sent.split(".").length === 3 ? sent : token("anon")}` },
     }, (answer) => {
       const status = answer.statusCode ?? 502;
-      if (status >= 400) {
+      // 300 too: that is PostgREST not knowing which way to go from one table to another.
+      if (status >= 300 && status !== 304) {
         let text = "";
         answer.on("data", (d) => (text += d)).on("end", () => refused.push(`${status} ${url.slice(8, 90)} ${text.slice(0, 200)}`));
       }

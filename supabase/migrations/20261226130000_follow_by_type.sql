@@ -64,26 +64,32 @@ create view public.part_names with (security_invoker = true) as
 revoke all on public.part_names from anon, authenticated;
 grant select on public.part_names to anon, authenticated;
 
--- What the things on each list say, by the facts of the category of that list. Only the functions below read these two.
-create view public.list_facts_of with (security_invoker = true) as
-  select m.list_id, m.entity_id, f.entity_type_id, f.key, trim(e.attributes ->> f.key) as name
+-- What the things on each list say, by the facts of the category of that list, and the type that goes with it. Functions and
+-- not views: PostgREST takes a view over these tables for a second way from a thing to its category, and then refuses
+-- entities(entity_types(...)) everywhere. Without "set", so that the planner sees through them. Only the functions below use them.
+create function public.list_facts_of() returns table (list_id bigint, entity_id bigint, entity_type_id integer, key text, name text)
+language sql stable as $$
+  select m.list_id, m.entity_id, f.entity_type_id, f.key, trim(e.attributes ->> f.key)
   from public.category_facts f
   join public.catalogues c on c.entity_type_id = f.entity_type_id
   join public.lists l on l.catalogue_id = c.id
   join public.list_members m on m.list_id = l.id and not m.excluded
   join public.entities e on e.id = m.entity_id
-  where trim(e.attributes ->> f.key) <> '';
-create view public.list_types_of with (security_invoker = true) as
-  select o.list_id, o.entity_id, t.id as part_id
-  from public.list_facts_of o join public.category_types t on t.entity_type_id = o.entity_type_id and t.key = o.key and t.value = lower(o.name);
-revoke all on public.list_facts_of, public.list_types_of from anon, authenticated;
+  where trim(e.attributes ->> f.key) <> ''
+$$;
+create function public.list_types_of() returns table (list_id bigint, entity_id bigint, part_id bigint)
+language sql stable as $$
+  select o.list_id, o.entity_id, t.id
+  from public.list_facts_of() o join public.category_types t on t.entity_type_id = o.entity_type_id and t.key = o.key and t.value = lower(o.name)
+$$;
+revoke execute on function public.list_facts_of(), public.list_types_of() from public, anon, authenticated;
 
 -- Answers we didn't have yet, from these things or (null) from all of them.
 create function public.note_types(p_ids bigint[]) returns void language sql security definer set search_path = '' as $$
   insert into public.category_types (entity_type_id, key, value, name)
   select x.entity_type_id, x.key, x.value, x.name from (
     select o.entity_type_id, o.key, lower(o.name) as value, min(upper(left(o.name, 1)) || substr(o.name, 2)) as name
-    from public.list_facts_of o where p_ids is null or o.entity_id = any (p_ids)
+    from public.list_facts_of() o where p_ids is null or o.entity_id = any (p_ids)
     group by 1, 2, 3) x
   where not exists (select 1 from public.category_types t where t.entity_type_id = x.entity_type_id and t.key = x.key and t.value = x.value)
   on conflict do nothing
@@ -99,7 +105,7 @@ begin
       where p.entity_id = any (p_ids) and p.place_id = t.id returning p.list_id, p.place_id)
   select array_agg(distinct list_id), array_agg(distinct place_id) into v_lists, v_parts from gone;
   insert into public.list_member_places (list_id, entity_id, place_id)
-    select t.list_id, t.entity_id, t.part_id from public.list_types_of t where t.entity_id = any (p_ids);
+    select t.list_id, t.entity_id, t.part_id from public.list_types_of() t where t.entity_id = any (p_ids);
   select array_agg(distinct list_id), array_agg(distinct place_id) into v_lists, v_parts from (
     select unnest(v_lists) as list_id, null::bigint as place_id union all select null, unnest(v_parts)
     union all select p.list_id, p.place_id from public.list_member_places p join public.category_types t on t.id = p.place_id where p.entity_id = any (p_ids)) s;
@@ -148,7 +154,7 @@ begin
   join public.entity_locations el on el.entity_id = m.entity_id
   join public.containment_closure cl on cl.descendant_id = el.place_id and cl.kind = 'geographic'
   union
-  select t.list_id, t.entity_id, t.part_id from public.list_types_of t where t.list_id = p_list;
+  select t.list_id, t.entity_id, t.part_id from public.list_types_of() t where t.list_id = p_list;
   delete from public.list_place_counts where list_id = p_list;
   insert into public.list_place_counts (list_id, place_id, members)
     select list_id, place_id, count(*)::int from public.list_member_places where list_id = p_list group by 1, 2;
@@ -217,7 +223,7 @@ begin
   join public.entity_locations el on el.entity_id = m.entity_id
   join public.containment_closure cl on cl.descendant_id = el.place_id and cl.kind = 'geographic'
   union
-  select t.list_id, t.entity_id, t.part_id from public.list_types_of t where t.entity_id = any(v_members);
+  select t.list_id, t.entity_id, t.part_id from public.list_types_of() t where t.entity_id = any(v_members);
 
   -- The number on each part of a list, for the lists and places that were or are now involved.
   select array_agg(distinct list_id), array_agg(distinct place_id) into v_lists, v_places from (
@@ -256,7 +262,7 @@ begin
   join public.entity_locations el on el.entity_id = m.entity_id
   join public.containment_closure cl on cl.descendant_id = el.place_id and cl.kind = 'geographic'
   union
-  select t.list_id, t.entity_id, t.part_id from public.list_types_of t;
+  select t.list_id, t.entity_id, t.part_id from public.list_types_of() t;
   get diagnostics n = row_count;
   analyze pg_temp.fresh_places;
   delete from public.list_member_places p

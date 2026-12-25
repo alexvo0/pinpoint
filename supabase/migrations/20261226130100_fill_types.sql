@@ -1,6 +1,6 @@
 -- Fills the types of the lists that have them, apart from the change of the tables so that nobody waits for it.
 set lock_timeout = '8s';
-select public.refresh_types(array(select distinct entity_id from public.list_facts_of));
+select public.refresh_types(array(select distinct entity_id from public.list_facts_of()));
 
 -- Names that don't read well in "{} museums".
 update public.category_types c set own_name = v.own
