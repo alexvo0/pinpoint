@@ -157,9 +157,9 @@ do $do$ begin
     icon = case');
   perform pg_temp.put_in('public.my_own_list(bigint,text,int,int)', '''category'', public.list_category(l.id),',
     '''category'', public.list_category(l.id), ''under'', (select g.key from public.entity_types g where g.id = l.category_id),');
-  perform pg_temp.put_in('public.my_copy_list(bigint)', 'default_order, icon, hue, copied_from)', 'default_order, icon, hue, category_id, copied_from)');
-  perform pg_temp.put_in('public.my_copy_list(bigint)', 's.icon, s.hue, s.id)', 's.icon, s.hue, s.category_id, s.id)');
-  perform pg_temp.put_in('public.leave_behind(public.lists)', 'icon, hue, show_total, left_at)', 'icon, hue, category_id, show_total, left_at)');
+  perform pg_temp.put_in('public.my_copy_list(bigint)', 'icon, hue, tick_word, copied_from)', 'icon, hue, category_id, tick_word, copied_from)');
+  perform pg_temp.put_in('public.my_copy_list(bigint)', 's.icon, s.hue, s.tick_word, s.id)', 's.icon, s.hue, s.category_id, s.tick_word, s.id)');
+  perform pg_temp.put_in('public.leave_behind(public.lists)', 'icon, hue, show_total, tick_word, left_at)', 'icon, hue, category_id, show_total, tick_word, left_at)');
   perform pg_temp.put_in('public.leave_behind(public.lists)', 'l.hue, l.show_total,', 'l.hue, l.category_id, l.show_total,');
 
   -- A list that waits in the back-end can say its category (about.under). Then it gets that look too: a ball, not a stadium.

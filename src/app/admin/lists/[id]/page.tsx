@@ -38,7 +38,7 @@ export default function EditListPage({ params, searchParams }: PageProps<"/admin
             <Pager base={base} keep={{ q, f: filter === "all" ? null : filter }} page={page} size={PAGE} total={list.found} />
           </div>
           <div className="grid gap-5">
-            <ListDetails key={JSON.stringify([list.name, list.description, list.words, list.default_order, list.follow_mode, list.show_total, list.follow_parts, list.type, list.under, list.yours_first, list.maker_org_id, list.based_on_org_id, list.based_on_note, list.based_on_url, ownThemes])}
+            <ListDetails key={JSON.stringify([list.name, list.description, list.words, list.default_order, list.tick_word, list.follow_mode, list.show_total, list.follow_parts, list.type, list.under, list.yours_first, list.maker_org_id, list.based_on_org_id, list.based_on_note, list.based_on_url, ownThemes])}
               list={list} categories={categories} headings={headings} orgs={orgs} themes={themes} ownThemes={ownThemes} />
             <Suspense fallback={<Card className="h-24 animate-pulse" />}><Checks id={id} noPlace={list.no_place} /></Suspense>
           </div>

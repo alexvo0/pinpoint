@@ -10,7 +10,7 @@ import { askLine, guessCategory, kindOf, KINDS, type CategoryOption, type Headin
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
-import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
 import { VisitPanel } from "@/components/make/visit-panel";
 import { momentsLine, readMoments } from "@/lib/log-lines";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
@@ -82,7 +82,7 @@ export function EditDetails({ list, options, headings, themes }: { list: OwnList
   const router = useRouter();
   const { error, pending, run } = useChange();
   const who = useChange(), del = useChange();
-  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category, under: list.under, show_total: list.show_total });
+  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category, under: list.under, tick_word: list.tick_word ?? "", show_total: list.show_total });
   const [own, setOwn] = useState<string[] | null>(list.themes);
   const [details, setDetails] = useState<string[]>(list.details ?? []);
   const [sure, setSure] = useState(false);
@@ -102,12 +102,13 @@ export function EditDetails({ list, options, headings, themes }: { list: OwnList
     <div className="grid gap-5">
       <form className="grid gap-3.5 rounded-card border border-cl bg-card p-3.5" onSubmit={(e) => {
         e.preventDefault();
-        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, themes: own, details }), "Saved");
+        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, tick_word: v.tick_word || null, themes: own, details }), "Saved");
       }}>
         <Field label="Name"><input required maxLength={120} value={v.name} onChange={set("name")} className={inputClass} /></Field>
         <input maxLength={500} value={v.description} onChange={set("description")} placeholder="One line about it" aria-label="One line about it" className={`${inputClass} -mt-1.5`} />
         <WhatIsIt kind={kind} onKind={pickKind} category={option} details={details} onDetails={setDetails} />
         <Advanced>
+        <TickWord category={v.category} value={v.tick_word} onChange={(k) => setV((o) => ({ ...o, tick_word: k }))} />
         <ThemeChoice themes={themes} category={stands ?? option} own={own && themesNow} onChange={setOwn} />
         <Choice name="Opens sorted by" value={v.default_order} onChange={(k) => setV((o) => ({ ...o, default_order: k }))}>
           <option value="">What fits the list</option>

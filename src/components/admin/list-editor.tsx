@@ -9,7 +9,8 @@ import {
 } from "@/app/admin/actions";
 import type { AdminList, Item, Option } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
-import { category } from "@/lib/categories";
+import { category, countWord } from "@/lib/categories";
+import { TICK_WORDS } from "@/lib/ways";
 import { TOTAL_UP_TO } from "@/lib/total";
 import { APP_NAME } from "@/lib/site";
 import { CategoryTile } from "@/components/icon";
@@ -120,7 +121,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
 }) {
   const { act, pending } = useAct();
   const [v, setV] = useState({
-    name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first,
+    name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first,
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
     based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total),
   });
@@ -133,7 +134,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const id = (s: string) => (s ? Number(s) : null);
   const fields: Fields = {
-    name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null,
+    name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null, tick_word: v.tick_word || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
     under: v.under || null, yours_first: v.yours_first, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
@@ -167,6 +168,12 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
             <select value={v.default_order} onChange={set("default_order")} className={inputClass}>
               <option value="">The app chooses</option>
               {ORDERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </Field>
+          <Field label="A tick means">
+            <select value={v.tick_word} onChange={set("tick_word")} className={inputClass}>
+              <option value="">The word of its category: {countWord(v.category)}</option>
+              {TICK_WORDS.map((w) => <option key={w} value={w}>{w[0].toUpperCase() + w.slice(1)}</option>)}
             </select>
           </Field>
           <div>

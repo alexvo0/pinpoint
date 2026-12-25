@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { category } from "@/lib/categories";
 import { branchName, getRatingOutOf, getUser } from "@/lib/data";
+import type { Way } from "@/lib/ways";
 import { createClient } from "@/lib/supabase/server";
 
-type Raw = { things: [string, string, string, number, number | null, number | null, string | null][]; types: Record<string, { repeatable: boolean; rating: boolean }>; left: string[] };
+type Raw = { things: [string, string, string, number, number | null, number | null, string | null, Way | null][]; types: Record<string, { repeatable: boolean; rating: boolean }>; left: string[] };
 
 /**
  * What public/offline.html offers to log: the things on the lists you follow. The browser keeps the answer on the device
@@ -18,6 +19,6 @@ export async function GET() {
   return NextResponse.json({
     user: user.id, outOf, left: d.left,
     types: Object.fromEntries(Object.entries(d.types).map(([key, t]) => [key, { ...t, label: category(key).label }])),
-    things: d.things.map(([id, name, type, done, lat, lng, street]) => [id, branchName(type, name, street), type, done, lat, lng]),
+    things: d.things.map(([id, name, type, done, lat, lng, street, way]) => [id, branchName(type, name, street), type, done, lat, lng, ...(way ? [way] : [])]),
   }, { headers: { "Cache-Control": "private, no-store" } });
 }

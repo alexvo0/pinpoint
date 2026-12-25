@@ -49,7 +49,7 @@ export function WhyButton({ name, via, onClick }: { name: string; via: Via | nul
 }
 
 /** "Why is Amsterdam ticked?": the logs behind it, then untick it on this list or add your own log. */
-export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: string; name: string; listId?: string; onClose: () => void }) {
+export function ThroughSheet({ entityId, name, listId, drove = false, onClose }: { entityId: string; name: string; listId?: string; /** Spotted, because they drove it. */ drove?: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const path = usePathname();
@@ -58,10 +58,11 @@ export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: st
   const [pending, start] = useTransition();
 
   useEffect(() => {
+    if (drove) return;
     let on = true;
     whyTicked(entityId).then((r) => { if (on) setWhy(r); }, () => { if (on) setFailed(true); });
     return () => { on = false; };
-  }, [entityId]);
+  }, [entityId, drove]);
 
   const untick = () => start(async () => {
     setFailed(false);
@@ -76,8 +77,8 @@ export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: st
           <h2 id={`why-${entityId}`} className="pt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">Why is {name} ticked?</h2>
           <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} /></button>
         </div>
-        <p className="mt-1 text-mut">Because of what you logged:</p>
-        {why ? (
+        <p className="mt-1 text-mut">{drove ? "You drove it, so you have seen it too." : "Because of what you logged:"}</p>
+        {drove ? null : why ? (
           <ul className="mt-3 overflow-hidden rounded-card bg-card">
             {why.items.map((t) => (
               <li key={t.id} className="border-b border-line last:border-b-0">
@@ -95,14 +96,14 @@ export function ThroughSheet({ entityId, name, listId, onClose }: { entityId: st
           </ul>
         ) : !failed && <div className="mt-3 h-14 animate-pulse rounded-card bg-bg" aria-label="Loading" />}
         <p className="mt-3 text-sm text-mut">
-          {listId ? "Unticking works on this list only. Your logs stay." : "You can untick it on a list. Your logs stay."}
+          {drove ? "Unticking works on this list only. You still drove it." : listId ? "Unticking works on this list only. Your logs stay." : "You can untick it on a list. Your logs stay."}
         </p>
         {failed && <p role="alert" className="mt-2 text-sm text-[var(--motor-deep)]">That didn&rsquo;t work. Please try again.</p>}
         <div className="mt-4 flex gap-2.5">
           {listId && (
             <button type="button" onClick={untick} disabled={pending} className="min-h-12 flex-1 rounded-button bg-rg font-semibold disabled:opacity-60">Untick</button>
           )}
-          <button type="button" onClick={() => { ref.current?.close(); router.push(`/e/${entityId}?log=1`); }} className="btn min-h-12 flex-1">Add my own log</button>
+          <button type="button" onClick={() => { ref.current?.close(); router.push(`/e/${entityId}?log=1`); }} className="btn min-h-12 flex-1">{drove ? "See my log" : "Add my own log"}</button>
         </div>
       </div>
     </Panel>

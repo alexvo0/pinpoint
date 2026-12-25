@@ -44,6 +44,7 @@ export const COPIED: Table[] = [
   { name: "public.log_photos", owner: logOwner },
   { name: "public.log_prices", owner: logOwner },
   { name: "public.sent_logs", owner: "t.user_id" },
+  { name: "public.way_ticks", owner: "t.user_id" },
   // After the logs: a log clears the exceptions of the thing it is about.
   { name: "public.list_tick_exceptions", owner: "t.user_id" },
   { name: "public.list_follows", owner: "t.user_id", quiet: true },

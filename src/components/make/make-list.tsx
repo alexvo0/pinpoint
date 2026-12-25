@@ -4,13 +4,12 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DotsSixVertical, Plus, X } from "@phosphor-icons/react";
-import { setPartFollow } from "@/app/actions";
 import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
 import type { ListLook } from "@/lib/categories";
 import { askLine, guessCategory, guessKind, guessLook, kindOf, KINDS, pickKey, type CategoryOption, type Heading, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
-import { Advanced, CategorySelect, LookButton, ThemeChoice, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, LookButton, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
 import { Beside, VisitPanel, visitText } from "@/components/make/visit-panel";
 import { listHref } from "@/lib/list-parts";
 import { momentsLine } from "@/lib/log-lines";
@@ -18,6 +17,7 @@ import { Switch } from "@/components/switch";
 import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
 import { showToast } from "@/components/toast";
+import { followPart } from "@/components/way-sheet";
 
 /** What we have already, when these things are nearly the same as a list of ours or a part of one. */
 function useSame(ids: string[]): SameList | null {
@@ -48,8 +48,9 @@ function useNamed(name: string): NamedType | null {
 function HaveIt({ type: t }: { type: NamedType }) {
   const [on, setOn] = useState(t.followed), [busy, start] = useTransition();
   const follow = () => start(async () => {
-    const r = await setPartFollow(t.list, t.part, true, "/make").catch(() => ({ ok: false }));
+    const r = await followPart(t.list, t.part, "/make").catch(() => ({ ok: false, stopped: false }));
     if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+    if (r.stopped) return;
     setOn(true);
     showToast({ title: `You follow ${t.name}`, line: "It is on Home" });
   });
@@ -94,6 +95,8 @@ export function MakeList({ options, headings, themes, start: first, source = nul
   const [ranked, setRanked] = useState(source !== null && !source.some);
   // The list to pick from, until they want to add anything else.
   const [from, setFrom] = useState(source);
+  /** The word for a tick; empty is that of the category. */
+  const [word, setWord] = useState("");
   const [picked, setLook] = useState<ListLook | null>(null);
   const [showTotal, setShowTotal] = useState<boolean | null>(null);
   const [details, setDetails] = useState<string[]>([]);
@@ -120,13 +123,13 @@ export function MakeList({ options, headings, themes, start: first, source = nul
 
   const save = () => start(async () => {
     setError(null);
-    const r = await makeList({ name, category, picks, isPublic, details, ranked, fields: { description: about, themes: themesNow, icon: look.icon, hue: look.hue, show_total: showTotal, under } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    const r = await makeList({ name, category, picks, isPublic, details, ranked, fields: { description: about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: word || null, show_total: showTotal, under } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) return setError(r.error);
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
     // Nothing left to ask when each thing has its date already.
     router.push(picks.length && !picks.every((p) => p.visits?.length) ? `/make/${r.data.id}/tick` : `/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setSaid(null); setFilling(null); setChosen(null); setPublic(false); setDetails([]); setShowTotal(null); setLook(null); setOwn(null); setUnder(null); setAbout(""); setRanked(source !== null && !source.some); setFrom(source);
+    setName(""); setPicks([]); setSaid(null); setFilling(null); setChosen(null); setPublic(false); setDetails([]); setShowTotal(null); setLook(null); setOwn(null); setUnder(null); setAbout(""); setWord(""); setRanked(source !== null && !source.some); setFrom(source);
   });
 
   return (
@@ -200,6 +203,7 @@ export function MakeList({ options, headings, themes, start: first, source = nul
             <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">Number the things</span>
               <span className="block text-[13px] text-mut">{ranked && picks.length > 1 && drags ? "Drag them into order above" : "For a ranking, such as a top 10"}</span></span><Switch on={ranked} />
           </button>
+          <TickWord category={category} value={word} onChange={setWord} />
           <ThemeChoice themes={themes} category={headings.find((h) => h.key === under) ?? options.find((o) => o.key === category)} own={themesNow} onChange={setOwn} />
           <TotalChoice value={showTotal} onChange={setShowTotal} />
           <CategorySelect value={category} options={options} onChange={setChosen} />

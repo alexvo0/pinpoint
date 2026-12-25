@@ -47,7 +47,7 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
   const label = none ? (first ? "Choose a part" : "Stop following")
     : !first ? "Save" : whole ? `Follow all ${choices.total.toLocaleString("en")}` : picked.length === 1 ? `Follow ${picked[0].name}` : `Follow ${picked.length} parts`;
   const save = () => run(async () => {
-    const r = await setFollow(listId, whole, whole ? [] : picked.map((p) => p.id), path).catch(() => ({ ok: false }));
+    const r = await setFollow(listId, whole, whole ? [] : picked.map((p) => p.id), path, choices.way).catch(() => ({ ok: false }));
     if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
     onSaved?.();
     box.current?.close();

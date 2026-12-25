@@ -16,6 +16,12 @@ const show = (v: unknown): Cell =>
     // A venue or an artist.
     : typeof (v as { name?: unknown }).name === "string" ? [(v as { name: string }).name, (v as { city?: string }).city].filter(Boolean).join(", ") : JSON.stringify(v);
 
+/** Something spotted, or a track driven on: no log, but it is yours too. */
+export const wayRow = (w: { way: string; created_at: string; name: string; category: string; lat: number | null; lng: number | null }): ExportedLog => ({
+  id: "0", name: w.name, category: w.category, city: null, countries: null, address: null, lat: w.lat, lng: w.lng, status: "logged", day: null, prec: "day", rating: null, note: null, review: null,
+  mode: w.way, amount: null, currency: null, fields: {}, visibility: "private", created: w.created_at, with: null, photos: 0,
+});
+
 /** Your logs as a spreadsheet. Columns that would be empty for everything you logged stay out. */
 export function logsFile(logs: ExportedLog[], labels: Record<string, string>, outOf: OutOf = 5) {
   const keys = [...new Set(logs.flatMap((l) => Object.keys(l.fields ?? {})))].sort();

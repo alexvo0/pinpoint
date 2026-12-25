@@ -8,11 +8,12 @@ import { Tick } from "@/components/tick";
 import { category } from "@/lib/categories";
 import { createClient } from "@/lib/supabase/client";
 import type { Via } from "@/lib/data";
+import type { Way } from "@/lib/ways";
 import type { Engine, Hit, MapPoint, View } from "@/components/map/engine";
 
 export type MapThing = {
   id: string; name: string; slug: string; type: string; year: number | null; place: string | null;
-  done: boolean; logged: boolean; rating: number | null; via: Via | null;
+  done: boolean; logged: boolean; rating: number | null; via: Via | null; /** When it stands on no single list. */ way?: Way | null;
 };
 
 const BUTTON = "inline-flex size-11 items-center justify-center text-ink hover:bg-bg disabled:opacity-40";
@@ -22,11 +23,11 @@ const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-ca
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
  */
-export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, className, given = null, roam = false, children }: {
+export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, className, way = null, given = null, roam = false, children }: {
   /** Empty when the things are given. */ listId: string; part: string | null; fact: string | null;
   /** Changes when a tick changes, so the dots are read again. */
   rev: number;
-  shapes: boolean; bounds: [number, number, number, number]; label: string; className: string;
+  shapes: boolean; bounds: [number, number, number, number]; label: string; className: string; /** What somebody tracks on this list, when it isn’t the ordinary tick. */ way?: Way | null;
   /** Things that are on no single list, such as what a search found. */ given?: { points: MapPoint[]; things: MapThing[] } | null;
   /** The map in Explore: it goes from one list to the next, as close as its places allow. */
   roam?: boolean;
@@ -240,7 +241,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
                         <span className="line-clamp-2 text-sm font-semibold leading-snug">{t.name}</span>
                         <span className="block truncate text-xs text-mut">{[t.place ?? category(t.type).label, t.year].filter(Boolean).join(", ")}</span>
                       </Link>
-                      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} rating={t.rating} listId={listId || undefined} via={t.via}
+                      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} rating={t.rating} listId={listId || undefined} via={t.via} way={t.way ?? way}
                         onTicked={(on) => setThings((all) => all?.map((x) => (x.id === t.id ? { ...x, done: on || !!x.via, logged: on } : x)) ?? null)} />
                     </li>
                   ))}

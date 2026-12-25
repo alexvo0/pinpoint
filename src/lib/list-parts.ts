@@ -1,13 +1,24 @@
+import type { Way } from "@/lib/ways";
 /** A part of a list: a continent, country, US state or city, or a type. Code is the flag of a country.
  *  Only a type has these two. fact: how the address says it ("make:ferrari"); own: its name without the list ("Ferrari cars"). */
 export type PartRef = { id: string; name: string; code: string | null; fact?: string | null; own?: string | null };
 /** A line below a list on Home: one of its parts, with your own count. */
 export type PartCount = PartRef & { done: number; total: number };
 
-/** The name of a list as you follow it: "McDonald's, Amsterdam" or "Ferrari cars" when that is all you follow of it. */
-export const followedName = (name: string, parts?: Pick<PartRef, "name" | "own">[] | null) =>
-  !parts?.length ? name : parts.length === 1 && parts[0].own ? parts[0].own
-    : `${name}, ${parts.length < 3 ? parts.map((p) => p.name).join(" and ") : `${parts.length} parts`}`;
+// Countries that take "the" in a sentence. The Hague has its own already.
+const THE = /^(Netherlands|United |Czech Republic|Dominican Republic|Central African Republic|(Democratic )?Republic of|Philippines|Bahamas|Maldives|Gambia|Comoros|Seychelles|Vatican|.* (Islands|Emirates)$)/;
+/** "the Netherlands", "Paris": a place as it reads in a sentence. */
+export const inWords = (place: string) => (THE.test(place) ? `the ${place}` : place);
+
+/** The name of a part as a list, and of a list as you follow it: "McDonald's in Amsterdam", "Ferrari cars". A type without
+ *  a name of its own stands behind a comma, and so does a place when the list says "in" already. */
+export const followedName = (name: string, parts?: Pick<PartRef, "name" | "own" | "fact">[] | null) => {
+  if (!parts?.length) return name;
+  const [one] = parts;
+  if (parts.length === 1 && one.own) return one.own;
+  if (parts.length > 2) return `${name}, ${parts.length} parts`;
+  return parts.some((p) => p.fact) || / in /.test(name) ? `${name}, ${parts.map((p) => p.name).join(" and ")}` : `${name} in ${parts.map((p) => inWords(p.name)).join(" and ")}`;
+};
 
 /** What the address calls a part: a type by what it says, a place by its number. A type is the one with a colon. */
 export const partKey = (p: Pick<PartRef, "id" | "fact">) => p.fact ?? p.id;
@@ -15,12 +26,12 @@ export const partKey = (p: Pick<PartRef, "id" | "fact">) => p.fact ?? p.id;
 export const partQuery = (key: string): { fact: string } | { part: string } => (key.includes(":") ? { fact: key } : { part: key });
 /** A type in the address: the attribute and its answer. */
 export const FACT = /^[a-z_]{1,30}:[^:]{1,60}$/;
-/** The address of a list, or of one part of it. */
-export const listHref = (slug: string, part?: Pick<PartRef, "id" | "fact"> | null) => `/l/${slug}${part ? `?${new URLSearchParams(partQuery(partKey(part)))}` : ""}`;
+/** The address of a list, or of one part of it as a list of its own ("/l/cars/make:ferrari"). */
+export const listHref = (slug: string, part?: Pick<PartRef, "id" | "fact"> | null) => `/l/${slug}${part ? `/${encodeURIComponent(partKey(part)).replace("%3A", ":")}` : ""}`;
 
 /** What the panel that asks what you follow shows. `mode`: what Follow does on this list, see list_follow_mode() in the database. */
 export type FollowChoices = {
-  mode: "whole" | "both" | "part"; total: number; followed: boolean; whole: boolean;
+  mode: "whole" | "both" | "part"; total: number; followed: boolean; whole: boolean; /** What they said they track, when that was asked first. */ way?: Way | null;
   parts: FollowPart[];
 };
 /** on: you follow it. near: where you are or logged most. */
@@ -43,8 +54,9 @@ const TITLE: Record<string, string> = { make: "Make", group: "Series" };
 export const factTitle = (key: string) => TITLE[key] ?? "Type";
 export const typeItems = (facts: FactParts | null): PartItem[] => (facts?.facts ?? []).flatMap((f) =>
   f.values.map((v) => ({ id: v.id, name: v.name, kind: "type" as const, members: v.members, fact: `${f.key}:${v.value}`, own: v.own })));
-/** The one part a page is about, for the Follow button. can: it may be followed. on: you do. */
-export type OnScreen = PartRef & { can: boolean; on: boolean };
+/** What a page of a list is narrowed to: one part, or a type in a place. It stands there as a list of its own. name: of that list.
+ *  part: null when it can't be followed. can: it may be followed. on: you do. */
+export type OnScreen = { name: string; done: number; total: number; part: (PartRef & { can: boolean; on: boolean }) | null };
 /** What the filter pills of a list know: a few parts that fit you, the first level of all parts, and which kinds can be followed. */
 export type PartChoices = { pills: PartItem[]; top: PartItem[]; kinds: string[]; total: number; chosen: PartItem | null };
 

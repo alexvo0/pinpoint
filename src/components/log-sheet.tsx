@@ -181,10 +181,10 @@ function WriteDown({ name }: { name: string }) {
 function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
   const [on, setOn] = useState(t.logged), [busy, setBusy] = useState(false);
   /** Ticked here just now, and nothing more than that: the box takes it off again. */
-  const [bare, setBare] = useState(false);
+  const [bare, setBare] = useState(t.way === "spotted" && t.logged);
   const [open, setOpen] = useState(false), [form, setForm] = useState<LogFormData | "failed" | null>(null);
   const [said, setSaid] = useState<string | null>(null);
-  const through = !on && t.done;
+  const through = !on && t.done, details = t.way !== "spotted";
 
   const load = async () => { setForm(null); setForm((await logForm(t.id).catch(() => null)) ?? "failed"); };
   const unfold = () => { setOpen(!open); setSaid(null); if (!open) void load(); };
@@ -195,8 +195,8 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
     setBusy(true); setSaid(null); setOn(next); setBare(next); setOpen(false);
     const kept = waitingFor(t.id);
     if (!next && kept.length) { kept.forEach(takeBack); setBusy(false); return; }
-    const r = next ? await keepAndSend({ entity: t.id, name: t.name }, (key) => setTick(t.id, true, "/", key))
-      : await setTick(t.id, false, "/").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
+    const r = next ? await keepAndSend({ entity: t.id, name: t.name, way: t.way }, (key) => setTick(t.id, true, "/", key, t.way))
+      : await setTick(t.id, false, "/", undefined, t.way).catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
     setBusy(false);
     if (r === "waiting" || r?.ok) return;
     setOn(!next); setBare(!next);
@@ -211,7 +211,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
           <span className={t.list ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} size={34} /></span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
-            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
+            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.way && t.way[0].toUpperCase() + t.way.slice(1), t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
           </span>
         </Link>
         <button type="button" disabled={busy} aria-pressed={on} aria-label={on && !bare ? `${word}: ${t.name}` : on ? `Untick ${t.name}` : `Tick ${t.name}`} onClick={tick}
@@ -222,7 +222,7 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
         </button>
       </div>
       {said && <p role="status" className="pb-2.5 pl-[50px] pr-1 text-sm">{said}</p>}
-      {on && (bare || open) && (
+      {details && on && (bare || open) && (
         <div className="px-1 pb-2">
           <button type="button" aria-expanded={open} onClick={unfold} className="-mt-1.5 inline-flex min-h-10 items-center gap-1.5 pl-[46px] text-sm font-medium text-acc">
             {word}<CaretDown size={13} weight="bold" className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
