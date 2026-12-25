@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { DotsSixVertical, Plus, X } from "@phosphor-icons/react";
 import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
 import type { ListLook } from "@/lib/categories";
-import { askLine, guessCategory, guessKind, guessLook, kindOf, KINDS, pickKey, type CategoryOption, type Heading, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
+import { askLine, guessCategory, guessKind, guessLook, kindLook, kindOf, KINDS, pickKey, type CategoryOption, type Heading, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Advanced, CategorySelect, LookButton, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
@@ -148,7 +148,7 @@ export function MakeList({ options, headings, themes, start: first, source = nul
       {!pasting && <div className="mt-2.5"><WhatIsIt kind={kind} category={options.find((o) => o.key === category)} details={details} onDetails={setDetails}
         onKind={(k) => { setSaid(k); setChosen(null); setOwn(null); }} /></div>}
       <div className="mt-3">
-        <AddThings hint={what?.add} from={from} onLeave={() => setFrom(null)} has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
+        <AddThings list={name} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
           onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
       </div>
       {named && !same && !from && (PICKED.test(name) ? <PickFrom type={named} onPick={() => { setFrom({ list: named.list, slug: named.slug, name: named.name, part: null, fact: named.fact, some: false }); setRanked(true); }} /> : <HaveIt key={named.part} type={named} />)}
@@ -177,7 +177,7 @@ export function MakeList({ options, headings, themes, start: first, source = nul
                     <DotsSixVertical size={20} weight="bold" aria-hidden /><span className="w-6 text-right text-sm tabular-nums">{i + 1}</span>
                   </button>
                 ) : ranked && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{i + 1}</span>}
-                <CategoryTile categoryKey={p.type ?? category} size={32} />
+                <CategoryTile categoryKey={p.type ?? category} look={p.id === undefined && category === "other" ? kindLook(p.type ?? category, p.place?.kind) : null} size={32} />
                 <span className="min-w-0 flex-1 py-2">
                 {p.id === undefined ? <span className="block"><span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{p.name}</span><span className="block truncate text-sm text-mut">{p.place ? [p.place.address, p.place.city].filter(Boolean).join(", ") || "New, on the map" : askLine(optionOf(p), details) ? null : "New"}</span></span> : <Line p={p} inside bare={!!askLine(optionOf(p), details)} />}
                 {((!from && askLine(optionOf(p), details)) || !!p.visits?.length) && (

@@ -29,6 +29,7 @@ export function lineFor(key: string | null, a: Attrs, name: string): string[] {
     : key === "airline" ? [text(a.iata)]
     : key === "plane_type" ? [text(a.maker)]
     : key === "car" ? [text(a.make)]
+    : key === "other" ? [text(a.kind)?.replace(/^./, (c) => c.toUpperCase()) ?? null, text(a.city)]
     : [];
   // "Citroën C3" says its make already.
   return out.filter((x): x is string => !!x && !name.startsWith(x));
@@ -54,7 +55,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string): AboutRow[]
     : key === "lego_set" ? [["Set number", text(a.set_number)], ["Year", text(a.year)], ["Pieces", num(a.pieces)]]
     : key === "plane_type" ? [["Versions", list(a.versions)]]
     : key === "restaurant" ? [["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
-    : key === "mcdonalds" ? [["Address", text(a.address)]]
+    : key === "mcdonalds" || key === "other" ? [["Address", text(a.address)]]
     : key === "karting_track" ? [["Indoor or outdoor", text(a.setting)?.replace(/^./, (c) => c.toUpperCase()) ?? null], ["Address", text(a.address)]]
     : key === "whs" ? [["Cultural or natural", text(a.category)], ["World Heritage since", text(a.dateInscribed)]]
     : key === "country" ? [["Capital", text(a.capital)], ["Region", text(a.subregion)], ["Official name", text(a.officialName) === name ? null : text(a.officialName)]]

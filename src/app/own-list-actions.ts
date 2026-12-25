@@ -30,7 +30,7 @@ const some = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v
 /** What a place turns into on a thing. A file often has only the spot: the country then comes from our own map. */
 const where = (p: Place) => {
   const lat = Number(p.lat), lng = Number(p.lng);
-  return { lat, lng, country: some(p.country, 2) ?? countryAt(lat, lng) ?? undefined, city: some(p.city, 100), address: some(p.address, 200), osm: some(p.osm, 20) };
+  return { lat, lng, country: some(p.country, 2) ?? countryAt(lat, lng) ?? undefined, city: some(p.city, 100), address: some(p.address, 200), osm: some(p.osm, 20), overture: some(p.overture, 10), kind: some(p.kind, 60) };
 };
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
   ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200),
