@@ -8,14 +8,11 @@ import { finishStart, startThings, type StartThings } from "@/app/start-actions"
 import { Flag } from "@/components/flag";
 import { CategoryIcon, CategoryTile } from "@/components/icon";
 import { change, useDraft } from "@/components/start/draft";
-import { hueVars, plural, type Hue, type IconName } from "@/lib/categories";
+import { hueVars, plural } from "@/lib/categories";
 import { groupByTheme } from "@/lib/home-themes";
+import { themeLook } from "@/lib/theme-look";
 import type { StartList, StartTheme } from "@/lib/start-data";
 
-const LOOK: Record<string, [IconName, Hue]> = {
-  travel: ["Globe", "travel"], food: ["ForkKnife", "food"], sports: ["Trophy", "football"], cars: ["Car", "cars"], films: ["FilmSlate", "film"],
-  books: ["BookOpen", "book"], culture: ["Bank", "art"], games: ["GameController", "lego"], music: ["MusicNotes", "music"],
-};
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 const FEW_LISTS = 6, FEW_THINGS = 12;
 const STEPS = ["themes", "lists", "ticks"] as const;
@@ -107,7 +104,7 @@ function Themes({ themes, lists }: { themes: StartTheme[]; lists: StartList[] })
       <Title>What do you like to keep track of?</Title>
       <div role="group" aria-label="Themes" className="mt-5 grid grid-cols-3 gap-2.5">
         {themes.map((t) => {
-          const on = d.themes.includes(t.id), [icon, hue] = LOOK[t.key] ?? ["Shapes", "any"], v = hueVars(hue);
+          const on = d.themes.includes(t.id), [icon, hue] = themeLook(t.key), v = hueVars(hue);
           return (
             <button key={t.id} type="button" aria-pressed={on} onClick={() => tap(t)} style={on ? { background: v.tint, borderColor: v.mid } : undefined}
               className="relative flex min-h-[104px] flex-col justify-between rounded-card border border-cl bg-card p-3.5 text-left font-medium">

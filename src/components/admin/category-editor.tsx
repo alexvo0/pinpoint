@@ -52,13 +52,13 @@ export function CategoryEditor({ cat, all, themes, details }: {
   const router = useRouter();
   const f = cat.fields, look = category(cat.key);
   const [v, setV] = useState({
-    name: f.name, plural: f.plural ?? "", counted: f.counted ?? countWord(cat.key), logged: f.logged, wishlisted: f.wishlisted, repeatable: f.repeatable,
+    name: f.name, plural: f.plural ?? "", counted: f.counted ?? countWord(cat.key), words: f.words ?? "", logged: f.logged, wishlisted: f.wishlisted, repeatable: f.repeatable,
     shown_under: f.shown_under ?? "", themes: f.themes, icon: f.icon ?? look.icon as string, hue: f.hue ?? look.hue as string,
   });
   const [rows, setRows] = useState<Detail[]>(f.details);
   const [into, setInto] = useState("");
   const [sure, setSure] = useState(false);
-  const text = (k: "name" | "plural" | "counted" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
+  const text = (k: "name" | "plural" | "counted" | "words" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const label = (k: string) => details.find((d) => d.key === k)?.label ?? k;
   const target = all.find((c) => c.key === into);
   const hasUnder = all.some((c) => c.fields.shown_under === cat.key);
@@ -89,7 +89,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
       <form className="grid items-start gap-5 desk:grid-cols-2" onSubmit={(e) => {
         e.preventDefault();
         act(() => saveCategory(cat.key, {
-          name: v.name.trim(), plural: v.plural.trim() || null, logged: v.logged.trim(), wishlisted: v.wishlisted.trim(), repeatable: v.repeatable,
+          name: v.name.trim(), plural: v.plural.trim() || null, words: v.words.trim() || null, logged: v.logged.trim(), wishlisted: v.wishlisted.trim(), repeatable: v.repeatable,
           shown_under: v.shown_under || null, themes: v.themes, details: rows.map((d) => ({ ...d, label: d.label?.trim() || null })),
           // Left alone, the app's own icon and colour stay in charge.
           ...(v.counted.trim() !== countWord(cat.key) ? { counted: v.counted.trim() || null } : {}),
@@ -104,6 +104,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
             <Field label="Word for later"><input required maxLength={30} value={v.wishlisted} onChange={text("wishlisted")} className={inputClass} /></Field>
             <Field label="Word beside a count"><input maxLength={20} value={v.counted} onChange={text("counted")} placeholder="visited" className={inputClass} /></Field>
           </div>
+          <Field label="Found in search by, with commas"><textarea rows={2} maxLength={300} value={v.words} onChange={text("words")} placeholder="movies, cinema" className={`${inputClass} py-2.5`} /></Field>
           {!hasUnder && (
             <Field label="Shown under">
               <select value={v.shown_under} onChange={text("shown_under")} className={inputClass}>

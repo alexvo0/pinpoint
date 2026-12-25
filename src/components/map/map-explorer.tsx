@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Via } from "@/lib/data";
 import type { Engine, Hit, MapPoint, View } from "@/components/map/engine";
 
-type Thing = {
+export type MapThing = {
   id: string; name: string; slug: string; type: string; year: number | null; place: string | null;
   done: boolean; logged: boolean; rating: number | null; via: Via | null;
 };
@@ -22,11 +22,15 @@ const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-ca
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
  */
-export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, className, children }: {
-  listId: string; part: string | null; fact: string | null;
+export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, className, given = null, roam = false, children }: {
+  /** Empty when the things are given. */ listId: string; part: string | null; fact: string | null;
   /** Changes when a tick changes, so the dots are read again. */
   rev: number;
-  shapes: boolean; bounds: [number, number, number, number]; label: string; className: string; children: ReactNode;
+  shapes: boolean; bounds: [number, number, number, number]; label: string; className: string;
+  /** Things that are on no single list, such as what a search found. */ given?: { points: MapPoint[]; things: MapThing[] } | null;
+  /** The map in Explore: it goes from one list to the next, as close as its places allow. */
+  roam?: boolean;
+  children: ReactNode;
 }) {
   const box = useRef<HTMLDialogElement>(null), canvas = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
@@ -37,12 +41,20 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
   const [moved, setMoved] = useState(false);
   const [tiles, setTiles] = useState(false);
   const [hit, setHit] = useState<Hit | null>(null);
-  const [things, setThings] = useState<Thing[] | null>(null);
+  const [things, setThings] = useState<MapThing[] | null>(null);
   const [failed, setFailed] = useState(false);
+
+  /** After another list the map goes to its places, whichever question about it is answered first. */
+  const go = useRef(false);
+  const show = (points: MapPoint[], all: boolean) => {
+    engine.current?.setPoints(points, all);
+    if (go.current) { go.current = false; engine.current?.fit(); setMoved(false); }
+  };
 
   /** Reads what is in view. A list of up to 4,000 places comes whole, so moving around asks nothing more. */
   const read = useCallback(async (v: View) => {
     const mine = ++call.current;
+    if (given) { whole.current = true; show(given.points, true); return; }
     const { data, error } = await createClient().rpc("my_list_map", {
       p_list_id: Number(listId), p_part: part ? Number(part) : null,
       ...(fact ? { p_fact: fact } : {}),
@@ -52,8 +64,11 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
     if (mine !== call.current) return;
     const d = data as { whole: boolean; points: MapPoint[] };
     whole.current = d.whole;
-    engine.current?.setPoints(d.points, d.whole);
-  }, [listId, part, fact]);
+    show(d.points, d.whole);
+  }, [listId, part, fact, given]);
+  // What the map asks for while it moves is about the list of now.
+  const reader = useRef(read);
+  useEffect(() => { reader.current = read; }, [read]);
 
   // Loads the map once it is on screen and the page itself has settled.
   useEffect(() => {
@@ -67,12 +82,13 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
         let first = true;
         const e = await createMap(canvas.current, {
           bounds, shapes, label, twoFingers: matchMedia("(pointer: coarse)").matches,
+          close: roam,
           onMove: () => place.current(),
           onView: (v) => {
             view.current = v;
             if (first) { first = false; return; }
             setMoved(!v.home);
-            if (!whole.current) read(v).catch(() => {});
+            if (!whole.current) reader.current(v).catch(() => {});
           },
           onHit: (h) => setHit(h),
           onTiles: () => setTiles(true),
@@ -81,7 +97,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
         engine.current = e;
         await e.ready;
         if (off || !view.current) return;
-        await read(view.current);
+        await reader.current(view.current);
         if (off) return;
         if (whole.current) e.fit(true);
         setReady(true);
@@ -108,6 +124,19 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The next list in Explore, on the same map.
+  const about = `${listId}-${part ?? ""}-${fact ?? ""}-${given ? given.things.map((t) => t.id).join() : ""}`, showing = useRef(about);
+  useEffect(() => {
+    if (showing.current === about || !ready || !engine.current || !view.current) return;
+    showing.current = about;
+    setHit(null);
+    engine.current.setList({ bounds, shapes });
+    whole.current = false;
+    go.current = true;
+    read(view.current).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [about, ready, read]);
+
   const seen = useRef(rev);
   useEffect(() => {
     if (seen.current === rev) return;
@@ -120,12 +149,12 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
     engine.current?.setPicked(hit?.ids ?? []);
     if (!hit) return;
     let on = true;
-    createClient().rpc("my_list_things", { p_list_id: Number(listId), p_ids: hit.ids.map(Number) }).then(({ data, error }) => {
+    (given ? Promise.resolve({ data: given.things.filter((t) => hit.ids.includes(t.id)), error: null }) : createClient().rpc("my_list_things", { p_list_id: Number(listId), p_ids: hit.ids.map(Number) })).then(({ data, error }) => {
       if (!on) return;
-      if (error) setFailed(true); else setThings(data as Thing[]);
+      if (error) setFailed(true); else setThings(data as MapThing[]);
     });
     return () => { on = false; setThings(null); setFailed(false); };
-  }, [hit, listId]);
+  }, [hit, listId, given]);
 
   // Kept beside its place while the map moves: above it, or below when there is no room.
   useLayoutEffect(() => {
@@ -169,7 +198,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
       onKeyDown={(e) => { if (e.key === "Escape" && !big && hit) setHit(null); }}
       className={big
         ? "fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[var(--sea)] p-0 text-ink"
-        : `relative m-0 block w-full max-w-none overflow-hidden rounded-map border border-cl bg-[var(--sea)] p-0 text-ink ${className}`}>
+        : `relative m-0 block w-full max-w-none overflow-hidden border-cl bg-[var(--sea)] p-0 text-ink rounded-map border ${className}`}>
       <div className={`absolute inset-0 ${ready ? "invisible" : ""}`}>{children}</div>
       <div ref={canvas} className={`absolute! inset-0 transition-opacity duration-300 ${ready ? "" : "pointer-events-none opacity-0"}`} />
       {ready && (
@@ -211,7 +240,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
                         <span className="line-clamp-2 text-sm font-semibold leading-snug">{t.name}</span>
                         <span className="block truncate text-xs text-mut">{[t.place ?? category(t.type).label, t.year].filter(Boolean).join(", ")}</span>
                       </Link>
-                      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} rating={t.rating} listId={listId} via={t.via}
+                      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} rating={t.rating} listId={listId || undefined} via={t.via}
                         onTicked={(on) => setThings((all) => all?.map((x) => (x.id === t.id ? { ...x, done: on || !!x.via, logged: on } : x)) ?? null)} />
                     </li>
                   ))}
