@@ -130,13 +130,13 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
             )}
             {popularToo.length > 0 && <Few title="Popular" all={href(tk, "popular")}>{popularToo.map(row)}</Few>}
             {amongFriends.length > 0 && <Few title="Friends" all={href(tk, "friends")}>{amongFriends.map(row)}</Few>}
-            <FriendsNews news={news} />
+            <FriendsNews news={news} big />
             {here.length + parts.length + popular.length + friends.length === 0 && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>}
           </>
         )}
         {tab === "nearby" && (city ? (
           <div className="mt-3 flex min-h-11 items-center justify-between gap-3 px-1">
-            <h2 className="text-sm font-medium text-mut">In {city.name}</h2>
+            <h2 className="font-display text-[22px] font-semibold tracking-[-0.03em]">In {city.name}</h2>
             <LocateButton known={city.from === "phone"}>{city.from === "phone" ? "Look again" : "Use my location"}</LocateButton>
           </div>
         ) : (
@@ -172,11 +172,11 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
 function Few({ title, all, children }: { title: string; all: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="mt-1.5 desk:mt-4">
-      <Link href={all} aria-label={`${title}, see all`} className="-mb-1 flex min-h-11 items-center justify-between gap-3 px-1">
-        <h2 className="min-w-0 truncate text-sm font-medium text-mut">{title}</h2>
+      <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3 px-1">
+        <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-[-0.03em] desk:text-[22px]">{title}</h2>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
       </Link>
-      <ul className={`${CARD} max-desk:[&>li]:min-h-14 max-desk:[&>li:nth-child(2)]:border-b-0 max-desk:[&>li:nth-child(n+3)]:hidden`}>{children}</ul>
+      <ul className={`${CARD} desk:mt-1.5 max-desk:[&>li]:min-h-14 max-desk:[&>li:nth-child(2)]:border-b-0 max-desk:[&>li:nth-child(n+3)]:hidden`}>{children}</ul>
     </section>
   );
 }
