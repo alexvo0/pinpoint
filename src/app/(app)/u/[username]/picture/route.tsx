@@ -2,9 +2,10 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CategoryIcon } from "@/components/icon";
-import { listLook, type Hue } from "@/lib/categories";
+import { countWord, listLook, type Hue } from "@/lib/categories";
 import { getProfile, getShownProfile, type ProfileList } from "@/lib/profile";
 import { pinned } from "@/lib/profile-layout";
+import { showsTotal } from "@/lib/total";
 import { APP_NAME } from "@/lib/site";
 
 // A picture can't read the tokens in globals.css, so the middle and deep colours of the light look stand here.
@@ -32,6 +33,7 @@ function Pin({ list, done, size }: { list: ProfileList; done: boolean; size: num
   const c = listLook(list.categoryKey, list.look);
   const [mid, deep] = COLOURS[c.hue];
   const r = size / 2 - 9, round = 2 * Math.PI * r, p = list.total ? Math.min(list.done / list.total, 1) : 0;
+  const goal = showsTotal(list, list.rule);
   const side = size * 0.76, icon = Math.round(size * 0.42);
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 220, marginBottom: 36 }}>
@@ -40,8 +42,8 @@ function Pin({ list, done, size }: { list: ProfileList; done: boolean; size: num
           ? <div style={{ display: "flex", position: "absolute", left: (size - side) / 2, top: (size - side) / 2, width: side, height: side, borderRadius: side * 0.32, transform: "rotate(45deg)", backgroundImage: `linear-gradient(135deg, ${mid}, ${deep})` }} />
           : (
             <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ position: "absolute", left: 0, top: 0 }}>
-              <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E1E1E8" strokeWidth={10} />
-              {p > 0 && <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={mid} strokeWidth={10} strokeLinecap="round"
+              <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={goal ? "#E1E1E8" : "#A9AAB3"} strokeWidth={goal ? 10 : 2.5} />
+              {goal && p > 0 && <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={mid} strokeWidth={10} strokeLinecap="round"
                 strokeDasharray={`${round * p} ${round}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />}
             </svg>
           )}
@@ -50,7 +52,7 @@ function Pin({ list, done, size }: { list: ProfileList; done: boolean; size: num
       <div style={{ display: "flex", justifyContent: "center", marginTop: 14, width: 210, fontSize: 27, lineHeight: 1.2, fontWeight: 600 }}>
         <div style={{ display: "block", lineClamp: 2, textAlign: "center" }}>{list.name}</div>
       </div>
-      <div style={{ display: "flex", marginTop: 4, fontSize: 25, color: MUT }}>{done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}</div>
+      <div style={{ display: "flex", marginTop: 4, fontSize: 25, color: MUT }}>{done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : goal ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey, list.word)}`}</div>
     </div>
   );
 }

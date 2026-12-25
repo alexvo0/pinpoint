@@ -25,6 +25,7 @@ import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-f
 import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
 import { wayOptions, type Way } from "@/lib/ways";
+import type { TotalRule } from "@/lib/total";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
@@ -33,7 +34,7 @@ const s = (v: unknown) => (v == null ? "" : String(v));
 export type ListSummary = {
   id: string; name: string; slug: string; categoryKey: string | null; look: ListLook;
   done: number; total: number; followed: boolean; mark: Mark | null;
-  /** The word beside the count, when it isn’t the one of the category: what you track, or what its maker chose. */ word: string | null; way: Way | null;
+  /** The word beside the count, when it isn’t the one of the category: what you track, or what its maker chose. */ word: string | null; way: Way | null; /** When its counts show a total. */ rule: TotalRule;
 };
 /** A list you follow, with a few of its parts as smaller lines below it. */
 export type FollowedList = ListSummary & { lines: PartCount[]; parts: PartRef[] | null };
@@ -53,8 +54,8 @@ export type SamePlace = { city: string | null; country: string | null; things: R
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
 export type Via = { name: string; n: number };
 
-type ListRec = MakerFacts & ListLook & { tick_word: string | null; id: number; name: string; slug: string; catalogues: { entity_types: { key: string } | null } | null };
-const LIST_COLS = `id,name,slug,icon,hue,tick_word,${MARK_COLS},catalogues(entity_types(key))` as const;
+type ListRec = MakerFacts & ListLook & { tick_word: string | null; id: number; name: string; slug: string; show_total: boolean | null; catalogues: { entity_types: { key: string } | null } | null };
+const LIST_COLS = `id,name,slug,icon,hue,tick_word,show_total,${MARK_COLS},catalogues(entity_types(key))` as const;
 
 /**
  * The signed-in person, once per request. getClaims checks the session token locally
@@ -93,12 +94,20 @@ async function progressFor(ids: number[]) {
 type Ways = Map<number, Way>;
 const waysOf = (follows: unknown): Ways => new Map(((follows ?? []) as { list_id: number; way: Way | null }[]).flatMap((f) => (f.way ? [[f.list_id, f.way] as const] : [])));
 
-function summarise(recs: ListRec[], prog: Map<string, { done: number; total: number }>, followed: Set<string>, ways: Ways = new Map()): ListSummary[] {
+/** Says of a list when its counts show a total, with what the person who looks chose for it. Once per request. */
+export const getTotalRules = cache(async (): Promise<(l: { id: number; show_total: boolean | null; owner_id: string | null }) => TotalRule> => {
+  const user = await getUser();
+  const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total").eq("user_id", user.id).not("show_total", "is", null) : { data: null };
+  const mine = new Map(((data ?? []) as { list_id: number; show_total: boolean }[]).map((r) => [r.list_id, r.show_total]));
+  return (l) => ({ list: l.show_total, mine: mine.get(l.id) ?? null, made: !!user && l.owner_id === user.id });
+});
+
+function summarise(recs: ListRec[], prog: Map<string, { done: number; total: number }>, followed: Set<string>, ruleOf: Awaited<ReturnType<typeof getTotalRules>>, ways: Ways = new Map()): ListSummary[] {
   return recs.map((l) => ({
     id: s(l.id), name: l.name, slug: l.slug,
     categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue },
     done: prog.get(s(l.id))?.done ?? 0, total: prog.get(s(l.id))?.total ?? 0,
-    followed: followed.has(s(l.id)), mark: markOf(l), way: ways.get(l.id) ?? null, word: ways.get(l.id) ?? l.tick_word,
+    followed: followed.has(s(l.id)), mark: markOf(l), way: ways.get(l.id) ?? null, word: ways.get(l.id) ?? l.tick_word, rule: ruleOf(l),
   }));
 }
 
@@ -134,12 +143,13 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
     const scopes = await scopesOf(supabase, [...lines].map(([id, some]) => ({ id: Number(id), total: counts.get(id)?.total ?? 0, parts: some.filter((p) => !p.fact).map((p) => Number(p.id)) })));
     return { counts, lines, scopes: new Map([...scopes].map(([id, x]) => [s(id), x])) };
   });
-  const [{ data }, { data: foldedRows }, { data: byTheme }, { data: partRows }] = await Promise.all([
-    supabase.from("list_follows").select(`list_id, way, position, on_home, whole, lists(id,name,slug,icon,hue,tick_word,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key))))`)
+  const [{ data }, { data: foldedRows }, { data: byTheme }, { data: partRows }, ruleOf] = await Promise.all([
+    supabase.from("list_follows").select(`list_id, way, position, on_home, whole, lists(id,name,slug,icon,hue,tick_word,show_total,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key))))`)
       .eq("user_id", user.id).order("position").order("followed_at"),
     countsOnly ? { data: [] } : supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_folded", true),
     countsOnly ? { data: null } : supabase.rpc("my_home_themes"),
     supabase.rpc("my_chosen_parts"),
+    getTotalRules(),
   ]);
   const { themes = [], lists: themesOf = {} } = (byTheme ?? {}) as { themes?: HomeTheme[]; lists?: Record<string, number[]> };
   const folded = new Set((foldedRows ?? []).map((r) => s(r.list_id)));
@@ -153,7 +163,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   const flagged = await withFlags(supabase, [...partsOf.values()].flat());
   const codes = new Map(flagged.map((p) => [p.id, p.code]));
   for (const parts of partsOf.values()) for (const p of parts) p.code = codes.get(p.id) ?? null;
-  const lists = summarise(recs, new Map(), new Set(recs.map((r) => s(r.id))), waysOf(data)).map((l, i) => ({
+  const lists = summarise(recs, new Map(), new Set(recs.map((r) => s(r.id))), ruleOf, waysOf(data)).map((l, i) => ({
     ...l, folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
     category: recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
   }));
@@ -477,7 +487,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       ask: { listId: s(l.id), part: part?.id ?? alone?.id ?? null, filter, q, fact: byFact.p_fact ?? null, limit, from: opts.from ?? 0, long: base.total > VERY_LONG && !byFact.p_fact } satisfies NearAsk,
     } : null,
     same: await same, sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen, /** The part on screen stands here as a list of its own. */ own: ownPage ? onScreen : null, /** Of the whole list, also when you look at a part. */ allDone, allTotal,
-    mark: markOf(l),
+    mark: markOf(l), rule: (await getTotalRules())(l),
     about: {
       by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id
         ? { kind: "person" as const, name: owner?.display_name || owner?.username || `Someone on ${APP_NAME}`, url: owner?.username ? `/u/${owner.username}` : null }
@@ -607,18 +617,19 @@ export async function getEntity(id: string) {
   const { mine: own, others: more, ask } = countsFor(reach, followed, type?.key ?? null, !!user);
   const shownIds = [...own, ...more].map((r) => r.list_id);
   const inParts = ((f ?? []) as { list_id: number; whole: boolean }[]).flatMap((r) => (!r.whole && listIds.includes(r.list_id) ? [r.list_id] : []));
-  const [{ data: listRecs }, prog, { data: listFields }, fieldBase] = await Promise.all([
+  const [{ data: listRecs }, prog, { data: listFields }, fieldBase, ruleOf] = await Promise.all([
     listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : Promise.resolve({ data: [] }),
     progressFor(shownIds),
     user && listIds.length
       ? supabase.from("list_log_fields").select("list_id,field_key,placement,position,label_override,options_override").in("list_id", listIds)
       : Promise.resolve({ data: [] }),
     shared(() => sharedFields(e.entity_type_id as number), () => readFields(supabase, e.entity_type_id as number)).catch(() => ({ type: [], defs: [] })),
+    getTotalRules(),
   ]);
   const recs = (listRecs ?? []) as unknown as ListRec[];
   const ofParts = user && inParts.length ? await followedParts(supabase, user.id, id, inParts) : null;
   // Of a list you follow only parts: the parts this thing is in, or nothing.
-  const pick = (some: Reach[]) => summarise(some.flatMap((r) => recs.find((l) => l.id === r.list_id) ?? []), prog, followed, waysOf(f));
+  const pick = (some: Reach[]) => summarise(some.flatMap((r) => recs.find((l) => l.id === r.list_id) ?? []), prog, followed, ruleOf, waysOf(f));
   const lists = pick(own).flatMap((l) => {
     if (!ofParts || !inParts.includes(Number(l.id))) return [l];
     const part = ofParts.get(l.id);
@@ -765,7 +776,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   const shown = all.filter((x) => (x.total > 0 || x.mine) && (theme ? x.under.includes(theme.id) : !followed.has(s(x.rec.id))));
   for (const { rec, total } of shown) if (!prog.has(s(rec.id))) prog.set(s(rec.id), { done: 0, total });
   const by = new Map(shown.map((x) => [s(x.rec.id), x]));
-  const lists: ExploreList[] = summarise(shown.map((x) => x.rec), prog, followed, waysOf(f))
+  const lists: ExploreList[] = summarise(shown.map((x) => x.rec), prog, followed, await getTotalRules(), waysOf(f))
     .map((l) => { const x = by.get(l.id), t = x?.rec.catalogues?.entity_types; return { ...l, followers: x?.followers ?? 0, mine: !!x?.mine, flat: !!x?.flat, under: t?.under?.key ?? t?.key ?? null }; });
   const rec = (l: ExploreList) => by.get(l.id)?.rec;
   lists.sort((a, b) =>
@@ -825,7 +836,7 @@ export type SearchList = {
   key: string; id: string; slug: string; name: string; href: string; part: PartRef | null; /** Nothing on it has a spot on the map. */ flat: boolean;
   /** Where a whole list is, said when a part of it stands below. */
   scope?: Scope;
-  categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null; word: string | null; way: Way | null;
+  categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null; word: string | null; way: Way | null; rule: TotalRule;
   /** You follow this list, or this part of it by itself. */ mine: boolean; /** It can be followed; a small part can’t. */ can: boolean;
 };
 
@@ -937,7 +948,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const words = plain(term).split(/\s+/);
   const near = ((all ?? []) as SearchHit[]).slice(0, 20).filter((h) => words.every((w) => plain(h.name).includes(w)));
   const mineToo = ((follows ?? []) as { list_id: number }[]).map((r) => r.list_id);
-  const [{ data: mine }, prog, { data: partLists }, { data: partProg }, { data: onMine }] = await Promise.all([
+  const [{ data: mine }, prog, { data: partLists }, { data: partProg }, { data: onMine }, ruleOf] = await Promise.all([
     user && ids.length ? supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged").in("entity_id", ids) : nothing,
     progressFor(recs.map((r) => r.id)),
     allParts.length ? supabase.from("lists").select(LIST_COLS).in("id", [...new Set(allParts.map((p) => p.list_id))]) : nothing,
@@ -945,6 +956,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
       ? supabase.rpc("my_parts_progress", { p_list_ids: allParts.map((p) => p.list_id), p_part_ids: allParts.map((p) => p.part_id) }) : nothing,
     near.length && mineToo.length
       ? supabase.from("list_members").select("entity_id").in("entity_id", near.map((h) => Number(h.id))).in("list_id", mineToo).eq("excluded", false) : nothing,
+    getTotalRules(),
   ]);
   const own = new Set(((mine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
   // Something that is only on lists where you track spotted (or driven, on a track) is ticked as that, as behind the plus.
@@ -976,7 +988,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
       key, id: s(l.id), slug: l.slug, flat: !!p.flat, name: p.own ?? l.name, href: listHref(l.slug, { id: s(p.part_id), fact: p.fact }),
       part: { id: s(p.part_id), name: p.name, code: p.code, fact: p.fact, own: p.own },
       mine: chosen.has(key), can: p.can ?? canFollowPart(allowed.get(s(p.list_id))?.parts, p.kind, c.total, allowed.get(s(p.list_id))?.total ?? 0),
-      categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue }, done: c.done, total: c.total, mark: markOf(l), way: ways.get(l.id) ?? null, word: ways.get(l.id) ?? l.tick_word,
+      categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue }, done: c.done, total: c.total, mark: markOf(l), way: ways.get(l.id) ?? null, word: ways.get(l.id) ?? l.tick_word, rule: ruleOf(l),
     }] : [];
   };
   // What stands on a list you follow counts as best, then a name that is or starts with what you typed.
@@ -990,7 +1002,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   }
   const wantsList = ([...recs, ...typeParts].some((l) => plain(l.name).startsWith(plain(term))) || about.some((x) => x.whole)) && !(top && plain(top.name) === plain(term));
   const best = (!wantsList && hits.find((h) => h.id === top?.id)) || null;
-  const whole = summarise(recs, prog, new Set(), ways).filter((l) => l.total > 0);
+  const whole = summarise(recs, prog, new Set(), ruleOf, ways).filter((l) => l.total > 0);
   // The part near you, unless that part is the whole list.
   const under = (l: ListSummary) => nearParts.filter((p) => s(p.list_id) === l.id).flatMap(partRow).filter((p) => p.total < l.total);
   const wholly = new Set(((follows ?? []) as { list_id: number; whole: boolean }[]).filter((f) => f.whole).map((f) => s(f.list_id)));

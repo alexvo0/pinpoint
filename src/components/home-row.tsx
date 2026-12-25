@@ -7,6 +7,7 @@ import { setListOnHome, setPartFollow, setPartsFolded } from "@/app/actions";
 import type { Scope } from "@/lib/countries";
 import type { Count, HomeList } from "@/lib/data";
 import { followedName, listHref, partKey, partQuery, type PartCount, type PartRef } from "@/lib/list-parts";
+import { showsTotal, type TotalRule } from "@/lib/total";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
 import { PartLine } from "@/components/list-name";
@@ -84,24 +85,24 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
               )}
             </div>
             {own && !own.own ? (
-              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} word={l.word} /></span>}</span>
+              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>}</span>
             ) : count && scope && lines.length > 0 ? (
               <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">
                 {scope.code && <Flag code={scope.code} size={16} />}<span className="truncate">{scope.name}</span>
-                <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} word={l.word} /></span>
+                <span className="shrink-0"><OfTotal {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>
               </span>
             ) : count ? (
-              <OfTotal {...count} categoryKey={l.categoryKey} word={l.word} note={l.parts && !own ? `, ${l.parts.length} parts` : ""} />
+              <OfTotal {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} note={l.parts && !own ? `, ${l.parts.length} parts` : ""} />
             ) : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
           </div>
-          <CountRing done={count?.done} total={count?.total ?? 0} categoryKey={l.categoryKey} look={l.look} />
+          <CountRing done={count?.done} total={count?.total ?? 0} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
         </div>
       </SwipeOff>
       {lines.length > 0 && (
         <div id={id} inert={folded}
           className={`grid transition-[grid-template-rows] duration-200 motion-reduce:transition-none ${folded ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
           <ul aria-label={`Parts of ${l.name}`} className="min-h-0 overflow-hidden">
-            {lines.map((p) => <PartRow key={p.id} slug={l.slug} only={only} part={p} lit={lit === p.id} onTakeOff={() => takeOff(p)} />)}
+            {lines.map((p) => <PartRow key={p.id} rule={l.rule} slug={l.slug} only={only} part={p} lit={lit === p.id} onTakeOff={() => takeOff(p)} />)}
             <li aria-hidden className="h-2" />
           </ul>
         </div>
@@ -119,12 +120,12 @@ function failed(res: { ok: boolean } | undefined) {
 }
 
 /** A part, small and below its list. Swipe it to the right with a finger, or use the cross with a mouse, to take it off Home. */
-function PartRow({ slug, only, part: p, lit, onTakeOff }: { slug: string; only?: string; part: PartCount; lit: boolean; onTakeOff: () => void }) {
+function PartRow({ slug, rule, only, part: p, lit, onTakeOff }: { slug: string; rule: TotalRule; only?: string; part: PartCount; lit: boolean; onTakeOff: () => void }) {
   const inner = (
     <>
       <PartLine part={p} className="flex-1" />
       <span className="whitespace-nowrap text-sm text-mut">
-        <span className="font-semibold text-ink">{p.done.toLocaleString("en")}</span> of {p.total.toLocaleString("en")}
+        <span className="font-semibold text-ink">{p.done.toLocaleString("en")}</span>{showsTotal(p, rule) && ` of ${p.total.toLocaleString("en")}`}
       </span>
     </>
   );

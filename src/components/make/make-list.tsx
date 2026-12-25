@@ -9,7 +9,7 @@ import type { ListLook } from "@/lib/categories";
 import { askLine, guessCategory, guessKind, guessLook, kindOf, KINDS, pickKey, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
-import { Advanced, CategorySelect, LookButton, ThemeChoice, TickWord, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, LookButton, ThemeChoice, TickWord, TotalChoice, WhatIsIt, WhoSees } from "@/components/make/parts";
 import { Beside, VisitPanel, visitText } from "@/components/make/visit-panel";
 import { listHref } from "@/lib/list-parts";
 import { momentsLine } from "@/lib/log-lines";
@@ -86,6 +86,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
   /** The word for a tick; empty is that of the category. */
   const [word, setWord] = useState("");
   const [picked, setLook] = useState<ListLook | null>(null);
+  const [showTotal, setShowTotal] = useState<boolean | null>(null);
   const [details, setDetails] = useState<string[]>([]);
   const [pasting, setPasting] = useState(false);
   const [isPublic, setPublic] = useState(false);
@@ -110,13 +111,13 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
 
   const save = () => start(async () => {
     setError(null);
-    const r = await makeList({ name, category, picks, isPublic, details, ranked, fields: { description: about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: word || null } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    const r = await makeList({ name, category, picks, isPublic, details, ranked, fields: { description: about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: word || null, show_total: showTotal } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) return setError(r.error);
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
     // Nothing left to ask when each thing has its date already.
     router.push(picks.length && !picks.every((p) => p.visits?.length) ? `/make/${r.data.id}/tick` : `/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setSaid(null); setFilling(null); setChosen(null); setPublic(false); setDetails([]); setLook(null); setOwn(null); setAbout(""); setWord(""); setRanked(source !== null && !source.some); setFrom(source);
+    setName(""); setPicks([]); setSaid(null); setFilling(null); setChosen(null); setPublic(false); setDetails([]); setShowTotal(null); setLook(null); setOwn(null); setAbout(""); setWord(""); setRanked(source !== null && !source.some); setFrom(source);
   });
 
   return (
@@ -192,6 +193,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
           </button>
           <TickWord category={category} value={word} onChange={setWord} />
           <ThemeChoice themes={themes} category={options.find((o) => o.key === category)} own={themesNow} onChange={setOwn} />
+          <TotalChoice value={showTotal} onChange={setShowTotal} />
           <CategorySelect value={category} options={options} onChange={setChosen} />
         </Advanced>
         {error && <p role="alert" className="text-sm font-medium text-[var(--motor-deep)]">{error}</p>}

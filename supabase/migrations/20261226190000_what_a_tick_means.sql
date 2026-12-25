@@ -885,7 +885,7 @@ AS $function$
     join public.containment_closure cc on cc.descendant_id = x.entity_id
   ),
   followed as (
-    select l.id, l.name, l.slug, l.icon, l.hue, t.key as category, array_position(pl.lists, l.id) as place, f.position, f.followed_at, s.pin_position, f.whole, f.way, coalesce(f.way, l.tick_word) as word,
+    select l.id, l.name, l.slug, l.icon, l.hue, t.key as category, array_position(pl.lists, l.id) as place, f.position, f.followed_at, s.pin_position, f.whole, coalesce(s.show_total, l.show_total) as show_total, l.owner_id is not distinct from who.id as made, f.way, coalesce(f.way, l.tick_word) as word,
       case when not f.whole then array(select c.part_id from public.list_part_choices c where c.user_id = who.id and c.list_id = l.id and c.shown) end as parts
     from who
     join public.list_follows f on f.user_id = who.id
@@ -932,7 +932,7 @@ AS $function$
     'lists', (select count(*) from followed),
     'rows', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'id', sh.id::text, 'name', sh.name, 'slug', sh.slug, 'category', sh.category, 'icon', sh.icon, 'hue', sh.hue, 'word', sh.word, 'pin', sh.pin_position, 'parts', (select jsonb_agg(e.name order by e.name) from public.part_names e where e.id = any (sh.parts)),
+        'id', sh.id::text, 'name', sh.name, 'slug', sh.slug, 'category', sh.category, 'icon', sh.icon, 'hue', sh.hue, 'word', sh.word, 'pin', sh.pin_position, 'show_total', sh.show_total, 'made', sh.made, 'parts', (select jsonb_agg(e.name order by e.name) from public.part_names e where e.id = any (sh.parts)),
         'own', case when cardinality(sh.parts) = 1 then (select e.own from public.part_names e where e.id = sh.parts[1]) end,
         'done', coalesce(c.done, 0), 'total', coalesce(c.total, 0),
         'yours', exists (select 1 from public.list_follows y where y.user_id = (select auth.uid()) and y.list_id = sh.id)
@@ -1098,8 +1098,8 @@ begin
   if not exists (select 1 from public.list_follows where list_id = l.id and user_id <> l.owner_id and user_id not in (select p.user_id from public.list_people p where p.list_id = l.id)) then return; end if;
   insert into public.catalogues (key, name, entity_type_id, size_class)
     select 'made_' || replace(gen_random_uuid()::text, '-', ''), name, entity_type_id, size_class from public.catalogues where id = l.catalogue_id returning id into v_cat;
-  insert into public.lists (catalogue_id, name, slug, description, kind, visibility, default_order, order_locked, icon, hue, tick_word, left_at)
-    values (v_cat, l.name, public.free_slug(l.name, null), l.description, 'manual', 'private', l.default_order, true, l.icon, l.hue, l.tick_word, now()) returning id into v_new;
+  insert into public.lists (catalogue_id, name, slug, description, kind, visibility, default_order, order_locked, icon, hue, show_total, tick_word, left_at)
+    values (v_cat, l.name, public.free_slug(l.name, null), l.description, 'manual', 'private', l.default_order, true, l.icon, l.hue, l.show_total, l.tick_word, now()) returning id into v_new;
   insert into public.list_members (list_id, entity_id, ordinal, rank, pinned, note)
     select v_new, entity_id, ordinal, rank, pinned, note from public.list_members where list_id = l.id and not excluded;
   insert into public.list_themes (list_id, theme_id) select v_new, theme_id from public.list_themes where list_id = l.id;
@@ -1170,7 +1170,7 @@ AS $function$
   )
   select jsonb_build_object('id', l.id::text, 'role', me.role, 'name', l.name, 'slug', l.slug, 'description', l.description, 'default_order', l.default_order,
     'category', public.list_category(l.id), 'themes', public.list_own_themes(l.id), 'details', public.list_own_details(l.id),
-    'public', l.visibility <> 'private', 'icon', l.icon, 'hue', l.hue, 'tick_word', l.tick_word, 'taken_down', l.taken_down_at is not null, 'review', l.review_state, 'check_at', public.followers_for_check(),
+    'public', l.visibility <> 'private', 'icon', l.icon, 'hue', l.hue, 'show_total', l.show_total, 'tick_word', l.tick_word, 'taken_down', l.taken_down_at is not null, 'review', l.review_state, 'check_at', public.followers_for_check(),
     'followers', (select count(*) from public.list_follows f where f.list_id = l.id and f.user_id <> l.owner_id),
     'ranked', exists (select 1 from m where rank is not null), 'things', (select count(*) from m), 'found', (select count(*) from hit),
     'rows', (select coalesce(jsonb_agg(jsonb_build_object('id', id::text, 'name', canonical_name, 'type', type_key, 'rank', rank, 'note', note, 'moments', public.my_moments(id, type_key),
@@ -1189,12 +1189,12 @@ AS $function$
 declare l public.lists; v_old jsonb; v_new jsonb; v_type text; v_slug text; v_mine bigint[];
 begin
   l := public.own_list(p_id);
-  if exists (select 1 from jsonb_object_keys(p_fields) k where k not in ('name', 'description', 'default_order', 'category', 'themes', 'details', 'visibility', 'icon', 'hue', 'tick_word')) then
+  if exists (select 1 from jsonb_object_keys(p_fields) k where k not in ('name', 'description', 'default_order', 'category', 'themes', 'details', 'visibility', 'icon', 'hue', 'show_total', 'tick_word')) then
     raise exception 'Unknown field';
   end if;
   v_type := public.list_category(p_id);
   v_old := jsonb_build_object('name', l.name, 'description', l.description, 'default_order', l.default_order, 'category', v_type,
-    'themes', public.list_own_themes(p_id), 'details', public.list_own_details(p_id), 'visibility', l.visibility, 'icon', l.icon, 'hue', l.hue, 'tick_word', l.tick_word);
+    'themes', public.list_own_themes(p_id), 'details', public.list_own_details(p_id), 'visibility', l.visibility, 'icon', l.icon, 'hue', l.hue, 'show_total', l.show_total, 'tick_word', l.tick_word);
   if p_fields ? 'description' then p_fields := p_fields || jsonb_build_object('description', nullif(trim(p_fields ->> 'description'), '')); end if;
   if p_fields ? 'name' then p_fields := p_fields || jsonb_build_object('name', trim(p_fields ->> 'name')); end if;
   if p_fields ? 'themes' then p_fields := p_fields || jsonb_build_object('themes', case when jsonb_typeof(p_fields -> 'themes') = 'array' then
@@ -1232,6 +1232,7 @@ begin
   v_slug := case when v_new ? 'name' and l.visibility = 'private' and l.review_state = 'none'
       and not exists (select 1 from public.list_follows where list_id = p_id and user_id <> l.owner_id) then public.free_slug(v_new ->> 'name', p_id) else l.slug end;
   update public.lists set
+    show_total = case when v_new ? 'show_total' then (v_new ->> 'show_total')::boolean else show_total end,
     icon = case when v_new ? 'icon' then v_new ->> 'icon' else icon end, hue = case when v_new ? 'hue' then v_new ->> 'hue' else hue end,
     tick_word = case when v_new ? 'tick_word' then v_new ->> 'tick_word' else tick_word end,
     name = case when v_new ? 'name' then v_new ->> 'name' else name end, slug = v_slug,
@@ -1248,10 +1249,10 @@ begin
     perform public.refresh_list(p_id);
     perform public.queue_when_followed(p_id);
   end if;
-  if v_new - '{visibility,icon,hue}'::text[] <> '{}' then
+  if v_new - '{visibility,icon,hue,show_total}'::text[] <> '{}' then
     perform public.note_own_edit(l, 'edit_list', null,
-      (select string_agg(replace(key, '_', ' '), ', ' order by key) from jsonb_each(v_new - '{visibility,icon,hue}'::text[])),
-      jsonb_build_object('fields', (select jsonb_object_agg(key, coalesce(v_old -> key, 'null')) from jsonb_each(v_new - '{visibility,icon,hue}'::text[]))));
+      (select string_agg(replace(key, '_', ' '), ', ' order by key) from jsonb_each(v_new - '{visibility,icon,hue,show_total}'::text[])),
+      jsonb_build_object('fields', (select jsonb_object_agg(key, coalesce(v_old -> key, 'null')) from jsonb_each(v_new - '{visibility,icon,hue,show_total}'::text[]))));
   end if;
   return v_slug;
 end $function$;

@@ -7,9 +7,9 @@ import { getExplore, getList, getQuickLists, getUser, listOpts, search, type Exp
 import { FriendsNews } from "@/components/friends-news";
 import { getFriendsNews } from "@/lib/profile";
 import { onPhone } from "@/lib/phone";
-import { category, countWord, plural } from "@/lib/categories";
+import { category, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
-import { CountRing } from "@/components/progress";
+import { CountRing, OfTotal } from "@/components/progress";
 import { listHref, partKey, partQuery } from "@/lib/list-parts";
 import { FollowRow } from "@/components/follow-plus";
 import { LocateButton, LocateQuietly } from "@/components/locate-button";
@@ -240,8 +240,8 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
                       <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 hover:bg-bg">
                         <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
                         <span className="min-w-0 flex-1 py-2"><span className="block truncate text-base font-medium">{l.name}</span>
-                          <span className="block text-sm text-mut">of {l.total.toLocaleString("en")} {countWord(l.categoryKey, l.word)}</span></span>
-                        <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />
+                          <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>
+                        <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
                       </Link>
                     </li>
                   )).flatMap((x, i) => [x, ...typesOf(yours[i].id)])}

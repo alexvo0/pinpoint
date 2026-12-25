@@ -8,6 +8,8 @@ import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { showToast } from "@/components/toast";
 import type { Progress } from "@/lib/moved";
+import { countWord } from "@/lib/categories";
+import { showsTotal } from "@/lib/total";
 import type { Way } from "@/lib/ways";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
@@ -21,10 +23,11 @@ type Props = {
 
 /** One list: its name and new count. Several: "Logged, 3 lists moved" with their names below. */
 export function sayMoved(word: string, moved: Progress[]) {
-  const m = moved[0];
+  const m = moved[0], goal = !!m && showsTotal(m, m.rule ?? { list: null, mine: null, made: false });
+  const n = (v: number) => v.toLocaleString("en");
   showToast(moved.length > 1
     ? { title: `${word}, ${moved.length} lists moved`, line: moved.map((x) => x.name).join(", ") }
-    : { title: word, line: m ? `${m.name} · ${m.done.toLocaleString("en")} of ${m.total.toLocaleString("en")}` : undefined, done: m?.done, total: m?.total });
+    : { title: word, line: m ? `${m.name} · ${goal ? `${n(m.done)} of ${n(m.total)}` : `${n(m.done)} ${countWord(m.categoryKey)}`}` : undefined, ...(goal && { done: m.done, total: m.total }) });
 }
 
 /**

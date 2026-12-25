@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
 import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { asFollowed, type Progress } from "@/lib/moved";
+import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
 // `revalidatePath`: that also empties the cache everybody shares (src/lib/shared.ts), so each tick would slow the app down.
@@ -203,7 +203,18 @@ export async function saveLog(input: LogInput, key?: string): Promise<SaveResult
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
-  return { ok: true, moved, finished: moved.find((l) => l.total > 0 && l.done >= l.total)?.slug ?? null };
+  return { ok: true, moved, finished: finishedBy(moved) };
+}
+
+/** Whether your counts of a list and its parts show a total. Null: what the list does by itself. */
+export async function setShowTotal(listId: string, on: boolean | null, from: string): Promise<{ ok: boolean }> {
+  if (!idOk(listId) || (on !== null && typeof on !== "boolean")) return { ok: false };
+  const { supabase, user } = await requireUser(from);
+  const { error } = await supabase.from("user_list_settings").upsert(
+    { user_id: user.id, list_id: Number(listId), show_total: on, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" },
+  );
+  refresh();
+  return { ok: !error };
 }
 
 /** Folds the parts below a list on Home away, or opens them again. */

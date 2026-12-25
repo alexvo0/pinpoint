@@ -4,11 +4,12 @@ import { getMyPlace } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
 import type { ListLook } from "@/lib/categories";
 import { followedName } from "@/lib/list-parts";
-import { branchName, factsOf, getFollowedLists, getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
+import { branchName, factsOf, getFollowedLists, getMyProfile, getTotalRules, getRatingOutOf, getUser } from "@/lib/data";
 import { photoUrl } from "@/lib/images";
 import { todayHere } from "@/lib/today";
 import { daysAgo } from "@/lib/about";
 import type { Fact, PinnedFact, RawFacts } from "@/lib/list-facts";
+import { isFinished, type TotalRule } from "@/lib/total";
 import { partsOf, type Layout } from "@/lib/profile-layout";
 
 export const MAX_PINS = 8;
@@ -38,7 +39,7 @@ export async function getStatIdeas(listIds: string[], pinned: string[]): Promise
 export type FriendState = "none" | "asked" | "asks_you" | "friends";
 
 export type ProfileList = {
-  id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; /** Beside the count, see ListSummary. */ word: string | null; done: number; total: number;
+  id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; /** Beside the count, see ListSummary. */ word: string | null; done: number; total: number; /** When it shows a total. */ rule: TotalRule;
   pin: number | null; hidden: boolean;
   /** Only on someone else's page: you follow this list as well. */
   yours: boolean;
@@ -130,7 +131,7 @@ export async function getMyLists(): Promise<ProfileList[]> {
   return lists.sort((a, b) => at(a) - at(b)).map((l) => {
     const s = settings.get(l.id);
     return {
-      id: l.id, name: followedName(l.name, l.parts), slug: l.slug, categoryKey: l.categoryKey, look: l.look, word: l.word, done: l.done, total: l.total,
+      id: l.id, name: followedName(l.name, l.parts), slug: l.slug, categoryKey: l.categoryKey, look: l.look, word: l.word, done: l.done, total: l.total, rule: l.rule,
       pin: s?.progress_hidden ? null : s?.pin_position ?? null,
       hidden: !!s?.progress_hidden, yours: false, badgeAsked: !!s?.badge_asked,
     };
@@ -161,13 +162,14 @@ export async function getShownProfile(username: string): Promise<Profile | null>
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number; pin_order: string[] | null;
     avatar: string | null; friends: number; state: FriendState; place: Profile["place"];
-    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; word: string | null; pin: number | null; done: number; total: number; yours: boolean; /** Only these parts are followed. */ parts?: string[] | null; /** The name of a type that is all they follow ("Ferrari cars"). */ own?: string | null }[];
+    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; word: string | null; pin: number | null; done: number; total: number; yours: boolean; /** As its owner chose. */ show_total: boolean | null; /** They made this list. */ made: boolean; /** Only these parts are followed. */ parts?: string[] | null; /** The name of a type that is all they follow ("Ferrari cars"). */ own?: string | null }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: [], pins: p.pin_order ?? [] }, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
       id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name, _, all) => ({ name, /* Several come without saying which are types, so they stand behind a comma. */ fact: all.length > 1 ? "?" : null }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, word: r.word, done: r.done, total: r.total,
+      rule: { list: r.show_total, mine: null, made: r.made },
       pin: r.pin, hidden: false, yours: r.yours,
     })),
   };
@@ -176,7 +178,7 @@ export async function getShownProfile(username: string): Promise<Profile | null>
 /** The finished list whose badge to offer: not pinned, not hidden and not offered before. None when the row is full (`facts` are in it too). */
 export function badgeToOffer(lists: ProfileList[], facts = 0): ProfileList | null {
   if (lists.filter((l) => l.pin != null).length + facts >= MAX_PINS) return null;
-  return lists.find((l) => l.total > 0 && l.done >= l.total && l.pin == null && !l.hidden && !l.badgeAsked) ?? null;
+  return lists.find((l) => isFinished(l, l.rule) && l.pin == null && !l.hidden && !l.badgeAsked) ?? null;
 }
 
 export type Friend = { username: string; name: string; photo: string | null; page: boolean };
@@ -194,19 +196,23 @@ export const getMyFriends = cache(async (): Promise<{ asks: Friend[]; friends: F
 export type CompareTab = "them" | "both" | "me";
 export type Comparison = {
   list: string; slug: string; category: string | null; username: string; name: string; photo: string | null;
-  total: number; them: number; both: number; me: number;
+  total: number; rule: TotalRule; /** Of the list itself, see countWord(). */ word: string | null; them: number; both: number; me: number;
   rows: { id: string; name: string; slug: string; type: string; place: string | null }[];
 };
 
 /** One list, a friend and you. Null unless you are friends and they show the list. */
 export async function getComparison(username: string, slug: string, tab: CompareTab, limit: number): Promise<Comparison | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("compare_list", { p_username: username, p_slug: slug, p_tab: tab, p_limit: limit });
+  const [{ data, error }, { data: list }, ruleOf] = await Promise.all([
+    supabase.rpc("compare_list", { p_username: username, p_slug: slug, p_tab: tab, p_limit: limit }),
+    supabase.from("lists").select("id,show_total,owner_id,tick_word").eq("slug", slug).maybeSingle(),
+    getTotalRules(),
+  ]);
   if (error) throw new Error("The comparison did not load.");
   if (!data) return null;
-  const { avatar, rows, ...c } = data as Omit<Comparison, "photo" | "rows"> & { avatar: string | null; rows: (Comparison["rows"][number] & { street: string | null })[] };
+  const { avatar, rows, ...c } = data as Omit<Comparison, "photo" | "rows" | "rule" | "word"> & { avatar: string | null; rows: (Comparison["rows"][number] & { street: string | null })[] };
   return {
-    ...c, name: c.name || c.username, photo: photoUrl(avatar),
+    ...c, word: list?.tick_word ?? null, rule: ruleOf(list ?? { id: 0, show_total: null, owner_id: null }), name: c.name || c.username, photo: photoUrl(avatar),
     rows: rows.map(({ street, ...r }) => ({ ...r, name: branchName(r.type, r.name, street) })),
   };
 }

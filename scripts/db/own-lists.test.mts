@@ -773,3 +773,18 @@ test("an account goes with everything of it, and followers keep the lists", opti
   assert.deepEqual((await names(TOM, toms.id)).sort(), ["Cauberg", "Stelvio"]);
   assert.equal(Number((await db.query("select count(*) as n from public.logs where user_id = $1", [TOM])).rows[0].n), 1);
 });
+
+test("a maker chooses whether counts show a total, and an approved list stays approved", options, async () => {
+  const l = await make("Swims", [{ id: "3" }], true);
+  const total = async () => (await call<{ show_total: boolean | null }>(SANNE, "my_own_list($1)", l.id)).show_total;
+  assert.equal(await total(), null);
+  await db.query("update public.lists set review_state = 'approved' where id = $1", [l.id]);
+  await save(l.id, { show_total: false });
+  assert.equal(await total(), false);
+  await save(l.id, { show_total: true });
+  assert.equal(await total(), true);
+  await save(l.id, { show_total: null });
+  assert.equal(await total(), null);
+  assert.equal(await review(l.id), "approved");
+  await assert.rejects(save(l.id, { show_total: false }, TOM));
+});

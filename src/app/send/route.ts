@@ -1,6 +1,6 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { asFollowed, type Progress } from "@/lib/moved";
+import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
 import { isWay } from "@/lib/ways";
 import { createClient } from "@/lib/supabase/server";
 
@@ -54,5 +54,5 @@ export async function POST(request: NextRequest) {
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   // Its names are only for the message; the log is in, whatever happens here.
   const moved = await asFollowed(supabase, me, saved.moved ?? []).catch(() => saved.moved ?? []);
-  return say({ state: "saved", moved, finished: moved.find((l) => l.total > 0 && l.done >= l.total)?.slug ?? null });
+  return say({ state: "saved", moved, finished: finishedBy(moved) });
 }
