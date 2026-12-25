@@ -10,6 +10,7 @@ import {
 import type { AdminList, Item, Option } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
 import { category } from "@/lib/categories";
+import { TOTAL_UP_TO } from "@/lib/total";
 import { APP_NAME } from "@/lib/site";
 import { CategoryTile } from "@/components/icon";
 import { NameMatch } from "@/components/admin/pick";
@@ -121,7 +122,7 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
   const [v, setV] = useState({
     name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.type ?? "",
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
-    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "",
+    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total),
   });
   const [kinds, setKinds] = useState(list.follow_parts ?? PARTS.map(([k]) => k));
   // World Heritage shares its category with the lists of its parts, so it stays.
@@ -135,7 +136,7 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
     name: v.name.trim(), description: v.description.trim() || null, default_order: v.default_order || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
-    follow_mode: v.follow_mode || null, follow_parts: kinds.length % PARTS.length ? kinds : null,
+    follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
     themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
@@ -161,6 +162,16 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
               {ORDERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
           </Field>
+          <div>
+            <Field label="Total beside the count">
+              <select value={v.show_total} onChange={set("show_total")} className={inputClass}>
+                <option value="">The app chooses: a total up to {TOTAL_UP_TO} things</option>
+                <option value="true">Always a total, &ldquo;9 of {list.things.toLocaleString("en")}&rdquo;</option>
+                <option value="false">Only the number, &ldquo;9&rdquo;</option>
+              </select>
+            </Field>
+            <p className="mt-1.5 text-sm text-mut">Its parts do the same. People can switch it for themselves under Following.</p>
+          </div>
           <Field label="What people can follow">
             <select value={v.follow_mode} onChange={set("follow_mode")} className={inputClass}>
               <option value="">The app chooses, by how long it is</option>

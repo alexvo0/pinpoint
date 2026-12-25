@@ -5,6 +5,7 @@ import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { PartLine } from "@/components/list-name";
 import { Bar, Count } from "@/components/progress";
+import { showsTotal, usualTotal } from "@/lib/total";
 import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { PartPills } from "@/components/part-pills";
@@ -69,10 +70,10 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
       <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
-        <Count done={list.done} total={list.total} categoryKey={list.categoryKey} />
-        {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? null} onScreen={list.onScreen} asks={list.asksPart} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome} leaves={list.guest || list.left} />}
+        <Count done={list.done} total={list.total} rule={list.rule} categoryKey={list.categoryKey} />
+        {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? null} onScreen={list.onScreen} asks={list.asksPart} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome} total={showsTotal(list, list.rule)} usual={usualTotal(list, list.rule)} leaves={list.guest || list.left} />}
       </div>
-      <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
+      {showsTotal(list, list.rule) && <div className="mt-2"><Bar done={list.done} total={list.total} /></div>}
       {!compact && !list.fact && (list.followed || list.mine) && list.done > 1 && (
         <Suspense key={list.part?.id ?? ""} fallback={<div aria-hidden className="mt-3 h-[76px] animate-pulse rounded-card bg-card/60" />}><Facts list={list} /></Suspense>
       )}
@@ -95,7 +96,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       )}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
-          {(list.long || list.q) && <ListSearch q={list.q} />}
+          {(list.long || list.q) && <ListSearch q={list.q} total={list.total} />}
           <SortFilter row={list.long || !!list.q}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}

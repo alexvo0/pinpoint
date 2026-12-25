@@ -10,6 +10,7 @@ import { NewListIcon } from "@/components/new-list-icon";
 import { plural } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
 import type { PartRef } from "@/lib/list-parts";
+import { isFinished } from "@/lib/total";
 import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
@@ -47,7 +48,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
 
   const count = ({ list: l, part: p }: Row) => numbers
     && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
-  const isDone = (r: Row) => { const c = count(r); return !!c && c.total > 0 && c.done >= c.total; };
+  const isDone = (r: Row) => { const c = count(r); return !!c && isFinished(c, r.list.rule); };
   const seen = chip ? lists.filter(chip.has) : lists;
   const each = seen.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);

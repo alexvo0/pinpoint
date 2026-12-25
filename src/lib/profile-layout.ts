@@ -1,5 +1,6 @@
 import type { PinnedFact } from "@/lib/list-facts";
 import type { ProfileList } from "@/lib/profile";
+import { isFinished } from "@/lib/total";
 
 /** The parts of your own profile below your name and pins. */
 export const PARTS = ["lists", "later", "diary"] as const;
@@ -12,7 +13,7 @@ export const partsOf = (kept: string[] | null | undefined): Part[] => (kept ? ke
 
 export type Pinned = { key: string; done: boolean } & ({ list: ProfileList; fact?: undefined } | { fact: PinnedFact; list?: undefined });
 
-export const listPin = (list: ProfileList): Pinned => ({ key: list.id, list, done: list.total > 0 && list.done >= list.total });
+export const listPin = (list: ProfileList): Pinned => ({ key: list.id, list, done: isFinished(list, list.rule) });
 export const factPin = (fact: PinnedFact): Pinned => ({ key: `${fact.list.id}:${fact.key}`, fact, done: false });
 
 /** What is pinned, in the order somebody gave it. What has no place yet comes after: finished lists, then the ones on their way, then facts. */

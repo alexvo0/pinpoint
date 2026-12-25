@@ -31,7 +31,7 @@ type Client = SupabaseClient;
 type Org = { name: string; website: string | null };
 export type ListFacts = MakerFacts & ListLook & {
   left_at: string | null; taken_down_at: string | null;
-  id: number; name: string; slug: string; description: string | null; default_order: string | null; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
+  id: number; name: string; slug: string; description: string | null; default_order: string | null; show_total: boolean | null; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
   based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null;
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string } | null } | null;
 };
@@ -44,7 +44,7 @@ const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) =
 /** A list with its parts and what decides its first order. Null when this reader can't see it. */
 export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
   const { data, error } = await db.from("lists")
-    .select(`id,name,slug,icon,hue,left_at,taken_down_at,description,default_order,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
+    .select(`id,name,slug,icon,hue,left_at,taken_down_at,description,default_order,show_total,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
       + "catalogues(attribution,licence,source_url,entity_types(key,category_facts(key)))")
     .eq("slug", slug).maybeSingle();

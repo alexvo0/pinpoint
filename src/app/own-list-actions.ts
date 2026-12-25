@@ -38,7 +38,7 @@ const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
 }));
 
 export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[]; ranked: boolean;
-  fields: { description: string; themes: string[] | null; icon: string | null; hue: string | null } }) {
+  fields: { description: string; themes: string[] | null; icon: string | null; hue: string | null; show_total: boolean | null } }) {
   return call<{ id: string; slug: string }>("my_new_list", {
     p_name: String(input.name), p_category: String(input.category), p_items: items(input.picks), p_public: input.isPublic === true, p_details: input.details.map(String),
     p_ranked: input.ranked === true, p_fields: input.fields,
@@ -46,7 +46,7 @@ export async function makeList(input: { name: string; category: string; picks: P
 }
 /** Gives the address of the list back, because it can follow the name. */
 export async function saveOwnList(id: string, fields: {
-  name?: string; description?: string; default_order?: string | null; category?: string; themes?: string[] | null; details?: string[]; visibility?: "private" | "public"; icon?: string | null; hue?: string | null;
+  name?: string; description?: string; default_order?: string | null; category?: string; themes?: string[] | null; details?: string[]; visibility?: "private" | "public"; icon?: string | null; hue?: string | null; show_total?: boolean | null;
 }): Promise<OwnResult<string>> {
   return idOk(id) ? call("my_save_list", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }

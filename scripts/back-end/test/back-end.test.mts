@@ -529,6 +529,15 @@ test("a thing and an imported list change category, a list takes its own themes"
   assert.deepEqual(await read(), ["climb", null]);
 });
 
+test("the back-end says whether a list shows a total, and undo takes it back", options, async () => {
+  const total = async () => ((await admin("admin_list(1)")) as { show_total: boolean | null }).show_total;
+  assert.equal(await total(), null);
+  const edit = await admin("admin_save_list(1, $1)", JSON.stringify({ show_total: false }));
+  assert.equal(await total(), false);
+  await admin("admin_undo($1)", edit);
+  assert.equal(await total(), null);
+});
+
 // Lists of our own that wait in the back-end ---------------------------------------------------
 
 const stage = (key: string, name: string, extra: Partial<WaitingThing> = {}): WaitingThing => ({

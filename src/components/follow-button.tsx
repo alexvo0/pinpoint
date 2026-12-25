@@ -3,7 +3,7 @@
 import { useEffect, useId, useOptimistic, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react";
-import { followOrAsk, setFollow, setListOnHome, setPartFollow } from "@/app/actions";
+import { followOrAsk, setFollow, setListOnHome, setPartFollow, setShowTotal } from "@/app/actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
@@ -11,19 +11,20 @@ import { followedName, type FollowChoices, type OnScreen } from "@/lib/list-part
 
 /**
  * Follow a list, or the part of it you look at ("Follow Ferrari"). Once you do, the button opens a small menu: keep the list off
- * Home, or stop following it. Somebody who follows the whole list has every part of it, so there the button is about the list.
+ * Home, show a total or only your number, or stop following it. Somebody who follows the whole list has every part of it, so there the button is about the list.
  * `asks`: following may ask which part first, so the button waits for the answer.
  * `leaves`: you cannot find this list again once you stop following it, so that takes a second tap.
  */
-export function FollowButton({ listId, name, part, onScreen, asks, followed, whole, onHome, leaves = false }: {
+export function FollowButton({ listId, name, part, onScreen, asks, followed, whole, onHome, total, usual, leaves = false }: {
   listId: string; name: string; /** The place on screen, the first choice when it asks. */ part: string | null; /** The one part on screen. */ onScreen: OnScreen | null;
-  asks: boolean; followed: boolean; /** You follow all of it. */ whole: boolean; onHome: boolean; leaves?: boolean;
+  asks: boolean; followed: boolean; /** You follow all of it. */ whole: boolean; onHome: boolean; /** Your count shows a total now. */ total: boolean; /** What it would do without your own choice. */ usual: boolean; leaves?: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
   const one = !whole && onScreen && (onScreen.can || onScreen.on) ? onScreen : null;
   const [on, setOn] = useOptimistic(one ? one.on : followed);
   const [home, setHome] = useOptimistic(onHome);
+  const [goal, setGoal] = useOptimistic(total);
   const [open, setOpen] = useState(false);
   const [sure, setSure] = useState(false);
   const [ask, setAsk] = useState<FollowChoices | null>(null);
@@ -70,6 +71,11 @@ export function FollowButton({ listId, name, part, onScreen, asks, followed, who
     const r = await setListOnHome(listId, yes);
     if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
   });
+  const showTotal = (yes: boolean) => start(async () => {
+    setGoal(yes);
+    const r = await setShowTotal(listId, yes === usual ? null : yes, path).catch(() => ({ ok: false }));
+    if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+  });
   const stop = () => {
     if (leaves && !sure) return setSure(true);
     close();
@@ -87,6 +93,7 @@ export function FollowButton({ listId, name, part, onScreen, asks, followed, who
       {open && on && (
         <ul id={id} role="menu" aria-label="Following" className="absolute right-0 top-full z-40 mt-1 w-max min-w-60 max-w-[calc(100vw-32px)] overflow-hidden rounded-tabs border border-cl bg-card py-1 shadow-xl">
           <li role="none"><button type="button" role="menuitemcheckbox" aria-checked={home} tabIndex={-1} onClick={() => show(!home)} className={item}>Show on Home<Switch on={home} /></button></li>
+          <li role="none"><button type="button" role="menuitemcheckbox" aria-checked={goal} tabIndex={-1} onClick={() => showTotal(!goal)} className={item}>Show the total<Switch on={goal} /></button></li>
           <li role="none"><button type="button" role="menuitem" tabIndex={-1} onClick={stop} className={item}>{sure ? "Leave for good?" : one ? `Stop following ${one.name}` : "Stop following"}</button></li>
         </ul>
       )}
