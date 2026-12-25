@@ -1,0 +1,22 @@
+// When a count shows a total ("58 of 197", with a ring) and when only the number ("22", in a thin line). Alex, 25 Dec 2026.
+
+/** By itself a list or a part shows its total up to this many things. */
+export const TOTAL_UP_TO = 100;
+
+/** list: what its maker or the back-end chose. mine: what the person chose under Following. made: their own list. */
+export type TotalRule = { list: boolean | null; mine: boolean | null; made: boolean };
+export type Counted = { done: number; total: number };
+
+/** What the list does by itself. A list you made with everything ticked is a list of things you did: nothing to finish, so no total. */
+export const usualTotal = ({ done, total }: Counted, rule: TotalRule) =>
+  rule.list ?? (total <= TOTAL_UP_TO && !(rule.made && total > 0 && done >= total));
+
+export const showsTotal = (count: Counted, rule: TotalRule) => rule.mine ?? usualTotal(count, rule);
+
+/** Everything done, and that says something: a list of things you did is always full. */
+export const isFinished = (count: Counted, rule: TotalRule) =>
+  count.total > 0 && count.done >= count.total && (!rule.made || showsTotal(count, rule));
+
+const n = (v: number) => v.toLocaleString("en");
+/** "58 of 197 visited", or "22 visited" without a total. */
+export const doneText = (count: Counted, rule: TotalRule, word: string) => `${n(count.done)}${showsTotal(count, rule) ? ` of ${n(count.total)}` : ""} ${word}`;

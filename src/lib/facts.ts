@@ -1,5 +1,5 @@
 /** The details of a thing, as entity_fields() gives them: name, place, countries, aliases, summary, category and a.<attribute>. */
-export type FieldValue = string | number | null | (string | number | null | Record<string, unknown>)[] | Record<string, unknown>;
+export type FieldValue = string | number | boolean | null | (string | number | null | Record<string, unknown>)[] | Record<string, unknown>;
 export type Fields = Record<string, FieldValue>;
 
 /** hand: too much in one for a single box, so whoever reviews it makes the change by hand. */

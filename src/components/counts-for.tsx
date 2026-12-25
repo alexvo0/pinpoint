@@ -4,6 +4,7 @@ import { FollowRow } from "@/components/follow-plus";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
 import { countWord } from "@/lib/categories";
+import { doneText } from "@/lib/total";
 import type { ListSummary } from "@/lib/data";
 
 /** Below your log: the lists this thing counts for. Yours first, from near to far (src/lib/counts-for.ts), then a few to follow. */
@@ -14,10 +15,10 @@ export function CountsFor({ entityId, signedIn, lists, more }: { entityId: strin
       <CategoryTile categoryKey={l.categoryKey} look={l.look} />
       <span className="min-w-0 flex-1 py-2">
         <span className="line-clamp-2 font-medium leading-snug">{l.name}</span>
-        {follows ? <OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} />
-          : <span className="block text-sm text-mut">{l.done > 0 ? `${l.done.toLocaleString("en")} of ` : "List of "}{l.total.toLocaleString("en")}{l.done > 0 ? ` ${countWord(l.categoryKey)}` : ""}</span>}
+        {follows ? <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} />
+          : <span className="block text-sm text-mut">{l.done > 0 ? doneText(l, l.rule, countWord(l.categoryKey)) : `List of ${l.total.toLocaleString("en")}`}</span>}
       </span>
-      {follows && <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />}
+      {follows && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
     </Link>
   );
   return (

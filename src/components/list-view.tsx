@@ -4,6 +4,7 @@ import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type getList } f
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
+import { showsTotal, usualTotal } from "@/lib/total";
 import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { FollowPart, PartCard } from "@/components/part-card";
@@ -45,7 +46,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   const two = !compact && !!list.map;
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
-  const done = own ? own.done : list.allDone, total = own ? own.total : list.allTotal;
+  const count = own ? { done: own.done, total: own.total } : { done: list.allDone, total: list.allTotal };
   return (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
@@ -72,11 +73,11 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
       <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
-        <Count done={done} total={total} categoryKey={list.categoryKey} />
-        {own ? <FollowPart list={list} at={own} /> : list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart} followed={list.followsWhole} onHome={list.listOnHome} leaves={list.guest || list.left} />}
+        <Count {...count} rule={list.rule} categoryKey={list.categoryKey} />
+        {own ? <FollowPart list={list} at={own} /> : list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={list.guest || list.left} />}
       </div>
-      <div className="mt-2"><Bar done={done} total={total} /></div>
-      {!compact && (list.followed || list.mine) && done > 1 && (
+      {showsTotal(count, list.rule) && <div className="mt-2"><Bar {...count} /></div>}
+      {!compact && (list.followed || list.mine) && count.done > 1 && (
         <Suspense fallback={<div aria-hidden className="mt-3 h-[76px] animate-pulse rounded-card bg-card/60" />}><Facts key={own?.part?.id} list={list} /></Suspense>
       )}
       {!own && list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
@@ -99,7 +100,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
-          {(list.long || list.q) && <ListSearch q={list.q} />}
+          {(list.long || list.q) && <ListSearch q={list.q} total={list.total} />}
           <SortFilter row={list.long || !!list.q}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}

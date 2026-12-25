@@ -3,7 +3,7 @@
 import { useEffect, useId, useOptimistic, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react";
-import { followOrAsk, setFollow, setListOnHome, setPartFollow } from "@/app/actions";
+import { followOrAsk, setFollow, setListOnHome, setPartFollow, setShowTotal } from "@/app/actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
@@ -12,13 +12,13 @@ import type { FollowChoices, OnScreen } from "@/lib/list-parts";
 const failed = () => showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
 
 /**
- * Follow a list. Once you do, the button opens a small menu: keep the list off Home, or stop following it.
+ * Follow a list. Once you do, the button opens a small menu: keep the list off Home, show a total or only your number, or stop following it.
  * `asks`: following may ask which part first, so the button waits for the answer.
  * `leaves`: you cannot find this list again once you stop following it, so that takes a second tap.
  */
-export function FollowButton({ listId, name, part, asks, followed, onHome, leaves = false }: {
+export function FollowButton({ listId, name, part, asks, followed, onHome, total, leaves = false }: {
   listId: string; name: string; /** The part on screen, the first choice when it asks. */ part: string | null;
-  asks: boolean; /** All of it, not only parts. */ followed: boolean; onHome: boolean; leaves?: boolean;
+  asks: boolean; /** All of it, not only parts. */ followed: boolean; onHome: boolean; total: Total; leaves?: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -37,6 +37,7 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, leave
     <>
       <FollowMenu on={on} pending={pending} label={name} onFollow={() => follow(true)} onClose={() => setSure(false)}>
         <OnHome listId={listId} now={onHome} />
+        <ShowTotal listId={listId} {...total} />
         {leaves && !sure ? <Choice ends stays onSelect={() => setSure(true)}>Stop following</Choice> : <Choice ends onSelect={() => follow(false)}>{sure ? "Leave for good?" : "Stop following"}</Choice>}
       </FollowMenu>
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} />}
@@ -45,8 +46,8 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, leave
 }
 
 /** Follow one part, on the card of that part. Of a list you follow whole, the part gets a line of its own below it on Home. */
-export function FollowPartButton({ listId, name, part, called, followed, whole, onHome }: {
-  listId: string; /** Of the big list. */ name: string; part: NonNullable<OnScreen["part"]>; /** The part as a list: "Ferrari cars". */ called: string; followed: boolean; whole: boolean; onHome: boolean;
+export function FollowPartButton({ listId, name, part, called, followed, whole, onHome, total }: {
+  listId: string; /** Of the big list. */ name: string; part: NonNullable<OnScreen["part"]>; /** The part as a list: "Ferrari cars". */ called: string; followed: boolean; whole: boolean; onHome: boolean; total: Total;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -63,10 +64,24 @@ export function FollowPartButton({ listId, name, part, called, followed, whole, 
   });
   return (
     <FollowMenu on={on} pending={pending} label={called} onFollow={() => follow(true)}>
-      {!whole && <OnHome listId={listId} now={onHome} />}
+      {!whole && <><OnHome listId={listId} now={onHome} /><ShowTotal listId={listId} {...total} /></>}
       <Choice ends onSelect={() => follow(false)}>{whole ? "Take it off Home" : "Stop following"}</Choice>
     </FollowMenu>
   );
+}
+
+/** now: the count shows a total. usual: what it would do without your own choice. */
+type Total = { now: boolean; usual: boolean };
+function ShowTotal({ listId, now, usual }: { listId: string } & Total) {
+  const path = usePathname();
+  const [goal, setGoal] = useOptimistic(now);
+  const [, start] = useTransition();
+  const show = (yes: boolean) => start(async () => {
+    setGoal(yes);
+    const r = await setShowTotal(listId, yes === usual ? null : yes, path).catch(() => ({ ok: false }));
+    if (!r.ok) failed();
+  });
+  return <li role="none"><button type="button" role="menuitemcheckbox" aria-checked={goal} tabIndex={-1} onClick={() => show(!goal)} className={ITEM}>Show the total<Switch on={goal} /></button></li>;
 }
 
 function OnHome({ listId, now }: { listId: string; now: boolean }) {
