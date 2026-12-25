@@ -16,13 +16,15 @@ export const sourceName = (s: { name: string; part: string | null; fact: string 
 /** A thing on it. done: they ticked it, and those come first. */
 export type SourceThing = Found & { done: boolean; place: string | null };
 export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | null };
-/** Where something is. country: ISO code. osm: its id on OpenStreetMap, such as N240109189. */
-export type Place = { lat: number; lng: number; country?: string; city?: string; address?: string; osm?: string };
+/** Where something is. country: ISO code. osm: its id on OpenStreetMap, such as N240109189. overture: the start of its id at Overture Maps. kind: what it is there ("yoga studio"). */
+export type Place = { lat: number; lng: number; country?: string; city?: string; address?: string; osm?: string; overture?: string; kind?: string };
 /** One thing to put on a list: one that exists, or a new name. `note` is the line below it. */
 export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[] };
+/** A place from the open data we search in: not a thing of ours until somebody adds it. */
+export type KnownPlace = { name: string; kind: string; line: string; type?: string; place: Place };
 /** Tells picks apart: two new things with one name are two when they stand somewhere else. */
 export const pickKey = (p: Pick) => p.id ?? `new ${p.name.toLowerCase()}${p.place ? ` ${p.place.lat} ${p.place.lng}` : ""}`;
-export type OwnRow = { id: string; name: string; type: string; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null; /** As `my_moments()` gives them: for `readMoments()`. */ moments?: unknown };
+export type OwnRow = { id: string; name: string; type: string; /** What it is, when it came from the places we search in: "yoga studio". */ kind?: string | null; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null; /** As `my_moments()` gives them: for `readMoments()`. */ moments?: unknown };
 export type { Moment };
 export type OwnList = {
   id: string; /** adder: somebody else's list that you may put things on. */ role: "maker" | "adder"; name: string; slug: string; description: string | null; default_order: string | null; category: string; /** Its own category, when its things don’t say it. */ under: string | null; themes: string[] | null; details: string[] | null;
@@ -113,14 +115,18 @@ const LOOKS: [RegExp, IconName, Hue][] = [
   [/\bpizz/, "Pizza", "burger"], [/\bburgers?\b/, "Hamburger", "burger"], [/\b(coffee|koffie|caf[eé]s?)\b/, "Coffee", "burger"], [/\b(wines?|wijn|winer)/, "Wine", "football"],
   [/\b(camp(ing|sites?)s?|tents?)\b/, "Tent", "nature"], [/\b(lighthouses?|vuurtoren)/, "Lighthouse", "motor"], [/\b(bridges?|brug(gen)?)\b/, "Bridge", "travel"], [/\b(castles?|kasteel|kastelen|forts?)\b/, "CastleTurret", "art"],
   [/\b(church(es)?|cathedrals?|kerk(en)?)\b/, "Church", "art"], [/\b(walks?|wandel|trails?)/, "Footprints", "nature"], [/\b(photo|foto)/, "Camera", "film"], [/\b(board ?games?|bordspel)/, "DiceFive", "lego"],
+  [/\b(yoga|pilates|tai chi)\b/, "PersonSimpleTaiChi", "nature"], [/\b(gyms?|fitness|sportschool)\b/, "Barbell", "motor"],
   [/\b(dogs?|hond(en)?)\b/, "Dog", "cycling"], [/\b(fish(es|ing)?|diving|vissen|duiken)\b/, "Fish", "travel"], [/\b(beach(es)?|strand(en)?|surf(ing)?|lakes?|meren)\b/, "Waves", "travel"], [/\b(hotels?|hostels?)\b/, "Bed", "book"],
-  [/\b(books?|boeken)\b/, "BookOpen", "book"], [/\b(games?|spelletjes)\b/, "GameController", "film"], [/\b(dates?|romantic|love)\b/, "Heart", "football"], [/\b(favou?rites?|best|top)\b/, "Star", "cycling"],
+  [/\b(cinemas?|bioscop(en)?)\b/, "FilmSlate", "film"], [/\b(theatres?|theaters?)\b/, "MaskHappy", "art"], [/\b(galler(y|ies)|street art)\b/, "PaintBrush", "art"], [/\b(music|jazz|record shops?|dance club)\b/, "MusicNotes", "music"], [/\b(parks?|gardens?|forests?)\b/, "Tree", "nature"],
+  [/\b(book ?shops?|books?|boeken)\b/, "BookOpen", "book"], [/\b(games?|spelletjes)\b/, "GameController", "film"], [/\b(dates?|romantic|love)\b/, "Heart", "football"], [/\b(favou?rites?|best|top)\b/, "Star", "cycling"],
 ];
 /** A first icon and colour. Only a list without a category of its own needs one from its name. */
 export function guessLook(name: string, category: string): ListLook {
   const hit = category === "other" ? LOOKS.find(([word]) => word.test(name.toLowerCase())) : undefined;
   return { icon: hit?.[1] ?? null, hue: hit?.[2] ?? null };
 }
+/** The icon of what something is ("yoga studio"), when its category says nothing. */
+export const kindLook = (type: string, kind: string | null | undefined): ListLook | null => (type === "other" && kind ? guessLook(kind, "other") : null);
 
 /** What a pasted name most likely is: the only thing with that name, or the one in the category the others are in. Null: ask. */
 export function autoPick(m: NameMatch, leading: string | null): string | null {

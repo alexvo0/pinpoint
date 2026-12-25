@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
 import { category, countWord } from "@/lib/categories";
-import { autoPick, leadingType, MAX_NAMES, sourceName, splitNames, type Found, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
+import { autoPick, kindLook, leadingType, MAX_NAMES, sourceName, splitNames, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
 import type { FileRow } from "@/lib/bring-in";
 import { BringIn } from "@/components/make/bring-in";
 import { PlaceSearch } from "@/components/make/place-search";
+import { plainWords } from "@/lib/place-files";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
 
@@ -43,7 +44,7 @@ const row = "flex min-h-14 w-full items-center gap-3 px-4 text-left";
  * With `from` it offers the things on that list, until they tap it away (`onLeave`).
  * `has` says what is on the list already; `onPaste` tells when pasted names still wait to be added.
  */
-export function AddThings({ has, onAdd, onPaste, pending = false, from = null, onLeave, hint }: { /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
+export function AddThings({ has, onAdd, onPaste, pending = false, from = null, onLeave, hint, list }: { /** The name of the list: "Yoga in Amsterdam" says where to look. */ list?: string; /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
   const [text, setBare] = useState("");
   // Rows from a file wait below the field, like pasted names do.
   const [file, setFile] = useState<FileRow[] | null>(null);
@@ -69,7 +70,7 @@ export function AddThings({ has, onAdd, onPaste, pending = false, from = null, o
         {!text && <button type="button" onClick={() => setBring(true)} aria-label="Bring in a spreadsheet or other file" title="Bring in a file" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center text-acc"><FileArrowUp size={21} aria-hidden /></button>}
       </label>
       {from && !many && !file && <FromList from={from} term={term} has={has} add={onAdd} pending={pending} />}
-      {term && !from && <Hits key="one" term={term} has={has} add={add} pending={pending} />}
+      {term && !from && <Hits key="one" term={term} has={has} add={add} onAdd={onAdd} pending={pending} list={list} />}
       {many && !file && <Pasted key="many" rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
       {file && <Pasted key="file" rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
       {bring && <BringIn onClose={() => setBring(false)} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); }} />}
@@ -77,9 +78,17 @@ export function AddThings({ has, onAdd, onPaste, pending = false, from = null, o
   );
 }
 
-function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
+/** Places in our own files. When that fails there are just none: the things and the map are still there. */
+const knownPlaces = (q: string, list = "") => fetch("/places", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, list }) })
+  .then(async (r): Promise<OwnResult<KnownPlace[]>> => ({ ok: true, data: r.ok ? await r.json() : [] }));
+const sameName = (a: string, b: string) => plainWords(a) === plainWords(b);
+
+function Hits({ term, has, add, onAdd, pending, list }: { list?: string; term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; /** Adds and leaves the search open, for several in a row. */ onAdd: (p: Pick[]) => void; pending: boolean }) {
   const { value, error, busy } = useLookup<Found[]>(term, () => findThings(term));
   const hits = value ?? [];
+  const near = useLookup<KnownPlace[]>(term, () => knownPlaces(term, list));
+  // What is a thing of ours already stands above.
+  const places = (near.value ?? []).filter((p) => !hits.some((h) => sameName(h.name, p.name) && (!h.country || h.country === p.place.country)));
   const fresh: Pick = { name: term };
   const [far, setFar] = useState(false);
   if (far) return <PlaceSearch start={term} pending={pending} onBack={() => setFar(false)} onPick={(name, place, type) => add([{ name, place, type }])} onPlain={(name) => add([{ name }])} />;
@@ -96,13 +105,27 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
           </li>
         );
       })}
+      {places.map(({ kind, line, ...p }, i) => {
+        const on = has(p);
+        return (
+          <li key={`${p.name} ${p.place.lat} ${p.place.lng}`} className="border-b border-line last:border-b-0">
+            {i === 0 && <p className="px-4 pb-1 pt-3 text-sm font-medium text-mut">Places</p>}
+            <button type="button" disabled={on || pending} onClick={() => onAdd([p])} className={`${row} hover:bg-bg`}>
+              <CategoryTile categoryKey={p.type ?? "other"} look={kindLook(p.type ?? "other", kind)} size={32} />
+              <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{p.name}</span>
+                <span className="block truncate text-sm text-mut"><span className="text-ink">{kind[0].toUpperCase() + kind.slice(1)}</span> · {line}</span></span>
+              {on ? <Check size={18} weight="bold" className="shrink-0 text-tk" aria-label="On the list" /> : <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />}
+            </button>
+          </li>
+        );
+      })}
       {(busy || error) && <li className={`${row} text-sm text-mut`} role="status">{error ?? "Looking"}</li>}
       {!busy && !error && (
         <li className="border-b border-line last:border-b-0">
           <button type="button" disabled={pending} onClick={() => setFar(true)} className={`${row} hover:bg-bg`}>
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-tile bg-tint text-tk"><MapPin size={17} weight="bold" aria-hidden /></span>
             <span className="min-w-0 flex-1 py-2"><span className="block font-medium [overflow-wrap:anywhere]">Find “{term}” on the map</span>
-              <span className="block text-sm text-mut">Any place or address in the world</span></span>
+              <span className="block text-sm text-mut">{places.length ? "Not here? Any place or address in the world" : "Any place or address in the world"}</span></span>
           </button>
         </li>
       )}
@@ -115,6 +138,7 @@ function Hits({ term, has, add, pending }: { term: string; has: (p: Pick) => boo
           </button>
         </li>
       )}
+      {places.length > 0 && <li className="px-4 py-2.5 text-xs text-mut">Places from <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener noreferrer" className="underline">Overture Maps</a></li>}
     </ul>
   );
 }

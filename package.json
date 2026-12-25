@@ -11,6 +11,7 @@
     "test": "node --test 'scripts/**/*.test.mts'",
     "import": "node scripts/import/cli.mts",
     "pictures": "node scripts/import/pictures/cli.mts",
+    "places": "node scripts/places/cli.mts",
     "rates": "node scripts/rates/cli.mts",
     "backup": "node scripts/backup/cli.mts",
     "test:pages": "node scripts/pages/open-pages.mts"
