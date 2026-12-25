@@ -59,6 +59,7 @@ export type WaitingFile = {
     primitive: "place" | "work" | "product" | "event"; name: string; plural: string; icon: string; hue: string; logged: string; wishlisted: string;
     counted: string; repeatable: boolean; themes: string[]; details: { key: string; place: "first" | "button" }[];
   }>;
+  /** Nobody ticks this one off: it opens on what somebody logged, and the rest is found by searching. */ yoursFirst?: boolean;
   questions: Question[];
   groups: Group[];
   cities: CityInput[];
