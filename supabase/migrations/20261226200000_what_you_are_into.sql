@@ -258,3 +258,6 @@ end $$;
 update public.list_drafts set about = about || '{"yours_first": true}' where status = 'waiting' and key = 'theatres';
 -- Rugby and cricket grounds that went live before this get the look of their sport.
 update public.lists l set icon = g.icon, hue = g.hue from public.entity_types g where g.id = l.category_id and g.key in ('rugby', 'cricket') and l.icon is null and l.hue is null;
+
+-- The long lists of ours are catalogues too (Alex, 25 December 2026).
+update public.lists set yours_first = true where owner_id is null and slug in ('airlines', 'airports', 'cars', 'karting-tracks', 'mcdonalds', 'museums', 'national-parks', 'race-tracks');

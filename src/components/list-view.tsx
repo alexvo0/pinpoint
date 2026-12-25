@@ -8,9 +8,11 @@ import { showsTotal, usualTotal } from "@/lib/total";
 import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { FollowPart, PartCard } from "@/components/part-card";
-import { listHref, partKey, partQuery } from "@/lib/list-parts";
+import { listHref, partKey, partQuery, typeItems } from "@/lib/list-parts";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
+import { AddButton } from "@/components/add-sheet";
+import { addWord } from "@/lib/categories";
 import { ListMenu } from "@/components/list-menu";
 import { Row, type RowList } from "@/components/list-row";
 import { NearRows } from "@/components/near-rows";
@@ -43,6 +45,11 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
   const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way };
+  // A catalogue that shows what you logged: your list, that you add to.
+  const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q, adds = process.env.ADD_LOOK === "field" ? "field" : "button";
+  if (mineOnly) forRows.own = true;
+  if (list.yoursFirst && list.q && adds === "field") forRows.plus = true;
+  const adding = addWord(list.categoryKey);
   const two = !compact && !!list.map;
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
@@ -100,8 +107,10 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
-          {(list.long || list.q) && <ListSearch q={list.q} total={list.total} />}
-          <SortFilter row={list.long || !!list.q}
+          {list.yoursFirst && adds === "field" ? <ListSearch q={list.q} total={list.total} add={adding} />
+            : mineOnly ? <AddButton list={forRows} word={adding} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
+            : (list.long || list.q) && <ListSearch q={list.q} total={list.total} />}
+          <SortFilter row={list.long || !!list.q || mineOnly} only={mineOnly}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
             filter={list.filter} usual={list.yoursFirst ? "logged" : "all"}

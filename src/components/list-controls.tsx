@@ -6,7 +6,7 @@ import Link from "next/link";
 import { BackButton } from "@/components/back-button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { findSpot } from "@/lib/spot";
-import { CaretDown, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { CaretDown, FunnelSimple, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
 
 type Sort = { key: string; label: string };
 
@@ -46,7 +46,7 @@ export function StayOnTop({ children, back }: { children: React.ReactNode; /** O
 }
 
 /** Search inside a long list. Runs on the server, so it finds names that aren't on screen yet. */
-export function ListSearch({ q, total }: { q: string; /** How many things there are to search: a long list says it here. */ total: number }) {
+export function ListSearch({ q, total, add }: { /** "a car": this field adds to your own list. */ add?: string; q: string; /** How many things there are to search: a long list says it here. */ total: number }) {
   const href = useHref();
   const router = useRouter();
   const [v, setV] = useState(q);
@@ -58,8 +58,8 @@ export function ListSearch({ q, total }: { q: string; /** How many things there 
   };
   return (
     <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
-      <MagnifyingGlass size={19} aria-hidden />
-      <input value={v} onChange={(e) => go(e.target.value)} placeholder={total > TOTAL_UP_TO ? `Search all ${total.toLocaleString("en")}` : "Search in this list"} aria-label="Search in this list"
+      {add ? <Plus size={19} weight="bold" className="text-acc" aria-hidden /> : <MagnifyingGlass size={19} aria-hidden />}
+      <input value={v} onChange={(e) => go(e.target.value)} placeholder={add ? `Add ${add}` : total > TOTAL_UP_TO ? `Search all ${total.toLocaleString("en")}` : "Search in this list"} aria-label="Search in this list"
         autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
       {v && <button type="button" onClick={() => go("")} aria-label="Clear search" className="relative -mr-1 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
     </label>
@@ -95,14 +95,14 @@ function Menu({ label, icon, items, current, param, align = "right", short, usua
 }
 
 /** Order and filter. A filter shows as a chip with a cross while it's on. */
-export function SortFilter({ sorts, sort, filters, filter, usual = "all", row }: { sorts: Sort[]; sort: string; filters: Sort[]; filter: string; /** What the list opens on. */ usual?: string; /** On one line with the search field. */ row?: boolean }) {
+export function SortFilter({ sorts, sort, filters, filter, usual = "all", row, only }: { /** Only the order. */ only?: boolean; sorts: Sort[]; sort: string; filters: Sort[]; filter: string; /** What the list opens on. */ usual?: string; /** On one line with the search field. */ row?: boolean }) {
   const href = useHref();
   const on = filters.find((f) => f.key === filter && f.key !== "all" && f.key !== usual);
   return (
     <div className={`flex items-center gap-1 ${row ? "shrink-0" : "flex-1 justify-between"}`}>
       <h2 className="sr-only">Everything on this list</h2>
       <Menu label={sorts.find((x) => x.key === sort)?.label ?? "Order"} items={sorts} current={sort} param="sort" align={row ? "right" : "left"} />
-      {on ? (
+      {only ? null : on ? (
         <Link replace scroll={false} href={href({ filter: null, all: null })} aria-label={`${on.label}, stop the filter`}
           className="flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-medium text-bg">
           {row ? <><FunnelSimple size={17} className="desk:hidden" aria-hidden /><span className="hidden desk:inline">{on.label}</span></> : on.label}<X size={14} aria-hidden />
