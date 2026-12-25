@@ -33,7 +33,7 @@ export function DeleteAccount({ username }: { username: string }) {
   return (
     <Row icon={<Trash size={22} weight="duotone" />} label="Delete my account">
       <div className="px-1">
-        <p className="text-mut">This removes your logs, photos, friends, profile and your own lists. It can&rsquo;t be undone.</p>
+        <p className="text-mut">This removes your logs, photos, friends, profile and your own lists. It can&rsquo;t be undone. Back-up copies are gone within 31 days.</p>
         <p className="mt-2 text-mut">People who follow a list of yours keep a copy without your name.</p>
       </div>
       <div className="mt-4"><DownloadButton quiet /></div>
