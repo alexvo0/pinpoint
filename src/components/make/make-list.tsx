@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { DotsSixVertical, Plus, X } from "@phosphor-icons/react";
 import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
 import type { ListLook } from "@/lib/categories";
-import { askLine, guessCategory, guessKind, guessLook, kindOf, KINDS, pickKey, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
+import { askLine, guessCategory, guessKind, guessLook, kindOf, KINDS, pickKey, type CategoryOption, type Heading, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
-import { Advanced, CategorySelect, LookButton, ThemeChoice, TickWord, TotalChoice, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, LookButton, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
 import { Beside, VisitPanel, visitText } from "@/components/make/visit-panel";
 import { listHref } from "@/lib/list-parts";
 import { momentsLine } from "@/lib/log-lines";
@@ -62,13 +62,24 @@ function HaveIt({ type: t }: { type: NamedType }) {
     </div>
   );
 }
+/** "Best K-pop artists": somebody's own pick, so what we know of it is offered to choose from. */
+const PICKED = /\b(best|top|favou?rites?|my|beste|favoriete?)\b/i;
+function PickFrom({ type: t, onPick }: { type: NamedType; onPick: () => void }) {
+  return (
+    <button type="button" onClick={onPick} className={`mt-4 ${LINE} w-full pr-4 text-left`}>
+      <span className="min-w-0 flex-1"><b className="block font-semibold">Choose from {t.name}</b>
+        <span className="text-sm">We know {t.total.toLocaleString("en")}, those you logged come first</span></span>
+      <span className="font-semibold">Choose</span>
+    </button>
+  );
+}
 
 const sourceHref = (s: Source) => {
   const q = new URLSearchParams({ ...(s.part && { part: s.part.id }), ...(s.fact && { fact: s.fact }) }).toString();
   return `/l/${s.slug}${q && `?${q}`}`;
 };
 
-export function MakeList({ options, themes, start: first, source = null }: { options: CategoryOption[]; themes: { key: string; name: string }[]; start: Found | null; source?: Source | null }) {
+export function MakeList({ options, headings, themes, start: first, source = null }: { options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[]; start: Found | null; source?: Source | null }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [picks, setPicks] = useState<Pick[]>(first ? [first] : []);
@@ -79,6 +90,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
   // Follows the things on the list until the maker chooses one.
   const [chosen, setChosen] = useState<string | null>(null);
   const [own, setOwn] = useState<string[] | null>(null);
+  const [under, setUnder] = useState<string | null>(null);
   const [about, setAbout] = useState("");
   const [ranked, setRanked] = useState(source !== null && !source.some);
   // The list to pick from, until they want to add anything else.
@@ -98,7 +110,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
   const category = chosen ?? options.find((o) => o.key === what?.category)?.key ?? things;
   const optionOf = (p: Pick) => options.find((o) => o.key === (p.type ?? category));
   // A list of its own kind of things has only a theme from what it is of.
-  const themesNow = own ?? (category === "other" ? what?.themes ?? null : null);
+  const themesNow = own ?? (category === "other" && !under ? what?.themes ?? null : null);
   const open = picks.find((p) => pickKey(p) === filling);
   const look = picked ?? guessLook(name, category);
   const same = useSame(picks.flatMap((p) => p.id ?? []));
@@ -111,13 +123,13 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
 
   const save = () => start(async () => {
     setError(null);
-    const r = await makeList({ name, category, picks, isPublic, details, ranked, fields: { description: about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: word || null, show_total: showTotal } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    const r = await makeList({ name, category, picks, isPublic, details, ranked, fields: { description: about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: word || null, show_total: showTotal, under } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) return setError(r.error);
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
     // Nothing left to ask when each thing has its date already.
     router.push(picks.length && !picks.every((p) => p.visits?.length) ? `/make/${r.data.id}/tick` : `/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setSaid(null); setFilling(null); setChosen(null); setPublic(false); setDetails([]); setShowTotal(null); setLook(null); setOwn(null); setAbout(""); setWord(""); setRanked(source !== null && !source.some); setFrom(source);
+    setName(""); setPicks([]); setSaid(null); setFilling(null); setChosen(null); setPublic(false); setDetails([]); setShowTotal(null); setLook(null); setOwn(null); setUnder(null); setAbout(""); setWord(""); setRanked(source !== null && !source.some); setFrom(source);
   });
 
   return (
@@ -139,7 +151,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
         <AddThings hint={what?.add} from={from} onLeave={() => setFrom(null)} has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
           onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
       </div>
-      {named && !same && <HaveIt key={named.part} type={named} />}
+      {named && !same && !from && (PICKED.test(name) ? <PickFrom type={named} onPick={() => { setFrom({ list: named.list, slug: named.slug, name: named.name, part: null, fact: named.fact, some: false }); setRanked(true); }} /> : <HaveIt key={named.part} type={named} />)}
       {same && (
         <Link href={listHref(same.slug, same.part ? { id: same.part, fact: same.fact } : null)} className={`mt-4 ${LINE} pr-4`}>
           <span className="min-w-0 flex-1"><b className="block font-semibold">We have this already</b>
@@ -168,7 +180,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
                 <CategoryTile categoryKey={p.type ?? category} size={32} />
                 <span className="min-w-0 flex-1 py-2">
                 {p.id === undefined ? <span className="block"><span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{p.name}</span><span className="block truncate text-sm text-mut">{p.place ? [p.place.address, p.place.city].filter(Boolean).join(", ") || "New, on the map" : askLine(optionOf(p), details) ? null : "New"}</span></span> : <Line p={p} inside bare={!!askLine(optionOf(p), details)} />}
-                {(askLine(optionOf(p), details) || !!p.visits?.length) && (
+                {((!from && askLine(optionOf(p), details)) || !!p.visits?.length) && (
                   <button type="button" onClick={() => setFilling(pickKey(p))} className={`relative inline-flex min-h-7 max-w-full items-center gap-1.5 text-left text-sm after:absolute after:-inset-y-2 after:inset-x-0 ${p.visits?.length ? "text-mut" : "font-medium text-acc"}`}>
                     {p.visits?.length ? <span className="truncate">{momentsLine(p.visits.map(visitText)) || "Logged"}</span> : <><Plus size={13} weight="bold" aria-hidden />{askLine(optionOf(p), details)}</>}
                   </button>
@@ -192,9 +204,10 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
               <span className="block text-[13px] text-mut">{ranked && picks.length > 1 && drags ? "Drag them into order above" : "For a ranking, such as a top 10"}</span></span><Switch on={ranked} />
           </button>
           <TickWord category={category} value={word} onChange={setWord} />
-          <ThemeChoice themes={themes} category={options.find((o) => o.key === category)} own={themesNow} onChange={setOwn} />
+          <ThemeChoice themes={themes} category={headings.find((h) => h.key === under) ?? options.find((o) => o.key === category)} own={themesNow} onChange={setOwn} />
           <TotalChoice value={showTotal} onChange={setShowTotal} />
           <CategorySelect value={category} options={options} onChange={setChosen} />
+          <UnderSelect value={under} kind={options.find((o) => o.key === category)} headings={headings} onChange={setUnder} />
         </Advanced>
         {error && <p role="alert" className="text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
         <button type="button" onClick={save} disabled={pending || !name.trim() || (isPublic && !picks.length)} className="btn px-5 disabled:opacity-50">{pending ? "Making your list" : "Make this list"}</button>

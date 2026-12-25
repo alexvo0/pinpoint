@@ -57,10 +57,10 @@ export const getDraft = (id: string) => read<Draft | null>("admin_draft", { p_id
 export const getDraftThings = (id: string, show: string, limit = 20) => read<DraftShow>("admin_draft_things", { p_id: Number(id), p_show: show, p_limit: limit });
 export const getDraftPoints = (id: string) => read<[lat: number, lng: number, n: number][]>("admin_draft_points", { p_id: Number(id) });
 
-/** Categories a list or a new thing can have. */
+/** Kinds of things: what a new thing is, and what is on a list. */
 export async function getCategories(): Promise<Option[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("entity_types").select("key,name").is("merged_into_id", null).order("name");
+  const { data } = await supabase.from("entity_types").select("key,name").is("merged_into_id", null).neq("used_for", "lists").order("name");
   return (data ?? []) as Option[];
 }
 export const getAdminCategories = () => read<AdminCategory[]>("admin_categories");

@@ -7,14 +7,13 @@ import { CaretDown, CaretRight, Compass, Trophy } from "@phosphor-icons/react";
 import { ArrangeButton } from "@/components/home-frame";
 import { HomeRow } from "@/components/home-row";
 import { NewListIcon } from "@/components/new-list-icon";
-import { plural } from "@/lib/categories";
+import { asCategory, headingOf } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
 import type { PartRef } from "@/lib/list-parts";
 import { isFinished } from "@/lib/total";
 import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
 /** What a chip narrows your lists down to. */
@@ -33,11 +32,11 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
   const groups = groupByTheme(lists, themes);
   const several = groups.length > 1;
   const only = several ? null : groups[0]?.theme ?? null;
-  const kinds = [...new Set(lists.flatMap((l) => l.category ?? []))];
+  const kinds = [...new Set(lists.flatMap((l) => asCategory(l.category) ?? []))];
   const chips: Chip[] = several
     ? groups.flatMap(({ theme: t, ids }) => (t ? [{ key: t.key, name: t.name, theme: t, has: (l: HomeList) => ids.includes(l.id) || l.themes.includes(t.id) }] : []))
     : kinds.length > 1 && lists.length > 2
-      ? kinds.map((k) => ({ key: k, name: cap(plural(k, 2)), theme: only, has: (l: HomeList) => l.category === k })) : [];
+      ? kinds.map((k) => ({ key: k, name: headingOf(k), theme: only, has: (l: HomeList) => l.category === k })) : [];
   // In the address, so that coming back from a list shows the same lists. Nothing has to be read again for it.
   const chip = chips.find((c) => c.key === sp.get("show")) ?? null;
   const choose = (c: Chip | null) => {

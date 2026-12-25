@@ -788,3 +788,16 @@ test("a maker chooses whether counts show a total, and an approved list stays ap
   assert.equal(await review(l.id), "approved");
   await assert.rejects(save(l.id, { show_total: false }, TOM));
 });
+
+test("a maker says which category a list stands under, and a copy keeps it", options, async () => {
+  const l = await make("Stadiums for rugby", [{ id: "3" }], true);
+  const under = async (id: string) => (await call<{ under: string | null }>(SANNE, "my_own_list($1)", id)).under;
+  assert.equal(await under(l.id), null);
+  await save(l.id, { under: "film" });
+  assert.equal(await under(l.id), "film");
+  await assert.rejects(save(l.id, { under: "nothing" }));
+  const copy = await call<{ id: string }>(SANNE, "my_copy_list($1)", l.id);
+  assert.equal(await under(copy.id), "film");
+  await save(l.id, { under: null });
+  assert.equal(await under(l.id), null);
+});

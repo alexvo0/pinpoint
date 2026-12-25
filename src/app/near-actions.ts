@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
-import { FILTER_LABEL, getNearRows, type ListRow, type NearAsk } from "@/lib/data";
+import { FILTER_LABEL, getNearRows, getRowsToAdd, type AddAnswer, type ListRow, type NearAsk } from "@/lib/data";
 import { FACT } from "@/lib/list-parts";
 import { NEAR_COOKIE, type Audience, type City } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +34,12 @@ export async function nearRows(ask: NearAsk, at: { lat: number; lng: number }): 
   if (!at || ![at.lat, at.lng].every((v) => typeof v === "number" && Number.isFinite(v)) || Math.abs(at.lat) > 90 || Math.abs(at.lng) > 180) return null;
   const round = (v: number) => Math.round(v * 1000) / 1000;
   return getNearRows({ ...a, q: a.q.slice(0, 80), long: a.long === true }, { lat: round(at.lat), lng: round(at.lng) }).catch(() => null);
+}
+
+/** What somebody can add to a list that shows only their own. */
+export async function rowsToAdd(listId: string, q: string, fact: string | null): Promise<AddAnswer | null> {
+  if (!idOk(listId) || typeof q !== "string" || (fact !== null && !FACT.test(String(fact)))) return null;
+  return getRowsToAdd(listId, q.trim().slice(0, 80), fact).catch(() => null);
 }
 
 /** Where you live: a city, only a country, or nothing. Without an audience that choice stays as it was, friends at first. */

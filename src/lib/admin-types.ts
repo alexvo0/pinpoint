@@ -23,10 +23,10 @@ export type ListChanges = { added: string[]; removed: string[]; fields: { key: s
 export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
-  imported: boolean; things: number; no_place: number; followers: number;
+  imported: boolean; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;
 };
 export type AdminList = {
-  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; follow_mode: string | null; show_total: boolean | null; follow_parts: string[] | null; live: boolean; review: string;
+  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; follow_mode: string | null; /** Its own category; null when it follows from its things. */ under: string | null; /** Opens on what somebody logged. */ yours_first: boolean; show_total: boolean | null; follow_parts: string[] | null; live: boolean; review: string;
   type: string | null; imported: string | null; credit: string | null; owner: string | null;
   maker_org_id: string | null; based_on_org_id: string | null; based_on_note: string | null; based_on_url: string | null; org_approved_at: string | null;
   ranked: boolean; things: number; off: number; new: number; no_place: number; found: number;
@@ -48,7 +48,7 @@ export type Option = { key: string; name: string };
 /** A log detail as a category uses it: asked first, or behind a button. */
 export type Detail = { key: string; place: "first" | "button"; label: string | null; options: unknown[] | null };
 export type CategoryFields = {
-  name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null; /** What a search finds it by, with commas. */ words: string | null; logged: string; wishlisted: string;
+  name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null; /** Its name as a category: "Golf" for golf courses. */ heading: string | null; used_for: "both" | "lists" | "things"; /** What a search finds it by, with commas. */ words: string | null; logged: string; wishlisted: string;
   repeatable: boolean; shown_under: string | null; themes: string[]; details: Detail[];
 };
 /** fixed: the app or an import relies on it, so it cannot be merged away. */
@@ -68,7 +68,7 @@ export type Result = { ok: true; edit: string | null; /** Several at once; undon
 
 /** A list, or an update to one, that waits to be looked at (list_drafts). */
 export type DraftRow = {
-  id: string; name: string; kind: "new" | "update"; status: DraftStatus; type: string | null; icon: string | null; hue: string | null;
+  id: string; name: string; /** A catalogue. */ yours_first: boolean; kind: "new" | "update"; status: DraftStatus; type: string | null; icon: string | null; hue: string | null;
   questions: number; on: number; open: number; new: number; changed: number; gone: number;
 };
 export type DraftStatus = "waiting" | "going" | "live" | "leaving";
@@ -81,7 +81,7 @@ export type DraftPair = {
   what_a: string; what_b: string; score_a: number; score_b: number; qid_a: string | null; qid_b: string | null; closed_a: boolean; closed_b: boolean;
 };
 export type Draft = {
-  id: string; kind: "new" | "update"; status: DraftStatus; name: string; source: string; prepared: string; list: string | null; slug: string | null;
+  id: string; kind: "new" | "update"; status: DraftStatus; name: string; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
   /** What the number of a thing counts: "Wikipedia pages". */
   score: string | null; category: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
   on: number; open: number; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
