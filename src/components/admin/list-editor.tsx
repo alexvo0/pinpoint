@@ -28,7 +28,7 @@ export function ListHead({ list }: { list: AdminList }) {
     <>
       <Link href="/admin/lists" className={secondary}><CaretLeft size={16} aria-hidden />Lists</Link>
       <div className="mb-5 mt-4 flex flex-wrap items-center gap-3">
-        <CategoryTile categoryKey={list.type} size={52} />
+        <CategoryTile categoryKey={list.under ?? list.type} size={52} />
         <div className="min-w-0 flex-[1_1_220px]">
           <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{list.name}</h1>
           <p className="text-[15px] text-mut">{list.things.toLocaleString("en")} things, by {list.owner ?? APP_NAME}</p>
@@ -116,12 +116,12 @@ const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest firs
 
 const PARTS: [string, string][] = [["continent", "Continents"], ["country", "Countries"], ["city", "Cities"]];
 
-export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
-  list: AdminList; categories: Option[]; orgs: { id: string; name: string }[]; themes: Option[]; ownThemes: string[] | null;
+export function ListDetails({ list, categories, headings, orgs, themes, ownThemes }: {
+  list: AdminList; categories: Option[]; headings: Option[]; orgs: { id: string; name: string }[]; themes: Option[]; ownThemes: string[] | null;
 }) {
   const { act, pending } = useAct();
   const [v, setV] = useState({
-    name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "",
+    name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first,
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
     based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total),
   });
@@ -137,7 +137,7 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
     name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null, tick_word: v.tick_word || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
-    follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
+    under: v.under || null, yours_first: v.yours_first, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
     themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
@@ -149,10 +149,16 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
           <Field label="One line about it"><textarea rows={2} value={v.description} onChange={set("description")} className={`${inputClass} py-2.5`} /></Field>
           <Field label="Also found by, with commas"><textarea rows={2} maxLength={300} value={v.words} onChange={set("words")} placeholder="Besides its name and category: oscars, academy awards" className={`${inputClass} py-2.5`} /></Field>
           {!fixed && (
-            <Field label="Category">
+            <Field label="What is on it">
               <select value={v.category} onChange={set("category")} className={inputClass}>{categories.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select>
             </Field>
           )}
+          <Field label="Category">
+            <select value={v.under} onChange={set("under")} className={inputClass}>
+              <option value="">Follows from what is on it</option>
+              {headings.map((h) => <option key={h.key} value={h.key}>{h.name}</option>)}
+            </select>
+          </Field>
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium text-mut">Theme</legend>
             <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={picked === null} onChange={(e) => setPicked(e.target.checked ? null : [])} />The same as its category</label>
@@ -180,6 +186,7 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
             </Field>
             <p className="mt-1.5 text-sm text-mut">Its parts do the same. People can switch it for themselves under Following.</p>
           </div>
+          <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.yours_first} onChange={(e) => setV((o) => ({ ...o, yours_first: e.target.checked }))} />A catalogue: opens on what you logged, the rest is found by searching</label>
           <Field label="What people can follow">
             <select value={v.follow_mode} onChange={set("follow_mode")} className={inputClass}>
               <option value="">The app chooses, by how long it is</option>

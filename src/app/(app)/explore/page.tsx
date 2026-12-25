@@ -7,7 +7,7 @@ import { getExplore, getList, getQuickLists, getUser, listOpts, search, type Exp
 import { FriendsNews } from "@/components/friends-news";
 import { getFriendsNews } from "@/lib/profile";
 import { onPhone } from "@/lib/phone";
-import { category, plural } from "@/lib/categories";
+import { asCategory, category, headingOf, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
 import { listHref, partKey, partQuery } from "@/lib/list-parts";
@@ -66,7 +66,7 @@ async function Shell({ searchParams }: { searchParams: PageProps<"/explore">["se
   const map = jar.get(MAP_COOKIE)?.value === "1" && sp.flat !== "1";
   const theme = typeof sp.theme === "string" ? sp.theme : null, tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
   return (
-    <ExploreShell q={q} category={cat ? { key: cat, label: plural(cat, 2) } : null} base={href(theme, tab)} {...quick} map={map} now={`${theme}-${tab}`}>
+    <ExploreShell q={q} category={cat ? { key: cat, label: headingOf(cat) } : null} base={href(theme, tab)} {...quick} map={map} now={`${theme}-${tab}`}>
       <Suspense key={q === null ? `${theme}-${tab}-${map}` : "search"} fallback={<div className="mt-5 h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
         {q !== null && (q.trim().length >= 2 || cat) ? <Found q={q} cat={cat} sp={sp} map={map} /> : q === null ? <ExploreContent sp={sp} map={map} /> : null}
       </Suspense>
@@ -154,7 +154,12 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0] ?? yours[0])?.slug;
 
   const pad = tab ? "py-3" : "py-1.5 desk:py-3", lines = tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2";
-  const row = (l: ExploreList) => (
+  // A category with one list has no heading of its own: the small line names it, unless the list or its count does already.
+  const small = (l: ExploreList, alone: boolean) => {
+    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = l.catalogue ? `${countText(l.total, 0, l.categoryKey)} to pick from` : countText(l.total, l.done, l.categoryKey);
+    return `${l.mine ? "Your own list, " : ""}${about && !`${l.name} ${count}`.toLowerCase().includes(about.toLowerCase()) ? `${about}, ` : ""}${count}`;
+  };
+  const row = (l: ExploreList, alone = false) => (
     <FollowRow key={l.id} listId={l.id} name={l.name} long={l.total > 4000}>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
       <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
@@ -162,11 +167,11 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
         tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
         className={`min-w-0 flex-1 ${pad} desk:hidden`}>
         <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>
-        <span className="text-sm text-mut">{l.mine && "Your own list, "}{countText(l.total, l.done, l.categoryKey)}</span>
+        <span className="text-sm text-mut">{small(l, alone)}</span>
       </Peek>
       <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 desk:block ${pick === l.slug ? "text-acc" : ""}`}>
         <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>
-        <span className="text-sm text-mut">{l.mine && "Your own list, "}{countText(l.total, l.done, l.categoryKey)}</span>
+        <span className="text-sm text-mut">{small(l, alone)}</span>
       </Link>
     </FollowRow>
   );
@@ -197,7 +202,8 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const whole = tab === "friends" ? friends : ranked;
   // A theme shows all its lists by category, what is near you first in each.
   const groups = new Map<string, ExploreList[]>();
-  if (theme && !tab) for (const l of [...here, ...popular]) groups.set(l.under ?? "", [...(groups.get(l.under ?? "") ?? []), l]);
+  if (theme && !tab) for (const l of [...here, ...popular]) { const k = asCategory(l.under) ?? ""; groups.set(k, [...(groups.get(k) ?? []), l]); }
+  const all = [...groups], apart = all.filter(([k, lists]) => k && (lists.length > 1 || groups.size === 1)), rest = all.filter((g) => !apart.includes(g)).flatMap((g) => g[1]);
   const nothing = <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>;
 
   return (
@@ -209,13 +215,13 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
           <>
             {city && here.length + parts.length > 0 && (
               <Few title={`Nearby in ${city.name}`} all={href(null, "nearby")}>
-                {here.slice(0, FEW).map(row)}
+                {here.slice(0, FEW).map((l) => row(l))}
                 {parts.slice(0, Math.max(0, FEW - here.length)).map((l) => part(l))}
               </Few>
             )}
             {!city && <p className="mt-3 px-1"><LocateButton known={false}>See what&rsquo;s near you</LocateButton></p>}
             {popularNow.length > 0 && <Few title="Popular" all={href(null, "popular")}>{popularNow.map(either)}</Few>}
-            {amongFriends.length > 0 && <Few title="Friends" all={href(null, "friends")}>{amongFriends.map(row)}</Few>}
+            {amongFriends.length > 0 && <Few title="Friends" all={href(null, "friends")}>{amongFriends.map((l) => row(l))}</Few>}
             <FriendsNews news={news} big />
             <LocateQuietly known={city?.from === "phone"} />
             {here.length + parts.length + popular.length + friends.length === 0 && nothing}
@@ -223,12 +229,19 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
         )}
         {theme && !tab && (
           <>
-            {[...groups].map(([k, lists]) => (
-              <section key={k} aria-label={plural(k, 2)}>
-                <h2 className="mb-2 mt-4 px-1 text-sm font-medium text-mut first-letter:uppercase">{plural(k, 2)}</h2>
+            {/* A heading for a category with several lists; those with one stand together. With one category the theme says it already: "Films" under Films. */}
+            {apart.map(([k, lists]) => (
+              <section key={k} aria-label={headingOf(k)} className={groups.size > 1 ? "" : "mt-4"}>
+                {groups.size > 1 && <h2 className="mb-2 mt-4 px-1 text-sm font-medium text-mut">{headingOf(k)}</h2>}
                 <ul className={CARD}>{lists.flatMap((l) => [row(l), ...typesOf(l.id)])}</ul>
               </section>
             ))}
+            {rest.length > 0 && (
+              <section aria-label="More lists" className={apart.length ? "" : "mt-4"}>
+                {apart.length > 0 && <h2 className="mb-2 mt-4 px-1 text-sm font-medium text-mut">More in {theme.name}</h2>}
+                <ul className={CARD}>{rest.flatMap((l) => [row(l, true), ...typesOf(l.id)])}</ul>
+              </section>
+            )}
             {!groups.size && nothing}
             {yours.length > 0 && (
               <details className={`${CARD} group mt-4`} open={!groups.size}>
@@ -266,7 +279,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
         )}
         {tab === "nearby" && city && (
           <>
-            {here.length > 0 && <ul className={`${CARD} mt-1.5`}>{here.map(row)}</ul>}
+            {here.length > 0 && <ul className={`${CARD} mt-1.5`}>{here.map((l) => row(l))}</ul>}
             {here.length > 0 && parts.length > 0 && <h2 className={H2}>From bigger lists</h2>}
             {parts.length > 0 && <ul className={`${CARD} ${here.length ? "mt-2" : "mt-1.5"}`}>{parts.map((l) => part(l))}</ul>}
             {!here.length && !parts.length && <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>{theme ? `Nothing in ${theme.name} here yet.` : "No lists here yet."}</p>}

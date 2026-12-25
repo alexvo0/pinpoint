@@ -66,7 +66,8 @@ export function ListSearch({ q, total }: { q: string; /** How many things there 
   );
 }
 
-function Menu({ label, icon, items, current, param, align = "right", short }: {
+function Menu({ label, icon, items, current, param, align = "right", short, usual = "all" }: {
+  /** What it is without anything in the address. */ usual?: string;
   /** Only the icon on a phone. */ short?: boolean;
   label: string; icon?: React.ReactNode; items: Sort[]; current: string; param: string; align?: "left" | "right";
 }) {
@@ -81,7 +82,7 @@ function Menu({ label, icon, items, current, param, align = "right", short }: {
         {items.map((i) => (
           <li key={i.key} role="none">
             <Link role="menuitemradio" aria-checked={i.key === current} replace scroll={false}
-              href={href({ [param]: i.key === "all" ? null : i.key, all: null })}
+              href={href({ [param]: i.key === usual ? null : i.key, all: null })}
               onClick={() => { ref.current?.removeAttribute("open"); if (param === "sort" && i.key === "near") findSpot(); }}
               className={`flex min-h-11 items-center px-4 text-sm ${i.key === current ? "font-semibold text-acc" : "text-ink hover:bg-bg"}`}>
               {i.label}
@@ -94,22 +95,33 @@ function Menu({ label, icon, items, current, param, align = "right", short }: {
 }
 
 /** Order and filter. A filter shows as a chip with a cross while it's on. */
-export function SortFilter({ sorts, sort, filters, filter, row }: { sorts: Sort[]; sort: string; filters: Sort[]; filter: string; /** On one line with the search field. */ row?: boolean }) {
+export function SortFilter({ sorts, sort, filters, filter, usual = "all", row, only }: { /** Only the order. */ only?: boolean; sorts: Sort[]; sort: string; filters: Sort[]; filter: string; /** What the list opens on. */ usual?: string; /** On one line with the search field. */ row?: boolean }) {
   const href = useHref();
-  const on = filters.find((f) => f.key === filter && f.key !== "all");
+  const on = filters.find((f) => f.key === filter && f.key !== "all" && f.key !== usual);
   return (
     <div className={`flex items-center gap-1 ${row ? "shrink-0" : "flex-1 justify-between"}`}>
       <h2 className="sr-only">Everything on this list</h2>
       <Menu label={sorts.find((x) => x.key === sort)?.label ?? "Order"} items={sorts} current={sort} param="sort" align={row ? "right" : "left"} />
-      {on ? (
+      {only ? null : on ? (
         <Link replace scroll={false} href={href({ filter: null, all: null })} aria-label={`${on.label}, stop the filter`}
           className="flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-medium text-bg">
           {row ? <><FunnelSimple size={17} className="desk:hidden" aria-hidden /><span className="hidden desk:inline">{on.label}</span></> : on.label}<X size={14} aria-hidden />
         </Link>
       ) : (
-        <Menu label="Filter" short={row} icon={<FunnelSimple size={row ? 20 : 17} aria-hidden />} items={filters} current={filter} param="filter" />
+        <Menu label="Filter" short={row} icon={<FunnelSimple size={row ? 20 : 17} aria-hidden />} items={filters} current={filter} param="filter" usual={usual} />
       )}
     </div>
+  );
+}
+
+/** Everything on a list that opens on what you logged. */
+export function SeeWhole({ count }: { count: number }) {
+  const href = useHref();
+  return (
+    <Link replace scroll={false} href={href({ filter: "all" })}
+      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
+      See all {count.toLocaleString("en")}
+    </Link>
   );
 }
 

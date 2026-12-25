@@ -4,7 +4,7 @@ import { useOptimistic, useRef, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, PencilSimple } from "@phosphor-icons/react";
+import { Check, PencilSimple, Plus } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
 import { Rating } from "@/components/rating";
 import { useFresh } from "@/components/row-text";
@@ -20,7 +20,7 @@ import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
  * that log; tapping that explains why, and can untick it on this list.
  * `way`: on a list where somebody tracks spotted (or driven, on a track) a tick is that. Spotted has no details, and a car they drove counts too.
  */
-export function Tick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; onTicked?: (on: boolean) => void }) {
+export function Tick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, look = "box", onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none"; onTicked?: (on: boolean) => void }) {
   const [why, setWhy] = useState(false);
   const [freshHere, setFreshHere] = useState(false), row = useFresh();
   // In a list the line below the name wants to know too.
@@ -81,7 +81,7 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via:
       </Link>
     )}
     {through && <WhyButton name={name} via={via} onClick={() => setWhy(true)} />}
-    <button
+    {!(look === "none" && mine && !bare) && <button
       type="button"
       aria-pressed={mine}
       aria-label={through ? `Tick ${name} yourself` : state ? `${name}, done` : `Tick ${name}`}
@@ -89,12 +89,12 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via:
       onContextMenu={(e) => e.preventDefault()}
       className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"
     >
-      {through ? <LinkedBox /> : (
+      {through ? <LinkedBox /> : look === "plus" && !state ? <span className="inline-flex size-[30px] items-center justify-center rounded-full bg-tint text-tk"><Plus size={16} weight="bold" /></span> : (
         <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${state ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
           <Check size={16} weight="bold" />
         </span>
       )}
-    </button>
+    </button>}
     {why && <ThroughSheet entityId={entityId} name={name} listId={listId} drove={bare} onClose={() => setWhy(false)} />}
     </>
   );

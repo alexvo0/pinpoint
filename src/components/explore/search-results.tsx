@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { type SearchHit, type SearchList, type search } from "@/lib/data";
-import { category, plural } from "@/lib/categories";
+import { category, plural, headingOf } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
 import { CountRing, OfTotal } from "@/components/progress";
@@ -76,7 +76,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
         <div role="group" aria-label="Category" className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:mt-0 desk:flex-wrap desk:px-0">
           <Link replace href={href(null)} aria-current={!cat ? "true" : undefined} className={chip(!cat)}>Everything</Link>
           {(cat && !categories.includes(cat) ? [cat, ...categories] : categories).map((k) => (
-            <Link key={k} replace href={href(k)} aria-current={cat === k ? "true" : undefined} className={chip(cat === k)}>{category(k).label}</Link>
+            <Link key={k} replace href={href(k)} aria-current={cat === k ? "true" : undefined} className={chip(cat === k)}>{headingOf(k)}</Link>
           ))}
         </div>
       )}

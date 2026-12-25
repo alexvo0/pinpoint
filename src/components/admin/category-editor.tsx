@@ -52,13 +52,13 @@ export function CategoryEditor({ cat, all, themes, details }: {
   const router = useRouter();
   const f = cat.fields, look = category(cat.key);
   const [v, setV] = useState({
-    name: f.name, plural: f.plural ?? "", counted: f.counted ?? countWord(cat.key), words: f.words ?? "", logged: f.logged, wishlisted: f.wishlisted, repeatable: f.repeatable,
+    name: f.name, plural: f.plural ?? "", heading: f.heading ?? "", used_for: f.used_for, counted: f.counted ?? countWord(cat.key), words: f.words ?? "", logged: f.logged, wishlisted: f.wishlisted, repeatable: f.repeatable,
     shown_under: f.shown_under ?? "", themes: f.themes, icon: f.icon ?? look.icon as string, hue: f.hue ?? look.hue as string,
   });
   const [rows, setRows] = useState<Detail[]>(f.details);
   const [into, setInto] = useState("");
   const [sure, setSure] = useState(false);
-  const text = (k: "name" | "plural" | "counted" | "words" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
+  const text = (k: "name" | "plural" | "heading" | "used_for" | "counted" | "words" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const label = (k: string) => details.find((d) => d.key === k)?.label ?? k;
   const target = all.find((c) => c.key === into);
   const hasUnder = all.some((c) => c.fields.shown_under === cat.key);
@@ -82,14 +82,14 @@ export function CategoryEditor({ cat, all, themes, details }: {
       <div className="mb-5 mt-4 flex items-center gap-3">
         <CategoryTile categoryKey={cat.key} size={52} />
         <div className="min-w-0">
-          <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{f.name}</h1>
+          <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{f.heading ?? f.name}</h1>
           <p className="text-[15px] text-mut">{cat.things.toLocaleString("en")} {cat.things === 1 ? "thing" : "things"}, {cat.lists} {cat.lists === 1 ? "list" : "lists"}</p>
         </div>
       </div>
       <form className="grid items-start gap-5 desk:grid-cols-2" onSubmit={(e) => {
         e.preventDefault();
         act(() => saveCategory(cat.key, {
-          name: v.name.trim(), plural: v.plural.trim() || null, words: v.words.trim() || null, logged: v.logged.trim(), wishlisted: v.wishlisted.trim(), repeatable: v.repeatable,
+          name: v.name.trim(), plural: v.plural.trim() || null, heading: v.heading.trim() || null, used_for: v.used_for, words: v.words.trim() || null, logged: v.logged.trim(), wishlisted: v.wishlisted.trim(), repeatable: v.repeatable,
           shown_under: v.shown_under || null, themes: v.themes, details: rows.map((d) => ({ ...d, label: d.label?.trim() || null })),
           // Left alone, the app's own icon and colour stay in charge.
           ...(v.counted.trim() !== countWord(cat.key) ? { counted: v.counted.trim() || null } : {}),
@@ -104,12 +104,22 @@ export function CategoryEditor({ cat, all, themes, details }: {
             <Field label="Word for later"><input required maxLength={30} value={v.wishlisted} onChange={text("wishlisted")} className={inputClass} /></Field>
             <Field label="Word beside a count"><input maxLength={20} value={v.counted} onChange={text("counted")} placeholder="visited" className={inputClass} /></Field>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Its name as a category"><input maxLength={60} value={v.heading} onChange={text("heading")} placeholder={v.plural || "Golf"} className={inputClass} /></Field>
+            <Field label="What it is for">
+              <select value={v.used_for} onChange={text("used_for")} className={inputClass}>
+                <option value="both">Things, and lists of them</option>
+                <option value="things">Only things, never a category</option>
+                {(cat.things === 0 || v.used_for === "lists") && <option value="lists">Only lists, such as Rugby</option>}
+              </select>
+            </Field>
+          </div>
           <Field label="Found in search by, with commas"><textarea rows={2} maxLength={300} value={v.words} onChange={text("words")} placeholder="movies, cinema" className={`${inputClass} py-2.5`} /></Field>
           {!hasUnder && (
             <Field label="Shown under">
               <select value={v.shown_under} onChange={text("shown_under")} className={inputClass}>
                 <option value="">Nothing, it stands on its own</option>
-                {all.filter((c) => c.key !== cat.key && !c.fields.shown_under).map((c) => <option key={c.key} value={c.key}>{c.fields.name}</option>)}
+                {all.filter((c) => c.key !== cat.key && !c.fields.shown_under).map((c) => <option key={c.key} value={c.key}>{c.fields.heading ?? c.fields.name}</option>)}
               </select>
             </Field>
           )}

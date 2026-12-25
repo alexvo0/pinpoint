@@ -8,9 +8,11 @@ import { showsTotal, usualTotal } from "@/lib/total";
 import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { FollowPart, PartCard } from "@/components/part-card";
-import { listHref, partKey, partQuery } from "@/lib/list-parts";
+import { listHref, partKey, partQuery, typeItems } from "@/lib/list-parts";
 import { PartPills } from "@/components/part-pills";
-import { ListSearch, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
+import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
+import { AddButton } from "@/components/add-sheet";
+import { addWord } from "@/lib/categories";
 import { ListMenu } from "@/components/list-menu";
 import { Row, type RowList } from "@/components/list-row";
 import { NearRows } from "@/components/near-rows";
@@ -38,11 +40,14 @@ async function KnownNow({ id }: { id: string }) {
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   const empty = list.failed ? "This list didn't load. Pull down or reload to try again."
     : list.q ? "Nothing on this list with that name"
-    : list.filter === "logged" ? "Nothing logged yet"
+    : list.filter === "logged" ? (list.yoursFirst ? "Nothing here yet. Search above for the first one" : "Nothing logged yet")
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
   const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way };
+  // A catalogue that shows what you logged: your list, that you add to.
+  const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
+  if (mineOnly) forRows.own = true;
   const two = !compact && !!list.map;
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
@@ -57,7 +62,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2"}`}>
           <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[25px] desk:text-[32px]"}`}>{name}</h1>
           {own && <p className="mt-1 text-sm text-mut">Part of <Link href={whole} scroll={!compact} className="tap-tall relative font-medium text-acc">{list.name}</Link></p>}
-          {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{list.total.toLocaleString("en")} on it, {list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
+          {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{!list.yoursFirst && `${list.total.toLocaleString("en")} on it, `}{list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
           {!own && list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
@@ -100,11 +105,12 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
-          {(list.long || list.q) && <ListSearch q={list.q} total={list.total} />}
-          <SortFilter row={list.long || !!list.q}
+          {mineOnly ? <AddButton list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
+            : (list.long || list.q) && <ListSearch q={list.q} total={list.total} />}
+          <SortFilter row={list.long || !!list.q || mineOnly} only={mineOnly}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
-            filter={list.filter}
+            filter={list.filter} usual={list.yoursFirst ? "logged" : "all"}
           />
         </StayOnTop>
       )}
@@ -119,6 +125,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         ) : (
           <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
         )}
+        {list.yoursFirst && list.filter === "logged" && !list.q && !list.cut && list.more == null && list.total > list.matched && <SeeWhole count={list.total} />}
         {list.cut && <ShowAll count={list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}
       </div>

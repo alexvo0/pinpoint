@@ -102,6 +102,8 @@ async function fill(db: Client): Promise<void> {
   await db.query(`insert into category_facts (entity_type_id, key, own_name) select id, 'make', '{} cars' from entity_types where key = 'car' on conflict do nothing`);
   await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
   await db.query("update lists set follow_mode = 'both' where slug = 'cars'");
+  // A catalogue: it opens on what they logged, with a button to add.
+  await db.query("update lists set yours_first = true where slug = 'films'");
   await db.query("select refresh_list_member_places()");
   await db.query("insert into list_follows (user_id, list_id, position, whole) select $1, id, 0, false from lists where slug = 'cars'", [noor]);
   // Sam tracks the cars they spotted and the tracks they drove on.
