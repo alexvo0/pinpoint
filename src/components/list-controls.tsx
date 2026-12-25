@@ -1,5 +1,6 @@
 "use client";
 
+import { TOTAL_UP_TO } from "@/lib/total";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BackButton } from "@/components/back-button";
@@ -45,7 +46,7 @@ export function StayOnTop({ children, back }: { children: React.ReactNode; /** O
 }
 
 /** Search inside a long list. Runs on the server, so it finds names that aren't on screen yet. */
-export function ListSearch({ q }: { q: string }) {
+export function ListSearch({ q, total }: { q: string; /** How many things there are to search: a long list says it here. */ total: number }) {
   const href = useHref();
   const router = useRouter();
   const [v, setV] = useState(q);
@@ -58,7 +59,7 @@ export function ListSearch({ q }: { q: string }) {
   return (
     <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
       <MagnifyingGlass size={19} aria-hidden />
-      <input value={v} onChange={(e) => go(e.target.value)} placeholder="Search in this list" aria-label="Search in this list"
+      <input value={v} onChange={(e) => go(e.target.value)} placeholder={total > TOTAL_UP_TO ? `Search all ${total.toLocaleString("en")}` : "Search in this list"} aria-label="Search in this list"
         autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
       {v && <button type="button" onClick={() => go("")} aria-label="Clear search" className="relative -mr-1 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
     </label>

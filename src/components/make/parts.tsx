@@ -8,6 +8,7 @@ import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
 import { Sheet } from "@/components/profile/sheet";
 import { listLook, type ListLook } from "@/lib/categories";
+import { TOTAL_UP_TO } from "@/lib/total";
 
 /** The icon of a list as a button: tap it to pick another icon or colour. */
 export function LookButton({ category, look, size = 48, onChange }: { category: string; look: ListLook; size?: number; onChange: (look: ListLook) => void }) {
@@ -54,6 +55,18 @@ export function Choice({ name, value, onChange, children }: { name: string; valu
       <span className={`shrink-0 ${label}`}>{name}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="min-h-10 min-w-0 max-w-[60%] rounded-xl border border-cl bg-card px-2.5 text-base text-ink">{children}</select>
     </label>
+  );
+}
+
+/** Whether counts of the list show a total. Empty is what fits: up to a hundred things, while something is open. */
+export function TotalChoice({ value, onChange }: { value: boolean | null; onChange: (value: boolean | null) => void }) {
+  return (
+    <div>
+      <Choice name="Count shows" value={value === null ? "" : String(value)} onChange={(v) => onChange(v ? v === "true" : null)}>
+        <option value="">What fits the list</option><option value="true">3 of 12</option><option value="false">Only 3</option>
+      </Choice>
+      <p className="mt-1 text-[13px] text-mut">{value === null ? `A total up to ${TOTAL_UP_TO} things, while something is still open.` : value ? "For something to finish, such as a bucket list." : "For a collection that keeps growing."}</p>
+    </div>
   );
 }
 

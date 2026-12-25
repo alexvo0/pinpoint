@@ -7,6 +7,7 @@ import { CategoryTile } from "@/components/icon";
 import { Back } from "@/components/profile/back";
 import { Round } from "@/components/profile/round";
 import { getMyProfile, getUser } from "@/lib/data";
+import { doneText } from "@/lib/total";
 import { photoUrl } from "@/lib/images";
 import { getComparison, type CompareTab } from "@/lib/profile";
 
@@ -43,7 +44,7 @@ async function Compare({ params, searchParams }: Props) {
       <Round name={name} username={mine ? undefined : c.username} photo={photo} mine={mine} size={44} />
       <span className="min-w-0">
         <span className="block truncate font-medium">{mine ? "You" : name}</span>
-        <span className="block text-sm text-mut">{done.toLocaleString("en")} of {c.total.toLocaleString("en")} {countWord(c.category)}</span>
+        <span className="block text-sm text-mut">{doneText({ done, total: c.total }, c.rule, countWord(c.category))}</span>
       </span>
     </div>
   );

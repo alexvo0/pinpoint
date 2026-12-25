@@ -10,7 +10,7 @@ import { askLine, guessCategory, kindOf, KINDS, type CategoryOption, type ListSu
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
-import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, TotalChoice, WhatIsIt, WhoSees } from "@/components/make/parts";
 import { VisitPanel } from "@/components/make/visit-panel";
 import { momentsLine, readMoments } from "@/lib/log-lines";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
@@ -82,7 +82,7 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
   const router = useRouter();
   const { error, pending, run } = useChange();
   const who = useChange(), del = useChange();
-  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category });
+  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category, show_total: list.show_total });
   const [own, setOwn] = useState<string[] | null>(list.themes);
   const [details, setDetails] = useState<string[]>(list.details ?? []);
   const [sure, setSure] = useState(false);
@@ -113,6 +113,7 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
           <option value="">What fits the list</option>
           {ORDERS.filter(([k]) => k !== "rank" || list.ranked).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Choice>
+        <TotalChoice value={v.show_total} onChange={(k) => setV((o) => ({ ...o, show_total: k }))} />
         <CategorySelect value={v.category} options={options} onChange={(k) => setV((o) => ({ ...o, category: k }))} />
         </Advanced>
         <Wrong text={error} />

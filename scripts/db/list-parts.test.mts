@@ -389,13 +389,14 @@ test("all lists for Explore come in one answer, without private ones", options, 
   await db.query(`insert into public.lists (name, slug, kind, owner_id, visibility) values
       ('Mine', 'mine', 'manual', '${ALEX}', 'private'), ('For all', 'for-all', 'manual', '${ALEX}', 'public');
     insert into public.lists (name, slug, kind, is_official) select 'List ' || n, 'list-' || n, 'manual', true from generate_series(1, 1100) n;
-    insert into public.list_follows (user_id, list_id) values ('${NOOR}', ${CHAIN})`);
+    insert into public.list_follows (user_id, list_id) values ('${NOOR}', ${CHAIN});
+    update public.lists set show_total = false where id = ${CHAIN}`);
   for (const who of [null, NOOR, ALEX]) {
     await as(who);
     const { lists } = (await db.query("select public.explore_lists() as x")).rows[0].x as { lists: Record<string, unknown>[] };
     assert.equal(lists.length, 1103);
     assert.ok(!lists.some((l) => l.slug === "mine"));
     assert.deepEqual(lists.at(-1), { id: lists.at(-1)!.id, name: "For all", slug: "for-all", owner: ALEX, flat: true });
-    assert.deepEqual(lists.find((l) => l.slug === "mcdonalds"), { id: CHAIN, name: "McDonald's", slug: "mcdonalds", official: true, type: "mcdonalds", total: 30, followers: 1, flat: true, parts: "all" });
+    assert.deepEqual(lists.find((l) => l.slug === "mcdonalds"), { id: CHAIN, name: "McDonald's", slug: "mcdonalds", official: true, show_total: false, type: "mcdonalds", total: 30, followers: 1, flat: true, parts: "all" });
   }
 });

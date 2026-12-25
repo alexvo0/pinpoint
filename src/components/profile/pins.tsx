@@ -1,9 +1,10 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/icon";
-import { hueVars, listLook, type ListLook } from "@/lib/categories";
+import { countWord, hueVars, listLook, type ListLook } from "@/lib/categories";
 import type { PinnedFact } from "@/lib/list-facts";
 import type { ProfileList } from "@/lib/profile";
+import { showsTotal } from "@/lib/total";
 import type { Pinned } from "@/lib/profile-layout";
 
 const n = (v: number) => v.toLocaleString("en");
@@ -44,13 +45,23 @@ function PinRing({ list, size = 68 }: { list: ProfileList; size?: number }) {
   );
 }
 
+/** A list without a total: its icon in a thin line that is always whole. */
+function PinPlain({ list }: { list: ProfileList }) {
+  const look = listLook(list.categoryKey, list.look);
+  return (
+    <span aria-hidden className="grid size-[62px] place-items-center rounded-full border border-mut/45" style={{ color: hueVars(look.hue).deep }}>
+      <CategoryIcon name={look.icon} size={30} />
+    </span>
+  );
+}
+
 function ListFace({ list, done }: { list: ProfileList; done: boolean }) {
   return (
     <>
-      <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : <PinRing list={list} />}</span>
+      <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : showsTotal(list, list.rule) ? <PinRing list={list} /> : <PinPlain list={list} />}</span>
       <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
       <span className="mt-0.5 text-mut">
-        {done ? `All ${n(list.total)}` : list.total ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} so far`}
+        {done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : showsTotal(list, list.rule) ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey)}`}
       </span>
     </>
   );

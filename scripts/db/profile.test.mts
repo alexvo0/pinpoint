@@ -418,3 +418,12 @@ test("stats to pin: only lists you follow and show, with two ticks, never from y
   await as(null);
   await assert.rejects(ideas(CITIES), /permission denied/);
 });
+
+test("a profile shows a total as its owner chose, else as the list does", options, async () => {
+  await db.query(`update public.profiles set username = 'alex', profile_public = true, show_lists = true where id = '${ALEX}';
+    insert into public.list_follows (user_id, list_id, position) values ('${ALEX}', ${CITIES}, 0), ('${ALEX}', ${STADIUMS}, 1) on conflict do nothing;
+    update public.lists set show_total = false where id in (${CITIES}, ${STADIUMS});
+    insert into public.user_list_settings (user_id, list_id, show_total) values ('${ALEX}', ${CITIES}, true);`);
+  const rows = ((await profile()) as unknown as { rows: { name: string; show_total: boolean | null; made: boolean }[] }).rows;
+  assert.deepEqual(rows.filter((r) => ["Cities", "Stadiums"].includes(r.name)).map((r) => [r.name, r.show_total, r.made]), [["Cities", true, false], ["Stadiums", false, false]]);
+});
