@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Missed } from "@/components/explore/missed";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { type SearchHit, type SearchList, type search } from "@/lib/data";
 import { category, plural } from "@/lib/categories";
@@ -80,6 +81,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
           ))}
         </div>
       )}
+      {!failed && !cat && (close || (!best && !things.length && !lists.length)) && <Missed q={q.trim()} />}
       {close && (
         <p role="status" className="mt-5 px-1 text-[15px] [overflow-wrap:anywhere]">
           Nothing is called &ldquo;{q.trim()}&rdquo;. <span className="text-mut">Did you mean one of these?</span>

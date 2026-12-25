@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { findThings } from "@/lib/admin";
+import { findThings, getLacking, PAGE } from "@/lib/admin";
 import { category } from "@/lib/categories";
 import { AdminPage } from "@/components/admin/wait";
 import { QuerySearch } from "@/components/admin/query-search";
+import { Pager } from "@/components/admin/paging";
 import { Card, Pill } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
+import { gapText, thingsOf } from "@/lib/health-text";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
 export const metadata: Metadata = { title: "Things" };
 
@@ -13,11 +16,28 @@ export default function ThingsPage({ searchParams }: PageProps<"/admin/things">)
   return <AdminPage load={async () => {
     const sp = await searchParams;
     const q = typeof sp.q === "string" ? sp.q.trim() : "";
-    const hits = q.length >= 2 ? await findThings(q) : [];
+    // From Health: the things of one category that lack one detail ("whs.year").
+    const missing = typeof sp.missing === "string" ? sp.missing : null, dot = missing?.indexOf(".") ?? -1;
+    const page = Math.max(0, Math.floor(Number(sp.p)) || 0);
+    const type = missing?.slice(0, dot) ?? "", detail = missing?.slice(dot + 1) ?? "";
+    const lack = dot > 0 ? await getLacking(type, detail, page) : null;
+    const hits = lack ? lack.rows : q.length >= 2 ? await findThings(q) : [];
     return (
       <>
-        <h1 className="mb-5 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">Things</h1>
-        <QuerySearch label="Find a place, a race track, a film" />
+        {lack ? (
+          <>
+            <Link href="/admin/health" className="mb-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-mut hover:text-ink"><ArrowLeft size={18} aria-hidden />Health</Link>
+            <div className="flex items-center gap-3">
+              <CategoryTile categoryKey={type} size={48} />
+              <div><h1 className="font-display text-[28px] font-semibold leading-none tracking-[-0.03em]">{thingsOf(type)}</h1><p className="mt-1.5 text-mut">{lack.total.toLocaleString("en")} {gapText(detail)[2]}</p></div>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className="mb-5 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">Things</h1>
+            <QuerySearch label="Find a place, a race track, a film" />
+          </>
+        )}
         <Card className="mt-4 overflow-hidden">
           <ul>
             {hits.map((h) => (
@@ -29,9 +49,10 @@ export default function ThingsPage({ searchParams }: PageProps<"/admin/things">)
                 </Link>
               </li>
             ))}
-            {!hits.length && <li className="px-4 py-10 text-center text-mut">{q.length >= 2 ? "Nothing found with that name." : "Type a name to edit it."}</li>}
+            {!hits.length && <li className="px-4 py-10 text-center text-mut">{lack ? "Nothing is missing here any more." : q.length >= 2 ? "Nothing found with that name." : "Type a name to edit it."}</li>}
           </ul>
         </Card>
+        {lack && <Pager base="/admin/things" keep={{ missing }} page={page} size={PAGE} total={lack.total} />}
       </>
     );
   }} />;

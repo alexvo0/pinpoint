@@ -49,8 +49,7 @@ before(async () => {
   await db.connect();
   await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
   await db.query(`create table auth.identities (id uuid primary key, user_id uuid not null references auth.users on delete cascade, provider text);
-    alter table auth.users add encrypted_password varchar, add recovery_token varchar;
-    alter table storage.objects add metadata jsonb`);
+    alter table auth.users add encrypted_password varchar, add recovery_token varchar;`);
   const migrations = path.join(root, "supabase/migrations");
   for (const file of (await readdir(migrations)).sort()) {
     await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
