@@ -314,8 +314,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const part: PartRef | null = at ? (await withFlags(supabase, [{ id: s(at.entity_id), name: at.name, code: at.code ?? null }]))[0] : null;
 
   const catKey = l.catalogues?.entity_types?.key ?? null;
-  // Nobody ticks off every artist: Concerts opens on who you saw, and a search finds the rest.
-  const yoursFirst = !!user && l.yours_first;
+  // Nobody ticks off every artist: Concerts opens on who you saw, and a search finds the rest. A part of it is a list like any other.
+  const yoursFirst = !!user && l.yours_first && !wanted && !opts.fact;
   let filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? (yoursFirst && !opts.filter && !(opts.q ?? "").trim() && !opts.all ? "logged" : "all");
   const q = (opts.q ?? "").trim().slice(0, 80);
   // A part by a fact ("setting:indoor"), only on a list that has that fact: Home keeps the address when you switch lists.
