@@ -45,6 +45,8 @@ export type ListRow = {
   /** Why it is on the list, by its maker. */ note: string | null;
   /** Your logs of it, when they say where or who: the concerts of an artist. Newest first. */ moments?: Moment[];
 };
+/** What every row of a list has in common, and per thing what it is and its area: list_same_place(). */
+export type SamePlace = { city: string | null; country: string | null; things: Record<string, [what: string | null, area: string | null]> };
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
 export type Via = { name: string; n: number };
 
@@ -368,6 +370,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     ]).then(([all, { data: ticked }]) => (all && ticked ? tickPoints(all, ticked as [number, number][]) : all));
   // The few parts that fit you: what you follow, where you ticked most, where you are now.
   const pills = parts.length ? getNearCity().catch(() => null).then((c) => rpc("my_part_pills", { p_list: l.id, p_city: c ? Number(c.id) : null })) : null;
+  // When every row would say the same city or country, they say something else.
+  const sameArgs = { p_list: l.id, p_part: part ? Number(part.id) : null };
+  const same = (l.owner_id || !open ? rpc("list_same_place", sameArgs)
+    : shared(() => sharedRpc("list_same_place", sameArgs), async () => (await supabase.rpc("list_same_place", sameArgs)).data as unknown)).catch(() => null) as Promise<SamePlace | null>;
   const ticksPerType = user && base.factKeys.length ? supabase.rpc("my_type_ticks", { p_list: l.id }) : none;
 
   // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or ratings you
@@ -436,7 +442,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       city: spot?.name ?? null,
       ask: { listId: s(l.id), part: part?.id ?? alone?.id ?? null, filter, q, fact: byFact.p_fact ?? null, limit, from: opts.from ?? 0, long: base.total > VERY_LONG && !byFact.p_fact } satisfies NearAsk,
     } : null,
-    sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen,
+    same: await same, sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen,
     mark: markOf(l),
     about: {
       by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id
