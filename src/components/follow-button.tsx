@@ -3,23 +3,26 @@
 import { useEffect, useId, useOptimistic, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react";
-import { followOrAsk, setFollow, setListOnHome } from "@/app/actions";
+import { followOrAsk, setFollow, setListOnHome, setPartFollow } from "@/app/actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
-import type { FollowChoices } from "@/lib/list-parts";
+import { followedName, type FollowChoices, type OnScreen } from "@/lib/list-parts";
 
 /**
- * Follow a list. Once you do, the button opens a small menu: keep the list off Home, or stop following it.
+ * Follow a list, or the part of it you look at ("Follow Ferrari"). Once you do, the button opens a small menu: keep the list off
+ * Home, or stop following it. Somebody who follows the whole list has every part of it, so there the button is about the list.
  * `asks`: following may ask which part first, so the button waits for the answer.
  * `leaves`: you cannot find this list again once you stop following it, so that takes a second tap.
  */
-export function FollowButton({ listId, name, part, asks, followed, onHome, leaves = false }: {
-  listId: string; name: string; /** The part on screen. */ part: string | null; asks: boolean; followed: boolean; onHome: boolean; leaves?: boolean;
+export function FollowButton({ listId, name, part, onScreen, asks, followed, whole, onHome, leaves = false }: {
+  listId: string; name: string; /** The place on screen, the first choice when it asks. */ part: string | null; /** The one part on screen. */ onScreen: OnScreen | null;
+  asks: boolean; followed: boolean; /** You follow all of it. */ whole: boolean; onHome: boolean; leaves?: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
-  const [on, setOn] = useOptimistic(followed);
+  const one = !whole && onScreen && (onScreen.can || onScreen.on) ? onScreen : null;
+  const [on, setOn] = useOptimistic(one ? one.on : followed);
   const [home, setHome] = useOptimistic(onHome);
   const [open, setOpen] = useState(false);
   const [sure, setSure] = useState(false);
@@ -46,7 +49,16 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, leave
     const to = e.key === "ArrowDown" ? (at + 1) % n : e.key === "ArrowUp" ? (at - 1 + n) % n : null;
     if (to !== null) { e.preventDefault(); all[to]?.focus(); }
   };
-  const follow = (yes: boolean) => start(async () => {
+  const followPart = (p: OnScreen, yes: boolean, position: number | null = null) => start(async () => {
+    setOn(yes);
+    const r = await setPartFollow(listId, p.id, yes, path, position).catch(() => ({ ok: false, position: null }));
+    if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+    if (position !== null) return;
+    const said = followedName(name, [p]);
+    showToast(yes ? { title: `You follow ${said}`, ...(onHome || !followed ? { line: "It is on Home" } : {}) }
+      : { title: `You don\u2019t follow ${said} any more`, line: "What you ticked stays", action: { label: "Undo", run: () => followPart(p, true, r.position ?? -1) } });
+  });
+  const follow = (yes: boolean) => one ? followPart(one, yes) : start(async () => {
     if (!yes || !asks) setOn(yes);
     if (leaves && !yes) router.replace("/");
     const r: { ok: boolean; ask?: FollowChoices } = await (yes ? followOrAsk(listId, part, path) : setFollow(listId, false, [], path));
@@ -69,16 +81,16 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, leave
     <div ref={box} className="relative shrink-0" onKeyDown={keys}>
       <button ref={button} type="button" disabled={pending && !on} aria-haspopup={on ? "menu" : undefined} aria-expanded={on ? open : undefined} aria-controls={open ? id : undefined}
         onClick={() => (on ? (open ? close() : setOpen(true)) : follow(true))}
-        className={`relative inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-[13px] font-semibold after:absolute after:-inset-1 ${on ? "bg-segb text-mut" : "bg-tint text-tk"}`}>
-        {on ? <>Following<CaretDown size={12} weight="bold" aria-hidden /></> : "Follow"}
+        className={`relative inline-flex min-h-9 max-w-[230px] items-center gap-1 rounded-full px-3.5 text-[13px] font-semibold after:absolute after:-inset-1 ${on ? "bg-segb text-mut" : "bg-tint text-tk"}`}>
+        {on ? <>Following<CaretDown size={12} weight="bold" aria-hidden /></> : one ? <span className="truncate">Follow {one.name}</span> : "Follow"}
       </button>
       {open && on && (
         <ul id={id} role="menu" aria-label="Following" className="absolute right-0 top-full z-40 mt-1 w-max min-w-60 max-w-[calc(100vw-32px)] overflow-hidden rounded-tabs border border-cl bg-card py-1 shadow-xl">
           <li role="none"><button type="button" role="menuitemcheckbox" aria-checked={home} tabIndex={-1} onClick={() => show(!home)} className={item}>Show on Home<Switch on={home} /></button></li>
-          <li role="none"><button type="button" role="menuitem" tabIndex={-1} onClick={stop} className={item}>{sure ? "Leave for good?" : "Stop following"}</button></li>
+          <li role="none"><button type="button" role="menuitem" tabIndex={-1} onClick={stop} className={item}>{sure ? "Leave for good?" : one ? `Stop following ${one.name}` : "Stop following"}</button></li>
         </ul>
       )}
-      {ask && <FollowSheet listId={listId} name={name} part={part} choices={ask} onClose={() => setAsk(null)} />}
+      {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} />}
     </div>
   );
 }

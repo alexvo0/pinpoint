@@ -9,6 +9,7 @@ import { LogSheet } from "@/components/log-sheet";
 import { NewListIcon } from "@/components/new-list-icon";
 import type { HomeList } from "@/lib/data";
 import type { HomeTheme } from "@/lib/home-themes";
+import { partQuery } from "@/lib/list-parts";
 
 const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card text-ink";
 /** Starts rearranging Home. Null when there is nothing to rearrange. `focus`: you just came back from it. */
@@ -38,7 +39,7 @@ export function HomeFrame({ signedIn, lists, themes, used, chosen, children }: {
   const start = () => {
     const q = new URLSearchParams(sp);
     before.current = q.size ? `/?${q}` : "/";
-    if (chosen.pick) { q.set("l", chosen.pick); if (chosen.part) q.set("part", chosen.part); }
+    if (chosen.pick) { q.set("l", chosen.pick); if (chosen.part) for (const [k, v] of Object.entries(partQuery(chosen.part))) q.set(k, v); }
     q.set("edit", "1");
     setPressed(true);
     window.history.pushState(null, "", `/?${q}`);

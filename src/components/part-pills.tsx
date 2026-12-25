@@ -8,21 +8,19 @@ import { findParts, partsBelow } from "@/app/part-actions";
 import { useHref } from "@/components/list-controls";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
-import type { PartChoices, PartItem } from "@/lib/list-parts";
+import { factTitle, typeItems, type FactParts, type PartChoices, type PartItem } from "@/lib/list-parts";
 
-type Facts = { total: number; facts: { key: string; known: number; values: { value: string; name: string; members: number }[] }[] };
-const HOLD = 450;
+const HOLD = 450, MANY = 8;
 const count = (n: number) => n.toLocaleString("en");
-const upper = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 
 /**
  * The parts of a list as filters: two or three that fit you, what you chose, and "More" for all of them, by place and by
- * type (indoor or outdoor). The choice lives in the address (`?part=` and `?fact=`) and the two combine. Tap a chosen one again to
- * let go. Holding a place (or a right click, or Shift and Enter) follows that part, or stops it.
+ * type (indoor or outdoor, the make of a car). The choice lives in the address (`?part=` and `?fact=`) and the two combine. Tap a chosen one again to
+ * let go. Holding one (or a right click, or Shift and Enter) follows that part, or stops it.
  */
-export function PartPills({ listId, listName, slug, followed, whole, signedIn, places, facts, fact: factNow, onHome: now }: {
+export function PartPills({ listId, listName, slug, followed, whole, signedIn, places, facts, fact: factNow, top, onHome: now }: {
   listId: string; listName: string; slug: string; followed: boolean; /** You follow the whole list, not only parts of it. */ whole: boolean; signedIn: boolean;
-  places: PartChoices | null; facts: Facts | null; fact: string | null; onHome: string[];
+  places: PartChoices | null; facts: FactParts | null; fact: string | null; /** The types to show first, by id. */ top: string[]; onHome: string[];
 }) {
   const href = useHref();
   const router = useRouter();
@@ -38,8 +36,9 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
     const r = await setPartFollow(listId, p.id, on, path, position).catch(() => ({ ok: false, position: null }));
     if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
     if (position !== null) return;
+    const said = p.own ?? p.name;
     showToast({
-      title: on ? (followed && whole ? `${p.name} is on Home` : `You follow ${p.name}`) : followed && whole ? `${p.name} is off Home` : `You don\u2019t follow ${p.name} any more`,
+      title: on ? (followed && whole ? `${p.name} is on Home` : `You follow ${said}`) : followed && whole ? `${p.name} is off Home` : `You don\u2019t follow ${said} any more`,
       line: listName, action: { label: "Undo", run: () => follow(p, !on, r.position ?? -1) },
     });
   });
@@ -49,14 +48,15 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const chooseFact = (f: string | null) => start(() => { setFact(f); go({ fact: f }); });
 
   const mine = (p: PartItem) => onHome.includes(p.id);
-  const canHold = (p: PartItem) => signedIn && (mine(p) || (!!places?.kinds.includes(p.kind) && p.members >= 10 && p.members < places.total));
+  const canHold = (p: PartItem) => signedIn && (mine(p) || !!p.own || (!!places?.kinds.includes(p.kind) && p.members >= 10 && p.members < places.total));
   // The message with Undo stands on the page, so the pop-up goes.
   const press = useHold((p: PartItem) => { setOpen(false); follow(p, !mine(p)); });
 
-  const types = (facts?.facts ?? []).flatMap((f) => f.values.map((v) => ({ id: `${f.key}:${v.value}`, name: upper(v.name) })));
+  const types = typeItems(facts);
   // Suggestions keep their place when you tap one; what you chose elsewhere comes first.
   const pills = places ? part && !places.pills.some((p) => p.id === part.id) ? [part, ...places.pills.slice(0, 2)] : places.pills : [];
-  const typePills = types.filter((t, i) => t.id === fact || (!places && i < 3));
+  const firstTypes = places ? [] : top.flatMap((id) => types.find((t) => t.id === id) ?? []), chosen = types.find((t) => t.fact === fact);
+  const typePills = chosen && !firstTypes.includes(chosen) ? [chosen, ...firstTypes.slice(0, 2)] : firstTypes;
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
 
   const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`;
@@ -65,11 +65,14 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
     <div className="mt-4" aria-busy={pending}>
       <div className="flex items-center gap-2">
         <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
-          {typePills.map((t) => (
-            <button key={t.id} type="button" aria-pressed={t.id === fact} onClick={() => chooseFact(t.id === fact ? null : t.id)} className={look(t.id === fact)}>
-              {t.name}{t.id === fact && cross}
-            </button>
-          ))}
+          {typePills.map((t) => {
+            const on = t === chosen;
+            return (
+              <button key={t.id} type="button" aria-pressed={on} {...press(t, canHold(t), () => chooseFact(on ? null : t.fact!))} className={`select-none [-webkit-touch-callout:none] ${look(on)}`}>
+                {t.name}{mine(t) && <Following on={on} />}{on && cross}
+              </button>
+            );
+          })}
           {pills.map((p) => {
             const on = part?.id === p.id;
             return (
@@ -94,6 +97,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   );
 }
 
+const HINT = "Hold one to follow only that part.";
 const Following = ({ on }: { on?: boolean }) => <><Check size={13} weight="bold" className={on ? "" : "text-acc"} aria-hidden /><span className="sr-only">, you follow this</span></>;
 
 type Press = ReturnType<typeof useHold>;
@@ -114,7 +118,7 @@ function useHold(onHold: (p: PartItem) => void) {
 
 /** Every part, in a pop-up: the types as pills, the places as rows that open (continent, country, US state, city), and a search. */
 function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onPart, onFact, onClose }: {
-  listId: string; places: PartChoices | null; facts: Facts | null; part: PartItem | null; fact: string | null;
+  listId: string; places: PartChoices | null; facts: FactParts | null; part: PartItem | null; fact: string | null;
   mine: (p: PartItem) => boolean; press: Press; canHold: (p: PartItem) => boolean;
   onPart: (p: PartItem | null) => void; onFact: (f: string | null) => void; onClose: () => void;
 }) {
@@ -134,31 +138,12 @@ function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onP
     <PlaceRow key={p.id} listId={listId} p={p} depth={0} flat={searching} chosen={part?.id ?? null} mine={mine} press={press} canHold={canHold} onPick={(x) => { onPart(x); done(); }} />
   );
   const head = "mb-2 pl-1 text-sm font-semibold text-mut";
-  const holdable = places?.top.some(canHold);
+  const holdable = !!places?.top.some(canHold) || typeItems(facts).some(canHold);
   return (
     <Sheet title="Filter this list" onClose={onClose}>
       <div ref={box} className="space-y-5 pb-2">
-        {!!facts?.facts.length && (
-          <section aria-label="Type">
-            <h3 className={head}>Type</h3>
-            {facts.facts.map((f) => (
-              <div key={f.key} className="mb-2 last:mb-0">
-                <div className="flex flex-wrap gap-2">
-                  {f.values.map((v) => {
-                    const id = `${f.key}:${v.value}`, on = fact === id;
-                    return (
-                      <button key={id} type="button" aria-pressed={on} onClick={() => { onFact(on ? null : id); done(); }}
-                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
-                        {upper(v.name)}<span className={`tabular-nums ${on ? "" : "text-mut"}`}>{count(v.members)}</span>{on && <X size={13} weight="bold" aria-hidden />}
-                      </button>
-                    );
-                  })}
-                </div>
-                {f.known < facts.total && <p className="mt-1.5 pl-1 text-sm text-mut">Known for {count(f.known)} of {count(facts.total)}</p>}
-              </div>
-            ))}
-          </section>
-        )}
+        {facts?.facts.map((f) => <Types key={f.key} fact={f} total={facts.total} chosen={fact} mine={mine} press={press} canHold={canHold} onPick={(t) => { onFact(t); done(); }} />)}
+        {!places && holdable && <p className="pl-1 text-sm text-mut">{HINT}</p>}
         {places && (
           <section aria-label="Place">
             <h3 className={head}>Place</h3>
@@ -181,11 +166,38 @@ function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onP
                 <li className="px-4 py-4 text-sm text-mut" aria-live="polite">{found?.q !== term ? "Searching" : found.parts ? "No part of this list has that name" : "That didn\u2019t load. Try again in a moment."}</li>
               )}
             </ul>
-            {holdable && <p className="mt-2 pl-1 text-sm text-mut">Hold a place to follow only that part.</p>}
+            {holdable && <p className="mt-2 pl-1 text-sm text-mut">{HINT}</p>}
           </section>
         )}
       </div>
     </Sheet>
+  );
+}
+
+/** The types of one fact as pills, the largest first: eight of many, and those you chose or follow. */
+function Types({ fact: f, total, chosen, mine, press, canHold, onPick }: {
+  fact: FactParts["facts"][number]; total: number; chosen: string | null;
+  mine: (p: PartItem) => boolean; press: Press; canHold: (p: PartItem) => boolean; onPick: (fact: string | null) => void;
+}) {
+  const [whole, setWhole] = useState(false);
+  const all = typeItems({ total, facts: [f] }), few = all.length > MANY + 1 && !whole;
+  return (
+    <section aria-label={factTitle(f.key)}>
+      <h3 className="mb-2 pl-1 text-sm font-semibold text-mut">{factTitle(f.key)}</h3>
+      <div className="flex flex-wrap gap-2">
+        {all.filter((t, i) => !few || i < MANY || t.fact === chosen || mine(t)).map((t) => {
+          const on = t.fact === chosen;
+          return (
+            <button key={t.id} type="button" aria-pressed={on} {...press(t, canHold(t), () => onPick(on ? null : t.fact!))}
+              className={`inline-flex min-h-11 select-none items-center gap-1.5 rounded-full border px-4 text-sm font-medium [-webkit-touch-callout:none] ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
+              {t.name}<span className={`tabular-nums ${on ? "" : "text-mut"}`}>{count(t.members)}</span>{mine(t) && <Following on={on} />}{on && <X size={13} weight="bold" aria-hidden />}
+            </button>
+          );
+        })}
+        {few && <button type="button" onClick={() => setWhole(true)} className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-acc">All {all.length}</button>}
+      </div>
+      {f.known < total && <p className="mt-1.5 pl-1 text-sm text-mut">Known for {count(f.known)} of {count(total)}</p>}
+    </section>
   );
 }
 
