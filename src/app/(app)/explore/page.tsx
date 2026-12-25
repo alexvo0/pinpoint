@@ -7,7 +7,7 @@ import { getExplore, getList, getQuickLists, getUser, listOpts, search, type Exp
 import { FriendsNews } from "@/components/friends-news";
 import { getFriendsNews } from "@/lib/profile";
 import { onPhone } from "@/lib/phone";
-import { category, plural } from "@/lib/categories";
+import { asCategory, category, headingOf, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
 import { listHref, partKey, partQuery } from "@/lib/list-parts";
@@ -66,7 +66,7 @@ async function Shell({ searchParams }: { searchParams: PageProps<"/explore">["se
   const map = jar.get(MAP_COOKIE)?.value === "1" && sp.flat !== "1";
   const theme = typeof sp.theme === "string" ? sp.theme : null, tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
   return (
-    <ExploreShell q={q} category={cat ? { key: cat, label: plural(cat, 2) } : null} base={href(theme, tab)} {...quick} map={map} now={`${theme}-${tab}`}>
+    <ExploreShell q={q} category={cat ? { key: cat, label: headingOf(cat) } : null} base={href(theme, tab)} {...quick} map={map} now={`${theme}-${tab}`}>
       <Suspense key={q === null ? `${theme}-${tab}-${map}` : "search"} fallback={<div className="mt-5 h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
         {q !== null && (q.trim().length >= 2 || cat) ? <Found q={q} cat={cat} sp={sp} map={map} /> : q === null ? <ExploreContent sp={sp} map={map} /> : null}
       </Suspense>
@@ -197,7 +197,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const whole = tab === "friends" ? friends : ranked;
   // A theme shows all its lists by category, what is near you first in each.
   const groups = new Map<string, ExploreList[]>();
-  if (theme && !tab) for (const l of [...here, ...popular]) groups.set(l.under ?? "", [...(groups.get(l.under ?? "") ?? []), l]);
+  if (theme && !tab) for (const l of [...here, ...popular]) { const k = asCategory(l.under) ?? ""; groups.set(k, [...(groups.get(k) ?? []), l]); }
   const nothing = <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>;
 
   return (
@@ -223,9 +223,10 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
         )}
         {theme && !tab && (
           <>
-            {[...groups].map(([k, lists]) => (
-              <section key={k} aria-label={plural(k, 2)}>
-                <h2 className="mb-2 mt-4 px-1 text-sm font-medium text-mut first-letter:uppercase">{plural(k, 2)}</h2>
+            {/* What has no category comes last. With one category the theme says it already: "Films" under Films. */}
+            {[...groups].sort((a, b) => Number(!a[0]) - Number(!b[0])).map(([k, lists]) => (
+              <section key={k} aria-label={k ? headingOf(k) : "More lists"} className={groups.size > 1 ? "" : "mt-4"}>
+                {groups.size > 1 && <h2 className="mb-2 mt-4 px-1 text-sm font-medium text-mut">{k ? headingOf(k) : "More lists"}</h2>}
                 <ul className={CARD}>{lists.flatMap((l) => [row(l), ...typesOf(l.id)])}</ul>
               </section>
             ))}

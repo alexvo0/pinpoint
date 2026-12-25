@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { CaretDown, GlobeHemisphereWest, LockSimple, PencilSimple, PencilSimpleLine } from "@phosphor-icons/react";
-import { askWords, EXTRA_DETAILS, KINDS, type CategoryOption } from "@/lib/own-lists";
+import { askWords, EXTRA_DETAILS, KINDS, type CategoryOption, type Heading } from "@/lib/own-lists";
 import { check } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
@@ -73,9 +73,20 @@ export function TotalChoice({ value, onChange }: { value: boolean | null; onChan
 export function CategorySelect({ value, options, onChange }: { value: string; options: CategoryOption[]; onChange: (key: string) => void }) {
   return (
     <div>
-      <Choice name="Category" value={value} onChange={onChange}>{options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}</Choice>
-      <p className="mt-1 text-[13px] text-mut">Follows from what is on the list, and decides what we ask when you log one.</p>
+      <Choice name="What is on it" value={value} onChange={onChange}>{options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}</Choice>
+      <p className="mt-1 text-[13px] text-mut">Follows from the list, and decides what we ask when you log one.</p>
     </div>
+  );
+}
+
+/** Which category a list stands under. It follows from what is on it, unless that says nothing (stadiums) or the maker knows better. */
+export function UnderSelect({ value, kind, headings, onChange }: { value: string | null; kind: CategoryOption | undefined; headings: Heading[]; onChange: (key: string | null) => void }) {
+  const usual = headings.find((h) => h.key === (kind?.under ?? kind?.key));
+  return (
+    <Choice name="Category" value={value ?? ""} onChange={(k) => onChange(k || null)}>
+      <option value="">{usual ? `${usual.name}, from what is on it` : "None"}</option>
+      {headings.filter((h) => h.key !== usual?.key).map((h) => <option key={h.key} value={h.key}>{h.name}</option>)}
+    </Choice>
   );
 }
 
@@ -113,7 +124,7 @@ export function WhatIsIt({ kind, onKind, category, details, onDetails }: {
 
 /** Where people find the list in Explore. `own` null: the themes of its category, until the maker picks. */
 export function ThemeChoice({ themes, category, own, onChange }: {
-  themes: { key: string; name: string }[]; category: CategoryOption | undefined; own: string[] | null; onChange: (own: string[] | null) => void;
+  themes: { key: string; name: string }[]; category: { themes: string[] } | undefined; own: string[] | null; onChange: (own: string[] | null) => void;
 }) {
   const standard = category?.themes ?? [], on = own ?? standard;
   const set = (next: string[]) => onChange(!next.length || (next.length === standard.length && next.every((k) => standard.includes(k))) ? null : next);

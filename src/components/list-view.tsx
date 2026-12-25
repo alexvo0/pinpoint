@@ -37,7 +37,7 @@ async function KnownNow({ id }: { id: string }) {
 export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   const empty = list.failed ? "This list didn't load. Pull down or reload to try again."
     : list.q ? "Nothing on this list with that name"
-    : list.filter === "logged" ? "Nothing logged yet"
+    : list.filter === "logged" ? (list.yoursFirst ? "Nothing here yet. Search above for the first one" : "Nothing logged yet")
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
@@ -100,7 +100,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           <SortFilter row={list.long || !!list.q}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
-            filter={list.filter}
+            filter={list.filter} usual={list.yoursFirst ? "logged" : "all"}
           />
         </StayOnTop>
       )}

@@ -18,7 +18,7 @@ import { findLists, indexLists } from "@/lib/list-words";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, listHref, partItems, typeItems, type FactParts, type OnScreen, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
-import type { ListLook } from "@/lib/categories";
+import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
@@ -122,7 +122,7 @@ type ChosenRow = Omit<LineRow, "done" | "total">;
 export type Count = { done: number; total: number };
 export type Counts = Map<string, Count>;
 /** folded: the parts below it are hidden on Home. onHome: off means you follow it, but Home leaves it out. themes: ids. */
-export type HomeList = Omit<FollowedList, "done" | "total" | "lines" | "parts"> & { folded: boolean; onHome: boolean; themes: number[]; /** Only these parts of it are followed; null when it is the whole list. */ parts: PartRef[] | null; /** The category it shows under (McDonald's under Restaurants). */ category: string | null };
+export type HomeList = Omit<FollowedList, "done" | "total" | "lines" | "parts"> & { folded: boolean; onHome: boolean; themes: number[]; /** Only these parts of it are followed; null when it is the whole list. */ parts: PartRef[] | null; /** Its own category (Rugby), or the one its things show under (McDonald's under Restaurants). */ category: string | null };
 /** By list id. */
 export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]>; /** What a list with lines below it says of itself. */ scopes: Map<string, Scope> };
 /** The lists you follow, also those that are not on Home, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted.
@@ -138,7 +138,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
     return { counts, lines, scopes: new Map([...scopes].map(([id, x]) => [s(id), x])) };
   });
   const [{ data }, { data: foldedRows }, { data: byTheme }, { data: partRows }, ruleOf] = await Promise.all([
-    supabase.from("list_follows").select(`position, on_home, whole, lists(id,name,slug,icon,hue,show_total,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key))))`)
+    supabase.from("list_follows").select(`position, on_home, whole, lists(id,name,slug,icon,hue,show_total,${MARK_COLS},own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key,under:shown_under_id(key))))`)
       .eq("user_id", user.id).order("position").order("followed_at"),
     countsOnly ? { data: [] } : supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_folded", true),
     countsOnly ? { data: null } : supabase.rpc("my_home_themes"),
@@ -147,7 +147,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   ]);
   const { themes = [], lists: themesOf = {} } = (byTheme ?? {}) as { themes?: HomeTheme[]; lists?: Record<string, number[]> };
   const folded = new Set((foldedRows ?? []).map((r) => s(r.list_id)));
-  const rows = ((data ?? []) as unknown as { on_home: boolean; whole: boolean; lists: (ListRec & { catalogues: { entity_types: { under: { key: string } | null } | null } | null }) | null }[])
+  const rows = ((data ?? []) as unknown as { on_home: boolean; whole: boolean; lists: (ListRec & { /** The category of the list itself, where its things don’t say it. */ own: { key: string } | null; catalogues: { entity_types: { under: { key: string } | null } | null } | null }) | null }[])
     .flatMap((r) => (r.lists ? [{ onHome: r.on_home, whole: r.whole, rec: r.lists }] : []));
   const recs = rows.map((r) => r.rec);
   const partsOf = new Map<string, PartRef[]>();
@@ -159,7 +159,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   for (const parts of partsOf.values()) for (const p of parts) p.code = codes.get(p.id) ?? null;
   const lists = summarise(recs, new Map(), new Set(recs.map((r) => s(r.id))), ruleOf).map((l, i) => ({
     ...l, folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
-    category: recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
+    category: recs[i].own?.key ?? recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
   }));
   return { lists, themes, numbers };
 }
@@ -314,7 +314,9 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const part: PartRef | null = at ? (await withFlags(supabase, [{ id: s(at.entity_id), name: at.name, code: at.code ?? null }]))[0] : null;
 
   const catKey = l.catalogues?.entity_types?.key ?? null;
-  const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? "all";
+  // Nobody ticks off every artist: Concerts opens on who you saw, and a search finds the rest.
+  const yoursFirst = !!user && l.yours_first;
+  const filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? (yoursFirst && !opts.filter && !(opts.q ?? "").trim() && !opts.all ? "logged" : "all");
   const q = (opts.q ?? "").trim().slice(0, 80);
   // A part by a fact ("setting:indoor"), only on a list that has that fact: Home keeps the address when you switch lists.
   const fact = opts.fact && FACT.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
@@ -447,7 +449,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
-    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, done, total, matched, cut, long, map, more,
+    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, yoursFirst, done, total, matched, cut, long, map, more,
     /** Nearest first: the city it goes by for now, and what the page asks again once the phone says where it is. */
     near: sort === "near" && !failed ? {
       city: spot?.name ?? null,
@@ -810,13 +812,20 @@ export async function getSearchStart(categoryKey: string | null) {
   const by = new Map<string, number>();
   for (const { rec, total } of base.lists) {
     const k = under(rec);
-    if (k && rec.is_official && total) by.set(k, (by.get(k) ?? 0) + total);
+    if (asCategory(k) && k && rec.is_official && total) by.set(k, (by.get(k) ?? 0) + total);
   }
   return {
     categories: [...by].sort((a, b) => b[1] - a[1]).map(([key, n]) => ({ key, n })),
-    lists: categoryKey ? base.lists.filter((x) => x.total > 0 && under(x.rec) === categoryKey).slice(0, 200)
+    lists: categoryKey ? base.lists.filter((x) => x.total > 0 && (under(x.rec) === categoryKey || x.rec.catalogues?.entity_types?.key === categoryKey)).slice(0, 200)
       .map(({ rec, total }) => ({ id: s(rec.id), name: rec.name, slug: rec.slug, categoryKey: rec.catalogues!.entity_types!.key, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), total })) : [],
   };
+}
+
+/** What is on the lists of a category that no thing has: stadiums for Football. Other kinds show under it themselves (airports under Transport). */
+async function kindUnder(key: string): Promise<string> {
+  const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
+  const kinds = new Set(base.lists.flatMap(({ rec }) => { const t = rec.catalogues?.entity_types; return t?.under?.key === key ? [t.key] : []; }));
+  return kinds.has("stadium") ? "stadium" : key;
 }
 
 /** Everybody's lists with the words they are found by. */
@@ -862,13 +871,15 @@ export async function search(q: string, categoryKey: string | null, /** Also say
     // Best match first, as the search gave them: a select has an order of its own.
     return { data: ((data ?? []) as unknown as ListRec[]).sort((a, b) => listIds.indexOf(a.id) - listIds.indexOf(b.id)) };
   };
+  // No thing is "Football": then what is on the lists there, so stadiums.
+  const inCategory = categoryKey && onlyLists(categoryKey) ? await kindUnder(categoryKey) : categoryKey;
   const [index, cityId] = await Promise.all([listIndex(), getNearCity().then((c) => c?.id ?? null, () => null)]);
   const about = findLists(index, term, { cityId });
   const inIndex = new Set(index.map((x) => x.l.id));
   /** What fits, best first: whole lists by id, and parts by type. */
   let fits = about.slice(0, MOST_LISTS);
   const [exact, exactLists, { data: partHits }, { data: follows }, chosen] = await Promise.all([
-    supabase.rpc("search_things", { p_q: term, p_category: categoryKey, p_limit: 60 }),
+    supabase.rpc("search_things", { p_q: term, p_category: inCategory, p_limit: 60 }),
     supabase.rpc("search_lists", { p_q: term, p_limit: 6 }).then((r) => {
       const named = idsOf(r), known = about.filter((x) => !x.l.type).map((x) => Number(x.l.id));
       // Your own private lists are never among everybody's, so only the name finds them: first. Then what fits best.
@@ -882,7 +893,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const close = !exact.error && !exact.data?.length && !exactLists.data?.length && !partHits?.length && !fits.length;
   if (close) fits = findLists(index, term, { cityId, loose: true }).slice(0, 3);
   const [{ data: all, error }, { data: listRecs }] = close ? await Promise.all([
-    supabase.rpc("search_close", { p_q: term, p_category: categoryKey, p_limit: 8 }),
+    supabase.rpc("search_close", { p_q: term, p_category: inCategory, p_limit: 8 }),
     supabase.rpc("search_close_lists", { p_q: term, p_limit: 3 }).then((r) =>
       listsById([...new Set([...fits.filter((x) => !x.l.type).map((x) => Number(x.l.id)), ...idsOf(r)])].slice(0, 3))),
   ]) : [exact, exactLists];

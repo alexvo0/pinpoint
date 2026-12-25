@@ -22,14 +22,14 @@ export default function CategoriesPage() {
           <ul>
             {rows.map((c) => {
               const names = themes.filter((t) => c.fields.themes.includes(t.key)).map((t) => t.name).join(", ");
-              const under = c.fields.shown_under && cats.find((x) => x.key === c.fields.shown_under)?.fields.name;
+              const under = c.fields.shown_under && cats.find((x) => x.key === c.fields.shown_under)?.fields;
               return (
                 <li key={c.key} className="border-b border-line last:border-b-0">
                   <Link href={`/admin/categories/${c.key}`} className={`flex min-h-16 items-center gap-3 px-4 py-2.5 hover:bg-bg ${under ? "pl-10" : ""}`}>
                     <CategoryTile categoryKey={c.key} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{c.fields.name}</span>
-                      <span className="block text-sm text-mut">{under ? `Shown under ${under}` : names || "In no theme"}</span>
+                      <span className="block truncate font-medium">{c.fields.heading ?? c.fields.name}{c.fields.heading && c.fields.heading !== c.fields.name && <span className="font-normal text-mut">, {c.fields.name.toLowerCase().replace("lego", "LEGO")}</span>}</span>
+                      <span className="block text-sm text-mut">{under ? `Shown under ${under.heading ?? under.name}` : c.fields.used_for === "things" ? "Only a kind of thing" : names || "In no theme"}</span>
                     </span>
                     <span className="shrink-0 text-right text-sm text-mut">{n(c.lists, "list", "lists")}<br />{n(c.things, "thing", "things")}</span>
                   </Link>

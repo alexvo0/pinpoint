@@ -8,7 +8,7 @@ import { finishStart, startThings, type StartThings } from "@/app/start-actions"
 import { Flag } from "@/components/flag";
 import { CategoryIcon, CategoryTile } from "@/components/icon";
 import { change, useDraft } from "@/components/start/draft";
-import { hueVars, plural } from "@/lib/categories";
+import { asCategory, headingOf, hueVars, plural } from "@/lib/categories";
 import { groupByTheme } from "@/lib/home-themes";
 import { themeLook } from "@/lib/theme-look";
 import type { StartList, StartTheme } from "@/lib/start-data";
@@ -17,12 +17,11 @@ const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 const FEW_LISTS = 6, FEW_THINGS = 12;
 const STEPS = ["themes", "lists", "ticks"] as const;
 type Step = (typeof STEPS)[number];
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const flip = <T,>(all: T[], x: T) => (all.includes(x) ? all.filter((y) => y !== x) : [...all, x]);
 const plain = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 /** The types somebody chose of a list, as far as they are still there. */
 const typesOf = (chosen: Record<string, string[]>, l: StartList) => (chosen[l.id] ?? []).filter((id) => l.types.some((t) => t.id === id));
-const kindsOf = (lists: StartList[], theme: number) => [...new Set(lists.filter((l) => l.themes.includes(theme)).flatMap((l) => l.category ?? []))];
+const kindsOf = (lists: StartList[], theme: number) => [...new Set(lists.filter((l) => l.themes.includes(theme)).flatMap((l) => asCategory(l.category) ?? []))];
 
 export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; lists: StartList[]; signedIn: boolean }) {
   const d = useDraft(), router = useRouter(), sp = useSearchParams();
@@ -126,7 +125,7 @@ function Themes({ themes, lists }: { themes: StartTheme[]; lists: StartList[] })
                 {kinds.map((k) => {
                   const id = `${t.id}:${k}`, on = d.kinds.includes(id);
                   return <button key={k} type="button" aria-pressed={on} onClick={() => change({ kinds: flip(d.kinds, id) })}
-                    className={`min-h-11 rounded-full border px-4 text-[15px] font-medium ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card"}`}>{cap(plural(k, 2))}</button>;
+                    className={`min-h-11 rounded-full border px-4 text-[15px] font-medium ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card"}`}>{headingOf(k)}</button>;
                 })}
               </div>
             </div>

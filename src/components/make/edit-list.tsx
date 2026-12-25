@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { CaretLeft, Check, DotsSixVertical, PencilSimple, Plus, UsersThree, X } from "@phosphor-icons/react";
 import { addToOwnList, askCheck, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { askLine, guessCategory, kindOf, KINDS, type CategoryOption, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
+import { askLine, guessCategory, kindOf, KINDS, type CategoryOption, type Heading, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
-import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, TotalChoice, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
 import { VisitPanel } from "@/components/make/visit-panel";
 import { momentsLine, readMoments } from "@/lib/log-lines";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
@@ -78,16 +78,16 @@ export function EditHead({ list }: { list: OwnList }) {
   );
 }
 
-export function EditDetails({ list, options, themes }: { list: OwnList; options: CategoryOption[]; themes: { key: string; name: string }[] }) {
+export function EditDetails({ list, options, headings, themes }: { list: OwnList; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
   const router = useRouter();
   const { error, pending, run } = useChange();
   const who = useChange(), del = useChange();
-  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category, show_total: list.show_total });
+  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category, under: list.under, show_total: list.show_total });
   const [own, setOwn] = useState<string[] | null>(list.themes);
   const [details, setDetails] = useState<string[]>(list.details ?? []);
   const [sure, setSure] = useState(false);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
-  const option = options.find((o) => o.key === v.category), themesNow = own ?? option?.themes ?? [];
+  const option = options.find((o) => o.key === v.category), stands = headings.find((h) => h.key === v.under), themesNow = own ?? (stands ?? option)?.themes ?? [];
   // What it is of sets the category where that is one, else only the theme. Things on it keep their own category.
   const [kind, setKind] = useState(() => kindOf(list.category, list.themes ?? options.find((o) => o.key === list.category)?.themes ?? []));
   const pickKind = (key: string) => {
@@ -108,13 +108,14 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
         <input maxLength={500} value={v.description} onChange={set("description")} placeholder="One line about it" aria-label="One line about it" className={`${inputClass} -mt-1.5`} />
         <WhatIsIt kind={kind} onKind={pickKind} category={option} details={details} onDetails={setDetails} />
         <Advanced>
-        <ThemeChoice themes={themes} category={option} own={own && themesNow} onChange={setOwn} />
+        <ThemeChoice themes={themes} category={stands ?? option} own={own && themesNow} onChange={setOwn} />
         <Choice name="Opens sorted by" value={v.default_order} onChange={(k) => setV((o) => ({ ...o, default_order: k }))}>
           <option value="">What fits the list</option>
           {ORDERS.filter(([k]) => k !== "rank" || list.ranked).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Choice>
         <TotalChoice value={v.show_total} onChange={(k) => setV((o) => ({ ...o, show_total: k }))} />
         <CategorySelect value={v.category} options={options} onChange={(k) => setV((o) => ({ ...o, category: k }))} />
+        <UnderSelect value={v.under} kind={option} headings={headings} onChange={(k) => setV((o) => ({ ...o, under: k }))} />
         </Advanced>
         <Wrong text={error} />
         <button type="submit" disabled={pending || !v.name.trim()} className="btn disabled:opacity-50">{pending ? "Saving" : "Save"}</button>

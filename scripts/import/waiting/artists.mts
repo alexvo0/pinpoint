@@ -114,9 +114,11 @@ for (const r of rows) {
 for (const r of rows) if (r.group) r.what = r.place;
 
 const file: WaitingFile = {
-  key: "artists", name: "Artists", source: "Wikidata", credit: WIKIDATA_CREDIT, builtAt: new Date().toISOString(),
+  key: "artists", name: "Concerts", source: "Wikidata", credit: WIKIDATA_CREDIT, builtAt: new Date().toISOString(),
   score: "Wikipedia pages (Dutch, Belgian and South African artists count for more)",
-  description: "Singers, bands, DJs and rappers from all over the world.",
+  description: "Everyone you saw live.",
+  // Nobody ticks off all artists: it opens on who somebody saw, and the rest is found by searching.
+  yoursFirst: true,
   category: { key: "artist" },
   questions: [
     { key: "pages", kind: "score", label: "How well known: Wikipedia pages, at least", options: [MIN_PAGES, 25, 30, 40], start: 25 },
