@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { isAbout, readNominatim, readPhoton, withoutKind } from "../src/lib/places.ts";
+
+const row = (name: string, more = {}) => ({ osm_type: "node", osm_id: 251823631, lat: "52.3677", lon: "4.8955", category: "amenity", type: "restaurant", name, address: { road: "Nieuwe Doelenstraat", house_number: "20", city: "Amsterdam", country: "Netherlands", country_code: "nl" }, ...more });
+const jaren = { name: "De Jaren", line: "Nieuwe Doelenstraat 20, Amsterdam, Netherlands", type: "restaurant", place: { lat: 52.3677, lng: 4.8955, country: "NL", city: "Amsterdam", address: "Nieuwe Doelenstraat 20", osm: "N251823631" } };
+
+test("a place from Nominatim", () => {
+  assert.deepEqual(readNominatim([row("De Jaren"), row("De Jaren")]), [jaren]);
+  assert.deepEqual(readNominatim({ error: "x" }), []);
+  assert.deepEqual(readNominatim([row("De Jaren", { lat: undefined })]), []);
+});
+
+test("an address, and a street, from Nominatim", () => {
+  assert.equal(readNominatim([row("")])[0].name, "Nieuwe Doelenstraat 20");
+  assert.equal(readNominatim([row("De Jaren", { category: "highway", type: "residential", address: { road: "De Jaren", village: "Vledder", country: "Netherlands", country_code: "nl" } })])[0].line, "Vledder, Netherlands");
+});
+
+test("the same place from Photon", () => {
+  assert.deepEqual(readPhoton({ features: [{ geometry: { coordinates: [4.8955, 52.3677] }, properties: { name: "De Jaren", osm_key: "amenity", osm_value: "restaurant", osm_type: "N", osm_id: 251823631, street: "Nieuwe Doelenstraat", housenumber: "20", city: "Amsterdam", country: "Netherlands", countrycode: "NL" } }] }), [jaren]);
+  assert.deepEqual(readPhoton(null), []);
+});
+
+test("what the map leaves out of a name", () => {
+  assert.equal(withoutKind("Café de Jaren Amsterdam"), "de Jaren Amsterdam");
+  assert.equal(withoutKind("Dishoom London"), null);
+  assert.equal(withoutKind("The Bar"), null);
+  assert.equal(isAbout("Cafe de Jaren", readNominatim([row("Tropicana Cafe")])), false);
+  assert.equal(isAbout("Cafe de Jaren", [jaren]), true);
+  assert.equal(isAbout("Cafe de Jaren", []), false);
+});
