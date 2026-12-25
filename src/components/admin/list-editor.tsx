@@ -119,7 +119,7 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
 }) {
   const { act, pending } = useAct();
   const [v, setV] = useState({
-    name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.type ?? "",
+    name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", category: list.type ?? "",
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
     based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "",
   });
@@ -132,7 +132,7 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const id = (s: string) => (s ? Number(s) : null);
   const fields: Fields = {
-    name: v.name.trim(), description: v.description.trim() || null, default_order: v.default_order || null,
+    name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
     follow_mode: v.follow_mode || null, follow_parts: kinds.length % PARTS.length ? kinds : null,
@@ -145,6 +145,7 @@ export function ListDetails({ list, categories, orgs, themes, ownThemes }: {
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveList(list.id, fields), "Saved"); }}>
           <Field label="Name"><input required value={v.name} onChange={set("name")} maxLength={120} className={inputClass} /></Field>
           <Field label="One line about it"><textarea rows={2} value={v.description} onChange={set("description")} className={`${inputClass} py-2.5`} /></Field>
+          <Field label="Also found by, with commas"><textarea rows={2} maxLength={300} value={v.words} onChange={set("words")} placeholder="Besides its name and category: oscars, academy awards" className={`${inputClass} py-2.5`} /></Field>
           {!fixed && (
             <Field label="Category">
               <select value={v.category} onChange={set("category")} className={inputClass}>{categories.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select>

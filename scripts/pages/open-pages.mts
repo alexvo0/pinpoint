@@ -191,7 +191,7 @@ async function until(url: string): Promise<void> {
 }
 
 // ── The pages ────────────────────────────────────────────────────────────────────────────────
-async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: boolean, pages: string[]): Promise<string[]> {
+async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: boolean, pages: string[], /** Explore with the map first. */ map = false): Promise<string[]> {
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1360, height: 860 } });
   // Map tiles and the like come from elsewhere: not part of this test.
   await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
@@ -199,7 +199,8 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
     const session = { access_token: token("authenticated", person.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(person.id) };
     await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
   }
-  const who = `${person?.name ?? "signed out"}, ${phone ? "phone" : "computer"}`, bad: string[] = [], queue = [...pages];
+  if (map) await context.addCookies([{ name: "map", value: "1", url: `http://localhost:${APP}` }]);
+  const who = `${map ? "map, " : ""}${person?.name ?? "signed out"}, ${phone ? "phone" : "computer"}`, bad: string[] = [], queue = [...pages];
   await Promise.all([1, 2, 3, 4].map(async () => {
     const page = await context.newPage();
     let at = "";
@@ -238,7 +239,7 @@ try {
   await until(`http://localhost:${APP}/login`);
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 
-  const everybody = ["/", "/explore", "/explore?tab=popular", "/search?q=stadiums", "/search?q=nothing+like+this", "/u/sam", "/start", "/login",
+  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/login",
     ...lists.filter((l) => l !== "own").map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
     `/l/stadiums/${place}`];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", "/explore?tab=friends", "/explore?tab=nearby",
@@ -252,7 +253,9 @@ try {
       // The new person can't open somebody's private list.
       const mine = i === 0 ? pages : pages.filter((p) => p !== "/?l=own");
       bad.push(...(await open(browser, PEOPLE[i], phone, mine)));
-      opened += mine.length;
+      const onMap = mine.filter((p) => p.startsWith("/explore"));
+      bad.push(...(await open(browser, PEOPLE[i], phone, onMap, true)));
+      opened += mine.length + onMap.length;
     }
   }
   for (const line of new Set(bad)) console.error(`BROKEN  ${line}`);

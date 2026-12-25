@@ -36,6 +36,12 @@ export type FollowChoices = {
 /** on: you follow it. near: where you are or logged most. */
 export type FollowPart = PartRef & { total: number; on: boolean; near: boolean };
 
+/** A part needs this many things to be followed by itself. The database says the same (list_follow_parts()). */
+export const PART_MIN = 10;
+/** Whether somebody can follow this part: `allowed` is what its list lets them follow. A state counts as a country. */
+export const canFollowPart = (allowed: "all" | string[] | null | undefined, kind: string, members: number, whole: number) =>
+  !!allowed && members >= PART_MIN && members < whole && (allowed === "all" || allowed.includes(kind === "state" || kind === "territory" ? "country" : kind));
+
 export type PartKind = "continent" | "country" | "state" | "city" | "type";
 /** A part as something to filter by, with how many things it has. inside: the country of a city, when it was searched for.
  *  own: what following a type is called; without it that type only filters. */
