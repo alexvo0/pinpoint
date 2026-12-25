@@ -6,8 +6,9 @@
 export type Wordy = {
   id: string; name: string; /** Category, and the one it shows under. */ keys: string[]; themes: string[];
   /** Words of its own. */ words: string | null; /** The city the whole list is about. */ cityId: string | null;
+  /** Set for a part of a list ("Ferrari" of Cars): only found by its own name, so "cars" doesn't give every make. */ part?: string;
 };
-export type Indexed<T extends Wordy> = { l: T; name: string; words: [phrase: string, weight: number, /** Says what the list is about, so more than its name. */ about: boolean][] };
+export type Indexed<T extends Wordy> = { l: T; name: string; /** The words of which one has to be typed. */ must: Set<string> | null; words: [phrase: string, weight: number, /** Says what the list is about, so more than its name. */ about: boolean][] };
 
 export const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’']/g, "").replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 /** "Museums" and "museum" are one word, and so are "movies" and "movie". */
@@ -27,7 +28,8 @@ export function indexLists<T extends Wordy>(lists: T[], byCategory: Record<strin
     for (const k of l.keys) byCategory[k]?.split(",").forEach((p) => add(p, CATEGORY));
     l.themes.forEach((t) => add(t, THEME));
     // Longest first: "things to do" before "do".
-    return { l, name, words: [...w].map(([p, [n, a]]) => [p, n, a] as [string, number, boolean]).sort((a, b) => b[0].length - a[0].length) };
+    const must = l.part ? new Set([name, fold(l.part), ...fold(l.part).split(" ").filter((x) => !SMALL.has(x))]) : null;
+    return { l, name, must, words: [...w].map(([p, [n, a]]) => [p, n, a] as [string, number, boolean]).sort((a, b) => b[0].length - a[0].length) };
   });
 }
 
@@ -59,25 +61,25 @@ export function findLists<T extends Wordy>(index: Indexed<T>[], q: string, { cit
   if (typed.length < 2) return [];
   const here = /\b(near me|nearby|around me)\b/.test(typed);
   const out: (Found<T> & { score: number; away: boolean })[] = [];
-  for (const { l, name, words } of index) {
-    let rest = ` ${s} `, score = 0, hit = false, whole = true, about = false;
-    for (const [p, n, a] of words) if (rest.includes(` ${p} `)) { rest = rest.replace(` ${p} `, "  "); score += n; hit = true; about ||= a; }
+  for (const { l, name, words, must } of index) {
+    let rest = ` ${s} `, score = 0, hit = false, whole = true, about = false, itself = !must;
+    for (const [p, n, a] of words) if (rest.includes(` ${p} `)) { rest = rest.replace(` ${p} `, "  "); score += n; hit = true; about ||= a; itself ||= must!.has(p); }
     let left = rest.split(/\s+/).filter((t) => t && !SMALL.has(t));
     const last = left.at(-1);
     // Half a word: "muse", "museu".
     if (last && s.endsWith(last)) {
       const best = words.reduce((m, [p, n]) => (n > m && p.startsWith(last) ? n : m), 0);
-      if (best) { score += best * 0.8; hit = true; whole = false; left = left.slice(0, -1); }
+      if (best) { score += best * 0.8; hit = true; whole = false; left = left.slice(0, -1); itself ||= [...must!].some((p) => p.startsWith(last)); }
     }
     if (loose && left.length) left = left.filter((t) => {
       const near = words.filter(([p]) => p.split(" ").some((x) => close(t, x)));
-      if (near.length) { score += Math.max(...near.map((x) => x[1])) * 0.5; hit = true; whole = false; about ||= near.some((x) => x[2]); }
+      if (near.length) { score += Math.max(...near.map((x) => x[1])) * 0.5; hit = true; whole = false; about ||= near.some((x) => x[2]); itself ||= near.some((x) => must!.has(x[0])); }
       return !near.length;
     });
-    if (!hit || (left.length && !(loose && about))) continue;
+    if (!hit || !itself || (left.length && !(loose && about))) continue;
     if (left.length) { whole = false; score /= 1 + left.length; }
     if (here && l.cityId && l.cityId === cityId) score += 3;
-    if (name.startsWith(s)) score += 4;
+    if (name === s) score += 10; else if (name.startsWith(s)) score += 4;
     out.push({ l, whole, score, away: !!l.cityId && l.cityId !== cityId });
   }
   // Lists about another city come last among equals, then the shorter name.

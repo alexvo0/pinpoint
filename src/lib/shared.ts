@@ -108,6 +108,8 @@ export type ExploreBase = {
   /** Theme ids per list id. */
   under: Record<string, number[]>;
   lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Nothing on it has a spot on the map. */ flat: boolean }[];
+  /** Parts of lists by type ("Ferrari cars"), the largest first. can: they may be followed. */
+  types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean }[];
   /** The same per category (entity_types.key). */
   words: Record<string, string>;
 };
@@ -116,15 +118,16 @@ type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
   review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; words?: string; flat?: true;
 };
-type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null };
+type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null };
 async function readRows(db: Client): Promise<ExploreRows> {
   const { data, error } = await db.rpc("explore_lists");
   if (error) throw new Error(error.message);
   return data as ExploreRows;
 }
-function unpack({ themes, lists, words }: ExploreRows): ExploreBase {
+function unpack({ themes, lists, words, types }: ExploreRows): ExploreBase {
   return {
-    themes, words: words ?? {}, under: Object.fromEntries(lists.flatMap((l) => (l.themes ? [[l.id, l.themes]] : []))),
+    themes, words: words ?? {},
+    types: (types ?? []).map(([list, id, name, own, fact, members, can]) => ({ listId: String(list), id: String(id), name, own, fact, members, can })), under: Object.fromEntries(lists.flatMap((l) => (l.themes ? [[l.id, l.themes]] : []))),
     lists: lists.map((l) => ({
       rec: {
         id: l.id, name: l.name, slug: l.slug, icon: l.icon ?? null, hue: l.hue ?? null, is_official: !!l.official, city_id: l.city ?? null,
@@ -136,7 +139,7 @@ function unpack({ themes, lists, words }: ExploreRows): ExploreBase {
     })),
   };
 }
-export const NO_LISTS: ExploreBase = { themes: [], under: {}, lists: [], words: {} };
+export const NO_LISTS: ExploreBase = { themes: [], under: {}, lists: [], words: {}, types: [] };
 /** Explore without anything personal: themes, lists, how many things they have and how many people follow them. */
 export const readExplore = async (db: Client): Promise<ExploreBase> => unpack(await readRows(db));
 async function sharedRows(): Promise<ExploreRows> {

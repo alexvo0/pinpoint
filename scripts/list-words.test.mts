@@ -49,3 +49,22 @@ test("when nothing is found: typing mistakes, and some of the words", () => {
   // Only a word of its name says too little.
   assert.deepEqual(names("cape cod", loose), []);
 });
+
+test("a part by type is found by its own name, never by that of its list alone", () => {
+  const cars = indexLists([
+    list("Cars", "car"), list("Race tracks", "race_track"),
+    list("Ferrari cars", "car", { words: "Ferrari, Cars", part: "Ferrari" }), list("Ford cars", "car", { words: "Ford, Cars", part: "Ford" }),
+    list("Art museums", "museum", { words: "Art, Museums", part: "Art" }), list("Museums", "museum"),
+    list("Indoor karting tracks", "karting_track", { words: "Indoor, Karting tracks", part: "Indoor" }),
+  ], { car: "supercars", museum: "galleries" });
+  const find = (q: string, o = {}) => findLists(cars, q, o).map((x) => x.l.name);
+  assert.deepEqual(find("ferrari"), ["Ferrari cars"]);
+  assert.deepEqual(find("ferr"), ["Ferrari cars"]);
+  assert.deepEqual(find("ferarri", { loose: true }), ["Ferrari cars"]);
+  assert.deepEqual(find("ferrari cars"), ["Ferrari cars"]);
+  assert.deepEqual(find("cars"), ["Cars"]);
+  assert.deepEqual(find("supercars"), ["Cars"]);
+  assert.deepEqual(find("art museums"), ["Art museums"]);
+  assert.deepEqual(find("museums"), ["Museums"]);
+  assert.deepEqual(find("indoor karting"), ["Indoor karting tracks"]);
+});

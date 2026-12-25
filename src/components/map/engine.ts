@@ -77,6 +77,8 @@ export async function createMap(el: HTMLElement, o: {
   bounds: [number, number, number, number]; shapes: boolean; label: string;
   /** A finger on the page's own map scrolls the page; two fingers move the map. */
   twoFingers: boolean;
+  /** Always as close as its places allow, and this much of the map is covered at the bottom (px). For the map in Explore, which shows one list after the other. */
+  close?: boolean; covered?: number;
   onMove: () => void; onView: (v: View) => void; onHit: (h: Hit | null) => void; onTiles: () => void;
 }) {
   const land = await loadShapes();
@@ -130,7 +132,7 @@ export async function createMap(el: HTMLElement, o: {
     layers: layers(),
   });
 
-  const [w, s, e, n] = o.bounds;
+  let [w, s, e, n] = o.bounds;
   const map = new maplibre.Map({
     container: el, style: style(), bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 0 },
     attributionControl: false, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
@@ -140,6 +142,7 @@ export async function createMap(el: HTMLElement, o: {
       "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map",
     },
   });
+  if (o.covered) map.setPadding({ top: 0, left: 0, right: 0, bottom: o.covered });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   const redraw = () => map.setStyle(style(), { diff: true });
@@ -173,9 +176,9 @@ export async function createMap(el: HTMLElement, o: {
   const fit = (duration: number) => {
     const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
     const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-    const close = whole && points.length > 1 && !o.shapes && box[2] - box[0] < 4 && box[3] - box[1] < 3;
+    const close = whole && points.length > (o.close ? 0 : 1) && !o.shapes && (o.close || (box[2] - box[0] < 4 && box[3] - box[1] < 3));
     homing = true;
-    if (close) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: 56, maxZoom: 14, duration });
+    if (close) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: o.close ? 44 : 56, maxZoom: 14, duration });
     else map.fitBounds([[w, s], [e, n]], { padding: 0, duration });
   };
   const ready = new Promise<void>((res) => map.once("load", () => { view(); res(); }));
@@ -242,6 +245,8 @@ export async function createMap(el: HTMLElement, o: {
       map.getSource<GeoJSONSource>("points")?.setData(collection());
       redraw();
     },
+    /** Another list on the same map: the next points belong to it. */
+    setList(l: { bounds: [number, number, number, number]; shapes: boolean }) { [w, s, e, n] = l.bounds; o.shapes = l.shapes; },
     setPicked(ids: string[]) { picked = ids; redraw(); },
     setTwoFingers(on: boolean) { if (on) map.cooperativeGestures.enable(); else map.cooperativeGestures.disable(); },
     zoom(by: 1 | -1) { map.easeTo({ zoom: map.getZoom() + by, duration: still() ? 0 : 250 }); },

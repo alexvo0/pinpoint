@@ -65,6 +65,13 @@ begin
           select 1 from public.list_members m where m.list_id = l.id and not m.excluded and m.lat is not null offset 0), false),
         ''type'', t.key,'),
     ('public.explore_lists()', '''lists'', coalesce((', '''words'', (select jsonb_object_agg(x.key, x.words) from public.entity_types x where x.words is not null and x.merged_into_id is null),
+    -- Parts by type ("Ferrari cars"), so a search and a theme show them as lists: list, part, name, own name, fact, how many, may be followed.
+    ''types'', (select jsonb_agg(jsonb_build_array(l.id, t.id, t.name, coalesce(t.own_name, replace(f.own_name, ''{}'', t.name)), t.key || '':'' || t.value, n.members,
+        n.members >= 10 and (f.follow_only is null or t.value = any (f.follow_only)) and public.list_follow_mode(l.id) <> ''whole'') order by n.members desc, t.id)
+      from public.list_place_counts n join public.category_types t on t.id = n.place_id
+      join public.category_facts f on f.entity_type_id = t.entity_type_id and f.key = t.key
+      join l on l.id = n.list_id and l.is_official and l.city_id is null
+      join public.list_sizes z on z.list_id = l.id and n.members < z.members where n.members >= 3 and n.place_id >= 1000000000000),
     ''lists'', coalesce((')
   loop
     d := pg_get_functiondef(f::regprocedure);
