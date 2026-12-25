@@ -467,7 +467,7 @@ test("a category changes its name, words, themes and log details, and undo puts 
   const now = await get("climb");
   assert.deepEqual([now.things, now.lists], [2, 1]);
   assert.deepEqual(now.fields, {
-    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", words: "hills, cycling", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null,
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", words: "hills, cycling", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null, heading: null, used_for: "both",
     themes: ["sports", "travel"], details: [
       { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
   });
@@ -511,6 +511,27 @@ test("merging a category moves its things and lists, imports follow, and undo sp
   await assert.rejects(admin("admin_merge_category('country', 'hike')"), /relies on/);
   await assert.rejects(admin("admin_merge_category('hike', 'country')"), /relies on/);
   await assertFresh();
+});
+
+test("a list has a category of its own, which merging moves along and undo puts back", options, async () => {
+  await db.query("insert into public.entity_types (key, name, primitive, used_for) values ('rugby', 'Rugby', 'place', 'lists'), ('sport', 'Sport', 'place', 'lists')");
+  await admin("admin_save_category('rugby', $1)", JSON.stringify({ themes: ["sports"] }));
+  const under = async () => ((await admin("admin_list(1)")) as { under: string | null }).under;
+  const themes = async () => (await db.query("select t.key from public.list_browse_themes b join public.themes t on t.id = b.theme_id where list_id = 1 order by 1")).rows.map((r) => r.key);
+  const edit = await admin("admin_save_list(1, $1)", JSON.stringify({ under: "rugby", yours_first: true }));
+  assert.equal(await under(), "rugby");
+  assert.deepEqual(await themes(), ["sports"], "the themes of its own category, not of its climbs");
+  assert.equal(((await admin("admin_list(1)")) as { type: string }).type, "climb", "what is on it stays what it is");
+  const merged = await admin("admin_merge_category('rugby', 'sport')");
+  assert.equal(await under(), "sport");
+  await admin("admin_undo($1)", merged);
+  assert.equal(await under(), "rugby");
+  await admin("admin_undo($1)", edit);
+  assert.equal(await under(), null);
+  await db.query("update public.entity_types set used_for = 'things' where key = 'film'");
+  await assert.rejects(admin("admin_save_list(1, $1)", JSON.stringify({ under: "film" })));
+  await admin("admin_save_category('climb', $1)", JSON.stringify({ heading: "Cycling" }));
+  assert.equal((await db.query("select heading from public.entity_types where key = 'climb'")).rows[0].heading, "Cycling");
 });
 
 test("a thing and an imported list change category, a list takes its own themes", options, async () => {

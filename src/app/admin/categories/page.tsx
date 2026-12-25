@@ -12,6 +12,7 @@ export default function CategoriesPage() {
   return <AdminPage load={async () => {
     const [cats, themes] = await Promise.all([getAdminCategories(), getThemes()]);
     // One that shows under another stands right below it.
+    cats.sort((a, b) => (a.fields.heading ?? a.fields.name).localeCompare(b.fields.heading ?? b.fields.name));
     const rows = cats.filter((c) => !c.fields.shown_under).flatMap((c) => [c, ...cats.filter((x) => x.fields.shown_under === c.key)]);
     const n = (x: number, one: string, many: string) => `${x.toLocaleString("en")} ${x === 1 ? one : many}`;
     return (
@@ -31,7 +32,7 @@ export default function CategoriesPage() {
                       <span className="block truncate font-medium">{c.fields.heading ?? c.fields.name}{c.fields.heading && c.fields.heading !== c.fields.name && <span className="font-normal text-mut">, {c.fields.name.toLowerCase().replace("lego", "LEGO")}</span>}</span>
                       <span className="block text-sm text-mut">{under ? `Shown under ${under.heading ?? under.name}` : c.fields.used_for === "things" ? "Only a kind of thing" : names || "In no theme"}</span>
                     </span>
-                    <span className="shrink-0 text-right text-sm text-mut">{n(c.lists, "list", "lists")}<br />{n(c.things, "thing", "things")}</span>
+                    <span className="shrink-0 text-right text-sm text-mut">{n(c.lists, "list", "lists")}{c.fields.used_for !== "lists" && <><br />{n(c.things, "thing", "things")}</>}</span>
                   </Link>
                 </li>
               );

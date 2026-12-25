@@ -82,7 +82,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
       <div className="mb-5 mt-4 flex items-center gap-3">
         <CategoryTile categoryKey={cat.key} size={52} />
         <div className="min-w-0">
-          <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{f.name}</h1>
+          <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{f.heading ?? f.name}</h1>
           <p className="text-[15px] text-mut">{cat.things.toLocaleString("en")} {cat.things === 1 ? "thing" : "things"}, {cat.lists} {cat.lists === 1 ? "list" : "lists"}</p>
         </div>
       </div>
@@ -105,7 +105,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
             <Field label="Word beside a count"><input maxLength={20} value={v.counted} onChange={text("counted")} placeholder="visited" className={inputClass} /></Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="As a category, what you are into"><input maxLength={60} value={v.heading} onChange={text("heading")} placeholder={v.plural || "Golf"} className={inputClass} /></Field>
+            <Field label="Its name as a category"><input maxLength={60} value={v.heading} onChange={text("heading")} placeholder={v.plural || "Golf"} className={inputClass} /></Field>
             <Field label="What it is for">
               <select value={v.used_for} onChange={text("used_for")} className={inputClass}>
                 <option value="both">Things, and lists of them</option>

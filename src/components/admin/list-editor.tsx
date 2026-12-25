@@ -27,7 +27,7 @@ export function ListHead({ list }: { list: AdminList }) {
     <>
       <Link href="/admin/lists" className={secondary}><CaretLeft size={16} aria-hidden />Lists</Link>
       <div className="mb-5 mt-4 flex flex-wrap items-center gap-3">
-        <CategoryTile categoryKey={list.type} size={52} />
+        <CategoryTile categoryKey={list.under ?? list.type} size={52} />
         <div className="min-w-0 flex-[1_1_220px]">
           <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{list.name}</h1>
           <p className="text-[15px] text-mut">{list.things.toLocaleString("en")} things, by {list.owner ?? APP_NAME}</p>
