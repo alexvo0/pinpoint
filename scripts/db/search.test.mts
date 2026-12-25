@@ -73,6 +73,15 @@ test("a name or another name finds a thing, and drafts stay hidden", options, as
   assert.deepEqual((await db.query("select public.search_candidates('san') as id")).rows.map((r) => Number(r.id)), [2]);
 });
 
+test("one or two letters find the names in which a word starts with them, through the index", options, async () => {
+  assert.deepEqual(await found("sa"), ["San Siro"]);
+  assert.deepEqual(await found("si"), ["San Siro"]);
+  assert.deepEqual(await found("s s"), ["San Siro"]);
+  // By how another name begins (Stadio), never by letters in the middle of a word.
+  assert.deepEqual(await found("st"), ["San Siro"]);
+  assert.deepEqual(await found("an"), []);
+});
+
 test("a typing mistake finds what comes close, never a draft", options, async () => {
   const close = async (q: string, category: string | null = null) =>
     ((await db.query("select public.search_close($1, $2) as r", [q, category])).rows[0].r as { name: string }[]).map((t) => t.name);
@@ -88,7 +97,8 @@ test("a typing mistake finds what comes close, never a draft", options, async ()
 });
 
 test("percent signs and underscores are plain characters", options, async () => {
-  assert.deepEqual(await found("0%"), ["100% Arena"]);
+  assert.deepEqual(await found("00%"), ["100% Arena"]);
+  assert.deepEqual(await found("1%"), []);
   assert.deepEqual(await found("s_n"), []);
   assert.deepEqual(await found("a"), []);
 });
