@@ -39,7 +39,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Tap the heart on a page to keep it for later"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
-  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null };
+  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same };
   const two = !compact && !!list.map;
   return (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>

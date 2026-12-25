@@ -40,7 +40,7 @@ async function Compare({ params, searchParams }: Props) {
   const empty = { them: `${c.name} did nothing here that you didn't.`, both: "Nothing you both did yet.", me: `You did nothing here that ${c.name} didn't.` }[tab];
   const who = (name: string, photo: string | null, done: number, mine: boolean) => (
     <div className="flex min-w-0 flex-1 items-center gap-3 p-3.5">
-      <Round name={name} photo={photo} mine={mine} size={44} />
+      <Round name={name} username={mine ? undefined : c.username} photo={photo} mine={mine} size={44} />
       <span className="min-w-0">
         <span className="block truncate font-medium">{mine ? "You" : name}</span>
         <span className="block text-sm text-mut">{done.toLocaleString("en")} of {c.total.toLocaleString("en")} {countWord(c.category)}</span>

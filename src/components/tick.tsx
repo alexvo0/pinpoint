@@ -4,9 +4,10 @@ import { useOptimistic, useRef, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Info } from "@phosphor-icons/react";
+import { Check, PencilSimple } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
 import { Rating } from "@/components/rating";
+import { useFresh } from "@/components/row-text";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
 import { showToast } from "@/components/toast";
 import type { Via } from "@/lib/data";
@@ -19,7 +20,9 @@ import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
  */
 export function Tick({ entityId, done, logged, name, rating = null, listId, via = null, onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; onTicked?: (on: boolean) => void }) {
   const [why, setWhy] = useState(false);
-  const [fresh, setFresh] = useState(false);
+  const [freshHere, setFreshHere] = useState(false), row = useFresh();
+  // In a list the line below the name wants to know too.
+  const { fresh, setFresh } = row ?? { fresh: freshHere, setFresh: setFreshHere };
   const path = usePathname();
   const router = useRouter();
   const [{ on: ticked, own: ownTick }, setState] = useOptimistic({ on: done, own: logged });
@@ -62,14 +65,14 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   };
 
   // Once you have ticked it yourself, one button beside the tick opens the log: your rating if it has one,
-  // else a small (i). Violet right after ticking, grey after that.
+  // else a small pencil, right beside the tick. Violet right after ticking, grey after that.
   const mine = state && own;
   return (
     <>
     {mine && (
       <Link href={`/e/${entityId}?log=1`} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
-        className={`-my-2 inline-flex h-11 min-w-10 shrink-0 items-center justify-center gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
-        {rating ? <Rating value={rating} /> : <Info size={21} aria-hidden />}
+        className={`-my-2 -ml-2 -mr-1.5 inline-flex h-11 min-w-7 shrink-0 items-center justify-end gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
+        {rating ? <Rating value={rating} /> : <PencilSimple size={16} aria-hidden />}
       </Link>
     )}
     {through && <WhyButton name={name} via={via} onClick={() => setWhy(true)} />}

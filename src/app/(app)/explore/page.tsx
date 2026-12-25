@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CaretRight, Plus, X } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight, X } from "@phosphor-icons/react/dist/ssr";
 import { Peek } from "@/components/peek";
 import { getExplore, getList, getUser, listOpts, type CityPart, type ExploreList, type ExploreTab } from "@/lib/data";
 import { FriendsNews } from "@/components/friends-news";
@@ -11,6 +11,7 @@ import { CategoryTile } from "@/components/icon";
 import { FollowRow } from "@/components/follow-plus";
 import { SearchLink } from "@/components/search-link";
 import { LocateButton, LocateQuietly } from "@/components/locate-button";
+import { NewListIcon } from "@/components/new-list-icon";
 import { ListView } from "@/components/list-view";
 
 export const metadata = { title: "Explore" };
@@ -32,7 +33,7 @@ export default function Explore({ searchParams }: PageProps<"/explore">) {
     <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Explore</h1>
-        <Link href="/make" aria-label="Make your own list" title="Make your own list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-bg"><Plus size={20} weight="bold" aria-hidden /></Link>
+        <Link href="/make" aria-label="Make your own list" title="Make your own list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cl bg-card"><NewListIcon size={23} /></Link>
       </div>
       <SearchLink />
       <Suspense fallback={<div className="mt-5 h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>

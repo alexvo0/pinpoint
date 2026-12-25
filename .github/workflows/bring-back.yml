@@ -1,0 +1,51 @@
+name: Bring logs back
+
+# Puts back what is gone from the database, from a nightly copy. Started by hand (Actions, Bring logs back, Run workflow).
+# First run it without "Really put it back": that shows how much would come back and changes nothing.
+# See scripts/backup/README.md. This log is public, so never add a name to fill in.
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: Day of the copy, such as 2026-12-25 (empty is the newest)
+      tables:
+        description: Only these tables, such as "logs log_photos" (empty is all)
+      changed:
+        description: Also put back what is still there but was changed since
+        type: boolean
+        default: false
+      accounts:
+        description: Also accounts that are gone (somebody may have deleted theirs on purpose)
+        type: boolean
+        default: false
+      apply:
+        description: Really put it back
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: backup
+
+jobs:
+  bring-back:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      DAY: ${{ inputs.day }}
+      TABLES: ${{ inputs.tables }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: >-
+          npm run --silent backup -- bring-back --day="$DAY" --tables="$TABLES"
+          ${{ inputs.changed && '--changed' || '' }} ${{ inputs.accounts && '--accounts' || '' }} ${{ inputs.apply && '--apply' || '' }}

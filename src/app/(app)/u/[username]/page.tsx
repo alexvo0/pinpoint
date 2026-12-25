@@ -86,7 +86,7 @@ function Top({ p }: { p: Profile }) {
       <div className="flex flex-col items-center text-center desk:max-w-[330px] desk:shrink-0 desk:flex-row desk:gap-5 desk:text-left">
         {p.mine
           ? <PhotoPicker name={p.name} photo={p.photo} />
-          : <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={p.name} photo={p.photo} /></span>}
+          : <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={p.name} username={p.username} photo={p.photo} /></span>}
         <div className="min-w-0">
           <h1 className="mt-3.5 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere] desk:mt-0">{p.name}</h1>
           {p.place && (
@@ -124,7 +124,7 @@ async function Mine({ p }: { p: Profile }) {
   const part: Record<Part, ReactNode> = {
     lists: (
       <section key="lists" aria-labelledby="lists">
-        <h2 id="lists" className="mb-3 scroll-mt-24 px-1 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] desk:text-[28px]">My lists</h2>
+        <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>My lists</h2>
         {lists.length ? <ListRows lists={lists} /> : (
           <p className="rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
             {p.lists.length ? "Your lists are all off your profile." : <>Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.</>}
@@ -142,7 +142,7 @@ async function Mine({ p }: { p: Profile }) {
     ),
     diary: (
       <section key="diary" aria-labelledby="diary">
-        <div className="mb-1.5 flex items-center justify-between px-1 desk:min-h-[35px]">
+        <div className="mb-2 flex items-center justify-between px-1">
           <h2 id="diary" className={H2}>Diary</h2>
           {diary.matched > 0 && <Link href="/diary" className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-acc">All {num(diary.matched)}</Link>}
         </div>

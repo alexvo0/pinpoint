@@ -13,7 +13,7 @@ export function ThingFriends({ friends, label }: { friends: Person[]; label: str
   const best = friends.find((f) => f.rating);
   const rounds = (some: Person[]) => (
     <span className="flex shrink-0">
-      {some.map((f, i) => <span key={f.username} className={`rounded-full ring-3 ring-card ${i ? "-ml-2.5" : ""}`}><Round name={f.name} photo={f.photo} size={38} /></span>)}
+      {some.map((f, i) => <span key={f.username} className={`rounded-full ring-3 ring-card ${i ? "-ml-2.5" : ""}`}><Round name={f.name} username={f.username} photo={f.photo} size={38} /></span>)}
     </span>
   );
   return (
@@ -40,7 +40,7 @@ export function ThingFriends({ friends, label }: { friends: Person[]; label: str
               {friends.map((f) => (
                 <li key={f.username} className="border-t border-line">
                   <Link href={`/u/${f.username}`} className="flex min-h-14 items-center gap-3.5 px-4 py-2 hover:bg-bg focus-visible:-outline-offset-2">
-                    <Round name={f.name} photo={f.photo} size={34} />
+                    <Round name={f.name} username={f.username} photo={f.photo} size={34} />
                     <span className="min-w-0 flex-1 truncate font-medium">{f.name}</span>
                     {f.rating ? <RatingStars value={f.rating} /> : null}
                   </Link>

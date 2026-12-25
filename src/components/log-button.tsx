@@ -85,7 +85,7 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
       <button type="button" onClick={() => tap("logged")} aria-pressed={state.logged} title={state.logged ? "Tap to remove your log" : undefined}
         className={`${BUTTON} ${state.logged ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
         {through && !state.logged ? <LinkedBox /> : (
-          <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state.logged ? "border-acc bg-acc text-card" : "border-ring text-transparent"}`}>
+          <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state.logged ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
             <Check size={15} weight="bold" />
           </span>
         )}
