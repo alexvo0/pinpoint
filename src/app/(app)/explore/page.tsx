@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CaretRight, Plus, X } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight, X } from "@phosphor-icons/react/dist/ssr";
 import { Peek } from "@/components/peek";
 import { getExplore, getList, getUser, listOpts, type CityPart, type ExploreList, type ExploreTab } from "@/lib/data";
 import { FriendsNews } from "@/components/friends-news";
@@ -11,6 +11,7 @@ import { CategoryTile } from "@/components/icon";
 import { FollowRow } from "@/components/follow-plus";
 import { SearchLink } from "@/components/search-link";
 import { LocateButton, LocateQuietly } from "@/components/locate-button";
+import { NewListIcon } from "@/components/new-list-icon";
 import { ListView } from "@/components/list-view";
 
 export const metadata = { title: "Explore" };
@@ -32,7 +33,7 @@ export default function Explore({ searchParams }: PageProps<"/explore">) {
     <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Explore</h1>
-        <Link href="/make" aria-label="Make your own list" title="Make your own list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-bg"><Plus size={20} weight="bold" aria-hidden /></Link>
+        <Link href="/make" aria-label="Make your own list" title="Make your own list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cl bg-card"><NewListIcon size={23} /></Link>
       </div>
       <SearchLink />
       <Suspense fallback={<div className="mt-5 h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
@@ -129,13 +130,13 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
             )}
             {popularToo.length > 0 && <Few title="Popular" all={href(tk, "popular")}>{popularToo.map(row)}</Few>}
             {amongFriends.length > 0 && <Few title="Friends" all={href(tk, "friends")}>{amongFriends.map(row)}</Few>}
-            <FriendsNews news={news} big />
+            <FriendsNews news={news} />
             {here.length + parts.length + popular.length + friends.length === 0 && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>}
           </>
         )}
         {tab === "nearby" && (city ? (
           <div className="mt-3 flex min-h-11 items-center justify-between gap-3 px-1">
-            <h2 className="font-display text-[22px] font-semibold tracking-[-0.03em]">In {city.name}</h2>
+            <h2 className="text-sm font-medium text-mut">In {city.name}</h2>
             <LocateButton known={city.from === "phone"}>{city.from === "phone" ? "Look again" : "Use my location"}</LocateButton>
           </div>
         ) : (
@@ -171,11 +172,11 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
 function Few({ title, all, children }: { title: string; all: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="mt-1.5 desk:mt-4">
-      <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3 px-1">
-        <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-[-0.03em] desk:text-[22px]">{title}</h2>
+      <Link href={all} aria-label={`${title}, see all`} className="-mb-1 flex min-h-11 items-center justify-between gap-3 px-1">
+        <h2 className="min-w-0 truncate text-sm font-medium text-mut">{title}</h2>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
       </Link>
-      <ul className={`${CARD} desk:mt-1.5 max-desk:[&>li]:min-h-14 max-desk:[&>li:nth-child(2)]:border-b-0 max-desk:[&>li:nth-child(n+3)]:hidden`}>{children}</ul>
+      <ul className={`${CARD} max-desk:[&>li]:min-h-14 max-desk:[&>li:nth-child(2)]:border-b-0 max-desk:[&>li:nth-child(n+3)]:hidden`}>{children}</ul>
     </section>
   );
 }
