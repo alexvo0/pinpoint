@@ -6,7 +6,8 @@ import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { countryAt } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
-import { FACT, MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
+import { FACT } from "@/lib/list-parts";
+import { MAX_NAMES, type Found, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -82,6 +83,10 @@ export async function listsFor(entity: string): Promise<OwnResult<ListFor[]>> {
 }
 export async function sameList(ids: string[]): Promise<OwnResult<SameList | null>> {
   return ids.every(idOk) ? call("my_same_list", { p_ids: ids.slice(0, MAX_NAMES).map(Number) }, false) : { ok: false, error: ERR };
+}
+/** A type of one of our lists with this name ("Ferrari cars"), or null. */
+export async function typeNamed(name: string): Promise<OwnResult<NamedType | null>> {
+  return typeof name === "string" ? call("type_by_name", { p_name: name.trim().slice(0, 80) }, false) : { ok: false, error: ERR };
 }
 /** Turns a link to your list on or off. Gives its code. */
 export async function setLink(id: string, kind: "look" | "add", on: boolean): Promise<OwnResult<string | null>> {

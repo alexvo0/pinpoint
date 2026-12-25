@@ -39,13 +39,13 @@ export async function followChoices(listId: string, part: string | null = null, 
   return { ...choices, parts: await withFlags(supabase, choices.parts) };
 }
 
-/** Follows a list. When it should ask which part first, nothing happens yet and the choices come back. `part`: the one on screen. */
+/** Follows a list. When it should ask which part first, nothing happens yet and the choices come back. `part`: the one on screen, offered first. */
 export async function followOrAsk(listId: string, part: string | null, from: string): Promise<{ ok: boolean; ask?: FollowChoices }> {
   if (!idOk(listId)) return { ok: false };
   await requireUser(from);
   const c = await followChoices(listId, part);
   if (!c) return { ok: false };
-  if (c.mode === "part" || (c.mode === "both" && c.parts.some((p) => p.id === part))) return { ok: true, ask: c };
+  if (c.mode === "part") return { ok: true, ask: c };
   return setFollow(listId, true, [], from);
 }
 

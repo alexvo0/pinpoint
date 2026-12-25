@@ -4,13 +4,15 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DotsSixVertical, Plus, X } from "@phosphor-icons/react";
-import { makeList, sameList } from "@/app/own-list-actions";
+import { setPartFollow } from "@/app/actions";
+import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
 import type { ListLook } from "@/lib/categories";
-import { askLine, guessCategory, guessKind, guessLook, kindOf, KINDS, pickKey, type CategoryOption, type Found, type Pick, type SameList, type Source } from "@/lib/own-lists";
+import { askLine, guessCategory, guessKind, guessLook, kindOf, KINDS, pickKey, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Advanced, CategorySelect, LookButton, ThemeChoice, WhatIsIt, WhoSees } from "@/components/make/parts";
 import { Beside, VisitPanel, visitText } from "@/components/make/visit-panel";
+import { listHref } from "@/lib/list-parts";
 import { momentsLine } from "@/lib/log-lines";
 import { Switch } from "@/components/switch";
 import { LINE } from "@/components/through";
@@ -28,6 +30,36 @@ function useSame(ids: string[]): SameList | null {
     return () => { live = false; clearTimeout(t); };
   }, [key]);
   return key && got.key === key ? got.same : null;
+}
+
+/** "Ferrari cars": a type of one of our lists, from the name alone. */
+function useNamed(name: string): NamedType | null {
+  const key = name.trim().includes(" ") ? name.trim() : "";
+  const [got, setGot] = useState<{ key: string; type: NamedType | null }>({ key: "", type: null });
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    const t = setTimeout(() => typeNamed(key).then((r) => { if (live) setGot({ key, type: r.ok ? r.data : null }); }, () => {}), 500);
+    return () => { live = false; clearTimeout(t); };
+  }, [key]);
+  return key && got.key === key ? got.type : null;
+}
+/** We have that type already: look at it, or follow it from here. Making your own goes on below. */
+function HaveIt({ type: t }: { type: NamedType }) {
+  const [on, setOn] = useState(t.followed), [busy, start] = useTransition();
+  const follow = () => start(async () => {
+    const r = await setPartFollow(t.list, t.part, true, "/make").catch(() => ({ ok: false }));
+    if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+    setOn(true);
+    showToast({ title: `You follow ${t.name}`, line: "It is on Home" });
+  });
+  return (
+    <div className={`mt-4 ${LINE} pr-3`}>
+      <Link href={listHref(t.slug, { id: t.part, fact: t.fact })} className="min-w-0 flex-1"><b className="block font-semibold">We have this already</b>
+        <span className="text-sm">{t.name}, all {t.total.toLocaleString("en")}</span></Link>
+      <button type="button" disabled={busy || on} onClick={follow} className="min-h-11 shrink-0 rounded-full bg-card px-4 text-sm font-semibold text-ink">{on ? "Following" : "Follow"}</button>
+    </div>
+  );
 }
 
 const sourceHref = (s: Source) => {
@@ -66,6 +98,7 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
   const open = picks.find((p) => pickKey(p) === filling);
   const look = picked ?? guessLook(name, category);
   const same = useSame(picks.flatMap((p) => p.id ?? []));
+  const named = useNamed(name);
   const on = new Set(picks.map(pickKey));
 
   const move = (from: number, to: number) => setPicks((old) => { const next = [...old]; next.splice(to, 0, ...next.splice(from, 1)); return next; });
@@ -102,10 +135,11 @@ export function MakeList({ options, themes, start: first, source = null }: { opt
         <AddThings hint={what?.add} from={from} onLeave={() => setFrom(null)} has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
           onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
       </div>
+      {named && !same && <HaveIt key={named.part} type={named} />}
       {same && (
-        <Link href={`/l/${same.slug}${same.part ? `?part=${same.part}` : ""}`} className={`mt-4 ${LINE} pr-4`}>
+        <Link href={listHref(same.slug, same.part ? { id: same.part, fact: same.fact } : null)} className={`mt-4 ${LINE} pr-4`}>
           <span className="min-w-0 flex-1"><b className="block font-semibold">We have this already</b>
-            <span className="text-sm">{same.name}{same.part_name && ` in ${same.part_name}`}, all {same.total.toLocaleString("en")}</span></span>
+            <span className="text-sm">{same.own ?? <>{same.name}{same.part_name && ` in ${same.part_name}`}</>}, all {same.total.toLocaleString("en")}</span></span>
           <span className="font-semibold">Look</span>
         </Link>
       )}

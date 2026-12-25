@@ -130,7 +130,7 @@ export async function getMyLists(): Promise<ProfileList[]> {
   return lists.sort((a, b) => at(a) - at(b)).map((l) => {
     const s = settings.get(l.id);
     return {
-      id: l.id, name: followedName(l.name, l.parts?.map((p) => p.name)), slug: l.slug, categoryKey: l.categoryKey, look: l.look, done: l.done, total: l.total,
+      id: l.id, name: followedName(l.name, l.parts), slug: l.slug, categoryKey: l.categoryKey, look: l.look, done: l.done, total: l.total,
       pin: s?.progress_hidden ? null : s?.pin_position ?? null,
       hidden: !!s?.progress_hidden, yours: false, badgeAsked: !!s?.badge_asked,
     };
@@ -161,13 +161,13 @@ export async function getShownProfile(username: string): Promise<Profile | null>
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number; pin_order: string[] | null;
     avatar: string | null; friends: number; state: FriendState; place: Profile["place"];
-    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; pin: number | null; done: number; total: number; yours: boolean; /** Only these parts are followed. */ parts?: string[] | null }[];
+    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; pin: number | null; done: number; total: number; yours: boolean; /** Only these parts are followed. */ parts?: string[] | null; /** The name of a type that is all they follow ("Ferrari cars"). */ own?: string | null }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: [], pins: p.pin_order ?? [] }, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
-      id: r.id, name: followedName(r.name, r.parts), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, done: r.done, total: r.total,
+      id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name) => ({ name }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, done: r.done, total: r.total,
       pin: r.pin, hidden: false, yours: r.yours,
     })),
   };
