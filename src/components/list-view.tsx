@@ -46,10 +46,8 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
   const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way };
   // A catalogue that shows what you logged: your list, that you add to.
-  const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q, adds = process.env.ADD_LOOK === "field" ? "field" : "button";
+  const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
-  if (list.yoursFirst && list.q && adds === "field") forRows.plus = true;
-  const adding = addWord(list.categoryKey);
   const two = !compact && !!list.map;
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
@@ -107,8 +105,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
-          {list.yoursFirst && adds === "field" ? <ListSearch q={list.q} total={list.total} add={adding} />
-            : mineOnly ? <AddButton list={forRows} word={adding} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
+          {mineOnly ? <AddButton list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
             : (list.long || list.q) && <ListSearch q={list.q} total={list.total} />}
           <SortFilter row={list.long || !!list.q || mineOnly} only={mineOnly}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}
