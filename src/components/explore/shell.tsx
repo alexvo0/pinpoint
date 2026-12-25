@@ -7,11 +7,10 @@ import { CaretLeft, ClockCounterClockwise, MagnifyingGlass, MapTrifold, X } from
 import { CategoryIcon, CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
 import { NewListIcon } from "@/components/new-list-icon";
-import { CountRing, OfTotal } from "@/components/progress";
 import { hueVars } from "@/lib/categories";
 import type { QuickList } from "@/lib/data";
 import { listHref } from "@/lib/list-parts";
-import { FIND_ID, MAP_COOKIE } from "@/lib/explore";
+import { FIND_ID, MAP_COOKIE, countText } from "@/lib/explore";
 import { findLists, indexLists } from "@/lib/list-words";
 import { themeLook } from "@/lib/theme-look";
 
@@ -154,8 +153,7 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
                   <li key={l.id} className="border-b border-line last:border-b-0">
                     <Link href={listHref(l.slug, l.type)} prefetch={false} onClick={() => remember(v)} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
                       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
-                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={null} scope={l.type ? { name: `Part of ${l.type.list}`, code: null } : undefined} total={<OfTotal total={l.total} done={0} categoryKey={l.categoryKey} />} /></span>
-                      <CountRing total={l.total} categoryKey={l.categoryKey} look={l.look} />
+                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={null} total={countText(l.total, 0, l.categoryKey)} /></span>
                     </Link>
                   </li>
                 ))}

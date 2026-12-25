@@ -47,6 +47,15 @@ update public.lists l set words = v.w from (values
 where l.slug = v.k and l.is_official and l.words is null;
 
 -- The back-end reads and writes them like the other words of a category or list.
+
+-- How many people follow a part of a list by itself ("Ferrari cars"), so that it can stand among the popular lists. Numbers only, never who.
+create function public.part_follower_counts(p_list_ids bigint[]) returns table (list_id bigint, part_id bigint, followers bigint)
+language sql stable security definer set search_path = '' as $$
+  select c.list_id, c.part_id, count(*) from public.list_part_choices c where c.shown and c.list_id = any (p_list_ids) group by 1, 2
+$$;
+revoke execute on function public.part_follower_counts(bigint[]) from public;
+grant execute on function public.part_follower_counts(bigint[]) to anon, authenticated, service_role;
+
 do $$
 declare d text; a text; b text; f text;
 begin
@@ -61,6 +70,8 @@ begin
     ('public.admin_list(bigint,text,text,integer,integer)', '''description'', l.description,', '''description'', l.description, ''words'', l.words,'),
     -- Explore hands them to the app, and says of which lists nothing has a spot on the map.
     ('public.explore_lists()', '''type'', t.key,', '''words'', l.words,
+        -- Whether parts of it can be followed: "all", or only these kinds. Left out when it is followed whole.
+        ''parts'', case when l.is_official and public.list_follow_mode(l.id) <> ''whole'' then coalesce(to_jsonb(l.follow_parts), ''"all"'') end,
         ''flat'', nullif(t.key is distinct from ''country'' and not exists (
           select 1 from public.list_members m where m.list_id = l.id and not m.excluded and m.lat is not null offset 0), false),
         ''type'', t.key,'),
@@ -72,6 +83,11 @@ begin
       join public.category_facts f on f.entity_type_id = t.entity_type_id and f.key = t.key
       join l on l.id = n.list_id and l.is_official and l.city_id is null
       join public.list_sizes z on z.list_id = l.id and n.members < z.members where n.members >= 3 and n.place_id >= 1000000000000),
+    -- The parts of our lists that most people follow: list, part, name, flag, fact, own name, how many things, followers.
+    ''followed'', (select jsonb_agg(jsonb_build_array(x.list_id, x.part_id, p.name, p.code, p.fact, p.own, n.members, x.followers) order by x.followers desc, x.list_id, x.part_id)
+      from (select y.* from public.part_follower_counts(array(select l.id from l where l.is_official)) y order by y.followers desc, y.list_id, y.part_id limit 60) x
+      join public.list_place_counts n on n.list_id = x.list_id and n.place_id = x.part_id
+      cross join lateral (select v.name, v.code, v.fact, v.own from public.part_names v where v.id = x.part_id offset 0) p),
     ''lists'', coalesce((')
   loop
     d := pg_get_functiondef(f::regprocedure);

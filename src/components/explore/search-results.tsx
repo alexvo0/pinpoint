@@ -5,6 +5,8 @@ import { category, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
 import { CountRing, OfTotal } from "@/components/progress";
+import { FollowRow } from "@/components/follow-plus";
+import { countText } from "@/lib/explore";
 import { Tick } from "@/components/tick";
 import { Flag } from "@/components/flag";
 
@@ -50,12 +52,22 @@ export function SearchResults({ q, cat, found, href, pick }: {
   const { best, things, lists, categories, close, failed } = found;
   const single = things.filter((t) => !BRANCHES.has(t.type)), branches = things.filter((t) => BRANCHES.has(t.type));
   const chip = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-cl bg-card text-ink"}`;
-  const inside = (l: (typeof lists)[number]) => (
+  const place = (l: SearchList) => (l.part?.own ? null : l.part ?? (l.scope ? { ...l.scope, id: l.id } : null));
+  // What you follow shows how far you are; anything else how large it is, with a plus to follow it, as in Explore.
+  const inside = (l: SearchList) => (
     <>
-        <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
-        <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={l.part} scope={l.scope} total={<OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} />} /></span>
-        <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />
-      
+      <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
+      <span className="min-w-0 flex-1 py-2">
+        {l.mine ? <ListName name={l.name} part={place(l)} total={<OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} />} />
+          : <ListName name={l.name} part={{ id: l.key, name: countText(l.total, l.done, l.categoryKey, place(l)?.name), code: place(l)?.code ?? null }} />}
+      </span>
+      {l.mine && <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />}
+    </>
+  );
+  const links = (l: SearchList, pad: string) => (
+    <>
+      <Link href={l.href} className={`flex min-h-[58px] min-w-0 flex-1 items-center gap-3 ${pad} desk:hidden`}>{inside(l)}</Link>
+      <Link href={pick.href(l)} scroll={false} aria-current={pick.chosen === l.key ? "true" : undefined} className={`hidden min-h-[58px] min-w-0 flex-1 items-center gap-3 ${pad} desk:flex`}>{inside(l)}</Link>
     </>
   );
   return (
@@ -78,12 +90,12 @@ export function SearchResults({ q, cat, found, href, pick }: {
         <section className="mt-5" aria-labelledby="s-lists">
           <h2 id="s-lists" className="mb-2 px-1 text-sm font-medium text-mut">Lists</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
-            {lists.map((l) => (
-              <li key={l.key} className="border-b border-line last:border-b-0">
-                <Link href={l.href} className={`flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg desk:hidden`}>{inside(l)}</Link>
-                <Link href={pick.href(l)} scroll={false} aria-current={pick.chosen === l.key ? "true" : undefined} className={`hidden min-h-[58px] items-center gap-3 px-4 hover:bg-bg desk:flex ${pick.chosen === l.key ? "bg-tint" : ""}`}>{inside(l)}</Link>
-              </li>
-            ))}
+            {lists.map((l) => {
+              const on = pick.chosen === l.key ? "desk:bg-tint" : "";
+              return l.can && !l.mine
+                ? <FollowRow key={l.key} listId={l.id} part={l.part?.id} name={l.part && !l.part.own ? `${l.name} in ${l.part.name}` : l.name} long={!l.part && l.total > 4000} stay className={on}>{links(l, "")}</FollowRow>
+                : <li key={l.key} className={`border-b border-line last:border-b-0 hover:bg-bg ${on}`}>{links(l, "px-4")}</li>;
+            })}
           </ul>
         </section>
       )}

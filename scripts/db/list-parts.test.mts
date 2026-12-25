@@ -396,6 +396,6 @@ test("all lists for Explore come in one answer, without private ones", options, 
     assert.equal(lists.length, 1103);
     assert.ok(!lists.some((l) => l.slug === "mine"));
     assert.deepEqual(lists.at(-1), { id: lists.at(-1)!.id, name: "For all", slug: "for-all", owner: ALEX, flat: true });
-    assert.deepEqual(lists.find((l) => l.slug === "mcdonalds"), { id: CHAIN, name: "McDonald's", slug: "mcdonalds", official: true, type: "mcdonalds", total: 30, followers: 1, flat: true });
+    assert.deepEqual(lists.find((l) => l.slug === "mcdonalds"), { id: CHAIN, name: "McDonald's", slug: "mcdonalds", official: true, type: "mcdonalds", total: 30, followers: 1, flat: true, parts: "all" });
   }
 });

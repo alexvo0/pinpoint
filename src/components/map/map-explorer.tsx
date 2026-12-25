@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowsIn, ArrowsOut, CornersOut, Minus, Plus, X } from "@phosphor-icons/react";
 import { CategoryTile } from "@/components/icon";
@@ -22,14 +22,14 @@ const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-ca
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
  */
-export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, className, given = null, roam = null, children }: {
+export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, className, given = null, roam = false, children }: {
   /** Empty when the things are given. */ listId: string; part: string | null; fact: string | null;
   /** Changes when a tick changes, so the dots are read again. */
   rev: number;
   shapes: boolean; bounds: [number, number, number, number]; label: string; className: string;
   /** Things that are on no single list, such as what a search found. */ given?: { points: MapPoint[]; things: MapThing[] } | null;
-  /** The map in Explore: it goes from one list to the next, as close as its places allow. One finger moves it, and the bottom may be covered by cards. */
-  roam?: { covered: number; oneFinger: boolean } | null;
+  /** The map in Explore: it goes from one list to the next, as close as its places allow. */
+  roam?: boolean;
   children: ReactNode;
 }) {
   const box = useRef<HTMLDialogElement>(null), canvas = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null);
@@ -81,8 +81,8 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
         if (off || !canvas.current) return;
         let first = true;
         const e = await createMap(canvas.current, {
-          bounds, shapes, label, twoFingers: !roam?.oneFinger && matchMedia("(pointer: coarse)").matches,
-          close: !!roam, covered: roam?.covered,
+          bounds, shapes, label, twoFingers: matchMedia("(pointer: coarse)").matches,
+          close: roam,
           onMove: () => place.current(),
           onView: (v) => {
             view.current = v;
@@ -179,7 +179,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
     el.close();
     if (on) el.showModal(); else el.show();
     setBig(on);
-    engine.current?.setTwoFingers(!on && !roam?.oneFinger && matchMedia("(pointer: coarse)").matches);
+    engine.current?.setTwoFingers(!on && matchMedia("(pointer: coarse)").matches);
     engine.current?.resize();
   };
   useEffect(() => {
@@ -198,7 +198,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
       onKeyDown={(e) => { if (e.key === "Escape" && !big && hit) setHit(null); }}
       className={big
         ? "fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[var(--sea)] p-0 text-ink"
-        : `relative m-0 block w-full max-w-none overflow-hidden border-cl bg-[var(--sea)] p-0 text-ink ${roam ? "" : "rounded-map border"} ${className}`} style={!big && roam?.covered ? { "--low": `${roam.covered}px` } as CSSProperties : undefined}>
+        : `relative m-0 block w-full max-w-none overflow-hidden border-cl bg-[var(--sea)] p-0 text-ink rounded-map border ${className}`}>
       <div className={`absolute inset-0 ${ready ? "invisible" : ""}`}>{children}</div>
       <div ref={canvas} className={`absolute! inset-0 transition-opacity duration-300 ${ready ? "" : "pointer-events-none opacity-0"}`} />
       {ready && (
@@ -217,12 +217,12 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
               </button>
             </div>
           )}
-          <div className={`absolute right-2.5 ${big ? "bottom-[max(28px,env(safe-area-inset-bottom))]" : "bottom-[calc(var(--low,0px)+10px)]"} ${GROUP}`}>
+          <div className={`absolute right-2.5 ${big ? "bottom-[max(28px,env(safe-area-inset-bottom))]" : "bottom-2.5"} ${GROUP}`}>
             <button type="button" className={`${BUTTON} border-b border-line`} onClick={() => engine.current?.zoom(1)} aria-label="Zoom in"><Plus size={20} aria-hidden /></button>
             <button type="button" className={BUTTON} onClick={() => engine.current?.zoom(-1)} aria-label="Zoom out"><Minus size={20} aria-hidden /></button>
           </div>
           {tiles && (
-            <p className="absolute bottom-[var(--low,0px)] left-0 rounded-tr-lg bg-card/80 px-2 py-0.5 text-[10px] text-mut">
+            <p className="absolute bottom-0 left-0 rounded-tr-lg bg-card/80 px-2 py-0.5 text-[10px] text-mut">
               <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>{" "}
               <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>{" "}
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>

@@ -126,6 +126,8 @@ test("following one type counts only that, and two count together with a line ea
   await as(null);
   const shown = (await rows("select public.profile_page('sam') as p"))[0].p.rows[0];
   assert.deepEqual([shown.own, shown.parts, shown.done, shown.total], ["Ferrari cars", ["Ferrari"], 2, 12]);
+  // Everybody's Explore knows that one person follows the Ferraris, and not who.
+  assert.deepEqual((await rows("select public.explore_lists() as x"))[0].x.followed.map((f: unknown[]) => f.slice(2)), [["Ferrari", null, "make:ferrari", "Ferrari cars", 12, 1]]);
 });
 
 test("below a list you follow whole, a type only comes when you put it there", options, async () => {

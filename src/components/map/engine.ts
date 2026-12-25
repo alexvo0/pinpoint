@@ -77,8 +77,8 @@ export async function createMap(el: HTMLElement, o: {
   bounds: [number, number, number, number]; shapes: boolean; label: string;
   /** A finger on the page's own map scrolls the page; two fingers move the map. */
   twoFingers: boolean;
-  /** Always as close as its places allow, and this much of the map is covered at the bottom (px). For the map in Explore, which shows one list after the other. */
-  close?: boolean; covered?: number;
+  /** Always as close as its places allow. For the map in Explore, which shows one list after the other. */
+  close?: boolean;
   onMove: () => void; onView: (v: View) => void; onHit: (h: Hit | null) => void; onTiles: () => void;
 }) {
   const land = await loadShapes();
@@ -142,7 +142,6 @@ export async function createMap(el: HTMLElement, o: {
       "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map",
     },
   });
-  if (o.covered) map.setPadding({ top: 0, left: 0, right: 0, bottom: o.covered });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   const redraw = () => map.setStyle(style(), { diff: true });

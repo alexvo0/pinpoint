@@ -17,7 +17,7 @@ import {
 import { findLists, indexLists } from "@/lib/list-words";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
-import { FACT, followedName, listHref, partItems, typeItems, type FactParts, type OnScreen, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
+import { FACT, PART_MIN, canFollowPart, followedName, listHref, partItems, typeItems, type FactParts, type OnScreen, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import type { ListLook } from "@/lib/categories";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
@@ -677,8 +677,8 @@ function withCountry(facts: string[], countries: string[]): string[] {
 
 export type ExploreTab = "nearby" | "popular" | "friends";
 export type ExploreList = ListSummary & { followers: number; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** The category it shows under. */ under: string | null };
-/** A list of ours that is about more than this city, narrowed down to it. */
-export type CityPart = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about. */ place: string; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; done: number; total: number };
+/** A part of one of our lists as a row of its own: what a big list has near you, or a part that people follow ("Ferrari cars"). */
+export type PartRow = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about; null for a type, whose name says it. */ place: string | null; /** It can be followed by itself, and you don’t yet. */ open: boolean; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; done: number; total: number };
 
 /**
  * Explore: lists you don't follow yet, optionally inside one theme. One tab whole, or without a tab all three for the overview,
@@ -686,10 +686,11 @@ export type CityPart = { id: string; partId: string; slug: string; name: string;
  */
 export async function getExplore(themeKey: string | null, tab: ExploreTab | null) {
   const [user, supabase] = [await getUser(), await createClient()];
-  const [base, { data: f }, { data: reached }, { data: ownRecs }, { data: friendRows }, city] = await Promise.all([
+  const [base, { data: f }, chosen, { data: reached }, { data: ownRecs }, { data: friendRows }, city] = await Promise.all([
     // Pinpoint's lists and lists people made for everyone.
     shared(sharedExplore, () => readExplore(supabase)).catch(() => NO_LISTS),
     user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id) : Promise.resolve({ data: null }),
+    myParts(),
     // Only the lists where something of yours counts.
     user ? supabase.rpc("my_lists_reached") : Promise.resolve({ data: null }),
     // Your own, private ones too: read here, never from the cache everybody shares.
@@ -739,9 +740,15 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   const ownLists = new Set(all.filter((x) => city && s(x.rec.city_id) === city.id && x.total > 0).map((x) => x.rec.catalogues?.entity_types?.key));
   return {
     themes, theme, city, here,
-    parts: city ? await cityParts(city.id, all.filter((x) => (!theme || x.under.includes(theme.id))
+    parts: city ? await cityParts(city.id, chosen, all.filter((x) => (!theme || x.under.includes(theme.id))
       // An unchecked list makes way for the city's own list in that category, which was picked by hand.
-      && !(x.rec.review_state === "unchecked" && ownLists.has(x.rec.catalogues?.entity_types?.key))).map((x) => x.rec)) : [],
+      && !(x.rec.review_state === "unchecked" && ownLists.has(x.rec.catalogues?.entity_types?.key)))) : [],
+    /** Parts that people follow by themselves, and you don’t: they stand among the popular lists. */
+    popularParts: tab && tab !== "popular" ? [] : base.followed.flatMap((p) => {
+      const x = all.find((y) => s(y.rec.id) === p.listId);
+      return x && !chosen.has(`${p.listId}-${p.id}`) && p.members >= PART_MIN && (!theme || x.under.includes(theme.id)) ? [{ ...partOf(x.rec, p, p.members, 0, true), followers: p.followers }] : [];
+    }),
+    /** The parts you follow, as list-part. */ chosen,
     /** The lists of the theme you follow already. */ yours: theme ? mineNow : [],
     popular: tab && tab !== "popular" ? [] : open.filter((l) => !near.has(l.id)).slice(0, 200),
     friends: open.filter((l) => byFriends.has(l.id)).sort((a, b) => byFriends.get(b.id)! - byFriends.get(a.id)!),
@@ -749,8 +756,8 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
 }
 
 /** What our bigger lists have near a city (the city, else its state or country), with your own count. Also for lists you follow: it is another look at them. */
-async function cityParts(cityId: string, recs: ExploreRec[]): Promise<CityPart[]> {
-  const by = new Map(recs.map((r) => [r.id, r]));
+async function cityParts(cityId: string, chosen: Set<string>, lists: { rec: ExploreRec; total: number; parts?: "all" | string[] | null }[]): Promise<PartRow[]> {
+  const by = new Map(lists.map((x) => [x.rec.id, x.rec])), of = new Map(lists.map((x) => [x.rec.id, x]));
   // Where a city has no lists of its own, its museums stand in for them. So they come first, unless there are only a few.
   const first = (r: NearList) => Number(r.kind === "city" && by.get(r.list_id)?.review_state === "unchecked" && r.members >= 5);
   const rows = (await listsNear(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).sort((a, b) => first(b) - first(a)).slice(0, 40);
@@ -759,14 +766,21 @@ async function cityParts(cityId: string, recs: ExploreRec[]): Promise<CityPart[]
   const { data } = await getUser()
     ? await supabase.rpc("my_parts_progress", { p_list_ids: rows.map((r) => r.list_id), p_part_ids: rows.map((r) => r.place_id) }) : { data: null };
   const done = new Map(((data ?? []) as { list_id: number; done: number }[]).map((r) => [r.list_id, r.done]));
-  return rows.map(({ list_id, place_id, place, members }) => {
-    const l = by.get(list_id)!;
-    return {
-      id: s(l.id), partId: s(place_id), slug: l.slug, name: l.name, place, href: listHref(l.slug, { id: s(place_id) }), categoryKey: l.catalogues?.entity_types?.key ?? null,
-      look: { icon: l.icon, hue: l.hue }, mark: markOf(l), done: done.get(list_id) ?? 0, total: members,
-    };
-  });
+  return rows.map((r) => partOf(by.get(r.list_id)!, { id: s(r.place_id), name: r.place }, r.members, done.get(r.list_id) ?? 0,
+    canFollowPart(of.get(r.list_id)?.parts, r.kind, r.members, of.get(r.list_id)?.total ?? 0) && !chosen.has(`${r.list_id}-${r.place_id}`)));
 }
+const partOf = (l: ExploreRec, p: Pick<PartRef, "id" | "name" | "fact" | "own">, total: number, done: number, open: boolean): PartRow => ({
+  id: s(l.id), partId: p.id, slug: l.slug, name: p.own ?? l.name, place: p.own ? null : p.name, open, href: listHref(l.slug, p), categoryKey: l.catalogues?.entity_types?.key ?? null,
+  look: { icon: l.icon, hue: l.hue }, mark: markOf(l), done, total,
+});
+
+/** The parts of lists you follow, as "list-part". */
+const myParts = cache(async () => {
+  const user = await getUser();
+  if (!user) return new Set<string>();
+  const { data } = await (await createClient()).from("list_part_choices").select("list_id,part_id").eq("user_id", user.id).eq("shown", true);
+  return new Set((data ?? []).map((r) => `${r.list_id}-${r.part_id}`));
+});
 
 export type SearchHit = { id: string; name: string; slug: string; type: string; category: string; done: boolean; logged: boolean; country: string | null };
 /** A list found by name, or a part of one found by its place. */
@@ -775,6 +789,7 @@ export type SearchList = {
   /** Where a whole list is, said when a part of it stands below. */
   scope?: Scope;
   categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null;
+  /** You follow this list, or this part of it by itself. */ mine: boolean; /** It can be followed; a small part can’t. */ can: boolean;
 };
 
 /** Before you type: the categories that have lists, most things first. The same for everybody. */
@@ -797,8 +812,8 @@ export async function getSearchStart(categoryKey: string | null) {
 const wordyLists = cache(async () => {
   const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
   const theme = new Map(base.themes.map((t) => [t.id, t.name]));
-  const lists = base.lists.filter((x) => x.total > 0).map(({ rec, words, total, flat }) => ({
-    id: s(rec.id), name: rec.name, words, flat, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
+  const lists = base.lists.filter((x) => x.total > 0).map(({ rec, words, total, flat, parts }) => ({
+    id: s(rec.id), name: rec.name, words, flat, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
     keys: [rec.catalogues?.entity_types?.key, rec.catalogues?.entity_types?.under?.key].filter((k) => k != null),
     themes: (base.under[rec.id] ?? []).flatMap((t) => theme.get(t) ?? []), type: null as PartType | null,
   }));
@@ -806,7 +821,7 @@ const wordyLists = cache(async () => {
   // "Ferrari cars" is found like a list, under its own name and that of its list.
   const parts = base.types.flatMap((t) => {
     const l = by.get(t.listId);
-    return l ? [{ ...l, name: t.own, words: `${t.name}, ${l.name}`, part: t.name, total: t.members, mark: null, type: { listId: l.id, list: l.name, id: t.id, name: t.name, fact: t.fact, can: t.can } }] : [];
+    return l ? [{ ...l, name: t.own, words: `${t.name}, ${l.name}`, part: t.name, total: t.members, type: { listId: l.id, list: l.name, id: t.id, name: t.name, fact: t.fact, can: t.can } }] : [];
   });
   return { words: base.words, themes: base.themes, lists, parts };
 });
@@ -841,7 +856,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const inIndex = new Set(index.map((x) => x.l.id));
   /** What fits, best first: whole lists by id, and parts by type. */
   let fits = about.slice(0, MOST_LISTS);
-  const [exact, exactLists, { data: partHits }, { data: follows }] = await Promise.all([
+  const [exact, exactLists, { data: partHits }, { data: follows }, chosen] = await Promise.all([
     supabase.rpc("search_things", { p_q: term, p_category: categoryKey, p_limit: 60 }),
     supabase.rpc("search_lists", { p_q: term, p_limit: 6 }).then((r) => {
       const named = idsOf(r), known = about.filter((x) => !x.l.type).map((x) => Number(x.l.id));
@@ -849,7 +864,8 @@ export async function search(q: string, categoryKey: string | null, /** Also say
       return listsById([...new Set([...named.filter((id) => !inIndex.has(s(id))), ...known, ...named])].slice(0, MOST_LISTS));
     }),
     supabase.rpc("search_list_parts", { p_q: term, p_limit: 6 }),
-    user ? supabase.from("list_follows").select("list_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
+    user ? supabase.from("list_follows").select("list_id,whole").eq("user_id", user.id) : Promise.resolve({ data: [] }),
+    myParts(),
   ]);
   // Nothing at all: look for names that come close, so a typing mistake still finds it.
   const close = !exact.error && !exact.data?.length && !exactLists.data?.length && !partHits?.length && !fits.length;
@@ -863,16 +879,16 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
   // A list about a city has no part there of its own: "Top museums in Amsterdam" is whole.
   const cityOf = new Map(index.map((x) => [x.l.id, x.l.cityId]));
-  const found = ((partHits ?? []) as { list_id: number; part_id: number; name: string; code: string | null }[])
+  const found = ((partHits ?? []) as { list_id: number; part_id: number; name: string; part_type: string; code: string | null }[]).map((p) => ({ ...p, kind: p.part_type }))
     .filter((p) => cityOf.get(s(p.list_id)) !== s(p.part_id) || !recs.some((r) => r.id === p.list_id));
   // A list found by its name also shows what it has near you: "Zoos" in Washington.
   const city = recs.length ? await getNearCity() : null;
   const byName = new Set(recs.map((r) => r.id));
   const close_by = city ? (await listsNear(city.id).catch(() => []))
     .filter((r) => byName.has(r.list_id) && !(r.kind === "city" && cityOf.get(s(r.list_id)) === city.id) && !found.some((p) => p.list_id === r.list_id && p.part_id === r.place_id)) : [];
-  const nearParts = close_by.map((r) => ({ list_id: r.list_id, part_id: r.place_id, name: r.place, code: null as string | null }));
-  const typeParts = fits.flatMap(({ l }) => (l.type ? [{ list_id: Number(l.type.listId), part_id: Number(l.type.id), name: l.type.name, code: null as string | null, own: l.name, fact: l.type.fact, list: l.type.list, flat: l.flat }] : []));
-  const allParts: ((typeof found)[number] & Partial<(typeof typeParts)[number]>)[] = [...nearParts, ...found, ...typeParts];
+  const nearParts = close_by.map((r) => ({ list_id: r.list_id, part_id: r.place_id, name: r.place, kind: r.kind, code: null as string | null }));
+  const typeParts = fits.flatMap(({ l }) => (l.type ? [{ list_id: Number(l.type.listId), part_id: Number(l.type.id), name: l.type.name, kind: "type", can: l.type.can, code: null as string | null, own: l.name, fact: l.type.fact, flat: l.flat }] : []));
+  const allParts: { list_id: number; part_id: number; name: string; kind: string; code: string | null; own?: string; fact?: string; flat?: boolean; can?: boolean }[] = [...nearParts, ...found, ...typeParts];
   // A state or a city shows the flag of its country.
   const flagged = await withFlags(supabase, allParts.map((p) => ({ ...p, id: p.part_id })));
   flagged.forEach((p, i) => { allParts[i].code = p.code; });
@@ -902,12 +918,13 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const byId = new Map(((partLists ?? []) as unknown as ListRec[]).map((l) => [l.id, l]));
   const partCounts = new Map(((partProg ?? []) as { list_id: number; part_id: number; done: number; total: number }[])
     .map((r) => [`${r.list_id}-${r.part_id}`, r]));
+  const allowed = new Map((await wordyLists()).lists.map((l) => [l.id, l]));
   const partRow = (p: (typeof allParts)[number]): SearchList[] => {
     const l = byId.get(p.list_id), key = `${p.list_id}-${p.part_id}`, c = partCounts.get(key);
     return l && c ? [{
       key, id: s(l.id), slug: l.slug, flat: !!p.flat, name: p.own ?? l.name, href: listHref(l.slug, { id: s(p.part_id), fact: p.fact }),
-      // A part by type has a name of its own, and says which list it is from.
-      part: { id: s(p.part_id), name: p.list ? `Part of ${p.list}` : p.name, code: p.code, fact: p.fact, own: p.own },
+      part: { id: s(p.part_id), name: p.name, code: p.code, fact: p.fact, own: p.own },
+      mine: chosen.has(key), can: p.can ?? canFollowPart(allowed.get(s(p.list_id))?.parts, p.kind, c.total, allowed.get(s(p.list_id))?.total ?? 0),
       categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue }, done: c.done, total: c.total, mark: markOf(l),
     }] : [];
   };
@@ -925,10 +942,10 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const whole = summarise(recs, prog, new Set()).filter((l) => l.total > 0);
   // The part near you, unless that part is the whole list.
   const under = (l: ListSummary) => nearParts.filter((p) => s(p.list_id) === l.id).flatMap(partRow).filter((p) => p.total < l.total);
-  const flat = new Set((await wordyLists()).lists.filter((l) => l.flat).map((l) => l.id));
+  const wholly = new Set(((follows ?? []) as { list_id: number; whole: boolean }[]).filter((f) => f.whole).map((f) => s(f.list_id)));
   const scopes = await scopesOf(supabase, whole.map((l) => ({ id: Number(l.id), total: l.total, parts: under(l).map((p) => Number(p.part!.id)) })));
   // Each list with its part near you right below it, and parts by type in between, by how well they fit.
-  const lines = new Map(whole.map((l): [string, SearchList[]] => [l.id, [{ ...l, key: l.id, flat: flat.has(l.id), href: listHref(l.slug), part: null, scope: scopes.get(Number(l.id)) }, ...under(l)]]));
+  const lines = new Map(whole.map((l): [string, SearchList[]] => [l.id, [{ ...l, key: l.id, flat: !!allowed.get(l.id)?.flat, href: listHref(l.slug), part: null, mine: wholly.has(l.id), can: true, scope: scopes.get(Number(l.id)) }, ...under(l)]]));
   for (const p of typeParts) lines.set(s(p.part_id), partRow(p));
   const fitting = fits.map((x) => x.l.type?.id ?? x.l.id), first = whole.filter((l) => !inIndex.has(l.id)).map((l) => l.id);
   const inOrder = [...[...new Set([...first, ...fitting, ...lines.keys()])].flatMap((id) => lines.get(id) ?? []), ...found.flatMap(partRow)];
