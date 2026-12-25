@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
-import { followOrAsk } from "@/app/actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { CategoryTile } from "@/components/icon";
 import { showToast } from "@/components/toast";
+import { followList } from "@/components/way-sheet";
 import type { ListLook } from "@/lib/categories";
 import type { FollowChoices } from "@/lib/list-parts";
 
@@ -22,10 +22,10 @@ export function FollowAsk({ entityId, list, unsaved, onClose }: { entityId: stri
     if (unsaved) showToast({ title: `Following ${list.name}`, action: { label: "Show list", run: show } }); else show();
   };
   const follow = () => start(async () => {
-    const r = await followOrAsk(list.id, null, path).catch((e: unknown) => { unstable_rethrow(e); return { ok: false, ask: undefined }; });
+    const r = await followList(list.id, null, path).catch((e: unknown) => { unstable_rethrow(e); return { ok: false, ask: undefined, stopped: false }; });
     if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
     else if (r.ask) setChoices(r.ask);
-    else done();
+    else if (!r.stopped) done();
   });
   return (
     <section aria-label={`Follow ${list.name}?`} className="mt-4 rounded-card border border-cl bg-card p-4">

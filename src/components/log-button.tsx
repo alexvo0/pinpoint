@@ -3,11 +3,12 @@
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import { Check, Heart, X } from "@phosphor-icons/react";
-import { putBack, saveLog, unlog, type TakenOff, type Unlogged } from "@/app/actions";
+import { putBack, saveLog, setTick, unlog, type TakenOff, type Unlogged } from "@/app/actions";
 import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { showToast } from "@/components/toast";
 import type { Progress } from "@/lib/moved";
+import type { Way } from "@/lib/ways";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 type Kind = "logged" | "wishlisted";
@@ -99,6 +100,29 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
       )}
       {ask && <AskFirst name={name} {...ask} busy={busy} onClose={() => setAsk(null)} onRemove={() => takeOff(state.logged ? "logged" : "wishlisted", true)} />}
     </>
+  );
+}
+
+/** Spotted, or driven on a track: for somebody who tracks that on one of their lists. A tick without details. */
+export function WayButton({ entityId, name, way, on }: { entityId: string; name: string; way: Way; on: boolean }) {
+  const path = usePathname();
+  const [now, setNow] = useOptimistic(on);
+  const kept = useWaiting(entityId, way), state = now || kept.length > 0;
+  const [busy, start] = useTransition();
+  const tap = () => {
+    if (kept.length) return kept.forEach(takeBack);
+    start(async () => {
+      setNow(!state);
+      const r = state ? await setTick(entityId, false, path, undefined, way).catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; })
+        : await keepAndSend({ entity: entityId, name, way }, (key) => setTick(entityId, true, path, key, way));
+      if (r !== "waiting" && !r.ok) showToast({ title: state ? "Couldn't untick it" : "Couldn't tick it", line: "Check your connection and try again" });
+    });
+  };
+  return (
+    <button type="button" onClick={tap} disabled={busy} aria-pressed={state} className={`${BUTTON} ${state ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
+      <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={15} weight="bold" /></span>
+      {way === "spotted" ? "Spotted" : "Driven"}
+    </button>
   );
 }
 

@@ -1,6 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { cleanLog, type LogInput } from "@/lib/log-input";
 import { asFollowed, type Progress } from "@/lib/moved";
+import { isWay } from "@/lib/ways";
 import { createClient } from "@/lib/supabase/server";
 
 /** later: try again. refused: sending it again won't help. kept: it could not be taken back any more. */
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
   // Only from our own pages.
   const site = request.headers.get("sec-fetch-site");
   if ((site && site !== "same-origin") || !request.headers.get("content-type")?.startsWith("application/json")) return new NextResponse(null, { status: 403 });
-  const w = await request.json().catch(() => null) as { key?: unknown; user?: unknown; entity?: unknown; at?: unknown; back?: unknown; log?: unknown } | null;
+  const w = await request.json().catch(() => null) as { key?: unknown; user?: unknown; entity?: unknown; at?: unknown; back?: unknown; log?: unknown; way?: unknown } | null;
   if (!w || typeof w.key !== "string" || !KEY.test(w.key)) return say({ state: "refused", why: "This log can\u2019t be read." });
 
   const supabase = await createClient();
@@ -40,6 +41,7 @@ export async function POST(request: NextRequest) {
   const at = typeof w.at === "number" && w.at > 0 && w.at <= Date.now() ? new Date(w.at).toISOString() : null;
   const { data, error } = await supabase.rpc("my_send_log", {
     p_key: w.key, p_entity: Number(w.entity), p_at: at, p_log: w.log && typeof w.log === "object" ? cleanLog(w.log as Omit<LogInput, "entityId">) : null,
+    ...(isWay(w.way) ? { p_way: w.way } : {}),
   });
   if (error) {
     // 22 and 23: the database read it and says no, now and next time. Anything else may pass.

@@ -29,8 +29,8 @@ export function CountRing({ done, total, categoryKey, look }: { done?: number; t
 }
 
 /** "of 195 visited", small and grey below the name of a list, beside a <CountRing>. */
-export function OfTotal({ done, total, categoryKey, note = "" }: { done: number; total: number; categoryKey: string | null; note?: string }) {
-  return <span className="block text-sm font-normal text-mut"><span className="sr-only">{done.toLocaleString("en")} </span>of {total.toLocaleString("en")} {countWord(categoryKey)}{note}</span>;
+export function OfTotal({ done, total, categoryKey, word, note = "" }: { done: number; total: number; categoryKey: string | null; /** Of the list itself, see countWord(). */ word?: string | null; note?: string }) {
+  return <span className="block text-sm font-normal text-mut"><span className="sr-only">{done.toLocaleString("en")} </span>of {total.toLocaleString("en")} {countWord(categoryKey, word)}{note}</span>;
 }
 
 /** Thin bar below a line of progress. */
@@ -44,11 +44,11 @@ export function Bar({ done, total }: { done: number; total: number }) {
 }
 
 /** Count large and crisp, the total small and grey, with the word for what a tick means. */
-export function Count({ done, total, categoryKey }: { done: number; total: number; categoryKey: string | null }) {
+export function Count({ done, total, categoryKey, word }: { done: number; total: number; categoryKey: string | null; /** Of the list itself, see countWord(). */ word?: string | null }) {
   return (
     <span className="whitespace-nowrap">
       <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{done.toLocaleString("en")}</span>
-      {total > 0 && <span className="ml-1 text-xs text-mut">of {total.toLocaleString("en")} {countWord(categoryKey)}</span>}
+      {total > 0 && <span className="ml-1 text-xs text-mut">of {total.toLocaleString("en")} {countWord(categoryKey, word)}</span>}
     </span>
   );
 }

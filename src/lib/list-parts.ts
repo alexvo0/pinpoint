@@ -1,3 +1,4 @@
+import type { Way } from "@/lib/ways";
 /** A part of a list: a continent, country, US state or city, or a type. Code is the flag of a country.
  *  Only a type has these two. fact: how the address says it ("make:ferrari"); own: its name without the list ("Ferrari cars"). */
 export type PartRef = { id: string; name: string; code: string | null; fact?: string | null; own?: string | null };
@@ -30,7 +31,7 @@ export const listHref = (slug: string, part?: Pick<PartRef, "id" | "fact"> | nul
 
 /** What the panel that asks what you follow shows. `mode`: what Follow does on this list, see list_follow_mode() in the database. */
 export type FollowChoices = {
-  mode: "whole" | "both" | "part"; total: number; followed: boolean; whole: boolean;
+  mode: "whole" | "both" | "part"; total: number; followed: boolean; whole: boolean; /** What they said they track, when that was asked first. */ way?: Way | null;
   parts: FollowPart[];
 };
 /** on: you follow it. near: where you are or logged most. */

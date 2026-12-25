@@ -3,22 +3,27 @@
 import { useEffect, useId, useOptimistic, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react";
-import { followOrAsk, setFollow, setListOnHome, setPartFollow } from "@/app/actions";
+import { setFollow, setListOnHome, setPartFollow, setWay } from "@/app/actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
+import { followList, followPart } from "@/components/way-sheet";
 import type { FollowChoices, OnScreen } from "@/lib/list-parts";
+import { wayOptions, type Way } from "@/lib/ways";
+
+/** What somebody can track on this list, and what they do. Null: nothing to choose. */
+export type Tracks = { ways: string[]; way: Way | null } | null;
 
 const failed = () => showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
 
 /**
  * Follow a list. Once you do, the button opens a small menu: keep the list off Home, or stop following it.
- * `asks`: following may ask which part first, so the button waits for the answer.
+ * `asks`: following may ask something first (which part, or what they track), so the button waits for the answer.
  * `leaves`: you cannot find this list again once you stop following it, so that takes a second tap.
  */
-export function FollowButton({ listId, name, part, asks, followed, onHome, leaves = false }: {
+export function FollowButton({ listId, name, part, asks, followed, onHome, tracks = null, leaves = false }: {
   listId: string; name: string; /** The part on screen, the first choice when it asks. */ part: string | null;
-  asks: boolean; /** All of it, not only parts. */ followed: boolean; onHome: boolean; leaves?: boolean;
+  asks: boolean; /** All of it, not only parts. */ followed: boolean; onHome: boolean; tracks?: Tracks; leaves?: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -29,13 +34,14 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, leave
   const follow = (yes: boolean) => start(async () => {
     if (!yes || !asks) setOn(yes);
     if (leaves && !yes) router.replace("/");
-    const r: { ok: boolean; ask?: FollowChoices } = await (yes ? followOrAsk(listId, part, path) : setFollow(listId, false, [], path));
+    const r: { ok: boolean; ask?: FollowChoices } = await (yes ? followList(listId, part, path) : setFollow(listId, false, [], path));
     if (!r.ok) failed();
     else if (r.ask) setAsk(r.ask);
   });
   return (
     <>
       <FollowMenu on={on} pending={pending} label={name} onFollow={() => follow(true)} onClose={() => setSure(false)}>
+        <TracksWhat listId={listId} tracks={tracks} />
         <OnHome listId={listId} now={onHome} />
         {leaves && !sure ? <Choice ends stays onSelect={() => setSure(true)}>Stop following</Choice> : <Choice ends onSelect={() => follow(false)}>{sure ? "Leave for good?" : "Stop following"}</Choice>}
       </FollowMenu>
@@ -45,30 +51,54 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, leave
 }
 
 /** Follow one part, on the card of that part. Of a list you follow whole, the part gets a line of its own below it on Home. */
-export function FollowPartButton({ listId, name, part, called, followed, whole, onHome }: {
-  listId: string; /** Of the big list. */ name: string; part: NonNullable<OnScreen["part"]>; /** The part as a list: "Ferrari cars". */ called: string; followed: boolean; whole: boolean; onHome: boolean;
+export function FollowPartButton({ listId, name, part, called, followed, whole, onHome, tracks = null }: {
+  listId: string; /** Of the big list. */ name: string; part: NonNullable<OnScreen["part"]>; /** The part as a list: "Ferrari cars". */ called: string; followed: boolean; whole: boolean; onHome: boolean; tracks?: Tracks;
 }) {
   const path = usePathname();
   const router = useRouter();
   const [on, setOn] = useOptimistic(part.on);
   const [pending, start] = useTransition();
-  const follow = (yes: boolean, position: number | null = null) => start(async () => {
-    setOn(yes);
-    const r = await setPartFollow(listId, part.id, yes, path, position).catch(() => ({ ok: false, position: null }));
+  const follow = (yes: boolean, position: number | null = null, way?: Way | null) => start(async () => {
+    if (!yes || followed || !tracks) setOn(yes);
+    const r = await (yes && position === null ? followPart(listId, part.id, path) : setPartFollow(listId, part.id, yes, path, position, way)).catch(() => ({ ok: false, position: null, way: null, stopped: false }));
     if (!r.ok) return failed();
-    if (position !== null) return;
-    const undo = { label: "Undo", run: () => follow(true, r.position ?? -1) };
+    if (position !== null || ("stopped" in r && r.stopped)) return;
+    const undo = { label: "Undo", run: () => follow(true, r.position ?? -1, r.way) };
     if (yes) showToast(onHome || !followed ? { title: `${called} is on Home`, ...(whole ? { line: `Below ${name}` } : {}), ...(path === "/" ? {} : { action: { label: "See it", run: () => router.push("/") } }) } : { title: `You follow ${called}` });
     else showToast({ title: whole ? `${called} is off Home` : `You don\u2019t follow ${called} any more`, line: whole ? `You still follow ${name}` : "What you ticked stays", action: undo });
   });
   return (
     <FollowMenu on={on} pending={pending} label={called} onFollow={() => follow(true)}>
+      <TracksWhat listId={listId} tracks={tracks} />
       {!whole && <OnHome listId={listId} now={onHome} />}
       <Choice ends onSelect={() => follow(false)}>{whole ? "Take it off Home" : "Stop following"}</Choice>
     </FollowMenu>
   );
 }
 
+/** Driven or spotted: one of the two, for the whole list. */
+function TracksWhat({ listId, tracks }: { listId: string; tracks: Tracks }) {
+  const path = usePathname();
+  const [now, setNow] = useOptimistic(tracks?.way ?? null);
+  const [, start] = useTransition();
+  const options = wayOptions(tracks?.ways);
+  const choose = (way: Way | null) => way !== now && start(async () => {
+    setNow(way);
+    const r = await setWay(listId, way, path).catch(() => ({ ok: false }));
+    if (!r.ok) failed();
+  });
+  if (!options) return null;
+  return (
+    <li role="none" className="flex min-h-12 items-center justify-between gap-6 px-4 text-[15px] font-medium text-ink">You track
+      <span role="group" aria-label="You track" className="flex rounded-full bg-segb p-0.5">
+        {options.map((o) => (
+          <button key={o.label} type="button" role="menuitemradio" aria-checked={o.way === now} tabIndex={-1} onClick={() => choose(o.way)}
+            className={`relative min-h-8 rounded-full px-3 text-[13px] font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0 ${o.way === now ? "bg-ink text-bg" : "text-mut"}`}>{o.label}</button>
+        ))}
+      </span>
+    </li>
+  );
+}
 function OnHome({ listId, now }: { listId: string; now: boolean }) {
   const [home, setHome] = useOptimistic(now);
   const [, start] = useTransition();
@@ -109,7 +139,7 @@ function FollowMenu({ on, pending, label, onFollow, onClose, children }: {
     if (e.key === "Escape") { e.stopPropagation(); close(); button.current?.focus(); return; }
     if (e.key === "Tab") return close();
     const all = [...(box.current?.querySelectorAll<HTMLButtonElement>("[role^=menuitem]") ?? [])], at = all.indexOf(document.activeElement as HTMLButtonElement), n = all.length;
-    const to = e.key === "ArrowDown" ? (at + 1) % n : e.key === "ArrowUp" ? (at - 1 + n) % n : null;
+    const to = ["ArrowDown", "ArrowRight"].includes(e.key) ? (at + 1) % n : ["ArrowUp", "ArrowLeft"].includes(e.key) ? (at - 1 + n) % n : null;
     if (to !== null) { e.preventDefault(); all[to]?.focus(); }
   };
   return (

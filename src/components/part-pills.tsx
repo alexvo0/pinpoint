@@ -8,6 +8,8 @@ import { findParts, partsBelow } from "@/app/part-actions";
 import { useHref } from "@/components/list-controls";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
+import { followPart } from "@/components/way-sheet";
+import type { Way } from "@/lib/ways";
 import { factTitle, followedName, typeItems, type FactParts, type PartChoices, type PartItem } from "@/lib/list-parts";
 
 const HOLD = 450, MANY = 8;
@@ -31,15 +33,15 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const [onHome, setMine] = useOptimistic(now, (some, { id, on }: { id: string; on: boolean }) => (on ? [...some, id] : some.filter((x) => x !== id)));
   const [open, setOpen] = useState(false);
 
-  const follow = (p: PartItem, on: boolean, position: number | null = null) => start(async () => {
+  const follow = (p: PartItem, on: boolean, position: number | null = null, way?: Way | null) => start(async () => {
     setMine({ id: p.id, on });
-    const r = await setPartFollow(listId, p.id, on, path, position).catch(() => ({ ok: false, position: null }));
+    const r = await (on && position === null ? followPart(listId, p.id, path) : setPartFollow(listId, p.id, on, path, position, way)).catch(() => ({ ok: false, position: null, way: null, stopped: false }));
     if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
-    if (position !== null) return;
+    if (position !== null || ("stopped" in r && r.stopped)) return;
     const said = followedName(listName, [p]);
     showToast({
       title: on ? (followed && whole ? `${said} is on Home` : `You follow ${said}`) : followed && whole ? `${said} is off Home` : `You don\u2019t follow ${said} any more`,
-      action: { label: "Undo", run: () => follow(p, !on, r.position ?? -1) },
+      action: { label: "Undo", run: () => follow(p, !on, r.position ?? -1, r.way) },
     });
   });
   // On Home the list itself must be in the address too, or the first row opens.

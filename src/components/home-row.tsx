@@ -51,7 +51,7 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
     if (!r.ok) return failed(r);
     showToast({
       title: `You don\u2019t follow ${followedName(l.name, [p])} any more`, line: "What you ticked stays",
-      action: { label: "Undo", run: () => startTransition(async () => failed(await setPartFollow(l.id, p.id, true, "/", r.position))) },
+      action: { label: "Undo", run: () => startTransition(async () => failed(await setPartFollow(l.id, p.id, true, "/", r.position, r.way))) },
     });
   });
   const listOff = () => {
@@ -84,14 +84,14 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
               )}
             </div>
             {own && !own.own ? (
-              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} /></span>}</span>
+              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} word={l.word} /></span>}</span>
             ) : count && scope && lines.length > 0 ? (
               <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">
                 {scope.code && <Flag code={scope.code} size={16} />}<span className="truncate">{scope.name}</span>
-                <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} /></span>
+                <span className="shrink-0"><OfTotal {...count} categoryKey={l.categoryKey} word={l.word} /></span>
               </span>
             ) : count ? (
-              <OfTotal {...count} categoryKey={l.categoryKey} note={l.parts && !own ? `, ${l.parts.length} parts` : ""} />
+              <OfTotal {...count} categoryKey={l.categoryKey} word={l.word} note={l.parts && !own ? `, ${l.parts.length} parts` : ""} />
             ) : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
           </div>
           <CountRing done={count?.done} total={count?.total ?? 0} categoryKey={l.categoryKey} look={l.look} />

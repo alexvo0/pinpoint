@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { CategoryTile } from "@/components/icon";
-import { FollowPartButton } from "@/components/follow-button";
+import { FollowPartButton, type Tracks } from "@/components/follow-button";
 import { plural, type ListLook } from "@/lib/categories";
 import type { OnScreen } from "@/lib/list-parts";
 
-type Of = { id: string; name: string; categoryKey: string | null; look: ListLook; signedIn: boolean; followed: boolean; followsWhole: boolean; listOnHome: boolean };
+type Of = { id: string; name: string; categoryKey: string | null; look: ListLook; signedIn: boolean; followed: boolean; followsWhole: boolean; listOnHome: boolean; tracks: Tracks };
 
 /** Follow, for a part that can be followed. */
 export function FollowPart({ list, at }: { list: Of; at: OnScreen }) {
   if (!list.signedIn || !at.part || !(at.part.can || at.part.on)) return null;
-  return <FollowPartButton key={at.part.id} listId={list.id} name={list.name} part={at.part} called={at.name} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome} />;
+  return <FollowPartButton key={at.part.id} listId={list.id} name={list.name} part={at.part} called={at.name} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome} tracks={list.tracks} />;
 }
 
 /** The part you look at, as the list it is, below the pills. A tap opens it as a list of its own (Alex, 25 Dec 2026).

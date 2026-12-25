@@ -7,7 +7,8 @@ import { check } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
 import { Sheet } from "@/components/profile/sheet";
-import { listLook, type ListLook } from "@/lib/categories";
+import { countWord, listLook, type ListLook } from "@/lib/categories";
+import { TICK_WORDS } from "@/lib/ways";
 
 /** The icon of a list as a button: tap it to pick another icon or colour. */
 export function LookButton({ category, look, size = 48, onChange }: { category: string; look: ListLook; size?: number; onChange: (look: ListLook) => void }) {
@@ -115,6 +116,17 @@ export function ThemeChoice({ themes, category, own, onChange }: {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** The word beside the count of the list. Left alone it is the one of its category: "visited" for a place. */
+export function TickWord({ category, value, onChange }: { category: string; value: string; onChange: (word: string) => void }) {
+  const usual = countWord(category), upper = (w: string) => w[0].toUpperCase() + w.slice(1);
+  return (
+    <Choice name="A tick means" value={value === usual ? "" : value} onChange={onChange}>
+      <option value="">{upper(usual)}</option>
+      {TICK_WORDS.filter((w) => w !== usual).map((w) => <option key={w} value={w}>{upper(w)}</option>)}
+    </Choice>
   );
 }
 

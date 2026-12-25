@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { Check, X } from "@phosphor-icons/react";
-import { followOrAsk } from "@/app/actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { peekList } from "@/app/peek-actions";
 import { showToast } from "@/components/toast";
+import { followList } from "@/components/way-sheet";
 import { Panel } from "@/components/panel";
 import type { FollowChoices } from "@/lib/list-parts";
 import { hueVars, listLook, type ListLook } from "@/lib/categories";
@@ -34,10 +34,10 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
   };
   const done = () => { setFollowed(true); showToast({ title: `You follow ${name}` }); setOpen(false); };
   const follow = () => start(async () => {
-    const r = await followOrAsk(listId, null, path).catch(() => ({ ok: false, ask: undefined }));
+    const r = await followList(listId, null, path).catch(() => ({ ok: false, ask: undefined, stopped: false }));
     if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
     else if (r.ask) { setOpen(false); setAsk(r.ask); }
-    else done();
+    else if (!r.stopped) done();
   });
   const got = inside === "failed" ? null : inside;
   return (

@@ -20,10 +20,10 @@ function ThingRow({ t }: { t: SearchHit }) {
       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
         <span className="line-clamp-2 font-medium">{t.name}</span>
         <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
-          {t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}
+          {t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
         </span>
       </Link>
-      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} />
+      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />
     </li>
   );
 }
@@ -36,10 +36,10 @@ function Best({ t }: { t: SearchHit }) {
         <CategoryTile categoryKey={t.type} size={56} />
         <span className="min-w-0 flex-1">
           <span className="block font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{t.name}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}</span>
         </span>
       </Link>
-      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} />
+      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />
     </section>
   );
 }
@@ -58,7 +58,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
     <>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
       <span className="min-w-0 flex-1 py-2">
-        {l.mine ? <ListName name={l.name} part={place(l)} total={<OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} />} />
+        {l.mine ? <ListName name={l.name} part={place(l)} total={<OfTotal done={l.done} total={l.total} categoryKey={l.categoryKey} word={l.word} />} />
           : <ListName name={l.name} part={{ id: l.key, name: countText(l.total, l.done, l.categoryKey, place(l)?.name), code: place(l)?.code ?? null }} />}
       </span>
       {l.mine && <CountRing done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} />}
