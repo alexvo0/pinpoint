@@ -79,6 +79,7 @@ Read AGENTS.md first: this is Next.js 16, check `node_modules/next/dist/docs/` b
 - Row rules: write a "not this value" test as `nullif(col, 'x') is not null`, because Postgres can't estimate `<>` behind a row rule and then picks plans that read rows one by one. Follow another table with `id in (select ...)`, not a correlated `exists`.
 - Read the countries of a thing with `thing_countries()`: a World Heritage Site with parts has none of its own, they follow from its parts.
 - Somebody can take their logs along (`/settings/logs`, a spreadsheet from `my_logs_export()`) and delete their account (`src/app/account-actions.ts`: the photo files first, then `my_delete_account()`, never an admin). Anything new that hangs on a person must go with `auth.users` (`on delete cascade`) or be handled in that function, and a new bucket is emptied there too.
+- Copies of what people added: `scripts/backup` (README there). A new table goes in `COPIED` or `LEFT_OUT` in its `tables.mts`, else a test fails. A copy is always locked before it is written anywhere, and never an artifact of a run: this repository is public.
 - People may update only these profile columns: username, display_name, avatar_url, bio, profile_public, show_lists, rating_out_of, updated_at.
 - The Supabase secret key is server-only. Never import it in client components and never commit it.
 
