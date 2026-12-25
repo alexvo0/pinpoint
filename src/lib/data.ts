@@ -89,14 +89,14 @@ async function progressFor(ids: number[]) {
 }
 
 /** Says of a list when its counts show a total, with what the person who looks chose for it. Once per request. */
-export const getTotalRules = cache(async (): Promise<(l: { id: number; show_total?: boolean | null; owner_id: string | null }) => TotalRule> => {
+export const getTotalRules = cache(async (): Promise<(l: { id: number; show_total: boolean | null; owner_id: string | null }) => TotalRule> => {
   const user = await getUser();
   const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total").eq("user_id", user.id).not("show_total", "is", null) : { data: null };
   const mine = new Map(((data ?? []) as { list_id: number; show_total: boolean }[]).map((r) => [r.list_id, r.show_total]));
-  return (l) => ({ list: l.show_total ?? null, mine: mine.get(l.id) ?? null, made: !!user && l.owner_id === user.id });
+  return (l) => ({ list: l.show_total, mine: mine.get(l.id) ?? null, made: !!user && l.owner_id === user.id });
 });
 
-function summarise(recs: (Omit<ListRec, "show_total"> & { show_total?: boolean | null })[], prog: Map<string, { done: number; total: number }>, followed: Set<string>, ruleOf: Awaited<ReturnType<typeof getTotalRules>>): ListSummary[] {
+function summarise(recs: ListRec[], prog: Map<string, { done: number; total: number }>, followed: Set<string>, ruleOf: Awaited<ReturnType<typeof getTotalRules>>): ListSummary[] {
   return recs.map((l) => ({
     id: s(l.id), name: l.name, slug: l.slug,
     categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue },

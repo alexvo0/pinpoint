@@ -34,6 +34,9 @@ do $do$ begin
   perform pg_temp.put_total('public.leave_behind(public.lists)', 'order_locked, icon, hue, left_at)', 'order_locked, icon, hue, show_total, left_at)');
   perform pg_temp.put_total('public.leave_behind(public.lists)', 'l.icon, l.hue, now())', 'l.icon, l.hue, l.show_total, now())');
 
+  -- Explore and search read all lists from one answer.
+  perform pg_temp.put_total('public.explore_lists()', '''hue'', l.hue, ''official''', '''hue'', l.hue, ''show_total'', l.show_total, ''official''');
+
   -- A profile shows it as its owner chose; made: they made the list themselves.
   perform pg_temp.put_total('public.profile_page(text)', 's.pin_position, f.whole,', 's.pin_position, f.whole, coalesce(s.show_total, l.show_total) as show_total, l.owner_id is not distinct from who.id as made,');
   perform pg_temp.put_total('public.profile_page(text)', '''pin'', sh.pin_position,', '''pin'', sh.pin_position, ''show_total'', sh.show_total, ''made'', sh.made,');

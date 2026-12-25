@@ -212,7 +212,7 @@ export async function getComparison(username: string, slug: string, tab: Compare
   if (!data) return null;
   const { avatar, rows, ...c } = data as Omit<Comparison, "photo" | "rows" | "rule"> & { avatar: string | null; rows: (Comparison["rows"][number] & { street: string | null })[] };
   return {
-    ...c, rule: ruleOf(list ?? { id: 0, owner_id: null }), name: c.name || c.username, photo: photoUrl(avatar),
+    ...c, rule: ruleOf(list ?? { id: 0, show_total: null, owner_id: null }), name: c.name || c.username, photo: photoUrl(avatar),
     rows: rows.map(({ street, ...r }) => ({ ...r, name: branchName(r.type, r.name, street) })),
   };
 }
