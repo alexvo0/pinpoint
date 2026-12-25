@@ -2475,6 +2475,32 @@
  },
  {
   "entity": {
+   "source": "iso3166",
+   "key": "TW"
+  },
+  "kind": "shape",
+  "svgPath": "M50.2 79.3L47.2 86.5L45.6 100L43 99.1L41.5 96.8L41.2 93L38.5 87.1L31.3 81.4L29 76.3L26.8 68.7L24.9 65.1L24.6 63.5L26.6 56L26.3 48.4L39.9 23.8L45.5 16.5L51.1 7.3L60 3.5L62.3 0.8L64.1 0L66.2 0L68.8 2.8L73.3 5.1L74.7 6.6L75.4 9L72.4 13.5L72.6 22.2L70.1 29.6L66.7 36.5L63 55.3L60.8 62.8L58.1 68.9L54.4 74.6Z",
+  "svgViewbox": "-4 -4 108 108",
+  "source": "natural-earth",
+  "sourceUrl": "https://www.naturalearthdata.com/",
+  "licence": "Public domain",
+  "changes": "Simplified; far-away parts left out"
+ },
+ {
+  "entity": {
+   "source": "iso3166",
+   "key": "XK"
+  },
+  "kind": "shape",
+  "svgPath": "M21.4 30.8L27.9 28.6L28.8 27.1L27.4 23.9L28.2 21.9L36 16.1L37.8 11.5L35.3 5.9L36 4.4L43.3 0.2L45.3 0L46.5 1.6L47.6 6.2L54 10.3L58.7 12L62.3 15.5L67.3 21.7L68.1 24.7L76.8 30.5L76.1 36.2L90.3 41.2L93.6 41.2L95.1 42L93.9 47.3L88.1 59.5L87.6 62.1L83.4 64.7L82.8 66.3L85.1 72L76.1 74L73 76.3L70.7 82.5L69.1 82.5L63.1 77.2L58.8 77.4L44.1 84.6L42.6 88.3L42.3 96.4L41.3 98.6L39.7 100L33.6 99.1L33 98.6L33.8 95.5L33.5 88.7L30.7 77.4L28.8 73.7L21.6 67.7L16 65.5L13.1 59.3L8.8 52.3L6.7 50.7L8 44.7L6.8 40.9L4.9 37.6L6.2 35.6L13.5 36L14.6 32.8Z",
+  "svgViewbox": "-4 -4 108 108",
+  "source": "natural-earth",
+  "sourceUrl": "https://www.naturalearthdata.com/",
+  "licence": "Public domain",
+  "changes": "Simplified; far-away parts left out"
+ },
+ {
+  "entity": {
    "source": "unesco",
    "key": "438"
   },

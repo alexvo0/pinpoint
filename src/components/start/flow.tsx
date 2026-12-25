@@ -23,6 +23,8 @@ type Step = (typeof STEPS)[number];
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const flip = <T,>(all: T[], x: T) => (all.includes(x) ? all.filter((y) => y !== x) : [...all, x]);
 const plain = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** The types somebody chose of a list, as far as they are still there. */
+const typesOf = (chosen: Record<string, string[]>, l: StartList) => (chosen[l.id] ?? []).filter((id) => l.types.some((t) => t.id === id));
 const kindsOf = (lists: StartList[], theme: number) => [...new Set(lists.filter((l) => l.themes.includes(theme)).flatMap((l) => l.category ?? []))];
 
 export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; lists: StartList[]; signedIn: boolean }) {
@@ -41,7 +43,7 @@ export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; l
     // A theme somebody picked that their lists alone would not show, such as Cars for race tracks.
     const shown = new Set(groupByTheme(chosen, themes.map((t) => ({ ...t, shown: null }))).flatMap((g) => g.theme?.id ?? []));
     const extra = mine.filter((t) => !shown.has(t.id) && chosen.some((l) => l.themes.includes(t.id))).map((t) => t.id);
-    const r = await finishStart({ themes: extra, lists: chosen.map((l) => l.id), things }).catch(() => ({ ok: false }));
+    const r = await finishStart({ themes: extra, lists: chosen.map((l) => l.id), types: Object.fromEntries(chosen.flatMap((l) => { const t = typesOf(d.types, l); return t.length ? [[l.id, t]] : []; })), things }).catch(() => ({ ok: false }));
     if (!r.ok) { change({ save: false }); return setState("failed"); }
     router.replace("/");
     change(null);
@@ -165,6 +167,7 @@ function Lists({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) 
                       <span className="min-w-0 flex-1"><span className="line-clamp-2 font-medium leading-snug">{l.name}</span><span className="block text-sm text-mut">{l.total.toLocaleString("en")} {plural(l.categoryKey, l.total)}</span></span>
                       <span aria-hidden className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full ${on ? "bg-[var(--b2)] text-white" : "bg-tint text-tk"}`}>{on ? <Check size={18} weight="bold" /> : <Plus size={18} weight="bold" />}</span>
                     </button>
+                    {on && l.types.length > 0 && <Which list={l} />}
                   </li>
                 );
               })}
@@ -174,6 +177,19 @@ function Lists({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) 
         );
       })}
     </>
+  );
+}
+
+/** All of a list, or only some types of it. All is on until somebody picks one. */
+function Which({ list: l }: { list: StartList }) {
+  const d = useDraft(), some = typesOf(d.types, l);
+  const set = (ids: string[]) => change({ types: { ...d.types, [l.id]: ids } });
+  const pill = (on: boolean) => `min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card"}`;
+  return (
+    <div role="group" aria-label={`What of ${l.name}`} className="flex gap-2 overflow-x-auto pb-3.5 pl-[70px] pr-4 pt-0.5 [scrollbar-width:none]">
+      <button type="button" aria-pressed={!some.length} onClick={() => set([])} className={pill(!some.length)}>All</button>
+      {l.types.map((t) => <button key={t.id} type="button" aria-pressed={some.includes(t.id)} onClick={() => set(flip(some, t.id))} className={pill(some.includes(t.id))}>{t.name}</button>)}
+    </div>
   );
 }
 

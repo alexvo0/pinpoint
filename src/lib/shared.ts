@@ -156,6 +156,18 @@ export async function readFields(db: Client, typeId: number): Promise<FieldBase>
   if (err) throw new Error(err.message);
   return { type: (type.data ?? []) as FieldSwitch[], defs: (defs.data ?? []) as FieldBase["defs"] };
 }
+/** The largest types of each of our lists that has them, by list id: for the first minutes. */
+export async function readTypes(db: Client): Promise<Record<string, { id: string; name: string }[]>> {
+  const { data, error } = await db.rpc("types_to_pick");
+  if (error) throw new Error(error.message);
+  return data as Record<string, { id: string; name: string }[]>;
+}
+export async function sharedTypes() {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readTypes(publicClient());
+}
 export async function sharedFields(typeId: number) {
   "use cache: remote";
   cacheTag(CATALOGUE);

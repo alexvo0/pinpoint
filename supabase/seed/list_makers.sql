@@ -23,7 +23,7 @@ with s(catalogue_key, org, note, url) as (values
   ('womens_prize_fiction', 'Women''s Prize Trust',    'winners of the Women''s Prize for Fiction', 'https://womensprize.com/'),
   ('pulitzer_fiction',     'The Pulitzer Prizes',     'winners of the Prize for Fiction',          'https://www.pulitzer.org/'),
   ('modern_season',        'Symosportandculture',     '50 events of the modern season',            'https://www.instagram.com/p/Dbak-FXM9NB/'),
-  ('countries',           null,             'UN member states, plus Vatican City and Palestine', null),
+  ('countries',           null,             'UN member states, plus Vatican City, Palestine, Taiwan and Kosovo', null),
   ('wonders',             null,             'The seven ancient wonders and the New7Wonders vote', null)
 )
 -- The lists inside World Heritage (one per serial site) share its catalogue, so they follow UNESCO too.

@@ -38,9 +38,10 @@ const ids = (v: unknown, most: number): v is string[] => Array.isArray(v) && v.l
 const some = <T,>(all: T[], n: number) => Array.from({ length: Math.ceil(all.length / n) }, (_, i) => all.slice(i * n, (i + 1) * n));
 
 /** Keeps what somebody chose and ticked in the first minutes. Can run again: what is there already stays as it is. */
-export async function finishStart(input: { themes: number[]; lists: string[]; things: string[] }): Promise<{ ok: boolean; signIn?: boolean }> {
-  const { themes, lists, things } = input ?? {};
-  if (!ids(lists, 200) || !ids(things, 5000) || !Array.isArray(themes) || themes.length > 50 || !themes.every((t) => Number.isInteger(t) && t > 0)) return { ok: false };
+export async function finishStart(input: { themes: number[]; lists: string[]; /** Only these types of a list, by list id. */ types?: Record<string, string[]>; things: string[] }): Promise<{ ok: boolean; signIn?: boolean }> {
+  const { themes, lists, types = {}, things } = input ?? {};
+  if (!ids(lists, 200) || !ids(things, 5000) || !Array.isArray(themes) || themes.length > 50 || !themes.every((t) => Number.isInteger(t) && t > 0)
+    || !types || typeof types !== "object" || Object.keys(types).length > 200 || !Object.values(types).every((t) => ids(t, 20))) return { ok: false };
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const me = data?.claims?.sub;
@@ -51,9 +52,19 @@ export async function finishStart(input: { themes: number[]; lists: string[]; th
   if (e1) return { ok: false };
   const first = (last?.position ?? -1) + 1;
   if (lists.length) {
-    const { error } = await supabase.from("list_follows").upsert(
-      [...new Set(lists)].map((id, i) => ({ user_id: me, list_id: Number(id), position: first + i })), { onConflict: "user_id,list_id", ignoreDuplicates: true });
+    const all = [...new Set(lists)].map((id, i) => ({ id, position: first + i })), some = all.filter((l) => types[l.id]?.length);
+    const whole = all.filter((l) => !some.includes(l));
+    const { error } = whole.length ? await supabase.from("list_follows").upsert(
+      whole.map((l) => ({ user_id: me, list_id: Number(l.id), position: l.position })), { onConflict: "user_id,list_id", ignoreDuplicates: true }) : { error: null };
     if (error) return { ok: false };
+    if (some.length) {
+      const { data: have, error: e } = await supabase.from("list_follows").select("list_id").eq("user_id", me).in("list_id", some.map((l) => Number(l.id)));
+      if (e) return { ok: false };
+      const there = new Set((have ?? []).map((r) => String(r.list_id)));
+      const done = await Promise.all(some.filter((l) => !there.has(l.id)).map((l) =>
+        supabase.rpc("my_follow", { p_list: Number(l.id), p_whole: false, p_parts: types[l.id].map(Number), p_position: l.position })));
+      if (done.some((r) => r.error)) return { ok: false };
+    }
   }
   if (themes.length) {
     const { error } = await supabase.from("user_themes").upsert(

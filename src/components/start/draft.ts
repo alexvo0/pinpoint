@@ -5,10 +5,11 @@ import { useSyncExternalStore } from "react";
 /** What somebody chose so far. Kept on this device until it is saved, so signing in halfway loses nothing. */
 export type Draft = {
   themes: number[]; /** "theme id:category", only what they narrowed a theme down to. */ kinds: string[]; lists: string[];
+  /** Only these types of a list ("Ferrari" of the cars), by list id. Nothing here: all of it. */ types: Record<string, string[]>;
   /** Ticked things, by id: the list they were ticked on. */ ticks: Record<string, string>;
   /** They pressed the last button and went to sign in: save when they come back. */ save: boolean;
 };
-const KEY = "start", EMPTY: Draft = { themes: [], kinds: [], lists: [], ticks: {}, save: false };
+const KEY = "start", EMPTY: Draft = { themes: [], kinds: [], lists: [], types: {}, ticks: {}, save: false };
 let now: Draft | null = null;
 const listeners = new Set<() => void>();
 
@@ -20,6 +21,7 @@ function read(): Draft {
     const texts = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
     if (d) now = {
       themes: Array.isArray(d.themes) ? d.themes.filter((x) => Number.isInteger(x)) : [], kinds: texts(d.kinds), lists: texts(d.lists),
+      types: d.types && typeof d.types === "object" ? Object.fromEntries(Object.entries(d.types).map(([k, v]) => [k, texts(v)])) : {},
       ticks: d.ticks && typeof d.ticks === "object" ? Object.fromEntries(Object.entries(d.ticks).filter(([, v]) => typeof v === "string")) : {}, save: d.save === true,
     };
   } catch { /* private mode, or something else wrote there */ }

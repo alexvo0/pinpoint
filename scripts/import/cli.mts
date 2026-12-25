@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { Client } from "pg";
@@ -12,7 +12,7 @@ import { buildMuseums, museumLinks, type Museums } from "./catalogues/museums.mt
 import { buildF1Circuits, buildRaceTracks } from "./catalogues/race-tracks.mts";
 import { buildStadiums } from "./catalogues/stadiums.mts";
 import { buildCityLinks, type CityLinks } from "./city-links.mts";
-import { connection } from "./connection.mts";
+import { allMigrations, connection } from "./connection.mts";
 import { loadBundles } from "./load.mts";
 import { buildRestaurantCities, toCityLinks, type RestaurantCities } from "./mcdonalds-cities.mts";
 import type { Builder, Bundle } from "./types.mts";
@@ -113,17 +113,8 @@ async function waitForMigrations(db: Client, lists: string[], bundles: Bundle[])
   const missing = async (name: string) =>
     (await db.query("select 1 from supabase_migrations.schema_migrations where name = $1", [name])).rows.length === 0;
   const deadline = Date.now() + 8 * 60_000;
-  // On main every migration of this commit goes first: a load that is quicker would keep them, and the new version of the app, waiting.
-  if (values.apply && process.env.GITHUB_ACTIONS) {
-    const files = (await readdir(path.join(import.meta.dirname, "../../supabase/migrations"))).filter((file) => file.endsWith(".sql"));
-    for (const file of files) {
-      const migration = file.replace(/^\d+_/, "").replace(/\.sql$/, "");
-      while (await missing(migration)) {
-        if (Date.now() > deadline) throw new Error(`Migration "${migration}" was not applied`);
-        await new Promise((resolve) => setTimeout(resolve, 10_000));
-      }
-    }
-  }
+  // A load that is quicker would keep them, and the new version of the app, waiting.
+  if (values.apply && process.env.GITHUB_ACTIONS) await allMigrations(db);
   for (let i = bundles.length - 1; i >= 0; i--) {
     const name = bundles[i].needsMigration;
     if (!name) continue;

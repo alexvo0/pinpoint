@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
-import { Check, GlobeHemisphereWest, MagnifyingGlass, MapPin, X } from "@phosphor-icons/react";
+import { Check, GlobeHemisphereWest, MagnifyingGlass, MapPin, Tag, X } from "@phosphor-icons/react";
 import { followChoices, setFollow } from "@/app/actions";
 import { Flag } from "@/components/flag";
 import { Panel } from "@/components/panel";
@@ -10,15 +10,15 @@ import { showToast } from "@/components/toast";
 import type { FollowChoices, FollowPart } from "@/lib/list-parts";
 
 /**
- * What do you follow of this list: one or more parts, or all of it. Opens when Follow has to ask first (`choices.followed`
- * is off), and from the three dots of the list. On a list where the whole is fine too, it only offers the part on screen.
+ * What do you follow of this list: one or more parts (types first, then places), or all of it. Opens when Follow has to ask
+ * first (`choices.followed` is off), and from the three dots of the list.
  */
-export function FollowSheet({ listId, name, part = null, choices, onClose, onSaved }: {
-  listId: string; name: string; /** The part on screen. */ part?: string | null; choices: FollowChoices; onClose: () => void; onSaved?: () => void;
+export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
+  listId: string; name: string; choices: FollowChoices; onClose: () => void; onSaved?: () => void;
 }) {
   const path = usePathname();
-  const first = !choices.followed, short = first && choices.mode === "both";
-  const start = short ? choices.parts.filter((p) => p.id === part) : choices.parts;
+  const first = !choices.followed, start = choices.parts;
+  const words = start.some((p) => p.fact) ? start.some((p) => !p.fact) ? "type, city or country" : "type" : "city, country or continent";
   const [whole, setWhole] = useState(choices.whole);
   const [picked, setPicked] = useState<FollowPart[]>(() => (first ? start.filter((p) => p.near).slice(0, 1) : choices.parts.filter((p) => p.on)));
   const [q, setQ] = useState("");
@@ -64,18 +64,16 @@ export function FollowSheet({ listId, name, part = null, choices, onClose, onSav
           <h2 className="pt-1 font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{first ? `Follow ${name}` : `What you follow of ${name}`}</h2>
           <button type="button" aria-label="Close" onClick={() => box.current?.close()} className="-mr-2 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut"><X size={20} aria-hidden /></button>
         </div>
-        {!short && (
-          <label className="mt-3 flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
-            <MagnifyingGlass size={19} aria-hidden />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="City, country or continent" aria-label="Find a city, country or continent" autoComplete="off" enterKeyHint="search"
-              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
-          </label>
-        )}
+        <label className="mt-3 flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+          <MagnifyingGlass size={19} aria-hidden />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={words[0].toUpperCase() + words.slice(1)} aria-label={`Find a ${words}`} autoComplete="off" enterKeyHint="search"
+            className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
+        </label>
         <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
           {rows.map((p) => (
             <li key={p.id} className="border-b border-line last:border-b-0">
               <button type="button" aria-pressed={has(p)} onClick={() => toggle(p)} className={row}>
-                <span aria-hidden className="grid w-6 shrink-0 place-items-center text-mut">{p.code ? <Flag code={p.code} size={20} /> : <MapPin size={20} />}</span>
+                <span aria-hidden className="grid w-6 shrink-0 place-items-center text-mut">{p.code ? <Flag code={p.code} size={20} /> : p.fact ? <Tag size={20} /> : <MapPin size={20} />}</span>
                 <span className="min-w-0 flex-1 font-medium">{p.name}</span>
                 <span className="text-sm tabular-nums text-mut">{p.total.toLocaleString("en")}</span>{mark(has(p))}
               </button>
