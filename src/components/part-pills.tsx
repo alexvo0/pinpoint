@@ -8,7 +8,7 @@ import { findParts, partsBelow } from "@/app/part-actions";
 import { useHref } from "@/components/list-controls";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
-import { factTitle, typeItems, type FactParts, type PartChoices, type PartItem } from "@/lib/list-parts";
+import { factTitle, followedName, typeItems, type FactParts, type PartChoices, type PartItem } from "@/lib/list-parts";
 
 const HOLD = 450, MANY = 8;
 const count = (n: number) => n.toLocaleString("en");
@@ -36,10 +36,10 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
     const r = await setPartFollow(listId, p.id, on, path, position).catch(() => ({ ok: false, position: null }));
     if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
     if (position !== null) return;
-    const said = p.own ?? p.name;
+    const said = followedName(listName, [p]);
     showToast({
-      title: on ? (followed && whole ? `${p.name} is on Home` : `You follow ${said}`) : followed && whole ? `${p.name} is off Home` : `You don\u2019t follow ${said} any more`,
-      line: listName, action: { label: "Undo", run: () => follow(p, !on, r.position ?? -1) },
+      title: on ? (followed && whole ? `${said} is on Home` : `You follow ${said}`) : followed && whole ? `${said} is off Home` : `You don\u2019t follow ${said} any more`,
+      action: { label: "Undo", run: () => follow(p, !on, r.position ?? -1) },
     });
   });
   // On Home the list itself must be in the address too, or the first row opens.

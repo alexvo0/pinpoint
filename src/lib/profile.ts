@@ -167,7 +167,7 @@ export async function getShownProfile(username: string): Promise<Profile | null>
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: [], pins: p.pin_order ?? [] }, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
-      id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name) => ({ name }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, done: r.done, total: r.total,
+      id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name, _, all) => ({ name, /* Several come without saying which are types, so they stand behind a comma. */ fact: all.length > 1 ? "?" : null }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, done: r.done, total: r.total,
       pin: r.pin, hidden: false, yours: r.yours,
     })),
   };

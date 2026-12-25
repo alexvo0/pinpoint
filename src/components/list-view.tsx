@@ -3,10 +3,10 @@ import { InstagramLogo, LockSimple, Plus, UsersThree } from "@phosphor-icons/rea
 import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
-import { PartLine } from "@/components/list-name";
 import { Bar, Count } from "@/components/progress";
 import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
+import { PartCard } from "@/components/part-card";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { ListMenu } from "@/components/list-menu";
@@ -23,9 +23,8 @@ type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 
 /** Comes in after the list, so the page never waits for it. One fact alone is too little to show. */
 async function Facts({ list }: { list: List }) {
-  const { facts, pinned } = await getListFacts(list.id, list.part?.id ?? null, list.categoryKey);
-  // A pinned fact is always about the whole list, so a part has no pins.
-  return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed && !list.part} title={`${list.name}${list.part ? `, ${list.part.name}` : ""}`} /> : null;
+  const { facts, pinned } = await getListFacts(list.id, null, list.categoryKey);
+  return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed} title={list.name} /> : null;
 }
 
 async function KnownNow({ id }: { id: string }) {
@@ -52,8 +51,6 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2"}`}>
           <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[25px] desk:text-[32px]"}`}>{list.name}</h1>
           {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{list.total.toLocaleString("en")} on it, {list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
-          {list.typeName && <PartLine part={{ id: "", name: list.typeName, code: null }} className="mt-1.5" />}
-          {list.part && <PartLine part={list.part} className={list.typeName ? "mt-0.5" : "mt-1.5"} />}
           {list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
         </div>
@@ -69,12 +66,12 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
       <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
-        <Count done={list.done} total={list.total} categoryKey={list.categoryKey} />
-        {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? null} onScreen={list.onScreen} asks={list.asksPart} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome} leaves={list.guest || list.left} />}
+        <Count done={list.allDone} total={list.allTotal} categoryKey={list.categoryKey} />
+        {list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart} followed={list.followsWhole} onHome={list.listOnHome} leaves={list.guest || list.left} />}
       </div>
-      <div className="mt-2"><Bar done={list.done} total={list.total} /></div>
-      {!compact && !list.fact && (list.followed || list.mine) && list.done > 1 && (
-        <Suspense key={list.part?.id ?? ""} fallback={<div aria-hidden className="mt-3 h-[76px] animate-pulse rounded-card bg-card/60" />}><Facts list={list} /></Suspense>
+      <div className="mt-2"><Bar done={list.allDone} total={list.allTotal} /></div>
+      {!compact && (list.followed || list.mine) && list.allDone > 1 && (
+        <Suspense fallback={<div aria-hidden className="mt-3 h-[76px] animate-pulse rounded-card bg-card/60" />}><Facts list={list} /></Suspense>
       )}
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
       {list.unchecked && <p className={`${list.description ? "mt-1" : "mt-3"} text-sm text-mut`}>Made by computer, not checked yet. See something wrong? Suggest an edit.</p>}
@@ -93,6 +90,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
           places={list.partChoices} facts={list.factParts} fact={list.fact} top={list.topTypes} onHome={list.onHome} />
       )}
+      {list.onScreen && <PartCard list={list} at={list.onScreen} />}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
           {(list.long || list.q) && <ListSearch q={list.q} />}

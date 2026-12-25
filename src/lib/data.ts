@@ -368,6 +368,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     ]).then(([all, { data: ticked }]) => (all && ticked ? tickPoints(all, ticked as [number, number][]) : all));
   // The few parts that fit you: what you follow, where you ticked most, where you are now.
   const pills = parts.length ? getNearCity().catch(() => null).then((c) => rpc("my_part_pills", { p_list: l.id, p_city: c ? Number(c.id) : null })) : null;
+  // Looking at a part, the top of the page still counts the whole list.
+  const whole = user && (partId || byFact.p_fact) ? progressFor([l.id]) : null;
   const ticksPerType = user && base.factKeys.length ? supabase.rpc("my_type_ticks", { p_list: l.id }) : none;
 
   // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or ratings you
@@ -416,7 +418,14 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // Follow is about what you look at: a place or a type. Of both together only the list can be followed, or one of the two.
   const seen = part && at && !fact ? { ...part, can: !!partChoices?.kinds.includes(partItems([at])[0].kind) && at.members >= 10 && at.members < base.total }
     : type && !part ? { id: type.id, name: type.name, code: null, fact, own: type.own, can: !!type.own } : null;
-  const onScreen: OnScreen | null = seen && { ...seen, on: onHome.includes(seen.id) };
+  const all = whole ? (await whole).get(s(l.id)) : null;
+  // The part itself, as a list: a type in a place has a name but can't be followed.
+  const named = [...(type ? [type] : []), ...(part ? [part] : [])];
+  const onScreen: OnScreen | null = named.length && !failed ? {
+    name: type && part ? followedName(type.own ?? `${l.name}, ${type.name}`, [part]) : followedName(l.name, [type ? { ...type, fact } : part!]),
+    done, total, part: seen && { ...seen, on: onHome.includes(seen.id) },
+  } : null;
+  const allDone = partId || byFact.p_fact ? all?.done ?? 0 : done, allTotal = partId || byFact.p_fact ? base.total : total;
 
   // From the middle of a city a distance per thing would say nothing: that needs the phone.
   const list: ListRow[] = rowsIn.map((r) => ({ ...rowOf(r), metres: null }));
@@ -436,7 +445,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       city: spot?.name ?? null,
       ask: { listId: s(l.id), part: part?.id ?? alone?.id ?? null, filter, q, fact: byFact.p_fact ?? null, limit, from: opts.from ?? 0, long: base.total > VERY_LONG && !byFact.p_fact } satisfies NearAsk,
     } : null,
-    sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen,
+    sort, sorts, filter, q: opts.q ?? "", part, partChoices, onHome, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen, /** Of the whole list, also when you look at a part. */ allDone, allTotal,
     mark: markOf(l),
     about: {
       by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id

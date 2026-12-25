@@ -42,7 +42,7 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
   });
   const takeOff = (p: PartCount) => {
     show(p, false);
-    showToast({ title: l.parts ? `You don\u2019t follow ${p.own ?? p.name} any more` : `${p.name} is off Home`, line: l.name, action: { label: "Undo", run: () => show(p, true) } });
+    showToast({ title: l.parts ? `You don\u2019t follow ${followedName(l.name, [p])} any more` : `${followedName(l.name, [p])} is off Home`, action: { label: "Undo", run: () => show(p, true) } });
   };
 
   const partOff = (p: PartRef) => startTransition(async () => {
