@@ -100,6 +100,9 @@ test("only the types with ten things can be followed, by a name of their own", o
   assert.deepEqual(x.facts[0].values.map((v: { name: string; members: number; own: string | null }) => [v.name, v.members, v.own]),
     [["Ferrari", 12, "Ferrari cars"], ["Fiat", 11, "Fiat cars"], ["Lada", 2, null], ["Citroën", 1, null]]);
   assert.deepEqual((await rows("select public.types_to_pick() as x"))[0].x[cars].map((t: { name: string }) => t.name), ["Ferrari", "Fiat"]);
+  // For search and Explore: the same names and addresses. A type with one or two things is no list.
+  assert.deepEqual((await rows("select public.explore_lists() as x"))[0].x.types.filter((t: unknown[]) => String(t[0]) === String(cars)).map((t: unknown[]) => t.slice(2)),
+    [["Ferrari", "Ferrari cars", "make:ferrari", 12, true], ["Fiat", "Fiat cars", "make:fiat", 11, true]]);
 });
 
 test("following one type counts only that, and two count together with a line each", options, async () => {
@@ -123,6 +126,8 @@ test("following one type counts only that, and two count together with a line ea
   await as(null);
   const shown = (await rows("select public.profile_page('sam') as p"))[0].p.rows[0];
   assert.deepEqual([shown.own, shown.parts, shown.done, shown.total], ["Ferrari cars", ["Ferrari"], 2, 12]);
+  // Everybody's Explore knows that one person follows the Ferraris, and not who.
+  assert.deepEqual((await rows("select public.explore_lists() as x"))[0].x.followed.map((f: unknown[]) => f.slice(2)), [["Ferrari", null, "make:ferrari", "Ferrari cars", 12, 1]]);
 });
 
 test("below a list you follow whole, a type only comes when you put it there", options, async () => {

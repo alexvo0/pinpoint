@@ -19,4 +19,4 @@ export const isFinished = (count: Counted, rule: TotalRule) =>
 
 const n = (v: number) => v.toLocaleString("en");
 /** "58 of 197 visited", or "22 visited" without a total. */
-export const countText = (count: Counted, rule: TotalRule, word: string) => `${n(count.done)}${showsTotal(count, rule) ? ` of ${n(count.total)}` : ""} ${word}`;
+export const doneText = (count: Counted, rule: TotalRule, word: string) => `${n(count.done)}${showsTotal(count, rule) ? ` of ${n(count.total)}` : ""} ${word}`;

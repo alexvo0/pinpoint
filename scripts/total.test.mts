@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countText, isFinished, showsTotal, usualTotal, type TotalRule } from "../src/lib/total.ts";
+import { doneText, isFinished, showsTotal, usualTotal, type TotalRule } from "../src/lib/total.ts";
 
 const rule = (r: Partial<TotalRule> = {}): TotalRule => ({ list: null, mine: null, made: false, ...r });
 const c = (done: number, total: number) => ({ done, total });
@@ -31,6 +31,6 @@ test("finished: everything done, but not a list of things you did", () => {
   assert.equal(isFinished(c(12, 12), rule({ made: true, list: true })), true);
 });
 test("in words", () => {
-  assert.equal(countText(c(58, 197), rule({ list: true }), "visited"), "58 of 197 visited");
-  assert.equal(countText(c(1022, 41167), rule(), "visited"), "1,022 visited");
+  assert.equal(doneText(c(58, 197), rule({ list: true }), "visited"), "58 of 197 visited");
+  assert.equal(doneText(c(1022, 41167), rule(), "visited"), "1,022 visited");
 });

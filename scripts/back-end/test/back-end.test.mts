@@ -447,17 +447,27 @@ test("the reading functions answer", options, async () => {
   assert.equal((await admin("admin_history()") as unknown[]).length, 1);
 });
 
+test("a list has words it is found by, and undo takes them back", options, async () => {
+  const { id } = (await db.query("select id from public.lists where is_official order by id limit 1")).rows[0] as { id: number };
+  const words = async () => ((await admin("admin_list($1)", id)) as { words: string | null }).words;
+  const before = await words();
+  const edit = await admin("admin_save_list($1, $2)", id, JSON.stringify({ words: " oscars, academy awards " }));
+  assert.equal(await words(), "oscars, academy awards");
+  await admin("admin_undo($1)", edit);
+  assert.equal(await words(), before);
+});
+
 test("a category changes its name, words, themes and log details, and undo puts them back", options, async () => {
   const get = async (key: string) => ((await admin("admin_categories()")) as { key: string; things: number; lists: number; fields: Record<string, unknown> }[]).find((c) => c.key === key)!;
   const before = (await get("climb")).fields;
   const first = await admin("admin_save_category('climb', $1)", JSON.stringify({
-    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", logged: "Climbed", repeatable: true, themes: ["travel", "sports"],
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", words: " hills, cycling ", logged: "Climbed", repeatable: true, themes: ["travel", "sports"],
     details: [{ key: "rating", place: "first" }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
   }));
   const now = await get("climb");
   assert.deepEqual([now.things, now.lists], [2, 1]);
   assert.deepEqual(now.fields, {
-    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null,
+    name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", words: "hills, cycling", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null,
     themes: ["sports", "travel"], details: [
       { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
   });

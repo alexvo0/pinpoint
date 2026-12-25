@@ -26,7 +26,7 @@ export type AdminListRow = {
   imported: boolean; things: number; no_place: number; followers: number;
 };
 export type AdminList = {
-  id: string; name: string; slug: string; description: string | null; default_order: string | null; follow_mode: string | null; show_total: boolean | null; follow_parts: string[] | null; live: boolean; review: string;
+  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; follow_mode: string | null; show_total: boolean | null; follow_parts: string[] | null; live: boolean; review: string;
   type: string | null; imported: string | null; credit: string | null; owner: string | null;
   maker_org_id: string | null; based_on_org_id: string | null; based_on_note: string | null; based_on_url: string | null; org_approved_at: string | null;
   ranked: boolean; things: number; off: number; new: number; no_place: number; found: number;
@@ -48,7 +48,7 @@ export type Option = { key: string; name: string };
 /** A log detail as a category uses it: asked first, or behind a button. */
 export type Detail = { key: string; place: "first" | "button"; label: string | null; options: unknown[] | null };
 export type CategoryFields = {
-  name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null; logged: string; wishlisted: string;
+  name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null; /** What a search finds it by, with commas. */ words: string | null; logged: string; wishlisted: string;
   repeatable: boolean; shown_under: string | null; themes: string[]; details: Detail[];
 };
 /** fixed: the app or an import relies on it, so it cannot be merged away. */
