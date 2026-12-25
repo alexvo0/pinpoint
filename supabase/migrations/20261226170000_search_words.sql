@@ -1,0 +1,74 @@
+-- What people call a category or a list, so a search finds a list by what it is about: "movies" is Best Picture winners.
+-- Comma between them; edited in the back-end (Categories, Lists). The app matches them itself (src/lib/list-words.ts).
+set lock_timeout = '8s';
+
+alter table public.entity_types add column words text;
+comment on column public.entity_types.words is 'Other words for this category in a search, with commas: "museums, galleries, things to do". Its lists are found by them.';
+alter table public.lists add column words text;
+comment on column public.lists.words is 'Words this one list is found by, with commas, besides its name and those of its category.';
+
+-- Only what is empty, so work done in the back-end stays.
+update public.entity_types t set words = v.w from (values
+  ('museum', 'museum, museums, gallery, galleries, art'),
+  ('wonder', 'landmarks, attraction, attractions, sights, sightseeing, things to do, must see, places to visit'),
+  ('restaurant', 'restaurants, dining, eat, eating, eating out, dinner, lunch'),
+  ('mcdonalds', 'mcdonalds, mac, maccas, burger, burgers, fast food, restaurants'),
+  ('film', 'films, movie, movies, cinema'),
+  ('book', 'books, novel, novels, reading, fiction'),
+  ('stadium', 'stadiums, football, soccer, grounds, football grounds'),
+  ('race_track', 'race tracks, racetrack, racing, circuit, circuits, motorsport'),
+  ('karting_track', 'kart, karts, go kart, go karting, racing'),
+  ('car', 'cars, auto, autos, automobiles'),
+  ('lego_set', 'bricks, building sets'),
+  ('climb', 'climbs, cycling, bike, biking, cols, mountain passes, mountains'),
+  ('festival', 'festivals, concerts, live music'),
+  ('artist', 'artists, bands, singers, concerts, live music'),
+  ('musical', 'musicals, theatre, theater, shows, broadway, west end'),
+  ('national_park', 'national parks, parks, nature, nature reserves, hiking, safari'),
+  ('airport', 'airports, flying, flights'),
+  ('airline', 'airlines, flying, flights'),
+  ('plane_type', 'planes, aircraft, airplanes, flying, boeing, airbus'),
+  ('rail_journey', 'trains, rail, railway, railways'),
+  ('city', 'cities, city trips'),
+  ('country', 'countries, nations'),
+  ('whs', 'unesco, heritage'),
+  ('event', 'events')) v(k, w)
+where t.key = v.k and t.words is null;
+
+update public.lists l set words = v.w from (values
+  ('formula-1-circuits', 'f1, formula 1, formula one, grand prix'),
+  ('best-picture-winners', 'oscar, oscars, academy award, academy awards'),
+  ('wonders-of-the-world', '7 wonders, seven wonders'),
+  ('michelin-three-star-restaurants', 'michelin star, michelin stars, fine dining'),
+  ('the-world-s-50-best-restaurants', 'fine dining'),
+  ('the-modern-season', 'social season, wimbledon, tennis, golf, ascot, horse racing'),
+  ('endurance-races', 'le mans, 24 hours'),
+  ('capital-cities', 'capitals')) v(k, w)
+where l.slug = v.k and l.is_official and l.words is null;
+
+-- The back-end reads and writes them like the other words of a category or list.
+do $$
+declare d text; a text; b text; f text;
+begin
+  for f, a, b in values
+    ('public.category_fields(integer)', '''counted'', t.counted,', '''counted'', t.counted, ''words'', t.words,'),
+    ('public.write_category_fields(integer,jsonb)', 'elsif k = ''icon'' then', 'elsif k = ''words'' then update public.entity_types set words = left(s, 300) where id = p_id;
+    elsif k = ''icon'' then'),
+    ('public.admin_save_category(text,jsonb)', 'when ''logged'' then', 'when ''words'' then ''words to find it by'' when ''logged'' then'),
+    ('public.admin_save_list(bigint,jsonb)', '''follow_mode'', ''follow_parts'')) then', '''follow_mode'', ''follow_parts'', ''words'')) then'),
+    ('public.admin_save_list(bigint,jsonb)', 'follow_mode = case when v_changed', 'words = case when v_changed ? ''words'' then left(nullif(trim(v_changed ->> ''words''), ''''), 300) else words end,
+    follow_mode = case when v_changed'),
+    ('public.admin_list(bigint,text,text,integer,integer)', '''description'', l.description,', '''description'', l.description, ''words'', l.words,'),
+    -- Explore hands them to the app, and says of which lists nothing has a spot on the map.
+    ('public.explore_lists()', '''type'', t.key,', '''words'', l.words,
+        ''flat'', nullif(t.key is distinct from ''country'' and not exists (
+          select 1 from public.list_members m where m.list_id = l.id and not m.excluded and m.lat is not null offset 0), false),
+        ''type'', t.key,'),
+    ('public.explore_lists()', '''lists'', coalesce((', '''words'', (select jsonb_object_agg(x.key, x.words) from public.entity_types x where x.words is not null and x.merged_into_id is null),
+    ''lists'', coalesce((')
+  loop
+    d := pg_get_functiondef(f::regprocedure);
+    if strpos(d, a) = 0 then raise exception '% has changed', f; end if;
+    execute replace(d, a, b);
+  end loop;
+end $$;
