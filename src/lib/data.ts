@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
 import { tickPoints, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
-import { countsFor, type Reach } from "@/lib/counts-for";
+import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
@@ -730,7 +730,9 @@ export async function getEntity(id: string) {
       .map((p) => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), rating: p.rating })),
     image: (img as EntityImage | null) ?? null,
     fields,
-    lists, /** A few it counts for that you don't follow. */ moreLists: pick(more),
+    /** What it counts for, in order: the lists you follow and a few you could. */
+    counts: inOrder([...lists.map((l) => ({ ...l, follows: true })), ...pick(more).map((l) => ({ ...l, follows: false }))]
+      .map((l) => ({ ...l, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
     /** To offer right after logging. */
     ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
     logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn } : null,

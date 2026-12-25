@@ -83,7 +83,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
 
       <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />
 
-      <CountsFor entityId={e.id} signedIn={e.signedIn} lists={e.lists} more={e.moreLists} />
+      <CountsFor entityId={e.id} signedIn={e.signedIn} lists={e.counts} />
 
       <AboutThing rows={e.about} />
 
