@@ -4,15 +4,16 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CaretDown, CaretRight, Compass, Trophy } from "@phosphor-icons/react";
+import { ArrangeButton } from "@/components/home-frame";
 import { HomeRow } from "@/components/home-row";
 import { NewListIcon } from "@/components/new-list-icon";
-import { plural } from "@/lib/categories";
+import { asCategory, headingOf } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
 import type { PartRef } from "@/lib/list-parts";
+import { isFinished } from "@/lib/total";
 import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
 const CARD = "overflow-hidden rounded-card border border-cl bg-card";
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
 /** What a chip narrows your lists down to. */
@@ -31,11 +32,11 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
   const groups = groupByTheme(lists, themes);
   const several = groups.length > 1;
   const only = several ? null : groups[0]?.theme ?? null;
-  const kinds = [...new Set(lists.flatMap((l) => l.category ?? []))];
+  const kinds = [...new Set(lists.flatMap((l) => asCategory(l.category) ?? []))];
   const chips: Chip[] = several
     ? groups.flatMap(({ theme: t, ids }) => (t ? [{ key: t.key, name: t.name, theme: t, has: (l: HomeList) => ids.includes(l.id) || l.themes.includes(t.id) }] : []))
     : kinds.length > 1 && lists.length > 2
-      ? kinds.map((k) => ({ key: k, name: cap(plural(k, 2)), theme: only, has: (l: HomeList) => l.category === k })) : [];
+      ? kinds.map((k) => ({ key: k, name: headingOf(k), theme: only, has: (l: HomeList) => l.category === k })) : [];
   // In the address, so that coming back from a list shows the same lists. Nothing has to be read again for it.
   const chip = chips.find((c) => c.key === sp.get("show")) ?? null;
   const choose = (c: Chip | null) => {
@@ -46,7 +47,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
 
   const count = ({ list: l, part: p }: Row) => numbers
     && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
-  const isDone = (r: Row) => { const c = count(r); return !!c && c.total > 0 && c.done >= c.total; };
+  const isDone = (r: Row) => { const c = count(r); return !!c && isFinished(c, r.list.rule); };
   const seen = chip ? lists.filter(chip.has) : lists;
   const each = seen.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
@@ -57,14 +58,23 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
 
   return (
     <>
-      {chips.length > 0 && (
-        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mx-4 -mb-0.5 mt-2.5 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
-          {[null, ...chips].map((c) => (
-            <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
-              className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
-              {c?.name ?? "All"}
-            </button>
-          ))}
+      {chips.length > 0 ? (
+        <div className="-mb-0.5 mt-2.5 flex items-start gap-2">
+          <div role="group" aria-label={several ? "Themes" : "Categories"} className="-ml-4 flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 pl-4 pr-6 [mask-image:linear-gradient(to_left,transparent,#000_24px)] [scrollbar-width:none] desk:ml-0 desk:flex-wrap desk:px-0 desk:[mask-image:none]">
+            {[null, ...chips].map((c) => (
+              <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
+                className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
+                {c?.name ?? "All"}
+              </button>
+            ))}
+          </div>
+          <div className="py-1"><ArrangeButton /></div>
+        </div>
+      ) : lists.length > 0 && (
+        // Nothing to choose between: the name of what you follow, with the same button in the same place.
+        <div className="-mb-2 mt-3.5 flex min-h-10 items-center justify-between gap-2">
+          <h2 className="px-1 text-sm font-medium text-mut">{only?.name ?? "Lists"}</h2>
+          <ArrangeButton />
         </div>
       )}
       {!all.length && !chip ? (

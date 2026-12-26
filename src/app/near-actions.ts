@@ -2,7 +2,8 @@
 
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
-import { FILTER_LABEL, getNearRows, type ListRow, type NearAsk } from "@/lib/data";
+import { FILTER_LABEL, getNearRows, getRowsToAdd, type AddAnswer, type ListRow, type NearAsk } from "@/lib/data";
+import { FACT } from "@/lib/list-parts";
 import { NEAR_COOKIE, type Audience, type City } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,10 +30,16 @@ export async function locate(lat: number, lng: number): Promise<{ ok: boolean; c
 export async function nearRows(ask: NearAsk, at: { lat: number; lng: number }): Promise<ListRow[] | null> {
   const a = ask, whole = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max;
   if (!a || !idOk(a.listId) || (a.part !== null && !idOk(a.part)) || !Object.hasOwn(FILTER_LABEL, a.filter) || typeof a.q !== "string"
-    || (a.fact !== null && !/^[a-z_]{1,30}:[a-z0-9 _-]{1,30}$/.test(a.fact)) || !whole(a.limit, 500) || !whole(a.from, 1_000_000)) return null;
+    || (a.fact !== null && !FACT.test(String(a.fact))) || !whole(a.limit, 500) || !whole(a.from, 1_000_000)) return null;
   if (!at || ![at.lat, at.lng].every((v) => typeof v === "number" && Number.isFinite(v)) || Math.abs(at.lat) > 90 || Math.abs(at.lng) > 180) return null;
   const round = (v: number) => Math.round(v * 1000) / 1000;
   return getNearRows({ ...a, q: a.q.slice(0, 80), long: a.long === true }, { lat: round(at.lat), lng: round(at.lng) }).catch(() => null);
+}
+
+/** What somebody can add to a list that shows only their own. */
+export async function rowsToAdd(listId: string, q: string, fact: string | null): Promise<AddAnswer | null> {
+  if (!idOk(listId) || typeof q !== "string" || (fact !== null && !FACT.test(String(fact)))) return null;
+  return getRowsToAdd(listId, q.trim().slice(0, 80), fact).catch(() => null);
 }
 
 /** Where you live: a city, only a country, or nothing. Without an audience that choice stays as it was, friends at first. */
@@ -54,4 +61,12 @@ export async function findPlaces(q: string): Promise<(City & { code: string | nu
   type Hit = { id: string; name: string; type: string; country: string | null };
   const hits = (r: { data: unknown }, country: boolean) => ((r.data ?? []) as Hit[]).map((h) => ({ id: h.id, name: h.name, code: h.country, country }));
   return [...hits(countries, true).slice(0, 3), ...hits(cities, false)];
+}
+
+/** Words a search found nothing for. The back-end shows them once two people typed the same; never who (note_missed()). */
+export async function noteMissed(words: string): Promise<void> {
+  if (typeof words !== "string") return;
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (data?.claims?.sub) await supabase.rpc("note_missed", { p_words: words.slice(0, 80) });
 }

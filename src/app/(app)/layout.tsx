@@ -6,6 +6,7 @@ import { hasNotices } from "@/lib/own-lists-data";
 import { RatingScale } from "@/components/rating";
 import { getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
 import { Toaster } from "@/components/toast";
+import { WayQuestion } from "@/components/way-sheet";
 import { Waiting } from "@/components/waiting";
 
 /** Straight to your own page. Through /me the browser loaded that page twice, the second time from scratch. */
@@ -34,6 +35,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Unsent />
       </Suspense>
       <Toaster />
+      <WayQuestion />
     </RatingScale>
   );
 }

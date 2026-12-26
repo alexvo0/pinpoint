@@ -3,11 +3,14 @@
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import { Check, Heart, X } from "@phosphor-icons/react";
-import { putBack, saveLog, unlog, type TakenOff, type Unlogged } from "@/app/actions";
+import { putBack, saveLog, setTick, unlog, type TakenOff, type Unlogged } from "@/app/actions";
 import { Panel } from "@/components/panel";
 import { LinkedBox } from "@/components/through";
 import { showToast } from "@/components/toast";
 import type { Progress } from "@/lib/moved";
+import { countWord } from "@/lib/categories";
+import { showsTotal } from "@/lib/total";
+import type { Way } from "@/lib/ways";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 type Kind = "logged" | "wishlisted";
@@ -20,10 +23,11 @@ type Props = {
 
 /** One list: its name and new count. Several: "Logged, 3 lists moved" with their names below. */
 export function sayMoved(word: string, moved: Progress[]) {
-  const m = moved[0];
+  const m = moved[0], goal = !!m && showsTotal(m, m.rule ?? { list: null, mine: null, made: false });
+  const n = (v: number) => v.toLocaleString("en");
   showToast(moved.length > 1
     ? { title: `${word}, ${moved.length} lists moved`, line: moved.map((x) => x.name).join(", ") }
-    : { title: word, line: m ? `${m.name} · ${m.done.toLocaleString("en")} of ${m.total.toLocaleString("en")}` : undefined, done: m?.done, total: m?.total });
+    : { title: word, line: m ? `${m.name} · ${goal ? `${n(m.done)} of ${n(m.total)}` : `${n(m.done)} ${countWord(m.categoryKey)}`}` : undefined, ...(goal && { done: m.done, total: m.total }) });
 }
 
 /**
@@ -85,7 +89,7 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
       <button type="button" onClick={() => tap("logged")} aria-pressed={state.logged} title={state.logged ? "Tap to remove your log" : undefined}
         className={`${BUTTON} ${state.logged ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
         {through && !state.logged ? <LinkedBox /> : (
-          <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state.logged ? "border-acc bg-acc text-card" : "border-ring text-transparent"}`}>
+          <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state.logged ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
             <Check size={15} weight="bold" />
           </span>
         )}
@@ -99,6 +103,29 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
       )}
       {ask && <AskFirst name={name} {...ask} busy={busy} onClose={() => setAsk(null)} onRemove={() => takeOff(state.logged ? "logged" : "wishlisted", true)} />}
     </>
+  );
+}
+
+/** Spotted, or driven on a track: for somebody who tracks that on one of their lists. A tick without details. */
+export function WayButton({ entityId, name, way, on }: { entityId: string; name: string; way: Way; on: boolean }) {
+  const path = usePathname();
+  const [now, setNow] = useOptimistic(on);
+  const kept = useWaiting(entityId, way), state = now || kept.length > 0;
+  const [busy, start] = useTransition();
+  const tap = () => {
+    if (kept.length) return kept.forEach(takeBack);
+    start(async () => {
+      setNow(!state);
+      const r = state ? await setTick(entityId, false, path, undefined, way).catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; })
+        : await keepAndSend({ entity: entityId, name, way }, (key) => setTick(entityId, true, path, key, way));
+      if (r !== "waiting" && !r.ok) showToast({ title: state ? "Couldn't untick it" : "Couldn't tick it", line: "Check your connection and try again" });
+    });
+  };
+  return (
+    <button type="button" onClick={tap} disabled={busy} aria-pressed={state} className={`${BUTTON} ${state ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
+      <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={15} weight="bold" /></span>
+      {way === "spotted" ? "Spotted" : "Driven"}
+    </button>
   );
 }
 

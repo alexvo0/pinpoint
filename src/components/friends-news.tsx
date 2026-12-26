@@ -17,7 +17,7 @@ export function FriendsNews({ news, big = false }: { news: FriendNews[]; big?: b
           return (
             <li key={`${n.username} ${n.when} ${n.entityId}`} className="flex w-[196px] shrink-0 snap-start flex-col rounded-card border border-cl bg-card">
               <Link href={`/u/${n.username}`} className="flex min-h-12 items-center gap-2 px-3 pt-1.5">
-                <Round name={n.name} photo={n.photo} size={28} />
+                <Round name={n.name} username={n.username} photo={n.photo} size={28} />
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{n.name}</span>
                 <span className="shrink-0 text-xs text-mut">{n.when}</span>
               </Link>

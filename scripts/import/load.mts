@@ -91,6 +91,8 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
       return reports;
     }
     await refreshTouched(db);
+    // Details may have been filled in or gone missing: the page Health counts them again when somebody opens it.
+    if (await hasTable(db, "health_gaps")) await db.query("update public.health_gaps set stale = true where not stale");
     const usersRecomputed = await recomputeProgress(db, [
       ...bundles.map((bundle) => bundle.catalogueKey),
       ...(options.cityLinks ? ["capitals"] : []),
@@ -601,8 +603,9 @@ export async function linkCities(db: Client, { links }: CityLinks): Promise<City
   return { linked: linked.rows[0].n, added, removed, farAway, missingPlaces, missingCities };
 }
 
-async function hasLocations(db: Client): Promise<boolean> {
-  const found = await db.query<{ yes: boolean }>("select to_regclass('public.entity_locations') is not null as yes");
+const hasLocations = (db: Client) => hasTable(db, "entity_locations");
+async function hasTable(db: Client, name: string): Promise<boolean> {
+  const found = await db.query<{ yes: boolean }>("select to_regclass('public.' || $1) is not null as yes", [name]);
   return found.rows[0].yes;
 }
 

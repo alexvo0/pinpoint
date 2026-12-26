@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/data";
 import { getThemes } from "@/lib/admin";
-import { getCategoryOptions, getPick, getSource } from "@/lib/own-lists-data";
-import { FACT } from "@/lib/own-lists";
+import { getCategoryOptions, getHeadings, getPick, getSource } from "@/lib/own-lists-data";
+import { FACT } from "@/lib/list-parts";
 import { MakeList } from "@/components/make/make-list";
 
 export const metadata: Metadata = { title: "Make a list" };
@@ -26,6 +26,6 @@ async function Make({ searchParams }: Pick<PageProps<"/make">, "searchParams">) 
   const fact = from && typeof sp.fact === "string" && FACT.test(sp.fact) ? sp.fact : null;
   const back = id ? `?add=${id}` : from ? `?from=${from}${part ? `&part=${part}` : ""}${fact ? `&fact=${encodeURIComponent(fact)}` : ""}${some ? "&some=1" : ""}` : "";
   if (!(await getUser())) redirect(`/login?next=${encodeURIComponent(`/make${back}`)}`);
-  const [options, themes, first, source] = await Promise.all([getCategoryOptions(), getThemes(), id ? getPick(id) : null, from ? getSource(from, part, fact, some) : null]);
-  return <MakeList key={back} options={options} themes={themes} start={first} source={source} />;
+  const [options, headings, themes, first, source] = await Promise.all([getCategoryOptions(), getHeadings(), getThemes(), id ? getPick(id) : null, from ? getSource(from, part, fact, some) : null]);
+  return <MakeList key={back} options={options} headings={headings} themes={themes} start={first} source={source} />;
 }

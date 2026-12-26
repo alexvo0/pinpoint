@@ -12,7 +12,7 @@
   --sky: #C3B4FF; --sky2: #F3D9F3; --g1: rgba(255,255,255,.6); --g2: rgba(255,255,255,.34); --ge: rgba(255,255,255,.8);
   --p1: rgba(250,248,255,.9); --pe: rgba(255,255,255,.85); --sea: #E9EBEF; --land: #F9F9FA; --vis: #8A7BF5; --done: #5B45F5; --st: #D0D4DA;
   --rg: #E7E7EC; --off: #DCDDE3; --ring: #828591; --segb: #E6E7EC; --sel: #fff;
-  --thr: #C9ECE8; --thr-ink: #0A615C;
+  --thr: #C9ECE8; --thr-ink: #0A615C; --bad: #AD3B34;
   --cycling-tint: #FBEFCF; --cycling-mid: #E2A526; --cycling-deep: #875B06;
   --lego-tint: #FBE1CF; --lego-mid: #E88B4E; --lego-deep: #9F450A;
   --burger-tint: #FBE6CB; --burger-mid: #E79A45; --burger-deep: #96501B;
@@ -37,7 +37,7 @@
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
     --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
     --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
-    --thr: #14504B; --thr-ink: #8CE6DB;
+    --thr: #14504B; --thr-ink: #8CE6DB; --bad: #F6A29B;
     --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
     --burger-tint: #50351A; --burger-deep: #F0B06A; --cars-tint: #17434B; --cars-deep: #82CFDA;
     --travel-tint: #22386A; --travel-deep: #9CC0F7; --nature-tint: #1C4733; --nature-deep: #8AD5AB;
@@ -55,7 +55,7 @@
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
     --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
     --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
-    --thr: #14504B; --thr-ink: #8CE6DB;
+    --thr: #14504B; --thr-ink: #8CE6DB; --bad: #F6A29B;
     --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
     --burger-tint: #50351A; --burger-deep: #F0B06A; --cars-tint: #17434B; --cars-deep: #82CFDA;
     --travel-tint: #22386A; --travel-deep: #9CC0F7; --nature-tint: #1C4733; --nature-deep: #8AD5AB;
@@ -70,7 +70,7 @@
   --color-bg: var(--bg); --color-card: var(--card); --color-ink: var(--ink); --color-mut: var(--mut);
   --color-cl: var(--cl); --color-line: var(--line); --color-acc: var(--acc); --color-tint: var(--tint);
   --color-tk: var(--tk); --color-rg: var(--rg); --color-off: var(--off); --color-ring: var(--ring);
-  --color-done: var(--done); --color-thr: var(--thr); --color-thr-ink: var(--thr-ink);
+  --color-done: var(--done); --color-thr: var(--thr); --color-thr-ink: var(--thr-ink); --color-bad: var(--bad);
   --color-segb: var(--segb); --color-sel: var(--sel);
   --font-sans: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-funnel), "Segoe UI", sans-serif;
@@ -117,7 +117,12 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @media (min-width: 1000px) {
   .panel { inset: 0; margin: auto; width: 440px; height: fit-content; border-radius: 26px; }
   .panel-grip { display: none; }
+  /* Logging comes from the right, and the page stays light: your lists count along while you tick. */
+  .panel-side { inset: 12px 12px 12px auto; margin: 0; width: 420px; height: auto; max-height: none; border-color: var(--cl); }
+  .panel-side[open] { animation-name: panel-side-in; }
+  .panel-side::backdrop { background: transparent; }
 }
+@keyframes panel-side-in { from { opacity: 0; transform: translateX(40px); } }
 @media (prefers-reduced-transparency: reduce) { .panel { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .btn {
   background: linear-gradient(180deg, var(--b1), var(--b2));

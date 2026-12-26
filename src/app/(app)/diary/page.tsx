@@ -8,13 +8,12 @@ import { DiaryRows } from "@/components/profile/diary-rows";
 import { ThisDayCard } from "@/components/this-day";
 import { DiarySearch } from "@/components/profile/diary-search";
 import { getUser } from "@/lib/data";
-import { category, plural } from "@/lib/categories";
+import { category, headingOf } from "@/lib/categories";
 import { getDiary, getThisDay, type DiaryRow } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Diary" };
 
 const PAGE = 100, MOST = 1000;
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export default function DiaryPage({ searchParams }: PageProps<"/diary">) {
   return (
@@ -59,7 +58,7 @@ async function DiaryContent({ searchParams }: { searchParams: PageProps<"/diary"
       {d.categories.length > 1 && (
         <nav aria-label="Show only" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
           {chip(null, "All")}
-          {d.categories.map((k) => chip(k.key, cap(plural(k.key, 2))))}
+          {d.categories.map((k) => chip(k.key, headingOf(k.key)))}
         </nav>
       )}
       <ThisDayCard rows={day} />

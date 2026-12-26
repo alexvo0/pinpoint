@@ -13,7 +13,7 @@ function unproject(x: number, y: number): [number, number] {
 }
 
 /** The shapes of all countries, one file every map points at. The version is what scripts/world/build-svg.mjs prints. */
-export const WORLD_SVG = "/world.svg?v=e41d43b3";
+export const WORLD_SVG = "/world.svg?v=dbe6d107";
 
 type Box = [number, number, number, number]; // minX, minY, maxX, maxY
 type Dot = [number, number, 0 | 1, number?];

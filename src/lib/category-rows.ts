@@ -9,7 +9,7 @@ export async function getCategoryRows(): Promise<CategoryRow[]> {
   cacheTag("categories");
   try {
     const { data, error } = await publicClient()
-      .from("entity_types").select("key,name,plural,icon,hue,counted").is("merged_into_id", null).order("key").abortSignal(AbortSignal.timeout(5000));
+      .from("entity_types").select("key,name,plural,icon,hue,counted,heading,used_for").is("merged_into_id", null).order("key").abortSignal(AbortSignal.timeout(5000));
     if (error) throw new Error(error.message);
     cacheLife("days");
     return data as CategoryRow[];

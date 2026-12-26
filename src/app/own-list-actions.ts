@@ -6,7 +6,8 @@ import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { countryAt } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
-import { FACT, MAX_NAMES, type Found, type ListFor, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
+import { FACT } from "@/lib/list-parts";
+import { MAX_NAMES, type Found, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -29,7 +30,7 @@ const some = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v
 /** What a place turns into on a thing. A file often has only the spot: the country then comes from our own map. */
 const where = (p: Place) => {
   const lat = Number(p.lat), lng = Number(p.lng);
-  return { lat, lng, country: some(p.country, 2) ?? countryAt(lat, lng) ?? undefined, city: some(p.city, 100), address: some(p.address, 200), osm: some(p.osm, 20) };
+  return { lat, lng, country: some(p.country, 2) ?? countryAt(lat, lng) ?? undefined, city: some(p.city, 100), address: some(p.address, 200), osm: some(p.osm, 20), overture: some(p.overture, 10), kind: some(p.kind, 60) };
 };
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
   ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200),
@@ -37,7 +38,7 @@ const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
 }));
 
 export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[]; ranked: boolean;
-  fields: { description: string; themes: string[] | null; icon: string | null; hue: string | null } }) {
+  fields: { description: string; themes: string[] | null; icon: string | null; hue: string | null; tick_word: string | null; show_total: boolean | null; under: string | null } }) {
   return call<{ id: string; slug: string }>("my_new_list", {
     p_name: String(input.name), p_category: String(input.category), p_items: items(input.picks), p_public: input.isPublic === true, p_details: input.details.map(String),
     p_ranked: input.ranked === true, p_fields: input.fields,
@@ -45,7 +46,7 @@ export async function makeList(input: { name: string; category: string; picks: P
 }
 /** Gives the address of the list back, because it can follow the name. */
 export async function saveOwnList(id: string, fields: {
-  name?: string; description?: string; default_order?: string | null; category?: string; themes?: string[] | null; details?: string[]; visibility?: "private" | "public"; icon?: string | null; hue?: string | null;
+  name?: string; description?: string; default_order?: string | null; category?: string; under?: string | null; themes?: string[] | null; details?: string[]; visibility?: "private" | "public"; icon?: string | null; hue?: string | null; tick_word?: string | null; show_total?: boolean | null;
 }): Promise<OwnResult<string>> {
   return idOk(id) ? call("my_save_list", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }
@@ -54,6 +55,11 @@ export async function addToOwnList(id: string, picks: Pick[]): Promise<OwnResult
 }
 export async function removeFromOwnList(id: string, entity: string): Promise<OwnResult<null>> {
   return idOk(id) && idOk(entity) ? call("my_list_remove", { p_list: Number(id), p_entity: Number(entity) }) : { ok: false, error: ERR };
+}
+/** What somebody typed is one of ours (yes), or isn't (no, and then it isn't asked again). */
+export async function joinKnown(list: string, yes: string[], no: string[]): Promise<OwnResult<number>> {
+  const ids = (v: unknown) => Array.isArray(v) && v.length <= 1000 && v.every(idOk);
+  return idOk(list) && ids(yes) && ids(no) ? call("my_join_known", { p_list: Number(list), p_yes: yes.map(Number), p_no: no.map(Number) }) : { ok: false, error: ERR };
 }
 /** Moves a thing to a place in the ranking; null takes the ranking away. */
 export async function moveOnOwnList(id: string, entity: string, to: number | null): Promise<OwnResult<null>> {
@@ -77,6 +83,10 @@ export async function listsFor(entity: string): Promise<OwnResult<ListFor[]>> {
 }
 export async function sameList(ids: string[]): Promise<OwnResult<SameList | null>> {
   return ids.every(idOk) ? call("my_same_list", { p_ids: ids.slice(0, MAX_NAMES).map(Number) }, false) : { ok: false, error: ERR };
+}
+/** A type of one of our lists with this name ("Ferrari cars"), or null. */
+export async function typeNamed(name: string): Promise<OwnResult<NamedType | null>> {
+  return typeof name === "string" ? call("type_by_name", { p_name: name.trim().slice(0, 80) }, false) : { ok: false, error: ERR };
 }
 /** Turns a link to your list on or off. Gives its code. */
 export async function setLink(id: string, kind: "look" | "add", on: boolean): Promise<OwnResult<string | null>> {

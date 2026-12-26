@@ -6,7 +6,7 @@ import { shiftOf, useDrag } from "@/components/make/drag";
 import type { ListLook } from "@/lib/categories";
 
 const CARD = "rounded-card border border-cl bg-card";
-type EditList = { id: string; name: string; categoryKey: string | null; look: ListLook; parts?: { name: string }[] | null };
+type EditList = { id: string; name: string; categoryKey: string | null; look: ListLook; parts?: { name: string; own?: string | null }[] | null };
 
 /** Lists to put in order and to take off a place (Home, your profile). The handle drags, so a finger anywhere else on a row scrolls the page. */
 export function EditRows<L extends EditList>({ lists, place, onOrder, onOff }: { lists: L[]; place: string; onOrder: (ids: string[]) => void; onOff: (l: L) => void }) {
@@ -61,12 +61,13 @@ function Turn({ on, name, place, onClick }: { on: boolean; name: string; place: 
 }
 
 function Name({ list: l, dim = false }: { list: EditList; dim?: boolean }) {
+  const own = l.parts?.length === 1 ? l.parts[0].own : null;
   return (
     <span className="flex min-w-0 flex-1 items-center gap-3.5">
       <CategoryTile categoryKey={l.categoryKey} look={l.look} />
       <span className={`min-w-0 flex-1 py-2 font-medium leading-snug ${dim ? "text-mut" : ""}`}>
-        <span className="line-clamp-2">{l.name}</span>
-        {l.parts && l.parts.length > 0 && <span className="block truncate text-sm font-normal text-mut">{l.parts.map((p) => p.name).join(", ")}</span>}
+        <span className="line-clamp-2">{own ?? l.name}</span>
+        {!own && l.parts && l.parts.length > 0 && <span className="block truncate text-sm font-normal text-mut">{l.parts.map((p) => p.name).join(", ")}</span>}
       </span>
     </span>
   );

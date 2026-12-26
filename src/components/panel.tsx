@@ -10,6 +10,12 @@ export function Panel({ shown, className = "", children, ref: outer, ...rest }: 
   const box = useRef<HTMLDialogElement>(null);
   const pull = useRef<{ y: number; at: number } | null>(null);
   useEffect(() => { if (shown && !box.current?.open) box.current?.showModal(); }, [shown]);
+  // A link inside a panel leads to another page while this one is kept, hidden, for the way back. An open panel on a hidden page
+  // still blocks every tap, so it closes then.
+  useEffect(() => {
+    const el = box.current;
+    return () => { setTimeout(() => { if (el?.isConnected && el.open && !el.getClientRects().length) el.close(); }); };
+  }, []);
 
   const move = (y: number) => {
     const el = box.current;
