@@ -309,14 +309,14 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
 /** What can be added to a list that shows only your own. near: the city it is measured from. more: there is more than this. */
 export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean };
 const ADD_ROWS = 40;
-/** Before a search: what is around you, or else from A to Z. With one: everything with that name, also what is on your list. */
+/** Before a search: what is around you, or else the list's own order, or from A to Z. Of all cities the best known come first, not the villages next door. With one: everything with that name, also what is on your list. */
 export async function getRowsToAdd(listId: string, q: string, fact: string | null, part: string | null = null): Promise<AddAnswer | null> {
   const db = await createClient(), id = Number(listId);
   const [{ data: basics }, here] = await Promise.all([db.rpc("list_basics", { p_list: id }), q || fact ? null : getNearSpot().catch(() => null)]);
-  const about = basics as { total: number; placed?: boolean } | null;
+  const about = basics as { total: number; ranked?: boolean; placed?: boolean } | null;
   if (!about) return null;
-  const spot = about.placed ? here : null;
-  const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
+  const spot = about.placed && !(about.ranked && about.total > VERY_LONG) ? here : null;
+  const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : about.ranked ? "rank" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
     ...(fact ? { p_fact: fact } : {}), ...(spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}) });
   let data = about.total > VERY_LONG && !fact ? (await ask("my_long_list_page")).data : null;
   data ??= (await ask("my_list_page")).data;

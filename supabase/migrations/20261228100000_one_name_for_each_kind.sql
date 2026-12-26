@@ -46,6 +46,11 @@ select pg_temp.put_in('public.list_facts(bigint, bigint)', 'from t join here h o
             having p_part is not null or sum(t.members) >= 10 or sum(t.members) * 2 >= (select z.members from public.list_sizes z where z.list_id = p_list)) x)$n$);
 
 -- 5. World Heritage has parts by what it is: cultural, natural or both.
+-- 102 sites came without it: by the criteria of UNESCO (i to vi cultural, vii to x natural).
+update public.entities e set attributes = e.attributes || jsonb_build_object('category', x.what)
+  from (values ('Natural', '{33,262,354,577,629,686,839,892,1000,1035,1060,1102,1237,1314,1380,1434,1461,1728}'::text[]), ('Mixed', '{417,1147,1308,1356,1415,1534}'),
+    ('Cultural', '{13,116,119,132,148,166,173,198,208,211,228,231,239,244,247,263,277,278,292,306,311,314,320,322,353,422,476,492,502,540,549,560,598,616,678,707,710,739,753,761,772,840,859,931,959,1018,1024,1058,1078,1100,1107,1121,1183,1189,1217,1220,1225,1231,1236,1269,1272,1277,1278,1295,1321,1333,1364,1423,1470,1496,1504,1552,1561,1567,1571,1608,1671,1715}')) x(what, keys)
+  where e.entity_type_id = (select id from public.entity_types where key = 'whs') and e.source = 'unesco' and e.natural_key = any(x.keys) and not e.attributes ? 'category';
 insert into public.category_facts (entity_type_id, key, own_name) select id, 'category', '{} World Heritage' from public.entity_types where key = 'whs' on conflict do nothing;
 select public.refresh_list(l.id) from public.lists l join public.catalogues c on c.id = l.catalogue_id join public.entity_types t on t.id = c.entity_type_id
   where t.key = 'whs' and l.derived_from_entity_id is null and l.owner_id is null;
