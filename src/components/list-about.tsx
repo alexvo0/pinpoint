@@ -56,6 +56,8 @@ function Item({ icon, title, sub, url, quiet }: { icon: ReactNode; title: string
 export function ListAbout({ ref, mark, about }: { ref: RefObject<HTMLDialogElement | null>; mark: Mark | null; about: About }) {
   const id = useId();
   const { by, source, data } = about;
+  // A list of ours with only facts: who made it says nothing about it (Alex, 26 Dec 2026).
+  const facts = by.kind === "pinpoint" && !mark;
   // The organisation that could approve this list: its maker, or the one it follows.
   const org = by.kind === "organisation" ? by.name : source?.org ?? null;
   return (
@@ -67,14 +69,14 @@ export function ListAbout({ ref, mark, about }: { ref: RefObject<HTMLDialogEleme
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} aria-hidden /></button>
         </div>
         {about.line && <p className="mt-1.5 text-mut">{about.line}</p>}
-        <ul className="mt-2">
-          <Item icon={by.kind === "pinpoint" ? <ListMark mark="pinpoint" size={30} /> : <Round>{initial(by.name)}</Round>}
-            title={by.name} sub="made this list" url={by.url} />
+        <ul className="mt-2 empty:hidden">
+          {!facts && <Item icon={by.kind === "pinpoint" ? <ListMark mark="pinpoint" size={30} /> : <Round>{initial(by.name)}</Round>}
+            title={by.name} sub="made this list" url={by.url} />}
           {source && (
             <Item icon={<Round>{source.org ? initial(source.org) : <ListBullets size={17} />}</Round>}
               title={source.org ?? "Based on"} sub={source.org ? `made the original${source.note ? `: ${source.note}` : ""}` : source.note} url={source.url} />
           )}
-          {about.unchecked && <Item icon={<Round dashed />} title="Made by computer, not checked yet" sub="See something wrong? Suggest an edit" />}
+          {about.unchecked && !facts && <Item icon={<Round dashed />} title="Made by computer, not checked yet" sub="See something wrong? Suggest an edit" />}
           {mark && by.kind !== "pinpoint" && mark !== "organisation" && (
             <Item icon={<ListMark mark={mark} size={30} />} title={mark === "approved" ? `Approved by ${APP_NAME}` : `Not approved by ${APP_NAME}`} />
           )}

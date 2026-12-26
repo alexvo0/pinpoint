@@ -3,7 +3,7 @@
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CaretDown, CaretRight, Check, MagnifyingGlass, SlidersHorizontal, X } from "@phosphor-icons/react";
+import { CaretDown, Check, MagnifyingGlass, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { setPartFollow } from "@/app/actions";
 import { findParts, partsBelow } from "@/app/part-actions";
 import { useHref } from "@/components/list-controls";
@@ -33,7 +33,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const [part, setPart] = useOptimistic(places?.chosen ?? null);
   const [fact, setFact] = useOptimistic(factNow);
   const [onHome, setMine] = useOptimistic(now, (some, { id, on }: { id: string; on: boolean }) => (on ? [...some, id] : some.filter((x) => x !== id)));
-  const [open, setOpen] = useState(false), [best, setBest] = useState(false);
+  const [open, setOpen] = useState(false);
   const top1 = part && topLists.find((t) => t.cityId === part.id);
 
   const follow = (p: PartItem, on: boolean, position: number | null = null, way?: Way | null) => start(async () => {
@@ -73,9 +73,8 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
     <div className="mt-3" aria-busy={pending}>
       <div className="flex items-center gap-2">
         <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
-          {/* The best of them: which city first, and with a city chosen straight to its list. */}
+          {/* With a city chosen: the best of them there, a list of its own. */}
           {top1 && !fact && <Link href={hrefOf(top1)} className={look(false)}>Top {count(top1.total)}</Link>}
-          {!part && !fact && topLists.length > 0 && <button type="button" aria-haspopup="dialog" onClick={() => setBest(true)} className={look(false)}>Top</button>}
           {typePills.map((t) => {
             const on = t === chosen;
             return (
@@ -99,19 +98,6 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
       </div>
       {known && facts && known.known < facts.total && (
         <p className="mt-1.5 text-sm text-mut">Known for {count(known.known)} of {count(facts.total)}</p>
-      )}
-      {best && (
-        <Sheet title={`Top ${listName.toLowerCase()}`} onClose={() => setBest(false)}>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
-            {topLists.map((t) => (
-              <li key={t.id} className="border-b border-line last:border-b-0">
-                <Link href={hrefOf(t)} className="flex min-h-[52px] items-center gap-2 px-4 text-base font-medium">
-                  <span className="flex-1">{t.name.replace(/^.* in /, "")}</span><span className="text-sm font-normal tabular-nums text-mut">{count(t.total)}</span><CaretRight size={15} weight="bold" className="text-mut" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Sheet>
       )}
       {open && (
         <AllParts listId={listId} places={places} facts={facts} part={part} fact={fact} mine={mine} press={press} canHold={canHold}
