@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { Camera, Plus, X } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { OwnPhoto } from "@/lib/data";
-import { addPhotos } from "@/lib/own-photos";
+import { addPhotos, type PhotosTo } from "@/lib/own-photos";
 
 /**
  * Your own photos of a thing: a row of squares below your log, a plus at the end. A tap opens one large, with Remove.
  * Files go to the private log-photos bucket under your own folder.
  */
-export function OwnPhotos({ photos, logId, name }: { photos: OwnPhoto[]; logId: string | null; name: string }) {
+export function OwnPhotos({ photos, to, name }: { photos: OwnPhoto[]; /** What a new one goes with; null: nothing to add to. */ to: PhotosTo | null; name: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<OwnPhoto | null>(null);
@@ -19,24 +19,24 @@ export function OwnPhotos({ photos, logId, name }: { photos: OwnPhoto[]; logId: 
   const [busy, start] = useTransition();
 
   const add = (files: File[]) => {
-    if (!files.length || !logId) return;
+    if (!files.length || !to) return;
     setError(null);
     start(async () => {
-      setError(await addPhotos(logId, files, photos.length).then((r) => r.error));
+      setError(await addPhotos(to, files, photos.length).then((r) => r.error));
       router.refresh();
     });
   };
 
   const remove = (p: OwnPhoto) => start(async () => {
     const supabase = createClient();
-    const del = await supabase.from("log_photos").delete().eq("id", Number(p.id));
+    const del = await supabase.from(p.logId ? "log_photos" : "way_photos").delete().eq("id", Number(p.id));
     if (del.error) { setError("Could not remove it."); return; }
     await supabase.storage.from("log-photos").remove([p.path]);
     setOpen(null);
     router.refresh();
   });
 
-  if (!logId && !photos.length) return null;
+  if (!to && !photos.length) return null;
   return (
     <section className="mt-3" aria-label="Your photos">
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0">
@@ -47,7 +47,7 @@ export function OwnPhotos({ photos, logId, name }: { photos: OwnPhoto[]; logId: 
             <img src={p.url} alt="" className="h-full w-full object-cover" loading="lazy" />
           </button>
         ))}
-        {logId && (
+        {to && (
           <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label="Add photos"
             className={`shrink-0 border border-cl bg-card text-[var(--acc)] disabled:opacity-50 ${photos.length ? "grid size-[92px] place-items-center rounded-[18px]" : "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium"}`}>
             {photos.length ? <Plus size={26} /> : <><Camera size={19} aria-hidden />Add photos</>}

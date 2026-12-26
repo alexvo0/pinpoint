@@ -70,6 +70,7 @@ export async function openCopy(store: Store, name: string): Promise<Copy> {
 export async function bringPhotosBack(db: Client, store: Store, apply: boolean): Promise<{ back: number; lost: number }> {
   const { rows } = await db.query(`select bucket, path from (
       select 'log-photos' as bucket, storage_path as path from public.log_photos
+      union select 'log-photos', storage_path from public.way_photos
       union select 'avatars', avatar_url from public.profiles where avatar_url is not null and avatar_url not like '%://%') p
     where not exists (select 1 from storage.objects o where o.bucket_id = p.bucket and o.name = p.path)`);
   if (!rows.length) return { back: 0, lost: 0 };

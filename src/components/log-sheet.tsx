@@ -3,20 +3,28 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { CaretDown, CaretRight, Check, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, X } from "@phosphor-icons/react";
-import { logCities, logForm, logInList, logThings, type LogFormData, type LogList, type LogThing, type LogThings } from "@/app/log-actions";
+import { CaretDown, CaretRight, Check, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
+import { wayDetails } from "@/app/actions";
+import { logCities, logForm, logInList, logOwn, logThings, type LogFormData, type LogList, type LogThing, type LogThings } from "@/app/log-actions";
 import { findPlaces } from "@/app/near-actions";
+import { addToOwnList, listsFor, makeList, removeFromOwnList } from "@/app/own-list-actions";
 import type { When } from "@/components/date-pick";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
 import { LogForm } from "@/components/log-form";
 import { Panel } from "@/components/panel";
-import { chip, QuickLog as QuickLogLine } from "@/components/quick-log";
+import { chip, LINE, QuickLog as QuickLogLine } from "@/components/quick-log";
+import { PlaceSearch } from "@/components/make/place-search";
 import { LinkedBox } from "@/components/through";
 import { category } from "@/lib/categories";
+import type { EntityLog } from "@/lib/data";
+import { isBare } from "@/lib/log-lines";
+import { kindLook, knownPlaces, type KnownPlace, type Place } from "@/lib/own-lists";
+import { plainWords } from "@/lib/place-files";
 import { QuickLog } from "@/lib/quick-log";
 import { distance, type Spot } from "@/lib/spot";
-import { writeDown } from "@/lib/waiting";
+import { newKey, writeDown } from "@/lib/waiting";
+import { spottedFields } from "@/lib/ways";
 
 const NOTHING: LogThings = { here: null, mine: [], others: [], lists: [], own: [], close: false, near: null };
 type City = { id: string; name: string };
@@ -128,17 +136,17 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
                     <span className="truncate">{list.name}</span><X size={13} weight="bold" className="shrink-0" aria-hidden />
                   </button>
                 )}
-                {find && !list && (data.mine.length > 0 || data.close) && <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">{data.close ? `Nothing is called "${find}". Did you mean:` : "On your lists"}</h2>}
+                {find && !list && !stale && (empty || data.close) && <Unlisted key={find} q={find} has={[]} open last={last} onDate={setLast} onLeave={() => box.current?.close()} />}
+                {find && !list && data.mine.length > 0 && <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">{data.close ? "Did you mean" : "On your lists"}</h2>}
                 {data.mine.length > 0 && <ul>{rows(data.mine)}</ul>}
                 {!find && !list && data.own.length > 0 && <Own lists={data.own} onPick={(l) => { setList(l); setQ(""); }} />}
                 {!data.mine.length && !data.here && !data.own.length && !(find && empty) && !find && <p className="px-1 pb-2 text-[15px] text-mut">{list ? "Nothing here is still open. Search to log something again." : data.near ? "Nothing close by that is still open on your lists." : "Search for anything, or see what is near you."}</p>}
                 {find && list && !data.mine.length && <p className="px-1 py-3 text-[15px] text-mut">Nothing on this list is called &ldquo;{find}&rdquo;.</p>}
-                {find && !list && empty && <p className="px-1 py-3 text-[15px] text-mut">Nothing found for &ldquo;{find}&rdquo;. You can add it to <Link href="/make" onClick={() => box.current?.close()} className="font-medium text-acc">a list of your own</Link>.</p>}
                 {(data.others.length > 0 || data.lists.length > 0) && (
                   // Opens by itself when your own lists have nothing: then this is the answer.
                   <details key={`${find}${data.mine.length > 0}`} open={!!find && !data.mine.length} className="group mt-1.5 text-mut">
                     <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-1 text-sm font-medium [&::-webkit-details-marker]:hidden">
-                      Not on your lists<span className="tabular-nums">{data.others.length + data.lists.length}</span>
+                      {data.close && !data.mine.length ? "Did you mean" : "Not on your lists"}<span className="tabular-nums">{data.others.length + data.lists.length}</span>
                       <CaretDown size={14} weight="bold" className="transition-transform group-open:rotate-180" aria-hidden />
                     </summary>
                     <ul>{rows(data.others)}</ul>
@@ -157,6 +165,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
                     )}
                   </details>
                 )}
+                {find && !list && !stale && !empty && !data.close && <Unlisted key={find} q={find} has={[...data.mine, ...data.others]} open={false} last={last} onDate={setLast} onLeave={() => box.current?.close()} />}
               </>
             )}
         </div>
@@ -238,11 +247,13 @@ function Own({ lists, onPick }: { lists: LogList[]; onPick: (l: LogList) => void
  * One thing. Its name opens its page; the box ticks it, and then the date and the rest can be added right below. A log made here
  * just now goes off with the same box. One from before never does: then the box opens it, or asks when the new visit was.
  */
-function Row({ t, here, last, onDate, onLeave }: { t: LogThing; here: boolean; last: When | null; onDate: (w: When) => void; onLeave: () => void }) {
+function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogThing; here?: boolean; /** Its log, made a moment ago. */ made?: QuickLog | null; last: When | null; onDate: (w: When) => void; onLeave: () => void }) {
   const before = t.logged && t.way !== "spotted";
-  const [on, setOn] = useState(t.logged), [busy, setBusy] = useState(false);
+  const [on, setOn] = useState(t.logged || !!made), [busy, setBusy] = useState(false);
   /** The log made here, once it is ticked or, for another visit, opened. */
-  const [saver, setSaver] = useState<QuickLog | null>(null);
+  const [saver, setSaver] = useState<QuickLog | null>(made);
+  /** Something spotted before: what was filled in then. */
+  const [had, setHad] = useState<{ log: EntityLog; photos: number } | undefined>(undefined);
   const [filled, setFilled] = useState(false), [photos, setPhotos] = useState(0), [sure, setSure] = useState(false);
   const [form, setForm] = useState<LogFormData | "loading" | "failed" | null>(null);
   const [said, setSaid] = useState<string | null>(null), [gone, setGone] = useState<QuickLog | null>(null);
@@ -256,8 +267,17 @@ function Row({ t, here, last, onDate, onLeave }: { t: LogThing; here: boolean; l
       if (t.repeatable) return setSaver(new QuickLog(t, true));
       return form ? setForm(null) : load();
     }
-    // Spotted before: a plain tick, which the box takes off again.
-    if (on) return takeOff(new QuickLog(t));
+    // Spotted before: a plain tick goes off again, one with details opens first.
+    if (on) {
+      setBusy(true);
+      const r = await wayDetails(t.id, "spotted").catch((e: unknown) => { unstable_rethrow(e); return null; });
+      setBusy(false);
+      if (!r?.ok || !r.log) return setSaid(FAILED);
+      if (isBare(r.log) && !r.photos) return takeOff(new QuickLog(t));
+      const { year, month, day, note } = r.log;
+      setHad({ log: r.log, photos: r.photos ?? 0 }); setPhotos(r.photos ?? 0);
+      return setSaver(new QuickLog(t, false, { ...(year && { year, month, day }), ...(note && { note }) }));
+    }
     const made = new QuickLog(t);
     setBusy(true); setOn(true); setGone(null); setSaver(made);
     const ok = await made.tick().catch((e: unknown) => { unstable_rethrow(e); return false; });
@@ -272,7 +292,7 @@ function Row({ t, here, last, onDate, onLeave }: { t: LogThing; here: boolean; l
     setBusy(false);
     if (!ok) { setOn(true); setSaver(it); setSaid(FAILED); return; }
     if (!it.bare && !photos) setGone(it);
-    setFilled(false); setPhotos(0);
+    setFilled(false); setPhotos(0); setHad(undefined);
   };
   const putBack = async () => {
     if (!gone) return;
@@ -288,10 +308,10 @@ function Row({ t, here, last, onDate, onLeave }: { t: LogThing; here: boolean; l
     <li className="border-b border-line last:border-b-0">
       <div className="flex min-h-[54px] items-center gap-3 px-1">
         <Link href={`/e/${t.id}/${t.slug}`} onClick={onLeave} className="flex min-w-0 flex-1 items-center gap-3 py-2">
-          <span className={t.list && !here ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} size={34} /></span>
+          <span className={t.list && !here ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} look={kindLook(t.type, t.what)} size={34} /></span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
-            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.way && t.way[0].toUpperCase() + t.way.slice(1), here && before ? "Logged before" : null, !here && t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
+            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[t.own ? (t.what ? t.what[0].toUpperCase() + t.what.slice(1) : "Added by you") : category(t.type).label, t.own && t.city, t.way && t.way[0].toUpperCase() + t.way.slice(1), here && before ? "Logged before" : null, !here && t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
           </span>
         </Link>
         <button type="button" disabled={busy} aria-pressed={on} aria-label={label} onClick={() => void tick()}
@@ -310,11 +330,12 @@ function Row({ t, here, last, onDate, onLeave }: { t: LogThing; here: boolean; l
           <button type="button" onClick={() => void takeOff()} className="min-h-11 rounded-full bg-[var(--motor-deep)] px-4 text-sm font-semibold text-card">Remove</button>
         </div>
       )}
-      {saver && t.way !== "spotted" && (
+      {saver && (
         <>
           {before && <p className="pl-[50px] pr-1 text-sm text-mut">When was it this time?</p>}
-          <QuickLogLine t={t} saver={saver} last={last} fresh={before} onDate={onDate} onFilled={() => setFilled(true)} onPhotos={setPhotos} />
+          <QuickLogLine t={t.way === "spotted" ? { id: t.id, fields: spottedFields(t.fields) } : t} saver={saver} had={had} last={last} fresh={before} onDate={onDate} onFilled={() => setFilled(true)} onPhotos={setPhotos} />
           {t.list && !here && !before && <p className="-mt-1 pb-2.5 pl-[50px] pr-1 text-sm text-mut">On <Link href={`/l/${t.list.slug}`} onClick={onLeave} className="font-medium text-acc">{t.list.name}</Link>, a list you don&rsquo;t follow yet.</p>}
+          {t.own && <KeepOn id={t.id} type={t.type} />}
         </>
       )}
       {form && (
@@ -325,6 +346,120 @@ function Row({ t, here, last, onDate, onLeave }: { t: LogThing; here: boolean; l
         </div>
       )}
     </li>
+  );
+}
+
+type Fresh = { key: string; name: string; place: Place | null; type?: string; kind: string | null; line: string };
+/**
+ * What we don't have (Alex, 26 Dec 2026): places out of our files, any other place after a tap on the map, or only the name. A tick
+ * logs it at once, in their diary; where to keep it is asked after that.
+ */
+function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /** What stands above it already. */ has: LogThing[]; open: boolean; last: When | null; onDate: (w: When) => void; onLeave: () => void }) {
+  const [open, setOpen] = useState(first), [map, setMap] = useState(false);
+  const [places, setPlaces] = useState<KnownPlace[] | null>(null);
+  const [made, setMade] = useState<Record<string, { thing: LogThing; saver: QuickLog | null }>>({});
+  const [busy, setBusy] = useState<string | null>(null), [failed, setFailed] = useState<{ of: string; why: string } | null>(null);
+  const keys = useRef<Record<string, string>>({}), [found, setFound] = useState<Fresh[]>([]);
+  useEffect(() => {
+    if (!open) return;
+    let gone = false;
+    void knownPlaces(q).then((r) => { if (!gone) setPlaces(r); }, () => { if (!gone) setPlaces([]); });
+    return () => { gone = true; };
+  }, [open, q]);
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-mut"><Plus size={14} weight="bold" aria-hidden />Something else</button>;
+
+  const plain = plainWords(q), taken = new Set(has.map((t) => plainWords(t.name)));
+  const rows: Fresh[] = [...found, ...(places ?? []).filter((p) => !taken.has(plainWords(p.name))).slice(0, 5).map((p) => ({ key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: p.name, place: p.place, type: p.type, kind: p.kind, line: p.line }))];
+  // Nothing twice: a name of their own that is there already stands above.
+  const own: Fresh | null = has.some((t) => t.own && plainWords(t.name) === plain) ? null : { key: "own", name: q, place: null, kind: null, line: "Only you see it" };
+  const log = async (f: Fresh) => {
+    if (busy) return;
+    setBusy(f.key); setFailed(null);
+    // One key per row, so a second try after a lost answer logs it once.
+    const key = (keys.current[f.key] ??= newKey());
+    const r = await logOwn(key, f.name, f.place, f.type).catch((e: unknown) => { unstable_rethrow(e); return null; });
+    setBusy(null);
+    if (!r?.ok) return setFailed({ of: f.key, why: r?.error ?? "That didn\u2019t work. Check your connection and try again." });
+    setMade((m) => ({ ...m, [f.key]: { thing: r.thing, saver: r.log ? new QuickLog(r.thing, false, {}, r.log) : null } }));
+  };
+  const row = (f: Fresh) => {
+    const m = made[f.key];
+    if (m) return <Row key={f.key} t={m.thing} made={m.saver} last={last} onDate={onDate} onLeave={onLeave} />;
+    return (
+      <li key={f.key} className="border-b border-line last:border-b-0">
+        <button type="button" disabled={!!busy} onClick={() => void log(f)} aria-label={f.place ? `Log ${f.name}` : `Add ${f.name} yourself`} className={`flex min-h-[54px] w-full items-center gap-3 px-1 text-left ${busy === f.key ? "animate-pulse" : ""}`}>
+          <CategoryTile categoryKey={f.type ?? "other"} look={kindLook(f.type ?? "other", f.kind)} size={34} />
+          <span className="min-w-0 flex-1 py-2">
+            <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{f.place ? f.name : <>Add &ldquo;{f.name}&rdquo; yourself</>}</span>
+            <Small><span className="truncate">{[f.kind && f.kind[0].toUpperCase() + f.kind.slice(1), f.line].filter(Boolean).join(" \u00b7 ")}</span></Small>
+          </span>
+          <span aria-hidden className="mr-px inline-flex size-[26px] shrink-0 rounded-tick border-2 border-ring" />
+        </button>
+        {failed?.of === f.key && <p role="status" className="pb-2.5 pl-[50px] pr-1 text-sm">{failed.why}</p>}
+      </li>
+    );
+  };
+  return (
+    <section>
+      <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">Not on any list yet</h2>
+      <ul>
+        {rows.map(row)}
+        {!places && <li role="status" aria-label="Looking for places" className="my-2 h-10 animate-pulse rounded-tabs bg-segb/60" />}
+        {own && row(own)}
+      </ul>
+      {places?.length ? <p className="px-1 pt-1.5 text-xs text-mut">Places from <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener noreferrer" className="underline">Overture Maps</a></p> : null}
+      {map ? (
+        <PlaceSearch start={q} pending={!!busy} onBack={() => setMap(false)} onPick={(name, place, type) => {
+          const f = { key: `map ${name} ${place.lat} ${place.lng}`, name, place, type, kind: place.kind ?? null, line: [place.address, place.city].filter(Boolean).join(", ") || "On the map" };
+          setFound((all) => (all.some((x) => x.key === f.key) ? all : [f, ...all])); setMap(false);
+          if (!made[f.key]) void log(f);
+        }} />
+      ) : (
+        <button type="button" onClick={() => setMap(true)} className="flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-acc"><MapPin size={15} weight="bold" aria-hidden />Find it on the map</button>
+      )}
+    </section>
+  );
+}
+
+/** Where something we don't have is kept: only in their diary, or on lists of their own as well. */
+function KeepOn({ id, type }: { id: string; type: string }) {
+  const [lists, setLists] = useState<{ id: string; name: string; on: boolean }[]>([]);
+  const [busy, setBusy] = useState(false), [why, setWhy] = useState<string | null>(null), [naming, setNaming] = useState(false), [name, setName] = useState("");
+  useEffect(() => { void listsFor(id).then((r) => { if (r.ok) setLists(r.data.map((l) => ({ id: l.id, name: l.name, on: l.on }))); }, () => {}); }, [id]);
+  const NO = "That didn\u2019t work. Check your connection and try again.";
+  const put = async (which: string[], on: boolean) => {
+    setBusy(true); setWhy(null);
+    for (const l of which) {
+      const r = await (on ? addToOwnList(l, [{ id, name: "", type, country: null }]) : removeFromOwnList(l, id)).catch(() => null);
+      if (!r?.ok) { setWhy(r?.error ?? NO); break; }
+      setLists((all) => all.map((x) => (x.id === l ? { ...x, on } : x)));
+    }
+    setBusy(false);
+  };
+  const make = async () => {
+    const called = name.trim();
+    setNaming(false); setName("");
+    if (!called) return;
+    setBusy(true); setWhy(null);
+    const r = await makeList({ name: called, category: type, picks: [{ id, name: "", type, country: null }], isPublic: false, details: [], ranked: false,
+      fields: { description: "", themes: null, icon: null, hue: null, tick_word: null, show_total: null, under: null } }).catch(() => null);
+    setBusy(false);
+    if (r?.ok) setLists((all) => [{ id: r.data.id, name: called, on: true }, ...all]); else setWhy(r?.error ?? NO);
+  };
+  const on = lists.filter((l) => l.on);
+  return (
+    <div role="group" aria-label="Keep it on" className="-mt-1 pb-3 pl-[50px] pr-1">
+      <p className="text-sm text-mut">Keep it on</p>
+      <div className={LINE}>
+        <button type="button" disabled={busy} aria-pressed={!on.length} onClick={() => void put(on.map((l) => l.id), false)} className={chip(!on.length)}>Only my diary</button>
+        {lists.map((l) => <button key={l.id} type="button" disabled={busy} aria-pressed={l.on} onClick={() => void put([l.id], !l.on)} className={chip(l.on)}>{l.name}</button>)}
+        {naming ? (
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void make()} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
+            aria-label="Name of the new list" placeholder="Name of the list" enterKeyHint="done" autoComplete="off" maxLength={120} className="min-h-10 w-48 shrink-0 rounded-full border border-acc bg-card px-3.5 text-base outline-none" />
+        ) : <button type="button" disabled={busy} onClick={() => setNaming(true)} className={chip(false)}><Plus size={13} weight="bold" aria-hidden />New list</button>}
+      </div>
+      {why && <p role="status" className="pt-1 text-sm">{why}</p>}
+    </div>
   );
 }
 const Small = ({ children }: { children: ReactNode }) => <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-mut">{children}</span>;

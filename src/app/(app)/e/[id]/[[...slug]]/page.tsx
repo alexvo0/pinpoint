@@ -16,6 +16,7 @@ import { ThingMenu } from "@/components/thing-menu";
 import { StillMap } from "@/components/list-map";
 import { PlaceMap } from "@/components/map/place-map";
 import { OwnPhotos } from "@/components/own-photos";
+import { SpottedLog } from "@/components/spotted-log";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -76,9 +77,11 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
         </Suspense>
       )}
 
-      {e.signedIn && (logged || e.photos.length > 0) && (
+      {e.way?.key === "spotted" && <SpottedLog key={`spotted ${e.id}`} entityId={e.id} name={e.name} fields={e.fields} log={e.way.log} photos={e.photos.length} />}
+
+      {e.signedIn && (logged || !!e.way?.log || e.photos.length > 0) && (
         <OwnPhotos photos={e.photos} name={e.name}
-          logId={e.logs.find((l) => l.status === "logged")?.id ?? null} />
+          to={e.logs.find((l) => l.status === "logged")?.id ?? (e.way?.key === "spotted" && e.way.log ? { entity: e.id, way: "spotted" } : null)} />
       )}
 
       <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />

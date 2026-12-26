@@ -7,7 +7,7 @@ import { logForm, logPeople, type LogThing } from "@/app/log-actions";
 import { DatePick, sameWhen, today, type When } from "@/components/date-pick";
 import { FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
 import { RatingInput } from "@/components/rating";
-import type { FieldDef } from "@/lib/data";
+import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
 import { logDate } from "@/lib/log-lines";
 import { addPhotos } from "@/lib/own-photos";
@@ -22,7 +22,7 @@ const place = (key: string) => { const i = ORDER.indexOf(key); return i < 0 ? 2 
 const CHIP = "tap-tall inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium";
 export const chip = (on: boolean) => `${CHIP} ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`;
 /** One line of buttons that slides sideways, to the edge of the panel. */
-const LINE = "-mr-5 flex gap-2 overflow-x-auto py-1 pr-5 [scrollbar-width:none]";
+export const LINE = "-mr-5 flex gap-2 overflow-x-auto py-1 pr-5 [scrollbar-width:none]";
 
 /** What changed between two forms, as the server takes it. A field that was emptied is null. */
 function difference(was: LogInput, now: LogInput): Details {
@@ -39,17 +39,17 @@ function difference(was: LogInput, now: LogInput): Details {
  * Right after a tick (Alex, 26 Dec 2026): Today and Other date on one line, the stars where they make sense, and one row of
  * icons for everything else, of which one is open at a time. All of it saves by itself.
  */
-export function QuickLog({ t, saver, last, fresh, onDate, onFilled, onPhotos }: {
-  t: LogThing; saver: Saver; /** The date picked for the thing before this one. */ last: When | null;
-  /** Another visit: nothing is logged before there is a date. */ fresh: boolean;
-  onDate: (w: When) => void; onFilled: () => void; onPhotos: (n: number) => void;
+export function QuickLog({ t, saver, had, last = null, fresh = false, flat = false, onDate, onFilled, onPhotos }: {
+  t: Pick<LogThing, "id" | "fields">; saver: Saver; /** What was filled in before. */ had?: { log: EntityLog; photos: number }; /** The date picked for the thing before this one. */ last?: When | null;
+  /** Another visit: nothing is logged before there is a date. */ fresh?: boolean; /** Not below a row with an icon. */ flat?: boolean;
+  onDate?: (w: When) => void; onFilled?: () => void; onPhotos?: (n: number) => void;
 }) {
   const router = useRouter();
   const [fields, setFields] = useState(t.fields), [currency, setCurrency] = useState("EUR");
-  const [v, setV] = useState(() => valuesOf(null, t.fields, "EUR"));
+  const [v, setV] = useState(() => valuesOf(had?.log, t.fields, "EUR"));
   const [open, setOpen] = useState<string | null>(null), [picking, setPicking] = useState(false);
   const [state, setState] = useState<"" | "failed" | "price">("");
-  const [people, setPeople] = useState<string[] | null>(null), [photos, setPhotos] = useState(0), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
+  const [people, setPeople] = useState<string[] | null>(null), [photos, setPhotos] = useState(had?.photos ?? 0), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
   const files = useRef<HTMLInputElement>(null);
 
   // What is filled in goes at once; words after a pause, or when this goes away.
@@ -61,7 +61,7 @@ export function QuickLog({ t, saver, last, fresh, onDate, onFilled, onPhotos }: 
     const more = difference(was, now);
     if (!Object.keys(more).length) return;
     sent.current = seen.current;
-    onFilled();
+    onFilled?.();
     void saver.save(more).then((ok) => setState(ok ? "" : "failed"), () => setState("failed"));
   };
   const change = (to: LogValues, wait: boolean) => {
@@ -84,7 +84,7 @@ export function QuickLog({ t, saver, last, fresh, onDate, onFilled, onPhotos }: 
   const date = (w: When) => {
     const off = sameWhen(w, when);
     change({ ...seen.current, year: off ? "" : w.year ?? "", month: off ? "" : w.month ?? "", day: off ? "" : w.day ?? "" }, false);
-    if (!off && !sameWhen(w, now)) onDate(w);
+    if (!off && !sameWhen(w, now)) onDate?.(w);
   };
 
   // The cursor goes to what was just asked for.
@@ -111,19 +111,19 @@ export function QuickLog({ t, saver, last, fresh, onDate, onFilled, onPhotos }: 
   };
   const addFiles = async (some: File[]) => {
     if (!some.length) return;
-    setBusy(true); setSaid(null); onFilled();
-    const id = await saver.number().catch(() => null);
-    if (!id) setSaid("Photos need a connection. Try again once you\u2019re online.");
+    setBusy(true); setSaid(null); onFilled?.();
+    const to = await saver.photosTo().catch(() => null);
+    if (!to) setSaid("Photos need a connection. Try again once you\u2019re online.");
     else {
-      const { added, error } = await addPhotos(id, some, photos).catch(() => ({ added: 0, error: "The photos could not be added." }));
+      const { added, error } = await addPhotos(to, some, photos).catch(() => ({ added: 0, error: "The photos could not be added." }));
       setPhotos(photos + added); setSaid(error);
-      if (added) { onPhotos(photos + added); router.refresh(); }
+      if (added) { onPhotos?.(photos + added); router.refresh(); }
     }
     setBusy(false);
   };
 
   return (
-    <div className="pb-3 pl-[50px] pr-1">
+    <div className={flat ? "px-4 pb-4" : "pb-3 pl-[50px] pr-1"}>
       <div className={LINE}>
         <button type="button" aria-pressed={isToday} className={chip(isToday)} onClick={() => date(now)}>Today</button>
         {last && !when && <button type="button" className={chip(false)} onClick={() => date(last)}>{logDate(last)}</button>}

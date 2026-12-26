@@ -10,7 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
 import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { LOG_COLS, readLog } from "@/lib/data";
+import { LOG_COLS, readLog, readWay, type EntityLog } from "@/lib/data";
+import { isBare } from "@/lib/log-lines";
 import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
@@ -131,21 +132,45 @@ export async function setHomeTheme(themeId: number, shown: boolean, byLists: boo
 /**
  * A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos.
  * `key`: the browser keeps this tick until it is sure (src/lib/waiting.ts) and may send it again, which then changes nothing.
- * `way`: spotted, or driven on a track, on a list where they track that. It is no log.
+ * `way`: spotted, or driven on a track, on a list where they track that. It is no log. What was filled in for something spotted
+ * only goes with it when they are `sure`.
  */
-export async function setTick(entityId: string, on: boolean, from: string, key?: string, way: Way | null = null) {
+export async function setTick(entityId: string, on: boolean, from: string, key?: string, way: Way | null = null, sure = false) {
   if (!idOk(entityId) || !wayOk(way)) return { ok: false };
-  const { supabase } = await requireUser(from);
+  const { supabase, user } = await requireUser(from);
+  const was = way && !on ? await readWay(supabase, entityId, way) : null;
+  if (was === undefined) return { ok: false };
+  if (was && !sure && (was.photos.length || !isBare(was.log))) return { ok: false, reason: "has-details" as const };
   const { data, error } = on && keyOk(key)
     ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(entityId), ...(way ? { p_way: way } : {}) })
     : way ? await supabase.rpc("my_tick_way", { p_entity: Number(entityId), p_way: way, p_on: on })
     : await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on });
   if (error) return { ok: false };
   if (data === "has-details") return { ok: false, reason: "has-details" as const };
+  const paths = was?.photos.map((p) => p.path).filter((p) => p.startsWith(`${user.id}/`));
+  if (paths?.length) await supabase.storage.from("log-photos").remove(paths);
   // Only the profile reads the kept progress; the tick doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };
+}
+
+/** What was filled in for something spotted. Null: it isn't ticked. */
+export async function wayDetails(entityId: string, way: Way): Promise<{ ok: boolean; log?: EntityLog; photos?: number }> {
+  if (!idOk(entityId) || !isWay(way)) return { ok: false };
+  const got = await readWay((await requireUser(`/e/${entityId}`)).supabase, entityId, way);
+  return got ? { ok: true, log: got.log, photos: got.photos.length } : { ok: false };
+}
+
+/** Changes only these details of something spotted: its date and the note. Null takes one off; what isn't named stays. */
+export async function saveWay(entityId: string, way: Way, more: Pick<Partial<LogInput>, "year" | "month" | "day" | "note">): Promise<{ ok: boolean }> {
+  if (!idOk(entityId) || !isWay(way) || !more || typeof more !== "object") return { ok: false };
+  const { supabase } = await requireUser(`/e/${entityId}`);
+  const l = (await readWay(supabase, entityId, way))?.log;
+  if (!l) return { ok: false };
+  const { data, error } = await supabase.rpc("my_way_details", { p_entity: Number(entityId), p_way: way, p_log: cleanLog({ status: "logged", year: l.year, month: l.month, day: l.day, note: l.note, ...more }) });
+  refresh();
+  return { ok: !error && data === true };
 }
 
 export type Through = { n: number; items: { id: string; name: string; slug: string; type: string; year: number | null }[] };

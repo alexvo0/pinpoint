@@ -1,6 +1,8 @@
 "use server";
 
-import { branchName, formFields, getEntity, getRowsToAdd, type FieldDef } from "@/lib/data";
+import { refresh } from "next/cache";
+import { after } from "next/server";
+import { branchName, formFields, getEntity, getRowsToAdd, OWN_ASKS, type FieldDef } from "@/lib/data";
 import { closedText } from "@/lib/closed";
 import { readChoices, type Choice } from "@/lib/choices";
 import { category, type ListLook } from "@/lib/categories";
@@ -10,7 +12,7 @@ import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
-import { countryAt } from "@/lib/where";
+import { countryAt, placeFields } from "@/lib/where";
 
 export type LogThing = {
   id: string; name: string; slug: string; type: string; country: string | null; closed: string | null; repeatable: boolean;
@@ -18,6 +20,8 @@ export type LogThing = {
   /** Ticked through another log, or logged itself. */ done: boolean; logged: boolean;
   /** On lists where you track that: spotted, or driven on a track. */ way: Way | null;
   /** For something on none of your lists: a list it is on. */ list: { name: string; slug: string } | null;
+  /** Added by themselves, and only theirs to see so far. */ own: boolean;
+  /** What it is, when it came from the places we search in ("yoga studio"), and the city it is in. */ what: string | null; city: string | null;
   /** What can be filled in right after a tick. The choices of one thing (its stands) are not in here. */ fields: FieldDef[];
 };
 /** One of your lists to start from. `part`: they follow only that part of it. */
@@ -64,7 +68,7 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
     q.trim().length < 2 && !d.mine.length && !here ? supabase.rpc("my_log_lists") : null,
   ]);
   const thing = ({ street, closed, reopens, kind, asks, ...r }: Row): LogThing =>
-    ({ ...r, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: fields(kind, asks) });
+    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks) });
   type Own = Omit<LogList, "look" | "part"> & ListLook & { parts: Pick<PartRef, "id" | "name" | "own" | "fact">[] | null };
   return {
     here: here && thing(here), mine: d.mine.map(thing), others: d.others.map(thing), lists: d.lists.map(({ icon, hue, ...l }) => ({ ...l, look: { icon, hue } })),
@@ -87,8 +91,34 @@ export async function logInList(list: Pick<LogList, "id" | "part" | "way">, q: s
   const fields = await fieldsOf(supabase, got.rows.flatMap((r) => kind.get(r.categoryKey)?.id ?? []));
   return got.rows.map((r) => ({
     id: r.entityId, name: r.name, slug: r.slug, type: r.categoryKey, country: r.country, closed: r.closed ?? null, repeatable: !!kind.get(r.categoryKey)?.repeatable,
+    own: false, what: null, city: null,
     metres: null, done: r.done, logged: r.logged, way: list.way, list: null, fields: fields(kind.get(r.categoryKey)?.id ?? 0, asks as Switches | null),
   }));
+}
+
+/**
+ * Logs something we don't have: a place out of our files or from the map, or only a name. It becomes a thing only they see, on no
+ * list yet. `log` is null when it was there already and logged before. `key`: sending it twice logs it once.
+ */
+export async function logOwn(key: string, name: string, place: Place | null, type: string | null = null): Promise<{ ok: true; thing: LogThing; log: string | null } | { ok: false; error: string }> {
+  const FAILED = { ok: false as const, error: "That didn\u2019t work. Check your connection and try again." };
+  if (typeof key !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(key) || typeof name !== "string" || !name.trim()) return FAILED;
+  const supabase = await createClient(), at = place && placeFields(place);
+  const { data, error } = await supabase.rpc("my_log_own", { p_key: key, p_item: { name: name.trim().slice(0, 200), ...at, ...(typeof type === "string" && { type: type.slice(0, 40) }) } });
+  // P0001 is a message written for people.
+  if (error || !data) return error?.code === "P0001" ? { ok: false, error: `${error.message}.` } : FAILED;
+  const made = data as { entity: string; id?: string };
+  const { data: row } = await supabase.from("entities").select("id,canonical_name,slug,status,attributes,entity_types(id,key,repeatable)").eq("id", Number(made.entity)).maybeSingle();
+  if (!row) return FAILED;
+  after(async () => { await supabase.rpc("recompute_my_progress"); });
+  refresh();
+  const e = row as unknown as { id: number; canonical_name: string; slug: string; status: string; attributes: Record<string, unknown>; entity_types: { id: number; key: string; repeatable: boolean } };
+  const text = (k: string) => (typeof e.attributes[k] === "string" ? e.attributes[k] as string : null), own = e.status !== "active";
+  return { ok: true, log: made.id ?? null, thing: {
+    id: String(e.id), name: e.canonical_name, slug: e.slug, type: e.entity_types.key, country: at?.country ?? null, closed: closedText(e.attributes.closed, e.attributes.reopens), repeatable: e.entity_types.repeatable,
+    own, what: text("kind"), city: text("city"), metres: null, done: !made.id, logged: !made.id, way: null, list: null,
+    fields: (await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null),
+  } };
 }
 
 /** Who can be named as company with one tap: who they named before, the latest first, and then their friends. */

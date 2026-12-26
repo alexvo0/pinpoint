@@ -109,7 +109,7 @@ async function fill(db: Client): Promise<void> {
   // Sam tracks the cars they spotted and the tracks they drove on.
   await db.query("update entity_types set ways = case key when 'car' then '{driven,spotted}'::text[] else '{visited,driven}' end where key in ('car', 'race_track')");
   await db.query("update list_follows f set way = t.ways[2] from lists l join catalogues c on c.id = l.catalogue_id join entity_types t on t.id = c.entity_type_id where l.id = f.list_id and f.user_id = $1 and l.owner_id is null", [sam]);
-  await db.query("insert into way_ticks (user_id, entity_id, way) select $1, min(m.entity_id), f.way from list_follows f join list_members m using (list_id) where f.user_id = $1 and f.way is not null group by f.way", [sam]);
+  await db.query("insert into way_ticks (user_id, entity_id, way, occurred_on, occurred_precision, note) select $1, min(m.entity_id), f.way, date '2026-05-01', 'month', 'Red one' from list_follows f join list_members m using (list_id) where f.user_id = $1 and f.way is not null group by f.way", [sam]);
   await db.query(`insert into list_part_choices (user_id, list_id, part_id, shown) select u, c.list_id, c.place_id, true
     from unnest($1::uuid[]) u, list_place_counts c join category_types t on t.id = c.place_id where t.value = 'citroën'`, [[sam, noor]]);
   await db.query("select recompute_user_progress(id) from auth.users");

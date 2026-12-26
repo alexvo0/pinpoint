@@ -24,9 +24,9 @@ export async function GET(request: NextRequest) {
     last = page[page.length - 1].id;
   }
   for (let from = 0; ; from += PAGE) {
-    const { data: page, error } = await supabase.from("way_ticks").select("way,created_at,entities(canonical_name,lat,lng,entity_types(name))").order("created_at").order("entity_id").range(from, from + PAGE - 1);
+    const { data: page, error } = await supabase.from("way_ticks").select("way,created_at,occurred_on,occurred_precision,note,way_photos(id),entities(canonical_name,lat,lng,entity_types(name))").order("created_at").order("entity_id").range(from, from + PAGE - 1);
     if (error) return new NextResponse("Your logs could not be read. Please try again.", { status: 500 });
-    type Row = { way: string; created_at: string; entities: { canonical_name: string; lat: number | null; lng: number | null; entity_types: { name: string } } | null };
+    type Row = Omit<Parameters<typeof wayRow>[0], "name" | "category" | "lat" | "lng"> & { entities: { canonical_name: string; lat: number | null; lng: number | null; entity_types: { name: string } } | null };
     logs.push(...(page as unknown as Row[]).flatMap(({ entities: e, ...w }) => (e ? [wayRow({ ...w, name: e.canonical_name, category: e.entity_types.name, lat: e.lat, lng: e.lng })] : [])));
     if (page.length < PAGE) break;
   }
