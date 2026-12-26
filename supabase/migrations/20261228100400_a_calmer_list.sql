@@ -9,14 +9,14 @@ begin
 end $$;
 
 -- 1. A list of ours that is only facts carries no mark: nobody chose what is on it. A catalogue never does (yours_first).
+-- Winners of a prize and a restaurant guide keep it: a refined list, not everything there is of a kind.
 alter table public.lists add column if not exists picked boolean not null default true;
 comment on column public.lists.picked is 'Off: everything there is of a kind (Countries), so nobody chose what is on it and it carries no mark.';
 update public.lists set picked = false
   where owner_id is null and (yours_first or derived_from_entity_id is not null or slug in (
     'countries-of-the-world', 'continents', 'capital-cities', 'unesco-world-heritage-sites', 'national-parks', 'mcdonalds', 'cars', 'plane-types',
     'airports', 'airlines', 'karting-tracks', 'race-tracks', 'formula-1-circuits', 'tennis-tournaments', 'horse-racecourses', 'ski-resorts',
-    'mlb-ballparks', 'nba-arenas', 'nfl-stadiums', 'nhl-arenas', 'test-cricket-grounds', 'best-picture-winners', 'booker-prize-winners',
-    'pulitzer-prize-for-fiction-winners', 'international-booker-prize-winners', 'womens-prize-for-fiction-winners', 'the-world-s-50-best-restaurants', 'michelin-three-star-restaurants'));
+    'mlb-ballparks', 'nba-arenas', 'nfl-stadiums', 'nhl-arenas', 'test-cricket-grounds'));
 grant select (picked) on public.lists to anon, authenticated;
 
 select pg_temp.put_in('public.explore_lists()', '''official'', nullif(l.is_official, false),', '''official'', nullif(l.is_official, false), ''facts'', nullif(not l.picked, false),');
