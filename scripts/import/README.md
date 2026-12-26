@@ -71,7 +71,7 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 
 ## What a load does
 
-- Runs in one transaction, ending with the closure and the list places of what it touched (all of them only when that is more than 20,000 things) and one progress recompute per affected person.
+- Runs in one transaction, ending with the closure and the list places of what it touched (all of them only when that is more than 20,000 things).
 - Matches on `(source, natural_key)`: the Wikidata id, or the import key of a hand-picked entry or of a circuit that is not on Wikidata. A country or World Heritage site with the same id in `attributes.wikidata` is reused, not copied, and keeps its own name and geography. If several carry the id, the country wins, then the whole site, then its first part.
 - Never matches on names. Similar names close together are printed as `possibleDuplicates` for a person to check.
 - Never creates catalogues, entity types or themes. They must exist first, with the keys that the scripts name.
@@ -102,7 +102,7 @@ New content is looked at in the back-end (`/admin`, To review), not in a sheet a
 
 1. A builder writes `scripts/import/waiting/<name>.json` (format: `waiting/types.mts`; examples: `theatres.mts`, and `venues.mts`, which makes the lists of concert, football, rugby and other venues in one go). It asks as little as possible: a few questions about the whole list, and groups with a reason to look at them. Everything without a remark is on the list.
 2. Commit that file on a branch and push it. The workflow "Hand in lists to review" puts it in the database, in tables of its own (`list_drafts`, `list_draft_things`, `list_draft_pairs`), where only an admin sees it. Don't merge the file.
-3. An admin answers and taps "Put live". That goes a few hundred things at a time; Undo on the same page takes it all back, except what somebody logged or merged since.
+3. An admin answers and taps "Put live". That goes a few hundred things at a time; Undo on the same page takes it all back, except what somebody logged or merged since. That works for a month; then what only undo needed is emptied, to save room.
 
 A later version under the same `key` (or with `list`, the slug of a list that was not made this way) comes in as an update with only what is new, changed or gone. Edits by hand stay unless an admin picks the new value. Handing in an unchanged file does nothing.
 

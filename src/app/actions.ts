@@ -3,7 +3,6 @@
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import { withFlags } from "@/lib/countries";
 import type { FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
@@ -96,7 +95,6 @@ export async function setWay(listId: string, way: Way | null, from: string): Pro
   if (!idOk(listId) || !wayOk(way)) return { ok: false };
   const { supabase } = await requireUser(from);
   const { error } = await supabase.rpc("my_set_way", { p_list: Number(listId), p_way: way ?? null });
-  if (!error) after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: !error };
 }
@@ -150,8 +148,6 @@ export async function setTick(entityId: string, on: boolean, from: string, key?:
   if (data === "has-details") return { ok: false, reason: "has-details" as const };
   const paths = was?.photos.map((p) => p.path).filter((p) => p.startsWith(`${user.id}/`));
   if (paths?.length) await supabase.storage.from("log-photos").remove(paths);
-  // Only the profile reads the kept progress; the tick doesn't wait for it.
-  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };
 }
@@ -162,7 +158,6 @@ export async function setSaw(log: LogInput, from: string, key: string): Promise<
   const { supabase } = await requireUser(from);
   const { data, error } = await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(log.entityId), p_log: cleanLog({ status: "logged", another: log.another, fields: log.fields }) });
   if (error || (data as { error?: string } | null)?.error) return { ok: false };
-  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };
 }
@@ -205,7 +200,6 @@ export async function untickOnList(listId: string, entityId: string, from: strin
     { onConflict: "user_id,list_id,entity_id", ignoreDuplicates: true },
   );
   if (error) return { ok: false };
-  await supabase.rpc("recompute_my_progress");
   refresh();
   return { ok: true };
 }
@@ -237,8 +231,6 @@ export async function saveLog(input: LogInput, key?: string): Promise<SaveResult
   const saved = data as { id?: string; error?: "logged" | "gone"; moved?: Progress[] } | null;
   if (error || !saved) return { ok: false, error: "Could not save." };
   if (saved.error) return { ok: false, refused: true, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
-  // Only the profile reads the kept progress; the save doesn't wait for it.
-  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
   return { ok: true, id: saved.id, moved, finished: finishedBy(moved) };
@@ -305,7 +297,6 @@ async function deleteLogs(supabase: Db, userId: string, logs: LogRow[]): Promise
   // Who was there goes with the log (on delete cascade).
   const { error } = await supabase.from("logs").delete().in("id", ids).eq("user_id", userId);
   if (error) return false;
-  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return true;
 }
@@ -363,7 +354,6 @@ export async function putBack(b: TakenOff): Promise<{ ok: boolean }> {
   if (error || !id) return { ok: false };
   const made = new Date(b.createdAt);
   if (made.getTime() < Date.now()) await supabase.from("logs").update({ created_at: b.createdAt }).eq("id", Number(id)).eq("user_id", user.id);
-  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };
 }

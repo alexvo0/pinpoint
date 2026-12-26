@@ -93,13 +93,12 @@ const call = async <T = unknown,>(who: string | null, fn: string, ...params: unk
 const json = JSON.stringify;
 const log = async (who: string, entity: number | string, fields: object, more: object = {}) =>
   (await call<{ id: string }>(who, "my_save_log($1)", json({ entity, status: "logged", another: true, visibility: "friends", fields, ...more }))).id;
-/** Everything that is ticked, by name. What is kept for the profile must say the same as what the app counts itself. */
+/** Everything that is ticked, by name. The counts of lists must say the same as what others see of somebody. */
 async function ticked(who = SANNE) {
   const names = (await as<{ n: string }>(who, "select e.canonical_name as n from public.my_reached_entities() r join public.entities e on e.id = r.entity_id order by 1")).map((r) => r.n);
-  await db.query("select public.recompute_user_progress($1)", [who]);
-  const kept = (await db.query("select list_id::int, logged_count from public.user_list_progress where user_id = $1 order by 1", [who])).rows.map((r) => [r.list_id, r.logged_count]);
+  const counted = (await as<{ id: number; done: number }>(who, "select list_id::int as id, done from public.my_lists_progress_in_parts(array(select id from public.lists)) where done > 0 order by 1")).map((r) => [r.id, r.done]);
   const own = (await db.query(`select m.list_id::int, count(*)::int as n from public.list_members m where m.entity_id in (select public.ticked_things($1, true)) group by 1 order by 1`, [who])).rows.map((r) => [r.list_id, r.n]);
-  assert.deepEqual(kept, own);
+  assert.deepEqual(counted, own);
   return names;
 }
 type Row = { name: string; done: boolean; logged: boolean; via: { name: string; n: number } | null; moments: { on?: string; venue?: string; acts?: string[] }[] | null };
@@ -191,7 +190,7 @@ test("a list of concerts is made with what you saw", options, async () => {
   assert.deepEqual(p.rows.map((r) => [r.name, r.logged, r.moments?.length ?? 0]), [["Coldplay", false, 0], ["Jonas Brothers", true, 2], ["Lowlands", true, 1]]);
   assert.deepEqual((await db.query("select t.key from public.entities e join public.entity_types t on t.id = e.entity_type_id where e.canonical_name = 'Jonas Brothers'")).rows, [{ key: "artist" }]);
   assert.deepEqual((await call<{ details: string[] }>(SANNE, "my_own_list($1)", made.id)).details, ["note", "venue"]);
-  assert.equal((await db.query("select logged_count from public.user_list_progress where user_id = $1 and list_id = 2", [SANNE])).rows.length, 1);
+  assert.equal((await as(SANNE, "select from public.my_lists_progress_in_parts(array[2::bigint]) where done > 0")).length, 1);
   // The diary says where, and finds it by that.
   const diary = await call<{ rows: { name: string; place: string | null }[] }>(SANNE, "my_logs_page('logged', null, 'cruijff')");
   assert.deepEqual(diary.rows.map((r) => [r.name, r.place]), [["Jonas Brothers", "Johan Cruijff ArenA"]]);

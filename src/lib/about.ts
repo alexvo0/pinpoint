@@ -44,7 +44,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
     : key === "stadium" ? [["What happens here", uses], ["Seats", num(a.capacity)], ["Clubs", clubs]]
     : key === "race_track" ? [["Length", km], ["Formula 1", span(a.f1_first_year, a.f1_last_year)]]
     : key === "festival" ? [["Music", text(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
-    : key === "event" ? [["What", text(a.event_type)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
+    : key === "event" ? [["What", text(a.event_type)], ["Level", text(a.level)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
     : key === "rail_journey" ? [["Length", km], ["Kind of journey", text(a.journey_type)]]
     : key === "musical" ? [["First year", text(a.first_year)]]
     : key === "museum" ? [["Kind of museum", text(a.museum_type)]]

@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { after } from "next/server";
 import { branchName, formFields, getEntity, getRowsToAdd, OWN_ASKS, type FieldDef } from "@/lib/data";
 import { closedText } from "@/lib/closed";
 import { readChoices, type Choice } from "@/lib/choices";
@@ -120,7 +119,6 @@ export async function logOwn(key: string, name: string, place: Place | null, typ
   const made = data as { entity: string; id?: string };
   const { data: row } = await supabase.from("entities").select("id,canonical_name,slug,status,attributes,entity_types(id,key,repeatable)").eq("id", Number(made.entity)).maybeSingle();
   if (!row) return FAILED;
-  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   const e = row as unknown as { id: number; canonical_name: string; slug: string; status: string; attributes: Record<string, unknown>; entity_types: { id: number; key: string; repeatable: boolean } };
   const uses = VENUES.has(e.entity_types.key) ? (await usesOf(supabase, [String(e.id)])).get(String(e.id)) : null;
