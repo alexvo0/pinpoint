@@ -39,7 +39,8 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   const view = useRef<View | null>(null), whole = useRef(false), call = useRef(0);
   const [ready, setReady] = useState(false);
   const [big, setBig] = useState(false);
-  const [moved, setMoved] = useState(false);
+  const [moved, setMoved] = useState(false), /** The whole list, on a map that opened on what you logged. */ [wide, setWide] = useState(false);
+  const toWide = big && !!all && !wide;
   const [tiles, setTiles] = useState(false);
   const [hit, setHit] = useState<Hit | null>(null);
   const [things, setThings] = useState<MapThing[] | null>(null);
@@ -213,7 +214,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
           </div>
           {(moved || (big && all)) && (
             <div className={`absolute left-2.5 ${big ? "top-[max(10px,env(safe-area-inset-top))]" : "top-2.5"} ${GROUP}`}>
-              <button type="button" className={BUTTON} onClick={() => { setHit(null); if (all && !moved) engine.current?.show(all); else engine.current?.fit(); }} aria-label={!all ? "Show the whole list on the map" : moved ? "Back to what you logged" : "Show the whole list on the map"}>
+              <button type="button" className={BUTTON} onClick={() => { setHit(null); setWide(toWide); if (toWide) engine.current?.show(all); else engine.current?.fit(); }} aria-label={!all || toWide ? "Show the whole list on the map" : "Back to what you logged"}>
                 <CornersOut size={20} aria-hidden />
               </button>
             </div>
