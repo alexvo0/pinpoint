@@ -83,7 +83,7 @@ export type DraftPair = {
 export type Draft = {
   id: string; kind: "new" | "update"; status: DraftStatus; name: string; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
   /** What the number of a thing counts: "Wikipedia pages". */
-  score: string | null; category: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
+  score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
   on: number; open: number; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
   changes: { new: number; changed: number; gone: number }; questions: DraftQuestion[]; groups: DraftGroup[]; pairs: DraftPair[];
 };

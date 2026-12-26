@@ -100,7 +100,7 @@ Parks inside a World Heritage site get no edge to it. Those pairs are in the rev
 
 New content is looked at in the back-end (`/admin`, To review), not in a sheet and not in a merge.
 
-1. A builder writes `scripts/import/waiting/<name>.json` (format: `waiting/types.mts`; example: `node scripts/import/waiting/theatres.mts`). It asks as little as possible: a few questions about the whole list, and groups with a reason to look at them. Everything without a remark is on the list.
+1. A builder writes `scripts/import/waiting/<name>.json` (format: `waiting/types.mts`; examples: `theatres.mts`, and `venues.mts`, which makes the lists of concert, football, rugby and other venues in one go). It asks as little as possible: a few questions about the whole list, and groups with a reason to look at them. Everything without a remark is on the list.
 2. Commit that file on a branch and push it. The workflow "Hand in lists to review" puts it in the database, in tables of its own (`list_drafts`, `list_draft_things`, `list_draft_pairs`), where only an admin sees it. Don't merge the file.
 3. An admin answers and taps "Put live". That goes a few hundred things at a time; Undo on the same page takes it all back, except what somebody logged or merged since.
 

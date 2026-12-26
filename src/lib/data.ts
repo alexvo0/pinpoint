@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
 import { tickPoints, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
-import { countsFor, type Reach } from "@/lib/counts-for";
+import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
@@ -19,6 +19,7 @@ import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, listHref, partItems, typeItems, type FactParts, type OnScreen, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
+import { askSaw, usesText, venueLook } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
@@ -309,13 +310,13 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
 export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean };
 const ADD_ROWS = 40;
 /** Before a search: what is around you, or else from A to Z. With one: everything with that name, also what is on your list. */
-export async function getRowsToAdd(listId: string, q: string, fact: string | null): Promise<AddAnswer | null> {
+export async function getRowsToAdd(listId: string, q: string, fact: string | null, part: string | null = null): Promise<AddAnswer | null> {
   const db = await createClient(), id = Number(listId);
   const [{ data: basics }, here] = await Promise.all([db.rpc("list_basics", { p_list: id }), q || fact ? null : getNearSpot().catch(() => null)]);
   const about = basics as { total: number; placed?: boolean } | null;
   if (!about) return null;
   const spot = about.placed ? here : null;
-  const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
+  const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
     ...(fact ? { p_fact: fact } : {}), ...(spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}) });
   let data = about.total > VERY_LONG && !fact ? (await ask("my_long_list_page")).data : null;
   data ??= (await ask("my_list_page")).data;
@@ -494,6 +495,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
     /** Beside the count, when it isn’t the word of the category. */ word: follow?.way ?? l.tick_word, way: follow?.way ?? null,
+    /** On our lists of venues a tick says what they saw there: the category of the list. */ saw: !l.owner_id && !l.left_at && catKey === "stadium" ? l.own?.key ?? null : null,
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
@@ -541,7 +543,33 @@ export type EntityLog = {
   note: string; private: boolean; mode: string; fields: Record<string, unknown>; companions: string[]; price: Price | null; createdAt: string;
 };
 
-export type OwnPhoto = { id: string; logId: string; path: string; url: string };
+/** What readLog() needs of a row in `logs`. */
+export const LOG_COLS = "id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_prices(amount,currency)";
+export function readLog(x: Record<string, unknown>): EntityLog {
+  const d = (x.occurred_on as string | null) ?? null, pr = x.occurred_precision as string;
+  return {
+    id: s(x.id), status: x.status as string, occurred_on: d, rating: (x.rating as number | null) ?? null,
+    year: d ? Number(d.slice(0, 4)) : null,
+    month: d && (pr === "month" || pr === "day") ? Number(d.slice(5, 7)) : null,
+    day: d && pr === "day" ? Number(d.slice(8, 10)) : null,
+    note: (x.note as string | null) ?? "", private: x.visibility === "private",
+    mode: x.mode && x.mode !== "default" ? (x.mode as string) : "",
+    fields: (x.fields as Record<string, unknown>) ?? {},
+    companions: ((x.log_companions as { companion_name: string }[] | null) ?? []).map((c) => c.companion_name),
+    price: priceOf(x.log_prices),
+    createdAt: x.created_at as string,
+  };
+}
+
+export type OwnPhoto = { id: string; /** Null for a photo of something spotted, which is no log. */ logId: string | null; path: string; url: string };
+
+/** Something spotted, or a track driven on, with what was filled in: as a log, though it is none. Null: not ticked. Undefined: it didn't load. */
+export async function readWay(supabase: Awaited<ReturnType<typeof createClient>>, id: string, way: Way): Promise<{ thing: string; log: EntityLog; photos: { id: string; path: string }[] } | null | undefined> {
+  const { data, error } = await supabase.rpc("my_way_tick", { p_entity: Number(id), p_way: way });
+  if (error) return undefined;
+  const w = data as (Record<string, unknown> & { thing: string; photos: { id: string; path: string }[] }) | null;
+  return w && { thing: w.thing, photos: w.photos, log: readLog({ ...w, id: way, status: "logged", visibility: "friends" }) };
+}
 
 export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
@@ -549,6 +577,9 @@ export type FieldDef = {
   /** Answers to pick from: those of this thing first, then of its category. */ choices: Choice[];
   /** People may type another answer. */ own: boolean; /** More can be found among other things. */ shared: boolean;
 };
+
+/** What is asked about something people added themselves, which has no category of its own to say it. */
+export const OWN_ASKS = ["photos", "companions", "note"].map((k, i) => ({ field_key: k, placement: "button", position: 90 + i, label_override: null, options_override: null }));
 
 const NO_CHOICES = { choices: [] as Choice[], own: false, shared: false };
 
@@ -581,7 +612,7 @@ const getThing = cache(async (id: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("entities")
-    .select("id,canonical_name,slug,summary,attributes,status,geog,entity_type_id,entity_types(key,name,repeatable,status_labels)")
+    .select("id,canonical_name,slug,summary,attributes,status,created_by,geog,entity_type_id,entity_types(key,name,repeatable,status_labels)")
     .eq("id", id).maybeSingle();
   return data;
 });
@@ -612,7 +643,7 @@ export async function getEntity(id: string) {
   const user = await getUser();
   // Everything that needs only the id goes out at once; asking one after the other is what made this page slow.
   const none = Promise.resolve({ data: null });
-  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }, { data: friendRows }] = await Promise.all([
+  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }, { data: friendRows }, { data: usesRow }] = await Promise.all([
     getThing(id),
     // Lists this thing counts for: it or something that contains it is on them.
     supabase.rpc("thing_list_reach", { p_id: Number(id) }),
@@ -624,14 +655,17 @@ export async function getEntity(id: string) {
     supabase.rpc("thing_countries", { p_id: Number(id) }),
     user ? supabase.from("list_follows").select("list_id,whole,way").eq("user_id", user.id) : none,
     user ? supabase.from("logs")
-      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(id,storage_path,position),log_prices(amount,currency)")
+      .select(`${LOG_COLS},log_photos(id,storage_path,position)`)
       .eq("user_id", user.id).eq("entity_id", id)
       .order("occurred_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }) : none,
     user ? supabase.rpc("my_through", { p_entity_id: Number(id), p_limit: 1 }) : none,
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "entity").eq("subject_id", id).maybeSingle() : none,
     user ? supabase.rpc("log_choices_of", { p_entity: Number(id) }) : none,
     user ? supabase.rpc("thing_friends", { p_id: Number(id) }) : none,
+    // Only for venues; empty for anything else.
+    supabase.rpc("venue_uses", { p_ids: [Number(id)] }),
   ]);
+  const uses = ((usesRow ?? []) as { uses: string[] }[])[0]?.uses ?? [];
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
 
@@ -664,36 +698,27 @@ export async function getEntity(id: string) {
   // so somebody else's never adds a question to your form.
   const formLists = new Set(recs.filter((l) => user && (l.owner_id === user.id || followed.has(s(l.id)))).map((l) => l.id));
   const { type: typeFields, defs } = fieldBase;
+  const byYou = !!user && e.created_by === user.id && e.status !== "active";
   const ofLists = ((listFields ?? []) as (FieldSwitch & { list_id: number })[]).filter((x) => formLists.has(x.list_id));
-  const fields = formFields([...typeFields, ...ofLists], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]);
+  const fields = askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]), uses);
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
   if (user) {
     l0 = (logRows ?? []) as Record<string, unknown>[];
-    logs = l0.map((x) => {
-      const d = (x.occurred_on as string | null) ?? null, pr = x.occurred_precision as string;
-      return {
-        id: s(x.id), status: x.status as string, occurred_on: d, rating: (x.rating as number | null) ?? null,
-        year: d ? Number(d.slice(0, 4)) : null,
-        month: d && (pr === "month" || pr === "day") ? Number(d.slice(5, 7)) : null,
-        day: d && pr === "day" ? Number(d.slice(8, 10)) : null,
-        note: (x.note as string | null) ?? "", private: x.visibility === "private",
-        mode: x.mode && x.mode !== "default" ? (x.mode as string) : "",
-        fields: (x.fields as Record<string, unknown>) ?? {},
-        companions: ((x.log_companions as { companion_name: string }[] | null) ?? []).map((c) => c.companion_name),
-        price: priceOf(x.log_prices),
-        createdAt: x.created_at as string,
-      };
-    });
+    logs = l0.map(readLog);
   }
+
+  // Spotted, or driven on a track: only when you track that on a list with this thing on it. A car you drove, you have seen.
+  const way = waysOf(((f ?? []) as { list_id: number; way: Way | null }[]).filter((x) => reach.some((r) => r.list_id === x.list_id && r.reach === 0))).values().next().value ?? null;
+  const [wayOn, wayTick] = way ? await Promise.all([supabase.rpc("my_way_things", { p_way: way }).eq("entity_id", id).then((r) => !!r.data?.length), readWay(supabase, id, way)]) : [false, null];
 
   // Your own photos: private bucket, so short-lived signed links, made in one call.
   let photos: OwnPhoto[] = [];
-  if (user && l0.length) {
-    const rows = l0.flatMap((x) => ((x.log_photos as { id: number; storage_path: string; position: number }[] | null) ?? [])
+  if (user && (l0.length || wayTick?.photos.length)) {
+    const rows = [...l0.flatMap((x) => ((x.log_photos as { id: number; storage_path: string; position: number }[] | null) ?? [])
       .map((p) => ({ id: s(p.id), logId: s(x.id), path: p.storage_path, position: p.position })))
-      .sort((a, b) => a.position - b.position);
+      .sort((a, b) => a.position - b.position), ...(wayTick?.photos ?? []).map((p) => ({ ...p, logId: null }))];
     if (rows.length) {
       const { data: signed } = await supabase.storage.from("log-photos").createSignedUrls(rows.map((r) => r.path), 3600);
       photos = rows.flatMap((r, i) => (signed?.[i]?.signedUrl ? [{ id: r.id, logId: r.logId, path: r.path, url: signed[i].signedUrl }] : []));
@@ -711,10 +736,6 @@ export async function getEntity(id: string) {
     if (r?.n && !told) via = { name: r.items[0].name, n: r.n };
   }
 
-  // Spotted, or driven on a track: only when you track that on a list with this thing on it. A car you drove, you have seen.
-  const way = waysOf(((f ?? []) as { list_id: number; way: Way | null }[]).filter((x) => reach.some((r) => r.list_id === x.list_id && r.reach === 0))).values().next().value ?? null;
-  const wayOn = !!way && !!(await supabase.rpc("my_way_things", { p_way: way }).eq("entity_id", id)).data?.length;
-
   const spot = pointOf(e.geog);
   const attrs = (e.attributes ?? {}) as Record<string, unknown>;
   return {
@@ -724,16 +745,18 @@ export async function getEntity(id: string) {
     currency: currencyOf(((at ?? []) as { code?: string }[])[0]?.code),
     closed: closedText(attrs.closed, attrs.reopens),
     facts: withCountry(lineFor(type?.key ?? null, attrs, e.canonical_name as string), ((at ?? []) as { name: string }[]).map((c) => c.name)),
-    about: aboutFor(type?.key ?? null, attrs, e.canonical_name as string),
+    about: aboutFor(type?.key ?? null, attrs, e.canonical_name as string, usesText(uses)), look: type?.key === "stadium" ? venueLook(uses) : null,
     /** Friends who logged it, or something in it. */
     friends: ((friendRows ?? []) as { username: string; name: string; avatar: string | null; rating: number | null }[])
       .map((p) => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), rating: p.rating })),
     image: (img as EntityImage | null) ?? null,
     fields,
-    lists, /** A few it counts for that you don't follow. */ moreLists: pick(more),
+    /** What it counts for, in order: the lists you follow and a few you could. */
+    counts: inOrder([...lists.map((l) => ({ ...l, follows: true })), ...pick(more).map((l) => ({ ...l, follows: false }))]
+      .map((l) => ({ ...l, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
     /** To offer right after logging. */
     ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
-    logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn } : null,
+    logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn, log: wayTick?.log ?? null } : null,
     /** Where it is, with a still map around it. */
     spot, map: spot && placeMap(spot, logs.some((l) => l.status === "logged")),
   };
@@ -879,7 +902,7 @@ export async function getSearchStart(categoryKey: string | null) {
   };
 }
 
-/** What is on the lists of a category that no thing has: stadiums for Football. Other kinds show under it themselves (airports under Transport). */
+/** What is on the lists of a category that no thing has: sports venues for Football. Other kinds show under it themselves (airports under Transport). */
 async function kindUnder(key: string): Promise<string> {
   const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
   const kinds = new Set(base.lists.flatMap(({ rec }) => { const t = rec.catalogues?.entity_types; return t?.under?.key === key ? [t.key] : []; }));
@@ -929,7 +952,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
     // Best match first, as the search gave them: a select has an order of its own.
     return { data: ((data ?? []) as unknown as ListRec[]).sort((a, b) => listIds.indexOf(a.id) - listIds.indexOf(b.id)) };
   };
-  // No thing is "Football": then what is on the lists there, so stadiums.
+  // No thing is "Football": then what is on the lists there, so sports venues.
   const inCategory = categoryKey && onlyLists(categoryKey) ? await kindUnder(categoryKey) : categoryKey;
   const [index, cityId] = await Promise.all([listIndex(), getNearCity().then((c) => c?.id ?? null, () => null)]);
   const about = findLists(index, term, { cityId });

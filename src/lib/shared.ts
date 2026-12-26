@@ -33,7 +33,7 @@ type Org = { name: string; website: string | null };
 export type ListFacts = MakerFacts & ListLook & {
   tick_word: string | null; left_at: string | null; taken_down_at: string | null;
   id: number; name: string; slug: string; description: string | null; default_order: string | null; show_total: boolean | null; /** Opens on what you logged (Concerts). */ yours_first: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
-  based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null;
+  based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null; /** Its own category, when its things don't say it. */ own: { key: string } | null;
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string; /** What somebody can track, see src/lib/ways.ts. */ ways: string[] | null } | null } | null;
 };
 export type Part = { id: string; name: string; members: number };
@@ -47,7 +47,7 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   const { data, error } = await db.from("lists")
     .select(`id,name,slug,icon,hue,tick_word,left_at,taken_down_at,description,default_order,show_total,yours_first,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
-      + "catalogues(attribution,licence,source_url,entity_types(key,ways,category_facts(key)))")
+      + "own:entity_types!lists_category_id_fkey(key),catalogues(attribution,licence,source_url,entity_types(key,ways,category_facts(key)))")
     .eq("slug", slug).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;

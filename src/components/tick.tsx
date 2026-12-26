@@ -5,11 +5,12 @@ import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { Check, PencilSimple, Plus } from "@phosphor-icons/react";
-import { setTick } from "@/app/actions";
+import { setSaw, setTick } from "@/app/actions";
 import { Rating } from "@/components/rating";
 import { useFresh } from "@/components/row-text";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
 import { showToast } from "@/components/toast";
+import type { LogInput } from "@/lib/log-input";
 import type { Via } from "@/lib/data";
 import type { Way } from "@/lib/ways";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
@@ -20,7 +21,7 @@ import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
  * that log; tapping that explains why, and can untick it on this list.
  * `way`: on a list where somebody tracks spotted (or driven, on a track) a tick is that. Spotted has no details, and a car they drove counts too.
  */
-export function Tick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, look = "box", onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none"; onTicked?: (on: boolean) => void }) {
+export function Tick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, saw = null, look = "box", onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** On a list of venues: what a tick says they saw there. Seen something else before is a visit of its own. */ saw?: string | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none"; onTicked?: (on: boolean) => void }) {
   const [why, setWhy] = useState(false);
   const [freshHere, setFreshHere] = useState(false), row = useFresh();
   // In a list the line below the name wants to know too.
@@ -52,8 +53,9 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via:
     start(async () => {
       setState({ on: next, own: next });
       setFresh(next && !bare);
-      const res = next ? await keepAndSend({ entity: entityId, name, way }, (key) => setTick(entityId, true, path, key, way))
-        : await setTick(entityId, false, path, undefined, way).catch((e: unknown) => {
+      const log: LogInput | null = saw && !way ? { entityId, status: "logged", another: logged, fields: { saw: [saw] } } : null;
+      const res = next ? await keepAndSend({ entity: entityId, name, way, log }, (key) => (log ? setSaw(log, path, key) : setTick(entityId, true, path, key, way)))
+        : await setTick(entityId, false, path, undefined, way, false, saw).catch((e: unknown) => {
           unstable_rethrow(e); // Signed out: on to the sign-in page.
           return { ok: false };
         });

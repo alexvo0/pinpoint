@@ -12,7 +12,7 @@ import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
 
 /** What every row of one list needs to know about it. */
-export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean };
+export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean };
 
 /** On a list about one city: what the thing is and its area. A thing outside the city says its own place. */
 function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
@@ -55,7 +55,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
         note={r.note && <span className="mt-0.5 block text-sm text-mut [overflow-wrap:anywhere]">{r.note}</span>} />
     </>
   );
-  const tick = <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} way={list.way} look={list.plus ? "plus" : list.own ? "none" : "box"} onTicked={onTicked} />;
+  const tick = <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={list.plus ? "plus" : list.own ? "none" : "box"} onTicked={onTicked} />;
   const row = "min-h-14 items-center gap-3 px-4";
   if (seen.length > 1) {
     return (

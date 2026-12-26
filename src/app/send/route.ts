@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /** later: try again. refused: sending it again won't help. kept: it could not be taken back any more. */
 export type SendAnswer =
-  | { state: "saved"; moved: Progress[]; finished: string | null }
+  | { state: "saved"; /** Not for a tick that is no log. */ id?: string; moved: Progress[]; finished: string | null }
   | { state: "taken_back" | "kept" | "signin" | "later" }
   | { state: "refused"; why: string };
 
@@ -48,11 +48,11 @@ export async function POST(request: NextRequest) {
     if (/^2[23]/.test(error.code ?? "")) return say({ state: "refused", why: error.code === "23503" ? GONE : "This log can\u2019t be saved like this." });
     return say({ state: "later" });
   }
-  const saved = data as { state: string; error?: string; moved?: Progress[] };
+  const saved = data as { state: string; id?: string; error?: string; moved?: Progress[] };
   if (saved.state === "refused") return say({ state: "refused", why: saved.error === "logged" ? "You have logged this already." : GONE });
   if (saved.state === "taken_back") return say({ state: "taken_back" });
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   // Its names are only for the message; the log is in, whatever happens here.
   const moved = await asFollowed(supabase, me, saved.moved ?? []).catch(() => saved.moved ?? []);
-  return say({ state: "saved", moved, finished: finishedBy(moved) });
+  return say({ state: "saved", id: saved.id, moved, finished: finishedBy(moved) });
 }

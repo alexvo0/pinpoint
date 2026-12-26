@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
 import { category, countWord } from "@/lib/categories";
-import { autoPick, kindLook, leadingType, MAX_NAMES, sourceName, splitNames, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
+import { autoPick, kindLook, knownPlaces, leadingType, MAX_NAMES, sourceName, splitNames, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
 import type { FileRow } from "@/lib/bring-in";
 import { BringIn } from "@/components/make/bring-in";
 import { PlaceSearch } from "@/components/make/place-search";
@@ -78,15 +78,12 @@ export function AddThings({ has, onAdd, onPaste, pending = false, from = null, o
   );
 }
 
-/** Places in our own files. When that fails there are just none: the things and the map are still there. */
-const knownPlaces = (q: string, list = "") => fetch("/places", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, list }) })
-  .then(async (r): Promise<OwnResult<KnownPlace[]>> => ({ ok: true, data: r.ok ? await r.json() : [] }));
 const sameName = (a: string, b: string) => plainWords(a) === plainWords(b);
 
 function Hits({ term, has, add, onAdd, pending, list }: { list?: string; term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; /** Adds and leaves the search open, for several in a row. */ onAdd: (p: Pick[]) => void; pending: boolean }) {
   const { value, error, busy } = useLookup<Found[]>(term, () => findThings(term));
   const hits = value ?? [];
-  const near = useLookup<KnownPlace[]>(term, () => knownPlaces(term, list));
+  const near = useLookup<KnownPlace[]>(term, () => knownPlaces(term, list).then((data) => ({ ok: true, data })));
   // What is a thing of ours already stands above.
   const places = (near.value ?? []).filter((p) => !hits.some((h) => sameName(h.name, p.name) && (!h.country || h.country === p.place.country)));
   const fresh: Pick = { name: term };

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getEntity, getThingName } from "@/lib/data";
-import { category, hueVars } from "@/lib/categories";
+import { category, hueVars, listLook } from "@/lib/categories";
 import { BackButton } from "@/components/back-button";
 import { LogButton, WayButton } from "@/components/log-button";
 import { MyLogs } from "@/components/my-logs";
@@ -16,6 +16,7 @@ import { ThingMenu } from "@/components/thing-menu";
 import { StillMap } from "@/components/list-map";
 import { PlaceMap } from "@/components/map/place-map";
 import { OwnPhotos } from "@/components/own-photos";
+import { SpottedLog } from "@/components/spotted-log";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -38,7 +39,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
   if (!/^\d{1,18}$/.test(id)) notFound();
   const e = await getEntity(id);
   if (!e) notFound();
-  const v = hueVars(category(e.categoryKey).hue);
+  const v = hueVars(listLook(e.categoryKey, e.look).hue);
   const logged = e.logs.some((l) => l.status === "logged");
   const wish = e.logs.find((l) => l.status === "wishlisted");
   const photo = hasPhoto(e.image);
@@ -46,7 +47,7 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
   return (
     <article>
       <div className="relative -mx-4 -mt-6 overflow-hidden rounded-b-map px-4 pb-6 pt-5 desk:mx-0 desk:mt-0 desk:rounded-map desk:px-6 desk:pt-6" style={{ background: v.tint }}>
-        {photo ? <PhotoBackdrop image={e.image!} name={e.name} /> : <BigIcon image={e.image} categoryKey={e.categoryKey} deep={v.deep} />}
+        {photo ? <PhotoBackdrop image={e.image!} name={e.name} /> : <BigIcon image={e.image} categoryKey={e.categoryKey} look={e.look} deep={v.deep} />}
         <div className="pointer-events-none relative z-10 flex min-h-9 items-center justify-between gap-3">
           <span className="flex min-w-0 items-center gap-3"><BackButton className="pointer-events-auto -my-1" /><span className={`text-sm font-medium ${photo ? "rounded-full bg-card/90 px-3 py-1 backdrop-blur" : ""}`} style={{ color: v.deep }}>{e.categoryName ?? category(e.categoryKey).label}</span></span>
           <span className={`pointer-events-auto -my-1 ml-auto ${photo ? "rounded-full bg-card/90 backdrop-blur [&>div]:m-0" : ""}`} style={{ color: v.deep }}><ThingMenu entityId={e.id} name={e.name} signedIn={e.signedIn} mine={e.mine} /></span>
@@ -76,14 +77,16 @@ async function EntityContent({ params }: { params: PageProps<"/e/[id]/[[...slug]
         </Suspense>
       )}
 
-      {e.signedIn && (logged || e.photos.length > 0) && (
+      {e.way?.key === "spotted" && <SpottedLog key={`spotted ${e.id}`} entityId={e.id} name={e.name} fields={e.fields} log={e.way.log} photos={e.photos.length} />}
+
+      {e.signedIn && (logged || !!e.way?.log || e.photos.length > 0) && (
         <OwnPhotos photos={e.photos} name={e.name}
-          logId={e.logs.find((l) => l.status === "logged")?.id ?? null} />
+          to={e.logs.find((l) => l.status === "logged")?.id ?? (e.way?.key === "spotted" && e.way.log ? { entity: e.id, way: "spotted" } : null)} />
       )}
 
       <EntityThroughLine key={e.id} entityId={e.id} name={e.name} via={e.via} show={!!e.via} />
 
-      <CountsFor entityId={e.id} signedIn={e.signedIn} lists={e.lists} more={e.moreLists} />
+      <CountsFor entityId={e.id} signedIn={e.signedIn} lists={e.counts} />
 
       <AboutThing rows={e.about} />
 

@@ -68,7 +68,7 @@ export const getNearCity = cache(async (): Promise<NearCity | null> => {
   return mine?.cityId && mine.city ? { id: mine.cityId, name: mine.city, from: "profile" } : null;
 });
 
-async function spotOf(id: string): Promise<{ lat: number; lng: number } | null> {
+export async function spotOf(id: string): Promise<{ lat: number; lng: number } | null> {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife(LIFE);

@@ -7,9 +7,12 @@ import { after } from "next/server";
 import { withFlags } from "@/lib/countries";
 import type { FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
+import { readSaw } from "@/lib/venues";
 import { isWay, type Way } from "@/lib/ways";
 import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
+import { LOG_COLS, readLog, readWay, type EntityLog } from "@/lib/data";
+import { isBare } from "@/lib/log-lines";
 import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
@@ -130,21 +133,56 @@ export async function setHomeTheme(themeId: number, shown: boolean, byLists: boo
 /**
  * A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos.
  * `key`: the browser keeps this tick until it is sure (src/lib/waiting.ts) and may send it again, which then changes nothing.
- * `way`: spotted, or driven on a track, on a list where they track that. It is no log.
+ * `way`: spotted, or driven on a track, on a list where they track that. It is no log. What was filled in for something spotted
+ * only goes with it when they are `sure`.
  */
-export async function setTick(entityId: string, on: boolean, from: string, key?: string, way: Way | null = null) {
-  if (!idOk(entityId) || !wayOk(way)) return { ok: false };
-  const { supabase } = await requireUser(from);
+export async function setTick(entityId: string, on: boolean, from: string, key?: string, way: Way | null = null, sure = false, /** Off a list of venues: only what they saw of that. */ saw: string | null = null) {
+  if (!idOk(entityId) || !wayOk(way) || (saw !== null && !readSaw([saw]).length)) return { ok: false };
+  const { supabase, user } = await requireUser(from);
+  const was = way && !on ? await readWay(supabase, entityId, way) : null;
+  if (was === undefined) return { ok: false };
+  if (was && !sure && (was.photos.length || !isBare(was.log))) return { ok: false, reason: "has-details" as const };
   const { data, error } = on && keyOk(key)
     ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(entityId), ...(way ? { p_way: way } : {}) })
     : way ? await supabase.rpc("my_tick_way", { p_entity: Number(entityId), p_way: way, p_on: on })
-    : await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on });
+    : await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on, ...(saw && !on ? { p_saw: saw } : {}) });
   if (error) return { ok: false };
   if (data === "has-details") return { ok: false, reason: "has-details" as const };
+  const paths = was?.photos.map((p) => p.path).filter((p) => p.startsWith(`${user.id}/`));
+  if (paths?.length) await supabase.storage.from("log-photos").remove(paths);
   // Only the profile reads the kept progress; the tick doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };
+}
+
+/** A tick on a list of venues: a log that says what they saw there, and nothing else yet. */
+export async function setSaw(log: LogInput, from: string, key: string): Promise<{ ok: boolean }> {
+  if (!idOk(log.entityId) || !keyOk(key)) return { ok: false };
+  const { supabase } = await requireUser(from);
+  const { data, error } = await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(log.entityId), p_log: cleanLog({ status: "logged", another: log.another, fields: log.fields }) });
+  if (error || (data as { error?: string } | null)?.error) return { ok: false };
+  after(async () => { await supabase.rpc("recompute_my_progress"); });
+  refresh();
+  return { ok: true };
+}
+
+/** What was filled in for something spotted. Null: it isn't ticked. */
+export async function wayDetails(entityId: string, way: Way): Promise<{ ok: boolean; log?: EntityLog; photos?: number }> {
+  if (!idOk(entityId) || !isWay(way)) return { ok: false };
+  const got = await readWay((await requireUser(`/e/${entityId}`)).supabase, entityId, way);
+  return got ? { ok: true, log: got.log, photos: got.photos.length } : { ok: false };
+}
+
+/** Changes only these details of something spotted: its date and the note. Null takes one off; what isn't named stays. */
+export async function saveWay(entityId: string, way: Way, more: Pick<Partial<LogInput>, "year" | "month" | "day" | "note">): Promise<{ ok: boolean }> {
+  if (!idOk(entityId) || !isWay(way) || !more || typeof more !== "object") return { ok: false };
+  const { supabase } = await requireUser(`/e/${entityId}`);
+  const l = (await readWay(supabase, entityId, way))?.log;
+  if (!l) return { ok: false };
+  const { data, error } = await supabase.rpc("my_way_details", { p_entity: Number(entityId), p_way: way, p_log: cleanLog({ status: "logged", year: l.year, month: l.month, day: l.day, note: l.note, ...more }) });
+  refresh();
+  return { ok: !error && data === true };
 }
 
 export type Through = { n: number; items: { id: string; name: string; slug: string; type: string; year: number | null }[] };
@@ -184,7 +222,7 @@ export async function explained(subject: "list" | "entity" | "share", id: string
   );
 }
 
-export type SaveResult = { ok: boolean; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
+export type SaveResult = { ok: boolean; /** The log it is in now. */ id?: string; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
 
 /** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. `key`: see `setTick()`. */
 export async function saveLog(input: LogInput, key?: string): Promise<SaveResult> {
@@ -196,14 +234,27 @@ export async function saveLog(input: LogInput, key?: string): Promise<SaveResult
   const { data, error } = keyOk(key) && !input.logId
     ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(input.entityId), p_log: log })
     : await supabase.rpc("my_save_log", { p: { entity: input.entityId, log: input.logId ?? null, ...log } });
-  const saved = data as { error?: "logged" | "gone"; moved?: Progress[] } | null;
+  const saved = data as { id?: string; error?: "logged" | "gone"; moved?: Progress[] } | null;
   if (error || !saved) return { ok: false, error: "Could not save." };
   if (saved.error) return { ok: false, refused: true, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
   // Only the profile reads the kept progress; the save doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
-  return { ok: true, moved, finished: finishedBy(moved) };
+  return { ok: true, id: saved.id, moved, finished: finishedBy(moved) };
+}
+
+/** Changes only these details of a log of yours. A field that is null comes off; what isn't named stays. */
+export async function addToLog(logId: string, entityId: string, more: Omit<Partial<LogInput>, "entityId" | "logId">): Promise<SaveResult> {
+  if (!idOk(logId) || !idOk(entityId) || !more || typeof more !== "object") return { ok: false };
+  const { supabase, user } = await requireUser(`/e/${entityId}`);
+  const { data } = await supabase.from("logs").select(LOG_COLS).eq("id", Number(logId)).eq("user_id", user.id).eq("entity_id", Number(entityId)).maybeSingle();
+  if (!data) return { ok: false, refused: true, error: "This log is gone." };
+  const l = readLog(data as Record<string, unknown>);
+  return saveLog({
+    status: "logged", year: l.year, month: l.month, day: l.day, rating: l.rating, note: l.note, private: l.private, mode: l.mode, companions: l.companions, price: l.price,
+    ...more, fields: { ...l.fields, ...more.fields }, entityId, logId,
+  });
 }
 
 /** Whether your counts of a list and its parts show a total. Null: what the list does by itself. */

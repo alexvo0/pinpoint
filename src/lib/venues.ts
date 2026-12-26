@@ -1,0 +1,32 @@
+import type { FieldDef } from "@/lib/data";
+import { category, headingOf, type ListLook } from "./categories.ts";
+
+/**
+ * What happens at a venue is said by the lists of ours it is on (`venue_uses()`), as keys of categories: "basketball", "artist"
+ * (concerts). A log keeps what somebody saw there in `fields.saw`, and counts only on the lists about that (`settle_saw()`).
+ */
+export const SOMETHING_ELSE = "else";
+const CONCERT = "artist";
+
+/** As an answer: "Concert", "Theatre", "Ice hockey". */
+export const sawText = (key: string): string => (key === SOMETHING_ELSE ? "Something else" : key === CONCERT ? "Concert" : headingOf(key));
+/** As what happens somewhere: "Basketball, Ice hockey, Concerts". */
+export const usesText = (uses: string[]): string | null => uses.map(headingOf).join(", ") || null;
+export const readSaw = (v: unknown): string[] => (Array.isArray(v) ? v : []).filter((k): k is string => typeof k === "string" && /^[a-z0-9_]{1,40}$/.test(k)).slice(0, 12);
+
+/** Only a venue with several categories asks what somebody saw, with those as the answers. */
+export function askSaw(fields: FieldDef[], uses: string[] | null | undefined): FieldDef[] {
+  if (!fields.some((f) => f.key === "saw")) return fields;
+  if (!uses || uses.length < 2) return fields.filter((f) => f.key !== "saw" && f.key !== "acts");
+  return fields.map((f) => (f.key === "saw" ? { ...f, choices: [...uses, SOMETHING_ELSE].map((name) => ({ name })) } : f));
+}
+/** Who they saw is asked once it was a concert, or when it is filled in. At a festival it always is. */
+export const isAsked = (f: FieldDef, all: FieldDef[], saw: string[], filled: boolean): boolean =>
+  f.key !== "acts" || filled || saw.includes(CONCERT) || !all.some((x) => x.key === "saw");
+
+/** A concert hall or theatre without sports has the icon of that, instead of a stadium. */
+export function venueLook(uses: string[] | null | undefined): ListLook | null {
+  if (!uses?.length || uses.some((k) => k !== CONCERT && k !== "musical")) return null;
+  const { icon, hue } = category(uses[0]);
+  return { icon, hue };
+}

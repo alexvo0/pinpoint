@@ -19,7 +19,7 @@ type Props = {
 };
 /** What makes sense before you went. */
 const WISH = new Set(["note", "companions", "visibility"]);
-const CARD = "overflow-hidden rounded-card border border-cl bg-card";
+export const CARD = "overflow-hidden rounded-card border border-cl bg-card";
 
 /**
  * On the page of a thing: what you logged. One log is a small card with what you filled in; several visits stand along a line, like
@@ -106,7 +106,7 @@ export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs,
 }
 
 /** One log as a small card: when, your stars, your words, and the rest as small labels. */
-function Folded({ log, label, onOpen }: { log: EntityLog; label: string; onOpen: () => void }) {
+export function Folded({ log, label, onOpen }: { log: EntityLog; label: string; onOpen: () => void }) {
   const date = logDate(log), lines = logLines(log);
   if (isBare(log)) {
     return (
