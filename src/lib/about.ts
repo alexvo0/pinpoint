@@ -36,19 +36,19 @@ export function lineFor(key: string | null, a: Attrs, name: string): string[] {
 }
 
 /** A few facts further down the page: only what we know and what the line below the name doesn't say. None: no card. */
-export function aboutFor(key: string | null, a: Attrs, name: string): AboutRow[] {
+export function aboutFor(key: string | null, a: Attrs, name: string, /** What happens at a venue, in words. */ uses: string | null = null): AboutRow[] {
   const km = a.length_km != null ? `${num(a.length_km)} km` : null;
   const clubs = Array.isArray(a.clubs) && a.clubs.length > 1 ? list(a.clubs.slice(0, 4)) : null;
   const rows: [label: string, value: string | null][] =
     key === "climb" ? [["Height", a.height_m != null ? `${num(a.height_m)} m` : null], ["Known for", text(a.known_for)]]
-    : key === "stadium" ? [["Seats", num(a.capacity)], ["Clubs", clubs]]
+    : key === "stadium" ? [["What happens here", uses], ["Seats", num(a.capacity)], ["Clubs", clubs]]
     : key === "race_track" ? [["Length", km], ["Formula 1", span(a.f1_first_year, a.f1_last_year)]]
     : key === "festival" ? [["Music", text(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
     : key === "event" ? [["What", text(a.event_type)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
     : key === "rail_journey" ? [["Length", km], ["Kind of journey", text(a.journey_type)]]
     : key === "musical" ? [["First year", text(a.first_year)]]
     : key === "museum" ? [["Kind of museum", text(a.museum_type)]]
-    : key === "wonder" ? [["What it is", text(a.landmark_type)], ["Today", text(a.today)]]
+    : key === "wonder" ? [["What it is", text(a.landmark_type)], ["What happens here", uses], ["Today", text(a.today)]]
     : key === "artist" ? [["Genres", list(a.genres)]]
     : key === "film" || key === "book" ? [["Prizes", list(a.awards)]]
     : key === "car" ? [["Generations", generations(a.generations)]]

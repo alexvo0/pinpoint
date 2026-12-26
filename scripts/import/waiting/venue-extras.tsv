@@ -1,0 +1,337 @@
+# Wikidata id, category, name, country, spot. What the sources don't say, and grounds picked by hand before. Country and spot only where Wikidata has none, or an old country.
+Q909845	artist	The Cavern Club
+Q1296978	artist	Ronnie Scott's Jazz Club	GB	51.5135,-0.1316
+Q456140	artist	Star-Club	DE
+Q132631948	artist	Inspire Arena	KR
+Q3654634	football	Campo Testaccio	IT
+Q898423	football	Brandywell Stadium	GB
+Q2899864	football	Sammy Ofer Stadium	IL
+Q1445312	football	MHSK Stadium	UZ
+Q125577824	football	Samia Suluhu Hassan Stadium	TZ
+Q108131165	football	Newroz International Stadium	IQ
+Q7596449	football	Stadionul Romcomit	RO
+Q3522423	cricket	Sinhalese Sports Club Ground	LK
+Q6414217	cricket	Kinrara Academy Oval	MY
+Q83457	rugby	Old Trafford (Super League Grand Final)
+Q133566	rugby	San Siro
+Q128468	rugby	Wembley Stadium
+Q159884	rugby	Stadio Olimpico
+Q13205	rugby	Stade de France
+Q193431	rugby	Parc des Princes
+Q48159	rugby	Etihad Stadium
+Q175339	rugby	Villa Park
+Q163521	rugby	FNB Stadium
+Q191774	rugby	St James' Park
+Q193651	rugby	Hampden Park
+Q202150	rugby	Stade Vélodrome
+Q173559	rugby	Cape Town Stadium
+Q612227	rugby	BC Place
+Q175289	rugby	Moses Mabhida Stadium
+Q182081	rugby	Ellis Park Stadium
+Q204496	rugby	Millennium Stadium
+Q181439	rugby	Free State Stadium
+Q181398	rugby	Loftus Versfeld Stadium
+Q187042	rugby	Peter Mokaba Stadium
+Q181445	rugby	Nelson Mandela Bay Stadium
+Q8507	rugby	Parc Olympique Lyonnais
+Q861000	rugby	Stade Geoffroy-Guichard
+Q216037	rugby	Celtic Park
+Q187087	rugby	Mbombela Stadium
+Q330136	rugby	Melbourne Cricket Ground
+Q189337	rugby	Royal Bafokeng Stadium
+Q295886	rugby	Stadium Australia
+Q1410402	rugby	Stade Pierre-Mauroy
+Q55074091	rugby	Tottenham Hotspur Stadium
+Q244402	rugby	Aviva Stadium
+Q796351	rugby	BMO Field
+Q252481	rugby	Matmut Atlantique
+Q338602	rugby	National Stadium, Bucharest
+Q127372	rugby	Allianz Riviera
+Q276354	rugby	Estadio Monumental
+Q116601	rugby	International Stadium Yokohama
+Q270474	rugby	Stadio Artemio Franchi
+Q738044	rugby	Stadium de Toulouse
+Q580480	rugby	Swansea.com Stadium
+Q622671	rugby	King Baudouin Stadium
+Q14862239	rugby	National Stadium
+Q209725	rugby	Twickenham Stadium
+Q1132413	rugby	Soldier Field
+Q1053455	rugby	Stade de la Beaujoire
+Q290801	rugby	Boris Paichadze Dinamo Arena
+Q478225	rugby	Croke Park
+Q630160	rugby	MKM Stadium
+Q842077	rugby	Coventry Building Society Arena
+Q494860	rugby	Sapporo Dome
+Q494388	rugby	DW Stadium
+Q312411	rugby	Eden Park
+Q386547	rugby	Stade Jacques Chaban-Delmas
+Q4961609	rugby	Brentford Community Stadium
+Q917998	rugby	Docklands Stadium
+Q1062157	rugby	Estadio Mario Alberto Kempes
+Q494766	rugby	Kobe Misaki Stadium
+Q1348677	rugby	Sky Stadium
+Q619407	rugby	Kirklees Stadium
+Q643328	rugby	Lang Park
+Q1024926	rugby	Murrayfield Stadium
+Q2860806	rugby	Paris La Défense Arena
+Q412824	rugby	Tokyo Stadium
+Q200684	rugby	Dignity Health Sports Park
+Q1327324	rugby	Estádio Nacional
+Q482591	rugby	Shizuoka Stadium
+Q1072265	rugby	Estadio Malvinas Argentinas
+Q1381223	rugby	Melbourne Rectangular Stadium
+Q1032882	rugby	Canberra Stadium
+Q1196603	rugby	Estadio José Amalfitani
+Q4201688	rugby	Singapore National Stadium
+Q2462430	rugby	Adelaide Oval
+Q726370	rugby	Ashton Gate Stadium
+Q1369163	rugby	Estadio Único Diego Armando Maradona
+Q1348100	rugby	Stadio Flaminio
+Q508612	rugby	North Harbour Stadium
+Q613227	rugby	City of Toyota Stadium
+Q992697	rugby	Hong Kong Stadium
+Q601162	rugby	Lansdowne Road
+Q1188325	rugby	Newcastle International Sports Centre
+Q1752309	rugby	Waikato Stadium
+Q966081	rugby	Central Coast Stadium
+Q1369111	rugby	Estadio Brigadier General Estanislao López
+Q1368280	rugby	Newlands Stadium
+Q978904	rugby	Perth Rectangular Stadium
+Q7170896	rugby	Perth Stadium
+Q65091153	rugby	Sydney Football Stadium
+Q998980	rugby	ANZ National Stadium
+Q1369691	rugby	Estadio San Juan del Bicentenario
+Q1426996	rugby	Mount Smart Stadium
+Q670499	rugby	Stade Jean-Bouin
+Q28003839	rugby	Western Sydney Stadium
+Q2113897	rugby	Forsyth Barr Stadium
+Q295182	rugby	Lancaster Park
+Q432321	rugby	Cardiff Arms Park
+Q631237	rugby	Chichibunomiya Rugby Stadium
+Q2743469	rugby	McLean Park
+Q946549	rugby	Estadio Padre Ernesto Martearena
+Q606571	rugby	Kings Park Stadium
+Q1428807	rugby	Kingsholm Stadium
+Q887517	rugby	Kingspan Stadium
+Q5595115	rugby	Nelson Mandela Stadium
+Q864363	rugby	Sandy Park
+Q1366106	rugby	Fukuoka Hakatanomori Stadium
+Q6519678	rugby	Leigh Sports Village
+Q1209258	rugby	Twickenham Stoop
+Q1036311	rugby	Carisbrook
+Q1267545	rugby	Hanazono Rugby Stadium
+Q6347500	rugby	Kai Tak Sports Park
+Q1766418	rugby	RDS Arena
+Q2343802	rugby	Rodney Parade
+Q1688320	rugby	Rugby Park Stadium
+Q1134754	rugby	The Recreation Ground
+Q1542757	rugby	Thomond Park
+Q1210262	rugby	Welford Road Stadium
+Q1186386	rugby	Parc y Scarlets
+Q3496084	rugby	Stade du Hameau
+Q3177636	rugby	Trafalgar Park
+Q3089810	rugby	Yarrow Stadium
+Q5028227	rugby	Campbelltown Stadium
+Q626464	rugby	Franklin's Gardens
+Q3046939	rugby	Okara Park
+Q1711881	rugby	Robina Stadium
+Q1668813	rugby	Stade Ernest-Wallon
+Q3495521	rugby	Arcul de Triumf Stadium
+Q1369432	rugby	Estadio Monumental José Fierro
+Q474639	rugby	Rotorua International Stadium
+Q2246085	rugby	Scotstoun Stadium
+Q1321347	rugby	Stade Mayol
+Q2406972	rugby	Teufaiva Sport Stadium
+Q3469727	rugby	AJ Bell Stadium
+Q2858293	rugby	Apia Park
+Q2881431	rugby	Ballymore Stadium
+Q1619101	rugby	Galway Sportsgrounds
+Q1742165	rugby	Kingston Park
+Q9600912	rugby	Kumagaya Rugby Stadium
+Q2570435	rugby	Stade Aimé-Giral
+Q864308	rugby	Stade Gilbert Brutus
+Q1460236	rugby	Stade Jean-Dauger
+Q1638702	rugby	Stadio di Monigo
+Q4876514	rugby	Starlight Stadium
+Q610481	rugby	Totally Wicked Stadium
+Q3452834	rugby	Christchurch Stadium
+Q2422623	rugby	Danie Craven Stadium
+Q5400133	rugby	Estadio Charrúa
+Q960782	rugby	Estadio Nacional Complutense
+Q3495916	rugby	GGL Stadium
+Q6301890	rugby	Kogarah Oval
+Q7056914	rugby	North Sydney Oval
+Q1766116	rugby	Páirc Uí Chaoimh
+Q841717	rugby	St Helen's Rugby and Cricket Ground
+Q1164900	rugby	Stade Marcel-Michelin
+Q4861594	rugby	StoneX Stadium
+Q755618	rugby	Athletic Park, Wellington
+Q2927638	rugby	Buffalo City Stadium
+Q24090121	rugby	North Queensland Stadium
+Q3115714	rugby	Odsal Stadium
+Q1165840	rugby	Parc des Sports Aguiléra
+Q1131495	rugby	Stade Amédée-Domenech
+Q1164911	rugby	Stade Armandie
+Q3495729	rugby	Stade Marcel-Deflandre
+Q3495757	rugby	Stade Maurice-Boyau
+Q1164917	rugby	Stade Pierre-Fabre
+Q3496272	rugby	Stadio Sergio Lanfranchi
+Q1152808	rugby	Stradey Park
+Q8030374	rugby	Wollongong Showground
+Q3126269	rugby	Halton Stadium
+Q97163720	rugby	Hive Stadium
+Q1640595	rugby	Musgrave Park
+Q3338521	rugby	Netherdale
+Q3126165	rugby	Halliwell Jones Stadium
+Q21061608	rugby	Headingley Rugby Stadium
+Q7164615	rugby	Penrith Stadium
+Q3473586	rugby	Sardis Road
+Q5375987	rugby	Shark Park
+Q14476438	rugby	Wheldon Road
+Q4884452	rugby	Belmore Sports Ground
+Q3036823	rugby	Donnybrook Stadium
+Q1568266	rugby	Hage Geingob Stadium
+Q6519301	rugby	Leichhardt Oval
+Q97575035	rugby	One New Zealand Stadium
+Q3338927	rugby	Sewell Group Craven Park
+Q3495553	rugby	Stade Charles-Mathon
+Q3495756	rugby	Stade Maurice David
+Q109044997	rugby	Avchala Stadium
+Q2894741	rugby	Belle Vue
+Q2924758	rugby	Brewery Field
+Q4975186	rugby	Brookvale Oval
+Q5876569	rugby	Griqua Park
+Q7111956	rugby	Outeniqua Park
+Q3495616	rugby	Stade Guy-Boniface
+Q42887938	rugby	Stadiwm Zip World
+Q5003142	rugby	Butts Park Arena
+Q5407153	rugby	Eugene Cross Park
+Q5580215	rugby	Goldington Road
+Q6817167	rugby	Mennaye Field
+Q182081	cricket	Ellis Park Stadium
+Q330136	cricket	Melbourne Cricket Ground
+Q331613	cricket	Lord's
+Q897533	cricket	Bramall Lane
+Q312411	cricket	Eden Park
+Q3531421	cricket	Narendra Modi Stadium
+Q1155836	cricket	The Oval
+Q2462392	cricket	The Gabba
+Q2462430	cricket	Adelaide Oval
+Q806456	cricket	Bangabandhu National Stadium
+Q2035004	cricket	Eden Gardens
+Q1490881	cricket	Gaddafi Stadium
+Q1188061	cricket	M. A. Chidambaram Stadium
+Q856393	cricket	Sydney Cricket Ground
+Q15217611	cricket	Arun Jaitley Stadium
+Q167042	cricket	Kensington Oval
+Q177067	cricket	Wankhede Stadium
+Q7170896	cricket	Perth Stadium
+Q1853159	cricket	Providence Stadium
+Q295182	cricket	Lancaster Park
+Q1572215	cricket	Old Trafford Cricket Ground
+Q2223408	cricket	Queen's Park Oval
+Q1937335	cricket	Sir Vivian Richards Stadium
+Q1861907	cricket	M. Chinnaswamy Stadium
+Q16135053	cricket	Sher-e-Bangla National Cricket Stadium
+Q1640640	cricket	Warner Park Sporting Complex
+Q2743469	cricket	McLean Park
+Q2121558	cricket	R. Premadasa Stadium
+Q575701	cricket	Antigua Recreation Ground
+Q1284346	cricket	Edgbaston Cricket Ground
+Q6165990	cricket	Jawaharlal Nehru Stadium, Chennai
+Q2738971	cricket	WACA Ground
+Q697149	cricket	Arnos Vale Stadium
+Q5635576	cricket	Himachal Pradesh Cricket Association Stadium
+Q856387	cricket	New Wanderers Stadium
+Q7286209	cricket	Rajiv Gandhi International Cricket Stadium
+Q2096399	cricket	Trent Bridge
+Q4786546	cricket	Brabourne Stadium
+Q109373985	cricket	BRSABV Ekana Cricket Stadium
+Q3007369	cricket	National Stadium, Karachi
+Q1370745	cricket	Sabina Park
+Q1354676	cricket	Windsor Park
+Q4858084	cricket	Barabati Stadium
+Q1134044	cricket	Bellerive Oval
+Q1036311	cricket	Carisbrook
+Q5206119	cricket	Dubai International Cricket Stadium
+Q3522142	cricket	Inderjit Singh Bindra Stadium
+Q7631918	cricket	Maharashtra Cricket Association Stadium
+Q1896585	cricket	Pallekele International Cricket Stadium
+Q3056365	cricket	Sharjah Cricket Stadium
+Q3522423	cricket	Singhalese Sports Club Cricket Ground
+Q7395150	cricket	Sophia Gardens
+Q813440	cricket	Darren Sammy Cricket Ground
+Q3522487	cricket	Galle International Stadium
+Q5602959	cricket	Green Park Stadium
+Q287770	cricket	Lal Bahadur Shastri Stadium, Hyderabad
+Q1891865	cricket	Manuka Oval
+Q3045283	cricket	Newlands Cricket Ground
+Q7367656	cricket	Rose Bowl
+Q7492977	cricket	Sheikh Zayed Cricket Stadium
+Q36440	cricket	Zohur Ahmed Chowdhury Stadium
+Q3694552	cricket	Bagh-e-Jinnah, Lahore
+Q5638760	cricket	Hagley Oval
+Q21061609	cricket	Headingley Cricket Ground
+Q1754076	cricket	M. A. Aziz Stadium
+Q7296930	cricket	Rawalpindi Cricket Stadium
+Q1337792	cricket	Riverside Ground
+Q7428548	cricket	Sawai Mansingh Stadium
+Q7445167	cricket	Seddon Park
+Q6406663	cricket	Sylhet International Cricket Stadium
+Q7894851	cricket	University of Otago Oval
+Q4867501	cricket	Basin Reserve
+Q142670	cricket	Centurion Park
+Q6065833	cricket	Iqbal Stadium
+Q6413355	cricket	Kingsmead Cricket Ground
+Q3537142	cricket	National Cricket Stadium
+Q7927721	cricket	Vidarbha Cricket Association Stadium
+Q4864977	cricket	Assam Cricket Association Stadium
+Q4940560	cricket	Bombay Gymkhana Ground
+Q895200	cricket	Bourda
+Q19707419	cricket	Colombo Cricket Club Ground
+Q23975544	cricket	Dr. Y. S. Rajasekhara Reddy International Cricket Stadium
+Q5654215	cricket	Harare Sports Club
+Q5094407	cricket	Mangaung Oval
+Q3495321	cricket	St George's Park
+Q7927722	cricket	Vidarbha Cricket Association Ground
+Q4842503	cricket	Bahawal Stadium
+Q4985806	cricket	Buffalo Park
+Q16894525	cricket	Malahide Cricket Club Ground
+Q6934344	cricket	Multan Cricket Stadium
+Q7024145	cricket	Niaz Stadium
+Q7124759	cricket	Paikiasothy Saravanamuttu Stadium
+Q7270821	cricket	Queens Sports Club
+Q4784602	cricket	Arbab Niaz Stadium
+Q4804317	cricket	Asgiriya Stadium
+Q4964442	cricket	Brian Lara Cricket Academy
+Q2925642	cricket	Brisbane Exhibition Ground
+Q5880726	cricket	Holkar Stadium
+Q6323290	cricket	K. D. Singh Babu Stadium, Lucknow
+Q7427525	cricket	Saurashtra Cricket Association Stadium
+Q7444709	cricket	Sector 16 Stadium
+Q7451419	cricket	Senwes Park
+Q4874048	cricket	Bay Oval
+Q6202671	cricket	Jinnah Stadium
+Q15229080	cricket	JSCA International Stadium Complex
+Q6603150	cricket	Khan Shaheb Osman Ali Stadium
+Q24747936	cricket	Maharaja Yadavindra Singh International Cricket Stadium
+Q6402920	cricket	Sheikh Abu Naser Stadium
+Q7620253	cricket	Stormont
+Q107439427	cricket	Tolerance Oval
+Q4987233	cricket	Bulawayo Athletic Club
+Q5055511	cricket	Cazalys Stadium
+Q5520723	cricket	Gandhi Stadium
+Q5984148	cricket	Ibn-e-Qasim Bagh Stadium
+Q6772798	cricket	Marrara Stadium
+Q18217170	cricket	Rajiv Gandhi International Cricket Stadium, Dehradun
+Q7297851	cricket	Harrup Park
+Q6202668	cricket	Jinnah Stadium
+Q6678850	cricket	Lord's No. 1 Ground
+Q7894707	cricket	Lucknow University Ground
+Q25545686	cricket	Pindi Club Ground
+Q6586224	cricket	Shaheed Chandu Stadium
+Q7861672	cricket	De Soysa Stadium
+Q7085385	cricket	Old Wanderers
+Q7171370	cricket	Peshawar Club Ground
+Q5251195	cricket	Southend Club Cricket Stadium
+Q25545688	cricket	Sheikhupura Stadium
