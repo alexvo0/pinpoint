@@ -113,6 +113,18 @@ const page = async (part: number | null) =>
   (await db.query("select public.my_list_page($1, $2) as p", [CHAIN, part])).rows[0].p as { done: number; total: number };
 const find = async (q: string) => (await db.query("select name from public.search_list_parts($1)", [q])).rows.map((r) => r.name);
 
+test("one letter finds no place by itself, and one or two letters fit where a word begins", options, async () => {
+  await as(null);
+  const long = await find("amsterdam");
+  assert.ok(long.includes("Amsterdam"));
+  assert.deepEqual(await find("am"), long);
+  assert.deepEqual(await find("amsterdam a"), long);
+  // In the middle of a word it doesn't count, and a letter alone would ask for thousands of places.
+  assert.deepEqual(await find("ms"), []);
+  assert.deepEqual(await find("amsterdam s"), []);
+  assert.deepEqual(await find("a"), []);
+});
+
 test("a chosen part on a followed list becomes a line below it, and nothing else is lost", options, () => {
   assert.deepEqual(moved.choices, [{ list_id: 900, part_id: 900, shown: true }]);
   assert.deepEqual(moved.whole, [{ list_id: 900 }]);
