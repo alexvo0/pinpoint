@@ -155,7 +155,6 @@ test("two of a chain close by are enough", options, async () => {
 });
 
 test("what a list asks comes along, only of lists you follow or made", options, async () => {
-  await db.query("insert into public.log_field_defs (key, label, input_type) values ('note', 'Note', 'text'), ('venue', 'Where', 'select') on conflict (key) do nothing");
   await db.query("insert into public.list_log_fields (list_id, field_key) values (1, 'note'), (3, 'venue')");
   const r = await ask("museum", null);
   assert.deepEqual(r.mine.find((t) => t.name === "Museum of Paris")?.asks?.map((f) => f.field_key), ["note"]);
