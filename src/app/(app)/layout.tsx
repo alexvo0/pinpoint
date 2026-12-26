@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LogHost } from "@/components/log-host";
 import { TabBar, TopBar } from "@/components/nav";
 import { APP_NAME } from "@/lib/site";
 import { FILL_SCRIPT } from "@/lib/last-home";
@@ -16,7 +17,10 @@ async function me() {
 }
 async function Top() { return <TopBar appName={APP_NAME} {...await me()} />; }
 async function Tabs() { return <TabBar {...await me()} />; }
-async function Unsent() { return <Waiting me={(await getUser())?.id ?? null} />; }
+async function Unsent() {
+  const me = (await getUser())?.id ?? null;
+  return <><Waiting me={me} /><LogHost signedIn={!!me} /></>;
+}
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (

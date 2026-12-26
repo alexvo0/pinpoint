@@ -57,9 +57,9 @@ const STEP: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1,
 
 /**
  * Giving a rating, 1 to 10 with 0 for none: tap, or slide along the row and let go. The left half of a star is a half
- * star. Scrolling the page that starts on the row leaves the rating as it was.
+ * star. Scrolling the page that starts on the row leaves the rating as it was. `alone`: only the stars, for right after a tick.
  */
-export function RatingInput({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+export function RatingInput({ label, value, onChange, alone = false }: { label: string; value: number; onChange: (v: number) => void; alone?: boolean }) {
   const outOf = useOutOf();
   const [sliding, setSliding] = useState<number | null>(null);
   const row = useRef<HTMLDivElement>(null);
@@ -69,16 +69,16 @@ export function RatingInput({ label, value, onChange }: { label: string; value: 
     return Math.min(10, Math.max(1, Math.ceil(((x - r.left) / r.width) * 10)));
   };
   return (
-    <div>
-      <div className="flex min-h-11 items-center gap-2 text-sm">
-        <span className="flex-1 font-medium text-mut">{label}</span>
+    <div className={alone ? "flex items-center gap-2" : undefined}>
+      <div className={alone ? "order-last flex items-center gap-2 text-sm" : "flex min-h-11 items-center gap-2 text-sm"}>
+        <span className={alone ? "hidden" : "flex-1 font-medium text-mut"}>{label}</span>
         {shown ? (
           <>
             <span className="text-base font-semibold tabular-nums">{ratingText(shown, outOf)}</span>
             <button type="button" aria-label="Take the rating off" onClick={() => { onChange(0); row.current?.focus({ preventScroll: true }); }}
               className="-mr-3 inline-flex size-11 items-center justify-center rounded-full text-mut hover:text-ink"><X size={16} aria-hidden /></button>
           </>
-        ) : <span className="text-[13px] text-mut">{outOf === 5 ? "Tap or slide, half stars too" : "Tap or slide"}</span>}
+        ) : alone ? null : <span className="text-[13px] text-mut">{outOf === 5 ? "Tap or slide, half stars too" : "Tap or slide"}</span>}
       </div>
       <div ref={row} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={outOf} aria-valuenow={outOf === 5 ? shown / 2 : shown}
         aria-valuetext={shown ? ratingWords(shown, outOf) : "No rating"}
@@ -90,9 +90,9 @@ export function RatingInput({ label, value, onChange }: { label: string; value: 
           const to = e.key === "Home" ? 0 : e.key === "End" ? 10 : e.key in STEP ? Math.min(10, Math.max(0, value + STEP[e.key])) : null;
           if (to !== null) { e.preventDefault(); onChange(to); }
         }}
-        className={`cursor-pointer touch-pan-y select-none rounded-tabs ${outOf === 5 ? "-ml-1 flex w-[230px]" : "grid grid-cols-10 border border-cl bg-segb p-1"}`}>
+        className={`cursor-pointer touch-pan-y select-none rounded-tabs ${outOf === 5 ? `-ml-1 flex ${alone ? "w-[200px]" : "w-[230px]"}` : `${alone ? "min-w-0 flex-1" : ""} grid grid-cols-10 border border-cl bg-segb p-1`}`}>
         {outOf === 5 ? [2, 4, 6, 8, 10].map((n) => (
-          <span key={n} className="grid h-11 flex-1 place-items-center"><StarShape n={n} value={shown} size={38} /></span>
+          <span key={n} className="grid h-11 flex-1 place-items-center"><StarShape n={n} value={shown} size={alone ? 32 : 38} /></span>
         )) : Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
           <span key={n} aria-hidden className={`grid h-10 place-items-center text-[15px] font-medium tabular-nums ${n === 1 ? "rounded-l-[11px]" : ""} ${n === shown ? "rounded-r-[11px] bg-acc text-bg" : n < shown ? "bg-tint text-tk" : "text-mut"}`}>{n}</span>
         ))}

@@ -91,6 +91,9 @@ export function useWaiting(entity: string, status: "logged" | "wishlisted" | Way
     return perThing.by.get(`${entity} ${status}`) ?? NONE;
   }, () => NONE);
 }
+/** The logs that waited on this page and arrived, by their key: for who goes on filling them in. */
+const became = new Map<string, string>();
+export const logOf = (key: string) => became.get(key) ?? null;
 export const waitingFor = (entity: string) => all().filter((w) => w.entity === entity && !w.back && !w.refused);
 
 const NO_NOTES: Noted[] = [];
@@ -227,7 +230,7 @@ export async function flush(quiet = false): Promise<void> {
       if (answer.state === "refused") { stuck.add(w.entity); if (newest && !newest.back) write({ ...newest, refused: answer.why }); else drop(w.key); continue; }
       // Taken back while it was on its way: then the server hears that next.
       if (newest?.back && !w.back) continue;
-      if (answer.state === "saved") arrived.push(w);
+      if (answer.state === "saved") { arrived.push(w); if (answer.id) became.set(w.key, answer.id); }
       drop(w.key);
       sent.push({ w, answer });
     }
