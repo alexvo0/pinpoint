@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { CaretRight, Check, Eye } from "@phosphor-icons/react";
 import { answerDraft, answerPair, draftThings, saveDraft } from "@/app/admin/draft-actions";
 import type { Draft, DraftGroup, DraftPair, DraftQuestion, DraftResult, DraftShow, DraftThing, Option } from "@/lib/admin-types";
-import { catalogueName, category, plural } from "@/lib/categories";
+import { asCategory, catalogueName, category, headingOf, plural } from "@/lib/categories";
 
 import { Answers, Bar, button, Line, LookUp, Name, num, Part, Progress, Small, useSteps } from "@/components/admin/draft-parts";
 import { inputClass } from "@/components/admin/ui";
@@ -88,7 +88,7 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
             <ul className="mb-5 grid gap-2.5">
               <Point>{num(draft.on)} {things(draft.on)}{draft.countries > 0 && ` in ${num(draft.countries)} ${draft.countries === 1 ? "country" : "countries"}`}, for everybody to see</Point>
               {draft.yours_first && <Point>A catalogue: people follow {draft.name}, which opens on what they logged. The rest shows when they search or make a list</Point>}
-              {look && <Point>A new category: {look.name}</Point>}
+              {look && <Point>A new category: {look.heading ?? look.name}</Point>}
               {draft.open > 0 && <Point>The {num(draft.open)} you left open stay off, and keep waiting here</Point>}
               {draft.pairs.some((p) => !p.answer) && <Point>The possible doubles you left open go to Doubles</Point>}
               <Point>You can undo it from History. What people logged by then stays.</Point>
@@ -128,22 +128,26 @@ function NameField({ name, save }: { name: string; save: (n: string) => void }) 
   );
 }
 
+/** What it goes under and what people tick are two things: Golf, and a golf course. Only the second is chosen here. */
 function CategoryLine({ draft, categories, pick }: { draft: Draft; categories: Option[]; pick: (key: string | null) => void }) {
   const [open, setOpen] = useState(false);
   const fresh = draft.new_category;
   const themes = fresh?.themes?.map((t) => t[0].toUpperCase() + t.slice(1)).join(" and ");
-  return (
+  const sport = draft.under ?? (fresh ? null : asCategory(draft.category));
+  const under = sport ? headingOf(sport) : fresh ? `${fresh.heading ?? fresh.name}, a new one` : null;
+  return (<>
+    <Line side={null}><Name>Category</Name><Small>{under ? `${under}${fresh && themes ? ` under the theme ${themes}` : ""}` : "None. Choose one on the page of the list once it is live"}</Small></Line>
     <Line side={open ? (
-      <select autoFocus aria-label="Category" value={fresh ? "" : (draft.category ?? "")} onChange={(e) => { pick(e.target.value || null); setOpen(false); }} className={`${inputClass} desk:max-w-[320px]`}>
+      <select autoFocus aria-label="What people tick" value={fresh ? "" : (draft.category ?? "")} onChange={(e) => { pick(e.target.value || null); setOpen(false); }} className={`${inputClass} desk:max-w-[320px]`}>
         {(fresh || !categories.some((c) => c.key === draft.category)) && <option value="">{fresh?.name ?? "As it came"}, a new one</option>}
         {!fresh && <option value="">As it came</option>}
         {categories.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
       </select>
     ) : <button type="button" onClick={() => setOpen(true)} className={button.secondary}>Change</button>}>
-      <Name>Category</Name>
-      <Small>{fresh ? `${fresh.name}, a new one${themes ? ` under the theme ${themes}` : ""}` : category(draft.category).label}</Small>
+      <Name>What people tick</Name>
+      <Small>{fresh ? `${fresh.name}, a new kind` : category(draft.category).label}</Small>
     </Line>
-  );
+  </>);
 }
 
 function Group({ draft, g, pages, pick, tell }: { draft: Draft; g: DraftGroup; pages: (n: number) => string; pick: (v: string) => void; tell: Tell }) {

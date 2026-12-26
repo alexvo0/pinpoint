@@ -153,7 +153,7 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
                   <li key={l.id} className="border-b border-line last:border-b-0">
                     <Link href={listHref(l.slug, l.type)} prefetch={false} onClick={() => remember(v)} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
                       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
-                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={null} total={countText(l.total, 0, l.categoryKey)} /></span>
+                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={null} total={countText(l.total, l.categoryKey)} /></span>
                     </Link>
                   </li>
                 ))}
