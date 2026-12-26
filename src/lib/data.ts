@@ -309,13 +309,13 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
 export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean };
 const ADD_ROWS = 40;
 /** Before a search: what is around you, or else from A to Z. With one: everything with that name, also what is on your list. */
-export async function getRowsToAdd(listId: string, q: string, fact: string | null): Promise<AddAnswer | null> {
+export async function getRowsToAdd(listId: string, q: string, fact: string | null, part: string | null = null): Promise<AddAnswer | null> {
   const db = await createClient(), id = Number(listId);
   const [{ data: basics }, here] = await Promise.all([db.rpc("list_basics", { p_list: id }), q || fact ? null : getNearSpot().catch(() => null)]);
   const about = basics as { total: number; placed?: boolean } | null;
   if (!about) return null;
   const spot = about.placed ? here : null;
-  const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
+  const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
     ...(fact ? { p_fact: fact } : {}), ...(spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}) });
   let data = about.total > VERY_LONG && !fact ? (await ask("my_long_list_page")).data : null;
   data ??= (await ask("my_list_page")).data;
@@ -541,6 +541,24 @@ export type EntityLog = {
   note: string; private: boolean; mode: string; fields: Record<string, unknown>; companions: string[]; price: Price | null; createdAt: string;
 };
 
+/** What readLog() needs of a row in `logs`. */
+export const LOG_COLS = "id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_prices(amount,currency)";
+export function readLog(x: Record<string, unknown>): EntityLog {
+  const d = (x.occurred_on as string | null) ?? null, pr = x.occurred_precision as string;
+  return {
+    id: s(x.id), status: x.status as string, occurred_on: d, rating: (x.rating as number | null) ?? null,
+    year: d ? Number(d.slice(0, 4)) : null,
+    month: d && (pr === "month" || pr === "day") ? Number(d.slice(5, 7)) : null,
+    day: d && pr === "day" ? Number(d.slice(8, 10)) : null,
+    note: (x.note as string | null) ?? "", private: x.visibility === "private",
+    mode: x.mode && x.mode !== "default" ? (x.mode as string) : "",
+    fields: (x.fields as Record<string, unknown>) ?? {},
+    companions: ((x.log_companions as { companion_name: string }[] | null) ?? []).map((c) => c.companion_name),
+    price: priceOf(x.log_prices),
+    createdAt: x.created_at as string,
+  };
+}
+
 export type OwnPhoto = { id: string; logId: string; path: string; url: string };
 
 export type FieldDef = {
@@ -624,7 +642,7 @@ export async function getEntity(id: string) {
     supabase.rpc("thing_countries", { p_id: Number(id) }),
     user ? supabase.from("list_follows").select("list_id,whole,way").eq("user_id", user.id) : none,
     user ? supabase.from("logs")
-      .select("id,status,occurred_on,occurred_precision,rating,note,visibility,mode,fields,created_at,log_companions(companion_name),log_photos(id,storage_path,position),log_prices(amount,currency)")
+      .select(`${LOG_COLS},log_photos(id,storage_path,position)`)
       .eq("user_id", user.id).eq("entity_id", id)
       .order("occurred_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }) : none,
     user ? supabase.rpc("my_through", { p_entity_id: Number(id), p_limit: 1 }) : none,
@@ -671,21 +689,7 @@ export async function getEntity(id: string) {
   let l0: Record<string, unknown>[] = [];
   if (user) {
     l0 = (logRows ?? []) as Record<string, unknown>[];
-    logs = l0.map((x) => {
-      const d = (x.occurred_on as string | null) ?? null, pr = x.occurred_precision as string;
-      return {
-        id: s(x.id), status: x.status as string, occurred_on: d, rating: (x.rating as number | null) ?? null,
-        year: d ? Number(d.slice(0, 4)) : null,
-        month: d && (pr === "month" || pr === "day") ? Number(d.slice(5, 7)) : null,
-        day: d && pr === "day" ? Number(d.slice(8, 10)) : null,
-        note: (x.note as string | null) ?? "", private: x.visibility === "private",
-        mode: x.mode && x.mode !== "default" ? (x.mode as string) : "",
-        fields: (x.fields as Record<string, unknown>) ?? {},
-        companions: ((x.log_companions as { companion_name: string }[] | null) ?? []).map((c) => c.companion_name),
-        price: priceOf(x.log_prices),
-        createdAt: x.created_at as string,
-      };
-    });
+    logs = l0.map(readLog);
   }
 
   // Your own photos: private bucket, so short-lived signed links, made in one call.

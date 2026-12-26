@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
 import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
+import { LOG_COLS, readLog } from "@/lib/data";
 import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
@@ -184,7 +185,7 @@ export async function explained(subject: "list" | "entity" | "share", id: string
   );
 }
 
-export type SaveResult = { ok: boolean; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
+export type SaveResult = { ok: boolean; /** The log it is in now. */ id?: string; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
 
 /** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. `key`: see `setTick()`. */
 export async function saveLog(input: LogInput, key?: string): Promise<SaveResult> {
@@ -196,14 +197,27 @@ export async function saveLog(input: LogInput, key?: string): Promise<SaveResult
   const { data, error } = keyOk(key) && !input.logId
     ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(input.entityId), p_log: log })
     : await supabase.rpc("my_save_log", { p: { entity: input.entityId, log: input.logId ?? null, ...log } });
-  const saved = data as { error?: "logged" | "gone"; moved?: Progress[] } | null;
+  const saved = data as { id?: string; error?: "logged" | "gone"; moved?: Progress[] } | null;
   if (error || !saved) return { ok: false, error: "Could not save." };
   if (saved.error) return { ok: false, refused: true, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
   // Only the profile reads the kept progress; the save doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
-  return { ok: true, moved, finished: finishedBy(moved) };
+  return { ok: true, id: saved.id, moved, finished: finishedBy(moved) };
+}
+
+/** Changes only these details of a log of yours. A field that is null comes off; what isn't named stays. */
+export async function addToLog(logId: string, entityId: string, more: Omit<Partial<LogInput>, "entityId" | "logId">): Promise<SaveResult> {
+  if (!idOk(logId) || !idOk(entityId) || !more || typeof more !== "object") return { ok: false };
+  const { supabase, user } = await requireUser(`/e/${entityId}`);
+  const { data } = await supabase.from("logs").select(LOG_COLS).eq("id", Number(logId)).eq("user_id", user.id).eq("entity_id", Number(entityId)).maybeSingle();
+  if (!data) return { ok: false, refused: true, error: "This log is gone." };
+  const l = readLog(data as Record<string, unknown>);
+  return saveLog({
+    status: "logged", year: l.year, month: l.month, day: l.day, rating: l.rating, note: l.note, private: l.private, mode: l.mode, companions: l.companions, price: l.price,
+    ...more, fields: { ...l.fields, ...more.fields }, entityId, logId,
+  });
 }
 
 /** Whether your counts of a list and its parts show a total. Null: what the list does by itself. */

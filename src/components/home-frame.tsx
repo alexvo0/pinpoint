@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { GearSix, SlidersHorizontal } from "@phosphor-icons/react";
 import { HomeEdit } from "@/components/home-edit";
-import { LogSheet } from "@/components/log-sheet";
 import { NewListIcon } from "@/components/new-list-icon";
 import type { HomeList } from "@/lib/data";
 import type { HomeTheme } from "@/lib/home-themes";
@@ -56,7 +55,6 @@ export function HomeFrame({ signedIn, lists, themes, used, chosen, children }: {
             <Link href="/make" aria-label="Make a new list" title="Make a new list" className={ROUND}><NewListIcon size={23} /></Link>
             {/* Settings are on your profile. Without an account there is no profile, so they stand here. */}
             {!signedIn && <Link href="/settings" aria-label="Settings" title="Settings" className={ROUND}><GearSix size={22} aria-hidden /></Link>}
-            <LogSheet signedIn={signedIn} />
           </nav>
         )}
       </div>

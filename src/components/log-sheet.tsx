@@ -2,60 +2,44 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { unstable_rethrow, useRouter, useSearchParams } from "next/navigation";
-import { CaretDown, CaretRight, Check, MagnifyingGlass, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
-import { setTick } from "@/app/actions";
-import { logForm, logThings, type LogFormData, type LogThing, type LogThings } from "@/app/log-actions";
+import { unstable_rethrow } from "next/navigation";
+import { CaretDown, CaretRight, Check, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, X } from "@phosphor-icons/react";
+import { logCities, logForm, logInList, logThings, type LogFormData, type LogList, type LogThing, type LogThings } from "@/app/log-actions";
+import { findPlaces } from "@/app/near-actions";
+import type { When } from "@/components/date-pick";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
 import { LogForm } from "@/components/log-form";
 import { Panel } from "@/components/panel";
+import { chip, QuickLog as QuickLogLine } from "@/components/quick-log";
 import { LinkedBox } from "@/components/through";
 import { category } from "@/lib/categories";
+import { QuickLog } from "@/lib/quick-log";
 import { distance, type Spot } from "@/lib/spot";
-import { keepAndSend, takeBack, waitingFor, writeDown } from "@/lib/waiting";
+import { writeDown } from "@/lib/waiting";
 
-/** The plus on Home and its pop-up: tick something close by, or search for it. Floats near the thumb on a phone. */
-export function LogSheet({ signedIn }: { signedIn: boolean }) {
-  const router = useRouter(), sp = useSearchParams();
-  // ?log=1 is where somebody comes back to after signing in.
-  const [open, setOpen] = useState(signedIn && sp.get("log") === "1");
-  useEffect(() => {
-    if (!window.wantLog) return;
-    window.wantLog = false;
-    if (signedIn) setTimeout(() => setOpen(true));
-  }, [signedIn]);
-  const close = () => {
-    setOpen(false);
-    if (sp.get("log")) window.history.replaceState(null, "", "/");
-  };
-  return (
-    <>
-      <button type="button" data-log aria-label="Log something" title="Log something" aria-haspopup="dialog"
-        onClick={() => (signedIn ? setOpen(true) : router.push(`/login?next=${encodeURIComponent("/?log=1")}`))}
-        className="btn fixed bottom-[calc(max(12px,env(safe-area-inset-bottom))+70px)] right-4 z-20 inline-flex size-14 items-center justify-center rounded-full! shadow-lg shadow-black/25 desk:static desk:size-11 desk:min-h-11! desk:shadow-none">
-        <Plus size={24} weight="bold" aria-hidden />
-      </button>
-      {open && <Sheet onClose={close} />}
-    </>
-  );
-}
+const NOTHING: LogThings = { here: null, mine: [], others: [], lists: [], own: [], close: false, near: null };
+type City = { id: string; name: string };
 
-function Sheet({ onClose }: { onClose: () => void }) {
+/** The pop-up behind the plus: tick what is close by, or search for it. Opened from the bar (log-host.tsx), on every page. */
+export function LogSheet({ onClose }: { onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
   const [q, setQ] = useState(""), [at, setAt] = useState<Spot | null>(null), [again, setAgain] = useState(0);
+  const [city, setCity] = useState<City | null>(null), [cities, setCities] = useState(false), [list, setList] = useState<LogList | null>(null);
+  /** The date picked for the last thing, as a button for the next. Gone when this closes. */
+  const [last, setLast] = useState<When | null>(null);
   const [got, setGot] = useState<{ key: string; data: LogThings | null } | null>(null);
   const [looking, setLooking] = useState(false), [noSpot, setNoSpot] = useState(false);
-  const find = q.trim().length >= 2 ? q.trim() : "", key = `${find}|${at?.lat},${at?.lng}|${again}`;
+  const find = q.trim().length >= 2 ? q.trim() : "", key = `${find}|${list?.id}|${city?.id}|${at?.lat},${at?.lng}|${again}`;
 
   useEffect(() => {
     let gone = false;
     const t = setTimeout(async () => {
-      const data = await logThings(find, at).catch(() => null);
+      const data = await (list ? logInList({ id: list.id, part: list.part, way: list.way }, find).then((mine) => mine && { ...NOTHING, mine }) : logThings(find, at, city)).catch(() => null);
       if (!gone) setGot({ key, data });
     }, find ? 220 : 0);
     return () => { gone = true; clearTimeout(t); };
-  }, [key, find, at]);
+  }, [key, find, at, city, list]);
 
   // On a computer you type at once. On a phone the keyboard would cover what is close by, so it waits for a tap.
   const field = useRef<HTMLInputElement>(null);
@@ -91,13 +75,12 @@ function Sheet({ onClose }: { onClose: () => void }) {
   // While the next answer is on its way the last one stays, a little faded.
   const data = got?.data, stale = got?.key !== key;
   const empty = !!data && !data.mine.length && !data.others.length && !data.lists.length;
-  const near = data?.near === "phone" ? "Near you, on your lists" : data?.near ? `Around ${data.near}` : null;
-  const locateButton = !find && !at && !noSpot && (
+  const locateButton = !find && !list && !city && !at && !noSpot && (
     <button type="button" disabled={looking} onClick={() => locate(false)} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-acc disabled:opacity-60">
       <NavigationArrow size={15} weight="bold" aria-hidden />{looking ? "Looking" : "Use my location"}
     </button>
   );
-  const rows = (some: LogThing[]) => some.map((t) => <Row key={t.id} t={t} onLeave={() => box.current?.close()} />);
+  const rows = (some: LogThing[], here = false) => some.map((t) => <Row key={t.id} t={t} here={here} last={last} onDate={setLast} onLeave={() => box.current?.close()} />);
 
   return (
     <Panel shown ref={box} aria-label="Log something" onClose={onClose} className="panel-side">
@@ -106,7 +89,7 @@ function Sheet({ onClose }: { onClose: () => void }) {
         <div className="flex items-center gap-1.5">
           <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
             <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
-            <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder="What do you want to log?" aria-label="Search something to log"
+            <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={list ? `Search ${list.name}` : "What do you want to log?"} aria-label="Search something to log"
               className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
             {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="relative -mr-1.5 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
           </label>
@@ -122,15 +105,35 @@ function Sheet({ onClose }: { onClose: () => void }) {
             )
             : (
               <>
-                {(data.mine.length > 0 || locateButton || data.close) && (
-                  <div className="flex min-h-9 items-center justify-between gap-3 px-1">
-                    <h2 className="text-sm font-medium text-mut">{data.close ? `Nothing is called "${find}". Did you mean:` : find ? "On your lists" : near ?? "Near you"}</h2>
-                    {locateButton}
-                  </div>
+                {!find && !list && (
+                  <>
+                    <div className="flex min-h-10 items-center justify-between gap-3 px-1">
+                      <button type="button" aria-expanded={cities} onClick={() => setCities(!cities)} className="inline-flex min-h-10 min-w-0 items-center gap-1.5 text-sm font-medium text-mut">
+                        <span className="truncate">{data.near === "phone" ? "Near you" : data.near ? `Around ${data.near}` : "Choose a city"}</span>
+                        <CaretDown size={13} weight="bold" className={`shrink-0 transition-transform ${cities ? "rotate-180" : ""}`} aria-hidden />
+                      </button>
+                      {locateButton}
+                    </div>
+                    {cities && <Cities chosen={city} onPick={(c) => { setCity(c); setCities(false); if (!c && !at) locate(false); }} />}
+                    {data.here && (
+                      <section className="mb-2 overflow-hidden rounded-card border border-acc bg-tint/50 px-2.5 pt-2">
+                        <h2 className="px-1 text-[13px] font-semibold text-tk">You&rsquo;re here</h2>
+                        <ul>{rows([data.here], true)}</ul>
+                      </section>
+                    )}
+                  </>
                 )}
+                {list && (
+                  <button type="button" aria-label={`${list.name}, back to all`} onClick={() => { setList(null); setQ(""); }} className={`${chip(true)} mb-1.5 max-w-full`}>
+                    <span className="truncate">{list.name}</span><X size={13} weight="bold" className="shrink-0" aria-hidden />
+                  </button>
+                )}
+                {find && !list && (data.mine.length > 0 || data.close) && <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">{data.close ? `Nothing is called "${find}". Did you mean:` : "On your lists"}</h2>}
                 {data.mine.length > 0 && <ul>{rows(data.mine)}</ul>}
-                {!find && !data.mine.length && <p className="px-1 pb-2 text-[15px] text-mut">{data.near ? "Nothing close by that is still open on your lists." : "Search for anything, or see what is near you."}</p>}
-                {find && empty && <p className="px-1 py-3 text-[15px] text-mut">Nothing found for &ldquo;{find}&rdquo;. You can add it to <Link href="/make" onClick={() => box.current?.close()} className="font-medium text-acc">a list of your own</Link>.</p>}
+                {!find && !list && data.own.length > 0 && <Own lists={data.own} onPick={(l) => { setList(l); setQ(""); }} />}
+                {!data.mine.length && !data.here && !data.own.length && !(find && empty) && !find && <p className="px-1 pb-2 text-[15px] text-mut">{list ? "Nothing here is still open. Search to log something again." : data.near ? "Nothing close by that is still open on your lists." : "Search for anything, or see what is near you."}</p>}
+                {find && list && !data.mine.length && <p className="px-1 py-3 text-[15px] text-mut">Nothing on this list is called &ldquo;{find}&rdquo;.</p>}
+                {find && !list && empty && <p className="px-1 py-3 text-[15px] text-mut">Nothing found for &ldquo;{find}&rdquo;. You can add it to <Link href="/make" onClick={() => box.current?.close()} className="font-medium text-acc">a list of your own</Link>.</p>}
                 {(data.others.length > 0 || data.lists.length > 0) && (
                   // Opens by itself when your own lists have nothing: then this is the answer.
                   <details key={`${find}${data.mine.length > 0}`} open={!!find && !data.mine.length} className="group mt-1.5 text-mut">
@@ -177,44 +180,121 @@ function WriteDown({ name }: { name: string }) {
   );
 }
 
-/** One thing. Its name opens its page; the box ticks it, and then the date and the rest can be added right below. */
-function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
-  const [on, setOn] = useState(t.logged), [busy, setBusy] = useState(false);
-  /** Ticked here just now, and nothing more than that: the box takes it off again. */
-  const [bare, setBare] = useState(t.way === "spotted" && t.logged);
-  const [open, setOpen] = useState(false), [form, setForm] = useState<LogFormData | "failed" | null>(null);
-  const [said, setSaid] = useState<string | null>(null);
-  const through = !on && t.done, details = t.way !== "spotted";
+/** Where to look around instead: the cities they ticked last, or any other by name. */
+function Cities({ chosen, onPick }: { chosen: City | null; onPick: (c: City | null) => void }) {
+  const [q, setQ] = useState(""), [before, setBefore] = useState<City[]>([]), [found, setFound] = useState<{ q: string; hits: City[] }>({ q: "", hits: [] });
+  const word = q.trim();
+  useEffect(() => { void logCities().then(setBefore, () => {}); }, []);
+  useEffect(() => {
+    if (word.length < 2) return;
+    let old = false;
+    const t = setTimeout(async () => {
+      const hits = await findPlaces(word).catch(() => []);
+      if (!old) setFound({ q: word, hits: hits.filter((h) => !h.country).slice(0, 5) });
+    }, 220);
+    return () => { old = true; clearTimeout(t); };
+  }, [word]);
+  const some = word.length >= 2 ? found.hits : chosen && !before.some((c) => c.id === chosen.id) ? [chosen, ...before] : before;
+  return (
+    <div className="mb-2 rounded-card border border-cl bg-card/70 p-2.5">
+      <label className="flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+        <MapPin size={18} className="shrink-0" aria-hidden />
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder="Another city" aria-label="Another city"
+          className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
+      </label>
+      <div aria-live="polite" className="mt-2 flex flex-wrap gap-2">
+        {word.length < 2 && <button type="button" className={chip(!chosen)} onClick={() => onPick(null)}><NavigationArrow size={14} weight="bold" aria-hidden />Near you</button>}
+        {some.map((c) => <button key={c.id} type="button" className={chip(chosen?.id === c.id)} onClick={() => onPick({ id: c.id, name: c.name })}>{c.name}</button>)}
+        {word.length >= 2 && found.q === word && !found.hits.length && <p className="px-1 text-sm text-mut">We don&rsquo;t have a city with that name.</p>}
+      </div>
+    </div>
+  );
+}
 
-  const load = async () => { setForm(null); setForm((await logForm(t.id).catch(() => null)) ?? "failed"); };
-  const unfold = () => { setOpen(!open); setSaid(null); if (!open) void load(); };
+/** Nothing close by counts for them, as for cars or films: then it starts from their lists, the one they last logged on first. */
+function Own({ lists, onPick }: { lists: LogList[]; onPick: (l: LogList) => void }) {
+  return (
+    <section>
+      <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">Your lists</h2>
+      <ul>
+        {lists.map((l) => (
+          <li key={l.id} className="border-b border-line last:border-b-0">
+            <button type="button" onClick={() => onPick(l)} className="flex min-h-[56px] w-full items-center gap-3 px-1 text-left">
+              <CategoryTile categoryKey={l.type} look={l.look} size={34} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{l.name}</span>
+                {l.last && <span className="block truncate text-[13px] text-mut">Last: {l.last}</span>}
+              </span>
+              <CaretRight size={14} className="shrink-0 text-mut" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * One thing. Its name opens its page; the box ticks it, and then the date and the rest can be added right below. A log made here
+ * just now goes off with the same box. One from before never does: then the box opens it, or asks when the new visit was.
+ */
+function Row({ t, here, last, onDate, onLeave }: { t: LogThing; here: boolean; last: When | null; onDate: (w: When) => void; onLeave: () => void }) {
+  const before = t.logged && t.way !== "spotted";
+  const [on, setOn] = useState(t.logged), [busy, setBusy] = useState(false);
+  /** The log made here, once it is ticked or, for another visit, opened. */
+  const [saver, setSaver] = useState<QuickLog | null>(null);
+  const [filled, setFilled] = useState(false), [photos, setPhotos] = useState(0), [sure, setSure] = useState(false);
+  const [form, setForm] = useState<LogFormData | "loading" | "failed" | null>(null);
+  const [said, setSaid] = useState<string | null>(null), [gone, setGone] = useState<QuickLog | null>(null);
+  const through = !on && t.done, FAILED = "That didn\u2019t work. Check your connection and try again.";
+
+  const load = async () => { setForm("loading"); setForm((await logForm(t.id).catch(() => null)) ?? "failed"); };
   const tick = async () => {
-    // Logged before: the box opens that log, or a new visit. It never takes a log away by itself.
-    if (on && !bare) return unfold();
-    const next = !on;
-    setBusy(true); setSaid(null); setOn(next); setBare(next); setOpen(false);
-    const kept = waitingFor(t.id);
-    if (!next && kept.length) { kept.forEach(takeBack); setBusy(false); return; }
-    const r = next ? await keepAndSend({ entity: t.id, name: t.name, way: t.way }, (key) => setTick(t.id, true, "/", key, t.way))
-      : await setTick(t.id, false, "/", undefined, t.way).catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
+    setSaid(null);
+    if (saver) return before && !filled ? setSaver(null) : photos && !sure ? setSure(true) : takeOff();
+    if (before) {
+      if (t.repeatable) return setSaver(new QuickLog(t, true));
+      return form ? setForm(null) : load();
+    }
+    // Spotted before: a plain tick, which the box takes off again.
+    if (on) return takeOff(new QuickLog(t));
+    const made = new QuickLog(t);
+    setBusy(true); setOn(true); setGone(null); setSaver(made);
+    const ok = await made.tick().catch((e: unknown) => { unstable_rethrow(e); return false; });
     setBusy(false);
-    if (r === "waiting" || r?.ok) return;
-    setOn(!next); setBare(!next);
-    setSaid("That didn\u2019t work. Check your connection and try again.");
+    if (ok) return;
+    setOn(false); setSaver(null); setSaid(FAILED);
   };
-  const word = bare ? "Add the date and more" : t.repeatable ? "Log another time" : "Change your log";
+  const takeOff = async (it = saver) => {
+    if (!it) return;
+    setBusy(true); setSure(false); setSaver(null); setOn(before);
+    const ok = await it.remove().catch((e: unknown) => { unstable_rethrow(e); return false; });
+    setBusy(false);
+    if (!ok) { setOn(true); setSaver(it); setSaid(FAILED); return; }
+    if (!it.bare && !photos) setGone(it);
+    setFilled(false); setPhotos(0);
+  };
+  const putBack = async () => {
+    if (!gone) return;
+    setBusy(true);
+    const ok = (!t.way || await gone.tick()) && await gone.save({}).catch(() => false);
+    setBusy(false);
+    // Folded: what was filled in stands on its page.
+    if (ok) { setOn(true); setGone(null); setSaid("Your log is back."); } else setSaid(FAILED);
+  };
+  const label = saver ? (before && !filled ? `Close: ${t.name}` : `Untick ${t.name}`) : before ? `${t.repeatable ? "Log another time" : "Change your log"}: ${t.name}` : on ? `Untick ${t.name}` : `Tick ${t.name}`;
 
   return (
     <li className="border-b border-line last:border-b-0">
       <div className="flex min-h-[54px] items-center gap-3 px-1">
         <Link href={`/e/${t.id}/${t.slug}`} onClick={onLeave} className="flex min-w-0 flex-1 items-center gap-3 py-2">
-          <span className={t.list ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} size={34} /></span>
+          <span className={t.list && !here ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} size={34} /></span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
-            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.way && t.way[0].toUpperCase() + t.way.slice(1), t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
+            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[category(t.type).label, t.way && t.way[0].toUpperCase() + t.way.slice(1), here && before ? "Logged before" : null, !here && t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
           </span>
         </Link>
-        <button type="button" disabled={busy} aria-pressed={on} aria-label={on && !bare ? `${word}: ${t.name}` : on ? `Untick ${t.name}` : `Tick ${t.name}`} onClick={tick}
+        <button type="button" disabled={busy} aria-pressed={on} aria-label={label} onClick={() => void tick()}
           className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center">
           {through ? <LinkedBox /> : (
             <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
@@ -222,20 +302,26 @@ function Row({ t, onLeave }: { t: LogThing; onLeave: () => void }) {
         </button>
       </div>
       {said && <p role="status" className="pb-2.5 pl-[50px] pr-1 text-sm">{said}</p>}
-      {details && on && (bare || open) && (
-        <div className="px-1 pb-2">
-          <button type="button" aria-expanded={open} onClick={unfold} className="-mt-1.5 inline-flex min-h-10 items-center gap-1.5 pl-[46px] text-sm font-medium text-acc">
-            {word}<CaretDown size={13} weight="bold" className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
-          </button>
-          {bare && t.list && <p className="pb-1.5 pl-[46px] text-sm text-mut">On <Link href={`/l/${t.list.slug}`} onClick={onLeave} className="font-medium text-acc">{t.list.name}</Link>, a list you don&rsquo;t follow yet.</p>}
-          {open && (
-            <div className="mb-1.5 mt-1 rounded-card border border-cl bg-card/70 p-3.5 text-ink">
-              {form === null ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
-                : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={load} className="min-h-11 font-medium text-acc">Try again</button></p>
-                : <LogForm {...form} entityId={t.id} name={t.name} edit={bare ? null : form.edit} another={!bare && t.repeatable} onLeave={onLeave}
-                    onSaved={(removed) => { setOpen(false); setBare(false); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
-            </div>
-          )}
+      {gone && !on && <p role="status" className="flex items-center gap-3 pb-1 pl-[50px] pr-1 text-sm text-mut">Your log is gone.<button type="button" disabled={busy} onClick={() => void putBack()} className="min-h-10 font-medium text-acc">Undo</button></p>}
+      {sure && (
+        <div className="flex items-center gap-1 pb-2.5 pl-[50px] pr-1">
+          <span className="flex-1 text-sm text-mut">Remove this log and its {photos === 1 ? "photo" : "photos"}?</span>
+          <button type="button" onClick={() => setSure(false)} className="min-h-11 rounded-full px-3 text-sm font-medium text-mut">Keep</button>
+          <button type="button" onClick={() => void takeOff()} className="min-h-11 rounded-full bg-[var(--motor-deep)] px-4 text-sm font-semibold text-card">Remove</button>
+        </div>
+      )}
+      {saver && t.way !== "spotted" && (
+        <>
+          {before && <p className="pl-[50px] pr-1 text-sm text-mut">When was it this time?</p>}
+          <QuickLogLine t={t} saver={saver} last={last} fresh={before} onDate={onDate} onFilled={() => setFilled(true)} onPhotos={setPhotos} />
+          {t.list && !here && !before && <p className="-mt-1 pb-2.5 pl-[50px] pr-1 text-sm text-mut">On <Link href={`/l/${t.list.slug}`} onClick={onLeave} className="font-medium text-acc">{t.list.name}</Link>, a list you don&rsquo;t follow yet.</p>}
+        </>
+      )}
+      {form && (
+        <div className="mx-1 mb-3 mt-1 rounded-card border border-cl bg-card/70 p-3.5 text-ink">
+          {form === "loading" ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
+            : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => void load()} className="min-h-11 font-medium text-acc">Try again</button></p>
+            : <LogForm {...form} entityId={t.id} name={t.name} onLeave={onLeave} onSaved={(removed) => { setForm(null); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
         </div>
       )}
     </li>

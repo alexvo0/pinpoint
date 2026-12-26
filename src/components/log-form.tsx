@@ -2,16 +2,9 @@
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { unstable_rethrow, useRouter } from "next/navigation";
-import {
-  CalendarBlank, Camera, Check, Coffee, Lock, NotePencil, Star, Ticket, Users, Armchair, Trophy, Car, Hash, AirplaneTilt, Timer, Receipt, MicrophoneStage,
-} from "@phosphor-icons/react";
+import { Check, NotePencil } from "@phosphor-icons/react";
 import { removeLog, saveLog, type SaveResult } from "@/app/actions";
-import { RatingInput } from "@/components/rating";
-import { CURRENCIES, readPrice } from "@/lib/currency";
-import { MODE_LABEL } from "@/lib/log-lines";
-import { ActsPick } from "@/components/acts-pick";
-import { ChoicePick } from "@/components/choice-pick";
-import { actsValue, choiceValue, readChoice, readChoices, type Choice } from "@/lib/choices";
+import { FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
 import type { Progress } from "@/lib/moved";
@@ -33,162 +26,30 @@ type Props = {
   /** The list isn't there yet, so its logs wait: this gets them instead of the server. */ hold?: { save: (input: LogInput) => void; remove: () => void };
 };
 
-const ICON: Record<string, typeof Star> = {
-  rating: Star, note: NotePencil, companions: Users, visibility: Lock, photos: Camera, date: CalendarBlank,
-  stand: Armchair, series: Trophy, venue: Ticket, acts: MicrophoneStage, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
-  flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer, price: Receipt,
-};
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 /** The questions of a log, with its save button. It is ticked already, so it never asks been or want to go. */
 export function LogForm({ entityId, name, fields, currency, edit, another = false, standing = false, keep = false, onChanged, onSaved, onLeave, beside, hold }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const now = new Date().getFullYear();
-  const ef = (edit?.fields ?? {}) as Record<string, unknown>;
-  const str = (k: string) => (typeof ef[k] === "string" ? (ef[k] as string) : "");
-  /** A picked answer; the year of a generation gets its name from the choices. */
-  const picked = (k: string): Choice | null => {
-    const c = readChoice(ef[k]);
-    return c?.from != null ? fields.find((f) => f.key === k)?.choices.find((x) => x.from === c.from) ?? c : c;
-  };
-  const prog = (ef.progress ?? {}) as { done?: number; total?: number | null };
   // A new log starts at this year; an edited one keeps its own date, or none.
-  const [was, setWas] = useState({
-    status: (edit?.status === "wishlisted" ? "wishlisted" : "logged") as "logged" | "wishlisted",
-    year: (edit || beside ? edit?.year ?? "" : now) as number | "", month: (edit?.month ?? "") as number | "", day: (edit?.day ?? "") as number | "",
-    rating: edit?.rating ?? 0, note: edit?.note ?? "", private: edit?.private ?? false, mode: edit?.mode ?? "",
-    companions: (edit?.companions ?? []).join(", "), best_dish: str("best_dish"),
-    series: picked("series"), stand: picked("stand"), venue: picked("venue"), acts: readChoices(ef.acts), generation: picked("generation"), version: picked("version"),
-    flight: str("flight"), cabin: str("cabin"), lap_time: str("lap_time"),
-    price: edit?.price ? String(edit.price.amount) : "", currency: edit?.price?.currency ?? currency,
-    progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
-  });
+  const [was, setWas] = useState(() => valuesOf(edit, fields, currency, beside ? "" : new Date().getFullYear()));
   const [v, setV] = useState(was);
   const changed = !edit || JSON.stringify(v) !== JSON.stringify(was);
   useEffect(() => { onChanged?.(changed); }, [changed, onChanged]);
-  const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((o) => ({ ...o, [k]: val }));
+  const set = <K extends keyof LogValues>(k: K, val: LogValues[K]) => { if (k === "price") setError(null); setV((o) => ({ ...o, [k]: val })); };
 
-  const filled = (k: string) =>
-    k === "visibility" ? v.private : k === "acts" ? v.acts.length > 0 : k === "progress" ? v.progressDone !== "" || v.progressTotal !== "" : !!(v as Record<string, unknown>)[k];
+  const filled = (k: string) => isFilled(v, k);
   const shown = fields.filter((f) => f.key !== "photos" && f.key !== "status"); // photos have a row of their own on the page
   const [open, setOpen] = useState<Set<string>>(() => new Set(standing ? shown.map((f) => f.key).filter(filled) : []));
   // A car or plane without known generations or versions keeps that question behind its button.
   const upFront = (f: FieldDef) => open.has(f.key) || (f.placement === "first" && !((f.key === "generation" || f.key === "version") && !f.choices.length));
   const first = shown.filter(upFront), later = shown.filter((f) => !upFront(f));
 
-  function field(f: FieldDef) {
-    const label = <span className="mb-1 block text-sm font-medium text-mut">{f.label}</span>;
-    const input = "min-h-11 w-full rounded-tabs border border-cl bg-card px-3 text-base";
-    switch (f.key) {
-      case "date":
-        return (
-          <div key={f.key}>{label}
-            <div className="flex gap-2">
-              <select aria-label="Year" className={input} value={v.year} onChange={(e) => set("year", e.target.value ? Number(e.target.value) : "")}>
-                <option value="">Year</option>
-                {Array.from({ length: now - 1899 }, (_, i) => now - i).map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-              <select aria-label="Month" className={input} value={v.month} onChange={(e) => set("month", e.target.value ? Number(e.target.value) : "")}>
-                <option value="">Month</option>
-                {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-              </select>
-              {v.month !== "" && (
-                <select aria-label="Day" className={input} value={v.day} onChange={(e) => set("day", e.target.value ? Number(e.target.value) : "")}>
-                  <option value="">Day</option>
-                  {Array.from({ length: v.month ? new Date(Number(v.year) || 2000, Number(v.month), 0).getDate() : 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
-                </select>
-              )}
-            </div>
-          </div>
-        );
-      case "rating":
-        return <RatingInput key={f.key} label={f.label} value={v.rating} onChange={(n) => set("rating", n)} />;
-      case "visibility":
-        return (
-          <label key={f.key} className="flex min-h-11 items-center justify-between text-sm text-mut">
-            Private, only you see this log
-            <input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.private} onChange={(e) => set("private", e.target.checked)} />
-          </label>
-        );
-      case "mode":
-        return (
-          <div key={f.key} className="flex rounded-tabs bg-segb p-1" role="radiogroup" aria-label={f.label}>
-            {(f.options as string[]).map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={v.mode === m} onClick={() => set("mode", m)}
-                className={`min-h-10 flex-1 rounded-[11px] text-[15px] font-medium ${v.mode === m ? "bg-sel shadow-sm" : "text-mut"}`}>
-                {MODE_LABEL[m] ?? m}
-              </button>
-            ))}
-          </div>
-        );
-      case "series": case "stand": case "venue": case "generation": case "version": {
-        const key = f.key as "series" | "stand" | "venue" | "generation" | "version";
-        return <ChoicePick key={f.key} label={f.label} field={f.key} entityId={entityId} choices={f.choices} shared={f.shared} own={f.own} isPrivate={v.private} start={open.has(f.key) && !filled(f.key)} value={v[key]} onChange={(c) => set(key, c)} />;
-      }
-      case "acts":
-        return <ActsPick key={f.key} label={f.label} value={v.acts} onChange={(all) => set("acts", all)} />;
-      case "flight": case "cabin": {
-        const key = f.key as "flight" | "cabin";
-        return (
-          <div key={f.key}>{label}
-            <select className={input} value={v[key]} onChange={(e) => set(key, e.target.value)}>
-              <option value="">Pick one</option>
-              {(f.options as string[]).map((o) => <option key={o}>{o}</option>)}
-            </select>
-          </div>
-        );
-      }
-      case "lap_time":
-        return <div key={f.key}>{label}<input className={input} value={v.lap_time} placeholder="0:45.3" onChange={(e) => set("lap_time", e.target.value)} /></div>;
-      case "price":
-        return (
-          <div key={f.key}>{label}
-            <div className="flex gap-2">
-              <input className={input} inputMode="decimal" autoComplete="off" aria-label={f.label} aria-describedby={`price-${entityId}`} value={v.price} placeholder="0.00" onChange={(e) => { setError(null); set("price", e.target.value); }} />
-              <select aria-label="Currency" className={`${input} max-w-28`} value={v.currency} onChange={(e) => set("currency", e.target.value)}>
-                {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </div>
-            <span id={`price-${entityId}`} className="mt-1 block text-[13px] text-mut">Only you see what you paid</span>
-          </div>
-        );
-      case "progress":
-        return (
-          <div key={f.key}>{label}
-            <div className="flex items-center gap-2">
-              <input type="number" min={0} inputMode="numeric" aria-label="Done" className={input} value={v.progressDone} onChange={(e) => set("progressDone", e.target.value ? Number(e.target.value) : "")} />
-              <span className="text-mut">of</span>
-              <input type="number" min={0} inputMode="numeric" aria-label="Total" className={input} value={v.progressTotal} onChange={(e) => set("progressTotal", e.target.value ? Number(e.target.value) : "")} />
-            </div>
-          </div>
-        );
-      case "companions":
-        return <div key={f.key}>{label}<input className={input} value={v.companions} placeholder="Names, separated by commas" onChange={(e) => set("companions", e.target.value)} /></div>;
-      case "note": case "best_dish":
-        return <div key={f.key}>{label}<input className={input} value={v[f.key]} onChange={(e) => set(f.key as "note", e.target.value)} /></div>;
-      default:
-        return null;
-    }
-  }
-
   function submit() {
     setError(null);
-    const fieldsOut: Record<string, unknown> = {};
-    for (const k of ["series", "stand", "venue", "generation", "version"] as const) if (v[k]) fieldsOut[k] = choiceValue(k, v[k]);
-    if (v.acts.length) fieldsOut.acts = actsValue(v.acts);
-    if (v.best_dish) fieldsOut.best_dish = v.best_dish;
-    for (const k of ["flight", "cabin", "lap_time"] as const) if (v[k]) fieldsOut[k] = v[k];
-    if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
-    const paid = readPrice(v.price);
-    if (v.price.trim() && !paid) { setError("That price is not a number."); return; }
-    const wish = v.status === "wishlisted";
-    const input: LogInput = {
-      entityId, logId: edit?.id, another, status: v.status, year: wish ? null : v.year || null, month: wish ? null : v.month || null, day: wish ? null : v.day || null,
-      rating: v.rating || null, note: v.note, private: v.private, mode: v.mode || null,
-      companions: v.companions.split(","), fields: fieldsOut, price: paid ? { amount: paid, currency: v.currency } : null,
-    };
+    const input = toInput(entityId, v);
+    if (!input) { setError("That price is not a number."); return; }
+    Object.assign(input, { logId: edit?.id, another });
     if (hold) { hold.save(input); setWas(v); onSaved(false, []); return; }
     start(async () => {
       // A new log is kept on this device until it arrived. A change to one that is there already needs a connection.
@@ -221,12 +82,12 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
   return (
     <>
       <div className="flex flex-col gap-3">
-        {first.map(field)}
+        {first.map((f) => <LogField key={f.key} f={f} v={v} set={set} entityId={entityId} start={open.has(f.key)} />)}
       </div>
       {(later.length > 0 || !standing || changed) && <div className="mt-3.5 flex min-h-12 items-center gap-2">
         <div className="flex flex-1 flex-wrap gap-2">
           {later.map((f) => {
-            const I = ICON[f.key] ?? NotePencil;
+            const I = FIELD_ICON[f.key] ?? NotePencil;
             return (
               <button key={f.key} type="button" aria-label={f.label} title={f.label}
                 onClick={() => setOpen(new Set(open).add(f.key))}

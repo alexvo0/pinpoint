@@ -65,8 +65,8 @@ after(async () => {
   await withServer(`drop database if exists ${DB_NAME}`);
 });
 
-type Thing = { name: string; metres: number | null; done: boolean; logged: boolean; country: string | null; list: { slug: string } | null };
-type Answer = { mine: Thing[]; others: Thing[]; lists: { slug: string }[]; close: boolean };
+type Thing = { name: string; asks: { field_key: string }[] | null; metres: number | null; done: boolean; logged: boolean; country: string | null; list: { slug: string } | null };
+type Answer = { here: Thing | null; mine: Thing[]; others: Thing[]; lists: { slug: string }[]; close: boolean };
 async function ask(q: string | null, at: [number, number] | null = [52.37, 4.89], who: string | null = ANNA): Promise<Answer> {
   await db.query("begin");
   try {
@@ -79,16 +79,17 @@ const names = (some: Thing[]) => some.map((t) => t.name);
 
 test("close by: your lists nearest first, the rest apart, without closed things, drafts and things on no list", options, async () => {
   const r = await ask(null);
-  assert.deepEqual(names(r.mine), ["City Museum", "Ship Museum"]);
+  assert.deepEqual(names(r.mine), ["Ship Museum"]);
   assert.deepEqual(names(r.others), ["Arena"]);
   assert.equal(r.others[0].list?.slug, "stadiums");
-  assert.equal(r.mine[0].metres, 0);
-  assert.equal(r.mine[0].country, "NL");
+  assert.equal(r.here?.name, "City Museum");
+  assert.equal(r.here?.metres, 0);
+  assert.equal(r.here?.country, "NL");
   assert.deepEqual(r.lists, []);
 });
 
 test("close by without a spot, or with an impossible one: nothing", options, async () => {
-  for (const at of [null, [900, 4.89]] as const) assert.deepEqual(await ask(null, at as [number, number] | null), { mine: [], others: [], lists: [], close: false });
+  for (const at of [null, [900, 4.89]] as const) assert.deepEqual(await ask(null, at as [number, number] | null), { here: null, mine: [], others: [], lists: [], close: false });
 });
 
 test("searching: your lists first, closed things too, lists you don't follow named", options, async () => {
@@ -126,6 +127,62 @@ test("what you logged leaves the things close by, and is marked when you search 
   const found = (await ask("city museum")).mine[0];
   assert.equal(found.logged && found.done, true);
   await db.query("delete from public.logs");
+});
+
+test("where you are: something of your lists first, also when you logged it before, and nothing a few streets away", options, async () => {
+  await db.query("insert into public.logs (user_id, entity_id, status) values ($1, 3, 'logged')", [ANNA]);
+  const r = await ask(null);
+  assert.equal(r.here?.name, "City Museum");
+  assert.equal(r.here?.logged, true);
+  assert.deepEqual(names(r.mine), ["Ship Museum"]);
+  assert.equal((await ask(null, [52.374, 4.905])).here, null);
+  // On none of their lists.
+  assert.equal((await ask(null, [52.314, 4.942])).here?.name, "Arena");
+  assert.equal((await ask("museum")).here, null);
+  await db.query("delete from public.logs");
+});
+
+test("two of a chain close by are enough", options, async () => {
+  await db.query("begin");
+  await db.query(`insert into public.entities (id, entity_type_id, canonical_name, slug, source, natural_key, lat, lng) overriding system value
+    select 100 + i, 4, 'McDonald''s ' || i, 'mc-' || i, 'x', 'mc' || i, 52.375 + i / 1000.0, 4.89 from generate_series(1, 4) i`);
+  await db.query("insert into public.list_members (list_id, entity_id) select 1, 100 + i from generate_series(1, 4) i");
+  await db.query("select set_config('test.uid', $1, true)", [ANNA]);
+  await db.query("set local role authenticated");
+  const r = (await db.query("select public.my_log_things(null, 52.37, 4.89) as r")).rows[0].r as Answer;
+  await db.query("rollback");
+  assert.deepEqual(names(r.mine).filter((n) => n.startsWith("Mc")), ["McDonald's 1", "McDonald's 2"]);
+});
+
+test("what a list asks comes along, only of lists you follow or made", options, async () => {
+  await db.query("insert into public.list_log_fields (list_id, field_key) values (1, 'note'), (3, 'venue')");
+  const r = await ask("museum", null);
+  assert.deepEqual(r.mine.find((t) => t.name === "Museum of Paris")?.asks?.map((f) => f.field_key), ["note"]);
+  assert.equal(r.others[0].asks, null);
+  await db.query("delete from public.list_log_fields");
+});
+
+test("your lists, the one you last logged on first", options, async () => {
+  const mine = async () => {
+    await db.query("begin");
+    try {
+      await db.query("select set_config('test.uid', $1, true)", [ANNA]);
+      await db.query("set local role authenticated");
+      return (await db.query("select public.my_log_lists() as r")).rows[0].r as { name: string; last: string | null; parts: { name: string }[] | null }[];
+    } finally { await db.query("rollback"); }
+  };
+  await db.query("insert into public.list_follows (user_id, list_id, position) values ($1, 2, 0)", [ANNA]);
+  await db.query("update public.list_follows set position = 5 where list_id = 1");
+  assert.deepEqual((await mine()).map((l) => [l.name, l.last]), [["Stadiums", null], ["Museums", null]]);
+  await db.query("insert into public.logs (user_id, entity_id, status) values ($1, 3, 'logged')", [ANNA]);
+  assert.deepEqual((await mine()).map((l) => [l.name, l.last]), [["Museums", "City Museum"], ["Stadiums", null]]);
+  // Only a part: a log outside it says nothing about that part.
+  await db.query("update public.list_follows set whole = false where list_id = 1");
+  await db.query("insert into public.list_part_choices (user_id, list_id, part_id, shown) values ($1, 1, 2, true)", [ANNA]);
+  const part = (await mine()).find((l) => l.name === "Museums");
+  assert.equal(part?.last, null);
+  assert.deepEqual(part?.parts?.map((p) => p.name), ["France"]);
+  await db.query("delete from public.logs; delete from public.list_part_choices; delete from public.list_follows where list_id = 2; update public.list_follows set whole = true");
 });
 
 test("only for people who are signed in", options, async () => {

@@ -5,22 +5,7 @@ import { useRouter } from "next/navigation";
 import { Camera, Plus, X } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { OwnPhoto } from "@/lib/data";
-
-const MAX = 1600;
-
-/** Shrinks a photo in the browser to at most 1600 px as WebP, which also drops its location data. */
-async function shrink(file: File): Promise<{ blob: Blob; width: number; height: number }> {
-  const bmp = await createImageBitmap(file);
-  const k = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
-  const width = Math.round(bmp.width * k), height = Math.round(bmp.height * k);
-  const c = document.createElement("canvas");
-  c.width = width; c.height = height;
-  c.getContext("2d")!.drawImage(bmp, 0, 0, width, height);
-  bmp.close();
-  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.82));
-  if (!blob) throw new Error("Could not read this photo.");
-  return { blob, width, height };
-}
+import { addPhotos } from "@/lib/own-photos";
 
 /**
  * Your own photos of a thing: a row of squares below your log, a plus at the end. A tap opens one large, with Remove.
@@ -33,27 +18,11 @@ export function OwnPhotos({ photos, logId, name }: { photos: OwnPhoto[]; logId: 
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
 
-  const add = (files: FileList | null) => {
-    if (!files?.length || !logId) return;
+  const add = (files: File[]) => {
+    if (!files.length || !logId) return;
     setError(null);
     start(async () => {
-      const supabase = createClient();
-      const { data: claims } = await supabase.auth.getClaims();
-      const uid = claims?.claims?.sub;
-      if (typeof uid !== "string") { setError("Sign in to add photos."); return; }
-      let pos = photos.length;
-      for (const f of [...files].slice(0, 10)) {
-        try {
-          const { blob, width, height } = await shrink(f);
-          const path = `${uid}/${logId}/${crypto.randomUUID()}.webp`;
-          const up = await supabase.storage.from("log-photos").upload(path, blob, { contentType: "image/webp" });
-          if (up.error) throw up.error;
-          const ins = await supabase.from("log_photos").insert({ log_id: Number(logId), storage_path: path, width, height, position: pos++ });
-          if (ins.error) { await supabase.storage.from("log-photos").remove([path]); throw ins.error; }
-        } catch {
-          setError("One photo could not be added.");
-        }
-      }
+      setError(await addPhotos(logId, files, photos.length).then((r) => r.error));
       router.refresh();
     });
   };
@@ -84,7 +53,7 @@ export function OwnPhotos({ photos, logId, name }: { photos: OwnPhoto[]; logId: 
             {photos.length ? <Plus size={26} /> : <><Camera size={19} aria-hidden />Add photos</>}
           </button>
         )}
-        <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+        <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { add([...e.target.files ?? []]); e.target.value = ""; }} />
       </div>
       {busy && <p className="mt-1 text-sm text-mut">Working on it…</p>}
       {error && <p className="mt-1 text-sm text-[var(--motor-deep)]">{error}</p>}

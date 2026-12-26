@@ -1,0 +1,194 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { CaretDown, NotePencil } from "@phosphor-icons/react";
+import { logForm, logPeople, type LogThing } from "@/app/log-actions";
+import { DatePick, sameWhen, today, type When } from "@/components/date-pick";
+import { FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
+import { RatingInput } from "@/components/rating";
+import type { FieldDef } from "@/lib/data";
+import type { LogInput } from "@/lib/log-input";
+import { logDate } from "@/lib/log-lines";
+import { addPhotos } from "@/lib/own-photos";
+import type { Details, QuickLog as Saver } from "@/lib/quick-log";
+
+/** Read while somebody types: these wait for a pause. */
+const TYPED = new Set<keyof LogValues>(["note", "best_dish", "price", "lap_time", "progressDone", "progressTotal", "companions"]);
+/** Their answers can belong to the thing itself (its stands), which the row doesn't know yet. */
+const PICKED = new Set(["series", "stand", "venue", "generation", "version"]);
+const ORDER = ["photos", "companions", "", "note", "visibility"];
+const place = (key: string) => { const i = ORDER.indexOf(key); return i < 0 ? 2 : i; };
+const CHIP = "tap-tall inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium";
+export const chip = (on: boolean) => `${CHIP} ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`;
+/** One line of buttons that slides sideways, to the edge of the panel. */
+const LINE = "-mr-5 flex gap-2 overflow-x-auto py-1 pr-5 [scrollbar-width:none]";
+
+/** What changed between two forms, as the server takes it. A field that was emptied is null. */
+function difference(was: LogInput, now: LogInput): Details {
+  const out: Record<string, unknown> = {}, { fields: a = {}, ...x } = was, { fields: b = {}, ...y } = now;
+  const other = (p: unknown, q: unknown) => JSON.stringify(p ?? null) !== JSON.stringify(q ?? null);
+  for (const k of Object.keys(y) as (keyof typeof y)[]) if (other(x[k], y[k])) out[k] = y[k] ?? null;
+  // A date is one answer.
+  if ("year" in out || "month" in out || "day" in out) Object.assign(out, { year: y.year ?? null, month: y.month ?? null, day: y.day ?? null });
+  const fields = Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => other(a[k], b[k])).map((k) => [k, b[k] ?? null]));
+  return { ...out, ...(Object.keys(fields).length && { fields }) } as Details;
+}
+
+/**
+ * Right after a tick (Alex, 26 Dec 2026): Today and Other date on one line, the stars where they make sense, and one row of
+ * icons for everything else, of which one is open at a time. All of it saves by itself.
+ */
+export function QuickLog({ t, saver, last, fresh, onDate, onFilled, onPhotos }: {
+  t: LogThing; saver: Saver; /** The date picked for the thing before this one. */ last: When | null;
+  /** Another visit: nothing is logged before there is a date. */ fresh: boolean;
+  onDate: (w: When) => void; onFilled: () => void; onPhotos: (n: number) => void;
+}) {
+  const router = useRouter();
+  const [fields, setFields] = useState(t.fields), [currency, setCurrency] = useState("EUR");
+  const [v, setV] = useState(() => valuesOf(null, t.fields, "EUR"));
+  const [open, setOpen] = useState<string | null>(null), [picking, setPicking] = useState(false);
+  const [state, setState] = useState<"" | "failed" | "price">("");
+  const [people, setPeople] = useState<string[] | null>(null), [photos, setPhotos] = useState(0), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
+  const files = useRef<HTMLInputElement>(null);
+
+  // What is filled in goes at once; words after a pause, or when this goes away.
+  const seen = useRef(v), sent = useRef(v), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const push = () => {
+    clearTimeout(timer.current);
+    const now = toInput(t.id, seen.current), was = toInput(t.id, sent.current);
+    if (!now || !was) { setState("price"); return; }
+    const more = difference(was, now);
+    if (!Object.keys(more).length) return;
+    sent.current = seen.current;
+    onFilled();
+    void saver.save(more).then((ok) => setState(ok ? "" : "failed"), () => setState("failed"));
+  };
+  const change = (to: LogValues, wait: boolean) => {
+    seen.current = to; setV(to);
+    if (state === "price") setState("");
+    clearTimeout(timer.current);
+    if (wait) timer.current = setTimeout(push, 800); else push();
+  };
+  const set = <K extends keyof LogValues>(k: K, val: LogValues[K]) => change({ ...seen.current, [k]: val }, TYPED.has(k));
+  const flush = useRef(push);
+  useEffect(() => { flush.current = push; });
+  useEffect(() => {
+    const away = () => { if (document.visibilityState === "hidden") flush.current(); };
+    document.addEventListener("visibilitychange", away);
+    return () => { document.removeEventListener("visibilitychange", away); flush.current(); };
+  }, []);
+
+  const when: When | null = v.year === "" ? null : { year: v.year, month: v.month || null, day: v.day || null };
+  const now = today(), isToday = sameWhen(when, now);
+  const date = (w: When) => {
+    const off = sameWhen(w, when);
+    change({ ...seen.current, year: off ? "" : w.year ?? "", month: off ? "" : w.month ?? "", day: off ? "" : w.day ?? "" }, false);
+    if (!off && !sameWhen(w, now)) onDate(w);
+  };
+
+  // The cursor goes to what was just asked for.
+  const answer = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (open && !PICKED.has(open)) answer.current?.querySelector("input")?.focus(); }, [open]);
+
+  const rating = fields.find((f) => f.key === "rating");
+  // Photo and people first and private last, for every category; what only some ask stands in between.
+  const row = fields.filter((f) => !["date", "status", "rating"].includes(f.key)).sort((a, b) => place(a.key) - place(b.key));
+  const asked = row.find((f) => f.key === open);
+  const tap = (f: FieldDef) => {
+    if (f.key === "photos") { setSaid(null); files.current?.click(); return; }
+    if (f.key === "visibility") { set("private", !v.private); return; }
+    if (open !== f.key && f.key === "companions" && !people) void logPeople().then(setPeople, () => setPeople([]));
+    // What this thing has to pick from, and what people pay with there.
+    if (open !== f.key && (PICKED.has(f.key) || f.key === "price") && fields === t.fields) {
+      void logForm(t.id).then((x) => {
+        if (!x) return;
+        setFields(x.fields); setCurrency(x.currency);
+        if (!seen.current.price) { seen.current = { ...seen.current, currency: x.currency }; sent.current = { ...sent.current, currency: x.currency }; setV(seen.current); }
+      }).catch(() => {});
+    }
+    setOpen(open === f.key ? null : f.key);
+  };
+  const addFiles = async (some: File[]) => {
+    if (!some.length) return;
+    setBusy(true); setSaid(null); onFilled();
+    const id = await saver.number().catch(() => null);
+    if (!id) setSaid("Photos need a connection. Try again once you\u2019re online.");
+    else {
+      const { added, error } = await addPhotos(id, some, photos).catch(() => ({ added: 0, error: "The photos could not be added." }));
+      setPhotos(photos + added); setSaid(error);
+      if (added) { onPhotos(photos + added); router.refresh(); }
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="pb-3 pl-[50px] pr-1">
+      <div className={LINE}>
+        <button type="button" aria-pressed={isToday} className={chip(isToday)} onClick={() => date(now)}>Today</button>
+        {last && !when && <button type="button" className={chip(false)} onClick={() => date(last)}>{logDate(last)}</button>}
+        <button type="button" aria-haspopup="dialog" className={chip(!!when && !isToday)} onClick={() => setPicking(true)}>
+          {when && !isToday ? logDate(when) : "Other date"}<CaretDown size={12} weight="bold" aria-hidden />
+        </button>
+      </div>
+      {picking && <DatePick from={when ?? last} onPick={(w) => { if (!sameWhen(w, when)) date(w); }} onClose={() => setPicking(false)} />}
+      {!(fresh && !when) && (
+        <>
+          {rating && <div className="mt-1.5"><RatingInput alone label={rating.label} value={v.rating} onChange={(n) => set("rating", n)} /></div>}
+          <div className={`${LINE} mt-1`}>
+            {row.map((f) => {
+              const I = FIELD_ICON[f.key] ?? NotePencil, has = f.key === "photos" ? photos > 0 : isFilled(v, f.key), many = f.key === "photos" && photos > 1;
+              return (
+                <button key={f.key} type="button" title={f.label} disabled={f.key === "photos" && busy}
+                  aria-label={f.key === "photos" ? (photos ? `Add photos, ${photos} added` : "Add photos") : f.key === "visibility" ? "Private, only you see this log" : f.label}
+                  {...(f.key === "visibility" ? { "aria-pressed": v.private } : f.key === "photos" ? {} : { "aria-expanded": open === f.key })} onClick={() => tap(f)}
+                  className={`tap-tall inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-full border ${many ? "px-3" : ""} ${open === f.key || has ? "border-acc bg-tint text-tk" : "border-cl text-mut"} ${f.key === "photos" && busy ? "animate-pulse" : ""}`}>
+                  <I size={19} weight={has ? "fill" : "regular"} aria-hidden />{many && <span className="text-sm font-medium tabular-nums">{photos}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <input ref={files} type="file" accept="image/*" multiple hidden onChange={(e) => { void addFiles([...e.target.files ?? []]); e.target.value = ""; }} />
+          {asked && (
+            <div ref={answer} className="mt-1.5">
+              {asked.key === "companions" ? <People known={people} value={v.companions} onChange={(names) => set("companions", names)} />
+                : <LogField key={`${asked.key}${currency}${PICKED.has(asked.key) && fields !== t.fields}`} f={asked} v={v} set={set} entityId={t.id} start />}
+            </div>
+          )}
+        </>
+      )}
+      <div role="status">
+        {busy && <Said>Adding your photos</Said>}
+        {said && <Said>{said}</Said>}
+        {state === "price" && <Said>That price is not a number.</Said>}
+        {state === "failed" && (
+          <Said>That didn&rsquo;t save. <button type="button" className="tap-tall font-medium text-acc" onClick={() => void saver.save({}).then((ok) => setState(ok ? "" : "failed"), () => {})}>Try again</button></Said>
+        )}
+      </div>
+    </div>
+  );
+}
+const Said = ({ children }: { children: ReactNode }) => <p className="pt-1.5 text-sm text-mut">{children}</p>;
+
+/** Who was there, on one line: who they named before and their friends, and somebody else by name. */
+function People({ known, value, onChange }: { known: string[] | null; value: string; onChange: (names: string) => void }) {
+  const [typing, setTyping] = useState(false), [name, setName] = useState(""), [added, setAdded] = useState<string[]>([]);
+  const on = value.split(",").map((n) => n.trim()).filter(Boolean);
+  const all = [...added, ...(known ?? []).filter((n) => !added.includes(n))];
+  const add = () => {
+    const some = name.split(",").map((n) => n.trim()).filter((n) => n && !on.includes(n));
+    setTyping(false); setName("");
+    if (!some.length) return;
+    setAdded([...added, ...some.filter((n) => !all.includes(n))]);
+    onChange([...on, ...some].join(", "));
+  };
+  return (
+    <div role="group" aria-label="With" className={LINE}>
+      {typing ? (
+        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onBlur={add} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
+          aria-label="Name" placeholder="Name" enterKeyHint="done" autoComplete="off" maxLength={80} className="min-h-10 w-40 shrink-0 rounded-full border border-acc bg-card px-3.5 text-base outline-none" />
+      ) : <button type="button" className={`${chip(false)} order-last`} onClick={() => setTyping(true)}>Someone else</button>}
+      {all.map((n) => <button key={n} type="button" aria-pressed={on.includes(n)} className={chip(on.includes(n))} onClick={() => onChange((on.includes(n) ? on.filter((x) => x !== n) : [...on, n]).join(", "))}>{n}</button>)}
+    </div>
+  );
+}
