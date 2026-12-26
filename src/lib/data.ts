@@ -881,7 +881,7 @@ export async function getSearchStart(categoryKey: string | null) {
   };
 }
 
-/** What is on the lists of a category that no thing has: stadiums for Football. Other kinds show under it themselves (airports under Transport). */
+/** What is on the lists of a category that no thing has: sports venues for Football. Other kinds show under it themselves (airports under Transport). */
 async function kindUnder(key: string): Promise<string> {
   const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
   const kinds = new Set(base.lists.flatMap(({ rec }) => { const t = rec.catalogues?.entity_types; return t?.under?.key === key ? [t.key] : []; }));
@@ -931,7 +931,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
     // Best match first, as the search gave them: a select has an order of its own.
     return { data: ((data ?? []) as unknown as ListRec[]).sort((a, b) => listIds.indexOf(a.id) - listIds.indexOf(b.id)) };
   };
-  // No thing is "Football": then what is on the lists there, so stadiums.
+  // No thing is "Football": then what is on the lists there, so sports venues.
   const inCategory = categoryKey && onlyLists(categoryKey) ? await kindUnder(categoryKey) : categoryKey;
   const [index, cityId] = await Promise.all([listIndex(), getNearCity().then((c) => c?.id ?? null, () => null)]);
   const about = findLists(index, term, { cityId });

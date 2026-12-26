@@ -10,11 +10,11 @@ export type IconName =
   | "Shapes" | "Wine" | "Coffee" | "Bed" | "PersonSimpleHike" | "PersonSimpleTaiChi" | "Waves" | "GameController" | "Television"
   | "MicrophoneStage" | "PaintBrush" | "AirplaneTilt" | "Boat" | "Bicycle" | "Barbell" | "Flower" | "PawPrint" | "Guitar" | "Medal"
   | "BeerStein" | "Martini" | "IceCream" | "Pizza" | "Tent" | "Lighthouse" | "Bridge" | "CastleTurret" | "Church" | "Footprints" | "Camera" | "DiceFive" | "Dog" | "Fish" | "Star" | "Heart"
-  | "Golf" | "PersonSimpleSki" | "TennisBall" | "Horse" | "Cricket" | "Football" | "Basketball" | "Baseball" | "Hockey" | "SteeringWheel" | "PersonSimpleBike";
+  | "Golf" | "PersonSimpleSki" | "TennisBall" | "Horse" | "Cricket" | "Football" | "Basketball" | "Baseball" | "Hockey" | "SteeringWheel" | "PersonSimpleBike" | "Stadium";
 
 /** Name, plural, icon, colour and the word beside a count of a category as set in the back-end (/admin/categories). Empty ones fall back to MAP. */
 export type CategoryRow = { key: string; name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null;
-  /** What it is called as a category: "Golf" for golf courses. */ heading?: string | null; /** things: never a category by itself (Stadium). lists: no thing is one (Rugby). */ used_for?: "both" | "lists" | "things" };
+  /** What it is called as a category: "Golf" for golf courses. */ heading?: string | null; /** things: never a category by itself (a sports venue). lists: no thing is one (Rugby). */ used_for?: "both" | "lists" | "things" };
 type Look = { hue: Hue; icon: IconName; label: string };
 
 // What the app falls back to, and the icon and colour of the categories it started with.
@@ -30,7 +30,7 @@ const MAP: Record<string, Look> = {
   national_park: { hue: "nature", icon: "Tree", label: "National park" },
   climb: { hue: "cycling", icon: "Mountains", label: "Climb" },
   race_track: { hue: "motor", icon: "FlagCheckered", label: "Race track" },
-  stadium: { hue: "football", icon: "SoccerBall", label: "Stadium" },
+  stadium: { hue: "football", icon: "Stadium", label: "Sports venue" },
   restaurant: { hue: "food", icon: "ForkKnife", label: "Restaurant" },
   mcdonalds: { hue: "burger", icon: "Hamburger", label: "Chain restaurant" },
   car: { hue: "cars", icon: "Car", label: "Car model" },
@@ -54,7 +54,7 @@ export const HUES: Hue[] = ["travel", "nature", "cycling", "lego", "burger", "fo
 export const ICON_NAMES: IconName[] = [
   "Globe", "Buildings", "Bank", "MapPin", "Mountains", "Tree", "Flower", "Waves", "PawPrint", "PersonSimpleHike", "PersonSimpleTaiChi", "Bicycle", "Barbell",
   "Golf", "PersonSimpleSki", "TennisBall", "Horse", "Cricket", "Football", "Basketball", "Baseball", "Hockey", "SteeringWheel", "PersonSimpleBike",
-  "FlagCheckered", "SoccerBall", "Trophy", "Medal", "Car", "Train", "AirplaneTilt", "Boat", "Bed", "ForkKnife", "Hamburger", "Wine", "Coffee",
+  "FlagCheckered", "Stadium", "SoccerBall", "Trophy", "Medal", "Car", "Train", "AirplaneTilt", "Boat", "Bed", "ForkKnife", "Hamburger", "Wine", "Coffee",
   "FilmSlate", "Television", "BookOpen", "MusicNotes", "MicrophoneStage", "Guitar", "MaskHappy", "PaintBrush", "GameController", "Cube", "Shapes",
   "BeerStein", "Martini", "IceCream", "Pizza", "Tent", "Lighthouse", "Bridge", "CastleTurret", "Church", "Footprints", "Camera", "DiceFive", "Dog", "Fish", "Star", "Heart",
 ];
@@ -90,7 +90,7 @@ export const hueVars = (hue: Hue) => ({
 
 const PLURAL: Record<string, string> = {
   country: "countries", territory: "territories", state: "states", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
-  wonder: "landmarks", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "stadiums",
+  wonder: "landmarks", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "venues",
   restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
   festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
 };
