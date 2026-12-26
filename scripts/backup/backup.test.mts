@@ -5,7 +5,7 @@ import { after, before, test } from "node:test";
 import { Client } from "pg";
 import { bringBack, readCopy } from "./bring-back.mts";
 import { writeCopy } from "./copy.mts";
-import { bringPhotosBack, findCopy, nightly, openCopy } from "./nightly.mts";
+import { bringPhotosBack, copiedLately, findCopy, nightly, openCopy } from "./nightly.mts";
 import type { Store } from "./store.mts";
 import { COPIED, LEFT_OUT } from "./tables.mts";
 
@@ -206,6 +206,8 @@ test("a month of nights: rows and photos are copied, come back, and go after thi
   const photo = `log-photos/${ANNA}/1.jpg`;
   await store.upload(photo, Buffer.from("a photo"));
   assert.deepEqual(await night(1).then((n) => [n.photosCopied, n.photosGone, n.removed]), [1, 0, 0]);
+  assert.equal(await copiedLately(db, new Date("2026-01-01T09:11:00Z")), true);
+  assert.equal(await copiedLately(db, new Date("2026-01-02T02:23:00Z")), false);
   assert.equal((await night(2)).photosCopied, 0);
 
   // Everything of Anna's log is deleted, file included. The night after, the copy of the photo is kept apart.

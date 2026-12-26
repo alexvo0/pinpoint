@@ -54,6 +54,13 @@ export async function nightly(db: Client, store: Store, now = new Date()): Promi
   return night;
 }
 
+/** Whether there is a copy from the last twelve hours. */
+export async function copiedLately(db: Client, now = new Date()): Promise<boolean> {
+  const newest = (await files(db, BUCKET, "rows/")).at(-1);
+  const since = new Date(now.getTime() - 12 * 3_600_000).toISOString().slice(0, 19).replaceAll(":", "-");
+  return newest !== undefined && newest > `rows/${since}`;
+}
+
 /** The newest copy, or the newest of one day (2026-12-25). */
 export async function findCopy(db: Client, day = ""): Promise<string> {
   const found = (await files(db, BUCKET, `rows/${day}`)).at(-1);
