@@ -559,7 +559,15 @@ export function readLog(x: Record<string, unknown>): EntityLog {
   };
 }
 
-export type OwnPhoto = { id: string; logId: string; path: string; url: string };
+export type OwnPhoto = { id: string; /** Null for a photo of something spotted, which is no log. */ logId: string | null; path: string; url: string };
+
+/** Something spotted, or a track driven on, with what was filled in: as a log, though it is none. Null: not ticked. Undefined: it didn't load. */
+export async function readWay(supabase: Awaited<ReturnType<typeof createClient>>, id: string, way: Way): Promise<{ thing: string; log: EntityLog; photos: { id: string; path: string }[] } | null | undefined> {
+  const { data, error } = await supabase.rpc("my_way_tick", { p_entity: Number(id), p_way: way });
+  if (error) return undefined;
+  const w = data as (Record<string, unknown> & { thing: string; photos: { id: string; path: string }[] }) | null;
+  return w && { thing: w.thing, photos: w.photos, log: readLog({ ...w, id: way, status: "logged", visibility: "friends" }) };
+}
 
 export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
@@ -567,6 +575,9 @@ export type FieldDef = {
   /** Answers to pick from: those of this thing first, then of its category. */ choices: Choice[];
   /** People may type another answer. */ own: boolean; /** More can be found among other things. */ shared: boolean;
 };
+
+/** What is asked about something people added themselves, which has no category of its own to say it. */
+export const OWN_ASKS = ["photos", "companions", "note"].map((k, i) => ({ field_key: k, placement: "button", position: 90 + i, label_override: null, options_override: null }));
 
 const NO_CHOICES = { choices: [] as Choice[], own: false, shared: false };
 
@@ -599,7 +610,7 @@ const getThing = cache(async (id: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("entities")
-    .select("id,canonical_name,slug,summary,attributes,status,geog,entity_type_id,entity_types(key,name,repeatable,status_labels)")
+    .select("id,canonical_name,slug,summary,attributes,status,created_by,geog,entity_type_id,entity_types(key,name,repeatable,status_labels)")
     .eq("id", id).maybeSingle();
   return data;
 });
@@ -682,8 +693,9 @@ export async function getEntity(id: string) {
   // so somebody else's never adds a question to your form.
   const formLists = new Set(recs.filter((l) => user && (l.owner_id === user.id || followed.has(s(l.id)))).map((l) => l.id));
   const { type: typeFields, defs } = fieldBase;
+  const byYou = !!user && e.created_by === user.id && e.status !== "active";
   const ofLists = ((listFields ?? []) as (FieldSwitch & { list_id: number })[]).filter((x) => formLists.has(x.list_id));
-  const fields = formFields([...typeFields, ...ofLists], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]);
+  const fields = formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]);
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
@@ -692,12 +704,16 @@ export async function getEntity(id: string) {
     logs = l0.map(readLog);
   }
 
+  // Spotted, or driven on a track: only when you track that on a list with this thing on it. A car you drove, you have seen.
+  const way = waysOf(((f ?? []) as { list_id: number; way: Way | null }[]).filter((x) => reach.some((r) => r.list_id === x.list_id && r.reach === 0))).values().next().value ?? null;
+  const [wayOn, wayTick] = way ? await Promise.all([supabase.rpc("my_way_things", { p_way: way }).eq("entity_id", id).then((r) => !!r.data?.length), readWay(supabase, id, way)]) : [false, null];
+
   // Your own photos: private bucket, so short-lived signed links, made in one call.
   let photos: OwnPhoto[] = [];
-  if (user && l0.length) {
-    const rows = l0.flatMap((x) => ((x.log_photos as { id: number; storage_path: string; position: number }[] | null) ?? [])
+  if (user && (l0.length || wayTick?.photos.length)) {
+    const rows = [...l0.flatMap((x) => ((x.log_photos as { id: number; storage_path: string; position: number }[] | null) ?? [])
       .map((p) => ({ id: s(p.id), logId: s(x.id), path: p.storage_path, position: p.position })))
-      .sort((a, b) => a.position - b.position);
+      .sort((a, b) => a.position - b.position), ...(wayTick?.photos ?? []).map((p) => ({ ...p, logId: null }))];
     if (rows.length) {
       const { data: signed } = await supabase.storage.from("log-photos").createSignedUrls(rows.map((r) => r.path), 3600);
       photos = rows.flatMap((r, i) => (signed?.[i]?.signedUrl ? [{ id: r.id, logId: r.logId, path: r.path, url: signed[i].signedUrl }] : []));
@@ -714,10 +730,6 @@ export async function getEntity(id: string) {
     through = !!r?.n;
     if (r?.n && !told) via = { name: r.items[0].name, n: r.n };
   }
-
-  // Spotted, or driven on a track: only when you track that on a list with this thing on it. A car you drove, you have seen.
-  const way = waysOf(((f ?? []) as { list_id: number; way: Way | null }[]).filter((x) => reach.some((r) => r.list_id === x.list_id && r.reach === 0))).values().next().value ?? null;
-  const wayOn = !!way && !!(await supabase.rpc("my_way_things", { p_way: way }).eq("entity_id", id)).data?.length;
 
   const spot = pointOf(e.geog);
   const attrs = (e.attributes ?? {}) as Record<string, unknown>;
@@ -739,7 +751,7 @@ export async function getEntity(id: string) {
       .map((l) => ({ ...l, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
     /** To offer right after logging. */
     ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
-    logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn } : null,
+    logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn, log: wayTick?.log ?? null } : null,
     /** Where it is, with a still map around it. */
     spot, map: spot && placeMap(spot, logs.some((l) => l.status === "logged")),
   };

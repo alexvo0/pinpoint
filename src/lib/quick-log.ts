@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
-import { addToLog, removeLog, saveLog, setTick, type SaveResult } from "@/app/actions";
+import { addToLog, removeLog, saveLog, saveWay, setTick, type SaveResult } from "@/app/actions";
 import type { LogInput } from "@/lib/log-input";
+import type { PhotosTo } from "@/lib/own-photos";
 import { keepAndSend, logOf, takeBack, waitingFor } from "@/lib/waiting";
 import type { Way } from "@/lib/ways";
 
@@ -14,12 +15,12 @@ const failed = (e: unknown): SaveResult => { unstable_rethrow(e); return { ok: f
  * (src/lib/waiting.ts); once the server has it, a change goes to that log.
  */
 export class QuickLog {
-  /** Everything filled in so far. */ private all: Details = {};
   /** What the server doesn't have yet. */ private open: Details = {};
   private id: string | null = null;
   private key: string | null = null;
   private line: Promise<unknown> = Promise.resolve();
-  constructor(private thing: { id: string; name: string; way: Way | null }, /** A visit beside the ones there are. */ private another = false) {}
+  constructor(private thing: { id: string; name: string; way: Way | null }, /** A visit beside the ones there are. */ private another = false,
+    /** Everything filled in so far. */ private all: Details = {}, /** The log, when it is there already. */ log: string | null = null) { this.id = log; }
 
   get bare() { return !Object.keys(this.all).length; }
   private then<T>(f: () => Promise<T>): Promise<T> {
@@ -49,7 +50,15 @@ export class QuickLog {
     });
   }
   private async send(more: Details): Promise<boolean> {
-    const { id, name } = this.thing;
+    const { id, name, way } = this.thing;
+    if (way === "spotted") {
+      const waits = waitingFor(id).filter((w) => w.way === way);
+      if (!waits.length) return (await saveWay(id, way, more).catch(failed)).ok;
+      waits.forEach(takeBack);
+      const all = this.all, r = await keepAndSend<SaveResult>({ entity: id, name, way, log: { ...all, entityId: id, status: "logged" } },
+        async (key) => { const t = await setTick(id, true, "/", key, way); return t.ok ? saveWay(id, way, all) : t; });
+      return r === "waiting" || r.ok;
+    }
     const waits = waitingFor(id).filter((w) => !w.way);
     if (!this.id && !waits.length && this.key) this.id = logOf(this.key);
     if (this.id) return (await addToLog(this.id, id, more).catch(failed)).ok;
@@ -62,8 +71,10 @@ export class QuickLog {
     return r.ok;
   }
 
-  /** The number of the log, for its photos. Null while it waits for a connection. */
-  async number(): Promise<string | null> {
+  /** What photos go with. Null while it waits for a connection. */
+  async photosTo(): Promise<PhotosTo | null> {
+    const { id, way } = this.thing;
+    if (way === "spotted") return waitingFor(id).some((w) => w.way === way) ? null : { entity: id, way };
     if (!this.id) await this.save({});
     return this.id;
   }
@@ -76,7 +87,7 @@ export class QuickLog {
       if (!ok) return false;
       waits.forEach(takeBack);
       if (!waits.length && (way || !this.id) && !(this.another && !way)) {
-        if (!(await setTick(id, false, "/", undefined, way).catch((e: unknown) => failed(e))).ok) return false;
+        if (!(await setTick(id, false, "/", undefined, way, true).catch((e: unknown) => failed(e))).ok) return false;
       }
       this.id = this.key = null;
       this.open = this.all;

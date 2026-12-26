@@ -185,6 +185,53 @@ test("your lists, the one you last logged on first", options, async () => {
   await db.query("delete from public.logs; delete from public.list_part_choices; delete from public.list_follows where list_id = 2; update public.list_follows set whole = true");
 });
 
+test("something we don't have: logged at once, only theirs, found again, and kept on a list or not", options, async () => {
+  const BEN = "00000000-0000-0000-0000-00000000000b", KEY = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+  await db.query(`insert into auth.users (id, email) values ('${BEN}', 'ben@example.com');
+    insert into public.profiles (id, username, display_name) values ('${BEN}', 'ben', 'Ben') on conflict (id) do nothing;
+    insert into public.entity_types (key, name, primitive, repeatable) values ('other', 'Other', 'place', true) on conflict (key) do nothing`);
+  const as = async <T,>(who: string, sql: string, values: unknown[] = []): Promise<T> => {
+    await db.query("begin");
+    try {
+      await db.query("select set_config('test.uid', $1, true)", [who]);
+      await db.query("set local role authenticated");
+      const { rows } = await db.query(sql, values);
+      await db.query("commit");
+      return rows[0]?.r as T;
+    } catch (e) { await db.query("rollback"); throw e; }
+  };
+  type Made = { entity: string; id?: string };
+  const add = (key: string, item: object, who = ANNA) => as<Made>(who, "select public.my_log_own($1, $2) as r", [key, item]);
+  const cafe = { name: "Caf\u00e9 de Jaren", lat: 52.3676, lng: 4.8953, country: "NL", city: "Amsterdam", overture: "0123456789", kind: "caf\u00e9" };
+  const made = await add(KEY(1), cafe);
+  assert.ok(made.id);
+  // The answer got lost and it is sent again.
+  assert.deepEqual(await add(KEY(1), cafe), made);
+  // The same place once more: it is there, and logged. For somebody else it is a thing of their own.
+  assert.deepEqual(await add(KEY(2), cafe), { entity: made.entity });
+  assert.notEqual((await add(KEY(3), cafe, BEN)).entity, made.entity);
+  const one = async (who: string) => (await ask("cafe jaren", null, who)).mine.map((t) => ({ ...t })) as unknown as { id: string; own: boolean; what: string; city: string; logged: boolean; country: string }[];
+  assert.deepEqual((await one(ANNA)).map((t) => [t.id, t.own, t.what, t.city, t.logged, t.country]), [[made.entity, true, "caf\u00e9", "Amsterdam", true, "NL"]]);
+  assert.equal((await one(BEN)).some((t) => t.id === made.entity), false);
+  assert.equal(await as(BEN, "select count(*)::int as r from public.entities where id = $1", [made.entity]), 0);
+  assert.equal(await as(BEN, "select count(*)::int as r from public.logs where entity_id = $1", [made.entity]), 0);
+  // On a new list of their own, and the log stays when that list goes.
+  const list = await as<{ id: string }>(ANNA, "select public.my_new_list('Caf\u00e9s I like', 'other', $1, false) as r", [JSON.stringify([{ id: made.entity }])]);
+  assert.equal(await as(ANNA, "select (select x ->> 'on' from jsonb_array_elements(public.my_lists_for($1)) x where x ->> 'id' = $2) as r", [made.entity, list.id]), "true");
+  await as(ANNA, "select public.my_delete_list($1) as r", [list.id]);
+  assert.equal(await as(ANNA, "select count(*)::int as r from public.logs where entity_id = $1", [made.entity]), 1);
+  // Only a name. Taken off again: out of search at once, and gone the next time after a day.
+  const name = await add(KEY(4), { name: "Grandma's garden" });
+  await db.query("delete from public.logs where id = $1", [name.id]);
+  assert.deepEqual((await ask("grandma garden", null)).mine, []);
+  await db.query("update public.entities set created_at = now() - interval '2 days' where id = $1", [name.entity]);
+  await add(KEY(5), { name: "Somewhere" });
+  assert.equal((await db.query("select 1 from public.entities where id = $1", [name.entity])).rowCount, 0);
+  await assert.rejects(add(KEY(6), { name: "  " }), /1 to 200 letters/);
+  await assert.rejects(add(KEY(6), { name: "x", lat: 100, lng: 0 }), /not on the map/);
+  await db.query("delete from public.logs; delete from public.sent_logs; delete from public.entities where source = 'pinpoint'");
+});
+
 test("only for people who are signed in", options, async () => {
   await assert.rejects(ask("museum", null, null), /permission denied/);
 });

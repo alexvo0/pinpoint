@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import type { Way } from "@/lib/ways";
 
 const MAX = 1600;
 
@@ -16,21 +17,33 @@ async function shrink(file: File): Promise<{ blob: Blob; width: number; height: 
   return { blob, width, height };
 }
 
-/** Puts photos with a log of yours: files in the private log-photos bucket, under your own folder. `from`: how many it has already. */
-export async function addPhotos(logId: string, files: File[], from: number): Promise<{ added: number; error: string | null }> {
+/** The number of a log, or something spotted, which is no log. */
+export type PhotosTo = string | { entity: string; way: Way };
+
+/** Puts photos with a log of yours, or with something spotted: files in the private log-photos bucket, under your own folder. `from`: how many it has already. */
+export async function addPhotos(to: PhotosTo, files: File[], from: number): Promise<{ added: number; error: string | null }> {
   const supabase = createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const uid = claims?.claims?.sub;
   if (typeof uid !== "string") return { added: 0, error: "Sign in to add photos." };
   const some = files.slice(0, 10);
+  let row: Record<string, unknown>, folder: string;
+  if (typeof to === "string") { row = { log_id: Number(to) }; folder = to; }
+  else {
+    // The tick can stand at another number, when two things of ours turned out to be one.
+    const { data } = await supabase.rpc("my_way_tick", { p_entity: Number(to.entity), p_way: to.way });
+    if (!data) return { added: 0, error: "The photos could not be added." };
+    row = { entity_id: Number(data.thing), way: to.way, user_id: uid }; folder = `${to.way}-${data.thing}`;
+  }
+  const table = typeof to === "string" ? "log_photos" : "way_photos";
   let added = 0;
   for (const f of some) {
     try {
       const { blob, width, height } = await shrink(f);
-      const path = `${uid}/${logId}/${crypto.randomUUID()}.webp`;
+      const path = `${uid}/${folder}/${crypto.randomUUID()}.webp`;
       const up = await supabase.storage.from("log-photos").upload(path, blob, { contentType: "image/webp" });
       if (up.error) throw up.error;
-      const ins = await supabase.from("log_photos").insert({ log_id: Number(logId), storage_path: path, width, height, position: from + added });
+      const ins = await supabase.from(table).insert({ ...row, storage_path: path, width, height, position: from + added });
       if (ins.error) { await supabase.storage.from("log-photos").remove([path]); throw ins.error; }
       added++;
     } catch { /* counted below */ }
