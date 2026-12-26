@@ -31,6 +31,7 @@ Object.assign(FACTS, {
   airport: [["city", "City served", "text"], ["iata", "Airport code", "text"]],
   airline: [["iata", "Airline code", "text"]],
   plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
+  tennis_tournament: [["level", "Level", "text"]],
   karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["website", "Website", "text"]],
 } satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */
