@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { CaretDown, Check, MagnifyingGlass, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { setPartFollow } from "@/app/actions";
@@ -10,7 +11,7 @@ import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
 import { followPart } from "@/components/way-sheet";
 import type { Way } from "@/lib/ways";
-import { factTitle, followedName, typeItems, type FactParts, type PartChoices, type PartItem } from "@/lib/list-parts";
+import { factTitle, followedName, listHref, typeItems, type FactParts, type PartChoices, type PartItem, type TopList } from "@/lib/list-parts";
 
 const HOLD = 450, MANY = 8;
 const count = (n: number) => n.toLocaleString("en");
@@ -20,7 +21,8 @@ const count = (n: number) => n.toLocaleString("en");
  * type (indoor or outdoor, the make of a car). The choice lives in the address (`?part=` and `?fact=`) and the two combine. Tap a chosen one again to
  * let go. Holding one (or a right click, or Shift and Enter) follows that part, or stops it.
  */
-export function PartPills({ listId, listName, slug, followed, whole, signedIn, places, facts, fact: factNow, top, onHome: now }: {
+export function PartPills({ listId, listName, slug, followed, whole, signedIn, places, facts, fact: factNow, top, topLists, onHome: now }: {
+  /** The best of these per city, each a list of its own. */ topLists: TopList[];
   listId: string; listName: string; slug: string; followed: boolean; /** You follow the whole list, not only parts of it. */ whole: boolean; signedIn: boolean;
   places: PartChoices | null; facts: FactParts | null; fact: string | null; /** The types to show first, by id. */ top: string[]; onHome: string[];
 }) {
@@ -32,6 +34,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const [fact, setFact] = useOptimistic(factNow);
   const [onHome, setMine] = useOptimistic(now, (some, { id, on }: { id: string; on: boolean }) => (on ? [...some, id] : some.filter((x) => x !== id)));
   const [open, setOpen] = useState(false);
+  const top1 = part && topLists.find((t) => t.cityId === part.id);
 
   const follow = (p: PartItem, on: boolean, position: number | null = null, way?: Way | null) => start(async () => {
     setMine({ id: p.id, on });
@@ -49,6 +52,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const choosePart = (p: PartItem | null) => start(() => { setPart(p); go({ part: p?.id ?? null }); });
   const chooseFact = (f: string | null) => start(() => { setFact(f); go({ fact: f }); });
 
+  const hrefOf = (t: TopList) => (path === "/" ? `/?l=${t.slug}` : listHref(t.slug));
   const mine = (p: PartItem) => onHome.includes(p.id);
   const canHold = (p: PartItem) => signedIn && (mine(p) || !!p.own || (!!places?.kinds.includes(p.kind) && p.members >= 10 && p.members < places.total));
   // The message with Undo stands on the page, so the pop-up goes.
@@ -56,7 +60,9 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
 
   const types = typeItems(facts);
   // Suggestions keep their place when you tap one; what you chose elsewhere comes first.
-  const pills = places ? part && !places.pills.some((p) => p.id === part.id) ? [part, ...places.pills.slice(0, 2)] : places.pills : [];
+  const pills = places ? part && !places.pills.some((p) => p.id === part.id) ? [part, ...places.pills.slice(0, 2)] : [...places.pills] : [];
+  // With its Top list in front of it, the chosen city comes right behind that, so both are on screen.
+  if (top1) pills.sort((a, b) => Number(b.id === part.id) - Number(a.id === part.id));
   const firstTypes = places ? [] : top.flatMap((id) => types.find((t) => t.id === id) ?? []), chosen = types.find((t) => t.fact === fact);
   const typePills = chosen && !firstTypes.includes(chosen) ? [chosen, ...firstTypes.slice(0, 2)] : firstTypes;
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
@@ -64,9 +70,11 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`;
   const cross = <X size={13} weight="bold" aria-hidden />;
   return (
-    <div className="mt-4" aria-busy={pending}>
+    <div className="mt-3" aria-busy={pending}>
       <div className="flex items-center gap-2">
         <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
+          {/* With a city chosen: the best of them there, a list of its own. */}
+          {top1 && !fact && <Link href={hrefOf(top1)} className={look(false)}>Top {count(top1.total)}</Link>}
           {typePills.map((t) => {
             const on = t === chosen;
             return (
@@ -89,7 +97,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
         )}
       </div>
       {known && facts && known.known < facts.total && (
-        <p className="mt-2 text-sm text-mut">Known for {count(known.known)} of {count(facts.total)}. Know one that is missing? Suggest it on its page.</p>
+        <p className="mt-1.5 text-sm text-mut">Known for {count(known.known)} of {count(facts.total)}</p>
       )}
       {open && (
         <AllParts listId={listId} places={places} facts={facts} part={part} fact={fact} mine={mine} press={press} canHold={canHold}

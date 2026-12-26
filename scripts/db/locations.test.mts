@@ -70,7 +70,6 @@ test("the airport is still in its country's part of the list", options, async ()
 
 test("logging it does not reach the country", options, async () => {
   await db.query(`insert into public.logs (user_id, entity_id, status) select '${USER}', id, 'logged' from public.entities where natural_key = 'EHAM'`);
-  await db.query(`select public.recompute_user_progress('${USER}')`);
   const reached = await rows(`
     select distinct e.natural_key from public.logs l
     join public.containment_closure cc on cc.descendant_id = l.entity_id

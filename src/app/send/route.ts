@@ -1,4 +1,4 @@
-import { after, NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { cleanLog, type LogInput } from "@/lib/log-input";
 import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
 import { isWay } from "@/lib/ways";
@@ -34,7 +34,6 @@ export async function POST(request: NextRequest) {
   if (w.back === true) {
     const { data, error } = await supabase.rpc("my_take_back", { p_key: w.key });
     if (error) return say({ state: "later" });
-    after(async () => { await supabase.rpc("recompute_my_progress"); });
     return say({ state: data === "kept" ? "kept" : "taken_back" });
   }
   if (typeof w.entity !== "string" || !/^\d{1,18}$/.test(w.entity)) return say({ state: "refused", why: GONE });
@@ -51,7 +50,6 @@ export async function POST(request: NextRequest) {
   const saved = data as { state: string; id?: string; error?: string; moved?: Progress[] };
   if (saved.state === "refused") return say({ state: "refused", why: saved.error === "logged" ? "You have logged this already." : GONE });
   if (saved.state === "taken_back") return say({ state: "taken_back" });
-  after(async () => { await supabase.rpc("recompute_my_progress"); });
   // Its names are only for the message; the log is in, whatever happens here.
   const moved = await asFollowed(supabase, me, saved.moved ?? []).catch(() => saved.moved ?? []);
   return say({ state: "saved", id: saved.id, moved, finished: finishedBy(moved) });

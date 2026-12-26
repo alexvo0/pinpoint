@@ -252,6 +252,7 @@ function toEntity(branch: Branch): EntityInput {
     lng: branch.lng,
     aliases: [],
     attributes: {
+      brand: "McDonald's",
       ...(branch.city ? { city: branch.city } : {}),
       ...(branch.street ? { address: branch.street } : {}),
     },

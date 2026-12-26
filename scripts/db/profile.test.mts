@@ -41,7 +41,7 @@ before(async () => {
     create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth, public, extensions to anon, authenticated;
     grant select, insert, update, delete on public.logs, public.list_follows, public.user_list_settings to authenticated;
-    grant select on public.logs, public.list_follows, public.user_list_settings, public.user_list_progress to anon, authenticated;
+    grant select on public.logs, public.list_follows, public.user_list_settings to anon, authenticated;
     grant select on public.entity_merges, public.containment_closure, public.entities, public.entity_types,
       public.lists, public.list_members, public.list_member_places, public.profiles, public.list_tick_exceptions to anon, authenticated;`);
 });
@@ -105,10 +105,9 @@ test("a stranger sees counts and pinned lists only", options, async () => {
   assert.equal(p.lists, 3, "the private list is not counted");
   assert.deepEqual(p.rows.map((r) => [r.id, r.pin, r.done, r.total]), [[String(CITIES), 1, 2, 2]]);
   // And nothing more through the tables themselves.
-  await admin(`select public.recompute_user_progress('${ALEX}')`);
   for (const who of [null, NOOR]) {
     await as(who);
-    for (const t of ["public.logs", "public.list_follows", "public.user_list_settings", "public.user_list_progress", `public.profile_stat_frames('${ALEX}')`]) {
+    for (const t of ["public.logs", "public.list_follows", "public.user_list_settings"]) {
       assert.equal(await n(t), 0, t);
     }
   }

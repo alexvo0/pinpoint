@@ -103,13 +103,17 @@ async function assertFresh() {
     (await db.query("select ancestor_id, descendant_id, kind::text, depth from public.containment_closure order by 1, 2, 3")).rows,
     (await db.query("select list_id, entity_id, place_id from public.list_member_places order by 1, 2, 3")).rows,
     (await db.query("select list_id, place_id, members from public.list_place_counts order by 1, 2")).rows,
-    (await db.query("select user_id, list_id, mode::text, logged_count, total_count from public.user_list_progress order by 1, 2, 3")).rows,
   ]);
   const quick = await read();
   await db.query("select public.rebuild_containment_closure()");
   await db.query("select public.refresh_list_member_places()");
-  await db.query("select public.recompute_user_progress(id) from auth.users");
   assert.equal(quick, await read());
+}
+
+/** What the app counts on a list for somebody: done and of how many. Nothing for a list they can't see. */
+async function counted(who: string, list: string | number): Promise<[number, number] | null> {
+  const [r] = await as<{ done: number; total: number }>(who, "select p.done, p.total from public.my_lists_progress_in_parts(array[$1::bigint]) p join public.lists l on l.id = p.list_id", [list]);
+  return r ? [r.done, r.total] : null;
 }
 
 test("a new list is private, stands on Home, and what is new on it is only seen by its maker", options, async () => {
@@ -270,19 +274,18 @@ test("the order can be set, and stays without gaps", options, async () => {
 
 test("a country on a list counts through what is inside it, once, for everyone who may see the list", options, async () => {
   await log(SANNE, 3); await log(SANNE, 4); await log(TOM, 3);
-  await db.query("select public.recompute_user_progress(id) from auth.users");
   const l = await make("Mixed", [{ id: "1" }, { id: "3" }, { id: "5" }]);
-  const done = async () => (await db.query("select user_id, logged_count as n, total_count as t from public.user_list_progress where list_id = $1 order by 1", [l.id])).rows;
-  assert.deepEqual(await done(), [{ user_id: SANNE, n: 2, t: 3 }]);
+  const done = async () => [await counted(SANNE, l.id), await counted(TOM, l.id)];
+  assert.deepEqual(await done(), [[2, 3], null]);
   await assertFresh();
   await save(l.id, { visibility: "public" });
-  assert.deepEqual(await done(), [{ user_id: SANNE, n: 2, t: 3 }, { user_id: TOM, n: 2, t: 3 }]);
+  assert.deepEqual(await done(), [[2, 3], [2, 3]]);
   await as(SANNE, "insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ($1, $2, 1)", [SANNE, l.id]);
   await call(SANNE, "my_list_remove($1, 5)", l.id);
-  assert.deepEqual(await done(), [{ user_id: SANNE, n: 1, t: 2 }, { user_id: TOM, n: 2, t: 2 }]);
+  assert.deepEqual(await done(), [[1, 2], [2, 2]]);
   await assertFresh();
   await save(l.id, { visibility: "private" });
-  assert.deepEqual((await done()).map((x) => x.user_id), [SANNE]);
+  assert.deepEqual(await done(), [[1, 2], null]);
   await assertFresh();
 });
 
@@ -311,7 +314,7 @@ test("a thing you added can be changed until somebody else uses it, and its coun
   const k = (await idOf("Keutenberg"))!;
   await log(SANNE, k);
   await call(SANNE, "my_save_thing($1, $2)", k, json({ name: "Passo dello Stelvio", countries: ["IT"] }));
-  assert.deepEqual((await db.query("select logged_count from public.user_list_progress where user_id = $1 and list_id = 1", [SANNE])).rows, [{ logged_count: 1 }]);
+  assert.deepEqual(await counted(SANNE, 1), [1, 2]);
   await assertFresh();
   const own = await call<{ rows: { mine: boolean; countries: string[] }[] }>(SANNE, "my_own_list($1)", l.id);
   assert.deepEqual([own.rows[0].mine, own.rows[0].countries], [true, ["IT"]]);
@@ -416,15 +419,12 @@ test("others can't see that somebody has a private list, or how far they are on 
     await db.query("update public.profiles set show_lists = true where id = $1", [SANNE]);
   }
   await db.query("insert into public.logs (user_id, entity_id, status, visibility) values ($1, 3, 'logged', 'public')", [SANNE]);
-  await db.query("select public.recompute_user_progress($1)", [SANNE]);
-  const seen = async (who: string | null) => [
-    (await as(who, "select 1 from public.list_follows where list_id = $1", [v.id])).length,
-    (await as(who, "select 1 from public.user_list_progress where list_id = $1", [v.id])).length];
-  assert.deepEqual(await seen(SANNE), [1, 1]);
-  assert.deepEqual(await seen(TOM), [0, 0]);
-  assert.deepEqual(await seen(null), [0, 0]);
+  const seen = async (who: string | null) => (await as(who, "select 1 from public.list_follows where list_id = $1", [v.id])).length;
+  assert.deepEqual(await seen(SANNE), 1);
+  assert.deepEqual(await seen(TOM), 0);
+  assert.deepEqual(await seen(null), 0);
   await as(SANNE, "select public.my_save_list($1, '{\"visibility\": \"public\"}')", [v.id]);
-  assert.deepEqual(await seen(TOM), [1, 1]);
+  assert.deepEqual(await seen(TOM), 1);
 });
 
 // Round two ------------------------------------------------------------------------------------------
@@ -634,11 +634,10 @@ test("a link shows a private list to anybody who has it, and to nobody else", op
 test("who follows through a link sees the list and counts on it, and leaves by unfollowing", options, async () => {
   const l = await make("Steep", [{ id: "3" }, { name: "Keutenberg" }]);
   await log(TOM, 3);
-  await call(TOM, "recompute_my_progress()");
   assert.equal(await call(TOM, "join_shared($1)", await link(l.id, "look")), l.slug);
   assert.equal(await sees(TOM, l.id), true);
   assert.deepEqual((await names(TOM, l.id)).sort(), ["Keutenberg", "Mont Ventoux"]);
-  assert.equal((await as<{ n: number }>(TOM, "select logged_count as n from public.user_list_progress where list_id = $1", [l.id]))[0].n, 1);
+  assert.deepEqual(await counted(TOM, l.id), [1, 2]);
   await assertFresh();
   await assert.rejects(add(l.id, [{ id: "4" }], TOM), /not a list of yours/);
   assert.equal(await call(TOM, "my_own_list($1)", l.id), null);

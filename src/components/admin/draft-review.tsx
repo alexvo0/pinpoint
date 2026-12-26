@@ -75,7 +75,7 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
               <p className="text-sm text-mut">{draft.open ? <>{num(draft.open)} to decide. <span className="desk:hidden">Those stay off</span><span className="hidden desk:inline">What you leave open stays off</span></> : "Everything is decided"}</p>
             </div>
             <span className="flex shrink-0 gap-2">
-              {live && <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>}
+              {live && !draft.fixed && <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>}
               {(!live || draft.todo > 0) && <button type="button" onClick={() => (live ? go(true) : setAsking(true))} disabled={!draft.todo} className={button.primary}>{live ? "Add them" : "Put live"}</button>}
             </span>
           </div>
@@ -91,7 +91,7 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
               {look && <Point>A new category: {look.heading ?? look.name}</Point>}
               {draft.open > 0 && <Point>The {num(draft.open)} you left open stay off, and keep waiting here</Point>}
               {draft.pairs.some((p) => !p.answer) && <Point>The possible doubles you left open go to Doubles</Point>}
-              <Point>You can undo it from History. What people logged by then stays.</Point>
+              <Point>You can undo it from History for a month. What people logged by then stays.</Point>
             </ul>
             <div className="grid grid-cols-2 gap-2.5">
               <button type="button" onClick={() => setAsking(false)} className={button.secondary}>Not yet</button>

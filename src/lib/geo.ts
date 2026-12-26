@@ -23,6 +23,8 @@ export type MapData = {
   viewBox: string; r: number;
   /** The same view as west, south, east, north, for the map you can explore. */
   bounds: [number, number, number, number];
+  /** When it opens on what you logged: the view with everything on it. */
+  all?: [number, number, number, number];
   /** Countries to fill in (ISO codes); the rest of the land is one shape. */
   on: string[];
   /** x, y, done (1/0), and for a group: how many places it stands for. */
@@ -58,12 +60,26 @@ export function listMap(rows: { done: boolean; country: string | null }[], opts:
   return Number.isFinite(box[0]) ? fit(box, opts.aspect, on, []) : null;
 }
 
-/** Dots from points the database already projected: [x, y, done count, count]. A group stands for many places. */
-export function pointsMap(points: [number, number, number, number][], aspect: number): MapData | null {
+/** As close as a map comes by itself to what you logged: about the Netherlands with its neighbours. */
+const CLOSEST = 40;
+
+/** Dots from points the database already projected: [x, y, done count, count]. A group stands for many places.
+ *  `mine`: the map opens on what you logged, and `all` is the view with everything on it. */
+export function pointsMap(points: [number, number, number, number][], aspect: number, mine = false): MapData | null {
   if (points.length < 1) return null;
   const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
   const dots: Dot[] = points.map(([x, y, d, n]) => (n > 1 ? [x, y, d > 0 ? 1 : 0, n] : [x, y, d > 0 ? 1 : 0]));
-  return fit([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], aspect, new Set(), dots);
+  const whole: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], all = fit(whole, aspect, new Set(), dots);
+  const done = mine ? points.filter((p) => p[2] > 0) : [];
+  if (!done.length) return all;
+  const dx = done.map((p) => p[0]), dy = done.map((p) => p[1]);
+  // Room around them, so none is under a button.
+  const wider = (a: number, b: number) => { const more = Math.max((b - a) * 0.15, (CLOSEST - (b - a)) / 2); return [a - more, b + more]; };
+  const [x0, x1] = wider(Math.min(...dx), Math.max(...dx)), [y0, y1] = wider(Math.min(...dy), Math.max(...dy));
+  const near = fit([x0, y0, x1, y1], aspect, new Set(), dots);
+  const width = (m: MapData) => Number(m.viewBox.split(" ")[2]);
+  // Hardly closer than the whole list: then the whole list.
+  return width(near) > width(all) * 0.8 ? all : { ...near, all: all.bounds };
 }
 
 /** A calm map around one place, wide enough to see which country it is in. */

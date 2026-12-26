@@ -54,7 +54,7 @@ export function ListMap({ map, listId, part, fact = null, done: count, shapes, w
   label: string; className?: string;
 }) {
   return (
-    <MapExplorer key={`${listId}-${part ?? ""}-${fact ?? ""}-${way ?? ""}`} listId={listId} part={part} fact={fact} rev={count} shapes={shapes} way={way} saw={saw} bounds={map.bounds}
+    <MapExplorer key={`${listId}-${part ?? ""}-${fact ?? ""}-${way ?? ""}`} listId={listId} part={part} fact={fact} rev={count} shapes={shapes} way={way} saw={saw} bounds={map.bounds} all={map.all}
       label={label} className={className}>
       <StillMap map={map} label={label} />
     </MapExplorer>

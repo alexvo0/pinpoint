@@ -86,13 +86,6 @@ const progress = async (list: number) =>
   (await db.query<{ done: number }>("select done from public.my_lists_progress_in_parts($1)", [[list]])).rows[0].done;
 const pointsDone = async (list: number) =>
   (await db.query<{ p: { points: number[][] } }>("select public.my_list_points($1) as p", [list])).rows[0].p.points.reduce((n, p) => n + p[2], 0);
-const stored = async (list: number) => {
-  await db.query("select public.recompute_my_progress()");
-  await db.query("reset role");
-  const { rows } = await db.query<{ n: number }>("select logged_count as n from public.user_list_progress where user_id = $1 and list_id = $2", [ALEX, list]);
-  await as(ALEX);
-  return rows[0]?.n ?? 0;
-};
 
 test("a row ticked through other logs of one kind names the newest one and how many there are", options, async () => {
   await as(ALEX);
@@ -146,12 +139,12 @@ test("the reason is the most telling log: a country before a sight, a sight befo
 test("unticking holds on that list only, in every count, and keeps the log", options, async () => {
   await as(ALEX);
   await log(ARENA);
-  assert.equal(await stored(CAPITALS), 1);
+  assert.equal(await progress(CAPITALS), 1);
   await untick(CAPITALS, AMS);
   assert.equal((await row(CAPITALS, AMS)).done, false);
-  assert.deepEqual([(await page(CAPITALS)).done, await progress(CAPITALS), await pointsDone(CAPITALS), await stored(CAPITALS)], [0, 0, 0, 0]);
+  assert.deepEqual([(await page(CAPITALS)).done, await progress(CAPITALS), await pointsDone(CAPITALS)], [0, 0, 0]);
   for (const list of [CITIES, COUNTRIES]) {
-    assert.deepEqual([(await page(list)).done, await progress(list), await pointsDone(list), await stored(list)], [1, 1, 1, 1]);
+    assert.deepEqual([(await page(list)).done, await progress(list), await pointsDone(list)], [1, 1, 1]);
   }
   assert.equal((await db.query("select 1 from public.logs")).rowCount, 1);
 });

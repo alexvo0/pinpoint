@@ -26,7 +26,7 @@ export type AdminListRow = {
   imported: boolean; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;
 };
 export type AdminList = {
-  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; follow_mode: string | null; /** Its own category; null when it follows from its things. */ under: string | null; /** Opens on what somebody logged. */ yours_first: boolean; show_total: boolean | null; follow_parts: string[] | null; live: boolean; review: string;
+  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; /** Somebody chose what is on it; off for everything of a kind, which carries no mark. */ picked: boolean; follow_mode: string | null; /** Its own category; null when it follows from its things. */ under: string | null; /** Opens on what somebody logged. */ yours_first: boolean; show_total: boolean | null; follow_parts: string[] | null; live: boolean; review: string;
   type: string | null; imported: string | null; credit: string | null; owner: string | null;
   maker_org_id: string | null; based_on_org_id: string | null; based_on_note: string | null; based_on_url: string | null; org_approved_at: string | null;
   ranked: boolean; things: number; off: number; new: number; no_place: number; found: number;
@@ -84,7 +84,7 @@ export type Draft = {
   id: string; kind: "new" | "update"; status: DraftStatus; name: string; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
   /** What the number of a thing counts: "Wikipedia pages". */
   score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
-  on: number; open: number; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
+  on: number; open: number; /** Live for a month, so undoing it is over. */ fixed: boolean; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
   changes: { new: number; changed: number; gone: number }; questions: DraftQuestion[]; groups: DraftGroup[]; pairs: DraftPair[];
 };
 export type DraftThing = {

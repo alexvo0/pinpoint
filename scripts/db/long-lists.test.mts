@@ -184,22 +184,6 @@ test("what a list keeps to order and draw follows the thing, and is no change of
   assert.equal(await one("select review_state v from public.lists where id = 1"), "waiting");
 });
 
-test("progress is kept by writing only what changed", options, async () => {
-  const kept = () => one<string>("select string_agg(concat_ws(' ', ctid, list_id, logged_count, total_count), ',') v from public.user_list_progress");
-  const again = () => db.query("select public.recompute_user_progress($1)", [SAM]);
-  await again();
-  const first = await kept();
-  assert.match(first, / 1 2 60$/);
-  await again();
-  assert.equal(await kept(), first);
-  await db.query("insert into public.logs (user_id, entity_id, status) values ($1, 13, 'logged')", [SAM]);
-  await again();
-  assert.match(await kept(), / 1 3 60$/);
-  await db.query("delete from public.logs where user_id = $1", [SAM]);
-  await again();
-  assert.equal(await kept(), null);
-});
-
 test("somebody without an account can't ask for ticks", options, async () => {
   await as("");
   await assert.rejects(db.query("select public.my_ticked_points(1)"), /permission denied/);

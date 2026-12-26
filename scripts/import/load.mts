@@ -50,8 +50,6 @@ export type LoadReport = {
   possibleDuplicates: string[];
   /** Pairs new to the table of doubles in the back-end. */
   doublesNoted: number;
-  /** For all lists of the load together. */
-  usersRecomputed: number;
 };
 
 /** Loads one catalogue, see `loadBundles`. */
@@ -77,7 +75,7 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
     const reports: LoadReport[] = [];
     for (const bundle of bundles) {
       await db.query("drop table if exists pg_temp.incoming, pg_temp.country_ids");
-      reports.push({ ...(await loadInTransaction(db, bundle, options)), usersRecomputed: 0 });
+      reports.push(await loadInTransaction(db, bundle, options));
     }
     if (options.cities) await loadCities(db, options.cities);
     if (options.cityLinks) {
@@ -93,11 +91,6 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
     await refreshTouched(db);
     // Details may have been filled in or gone missing: the page Health counts them again when somebody opens it.
     if (await hasTable(db, "health_gaps")) await db.query("update public.health_gaps set stale = true where not stale");
-    const usersRecomputed = await recomputeProgress(db, [
-      ...bundles.map((bundle) => bundle.catalogueKey),
-      ...(options.cityLinks ? ["capitals"] : []),
-    ]);
-    for (const report of reports) report.usersRecomputed = usersRecomputed;
     await db.query("commit");
     return reports;
   } catch (error) {
@@ -150,7 +143,7 @@ async function touching(db: Client, sql: string, params: unknown[] = []): Promis
   return done.rows[0].n;
 }
 
-async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOptions): Promise<Omit<LoadReport, "usersRecomputed">> {
+async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOptions): Promise<LoadReport> {
   const { listId, typeId } = await findTargets(db, bundle);
   const names = async (sql: string, params: unknown[] = []) =>
     (await db.query<{ label: string }>(sql, params)).rows.map((row) => row.label);
@@ -625,25 +618,4 @@ async function findTargets(db: Client, bundle: Bundle): Promise<{ listId: string
     throw new Error(`Expected one official list in catalogue "${bundle.catalogueKey}", found ${lists.rows.length}`);
   }
   return { listId: lists.rows[0].id, typeId: type.rows[0].id };
-}
-
-/** Once per person whose logs reach one of the lists, or who already has progress on one. */
-async function recomputeProgress(db: Client, catalogueKeys: string[]): Promise<number> {
-  const users = await db.query<{ user_id: string }>(
-    `with loaded as (
-       select l.id from public.lists l join public.catalogues c on c.id = l.catalogue_id where c.key = any($1)
-     )
-     select user_id from public.user_list_progress where list_id in (select id from loaded)
-     union
-     select l.user_id
-     from public.logs l
-     join public.containment_closure cc on cc.descendant_id = public.resolve_entity(l.entity_id)
-     join public.list_members lm on lm.entity_id = cc.ancestor_id and lm.list_id in (select id from loaded)
-     where l.status = 'logged'`,
-    [catalogueKeys],
-  );
-  for (const { user_id } of users.rows) {
-    await db.query("select public.recompute_user_progress($1)", [user_id]);
-  }
-  return users.rows.length;
 }

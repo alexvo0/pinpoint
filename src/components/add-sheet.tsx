@@ -14,8 +14,8 @@ export function AddButton({ list, word, name, total, types }: { list: RowList; /
   return (
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
-        className="btn flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 px-4 text-[15px] desk:mr-auto desk:flex-none desk:px-6 font-semibold">
-        <Plus size={18} weight="bold" aria-hidden /><span className="truncate">Add {word}</span>
+        className="mr-auto flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-tint px-4 text-sm font-semibold text-tk">
+        <Plus size={16} weight="bold" aria-hidden /><span className="truncate">Add {word}</span>
       </button>
       {open && <AddPanel list={list} word={word} name={name} total={total} types={types} onClose={() => setOpen(false)} />}
     </>

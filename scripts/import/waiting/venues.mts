@@ -181,9 +181,9 @@ for (const { thing, found: spot } of rows) {
 }
 rows.sort((a, b) => b.thing.score - a.thing.score || a.thing.key.localeCompare(b.thing.key));
 
-const FILES: { use: string; file: string; key: string; name: string; description: string; such: string }[] = [
-  { use: "artist", file: "concert-venues", key: "concert_venues", name: "Concert venues", description: "Concert halls, clubs, arenas and stadiums with regular concerts.", such: "CBGB" },
-  { use: "football", file: "football-venues", key: "football_venues", name: "Football venues", description: "Stadiums where football is played, all over the world.", such: "Highbury" },
+const FILES: { use: string; file: string; key: string; name: string; description: string; such: string; /** Thousands, so it opens on what somebody logged. */ yoursFirst?: true }[] = [
+  { use: "artist", file: "concert-venues", key: "concert_venues", name: "Concert venues", description: "Concert halls, clubs, arenas and stadiums with regular concerts.", such: "CBGB", yoursFirst: true },
+  { use: "football", file: "football-venues", key: "football_venues", name: "Football venues", description: "Stadiums where football is played, all over the world.", such: "Highbury", yoursFirst: true },
   // The key of the hand-picked list it takes the place of.
   { use: "rugby", file: "rugby-venues", key: "rugby_stadiums", name: "Rugby venues", description: "Grounds of rugby union and rugby league, also those that share with football.", such: "Lansdowne Road" },
   { use: "cricket", file: "cricket-venues", key: "cricket_venues", name: "Cricket venues", description: "Cricket grounds all over the world.", such: "an old ground" },
@@ -197,7 +197,7 @@ const write = (name: string, file: WaitingFile) => writeFile(path.join(here, `${
 for (const f of FILES) {
   const things = rows.filter(({ thing }) => uses.get(thing.qid!)?.has(f.use)).map(({ thing }) => thing), needed = new Set(things.map((t) => t.city));
   await write(f.file, {
-    key: f.key, name: f.name, source: "Wikidata and Wikipedia", credit: WIKIDATA_CREDIT, builtAt, score: "Wikipedia pages", order: "near", description: f.description, category: { key: "stadium" }, under: f.use,
+    key: f.key, name: f.name, source: "Wikidata and Wikipedia", credit: WIKIDATA_CREDIT, builtAt, score: "Wikipedia pages", order: "near", description: f.description, category: { key: "stadium" }, under: f.use, yoursFirst: f.yoursFirst,
     questions: [
       { key: "pages", kind: "score", label: "Wikipedia pages, at least", options: [2, 3, 5], start: 2 },
       { key: "closed", kind: "tag", label: "Closed venues", on: "Keep, marked closed", off: "Leave off", start: "on", things: "closed venues", such: f.such },
@@ -208,5 +208,5 @@ for (const f of FILES) {
   console.log(`${f.name}: ${things.length}, ${things.filter((t) => t.tags?.length).length} closed, ${things.filter((t) => t.group).length} without an English name`);
 }
 // Theatres are venues too: the same kind of thing, on a list under Theatre.
-await write("theatres", { ...theatres, builtAt: theatres.builtAt, order: "near", category: { key: "stadium" }, under: "musical", things: theatres.things.map((t) => (t.qid && known.has(t.qid) ? { ...t, ...known.get(t.qid)! } : t)) });
+await write("theatres", { ...theatres, builtAt: theatres.builtAt, order: "near", category: { key: "stadium" }, under: "musical", yoursFirst: true, things: theatres.things.map((t) => (t.qid && known.has(t.qid) ? { ...t, ...known.get(t.qid)! } : t)) });
 console.log(`Theatres: ${theatres.things.length}; ${new Set([...rows.map((r) => r.thing.key), ...theatre.keys()]).size} venues together`);

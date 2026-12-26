@@ -23,11 +23,11 @@ const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-ca
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
  */
-export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, className, way = null, saw = null, given = null, roam = false, children }: {
+export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, label, className, way = null, saw = null, given = null, roam = false, children }: {
   /** Empty when the things are given. */ listId: string; part: string | null; fact: string | null;
   /** Changes when a tick changes, so the dots are read again. */
   rev: number;
-  shapes: boolean; bounds: [number, number, number, number]; label: string; className: string; /** What somebody tracks on this list, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick says they saw. */ saw?: string | null;
+  shapes: boolean; bounds: [number, number, number, number]; /** Everything on it, when it opens on what you logged. */ all?: [number, number, number, number]; label: string; className: string; /** What somebody tracks on this list, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick says they saw. */ saw?: string | null;
   /** Things that are on no single list, such as what a search found. */ given?: { points: MapPoint[]; things: MapThing[] } | null;
   /** The map in Explore: it goes from one list to the next, as close as its places allow. */
   roam?: boolean;
@@ -39,7 +39,8 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
   const view = useRef<View | null>(null), whole = useRef(false), call = useRef(0);
   const [ready, setReady] = useState(false);
   const [big, setBig] = useState(false);
-  const [moved, setMoved] = useState(false);
+  const [moved, setMoved] = useState(false), /** The whole list, on a map that opened on what you logged. */ [wide, setWide] = useState(false);
+  const toWide = big && !!all && !wide;
   const [tiles, setTiles] = useState(false);
   const [hit, setHit] = useState<Hit | null>(null);
   const [things, setThings] = useState<MapThing[] | null>(null);
@@ -211,14 +212,14 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, label, cl
               </button>
             </div>
           </div>
-          {moved && (
+          {(moved || (big && all)) && (
             <div className={`absolute left-2.5 ${big ? "top-[max(10px,env(safe-area-inset-top))]" : "top-2.5"} ${GROUP}`}>
-              <button type="button" className={BUTTON} onClick={() => { setHit(null); engine.current?.fit(); }} aria-label="Show the whole list on the map">
+              <button type="button" className={BUTTON} onClick={() => { setHit(null); setWide(toWide); if (toWide) engine.current?.show(all); else engine.current?.fit(); }} aria-label={!all || toWide ? "Show the whole list on the map" : "Back to what you logged"}>
                 <CornersOut size={20} aria-hidden />
               </button>
             </div>
           )}
-          <div className={`absolute right-2.5 ${big ? "bottom-[max(28px,env(safe-area-inset-bottom))]" : "bottom-2.5"} ${GROUP}`}>
+          <div className={`absolute right-2.5 ${big ? "bottom-[max(28px,env(safe-area-inset-bottom))]" : "bottom-2.5 max-desk:hidden"} ${GROUP}`}>
             <button type="button" className={`${BUTTON} border-b border-line`} onClick={() => engine.current?.zoom(1)} aria-label="Zoom in"><Plus size={20} aria-hidden /></button>
             <button type="button" className={BUTTON} onClick={() => engine.current?.zoom(-1)} aria-label="Zoom out"><Minus size={20} aria-hidden /></button>
           </div>

@@ -32,7 +32,7 @@ type Client = SupabaseClient;
 type Org = { name: string; website: string | null };
 export type ListFacts = MakerFacts & ListLook & {
   tick_word: string | null; left_at: string | null; taken_down_at: string | null;
-  id: number; name: string; slug: string; description: string | null; default_order: string | null; show_total: boolean | null; /** Opens on what you logged (Concerts). */ yours_first: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
+  id: number; name: string; slug: string; /** The city the whole list is about. */ city_id: number | null; description: string | null; default_order: string | null; show_total: boolean | null; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
   based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null; /** Its own category, when its things don't say it. */ own: { key: string } | null;
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string; /** What somebody can track, see src/lib/ways.ts. */ ways: string[] | null } | null } | null;
 };
@@ -45,7 +45,7 @@ const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) =
 /** A list with its parts and what decides its first order. Null when this reader can't see it. */
 export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
   const { data, error } = await db.from("lists")
-    .select(`id,name,slug,icon,hue,tick_word,left_at,taken_down_at,description,default_order,show_total,yours_first,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
+    .select(`id,name,slug,icon,hue,tick_word,left_at,taken_down_at,city_id,description,default_order,show_total,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
       + "own:entity_types!lists_category_id_fkey(key),catalogues(attribution,licence,source_url,entity_types(key,ways,category_facts(key)))")
     .eq("slug", slug).maybeSingle();
@@ -119,7 +119,7 @@ export type ExploreBase = {
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
-  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; flat?: true; yours_first?: true; parts?: "all" | string[];
+  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
 };
 type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
   followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
@@ -138,7 +138,7 @@ function unpack({ themes, lists, words, types, followed }: ExploreRows): Explore
       rec: {
         id: l.id, name: l.name, slug: l.slug, icon: l.icon ?? null, hue: l.hue ?? null, tick_word: l.word ?? null, is_official: !!l.official, city_id: l.city ?? null, show_total: l.show_total ?? null,
         visibility: l.visibility ?? "public", owner_id: l.owner ?? null, maker_org_id: l.org ?? null,
-        review_state: l.review ?? "none", org_approved_at: l.approved ?? null,
+        review_state: l.review ?? "none", org_approved_at: l.approved ?? null, yours_first: !!l.yours_first, picked: !l.facts,
         catalogues: l.type ? { entity_types: { key: l.type, under: l.under ? { key: l.under } : null } } : null,
       },
       total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,

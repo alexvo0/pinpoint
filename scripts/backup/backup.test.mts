@@ -35,7 +35,6 @@ async function everything(): Promise<Record<string, string[]>> {
   const all: Record<string, string[]> = {};
   for (const name of [...COPIED.map((t) => t.name), "public.log_links", "public.list_sizes", "public.list_types", "public.list_member_places", "public.list_place_counts", "public.containment_closure"])
     all[name] = (await db.query(`select t::text as r from ${name} t order by 1`)).rows.map((r) => r.r);
-  all.progress = (await db.query("select row(user_id, list_id, mode, logged_count, total_count)::text as r from public.user_list_progress order by 1")).rows.map((r) => r.r);
   return all;
 }
 
@@ -78,8 +77,7 @@ before(async () => {
     insert into public.log_photos (log_id, storage_path, width, height) values (9007199254740993, '${ANNA}/1.jpg', 10, 10);
     insert into public.list_follows (user_id, list_id) values ('${ANNA}', 1), ('${BEN}', 1);
     insert into public.list_part_choices (user_id, list_id, part_id, shown) values ('${ANNA}', 1, 1, true);
-    insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ANNA}', 1, 3);
-    select public.recompute_user_progress('${ANNA}'), public.recompute_user_progress('${BEN}');`);
+    insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ('${ANNA}', 1, 3);`);
   await writeCopy(db, (line) => { lines.push(line); });
 });
 
@@ -119,7 +117,7 @@ test("trying it changes nothing", options, async () => {
 
 test("logs, follows and lists that are gone all come back as they were", options, async () => {
   const before = await everything();
-  await db.query("delete from public.logs; delete from public.list_follows; delete from public.list_tick_exceptions; delete from public.lists where owner_id is not null; delete from public.entities where created_by is not null; delete from public.user_list_progress");
+  await db.query("delete from public.logs; delete from public.list_follows; delete from public.list_tick_exceptions; delete from public.lists where owner_id is not null; delete from public.entities where created_by is not null");
   await bringBack(db, await theCopy(), { apply: true });
   assert.deepEqual(await everything(), before);
 });

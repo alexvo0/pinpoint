@@ -59,12 +59,13 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       <div className="flex items-start gap-3">
         {!compact && <BackButton />}
         <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
-        <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2"}`}>
-          <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[25px] desk:text-[32px]"}`}>{name}</h1>
+        <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : name.length > 14 ? "pt-2.5 desk:pt-2" : "pt-2"}`}>
+          <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : name.length > 14 ? "text-[20px] desk:text-[32px]" : "text-[25px] desk:text-[32px]"}`}>{name}</h1>
           {own && <p className="mt-1 text-sm text-mut">Part of <Link href={whole} scroll={!compact} className="tap-tall relative font-medium text-acc">{list.name}</Link></p>}
           {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{!list.yoursFirst && `${list.total.toLocaleString("en")} on it, `}{list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
-          {!own && list.about.source?.org && <p className="mt-1.5 text-sm text-mut">Source: {list.about.source.org}
-            {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="ml-1 inline align-[-3px]" />}</p>}
+          {/* Whose list it follows, where somebody chose what is on it. "World Heritage" says it by itself. */}
+          {!own && list.mark !== null && list.about.source?.org && <p className="mt-1 flex items-center gap-1 text-sm text-mut"><span className="truncate">Source: {list.about.source.org}</span>
+            {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="shrink-0" />}</p>}
         </div>
         <span className="mt-1"><ListMenu listId={list.id} name={list.name} share={{ path: listHref(list.slug, own?.part), name }} mark={list.mark} about={list.about} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} typeId={list.typeId} fact={list.fact} copyable={list.copyable} /></span>
       </div>
@@ -77,22 +78,22 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {!own && list.mine && !list.onlyMe && list.followers > 0 && (
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
-      <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
+      <div className="mt-3 flex min-h-9 items-center justify-between gap-3">
         <Count {...count} rule={list.rule} categoryKey={list.categoryKey} word={list.word} />
         {own ? <FollowPart list={list} at={own} /> : list.signedIn && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={list.guest || list.left} />}
       </div>
       {showsTotal(count, list.rule) && <div className="mt-2"><Bar {...count} /></div>}
       {!compact && (list.followed || list.mine) && count.done > 1 && (
-        <Suspense fallback={<div aria-hidden className="mt-3 h-[76px] animate-pulse rounded-card bg-card/60" />}><Facts key={own?.part?.id} list={list} /></Suspense>
+        <Suspense fallback={<div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" />}><Facts key={own?.part?.id} list={list} /></Suspense>
       )}
-      {!own && list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
-      {list.unchecked && <p className={`${!own && list.description ? "mt-1" : "mt-3"} text-sm text-mut`}>Made by computer, not checked yet. See something wrong? Suggest an edit.</p>}
+      {/* Only where somebody chose what is on it, on one line: "Cities" needs no words. The rest is under "About this list". */}
+      {!own && list.description && (list.mark !== null || !list.about.line) && <p className={`mt-2.5 text-sm text-mut ${list.about.line ? "truncate" : ""}`}>{list.description}</p>}
     </div>
     {/* One map: under the title on a phone, the right column on a computer. */}
     {list.map && (
-      <div className={`mt-4 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
+      <div className={`mt-2.5 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} way={list.way} saw={list.saw} label={name} className={compact ? "aspect-[16/10]" : "aspect-[3/2] desk:aspect-[1.1/1]"} />
+          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} way={list.way} saw={list.saw} label={name} className={compact ? "aspect-[2/1]" : "aspect-[2/1] desk:aspect-[1.1/1]"} />
         </div>
       </div>
     )}
@@ -100,14 +101,14 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
       {!own && (list.partChoices || !!list.factParts?.facts.length) && (
         <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
-          places={list.partChoices} facts={list.factParts} fact={list.fact} top={list.topTypes} onHome={list.onHome} />
+          places={list.partChoices} facts={list.factParts} fact={list.fact} top={list.topTypes} topLists={list.topLists} onHome={list.onHome} />
       )}
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
           {mineOnly ? <AddButton list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
             : (list.long || list.q) && <ListSearch q={list.q} total={list.total} />}
-          <SortFilter row={list.long || !!list.q || mineOnly} only={mineOnly}
+          <SortFilter locate={!!list.near && !list.near.city} row={list.long || !!list.q || mineOnly} only={mineOnly}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
             filter={list.filter} usual={list.yoursFirst ? "logged" : "all"}
@@ -115,9 +116,9 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         </StayOnTop>
       )}
 
-      <div className="mt-2">
+      <div className="mt-1.5">
         {list.rows.length && list.near ? (
-          <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} city={list.near.city} />
+          <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} />
         ) : list.rows.length ? (
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {list.rows.map((r, i) => <Row key={r.entityId} r={r} list={forRows} i={i} />)}
