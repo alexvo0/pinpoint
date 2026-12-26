@@ -212,7 +212,24 @@ export async function findArtists(q: string): Promise<Choice[] | null> {
   if (ours.error) return null;
   const mine = ((own.data ?? []) as { exact: Hit[] | null; like: Hit[] | null }[]).flatMap((m) => m.exact ?? m.like ?? []).filter((h) => h.type === "artist");
   const all = [...mine, ...((ours.data ?? []) as Hit[])];
-  return all.filter((h, i) => all.findIndex((x) => x.id === h.id) === i).slice(0, 8).map((h) => ({ id: h.id, name: h.name }));
+  const things: Choice[] = all.filter((h, i) => all.findIndex((x) => x.id === h.id) === i).slice(0, 8).map((h) => ({ id: h.id, name: h.name }));
+  // Room left: artists we only know by name. Their id starts with "q" until somebody picks one (takeArtist).
+  const more = things.length < 8 ? await knownArtists(term) : [];
+  return [...things, ...more.slice(0, 8 - things.length).map((a) => ({ id: `q${a.qid}`, name: a.name, ...(a.about && { line: a.about }) }))];
+}
+
+export type KnownArtist = { qid: number; name: string; about: string | null };
+/** Artists by the start of their name, that are no thing of ours yet. None when that did not load. */
+export async function knownArtists(q: string): Promise<KnownArtist[]> {
+  if (typeof q !== "string" || q.trim().length < 3) return [];
+  const { data } = await (await createClient()).rpc("search_known_artists", { p_q: q.trim().slice(0, 80) });
+  return (data ?? []) as KnownArtist[];
+}
+/** The thing for one of them, made now if nobody picked it before. Its id, or null when that did not work. */
+export async function takeArtist(qid: number): Promise<string | null> {
+  if (!Number.isInteger(qid) || qid <= 0 || qid > 2_147_483_647) return null;
+  const { data, error } = await (await createClient()).rpc("my_take_artist", { p_qid: qid });
+  return error ? null : String(data);
 }
 
 /** A place from the map as the answer of a log. We don't have it, so it ticks its city, or else its country. */
