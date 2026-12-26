@@ -185,3 +185,29 @@ test("the pop-up and the page without a connection know the way", options, async
   const [{ o }] = await as<{ o: { things: [string, string, string, number, null, null, null, string][] } }[]>(ANNA, "select my_offline_things() o");
   assert.deepEqual(o.things.filter((t) => t[0] === "2" || t[0] === "3").map((t) => [t[0], t[3], t[7]]), [["2", 2, "spotted"], ["3", 0, "spotted"]]);
 });
+
+test("something spotted has a date, a note and photos, for its owner only", options, async () => {
+  await follow(CARS, "spotted");
+  type Tick = { thing: string; occurred_on: string | null; occurred_precision: string; note: string | null; photos: { path: string }[] } | null;
+  const details = (who = ANNA) => as<{ r: Tick }[]>(who, "select my_way_tick(2, 'spotted') r").then((x) => x[0].r);
+  const fill = (log: object) => as<{ r: boolean }[]>(ANNA, "select my_way_details(2, 'spotted', $1) r", [log]).then((x) => x[0].r);
+  assert.equal(await details(), null);
+  assert.equal(await fill({ on: "2026-12-26", precision: "day" }), false);
+  await tick(2, "spotted");
+  assert.equal(await fill({ on: "2026-05-01", precision: "month", note: "Red one" }), true);
+  const photo = (who: string, path: string) => as(who, "insert into way_photos (user_id, entity_id, way, storage_path) values ($1, 2, 'spotted', $2)", [ANNA, path]);
+  await photo(ANNA, `${ANNA}/spotted-2/1.webp`);
+  const got = await details();
+  assert.deepEqual([got?.thing, got?.occurred_on, got?.occurred_precision, got?.note, got?.photos.map((p) => p.path)], ["2", "2026-05-01", "month", "Red one", [`${ANNA}/spotted-2/1.webp`]]);
+  // Nobody else, not in another folder, and not without the tick.
+  assert.equal(await details(BEN), null);
+  assert.equal((await as<unknown[]>(BEN, "select 1 from way_photos")).length, 0);
+  await assert.rejects(photo(BEN, `${ANNA}/spotted-2/2.webp`), /row-level security/);
+  await assert.rejects(photo(ANNA, `${BEN}/spotted-2/2.webp`), /violates check/);
+  assert.equal(await as<{ n: number }[]>(ANNA, "select count(*)::int n from logs").then((x) => x[0].n), 0);
+  await tick(2, "spotted", false);
+  assert.equal((await db.query("select 1 from way_photos")).rowCount, 0);
+  // Without a connection it all comes at once, and once.
+  for (let i = 0; i < 2; i++) await as(ANNA, "select my_send_log('00000000-0000-4000-8000-0000000000aa', 2, $1, null, 'spotted')", [{ on: "2019-01-01", precision: "year", note: null }]);
+  assert.deepEqual([(await details())?.occurred_on, (await details())?.occurred_precision], ["2019-01-01", "year"]);
+});

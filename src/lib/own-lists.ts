@@ -22,6 +22,9 @@ export type Place = { lat: number; lng: number; country?: string; city?: string;
 export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[] };
 /** A place from the open data we search in: not a thing of ours until somebody adds it. */
 export type KnownPlace = { name: string; kind: string; line: string; type?: string; place: Place };
+/** Places in our own files. When that fails there are just none: our things and the map are still there. */
+export const knownPlaces = (q: string, list = ""): Promise<KnownPlace[]> => fetch("/places", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, list }) })
+  .then((r) => (r.ok ? r.json() : []));
 /** Tells picks apart: two new things with one name are two when they stand somewhere else. */
 export const pickKey = (p: Pick) => p.id ?? `new ${p.name.toLowerCase()}${p.place ? ` ${p.place.lat} ${p.place.lng}` : ""}`;
 export type OwnRow = { id: string; name: string; type: string; /** What it is, when it came from the places we search in: "yoga studio". */ kind?: string | null; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null; /** As `my_moments()` gives them: for `readMoments()`. */ moments?: unknown };
@@ -112,7 +115,7 @@ export function guessCategory(types: string[], options: CategoryOption[]): strin
 
 const LOOKS: [RegExp, IconName, Hue][] = [
   [/\b(beers?|bier|brewer(y|ies)|pubs?|kroeg(en)?|biergartens?)\b/, "BeerStein", "food"], [/\b(cocktails?|bars?)\b/, "Martini", "music"], [/\b(ice ?creams?|gelat(o|eria)s?|ijsjes|ijssalons?)\b/, "IceCream", "football"],
-  [/\bpizz/, "Pizza", "burger"], [/\bburgers?\b/, "Hamburger", "burger"], [/\b(coffee|koffie|caf[eé]s?)\b/, "Coffee", "burger"], [/\b(wines?|wijn|winer)/, "Wine", "football"],
+  [/\bpizz/, "Pizza", "burger"], [/\bburgers?\b/, "Hamburger", "burger"], [/\b(coffee|koffie|cafes?)\b/, "Coffee", "burger"], [/\b(wines?|wijn|winer)/, "Wine", "football"],
   [/\b(camp(ing|sites?)s?|tents?)\b/, "Tent", "nature"], [/\b(lighthouses?|vuurtoren)/, "Lighthouse", "motor"], [/\b(bridges?|brug(gen)?)\b/, "Bridge", "travel"], [/\b(castles?|kasteel|kastelen|forts?)\b/, "CastleTurret", "art"],
   [/\b(church(es)?|cathedrals?|kerk(en)?)\b/, "Church", "art"], [/\b(walks?|wandel|trails?)/, "Footprints", "nature"], [/\b(photo|foto)/, "Camera", "film"], [/\b(board ?games?|bordspel)/, "DiceFive", "lego"],
   [/\b(yoga|pilates|tai chi)\b/, "PersonSimpleTaiChi", "nature"], [/\b(gyms?|fitness|sportschool)\b/, "Barbell", "motor"],
@@ -122,7 +125,7 @@ const LOOKS: [RegExp, IconName, Hue][] = [
 ];
 /** A first icon and colour. Only a list without a category of its own needs one from its name. */
 export function guessLook(name: string, category: string): ListLook {
-  const hit = category === "other" ? LOOKS.find(([word]) => word.test(name.toLowerCase())) : undefined;
+  const hit = category === "other" ? LOOKS.find(([word]) => word.test(name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""))) : undefined;
   return { icon: hit?.[1] ?? null, hue: hit?.[2] ?? null };
 }
 /** The icon of what something is ("yoga studio"), when its category says nothing. */

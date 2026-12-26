@@ -54,6 +54,11 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('stadium',    'companions', 'button', 3, null, null::jsonb),
   ('stadium',    'note',       'button', 4, null, null::jsonb),
   ('stadium',    'visibility', 'button', 5, null, null::jsonb),
+  -- Asked only at a venue with several categories.
+  ('stadium',    'saw',        'first',  0, null, null::jsonb),
+  ('stadium',    'acts',       'first',  0, 'Who did you see?', null::jsonb),
+  ('wonder',     'saw',        'first',  0, null, null::jsonb),
+  ('wonder',     'acts',       'first',  0, 'Who did you see?', null::jsonb),
   ('festival',   'date',       'first',  1, null, null::jsonb),
   ('festival',   'acts',       'first',  2, null, null::jsonb),
   ('festival',   'photos',     'button', 2, null, null::jsonb),
