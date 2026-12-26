@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countsFor, type Reach } from "../src/lib/counts-for.ts";
+import { countsFor, inOrder, type Reach } from "../src/lib/counts-for.ts";
 import { isBare, logDate, logLines } from "../src/lib/log-lines.ts";
 
 const r = (list_id: number, reach: number, total: number, offered = true): Reach => ({ list_id, reach, total, offered });
@@ -18,6 +18,14 @@ test("the largest few you don't follow, without its city and country", () => {
   assert.deepEqual([ids(c.mine), ids(c.others)], [[2], [3, 7, 4]]);
   assert.deepEqual(ids(countsFor([r(2, 3, 195)], new Set(), "stadium", false).others), [2]);
   assert.deepEqual(ids(countsFor([r(2, 3, 195)], new Set(), "stadium", true).others), []);
+});
+
+test("the list it is on stands above its country, followed or not; in one step yours first, then the shortest", () => {
+  const l = (id: string, reach: number, follows: boolean, total: number) => ({ id, reach, follows, total });
+  const order = (rows: ReturnType<typeof l>[]) => inOrder(rows).map((x) => x.id);
+  assert.deepEqual(order([l("1", 3, true, 197), l("2", 0, false, 93)]), ["2", "1"]);
+  assert.deepEqual(order([l("1", 3, true, 197), l("2", 2, true, 206), l("3", 0, false, 25), l("4", 0, true, 590), l("5", 0, true, 40)]), ["5", "4", "3", "2", "1"]);
+  assert.deepEqual(order([l("9", 1, true, 1275), l("8", 0, false, 3425)]), ["8", "9"]);
 });
 
 test("asks for the largest list it is on, unless you follow one with it", () => {

@@ -60,7 +60,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
       <span className="min-w-0 flex-1 py-2">
         {l.mine ? <ListName name={l.name} part={place(l)} total={<OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} />} />
-          : <ListName name={l.name} part={{ id: l.key, name: countText(l.total, l.done, l.categoryKey, place(l)?.name), code: place(l)?.code ?? null }} />}
+          : <ListName name={l.name} part={{ id: l.key, name: countText(l.total, l.categoryKey, place(l)?.name), code: place(l)?.code ?? null }} />}
       </span>
       {l.mine && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
     </>

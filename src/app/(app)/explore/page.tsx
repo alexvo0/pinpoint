@@ -89,7 +89,7 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
       },
     }] : [];
     const lists: MapRow[] = found.lists.filter((l) => !l.flat).map((l) => ({
-      key: l.key, listId: l.id, part: l.part?.id ?? null, name: l.name, sub: countText(l.total, l.done, l.categoryKey, l.part?.own ? null : (l.part ?? l.scope)?.name),
+      key: l.key, listId: l.id, part: l.part?.id ?? null, name: l.name, sub: countText(l.total, l.categoryKey, l.part?.own ? null : (l.part ?? l.scope)?.name),
       code: l.part?.code ?? null, href: l.href, categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country" && !l.part, done: l.done, way: l.way, given: null,
     }));
     const rows = found.best ? [...things, ...lists] : [...lists, ...things];
@@ -133,12 +133,12 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
 
   // The heading already names the city, so "Top museums in Amsterdam" is "Top museums" below it.
   const short = (l: ExploreList) => (city && here.includes(l) && l.name.endsWith(` in ${city.name}`) ? l.name.slice(0, -` in ${city.name}`.length) : l.name);
-  const size = (l: PartRow) => countText(l.total, l.done, l.categoryKey, l.place);
+  const size = (l: PartRow) => countText(l.total, l.categoryKey, l.place);
   // A part that people follow by itself stands among the lists, by how many follow it. With as many, the whole list goes first.
   const ranked: (ExploreList | (PartRow & { followers: number }))[] = [...popular, ...popularParts].sort((a, b) => b.followers - a.followers || Number("partId" in a) - Number("partId" in b));
   if (map) {
     const ofList = (l: ExploreList): MapRow => ({
-      key: l.id, listId: l.id, part: null, name: short(l), sub: countText(l.total, l.done, l.categoryKey), code: null, href: `/l/${l.slug}`,
+      key: l.id, listId: l.id, part: null, name: short(l), sub: countText(l.total, l.categoryKey), code: null, href: `/l/${l.slug}`,
       categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country", done: l.done, way: l.way, given: null,
     });
     const ofPart = (l: PartRow): MapRow => ({
@@ -156,14 +156,14 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const pad = tab ? "py-3" : "py-1.5 desk:py-3", lines = tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2";
   // A category with one list has no heading of its own: the small line names it, unless the list or its count does already.
   const small = (l: ExploreList, alone: boolean) => {
-    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = l.catalogue ? `${countText(l.total, 0, l.categoryKey)} to pick from` : countText(l.total, l.done, l.categoryKey);
+    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = l.catalogue ? `${countText(l.total, l.categoryKey)} to pick from` : countText(l.total, l.categoryKey);
     return `${l.mine ? "Your own list, " : ""}${about && !`${l.name} ${count}`.toLowerCase().includes(about.toLowerCase()) ? `${about}, ` : ""}${count}`;
   };
   const row = (l: ExploreList, alone = false) => (
     <FollowRow key={l.id} listId={l.id} name={l.name} long={l.total > 4000}>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
       <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
-        sub={countText(l.total, l.done, l.categoryKey)}
+        sub={countText(l.total, l.categoryKey)}
         tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
         className={`min-w-0 flex-1 ${pad} desk:hidden`}>
         <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>

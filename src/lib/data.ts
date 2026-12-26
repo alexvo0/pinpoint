@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
 import { tickPoints, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
-import { countsFor, type Reach } from "@/lib/counts-for";
+import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
@@ -734,7 +734,9 @@ export async function getEntity(id: string) {
       .map((p) => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), rating: p.rating })),
     image: (img as EntityImage | null) ?? null,
     fields,
-    lists, /** A few it counts for that you don't follow. */ moreLists: pick(more),
+    /** What it counts for, in order: the lists you follow and a few you could. */
+    counts: inOrder([...lists.map((l) => ({ ...l, follows: true })), ...pick(more).map((l) => ({ ...l, follows: false }))]
+      .map((l) => ({ ...l, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
     /** To offer right after logging. */
     ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
     logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn } : null,
@@ -883,7 +885,7 @@ export async function getSearchStart(categoryKey: string | null) {
   };
 }
 
-/** What is on the lists of a category that no thing has: stadiums for Football. Other kinds show under it themselves (airports under Transport). */
+/** What is on the lists of a category that no thing has: sports venues for Football. Other kinds show under it themselves (airports under Transport). */
 async function kindUnder(key: string): Promise<string> {
   const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
   const kinds = new Set(base.lists.flatMap(({ rec }) => { const t = rec.catalogues?.entity_types; return t?.under?.key === key ? [t.key] : []; }));
@@ -933,7 +935,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
     // Best match first, as the search gave them: a select has an order of its own.
     return { data: ((data ?? []) as unknown as ListRec[]).sort((a, b) => listIds.indexOf(a.id) - listIds.indexOf(b.id)) };
   };
-  // No thing is "Football": then what is on the lists there, so stadiums.
+  // No thing is "Football": then what is on the lists there, so sports venues.
   const inCategory = categoryKey && onlyLists(categoryKey) ? await kindUnder(categoryKey) : categoryKey;
   const [index, cityId] = await Promise.all([listIndex(), getNearCity().then((c) => c?.id ?? null, () => null)]);
   const about = findLists(index, term, { cityId });
