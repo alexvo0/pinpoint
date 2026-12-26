@@ -45,15 +45,16 @@ export const canFollowPart = (allowed: "all" | string[] | null | undefined, kind
 
 export type PartKind = "continent" | "country" | "state" | "city" | "type";
 /** A part as something to filter by, with how many things it has. inside: the country of a city, when it was searched for.
- *  own: what following a type is called; without it that type only filters. */
-export type PartItem = { id: string; name: string; kind: PartKind; members: number; inside?: string | null; fact?: string; own?: string | null };
+ *  own: what following a type is called; without it that type only filters.
+ *  called: its name as a list, also when it can't be followed ("Tennis Grand Slam"). */
+export type PartItem = { id: string; name: string; kind: PartKind; members: number; inside?: string | null; fact?: string; own?: string | null; called?: string | null };
 /** The types of a list: per fact how many things say something, and how many say each. all: on the whole list, also when you look at one place. */
-export type FactParts = { total: number; facts: { key: string; known: number; values: { id: string; value: string; name: string; members: number; all: number; own: string | null }[] }[] };
+export type FactParts = { total: number; facts: { key: string; known: number; values: { id: string; value: string; name: string; members: number; all: number; own: string | null; called?: string | null }[] }[] };
 const TITLE: Record<string, string> = { make: "Make", group: "Series" };
 /** What the types of a fact are called together: "Make", "Series", or just "Type". */
 export const factTitle = (key: string) => TITLE[key] ?? "Type";
 export const typeItems = (facts: FactParts | null): PartItem[] => (facts?.facts ?? []).flatMap((f) =>
-  f.values.map((v) => ({ id: v.id, name: v.name, kind: "type" as const, members: v.members, fact: `${f.key}:${v.value}`, own: v.own })));
+  f.values.map((v) => ({ id: v.id, name: v.name, kind: "type" as const, members: v.members, fact: `${f.key}:${v.value}`, own: v.own, called: v.called ?? v.own })));
 /** What a page of a list is narrowed to: one part, or a type in a place. It stands there as a list of its own. name: of that list.
  *  part: null when it can't be followed. can: it may be followed. on: you do. */
 export type OnScreen = { name: string; done: number; total: number; part: (PartRef & { can: boolean; on: boolean }) | null };

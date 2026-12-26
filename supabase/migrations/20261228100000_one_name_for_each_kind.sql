@@ -45,6 +45,10 @@ select pg_temp.put_in('public.list_facts(bigint, bigint)', 'from t join here h o
   $n$from t join here h on h.id = t.id group by t.key, t.position
             having p_part is not null or sum(t.members) >= 10 or sum(t.members) * 2 >= (select z.members from public.list_sizes z where z.list_id = p_list)) x)$n$);
 
+-- And how a part is called as a list, also when it is too small to follow: "Tennis Grand Slam".
+select pg_temp.put_in('public.list_facts(bigint, bigint)', '''own'', (select c.own from can c where c.part_id = t.id))',
+  '''own'', (select c.own from can c where c.part_id = t.id), ''called'', (select n.own from public.part_names n where n.id = t.id))');
+
 -- 5. World Heritage has parts by what it is: cultural, natural or both.
 -- 102 sites came without it: by the criteria of UNESCO (i to vi cultural, vii to x natural).
 update public.entities e set attributes = e.attributes || jsonb_build_object('category', x.what)
@@ -56,6 +60,8 @@ select public.refresh_list(l.id) from public.lists l join public.catalogues c on
   where t.key = 'whs' and l.derived_from_entity_id is null and l.owner_id is null;
 
 -- 4. A chain restaurant says which chain, so a next chain is a new list and not a new kind.
+-- The triggers on this table keep the plan they made for the few rows above, which would take minutes for these 41,000.
+discard plans;
 update public.entities e set attributes = e.attributes || '{"brand": "McDonald''s"}' from public.entity_types t
   where t.id = e.entity_type_id and t.key = 'mcdonalds' and not e.attributes ? 'brand' and e.source = 'overture';
 

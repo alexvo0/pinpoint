@@ -284,7 +284,7 @@ export async function getListName(slug: string, key?: string): Promise<string | 
   };
   if (key.includes(":")) {
     const type = typeItems((await ask("list_facts", { p_list: l.id, p_part: null })) as FactParts | null).find((t) => t.fact === key);
-    return type ? followedName(l.name, [type]) : l.name;
+    return type?.called ?? (type ? followedName(l.name, [type]) : l.name);
   }
   if (!/^\d{1,18}$/.test(key)) return l.name;
   const direct = async () => readPart(await createClient(), l.id, key);
@@ -485,7 +485,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // The part itself, as a list: a type in a place has a name but can't be followed.
   const named = [...(type ? [type] : []), ...(part ? [part] : [])];
   const onScreen: OnScreen | null = named.length && !failed ? {
-    name: type && part ? followedName(type.own ?? `${l.name}, ${type.name}`, [part]) : followedName(l.name, [type ? { ...type, fact } : part!]),
+    name: type && part ? followedName(type.called ?? `${l.name}, ${type.name}`, [part]) : followedName(l.name, [type ? { ...type, own: type.called, fact } : part!]),
     done, total, part: seen && { ...seen, on: onHome.includes(seen.id) },
   } : null;
   const allDone = partId || byFact.p_fact ? all?.done ?? 0 : done, allTotal = partId || byFact.p_fact ? base.total : total;
