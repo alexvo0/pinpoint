@@ -1,5 +1,5 @@
 /** The details of a thing, as entity_fields() gives them: name, place, countries, aliases, summary, category and a.<attribute>. */
-export type FieldValue = string | number | null | (string | number | null | Record<string, unknown>)[] | Record<string, unknown>;
+export type FieldValue = string | number | boolean | null | (string | number | null | Record<string, unknown>)[] | Record<string, unknown>;
 export type Fields = Record<string, FieldValue>;
 
 /** hand: too much in one for a single box, so whoever reviews it makes the change by hand. */
@@ -19,10 +19,11 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   musical: [["first_year", "First year", "number"], ["venues", "Theatres", "hand"]],
   museum: [["area", "Area", "text"], ["museum_type", "Kind of museum", "text"]],
   wonder: [["area", "Area", "text"], ["landmark_type", "What it is", "text"]],
+  artist: [["genres", "Genres", "list"]],
   film: [["released", "Released", "text"], ["awards", "Prizes", "hand"]],
   book: [["author", "Author", "text"], ["year", "Year of the prize", "number"], ["awards", "Prizes", "hand"]],
   car: [["make", "Make", "text"], ["generations", "Generations", "hand"]],
-  lego_set: [["set_number", "Set number", "text"], ["year", "Year", "number"], ["pieces", "Pieces", "number"]],
+  lego_set: [["set_number", "Set number", "text"], ["group", "Series", "text"], ["year", "Year", "number"], ["pieces", "Pieces", "number"]],
   whs: [["category", "Cultural or natural", "text"], ["dateInscribed", "World Heritage since", "number"]],
   country: [["capital", "Capital", "text"], ["officialName", "Official name", "text"]],
 };
@@ -35,7 +36,8 @@ Object.assign(FACTS, {
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */
 const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "festival", "museum", "theatre", "wonder", "musical", "rail_journey", "airport", "airline", "karting_track"];
 for (const key of CAN_CLOSE) FACTS[key] = [...(FACTS[key] ?? []), ["closed", "Closed since", "text"], ["reopens", "Reopens", "text"]];
-const HIDDEN = new Set(["wikidata", "nearby_wikidata", "whs_refs", "approximate_position", "componentOf", "componentIdSource", "cca2", "cca3"].map((k) => `a.${k}`));
+FACTS.other = [["kind", "What it is", "text"], ["city", "City", "text"], ["address", "Address", "text"]];
+const HIDDEN = new Set(["wikidata", "nearby_wikidata", "whs_refs", "approximate_position", "componentOf", "componentIdSource", "cca2", "cca3", "osm", "overture"].map((k) => `a.${k}`));
 
 /** The facts to show for a thing: the usual ones of its category, then what else it carries as text or a number. */
 export function factFields(type: string, fields: Fields): Fact[] {

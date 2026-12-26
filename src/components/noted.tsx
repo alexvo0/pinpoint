@@ -16,7 +16,7 @@ import { dropNoted, pickNoted, useNoted, type Noted as Name } from "@/lib/waitin
 export function NoticePill({ icon: I, bad = false, onClick, children }: { icon: Icon; bad?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" data-waiting aria-haspopup="dialog" onClick={onClick}
-      className="glass fixed bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)] left-4 z-20 inline-flex min-h-11 max-w-[calc(100vw-108px)] items-center gap-2 rounded-full pl-3 pr-4 text-[15px] font-medium desk:bottom-6 desk:left-6">
+      className="glass fixed bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)] left-4 z-20 inline-flex min-h-11 max-w-[calc(100vw-32px)] items-center gap-2 rounded-full pl-3 pr-4 text-[15px] font-medium desk:bottom-6 desk:left-6">
       <I size={20} weight="bold" className={`shrink-0 ${bad ? "text-[var(--motor-deep)]" : "text-acc"}`} aria-hidden /><span className="truncate">{children}</span>
     </button>
   );

@@ -1,0 +1,44 @@
+name: Places
+
+# Places in our cities from Overture Maps, as small files in the public bucket "places", for the search on people's own lists
+# (scripts/places). Overture brings out a release a month. A pull request makes the files but doesn't save them.
+on:
+  schedule:
+    - cron: "41 3 3 * *"
+  pull_request:
+    paths: ["scripts/places/**", "src/lib/place-files.ts", ".github/workflows/places.yml"]
+  push:
+    branches: [main]
+    paths: ["scripts/places/**", "src/lib/place-files.ts", ".github/workflows/places.yml"]
+  workflow_dispatch:
+    inputs:
+      fewer:
+        description: "Also save when there are far fewer places than before (yes)"
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency: places
+
+jobs:
+  places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: pip install pyarrow==27.0.0
+      - run: npm run -s places -- boxes > boxes.json
+      - run: python scripts/places/pull.py boxes.json rows.jsonl
+      - run: npm run places -- build rows.jsonl files
+      - if: github.ref == 'refs/heads/main'
+        env:
+          SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          FEWER: ${{ inputs.fewer }}
+        run: npm run places -- put files

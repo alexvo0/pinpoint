@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     // Holding the icon on Android.
     shortcuts: [
-      { name: "Log something", url: "/search?log=1" },
+      { name: "Log something", url: "/?log=1" },
       { name: "Explore lists", url: "/explore" },
     ],
   };

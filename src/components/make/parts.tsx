@@ -2,12 +2,14 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { CaretDown, GlobeHemisphereWest, LockSimple, PencilSimple, PencilSimpleLine } from "@phosphor-icons/react";
-import { askWords, EXTRA_DETAILS, KINDS, type CategoryOption } from "@/lib/own-lists";
+import { askWords, EXTRA_DETAILS, KINDS, type CategoryOption, type Heading } from "@/lib/own-lists";
 import { check } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
 import { Sheet } from "@/components/profile/sheet";
-import { listLook, type ListLook } from "@/lib/categories";
+import { countWord, listLook, type ListLook } from "@/lib/categories";
+import { TICK_WORDS } from "@/lib/ways";
+import { TOTAL_UP_TO } from "@/lib/total";
 
 /** The icon of a list as a button: tap it to pick another icon or colour. */
 export function LookButton({ category, look, size = 48, onChange }: { category: string; look: ListLook; size?: number; onChange: (look: ListLook) => void }) {
@@ -57,12 +59,35 @@ export function Choice({ name, value, onChange, children }: { name: string; valu
   );
 }
 
+/** Whether counts of the list show a total. Empty is what fits: up to a hundred things, while something is open. */
+export function TotalChoice({ value, onChange }: { value: boolean | null; onChange: (value: boolean | null) => void }) {
+  return (
+    <div>
+      <Choice name="Count shows" value={value === null ? "" : String(value)} onChange={(v) => onChange(v ? v === "true" : null)}>
+        <option value="">What fits the list</option><option value="true">3 of 12</option><option value="false">Only 3</option>
+      </Choice>
+      <p className="mt-1 text-[13px] text-mut">{value === null ? `A total up to ${TOTAL_UP_TO} things, while something is still open.` : value ? "For something to finish, such as a bucket list." : "For a collection that keeps growing."}</p>
+    </div>
+  );
+}
+
 export function CategorySelect({ value, options, onChange }: { value: string; options: CategoryOption[]; onChange: (key: string) => void }) {
   return (
     <div>
-      <Choice name="Category" value={value} onChange={onChange}>{options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}</Choice>
-      <p className="mt-1 text-[13px] text-mut">Follows from what is on the list, and decides what we ask when you log one.</p>
+      <Choice name="What is on it" value={value} onChange={onChange}>{options.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}</Choice>
+      <p className="mt-1 text-[13px] text-mut">Follows from the list, and decides what we ask when you log one.</p>
     </div>
+  );
+}
+
+/** Which category a list stands under. It follows from what is on it, unless that says nothing (stadiums) or the maker knows better. */
+export function UnderSelect({ value, kind, headings, onChange }: { value: string | null; kind: CategoryOption | undefined; headings: Heading[]; onChange: (key: string | null) => void }) {
+  const usual = headings.find((h) => h.key === (kind?.under ?? kind?.key));
+  return (
+    <Choice name="Category" value={value ?? ""} onChange={(k) => onChange(k || null)}>
+      <option value="">{usual ? `${usual.name}, from what is on it` : "None"}</option>
+      {headings.filter((h) => h.key !== usual?.key).map((h) => <option key={h.key} value={h.key}>{h.name}</option>)}
+    </Choice>
   );
 }
 
@@ -100,7 +125,7 @@ export function WhatIsIt({ kind, onKind, category, details, onDetails }: {
 
 /** Where people find the list in Explore. `own` null: the themes of its category, until the maker picks. */
 export function ThemeChoice({ themes, category, own, onChange }: {
-  themes: { key: string; name: string }[]; category: CategoryOption | undefined; own: string[] | null; onChange: (own: string[] | null) => void;
+  themes: { key: string; name: string }[]; category: { themes: string[] } | undefined; own: string[] | null; onChange: (own: string[] | null) => void;
 }) {
   const standard = category?.themes ?? [], on = own ?? standard;
   const set = (next: string[]) => onChange(!next.length || (next.length === standard.length && next.every((k) => standard.includes(k))) ? null : next);
@@ -115,6 +140,17 @@ export function ThemeChoice({ themes, category, own, onChange }: {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** The word beside the count of the list. Left alone it is the one of its category: "visited" for a place. */
+export function TickWord({ category, value, onChange }: { category: string; value: string; onChange: (word: string) => void }) {
+  const usual = countWord(category), upper = (w: string) => w[0].toUpperCase() + w.slice(1);
+  return (
+    <Choice name="A tick means" value={value === usual ? "" : value} onChange={onChange}>
+      <option value="">{upper(usual)}</option>
+      {TICK_WORDS.filter((w) => w !== usual).map((w) => <option key={w} value={w}>{upper(w)}</option>)}
+    </Choice>
   );
 }
 

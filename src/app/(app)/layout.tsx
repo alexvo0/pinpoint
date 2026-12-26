@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LogHost } from "@/components/log-host";
 import { TabBar, TopBar } from "@/components/nav";
 import { APP_NAME } from "@/lib/site";
 import { FILL_SCRIPT } from "@/lib/last-home";
@@ -6,6 +7,7 @@ import { hasNotices } from "@/lib/own-lists-data";
 import { RatingScale } from "@/components/rating";
 import { getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
 import { Toaster } from "@/components/toast";
+import { WayQuestion } from "@/components/way-sheet";
 import { Waiting } from "@/components/waiting";
 
 /** Straight to your own page. Through /me the browser loaded that page twice, the second time from scratch. */
@@ -15,7 +17,10 @@ async function me() {
 }
 async function Top() { return <TopBar appName={APP_NAME} {...await me()} />; }
 async function Tabs() { return <TabBar {...await me()} />; }
-async function Unsent() { return <Waiting me={(await getUser())?.id ?? null} />; }
+async function Unsent() {
+  const me = (await getUser())?.id ?? null;
+  return <><Waiting me={me} /><LogHost signedIn={!!me} /></>;
+}
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -34,6 +39,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Unsent />
       </Suspense>
       <Toaster />
+      <WayQuestion />
     </RatingScale>
   );
 }

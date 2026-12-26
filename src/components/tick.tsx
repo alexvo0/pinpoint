@@ -4,27 +4,32 @@ import { useOptimistic, useRef, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Info } from "@phosphor-icons/react";
+import { Check, PencilSimple, Plus } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
 import { Rating } from "@/components/rating";
+import { useFresh } from "@/components/row-text";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
 import { showToast } from "@/components/toast";
 import type { Via } from "@/lib/data";
+import type { Way } from "@/lib/ways";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 /**
  * Tap ticks (a log without a date). Hold opens the log for this thing.
  * A thing ticked through another log has a light grey box with a dashed border: a tap makes it your own tick. The button before it names
  * that log; tapping that explains why, and can untick it on this list.
+ * `way`: on a list where somebody tracks spotted (or driven, on a track) a tick is that. Spotted has no details, and a car they drove counts too.
  */
-export function Tick({ entityId, done, logged, name, rating = null, listId, via = null, onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; onTicked?: (on: boolean) => void }) {
+export function Tick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, look = "box", onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none"; onTicked?: (on: boolean) => void }) {
   const [why, setWhy] = useState(false);
-  const [fresh, setFresh] = useState(false);
+  const [freshHere, setFreshHere] = useState(false), row = useFresh();
+  // In a list the line below the name wants to know too.
+  const { fresh, setFresh } = row ?? { fresh: freshHere, setFresh: setFreshHere };
   const path = usePathname();
   const router = useRouter();
   const [{ on: ticked, own: ownTick }, setState] = useOptimistic({ on: done, own: logged });
   // Kept on this device, not sent yet.
-  const kept = useWaiting(entityId, "logged"), state = ticked || kept.length > 0, own = ownTick || kept.length > 0;
+  const kept = useWaiting(entityId, way ?? "logged"), state = ticked || kept.length > 0, own = ownTick || kept.length > 0;
   const [, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
@@ -32,8 +37,11 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   // Done through something inside it, not logged itself.
   const through = state && !own;
 
+  const bare = way === "spotted", via = bare && through ? { name: "Driven", n: 1 } : other;
+
   const down = () => {
     held.current = false;
+    if (bare) return;
     timer.current = setTimeout(() => { held.current = true; router.push(`/e/${entityId}?log=1`); }, 450);
   };
   const up = () => { if (timer.current) clearTimeout(timer.current); };
@@ -43,9 +51,9 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
     const next = through || !state;
     start(async () => {
       setState({ on: next, own: next });
-      setFresh(next);
-      const res = next ? await keepAndSend({ entity: entityId, name }, (key) => setTick(entityId, true, path, key))
-        : await setTick(entityId, false, path).catch((e: unknown) => {
+      setFresh(next && !bare);
+      const res = next ? await keepAndSend({ entity: entityId, name, way }, (key) => setTick(entityId, true, path, key, way))
+        : await setTick(entityId, false, path, undefined, way).catch((e: unknown) => {
           unstable_rethrow(e); // Signed out: on to the sign-in page.
           return { ok: false };
         });
@@ -62,18 +70,18 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
   };
 
   // Once you have ticked it yourself, one button beside the tick opens the log: your rating if it has one,
-  // else a small (i). Violet right after ticking, grey after that.
+  // else a small pencil, right beside the tick. Violet right after ticking, grey after that.
   const mine = state && own;
   return (
     <>
-    {mine && (
+    {mine && !bare && (
       <Link href={`/e/${entityId}?log=1`} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
-        className={`-my-2 inline-flex h-11 min-w-10 shrink-0 items-center justify-center gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
-        {rating ? <Rating value={rating} /> : <Info size={21} aria-hidden />}
+        className={`-my-2 -ml-2 -mr-1.5 inline-flex h-11 min-w-7 shrink-0 items-center justify-end gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
+        {rating ? <Rating value={rating} /> : <PencilSimple size={16} aria-hidden />}
       </Link>
     )}
     {through && <WhyButton name={name} via={via} onClick={() => setWhy(true)} />}
-    <button
+    {!(look === "none" && mine && !bare) && <button
       type="button"
       aria-pressed={mine}
       aria-label={through ? `Tick ${name} yourself` : state ? `${name}, done` : `Tick ${name}`}
@@ -81,13 +89,13 @@ export function Tick({ entityId, done, logged, name, rating = null, listId, via 
       onContextMenu={(e) => e.preventDefault()}
       className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"
     >
-      {through ? <LinkedBox /> : (
+      {through ? <LinkedBox /> : look === "plus" && !state ? <span className="inline-flex size-[30px] items-center justify-center rounded-full bg-tint text-tk"><Plus size={16} weight="bold" /></span> : (
         <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${state ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
           <Check size={16} weight="bold" />
         </span>
       )}
-    </button>
-    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} onClose={() => setWhy(false)} />}
+    </button>}
+    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} drove={bare} onClose={() => setWhy(false)} />}
     </>
   );
 }

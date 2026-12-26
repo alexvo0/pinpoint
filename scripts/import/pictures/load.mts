@@ -180,3 +180,37 @@ export function storageUpload(projectUrl: string, secretKey: string): Upload {
     if (!res.ok) throw new Error(`Storage answered ${res.status} for ${storagePath}: ${(await res.text()).slice(0, 200)}`);
   };
 }
+
+export type Remove = (storagePaths: string[]) => Promise<void>;
+const MOST_AT_ONCE = 25;
+
+/**
+ * Files of a photo in a size that it no longer has, such as the small ones of the first test. A file without a photo
+ * row is not touched. More than a few means that something else is wrong, so then nothing goes.
+ */
+export async function removeOldSizes(db: Client, remove?: Remove): Promise<string[]> {
+  const { rows } = await db.query<{ name: string }>(
+    `select o.name from storage.objects o
+     join public.entity_images i on i.storage_path = split_part(o.name, '/', 1)
+     where o.bucket_id = 'entity-images' and o.name ~ '^[0-9]+/[0-9]+[.]webp$' and cardinality(i.sizes) > 0
+       and split_part(split_part(o.name, '/', 2), '.', 1)::int <> all (i.sizes)
+     order by o.name`,
+  );
+  const names = rows.map((r) => r.name);
+  if (names.length > MOST_AT_ONCE) throw new Error(`${names.length} files look unused, more than ${MOST_AT_ONCE}: nothing removed`);
+  if (remove && names.length > 0) await remove(names);
+  return names;
+}
+
+/** Takes files out of the public bucket. */
+export function storageRemove(projectUrl: string, secretKey: string): Remove {
+  return async (prefixes) => {
+    const res = await fetch(`${projectUrl.replace(/\/$/, "")}/storage/v1/object/entity-images`, {
+      method: "DELETE",
+      headers: { apikey: secretKey, Authorization: `Bearer ${secretKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) throw new Error(`Storage answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  };
+}

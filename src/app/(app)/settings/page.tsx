@@ -24,7 +24,7 @@ const CREDITS: { what: string; who: string; url: string; licence: string }[] = [
   { what: "Places, dates and names", who: "Wikidata", url: "https://www.wikidata.org/", licence: "CC0" },
   { what: "World Heritage Sites", who: "UNESCO World Heritage Centre", url: "https://whc.unesco.org/en/list/", licence: "Facts from the public list" },
   { what: "F1 circuits", who: "F1DB", url: "https://github.com/f1db/f1db", licence: "CC BY 4.0" },
-  { what: "McDonald's branches", who: "Overture Maps Foundation", url: "https://overturemaps.org/", licence: "CDLA-Permissive-2.0" },
+  { what: "McDonald's branches, and places to add to your own lists", who: "Overture Maps Foundation, with data from Foursquare, Meta, Microsoft and others", url: "https://docs.overturemaps.org/attribution/", licence: "CDLA-Permissive-2.0, Apache-2.0, CC0" },
 ];
 
 /** Settings: rows in groups, all at once. Photos credit their maker when opened large. */

@@ -1,7 +1,7 @@
 /**
  * Your last Home, kept on this device as it stood on the page, so that it is there at once while the new one loads. Only for
  * whoever is signed in; gone when they sign out (src/components/waiting.tsx). It is a picture to look at: its links work,
- * its buttons only once the new page is in. A tap on the plus is remembered until then.
+ * its buttons only once the new page is in.
  */
 export const LAST_HOME = "home";
 /** Which piece of it: all of the left half, or only the lists (their numbers come last). */
@@ -24,8 +24,8 @@ export function forgetHome() { try { localStorage.removeItem(LAST_HOME); } catch
 
 /**
  * Puts the kept piece in a box, before the first paint. Runs in the page itself, so it stands on its own. Only on a plain
- * Home (no part or theme in the address) and with a session, and never what was only true on another day. The tap on the plus is
- * heard on the window: React stops a tap on what it hasn't taken over yet.
+ * Home (no part or theme in the address) and with a session, and never what was only true on another day. A tap on the plus
+ * of the bar is heard here too, on the window: React stops a tap on what it hasn't taken over yet, and log-host.tsx opens it then.
  */
 export const FILL_SCRIPT = `window.fillHome=function(b,p){try{
 if(location.pathname!=="/"||location.search||!/-auth-token(\\.\\d+)?=./.test(document.cookie))return;
@@ -33,5 +33,5 @@ var k=JSON.parse(localStorage.getItem("${LAST_HOME}"));if(!k||k.user!==localStor
 b.innerHTML=k.html[p];b.setAttribute("data-last","");
 if(k.day!==new Date().toDateString())b.querySelectorAll("[data-day-only]").forEach(function(x){x.remove()})
 }catch(e){}};
-window.addEventListener("click",function(e){if(e.target.closest("[data-last] [data-log]"))window.wantLog=true},true);`;
+window.addEventListener("click",function(e){if(e.target.closest("[data-log]"))window.wantLog=true},true);`;
 declare global { interface Window { fillHome?: (box: Element, piece: Piece) => void; /** The plus was tapped before the page was in. */ wantLog?: boolean } }

@@ -1,11 +1,12 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { asFollowed, type Progress } from "@/lib/moved";
+import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
+import { isWay } from "@/lib/ways";
 import { createClient } from "@/lib/supabase/server";
 
 /** later: try again. refused: sending it again won't help. kept: it could not be taken back any more. */
 export type SendAnswer =
-  | { state: "saved"; moved: Progress[]; finished: string | null }
+  | { state: "saved"; /** Not for a tick that is no log. */ id?: string; moved: Progress[]; finished: string | null }
   | { state: "taken_back" | "kept" | "signin" | "later" }
   | { state: "refused"; why: string };
 
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
   // Only from our own pages.
   const site = request.headers.get("sec-fetch-site");
   if ((site && site !== "same-origin") || !request.headers.get("content-type")?.startsWith("application/json")) return new NextResponse(null, { status: 403 });
-  const w = await request.json().catch(() => null) as { key?: unknown; user?: unknown; entity?: unknown; at?: unknown; back?: unknown; log?: unknown } | null;
+  const w = await request.json().catch(() => null) as { key?: unknown; user?: unknown; entity?: unknown; at?: unknown; back?: unknown; log?: unknown; way?: unknown } | null;
   if (!w || typeof w.key !== "string" || !KEY.test(w.key)) return say({ state: "refused", why: "This log can\u2019t be read." });
 
   const supabase = await createClient();
@@ -40,17 +41,18 @@ export async function POST(request: NextRequest) {
   const at = typeof w.at === "number" && w.at > 0 && w.at <= Date.now() ? new Date(w.at).toISOString() : null;
   const { data, error } = await supabase.rpc("my_send_log", {
     p_key: w.key, p_entity: Number(w.entity), p_at: at, p_log: w.log && typeof w.log === "object" ? cleanLog(w.log as Omit<LogInput, "entityId">) : null,
+    ...(isWay(w.way) ? { p_way: w.way } : {}),
   });
   if (error) {
     // 22 and 23: the database read it and says no, now and next time. Anything else may pass.
     if (/^2[23]/.test(error.code ?? "")) return say({ state: "refused", why: error.code === "23503" ? GONE : "This log can\u2019t be saved like this." });
     return say({ state: "later" });
   }
-  const saved = data as { state: string; error?: string; moved?: Progress[] };
+  const saved = data as { state: string; id?: string; error?: string; moved?: Progress[] };
   if (saved.state === "refused") return say({ state: "refused", why: saved.error === "logged" ? "You have logged this already." : GONE });
   if (saved.state === "taken_back") return say({ state: "taken_back" });
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   // Its names are only for the message; the log is in, whatever happens here.
   const moved = await asFollowed(supabase, me, saved.moved ?? []).catch(() => saved.moved ?? []);
-  return say({ state: "saved", moved, finished: moved.find((l) => l.total > 0 && l.done >= l.total)?.slug ?? null });
+  return say({ state: "saved", id: saved.id, moved, finished: finishedBy(moved) });
 }

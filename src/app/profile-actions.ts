@@ -2,6 +2,8 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import type { PinnedFact } from "@/lib/list-facts";
+import { getStatIdeas } from "@/lib/profile";
 import { PARTS, type Part } from "@/lib/profile-layout";
 import type { OutOf } from "@/lib/rating";
 import { createClient } from "@/lib/supabase/server";
@@ -26,6 +28,30 @@ export async function setPins(listIds: string[]): Promise<Result> {
   if (error) return { ok: false };
   refresh();
   return { ok: true };
+}
+
+type Stat = { list: string; key: string };
+const statOk = (s: Stat) => idOk(s?.list) && typeof s.key === "string" && /^[a-z_]{1,20}$/.test(s.key);
+
+/** What somebody chose for the row on their profile: the lists, when they changed, and stats that went off or came on. What goes makes room first. */
+export async function savePins(input: { lists?: string[]; off: Stat[]; on: Stat[] }): Promise<Result> {
+  const { lists, off, on } = input ?? {};
+  if (![off, on].every((x) => Array.isArray(x) && x.length <= 8 && x.every(statOk)) || (lists && (!Array.isArray(lists) || lists.length > 8 || !lists.every(idOk)))) return { ok: false };
+  const { supabase } = await requireUser("/me");
+  const set = async (s: Stat, p_on: boolean) => { const { data, error } = await supabase.rpc("set_fact_pin", { p_list_id: Number(s.list), p_fact: s.key, p_on }); return !error && data === "ok"; };
+  let ok = (await Promise.all(off.map((s) => set(s, false)))).every(Boolean);
+  if (ok && lists) ok = !(await supabase.rpc("set_my_pins", { p_list_ids: lists.map(Number) })).error;
+  // One by one: the order they come in is the order on the profile, and each counts what is there.
+  for (const s of on) ok = ok && await set(s, true);
+  refresh();
+  return { ok };
+}
+
+/** Stats to choose from for these lists of yours, best first. Null when they didn't load. */
+export async function statIdeas(listIds: string[], pinned: string[]): Promise<PinnedFact[] | null> {
+  if (!Array.isArray(listIds) || listIds.length > 30 || !listIds.every(idOk) || !Array.isArray(pinned)) return null;
+  await requireUser("/me");
+  return getStatIdeas(listIds, pinned.filter((k) => typeof k === "string").slice(0, 8)).catch(() => null);
 }
 
 /** How your profile is arranged: which parts show and the order of parts, lists and pins. Only what you give changes. */

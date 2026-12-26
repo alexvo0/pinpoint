@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getRatingOutOf } from "@/lib/data";
-import { logsFile, type ExportedLog } from "@/lib/logs-file";
+import { logsFile, wayRow, type ExportedLog } from "@/lib/logs-file";
 import { APP_NAME } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,6 +22,13 @@ export async function GET(request: NextRequest) {
     logs.push(...(page as ExportedLog[]));
     if (page.length < PAGE) break;
     last = page[page.length - 1].id;
+  }
+  for (let from = 0; ; from += PAGE) {
+    const { data: page, error } = await supabase.from("way_ticks").select("way,created_at,occurred_on,occurred_precision,note,way_photos(id),entities(canonical_name,lat,lng,entity_types(name))").order("created_at").order("entity_id").range(from, from + PAGE - 1);
+    if (error) return new NextResponse("Your logs could not be read. Please try again.", { status: 500 });
+    type Row = Omit<Parameters<typeof wayRow>[0], "name" | "category" | "lat" | "lng"> & { entities: { canonical_name: string; lat: number | null; lng: number | null; entity_types: { name: string } } | null };
+    logs.push(...(page as unknown as Row[]).flatMap(({ entities: e, ...w }) => (e ? [wayRow({ ...w, name: e.canonical_name, category: e.entity_types.name, lat: e.lat, lng: e.lng })] : [])));
+    if (page.length < PAGE) break;
   }
   const labels = Object.fromEntries(((await defs).data ?? []).map((d) => [d.key, d.label]));
   const file = `${APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-logs-${new Date().toISOString().slice(0, 10)}.xlsx`;

@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { CaretLeft, Check, DotsSixVertical, PencilSimple, Plus, UsersThree, X } from "@phosphor-icons/react";
 import { addToOwnList, askCheck, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { askLine, guessCategory, kindOf, KINDS, type CategoryOption, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
+import { askLine, guessCategory, kindLook, kindOf, KINDS, type CategoryOption, type Heading, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
-import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
 import { VisitPanel } from "@/components/make/visit-panel";
 import { momentsLine, readMoments } from "@/lib/log-lines";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
@@ -78,16 +78,16 @@ export function EditHead({ list }: { list: OwnList }) {
   );
 }
 
-export function EditDetails({ list, options, themes }: { list: OwnList; options: CategoryOption[]; themes: { key: string; name: string }[] }) {
+export function EditDetails({ list, options, headings, themes }: { list: OwnList; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
   const router = useRouter();
   const { error, pending, run } = useChange();
   const who = useChange(), del = useChange();
-  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category });
+  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category, under: list.under, tick_word: list.tick_word ?? "", show_total: list.show_total });
   const [own, setOwn] = useState<string[] | null>(list.themes);
   const [details, setDetails] = useState<string[]>(list.details ?? []);
   const [sure, setSure] = useState(false);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
-  const option = options.find((o) => o.key === v.category), themesNow = own ?? option?.themes ?? [];
+  const option = options.find((o) => o.key === v.category), stands = headings.find((h) => h.key === v.under), themesNow = own ?? (stands ?? option)?.themes ?? [];
   // What it is of sets the category where that is one, else only the theme. Things on it keep their own category.
   const [kind, setKind] = useState(() => kindOf(list.category, list.themes ?? options.find((o) => o.key === list.category)?.themes ?? []));
   const pickKind = (key: string) => {
@@ -102,18 +102,21 @@ export function EditDetails({ list, options, themes }: { list: OwnList; options:
     <div className="grid gap-5">
       <form className="grid gap-3.5 rounded-card border border-cl bg-card p-3.5" onSubmit={(e) => {
         e.preventDefault();
-        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, themes: own, details }), "Saved");
+        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, tick_word: v.tick_word || null, themes: own, details }), "Saved");
       }}>
         <Field label="Name"><input required maxLength={120} value={v.name} onChange={set("name")} className={inputClass} /></Field>
         <input maxLength={500} value={v.description} onChange={set("description")} placeholder="One line about it" aria-label="One line about it" className={`${inputClass} -mt-1.5`} />
         <WhatIsIt kind={kind} onKind={pickKind} category={option} details={details} onDetails={setDetails} />
         <Advanced>
-        <ThemeChoice themes={themes} category={option} own={own && themesNow} onChange={setOwn} />
+        <TickWord category={v.category} value={v.tick_word} onChange={(k) => setV((o) => ({ ...o, tick_word: k }))} />
+        <ThemeChoice themes={themes} category={stands ?? option} own={own && themesNow} onChange={setOwn} />
         <Choice name="Opens sorted by" value={v.default_order} onChange={(k) => setV((o) => ({ ...o, default_order: k }))}>
           <option value="">What fits the list</option>
           {ORDERS.filter(([k]) => k !== "rank" || list.ranked).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Choice>
+        <TotalChoice value={v.show_total} onChange={(k) => setV((o) => ({ ...o, show_total: k }))} />
         <CategorySelect value={v.category} options={options} onChange={(k) => setV((o) => ({ ...o, category: k }))} />
+        <UnderSelect value={v.under} kind={option} headings={headings} onChange={(k) => setV((o) => ({ ...o, under: k }))} />
         </Advanced>
         <Wrong text={error} />
         <button type="submit" disabled={pending || !v.name.trim()} className="btn disabled:opacity-50">{pending ? "Saving" : "Save"}</button>
@@ -151,7 +154,7 @@ export function EditThings({ list, options, filtered, tools }: { list: OwnList; 
   const { drag, grab } = useDrag((from, to) => move(rows[from], to + 1));
   return (
     <section aria-label="On this list">
-      <AddThings hint={KINDS.find((k) => k.category === list.category)?.add} has={(p) => p.id !== undefined && on.has(p.id)} pending={pending}
+      <AddThings list={list.name} hint={KINDS.find((k) => k.category === list.category)?.add} has={(p) => p.id !== undefined && on.has(p.id)} pending={pending}
         onAdd={(picks) => run(async () => {
           const r = await addToOwnList(list.id, picks);
           // An empty list knew no category yet, so its first things decide it.
@@ -214,7 +217,7 @@ function Row({ r, list, ask, filling, fill, pending, numbered, move, off, handle
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
           className="min-h-11 w-14 shrink-0 rounded-xl border border-cl bg-card px-2 text-center text-base tabular-nums" />
       )}
-      <CategoryTile categoryKey={r.type} size={32} />
+      <CategoryTile categoryKey={r.type} look={kindLook(r.type, r.kind)} size={32} />
       <div className="min-w-0 flex-1 py-2.5">
       <Link href={`/e/${r.id}`} className="block">
         <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{r.name}</span>

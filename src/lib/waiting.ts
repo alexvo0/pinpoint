@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { unstable_rethrow } from "next/navigation";
 import type { LogInput } from "@/lib/log-input";
+import type { Way } from "@/lib/ways";
 import type { SendAnswer } from "@/app/send/route";
 
 /**
@@ -14,7 +15,7 @@ import type { SendAnswer } from "@/app/send/route";
 export type Waiting = {
   key: string; /** Whose: another account on this device never sees or sends it. */ user: string;
   entity: string; name: string; /** When it was tapped. */ at: number;
-  /** Null for a bare tick. */ log: Omit<LogInput, "entityId"> | null;
+  /** Null for a bare tick. */ log: Omit<LogInput, "entityId"> | null; /** A tick that is no log: spotted, or driven on a track. */ way?: Way;
   /** It may have arrived, though nobody heard. */ tried: boolean;
   /** Removed here after it was tried: the server still has to hear that. */ back?: boolean;
   /** The server can't save it, and why. It stays until the person decides. */ refused?: string;
@@ -75,10 +76,10 @@ export const useAllWaiting = () => useSyncExternalStore(subscribe, visible, () =
 let arrived: Waiting[] = [];
 export function settle() { if (arrived.length) { arrived = []; tell(); } }
 
-const statusOf = (w: Waiting) => w.log?.status ?? "logged";
+const statusOf = (w: Waiting) => w.way ?? w.log?.status ?? "logged";
 let perThing: { of: Waiting[]; by: Map<string, Waiting[]> } | null = null;
 /** What waits for one thing. What was refused is no tick: the server doesn't have it and won't. */
-export function useWaiting(entity: string, status: "logged" | "wishlisted") {
+export function useWaiting(entity: string, status: "logged" | "wishlisted" | Way) {
   return useSyncExternalStore(subscribe, () => {
     const of = visible();
     if (!of.length && !arrived.length) return NONE;
@@ -90,6 +91,9 @@ export function useWaiting(entity: string, status: "logged" | "wishlisted") {
     return perThing.by.get(`${entity} ${status}`) ?? NONE;
   }, () => NONE);
 }
+/** The logs that waited on this page and arrived, by their key: for who goes on filling them in. */
+const became = new Map<string, string>();
+export const logOf = (key: string) => became.get(key) ?? null;
 export const waitingFor = (entity: string) => all().filter((w) => w.entity === entity && !w.back && !w.refused);
 
 const NO_NOTES: Noted[] = [];
@@ -136,7 +140,7 @@ export function setMe(id: string | null) {
   tell();
 }
 
-function newKey() {
+export function newKey() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   const h = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
@@ -147,14 +151,14 @@ function newKey() {
  * knows; it is safe here and goes again by itself.
  */
 export async function keepAndSend<R extends { ok: boolean; refused?: boolean }>(
-  { entity, name, log = null }: { entity: string; name: string; log?: LogInput | null }, send: (key: string) => Promise<R>,
+  { entity, name, log = null, way = null }: { entity: string; name: string; log?: LogInput | null; way?: Way | null }, send: (key: string) => Promise<R>,
 ): Promise<R | "waiting"> {
   const key = newKey();
   // In order: what waits for this thing goes first, or a tick could land after its own details.
   const later = navigator.onLine === false || waitingFor(entity).length > 0;
   const { entityId: _, ...rest } = log ?? {} as LogInput;
   void _;
-  const kept = me !== null && write({ key, user: me, entity, name, at: Date.now(), log: log && rest, tried: !later });
+  const kept = me !== null && write({ key, user: me, entity, name, at: Date.now(), log: log && rest, ...(way ? { way } : {}), tried: !later });
   if (kept && later) { if (navigator.onLine) void flush(); return "waiting"; }
   if (kept) {
     busy.set(key, Date.now());
@@ -226,7 +230,7 @@ export async function flush(quiet = false): Promise<void> {
       if (answer.state === "refused") { stuck.add(w.entity); if (newest && !newest.back) write({ ...newest, refused: answer.why }); else drop(w.key); continue; }
       // Taken back while it was on its way: then the server hears that next.
       if (newest?.back && !w.back) continue;
-      if (answer.state === "saved") arrived.push(w);
+      if (answer.state === "saved") { arrived.push(w); if (answer.id) became.set(w.key, answer.id); }
       drop(w.key);
       sent.push({ w, answer });
     }

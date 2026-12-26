@@ -8,12 +8,11 @@ import { Flag } from "@/components/flag";
 import { Back } from "@/components/profile/back";
 import { Tick } from "@/components/tick";
 import { getUser } from "@/lib/data";
-import { category, plural } from "@/lib/categories";
+import { category, headingOf } from "@/lib/categories";
 import { getDiary } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "For later" };
 
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export default function LaterPage({ searchParams }: PageProps<"/later">) {
   return (
@@ -83,7 +82,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
             <Link href={`/later?c=${on ? "none" : c.key}`} replace scroll={false} aria-expanded={on} role="button"
               className="flex min-h-[60px] items-center gap-3.5 px-4 hover:bg-bg focus-visible:-outline-offset-2">
               <CategoryTile categoryKey={c.key} />
-              <span className="flex-1 font-medium">{cap(plural(c.key, 2))}</span>
+              <span className="flex-1 font-medium">{headingOf(c.key)}</span>
               <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{c.n.toLocaleString("en")}</span>
               <CaretRight size={16} aria-hidden className={`text-mut transition-transform ${on ? "rotate-90" : ""}`} />
             </Link>

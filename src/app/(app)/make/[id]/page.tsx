@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getThemes } from "@/lib/admin";
 import { getUser } from "@/lib/data";
 import { ShareBox } from "@/components/make/share-box";
-import { getCategoryOptions, getListLinks, getListSuggestions, getOwnList, OWN_PAGE } from "@/lib/own-lists-data";
+import { getCategoryOptions, getHeadings, getListLinks, getListSuggestions, getOwnList, OWN_PAGE } from "@/lib/own-lists-data";
 import { AddHead, EditDetails, EditHead, EditThings, Suggestions } from "@/components/make/edit-list";
 import { QuerySearch } from "@/components/admin/query-search";
 import { Beside } from "@/components/make/visit-panel";
@@ -26,7 +26,7 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
   if (!user) redirect(`/login?next=/make/${id}`);
   const q = typeof sp.q === "string" && sp.q.trim() ? sp.q.slice(0, 80) : null;
   const page = Math.min(1000, Math.max(0, Math.floor(Number(sp.p)) || 0));
-  const [list, options, themes, suggested, links] = await Promise.all([getOwnList(id, q, page), getCategoryOptions(), getThemes(), getListSuggestions(id), getListLinks(id)]);
+  const [list, options, headings, themes, suggested, links] = await Promise.all([getOwnList(id, q, page), getCategoryOptions(), getHeadings(), getThemes(), getListSuggestions(id), getListLinks(id)]);
   if (!list) notFound();
   const things = (
     <>
@@ -47,7 +47,7 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
         <div className="grid gap-5">
         <Beside />
         {links && !list.taken_down && <ShareBox listId={list.id} name={list.name} isPublic={list.public} links={links} />}
-        <EditDetails key={`${list.category} ${list.name}`} list={list} options={options} themes={themes} />
+        <EditDetails key={`${list.category} ${list.name}`} list={list} options={options} headings={headings} themes={themes} />
         </div>
       </div>
     </>

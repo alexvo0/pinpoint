@@ -4,8 +4,16 @@ export type Reach = { list_id: number; reach: number; total: number; offered: bo
 const nearFirst = (a: Reach, b: Reach) => a.reach - b.reach || a.total - b.total || a.list_id - b.list_id;
 
 /**
- * What stands under "Counts for" on the page of a thing, near to far: a short list it is on before a long one, those before
- * its city and country. A continent only stands on the page of a country; on a bar it says nothing, though it counts.
+ * The order on the page: first the lists the thing itself is on, then what it is part of, its city and its country. In the
+ * same step the lists you follow stand above those you could follow, and a short one above a long one. `total` is the number
+ * on screen, so a part you follow stands by its own size.
+ */
+export function inOrder<T extends { id: string; reach: number; follows: boolean; total: number }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => a.reach - b.reach || Number(b.follows) - Number(a.follows) || a.total - b.total || Number(a.id) - Number(b.id));
+}
+
+/**
+ * Which lists stand under "Counts for" on the page of a thing, in the order of inOrder(). A continent only stands on the page of a country; on a bar it says nothing, though it counts.
  * `mine`: the lists you follow. `others`: the few largest you don't. `ask`: the one to offer right after logging, when no
  * list you follow has this thing on it.
  */

@@ -98,12 +98,25 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into logs (user_id, entity_id, status, visibility) select $1, unnest($2::bigint[]), 'logged', 'friends'", [noor, cities.slice(0, 3)]);
   await db.query("insert into list_follows (user_id, list_id, position) select $1, id, id from lists", [sam]);
   await db.query("select rebuild_containment_closure()");
+  // A list with types, of which one is followed on its own by noor and stands below the list for sam.
+  await db.query(`insert into category_facts (entity_type_id, key, own_name) select id, 'make', '{} cars' from entity_types where key = 'car' on conflict do nothing`);
+  await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
+  await db.query("update lists set follow_mode = 'both' where slug = 'cars'");
+  // A catalogue: it opens on what they logged, with a button to add.
+  await db.query("update lists set yours_first = true where slug = 'films'");
   await db.query("select refresh_list_member_places()");
+  await db.query("insert into list_follows (user_id, list_id, position, whole) select $1, id, 0, false from lists where slug = 'cars'", [noor]);
+  // Sam tracks the cars they spotted and the tracks they drove on.
+  await db.query("update entity_types set ways = case key when 'car' then '{driven,spotted}'::text[] else '{visited,driven}' end where key in ('car', 'race_track')");
+  await db.query("update list_follows f set way = t.ways[2] from lists l join catalogues c on c.id = l.catalogue_id join entity_types t on t.id = c.entity_type_id where l.id = f.list_id and f.user_id = $1 and l.owner_id is null", [sam]);
+  await db.query("insert into way_ticks (user_id, entity_id, way, occurred_on, occurred_precision, note) select $1, min(m.entity_id), f.way, date '2026-05-01', 'month', 'Red one' from list_follows f join list_members m using (list_id) where f.user_id = $1 and f.way is not null group by f.way", [sam]);
+  await db.query(`insert into list_part_choices (user_id, list_id, part_id, shown) select u, c.list_id, c.place_id, true
+    from unnest($1::uuid[]) u, list_place_counts c join category_types t on t.id = c.place_id where t.value = 'citroën'`, [[sam, noor]]);
   await db.query("select recompute_user_progress(id) from auth.users");
   await db.query("analyze");
 }
 
-async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit: string[] }> {
+async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit: string[]; /** A country. */ place: string }> {
   await onServer(`drop database if exists ${DB} with (force)`, `create database ${DB}`, `alter database ${DB} set jit = off`);
   const url = new URL(SERVER!);
   url.pathname = `/${DB}`;
@@ -134,6 +147,7 @@ async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit
     lists: await col("select slug v from lists order by id"),
     things: await col("select (min(id))::text v from entities group by entity_type_id order by 1"),
     edit: await col("select id::text v from lists where owner_id is not null"),
+    place: (await col("select id::text v from entities where natural_key = 'NL'"))[0],
   };
   await db.end();
   return found;
@@ -161,7 +175,8 @@ function standIn(): http.Server {
       headers: { ...req.headers, authorization: `Bearer ${sent.split(".").length === 3 ? sent : token("anon")}` },
     }, (answer) => {
       const status = answer.statusCode ?? 502;
-      if (status >= 400) {
+      // 300 too: that is PostgREST not knowing which way to go from one table to another.
+      if (status >= 300 && status !== 304) {
         let text = "";
         answer.on("data", (d) => (text += d)).on("end", () => refused.push(`${status} ${url.slice(8, 90)} ${text.slice(0, 200)}`));
       }
@@ -182,7 +197,7 @@ async function until(url: string): Promise<void> {
 }
 
 // ── The pages ────────────────────────────────────────────────────────────────────────────────
-async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: boolean, pages: string[]): Promise<string[]> {
+async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: boolean, pages: string[], /** Explore with the map first. */ map = false): Promise<string[]> {
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1360, height: 860 } });
   // Map tiles and the like come from elsewhere: not part of this test.
   await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
@@ -190,7 +205,8 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
     const session = { access_token: token("authenticated", person.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(person.id) };
     await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
   }
-  const who = `${person?.name ?? "signed out"}, ${phone ? "phone" : "computer"}`, bad: string[] = [], queue = [...pages];
+  if (map) await context.addCookies([{ name: "map", value: "1", url: `http://localhost:${APP}` }]);
+  const who = `${map ? "map, " : ""}${person?.name ?? "signed out"}, ${phone ? "phone" : "computer"}`, bad: string[] = [], queue = [...pages];
   await Promise.all([1, 2, 3, 4].map(async () => {
     const page = await context.newPage();
     let at = "";
@@ -217,7 +233,7 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
 const running: ChildProcess[] = [];
 let api: http.Server | undefined, browser: Browser | undefined;
 try {
-  const { lists, things, edit } = await makeDatabase();
+  const { lists, things, edit, place } = await makeDatabase();
   const url = new URL(SERVER);
   running.push(spawn(POSTGREST, [], { stdio: "ignore", env: {
     ...process.env, PGRST_DB_URI: `postgres://authenticator:test@${url.host}/${DB}`, PGRST_DB_SCHEMAS: "public", PGRST_DB_EXTRA_SEARCH_PATH: "public, extensions",
@@ -229,12 +245,13 @@ try {
   await until(`http://localhost:${APP}/login`);
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 
-  const everybody = ["/", "/explore", "/explore?tab=popular", "/search?q=stadiums", "/search?q=nothing+like+this", "/u/sam", "/start", "/login",
-    ...lists.filter((l) => l !== "own").map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`)];
-  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), "/?edit=1", "/explore?tab=friends", "/explore?tab=nearby",
+  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/login",
+    ...lists.filter((l) => l !== "own").map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
+    `/l/stadiums/${place}`];
+  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}/tick`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
-    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history"];
+    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
   const bad: string[] = [];
   let opened = 0;
   for (const phone of [true, false]) {
@@ -242,7 +259,9 @@ try {
       // The new person can't open somebody's private list.
       const mine = i === 0 ? pages : pages.filter((p) => p !== "/?l=own");
       bad.push(...(await open(browser, PEOPLE[i], phone, mine)));
-      opened += mine.length;
+      const onMap = mine.filter((p) => p.startsWith("/explore"));
+      bad.push(...(await open(browser, PEOPLE[i], phone, onMap, true)));
+      opened += mine.length + onMap.length;
     }
   }
   for (const line of new Set(bad)) console.error(`BROKEN  ${line}`);

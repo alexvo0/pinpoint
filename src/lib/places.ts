@@ -5,28 +5,65 @@ export type FoundPlace = { name: string; line: string; type?: string; place: Pla
 
 // The few kinds of place we have a category for.
 const TYPE: Record<string, string> = { "amenity.restaurant": "restaurant", "leisure.stadium": "stadium", "tourism.museum": "museum", "highway.raceway": "race_track" };
-type Feature = { geometry?: { coordinates?: [number, number] }; properties?: Record<string, string | number | undefined> };
+const type = (kind: string) => TYPE[kind] && { type: TYPE[kind] };
+const text = (from: Record<string, unknown>, k: string) => (from[k] == null ? "" : String(from[k]).trim());
 
-/** Reads what Photon answers (https://github.com/komoot/photon, OpenStreetMap data). */
-export function readPlaces(json: unknown): FoundPlace[] {
+/** The same place once, with the line below it. */
+function oneOfEach(all: { name: string; street: string; city: string; country: string; code: string; osm: string; kind: string; lat: number; lng: number }[]): FoundPlace[] {
   const seen = new Set<string>();
-  return ((json as { features?: Feature[] } | null)?.features ?? []).flatMap((f): FoundPlace[] => {
-    const p = f.properties ?? {}, at = f.geometry?.coordinates;
-    const text = (k: string) => (p[k] == null ? "" : String(p[k]).trim());
-    if (!at || !at.every(Number.isFinite)) return [];
-    const street = [text("street"), text("housenumber")].filter(Boolean).join(" ");
-    const name = text("name") || street;
-    const city = text("city") || text("town") || text("village") || (text("osm_key") === "place" ? "" : text("county"));
-    const line = [...new Set([text("name") ? street : "", city, text("country")])].filter((x) => x && x !== name).join(", ");
-    if (!name || seen.has(`${name}|${line}`)) return [];
+  return all.flatMap((p): FoundPlace[] => {
+    const name = p.name || p.street;
+    const line = [...new Set([p.name ? p.street : "", p.city, p.country])].filter((x) => x && x !== name).join(", ");
+    if (!name || !Number.isFinite(p.lat) || !Number.isFinite(p.lng) || seen.has(`${name}|${line}`)) return [];
     seen.add(`${name}|${line}`);
-    const osm = `${text("osm_type")}${text("osm_id")}`;
     return [{
-      name: name.slice(0, 200), line, ...(TYPE[`${text("osm_key")}.${text("osm_value")}`] && { type: TYPE[`${text("osm_key")}.${text("osm_value")}`] }),
+      name: name.slice(0, 200), line, ...type(p.kind),
       place: {
-        lat: at[1], lng: at[0], ...(/^[A-Za-z]{2}$/.test(text("countrycode")) && { country: text("countrycode").toUpperCase() }),
-        ...(city && { city: city.slice(0, 100) }), ...(street && { address: street.slice(0, 200) }), ...(/^[NWR]\d{1,15}$/.test(osm) && { osm }),
+        lat: p.lat, lng: p.lng, ...(/^[A-Za-z]{2}$/.test(p.code) && { country: p.code.toUpperCase() }),
+        ...(p.city && { city: p.city.slice(0, 100) }), ...(p.street && { address: p.street.slice(0, 200) }), ...(/^[NWR]\d{1,15}$/.test(p.osm) && { osm: p.osm }),
       },
     }];
   });
+}
+
+/** Reads what Nominatim answers (format jsonv2, https://nominatim.org/release-docs/latest/api/Output/). */
+export function readNominatim(json: unknown): FoundPlace[] {
+  return oneOfEach((Array.isArray(json) ? json as Record<string, unknown>[] : []).map((r) => {
+    const a = (r.address ?? {}) as Record<string, unknown>, name = text(r, "name"), road = text(a, "road");
+    return {
+      name, street: road === name ? "" : [road, text(a, "house_number")].filter(Boolean).join(" "),
+      city: ["city", "town", "village", "municipality"].map((k) => text(a, k)).find(Boolean) ?? "", country: text(a, "country"), code: text(a, "country_code"),
+      osm: `${text(r, "osm_type").slice(0, 1).toUpperCase()}${text(r, "osm_id")}`, kind: `${text(r, "category")}.${text(r, "type")}`, lat: Number(r.lat ?? NaN), lng: Number(r.lon ?? NaN),
+    };
+  }));
+}
+
+// Words people put before a name that the map often leaves out: Café de Jaren is "De Jaren" there.
+const KIND = /^(the|caf[eé]|coffee|restaurant|bar|pub|bistro|brasserie|hotel|museum|theat(er|re)|bakery|bakkerij|eetcaf[eé]|strandtent)$/i;
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** The same search without such words, or null when that leaves nothing else to look for. */
+export function withoutKind(q: string): string | null {
+  const words = q.split(/\s+/), rest = words.filter((w) => !KIND.test(w));
+  return rest.length < words.length && rest.join("").length > 2 ? rest.join(" ") : null;
+}
+
+/** Whether one of the places found has a word of the name in it, apart from "café" and such. */
+export function isAbout(q: string, found: FoundPlace[]): boolean {
+  const words = plain(withoutKind(q) ?? q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
+  return found.some((f) => !words.length || words.some((w) => plain(f.name).includes(w)));
+}
+
+type Feature = { geometry?: { coordinates?: [number, number] }; properties?: Record<string, string | number | undefined> };
+
+/** Reads what Photon answers (https://github.com/komoot/photon, OpenStreetMap data). */
+export function readPhoton(json: unknown): FoundPlace[] {
+  return oneOfEach(((json as { features?: Feature[] } | null)?.features ?? []).map((f) => {
+    const p = f.properties ?? {}, at = f.geometry?.coordinates;
+    return {
+      name: text(p, "name"), street: [text(p, "street"), text(p, "housenumber")].filter(Boolean).join(" "),
+      city: text(p, "city") || text(p, "town") || text(p, "village") || (text(p, "osm_key") === "place" ? "" : text(p, "county")), country: text(p, "country"), code: text(p, "countrycode"),
+      osm: `${text(p, "osm_type")}${text(p, "osm_id")}`, kind: `${text(p, "osm_key")}.${text(p, "osm_value")}`, lat: at?.[1] ?? NaN, lng: at?.[0] ?? NaN,
+    };
+  }));
 }

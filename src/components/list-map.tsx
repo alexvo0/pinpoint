@@ -1,5 +1,6 @@
 import { WORLD_SVG, type MapData } from "@/lib/geo";
 import { MapExplorer } from "@/components/map/map-explorer";
+import type { Way } from "@/lib/ways";
 
 /** Dots by size, as [size, path]: a group of many places is a larger dot. Small ones last, so they stay on top. */
 function sizes(dots: MapData["dots"]): [number, string][] {
@@ -46,14 +47,14 @@ export function StillMap({ map, label }: { map: MapData; label: string }) {
  * A calm map for a list: grey land, violet for what you did, open dots for what is left.
  * This drawing comes with the page; the map you can move and tap (MapExplorer) takes its place once it has loaded.
  */
-export function ListMap({ map, listId, part, fact = null, done: count, shapes, label, className = "" }: {
+export function ListMap({ map, listId, part, fact = null, done: count, shapes, way = null, label, className = "" }: {
   map: MapData; listId: string; part: string | null; /** A part by a fact. */ fact?: string | null; done: number;
   /** A list of countries: the shapes themselves are the things. */
-  shapes: boolean;
+  shapes: boolean; /** What somebody tracks here, for the ticks in the pop-up. */ way?: Way | null;
   label: string; className?: string;
 }) {
   return (
-    <MapExplorer key={`${listId}-${part ?? ""}-${fact ?? ""}`} listId={listId} part={part} fact={fact} rev={count} shapes={shapes} bounds={map.bounds}
+    <MapExplorer key={`${listId}-${part ?? ""}-${fact ?? ""}-${way ?? ""}`} listId={listId} part={part} fact={fact} rev={count} shapes={shapes} way={way} bounds={map.bounds}
       label={label} className={className}>
       <StillMap map={map} label={label} />
     </MapExplorer>

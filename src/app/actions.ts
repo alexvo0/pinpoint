@@ -7,9 +7,12 @@ import { after } from "next/server";
 import { withFlags } from "@/lib/countries";
 import type { FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
+import { isWay, type Way } from "@/lib/ways";
 import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { asFollowed, type Progress } from "@/lib/moved";
+import { LOG_COLS, readLog, readWay, type EntityLog } from "@/lib/data";
+import { isBare } from "@/lib/log-lines";
+import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
 // `revalidatePath`: that also empties the cache everybody shares (src/lib/shared.ts), so each tick would slow the app down.
@@ -39,32 +42,62 @@ export async function followChoices(listId: string, part: string | null = null, 
   return { ...choices, parts: await withFlags(supabase, choices.parts) };
 }
 
-/** Follows a list. When it should ask which part first, nothing happens yet and the choices come back. `part`: the one on screen. */
-export async function followOrAsk(listId: string, part: string | null, from: string): Promise<{ ok: boolean; ask?: FollowChoices }> {
-  if (!idOk(listId)) return { ok: false };
-  await requireUser(from);
+const wayOk = (way: unknown) => way === undefined || way === null || isWay(way);
+/** What to ask before somebody follows this list: driven or spotted? Null when there is nothing to ask, or they follow it already. */
+async function waysToAsk({ supabase, user }: Awaited<ReturnType<typeof requireUser>>, listId: string): Promise<string[] | null> {
+  const [{ data: list }, { data: follow }] = await Promise.all([
+    supabase.from("lists").select("owner_id,left_at,catalogues(entity_types(ways))").eq("id", Number(listId)).maybeSingle(),
+    supabase.from("list_follows").select("list_id").eq("user_id", user.id).eq("list_id", Number(listId)).maybeSingle(),
+  ]);
+  const l = list as unknown as { owner_id: string | null; left_at: string | null; catalogues: { entity_types: { ways: string[] | null } | null } | null } | null;
+  return !follow && l && !l.owner_id && !l.left_at ? l.catalogues?.entity_types?.ways ?? null : null;
+}
+
+/** Follows a list. When it should ask something first, nothing happens yet: `ways` is what somebody can track (call again with
+ *  `way`), `ask` the parts to choose from. `part`: the one on screen, offered first. */
+export async function followOrAsk(listId: string, part: string | null, from: string, way?: Way | null): Promise<{ ok: boolean; ask?: FollowChoices; ways?: string[] }> {
+  if (!idOk(listId) || !wayOk(way)) return { ok: false };
+  const me = await requireUser(from);
+  const ways = way === undefined ? await waysToAsk(me, listId) : null;
+  if (ways) return { ok: true, ways };
   const c = await followChoices(listId, part);
   if (!c) return { ok: false };
-  if (c.mode === "part" || (c.mode === "both" && c.parts.some((p) => p.id === part))) return { ok: true, ask: c };
-  return setFollow(listId, true, [], from);
+  if (c.mode === "part") return { ok: true, ask: { ...c, way } };
+  return setFollow(listId, true, [], from, way);
 }
 
-/** Follows the whole list, or only these parts of it. Not whole and no parts: stops following. */
-export async function setFollow(listId: string, whole: boolean, parts: string[], from: string): Promise<{ ok: boolean }> {
-  if (!idOk(listId) || !Array.isArray(parts) || parts.length > 100 || !parts.every((p) => typeof p === "string" && idOk(p))) return { ok: false };
+/** Follows the whole list, or only these parts of it. Not whole and no parts: stops following. `way`: what they track; undefined leaves it. */
+export async function setFollow(listId: string, whole: boolean, parts: string[], from: string, way?: Way | null): Promise<{ ok: boolean }> {
+  if (!idOk(listId) || !wayOk(way) || !Array.isArray(parts) || parts.length > 100 || !parts.every((p) => typeof p === "string" && idOk(p))) return { ok: false };
   const { supabase } = await requireUser(from);
   const { error } = await supabase.rpc("my_follow", { p_list: Number(listId), p_whole: whole === true, p_parts: parts.map(Number) });
+  const set = !error && way !== undefined && (whole || parts.length) ? await supabase.rpc("my_set_way", { p_list: Number(listId), p_way: way }) : null;
   refresh();
-  return { ok: !error };
+  return { ok: !error && !set?.error };
 }
 
-/** One part on or off: a line below a list you follow whole, or else what you follow. `position` puts it back where it was. */
-export async function setPartFollow(listId: string, partId: string, on: boolean, from: string, position: number | null = null): Promise<{ ok: boolean; position: number | null }> {
-  if (!idOk(listId) || !idOk(partId) || (position !== null && !Number.isInteger(position))) return { ok: false, position: null };
-  const { supabase } = await requireUser(from);
+/** One part on or off: a line below a list you follow whole, or else what you follow. `position` puts it back where it was, and
+ *  `way` what they tracked; both come back when a part goes off. `ways`: ask that first, nothing happened yet. */
+export async function setPartFollow(listId: string, partId: string, on: boolean, from: string, position: number | null = null, way?: Way | null): Promise<{ ok: boolean; position: number | null; way?: Way | null; ways?: string[] }> {
+  if (!idOk(listId) || !idOk(partId) || !wayOk(way) || (position !== null && !Number.isInteger(position))) return { ok: false, position: null };
+  const me = await requireUser(from), { supabase } = me;
+  const ways = on && position === null && way === undefined ? await waysToAsk(me, listId) : null;
+  if (ways) return { ok: true, position: null, ways };
+  const was = on ? way : ((await supabase.from("list_follows").select("way").eq("user_id", me.user.id).eq("list_id", Number(listId)).maybeSingle()).data as { way: Way | null } | null)?.way ?? null;
   const { data, error } = await supabase.rpc("my_follow_part", { p_list: Number(listId), p_part: Number(partId), p_on: on === true, p_position: position });
+  const set = !error && on && way !== undefined ? await supabase.rpc("my_set_way", { p_list: Number(listId), p_way: way }) : null;
   refresh();
-  return { ok: !error, position: (data as { position: number | null } | null)?.position ?? null };
+  return { ok: !error && !set?.error, position: (data as { position: number | null } | null)?.position ?? null, way: was };
+}
+
+/** Driven or spotted, for a list you follow. What was ticked the other way is kept. */
+export async function setWay(listId: string, way: Way | null, from: string): Promise<{ ok: boolean }> {
+  if (!idOk(listId) || !wayOk(way)) return { ok: false };
+  const { supabase } = await requireUser(from);
+  const { error } = await supabase.rpc("my_set_way", { p_list: Number(listId), p_way: way ?? null });
+  if (!error) after(async () => { await supabase.rpc("recompute_my_progress"); });
+  refresh();
+  return { ok: !error };
 }
 
 /** Shows a list you follow on Home, or keeps it away from there. You go on following it. */
@@ -99,19 +132,45 @@ export async function setHomeTheme(themeId: number, shown: boolean, byLists: boo
 /**
  * A tick on a list: a log without a date. Unticking removes only a bare tick: no date, details, names or photos.
  * `key`: the browser keeps this tick until it is sure (src/lib/waiting.ts) and may send it again, which then changes nothing.
+ * `way`: spotted, or driven on a track, on a list where they track that. It is no log. What was filled in for something spotted
+ * only goes with it when they are `sure`.
  */
-export async function setTick(entityId: string, on: boolean, from: string, key?: string) {
-  if (!idOk(entityId)) return { ok: false };
-  const { supabase } = await requireUser(from);
+export async function setTick(entityId: string, on: boolean, from: string, key?: string, way: Way | null = null, sure = false) {
+  if (!idOk(entityId) || !wayOk(way)) return { ok: false };
+  const { supabase, user } = await requireUser(from);
+  const was = way && !on ? await readWay(supabase, entityId, way) : null;
+  if (was === undefined) return { ok: false };
+  if (was && !sure && (was.photos.length || !isBare(was.log))) return { ok: false, reason: "has-details" as const };
   const { data, error } = on && keyOk(key)
-    ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(entityId) })
+    ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(entityId), ...(way ? { p_way: way } : {}) })
+    : way ? await supabase.rpc("my_tick_way", { p_entity: Number(entityId), p_way: way, p_on: on })
     : await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on });
   if (error) return { ok: false };
   if (data === "has-details") return { ok: false, reason: "has-details" as const };
+  const paths = was?.photos.map((p) => p.path).filter((p) => p.startsWith(`${user.id}/`));
+  if (paths?.length) await supabase.storage.from("log-photos").remove(paths);
   // Only the profile reads the kept progress; the tick doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };
+}
+
+/** What was filled in for something spotted. Null: it isn't ticked. */
+export async function wayDetails(entityId: string, way: Way): Promise<{ ok: boolean; log?: EntityLog; photos?: number }> {
+  if (!idOk(entityId) || !isWay(way)) return { ok: false };
+  const got = await readWay((await requireUser(`/e/${entityId}`)).supabase, entityId, way);
+  return got ? { ok: true, log: got.log, photos: got.photos.length } : { ok: false };
+}
+
+/** Changes only these details of something spotted: its date and the note. Null takes one off; what isn't named stays. */
+export async function saveWay(entityId: string, way: Way, more: Pick<Partial<LogInput>, "year" | "month" | "day" | "note">): Promise<{ ok: boolean }> {
+  if (!idOk(entityId) || !isWay(way) || !more || typeof more !== "object") return { ok: false };
+  const { supabase } = await requireUser(`/e/${entityId}`);
+  const l = (await readWay(supabase, entityId, way))?.log;
+  if (!l) return { ok: false };
+  const { data, error } = await supabase.rpc("my_way_details", { p_entity: Number(entityId), p_way: way, p_log: cleanLog({ status: "logged", year: l.year, month: l.month, day: l.day, note: l.note, ...more }) });
+  refresh();
+  return { ok: !error && data === true };
 }
 
 export type Through = { n: number; items: { id: string; name: string; slug: string; type: string; year: number | null }[] };
@@ -151,7 +210,7 @@ export async function explained(subject: "list" | "entity" | "share", id: string
   );
 }
 
-export type SaveResult = { ok: boolean; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
+export type SaveResult = { ok: boolean; /** The log it is in now. */ id?: string; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
 
 /** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. `key`: see `setTick()`. */
 export async function saveLog(input: LogInput, key?: string): Promise<SaveResult> {
@@ -163,14 +222,38 @@ export async function saveLog(input: LogInput, key?: string): Promise<SaveResult
   const { data, error } = keyOk(key) && !input.logId
     ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(input.entityId), p_log: log })
     : await supabase.rpc("my_save_log", { p: { entity: input.entityId, log: input.logId ?? null, ...log } });
-  const saved = data as { error?: "logged" | "gone"; moved?: Progress[] } | null;
+  const saved = data as { id?: string; error?: "logged" | "gone"; moved?: Progress[] } | null;
   if (error || !saved) return { ok: false, error: "Could not save." };
   if (saved.error) return { ok: false, refused: true, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
   // Only the profile reads the kept progress; the save doesn't wait for it.
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
-  return { ok: true, moved, finished: moved.find((l) => l.total > 0 && l.done >= l.total)?.slug ?? null };
+  return { ok: true, id: saved.id, moved, finished: finishedBy(moved) };
+}
+
+/** Changes only these details of a log of yours. A field that is null comes off; what isn't named stays. */
+export async function addToLog(logId: string, entityId: string, more: Omit<Partial<LogInput>, "entityId" | "logId">): Promise<SaveResult> {
+  if (!idOk(logId) || !idOk(entityId) || !more || typeof more !== "object") return { ok: false };
+  const { supabase, user } = await requireUser(`/e/${entityId}`);
+  const { data } = await supabase.from("logs").select(LOG_COLS).eq("id", Number(logId)).eq("user_id", user.id).eq("entity_id", Number(entityId)).maybeSingle();
+  if (!data) return { ok: false, refused: true, error: "This log is gone." };
+  const l = readLog(data as Record<string, unknown>);
+  return saveLog({
+    status: "logged", year: l.year, month: l.month, day: l.day, rating: l.rating, note: l.note, private: l.private, mode: l.mode, companions: l.companions, price: l.price,
+    ...more, fields: { ...l.fields, ...more.fields }, entityId, logId,
+  });
+}
+
+/** Whether your counts of a list and its parts show a total. Null: what the list does by itself. */
+export async function setShowTotal(listId: string, on: boolean | null, from: string): Promise<{ ok: boolean }> {
+  if (!idOk(listId) || (on !== null && typeof on !== "boolean")) return { ok: false };
+  const { supabase, user } = await requireUser(from);
+  const { error } = await supabase.from("user_list_settings").upsert(
+    { user_id: user.id, list_id: Number(listId), show_total: on, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" },
+  );
+  refresh();
+  return { ok: !error };
 }
 
 /** Folds the parts below a list on Home away, or opens them again. */

@@ -14,7 +14,11 @@ async function emptyFolder(supabase: Supabase, bucket: string, folder: string): 
     const { data, error } = await files.list(folder, { limit: 100 });
     if (error) return false;
     if (!data.length) return true;
-    const { data: gone, error: failed } = await files.remove(data.map((f) => `${folder}/${f.name}`));
+    // The photos of each log have a folder of their own, which goes by itself once it is empty.
+    const inside = data.filter((f) => !f.id), here = data.filter((f) => f.id).map((f) => `${folder}/${f.name}`);
+    for (const f of inside) if (!(await emptyFolder(supabase, bucket, `${folder}/${f.name}`))) return false;
+    if (!here.length) continue;
+    const { data: gone, error: failed } = await files.remove(here);
     if (failed || !gone?.length) return false;
   }
   return false;

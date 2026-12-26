@@ -1,0 +1,91 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { CaretRight, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { rowsToAdd } from "@/app/near-actions";
+import { Row, type RowList } from "@/components/list-row";
+import { Panel } from "@/components/panel";
+import type { AddAnswer } from "@/lib/data";
+import type { PartItem } from "@/lib/list-parts";
+
+/** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
+export function AddButton({ list, word, name, total, types }: { list: RowList; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
+        className="btn flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 px-4 text-[15px] desk:mr-auto desk:flex-none desk:px-6 font-semibold">
+        <Plus size={18} weight="bold" aria-hidden /><span className="truncate">Add {word}</span>
+      </button>
+      {open && <AddPanel list={list} word={word} name={name} total={total} types={types} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function AddPanel({ list, word, name, total, types, onClose }: { list: RowList; word: string; name: string; total: number; types: PartItem[]; onClose: () => void }) {
+  const box = useRef<HTMLDialogElement>(null), field = useRef<HTMLInputElement>(null);
+  const [q, setQ] = useState(""), [fact, setFact] = useState<string | null>(null), [again, setAgain] = useState(0);
+  const [got, setGot] = useState<{ key: string; data: AddAnswer | null } | null>(null);
+  const find = q.trim(), key = `${find}|${fact}|${again}`;
+  useEffect(() => {
+    let gone = false;
+    const t = setTimeout(async () => {
+      const data = await rowsToAdd(list.id, find, fact).catch(() => null);
+      if (!gone) setGot({ key, data });
+    }, find ? 220 : 0);
+    return () => { gone = true; clearTimeout(t); };
+  }, [key, list.id, find, fact]);
+  // On a computer you type at once. On a phone the keyboard would cover what there is to pick.
+  useEffect(() => { if (window.matchMedia("(hover: hover) and (min-width: 1000px)").matches) field.current?.focus(); }, []);
+
+  const data = got?.data, stale = got?.key !== key, chosen = types.find((t) => t.fact === fact);
+  // Before a search, thousands of things from A to Z say little: then the makes or genres come first, unless we know what is near.
+  const byType = !find && !chosen && types.length > 1 && !data?.near;
+  // Ticked here: the row stays where it is, now with a check.
+  const ticked = (id: string) => (on: boolean) => setGot((g) => g?.data ? { ...g, data: { ...g.data, rows: g.data.rows.map((r) => (r.entityId === id ? { ...r, done: on, logged: on, via: null } : r)) } } : g);
+  return (
+    <Panel shown ref={box} aria-label={`Add ${word}`} onClose={onClose}>
+      <div className="px-4 pb-4 pt-2 desk:pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-semibold tracking-[-0.02em]">Add to {name}</h2>
+          <button type="button" onClick={() => box.current?.close()} className="-mr-2 inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-acc">Done</button>
+        </div>
+        <label className="mt-1 flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
+          <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
+          <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={`Search all ${total.toLocaleString("en")}`} aria-label={`Search ${word} to add`}
+            className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
+          {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="relative -mr-1.5 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
+        </label>
+        {chosen && (
+          <button type="button" aria-label={`${chosen.name}, show all again`} onClick={() => setFact(null)}
+            className="tap-tall mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-ink bg-ink px-3.5 text-sm font-medium text-bg">{chosen.name}<X size={13} weight="bold" aria-hidden /></button>
+        )}
+        <div key={fact} aria-busy={stale} className={`mt-3 h-[56dvh] overflow-y-auto overscroll-contain transition-opacity ${stale && got ? "opacity-60" : ""}`}>
+          {got === null ? <div role="status" aria-label="Loading" className="h-44 animate-pulse rounded-card bg-segb/60" />
+            : !data ? <p className="flex min-h-14 items-center justify-between gap-3 px-1 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => setAgain(again + 1)} className="min-h-11 font-medium text-acc">Try again</button></p>
+            : byType ? (
+              <ul className="overflow-hidden rounded-card border border-cl bg-card">
+                {types.map((t) => (
+                  <li key={t.id} className="border-b border-line last:border-b-0">
+                    <button type="button" onClick={() => setFact(t.fact!)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left">
+                      <span className="min-w-0 flex-1 truncate font-medium">{t.name}</span><span className="text-sm tabular-nums text-mut">{t.members.toLocaleString("en")}</span><CaretRight size={14} className="text-mut" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )
+            : !data.rows.length ? <p className="px-1 py-3 text-[15px] text-mut">{find ? <>Nothing here is called &ldquo;{find}&rdquo;.</> : "You have them all."}</p>
+            : (
+              <>
+                {data.near && <h3 className="px-1 pb-1.5 pt-1 text-sm font-medium text-mut">Around {data.near}</h3>}
+                <ul className="overflow-hidden rounded-card border border-cl bg-card">
+                  {data.rows.map((r, i) => <Row key={r.entityId} r={r} list={{ ...list, plus: true, own: false, few: null, ranked: false }} i={i} onTicked={ticked(r.entityId)} />)}
+                </ul>
+                {data.more && <p className="px-1 pt-3 text-center text-sm text-mut">{find ? "Type more to find the rest" : "Search to find the rest"}</p>}
+              </>
+            )}
+        </div>
+      </div>
+    </Panel>
+  );
+}

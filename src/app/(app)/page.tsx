@@ -9,6 +9,7 @@ import { HomeLists } from "@/components/home-lists";
 import { HomeLeft, KeptLists, LastHome } from "@/components/last-home";
 import { SearchLink } from "@/components/search-link";
 import { ListView } from "@/components/list-view";
+import { partKey, partQuery } from "@/lib/list-parts";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -41,7 +42,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const top = lists.find((l) => l.onHome);
   const pick = typeof sp.l === "string" ? sp.l : top?.slug;
   // The part you look at, if any: its line below the list is lit then.
-  const part = typeof sp.part === "string" ? sp.part : typeof sp.l === "string" ? null : (top?.parts?.length === 1 ? top.parts[0].id : null);
+  const part = typeof sp.part === "string" ? sp.part : typeof sp.fact === "string" ? sp.fact : typeof sp.l === "string" ? null : (top?.parts?.length === 1 ? partKey(top.parts[0]) : null);
   const home = { lists, themes, pick, part };
 
   return (
@@ -62,7 +63,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
-          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={part ? { ...sp, part } : sp} /></Suspense>
+          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={part ? { ...sp, ...partQuery(part), ...(typeof sp.l !== "string" && { own: "1" }) } : sp} /></Suspense>
         ) : null}
       </section>
     </div>
