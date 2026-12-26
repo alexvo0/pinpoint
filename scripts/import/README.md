@@ -88,7 +88,7 @@ A rail journey counts for the countries where it starts and ends, not for those 
 
 `museums` works out itself which museum is in which city (`cityOf`) and adds the cities that the app doesn't have yet (`newCities`), so `build city-links` leaves it alone. A museum on one of the hand-picked lists stays described as it is there: build `museums` again after changing a city list.
 
-The city lists share things with each other, with `london-museums` and with the stadiums. Such a thing is one entity and is described as on the first of those lists; only its place on the list is new. "whs 1349" as import key is the World Heritage site with that number. After changing `london-museums`, build the London lists again, and build the museums of a city before its attractions. Everything on a city list counts for that city, however far out (Cape Point), except what stands in `NOT_IN_CITY`.
+The city lists share things with each other, with `london-museums` (retired as a list on 26 Dec 2026, still loaded for its museums) and with the stadiums. Such a thing is one entity and is described as on the first of those lists; only its place on the list is new. "whs 1349" as import key is the World Heritage site with that number. After changing `london-museums`, build the London lists again, and build the museums of a city before its attractions. Everything on a city list counts for that city, however far out (Cape Point), except what stands in `NOT_IN_CITY`.
 
 Something that has closed stays on its list. The columns "Closed since" and "Reopens" take a date, a month and year, "Year 2018" or "Date unknown", and become `attributes.closed` and `attributes.reopens`.
 

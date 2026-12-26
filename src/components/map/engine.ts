@@ -249,8 +249,10 @@ export async function createMap(el: HTMLElement, o: {
     setPicked(ids: string[]) { picked = ids; redraw(); },
     setTwoFingers(on: boolean) { if (on) map.cooperativeGestures.enable(); else map.cooperativeGestures.disable(); },
     zoom(by: 1 | -1) { map.easeTo({ zoom: map.getZoom() + by, duration: still() ? 0 : 250 }); },
-    /** Back to the whole list. */
+    /** Back to how it opened. */
     fit(jump = false) { fit(jump || still() ? 0 : 500); },
+    /** To another view of it, such as the whole list. */
+    show([w, s, e, n]: [number, number, number, number]) { map.fitBounds([[w, s], [e, n]], { padding: 0, duration: still() ? 0 : 500 }); },
     resize() { map.resize(); },
     /** Where a place is, in px from the top left of the map. */
     project(lng: number, lat: number) { return map.project([lng, lat]); },

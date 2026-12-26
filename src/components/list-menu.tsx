@@ -50,7 +50,7 @@ export function ListMenu({ listId, name, mark, about, mine, onlyMe, left, guest,
         ...(mine ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }]
           : [{ label: "Make your own version", icon: <CopySimple size={21} />, onSelect: () => setVersions(true) }]),
         ...(mine || left || guest ? [] : [{ label: "Suggest an edit", icon: <NotePencil size={21} />, onSelect: () => suggest.current?.showModal() }]),
-        { label: "Who is behind this list?", icon: <SealCheck size={21} />, onSelect: () => who.current?.showModal() },
+        { label: "About this list", icon: <SealCheck size={21} />, onSelect: () => who.current?.showModal() },
         ...(byPerson ? [{ label: "Report this list", icon: <Flag size={21} />, onSelect: () => report.current?.showModal() }] : []),
       ]} />
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} />}

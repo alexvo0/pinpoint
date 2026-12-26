@@ -121,7 +121,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
 }) {
   const { act, pending } = useAct();
   const [v, setV] = useState({
-    name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first,
+    name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first, picked: list.picked,
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
     based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total),
   });
@@ -137,7 +137,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
     name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null, tick_word: v.tick_word || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
-    under: v.under || null, yours_first: v.yours_first, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
+    under: v.under || null, yours_first: v.yours_first, picked: v.picked, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
     themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
@@ -187,6 +187,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
             <p className="mt-1.5 text-sm text-mut">Its parts do the same. People can switch it for themselves under Following.</p>
           </div>
           <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.yours_first} onChange={(e) => setV((o) => ({ ...o, yours_first: e.target.checked }))} />A catalogue: opens on what you logged, the rest is found by searching</label>
+          {!v.yours_first && <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={!v.picked} onChange={(e) => setV((o) => ({ ...o, picked: !e.target.checked }))} />Only facts: nobody chose what is on it, so it carries no mark</label>}
           <Field label="What people can follow">
             <select value={v.follow_mode} onChange={set("follow_mode")} className={inputClass}>
               <option value="">The app chooses, by how long it is</option>

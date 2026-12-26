@@ -43,6 +43,9 @@ export const PART_MIN = 10;
 export const canFollowPart = (allowed: "all" | string[] | null | undefined, kind: string, members: number, whole: number) =>
   !!allowed && members >= PART_MIN && members < whole && (allowed === "all" || allowed.includes(kind === "state" || kind === "territory" ? "country" : kind));
 
+/** A list of the best of these in one city: "Top museums in London". */
+export type TopList = { id: string; name: string; slug: string; total: number; cityId: string };
+
 export type PartKind = "continent" | "country" | "state" | "city" | "type";
 /** A part as something to filter by, with how many things it has. inside: the country of a city, when it was searched for.
  *  own: what following a type is called; without it that type only filters.

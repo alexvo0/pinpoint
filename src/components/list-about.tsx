@@ -9,6 +9,7 @@ import { onInstagram, type Mark } from "@/lib/list-mark";
 import { APP_NAME } from "@/lib/site";
 
 export type About = {
+  /** The line about it, when the page itself leaves it out. */ line: string | null; /** Made by computer, and nobody of ours looked at it yet. */ unchecked: boolean;
   by: { kind: "pinpoint" | "person" | "organisation"; name: string; url: string | null };
   source: { org: string | null; note: string | null; url: string | null } | null;
   data: { text: string; licence: string | null; url: string | null } | null;
@@ -61,10 +62,11 @@ export function ListAbout({ ref, mark, about }: { ref: RefObject<HTMLDialogEleme
     <Panel ref={ref} aria-labelledby={id}>
       <div className="p-5 pt-2 desk:pt-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 id={id} className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">Who is behind this list?</h2>
+          <h2 id={id} className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">About this list</h2>
           <button type="button" aria-label="Close" onClick={() => ref.current?.close()}
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} aria-hidden /></button>
         </div>
+        {about.line && <p className="mt-1.5 text-mut">{about.line}</p>}
         <ul className="mt-2">
           <Item icon={by.kind === "pinpoint" ? <ListMark mark="pinpoint" size={30} /> : <Round>{initial(by.name)}</Round>}
             title={by.name} sub="made this list" url={by.url} />
@@ -72,7 +74,7 @@ export function ListAbout({ ref, mark, about }: { ref: RefObject<HTMLDialogEleme
             <Item icon={<Round>{source.org ? initial(source.org) : <ListBullets size={17} />}</Round>}
               title={source.org ?? "Based on"} sub={source.org ? `made the original${source.note ? `: ${source.note}` : ""}` : source.note} url={source.url} />
           )}
-          {mark === "unapproved" && by.kind === "pinpoint" && <Item icon={<ListMark mark="unapproved" size={30} />} title="Nobody checked this list yet" sub="A computer made it from open data" />}
+          {about.unchecked && <Item icon={<Round dashed />} title="Made by computer, not checked yet" sub="See something wrong? Suggest an edit" />}
           {mark && by.kind !== "pinpoint" && mark !== "organisation" && (
             <Item icon={<ListMark mark={mark} size={30} />} title={mark === "approved" ? `Approved by ${APP_NAME}` : `Not approved by ${APP_NAME}`} />
           )}

@@ -782,6 +782,25 @@ test("a catalogue takes whatever comes in of its kind", options, async () => {
   await assertFresh();
 });
 
+test("a list of only facts says so, and a small type is followed when it may be", options, async () => {
+  const facts = async () => (await db.query("select public.explore_lists() -> 'lists' as l")).rows[0].l.find((l: { id: number }) => l.id === 1).facts;
+  assert.equal(await facts(), undefined);
+  const edit = await admin("admin_save_list(1, $1)", JSON.stringify({ picked: false }));
+  assert.equal(await facts(), true);
+  assert.equal((await admin("admin_list(1)") as { picked: boolean }).picked, false);
+  await admin("admin_undo($1)", edit);
+  assert.equal(await facts(), undefined);
+
+  await db.query(`insert into public.category_facts (entity_type_id, key, own_name) values (2, 'level', '{} climbs');
+    update public.lists set follow_mode = 'both' where id = 1;
+    update public.entities set attributes = attributes || '{"level": "Steep"}' where id = (select min(entity_id) from public.list_members where list_id = 1)`);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
+  const types = async () => (await db.query("select name from public.list_type_parts(1)")).rows.map((r) => r.name);
+  assert.deepEqual(await types(), []);
+  assert.equal((await db.query("update public.category_types set follow_few = true where key = 'level'")).rowCount, 1);
+  assert.deepEqual(await types(), ["Steep"]);
+});
+
 test("a file with mistakes is refused before it reaches the database", () => {
   assert.deepEqual(check(stages(all)), []);
   const wrong = check(stages([stage("Q1", "A"), stage("Q1", "A"), stage("Q2", " "), stage("Q3", "C", { lat: null }), stage("Q4", "D", { group: "x" }), stage("Q5", "E", { tags: ["y"] })]));
