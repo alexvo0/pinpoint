@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CaretLeft, Check, DotsSixVertical, PencilSimple, Plus, UsersThree, X } from "@phosphor-icons/react";
 import { addToOwnList, askCheck, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { askLine, guessCategory, kindOf, KINDS, type CategoryOption, type Heading, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
+import { askLine, guessCategory, kindLook, kindOf, KINDS, type CategoryOption, type Heading, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
 import { AddThings } from "@/components/make/add-things";
 import { EditThing } from "@/components/make/edit-thing";
@@ -154,7 +154,7 @@ export function EditThings({ list, options, filtered, tools }: { list: OwnList; 
   const { drag, grab } = useDrag((from, to) => move(rows[from], to + 1));
   return (
     <section aria-label="On this list">
-      <AddThings hint={KINDS.find((k) => k.category === list.category)?.add} has={(p) => p.id !== undefined && on.has(p.id)} pending={pending}
+      <AddThings list={list.name} hint={KINDS.find((k) => k.category === list.category)?.add} has={(p) => p.id !== undefined && on.has(p.id)} pending={pending}
         onAdd={(picks) => run(async () => {
           const r = await addToOwnList(list.id, picks);
           // An empty list knew no category yet, so its first things decide it.
@@ -217,7 +217,7 @@ function Row({ r, list, ask, filling, fill, pending, numbered, move, off, handle
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
           className="min-h-11 w-14 shrink-0 rounded-xl border border-cl bg-card px-2 text-center text-base tabular-nums" />
       )}
-      <CategoryTile categoryKey={r.type} size={32} />
+      <CategoryTile categoryKey={r.type} look={kindLook(r.type, r.kind)} size={32} />
       <div className="min-w-0 flex-1 py-2.5">
       <Link href={`/e/${r.id}`} className="block">
         <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{r.name}</span>

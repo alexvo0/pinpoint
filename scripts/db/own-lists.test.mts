@@ -723,6 +723,18 @@ test("new things can come with a place, a category and a line, and the same plac
   await assert.rejects(call(TOM, "my_save_thing($1, $2)", rows[0].id, json({ place: [1, 1] })), /Others use this/);
 });
 
+test("a place out of our files is one thing for everybody who adds it, and says what it is", options, async () => {
+  const yoga = { name: "Svaha Yoga", lat: 52.369, lng: 4.891, country: "NL", city: "Amsterdam", address: "Begijnensteeg 1", overture: "6e31cfeb52", kind: "yoga studio" };
+  const l = await make("Yoga", [yoga], true, "other"), first = async (id: string) => (await db.query("select entity_id from public.list_members where list_id = $1", [id])).rows[0].entity_id;
+  const thing = (await db.query("select attributes from public.entities where id = $1", [await first(l.id)])).rows[0].attributes;
+  assert.deepEqual([thing.overture, thing.kind], ["6e31cfeb52", "yoga studio"]);
+  assert.equal((await call<{ rows: { kind: string }[] }>(SANNE, "my_own_list($1)", l.id)).rows[0].kind, "yoga studio");
+  const same = await make("Tom", [yoga], false, "other", TOM), other = await make("Tom two", [{ ...yoga, name: "Rude words" }], false, "other", TOM);
+  assert.equal(await first(same.id), await first(l.id));
+  assert.notEqual(await first(other.id), await first(l.id));
+  for (const bad of [{ overture: "x" }, { kind: "x".repeat(61) }]) await assert.rejects(add(l.id, [{ name: "Bad", ...bad }]), /Unknown place/);
+});
+
 test("your logs come out page by page, only yours, with what they are about", options, async () => {
   for (const e of [3, 4, 5]) await log(SANNE, e);
   await log(TOM, 3);
