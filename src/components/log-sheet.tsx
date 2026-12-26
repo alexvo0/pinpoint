@@ -312,7 +312,7 @@ function Row({ t, here, last, onDate, onLeave }: { t: LogThing; here: boolean; l
       )}
       {saver && t.way !== "spotted" && (
         <>
-          {before && <p className="pl-[50px] pr-1 text-sm text-mut">Logged before. When was this visit?</p>}
+          {before && <p className="pl-[50px] pr-1 text-sm text-mut">When was it this time?</p>}
           <QuickLogLine t={t} saver={saver} last={last} fresh={before} onDate={onDate} onFilled={() => setFilled(true)} onPhotos={setPhotos} />
           {t.list && !here && !before && <p className="-mt-1 pb-2.5 pl-[50px] pr-1 text-sm text-mut">On <Link href={`/l/${t.list.slug}`} onClick={onLeave} className="font-medium text-acc">{t.list.name}</Link>, a list you don&rsquo;t follow yet.</p>}
         </>
