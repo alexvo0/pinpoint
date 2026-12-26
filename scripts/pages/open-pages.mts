@@ -41,7 +41,7 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["empty", "stadium", 0, false], ["own", "city", 5, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["own", "city", 5, true],
 ];
 
 async function fill(db: Client): Promise<void> {
@@ -85,6 +85,12 @@ async function fill(db: Client): Promise<void> {
     if (inPlaces) await db.query(`insert into containment_edges (parent_id, child_id, kind)
       select ($1::bigint[])[1 + n % cardinality($1::bigint[])], id, 'geographic' from unnest($2::bigint[]) with ordinality x (id, n)`, [parents, made]);
   }
+
+  // Two lists of venues that share some: there a tick asks what somebody saw.
+  for (const [slug, category] of [["stadiums", "football"], ["concert-venues", "artist"]]) {
+    await db.query("update lists set category_id = (select id from entity_types where key = $2) where slug = $1", [slug, category]);
+  }
+  await db.query(`insert into list_members (list_id, entity_id) select l.id, e.id from lists l, entities e where l.slug = 'concert-venues' and e.natural_key = any($1)`, [["stadiums:1", "stadiums:2", "stadiums:3"]]);
 
   const [sam, noor] = PEOPLE.map((p) => p?.id);
   await db.query("update profiles set username = 'sam', role = 'admin', profile_public = true, show_lists = true where id = $1", [sam]);

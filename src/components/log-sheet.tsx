@@ -22,6 +22,7 @@ import { isBare } from "@/lib/log-lines";
 import { kindLook, knownPlaces, type KnownPlace, type Place } from "@/lib/own-lists";
 import { plainWords } from "@/lib/place-files";
 import { QuickLog } from "@/lib/quick-log";
+import { venueLook } from "@/lib/venues";
 import { distance, type Spot } from "@/lib/spot";
 import { newKey, writeDown } from "@/lib/waiting";
 import { spottedFields } from "@/lib/ways";
@@ -308,7 +309,7 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
     <li className="border-b border-line last:border-b-0">
       <div className="flex min-h-[54px] items-center gap-3 px-1">
         <Link href={`/e/${t.id}/${t.slug}`} onClick={onLeave} className="flex min-w-0 flex-1 items-center gap-3 py-2">
-          <span className={t.list && !here ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} look={kindLook(t.type, t.what)} size={34} /></span>
+          <span className={t.list && !here ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} look={kindLook(t.type, t.what) ?? venueLook(t.uses)} size={34} /></span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
             <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[t.own ? (t.what ? t.what[0].toUpperCase() + t.what.slice(1) : "Added by you") : category(t.type).label, t.own && t.city, t.way && t.way[0].toUpperCase() + t.way.slice(1), here && before ? "Logged before" : null, !here && t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>

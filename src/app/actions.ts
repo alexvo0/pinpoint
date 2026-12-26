@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { withFlags } from "@/lib/countries";
 import type { FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
+import { readSaw } from "@/lib/venues";
 import { isWay, type Way } from "@/lib/ways";
 import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
@@ -135,8 +136,8 @@ export async function setHomeTheme(themeId: number, shown: boolean, byLists: boo
  * `way`: spotted, or driven on a track, on a list where they track that. It is no log. What was filled in for something spotted
  * only goes with it when they are `sure`.
  */
-export async function setTick(entityId: string, on: boolean, from: string, key?: string, way: Way | null = null, sure = false) {
-  if (!idOk(entityId) || !wayOk(way)) return { ok: false };
+export async function setTick(entityId: string, on: boolean, from: string, key?: string, way: Way | null = null, sure = false, /** Off a list of venues: only what they saw of that. */ saw: string | null = null) {
+  if (!idOk(entityId) || !wayOk(way) || (saw !== null && !readSaw([saw]).length)) return { ok: false };
   const { supabase, user } = await requireUser(from);
   const was = way && !on ? await readWay(supabase, entityId, way) : null;
   if (was === undefined) return { ok: false };
@@ -144,12 +145,23 @@ export async function setTick(entityId: string, on: boolean, from: string, key?:
   const { data, error } = on && keyOk(key)
     ? await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(entityId), ...(way ? { p_way: way } : {}) })
     : way ? await supabase.rpc("my_tick_way", { p_entity: Number(entityId), p_way: way, p_on: on })
-    : await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on });
+    : await supabase.rpc("my_tick", { p_entity: Number(entityId), p_on: on, ...(saw && !on ? { p_saw: saw } : {}) });
   if (error) return { ok: false };
   if (data === "has-details") return { ok: false, reason: "has-details" as const };
   const paths = was?.photos.map((p) => p.path).filter((p) => p.startsWith(`${user.id}/`));
   if (paths?.length) await supabase.storage.from("log-photos").remove(paths);
   // Only the profile reads the kept progress; the tick doesn't wait for it.
+  after(async () => { await supabase.rpc("recompute_my_progress"); });
+  refresh();
+  return { ok: true };
+}
+
+/** A tick on a list of venues: a log that says what they saw there, and nothing else yet. */
+export async function setSaw(log: LogInput, from: string, key: string): Promise<{ ok: boolean }> {
+  if (!idOk(log.entityId) || !keyOk(key)) return { ok: false };
+  const { supabase } = await requireUser(from);
+  const { data, error } = await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(log.entityId), p_log: cleanLog({ status: "logged", another: log.another, fields: log.fields }) });
+  if (error || (data as { error?: string } | null)?.error) return { ok: false };
   after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };

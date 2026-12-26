@@ -19,6 +19,7 @@ import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, listHref, partItems, typeItems, type FactParts, type OnScreen, type PartChoices, type PartCount, type PartRef } from "@/lib/list-parts";
 import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
+import { askSaw, usesText, venueLook } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
@@ -494,6 +495,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   return {
     id: s(l.id), name: l.name, slug: l.slug, description: l.description, categoryKey: catKey,
     /** Beside the count, when it isn’t the word of the category. */ word: follow?.way ?? l.tick_word, way: follow?.way ?? null,
+    /** On our lists of venues a tick says what they saw there: the category of the list. */ saw: !l.owner_id && !l.left_at && catKey === "stadium" ? l.own?.key ?? null : null,
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
@@ -641,7 +643,7 @@ export async function getEntity(id: string) {
   const user = await getUser();
   // Everything that needs only the id goes out at once; asking one after the other is what made this page slow.
   const none = Promise.resolve({ data: null });
-  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }, { data: friendRows }] = await Promise.all([
+  const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }, { data: friendRows }, { data: usesRow }] = await Promise.all([
     getThing(id),
     // Lists this thing counts for: it or something that contains it is on them.
     supabase.rpc("thing_list_reach", { p_id: Number(id) }),
@@ -660,7 +662,10 @@ export async function getEntity(id: string) {
     user ? supabase.from("tick_explained").select("subject_id").eq("user_id", user.id).eq("subject", "entity").eq("subject_id", id).maybeSingle() : none,
     user ? supabase.rpc("log_choices_of", { p_entity: Number(id) }) : none,
     user ? supabase.rpc("thing_friends", { p_id: Number(id) }) : none,
+    // Only for venues; empty for anything else.
+    supabase.rpc("venue_uses", { p_ids: [Number(id)] }),
   ]);
+  const uses = ((usesRow ?? []) as { uses: string[] }[])[0]?.uses ?? [];
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
 
@@ -695,7 +700,7 @@ export async function getEntity(id: string) {
   const { type: typeFields, defs } = fieldBase;
   const byYou = !!user && e.created_by === user.id && e.status !== "active";
   const ofLists = ((listFields ?? []) as (FieldSwitch & { list_id: number })[]).filter((x) => formLists.has(x.list_id));
-  const fields = formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]);
+  const fields = askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]), uses);
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
@@ -740,7 +745,7 @@ export async function getEntity(id: string) {
     currency: currencyOf(((at ?? []) as { code?: string }[])[0]?.code),
     closed: closedText(attrs.closed, attrs.reopens),
     facts: withCountry(lineFor(type?.key ?? null, attrs, e.canonical_name as string), ((at ?? []) as { name: string }[]).map((c) => c.name)),
-    about: aboutFor(type?.key ?? null, attrs, e.canonical_name as string),
+    about: aboutFor(type?.key ?? null, attrs, e.canonical_name as string, usesText(uses)), look: type?.key === "stadium" ? venueLook(uses) : null,
     /** Friends who logged it, or something in it. */
     friends: ((friendRows ?? []) as { username: string; name: string; avatar: string | null; rating: number | null }[])
       .map((p) => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), rating: p.rating })),

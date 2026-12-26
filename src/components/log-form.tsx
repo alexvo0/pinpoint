@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { Check, NotePencil } from "@phosphor-icons/react";
 import { removeLog, saveLog, type SaveResult } from "@/app/actions";
-import { FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
+import { askedNow, FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
 import type { Progress } from "@/lib/moved";
@@ -39,7 +39,7 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
   const set = <K extends keyof LogValues>(k: K, val: LogValues[K]) => { if (k === "price") setError(null); setV((o) => ({ ...o, [k]: val })); };
 
   const filled = (k: string) => isFilled(v, k);
-  const shown = fields.filter((f) => f.key !== "photos" && f.key !== "status"); // photos have a row of their own on the page
+  const shown = askedNow(fields, v).filter((f) => f.key !== "photos" && f.key !== "status"); // photos have a row of their own on the page
   const [open, setOpen] = useState<Set<string>>(() => new Set(standing ? shown.map((f) => f.key).filter(filled) : []));
   // A car or plane without known generations or versions keeps that question behind its button.
   const upFront = (f: FieldDef) => open.has(f.key) || (f.placement === "first" && !((f.key === "generation" || f.key === "version") && !f.choices.length));
