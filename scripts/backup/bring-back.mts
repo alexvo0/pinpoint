@@ -60,7 +60,7 @@ export async function bringBack(db: Client, copy: Copy, options: Options = {}): 
         ?? copy.rows.get("public.profiles")?.map((r) => JSON.parse(r)).find((p) => p.username.toLowerCase() === options.username!.toLowerCase())?.id;
       if (!person) throw new Error("Nobody has that username, now or in the copy");
     }
-    await db.query("create temp table touched_people (id uuid primary key) on commit drop; create temp table touched_lists (id bigint primary key) on commit drop; create temp table touched_things (id bigint primary key) on commit drop");
+    await db.query("create temp table touched_lists (id bigint primary key) on commit drop; create temp table touched_things (id bigint primary key) on commit drop");
     for (const table of COPIED) {
       const rows = copy.rows.get(table.name) ?? [];
       if (options.tables && !options.tables.includes(table.name.split(".")[1])) continue;
@@ -72,8 +72,6 @@ export async function bringBack(db: Client, copy: Copy, options: Options = {}): 
     // What is worked out from these. New things first, because the lists count them.
     await db.query("select public.refresh_entities(array(select id from touched_things)) where exists (select 1 from touched_things)");
     await db.query("select public.refresh_list(l.id) from touched_lists t join public.lists l on l.id = t.id");
-    await db.query("delete from public.user_stat_cache where user_id in (select id from touched_people)");
-    await db.query("select public.recompute_user_progress(p.id) from touched_people t join public.profiles p on p.id = t.id");
     await db.query(options.apply ? "commit" : "rollback");
   } catch (e) {
     await db.query("rollback");
@@ -129,7 +127,6 @@ async function putBack(db: Client, table: Table, rows: string[], person: string 
     on conflict do nothing returning t.*) insert into done select * from d`);
   await db.query("set local session_replication_role = origin");
 
-  if (table.owner) await db.query(`insert into touched_people select distinct ${table.owner} from done t where ${table.owner} is not null on conflict do nothing`);
   for (const [column, into] of [["list_id", "touched_lists"], ["entity_id", "touched_things"], ["child_id", "touched_things"]])
     if (columns.includes(column) && ["public.list_members", "public.containment_edges", "public.entity_locations"].includes(table.name))
       if (into === "touched_lists" || table.name !== "public.list_members") await db.query(`insert into ${into} select distinct "${column}" from done on conflict do nothing`);

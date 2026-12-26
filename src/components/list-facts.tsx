@@ -22,10 +22,10 @@ export function ListFacts({ listId, facts, title, pinned, canPin }: { listId: st
   return (
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => box.current?.showModal()}
-        className="mt-3 grid w-full auto-cols-[minmax(min-content,1fr)] grid-flow-col divide-x divide-line rounded-card border border-cl bg-card py-3 text-left hover:border-ring">
+        className="mt-2.5 grid w-full auto-cols-[minmax(min-content,1fr)] grid-flow-col divide-x divide-line rounded-card border border-cl bg-card py-2 text-left hover:border-ring">
         {top.map((f) => (
           <span key={f.key} className="min-w-0 px-3">
-            <span className="block whitespace-nowrap font-display text-[17px] font-semibold leading-tight tracking-[-0.03em]">{f.value}</span>
+            <span className="block whitespace-nowrap font-display text-base font-semibold leading-tight tracking-[-0.03em]">{f.value}</span>
             <span className="block text-[13px] leading-tight text-mut">{f.short}</span>
           </span>
         ))}

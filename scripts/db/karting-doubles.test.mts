@@ -38,6 +38,8 @@ before(async () => {
   for (const file of (await readdir(migrations)).sort()) {
     await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
   }
+  // It ran before 28 December 2026, when the database still kept progress per person.
+  await db.query("create function public.recompute_touched(bigint[]) returns void language sql as ''");
   merge = await readFile(path.join(migrations, FILE), "utf8");
   sets = [...merge.matchAll(/\('\{([^,}]+,[^,}]+)\}'::text\[\]\)/g)].slice(0, 3).map((m) => m[1].split(","));
   await db.query(`insert into auth.users (id) values ('${USER}'), ('${OTHER}') on conflict do nothing`);

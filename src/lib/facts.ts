@@ -12,9 +12,9 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   stadium: [["clubs", "Clubs that play here", "list"], ["capacity", "Seats", "number"]],
   race_track: [["town", "Town", "text"], ["length_km", "Length in km", "number"]],
   restaurant: [["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
-  mcdonalds: [["city", "City", "text"], ["address", "Address", "text"]],
+  mcdonalds: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"]],
   festival: [["town", "Town", "text"], ["music", "Music", "text"], ["usual_month", "Usual month", "text"], ["first_year", "First year", "number"]],
-  event: [["town", "Town", "text"], ["venue", "Venue", "text"], ["usual_month", "Usual month", "text"]],
+  event: [["town", "Town", "text"], ["venue", "Venue", "text"], ["usual_month", "Usual month", "text"], ["level", "Level (tennis)", "text"]],
   rail_journey: [["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"]],
   musical: [["first_year", "First year", "number"], ["venues", "Theatres", "hand"]],
   museum: [["area", "Area", "text"], ["museum_type", "Kind of museum", "text"]],
@@ -31,7 +31,6 @@ Object.assign(FACTS, {
   airport: [["city", "City served", "text"], ["iata", "Airport code", "text"]],
   airline: [["iata", "Airline code", "text"]],
   plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
-  tennis_tournament: [["level", "Level", "text"]],
   karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["website", "Website", "text"]],
 } satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */

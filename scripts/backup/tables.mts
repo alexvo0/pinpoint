@@ -79,7 +79,6 @@ export const LEFT_OUT: Record<string, string[]> = {
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_slips"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
   "worked out from the rest": [
-    "containment_closure", "entity_log_counts", "list_member_places", "list_place_counts", "list_sizes", "list_types", "log_links",
-    "user_list_progress", "user_stat_cache",
+    "containment_closure", "list_member_places", "list_place_counts", "list_sizes", "list_types", "log_links",
   ],
 };
