@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
+import { knownArtists, takeArtist, type KnownArtist } from "@/app/log-actions";
 import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
 import { category, countWord } from "@/lib/categories";
 import { autoPick, kindLook, knownPlaces, leadingType, MAX_NAMES, sourceName, splitNames, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
@@ -84,6 +85,16 @@ function Hits({ term, has, add, onAdd, pending, list }: { list?: string; term: s
   const { value, error, busy } = useLookup<Found[]>(term, () => findThings(term));
   const hits = value ?? [];
   const near = useLookup<KnownPlace[]>(term, () => knownPlaces(term, list).then((data) => ({ ok: true, data })));
+  // Artists we only know by name: they become a thing when somebody adds one.
+  const acts = useLookup<KnownArtist[]>(term, async () => ({ ok: true, data: await knownArtists(term) }));
+  const artists = acts.value ?? [];
+  const [taking, setTaking] = useState(false);
+  const take = async (a: KnownArtist) => {
+    setTaking(true);
+    const id = await takeArtist(a.qid).catch(() => null);
+    setTaking(false);
+    onAdd([id ? { id, name: a.name, type: "artist", country: null } : { name: a.name }]);
+  };
   // What is a thing of ours already stands above.
   const places = (near.value ?? []).filter((p) => !hits.some((h) => sameName(h.name, p.name) && (!h.country || h.country === p.place.country)));
   const fresh: Pick = { name: term };
@@ -102,6 +113,16 @@ function Hits({ term, has, add, onAdd, pending, list }: { list?: string; term: s
           </li>
         );
       })}
+      {artists.map((a, i) => (
+        <li key={a.qid} className="border-b border-line last:border-b-0">
+          {i === 0 && <p className="px-4 pb-1 pt-3 text-sm font-medium text-mut">Artists</p>}
+          <button type="button" disabled={taking || pending} onClick={() => take(a)} className={`${row} hover:bg-bg`}>
+            <CategoryTile categoryKey="artist" size={32} />
+            <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{a.name}</span>{a.about && <span className="block truncate text-sm text-mut">{a.about}</span>}</span>
+            <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />
+          </button>
+        </li>
+      ))}
       {places.map(({ kind, line, ...p }, i) => {
         const on = has(p);
         return (

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Plus, X } from "@phosphor-icons/react";
-import { findArtists } from "@/app/log-actions";
+import { findArtists, takeArtist } from "@/app/log-actions";
 import { isNamed, sameChoice, type Choice } from "@/lib/choices";
 
 /** Who you saw at a festival, as chips. An artist we have is ticked too; a typed name stays words. */
@@ -18,7 +18,16 @@ export function ActsPick({ label, value, onChange }: { label: string; value: Cho
   }, [word]);
   const ready = word.length >= 2 && found?.q === word;
   const hits = ready ? found.items.filter((c) => !value.some((v) => sameChoice(v, c))) : [];
-  const add = (c: Choice) => { if (!value.some((v) => sameChoice(v, c))) onChange([...value, c].slice(0, 100)); setQ(""); };
+  // Who was picked while an earlier one was still on its way: the list as it is then.
+  const now = useRef(value);
+  useEffect(() => { now.current = value; }, [value]);
+  const put = (c: Choice) => { if (!now.current.some((v) => sameChoice(v, c))) onChange((now.current = [...now.current, c].slice(0, 100))); };
+  const add = (c: Choice) => {
+    setQ("");
+    if (!c.id?.startsWith("q")) return put(c);
+    // One we only know by name becomes a thing of ours now. When that fails, the name stays as words.
+    takeArtist(Number(c.id.slice(1))).then((id) => put(id ? { id, name: c.name } : { name: c.name }), () => put({ name: c.name }));
+  };
   const typed = () => { if (word) add((ready ? found.items : []).find((c) => isNamed(c, word)) ?? { name: word.slice(0, 120) }); };
   return (
     <div onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) typed(); }}>
@@ -43,7 +52,7 @@ export function ActsPick({ label, value, onChange }: { label: string; value: Cho
         {word && (
           <ul aria-label="Artists" className="border-t border-line">
             {hits.map((c) => (
-              <li key={c.id} className="border-b border-line last:border-b-0"><button type="button" onClick={() => add(c)} className="flex min-h-11 w-full items-center px-3 text-left hover:bg-segb/60">{c.name}</button></li>
+              <li key={c.id} className="border-b border-line last:border-b-0"><button type="button" onClick={() => add(c)} className="flex min-h-11 w-full flex-col justify-center px-3 py-1 text-left hover:bg-segb/60"><span>{c.name}</span>{c.line && <span className="text-sm text-mut">{c.line}</span>}</button></li>
             ))}
             {!hits.some((c) => isNamed(c, word)) && (
               <li><button type="button" onClick={() => add({ name: word })} className="flex min-h-11 w-full items-center gap-2 px-3 text-left font-medium text-acc hover:bg-segb/60"><Plus size={16} weight="bold" aria-hidden />Add “{word}”</button></li>
