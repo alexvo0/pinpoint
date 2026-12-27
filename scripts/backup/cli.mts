@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import { Client, DatabaseError } from "pg";
 import { connection } from "../import/connection.mts";
 import { bringBack } from "./bring-back.mts";
-import { bringPhotosBack, findCopy, nightly, openCopy } from "./nightly.mts";
+import { bringPhotosBack, copiedLately, findCopy, nightly, openCopy } from "./nightly.mts";
 import { supabaseStore } from "./store.mts";
 
 // The log of a run on GitHub is public: only counts are printed, and of an error of the database never what a row says.
@@ -10,7 +10,7 @@ const { values, positionals: [what] } = parseArgs({
   allowPositionals: true,
   options: {
     apply: { type: "boolean" }, changed: { type: "boolean" }, accounts: { type: "boolean" },
-    person: { type: "string" }, tables: { type: "string" }, day: { type: "string" },
+    "if-needed": { type: "boolean" }, person: { type: "string" }, tables: { type: "string" }, day: { type: "string" },
   },
 });
 
@@ -24,6 +24,10 @@ async function run(): Promise<void> {
   await db.connect();
   try {
     if (what === "nightly") {
+      if (values["if-needed"] && await copiedLately(db)) {
+        console.log("There is a copy of this night already.");
+        return;
+      }
       const night = await nightly(db, store);
       console.log(night);
       // The free plan has 1 GB for all files together.

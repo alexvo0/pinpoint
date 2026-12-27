@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { after } from "next/server";
 import { branchName } from "@/lib/data";
 import { shared, sharedListBase, sharedRpc } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
@@ -78,8 +77,6 @@ export async function finishStart(input: { themes: number[]; lists: string[]; /*
     const fresh = part.filter((id) => !known.has(id)).map((id) => ({ user_id: me, entity_id: Number(id), status: "logged", visibility: "friends" }));
     if (fresh.length && (await supabase.from("logs").insert(fresh)).error) return { ok: false };
   }
-  // Only the profile reads the kept progress.
-  if (things.length) after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   return { ok: true };
 }

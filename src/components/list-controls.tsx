@@ -1,12 +1,13 @@
 "use client";
 
 import { TOTAL_UP_TO } from "@/lib/total";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { BackButton } from "@/components/back-button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { findSpot } from "@/lib/spot";
-import { CaretDown, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { findSpot, noSpotState, onSpot, spotState } from "@/lib/spot";
+import { showToast } from "@/components/toast";
+import { CaretDown, FunnelSimple, MagnifyingGlass, NavigationArrow, X } from "@phosphor-icons/react";
 
 type Sort = { key: string; label: string };
 
@@ -39,7 +40,7 @@ export function StayOnTop({ children, back }: { children: React.ReactNode; /** O
   }, []);
   return (
     <>
-      <div ref={mark} className="mt-3 h-px" />
+      <div ref={mark} className="mt-1.5 h-px" />
       <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{back && up && <BackButton className="-ml-1" />}{children}</div>
     </>
   );
@@ -94,14 +95,32 @@ function Menu({ label, icon, items, current, param, align = "right", short, usua
   );
 }
 
+/** Nearest first without a place to measure from: one small button beside the order, that asks the phone. */
+function Locate() {
+  const { at, looking, failed } = useSyncExternalStore(onSpot, spotState, noSpotState), asked = useRef(false);
+  useEffect(() => {
+    if (!failed || !asked.current) return;
+    asked.current = false;
+    showToast(failed === "denied" ? { title: "Your location is off for this site", line: "You can allow it in your browser\u2019s settings" } : { title: "Couldn\u2019t tell where you are", line: "Try again in a moment" });
+  }, [failed]);
+  if (at) return null;
+  return (
+    <button type="button" disabled={looking} onClick={() => { asked.current = true; findSpot(); }} aria-label="Use my location" title="Use my location"
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-acc hover:bg-bg disabled:opacity-50">
+      <NavigationArrow size={19} weight="bold" aria-hidden />
+    </button>
+  );
+}
+
 /** Order and filter. A filter shows as a chip with a cross while it's on. */
-export function SortFilter({ sorts, sort, filters, filter, usual = "all", row, only }: { /** Only the order. */ only?: boolean; sorts: Sort[]; sort: string; filters: Sort[]; filter: string; /** What the list opens on. */ usual?: string; /** On one line with the search field. */ row?: boolean }) {
+export function SortFilter({ sorts, sort, filters, filter, usual = "all", row, only, locate }: { /** Nothing to measure from yet. */ locate?: boolean; /** Only the order. */ only?: boolean; sorts: Sort[]; sort: string; filters: Sort[]; filter: string; /** What the list opens on. */ usual?: string; /** On one line with the search field. */ row?: boolean }) {
   const href = useHref();
   const on = filters.find((f) => f.key === filter && f.key !== "all" && f.key !== usual);
   return (
     <div className={`flex items-center gap-1 ${row ? "shrink-0" : "flex-1 justify-between"}`}>
       <h2 className="sr-only">Everything on this list</h2>
-      <Menu label={sorts.find((x) => x.key === sort)?.label ?? "Order"} items={sorts} current={sort} param="sort" align={row ? "right" : "left"} />
+      {locate && <Locate />}
+      <Menu label={locate && row ? "Nearest" : sorts.find((x) => x.key === sort)?.label ?? "Order"} items={sorts} current={sort} param="sort" align={row ? "right" : "left"} />
       {only ? null : on ? (
         <Link replace scroll={false} href={href({ filter: null, all: null })} aria-label={`${on.label}, stop the filter`}
           className="flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-medium text-bg">

@@ -41,7 +41,7 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["empty", "stadium", 0, false], ["own", "city", 5, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["own", "city", 5, true],
 ];
 
 async function fill(db: Client): Promise<void> {
@@ -86,6 +86,12 @@ async function fill(db: Client): Promise<void> {
       select ($1::bigint[])[1 + n % cardinality($1::bigint[])], id, 'geographic' from unnest($2::bigint[]) with ordinality x (id, n)`, [parents, made]);
   }
 
+  // Two lists of venues that share some: there a tick asks what somebody saw.
+  for (const [slug, category] of [["stadiums", "football"], ["concert-venues", "artist"]]) {
+    await db.query("update lists set category_id = (select id from entity_types where key = $2) where slug = $1", [slug, category]);
+  }
+  await db.query(`insert into list_members (list_id, entity_id) select l.id, e.id from lists l, entities e where l.slug = 'concert-venues' and e.natural_key = any($1)`, [["stadiums:1", "stadiums:2", "stadiums:3"]]);
+
   const [sam, noor] = PEOPLE.map((p) => p?.id);
   await db.query("update profiles set username = 'sam', role = 'admin', profile_public = true, show_lists = true where id = $1", [sam]);
   await db.query("update profiles set username = 'noor' where id = $1", [noor]);
@@ -98,6 +104,11 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into logs (user_id, entity_id, status, visibility) select $1, unnest($2::bigint[]), 'logged', 'friends'", [noor, cities.slice(0, 3)]);
   await db.query("insert into list_follows (user_id, list_id, position) select $1, id, id from lists", [sam]);
   await db.query("select rebuild_containment_closure()");
+  // What a maker adds to a list: a tip, a photo and a pasted name nobody chose yet. And a list that shows as a guide.
+  await db.query(`update list_members m set note = repeat('Go early. ', 12), which = m.entity_id = (select min(x.entity_id) from list_members x where x.list_id = m.list_id) from lists l where l.id = m.list_id and l.slug = 'own'`);
+  await db.query(`insert into list_photos (list_id, entity_id, user_id, storage_path, width, height)
+    select m.list_id, m.entity_id, l.owner_id, l.owner_id || '/' || l.id || '/' || gen_random_uuid() || '.webp', 1200, 800 from list_members m join lists l on l.id = m.list_id where l.slug = 'own' limit 2`);
+  await db.query("update lists set guide = true where slug = 'circuits'");
   // A list with types, of which one is followed on its own by noor and stands below the list for sam.
   await db.query(`insert into category_facts (entity_type_id, key, own_name) select id, 'make', '{} cars' from entity_types where key = 'car' on conflict do nothing`);
   await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
@@ -112,7 +123,6 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into way_ticks (user_id, entity_id, way, occurred_on, occurred_precision, note) select $1, min(m.entity_id), f.way, date '2026-05-01', 'month', 'Red one' from list_follows f join list_members m using (list_id) where f.user_id = $1 and f.way is not null group by f.way", [sam]);
   await db.query(`insert into list_part_choices (user_id, list_id, part_id, shown) select u, c.list_id, c.place_id, true
     from unnest($1::uuid[]) u, list_place_counts c join category_types t on t.id = c.place_id where t.value = 'citroën'`, [[sam, noor]]);
-  await db.query("select recompute_user_progress(id) from auth.users");
   await db.query("analyze");
 }
 
@@ -250,7 +260,7 @@ try {
     `/l/stadiums/${place}`];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
-  const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}/tick`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
+  const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
   const bad: string[] = [];
   let opened = 0;

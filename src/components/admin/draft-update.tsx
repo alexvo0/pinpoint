@@ -43,8 +43,8 @@ export function DraftUpdate({ first, added, changed, gone }: { first: Draft; add
         {going ? <Progress going={going} back={saved || first.status === "leaving"} again={again} /> : (
           <div className="flex items-center justify-between gap-4">
             <div><p className="font-semibold">{num(total)} {total === 1 ? "change" : "changes"}{saved ? " saved" : ", all filled in"}</p>
-              <p className="text-sm text-mut">{saved ? "You can undo all of it here" : "Nothing changes until you save"}</p></div>
-            {saved ? <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>
+              <p className="text-sm text-mut">{saved ? (first.fixed ? "Live for more than a month" : "You can undo all of it here") : "Nothing changes until you save"}</p></div>
+            {saved ? !first.fixed && <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>
               : <button type="button" onClick={() => go(true)} className={button.primary}>Save</button>}
           </div>
         )}

@@ -1,3 +1,4 @@
+import { readSaw, sawText } from "./venues.ts";
 import { priceText, type Price } from "./currency.ts";
 
 type Log = {
@@ -18,7 +19,7 @@ export function logLines(l: Log): string[] {
   const acts = (Array.isArray(f.acts) ? f.acts : []).flatMap((a) => (a && typeof a.name === "string" ? [a.name as string] : []));
   const p = f.progress as { done?: number; total?: number | null } | undefined;
   return [
-    MODE_LABEL[l.mode], venue, acts.length ? `Saw ${acts.join(", ")}` : null, text("series"), text("stand"), text("best_dish"), typeof f.generation === "number" ? `From ${f.generation}` : text("generation"),
+    MODE_LABEL[l.mode], venue, readSaw(f.saw).map(sawText).join(", ") || null, acts.length ? `Saw ${acts.join(", ")}` : null, text("series"), text("stand"), text("best_dish"), typeof f.generation === "number" ? `From ${f.generation}` : text("generation"),
     text("flight"), text("cabin"), text("version"), text("lap_time"), p ? `${p.done ?? 0}${p.total ? ` of ${p.total}` : ""}` : null,
     l.companions.length ? `With ${l.companions.join(", ")}` : null, l.price ? priceText(l.price) : null, l.private ? "Private" : null,
   ].filter((x): x is string => !!x);

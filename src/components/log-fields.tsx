@@ -9,6 +9,7 @@ import { actsValue, choiceValue, readChoice, readChoices, type Choice } from "@/
 import { CURRENCIES, readPrice } from "@/lib/currency";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
+import { isAsked, readSaw, sawText } from "@/lib/venues";
 import { MODE_LABEL } from "@/lib/log-lines";
 
 // The questions of a log, one by one: for the form (log-form.tsx) and for the row of icons right after a tick (quick-log.tsx).
@@ -37,7 +38,7 @@ export function valuesOf(edit: EntityLog | null | undefined, fields: FieldDef[],
     rating: edit?.rating ?? 0, note: edit?.note ?? "", private: edit?.private ?? false, mode: edit?.mode ?? "",
     companions: (edit?.companions ?? []).join(", "), best_dish: str("best_dish"),
     series: picked("series"), stand: picked("stand"), venue: picked("venue"), acts: readChoices(ef.acts), generation: picked("generation"), version: picked("version"),
-    flight: str("flight"), cabin: str("cabin"), lap_time: str("lap_time"),
+    flight: str("flight"), cabin: str("cabin"), lap_time: str("lap_time"), saw: readSaw(ef.saw),
     price: edit?.price ? String(edit.price.amount) : "", currency: edit?.price?.currency ?? currency,
     progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
   };
@@ -45,12 +46,16 @@ export function valuesOf(edit: EntityLog | null | undefined, fields: FieldDef[],
 export type LogValues = ReturnType<typeof valuesOf>;
 
 export const isFilled = (v: LogValues, k: string): boolean =>
-  k === "visibility" ? v.private : k === "acts" ? v.acts.length > 0 : k === "progress" ? v.progressDone !== "" || v.progressTotal !== "" : !!(v as Record<string, unknown>)[k];
+  k === "visibility" ? v.private : k === "acts" ? v.acts.length > 0 : k === "saw" ? v.saw.length > 0 : k === "progress" ? v.progressDone !== "" || v.progressTotal !== "" : !!(v as Record<string, unknown>)[k];
+
+/** What is asked with what is filled in so far. */
+export const askedNow = (fields: FieldDef[], v: LogValues): FieldDef[] => fields.filter((f) => isAsked(f, fields, v.saw, v.acts.length > 0));
 
 /** As the server takes it. Null: the price is no number. */
 export function toInput(entityId: string, v: LogValues): LogInput | null {
   const fieldsOut: Record<string, unknown> = {};
   for (const k of ["series", "stand", "venue", "generation", "version"] as const) if (v[k]) fieldsOut[k] = choiceValue(k, v[k]);
+  if (v.saw.length) fieldsOut.saw = v.saw;
   if (v.acts.length) fieldsOut.acts = actsValue(v.acts);
   if (v.best_dish) fieldsOut.best_dish = v.best_dish;
   for (const k of ["flight", "cabin", "lap_time"] as const) if (v[k]) fieldsOut[k] = v[k];
@@ -116,6 +121,20 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
       const key = f.key as "series" | "stand" | "venue" | "generation" | "version";
       return <ChoicePick label={f.label} field={f.key} entityId={entityId} choices={f.choices} shared={f.shared} own={f.own} isPrivate={v.private} start={start && !isFilled(v, f.key)} value={v[key]} onChange={(c) => set(key, c)} />;
     }
+    case "saw":
+      return (
+        <div role="group" aria-label={f.label}>{label}
+          <div className="flex flex-wrap gap-2">
+            {f.choices.map(({ name }) => {
+              const on = v.saw.includes(name);
+              return (
+                <button key={name} type="button" aria-pressed={on} onClick={() => set("saw", on ? v.saw.filter((x) => x !== name) : [...v.saw, name])}
+                  className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3.5 text-[15px] font-medium ${on ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{sawText(name)}</button>
+              );
+            })}
+          </div>
+        </div>
+      );
     case "acts":
       return <ActsPick label={f.label} value={v.acts} onChange={(all) => set("acts", all)} />;
     case "flight": case "cabin": {

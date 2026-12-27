@@ -4,7 +4,11 @@ name: Nightly copy
 # See scripts/backup/README.md. This log is public: the script prints only counts.
 on:
   schedule:
+    # GitHub may start these late or not at all, as on the first night, so there are three chances. A chance with a copy
+    # from less than twelve hours ago does nothing.
     - cron: "23 2 * * *"
+    - cron: "41 5 * * *"
+    - cron: "11 9 * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,4 +32,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run --silent backup -- nightly
+      - run: npm run --silent backup -- nightly ${{ github.event_name == 'schedule' && '--if-needed' || '' }}

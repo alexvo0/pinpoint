@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CaretDown, NotePencil } from "@phosphor-icons/react";
 import { logForm, logPeople, type LogThing } from "@/app/log-actions";
 import { DatePick, sameWhen, today, type When } from "@/components/date-pick";
-import { FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
+import { askedNow, FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
 import { RatingInput } from "@/components/rating";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
@@ -93,7 +93,8 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
 
   const rating = fields.find((f) => f.key === "rating");
   // Photo and people first and private last, for every category; what only some ask stands in between.
-  const row = fields.filter((f) => !["date", "status", "rating"].includes(f.key)).sort((a, b) => place(a.key) - place(b.key));
+  const venue = fields.some((f) => f.key === "saw");
+  const row = fields.filter((f) => !["date", "status", "rating", "saw"].includes(f.key) && !(venue && f.key === "acts")).sort((a, b) => place(a.key) - place(b.key));
   const asked = row.find((f) => f.key === open);
   const tap = (f: FieldDef) => {
     if (f.key === "photos") { setSaid(null); files.current?.click(); return; }
@@ -134,6 +135,9 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
       {picking && <DatePick from={when ?? last} onPick={(w) => { if (!sameWhen(w, when)) date(w); }} onClose={() => setPicking(false)} />}
       {!(fresh && !when) && (
         <>
+          {/* A venue with several categories asks what they saw, and who once that was a concert (Alex, 26 Dec 2026). */}
+          {venue && askedNow(fields, v).filter((f) => f.key === "saw" || f.key === "acts").sort((a) => (a.key === "saw" ? -1 : 1))
+            .map((f) => <div key={f.key} className="mt-2"><LogField f={f} v={v} set={set} entityId={t.id} start={false} /></div>)}
           {rating && <div className="mt-1.5"><RatingInput alone label={rating.label} value={v.rating} onChange={(n) => set("rating", n)} /></div>}
           <div className={`${LINE} mt-1`}>
             {row.map((f) => {

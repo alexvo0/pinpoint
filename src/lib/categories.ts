@@ -14,7 +14,7 @@ export type IconName =
 
 /** Name, plural, icon, colour and the word beside a count of a category as set in the back-end (/admin/categories). Empty ones fall back to MAP. */
 export type CategoryRow = { key: string; name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null;
-  /** What it is called as a category: "Golf" for golf courses. */ heading?: string | null; /** things: never a category by itself (a sports venue). lists: no thing is one (Rugby). */ used_for?: "both" | "lists" | "things" };
+  /** What it is called as a category: "Golf" for golf courses. */ heading?: string | null; /** things: never a category by itself (a venue). lists: no thing is one (Rugby). */ used_for?: "both" | "lists" | "things" };
 type Look = { hue: Hue; icon: IconName; label: string };
 
 // What the app falls back to, and the icon and colour of the categories it started with.
@@ -30,7 +30,7 @@ const MAP: Record<string, Look> = {
   national_park: { hue: "nature", icon: "Tree", label: "National park" },
   climb: { hue: "cycling", icon: "Mountains", label: "Climb" },
   race_track: { hue: "motor", icon: "FlagCheckered", label: "Race track" },
-  stadium: { hue: "football", icon: "Stadium", label: "Sports venue" },
+  stadium: { hue: "football", icon: "Stadium", label: "Venue" },
   restaurant: { hue: "food", icon: "ForkKnife", label: "Restaurant" },
   mcdonalds: { hue: "burger", icon: "Hamburger", label: "Chain restaurant" },
   car: { hue: "cars", icon: "Car", label: "Car model" },

@@ -18,15 +18,19 @@ export type TypedAnswer = { entity: string; name: string; type: string; field: s
 export type ChoiceScope = "thing" | "all" | "search";
 export type WaitingList = { id: string; name: string; description: string | null; type: string | null; who: string | null; things: number; /** Checked before, and changed since. */ again: boolean; followers: number };
 /** What the maker changed since the list was last checked, and the things on it that are not checked yet. */
-export type ListChanges = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; notes: { name: string; note: string | null }[]; reordered: boolean; new: { id: string; name: string }[] };
+export type ListChanges = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; notes: { name: string; note: string | null }[]; reordered: boolean; new: { id: string; name: string; doubts: Doubts | null }[] };
+/** Why we doubt a new thing: a place without a spot, or things of ours that look like it. */
+export type Doubts = { no_place: boolean; same: (Ref & { place: string | null })[] };
+/** A new thing on a list we approved that we doubted, so it was not approved along with it. */
+export type NewThing = { id: string; name: string; type: string; who: string | null; at: string; list: string; list_id: string; doubts: Doubts | null };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
-export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[] };
+export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
   imported: boolean; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;
 };
 export type AdminList = {
-  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; follow_mode: string | null; /** Its own category; null when it follows from its things. */ under: string | null; /** Opens on what somebody logged. */ yours_first: boolean; show_total: boolean | null; follow_parts: string[] | null; live: boolean; review: string;
+  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; /** Somebody chose what is on it; off for everything of a kind, which carries no mark. */ picked: boolean; follow_mode: string | null; /** Its own category; null when it follows from its things. */ under: string | null; /** Opens on what somebody logged. */ yours_first: boolean; show_total: boolean | null; follow_parts: string[] | null; live: boolean; review: string;
   type: string | null; imported: string | null; credit: string | null; owner: string | null;
   maker_org_id: string | null; based_on_org_id: string | null; based_on_note: string | null; based_on_url: string | null; org_approved_at: string | null;
   ranked: boolean; things: number; off: number; new: number; no_place: number; found: number;
@@ -84,7 +88,7 @@ export type Draft = {
   id: string; kind: "new" | "update"; status: DraftStatus; name: string; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
   /** What the number of a thing counts: "Wikipedia pages". */
   score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
-  on: number; open: number; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
+  on: number; open: number; /** Live for a month, so undoing it is over. */ fixed: boolean; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
   changes: { new: number; changed: number; gone: number }; questions: DraftQuestion[]; groups: DraftGroup[]; pairs: DraftPair[];
 };
 export type DraftThing = {

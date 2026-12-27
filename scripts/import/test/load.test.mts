@@ -71,6 +71,13 @@ const bundleOf = (...entities: EntityInput[]): Bundle => ({
   catalogueKey: "national_parks", entityTypeKey: "national_park", builtAt: "", entities, review: [], expected: { min: 1, max: 9 },
 });
 const load = (bundle: Bundle, apply = true, removeStale = false) => loadBundle(db, bundle, { apply, removeStale });
+/** What the app counts for Alex on a list. */
+const counted = async (slug: string) => {
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [ALEX]);
+  const { rows } = await db.query<{ done: number; total: number }>("select done, total from public.my_lists_progress_in_parts(array(select id from public.lists where slug = $1))", [slug]);
+  await db.query("select set_config('request.jwt.claim.sub', '', false)");
+  return rows[0];
+};
 const count = async (sql: string) => (await db.query<{ n: number }>(`select count(*)::int as n from ${sql}`)).rows[0].n;
 
 test("a dry run leaves nothing behind", options, async () => {
@@ -196,10 +203,8 @@ test("a pair noted before the thing was there gets it when it is loaded", option
 test("one log on a park ticks the park list and its country", options, async () => {
   await load(bundleOf(park("Q1", "Veluwe")));
   await db.query("insert into public.logs (user_id, entity_id, status) select $1, id, 'logged' from public.entities where natural_key = 'Q1'", [ALEX]);
-  const report = await load(bundleOf(park("Q1", "Veluwe"), park("Q2", "Biesbosch", { lat: 51.7, lng: 4.8 })));
-  assert.equal(report.usersRecomputed, 1);
-  const { rows } = await db.query("select logged_count, total_count from public.user_list_progress where list_id = 1");
-  assert.deepEqual(rows, [{ logged_count: 1, total_count: 2 }]);
+  await load(bundleOf(park("Q1", "Veluwe"), park("Q2", "Biesbosch", { lat: 51.7, lng: 4.8 })));
+  assert.deepEqual(await counted("national_parks"), { done: 1, total: 2 });
   assert.equal(await count("public.list_member_places where list_id = 1 and place_id = 1"), 2);
 });
 
@@ -318,8 +323,7 @@ test("a log of a place in a city also counts for the city; wrong and stale links
   );
   await run(link("wikidata", "Q1", "Q1"), link("unesco", "28", "Q100"));
   assert.deepEqual(await inCity(), ["Arena", "Heritage Park"]);
-  const progress = await db.query("select p.logged_count::int as n from public.user_list_progress p join public.lists l on l.id = p.list_id where l.slug = 'capitals'");
-  assert.deepEqual(progress.rows, [{ n: 1 }]);
+  assert.equal((await counted("capitals")).done, 1);
 
   // A serial site gets no location, also when it is linked by its Wikidata id.
   await db.query(`

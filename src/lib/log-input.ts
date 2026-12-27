@@ -1,3 +1,4 @@
+import { readSaw } from "@/lib/venues";
 import { CURRENCIES, type Price } from "@/lib/currency";
 
 export type LogInput = {
@@ -16,7 +17,7 @@ export type LogInput = {
 };
 
 const MODES = new Set(["driven", "owned", "passenger", "attended", "watched", "default"]);
-const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "acts", "generation", "flight", "cabin", "version", "lap_time"]);
+const FIELD_KEYS = new Set(["series", "stand", "progress", "best_dish", "venue", "acts", "generation", "flight", "cabin", "version", "lap_time", "saw"]);
 
 /** What a form or a phone sent, cleaned: the row `my_save_log()` takes, without the thing itself. */
 export function cleanLog(input: Omit<LogInput, "entityId">) {
@@ -34,6 +35,7 @@ export function cleanLog(input: Omit<LogInput, "entityId">) {
   for (const [k, v] of Object.entries(input.fields ?? {})) {
     if (FIELD_KEYS.has(k) && v !== "" && v != null) fields[k] = v;
   }
+  if ("saw" in fields) { const saw = readSaw(fields.saw); if (saw.length) fields.saw = saw; else delete fields.saw; }
   const paid = input.price && Number(input.price.amount);
   const price = paid && paid > 0 && paid < 1e10 && CURRENCIES.includes(input.price!.currency) ? { amount: Math.round(paid * 100) / 100, currency: input.price!.currency } : null;
   return {

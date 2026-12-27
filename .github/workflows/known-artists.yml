@@ -1,0 +1,31 @@
+name: Known artists
+
+# Names of artists to search in, from Wikidata (scripts/import/known-artists.mts). On the 5th of each month and when this
+# changes on main.
+on:
+  schedule:
+    - cron: "17 2 5 * *"
+  push:
+    branches: [main]
+    paths: ["scripts/import/known-artists.mts", ".github/workflows/known-artists.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: known-artists
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/import/known-artists.mts --apply

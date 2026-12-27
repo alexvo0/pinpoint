@@ -1,9 +1,12 @@
 import "server-only";
 import { cache } from "react";
+import { daysAgo } from "@/lib/about";
 import { headingOf } from "@/lib/categories";
 import { getUser } from "@/lib/data";
+import { photoUrl } from "@/lib/images";
 import { createClient } from "@/lib/supabase/server";
-import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListLinks, type ListStats, type ListSuggestion, type OwnList, type Source } from "@/lib/own-lists";
+import { todayHere } from "@/lib/today";
+import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type Source } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -16,6 +19,19 @@ export async function getOwnList(id: string, q: string | null, page: number): Pr
   return data as OwnList | null;
 }
 
+/** What closed, is on it twice, or is new on the list it was copied from. A failure never keeps the page away. */
+export async function getListLook(id: string): Promise<ListCare> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_list_look", { p_id: Number(id) });
+  return (data ?? {}) as ListCare;
+}
+/** Which of your own lists have something to look at or to answer, for the mark on your profile. */
+export async function getListsToLook(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_lists_to_look");
+  return (data ?? []) as string[];
+}
+
 /** What the followers of your list did. Null when it is somebody else's. */
 export async function getListStats(id: string): Promise<ListStats | null> {
   const supabase = await createClient();
@@ -23,15 +39,29 @@ export async function getListStats(id: string): Promise<ListStats | null> {
   if (error) throw new Error(`my_list_stats: ${error.message}`);
   return data as ListStats | null;
 }
+/** What is suggested for a list and still open: all of it on your own, only yours on somebody else’s. */
+export async function getListIdeas(id: string): Promise<ListIdea[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_list_ideas", { p_list: Number(id) });
+  return (data ?? []) as ListIdea[];
+}
+/** What others changed on your list in the last month. */
+export async function getListChanges(id: string): Promise<ListChange[]> {
+  const [supabase, today] = await Promise.all([createClient(), todayHere()]);
+  const { data } = await supabase.rpc("my_list_changes", { p_list: Number(id) });
+  return ((data ?? []) as (Omit<ListChange, "when"> & { at: string })[]).map(({ at, ...c }) => ({ ...c, when: daysAgo(at.slice(0, 10), today) }));
+}
 /** The links to your list and who joined. Null when it is somebody else's. */
 export async function getListLinks(id: string): Promise<ListLinks | null> {
   const supabase = await createClient();
   const { data } = await supabase.rpc("my_list_links", { p_list: Number(id) });
-  return data as ListLinks | null;
+  const links = data as { look: string | null; add: string | null; people: (Omit<Person, "photo"> & { avatar: string | null })[] } | null;
+  return links && { ...links, people: links.people.map(({ avatar, ...p }) => ({ ...p, photo: photoUrl(avatar) })) };
 }
 export type SharedList = {
+  /** Its order shows as numbers. */ numbers: boolean;
   id: string; slug: string; name: string; description: string | null; category: string; icon: string | null; hue: string | null;
-  can_add: boolean; by: string | null; mine: boolean; joined: boolean;
+  by: string | null; mine: boolean; joined: boolean;
   page: { total: number; rows: { id: string; name: string; type: string; rank: number | null; country: string | null; place: string | null; note: string | null }[] };
   points: { count: number; points: [number, number, number, number][] };
 };
@@ -50,13 +80,13 @@ export async function getListSuggestions(id: string): Promise<ListSuggestion[]> 
   return (data ?? []) as ListSuggestion[];
 }
 
-export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined"; n: number; list: { id: string; name: string; slug: string } };
+export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given"; n: number; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
 /** What happened to your lists since you last looked, newest first. */
 export async function getNotices(): Promise<Notice[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("notices").select("id,kind,n,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
+  const { data } = await supabase.from("notices").select("id,kind,n,reason,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
   return ((data ?? []) as unknown as (Omit<Notice, "id" | "list"> & { id: number; lists: { id: number; name: string; slug: string } | null })[])
-    .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, list: { ...r.lists, id: String(r.lists.id) } }] : []));
+    .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, reason: r.reason, list: { ...r.lists, id: String(r.lists.id) } }] : []));
 }
 /** For the dot on Profile. Once per request. */
 export const hasNotices = cache(async (): Promise<boolean> => {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { listChanges } from "@/app/admin/actions";
-import type { ListChanges as Changes } from "@/lib/admin-types";
+import type { Doubts, ListChanges as Changes } from "@/lib/admin-types";
 import { category } from "@/lib/categories";
 import { EXTRA_DETAILS } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
@@ -28,6 +28,9 @@ function Names({ title, items }: { title: string; items: { key: string; node: Re
   );
 }
 
+/** Why a new thing is looked at by itself, after its name. */
+export const doubtText = (d: Doubts) => [d.no_place && "has no place on the map", d.same.length > 0 && `looks like ${d.same.map((s) => s.name + (s.place ? ` (${s.place})` : "")).join(", ")}`].filter(Boolean).join(" and ");
+
 /** What the maker changed since the last check, several edits as one, and the new things a yes also approves. */
 export function ListChanges({ id, again }: { id: string; again: boolean }) {
   const [c, setC] = useState<Changes | null | "wait">("wait");
@@ -39,6 +42,7 @@ export function ListChanges({ id, again }: { id: string; again: boolean }) {
   if (c === "wait") return <p className="text-sm text-mut" role="status">Loading what changed</p>;
   if (!c) return <p role="alert" className="text-sm font-medium text-[var(--motor-deep)]">What changed did not load. Reload to try again.</p>;
   const names = (n: string[]) => n.map((x, i) => ({ key: `${i} ${x}`, node: x }));
+  const doubted = c.new.filter((n) => n.doubts), sound = c.new.filter((n) => !n.doubts);
   const nothing = again && !c.added.length && !c.removed.length && !c.fields.length && !c.reordered && !c.notes.length;
   return (
     <div className="grid gap-4 empty:hidden">
@@ -53,8 +57,14 @@ export function ListChanges({ id, again }: { id: string; again: boolean }) {
       {again && c.reordered && <p className="font-medium">The order changed</p>}
       <Names title={`Lines by the maker (${c.notes.length})`} items={c.notes.map((n) => ({ key: n.name, node: `${n.name}: ${n.note ?? "line removed"}` }))} />
       {nothing && <p className="text-mut">Everything is back to how you approved it.</p>}
-      <Names title={`New on ${APP_NAME}, approved together with the list (${c.new.length})`}
-        items={c.new.map((n) => ({ key: n.id, node: <Link className="underline" href={`/admin/things/${n.id}`}>{n.name}</Link> }))} />
+      {doubted.length > 0 && (
+        <div className="rounded-tabs border border-line px-3.5 py-3">
+          <h3 className="font-medium">{doubted.length === 1 ? "1 new thing to check apart" : `${doubted.length} new things to check apart`}</h3>
+          <ul className="mt-1 grid gap-1 text-[15px] text-mut">{doubted.map((n) => <li key={n.id} className="[overflow-wrap:anywhere]"><Link className="font-medium text-ink underline" href={`/admin/things/${n.id}`}>{n.name}</Link> {doubtText(n.doubts!)}</li>)}</ul>
+        </div>
+      )}
+      <Names title={`New on ${APP_NAME}, approved together with the list (${sound.length})`}
+        items={sound.map((n) => ({ key: n.id, node: <Link className="underline" href={`/admin/things/${n.id}`}>{n.name}</Link> }))} />
     </div>
   );
 }

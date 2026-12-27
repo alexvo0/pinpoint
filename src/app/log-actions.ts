@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { after } from "next/server";
 import { branchName, formFields, getEntity, getRowsToAdd, OWN_ASKS, type FieldDef } from "@/lib/data";
 import { closedText } from "@/lib/closed";
 import { readChoices, type Choice } from "@/lib/choices";
@@ -12,6 +11,7 @@ import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
+import { askSaw } from "@/lib/venues";
 import { countryAt, placeFields } from "@/lib/where";
 
 export type LogThing = {
@@ -22,6 +22,7 @@ export type LogThing = {
   /** For something on none of your lists: a list it is on. */ list: { name: string; slug: string } | null;
   /** Added by themselves, and only theirs to see so far. */ own: boolean;
   /** What it is, when it came from the places we search in ("yoga studio"), and the city it is in. */ what: string | null; city: string | null;
+  /** What happens at a venue, as keys of categories. */ uses?: string[] | null;
   /** What can be filled in right after a tick. The choices of one thing (its stands) are not in here. */ fields: FieldDef[];
 };
 /** One of your lists to start from. `part`: they follow only that part of it. */
@@ -45,6 +46,13 @@ async function fieldsOf(db: Db, kinds: number[]): Promise<(kind: number, asks?: 
     return asks?.length && b ? formFields([...b.type, ...asks], b.defs) : plain.get(kind) ?? [];
   };
 }
+/** Kinds that can be on our lists of venues: the Royal Albert Hall was a landmark already. */
+const VENUES = new Set(["stadium", "wonder"]);
+async function usesOf(db: Db, ids: string[]): Promise<Map<string, string[]>> {
+  if (!ids.length) return new Map();
+  const { data } = await db.rpc("venue_uses", { p_ids: ids.map(Number) });
+  return new Map(((data ?? []) as { entity_id: number; uses: string[] }[]).map((r) => [String(r.entity_id), r.uses]));
+}
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
 
 /**
@@ -59,7 +67,7 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
   const spot = phone ?? chosen ?? guess, supabase = await createClient();
   const { data, error } = await supabase.rpc("my_log_things", { p_q: q.trim().slice(0, 80) || null, p_lat: spot?.lat ?? null, p_lng: spot?.lng ?? null });
   if (error || !data) return null;
-  type Row = Omit<LogThing, "closed" | "fields"> & { street: string | null; closed: unknown; reopens: unknown; kind: number; asks: Switches | null };
+  type Row = Omit<LogThing, "closed" | "fields"> & { street: string | null; closed: unknown; reopens: unknown; kind: number; asks: Switches | null; uses: string[] | null };
   const d = data as { here: Row | null; mine: Row[]; others: Row[]; lists: (Omit<LogThings["lists"][number], "look"> & ListLook)[]; close: boolean };
   // In the middle of a city nobody stands anywhere: that spot is only a guess.
   const here = phone ? d.here : null;
@@ -68,7 +76,7 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
     q.trim().length < 2 && !d.mine.length && !here ? supabase.rpc("my_log_lists") : null,
   ]);
   const thing = ({ street, closed, reopens, kind, asks, ...r }: Row): LogThing =>
-    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks) });
+    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: askSaw(fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks), r.uses) });
   type Own = Omit<LogList, "look" | "part"> & ListLook & { parts: Pick<PartRef, "id" | "name" | "own" | "fact">[] | null };
   return {
     here: here && thing(here), mine: d.mine.map(thing), others: d.others.map(thing), lists: d.lists.map(({ icon, hue, ...l }) => ({ ...l, look: { icon, hue } })),
@@ -89,10 +97,11 @@ export async function logInList(list: Pick<LogList, "id" | "part" | "way">, q: s
   if (!got || !types) return null;
   const kind = new Map((types as { id: number; key: string; repeatable: boolean }[]).map((t) => [t.key, t]));
   const fields = await fieldsOf(supabase, got.rows.flatMap((r) => kind.get(r.categoryKey)?.id ?? []));
+  const uses = await usesOf(supabase, got.rows.filter((r) => VENUES.has(r.categoryKey)).map((r) => r.entityId));
   return got.rows.map((r) => ({
     id: r.entityId, name: r.name, slug: r.slug, type: r.categoryKey, country: r.country, closed: r.closed ?? null, repeatable: !!kind.get(r.categoryKey)?.repeatable,
     own: false, what: null, city: null,
-    metres: null, done: r.done, logged: r.logged, way: list.way, list: null, fields: fields(kind.get(r.categoryKey)?.id ?? 0, asks as Switches | null),
+    metres: null, done: r.done, logged: r.logged, way: list.way, list: null, uses: uses.get(r.entityId), fields: askSaw(fields(kind.get(r.categoryKey)?.id ?? 0, asks as Switches | null), uses.get(r.entityId)),
   }));
 }
 
@@ -110,14 +119,14 @@ export async function logOwn(key: string, name: string, place: Place | null, typ
   const made = data as { entity: string; id?: string };
   const { data: row } = await supabase.from("entities").select("id,canonical_name,slug,status,attributes,entity_types(id,key,repeatable)").eq("id", Number(made.entity)).maybeSingle();
   if (!row) return FAILED;
-  after(async () => { await supabase.rpc("recompute_my_progress"); });
   refresh();
   const e = row as unknown as { id: number; canonical_name: string; slug: string; status: string; attributes: Record<string, unknown>; entity_types: { id: number; key: string; repeatable: boolean } };
+  const uses = VENUES.has(e.entity_types.key) ? (await usesOf(supabase, [String(e.id)])).get(String(e.id)) : null;
   const text = (k: string) => (typeof e.attributes[k] === "string" ? e.attributes[k] as string : null), own = e.status !== "active";
   return { ok: true, log: made.id ?? null, thing: {
     id: String(e.id), name: e.canonical_name, slug: e.slug, type: e.entity_types.key, country: at?.country ?? null, closed: closedText(e.attributes.closed, e.attributes.reopens), repeatable: e.entity_types.repeatable,
     own, what: text("kind"), city: text("city"), metres: null, done: !made.id, logged: !made.id, way: null, list: null,
-    fields: (await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null),
+    uses, fields: askSaw((await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null), uses),
   } };
 }
 
@@ -179,7 +188,7 @@ export async function visitForm(entityId: string | null, type: string, details: 
   const base = await sharedFields(t.id as number).catch(() => readFields(supabase, t.id as number));
   const first = new Set(["venue", "rating"]);
   const own = formFields([...(e ? [] : base.type), ...details.map(String).map((k, i) => ({ field_key: k, placement: first.has(k) ? "first" : "button", position: k === "venue" ? 0 : 20 + i, label_override: null, options_override: null }))], base.defs);
-  const fields = e ? [...e.fields, ...own.filter((f) => !e.fields.some((x) => x.key === f.key))].sort((a, b) => a.position - b.position) : own;
+  const fields = e ? [...e.fields, ...own.filter((f) => !e.fields.some((x) => x.key === f.key))].sort((a, b) => a.position - b.position) : askSaw(own, null);
   return { fields, currency: e?.currency ?? "EUR", logs: e?.logs.filter((l) => l.status === "logged") ?? [] };
 }
 export type VisitForm = NonNullable<Awaited<ReturnType<typeof visitForm>>>;
@@ -203,7 +212,24 @@ export async function findArtists(q: string): Promise<Choice[] | null> {
   if (ours.error) return null;
   const mine = ((own.data ?? []) as { exact: Hit[] | null; like: Hit[] | null }[]).flatMap((m) => m.exact ?? m.like ?? []).filter((h) => h.type === "artist");
   const all = [...mine, ...((ours.data ?? []) as Hit[])];
-  return all.filter((h, i) => all.findIndex((x) => x.id === h.id) === i).slice(0, 8).map((h) => ({ id: h.id, name: h.name }));
+  const things: Choice[] = all.filter((h, i) => all.findIndex((x) => x.id === h.id) === i).slice(0, 8).map((h) => ({ id: h.id, name: h.name }));
+  // Room left: artists we only know by name. Their id starts with "q" until somebody picks one (takeArtist).
+  const more = things.length < 8 ? await knownArtists(term) : [];
+  return [...things, ...more.slice(0, 8 - things.length).map((a) => ({ id: `q${a.qid}`, name: a.name, ...(a.about && { line: a.about }) }))];
+}
+
+export type KnownArtist = { qid: number; name: string; about: string | null };
+/** Artists by the start of their name, that are no thing of ours yet. None when that did not load. */
+export async function knownArtists(q: string): Promise<KnownArtist[]> {
+  if (typeof q !== "string" || q.trim().length < 3) return [];
+  const { data } = await (await createClient()).rpc("search_known_artists", { p_q: q.trim().slice(0, 80) });
+  return (data ?? []) as KnownArtist[];
+}
+/** The thing for one of them, made now if nobody picked it before. Its id, or null when that did not work. */
+export async function takeArtist(qid: number): Promise<string | null> {
+  if (!Number.isInteger(qid) || qid <= 0 || qid > 2_147_483_647) return null;
+  const { data, error } = await (await createClient()).rpc("my_take_artist", { p_qid: qid });
+  return error ? null : String(data);
 }
 
 /** A place from the map as the answer of a log. We don't have it, so it ticks its city, or else its country. */

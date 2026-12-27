@@ -4,7 +4,7 @@ import { useState } from "react";
 import { X } from "@phosphor-icons/react";
 import type { EntityImage } from "@/lib/data";
 import { CategoryIcon, CategoryTile } from "@/components/icon";
-import { category } from "@/lib/categories";
+import { listLook, type ListLook } from "@/lib/categories";
 
 const BUCKET = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/entity-images`;
 
@@ -60,7 +60,7 @@ export function EntityRound({ categoryKey }: { categoryKey: string | null }) {
 }
 
 /** Without a photo: the category icon, or the drawing we have (a country, a circuit), very large behind the name and cut off by the edge. */
-export function BigIcon({ image, categoryKey, deep }: { image: EntityImage | null; categoryKey: string | null; deep: string }) {
+export function BigIcon({ image, categoryKey, look, deep }: { image: EntityImage | null; categoryKey: string | null; look?: ListLook | null; deep: string }) {
   const drawn = image?.svg_path ? image : null;
   return (
     <span aria-hidden className={`pointer-events-none absolute opacity-20 ${drawn ? "-bottom-6 -right-6 size-[210px] rotate-[-4deg]" : "-bottom-11 -right-8 rotate-[-10deg]"}`} style={{ color: deep }}>
@@ -69,7 +69,7 @@ export function BigIcon({ image, categoryKey, deep }: { image: EntityImage | nul
           <path d={drawn.svg_path!} fill={drawn.kind === "shape" ? "currentColor" : "none"} stroke="currentColor"
             strokeWidth={drawn.kind === "outline" ? 7 : 0} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-      ) : <CategoryIcon name={category(categoryKey).icon} size={230} />}
+      ) : <CategoryIcon name={listLook(categoryKey, look).icon} size={230} />}
     </span>
   );
 }

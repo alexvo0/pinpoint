@@ -1,0 +1,27 @@
+name: Tidy the database
+
+# Rebuilds the indexes of the largest tables, by hand only: after lists with thousands of things went live, or a load that
+# rewrote many rows. See scripts/db/tidy.sh.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never together with a migration.
+concurrency:
+  group: migrate-live
+  cancel-in-progress: false
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Postgres client
+        run: command -v psql || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+      - if: github.ref == 'refs/heads/main'
+        run: scripts/db/tidy.sh

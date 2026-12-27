@@ -15,7 +15,7 @@ import { Badge, PinRow } from "@/components/profile/pins";
 import { Round } from "@/components/profile/round";
 import { ShareProfile } from "@/components/profile/share-profile";
 import { Notices } from "@/components/profile/notices";
-import { getNotices } from "@/lib/own-lists-data";
+import { getListsToLook, getNotices } from "@/lib/own-lists-data";
 import { badgeToOffer, getDiary, getDiaryTop, getPinnedFacts, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
 import { columns, pinned, type Part } from "@/lib/profile-layout";
 
@@ -119,13 +119,13 @@ function Top({ p }: { p: Profile }) {
 }
 
 async function Mine({ p }: { p: Profile }) {
-  const [notices, diary, later] = await Promise.all([getNotices(), getDiaryTop(), getDiary({ status: "wishlisted", limit: 0 })]);
+  const [notices, look, diary, later] = await Promise.all([getNotices(), getListsToLook(), getDiaryTop(), getDiary({ status: "wishlisted", limit: 0 })]);
   const lists = p.lists.filter((l) => !l.hidden);
   const part: Record<Part, ReactNode> = {
     lists: (
       <section key="lists" aria-labelledby="lists">
         <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>My lists</h2>
-        {lists.length ? <ListRows lists={lists} /> : (
+        {lists.length ? <ListRows lists={lists} look={look} /> : (
           <p className="rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
             {p.lists.length ? "Your lists are all off your profile." : <>Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.</>}
           </p>

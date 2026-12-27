@@ -234,12 +234,12 @@ test("merging keeps logs and lists, and can be undone", options, async () => {
   await db.query("insert into public.logs (user_id, entity_id, status) values ($1, $2, 'logged')", [SANNE, from]);
   const edit = await admin("admin_merge($1, $2)", from, into);
   assert.deepEqual(await members(1), ["Alpe d'Huez", "Mont Ventoux"]);
-  const done = async () => (await db.query("select logged_count, total_count from public.user_list_progress where user_id = $1 and list_id = 1", [SANNE])).rows[0];
-  assert.deepEqual(await done(), { logged_count: 1, total_count: 2 });
+  const done = async () => (await as(SANNE, "select done, total from public.my_lists_progress_in_parts(array[1::bigint])"))[0];
+  assert.deepEqual(await done(), { done: 1, total: 2 });
   await assert.rejects(admin("admin_merge($1, $2)", into, from), /merged already/);
   await admin("admin_undo($1)", edit);
   assert.deepEqual(await members(1), ["Alpe d'Huez", "Le Ventoux", "Mont Ventoux"]);
-  assert.deepEqual(await done(), { logged_count: 1, total_count: 3 });
+  assert.deepEqual(await done(), { done: 1, total: 3 });
   await assertFresh();
   await assert.rejects(admin("admin_merge($1, 1)", into), /different categories/);
 });
@@ -317,8 +317,7 @@ test("what was merged into something goes along when that is merged too", option
 
 test("changing a country moves the count of whoever logged it", options, async () => {
   await db.query("insert into public.logs (user_id, entity_id, status) values ($1, $2, 'logged')", [SANNE, await id("Mont Ventoux")]);
-  const count = async () => (await db.query("select logged_count from public.user_list_progress where user_id = $1 and list_id = 2", [SANNE])).rows[0]?.logged_count;
-  await db.query("select public.recompute_user_progress($1)", [SANNE]);
+  const count = async () => (await as<{ done: number }>(SANNE, "select done from public.my_lists_progress_in_parts(array[2::bigint])"))[0].done;
   assert.equal(await count(), 1);
   await save("Mont Ventoux", { countries: ["FR", "IT"] });
   assert.equal(await count(), 2);
@@ -731,6 +730,75 @@ test("a load of another list leaves the cities of a reviewed list alone", option
   assert.ok(had.length > 0);
   await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("cauberg", "Cauberg"));
   assert.deepEqual(await cities(), had);
+});
+
+test("a list that is live for a month is kept in short, and a next version still knows it", options, async () => {
+  const { draft } = (await handIn(db, stages(all)))!;
+  await admin("admin_draft_answer($1, 'off')", (await thing(draft, "Small one")).id);
+  await steps(draft, true);
+  const short = async () => (await db.query("select public.shorten_drafts() as n")).rows[0].n;
+  assert.equal(await short(), 0, "not yet");
+  await db.query("update public.catalogue_edits set created_at = now() - interval '31 days'");
+  assert.equal(await short(), 1);
+  assert.equal(await short(), 0, "once");
+  assert.deepEqual([(await thing(draft, "Opera")).attributes, (await thing(draft, "Opera")).place, (await thing(draft, "Palace")).place], [{}, "", "Lyon, France"], "what is still open keeps all");
+  assert.equal((await admin("admin_draft($1)", draft) as { fixed: boolean }).fixed, true);
+  await assert.rejects(admin("admin_draft_start($1, false)", draft), /more than a month/);
+  assert.equal(await handIn(db, stages(all)), null, "nothing changed, and what was left off stays off");
+  await admin("admin_draft_answer($1, 'on')", (await thing(draft, "Palace")).id);
+  await steps(draft, true);
+  assert.equal((await members((await theatres()).id)).length, 4);
+});
+
+test("a catalogue takes whatever comes in of its kind", options, async () => {
+  await db.query(`
+    insert into public.catalogues (key, name, entity_type_id, size_class) values ('all_climbs', 'All climbs', 2, 'large');
+    insert into public.lists (catalogue_id, name, slug, kind, is_official, takes_all) select id, name, key, 'manual', true, true from public.catalogues where key = 'all_climbs';
+    insert into public.list_members (list_id, entity_id, rank, pinned) select 3, entity_id, row_number() over (order by entity_id desc), true from public.list_members where list_id = 1;
+    select public.refresh_list(3)`);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("izoard", "Izoard"));
+  assert.deepEqual(await members(3), ["Alpe d'Huez", "Mont Ventoux", "Izoard"]);
+  await assertFresh();
+  // Something of somebody only joins once it was checked, and then with its places.
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, status, created_by) values (2, 'Our hill', 'our-hill', 'pinpoint', 'h', 'unchecked', $1)`, [SANNE]);
+  await db.query("insert into public.containment_edges (child_id, parent_id, kind) select id, 1, 'geographic' from public.entities where natural_key = 'h'");
+  await db.query("select public.refresh_entities(array(select id from public.entities where natural_key = 'h'))");
+  assert.equal((await members(3)).length, 3);
+  await db.query("update public.entities set status = 'active' where natural_key = 'h'");
+  assert.equal((await members(3)).length, 4);
+  await assertFresh();
+  // Undoing a merge gives it back its own place in the order.
+  const edit = await admin("admin_merge($1, $2)", await id("Alpe d'Huez"), await id("Izoard"));
+  assert.equal((await members(3)).length, 3);
+  await admin("admin_undo($1)", edit);
+  assert.deepEqual(await members(3), ["Alpe d'Huez", "Mont Ventoux", "Izoard", "Our hill"]);
+  await assertFresh();
+  // A list that is taken back takes its things out of the catalogue too.
+  const { draft } = (await handIn(db, stages(all, { category: { key: "climb" } as WaitingFile["category"] })))!;
+  await steps(draft, true);
+  assert.equal((await members(3)).length, 8);
+  await steps(draft, false);
+  assert.equal((await members(3)).length, 4);
+  await assertFresh();
+});
+
+test("a list of only facts says so, and a small type is followed when it may be", options, async () => {
+  const facts = async () => (await db.query("select public.explore_lists() -> 'lists' as l")).rows[0].l.find((l: { id: number }) => l.id === 1).facts;
+  assert.equal(await facts(), undefined);
+  const edit = await admin("admin_save_list(1, $1)", JSON.stringify({ picked: false }));
+  assert.equal(await facts(), true);
+  assert.equal((await admin("admin_list(1)") as { picked: boolean }).picked, false);
+  await admin("admin_undo($1)", edit);
+  assert.equal(await facts(), undefined);
+
+  await db.query(`insert into public.category_facts (entity_type_id, key, own_name) values (2, 'level', '{} climbs');
+    update public.lists set follow_mode = 'both' where id = 1;
+    update public.entities set attributes = attributes || '{"level": "Steep"}' where id = (select min(entity_id) from public.list_members where list_id = 1)`);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
+  const types = async () => (await db.query("select name from public.list_type_parts(1)")).rows.map((r) => r.name);
+  assert.deepEqual(await types(), []);
+  assert.equal((await db.query("update public.category_types set follow_few = true where key = 'level'")).rowCount, 1);
+  assert.deepEqual(await types(), ["Steep"]);
 });
 
 test("a file with mistakes is refused before it reaches the database", () => {
