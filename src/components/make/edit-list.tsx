@@ -1,42 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { CaretLeft, Check, DotsSixVertical, PencilSimple, Plus, UsersThree, X } from "@phosphor-icons/react";
-import { addToOwnList, askCheck, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
+import { BookOpen, CalendarBlank, Cards, CaretLeft, CaretRight, Check, CheckSquare, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, UsersThree, X } from "@phosphor-icons/react";
+import { askCheck, moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { askLine, guessCategory, kindLook, kindOf, KINDS, type CategoryOption, type Heading, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
+import { askWords, kindLook, kindOf, KINDS, listPhoto, type CategoryOption, type Heading, type ListLinks, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
-import { AddThings } from "@/components/make/add-things";
+import { TOTAL_UP_TO } from "@/lib/total";
+import { AddTo } from "@/components/make/add-panel";
 import { EditThing } from "@/components/make/edit-thing";
-import { Advanced, CategorySelect, Choice, LookButton, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Advanced, CategorySelect, Choice, LookButton, LookSheet, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { ORDERS, SetUp, upper, type Setup } from "@/components/make/set-up";
+import { ShareBox } from "@/components/make/share-box";
+import { ThingSheet } from "@/components/make/thing-sheet";
 import { VisitPanel } from "@/components/make/visit-panel";
-import { momentsLine, readMoments } from "@/lib/log-lines";
+import { WhichOne } from "@/components/make/which-one";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
-import { Field, inputClass, secondary } from "@/components/admin/ui";
+import { secondary } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
+import { Sheet } from "@/components/profile/sheet";
+import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
 
 /** Runs a change, says what happened, and keeps the message when it did not work. */
 function useChange() {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const run = <T,>(change: () => Promise<OwnResult<T>>, title: string, then?: (data: T) => void, first?: () => void) => start(async () => {
+  const run = <T,>(change: () => Promise<OwnResult<T>>, title: string | null, then?: (data: T) => void, first?: () => void) => start(async () => {
     setError(null);
     first?.();
     const r = await change().catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) return setError(r.error);
-    showToast({ title });
+    if (title) showToast({ title });
     then?.(r.data);
   });
   return { error, pending, run };
 }
 const n = (v: number) => v.toLocaleString("en");
-const Wrong = ({ text }: { text: string | null }) => (text ? <p role="alert" className="text-sm font-medium text-[var(--motor-deep)]">{text}</p> : null);
-
-const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["az", "A to Z"], ["logged", "Logged last"]];
+const Wrong = ({ text }: { text: string | null }) => (text ? <p role="alert" className="text-sm font-medium text-bad">{text}</p> : null);
 
 /** Somebody else's list that you may put things on. */
 export function AddHead({ list }: { list: OwnList }) {
@@ -51,188 +55,230 @@ export function AddHead({ list }: { list: OwnList }) {
   );
 }
 
-export function EditHead({ list }: { list: OwnList }) {
+export const TABS = [["things", "Things"], ["settings", "Settings"], ["people", "People"]] as const;
+export type Tab = (typeof TABS)[number][0];
+
+/** The page while you edit: a violet ground, so nobody takes it for the list itself (Alex, 26 Dec 2026). The name is a field in the title. */
+export function EditFrame({ list, tab, children }: { list: OwnList; tab: Tab; children: ReactNode }) {
   const { error, pending, run } = useChange();
   const [look, setLook] = useOptimistic({ icon: list.icon, hue: list.hue });
-  const checks = list.followers >= list.check_at ? `${APP_NAME} checks it soon.` : `${APP_NAME} checks it once ${list.check_at} people follow it, now ${list.followers}.`;
-  return (
-    <>
-      <Link href={`/l/${list.slug}`} className={secondary}><CaretLeft size={16} aria-hidden />Back to the list</Link>
-      <div className="mt-4 flex items-center gap-4">
-        <LookButton category={list.category} look={look} onChange={(l) => run(() => saveOwnList(list.id, l), "Saved", undefined, () => setLook(l))} />
-        <h1 className="min-w-0 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{list.name}</h1>
-      </div>
-      {list.public && list.followers > 0 && (
-        <Link href={`/make/${list.id}/followers`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-acc"><UsersThree size={19} aria-hidden />{n(list.followers)} {list.followers === 1 ? "follower" : "followers"}</Link>
-      )}
-      {list.taken_down && <p className="mt-2 text-sm text-mut">Somebody reported this list and we took it out of sight. It is still yours, but only you can see it.</p>}
-      {list.public && <p className="mt-2 text-sm text-mut">
-        {list.review === "approved" ? `${APP_NAME} approved this list. After a change it shows as not approved until it is checked again. Everyone who follows it keeps it.`
-          : list.review === "declined" ? `${APP_NAME} did not approve this list, so it is not in Explore. Its link still works. Change it first, then you can ask again.`
-          : list.review === "waiting" ? `${APP_NAME} is going to check this list. Until then it has a grey question mark.`
-          : <>This list has a grey question mark until it is approved. {checks}{" "}
-            <button type="button" disabled={pending} className="relative min-h-8 font-medium text-acc after:absolute after:-inset-y-1.5 after:inset-x-0" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check now</button></>}
-      </p>}
-      <Wrong text={error} />
-    </>
-  );
-}
-
-export function EditDetails({ list, options, headings, themes }: { list: OwnList; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
-  const router = useRouter();
-  const { error, pending, run } = useChange();
-  const who = useChange(), del = useChange();
-  const [v, setV] = useState({ name: list.name, description: list.description ?? "", default_order: list.default_order ?? "", category: list.category, under: list.under, tick_word: list.tick_word ?? "", show_total: list.show_total });
-  const [own, setOwn] = useState<string[] | null>(list.themes);
-  const [details, setDetails] = useState<string[]>(list.details ?? []);
-  const [sure, setSure] = useState(false);
-  const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
-  const option = options.find((o) => o.key === v.category), stands = headings.find((h) => h.key === v.under), themesNow = own ?? (stands ?? option)?.themes ?? [];
-  // What it is of sets the category where that is one, else only the theme. Things on it keep their own category.
-  const [kind, setKind] = useState(() => kindOf(list.category, list.themes ?? options.find((o) => o.key === list.category)?.themes ?? []));
-  const pickKind = (key: string) => {
-    const k = KINDS.find((x) => x.key === key)!, was = KINDS.some((x) => x.category === v.category);
-    setKind(key);
-    const next = options.find((o) => o.key === k.category)?.key ?? (was ? "other" : v.category);
-    setV((o) => ({ ...o, category: next }));
-    setOwn(next === "other" ? k.themes ?? null : null);
+  const [name, setName] = useState(list.name), saved = useRef(list.name);
+  const rename = () => {
+    const next = name.trim(), before = saved.current;
+    if (!next) return setName(before);
+    if (next === before) return;
+    saved.current = next;
+    run(async () => { const r = await saveOwnList(list.id, { name: next }); if (!r.ok) saved.current = before; return r; }, "Saved");
   };
-  const others = list.followers === 1 ? "1 other person follows this list and keeps it as it is now, without your name" : `${n(list.followers)} others follow this list and keep it as it is now, without your name`;
   return (
-    <div className="grid gap-5">
-      <form className="grid gap-3.5 rounded-card border border-cl bg-card p-3.5" onSubmit={(e) => {
-        e.preventDefault();
-        run(() => saveOwnList(list.id, { ...v, default_order: v.default_order || null, tick_word: v.tick_word || null, themes: own, details }), "Saved");
-      }}>
-        <Field label="Name"><input required maxLength={120} value={v.name} onChange={set("name")} className={inputClass} /></Field>
-        <input maxLength={500} value={v.description} onChange={set("description")} placeholder="One line about it" aria-label="One line about it" className={`${inputClass} -mt-1.5`} />
-        <WhatIsIt kind={kind} onKind={pickKind} category={option} details={details} onDetails={setDetails} />
-        <Advanced>
-        <TickWord category={v.category} value={v.tick_word} onChange={(k) => setV((o) => ({ ...o, tick_word: k }))} />
-        <ThemeChoice themes={themes} category={stands ?? option} own={own && themesNow} onChange={setOwn} />
-        <Choice name="Opens sorted by" value={v.default_order} onChange={(k) => setV((o) => ({ ...o, default_order: k }))}>
-          <option value="">What fits the list</option>
-          {ORDERS.filter(([k]) => k !== "rank" || list.ranked).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-        </Choice>
-        <TotalChoice value={v.show_total} onChange={(k) => setV((o) => ({ ...o, show_total: k }))} />
-        <CategorySelect value={v.category} options={options} onChange={(k) => setV((o) => ({ ...o, category: k }))} />
-        <UnderSelect value={v.under} kind={option} headings={headings} onChange={(k) => setV((o) => ({ ...o, under: k }))} />
-        </Advanced>
-        <Wrong text={error} />
-        <button type="submit" disabled={pending || !v.name.trim()} className="btn disabled:opacity-50">{pending ? "Saving" : "Save"}</button>
-      </form>
-
-      {!list.taken_down && <div className="grid gap-1.5 rounded-card border border-cl bg-card p-3.5">
-        <WhoSees value={list.public} disabled={who.pending} onChange={(open) => who.run(() => saveOwnList(list.id, { visibility: open ? "public" : "private" }), open ? "Everyone can find it now" : "Only you see it now")} />
-        <p className="text-[13px] text-mut">{list.public ? (list.followers ? `If you choose Only me, ${others}.` : "It shows in Explore and in search.") : "Choose Everyone and it shows in Explore straight away."}</p>
-        <Wrong text={who.error} />
-      </div>}
-
-      <div>
-        <button type="button" disabled={del.pending} onBlur={() => setSure(false)}
-          onClick={() => (sure ? del.run(() => removeOwnList(list.id), "Your list is gone. Your logs stay", () => router.replace("/")) : setSure(true))}
-          className={`${secondary} w-full text-[var(--motor-deep)]`}>{sure ? "Tap again to remove it for good" : "Remove this list"}</button>
-        {sure && <p className="mt-2 text-sm text-mut" role="status">Your logs stay.{list.followers > 0 && ` ${others[0].toUpperCase()}${others.slice(1)}.`}</p>}
-        <Wrong text={del.error} />
+    <div className="relative isolate pb-24">
+      <div aria-hidden className="fixed inset-0 -z-10 bg-[color-mix(in_srgb,var(--tint)_70%,var(--bg))]" />
+      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-tk"><PencilSimple size={16} weight="fill" aria-hidden />Editing</p>
+      <div className="mb-4 flex items-center gap-3.5">
+        <LookButton category={list.category} look={look} size={44} onChange={(l) => run(() => saveOwnList(list.id, l), null, undefined, () => setLook(l))} />
+        <h1 className="min-w-0 flex-1"><textarea rows={1} aria-label="Name of your list" value={name} maxLength={120} disabled={pending} onChange={(e) => setName(e.target.value.replace(/\n/g, " "))} onBlur={rename}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
+          className="block w-full resize-none rounded-none border-b-2 border-dashed border-ring bg-transparent pb-1 font-display text-[25px] font-semibold leading-[1.15] tracking-[-0.03em] outline-none [field-sizing:content] focus-visible:border-acc focus-visible:outline-none" /></h1>
       </div>
+      <Wrong text={error} />
+      {list.taken_down && <p className="mb-3 text-sm text-mut">Somebody reported this list and we took it out of sight. It is still yours, but only you can see it.</p>}
+      <nav aria-label="What you change" className="flex gap-0.5 rounded-xl bg-segb p-0.5">
+        {TABS.map(([k, label]) => <Link key={k} replace scroll={false} href={`/make/${list.id}${k === "things" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}
+          className={`relative flex min-h-10 flex-1 items-center justify-center rounded-[10px] px-2.5 text-sm font-medium after:absolute after:-inset-y-1 after:inset-x-0 ${tab === k ? "bg-sel shadow-sm" : "text-mut"}`}>{label}</Link>)}
+      </nav>
+      {children}
+      <div className="pointer-events-none fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-[608px]"><Link href={`/l/${list.slug}`} className="btn pointer-events-auto flex min-h-13 items-center justify-center gap-2 rounded-full! shadow-xl"><Check size={19} weight="bold" aria-hidden />Done editing</Link></div>
     </div>
   );
 }
 
-export function EditThings({ list, options, filtered, tools }: { list: OwnList; options: CategoryOption[]; filtered: boolean; tools: React.ReactNode }) {
+const card = "overflow-hidden rounded-card border border-cl bg-card";
+const lineClass = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 disabled:opacity-50";
+const Line = ({ icon, name, value, onClick }: { icon: ReactNode; name: string; value: string; onClick: () => void }) => (
+  <button type="button" onClick={onClick} className={lineClass}><span aria-hidden className="text-mut">{icon}</span><span className="shrink-0 font-medium">{name}</span><span className="min-w-0 flex-1 truncate text-right text-[15px] text-mut">{value}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
+);
+const Toggle = ({ icon, name, on, onClick }: { icon: ReactNode; name: string; on: boolean; onClick: () => void }) => (
+  <button type="button" role="switch" aria-checked={on} onClick={onClick} className={lineClass}><span aria-hidden className="text-mut">{icon}</span><span className="flex-1 font-medium">{name}</span><Switch on={on} /></button>
+);
+
+/** Everything about the list itself. Each change saves at once. */
+export function EditSettings({ list, options, headings, themes }: { list: OwnList; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
+  const router = useRouter();
+  const { error, run } = useChange(), del = useChange();
+  const [v, set] = useOptimistic(list, (old: OwnList, change: Partial<OwnList>) => ({ ...old, ...change }));
+  const [open, setOpen] = useState<"about" | "look" | "asks" | null>(null), [about, setAbout] = useState(list.description ?? "");
+  const [step, setStep] = useState(0), [sure, setSure] = useState(false);
+  type Fields = Parameters<typeof saveOwnList>[1];
+  const save = (fields: Fields, look: Partial<OwnList>) => run(() => saveOwnList(list.id, fields), null, undefined, () => set(look));
+  const option = options.find((o) => o.key === v.category), stands = headings.find((h) => h.key === v.under), standard = (stands ?? option)?.themes ?? [];
+  const numbers = v.numbers && v.ranked, total = v.show_total ?? v.things <= TOTAL_UP_TO;
+  const number = (on: boolean) => save({ numbers: on }, { numbers: on, ranked: on || v.ranked });
+  // What it is of sets the category where that is one, else only the theme. Things on it keep their own category.
+  const pickKind = (key: string) => {
+    const k = KINDS.find((x) => x.key === key)!, was = KINDS.some((x) => x.category === v.category);
+    const next = options.find((o) => o.key === k.category)?.key ?? (was ? "other" : v.category), own = next === "other" ? k.themes ?? null : null;
+    save({ category: next, themes: own }, { category: next, themes: own });
+  };
+  const saveAbout = () => { if (about.trim() !== (list.description ?? "")) save({ description: about }, { description: about.trim() || null }); };
+  const setup: Setup = { look: v, about, guide: v.guide, details: v.details ?? [], numbers, order: v.default_order && v.default_order !== "rank" ? v.default_order : "", total: v.show_total, open: v.public };
+  const change = (c: Partial<Setup>) => {
+    if (c.about !== undefined) setAbout(c.about);
+    const f: Fields = {}, l: Partial<OwnList> = {};
+    if (c.look) { Object.assign(f, c.look); Object.assign(l, c.look); }
+    if (c.guide !== undefined) f.guide = l.guide = c.guide;
+    if (c.details) f.details = l.details = c.details;
+    if (c.numbers !== undefined && c.numbers !== numbers) { f.numbers = l.numbers = c.numbers; l.ranked = c.numbers || v.ranked; }
+    if (c.order !== undefined) f.default_order = l.default_order = c.order || null;
+    if (c.total !== undefined) f.show_total = l.show_total = c.total;
+    if (c.open !== undefined) { f.visibility = c.open ? "public" : "private"; l.public = c.open; }
+    if (Object.keys(f).length) save(f, l);
+    // Never put in an order before: it gets the one it stands in now.
+    if (c.order === "" && !v.ranked && list.rows.length > 1) run(() => moveOnOwnList(list.id, list.rows[0].id, 1), null, undefined, () => set({ ranked: true }));
+  };
+  const others = list.followers === 1 ? "1 other person follows this list and keeps it as it is now, without your name" : `${n(list.followers)} others follow this list and keep it as it is now, without your name`;
+  if (step) return <div className="fixed inset-0 z-40 overflow-y-auto bg-bg px-4 pt-4"><SetUp value={setup} onChange={change} category={option} categoryKey={v.category} step={step} onStep={(s) => { saveAbout(); setStep(s); }} onClose={() => { saveAbout(); setStep(0); }} onDone={() => { saveAbout(); setStep(0); }} done="Done" canOpen={v.things > 0 && !v.taken_down} /><div className="mt-2 pb-4"><Wrong text={error} /></div></div>;
+  return (
+    <div className="mx-auto mt-4 grid max-w-2xl gap-3">
+      <div className={card}>
+        <Line icon={<BookOpen size={20} />} name="One line about it" value={v.description || "Add"} onClick={() => setOpen("about")} />
+        <Line icon={<Palette size={20} />} name="Icon and colour" value="" onClick={() => setOpen("look")} />
+        <Toggle icon={<Cards size={20} />} name="A guide, with large photos" on={v.guide} onClick={() => save({ guide: !v.guide }, { guide: !v.guide })} />
+      </div>
+      <div className={card}>
+        {v.things > 1 && <Toggle icon={<ListNumbers size={20} />} name="Number them" on={numbers} onClick={() => number(!numbers)} />}
+        <Toggle icon={<Trophy size={20} />} name="Show the total" on={total} onClick={() => save({ show_total: !total }, { show_total: !total })} />
+        <Line icon={<CalendarBlank size={20} />} name="We ask" value={upper(askWords(option, v.details ?? []).join(", "))} onClick={() => setOpen("asks")} />
+        <div className="flex min-h-14 items-center gap-3 px-4"><CheckSquare size={20} className="shrink-0 text-mut" aria-hidden /><div className="flex-1 [&_span]:text-base [&_span]:text-ink"><TickWord category={v.category} value={v.tick_word ?? ""} onChange={(k) => save({ tick_word: k || null }, { tick_word: k || null })} /></div></div>
+      </div>
+      <Advanced>
+        <Choice name="Opens sorted by" value={v.default_order ?? ""} onChange={(k) => save({ default_order: k || null }, { default_order: k || null })}>
+          <option value="">Your own order</option>{ORDERS.slice(1).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          {v.default_order && !ORDERS.some(([k]) => k === v.default_order) && <option value={v.default_order}>{v.default_order === "oldest" ? "Oldest first" : "What fits the list"}</option>}
+        </Choice>
+        <TotalChoice value={v.show_total} onChange={(k) => save({ show_total: k }, { show_total: k })} />
+        <ThemeChoice themes={themes} category={stands ?? option} own={v.themes && (v.themes.length ? v.themes : standard)} onChange={(own) => save({ themes: own }, { themes: own })} />
+        <CategorySelect value={v.category} options={options} onChange={(k) => save({ category: k }, { category: k })} />
+        <UnderSelect value={v.under} kind={option} headings={headings} onChange={(k) => save({ under: k }, { under: k })} />
+      </Advanced>
+      <Wrong text={error} />
+      <button type="button" onClick={() => setStep(1)} className="mx-auto flex min-h-11 items-center gap-1.5 px-3 font-medium text-tk"><SlidersHorizontal size={18} aria-hidden />Walk me through it</button>
+      <div className="text-center">
+        <button type="button" disabled={del.pending} onBlur={() => setSure(false)} className="min-h-11 px-3 font-medium text-bad"
+          onClick={() => (sure ? del.run(() => removeOwnList(list.id), "Your list is gone. Your logs stay", () => router.replace("/")) : setSure(true))}>{sure ? "Tap again to remove it for good" : "Remove this list"}</button>
+        {sure && <p className="text-sm text-mut" role="status">Your logs stay.{list.followers > 0 && ` ${others[0].toUpperCase()}${others.slice(1)}.`}</p>}
+        <Wrong text={del.error} />
+      </div>
+      {open === "about" && <Sheet title="One line about it" onClose={() => { setOpen(null); saveAbout(); }}><textarea autoFocus rows={3} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} aria-label="One line about it" placeholder="What makes this list worth a look" className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></Sheet>}
+      {open === "look" && <LookSheet category={v.category} look={v} onChange={(l) => save(l, l)} onClose={() => setOpen(null)} />}
+      {open === "asks" && <Sheet title="What we ask" sub="When you, or anybody who follows it, tick one" onClose={() => setOpen(null)}><WhatIsIt open kind={kindOf(v.category, v.themes ?? standard)} onKind={pickKind} category={option} details={v.details ?? []} onDetails={(details) => save({ details }, { details })} /></Sheet>}
+    </div>
+  );
+}
+
+/** Who sees the list, who helps, and what they say about it. */
+export function EditPeople({ list, links, suggested }: { list: OwnList; links: ListLinks | null; suggested: ListSuggestion[] }) {
   const { error, pending, run } = useChange();
-  const on = new Set(list.rows.map((r) => r.id));
-  const [filling, setFilling] = useState<OwnRow | null>(null);
+  const checks = list.followers >= list.check_at ? `${APP_NAME} checks it soon.` : `${APP_NAME} checks it once ${list.check_at} people follow it, now ${list.followers}.`;
+  return (
+    <div className="mx-auto mt-4 grid max-w-2xl gap-4">
+      {!list.taken_down && <div className="grid gap-1.5 rounded-card border border-cl bg-card p-4">
+        <WhoSees value={list.public} disabled={pending} onChange={(open) => run(() => saveOwnList(list.id, { visibility: open ? "public" : "private" }), open ? "Everyone can find it now" : "Only you see it now")} />
+        <p className="text-sm text-mut">
+          {!list.public ? "Choose Everyone and it shows in Explore straight away."
+            : list.review === "approved" ? `${APP_NAME} approved this list. After a change it shows as not approved until it is checked again.`
+            : list.review === "declined" ? `${APP_NAME} did not approve this list, so it is not in Explore. Its link still works. Change it first, then you can ask again.`
+            : list.review === "waiting" ? `It shows in Explore. ${APP_NAME} is going to check it.`
+            : <>It shows in Explore. {checks}{" "}<button type="button" disabled={pending} className="tap-tall relative font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check now</button></>}
+        </p>
+        <Wrong text={error} />
+      </div>}
+      {list.public && list.followers > 0 && <Link href={`/make/${list.id}/followers`} className={`${card} ${lineClass}`}><UsersThree size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">{n(list.followers)} {list.followers === 1 ? "follower" : "followers"}</span><CaretRight size={15} className="text-mut" aria-hidden /></Link>}
+      {links && !list.taken_down && <ShareBox listId={list.id} name={list.name} isPublic={list.public} links={links} />}
+      <Suggestions items={suggested} />
+    </div>
+  );
+}
+
+export function EditThings({ list, filtered, tools }: { list: OwnList; filtered: boolean; tools: ReactNode }) {
+  const { error, pending, run } = useChange();
+  const [filling, setFilling] = useState<OwnRow | null>(null), [open, setOpen] = useState<string | null>(null), [naming, setNaming] = useState<OwnRow | null>(null);
+  const name = useRef<HTMLDialogElement>(null);
   const [rows, setRows] = useOptimistic(list.rows);
-  const maker = list.role === "maker", numbered = maker && list.ranked && !filtered;
-  // Dragging works while the whole ranking is on screen; a longer one keeps its numbers to type in.
-  const drags = numbered && list.things <= DRAG_MAX && list.things > 1;
-  const move = (r: OwnRow, to: number) => run(() => moveOnOwnList(list.id, r.id, to), `${r.name} is number ${to}`, undefined, () => {
+  const maker = list.role === "maker";
+  // Dragging works while the whole list is on screen; a longer one with numbers keeps them to type in.
+  const drags = maker && !filtered && list.things <= DRAG_MAX && list.things > 1, types = maker && !filtered && !drags && list.ranked && list.numbers;
+  const move = (r: OwnRow, to: number) => run(() => moveOnOwnList(list.id, r.id, to), null, undefined, () => {
     const rest = rows.filter((x) => x.id !== r.id);
     if (drags) setRows([...rest.slice(0, to - 1), r, ...rest.slice(to - 1)].map((x, i) => ({ ...x, rank: i + 1 })));
   });
   const { drag, grab } = useDrag((from, to) => move(rows[from], to + 1));
+  const off = (r: OwnRow) => run(() => removeFromOwnList(list.id, r.id), `${r.name} is off this list`, undefined, () => setRows(rows.filter((x) => x.id !== r.id)));
+  const shown = open && rows.find((r) => r.id === open);
   return (
     <section aria-label="On this list">
-      <AddThings list={list.name} hint={KINDS.find((k) => k.category === list.category)?.add} has={(p) => p.id !== undefined && on.has(p.id)} pending={pending}
-        onAdd={(picks) => run(async () => {
-          const r = await addToOwnList(list.id, picks);
-          // An empty list knew no category yet, so its first things decide it.
-          if (r.ok && list.role === "maker" && !list.things && list.category === "other") {
-            const guess = guessCategory(picks.flatMap((p) => p.type ?? []), options);
-            if (guess !== "other") return saveOwnList(list.id, { category: guess });
-          }
-          return r as OwnResult<unknown>;
-        }, picks.length === 1 ? `${picks[0].name} is on it` : `${picks.length} things added`)} />
-      <div className="mt-3 empty:hidden"><Wrong text={error} /></div>
-      <div className="mb-2 mt-5 flex min-h-11 flex-wrap items-center justify-between gap-x-4">
-        <h2 className="text-sm font-medium text-mut">{list.things} on this list</h2>
-        {!filtered && list.role === "maker" && list.things > 1 && (
-          <button type="button" disabled={pending} className="min-h-11 text-[15px] font-medium text-acc"
-            onClick={() => (list.ranked ? run(() => moveOnOwnList(list.id, list.rows[0].id, null), "The ranking is gone")
-              : run(() => moveOnOwnList(list.id, list.rows[0].id, 1), list.things <= DRAG_MAX ? "Numbered. Drag to change the order" : "Numbered. Change a number to move something"))}>
-            {list.ranked ? "Take the ranking away" : "Make it a ranking"}
-          </button>
-        )}
+      <div className="mb-2 mt-4 flex min-h-10 items-center gap-3">
+        <h2 className="flex-1 text-sm font-medium text-mut">{n(list.things)} on your list</h2>
+        <AddTo list={{ id: list.id, name: list.name, category: list.category, on: list.rows.map((r) => r.id), empty: maker && !list.things }} className="bg-card text-tk" />
       </div>
+      <Wrong text={error} />
       {tools}
-      <ul className="overflow-hidden rounded-card border border-cl bg-card">
+      <ul className="grid grid-cols-1 gap-2">
         {rows.map((r, i) => (
-          <Row key={r.id} r={r} list={list} ask={askLine(options.find((o) => o.key === r.type), list.details ?? [])} filling={filling?.id === r.id} fill={() => setFilling(r)} pending={pending} numbered={numbered} move={(to) => move(r, to)}
-            handle={drags ? (e) => grab(e, i) : undefined} shift={shiftOf(drag, i)} held={drag?.from === i}
-            off={() => run(() => removeFromOwnList(list.id, r.id), `${r.name} is off this list`)} />
+          <Row key={r.id} r={r} at={i + 1} list={list} pending={pending} open={() => setOpen(r.id)} numbered={maker && list.ranked && list.numbers && !filtered} move={drags || types ? (to) => move(r, to) : undefined}
+            handle={drags ? (e) => grab(e, i) : undefined} shift={shiftOf(drag, i)} held={drag?.from === i} off={() => off(r)} />
         ))}
-        {!list.rows.length && <li className="px-4 py-8 text-center text-sm text-mut">{filtered ? "Nothing on this list with that name" : "Still empty. Add the first things above."}</li>}
+        {!list.rows.length && <li className="px-4 py-8 text-center text-sm text-mut">{filtered ? "Nothing on this list with that name" : "Still empty. Add the first things."}</li>}
       </ul>
+      {shown && <ThingSheet key={shown.id} r={shown} list={list} onClose={() => setOpen(null)} onLog={() => setFilling(shown)} onName={() => { setNaming(shown); name.current?.showModal(); }} onOff={() => off(shown)} />}
       {filling && <VisitPanel key={filling.id} name={filling.name} type={filling.type} entityId={filling.id} details={list.details ?? []} onClose={() => setFilling(null)} />}
+      <EditThing ref={name} mine id={naming?.id ?? ""} name={naming?.name ?? ""} open={!!naming} onClose={() => setNaming(null)} />
     </section>
   );
 }
 
-function Row({ r, list, ask, filling, fill, pending, numbered, move, off, handle, shift, held }: {
-  r: OwnRow; list: OwnList; /** "Add venue and date", when it has a where or who to ask. */ ask: string | null; filling: boolean; fill: () => void; pending: boolean; numbered: boolean; move: (to: number) => void; off: () => void;
+function Row({ r, at, list, pending, numbered, open, move, off, handle, shift, held }: {
+  r: OwnRow; at: number; list: OwnList; pending: boolean; numbered: boolean; open: () => void; move?: (to: number) => void; off: () => void;
   handle?: (e: React.PointerEvent<HTMLElement>) => void; shift: number; held: boolean;
 }) {
-  const edit = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
-  const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-mut hover:bg-segb";
-  const been = readMoments(r.moments);
+  const maker = list.role === "maker", what = r.by ? `Added by ${r.by}` : r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : category(r.type).label;
+  const inside = (
+    <>
+      {r.photos[0]
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={listPhoto(r.photos[0].path, true)} alt="" className="size-11 shrink-0 rounded-[10px] object-cover" />
+        : <CategoryTile categoryKey={r.type} look={kindLook(r.type, r.kind)} size={44} />}
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{r.name}</span>
+        {r.note ? <span className="block truncate text-sm text-mut">{r.note}</span>
+          : maker && !r.which && !r.photos.length ? <span className="block text-sm font-medium text-acc">Add a tip or photo</span>
+          : !r.which && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}<span className="truncate">{what}</span></span>}
+      </span>
+    </>
+  );
+  const middle = `flex min-h-16 min-w-0 flex-1 gap-2.5 py-2.5 text-left ${r.which && maker ? "items-start" : "items-center"}`;
   return (
-    <li style={shift || held ? { transform: `translateY(${shift}px)` } : undefined}
-      className={`flex min-h-14 items-center gap-3 border-b border-line pr-1 last:border-b-0 ${filling ? "desk:bg-tint/50" : ""} ${handle ? "pl-0" : "pl-4"} ${held ? "relative z-10 rounded-tabs bg-card shadow-xl" : ""}`}>
-      {handle && (
-        <button type="button" disabled={pending} onPointerDown={handle} aria-label={`Move ${r.name}, number ${r.rank}. Use the arrow keys`}
-          onKeyDown={(e) => {
-            const to = (r.rank ?? 0) + (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0);
-            if (to === r.rank || to < 1 || to > list.things) return;
-            e.preventDefault(); move(to);
-          }}
-          className="-mr-2 flex min-h-14 shrink-0 cursor-grab touch-none select-none items-center gap-0.5 pl-2 pr-1 text-mut">
-          <DotsSixVertical size={20} weight="bold" aria-hidden /><span className="w-6 text-right text-sm tabular-nums">{r.rank}</span>
-        </button>
-      )}
-      {numbered && !handle && (
+    <li style={shift || held ? { transform: `translateY(${shift}px)` } : undefined} className={`flex items-center rounded-card border border-dashed border-ring bg-card ${held ? "relative z-10 shadow-xl" : ""} ${r.off ? "" : "pl-3"}`}>
+      {r.off && <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} onClick={off} className="grid h-16 w-12 shrink-0 place-items-center"><MinusCircle size={24} weight="fill" className="text-bad" aria-hidden /></button>}
+      {numbered && !(move && !handle) && <span className="mr-2.5 min-w-4 text-right text-sm tabular-nums text-mut">{r.rank ?? at}</span>}
+      {move && !handle && (
         <input key={r.rank ?? "none"} type="number" inputMode="numeric" min={1} max={list.things} defaultValue={r.rank ?? ""} aria-label={`Place of ${r.name}`} disabled={pending}
           onBlur={(e) => { const to = Number(e.target.value); if (Number.isInteger(to) && to >= 1 && to !== r.rank) move(Math.min(to, list.things)); else e.target.value = String(r.rank ?? ""); }}
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-          className="min-h-11 w-14 shrink-0 rounded-xl border border-cl bg-card px-2 text-center text-base tabular-nums" />
+          className="mr-2.5 min-h-11 w-14 shrink-0 rounded-xl border border-cl bg-card px-2 text-center text-base tabular-nums" />
       )}
-      <CategoryTile categoryKey={r.type} look={kindLook(r.type, r.kind)} size={32} />
-      <div className="min-w-0 flex-1 py-2.5">
-      <Link href={`/e/${r.id}`} className="block">
-        <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{r.name}</span>
-        {(r.by || !ask && (r.mine || r.type !== list.category)) && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}{r.by ? `Added by ${r.by}` : r.mine ? "Added by you" : category(r.type).label}</span>}
-        {r.note && <span className="block text-sm text-mut [overflow-wrap:anywhere]">{r.note}</span>}
-      </Link>
-      {(ask || been.length > 0) && (
-        <button type="button" onClick={fill} className={`relative inline-flex min-h-7 max-w-full items-center gap-1.5 text-left text-sm after:absolute after:-inset-y-1.5 after:inset-x-0 ${been.length ? "text-mut" : "font-medium text-acc"}`}>
-          {been.length ? <span className="truncate">{momentsLine(been) || "Logged, without details"}</span> : <><Plus size={13} weight="bold" aria-hidden />{ask}</>}
-        </button>
-      )}
+      <div className="min-w-0 flex-1">
+        {maker ? <button type="button" onClick={open} aria-label={`Change ${r.name}`} className={`w-full ${middle}`}>{inside}</button> : <Link href={`/e/${r.id}`} className={middle}>{inside}</Link>}
+        {r.which && maker && <div className={`ml-[54px] ${r.note ? "" : "-mt-5"}`}><WhichOne listId={list.id} id={r.id} name={r.name} /></div>}
       </div>
-      {(list.role === "maker" || r.mine) && <button type="button" aria-label={`Edit ${r.name}, or write a line below it`} className={icon} onClick={() => { setOpen(true); edit.current?.showModal(); }}><PencilSimple size={18} aria-hidden /></button>}
-      {r.off && <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} className={`${icon} -ml-3`} onClick={off}><X size={18} aria-hidden /></button>}
-      <EditThing ref={edit} listId={list.role === "maker" ? list.id : undefined} id={r.id} name={r.name} note={r.note} mine={r.mine} open={open} onClose={() => setOpen(false)} />
+      {handle && move && (
+        <button type="button" disabled={pending} onPointerDown={handle} aria-label={`Move ${r.name}, number ${at}. Use the arrow keys`}
+          onKeyDown={(e) => {
+            const to = at + (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0);
+            if (to === at || to < 1 || to > list.things) return;
+            e.preventDefault(); move(to);
+          }}
+          className="grid h-16 w-12 shrink-0 cursor-grab touch-none select-none place-items-center text-mut"><DotsSixVertical size={22} weight="bold" aria-hidden /></button>
+      )}
     </li>
   );
 }
@@ -245,7 +291,7 @@ export function Suggestions({ items }: { items: ListSuggestion[] }) {
   if (!items.length) return null;
   const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-segb disabled:opacity-50";
   return (
-    <section aria-labelledby="suggested" className="mb-6">
+    <section aria-labelledby="suggested">
       <h2 id="suggested" className="mb-2 text-sm font-medium text-mut">Suggested by others</h2>
       <ul className="overflow-hidden rounded-card border border-cl bg-card">
         {items.map((s) => (

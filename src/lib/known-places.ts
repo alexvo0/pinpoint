@@ -41,6 +41,12 @@ function file(path: string): Promise<SearchRow[]> {
   return have;
 }
 
+/** The city a name is about, when it is one of those we have places of, with what else it says: "Yoga in Amsterdam". */
+export async function cityNamed(name: string): Promise<{ name: string; lat: number; lng: number; rest: string } | null> {
+  const got = await readIndex().then((x) => x && cityIn(name, x.cities), () => null);
+  return got && { name: got.city.name, lat: got.city.lat, lng: got.city.lng, rest: got.rest };
+}
+
 /** Places by name or by what they are ("yoga"): in the city the words name, else in that of the list, else around `near`. */
 export async function knownPlaces(q: string, list: string, near: { name: string; lat: number; lng: number } | null): Promise<KnownPlace[]> {
   const index = await readIndex();

@@ -1,13 +1,15 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { branchName } from "@/lib/data";
+import { branchName, getIdeaList } from "@/lib/data";
+import { cityNamed, knownPlaces } from "@/lib/known-places";
+import { plain } from "@/lib/list-words";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
-import { placeFields as where } from "@/lib/where";
+import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
-import { MAX_NAMES, type Found, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
+import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -28,12 +30,12 @@ async function call<T>(fn: string, args: Record<string, unknown>, changes = true
 }
 const some = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
-  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200),
+  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200), ...(p.which === true && { which: true }),
   ...(Array.isArray(p.visits) && p.visits.length > 0 && { logs: p.visits.slice(0, 50).map(cleanLog) }),
 }));
 
 export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[]; ranked: boolean;
-  fields: { description: string; themes: string[] | null; icon: string | null; hue: string | null; tick_word: string | null; show_total: boolean | null; under: string | null } }) {
+  fields: { description: string; themes: string[] | null; icon: string | null; hue: string | null; tick_word: string | null; show_total: boolean | null; under: string | null; default_order?: string | null; guide?: boolean; numbers?: boolean } }) {
   return call<{ id: string; slug: string }>("my_new_list", {
     p_name: String(input.name), p_category: String(input.category), p_items: items(input.picks), p_public: input.isPublic === true, p_details: input.details.map(String),
     p_ranked: input.ranked === true, p_fields: input.fields,
@@ -41,12 +43,13 @@ export async function makeList(input: { name: string; category: string; picks: P
 }
 /** Gives the address of the list back, because it can follow the name. */
 export async function saveOwnList(id: string, fields: {
-  name?: string; description?: string; default_order?: string | null; category?: string; under?: string | null; themes?: string[] | null; details?: string[]; visibility?: "private" | "public"; icon?: string | null; hue?: string | null; tick_word?: string | null; show_total?: boolean | null;
+  name?: string; description?: string; default_order?: string | null; category?: string; under?: string | null; themes?: string[] | null; details?: string[]; visibility?: "private" | "public"; icon?: string | null; hue?: string | null; tick_word?: string | null; show_total?: boolean | null; guide?: boolean; numbers?: boolean;
 }): Promise<OwnResult<string>> {
   return idOk(id) ? call("my_save_list", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }
-export async function addToOwnList(id: string, picks: Pick[]): Promise<OwnResult<number>> {
-  return idOk(id) ? call("my_list_add", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };
+/** n: how many were not on it yet. ids: what each of them became, in the same order. */
+export async function addToOwnList(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {
+  return idOk(id) ? call("my_list_put", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };
 }
 export async function removeFromOwnList(id: string, entity: string): Promise<OwnResult<null>> {
   return idOk(id) && idOk(entity) ? call("my_list_remove", { p_list: Number(id), p_entity: Number(entity) }) : { ok: false, error: ERR };
@@ -55,6 +58,41 @@ export async function removeFromOwnList(id: string, entity: string): Promise<Own
 export async function joinKnown(list: string, yes: string[], no: string[]): Promise<OwnResult<number>> {
   const ids = (v: unknown) => Array.isArray(v) && v.length <= 1000 && v.every(idOk);
   return idOk(list) && ids(yes) && ids(no) ? call("my_join_known", { p_list: Number(list), p_yes: yes.map(Number), p_no: no.map(Number) }) : { ok: false, error: ERR };
+}
+/** Puts another thing in the place of this one, with its tip and photos. Null: it stays as it was typed. */
+export async function swapOnOwnList(id: string, entity: string, pick: Pick | null): Promise<OwnResult<string>> {
+  return idOk(id) && idOk(entity) ? call("my_list_swap", { p_list: Number(id), p_entity: Number(entity), p_item: pick && items([pick])[0] }) : { ok: false, error: ERR };
+}
+const pathOk = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}\/\d{1,18}\/[0-9a-f-]{36}\.(webp|jpg|png)$/.test(v);
+/** The file is in the bucket already: this puts it with the thing on the list. */
+export async function addListPhoto(id: string, entity: string, path: string, width: number, height: number): Promise<OwnResult<number>> {
+  const size = (v: unknown) => Number.isInteger(v) && (v as number) > 0 && (v as number) < 10_000;
+  return idOk(id) && idOk(entity) && pathOk(path) && size(width) && size(height)
+    ? call("my_list_photo", { p_list: Number(id), p_entity: Number(entity), p_path: path, p_width: width, p_height: height }) : { ok: false, error: ERR };
+}
+export async function removeListPhoto(photo: string): Promise<OwnResult<null>> {
+  if (!idOk(photo)) return { ok: false, error: ERR };
+  const r = await call<string | null>("my_list_photo_off", { p_id: Number(photo) });
+  if (!r.ok) return r;
+  if (r.data) await dropFiles([r.data]);
+  return { ok: true, data: null };
+}
+async function dropFiles(paths: string[]) {
+  const all = paths.flatMap((p) => [p, smallOf(p)]), bucket = (await createClient()).storage.from("list-photos");
+  for (let i = 0; i < all.length; i += 500) await bucket.remove(all.slice(i, i + 500));
+}
+/** Your own photos of a thing, from your logs, to show one of them on a list. */
+export async function myPhotosOf(entity: string): Promise<string[]> {
+  if (!idOk(entity)) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const me = data?.claims?.sub;
+  if (typeof me !== "string") return [];
+  const { data: logs } = await supabase.from("logs").select("log_photos(storage_path)").eq("user_id", me).eq("entity_id", Number(entity)).limit(50);
+  const paths = ((logs ?? []) as { log_photos: { storage_path: string }[] }[]).flatMap((l) => l.log_photos.map((p) => p.storage_path)).slice(0, 12);
+  if (!paths.length) return [];
+  const { data: urls } = await supabase.storage.from("log-photos").createSignedUrls(paths, 3600);
+  return (urls ?? []).flatMap((u) => u.signedUrl || []);
 }
 /** Moves a thing to a place in the ranking; null takes the ranking away. */
 export async function moveOnOwnList(id: string, entity: string, to: number | null): Promise<OwnResult<null>> {
@@ -106,7 +144,18 @@ export async function noticesSeen(ids: string[]): Promise<void> {
   refresh();
 }
 export async function removeOwnList(id: string): Promise<OwnResult<null>> {
-  return idOk(id) ? call("my_delete_list", { p_id: Number(id) }) : { ok: false, error: ERR };
+  if (!idOk(id)) return { ok: false, error: ERR };
+  // Its photos go with it, and the database can't remove files.
+  const paths: string[] = [], supabase = await createClient();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from("list_photos").select("storage_path").eq("list_id", Number(id)).order("id").range(from, from + 999);
+    if (error) return { ok: false, error: ERR };
+    paths.push(...data.map((p) => p.storage_path as string));
+    if (data.length < 1000) break;
+  }
+  const r = await call<null>("my_delete_list", { p_id: Number(id) });
+  if (r.ok && paths.length) await dropFiles(paths);
+  return r;
 }
 export async function saveOwnThing(id: string, fields: { name: string; countries: string[]; place?: Place }): Promise<OwnResult<null>> {
   if (!idOk(id)) return { ok: false, error: ERR };
@@ -137,22 +186,47 @@ export async function thingsOn(from: Source, q: string, all = false): Promise<Ow
     id: String(x.id), name: branchName(x.type, x.name, x.street), type: x.type, country: x.country, place: x.place ?? null, done: x.done })) } };
 }
 
+/** What a list with this name could have on it: things of the list of ours that fits it best, else places in the city it names. */
+export async function ideasFor(name: string): Promise<OwnResult<Ideas>> {
+  const none = { ok: true as const, data: { from: null, ideas: [] } }, term = String(name).trim().slice(0, 120);
+  if (term.length < 4) return none;
+  const city = await cityNamed(term).catch(() => null);
+  const list = await getIdeaList(term, city?.name ?? null).catch(() => null);
+  if (list) {
+    const r = await thingsOn({ list: list.id, slug: list.slug, name: list.name, part: null, fact: null, some: true }, "");
+    if (r.ok && r.data.rows.length) return { ok: true, data: { from: list.name, ideas: r.data.rows.map(({ done, place, ...pick }) => ({ pick, line: done ? "You have this one" : place !== city?.name ? place : null })) } };
+  }
+  if (!city) return none;
+  const places = await knownPlaces(term, "", null).catch(() => []);
+  return { ok: true, data: { from: null, ideas: places.map(({ kind, line, ...pick }) => ({ pick, line, kind })) } };
+}
+
 /** Things by name while you type: what search finds, and what you added yourself. Without any of those, names that come close. */
-export async function findThings(q: string): Promise<OwnResult<Found[]>> {
+export async function findThings(q: string, /** The list it is for, and what is on it: they say where and what to look for first. */ list = "", kind: string | null = null): Promise<OwnResult<Found[]>> {
   const term = String(q).trim().slice(0, 80);
   if (term.length < 2) return { ok: true, data: [] };
-  const [hits, own] = await Promise.all([
-    call<Found[]>("search_things", { p_q: term, p_limit: 12 }, false),
+  const [hits, own, city] = await Promise.all([
+    call<Found[]>("search_things", { p_q: term, p_limit: 24 }, false),
     call<NameMatch[]>("my_match", { p_names: [term] }, false),
+    list ? cityNamed(String(list).slice(0, 120)).catch(() => null) : null,
   ]);
   if (!hits.ok) return hits;
   const more = own.ok ? own.data.flatMap((m) => m.exact ?? m.like ?? []) : [];
-  const seen = new Set<string>();
-  let list = [...(own.ok ? own.data.flatMap((m) => m.exact ?? []) : []), ...hits.data, ...more];
+  const seen = new Set<string>(), exact = own.ok ? own.data.flatMap((m) => m.exact ?? []) : [], sure = new Set(exact.map((h) => h.id));
+  let things = [...exact, ...hits.data, ...more];
   // Nothing has these words: perhaps a typing mistake.
-  if (!list.length) {
+  if (!things.length) {
     const close = await call<Found[]>("search_close", { p_q: term, p_limit: 5 }, false);
-    if (close.ok) list = close.data;
+    if (close.ok) things = close.data;
   }
-  return { ok: true, data: list.filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, 14).map(({ id, name, type, country }) => ({ id, name, type, country: country ?? null })) };
+  // What has these words in its own name comes first, then what fits the list: the same kind of thing, in the country of its city.
+  // Something found by another name only, somewhere else, says little: it is left out when there is better.
+  const words = plain(term).split(" "), here = city && countryAt(city.lat, city.lng);
+  const named = (h: Found) => { const n = ` ${plain(h.name)}`; return words.every((w) => n.includes(` ${w}`)); };
+  const fits = (h: Found) => (kind && kind !== "other" && h.type === kind ? 2 : 0) + (here && h.country === here ? 1 : 0);
+  const found = things.filter((h) => !seen.has(h.id) && seen.add(h.id)).map((h) => ({ h, score: (sure.has(h.id) || named(h) ? 4 : 0) + fits(h) }));
+  const good = found.some((x) => x.score >= 4) || (!!city && found.some((x) => x.score > 0));
+  const only = kind && ONE_KIND.has(kind) && found.some((x) => x.h.type === kind);
+  const best = found.filter((x) => !only || x.h.type === kind || sure.has(x.h.id)).filter((x) => x.score > 0 || !(good || city)).sort((a, b) => b.score - a.score).map((x) => x.h);
+  return { ok: true, data: best.slice(0, 14).map(({ id, name, type, country }) => ({ id, name, type, country: country ?? null, ...(here && country && country !== here && !sure.has(id) && { far: true }) })) };
 }

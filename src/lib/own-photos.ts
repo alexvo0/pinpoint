@@ -1,12 +1,16 @@
 import { createClient } from "@/lib/supabase/client";
+import { addListPhoto } from "@/app/own-list-actions";
+import { smallOf } from "@/lib/own-lists";
 import type { Way } from "@/lib/ways";
 
 const MAX = 1600;
+/** On a list others look at: large enough for a guide on a computer, and small enough for a phone on the road. */
+const LIST_MAX = 1200, SMALL = 224;
 
-/** Shrinks a photo in the browser to at most 1600 px as WebP, which also drops its location data. */
-async function shrink(file: File): Promise<{ blob: Blob; width: number; height: number }> {
+/** Shrinks a photo in the browser to at most so many pixels as WebP, which also drops its location data. */
+async function shrink(file: Blob, max = MAX): Promise<{ blob: Blob; width: number; height: number }> {
   const bmp = await createImageBitmap(file);
-  const k = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const width = Math.round(bmp.width * k), height = Math.round(bmp.height * k);
   const c = document.createElement("canvas");
   c.width = width; c.height = height;
@@ -50,4 +54,31 @@ export async function addPhotos(to: PhotosTo, files: File[], from: number): Prom
   }
   const missed = some.length - added;
   return { added, error: missed ? `${missed === 1 ? "One photo" : `${missed} photos`} could not be added.` : null };
+}
+
+/**
+ * Shows a photo with one thing on a list of yours, for everybody who sees that list. The file gets a name nobody can guess, and
+ * a small copy for in a row. Gives what went wrong, or null.
+ */
+export async function addPhotoToList(listId: string, entity: string, file: Blob): Promise<string | null> {
+  const supabase = createClient(), bucket = supabase.storage.from("list-photos");
+  const { data: claims } = await supabase.auth.getClaims();
+  const uid = claims?.claims?.sub;
+  if (typeof uid !== "string") return "Sign in to add photos.";
+  let paths: string[] = [];
+  try {
+    const [{ blob, width, height }, small] = await Promise.all([shrink(file, LIST_MAX), shrink(file, SMALL)]);
+    // A browser that can't make WebP gives a PNG.
+    const ext = blob.type === "image/webp" ? "webp" : "png", path = `${uid}/${listId}/${crypto.randomUUID()}.${ext}`;
+    paths = [path, smallOf(path)];
+    const up = await Promise.all([blob, small.blob].map((b, i) => bucket.upload(paths[i], b, { contentType: b.type, cacheControl: "31536000" })));
+    if (up.some((u) => u.error)) throw new Error("upload");
+    const r = await addListPhoto(listId, entity, path, width, height);
+    if (r.ok) return null;
+    await bucket.remove(paths);
+    return r.error;
+  } catch {
+    if (paths.length) await bucket.remove(paths).catch(() => {});
+    return "That photo could not be added.";
+  }
 }
