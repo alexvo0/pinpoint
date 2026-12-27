@@ -117,8 +117,7 @@ for (const l of LISTS) {
       const director = directors.get(c.qid)?.slice(0, 3).join(", "), creator = creators.get(c.qid)?.slice(0, 3).join(", ");
       const developer = developers.get(c.qid)?.slice(0, 2).join(", "), time = seconds.get(c.qid);
       Object.assign(t.attributes, Object.fromEntries(Object.entries({
-        [kind === "film" ? "released" : "year"]: year && (kind === "film" ? String(year) : year),
-        author, director, creator, maker: developer, cast: casts.get(c.qid)?.slice(0, 8), platforms: platforms.get(c.qid)?.slice(0, 8),
+        year, author, director, creator, make: developer, cast: casts.get(c.qid)?.slice(0, 8), platforms: platforms.get(c.qid)?.slice(0, 8),
         length_min: time && Math.round(time / 60), seasons: seasons.get(c.qid), 
       }).filter(([, v]) => v)));
       t.place = [author ?? director ?? creator ?? developer, year].filter(Boolean).join(", ");
@@ -160,7 +159,7 @@ for (const l of LISTS) {
   await writeFile(path.join(here, `${l.file}.json`), JSON.stringify(file));
   console.log(`\n${l.name}: ${things.length}, ${things.filter((t) => ours.has(t.qid!)).length} of ours, last has ${things.at(-1)?.score} pages`);
   console.log(things.map((t) => t.name).join("; "));
-  if (work) for (const k of ["released", "year", "author", "director", "creator", "maker", "cast", "platforms", "length_min", "seasons"]) {
+  if (work) for (const k of ["year", "author", "director", "creator", "make", "cast", "platforms", "length_min", "seasons"]) {
     const n = things.filter((t) => t.attributes[k] !== undefined).length;
     if (n) console.log(`  ${k}: ${n} of ${things.length}`);
   }
