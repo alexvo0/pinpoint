@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
-import { BookOpen, CalendarBlank, Cards, CaretRight, Check, CheckSquare, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, X } from "@phosphor-icons/react";
+import { BookOpen, CalendarBlank, Cards, CaretRight, Check, CheckSquare, LinkSimple, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, X } from "@phosphor-icons/react";
 import { moveOnOwnList, removeFromOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
 import { askWords, kindLook, kindOf, KINDS, listPhoto, seesOf, type CategoryOption, type Heading, type ListCare, type ListSuggestion, type OwnList, type OwnResult, type OwnRow, type Person } from "@/lib/own-lists";
 import { TOTAL_UP_TO } from "@/lib/total";
+import { AddressSheet } from "@/components/make/address-sheet";
 import { AddTo } from "@/components/make/add-panel";
 import { LookAfter } from "@/components/make/look-after";
 import { EditThing } from "@/components/make/edit-thing";
@@ -88,10 +89,10 @@ const Toggle = ({ icon, name, on, onClick }: { icon: ReactNode; name: string; on
 );
 
 /** Everything about the list itself. Each change saves at once. */
-export function EditSettings({ list, people, options, headings, themes }: { list: OwnList; /** Who helps with it. */ people: Person[]; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
+export function EditSettings({ list, people, options, headings, themes, address }: { list: OwnList; address: { start: string; address: string } | null; /** Who helps with it. */ people: Person[]; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
   const { error, run } = useChange();
   const [v, set] = useOptimistic(list, (old: OwnList, change: Partial<OwnList>) => ({ ...old, ...change }));
-  const [open, setOpen] = useState<"about" | "look" | "asks" | null>(null), [about, setAbout] = useState(list.description ?? "");
+  const [open, setOpen] = useState<"about" | "look" | "asks" | "address" | null>(null), [about, setAbout] = useState(list.description ?? "");
   const [step, setStep] = useState(0);
   type Fields = Parameters<typeof saveOwnList>[1];
   const save = (fields: Fields, look: Partial<OwnList>) => run(() => saveOwnList(list.id, fields), null, undefined, () => set(look));
@@ -125,6 +126,7 @@ export function EditSettings({ list, people, options, headings, themes }: { list
     <div className="mx-auto mt-4 grid max-w-2xl gap-3">
       <div className={card}>
         <Line icon={<BookOpen size={20} />} name="One line about it" value={v.description || "Add"} onClick={() => setOpen("about")} />
+        {address && <Line icon={<LinkSimple size={20} />} name="Address" value={address.address} onClick={() => setOpen("address")} />}
         <Line icon={<Palette size={20} />} name="Icon and colour" value="" onClick={() => setOpen("look")} />
         <Toggle icon={<Cards size={20} />} name="A guide, with large photos" on={v.guide} onClick={() => save({ guide: !v.guide }, { guide: !v.guide })} />
       </div>
@@ -148,6 +150,7 @@ export function EditSettings({ list, people, options, headings, themes }: { list
       <button type="button" onClick={() => setStep(1)} className="mx-auto flex min-h-11 items-center gap-1.5 px-3 font-medium text-tk"><SlidersHorizontal size={18} aria-hidden />Walk me through it</button>
       <RemoveList list={list} people={people} />
       {open === "about" && <Sheet title="One line about it" onClose={() => { setOpen(null); saveAbout(); }}><textarea autoFocus rows={3} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} aria-label="One line about it" placeholder="What makes this list worth a look" className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></Sheet>}
+      {open === "address" && address && <AddressSheet listId={list.id} start={address.start} now={address.address} onClose={() => setOpen(null)} />}
       {open === "look" && <LookSheet category={v.category} look={v} onChange={(l) => save(l, l)} onClose={() => setOpen(null)} />}
       {open === "asks" && <Sheet title="What we ask" sub="When you, or anybody who follows it, tick one" onClose={() => setOpen(null)}><WhatIsIt open kind={kindOf(v.category, v.themes ?? standard)} onKind={pickKind} category={option} details={v.details ?? []} onDetails={(details) => save({ details }, { details })} /></Sheet>}
     </div>

@@ -5,10 +5,11 @@ import Link from "next/link";
 import { Images } from "@phosphor-icons/react";
 import { Sheet } from "@/components/profile/sheet";
 import { listPhoto } from "@/lib/own-lists";
+import { useOpen } from "@/lib/open-ticks";
 
 /** A photo its maker shows with a thing on a list: small in a row, or large in a guide. A tap opens all of them with the whole tip. */
 export function ThingPhoto({ photos, name, tip, href, large = false }: { photos: string[]; name: string; tip: string | null; href: string; large?: boolean }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), look = useOpen();
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`${photos.length > 1 ? `${photos.length} photos` : "Photo"} of ${name}`}
@@ -28,7 +29,7 @@ export function ThingPhoto({ photos, name, tip, href, large = false }: { photos:
             ))}
           </ul>
           {tip && <p className="mt-3 px-1 [overflow-wrap:anywhere]">{tip}</p>}
-          <Link href={href} onClick={() => setOpen(false)} className="mt-1 inline-flex min-h-11 items-center px-1 font-medium text-acc">More about {name}</Link>
+          {!look && <Link href={href} onClick={() => setOpen(false)} className="mt-1 inline-flex min-h-11 items-center px-1 font-medium text-acc">More about {name}</Link>}
         </Sheet>
       )}
     </>

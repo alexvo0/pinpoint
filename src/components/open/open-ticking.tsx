@@ -1,0 +1,138 @@
+"use client";
+
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { DotsThree, Export, MapTrifold } from "@phosphor-icons/react";
+import { saveOpen } from "@/app/start-actions";
+import { AT_BOTTOM, BAR, OVER_TABS } from "@/components/open/bar";
+import { Panel } from "@/components/panel";
+import { SuggestEdit } from "@/components/suggest-edit";
+import { device } from "@/lib/install";
+import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, useOpenTicks } from "@/lib/open-ticks";
+import { copyLink, sharePath } from "@/lib/share";
+import { createClient } from "@/lib/supabase/client";
+
+/** What the page needs to know of the list, for somebody without an account. */
+export type OpenInfo = { id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string };
+
+const MapOpen = createContext<{ open: boolean; flip: () => void }>({ open: false, flip: () => {} });
+const never = () => () => {};
+/** Which browser this is never changes; the server doesn't know it. */
+const useInApp = () => useSyncExternalStore(never, () => inApp(navigator.userAgent), () => false);
+
+/** Around the page of a list somebody came to see. Without an account (`list`) its boxes tick on this device. */
+export function OpenTicking({ list, children }: { list: OpenInfo | null; children: ReactNode }) {
+  const on = useOpenTicks(list?.id ?? ""), app = useInApp(), [open, setOpen] = useState(false);
+  // Only the address comes along when they open the page in Safari.
+  useEffect(() => {
+    if (!list || !app) return;
+    const url = new URL(location.href), t = packTicks(on);
+    if ((url.searchParams.get("t") ?? "") === t) return;
+    if (t) url.searchParams.set("t", t); else url.searchParams.delete("t");
+    window.history.replaceState(null, "", url);
+  }, [list, app, on]);
+  const page = <MapOpen.Provider value={{ open, flip: () => setOpen(!open) }}>{children}</MapOpen.Provider>;
+  return list ? <OpenTicks.Provider value={{ on, flip: (id) => flipTick(list.id, id) }}>{page}</OpenTicks.Provider> : page;
+}
+
+const PILL = "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-cl bg-card px-4 text-[15px] font-semibold";
+export function MapPill() {
+  const { open, flip } = useContext(MapOpen);
+  return <button type="button" aria-expanded={open} onClick={flip} className={`${PILL} ${open ? "border-ink!" : ""}`}><MapTrifold size={18} aria-hidden />Map</button>;
+}
+export function MapBox({ children }: { children: ReactNode }) { return useContext(MapOpen).open ? <div className="mb-3">{children}</div> : null; }
+
+export const ShareButton = ({ path, name }: { path: string; name: string }) => <button type="button" onClick={() => void sharePath(path, name)} className={PILL}><Export size={18} aria-hidden />Share</button>;
+
+export function ReportLink({ id }: { id: string }) {
+  const box = useRef<HTMLDialogElement>(null);
+  return <><button type="button" onClick={() => box.current?.showModal()} className="inline-flex min-h-11 items-center px-3">Report</button><SuggestEdit ref={box} listId={id} signedIn={false} report /></>;
+}
+
+/** How far they are: a large number and a bar. */
+export function CountLine({ done, total, word, children }: { done: number; total: number; word: string; children?: ReactNode }) {
+  return (
+    <>
+      <div className="flex items-end justify-between gap-3">
+        <p role="status" className="text-lg text-mut"><b className="font-display text-[44px] font-semibold leading-none tracking-[-0.03em] text-ink desk:text-[60px]">{done.toLocaleString("en")}</b> of {total.toLocaleString("en")} {word}</p>{children}
+      </div>
+      <div aria-hidden className="mt-3 h-2 overflow-hidden rounded-full bg-rg"><div className="h-full rounded-full bg-done transition-[width]" style={{ width: `${total ? Math.min(100, (done / total) * 100) : 0}%` }} /></div>
+    </>
+  );
+}
+export function OpenCount({ list, children }: { list: OpenInfo; children?: ReactNode }) {
+  const on = useOpenTicks(list.id);
+  return <CountLine done={list.done.length + on.filter((id) => list.things.includes(id) && !list.done.includes(id)).length} total={list.total} word={list.word}>{children}</CountLine>;
+}
+
+const H2 = "font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.03em]";
+/** Where they come back to: the same page, which then saves by itself. */
+const back = (path: string, ids: string[]) => `${path}?${new URLSearchParams({ save: "1", ...(ids.length && { t: packTicks(ids) }) })}`;
+
+/** One button at the bottom, on a computer beside the list. It makes the account and follows the list at once. */
+export function SaveBar({ list }: { list: OpenInfo }) {
+  const box = useRef<HTMLDialogElement>(null), app = useInApp();
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  const google = async () => {
+    setState("busy");
+    const next = back(list.path, readTicks(list.id));
+    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
+    if (error) setState("failed");
+  };
+  const open = () => {
+    if (list.signedIn) return location.assign(back(list.path, readTicks(list.id)));
+    // Opened in Safari from here, the page asks at once to save.
+    if (app) { const url = new URL(location.href); url.searchParams.set("save", "1"); window.history.replaceState(null, "", url); }
+    box.current?.showModal();
+  };
+  // Came from the browser of another app with "save" in the address: go on where they were.
+  useEffect(() => { if (!inApp(navigator.userAgent) && new URLSearchParams(location.search).get("save") === "1" && !box.current?.open) box.current?.showModal(); }, []);
+  const iphone = app && device() === "iphone", browser = iphone ? "Safari" : "your browser";
+  const steps: ReactNode[] = [<>Tap <DotsThree size={24} weight="bold" className="inline" aria-label="the three dots" /> at the top</>, <b key="b" className="font-semibold">{iphone ? "Open in external browser" : "Open in browser"}</b>, "Sign in with Google there"];
+  return (
+    <>
+      <div className={`${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className="btn w-full rounded-full! px-6 shadow-xl desk:shadow-none">{list.signedIn ? "Follow" : "Save my list"}</button></div>
+      <Panel ref={box} aria-label="Save my list" onClose={() => setState("idle")}>
+        <div className="px-5 pb-6 pt-4">
+          <h2 className={H2}>Save my list</h2>
+          <p className="mt-1.5 text-mut">Follow this list and keep track of your {list.track}</p>
+          {app ? (
+            <>
+              <p className="mt-4 font-medium">Open it in {browser} first. Your ticks come along.</p>
+              <ol className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+                {steps.map((s, i) => <li key={i} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0"><span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-semibold text-tk">{i + 1}</span><span>{s}</span></li>)}
+              </ol>
+              <button type="button" onClick={() => void copyLink(back(list.path, readTicks(list.id)), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
+            </>
+          ) : <button type="button" disabled={state === "busy"} onClick={google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
+          {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
+        </div>
+      </Panel>
+    </>
+  );
+}
+
+/** Back from signing in: follows the list with what they ticked, and goes Home. */
+export function SaveNow({ list }: { list: { id: string; name: string; code: string | null } }) {
+  const [failed, setFailed] = useState(false), started = useRef(false);
+  const save = async () => {
+    setFailed(false);
+    try {
+      const r = await saveOpen({ list: list.id, code: list.code, things: readTicks(list.id) });
+      if (!r.ok) return setFailed(true);
+      clearTicks(list.id);
+      // Not through the router: Home reads everything afresh, and this page is gone from the way back.
+      location.replace("/");
+    } catch (e) { unstable_rethrow(e); setFailed(true); }
+  };
+  const run = useRef(save);
+  useEffect(() => { run.current = save; });
+  useEffect(() => { if (!started.current) { started.current = true; void run.current(); } }, []);
+  return (
+    <div className="grid justify-items-center gap-3 px-4 pt-32 text-center">
+      <p role="status" className={H2}>{failed ? "Not saved yet" : "Saving your list"}</p>
+      <p className="text-mut">{failed ? "Your ticks are still here." : list.name}</p>
+      {failed && <button type="button" onClick={() => void save()} className="btn mt-2 px-8">Try again</button>}
+    </div>
+  );
+}

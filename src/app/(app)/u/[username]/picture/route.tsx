@@ -1,33 +1,14 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CategoryIcon } from "@/components/icon";
-import { countWord, listLook, type Hue } from "@/lib/categories";
+import { countWord, listLook } from "@/lib/categories";
 import { getProfile, getShownProfile, type ProfileList } from "@/lib/profile";
 import { pinned } from "@/lib/profile-layout";
+import { COLOURS, fonts, inline } from "@/lib/picture";
 import { showsTotal } from "@/lib/total";
 import { APP_NAME } from "@/lib/site";
 
-// A picture can't read the tokens in globals.css, so the middle and deep colours of the light look stand here.
-const COLOURS: Record<Hue, [mid: string, deep: string]> = {
-  cycling: ["#E2A526", "#875B06"], lego: ["#E88B4E", "#9F450A"], burger: ["#E79A45", "#96501B"], cars: ["#5FB4BE", "#196B75"],
-  travel: ["#7FA9E6", "#2E62B0"], nature: ["#64B587", "#2F7350"], motor: ["#E2776F", "#AD3B34"], football: ["#93B95C", "#4D6B26"],
-  food: ["#E29A62", "#96501B"], music: ["#CC79A6", "#93426E"], film: ["#DE7F92", "#A93550"], book: ["#B79B70", "#6F5630"],
-  art: ["#8796AF", "#47587A"], any: ["#A3A7B5", "#535766"],
-};
 const W = 1080, H = 1350, INK = "#17181C", MUT = "#5F616A";
 const n = (v: number) => v.toLocaleString("en");
-const font = (file: string) => readFile(join(process.cwd(), "src/assets/fonts", file));
-
-/** The photo inside the picture itself. When it doesn't load, the letter stands there. */
-async function inline(url: string | null): Promise<string | null> {
-  if (!url) return null;
-  try {
-    const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
-    if (!r.ok || !r.headers.get("content-type")?.startsWith("image/jpeg")) return null;
-    return `data:image/jpeg;base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`;
-  } catch { return null; }
-}
 
 function Pin({ list, done, size }: { list: ProfileList; done: boolean; size: number }) {
   const c = listLook(list.categoryKey, list.look);
@@ -65,7 +46,6 @@ export async function GET(_: Request, { params }: RouteContext<"/u/[username]/pi
   if (!p) return new Response("Not found", { status: 404 });
   const photo = await inline(p.photo);
   const pins = pinned(p.lists, [], p.layout.pins).flatMap(({ list, done }) => (list ? [{ l: list, done }] : []));
-  const [display, regular, bold] = await Promise.all([font("FunnelDisplay-SemiBold.ttf"), font("Geist-Regular.ttf"), font("Geist-SemiBold.ttf")]);
   const counts = [[p.things, p.things === 1 ? "thing" : "things"], [p.listCount, p.listCount === 1 ? "list" : "lists"]] as const;
   const few = pins.length <= 4;
   return new ImageResponse(
@@ -93,11 +73,7 @@ export async function GET(_: Request, { params }: RouteContext<"/u/[username]/pi
     </div>,
     {
       width: W, height: H, headers: { "cache-control": "private, no-store", "x-robots-tag": "noindex" },
-      fonts: [
-        { name: "Funnel", data: display, weight: 600, style: "normal" },
-        { name: "Geist", data: regular, weight: 400, style: "normal" },
-        { name: "Geist", data: bold, weight: 600, style: "normal" },
-      ],
+      fonts: await fonts(),
     },
   );
 }
