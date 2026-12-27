@@ -7,15 +7,16 @@ import { noticesSeen } from "@/app/own-list-actions";
 import type { Notice } from "@/lib/own-lists-data";
 import { APP_NAME } from "@/lib/site";
 
-function show({ kind, n, list }: Notice) {
+function show({ kind, n, reason, list }: Notice) {
   const edit = `/make/${list.id}`;
   switch (kind) {
     case "approved": return { Icon: SealCheck, title: `${APP_NAME} approved ${list.name}`, line: null, href: `/l/${list.slug}` };
-    case "declined": return { Icon: Prohibit, title: `${APP_NAME} did not approve ${list.name}`, line: "It left Explore. Its link still works", href: edit };
+    case "declined": return { Icon: Prohibit, title: `${APP_NAME} did not approve ${list.name}`, line: reason ?? "It left Explore. Its link still works", href: edit };
     case "taken_down": return { Icon: EyeSlash, title: `We took ${list.name} out of sight`, line: "Somebody reported it. Only you can see it now", href: edit };
     case "followers": return { Icon: UsersThree, title: `${n.toLocaleString("en")} people follow ${list.name}`, line: "See what they did", href: `${edit}/followers` };
     case "joined": return { Icon: UserPlus, title: n === 1 ? `Somebody joined ${list.name}` : `${n} people joined ${list.name}`, line: "They can suggest things", href: `${edit}?tab=people` };
     case "suggested": return { Icon: ChatText, title: n === 1 ? `Somebody suggested something for ${list.name}` : `${n} ideas for ${list.name}`, line: null, href: `${edit}?tab=people` };
+    case "given": return { Icon: UserPlus, title: `${list.name} is yours now`, line: "Its maker gave it to you", href: edit };
     case "invited": return { Icon: UserPlus, title: `A friend asks you to help with ${list.name}`, line: "Look, and suggest what is missing", href: `/l/${list.slug}` };
     case "used": return { Icon: Lightbulb, title: n === 1 ? `Your idea for ${list.name} was used` : `${n} of your ideas for ${list.name} were used`, line: null, href: `/l/${list.slug}` };
     case "not_used": return { Icon: Lightbulb, title: n === 1 ? `Your idea for ${list.name} was not used` : `${n} ideas for ${list.name} were not used`, line: null, href: `/l/${list.slug}` };

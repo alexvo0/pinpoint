@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
-import { addChoice, decide, declineAnswer, reviewList } from "@/app/admin/actions";
-import type { ChoiceScope, DraftRow, Item, Op, Option, Queue, Ref, Suggestion, TypedAnswer, WaitingList } from "@/lib/admin-types";
+import { addChoice, decide, declineAnswer, mergeThings, reviewList, settleThing } from "@/app/admin/actions";
+import type { ChoiceScope, DraftRow, Item, NewThing, Op, Option, Queue, Ref, Suggestion, TypedAnswer, WaitingList } from "@/lib/admin-types";
 import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { ChoicePick } from "@/components/choice-pick";
 import { ScopePick } from "@/components/admin/choices";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
-import { ListChanges } from "@/components/admin/list-changes";
+import { doubtText, ListChanges } from "@/components/admin/list-changes";
 import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { When } from "@/components/admin/when";
@@ -29,7 +29,7 @@ const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", 
 /** Country, photo and so on are types of their own in the filter; all other facts are one. */
 const changeOf = (kind: Suggestion["kind"], field: string | null): Change =>
   kind === "fact" && field && !field.startsWith("a.") ? (field as Change) : kind;
-type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { l: WaitingList } | { a: TypedAnswer });
+type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { l: WaitingList } | { a: TypedAnswer } | { t: NewThing });
 type About = "lists" | "things";
 type Group = "new" | "changes";
 
@@ -43,12 +43,14 @@ const groupOf = (d: DraftRow): Group => (d.kind === "update" ? "changes" : "new"
 export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Queue; drafts: DraftRow[]; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
+    ...queue.things.map((t): Row => ({ key: `t${t.id}`, about: "things", group: "new", change: "missing", t })),
     ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: changeOf(s.kind, s.field), s })),
     ...queue.answers.map((a): Row => ({ key: `a${a.entity}-${a.field}-${a.key}`, about: "things", group: "changes", change: "answer", a })),
   ];
   const tally = [
     ...queue.lists.map((l) => ({ about: "lists" as About, group: (l.again ? "changes" : "new") as Group, change: "again" as Change, n: 1 })),
     ...queue.counts.map((c) => ({ ...where(c.thing, c.kind), change: changeOf(c.kind, c.field), n: c.n })),
+    { about: "things" as About, group: "new" as Group, change: "missing" as Change, n: queue.things.length },
     { about: "things" as About, group: "changes" as Group, change: "answer" as Change, n: queue.answers.length },
   ].filter((t) => t.n > 0);
   const waits = (about: About, group?: Group, change?: Change) => tally
@@ -104,6 +106,7 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
           <ul>
             {shown.map((r) => {
               if ("a" in r) return <QueueRow key={r.key} on={r.key === cur.key} type={r.a.type} name={r.a.name} line={`${r.a.label}: ${r.a.answer}`} open={() => { go(shown.indexOf(r)); setListed(false); }} />;
+              if ("t" in r) return <QueueRow key={r.key} on={r.key === cur.key} type={r.t.type} name={r.t.name} line={`On ${r.t.list}, ${r.t.who ?? "someone"}`} open={() => { go(shown.indexOf(r)); setListed(false); }} />;
               const who = ("l" in r ? r.l.who : r.s.who) ?? "someone";
               const isNew = "s" in r && r.s.kind === "missing";
               const name = "l" in r ? r.l.name : isNew ? r.s.value : (r.s.entity?.name ?? r.s.list?.name ?? "");
@@ -125,7 +128,7 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
               {shown.length > 1 && <button type="button" aria-label="Skip to the next one" onClick={() => go((nr + 1) % shown.length)} className="inline-flex size-11 items-center justify-center text-ink"><CaretRight size={18} aria-hidden /></button>}
             </span>
           </div>
-          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : "a" in cur ? <AnswerAsk key={cur.key} a={cur.a} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} />}
+          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : "a" in cur ? <AnswerAsk key={cur.key} a={cur.a} /> : "t" in cur ? <ThingAsk key={cur.key} t={cur.t} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} />}
         </div>
       </div>
       )}
@@ -196,11 +199,51 @@ function AnswerAsk({ a }: { a: TypedAnswer }) {
   );
 }
 
+/** A new thing on a list we approved: checked, the same as one of ours, or left out of search. */
+function ThingAsk({ t }: { t: NewThing }) {
+  const { act, pending } = useAct();
+  const yes = useCallback(() => act(() => settleThing(t.id, true), `${t.name} is checked`), [act, t]);
+  const no = useCallback(() => act(() => settleThing(t.id, false), `${t.name} stays out of search`, { noUndo: true }), [act, t]);
+  useKeys(pending ? null : yes, () => { if (!pending) no(); });
+  return (
+    <Card className="grid gap-4 p-4 desk:p-5">
+      <div className="flex items-center gap-3.5">
+        <CategoryTile categoryKey={t.type} size={52} />
+        <div className="min-w-0"><h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{t.name}</h2>
+          <p className="text-mut">{category(t.type).label} on <Link className="underline" href={`/admin/lists/${t.list_id}`}>{t.list}</Link>, by {t.who ?? "someone"}, <When at={t.at} /></p></div>
+      </div>
+      {t.doubts && <p className="rounded-tabs bg-bg px-3.5 py-3">It {doubtText(t.doubts)}.</p>}
+      {!!t.doubts?.same.length && (
+        <ul className="overflow-hidden rounded-card border border-cl">
+          {t.doubts.same.map((s) => (
+            <li key={s.id} className="flex min-h-14 items-center gap-3 border-b border-line px-4 py-2 last:border-b-0">
+              <span className="min-w-0 flex-1"><Link className="block font-medium underline" href={`/admin/things/${s.id}`}>{s.name}</Link>{s.place && <span className="block text-sm text-mut">{s.place}</span>}</span>
+              <button type="button" disabled={pending} onClick={() => act(() => mergeThings(t.id, s.id), `${t.name} is merged into ${s.name}`)} className={secondary}>The same</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className={ANSWER}>
+        <button type="button" disabled={pending} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />It is fine <Kbd k="A" /></button>
+        <Link href={`/admin/things/${t.id}`} className={secondary}>Open and edit</Link>
+        <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Keep out of search <Kbd k="D" /></button>
+      </div>
+    </Card>
+  );
+}
+
+/** Why a list isn't approved yet, as its maker reads it. */
+const WHY: [string, string][] = [["The name", "The name is not clear"], ["Things that don\u2019t belong", "Some things don\u2019t belong on it"], ["We have this list", "We have this list already"]];
+
 function ListAsk({ l }: { l: WaitingList }) {
   const { act, pending } = useAct();
+  const [why, setWhy] = useState<string[]>([]), [own, setOwn] = useState<string | null>(null), [ask, setAsk] = useState(false), box = useRef<HTMLDivElement>(null);
+  const reason = [...WHY.map(([, said]) => said).filter((said) => why.includes(said)), own?.trim()].filter(Boolean).join(". ");
   const yes = useCallback(() => act(() => reviewList(l.id, true), `${l.name} is approved`), [act, l]);
-  const no = useCallback(() => act(() => reviewList(l.id, false), `${l.name} is not approved`), [act, l]);
+  // The maker has to know what to change, so no without a reason asks for one.
+  const no = useCallback(() => (reason ? act(() => reviewList(l.id, false, reason), `${l.name} is not approved`) : (setAsk(true), requestAnimationFrame(() => box.current?.scrollIntoView({ block: "center" })))), [act, l, reason]);
   useKeys(pending ? null : yes, no);
+  const chip = (on: boolean) => `tap-tall relative min-h-10 rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-cl"}`;
   return (
     <Card className="grid gap-4 p-4 desk:p-5">
       <div className="flex items-center gap-3.5">
@@ -210,6 +253,15 @@ function ListAsk({ l }: { l: WaitingList }) {
       </div>
       <p className={l.description ? "" : "text-mut"}>{l.description ?? "No line about it yet."}</p>
       <ListChanges id={l.id} again={l.again} />
+      <div ref={box} className="scroll-mb-40">
+        <h3 id="why-not" className="mb-1.5 text-sm font-medium text-mut">Why not yet? Its maker reads this</h3>
+        <div role="group" aria-labelledby="why-not" className="flex flex-wrap gap-2">
+          {WHY.map(([name, said]) => <button key={name} type="button" aria-pressed={why.includes(said)} onClick={() => setWhy(why.includes(said) ? why.filter((x) => x !== said) : [...why, said])} className={chip(why.includes(said))}>{name}</button>)}
+          <button type="button" aria-pressed={own !== null} onClick={() => setOwn(own === null ? "" : null)} className={chip(own !== null)}>Own words</button>
+        </div>
+        {own !== null && <input autoFocus value={own} maxLength={300} aria-label="In your own words" onChange={(e) => setOwn(e.target.value)} className={`${inputClass} mt-2 scroll-mb-40`} />}
+        {ask && !reason && <p role="alert" className="mt-2 text-sm font-medium text-[var(--motor-deep)]">Choose why first, then decline.</p>}
+      </div>
       <div className={ANSWER}>
         <button type="button" disabled={pending} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />Approve list <Kbd k="A" /></button>
         <Link href={`/admin/lists/${l.id}`} className={secondary}>Open and edit</Link>

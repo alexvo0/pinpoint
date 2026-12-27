@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown, Warning } from "@phosphor-icons/react";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
 import type { ProfileList } from "@/lib/profile";
@@ -11,22 +11,23 @@ import type { ProfileList } from "@/lib/profile";
 const FEW = 5;
 
 /** The lists someone follows, each with the same counter as on Home. The first few, then all of them. A friend's rows open the comparison (`compareWith` their username). */
-export function ListRows({ lists, others = false, compareWith }: { lists: ProfileList[]; others?: boolean; compareWith?: string }) {
+export function ListRows({ lists, others = false, compareWith, look = [] }: { lists: ProfileList[]; others?: boolean; compareWith?: string; /** Your own lists with something to look at. */ look?: string[] }) {
   const [all, setAll] = useState(false);
   return (
     <ul className="overflow-hidden rounded-card border border-cl bg-card">
       {(all ? lists : lists.slice(0, FEW)).map((l) => {
         const note = [others && l.yours ? " · You follow it too" : "", l.hidden ? " · Only you see it" : ""].join("");
         return (
-          <li key={l.id} className="border-t border-line first:border-t-0">
+          <li key={l.id} className="relative border-t border-line first:border-t-0">
             <Link href={compareWith ? `/u/${compareWith}/l/${l.slug}` : `/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 py-2 hover:bg-bg desk:min-h-[70px] focus-visible:-outline-offset-2">
               <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-              <span className="min-w-0 flex-1">
+              <span className={`min-w-0 flex-1 ${look.includes(l.id) ? "pr-9" : ""}`}>
                 <span className="line-clamp-2 font-medium leading-snug desk:text-[17px]">{l.name}</span>
                 <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} note={note} />
               </span>
               <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
             </Link>
+            {look.includes(l.id) && <Link href={`/make/${l.id}`} aria-label={`Something to look at on ${l.name}`} className="absolute right-16 top-1/2 grid size-11 -translate-y-1/2 place-items-center"><span className="grid size-7 place-items-center rounded-full bg-[var(--cycling-tint)] text-[var(--cycling-deep)]"><Warning size={16} weight="fill" aria-hidden /></span></Link>}
           </li>
         );
       })}

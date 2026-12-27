@@ -34,7 +34,7 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
           {sees === "private" ? null
             : sees === "friends" ? "Friends find it on your profile."
             : list.review === "approved" ? `${APP_NAME} approved this list. After a change it shows as not approved until it is checked again.`
-            : list.review === "declined" ? `${APP_NAME} did not approve this list, so it is not in Explore. Its link still works. Change it first, then you can ask again.`
+            : list.review === "declined" ? <>{APP_NAME} did not approve this list{list.reason ? <>: <b className="font-semibold text-ink">{list.reason}</b></> : null}. It is not in Explore, but its link still works. Change it first, then you can ask again.</>
             : list.review === "waiting" ? `It shows in Explore. ${APP_NAME} is going to check it.`
             : <>It shows in Explore. {checks}{" "}<button type="button" disabled={pending} className="tap-tall relative font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check now</button></>}
         </p>

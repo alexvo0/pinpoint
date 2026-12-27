@@ -41,6 +41,8 @@ export const COPIED: Table[] = [
   { name: "public.list_people", owner: "t.user_id" },
   { name: "public.list_ideas", owner: "t.user_id" },
   { name: "public.list_changes", owner: "t.user_id" },
+  { name: "public.list_looked", owner: listOwner },
+  { name: "public.list_copies", owner: listOwner },
   { name: "public.list_added", owner: "t.user_id" },
   { name: "public.logs", owner: "t.user_id" },
   { name: "public.log_companions", owner: logOwner },
@@ -80,6 +82,7 @@ export const LEFT_OUT: Record<string, string[]> = {
   ],
   "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_slips"],
+  "small notes that come up again by themselves": ["list_photos_loose", "things_left"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
   "worked out from the rest": [
     "containment_closure", "list_member_places", "list_place_counts", "list_sizes", "list_types", "log_links",

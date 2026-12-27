@@ -39,9 +39,13 @@ export type OwnList = {
   /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
   tick_word: string | null; /** Its counts show a total: always, never, or what fits. */ show_total: boolean | null;
   icon: string | null; hue: string | null; /** Out of sight after a report: it cannot be public. */ taken_down: boolean;
-  public: boolean; /** Private, but friends of its maker see it. */ friends: boolean; /** Who made it. */ by: string; /** What others suggested and nobody answered yet. */ ideas: number; review: "none" | "waiting" | "approved" | "declined"; followers: number;
+  public: boolean; /** Private, but friends of its maker see it. */ friends: boolean; /** Who made it. */ by: string; /** What others suggested and nobody answered yet. */ ideas: number; review: "none" | "waiting" | "approved" | "declined"; /** Why it was not approved. */ reason: string | null; followers: number;
   /** It has an order of its own. */ ranked: boolean; /** That order shows as numbers. */ numbers: boolean; /** Others see it with large photos. */ guide: boolean; things: number; found: number; rows: OwnRow[];
 };
+/** One thing in the pop-up with what needs a look. */
+export type LookThing = { id: string; name: string; type: string; kind?: string | null; place?: string | null; year?: number | null; closed?: string; reopens?: string };
+/** What needs a look on a list of yours; what is empty is left out. new: on the list it was copied from (`from`) and not yet on this one. */
+export type ListCare = { closed?: LookThing[]; twice?: [LookThing, LookThing][]; new?: LookThing[]; from?: { name: string; slug: string } };
 /** One list you made, for "Add to a list" on a thing. */
 export type ListFor = { id: string; name: string; category: string | null; icon: string | null; hue: string | null; on: boolean };
 /** A list of ours, or a part of one, that is nearly the same as what somebody is making. */

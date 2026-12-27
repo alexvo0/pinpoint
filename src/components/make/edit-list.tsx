@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { BookOpen, CalendarBlank, Cards, CaretRight, Check, CheckSquare, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, X } from "@phosphor-icons/react";
-import { moveOnOwnList, removeFromOwnList, removeOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
+import { moveOnOwnList, removeFromOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { askWords, kindLook, kindOf, KINDS, listPhoto, seesOf, type CategoryOption, type Heading, type ListSuggestion, type OwnList, type OwnResult, type OwnRow } from "@/lib/own-lists";
+import { askWords, kindLook, kindOf, KINDS, listPhoto, seesOf, type CategoryOption, type Heading, type ListCare, type ListSuggestion, type OwnList, type OwnResult, type OwnRow, type Person } from "@/lib/own-lists";
 import { TOTAL_UP_TO } from "@/lib/total";
 import { AddTo } from "@/components/make/add-panel";
+import { LookAfter } from "@/components/make/look-after";
 import { EditThing } from "@/components/make/edit-thing";
 import { Advanced, CategorySelect, Choice, LookButton, LookSheet, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt } from "@/components/make/parts";
+import { RemoveList } from "@/components/make/remove-list";
 import { ORDERS, SetUp, upper, type Setup } from "@/components/make/set-up";
 import { ThingSheet } from "@/components/make/thing-sheet";
 import { VisitPanel } from "@/components/make/visit-panel";
@@ -87,12 +88,11 @@ const Toggle = ({ icon, name, on, onClick }: { icon: ReactNode; name: string; on
 );
 
 /** Everything about the list itself. Each change saves at once. */
-export function EditSettings({ list, options, headings, themes }: { list: OwnList; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
-  const router = useRouter();
-  const { error, run } = useChange(), del = useChange();
+export function EditSettings({ list, people, options, headings, themes }: { list: OwnList; /** Who helps with it. */ people: Person[]; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
+  const { error, run } = useChange();
   const [v, set] = useOptimistic(list, (old: OwnList, change: Partial<OwnList>) => ({ ...old, ...change }));
   const [open, setOpen] = useState<"about" | "look" | "asks" | null>(null), [about, setAbout] = useState(list.description ?? "");
-  const [step, setStep] = useState(0), [sure, setSure] = useState(false);
+  const [step, setStep] = useState(0);
   type Fields = Parameters<typeof saveOwnList>[1];
   const save = (fields: Fields, look: Partial<OwnList>) => run(() => saveOwnList(list.id, fields), null, undefined, () => set(look));
   const option = options.find((o) => o.key === v.category), stands = headings.find((h) => h.key === v.under), standard = (stands ?? option)?.themes ?? [];
@@ -120,7 +120,6 @@ export function EditSettings({ list, options, headings, themes }: { list: OwnLis
     // Never put in an order before: it gets the one it stands in now.
     if (c.order === "" && !v.ranked && list.rows.length > 1) run(() => moveOnOwnList(list.id, list.rows[0].id, 1), null, undefined, () => set({ ranked: true }));
   };
-  const others = list.followers === 1 ? "1 other person follows this list and keeps it as it is now, without your name" : `${n(list.followers)} others follow this list and keep it as it is now, without your name`;
   if (step) return <div className="fixed inset-0 z-40 overflow-y-auto bg-bg px-4 pt-4"><SetUp value={setup} onChange={change} category={option} categoryKey={v.category} step={step} onStep={(s) => { saveAbout(); setStep(s); }} onClose={() => { saveAbout(); setStep(0); }} onDone={() => { saveAbout(); setStep(0); }} done="Done" canOpen={v.things > 0 && !v.taken_down} /><div className="mt-2 pb-4"><Wrong text={error} /></div></div>;
   return (
     <div className="mx-auto mt-4 grid max-w-2xl gap-3">
@@ -147,12 +146,7 @@ export function EditSettings({ list, options, headings, themes }: { list: OwnLis
       </Advanced>
       <Wrong text={error} />
       <button type="button" onClick={() => setStep(1)} className="mx-auto flex min-h-11 items-center gap-1.5 px-3 font-medium text-tk"><SlidersHorizontal size={18} aria-hidden />Walk me through it</button>
-      <div className="text-center">
-        <button type="button" disabled={del.pending} onBlur={() => setSure(false)} className="min-h-11 px-3 font-medium text-bad"
-          onClick={() => (sure ? del.run(() => removeOwnList(list.id), "Your list is gone. Your logs stay", () => router.replace("/")) : setSure(true))}>{sure ? "Tap again to remove it for good" : "Remove this list"}</button>
-        {sure && <p className="text-sm text-mut" role="status">Your logs stay.{list.followers > 0 && ` ${others[0].toUpperCase()}${others.slice(1)}.`}</p>}
-        <Wrong text={del.error} />
-      </div>
+      <RemoveList list={list} people={people} />
       {open === "about" && <Sheet title="One line about it" onClose={() => { setOpen(null); saveAbout(); }}><textarea autoFocus rows={3} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} aria-label="One line about it" placeholder="What makes this list worth a look" className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></Sheet>}
       {open === "look" && <LookSheet category={v.category} look={v} onChange={(l) => save(l, l)} onClose={() => setOpen(null)} />}
       {open === "asks" && <Sheet title="What we ask" sub="When you, or anybody who follows it, tick one" onClose={() => setOpen(null)}><WhatIsIt open kind={kindOf(v.category, v.themes ?? standard)} onKind={pickKind} category={option} details={v.details ?? []} onDetails={(details) => save({ details }, { details })} /></Sheet>}
@@ -160,7 +154,7 @@ export function EditSettings({ list, options, headings, themes }: { list: OwnLis
   );
 }
 
-export function EditThings({ list, filtered, tools }: { list: OwnList; filtered: boolean; tools: ReactNode }) {
+export function EditThings({ list, look, filtered, tools }: { list: OwnList; look: ListCare; filtered: boolean; tools: ReactNode }) {
   const { error, pending, run } = useChange();
   const [filling, setFilling] = useState<OwnRow | null>(null), [open, setOpen] = useState<string | null>(null), [naming, setNaming] = useState<OwnRow | null>(null);
   const name = useRef<HTMLDialogElement>(null);
@@ -177,8 +171,9 @@ export function EditThings({ list, filtered, tools }: { list: OwnList; filtered:
   const shown = open && rows.find((r) => r.id === open);
   return (
     <section aria-label="On this list">
-      <div className="mb-2 mt-4 flex min-h-10 items-center gap-3">
-        <h2 className="flex-1 text-sm font-medium text-mut">{n(list.things)} on {maker ? "your" : "this"} list</h2>
+      <div className="mb-2 mt-4 flex min-h-10 items-center gap-2">
+        <h2 className="min-w-0 flex-1 text-sm font-medium text-mut">{n(list.things)} on {maker ? "your" : "this"} list</h2>
+        <LookAfter listId={list.id} look={look} />
         <AddTo list={{ id: list.id, name: list.name, category: list.category, on: list.rows.map((r) => r.id), empty: maker && !list.things }} className="bg-card text-tk" />
       </div>
       <Wrong text={error} />
