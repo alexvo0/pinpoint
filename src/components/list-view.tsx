@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Sponsored } from "@/components/sponsored";
 import { InstagramLogo, LockSimple, PencilSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
@@ -92,7 +93,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {!compact && (list.followed || list.mine) && count.done > 1 && (
         <Suspense fallback={<div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" />}><Facts key={own?.part?.id} list={list} /></Suspense>
       )}
-      {list.paid && !own && <p className="mt-2.5 text-sm text-mut">Paid partnership</p>}
+      {list.paid && !own && <p className="mt-2.5"><Sponsored /></p>}
       {/* Only where somebody chose what is on it, on one line: "Cities" needs no words. The rest is under "About this list". */}
       {!own && list.description && (list.mark !== null || !list.about.line) && <p className={`mt-2.5 text-sm text-mut ${list.about.line ? "truncate" : ""}`}>{list.description}</p>}
     </div>

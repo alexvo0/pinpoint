@@ -5,6 +5,7 @@ import { countWord, listLook } from "@/lib/categories";
 import { coverOf, listPhotoAs } from "@/lib/list-picture";
 import type { OpenList } from "@/lib/own-lists-data";
 import { COLOURS, fonts } from "@/lib/picture";
+import { SPONSORED } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
 
 const W = 1080, H = 1920;
@@ -23,7 +24,7 @@ export async function storyPicture(l: OpenList, kind: "cover" | "boxes"): Promis
   const title = <div style={{ display: "block", lineClamp: 4, fontFamily: "Funnel", fontSize: long > 44 ? 88 : long > 24 ? 112 : 144, lineHeight: 1, letterSpacing: "-0.03em" }}>{l.name}</div>;
   const link = <div style={{ display: "flex", alignSelf: "flex-start", marginTop: 48, padding: "34px 52px", border: "5px dashed rgba(255,255,255,.75)", borderRadius: 34, fontSize: 40, fontWeight: 600 }}>Put your link here</div>;
   const logo = <div style={{ display: "flex", fontFamily: "Funnel", fontSize: 58, letterSpacing: "-0.03em" }}>{APP_NAME.toLowerCase()}</div>;
-  const paid = l.paid && <div style={{ display: "flex", marginBottom: 20, fontSize: 38 }}>Paid partnership</div>;
+  const paid = l.paid && <div style={{ display: "flex", marginBottom: 20, fontSize: 34, opacity: 0.85, transform: "skewX(-10deg)" }}>{SPONSORED}</div>;
   const png = new ImageResponse(
     <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", fontFamily: "Geist", color: "#fff", backgroundImage: kind === "cover" ? `linear-gradient(160deg, ${mid}, ${deep})` : "linear-gradient(160deg, #3D2C94, #120E26)" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}

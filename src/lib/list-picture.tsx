@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { CategoryIcon } from "@/components/icon";
 import { listLook } from "@/lib/categories";
 import { photoUrl } from "@/lib/images";
-import { listPhoto } from "@/lib/own-lists";
+import { listPhoto, SPONSORED } from "@/lib/own-lists";
 import type { OpenList } from "@/lib/own-lists-data";
 import { COLOURS, fonts, inline } from "@/lib/picture";
 import { APP_NAME } from "@/lib/site";
@@ -39,7 +39,8 @@ export async function listPicture(l: OpenList, open: boolean): Promise<Response>
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={face} alt="" width={64} height={64} style={{ borderRadius: 32, objectFit: "cover", marginRight: 18 }} />
             : <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 64, height: 64, borderRadius: 32, marginRight: 18, backgroundColor: "rgba(255,255,255,.22)" }}>{[...l.by][0]?.toUpperCase()}</div>}
-          <div style={{ display: "block", lineClamp: 1, maxWidth: 640 }}>{l.by}</div>
+          <div style={{ display: "block", lineClamp: 1, maxWidth: 560 }}>{l.by}</div>
+          {l.paid && <div style={{ display: "flex", marginLeft: 20, fontSize: 28, fontWeight: 400, color: "rgba(255,255,255,.8)", transform: "skewX(-10deg)" }}>{SPONSORED}</div>}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "block", lineClamp: 3, fontFamily: "Funnel", fontSize: long > 44 ? 68 : long > 22 ? 86 : 108, lineHeight: 1.03, letterSpacing: "-0.03em" }}>{l.name}</div>

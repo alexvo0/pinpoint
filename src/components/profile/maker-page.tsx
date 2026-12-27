@@ -4,6 +4,7 @@ import { CaretRight, InstagramLogo, LinkSimple } from "@phosphor-icons/react/dis
 import { CategoryTile } from "@/components/icon";
 import { ShareButton } from "@/components/open/open-ticking";
 import { Round } from "@/components/profile/round";
+import { Sponsored } from "@/components/sponsored";
 import { plural } from "@/lib/categories";
 import { listPhoto } from "@/lib/own-lists";
 import type { MakerPage } from "@/lib/own-lists-data";
@@ -38,13 +39,13 @@ export function MakerProfile({ m, mine, signedIn, friend, children }: { m: Maker
             <img src={listPhoto(l.cover!)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
             <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_10%,rgba(10,6,28,.88))]" />
             <span className="relative font-display text-[23px] font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">{l.name}</span>
-            <span className="relative text-sm text-white/85">{size(l)}{l.paid && ", paid partnership"}</span>
+            <span className="relative text-sm text-white/85">{size(l)}{l.paid && <Sponsored photo className="ml-2" />}</span>
           </Link></li>
         ))}
       </ul>
       {rest.length > 0 && <ul aria-label="More lists" className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
         {rest.map((l) => <li key={l.id} className="border-b border-line last:border-b-0"><Link href={l.path} className="flex min-h-[60px] items-center gap-3 px-4 py-2 hover:bg-bg">
-          <CategoryTile categoryKey={l.category} look={{ icon: l.icon, hue: l.hue } as never} /><span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{l.name}</span><span className="block text-sm text-mut">{size(l)}{l.paid && ", paid partnership"}</span></span><CaretRight size={16} className="text-mut" aria-hidden /></Link></li>)}
+          <CategoryTile categoryKey={l.category} look={{ icon: l.icon, hue: l.hue } as never} /><span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{l.name}</span><span className="block text-sm text-mut">{size(l)}{l.paid && <Sponsored className="ml-2" />}</span></span><CaretRight size={16} className="text-mut" aria-hidden /></Link></li>)}
       </ul>}
       {children}
     </div>

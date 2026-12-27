@@ -9,7 +9,7 @@ alter table public.lists
   add column short_since timestamptz;
 comment on column public.lists.guide is 'A visual list: others see it with large photos and its cover. Only my_visual_list() turns it on.';
 comment on column public.lists.cover_id is 'The photo on top of a visual list, and of the picture in chats. Without one the first photo on the list does.';
-comment on column public.lists.paid is 'Its maker is paid for it: the list says "Paid partnership".';
+comment on column public.lists.paid is 'Its maker is paid for it: the list says "Sponsored".';
 comment on column public.lists.photos_own_at is 'When its maker said the photos are their own to share.';
 comment on column public.lists.short_since is 'Since when a visual list misses something it needs. After a week it shows as a checklist.';
 grant select (cover_id, paid, short_since) on public.lists to anon, authenticated;

@@ -7,7 +7,7 @@ import { changeVisual } from "@/app/own-list-actions";
 import { Line, Toggle, useChange, Wrong } from "@/components/make/edit-list";
 import { Sheet } from "@/components/profile/sheet";
 import { logDate } from "@/lib/log-lines";
-import { listPhoto, VISUAL, visualDone, type OwnList, type Visual } from "@/lib/own-lists";
+import { listPhoto, SPONSORED, VISUAL, visualDone, type OwnList, type Visual } from "@/lib/own-lists";
 
 const card = "overflow-hidden rounded-card border border-cl bg-card";
 
@@ -38,7 +38,7 @@ export function VisualLines({ list, visual, onLine }: { list: OwnList; visual: V
         {v.photos.length > 0 && <Line icon={<ImageSquare size={20} />} name="Cover" value={v.cover?.name ?? "Choose"} onClick={() => setOpen("cover")} />}
         {paid}
       </div>
-      {v.paid && <p className="-mt-1.5 px-1 text-sm text-mut">Shows “Paid partnership” with your name</p>}
+      {v.paid && <p className="-mt-1.5 px-1 text-sm text-mut">Shows “{SPONSORED}” with your name</p>}
       <Wrong text={error} />
       {open === "needs" && (
         <Sheet title={VISUAL} sub="Large photos, with your tips below" onClose={() => setOpen(null)}>

@@ -81,6 +81,8 @@ export const VISUAL = "Visual list";
 export type VisualNeeds = { cover: boolean; line: boolean; things: number; photos: number; name: boolean; face: boolean; ready: boolean };
 export type CoverPhoto = { id: string; path: string; name: string };
 /** on: its maker turned it on. shows: others see it that way. until: something is missing, and from this day it shows as a checklist. */
+/** What a list says whose maker is paid for it. */
+export const SPONSORED = "Sponsored";
 export type Visual = { on: boolean; shows: boolean; until: string | null; paid: boolean; mine: boolean; needs: VisualNeeds; cover: CoverPhoto | null; photos: CoverPhoto[] };
 export const visualDone = (n: VisualNeeds) => [n.cover, n.line, n.things >= 5 && n.things <= 30, n.name && n.face, n.things > 0 && !n.photos];
 /** What a maker's profile needs, and what is on it. lists: public visual lists. */

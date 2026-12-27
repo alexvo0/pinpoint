@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Sponsored } from "@/components/sponsored";
 import Link from "next/link";
 import { APP_NAME } from "@/lib/site";
 import { countWord, plural } from "@/lib/categories";
@@ -36,7 +37,7 @@ function Frame({ top, by, maker, photo, name, line, paid, count, map, action, ro
         <div className="mt-5">{maker ? <Link href={`/u/${maker}`} className="flex min-h-11 w-fit max-w-full items-center gap-2.5">{who}</Link> : <span className="flex min-h-11 items-center gap-2.5">{who}</span>}</div>
         <h1 className="mt-2 text-balance font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] hyphens-auto [overflow-wrap:anywhere] desk:text-[42px]">{name}</h1>
         {line && <p className="mt-1.5 text-mut desk:text-lg">{line}</p>}
-        {paid && PAID_LINE}
+        {paid && <p className="mt-1"><Sponsored /></p>}
         <div className="mt-5">{count}</div>
         {action}
       </div>
@@ -47,7 +48,7 @@ function Frame({ top, by, maker, photo, name, line, paid, count, map, action, ro
 
 /** A visual list: its cover with the name on it, large photos, and the count beside the button (Alex, 27 Dec 2026). */
 function Visual({ top, cover, by, maker, photo, name, line, paid, map, bar, rows, foot }: { top: ReactNode; cover: string; by: string; maker: string | null; photo: string | null; name: string; line: string | null; paid: boolean; map: ReactNode; bar: ReactNode; rows: ReactNode; foot?: ReactNode }) {
-  const who = <><Round name={by} username={maker ?? undefined} photo={photo} size={36} /><span className="min-w-0 leading-snug"><span className="block truncate text-[15px] font-semibold">{by}</span>{paid && <span className="block text-sm text-white/85">{PAID}</span>}</span></>;
+  const who = <><Round name={by} username={maker ?? undefined} photo={photo} size={36} /><span className="min-w-0 leading-snug"><span className="block truncate text-[15px] font-semibold">{by}</span>{paid && <Sponsored photo className="block" />}</span></>;
   return (
     <div className="mx-auto max-w-[1040px] pb-28">
       <header className="relative -mx-4 -mt-4 flex min-h-[440px] flex-col justify-between overflow-hidden bg-[#120E26] p-4 text-white desk:mx-0 desk:mt-0 desk:min-h-[520px] desk:rounded-[32px] desk:p-8">
@@ -66,8 +67,6 @@ function Visual({ top, cover, by, maker, photo, name, line, paid, map, bar, rows
     </div>
   );
 }
-const PAID = "Paid partnership";
-const PAID_LINE = <p className="mt-1 text-sm text-mut">{PAID}</p>;
 /** The photo on top: the one its maker chose, else the first there is. */
 const coverIn = (cover: string | null, rows: { id: string }[], photos: Record<string, string[]> | null) => cover ?? rows.flatMap((r) => photos?.[r.id]?.[0] ?? [])[0] ?? null;
 
