@@ -6,7 +6,7 @@ import { getUser } from "@/lib/data";
 import { photoUrl } from "@/lib/images";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
-import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListStats, type ListSuggestion, type OwnList, type Person, type Source } from "@/lib/own-lists";
+import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type Source } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -17,6 +17,19 @@ export async function getOwnList(id: string, q: string | null, page: number): Pr
   const { data, error } = await supabase.rpc("my_own_list", { p_id: Number(id), p_q: q, p_limit: OWN_PAGE, p_offset: page * OWN_PAGE });
   if (error) throw new Error(`my_own_list: ${error.message}`);
   return data as OwnList | null;
+}
+
+/** What closed, is on it twice, or is new on the list it was copied from. A failure never keeps the page away. */
+export async function getListLook(id: string): Promise<ListCare> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_list_look", { p_id: Number(id) });
+  return (data ?? {}) as ListCare;
+}
+/** Which of your own lists have something to look at or to answer, for the mark on your profile. */
+export async function getListsToLook(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_lists_to_look");
+  return (data ?? []) as string[];
 }
 
 /** What the followers of your list did. Null when it is somebody else's. */
@@ -67,13 +80,13 @@ export async function getListSuggestions(id: string): Promise<ListSuggestion[]> 
   return (data ?? []) as ListSuggestion[];
 }
 
-export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used"; n: number; list: { id: string; name: string; slug: string } };
+export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given"; n: number; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
 /** What happened to your lists since you last looked, newest first. */
 export async function getNotices(): Promise<Notice[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("notices").select("id,kind,n,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
+  const { data } = await supabase.from("notices").select("id,kind,n,reason,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
   return ((data ?? []) as unknown as (Omit<Notice, "id" | "list"> & { id: number; lists: { id: number; name: string; slug: string } | null })[])
-    .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, list: { ...r.lists, id: String(r.lists.id) } }] : []));
+    .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, reason: r.reason, list: { ...r.lists, id: String(r.lists.id) } }] : []));
 }
 /** For the dot on Profile. Once per request. */
 export const hasNotices = cache(async (): Promise<boolean> => {

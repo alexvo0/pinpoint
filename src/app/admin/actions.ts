@@ -68,8 +68,13 @@ export async function saveList(id: string, fields: Fields) {
 export async function setLive(id: string, live: boolean) {
   return idOk(id) ? edit("admin_set_live", { p_id: Number(id), p_live: live }) : BAD;
 }
-export async function reviewList(id: string, approve: boolean) {
-  return idOk(id) ? edit("admin_review_list", { p_id: Number(id), p_approve: approve }) : BAD;
+/** reason: why not, for its maker to read. */
+export async function reviewList(id: string, approve: boolean, reason: string | null = null) {
+  return idOk(id) ? edit("admin_review_list", { p_id: Number(id), p_approve: approve, p_reason: reason }) : BAD;
+}
+/** A new thing we doubted: checked, or it stays on its list and out of search. */
+export async function settleThing(id: string, ok: boolean) {
+  return idOk(id) ? edit("admin_settle_thing", { p_id: Number(id), p_ok: ok }) : BAD;
 }
 export async function setOrgApproval(id: string, approved: boolean, note: string) {
   return idOk(id) ? edit("admin_org_approval", { p_id: Number(id), p_approved: approved, p_note: note }) : BAD;

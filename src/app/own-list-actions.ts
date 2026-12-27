@@ -128,6 +128,14 @@ export async function setLink(id: string, kind: "look" | "add", on: boolean): Pr
 export async function removePerson(id: string, person: string): Promise<OwnResult<null>> {
   return idOk(id) && personOk(person) ? call("my_remove_person", { p_list: Number(id), p_user: person }) : { ok: false, error: ERR };
 }
+/** Somebody who helps with your list becomes its maker, and you leave. */
+export async function giveList(id: string, person: string): Promise<OwnResult<null>> {
+  return idOk(id) && personOk(person) ? call("my_give_list", { p_list: Number(id), p_user: person }) : { ok: false, error: ERR };
+}
+/** These stay as they are: closed but kept, two things after all, or new ones that aren't for this list. */
+export async function looked(id: string, kind: "closed" | "twice" | "new", things: string[]): Promise<OwnResult<null>> {
+  return idOk(id) && Array.isArray(things) && things.length <= 200 && things.every(idOk) ? call("my_looked", { p_list: Number(id), p_kind: String(kind), p_ids: things.map(Number) }) : { ok: false, error: ERR };
+}
 /** Joins a list through its link. Gives the address of the list. */
 export async function joinShared(code: string): Promise<OwnResult<string>> {
   return codeOk(code) ? call("join_shared", { p_code: code }) : { ok: false, error: ERR };
