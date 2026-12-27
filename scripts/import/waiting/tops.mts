@@ -136,8 +136,23 @@ for (const l of LISTS) {
       if (made.length === 100) break;
       const t = make(c, item.name, item.aliases ?? []);
       Object.assign(t, { lat: at.lat, lng: at.lng, countries });
-      if (wd.hasEnded(item)) { t.attributes.closed = "yes"; t.tags = ["closed"]; }
       made.push({ t, item, at, country: countries[0] });
+    }
+    // An end date on a castle or cathedral often means that it burned down once or lost its use, so there it has to be
+    // a destroyed building, or one whose only state is demolished. For parks and zoos the end date is right.
+    const building = ["castle", "cathedral"].includes(l.category.key);
+    const gone = new Set<string>(), states = new Map<string, Set<string>>(), ends = new Map<string, string>();
+    const madeIds = made.map((m) => m.item.id);
+    if (building) {
+      for (const { i } of await perItem(madeIds, "?i wdt:P31 wd:Q19860854")) gone.add(i);
+      for (const { i, v } of await perItem(madeIds, "?i wdt:P5816 ?v")) states.set(i, (states.get(i) ?? new Set()).add(v));
+      for (const [i, all] of states) if (all.size === 1 && all.has("Q56556915")) gone.add(i);
+    }
+    for (const { i, v } of await perItem(madeIds, "?i wdt:P576 ?v")) ends.set(i, v.slice(0, 4));
+    for (const { t, item } of made) {
+      if (building ? !gone.has(item.id) : !wd.hasEnded(item)) continue;
+      t.attributes.closed = /^\d{4}$/.test(ends.get(item.id) ?? "") ? ends.get(item.id)! : "yes";
+      t.tags = ["closed"];
     }
     const found = made.map((m) => ({ item: m.item, at: m.at, country: m.country }));
     const unknown = unknownCities(facts, found);
