@@ -104,6 +104,11 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into logs (user_id, entity_id, status, visibility) select $1, unnest($2::bigint[]), 'logged', 'friends'", [noor, cities.slice(0, 3)]);
   await db.query("insert into list_follows (user_id, list_id, position) select $1, id, id from lists", [sam]);
   await db.query("select rebuild_containment_closure()");
+  // What a maker adds to a list: a tip, a photo and a pasted name nobody chose yet. And a list that shows as a guide.
+  await db.query(`update list_members m set note = repeat('Go early. ', 12), which = m.entity_id = (select min(x.entity_id) from list_members x where x.list_id = m.list_id) from lists l where l.id = m.list_id and l.slug = 'own'`);
+  await db.query(`insert into list_photos (list_id, entity_id, user_id, storage_path, width, height)
+    select m.list_id, m.entity_id, l.owner_id, l.owner_id || '/' || l.id || '/' || gen_random_uuid() || '.webp', 1200, 800 from list_members m join lists l on l.id = m.list_id where l.slug = 'own' limit 2`);
+  await db.query("update lists set guide = true where slug = 'circuits'");
   // A list with types, of which one is followed on its own by noor and stands below the list for sam.
   await db.query(`insert into category_facts (entity_type_id, key, own_name) select id, 'make', '{} cars' from entity_types where key = 'car' on conflict do nothing`);
   await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
@@ -255,7 +260,7 @@ try {
     `/l/stadiums/${place}`];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
-  const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}/tick`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
+  const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
   const bad: string[] = [];
   let opened = 0;

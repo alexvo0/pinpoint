@@ -18,9 +18,13 @@ export type TypedAnswer = { entity: string; name: string; type: string; field: s
 export type ChoiceScope = "thing" | "all" | "search";
 export type WaitingList = { id: string; name: string; description: string | null; type: string | null; who: string | null; things: number; /** Checked before, and changed since. */ again: boolean; followers: number };
 /** What the maker changed since the list was last checked, and the things on it that are not checked yet. */
-export type ListChanges = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; notes: { name: string; note: string | null }[]; reordered: boolean; new: { id: string; name: string }[] };
+export type ListChanges = { added: string[]; removed: string[]; fields: { key: string; was: unknown; now: unknown }[]; notes: { name: string; note: string | null }[]; reordered: boolean; new: { id: string; name: string; doubts: Doubts | null }[] };
+/** Why we doubt a new thing: a place without a spot, or things of ours that look like it. */
+export type Doubts = { no_place: boolean; same: (Ref & { place: string | null })[] };
+/** A new thing on a list we approved that we doubted, so it was not approved along with it. */
+export type NewThing = { id: string; name: string; type: string; who: string | null; at: string; list: string; list_id: string; doubts: Doubts | null };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
-export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[] };
+export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
   imported: boolean; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;

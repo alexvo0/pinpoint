@@ -38,7 +38,7 @@ export async function deleteAccount(typed: string): Promise<{ ok: false; message
   if (!me || typeof typed !== "string" || typed.trim().replace(/^@/, "").toLowerCase() !== me.username.toLowerCase()) return { ok: false, message: "That is not your username." };
   if (me.role === "admin") return { ok: false, message: "An admin account can’t be deleted here." };
 
-  const emptied = await Promise.all([emptyFolder(supabase, "log-photos", id), emptyFolder(supabase, "avatars", id)]);
+  const emptied = await Promise.all([emptyFolder(supabase, "log-photos", id), emptyFolder(supabase, "list-photos", id), emptyFolder(supabase, "avatars", id)]);
   if (emptied.includes(false)) return { ok: false, message: "Your photos could not be removed, so nothing else was. Please try again." };
   const { error } = await supabase.rpc("my_delete_account");
   if (error) return { ok: false, message: "Your account could not be deleted. Please try again." };

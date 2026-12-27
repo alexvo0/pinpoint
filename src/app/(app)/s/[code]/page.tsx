@@ -40,7 +40,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[code]">, "params">) {
   const { rows, total } = list.page, { points, count } = list.points;
   const map = list.category === "country" ? listMap(rows.map((r) => ({ done: false, country: r.country })), { aspect: 1.6 })
     : count >= 2 && count > total / 2 ? pointsMap(points, 1.6) : null;
-  const ranked = rows.some((r) => r.rank != null);
+  const ranked = list.numbers && rows.some((r) => r.rank != null);
   return (
     <>
       <div className="flex items-start gap-3">
@@ -51,7 +51,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[code]">, "params">) {
         </div>
       </div>
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
-      <JoinButton code={code} canAdd={list.can_add} signedIn={!!user} />
+      <JoinButton code={code} signedIn={!!user} />
       {map && <div className="mt-4 aspect-[3/2] overflow-hidden rounded-map border border-cl bg-[var(--sea)]"><StillMap map={map} label={list.name} /></div>}
       <ul className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
         {rows.map((r) => (

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
+import { ThingPhoto, Tip } from "@/components/list-photos";
+import { WhichOne } from "@/components/make/which-one";
 import { Unfold } from "@/components/unfold";
 import { logDate, momentsLine } from "@/lib/log-lines";
 import { Tick } from "@/components/tick";
@@ -12,7 +14,7 @@ import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
 
 /** What every row of one list needs to know about it. */
-export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean };
+export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** With large photos, as a guide. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[] };
 
 /** On a list about one city: what the thing is and its area. A thing outside the city says its own place. */
 function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
@@ -25,6 +27,9 @@ function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
   const where = area && area !== r.name ? area : r.place !== same.city && r.place !== same.country ? r.place : null;
   return [is, where].filter(Boolean).join(" \u00b7 ") || null;
 }
+
+/** The box around the rows: one card, or a guide of loose ones, in columns where there is room. */
+export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-3" : "overflow-hidden rounded-card border border-cl bg-card");
 
 /** The name on one line: a long one gets a little smaller, and only then is it cut off. */
 function Name({ name }: { name: string }) {
@@ -45,18 +50,32 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   const seen = r.moments ?? [], when = momentsLine(seen);
   const sub = when || [r.closed, r.metres != null ? distance(r.metres) : null, place].filter(Boolean).join(" · ") || null;
   const phoneHidden = list.few != null && i >= list.few;
+  const href = `/e/${r.entityId}/${r.slug}`, photos = list.photos?.[r.entityId], ask = !!list.which?.includes(r.entityId);
+  // A tip that doesn't fit on two lines unfolds by itself, so it stands outside the link.
+  const long = !list.guide && !!r.note && r.note.length > 70;
+  const tile = list.photos ? <span className="my-3 shrink-0"><CategoryTile categoryKey={r.categoryKey} size={list.guide ? 40 : 56} /></span> : <CategoryTile categoryKey={r.categoryKey} size={32} />;
   const inside = (
     <>
       {list.ranked && r.rank != null && <span className={`${list.wide ? "w-7" : "w-5"} shrink-0 text-right text-sm tabular-nums text-mut`}>{r.rank}</span>}
-      {list.categoryKey === "artist" ? <CategoryTile categoryKey={r.categoryKey} size={32} />
+      {photos && list.guide ? null : photos ? <ThingPhoto photos={photos} name={r.name} tip={r.note} href={href} /> : list.photos && !isCountry ? tile
+        : list.categoryKey === "artist" ? tile
         : r.country && !(same?.country && !isCountry) && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
-      <RowText href={`/e/${r.entityId}/${r.slug}`} entityId={r.entityId} name={r.name} title={<Name name={r.name} />}
+      <RowText href={href} entityId={r.entityId} name={r.name} title={<Name name={r.name} />}
         line={sub && <span className={`mt-0.5 text-sm text-mut ${r.closed ? "line-clamp-2" : "block truncate"}`}>{sub}</span>}
-        note={r.note && <span className="mt-0.5 block text-sm text-mut [overflow-wrap:anywhere]">{r.note}</span>} />
+        note={r.note && !long && <span className={`mt-0.5 block text-mut [overflow-wrap:anywhere] ${list.guide ? "text-[15px]" : "text-sm"}`}>{r.note}</span>}
+        below={(long || ask) && <>{long && <Tip text={r.note!} />}{ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />}</>} />
     </>
   );
   const tick = <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={list.plus ? "plus" : list.own ? "none" : "box"} onTicked={onTicked} />;
   const row = "min-h-14 items-center gap-3 px-4";
+  if (list.guide) {
+    return (
+      <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:block" : ""} overflow-hidden rounded-card border border-cl bg-card`}>
+        {photos && <ThingPhoto large photos={photos} name={r.name} tip={r.note} href={href} />}
+        <div className="flex min-h-14 items-center gap-3 px-4">{inside}{tick}</div>
+      </li></FreshRow>
+    );
+  }
   if (seen.length > 1) {
     return (
       <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>

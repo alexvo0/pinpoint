@@ -8,7 +8,7 @@ import { BUCKET, type Store } from "./store.mts";
 
 export const KEEP_DAYS = 30;
 /** People's own photos. Pictures of things come from the repository. */
-const PHOTOS = ["log-photos", "avatars"];
+const PHOTOS = ["log-photos", "list-photos", "avatars"];
 
 export type Night = { rows: number; photosCopied: number; photosGone: number; removed: number; megabytes: number };
 
@@ -78,6 +78,8 @@ export async function bringPhotosBack(db: Client, store: Store, apply: boolean):
   const { rows } = await db.query(`select bucket, path from (
       select 'log-photos' as bucket, storage_path as path from public.log_photos
       union select 'log-photos', storage_path from public.way_photos
+      union select 'list-photos', storage_path from public.list_photos
+      union select 'list-photos', regexp_replace(storage_path, '/([0-9a-f-]{36})\\.', '/small-\\1.') from public.list_photos
       union select 'avatars', avatar_url from public.profiles where avatar_url is not null and avatar_url not like '%://%') p
     where not exists (select 1 from storage.objects o where o.bucket_id = p.bucket and o.name = p.path)`);
   if (!rows.length) return { back: 0, lost: 0 };

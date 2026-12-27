@@ -178,7 +178,7 @@ test("somebody else's private thing cannot be put on a list, looked up or sugges
 });
 
 test("a public list is in search and can be asked a check for; its new things show there but not in search", options, async () => {
-  const l = await make("Steep stuff", [{ id: "3" }, { name: "Keutenberg" }]);
+  const l = await make("Steep stuff", [{ id: "3" }, { name: "Keutenberg", lat: 50.84, lng: 5.86 }]);
   const find = async (who: string | null) => (await as<{ i: string }>(who, "select public.search_lists('steep') as i")).map((r) => String(r.i));
   assert.deepEqual([await find(SANNE), await find(TOM), await find(null)], [[l.id], [], []]);
   await save(l.id, { visibility: "public" });
@@ -245,7 +245,7 @@ test("the back-end sees only what changed since the last check, with what cancel
   await save(l.id, { name: "Steeper" });
   await save(l.id, { name: "Steepest", category: "film" });
   await save(l.id, { category: "climb" });
-  await add(l.id, [{ id: "5" }, { name: "Keutenberg" }]);
+  await add(l.id, [{ id: "5" }, { name: "Keutenberg", lat: 50.84, lng: 5.86 }]);
   await call(SANNE, "my_list_remove($1, 5)", l.id);
   await call(SANNE, "my_list_remove($1, 4)", l.id);
   const now = await changes();
@@ -321,6 +321,8 @@ test("a thing you added can be changed until somebody else uses it, and its coun
   await assert.rejects(call(SANNE, "my_save_thing($1, $2)", k, json({ category: "country" })), /Unknown field/);
   await save(l.id, { visibility: "public" });
   await call(ADMIN, "admin_review_list($1, true)", l.id);
+  // It has no place on the map, so it is looked at apart.
+  await call(ADMIN, "admin_settle_thing($1, true)", k);
   await assert.rejects(call(SANNE, "my_save_thing($1, '{\"name\": \"x\"}')", k), /Suggest an edit/);
 });
 
@@ -610,7 +612,7 @@ test("the maker reads and settles what others suggest, but never sees a report",
 
 // Round three -----------------------------------------------------------------------------------------
 type Own = { role: string; name: string; rows: { id: string; name: string; rank: number | null; off: boolean; by: string | null; mine: boolean; countries: string[] | null }[] };
-type Shared = { name: string; mine: boolean; joined: boolean; can_add: boolean; page: { total: number; done: number; rows: { name: string; country: string | null; place: string | null }[] } } | null;
+type Shared = { name: string; mine: boolean; joined: boolean; page: { total: number; done: number; rows: { name: string; country: string | null; place: string | null }[] } } | null;
 const sees = async (who: string | null, list: string) => (await as(who, "select 1 from public.lists where id = $1", [list])).length === 1;
 const link = (list: string, kind: string, on = true) => call<string>(SANNE, "my_set_link($1, $2, $3)", list, kind, on);
 
@@ -619,7 +621,7 @@ test("a link shows a private list to anybody who has it, and to nobody else", op
   const code = await link(l.id, "look");
   assert.equal(await link(l.id, "look"), code);
   const seen = await call<Shared>(null, "shared_list($1)", code);
-  assert.deepEqual([seen!.name, seen!.can_add, seen!.page.rows.map((r) => r.name)], ["Steep", false, ["Keutenberg", "Mont Ventoux"]]);
+  assert.deepEqual([seen!.name, seen!.page.rows.map((r) => r.name)], ["Steep", ["Keutenberg", "Mont Ventoux"]]);
   assert.equal(await sees(null, l.id), false);
   assert.equal(await sees(TOM, l.id), false);
   await assert.rejects(as(TOM, "select * from public.list_links"), /permission denied/);
@@ -641,39 +643,154 @@ test("who follows through a link sees the list and counts on it, and leaves by u
   await assertFresh();
   await assert.rejects(add(l.id, [{ id: "4" }], TOM), /not a list of yours/);
   assert.equal(await call(TOM, "my_own_list($1)", l.id), null);
-  // Somebody who may only look brings no message.
-  assert.deepEqual(await notices(SANNE), []);
+  assert.deepEqual(await notices(SANNE), ["joined 1"]);
   await as(TOM, "delete from public.list_follows where list_id = $1", [l.id]);
   assert.equal(await sees(TOM, l.id), false);
   assert.equal((await as(TOM, "select 1 from public.entities where canonical_name = 'Keutenberg'")).length, 0);
 });
 
-test("invited people add things and take off their own, nothing more", options, async () => {
+const may = (list: string, person: string, change: boolean) => call(SANNE, "my_person_may($1, $2, $3)", list, person, change);
+const befriend = async (a = SANNE, b = TOM) => {
+  await call(a, "set_friend((select username from public.profiles where id = $1), 'add')", b);
+  await call(b, "set_friend((select username from public.profiles where id = $1), 'add')", a);
+};
+const usernameOf = async (id: string) => (await db.query("select username from public.profiles where id = $1", [id])).rows[0].username as string;
+const suggest = (list: string, kind: string, items: object[], who = TOM) => call<number>(who, "my_suggest_on($1, $2, $3)", list, kind, json(items));
+type Idea = { id: string; kind: string; name: string; note: string | null; who: { name: string } | null };
+const ideas = (who: string, list: string) => call<Idea[]>(who, "my_list_ideas($1)", list);
+type Change = { id: string; action: string; n: number; name: string };
+const changes = (who: string, list: string) => call<Change[]>(who, "my_list_changes($1)", list);
+
+test("who joins starts by suggesting; who may change things changes what is on it, nothing else", options, async () => {
   const l = await make("Steep", [{ id: "3" }]);
   await call(TOM, "join_shared($1)", await link(l.id, "add"));
   assert.deepEqual(await notices(SANNE), ["joined 1"]);
-  assert.equal(await add(l.id, [{ name: "Cauberg", country: "IT", note: "Mine" }, { id: "4" }], TOM), 2);
+  await assert.rejects(add(l.id, [{ id: "4" }], TOM), /not a list of yours/);
+  await assert.rejects(call(TOM, "my_person_may($1, $2, true)", l.id, TOM), /not a list of yours/);
+  await may(l.id, TOM, true);
+  assert.equal(await add(l.id, [{ name: "Cauberg", country: "IT" }, { id: "4" }], TOM), 2);
   // The maker sees what was added, though it is hidden for everybody else.
   assert.deepEqual(await names(SANNE, l.id), ["Mont Ventoux", "Cauberg", "Stelvio"]);
   assert.equal((await as(ADMIN, "select 1 from public.entities where canonical_name = 'Cauberg'")).length, 0);
   const own = await call<Own>(SANNE, "my_own_list($1)", l.id), tom = await call<Own>(TOM, "my_own_list($1)", l.id);
   assert.deepEqual([own.role, tom.role], ["maker", "adder"]);
   assert.deepEqual(own.rows.map((r) => [r.off, r.by !== null]), [[true, false], [true, true], [true, true]]);
-  assert.deepEqual(tom.rows.map((r) => [r.off, r.mine]), [[false, false], [true, true], [true, false]]);
-  assert.equal((await db.query("select note from public.list_members where list_id = $1 and note is not null", [l.id])).rowCount, 0);
+  assert.deepEqual(tom.rows.map((r) => [r.off, r.mine]), [[true, false], [true, true], [true, false]]);
   await assertFresh();
-  await assert.rejects(call(TOM, "my_list_remove($1, 3)", l.id), /Only its maker/);
+  await call(TOM, "my_list_note($1, 3, 'Go early')", l.id);
+  await call(TOM, "my_list_move($1, 4, 1)", l.id);
+  await call(TOM, "my_list_remove($1, 3)", l.id);
+  assert.deepEqual(await names(SANNE, l.id), ["Stelvio", "Cauberg"]);
   await assert.rejects(save(l.id, { name: "Tom's" }, TOM), /not a list of yours/);
-  await assert.rejects(call(TOM, "my_list_move($1, 4, 1)", l.id), /not a list of yours/);
+  await assert.rejects(call(TOM, "my_list_move($1, 4, null)", l.id), /not a list of yours/);
   await assert.rejects(call(TOM, "my_delete_list($1)", l.id), /not a list of yours/);
-  await call(TOM, "my_list_remove($1, 4)", l.id);
-  const lists = await call<{ id: string; on: boolean }[]>(TOM, "my_lists_for(3)");
-  assert.deepEqual(lists.map((x) => [x.id, x.on]), [[l.id, true]]);
+  await assert.rejects(as(TOM, "select * from public.list_changes"), /permission denied/);
+  await may(l.id, TOM, false);
+  await assert.rejects(call(TOM, "my_list_remove($1, 4)", l.id), /not a list of yours/);
   await call(SANNE, "my_remove_person($1, $2)", l.id, TOM);
   assert.equal(await sees(TOM, l.id), false);
-  await assert.rejects(add(l.id, [{ id: "4" }], TOM), /not a list of yours/);
-  assert.deepEqual(await names(SANNE, l.id), ["Mont Ventoux", "Cauberg"]);
   await assertFresh();
+});
+
+test("the maker puts back what others changed, and changes of their own are not kept", options, async () => {
+  const l = await make("Steep", [{ id: "3", note: "Go early" }, { id: "4" }, { name: "Cauberg" }]);
+  await call(TOM, "join_shared($1)", await link(l.id, "look"));
+  await may(l.id, TOM, true);
+  await call(SANNE, "my_list_move($1, 4, 1)", l.id);
+  assert.deepEqual(await changes(SANNE, l.id), []);
+  assert.deepEqual(await names(SANNE, l.id), ["Stelvio", "Mont Ventoux", "Cauberg"]);
+  await call(TOM, "my_list_remove($1, 3)", l.id);
+  await call(TOM, "my_list_move($1, $2, 1)", l.id, await idOf("Cauberg"));
+  await call(TOM, "my_list_move($1, 4, 1)", l.id);
+  await call(TOM, "my_list_move($1, 4, 2)", l.id);
+  await add(l.id, [{ id: "5" }], TOM);
+  await add(l.id, [{ name: "Keutenberg" }], TOM);
+  await call(TOM, "my_list_note($1, 4, 'Cold')", l.id);
+  const all = await changes(SANNE, l.id);
+  assert.deepEqual(all.map((c) => [c.action, c.n, c.name]), [["note", 1, "Stelvio"], ["add", 2, "Jaws"], ["move", 1, "Stelvio"], ["off", 1, "Mont Ventoux"]]);
+  assert.deepEqual(await changes(TOM, l.id), []);
+  await assert.rejects(call(TOM, "my_put_back($1)", all[3].id), /not a list of yours/);
+  for (const c of all) await call(SANNE, "my_put_back($1)", c.id);
+  assert.deepEqual(await names(SANNE, l.id), ["Stelvio", "Mont Ventoux", "Cauberg"]);
+  assert.deepEqual((await db.query("select e.canonical_name as n, rank, note from public.list_members m join public.entities e on e.id = m.entity_id where list_id = $1 and not excluded order by rank", [l.id])).rows,
+    [{ n: "Stelvio", rank: 1, note: null }, { n: "Mont Ventoux", rank: 2, note: "Go early" }, { n: "Cauberg", rank: 3, note: null }]);
+  assert.deepEqual(await changes(SANNE, l.id), []);
+  await assertFresh();
+});
+
+test("an idea waits for the maker, who puts it on with one tap, and whoever had it hears about it", options, async () => {
+  const l = await make("Steep", [{ id: "3" }, { id: "4" }]);
+  await assert.rejects(suggest(l.id, "add", [{ id: "5" }]), /does not exist/);
+  await call(TOM, "join_shared($1)", await link(l.id, "look"));
+  await db.query("update public.notices set seen_at = now()");
+  assert.equal(await suggest(l.id, "add", [{ id: "5" }, { name: "Cauberg", lat: 50.9, lng: 5.8, note: "Steep one" }, { id: "3" }]), 2);
+  assert.equal(await suggest(l.id, "add", [{ id: "5" }, { name: "Cauberg" }]), 0);
+  assert.equal(await suggest(l.id, "off", [{ id: "4" }]), 1);
+  assert.equal(await suggest(l.id, "tip", [{ id: "3", note: "Go early" }]), 1);
+  assert.equal(await suggest(l.id, "tip", [{ id: "3", note: "Go late" }]), 1);
+  await assert.rejects(suggest(l.id, "off", [{ id: "5" }]), /not on this list/);
+  await assert.rejects(suggest(l.id, "add", [{ id: "5" }], SANNE), /your own list/);
+  assert.deepEqual((await notices(SANNE)).sort(), ["joined 1", "suggested 4"]);
+  const got = await ideas(SANNE, l.id);
+  assert.deepEqual(got.map((i) => [i.kind, i.name, i.note]), [["add", "Jaws", null], ["add", "Cauberg", "Steep one"], ["off", "Stelvio", null], ["tip", "Mont Ventoux", "Go late"]]);
+  assert.ok(got[0].who);
+  assert.equal((await ideas(TOM, l.id))[0].who, null);
+  assert.deepEqual(await ideas(ADMIN, l.id), []);
+  await assert.rejects(call(TOM, "my_settle_idea($1, true)", got[0].id), /not a list of yours/);
+  await call(TOM, "my_drop_idea($1)", got[0].id);
+  await assert.rejects(call(SANNE, "my_settle_idea($1, true)", got[0].id), /took this idea back/);
+  await call(SANNE, "my_settle_idea($1, true)", got[1].id);
+  await call(SANNE, "my_settle_idea($1, false)", got[2].id);
+  await call(SANNE, "my_settle_idea($1, true)", got[3].id);
+  await assert.rejects(call(SANNE, "my_settle_idea($1, true)", got[3].id), /already/);
+  assert.deepEqual(await names(TOM, l.id), ["Mont Ventoux", "Stelvio", "Cauberg"]);
+  assert.deepEqual((await db.query("select note from public.list_members where list_id = $1 and note is not null order by note", [l.id])).rows.map((r) => r.note), ["Go late", "Steep one"]);
+  assert.deepEqual((await call<Own>(SANNE, "my_own_list($1)", l.id)).rows.map((r) => r.by !== null), [false, false, true]);
+  assert.deepEqual((await notices(TOM)).sort(), ["not_used 1", "used 2"]);
+  assert.equal((await call<{ suggestions: unknown[] }>(ADMIN, "admin_queue()")).suggestions.length, 0);
+  await assertFresh();
+});
+
+test("a list for friends shows to friends only, also on the profile, and goes when they are no friends any more", options, async () => {
+  const l = await make("Steep", [{ id: "3" }, { name: "Keutenberg" }]);
+  await log(SANNE, 3); await log(SANNE, (await idOf("Keutenberg"))!);
+  await save(l.id, { visibility: "friends" });
+  assert.deepEqual([await sees(TOM, l.id), await sees(null, l.id)], [false, false]);
+  await befriend();
+  assert.deepEqual([await sees(TOM, l.id), await sees(ADMIN, l.id), await sees(null, l.id)], [true, false, false]);
+  assert.deepEqual((await names(TOM, l.id)).sort(), ["Keutenberg", "Mont Ventoux"]);
+  const page = (who: string) => usernameOf(SANNE).then((u) => call<{ rows: { name: string; done: number; total: number }[] }>(who, "profile_page($1)", u));
+  assert.deepEqual((await page(TOM)).rows.map((r) => [r.name, r.done, r.total]), [["Steep", 2, 2]]);
+  assert.equal((await page(ADMIN))?.rows?.length ?? 0, 0);
+  assert.equal(json(await call(ADMIN, "explore_lists()")).includes("Steep"), false);
+  assert.equal(await suggest(l.id, "add", [{ id: "4" }]), 1);
+  await assert.rejects(add(l.id, [{ id: "4" }], TOM), /not a list of yours/);
+  await follow(TOM, l.id);
+  // Back to private: a friend keeps a copy without a maker. For everyone and then for friends: only strangers get one.
+  await save(l.id, { visibility: "public" });
+  await follow(ADMIN, l.id);
+  await save(l.id, { visibility: "friends" });
+  const copies = async (who: string) => (await as(who, "select 1 from public.list_follows f join public.lists x on x.id = f.list_id and x.left_at is not null where user_id = $1", [who])).length;
+  assert.deepEqual([await copies(TOM), await copies(ADMIN)], [0, 1]);
+  await call(SANNE, "set_friend($1, 'remove')", await usernameOf(TOM));
+  assert.equal(await sees(TOM, l.id), false);
+  assert.equal((await db.query("select 1 from public.list_follows where user_id = $1 and list_id = $2", [TOM, l.id])).rowCount, 0);
+  await assertFresh();
+});
+
+test("a maker asks friends to help, and only friends", options, async () => {
+  const l = await make("Steep", [{ id: "3" }]);
+  const ask = async () => call<number>(SANNE, "my_ask_friends($1, $2)", l.id, [await usernameOf(TOM), await usernameOf(ADMIN)]);
+  assert.equal(await ask(), 0);
+  await befriend();
+  assert.equal(await ask(), 1);
+  assert.equal(await ask(), 0);
+  assert.deepEqual(await notices(TOM), ["invited 1"]);
+  assert.equal(await sees(TOM, l.id), true);
+  assert.equal((await db.query("select 1 from public.list_follows where user_id = $1", [TOM])).rowCount, 0);
+  await assert.rejects(call(TOM, "my_ask_friends($1, $2)", l.id, []), /not a list of yours/);
+  await call(TOM, "set_friend($1, 'remove')", await usernameOf(SANNE));
+  assert.equal(await sees(TOM, l.id), false);
 });
 
 test("invited people stay when a public list goes private, and keep a copy when it is removed", options, async () => {
@@ -811,4 +928,103 @@ test("a maker says which category a list stands under, and a copy keeps it", opt
   assert.equal(await under(copy.id), "film");
   await save(l.id, { under: null });
   assert.equal(await under(l.id), null);
+});
+
+const newList = (who: string, name: string, ids: string[]) => make(name, ids.map((id) => ({ id })), false, "climb", who);
+type Look = { closed?: { id: string; name: string }[]; twice?: { id: string }[][]; new?: { id: string; name: string }[]; from?: { name: string } };
+const look = (who: string, list: string) => call<Look>(who, "my_list_look($1)", list);
+const looked = (list: string, kind: string, ids: string[], who = SANNE) => call(who, "my_looked($1, $2, $3)", list, kind, ids);
+
+test("the maker sees what closed, what is on it twice and what is new on the list it was copied from, until they settle it", options, async () => {
+  const l = await newList(SANNE, "Climbs", ["3", "4"]);
+  assert.deepEqual(await look(SANNE, l.id), {});
+  assert.deepEqual(await call(SANNE, "my_lists_to_look()"), []);
+  await db.query("update public.entities set attributes = attributes || '{\"closed\": \"2019\"}' where id = 4");
+  assert.deepEqual((await look(SANNE, l.id)).closed?.map((x) => x.name), ["Stelvio"]);
+  assert.deepEqual(await look(TOM, l.id), {});
+  assert.deepEqual(await call(SANNE, "my_lists_to_look()"), [l.id]);
+  await assert.rejects(looked(l.id, "closed", ["4"], TOM), /not a list of yours/);
+  await looked(l.id, "closed", ["4"]);
+  assert.deepEqual(await look(SANNE, l.id), {});
+  // Announced for later is open, so nothing to look at yet.
+  await db.query("update public.entities set attributes = attributes || '{\"closed\": \"2999\"}' where id = 3");
+  assert.deepEqual(await look(SANNE, l.id), {});
+  // The same name twice; one with another year is something else.
+  const double = async (year: string | null) => {
+    const { rows } = await db.query("insert into public.entities (entity_type_id, canonical_name, slug, source, attributes) values (2, 'Stelvio', 'stelvio-' || gen_random_uuid(), 'x', $1) returning id::text", [json(year ? { year } : {})]);
+    await call(SANNE, "my_list_put($1, $2)", l.id, json([{ id: rows[0].id }]));
+    return rows[0].id as string;
+  };
+  const b = await double(null);
+  assert.deepEqual((await look(SANNE, l.id)).twice?.map((p) => p.map((x) => x.id)), [["4", b]]);
+  await looked(l.id, "twice", [b, "4"]);
+  assert.deepEqual(await look(SANNE, l.id), {});
+
+  // A copy of Pinpoint's own list: new there is new for you, once.
+  const copy = await call<{ id: string }>(SANNE, "my_copy_list(1)");
+  assert.deepEqual(await look(SANNE, copy.id), {});
+  await db.query("insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) values (1, 'Spain', 'spain', 'iso3166', 'ES'), (1, 'Malta', 'malta', 'iso3166', 'MT')");
+  await db.query("insert into public.list_members (list_id, entity_id) select 1, id from public.entities where slug in ('spain', 'malta')");
+  const got = await look(SANNE, copy.id);
+  assert.deepEqual([got.new?.map((x) => x.name), got.from?.name], [["Malta", "Spain"], "Countries"]);
+  await looked(copy.id, "new", [got.new![0].id]);
+  await call(SANNE, "my_list_put($1, $2)", copy.id, json([{ id: got.new![1].id }]));
+  assert.deepEqual(await look(SANNE, copy.id), {});
+  // Something you took off yourself doesn't come back as new.
+  await call(SANNE, "my_list_remove($1, 1)", copy.id);
+  assert.deepEqual(await look(SANNE, copy.id), {});
+});
+
+test("a list goes to somebody who helps: they become the maker, the old one leaves", options, async () => {
+  const l = await newList(SANNE, "Climbs", ["3"]);
+  await assert.rejects(call(SANNE, "my_give_list($1, $2)", l.id, TOM), /help/);
+  const code = await call<string>(SANNE, "my_set_link($1, 'look', true)", l.id);
+  await call(TOM, "join_shared($1)", code);
+  await call(SANNE, "my_list_put($1, $2)", l.id, json([{ name: "Our hill" }]));
+  await assert.rejects(call(TOM, "my_give_list($1, $2)", l.id, TOM), /not a list of yours/);
+  const photo = `${SANNE}/${l.id}/11111111-1111-1111-1111-111111111111.webp`;
+  await db.query("insert into storage.objects (bucket_id, name) values ('list-photos', $1)", [photo]);
+  await call(SANNE, "my_list_photo($1, 3, $2, 800, 600)", l.id, photo);
+  await call(SANNE, "my_give_list($1, $2)", l.id, TOM);
+  const own = await call<{ role: string; things: number; rows: { name: string; photos: { id: string }[] }[] }>(TOM, "my_own_list($1)", l.id);
+  assert.deepEqual([own.role, own.things], ["maker", 2]);
+  assert.equal(await call(SANNE, "my_own_list($1)", l.id), null);
+  assert.equal((await as(SANNE, "select 1 from public.list_follows where list_id = $1", [l.id])).length, 0);
+  assert.equal((await as(TOM, "select 1 from public.list_follows where list_id = $1", [l.id])).length, 1);
+  assert.deepEqual(await notices(TOM), ["given 1"]);
+  // What only the old maker had stays readable for the new one.
+  assert.equal((await as(TOM, "select 1 from public.entities where canonical_name = 'Our hill'")).length, 1);
+  // The new maker may take the photo off, also its file, which is in the folder of the old one.
+  await db.query("alter table storage.objects enable row level security; grant select, delete on storage.objects to authenticated; grant usage on schema storage to authenticated");
+  assert.equal((await as(TOM, "delete from storage.objects where name = $1 returning name", [photo])).length, 0);
+  await call(TOM, "my_list_photo_off($1)", own.rows.find((r) => r.photos.length)!.photos[0].id);
+  assert.equal((await as(TOM, "delete from storage.objects where name = $1 returning name", [photo])).length, 1);
+});
+
+test("a no says why, and new things we doubt wait apart from their list", options, async () => {
+  const l = await newList(SANNE, "Climbs", ["3"]);
+  await call(SANNE, "my_list_put($1, $2)", l.id, json([{ name: "Nowhere hill", type: "climb" }, { name: "Cauberg", type: "climb", lat: 50.86, lng: 5.83 }, { name: "Stelvio", type: "climb", lat: 46.52, lng: 10.45 }]));
+  await save(l.id, { visibility: "public" });
+  const ask = () => db.query("update public.lists set review_state = 'waiting' where id = $1", [l.id]);
+  await ask();
+  await call(ADMIN, "admin_review_list($1, false, 'The name is not clear')", l.id);
+  assert.equal((await call<{ reason: string }>(SANNE, "my_own_list($1)", l.id)).reason, "The name is not clear");
+  assert.equal((await as<{ reason: string }>(SANNE, "select reason from public.notices where kind = 'declined'"))[0].reason, "The name is not clear");
+  await ask();
+  type Doubt = { id: string; name: string; doubts: { no_place: boolean; same: { name: string }[] } | null };
+  const changes = await call<{ new: Doubt[] }>(ADMIN, "admin_list_changes($1)", l.id);
+  assert.deepEqual(changes.new.map((x) => [x.name, x.doubts?.no_place ?? null, x.doubts?.same.length ?? null]), [["Cauberg", null, null], ["Nowhere hill", true, 0], ["Stelvio", false, 1]]);
+  await call(ADMIN, "admin_review_list($1, true)", l.id);
+  const queue = async () => (await call<{ things: Doubt[] }>(ADMIN, "admin_queue()")).things;
+  const waits = await queue();
+  assert.deepEqual(waits.map((x) => x.name).sort(), ["Nowhere hill", "Stelvio"]);
+  const id = (n: string) => waits.find((x) => x.name === n)!.id;
+  await assert.rejects(call(TOM, "admin_settle_thing($1, true)", id("Stelvio")), /admin|allowed|back-end/i);
+  const edit = await call(ADMIN, "admin_settle_thing($1, true)", id("Stelvio"));
+  assert.deepEqual((await queue()).map((x) => x.name), ["Nowhere hill"]);
+  await call(ADMIN, "admin_undo($1)", edit);
+  assert.equal((await queue()).length, 2);
+  await call(ADMIN, "admin_merge($1, 4)", id("Stelvio"));
+  await call(ADMIN, "admin_settle_thing($1, false)", id("Nowhere hill"));
+  assert.deepEqual(await queue(), []);
 });
