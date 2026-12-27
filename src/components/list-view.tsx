@@ -14,6 +14,7 @@ import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "
 import { AddButton } from "@/components/add-sheet";
 import { addWord } from "@/lib/categories";
 import { AddTo } from "@/components/make/add-panel";
+import { SuggestTo, Waiting } from "@/components/make/suggest-to";
 import { ListMenu } from "@/components/list-menu";
 import { Row, rowsClass, type RowList } from "@/components/list-row";
 import { NearRows } from "@/components/near-rows";
@@ -68,9 +69,9 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
           {!own && list.mark !== null && list.about.source?.org && <p className="mt-1 flex items-center gap-1 text-sm text-mut"><span className="truncate">Source: {list.about.source.org}</span>
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="shrink-0" />}</p>}
         </div>
-        <span className="mt-1"><ListMenu listId={list.id} name={list.name} share={{ path: listHref(list.slug, own?.part), name }} mark={list.mark} about={list.about} settings={list.mine && !own ? { followed: list.followsWhole || list.followed, onHome: list.listOnHome, total: { now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }, tracks: list.tracks } : null} adds={list.canAdd} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} typeId={list.typeId} fact={list.fact} copyable={list.copyable} /></span>
+        <span className="mt-1"><ListMenu listId={list.id} name={list.name} category={list.categoryKey} share={{ path: listHref(list.slug, own?.part), name }} mark={list.mark} about={list.about} settings={list.mine && !own ? { followed: list.followsWhole || list.followed, onHome: list.listOnHome, total: { now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }, tracks: list.tracks } : null} adds={list.canAdd} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} typeId={list.typeId} fact={list.fact} copyable={list.copyable} /></span>
       </div>
-      {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.takenDown ? "We took this list out of sight. Only you see it" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
+      {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut">{list.forFriends ? <UsersThree size={15} aria-hidden /> : <LockSimple size={15} aria-hidden />}{list.takenDown ? "We took this list out of sight. Only you see it" : list.forFriends ? "Your friends see this list" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
       {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. It stays here for you as it was.</p>}
       {!compact && !own && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} slug={list.slug} show={list.showShare} />}
@@ -82,9 +83,10 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <Count {...count} rule={list.rule} categoryKey={list.categoryKey} word={list.word} />
         {(list.mine || list.canAdd) && !own && !list.left && <span className="ml-auto flex shrink-0 gap-2">
           <AddTo list={{ id: list.id, name: list.name, category: list.categoryKey, on: list.rows.map((r) => r.entityId), empty: list.mine && !list.allTotal }} />
-          {list.mine && <Link href={`/make/${list.id}`} className="tap-tall relative flex min-h-10 items-center gap-1.5 rounded-full border border-cl bg-card px-4 text-sm font-semibold"><PencilSimple size={16} aria-hidden />Edit</Link>}
+          <Link href={`/make/${list.id}`} className="tap-tall relative flex min-h-10 items-center gap-1.5 rounded-full border border-cl bg-card px-4 text-sm font-semibold"><PencilSimple size={16} aria-hidden />Edit</Link>
         </span>}
-        {own ? <FollowPart list={list} at={own} /> : list.signedIn && !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={list.guest || list.left} />}
+        {list.guest && !list.canAdd && !own && <span className="ml-auto"><SuggestTo list={{ id: list.id, name: list.name, category: list.categoryKey, by: list.about.by.name, on: list.rows.map((r) => r.entityId), open: false }} /></span>}
+        {own ? <FollowPart list={list} at={own} /> : list.signedIn && !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} />}
       </div>
       {showsTotal(count, list.rule) && <div className="mt-2"><Bar {...count} /></div>}
       {!compact && (list.followed || list.mine) && count.done > 1 && (
@@ -120,6 +122,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         </StayOnTop>
       )}
 
+      {!own && list.ideas.length > 0 && <Waiting key={list.ideas.map((i) => i.id).join()} items={list.ideas} by={list.about.by.name} />}
       <div className="mt-1.5">
         {list.rows.length && list.near ? (
           <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} />

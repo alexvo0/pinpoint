@@ -51,7 +51,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[code]">, "params">) {
         </div>
       </div>
       {list.description && <p className="mt-3 text-sm text-mut">{list.description}</p>}
-      <JoinButton code={code} canAdd={list.can_add} signedIn={!!user} />
+      <JoinButton code={code} signedIn={!!user} />
       {map && <div className="mt-4 aspect-[3/2] overflow-hidden rounded-map border border-cl bg-[var(--sea)]"><StillMap map={map} label={list.name} /></div>}
       <ul className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
         {rows.map((r) => (

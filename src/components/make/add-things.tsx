@@ -45,7 +45,7 @@ const row = "flex min-h-14 w-full items-center gap-3 px-4 text-left";
  * With `from` it offers the things on that list, until they tap it away (`onLeave`).
  * `has` says what is on the list already; `onPaste` tells when pasted names still wait to be added.
  */
-export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from = null, onLeave, hint, list, kind = null, stay = false, one = false }: { /** Looking for one thing: no pasting and no files. */ one?: boolean; /** What is on the list: that is looked for first. */ kind?: string | null; /** What you added stays on screen with your words, for the next one. */ stay?: boolean; /** Words are in the field. */ onTyping?: (typing: boolean) => void; /** The name of the list: "Yoga in Amsterdam" says where to look. */ list?: string; /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
+export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from = null, onLeave, hint, list, kind = null, stay = false, one = false, sends = false }: { /** It goes to the maker as an idea, so it is sent and not added. */ sends?: boolean; /** Looking for one thing: no pasting and no files. */ one?: boolean; /** What is on the list: that is looked for first. */ kind?: string | null; /** What you added stays on screen with your words, for the next one. */ stay?: boolean; /** Words are in the field. */ onTyping?: (typing: boolean) => void; /** The name of the list: "Yoga in Amsterdam" says where to look. */ list?: string; /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
   const [text, setBare] = useState("");
   // Rows from a file wait below the field, like pasted names do.
   const [file, setFile] = useState<FileRow[] | null>(null);
@@ -71,7 +71,7 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
         {!text && !one && <button type="button" onClick={() => setBring(true)} aria-label="Bring in a spreadsheet or other file" title="Bring in a file" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center text-acc"><FileArrowUp size={21} aria-hidden /></button>}
       </label>
       {from && !many && !file && <FromList from={from} term={term} has={has} add={onAdd} pending={pending} />}
-      {term && !from && <Hits key="one" term={term} has={has} add={stay ? onAdd : add} onAdd={onAdd} pending={pending} list={list} kind={kind} />}
+      {term && !from && <Hits key="one" term={term} has={has} add={stay ? onAdd : add} onAdd={onAdd} pending={pending} list={list} kind={kind} sends={sends} />}
       {many && !file && <Pasted key="many" kind={kind} rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
       {file && <Pasted key="file" kind={kind} rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
       {bring && <BringIn onClose={() => setBring(false)} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
@@ -81,7 +81,7 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
 
 const sameName = (a: string, b: string) => plainWords(a) === plainWords(b);
 
-function Hits({ term, has, add, onAdd, pending, list = "", kind }: { list?: string; kind: string | null; term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; /** Adds and leaves the search open, for several in a row. */ onAdd: (p: Pick[]) => void; pending: boolean }) {
+function Hits({ term, has, add, onAdd, pending, list = "", kind, sends }: { sends: boolean; list?: string; kind: string | null; term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; /** Adds and leaves the search open, for several in a row. */ onAdd: (p: Pick[]) => void; pending: boolean }) {
   const { value, error, busy } = useLookup<Found[]>(term, () => findThings(term, list, kind));
   const hits = value ?? [];
   const near = useLookup<KnownPlace[]>(term, () => knownPlaces(term, list).then((data) => ({ ok: true, data })));
@@ -104,7 +104,7 @@ function Hits({ term, has, add, onAdd, pending, list = "", kind }: { list?: stri
   const fresh: Pick = { name: term };
   const [far, setFar] = useState(false);
   if (far) return <PlaceSearch start={term} pending={pending} onBack={() => setFar(false)} onPick={(name, place, type) => add([{ name, place, type }])} onPlain={(name) => add([{ name }])} />;
-  const mark = (on: boolean) => (on ? <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-tk"><Check size={16} weight="bold" aria-hidden />Added</span> : <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />);
+  const mark = (on: boolean) => (on ? <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-tk"><Check size={16} weight="bold" aria-hidden />{sends ? "Sent" : "Added"}</span> : <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />);
   const ours = (h: Found) => (
     <li key={h.id} className="border-b border-line last:border-b-0">
       <button type="button" disabled={has(h) || pending} onClick={() => add([h])} className={`${row} hover:bg-bg`}><CategoryTile categoryKey={h.type} size={32} /><Line p={h} />{mark(has(h))}</button>
@@ -142,7 +142,7 @@ function Hits({ term, has, add, onAdd, pending, list = "", kind }: { list?: stri
       {!busy && !error && (
         <li className="flex border-b border-line last:border-b-0">
           <button type="button" disabled={has(fresh) || pending} onClick={() => add([fresh])} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 px-4 py-2 text-left text-[15px] font-medium hover:bg-bg">
-            {has(fresh) ? <Check size={16} weight="bold" className="shrink-0 text-tk" aria-hidden /> : <Plus size={16} weight="bold" className="shrink-0 text-tk" aria-hidden />}<span className="min-w-0 [overflow-wrap:anywhere]">{has(fresh) ? `“${term}” is on it` : `Add “${term}” as it is`}</span>
+            {has(fresh) ? <Check size={16} weight="bold" className="shrink-0 text-tk" aria-hidden /> : <Plus size={16} weight="bold" className="shrink-0 text-tk" aria-hidden />}<span className="min-w-0 [overflow-wrap:anywhere]">{has(fresh) ? sends ? `“${term}” is sent` : `“${term}” is on it` : `Add “${term}” as it is`}</span>
           </button>
           <button type="button" disabled={pending} onClick={() => setFar(true)} aria-label={`Find ${term} on the map`} className="flex min-h-[52px] shrink-0 items-center gap-1.5 border-l border-line px-4 text-[15px] font-medium hover:bg-bg"><MapPin size={17} weight="bold" className="text-tk" aria-hidden />Map</button>
         </li>

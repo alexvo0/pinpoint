@@ -39,7 +39,7 @@ export type OwnList = {
   /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
   tick_word: string | null; /** Its counts show a total: always, never, or what fits. */ show_total: boolean | null;
   icon: string | null; hue: string | null; /** Out of sight after a report: it cannot be public. */ taken_down: boolean;
-  public: boolean; review: "none" | "waiting" | "approved" | "declined"; followers: number;
+  public: boolean; /** Private, but friends of its maker see it. */ friends: boolean; /** Who made it. */ by: string; /** What others suggested and nobody answered yet. */ ideas: number; review: "none" | "waiting" | "approved" | "declined"; followers: number;
   /** It has an order of its own. */ ranked: boolean; /** That order shows as numbers. */ numbers: boolean; /** Others see it with large photos. */ guide: boolean; things: number; found: number; rows: OwnRow[];
 };
 /** One list you made, for "Add to a list" on a thing. */
@@ -51,7 +51,16 @@ export type NamedType = { list: string; slug: string; name: string; part: string
 export type ListStats = { name: string; slug: string; followers: number; counted: number; enough: boolean; rows: { id: string; name: string; n: number }[] };
 export type ListSuggestion = { id: string; kind: "missing" | "not_here" | "text" | "category" | "other"; value: string; note: string | null };
 /** Links to a list, and who came in through one. */
-export type ListLinks = { look: string | null; add: string | null; people: { id: string; name: string; can_add: boolean }[] };
+export type ListLinks = { look: string | null; add: string | null; people: Person[] };
+/** can_add: may change what is on the list; otherwise they suggest. */
+export type Person = { id: string; name: string; username: string | null; photo: string | null; can_add: boolean };
+/** Who sees a list you make. */
+export type Sees = "private" | "friends" | "public";
+export const seesOf = (l: { public: boolean; friends: boolean }): Sees => (l.public ? "public" : l.friends ? "friends" : "private");
+/** Suggested for a list of somebody. `who` is empty when it is your own. */
+export type ListIdea = { id: string; kind: "add" | "off" | "tip"; name: string; note: string | null; thing: string | null; type: string; what: string | null; place: string | null; country: string | null; who: { name: string } | null };
+/** What somebody else changed on your list, to put back. */
+export type ListChange = { id: string; action: "add" | "off" | "move" | "note"; n: number; name: string | null; who: string; when: string };
 /** `asks`: the log details this category has already, by key, with their label. */
 export type CategoryOption = { key: string; name: string; under: string | null; asks: { key: string; label: string; /** Asked at once, not behind a button. */ first: boolean }[]; /** Where its lists stand in Explore. */ themes: string[] };
 /** A category as people choose it: what they are into. */

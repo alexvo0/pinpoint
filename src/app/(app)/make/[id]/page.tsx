@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getThemes } from "@/lib/admin";
 import { getUser } from "@/lib/data";
-import { getCategoryOptions, getHeadings, getListLinks, getListSuggestions, getOwnList, OWN_PAGE } from "@/lib/own-lists-data";
-import { AddHead, EditFrame, EditPeople, EditSettings, EditThings, type Tab } from "@/components/make/edit-list";
+import { getCategoryOptions, getHeadings, getListChanges, getListIdeas, getListLinks, getListSuggestions, getOwnList, OWN_PAGE } from "@/lib/own-lists-data";
+import { EditFrame, EditSettings, EditThings, type Tab } from "@/components/make/edit-list";
+import { EditPeople } from "@/components/make/people";
+import { getMyFriends } from "@/lib/profile";
 import { QuerySearch } from "@/components/admin/query-search";
 import { Beside } from "@/components/make/visit-panel";
 import { Pager } from "@/components/admin/paging";
@@ -28,7 +30,7 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
   const tab: Tab = sp.tab === "settings" || sp.tab === "people" ? sp.tab : "things";
   const [list, about, people] = await Promise.all([getOwnList(id, q, page),
     tab === "settings" ? Promise.all([getCategoryOptions(), getHeadings(), getThemes()]) : null,
-    tab === "people" ? Promise.all([getListSuggestions(id), getListLinks(id)]) : null]);
+    tab === "people" ? Promise.all([getListSuggestions(id), getListLinks(id), getListIdeas(id), getListChanges(id), getMyFriends()]) : null]);
   if (!list) notFound();
   const things = (
     <>
@@ -37,11 +39,11 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
       <Pager base={`/make/${id}`} keep={{ q }} page={page} size={OWN_PAGE} total={q ? list.found : list.things} />
     </>
   );
-  if (list.role === "adder") return <div className="mx-auto max-w-2xl"><AddHead list={list} />{things}</div>;
+  const maker = list.role === "maker";
   return (
-    <EditFrame key={id} list={list} tab={tab}>
-      {about ? <EditSettings list={list} options={about[0]} headings={about[1]} themes={about[2]} />
-        : people ? <EditPeople list={list} suggested={people[0]} links={people[1]} />
+    <EditFrame key={id} list={list} tab={maker ? tab : "things"}>
+      {about && maker ? <EditSettings list={list} options={about[0]} headings={about[1]} themes={about[2]} />
+        : people && maker ? <EditPeople list={list} suggested={people[0]} links={people[1]} ideas={people[2]} changes={people[3]} friends={people[4].friends} />
         : <div className="grid items-start desk:grid-cols-[minmax(0,1fr)_340px] desk:gap-6 desk:not-has-[#beside>*]:grid-cols-1"><div className="min-w-0">{things}</div><Beside /></div>}
     </EditFrame>
   );

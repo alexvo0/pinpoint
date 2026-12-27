@@ -54,6 +54,7 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
     showToast({ title: `It is ${picks[0].name} now`, line: "Your tip and photos came along" });
     onClose();
   });
+  const maker = list.role === "maker";
   const been = readMoments(r.moments), room = r.photos.length < MAX_PHOTOS, log = been.length ? momentsLine(been) || "Logged" : null;
   if (swap) return (
     <Sheet title="Which one is it?" sub={`In the place of ${r.name}`} onClose={close}>
@@ -63,10 +64,10 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
   );
   return (
     <Sheet title={r.name} sub={r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : category(r.type).label} onClose={close}>
-      <label className="block"><span className="mb-1 block px-1 text-sm font-medium text-mut">Your tip, for everybody who sees the list</span>
+      <label className="block"><span className="mb-1 block px-1 text-sm font-medium text-mut">{maker ? "Your tip" : "A tip"}, for everybody who sees the list</span>
         <textarea rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} onBlur={() => void saveTip()} placeholder="Why it is worth it, or when to go"
           className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></label>
-      <div className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+      {maker && <div className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {r.photos.map((p, i) => (
           <span key={p.id} className="relative h-[88px] w-[104px] shrink-0 overflow-hidden rounded-xl bg-segb">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -77,7 +78,7 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
         {room && <button type="button" disabled={busy} onClick={() => file.current?.click()} className={tile}><Camera size={22} aria-hidden />{busy ? "Adding" : "Add a photo"}</button>}
         {room && logged.length > 0 && <button type="button" disabled={busy} aria-expanded={pick} onClick={() => setPick(!pick)} className={tile}><ImageSquare size={22} aria-hidden />From your log</button>}
         <input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => { add([...e.target.files ?? []]); e.target.value = ""; }} />
-      </div>
+      </div>}
       {pick && room && (
         <ul aria-label="Photos from your log" className="mt-2 flex gap-2 overflow-x-auto rounded-xl bg-segb p-2 [scrollbar-width:none]">
           {logged.map((u, i) => (
@@ -90,8 +91,8 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
       {error && <p role="alert" className="mt-2 px-1 text-sm font-medium text-bad">{error}</p>}
       <div className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
         <button type="button" onClick={() => { close(); onLog(); }} className={line}><LockSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Your own log</span><span className="max-w-[52%] truncate text-[15px] text-mut">{log ?? "Not yet"}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
-        {r.mine && <button type="button" onClick={() => { close(); onName(); }} className={line}><PencilSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Name and place</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>}
-        <button type="button" onClick={() => { void saveTip(); setError(null); setSwap(true); }} className={line}><ArrowsLeftRight size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">This is another one</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
+        {maker && r.mine && <button type="button" onClick={() => { close(); onName(); }} className={line}><PencilSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Name and place</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>}
+        {maker && <button type="button" onClick={() => { void saveTip(); setError(null); setSwap(true); }} className={line}><ArrowsLeftRight size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">This is another one</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>}
       </div>
       <button type="button" disabled={busy} onClick={() => { onClose(); onOff(); }} className="mt-2 min-h-11 w-full font-medium text-bad">Take it off this list</button>
     </Sheet>
