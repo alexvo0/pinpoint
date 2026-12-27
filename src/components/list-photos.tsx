@@ -38,5 +38,5 @@ export function ThingPhoto({ photos, name, tip, href, large = false }: { photos:
 /** What its maker says about a thing: two lines in a row, a tap shows all of it. */
 export function Tip({ text }: { text: string }) {
   const [all, setAll] = useState(false);
-  return <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className={`relative -mt-2.5 mb-3 block w-full text-left text-sm leading-snug text-mut [overflow-wrap:anywhere] ${all ? "" : "line-clamp-2"}`}>{text}</button>;
+  return <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className={`relative -mt-2.5 mb-3 w-full text-left text-sm leading-snug text-mut [overflow-wrap:anywhere] ${all ? "block" : "line-clamp-2"}`}>{text}</button>;
 }

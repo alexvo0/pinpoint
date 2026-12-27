@@ -217,7 +217,7 @@ export function EditThings({ list, filtered, tools }: { list: OwnList; filtered:
   return (
     <section aria-label="On this list">
       <div className="mb-2 mt-4 flex min-h-10 items-center gap-3">
-        <h2 className="flex-1 text-sm font-medium text-mut">{n(list.things)} on your list</h2>
+        <h2 className="flex-1 text-sm font-medium text-mut">{n(list.things)} on {maker ? "your" : "this"} list</h2>
         <AddTo list={{ id: list.id, name: list.name, category: list.category, on: list.rows.map((r) => r.id), empty: maker && !list.things }} className="bg-card text-tk" />
       </div>
       <Wrong text={error} />
