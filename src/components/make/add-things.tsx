@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
-import { knownArtists, takeArtist, type KnownArtist } from "@/app/log-actions";
+import { knownArtists, knownTitles, takeArtist, takeTitle } from "@/app/log-actions";
 import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
 import { category, countWord } from "@/lib/categories";
-import { autoPick, kindLook, knownPlaces, leadingType, MAX_NAMES, sourceName, splitNames, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
+import { autoPick, kindLook, knownPlaces, leadingType, MAX_NAMES, sourceName, splitNames, TITLES, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
 import type { FileRow } from "@/lib/bring-in";
 import { BringIn } from "@/components/make/bring-in";
 import { PlaceSearch } from "@/components/make/place-search";
@@ -79,21 +79,30 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
   );
 }
 
+/** Only known by name so far: it becomes a thing of ours when somebody adds it. */
+type Known = { qid: number; name: string; type: string; about: string | null };
 const sameName = (a: string, b: string) => plainWords(a) === plainWords(b);
 
 function Hits({ term, has, add, onAdd, pending, list = "", kind, sends }: { sends: boolean; list?: string; kind: string | null; term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; /** Adds and leaves the search open, for several in a row. */ onAdd: (p: Pick[]) => void; pending: boolean }) {
   const { value, error, busy } = useLookup<Found[]>(term, () => findThings(term, list, kind));
   const hits = value ?? [];
   const near = useLookup<KnownPlace[]>(term, () => knownPlaces(term, list).then((data) => ({ ok: true, data })));
-  // Artists we only know by name: they become a thing when somebody adds one. Not on a list of something else.
-  const acts = useLookup<KnownArtist[]>(!kind || kind === "other" || kind === "artist" ? term : "", async () => ({ ok: true, data: await knownArtists(term) }));
-  const artists = near.value?.length && kind !== "artist" ? [] : acts.value ?? [];
-  const [taking, setTaking] = useState(false);
-  const take = async (a: KnownArtist) => {
+  // Artists and titles we only know by name. Not on a list of something else.
+  const open = !kind || kind === "other", title = !!kind && TITLES.includes(kind);
+  const names = useLookup<{ artists: Known[]; titles: Known[] }>(open || kind === "artist" || title ? term : "", async () => {
+    const [artists, titles] = await Promise.all([open || kind === "artist" ? knownArtists(term) : [], open || title ? knownTitles(term, title ? kind : null) : []]);
+    return { ok: true, data: { artists: artists.map((a) => ({ ...a, type: "artist" })), titles } };
+  });
+  const byName = near.value?.length && open ? [] : [{ label: "Artists", rows: names.value?.artists ?? [] }, { label: "Films, books and games", rows: names.value?.titles ?? [] }]
+    // On a list of everything both show, a few of each.
+    .map((g) => (open ? { ...g, rows: g.rows.slice(0, 4) } : g)).filter((g) => g.rows.length);
+  const [taking, setTaking] = useState(false), [took, setTook] = useState<number[]>([]);
+  const take = async (a: Known) => {
     setTaking(true);
-    const id = await takeArtist(a.qid).catch(() => null);
+    const id = await (a.type === "artist" ? takeArtist(a.qid) : takeTitle(a.qid)).catch(() => null);
     setTaking(false);
-    onAdd([id ? { id, name: a.name, type: "artist", country: null } : { name: a.name }]);
+    if (id) setTook((all) => [...all, a.qid]);
+    onAdd([id ? { id, name: a.name, type: a.type, country: null } : { name: a.name }]);
   };
   // What is a thing of ours already stands above.
   const places = (near.value ?? []).filter((p) => !hits.some((h) => sameName(h.name, p.name) && (!h.country || h.country === p.place.country)));
@@ -113,16 +122,16 @@ function Hits({ term, has, add, onAdd, pending, list = "", kind, sends }: { send
   return (
     <ul aria-busy={busy} className="mt-2 max-h-[52vh] overflow-y-auto rounded-card border border-cl bg-card">
       {first.map(ours)}
-      {artists.map((a, i) => (
-        <li key={a.qid} className="border-b border-line last:border-b-0">
-          {i === 0 && <p className="px-4 pb-1 pt-3 text-sm font-medium text-mut">Artists</p>}
+      {byName.flatMap(({ label, rows }) => rows.filter((a) => !took.includes(a.qid)).map((a, i) => (
+        <li key={`${a.type} ${a.qid}`} className="border-b border-line last:border-b-0">
+          {i === 0 && !title && <p className="px-4 pb-1 pt-3 text-sm font-medium text-mut">{label}</p>}
           <button type="button" disabled={taking || pending} onClick={() => take(a)} className={`${row} hover:bg-bg`}>
-            <CategoryTile categoryKey="artist" size={32} />
+            <CategoryTile categoryKey={a.type} size={32} />
             <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{a.name}</span>{a.about && <span className="block truncate text-sm text-mut">{a.about}</span>}</span>
             <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />
           </button>
         </li>
-      ))}
+      )))}
       {places.map(({ kind, line, ...p }, i) => {
         const on = has(p);
         return (

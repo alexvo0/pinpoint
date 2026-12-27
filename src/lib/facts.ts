@@ -20,8 +20,8 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   museum: [["area", "Area", "text"], ["museum_type", "Kind of museum", "text"]],
   wonder: [["area", "Area", "text"], ["landmark_type", "What it is", "text"]],
   artist: [["genres", "Genres", "list"]],
-  film: [["released", "Released", "text"], ["awards", "Prizes", "hand"]],
-  book: [["author", "Author", "text"], ["year", "Year of the prize", "number"], ["awards", "Prizes", "hand"]],
+  film: [["released", "Released", "text"], ["director", "Director", "text"], ["length_min", "Length in minutes", "number"], ["cast", "Cast", "list"], ["awards", "Prizes", "hand"]],
+  book: [["author", "Author", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
   car: [["make", "Make", "text"], ["generations", "Generations", "hand"]],
   lego_set: [["set_number", "Set number", "text"], ["group", "Series", "text"], ["year", "Year", "number"], ["pieces", "Pieces", "number"]],
   whs: [["category", "Cultural or natural", "text"], ["dateInscribed", "World Heritage since", "number"]],
@@ -31,6 +31,8 @@ Object.assign(FACTS, {
   airport: [["city", "City served", "text"], ["iata", "Airport code", "text"]],
   airline: [["iata", "Airline code", "text"]],
   plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
+  series: [["year", "First year", "number"], ["creator", "Creator", "text"], ["seasons", "Seasons", "number"], ["cast", "Cast", "list"]],
+  video_game: [["year", "Year", "number"], ["make", "Maker", "text"], ["platforms", "Platforms", "list"]],
   karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["website", "Website", "text"]],
 } satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */
