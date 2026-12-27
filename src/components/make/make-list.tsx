@@ -92,7 +92,7 @@ export function MakeList(props: Props) {
 }
 const draftOf = (at: string) => { const d = getDraft(); return d?.at === at ? d : null; };
 
-const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", guide: false, details: [], numbers: false, order: "", total: null, sees: "private" };
+const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", details: [], numbers: false, order: "", total: null, sees: "private" };
 
 function Form({ options, start: first, source = null, at, draft, again }: Props & { draft: Draft | null; /** Starts over. */ again: () => void }) {
   const router = useRouter();
@@ -145,7 +145,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     // An empty list stays with you.
     const sees = picks.length ? set.sees : "private";
     const r = await makeList({ name, category, picks: picks.map((p) => ({ ...p, options: undefined })), sees, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
-      fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: null, show_total: set.total, under: null, default_order: set.order || null, guide: set.guide, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+      fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: null, show_total: set.total, under: null, default_order: set.order || null, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) { setStep(0); return setError(r.error); }
     showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
     router.push(`/l/${r.data.slug}`);

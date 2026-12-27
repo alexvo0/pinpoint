@@ -68,7 +68,7 @@ export function TabBar({ news, me }: { news: boolean; me: string }) {
   const path = usePathname();
   // Making or editing a list has its own button at the bottom.
   if (alone(path, me)) return null;
-  if (path === "/make" || /^\/make\/\d+$/.test(path)) return null;
+  if (path === "/make" || /^\/make\/\d+(\/preview)?$/.test(path)) return null;
   return (
     <nav aria-label="Main"
       className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-sm justify-around rounded-full px-2 py-1.5 desk:hidden">

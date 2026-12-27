@@ -10,7 +10,7 @@ import { CATALOGUE, EXPLORE, shared } from "@/lib/shared";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
-import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type Source } from "@/lib/own-lists";
+import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type Source, type Visual } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -28,6 +28,20 @@ export async function getAddress(id: string): Promise<{ start: string; address: 
   const supabase = await createClient();
   const [{ data }, me] = await Promise.all([supabase.from("lists").select("address").eq("id", Number(id)).maybeSingle(), getMyProfile()]);
   return data?.address && me ? { start: `${new URL(SITE_URL).host}/${me.username}/l/`, address: data.address as string } : null;
+}
+
+/** Whether your list shows with large photos, and what it needs for that. Null when it is somebody else's. */
+export async function getVisual(id: string): Promise<Visual | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_visual_list", { p_id: Number(id) });
+  return data as Visual | null;
+}
+/** Your list as others would see it with large photos. */
+export async function getPreview(id: string): Promise<OpenList | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_list_preview", { p_id: Number(id) });
+  if (error) throw new Error(`my_list_preview: ${error.message}`);
+  return data as OpenList | null;
 }
 
 /** What closed, is on it twice, or is new on the list it was copied from. A failure never keeps the page away. */
@@ -72,7 +86,7 @@ export async function getListLinks(id: string): Promise<ListLinks | null> {
 /** A list of somebody as people see it who come in through a link: `open_page()` in the database. */
 export type OpenList = {
   id: string; slug: string; name: string; description: string | null; category: string; icon: string | null; hue: string | null; word: string | null;
-  /** Its order shows as numbers. */ numbers: boolean; /** Its own address: "/lotte/l/europe-by-camper". */ path: string;
+  /** Its order shows as numbers. */ numbers: boolean; /** With large photos and a cover. */ visual: boolean; /** Its maker is paid for it. */ paid: boolean; /** The photo its maker chose for on top. */ cover: string | null; /** Its own address: "/lotte/l/europe-by-camper". */ path: string;
   by: string; /** Only when others may see their profile. */ maker: { username: string; photo: string | null } | null;
   /** What its maker shows with the things, by thing. */ photos: Record<string, string[]> | null;
   page: { total: number; rows: ViewRow[] };
@@ -112,7 +126,7 @@ export async function getListSuggestions(id: string): Promise<ListSuggestion[]> 
   return (data ?? []) as ListSuggestion[];
 }
 
-export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given"; n: number; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
+export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given" | "visual"; n: number; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
 /** What happened to your lists since you last looked, newest first. */
 export async function getNotices(): Promise<Notice[]> {
   const supabase = await createClient();

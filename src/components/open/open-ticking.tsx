@@ -36,19 +36,22 @@ export function OpenTicking({ list, children }: { list: OpenInfo | null; childre
 }
 
 const PILL = "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-cl bg-card px-4 text-[15px] font-semibold";
-export function MapPill() {
+/** On a photo. */
+const DARK = "border-transparent! bg-black/45! text-white backdrop-blur";
+export function MapPill({ dark = false }: { dark?: boolean }) {
   const { open, flip } = useContext(MapOpen);
-  return <button type="button" aria-expanded={open} onClick={flip} className={`${PILL} ${open ? "border-ink!" : ""}`}><MapTrifold size={18} aria-hidden />Map</button>;
+  return <button type="button" aria-expanded={open} onClick={flip} className={`${PILL} ${dark ? DARK : ""} ${open ? (dark ? "border-white!" : "border-ink!") : ""}`}><MapTrifold size={18} aria-hidden />Map</button>;
 }
 export function MapBox({ children }: { children: ReactNode }) { return useContext(MapOpen).open ? <div className="mb-3">{children}</div> : null; }
 
-export const ShareButton = ({ path, name }: { path: string; name: string }) => <button type="button" onClick={() => void sharePath(path, name)} className={PILL}><Export size={18} aria-hidden />Share</button>;
+export const ShareButton = ({ path, name, dark = false }: { path: string; name: string; dark?: boolean }) => <button type="button" onClick={() => void sharePath(path, name)} className={`${PILL} ${dark ? DARK : ""}`}><Export size={18} aria-hidden />Share</button>;
 
 export function ReportLink({ id }: { id: string }) {
   const box = useRef<HTMLDialogElement>(null);
   return <><button type="button" onClick={() => box.current?.showModal()} className="inline-flex min-h-11 items-center px-3">Report</button><SuggestEdit ref={box} listId={id} signedIn={false} report /></>;
 }
 
+const doneOf = (list: OpenInfo, on: string[]) => list.done.length + on.filter((id) => list.things.includes(id) && !list.done.includes(id)).length;
 /** How far they are: a large number and a bar. */
 export function CountLine({ done, total, word, children }: { done: number; total: number; word: string; children?: ReactNode }) {
   return (
@@ -62,15 +65,26 @@ export function CountLine({ done, total, word, children }: { done: number; total
 }
 export function OpenCount({ list, children }: { list: OpenInfo; children?: ReactNode }) {
   const on = useOpenTicks(list.id);
-  return <CountLine done={list.done.length + on.filter((id) => list.things.includes(id) && !list.done.includes(id)).length} total={list.total} word={list.word}>{children}</CountLine>;
+  return <CountLine done={doneOf(list, on)} total={list.total} word={list.word}>{children}</CountLine>;
 }
+
+/** "2 of 6 visited", beside the button of a visual list. */
+export const SmallCount = ({ done, total, word }: { done: number; total: number; word: string }) => <p role="status" className="min-w-0 flex-1 truncate text-[15px] text-mut"><b className="font-display text-xl font-semibold text-ink">{done.toLocaleString("en")}</b> of {total.toLocaleString("en")} {word}</p>;
+export function OpenSmall({ list }: { list: OpenInfo }) {
+  const on = useOpenTicks(list.id);
+  return <SmallCount done={doneOf(list, on)} total={list.total} word={list.word} />;
+}
+/** Stays at the bottom of a visual list: how far you are, and the one button. */
+export const GlassBar = ({ count, tabs, children }: { count: ReactNode; /** The tabs of the app stand below it. */ tabs: boolean; children: ReactNode }) => (
+  <div className={`glass fixed inset-x-3 z-30 mx-auto flex min-h-15 max-w-md items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 ${tabs ? `${OVER_TABS} desk:bottom-6` : AT_BOTTOM}`}>{count}{children}</div>
+);
 
 const H2 = "font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.03em]";
 /** Where they come back to: the same page, which then saves by itself. */
 const back = (path: string, ids: string[]) => `${path}?${new URLSearchParams({ save: "1", ...(ids.length && { t: packTicks(ids) }) })}`;
 
 /** One button at the bottom, on a computer beside the list. It makes the account and follows the list at once. */
-export function SaveBar({ list }: { list: OpenInfo }) {
+export function SaveBar({ list, small = false }: { list: OpenInfo; /** In the bar of a visual list. */ small?: boolean }) {
   const box = useRef<HTMLDialogElement>(null), app = useInApp();
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   const google = async () => {
@@ -91,7 +105,7 @@ export function SaveBar({ list }: { list: OpenInfo }) {
   const steps: ReactNode[] = [<>Tap <DotsThree size={24} weight="bold" className="inline" aria-label="the three dots" /> at the top</>, <b key="b" className="font-semibold">{iphone ? "Open in external browser" : "Open in browser"}</b>, "Sign in with Google there"];
   return (
     <>
-      <div className={`${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className="btn w-full rounded-full! px-6 shadow-xl desk:shadow-none">{list.signedIn ? "Follow" : "Save my list"}</button></div>
+      <div className={small ? "shrink-0" : `${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className={`btn rounded-full! px-6 ${small ? "" : "w-full shadow-xl desk:shadow-none"}`}>{list.signedIn ? "Follow" : "Save my list"}</button></div>
       <Panel ref={box} aria-label="Save my list" onClose={() => setState("idle")}>
         <div className="px-5 pb-6 pt-4">
           <h2 className={H2}>Save my list</h2>

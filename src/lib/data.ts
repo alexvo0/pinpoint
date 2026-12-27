@@ -351,7 +351,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // What you suggested there yourself, for as long as nobody answered.
     user && l.owner_id && !mine ? supabase.rpc("my_list_ideas", { p_list: l.id }) : none,
     // What its maker shows with the things: the first photo of each comes first, because an answer stops at a thousand rows.
-    l.owner_id ? supabase.from("list_photos").select("entity_id,storage_path").eq("list_id", l.id).order("position").order("id") : none,
+    l.owner_id ? supabase.from("list_photos").select("id,entity_id,storage_path").eq("list_id", l.id).order("position").order("id") : none,
     // Pasted names that could be several things.
     mine ? supabase.from("list_members").select("entity_id").eq("list_id", l.id).eq("which", true).eq("excluded", false) : none,
   ]);
@@ -517,7 +517,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
     showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank" && l.numbers && l.review_state !== "unchecked", failed,
-    /** Its maker put it in an order, without numbers. */ ownOrder: !l.numbers, /** Photos of its maker, by thing. */ photos: Object.keys(photos).length ? photos : null, guide: l.guide, /** Things its maker still has to say which one they are. */ which: ((whichRes.data ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)),
+    /** Its maker put it in an order, without numbers. */ ownOrder: !l.numbers, /** Photos of its maker, by thing. */ photos: Object.keys(photos).length ? photos : null, /** The photo its maker chose for on top. */ cover: ((photoRes.data ?? []) as { id: number; storage_path: string }[]).find((p) => p.id === l.cover_id)?.storage_path ?? null, /** With large photos: it has what that needs, or missed it for less than a week. */ guide: l.guide && (!l.short_since || Date.now() - Date.parse(l.short_since) < 7 * 86400e3), paid: l.paid, /** Things its maker still has to say which one they are. */ which: ((whichRes.data ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)),
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",

@@ -11,21 +11,21 @@ import { APP_NAME } from "@/lib/site";
 
 const W = 1200, H = 630;
 
-/** The cover, cut to size and as a jpeg: what draws the picture can't read the format our photos are in. */
-async function cover(path: string): Promise<string | null> {
+/** A photo on a list, cut to size and as a jpeg: what draws the picture can't read the format our photos are in. */
+export async function listPhotoAs(path: string, width: number, height: number, small = false): Promise<string | null> {
   try {
-    const r = await fetch(listPhoto(path), { signal: AbortSignal.timeout(5000) });
+    const r = await fetch(listPhoto(path, small), { signal: AbortSignal.timeout(5000) });
     if (!r.ok) return null;
-    const jpg = await sharp(Buffer.from(await r.arrayBuffer())).resize(W, H, { fit: "cover" }).jpeg({ quality: 80 }).toBuffer();
+    const jpg = await sharp(Buffer.from(await r.arrayBuffer())).resize(width, height, { fit: "cover" }).jpeg({ quality: 80 }).toBuffer();
     return `data:image/jpeg;base64,${jpg.toString("base64")}`;
   } catch { return null; }
 }
-/** The photo on the first thing that has one. */
-export const coverOf = (l: OpenList): string | null => l.page.rows.flatMap((r) => l.photos?.[r.id]?.[0] ?? [])[0] ?? null;
+/** The photo its maker chose, else that on the first thing that has one. */
+export const coverOf = (l: OpenList): string | null => l.cover ?? l.page.rows.flatMap((r) => l.photos?.[r.id]?.[0] ?? [])[0] ?? null;
 
 /** What a chat or post shows with the link to a list: its cover, else its icon large on its own colour. */
 export async function listPicture(l: OpenList, open: boolean): Promise<Response> {
-  const path = coverOf(l), [photo, face, letters] = await Promise.all([path ? cover(path) : null, inline(photoUrl(l.maker?.photo)), fonts()]);
+  const path = coverOf(l), [photo, face, letters] = await Promise.all([path ? listPhotoAs(path, W, H) : null, inline(photoUrl(l.maker?.photo)), fonts()]);
   const look = listLook(l.category, l), [mid, deep] = COLOURS[look.hue], long = l.name.length;
   const png = new ImageResponse(
     <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", fontFamily: "Geist", color: "#fff", backgroundImage: `linear-gradient(120deg, ${deep}, ${mid})` }}>

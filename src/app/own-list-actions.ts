@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
-import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing } from "@/lib/own-lists";
+import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing, type Visual } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -50,6 +50,12 @@ export async function saveOwnList(id: string, fields: {
 /** What an address becomes and whether it is free. save: it is that from now on, and an empty one follows the name again. */
 export async function listAddress(id: string, address: string, save: boolean): Promise<OwnResult<{ address: string; free: boolean }>> {
   return idOk(id) && typeof address === "string" ? call("my_list_address", { p_id: Number(id), p_address: address.slice(0, 120), p_save: save === true }, save === true) : { ok: false, error: ERR };
+}
+/** Turns the large photos on or off, chooses the cover, says that the maker is paid for it, or that the photos are their own. */
+export async function changeVisual(id: string, change: { on?: boolean; cover?: string; paid?: boolean; mine?: true }): Promise<OwnResult<Visual>> {
+  const { on, cover, paid, mine } = change;
+  if (!idOk(id) || (cover !== undefined && !idOk(cover))) return { ok: false, error: ERR };
+  return call("my_visual_list", { p_id: Number(id), p_change: { ...(on !== undefined && { on: on === true }), ...(cover && { cover: Number(cover) }), ...(paid !== undefined && { paid: paid === true }), ...(mine && { mine: true }) } });
 }
 /** n: how many were not on it yet. ids: what each of them became, in the same order. */
 export async function addToOwnList(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {

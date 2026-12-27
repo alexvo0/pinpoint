@@ -74,6 +74,14 @@ export type OwnResult<T = undefined> = { ok: true; data: T } | { ok: false; erro
 /** Log details a maker can add to a list. The database checks the same four. */
 export const EXTRA_DETAILS = [{ key: "venue", label: "Where" }, { key: "rating", label: "Rating" }, { key: "companions", label: "Who you were with" }, { key: "note", label: "Note" }] as const;
 
+/** What people read for a list with large photos. The name may still change, so it stands only here. */
+export const VISUAL = "Visual list";
+/** What such a list needs, as `visual_needs()` counts it. photos: how many things have none yet. */
+export type VisualNeeds = { cover: boolean; line: boolean; things: number; photos: number; name: boolean; face: boolean; ready: boolean };
+export type CoverPhoto = { id: string; path: string; name: string };
+/** on: its maker turned it on. shows: others see it that way. until: something is missing, and from this day it shows as a checklist. */
+export type Visual = { on: boolean; shows: boolean; until: string | null; paid: boolean; mine: boolean; needs: VisualNeeds; cover: CoverPhoto | null; photos: CoverPhoto[] };
+export const visualDone = (n: VisualNeeds) => [n.cover, n.line, n.things >= 5 && n.things <= 30, n.name && n.face, n.things > 0 && !n.photos];
 /** Photos with one thing on a list. The database checks the same number. */
 export const MAX_PHOTOS = 3;
 /** Where a photo on a list is served from. Each has a small copy beside it, for in a row. */

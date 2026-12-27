@@ -4,7 +4,7 @@ import { useOptimistic, useRef, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, PencilSimple, Plus } from "@phosphor-icons/react";
+import { Check, LinkSimple, PencilSimple, Plus } from "@phosphor-icons/react";
 import { setSaw, setTick } from "@/app/actions";
 import { Rating } from "@/components/rating";
 import { useFresh } from "@/components/row-text";
@@ -27,12 +27,18 @@ export function Tick(props: TickProps) {
   return open ? <OpenTick {...props} on={props.done || open.on.includes(props.entityId)} flip={() => props.done || open.flip(props.entityId)} /> : <OwnTick {...props} />;
 }
 /** Without an account, or before they joined: it ticks on this device, until they save the list. What they logged before stays ticked. */
-const OpenTick = ({ name, on, flip }: TickProps & { on: boolean; flip: () => void }) => (
+const OpenTick = ({ name, on, flip, look, pill }: TickProps & { on: boolean; flip: () => void }) => look === "pill" ? (
+  <button type="button" aria-pressed={on} aria-label={on ? `${name}, done` : `Tick ${name}`} onClick={flip} className={`${PILL} ${on ? "bg-done text-white" : "bg-white text-[#17181C]"}`}><PillBox on={on} />{pillWord(pill)}</button>
+) : (
   <button type="button" aria-pressed={on} aria-label={on ? `${name}, done` : `Tick ${name}`} onClick={flip} className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"><Box on={on} /></button>
 );
+/** On a large photo: the box with a word, "Been here". White on any photo, violet once it is yours. */
+const PILL = "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold shadow-lg";
+const PillBox = ({ on }: { on: boolean }) => (on ? <Check size={18} weight="bold" aria-hidden /> : <span aria-hidden className="size-[18px] rounded-[6px] border-2 border-[#6B6E7B]" />);
+const pillWord = (counted?: string) => (counted === "visited" || !counted ? "Been here" : counted[0].toUpperCase() + counted.slice(1));
 const Box = ({ on }: { on: boolean }) => <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>;
-type TickProps = { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** On a list of venues: what a tick says they saw there. Seen something else before is a visit of its own. */ saw?: string | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none"; onTicked?: (on: boolean) => void };
-function OwnTick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, saw = null, look = "box", onTicked }: TickProps) {
+type TickProps = { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** On a list of venues: what a tick says they saw there. Seen something else before is a visit of its own. */ saw?: string | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none" | "pill"; /** How its category counts, for the word on a pill: "seen". */ pill?: string; onTicked?: (on: boolean) => void };
+function OwnTick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, saw = null, look = "box", pill, onTicked }: TickProps) {
   const [why, setWhy] = useState(false);
   const [freshHere, setFreshHere] = useState(false), row = useFresh();
   // In a list the line below the name wants to know too.
@@ -85,6 +91,15 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
   // Once you have ticked it yourself, one button beside the tick opens the log: your rating if it has one,
   // else a small pencil, right beside the tick. Violet right after ticking, grey after that.
   const mine = state && own;
+  if (look === "pill") return (
+    <span className={`${PILL} pr-0! pl-0! ${state ? (own ? "bg-done text-white" : "bg-tint text-tk") : "bg-white text-[#17181C]"}`}>
+      {mine && !bare && <Link href={`/e/${entityId}?log=1`} aria-label={`${rating ? "Change" : "Add"} details of ${name}`} className="-mr-3 inline-flex min-h-11 items-center pl-4 pr-1">{rating ? <Rating value={rating} /> : <PencilSimple size={17} aria-hidden />}</Link>}
+      <button type="button" aria-pressed={mine} aria-label={through ? `Tick ${name} yourself` : state ? `${name}, done` : `Tick ${name}`} onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click} onContextMenu={(e) => e.preventDefault()}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full px-4"><PillBox on={state} />{pillWord(pill)}</button>
+      {through && <button type="button" onClick={() => setWhy(true)} aria-label={`Why ${name} is ticked`} className="-ml-3 inline-flex min-h-11 items-center pl-1 pr-4"><LinkSimple size={17} aria-hidden /></button>}
+      {why && <ThroughSheet entityId={entityId} name={name} listId={listId} drove={bare} onClose={() => setWhy(false)} />}
+    </span>
+  );
   return (
     <>
     {mine && !bare && (

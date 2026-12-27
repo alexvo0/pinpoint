@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowLeft, CalendarBlank, Cards, CaretRight, Check, CheckSquare, ListBullets, ListChecks, ListNumbers, Palette, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, CalendarBlank, CaretRight, Check, CheckSquare, ListChecks, ListNumbers, Palette, Trophy } from "@phosphor-icons/react";
 import { LogDetails, SEES, seesText } from "@/components/make/parts";
 import { LookPicks } from "@/components/look-picks";
 import { Switch } from "@/components/switch";
@@ -9,7 +9,7 @@ import { countWord, listLook, type ListLook } from "@/lib/categories";
 import { askWords, type CategoryOption, type Sees } from "@/lib/own-lists";
 
 /** Everything the steps ask. A new list keeps it on the page, a list that is there saves each answer at once. */
-export type Setup = { look: ListLook; about: string; guide: boolean; details: string[]; numbers: boolean; /** Empty: your own order. */ order: string; total: boolean | null; sees: Sees };
+export type Setup = { look: ListLook; about: string; details: string[]; numbers: boolean; /** Empty: your own order. */ order: string; total: boolean | null; sees: Sees };
 export const STEPS = 6;
 export const ORDERS: [string, string, string][] = [["", "Your own order", "Drag them where you want them"], ["newest", "Newest first", "By the year of each thing"], ["az", "A to Z", "By name"], ["logged", "Logged last", "What you ticked last on top"]];
 
@@ -36,13 +36,9 @@ export function SetUp({ value: v, onChange, category, categoryKey, step, onStep,
         <Choice icon={<CheckSquare size={24} />} title={goals.did[0]} line={goals.did[1]} on={goal === "did"} onPick={() => onChange({ numbers: false, total: false })} />
         <Choice icon={<Trophy size={24} />} title={goals.favourites[0]} line={goals.favourites[1]} on={goal === "favourites"} onPick={() => onChange({ numbers: true, order: "", total: v.total === false ? null : v.total })} />
       </Group>) },
-    { title: "How does it look?", line: "An icon, a line about it, and how the things stand on it.", body: (
+    { title: "How does it look?", line: "An icon and a line about it.", body: (
       <div className="grid gap-5">
         <input value={v.about} onChange={(e) => onChange({ about: e.target.value })} maxLength={500} placeholder="One line about it" aria-label="One line about it" className="min-h-12 w-full rounded-tabs border border-cl bg-card px-3.5 text-base placeholder:text-mut" />
-        <Group label="How the things stand on it">
-          <Choice icon={<ListBullets size={24} />} title="Rows" line="Short, for something to tick off" on={!v.guide} onPick={() => onChange({ guide: false })} />
-          <Choice icon={<Cards size={24} />} title="A guide" line="Large photos, for tips about a trip" on={v.guide} onPick={() => onChange({ guide: true })} />
-        </Group>
         <LookPicks icon={look.icon} hue={look.hue} onChange={(l) => onChange({ look: { icon: look.icon, hue: look.hue, ...l } })} />
       </div>) },
     { title: "What do you want to keep?", line: "We ask this when you tick one. You can always leave it empty.", body: (
@@ -61,7 +57,7 @@ export function SetUp({ value: v, onChange, category, categoryKey, step, onStep,
   const Seen = seesText(v.sees)[3];
   const overview: [number, ReactNode, string, string][] = [
     [1, <ListChecks key="i" size={20} />, "For", goals[goal][0]],
-    [2, <Palette key="i" size={20} />, "Look", v.guide ? "A guide with photos" : "Rows"],
+    [2, <Palette key="i" size={20} />, "Look", v.about || "An icon and a colour"],
     [3, <CalendarBlank key="i" size={20} />, "We ask", upper(askWords(category, v.details).join(", "))],
     [4, <ListNumbers key="i" size={20} />, "Order", ORDERS.find(([k]) => k === v.order)?.[1] ?? ""],
     [5, <Seen key="i" size={20} />, "Who sees it", seesText(v.sees)[1]],
