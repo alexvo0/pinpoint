@@ -7,6 +7,8 @@ import { getHomeLists, getList, getUser, listOpts, usedThemes, type HomeNumbers 
 import { HomeFrame } from "@/components/home-frame";
 import { HomeLists } from "@/components/home-lists";
 import { HomeLeft, KeptLists, LastHome } from "@/components/last-home";
+import { FirstStepsCard } from "@/components/first-steps";
+import { getFirstSteps } from "@/lib/own-lists-data";
 import { SearchLink } from "@/components/search-link";
 import { ListView } from "@/components/list-view";
 import { partKey, partQuery } from "@/lib/list-parts";
@@ -51,6 +53,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         <HomeLeft>
         <HomeFrame signedIn={!!user} lists={lists} themes={themes} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
           <SearchLink />
+          <Suspense><Steps /></Suspense>
           {day.length > 0 && <div data-day-only><ThisDayLine rows={day} /></div>}
           {!user && (
             <p className="mt-3 text-sm text-mut">
@@ -68,6 +71,12 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </section>
     </div>
   );
+}
+
+/** Only for who came in through a list of somebody and is still new. */
+async function Steps() {
+  const steps = await getFirstSteps();
+  return steps && <FirstStepsCard steps={steps} />;
 }
 
 /** The same lists with their numbers, as soon as those are counted. */

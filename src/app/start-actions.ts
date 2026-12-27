@@ -86,5 +86,8 @@ export async function saveOpen(input: { list: string; code: string | null; thing
   const { list, code, things } = input ?? {};
   if (!ids([list], 1) || !ids(things, 500) || (code !== null && !/^[0-9a-f]{32}$/.test(String(code)))) return { ok: false };
   if (code !== null && (await (await createClient()).rpc("join_shared", { p_code: code })).error) return { ok: false };
-  return finishStart({ themes: [], lists: [list], things });
+  const r = await finishStart({ themes: [], lists: [list], things });
+  // Somebody new skips /start this way, so Home shows two small steps instead.
+  if (r.ok) await (await createClient()).rpc("my_first_steps", { p_do: "start" });
+  return r;
 }

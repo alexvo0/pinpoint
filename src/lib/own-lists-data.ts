@@ -10,7 +10,7 @@ import { CATALOGUE, EXPLORE, shared } from "@/lib/shared";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
-import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type Source, type Visual } from "@/lib/own-lists";
+import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Visual } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -42,6 +42,29 @@ export async function getPreview(id: string): Promise<OpenList | null> {
   const { data, error } = await supabase.rpc("my_list_preview", { p_id: Number(id) });
   if (error) throw new Error(`my_list_preview: ${error.message}`);
   return data as OpenList | null;
+}
+
+/** How far you are with a profile as a maker. */
+export async function getMaker(): Promise<MakerProfile | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_maker_profile");
+  return data as MakerProfile | null;
+}
+/** The profile of somebody who makes lists for others. Null for everybody else: they have the usual one. */
+export type MakerPage = { username: string; name: string; bio: string; photo: string | null; instagram: string | null; website: string | null; lists: { id: string; name: string; path: string; category: string; icon: string | null; hue: string | null; things: number; paid: boolean; /** Only of a visual list. */ cover: string | null }[] };
+export const getMakerPage = cache(async (username: string): Promise<MakerPage | null> => {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("maker_page", { p_username: username });
+  const p = data as (Omit<MakerPage, "photo"> & { avatar: string | null }) | null;
+  return p && { ...p, photo: photoUrl(p.avatar) };
+});
+/** The first steps of somebody who came in through a list. Null when there is nothing to show. */
+export type FirstSteps = { logged: boolean; follows: boolean; list: { id: string; name: string; done: number } | null };
+export async function getFirstSteps(): Promise<FirstSteps | null> {
+  if (!(await getUser())) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_first_steps");
+  return data as FirstSteps | null;
 }
 
 /** What closed, is on it twice, or is new on the list it was copied from. A failure never keeps the page away. */

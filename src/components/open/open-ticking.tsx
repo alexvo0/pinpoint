@@ -35,6 +35,22 @@ export function OpenTicking({ list, children }: { list: OpenInfo | null; childre
   return list ? <OpenTicks.Provider value={{ on, flip: (id) => flipTick(list.id, id) }}>{page}</OpenTicks.Provider> : page;
 }
 
+/** Counts for its maker that somebody opened the list, and that they ticked something: once a day per device, only numbers. */
+export function CountOpen({ id }: { id: string }) {
+  const on = useOpenTicks(id), ticked = on.length > 0;
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const what of ticked ? ["opened", "ticked"] : ["opened"]) {
+      try {
+        if (localStorage.getItem(`${what}:${id}`) === today) continue;
+        localStorage.setItem(`${what}:${id}`, today);
+      } catch { return; }
+      void createClient().rpc("note_open", { p_list: Number(id), p_ticked: what === "ticked" }).then(() => {}, () => {});
+    }
+  }, [id, ticked]);
+  return null;
+}
+
 const PILL = "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-cl bg-card px-4 text-[15px] font-semibold";
 /** On a photo. */
 const DARK = "border-transparent! bg-black/45! text-white backdrop-blur";

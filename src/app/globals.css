@@ -180,3 +180,6 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 }
 @keyframes appear { from { opacity: 0; } }
 @media (min-width: 1000px) { [data-last]::after { bottom: 24px; } }
+
+/* A page that stands by itself for who has no account (the profile of a maker): no bars of the app. A page somebody left stays mounted but hidden, and doesn't count. */
+body:has([data-alone]:not([style*="display: none"], [style*="display: none"] *)) [data-bar] { display: none; }

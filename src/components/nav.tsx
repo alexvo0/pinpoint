@@ -42,7 +42,7 @@ export function TopBar({ appName, news, me }: { appName: string; news: boolean; 
   }, [router]);
   if (alone(path, me)) return null;
   return (
-    <header className="sticky top-0 z-30 hidden border-b border-cl bg-bg/85 backdrop-blur desk:block">
+    <header data-bar className="sticky top-0 z-30 hidden border-b border-cl bg-bg/85 backdrop-blur desk:block">
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-6">
         <Link href="/" className="font-display text-[22px] font-semibold tracking-[-0.03em] lowercase">{appName}</Link>
         <nav className="flex gap-1" aria-label="Main">
@@ -70,7 +70,7 @@ export function TabBar({ news, me }: { news: boolean; me: string }) {
   if (alone(path, me)) return null;
   if (path === "/make" || /^\/make\/\d+(\/preview)?$/.test(path)) return null;
   return (
-    <nav aria-label="Main"
+    <nav aria-label="Main" data-bar
       className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-sm justify-around rounded-full px-2 py-1.5 desk:hidden">
       {TABS.map(({ href, label, Icon, match }, i) => {
         const on = match(path);

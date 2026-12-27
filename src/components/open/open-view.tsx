@@ -13,7 +13,7 @@ import { ListMenu } from "@/components/list-menu";
 import { listPhoto } from "@/lib/own-lists";
 import { Row, rowsClass, type RowList } from "@/components/list-row";
 import { BAR, OVER_TABS } from "@/components/open/bar";
-import { CountLine, GlassBar, MapBox, MapPill, OpenCount, OpenSmall, OpenTicking, ReportLink, SaveBar, ShareButton, SmallCount } from "@/components/open/open-ticking";
+import { CountLine, CountOpen, GlassBar, MapBox, MapPill, OpenCount, OpenSmall, OpenTicking, ReportLink, SaveBar, ShareButton, SmallCount } from "@/components/open/open-ticking";
 import { Round } from "@/components/profile/round";
 import { showsTotal, usualTotal } from "@/lib/total";
 
@@ -84,6 +84,7 @@ export function OpenView({ list, code = null, signedIn = false, preview = null }
   const who = { by: list.by, maker: list.maker?.username ?? null, photo: photoUrl(list.maker?.photo), name: list.name, line: list.description, paid: list.paid };
   if (cover) return (
     <OpenTicking list={info}>
+      {!preview && !code && <CountOpen id={list.id} />}
       <Visual {...who} cover={cover} map={shownMap} rows={things} foot={preview ? null : foot}
         top={<div className="flex items-center justify-between gap-2">{preview ? <Link href={preview} className="inline-flex min-h-11 items-center rounded-full bg-black/45 px-4 text-[15px] font-semibold backdrop-blur">Back to editing</Link> : <Link href="/explore" className="font-display text-[21px] font-semibold lowercase tracking-[-0.03em]">{APP_NAME}</Link>}<span className="flex gap-2">{map && <MapPill dark />}{!preview && <ShareButton dark path={path} name={list.name} />}</span></div>}
         bar={<GlassBar tabs={signedIn} count={<OpenSmall list={info} />}>{preview ? null : <SaveBar list={info} small />}</GlassBar>} />
@@ -91,6 +92,7 @@ export function OpenView({ list, code = null, signedIn = false, preview = null }
   );
   return (
     <OpenTicking list={info}>
+      {!preview && !code && <CountOpen id={list.id} />}
       <Frame {...who}
         top={preview ? <Link href={preview} className="inline-flex min-h-11 items-center font-semibold text-acc">Back to editing</Link> : <div className="flex items-center justify-between gap-3"><Link href="/explore" className="font-display text-[21px] font-semibold lowercase tracking-[-0.03em]">{APP_NAME}</Link><ShareButton path={path} name={list.name} /></div>}
         count={<OpenCount list={info}>{map && <MapPill />}</OpenCount>}
@@ -114,6 +116,7 @@ export function OpenForMe({ list }: { list: Mine }) {
   const follow = <FollowButton wide key={list.id} listId={list.id} name={list.name} part={null} asks={false} tracks={null} followed={false} onHome total={{ now: showsTotal(count, list.rule), usual }} />;
   if (cover) return (
     <OpenTicking list={null}>
+      <CountOpen id={list.id} />
       <Visual {...who} cover={cover} map={map} rows={rows}
         top={<div className="flex items-center justify-between gap-2 desk:justify-end"><BackButton /><span className="flex items-center gap-2">{list.map && <MapPill dark />}<span className="rounded-full bg-black/45 backdrop-blur [&_button]:text-white">{menu}</span></span></div>}
         bar={<GlassBar tabs count={<SmallCount done={count.done} total={count.total} word={word} />}><span className="shrink-0">{follow}</span></GlassBar>} />
@@ -121,6 +124,7 @@ export function OpenForMe({ list }: { list: Mine }) {
   );
   return (
     <OpenTicking list={null}>
+      <CountOpen id={list.id} />
       <Frame {...who} map={map} rows={rows}
         top={<div className="flex items-center justify-between gap-3 desk:justify-end"><BackButton />{menu}</div>}
         count={<CountLine done={count.done} total={count.total} word={word}>{list.map && <MapPill />}</CountLine>}

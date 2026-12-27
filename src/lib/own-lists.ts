@@ -52,7 +52,8 @@ export type ListFor = { id: string; name: string; category: string | null; icon:
 export type SameList = { slug: string; name: string; part: string | null; part_name: string | null; /** Only of a type, see PartRef. */ fact: string | null; own: string | null; total: number };
 /** A type of one of our lists that somebody names: "Ferrari cars". name: what following it is called. */
 export type NamedType = { list: string; slug: string; name: string; part: string; fact: string; total: number; followed: boolean };
-export type ListStats = { name: string; slug: string; followers: number; counted: number; enough: boolean; rows: { id: string; name: string; n: number }[] };
+/** opened, ticked and new: in the last seven days. average: how many each follower did. */
+export type ListStats = { opened: number; ticked: number; new: number; average: number | null; name: string; slug: string; followers: number; counted: number; enough: boolean; rows: { id: string; name: string; n: number }[] };
 export type ListSuggestion = { id: string; kind: "missing" | "not_here" | "text" | "category" | "other"; value: string; note: string | null };
 /** Links to a list, and who came in through one. */
 export type ListLinks = { look: string | null; add: string | null; people: Person[] };
@@ -82,6 +83,8 @@ export type CoverPhoto = { id: string; path: string; name: string };
 /** on: its maker turned it on. shows: others see it that way. until: something is missing, and from this day it shows as a checklist. */
 export type Visual = { on: boolean; shows: boolean; until: string | null; paid: boolean; mine: boolean; needs: VisualNeeds; cover: CoverPhoto | null; photos: CoverPhoto[] };
 export const visualDone = (n: VisualNeeds) => [n.cover, n.line, n.things >= 5 && n.things <= 30, n.name && n.face, n.things > 0 && !n.photos];
+/** What a maker's profile needs, and what is on it. lists: public visual lists. */
+export type MakerProfile = { on: boolean; username: string; instagram: string | null; website: string | null; face: boolean; bio: boolean; lists: number; public: boolean };
 /** Photos with one thing on a list. The database checks the same number. */
 export const MAX_PHOTOS = 3;
 /** Where a photo on a list is served from. Each has a small copy beside it, for in a row. */

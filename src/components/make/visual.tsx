@@ -12,7 +12,7 @@ import { listPhoto, VISUAL, visualDone, type OwnList, type Visual } from "@/lib/
 const card = "overflow-hidden rounded-card border border-cl bg-card";
 
 /** One thing a visual list needs: ready, or what is left and where to do it. */
-function Need({ ok, title, line, go }: { ok: boolean; title: string; line?: string | null; go?: { word: string; to: string | (() => void) } }) {
+export function Need({ ok, title, line, go }: { ok: boolean; title: string; line?: string | null; go?: { word: string; to: string | (() => void) } }) {
   const link = "-mr-2 inline-flex min-h-11 items-center px-2 font-semibold text-acc";
   return (
     <li className="flex min-h-14 items-center gap-3 border-b border-line px-4 py-1.5 last:border-b-0">
