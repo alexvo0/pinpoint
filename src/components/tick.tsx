@@ -10,6 +10,7 @@ import { Rating } from "@/components/rating";
 import { useFresh } from "@/components/row-text";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
 import { showToast } from "@/components/toast";
+import { useOpen } from "@/lib/open-ticks";
 import type { LogInput } from "@/lib/log-input";
 import type { Via } from "@/lib/data";
 import type { Way } from "@/lib/ways";
@@ -21,7 +22,17 @@ import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
  * that log; tapping that explains why, and can untick it on this list.
  * `way`: on a list where somebody tracks spotted (or driven, on a track) a tick is that. Spotted has no details, and a car they drove counts too.
  */
-export function Tick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, saw = null, look = "box", onTicked }: { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** On a list of venues: what a tick says they saw there. Seen something else before is a visit of its own. */ saw?: string | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none"; onTicked?: (on: boolean) => void }) {
+export function Tick(props: TickProps) {
+  const open = useOpen();
+  return open ? <OpenTick {...props} on={props.done || open.on.includes(props.entityId)} flip={() => props.done || open.flip(props.entityId)} /> : <OwnTick {...props} />;
+}
+/** Without an account, or before they joined: it ticks on this device, until they save the list. What they logged before stays ticked. */
+const OpenTick = ({ name, on, flip }: TickProps & { on: boolean; flip: () => void }) => (
+  <button type="button" aria-pressed={on} aria-label={on ? `${name}, done` : `Tick ${name}`} onClick={flip} className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"><Box on={on} /></button>
+);
+const Box = ({ on }: { on: boolean }) => <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>;
+type TickProps = { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** On a list of venues: what a tick says they saw there. Seen something else before is a visit of its own. */ saw?: string | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none"; onTicked?: (on: boolean) => void };
+function OwnTick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, saw = null, look = "box", onTicked }: TickProps) {
   const [why, setWhy] = useState(false);
   const [freshHere, setFreshHere] = useState(false), row = useFresh();
   // In a list the line below the name wants to know too.

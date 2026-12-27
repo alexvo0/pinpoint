@@ -20,6 +20,9 @@ function toSearch(open: () => void) {
   if (field?.offsetParent) field.focus(); else open();
 }
 
+/** The page of a list somebody made, for who came through a link and has no account: nothing around it but the list. `/me`: signed out. */
+const alone = (path: string, me: string) => me === "/me" && /^\/([^/]+\/l|s)\/[^/]+$/.test(path);
+
 /** Something happened to a list you made. */
 const Dot = ({ className = "" }: { className?: string }) => <span role="img" aria-label="New message" className={`size-2 rounded-full bg-acc ${className}`} />;
 
@@ -37,6 +40,7 @@ export function TopBar({ appName, news, me }: { appName: string; news: boolean; 
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, [router]);
+  if (alone(path, me)) return null;
   return (
     <header className="sticky top-0 z-30 hidden border-b border-cl bg-bg/85 backdrop-blur desk:block">
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-6">
@@ -63,6 +67,7 @@ export function TopBar({ appName, news, me }: { appName: string; news: boolean; 
 export function TabBar({ news, me }: { news: boolean; me: string }) {
   const path = usePathname();
   // Making or editing a list has its own button at the bottom.
+  if (alone(path, me)) return null;
   if (path === "/make" || /^\/make\/\d+$/.test(path)) return null;
   return (
     <nav aria-label="Main"

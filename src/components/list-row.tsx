@@ -14,7 +14,7 @@ import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
 
 /** What every row of one list needs to know about it. */
-export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** With large photos, as a guide. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[] };
+export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** With large photos, as a guide. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
 
 /** On a list about one city: what the thing is and its area. A thing outside the city says its own place. */
 function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
@@ -48,11 +48,11 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     .filter(Boolean).join(same?.city ? " · " : ", ");
   // An artist or festival: where and when you saw them says more. Several times fold open below the name.
   const seen = r.moments ?? [], when = momentsLine(seen);
-  const sub = when || [r.closed, r.metres != null ? distance(r.metres) : null, place].filter(Boolean).join(" · ") || null;
+  const sub = list.open && r.note && !r.closed ? null : when || [r.closed, r.metres != null ? distance(r.metres) : null, place].filter(Boolean).join(" · ") || null;
   const phoneHidden = list.few != null && i >= list.few;
   const href = `/e/${r.entityId}/${r.slug}`, photos = list.photos?.[r.entityId], ask = !!list.which?.includes(r.entityId);
   // A tip that doesn't fit on two lines unfolds by itself, so it stands outside the link.
-  const long = !list.guide && !!r.note && r.note.length > 70;
+  const long = !list.guide && !!r.note && r.note.length > (list.open ? 50 : 70);
   const tile = list.photos ? <span className="my-3 shrink-0"><CategoryTile categoryKey={r.categoryKey} size={list.guide ? 40 : 56} /></span> : <CategoryTile categoryKey={r.categoryKey} size={32} />;
   const inside = (
     <>
@@ -67,7 +67,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     </>
   );
   const tick = <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={list.plus ? "plus" : list.own ? "none" : "box"} onTicked={onTicked} />;
-  const row = "min-h-14 items-center gap-3 px-4";
+  const row = `min-h-14 items-center gap-3 ${list.open && list.photos ? "pl-2.5 pr-4" : "px-4"}`;
   if (list.guide) {
     return (
       <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:block" : ""} overflow-hidden rounded-card border border-cl bg-card`}>

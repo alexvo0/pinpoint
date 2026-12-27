@@ -80,3 +80,11 @@ export async function finishStart(input: { themes: number[]; lists: string[]; /*
   refresh();
   return { ok: true };
 }
+
+/** Somebody made an account to keep a list they came to see: they follow it, with what they ticked there. `code`: through its secret link. Can run again. */
+export async function saveOpen(input: { list: string; code: string | null; things: string[] }): Promise<{ ok: boolean; signIn?: boolean }> {
+  const { list, code, things } = input ?? {};
+  if (!ids([list], 1) || !ids(things, 500) || (code !== null && !/^[0-9a-f]{32}$/.test(String(code)))) return { ok: false };
+  if (code !== null && (await (await createClient()).rpc("join_shared", { p_code: code })).error) return { ok: false };
+  return finishStart({ themes: [], lists: [list], things });
+}

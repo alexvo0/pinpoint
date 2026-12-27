@@ -22,9 +22,9 @@ const failed = () => showToast({ title: "That didn\u2019t work", line: "Try agai
  * `asks`: following may ask something first (which part, or what they track), so the button waits for the answer.
  * `leaves`: you cannot find this list again once you stop following it, so that takes a second tap.
  */
-export function FollowButton({ listId, name, part, asks, followed, onHome, total, tracks = null, leaves = false }: {
+export function FollowButton({ listId, name, part, asks, followed, onHome, total, tracks = null, leaves = false, wide = false }: {
   listId: string; name: string; /** The part on screen, the first choice when it asks. */ part: string | null;
-  asks: boolean; /** All of it, not only parts. */ followed: boolean; onHome: boolean; total: Total; tracks?: Tracks; leaves?: boolean;
+  asks: boolean; /** All of it, not only parts. */ followed: boolean; onHome: boolean; total: Total; tracks?: Tracks; leaves?: boolean; /** The one large button of the page. */ wide?: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -41,7 +41,7 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, total
   });
   return (
     <>
-      <FollowMenu on={on} pending={pending} label={name} onFollow={() => follow(true)} onClose={() => setSure(false)}>
+      <FollowMenu wide={wide} on={on} pending={pending} label={name} onFollow={() => follow(true)} onClose={() => setSure(false)}>
         <TracksWhat listId={listId} tracks={tracks} />
         <OnHome listId={listId} now={onHome} />
         <ShowTotal listId={listId} {...total} />
@@ -147,8 +147,8 @@ const Choice = ({ stays, ends, onSelect, children }: { /** The menu stays open. 
 );
 
 /** "Follow", or "Following" with a small menu below it. */
-function FollowMenu({ on, pending, label, onFollow, onClose, children }: {
-  on: boolean; pending: boolean; /** What it is about, for who can't see it. */ label: string; onFollow: () => void; onClose?: () => void; children: ReactNode;
+function FollowMenu({ on, pending, label, onFollow, onClose, wide, children }: {
+  wide?: boolean; on: boolean; pending: boolean; /** What it is about, for who can't see it. */ label: string; onFollow: () => void; onClose?: () => void; children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -177,7 +177,7 @@ function FollowMenu({ on, pending, label, onFollow, onClose, children }: {
     <div ref={box} className="relative shrink-0" onKeyDown={keys}>
       <button ref={button} type="button" disabled={pending && !on} aria-haspopup={on ? "menu" : undefined} aria-expanded={on ? open : undefined} aria-controls={open ? id : undefined}
         aria-label={`${on ? "Following" : "Follow"} ${label}`} onClick={() => (on ? (open ? close() : setOpen(true)) : onFollow())}
-        className={`relative inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-[13px] font-semibold after:absolute after:-inset-1 ${on ? "bg-segb text-mut" : "bg-tint text-tk"}`}>
+        className={wide && !on ? "btn w-full rounded-full! px-6 shadow-xl desk:shadow-none" : `relative inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-[13px] font-semibold after:absolute after:-inset-1 ${on ? "bg-segb text-mut" : "bg-tint text-tk"}`}>
         {on ? <>Following<CaretDown size={12} weight="bold" aria-hidden /></> : "Follow"}
       </button>
       {open && on && (

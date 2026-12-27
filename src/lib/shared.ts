@@ -32,7 +32,7 @@ type Client = SupabaseClient;
 type Org = { name: string; website: string | null };
 export type ListFacts = MakerFacts & ListLook & {
   tick_word: string | null; left_at: string | null; taken_down_at: string | null;
-  id: number; name: string; slug: string; /** The city the whole list is about. */ city_id: number | null; description: string | null; default_order: string | null; show_total: boolean | null; /** Shown with large photos. */ guide: boolean; /** Private, but friends of its maker see it. */ for_friends: boolean; /** Off: its ranks are only an order. */ numbers: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
+  id: number; name: string; slug: string; /** After the username of its maker. */ address: string | null; /** The city the whole list is about. */ city_id: number | null; description: string | null; default_order: string | null; show_total: boolean | null; /** Shown with large photos. */ guide: boolean; /** Private, but friends of its maker see it. */ for_friends: boolean; /** Off: its ranks are only an order. */ numbers: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
   based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null; /** Its own category, when its things don't say it. */ own: { key: string } | null;
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string; /** What somebody can track, see src/lib/ways.ts. */ ways: string[] | null } | null } | null;
 };
@@ -45,7 +45,7 @@ const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) =
 /** A list with its parts and what decides its first order. Null when this reader can't see it. */
 export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
   const { data, error } = await db.from("lists")
-    .select(`id,name,slug,icon,hue,tick_word,left_at,taken_down_at,city_id,description,default_order,show_total,guide,for_friends,numbers,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
+    .select(`id,name,slug,address,icon,hue,tick_word,left_at,taken_down_at,city_id,description,default_order,show_total,guide,for_friends,numbers,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
       + "own:entity_types!lists_category_id_fkey(key),catalogues(attribution,licence,source_url,entity_types(key,ways,category_facts(key)))")
     .eq("slug", slug).maybeSingle();

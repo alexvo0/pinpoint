@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useOpen } from "@/lib/open-ticks";
 
 const Fresh = createContext<{ fresh: boolean; setFresh: (on: boolean) => void } | null>(null);
 /** Was this row ticked a moment ago? Null outside a row of a list. */
@@ -13,7 +14,9 @@ export function FreshRow({ children }: { children: ReactNode }) {
 
 /** The name in a row with a line below it. Right after a tick that line asks for the details instead. */
 export function RowText({ href, entityId, name, title, line, note, below }: { /** Something to tap below the name, which can't stand inside the link. */ below?: ReactNode; href: string; entityId: string; name: string; title: ReactNode; line: ReactNode; note: ReactNode }) {
-  const ask = !!useFresh()?.fresh;
+  const ask = !!useFresh()?.fresh, open = useOpen();
+  // Somebody without an account came here to tick: the whole name does that, and nothing leads them away.
+  if (open) return <div className="min-w-0 flex-1 [container-type:inline-size]"><button type="button" tabIndex={-1} title={name} onClick={() => open.flip(entityId)} className="block w-full py-3 text-left">{title}{line}{note}</button>{below}</div>;
   return (
     <div className="min-w-0 flex-1 [container-type:inline-size]">
       <Link href={href} title={name} className={`block pt-3 ${ask ? "" : "pb-3"}`}>{title}{!ask && <>{line}{note}</>}</Link>

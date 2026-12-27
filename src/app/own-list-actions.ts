@@ -47,6 +47,10 @@ export async function saveOwnList(id: string, fields: {
 }): Promise<OwnResult<string>> {
   return idOk(id) ? call("my_save_list", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }
+/** What an address becomes and whether it is free. save: it is that from now on, and an empty one follows the name again. */
+export async function listAddress(id: string, address: string, save: boolean): Promise<OwnResult<{ address: string; free: boolean }>> {
+  return idOk(id) && typeof address === "string" ? call("my_list_address", { p_id: Number(id), p_address: address.slice(0, 120), p_save: save === true }, save === true) : { ok: false, error: ERR };
+}
 /** n: how many were not on it yet. ids: what each of them became, in the same order. */
 export async function addToOwnList(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {
   return idOk(id) ? call("my_list_put", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };

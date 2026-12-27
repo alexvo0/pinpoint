@@ -2,8 +2,12 @@ import "server-only";
 import { cache } from "react";
 import { daysAgo } from "@/lib/about";
 import { headingOf } from "@/lib/categories";
-import { getUser } from "@/lib/data";
+import { cacheLife, cacheTag } from "next/cache";
+import { getMyProfile, getUser, type ViewRow } from "@/lib/data";
 import { photoUrl } from "@/lib/images";
+import { SITE_URL } from "@/lib/site";
+import { CATALOGUE, EXPLORE, shared } from "@/lib/shared";
+import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
 import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type Source } from "@/lib/own-lists";
@@ -17,6 +21,13 @@ export async function getOwnList(id: string, q: string | null, page: number): Pr
   const { data, error } = await supabase.rpc("my_own_list", { p_id: Number(id), p_q: q, p_limit: OWN_PAGE, p_offset: page * OWN_PAGE });
   if (error) throw new Error(`my_own_list: ${error.message}`);
   return data as OwnList | null;
+}
+
+/** Where others find your list: "/lotte/l/" and what comes after it. */
+export async function getAddress(id: string): Promise<{ start: string; address: string } | null> {
+  const supabase = await createClient();
+  const [{ data }, me] = await Promise.all([supabase.from("lists").select("address").eq("id", Number(id)).maybeSingle(), getMyProfile()]);
+  return data?.address && me ? { start: `${new URL(SITE_URL).host}/${me.username}/l/`, address: data.address as string } : null;
 }
 
 /** What closed, is on it twice, or is new on the list it was copied from. A failure never keeps the page away. */
@@ -58,13 +69,16 @@ export async function getListLinks(id: string): Promise<ListLinks | null> {
   const links = data as { look: string | null; add: string | null; people: (Omit<Person, "photo"> & { avatar: string | null })[] } | null;
   return links && { ...links, people: links.people.map(({ avatar, ...p }) => ({ ...p, photo: photoUrl(avatar) })) };
 }
-export type SharedList = {
-  /** Its order shows as numbers. */ numbers: boolean;
-  id: string; slug: string; name: string; description: string | null; category: string; icon: string | null; hue: string | null;
-  by: string | null; mine: boolean; joined: boolean;
-  page: { total: number; rows: { id: string; name: string; type: string; rank: number | null; country: string | null; place: string | null; note: string | null }[] };
+/** A list of somebody as people see it who come in through a link: `open_page()` in the database. */
+export type OpenList = {
+  id: string; slug: string; name: string; description: string | null; category: string; icon: string | null; hue: string | null; word: string | null;
+  /** Its order shows as numbers. */ numbers: boolean; /** Its own address: "/lotte/l/europe-by-camper". */ path: string;
+  by: string; /** Only when others may see their profile. */ maker: { username: string; photo: string | null } | null;
+  /** What its maker shows with the things, by thing. */ photos: Record<string, string[]> | null;
+  page: { total: number; rows: ViewRow[] };
   points: { count: number; points: [number, number, number, number][] };
 };
+export type SharedList = OpenList & { mine: boolean; joined: boolean };
 /** A list through its secret link, also without an account. Null when the link is off. */
 export const getShared = cache(async (code: string): Promise<SharedList | null> => {
   if (!/^[0-9a-f]{32}$/.test(code)) return null;
@@ -72,6 +86,24 @@ export const getShared = cache(async (code: string): Promise<SharedList | null> 
   const { data, error } = await supabase.rpc("shared_list", { p_code: code });
   if (error) throw new Error(`shared_list: ${error.message}`);
   return data as SharedList | null;
+});
+/** Read as somebody without an account, so it is the same for everybody. A change by its maker clears it. */
+async function sharedOpen(slug: string): Promise<OpenList | null> {
+  "use cache: remote";
+  cacheTag(CATALOGUE, EXPLORE);
+  cacheLife({ stale: 60, revalidate: 600, expire: 86400 });
+  const { data, error } = await publicClient().rpc("open_list", { p_slug: slug });
+  if (error) throw new Error(`open_list: ${error.message}`);
+  return data as OpenList | null;
+}
+/** A public list that somebody made. Null for every other list, and for one too long to tick on one page. */
+export const getOpen = cache((slug: string): Promise<OpenList | null> => shared(() => sharedOpen(slug), async () => (await publicClient().rpc("open_list", { p_slug: slug })).data as OpenList | null));
+/** Which list stands at /username/l/address, also when it had another name then. Null when it is gone or not yours to see. */
+export const getListAt = cache(async (username: string, address: string): Promise<string | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("list_at", { p_username: username, p_address: address });
+  if (error) throw new Error(`list_at: ${error.message}`);
+  return data as string | null;
 });
 /** Open suggestions for your list. */
 export async function getListSuggestions(id: string): Promise<ListSuggestion[]> {
