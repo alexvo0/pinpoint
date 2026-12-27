@@ -9,6 +9,7 @@ import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import { photoUrl } from "@/lib/images";
+import type { ListIdea } from "@/lib/own-lists";
 import { readMoments, type Moment } from "@/lib/log-lines";
 import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase,
@@ -347,6 +348,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // Somebody else's: did you join it through a link? Your own private one: does anybody else see it?
     user && l.owner_id && !mine ? supabase.from("list_people").select("can_add").eq("list_id", l.id).eq("user_id", user.id).maybeSingle() : none,
     mine && !open ? supabase.rpc("my_list_links", { p_list: l.id }) : none,
+    // What you suggested there yourself, for as long as nobody answered.
+    user && l.owner_id && !mine ? supabase.rpc("my_list_ideas", { p_list: l.id }) : none,
     // What its maker shows with the things: the first photo of each comes first, because an answer stops at a thousand rows.
     l.owner_id ? supabase.from("list_photos").select("entity_id,storage_path").eq("list_id", l.id).order("position").order("id") : none,
     // Pasted names that could be several things.
@@ -462,7 +465,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const cut = limit === FEW_DESK && matched > FEW_DESK + 2;
   const more = !cut && matched > (opts.from ?? 0) + rowsIn.length ? (opts.from ?? 0) + rowsIn.length : null;
 
-  const [followedRes, explainedRes, ownerRes, sharedRes, countRes, lineRes, joinedRes, linksRes, photoRes, whichRes] = await aboutYou;
+  const [followedRes, explainedRes, ownerRes, sharedRes, countRes, lineRes, joinedRes, linksRes, ideasRes, photoRes, whichRes] = await aboutYou;
   const photos: Record<string, string[]> = {};
   for (const p of (photoRes.data ?? []) as { entity_id: number; storage_path: string }[]) (photos[s(p.entity_id)] ??= []).push(p.storage_path);
   const joined = joinedRes.data as { can_add: boolean } | null, links = linksRes.data as { look: string | null; add: string | null; people: unknown[] } | null;
@@ -511,7 +514,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
-    /** Private, and you came in through its link. */ guest: !open && !!joined, canAdd: !!joined?.can_add,
+    /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
     showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank" && l.numbers && l.review_state !== "unchecked", failed,
     /** Its maker put it in an order, without numbers. */ ownOrder: !l.numbers, /** Photos of its maker, by thing. */ photos: Object.keys(photos).length ? photos : null, guide: l.guide, /** Things its maker still has to say which one they are. */ which: ((whichRes.data ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)),

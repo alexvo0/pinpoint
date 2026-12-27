@@ -39,6 +39,8 @@ export const COPIED: Table[] = [
   { name: "public.list_photos", owner: "t.user_id" },
   { name: "public.list_links", owner: listOwner },
   { name: "public.list_people", owner: "t.user_id" },
+  { name: "public.list_ideas", owner: "t.user_id" },
+  { name: "public.list_changes", owner: "t.user_id" },
   { name: "public.list_added", owner: "t.user_id" },
   { name: "public.logs", owner: "t.user_id" },
   { name: "public.log_companions", owner: logOwner },

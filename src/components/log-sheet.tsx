@@ -442,7 +442,7 @@ function KeepOn({ id, type }: { id: string; type: string }) {
     setNaming(false); setName("");
     if (!called) return;
     setBusy(true); setWhy(null);
-    const r = await makeList({ name: called, category: type, picks: [{ id, name: "", type, country: null }], isPublic: false, details: [], ranked: false,
+    const r = await makeList({ name: called, category: type, picks: [{ id, name: "", type, country: null }], sees: "private", details: [], ranked: false,
       fields: { description: "", themes: null, icon: null, hue: null, tick_word: null, show_total: null, under: null } }).catch(() => null);
     setBusy(false);
     if (r?.ok) setLists((all) => [{ id: r.data.id, name: called, on: true }, ...all]); else setWhy(r?.error ?? NO);

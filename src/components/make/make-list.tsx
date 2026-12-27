@@ -3,13 +3,13 @@
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CaretDown, Check, DotsSixVertical, GlobeHemisphereWest, ListNumbers, LockSimple, Plus, SlidersHorizontal, X } from "@phosphor-icons/react";
+import { CaretDown, Check, DotsSixVertical, ListNumbers, Plus, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
 import { askLine, guessCategory, guessKind, guessLook, kindLook, kindOf, KINDS, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Ideas } from "@/components/make/ideas";
-import { KindPills, LookButton } from "@/components/make/parts";
+import { KindPills, LookButton, SEES, seesText } from "@/components/make/parts";
 import { Beside, VisitPanel, visitText } from "@/components/make/visit-panel";
 import { SetUp, type Setup } from "@/components/make/set-up";
 import { WhichSheet } from "@/components/make/which-one";
@@ -92,7 +92,7 @@ export function MakeList(props: Props) {
 }
 const draftOf = (at: string) => { const d = getDraft(); return d?.at === at ? d : null; };
 
-const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", guide: false, details: [], numbers: false, order: "", total: null, open: false };
+const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", guide: false, details: [], numbers: false, order: "", total: null, sees: "private" };
 
 function Form({ options, start: first, source = null, at, draft, again }: Props & { draft: Draft | null; /** Starts over. */ again: () => void }) {
   const router = useRouter();
@@ -143,15 +143,16 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const save = () => start(async () => {
     setError(null);
     // An empty list stays with you.
-    const isPublic = set.open && picks.length > 0;
-    const r = await makeList({ name, category, picks: picks.map((p) => ({ ...p, options: undefined })), isPublic, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
+    const sees = picks.length ? set.sees : "private";
+    const r = await makeList({ name, category, picks: picks.map((p) => ({ ...p, options: undefined })), sees, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
       fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: null, show_total: set.total, under: null, default_order: set.order || null, guide: set.guide, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) { setStep(0); return setError(r.error); }
-    showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
+    showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
     router.push(`/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
     again();
   });
+  const [, seen, , Seen] = seesText(set.sees);
   const setup: Setup = { ...set, look, numbers };
   const change = (c: Partial<Setup>) => { const { numbers: num, ...rest } = c; if (num !== undefined) setRanked(num); setSet((s) => ({ ...s, ...rest })); };
 
@@ -230,16 +231,16 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     <div className="desk:sticky desk:top-24 desk:mt-12"><Beside /></div>
     {!pasting && (
       <div className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[640px] items-center gap-1 rounded-full p-1.5">
-        <button type="button" onClick={() => setWho(true)} aria-label={`Who sees it: ${set.open ? "everyone" : "only me"}`} className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold">{set.open ? <GlobeHemisphereWest size={18} aria-hidden /> : <LockSimple size={18} aria-hidden />}{set.open ? "Everyone" : "Only me"}<CaretDown size={13} aria-hidden /></button>
+        <button type="button" onClick={() => setWho(true)} aria-label={`Who sees it: ${seen}`} className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold"><Seen size={18} aria-hidden />{seen}<CaretDown size={13} aria-hidden /></button>
         <button type="button" onClick={save} disabled={pending || !name.trim()} className="btn min-h-12 flex-1 rounded-full! disabled:opacity-50">{pending ? "Making your list" : "Make this list"}</button>
       </div>
     )}
     {who && (
       <Sheet title="Who sees it" onClose={() => setWho(false)}>
         <ul role="radiogroup" aria-label="Who sees it" className="overflow-hidden rounded-card border border-cl bg-card">
-          {([[false, "Only me", "You can still send somebody a link", LockSimple], [true, "Everyone", "It shows in Explore and in search", GlobeHemisphereWest]] as const).map(([v, t, line, Icon]) => (
-            <li key={t} className="border-b border-line last:border-b-0"><button type="button" role="radio" aria-checked={set.open === v} onClick={() => { change({ open: v }); setWho(false); }} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2">
-              <Icon size={22} className="shrink-0 text-mut" aria-hidden /><span className="flex-1"><span className="block font-medium">{t}</span><span className="block text-sm text-mut">{line}</span></span>{set.open === v && <Check size={20} weight="bold" className="text-tk" aria-hidden />}</button></li>
+          {SEES.map(([v, t, line, Icon]) => (
+            <li key={v} className="border-b border-line last:border-b-0"><button type="button" role="radio" aria-checked={set.sees === v} onClick={() => { change({ sees: v }); setWho(false); }} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2">
+              <Icon size={22} className="shrink-0 text-mut" aria-hidden /><span className="flex-1"><span className="block font-medium">{t}</span><span className="block text-sm text-mut">{line}</span></span>{set.sees === v && <Check size={20} weight="bold" className="text-tk" aria-hidden />}</button></li>
           ))}
         </ul>
       </Sheet>

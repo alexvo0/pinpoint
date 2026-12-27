@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowLeft, CalendarBlank, Cards, CaretRight, Check, CheckSquare, GlobeHemisphereWest, ListBullets, ListChecks, ListNumbers, LockSimple, Palette, Trophy } from "@phosphor-icons/react";
-import { LogDetails } from "@/components/make/parts";
+import { ArrowLeft, CalendarBlank, Cards, CaretRight, Check, CheckSquare, ListBullets, ListChecks, ListNumbers, Palette, Trophy } from "@phosphor-icons/react";
+import { LogDetails, SEES, seesText } from "@/components/make/parts";
 import { LookPicks } from "@/components/look-picks";
 import { Switch } from "@/components/switch";
 import { countWord, listLook, type ListLook } from "@/lib/categories";
-import { askWords, type CategoryOption } from "@/lib/own-lists";
+import { askWords, type CategoryOption, type Sees } from "@/lib/own-lists";
 
 /** Everything the steps ask. A new list keeps it on the page, a list that is there saves each answer at once. */
-export type Setup = { look: ListLook; about: string; guide: boolean; details: string[]; numbers: boolean; /** Empty: your own order. */ order: string; total: boolean | null; open: boolean };
+export type Setup = { look: ListLook; about: string; guide: boolean; details: string[]; numbers: boolean; /** Empty: your own order. */ order: string; total: boolean | null; sees: Sees };
 export const STEPS = 6;
 export const ORDERS: [string, string, string][] = [["", "Your own order", "Drag them where you want them"], ["newest", "Newest first", "By the year of each thing"], ["az", "A to Z", "By name"], ["logged", "Logged last", "What you ticked last on top"]];
 
@@ -54,17 +54,17 @@ export function SetUp({ value: v, onChange, category, categoryKey, step, onStep,
       </div>) },
     { title: "Who sees it?", line: "You can change this whenever you like.", body: (
       <Group label="Who sees it?">
-        <Choice icon={<LockSimple size={24} />} title="Only me" line="You can still send somebody a link" on={!v.open} onPick={() => onChange({ open: false })} />
-        {canOpen ? <Choice icon={<GlobeHemisphereWest size={24} />} title="Everyone" line="It shows in Explore and in search" on={v.open} onPick={() => onChange({ open: true })} />
-          : <li className="px-1 text-sm text-mut">Once something is on it, everyone can see it too.</li>}
+        {SEES.map(([k, t, l, Icon]) => (k === "private" || canOpen) && <Choice key={k} icon={<Icon size={24} />} title={t} line={l} on={v.sees === k} onPick={() => onChange({ sees: k })} />)}
+        {!canOpen && <li className="px-1 text-sm text-mut">Once something is on it, others can see it too.</li>}
       </Group>) },
   ];
+  const Seen = seesText(v.sees)[3];
   const overview: [number, ReactNode, string, string][] = [
     [1, <ListChecks key="i" size={20} />, "For", goals[goal][0]],
     [2, <Palette key="i" size={20} />, "Look", v.guide ? "A guide with photos" : "Rows"],
     [3, <CalendarBlank key="i" size={20} />, "We ask", upper(askWords(category, v.details).join(", "))],
     [4, <ListNumbers key="i" size={20} />, "Order", ORDERS.find(([k]) => k === v.order)?.[1] ?? ""],
-    [5, v.open ? <GlobeHemisphereWest key="i" size={20} /> : <LockSimple key="i" size={20} />, "Who sees it", v.open ? "Everyone" : "Only me"],
+    [5, <Seen key="i" size={20} />, "Who sees it", seesText(v.sees)[1]],
   ];
   const now = steps[step - 1], last = step === STEPS;
   return (

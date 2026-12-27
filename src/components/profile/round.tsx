@@ -7,7 +7,7 @@ const SOFT: Hue[] = ["travel", "nature", "motor", "cycling", "music", "cars", "l
 function softOf(username: string): Hue {
   let n = 0;
   for (const c of username) n = (n * 31 + c.codePointAt(0)!) >>> 0;
-  return SOFT[(n ^ (n >>> 13)) % SOFT.length];
+  return SOFT[((n ^ (n >>> 13)) >>> 0) % SOFT.length];
 }
 
 /** A person in a round: their photo, or the first letter of their name. You are solid violet, others have a soft colour each. */

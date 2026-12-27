@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
-import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Source, type SourceThing } from "@/lib/own-lists";
+import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -34,16 +34,16 @@ const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
   ...(Array.isArray(p.visits) && p.visits.length > 0 && { logs: p.visits.slice(0, 50).map(cleanLog) }),
 }));
 
-export async function makeList(input: { name: string; category: string; picks: Pick[]; isPublic: boolean; details: string[]; ranked: boolean;
+export async function makeList(input: { name: string; category: string; picks: Pick[]; sees: Sees; details: string[]; ranked: boolean;
   fields: { description: string; themes: string[] | null; icon: string | null; hue: string | null; tick_word: string | null; show_total: boolean | null; under: string | null; default_order?: string | null; guide?: boolean; numbers?: boolean } }) {
   return call<{ id: string; slug: string }>("my_new_list", {
-    p_name: String(input.name), p_category: String(input.category), p_items: items(input.picks), p_public: input.isPublic === true, p_details: input.details.map(String),
-    p_ranked: input.ranked === true, p_fields: input.fields,
+    p_name: String(input.name), p_category: String(input.category), p_items: items(input.picks), p_public: input.sees === "public", p_details: input.details.map(String),
+    p_ranked: input.ranked === true, p_fields: { ...input.fields, for_friends: input.sees === "friends" },
   });
 }
 /** Gives the address of the list back, because it can follow the name. */
 export async function saveOwnList(id: string, fields: {
-  name?: string; description?: string; default_order?: string | null; category?: string; under?: string | null; themes?: string[] | null; details?: string[]; visibility?: "private" | "public"; icon?: string | null; hue?: string | null; tick_word?: string | null; show_total?: boolean | null; guide?: boolean; numbers?: boolean;
+  name?: string; description?: string; default_order?: string | null; category?: string; under?: string | null; themes?: string[] | null; details?: string[]; visibility?: Sees; icon?: string | null; hue?: string | null; tick_word?: string | null; show_total?: boolean | null; guide?: boolean; numbers?: boolean;
 }): Promise<OwnResult<string>> {
   return idOk(id) ? call("my_save_list", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }
@@ -126,11 +126,34 @@ export async function setLink(id: string, kind: "look" | "add", on: boolean): Pr
   return idOk(id) ? call("my_set_link", { p_list: Number(id), p_kind: String(kind), p_on: on === true }) : { ok: false, error: ERR };
 }
 export async function removePerson(id: string, person: string): Promise<OwnResult<null>> {
-  return idOk(id) && /^[0-9a-f-]{36}$/.test(person) ? call("my_remove_person", { p_list: Number(id), p_user: person }) : { ok: false, error: ERR };
+  return idOk(id) && personOk(person) ? call("my_remove_person", { p_list: Number(id), p_user: person }) : { ok: false, error: ERR };
 }
 /** Joins a list through its link. Gives the address of the list. */
 export async function joinShared(code: string): Promise<OwnResult<string>> {
   return codeOk(code) ? call("join_shared", { p_code: code }) : { ok: false, error: ERR };
+}
+const personOk = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/.test(v);
+/** Asks friends to help with your list. */
+export async function askFriends(id: string, usernames: string[]): Promise<OwnResult<number>> {
+  return idOk(id) && Array.isArray(usernames) ? call("my_ask_friends", { p_list: Number(id), p_usernames: usernames.slice(0, 50).map(String) }) : { ok: false, error: ERR };
+}
+/** What somebody on your list may do: change things, or only suggest. */
+export async function personMay(id: string, person: string, change: boolean): Promise<OwnResult<null>> {
+  return idOk(id) && personOk(person) ? call("my_person_may", { p_list: Number(id), p_user: person, p_change: change === true }) : { ok: false, error: ERR };
+}
+/** An idea for a list of somebody else. Gives how many are new. */
+export async function suggestOn(id: string, kind: "add" | "off" | "tip", picks: Pick[]): Promise<OwnResult<number>> {
+  return idOk(id) ? call("my_suggest_on", { p_list: Number(id), p_kind: String(kind), p_items: items(picks) }) : { ok: false, error: ERR };
+}
+export async function dropIdea(id: string): Promise<OwnResult<null>> {
+  return idOk(id) ? call("my_drop_idea", { p_id: Number(id) }) : { ok: false, error: ERR };
+}
+export async function settleIdea(id: string, yes: boolean): Promise<OwnResult<null>> {
+  return idOk(id) ? call("my_settle_idea", { p_id: Number(id), p_yes: yes === true }) : { ok: false, error: ERR };
+}
+/** Undoes what somebody else changed on your list. */
+export async function putBack(id: string): Promise<OwnResult<null>> {
+  return idOk(id) ? call("my_put_back", { p_id: Number(id) }) : { ok: false, error: ERR };
 }
 export async function settleSuggestion(id: string, used: boolean): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_settle_suggestion", { p_id: Number(id), p_used: used === true }) : { ok: false, error: ERR };

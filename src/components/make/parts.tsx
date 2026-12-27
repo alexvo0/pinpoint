@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { CaretDown, GlobeHemisphereWest, LockSimple, PencilSimple, PencilSimpleLine } from "@phosphor-icons/react";
-import { askWords, EXTRA_DETAILS, KINDS, type CategoryOption, type Heading } from "@/lib/own-lists";
+import { CaretDown, GlobeHemisphereWest, LockSimple, PencilSimple, PencilSimpleLine, UsersThree } from "@phosphor-icons/react";
+import { askWords, EXTRA_DETAILS, KINDS, type CategoryOption, type Heading, type Sees } from "@/lib/own-lists";
 import { check } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
@@ -36,14 +36,17 @@ export function LookButton({ category, look, size = 48, onChange }: { category: 
 
 const label = "text-sm font-medium text-mut";
 
-/** Only you, or everyone. "Friends" joins here once people can add friends. */
-export function WhoSees({ value, onChange, disabled }: { value: boolean; onChange: (isPublic: boolean) => void; disabled?: boolean }) {
+/** Who can see a list, with what that means. Friends see it on your profile (Alex, 26 Dec 2026). */
+export const SEES: [Sees, string, string, typeof LockSimple][] = [["private", "Only me", "You can still send somebody a link", LockSimple], ["friends", "Friends", "They find it on your profile", UsersThree], ["public", "Everyone", "It shows in Explore and in search", GlobeHemisphereWest]];
+export const seesText = (v: Sees) => SEES.find(([k]) => k === v)!;
+
+export function WhoSees({ value, onChange, disabled }: { value: Sees; onChange: (to: Sees) => void; disabled?: boolean }) {
   return (
-    <div role="radiogroup" aria-labelledby="who-sees" className="flex items-center justify-between gap-3">
-      <span id="who-sees" className={label}>Who sees it</span>
+    <div role="radiogroup" aria-labelledby="who-sees">
+      <h2 id="who-sees" className={`mb-1 ${label}`}>Who sees it</h2>
       <div className="flex gap-0.5 rounded-xl bg-segb p-0.5">
-        {([[false, "Only me", LockSimple], [true, "Everyone", GlobeHemisphereWest]] as const).map(([v, name, Icon]) => (
-          <label key={name} className={`relative flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] after:absolute after:-inset-y-1 after:inset-x-0 px-3 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
+        {SEES.map(([v, name, , Icon]) => (
+          <label key={v} className={`relative flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2 text-sm font-medium after:absolute after:-inset-y-1 after:inset-x-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
             <input type="radio" name="who" className="sr-only" disabled={disabled} checked={value === v} onChange={() => onChange(v)} />
             <Icon size={16} aria-hidden />{name}
           </label>
