@@ -40,7 +40,7 @@ async function Shared({ params }: Pick<PageProps<"/s/[code]">, "params">) {
   const { rows, total } = list.page, { points, count } = list.points;
   const map = list.category === "country" ? listMap(rows.map((r) => ({ done: false, country: r.country })), { aspect: 1.6 })
     : count >= 2 && count > total / 2 ? pointsMap(points, 1.6) : null;
-  const ranked = rows.some((r) => r.rank != null);
+  const ranked = list.numbers && rows.some((r) => r.rank != null);
   return (
     <>
       <div className="flex items-start gap-3">

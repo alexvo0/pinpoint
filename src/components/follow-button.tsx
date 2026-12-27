@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react";
 import { setFollow, setListOnHome, setPartFollow, setShowTotal, setWay } from "@/app/actions";
 import { FollowSheet } from "@/components/follow-sheet";
+import { Sheet } from "@/components/profile/sheet";
 import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
 import { followList, followPart } from "@/components/way-sheet";
@@ -100,9 +101,24 @@ function TracksWhat({ listId, tracks }: { listId: string; tracks: Tracks }) {
     </li>
   );
 }
+export type Settings = { followed: boolean; onHome: boolean; total: Total; tracks: Tracks };
+/** On a list of your own Add and Edit stand where others have Follow, so this is behind the three dots. */
+export function OwnSettings({ listId, onHome, total, tracks, onClose }: { listId: string; onClose: () => void } & Settings) {
+  const path = usePathname();
+  const [pending, start] = useTransition();
+  const stop = () => start(async () => { const r = await setFollow(listId, false, [], path).catch(() => ({ ok: false })); if (r.ok) { showToast({ title: "You don\u2019t follow it any more", line: "It is still yours, on your profile" }); onClose(); } else failed(); });
+  return (
+    <Sheet title="On your Home" onClose={onClose}>
+      <ul className="overflow-hidden rounded-card border border-cl bg-card">
+        <TracksWhat listId={listId} tracks={tracks} /><OnHome plain listId={listId} now={onHome} /><ShowTotal plain listId={listId} {...total} />
+      </ul>
+      <button type="button" disabled={pending} onClick={stop} className="mt-2 min-h-11 w-full font-medium text-bad disabled:opacity-50">Stop following</button>
+    </Sheet>
+  );
+}
 /** now: the count shows a total. usual: what it would do without your own choice. */
 type Total = { now: boolean; usual: boolean };
-function ShowTotal({ listId, now, usual }: { listId: string } & Total) {
+function ShowTotal({ listId, now, usual, plain }: { listId: string; plain?: boolean } & Total) {
   const path = usePathname();
   const [goal, setGoal] = useOptimistic(now);
   const [, start] = useTransition();
@@ -111,10 +127,10 @@ function ShowTotal({ listId, now, usual }: { listId: string } & Total) {
     const r = await setShowTotal(listId, yes === usual ? null : yes, path).catch(() => ({ ok: false }));
     if (!r.ok) failed();
   });
-  return <li role="none"><button type="button" role="menuitemcheckbox" aria-checked={goal} tabIndex={-1} onClick={() => show(!goal)} className={ITEM}>Show the total<Switch on={goal} /></button></li>;
+  return <li role="none"><button type="button" role={plain ? "switch" : "menuitemcheckbox"} tabIndex={plain ? 0 : -1} aria-checked={goal} onClick={() => show(!goal)} className={ITEM}>Show the total<Switch on={goal} /></button></li>;
 }
 
-function OnHome({ listId, now }: { listId: string; now: boolean }) {
+function OnHome({ listId, now, plain }: { listId: string; now: boolean; plain?: boolean }) {
   const [home, setHome] = useOptimistic(now);
   const [, start] = useTransition();
   const show = (yes: boolean) => start(async () => {
@@ -122,7 +138,7 @@ function OnHome({ listId, now }: { listId: string; now: boolean }) {
     const r = await setListOnHome(listId, yes);
     if (!r.ok) failed();
   });
-  return <li role="none"><button type="button" role="menuitemcheckbox" aria-checked={home} tabIndex={-1} onClick={() => show(!home)} className={ITEM}>Show on Home<Switch on={home} /></button></li>;
+  return <li role="none"><button type="button" role={plain ? "switch" : "menuitemcheckbox"} tabIndex={plain ? 0 : -1} aria-checked={home} onClick={() => show(!home)} className={ITEM}>Show on Home<Switch on={home} /></button></li>;
 }
 const ITEM = "flex min-h-12 w-full items-center justify-between gap-6 px-4 text-left text-[15px] font-medium text-ink hover:bg-bg focus-visible:bg-bg focus-visible:-outline-offset-2";
 /** `ends`: it takes something away, so it stands apart from the settings, in red (Alex, 25 Dec 2026). */

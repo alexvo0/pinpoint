@@ -11,21 +11,25 @@ import { countWord, listLook, type ListLook } from "@/lib/categories";
 import { TICK_WORDS } from "@/lib/ways";
 import { TOTAL_UP_TO } from "@/lib/total";
 
+export function LookSheet({ category, look, onChange, onClose }: { category: string; look: ListLook; onChange: (look: ListLook) => void; onClose: () => void }) {
+  const now = listLook(category, look);
+  return (
+    <Sheet title="Icon and colour" onClose={onClose}>
+      <div className="grid gap-4 px-1"><LookPicks icon={now.icon} hue={now.hue} onChange={(l) => onChange({ icon: now.icon, hue: now.hue, ...l })} /></div>
+    </Sheet>
+  );
+}
+
 /** The icon of a list as a button: tap it to pick another icon or colour. */
 export function LookButton({ category, look, size = 48, onChange }: { category: string; look: ListLook; size?: number; onChange: (look: ListLook) => void }) {
   const [open, setOpen] = useState(false);
-  const now = listLook(category, look);
   return (
     <>
       <button type="button" aria-label="Pick an icon and a colour" onClick={() => setOpen(true)} className="relative shrink-0 rounded-tile">
         <CategoryTile categoryKey={category} look={look} size={size} />
         <span aria-hidden className="absolute -bottom-1.5 -right-1.5 inline-flex size-[22px] items-center justify-center rounded-full border border-cl bg-card text-mut"><PencilSimple size={13} weight="bold" /></span>
       </button>
-      {open && (
-        <Sheet title="Icon and colour" onClose={() => setOpen(false)}>
-          <div className="grid gap-4 px-1"><LookPicks icon={now.icon} hue={now.hue} onChange={(l) => onChange({ icon: now.icon, hue: now.hue, ...l })} /></div>
-        </Sheet>
-      )}
+      {open && <LookSheet category={category} look={look} onChange={onChange} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -93,32 +97,39 @@ export function UnderSelect({ value, kind, headings, onChange }: { value: string
 
 const pill = (on: boolean) => `relative flex min-h-9 cursor-pointer items-center rounded-full px-3.5 after:absolute after:-inset-1 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-acc ${on ? "bg-ink text-bg" : "border border-cl bg-card"}`;
 
+/** Only when neither the name nor what is on it says what it is a list of. */
+export function KindPills({ kind, onKind }: { kind: string | null; onKind: (key: string) => void }) {
+  const id = useId();
+  return (
+    <fieldset>
+      <legend className={`mb-1.5 ${label}`}>What is it a list of?</legend>
+      <div className="flex flex-wrap gap-2">
+        {KINDS.map((k) => (
+          <label key={k.key} className={pill(kind === k.key)}>
+            <input type="radio" name={id} className="sr-only" checked={kind === k.key} onChange={() => onKind(k.key)} />{k.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** What the list is of, and what that asks when you log one. The rest follows: its category, its theme. */
-export function WhatIsIt({ kind, onKind, category, details, onDetails }: {
+export function WhatIsIt({ kind, onKind, category, details, onDetails, open: always = false }: { /** What is asked is unfolded, and stays so. */ open?: boolean;
   kind: string | null; onKind: (key: string) => void; category: CategoryOption | undefined; details: string[]; onDetails: (keys: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const id = useId();
   return (
     <div className="grid gap-2">
-      <fieldset>
-        <legend className={`mb-1.5 ${label}`}>What is it a list of?</legend>
-        <div className="flex flex-wrap gap-2">
-          {KINDS.map((k) => (
-            <label key={k.key} className={pill(kind === k.key)}>
-              <input type="radio" name={id} className="sr-only" checked={kind === k.key} onChange={() => onKind(k.key)} />{k.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div className="rounded-tabs bg-tint text-tk">
+      <KindPills kind={kind} onKind={onKind} />
+      {always ? <div className="mt-2 rounded-card border border-cl bg-card px-4 py-3"><LogDetails category={category} value={details} onChange={onDetails} /></div> : <div className="rounded-tabs bg-tint text-tk">
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-1.5 text-left text-sm">
           <PencilSimpleLine size={17} className="shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">Asks <b className="font-semibold">{askWords(category, details).join(", ")}</b></span>
           <span className="font-semibold">{open ? "Done" : "Change"}</span>
         </button>
         {open && <div className="mx-0.5 mb-0.5 rounded-[14px] bg-card px-3 py-2.5 text-ink"><LogDetails category={category} value={details} onChange={onDetails} /></div>}
-      </div>
+      </div>}
     </div>
   );
 }

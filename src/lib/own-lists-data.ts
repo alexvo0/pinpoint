@@ -30,6 +30,7 @@ export async function getListLinks(id: string): Promise<ListLinks | null> {
   return data as ListLinks | null;
 }
 export type SharedList = {
+  /** Its order shows as numbers. */ numbers: boolean;
   id: string; slug: string; name: string; description: string | null; category: string; icon: string | null; hue: string | null;
   can_add: boolean; by: string | null; mine: boolean; joined: boolean;
   page: { total: number; rows: { id: string; name: string; type: string; rank: number | null; country: string | null; place: string | null; note: string | null }[] };

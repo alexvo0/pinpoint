@@ -4,7 +4,7 @@ import type { Moment } from "@/lib/log-lines";
 
 // What making a list needs on both sides: types, reading pasted names, and guessing the category.
 
-export type Found = { id: string; name: string; type: string; country: string | null };
+export type Found = { /** Somewhere else than the city the list is about. */ far?: boolean; id: string; name: string; type: string; country: string | null };
 /** The list, or the part of it, somebody picks from for a list of their own. */
 export type Source = { list: string; slug: string; name: string; part: { id: string; name: string } | null; /** A part by a fact, such as "setting:indoor". */ fact: string | null; /** A subset of it, so not a ranking. */ some: boolean };
 /** "Karting tracks, Netherlands, Indoor" */
@@ -18,8 +18,12 @@ export type SourceThing = Found & { done: boolean; place: string | null };
 export type NameMatch = { name: string; exact: Found[] | null; like: Found[] | null };
 /** Where something is. country: ISO code. osm: its id on OpenStreetMap, such as N240109189. overture: the start of its id at Overture Maps. kind: what it is there ("yoga studio"). */
 export type Place = { lat: number; lng: number; country?: string; city?: string; address?: string; osm?: string; overture?: string; kind?: string };
+/** Something of ours, or a place out of our files, that fits a list with this name. line: what stands below it. */
+export type Idea = { pick: Pick; line: string | null; kind?: string };
+/** from: the list they come from. */
+export type Ideas = { from: string | null; ideas: Idea[] };
 /** One thing to put on a list: one that exists, or a new name. `note` is the line below it. */
-export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[] };
+export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[]; /** Pasted, and it could be several things: asked later, on the list. */ which?: boolean; /** What it could be, as long as the page is open. */ options?: Found[] };
 /** A place from the open data we search in: not a thing of ours until somebody adds it. */
 export type KnownPlace = { name: string; kind: string; line: string; type?: string; place: Place };
 /** Places in our own files. When that fails there are just none: our things and the map are still there. */
@@ -27,15 +31,16 @@ export const knownPlaces = (q: string, list = ""): Promise<KnownPlace[]> => fetc
   .then((r) => (r.ok ? r.json() : []));
 /** Tells picks apart: two new things with one name are two when they stand somewhere else. */
 export const pickKey = (p: Pick) => p.id ?? `new ${p.name.toLowerCase()}${p.place ? ` ${p.place.lat} ${p.place.lng}` : ""}`;
-export type OwnRow = { id: string; name: string; type: string; /** What it is, when it came from the places we search in: "yoga studio". */ kind?: string | null; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null; /** As `my_moments()` gives them: for `readMoments()`. */ moments?: unknown };
+export type OwnRow = { id: string; name: string; type: string; /** What it is, when it came from the places we search in: "yoga studio". */ kind?: string | null; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null; /** It could be several things of ours. */ which: boolean; /** What you show with it on this list. */ photos: ListPhoto[]; /** As `my_moments()` gives them: for `readMoments()`. */ moments?: unknown };
 export type { Moment };
+export type ListPhoto = { id: string; path: string };
 export type OwnList = {
   id: string; /** adder: somebody else's list that you may put things on. */ role: "maker" | "adder"; name: string; slug: string; description: string | null; default_order: string | null; category: string; /** Its own category, when its things don’t say it. */ under: string | null; themes: string[] | null; details: string[] | null;
   /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
   tick_word: string | null; /** Its counts show a total: always, never, or what fits. */ show_total: boolean | null;
   icon: string | null; hue: string | null; /** Out of sight after a report: it cannot be public. */ taken_down: boolean;
   public: boolean; review: "none" | "waiting" | "approved" | "declined"; followers: number;
-  ranked: boolean; things: number; found: number; rows: OwnRow[];
+  /** It has an order of its own. */ ranked: boolean; /** That order shows as numbers. */ numbers: boolean; /** Others see it with large photos. */ guide: boolean; things: number; found: number; rows: OwnRow[];
 };
 /** One list you made, for "Add to a list" on a thing. */
 export type ListFor = { id: string; name: string; category: string | null; icon: string | null; hue: string | null; on: boolean };
@@ -55,6 +60,21 @@ export type OwnResult<T = undefined> = { ok: true; data: T } | { ok: false; erro
 
 /** Log details a maker can add to a list. The database checks the same four. */
 export const EXTRA_DETAILS = [{ key: "venue", label: "Where" }, { key: "rating", label: "Rating" }, { key: "companions", label: "Who you were with" }, { key: "note", label: "Note" }] as const;
+
+/** Photos with one thing on a list. The database checks the same number. */
+export const MAX_PHOTOS = 3;
+/** Where a photo on a list is served from. Each has a small copy beside it, for in a row. */
+export const listPhoto = (path: string, small = false) =>
+  `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/list-photos/${small ? smallOf(path) : path}`;
+export const smallOf = (path: string) => path.replace(/\/([0-9a-f-]{36})\./, "/small-$1.");
+
+/** A name for your own version of a list: "My best museums in Amsterdam". */
+export function versionName(name: string, some: boolean): string {
+  const rest = name.replace(/^(top|best|the best|my)\s+(\d+\s+)?/i, "");
+  // "Museums" loses its capital, "World Heritage" and "F1 circuits" keep it.
+  const plain = /^[A-Z][a-z]+$/.test(rest.split(" ")[0]) && !/^\S+ [A-Z]/.test(rest) ? rest[0].toLowerCase() + rest.slice(1) : rest;
+  return `My ${some ? "" : "best "}${plain}`.slice(0, 120);
+}
 
 /** The most names one paste can hold. The database checks the same number. */
 export const MAX_NAMES = 500;
@@ -131,10 +151,13 @@ export function guessLook(name: string, category: string): ListLook {
 /** The icon of what something is ("yoga studio"), when its category says nothing. */
 export const kindLook = (type: string, kind: string | null | undefined): ListLook | null => (type === "other" && kind ? guessLook(kind, "other") : null);
 
+/** A list of one of these holds nothing else, unless somebody says so. */
+export const ONE_KIND = new Set(["film", "book", "country", "car", "lego_set"]);
 /** What a pasted name most likely is: the only thing with that name, or the one in the category the others are in. Null: ask. */
-export function autoPick(m: NameMatch, leading: string | null): string | null {
+export function autoPick(m: NameMatch, leading: string | null, /** What the list is of. */ kind: string | null = null): string | null {
   if (m.exact) {
-    if (m.exact.length === 1) return m.exact[0].id;
+    // "Home Alone" among films is not the LEGO set of that name.
+    if (m.exact.length === 1) return kind && ONE_KIND.has(kind) && m.exact[0].type !== kind ? null : m.exact[0].id;
     const same = m.exact.filter((x) => x.type === leading);
     return same.length === 1 ? same[0].id : null;
   }

@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DotsSixVertical, Plus, X } from "@phosphor-icons/react";
+import { CaretDown, Check, DotsSixVertical, GlobeHemisphereWest, ListNumbers, LockSimple, Plus, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
-import type { ListLook } from "@/lib/categories";
-import { askLine, guessCategory, guessKind, guessLook, kindLook, kindOf, KINDS, pickKey, type CategoryOption, type Heading, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
+import { askLine, guessCategory, guessKind, guessLook, kindLook, kindOf, KINDS, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
-import { Advanced, CategorySelect, LookButton, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt, WhoSees } from "@/components/make/parts";
+import { Ideas } from "@/components/make/ideas";
+import { KindPills, LookButton } from "@/components/make/parts";
 import { Beside, VisitPanel, visitText } from "@/components/make/visit-panel";
+import { SetUp, type Setup } from "@/components/make/set-up";
+import { WhichSheet } from "@/components/make/which-one";
+import { Sheet } from "@/components/profile/sheet";
+import { getDraft, keepDraft, type Draft } from "@/lib/list-draft";
 import { listHref } from "@/lib/list-parts";
 import { momentsLine } from "@/lib/log-lines";
-import { Switch } from "@/components/switch";
 import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
 import { showToast } from "@/components/toast";
@@ -79,88 +82,116 @@ const sourceHref = (s: Source) => {
   return `/l/${s.slug}${q && `?${q}`}`;
 };
 
-export function MakeList({ options, headings, themes, start: first, source = null }: { options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[]; start: Found | null; source?: Source | null }) {
+type Props = { options: CategoryOption[]; start: Found | null; source?: Source | null; /** What comes after /make in the address. */ at: string };
+const never = () => () => {};
+
+/** What was in the making comes back, also after the page was closed. */
+export function MakeList(props: Props) {
+  const here = useSyncExternalStore(never, () => true, () => false), [turn, setTurn] = useState(0);
+  return <Form key={`${here} ${turn}`} {...props} draft={here && !turn ? draftOf(props.at) : null} again={() => { keepDraft(null); setTurn(turn + 1); }} />;
+}
+const draftOf = (at: string) => { const d = getDraft(); return d?.at === at ? d : null; };
+
+const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", guide: false, details: [], numbers: false, order: "", total: null, open: false };
+
+function Form({ options, start: first, source = null, at, draft, again }: Props & { draft: Draft | null; /** Starts over. */ again: () => void }) {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [picks, setPicks] = useState<Pick[]>(first ? [first] : []);
+  const best = source !== null && !source.some;
+  const [name, setName] = useState(draft?.name ?? (source ? versionName(sourceName({ name: source.name, part: source.part?.name ?? null, fact: source.fact }), source.some) : ""));
+  const [picks, setPicks] = useState<Pick[]>(draft?.picks ?? (first ? [first] : []));
   // What the list is of: from its name or the things on it, until the maker says it.
-  const [said, setSaid] = useState<string | null>(null);
-  // The thing whose venue and date are being filled in.
-  const [filling, setFilling] = useState<string | null>(null);
-  // Follows the things on the list until the maker chooses one.
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [own, setOwn] = useState<string[] | null>(null);
-  const [under, setUnder] = useState<string | null>(null);
-  const [about, setAbout] = useState("");
-  const [ranked, setRanked] = useState(source !== null && !source.some);
+  const [said, setSaid] = useState<string | null>(draft?.said ?? null);
+  // Null: "Number them, as a top list?" is still open.
+  const [ranked, setRanked] = useState<boolean | null>(draft ? draft.ranked : best ? true : null);
+  const [set, setSet] = useState<Setup>({ ...EMPTY, ...draft?.setup });
+  // The thing whose venue and date are being filled in, and the name that could be several things.
+  const [filling, setFilling] = useState<string | null>(null), [which, setWhich] = useState<Pick | null>(null);
   // The list to pick from, until they want to add anything else.
   const [from, setFrom] = useState(source);
-  /** The word for a tick; empty is that of the category. */
-  const [word, setWord] = useState("");
-  const [picked, setLook] = useState<ListLook | null>(null);
-  const [showTotal, setShowTotal] = useState<boolean | null>(null);
-  const [details, setDetails] = useState<string[]>([]);
-  const [pasting, setPasting] = useState(false);
-  const [isPublic, setPublic] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pasting, setPasting] = useState(false), [typing, setTyping] = useState(false), [step, setStep] = useState(0), [who, setWho] = useState(false);
+  // The name we looked for ideas with, when there were none: then we ask what it is of.
+  const [blank, setBlank] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null), [pending, start] = useTransition();
   const things = guessCategory(picks.flatMap((p) => p.type ?? []), options);
   const kind = said ?? guessKind(name) ?? (things !== "other" ? kindOf(things, options.find((o) => o.key === things)?.themes ?? []) : null);
   const what = KINDS.find((k) => k.key === kind);
-  const category = chosen ?? options.find((o) => o.key === what?.category)?.key ?? things;
+  const category = options.find((o) => o.key === what?.category)?.key ?? things, option = options.find((o) => o.key === category);
   const optionOf = (p: Pick) => options.find((o) => o.key === (p.type ?? category));
   // A list of its own kind of things has only a theme from what it is of.
-  const themesNow = own ?? (category === "other" && !under ? what?.themes ?? null : null);
+  const themesNow = category === "other" ? what?.themes ?? null : null;
   const open = picks.find((p) => pickKey(p) === filling);
-  const look = picked ?? guessLook(name, category);
+  const guess = guessLook(name, category), look = set.look.icon ? set.look : guess;
   const same = useSame(picks.flatMap((p) => p.id ?? []));
-  const named = useNamed(name);
-  const on = new Set(picks.map(pickKey));
+  const named = useNamed(source ? "" : name);
+  const on = new Set(picks.map(pickKey)), numbers = ranked === true, has = (p: Pick) => on.has(pickKey(p));
+  // Nothing says what it is of: asked once, and it stays after an answer.
+  const asks = !source && !pasting && (said !== null || (!kind && !guess.icon && blank !== null && blank === name.trim()));
+  const tops = ranked === null && PICKED.test(name) && !/^my /i.test(name.trim()) && !pasting;
 
-  const move = (from: number, to: number) => setPicks((old) => { const next = [...old]; next.splice(to, 0, ...next.splice(from, 1)); return next; });
+  // Kept a moment after each change. Nothing to keep yet is nothing kept.
+  useEffect(() => {
+    if (!name.trim() && !picks.length) return;
+    const t = setTimeout(() => keepDraft({ at, name, picks, said, ranked, setup: set }), 300);
+    return () => clearTimeout(t);
+  }, [at, name, picks, said, ranked, set]);
+
+  const add = (extra: Pick[]) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...extra.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; });
+  const move = (a: number, b: number) => setPicks((old) => { const next = [...old]; next.splice(b, 0, ...next.splice(a, 1)); return next; });
   const { drag, grab } = useDrag(move);
-  const drags = ranked && picks.length > 1 && picks.length <= DRAG_MAX;
+  const drags = numbers && picks.length > 1 && picks.length <= DRAG_MAX;
 
   const save = () => start(async () => {
     setError(null);
-    const r = await makeList({ name, category, picks, isPublic, details, ranked, fields: { description: about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: word || null, show_total: showTotal, under } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
-    if (!r.ok) return setError(r.error);
+    // An empty list stays with you.
+    const isPublic = set.open && picks.length > 0;
+    const r = await makeList({ name, category, picks: picks.map((p) => ({ ...p, options: undefined })), isPublic, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
+      fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: null, show_total: set.total, under: null, default_order: set.order || null, guide: set.guide, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    if (!r.ok) { setStep(0); return setError(r.error); }
     showToast({ title: "Your list is ready", line: isPublic ? "It is in Explore now" : "Only you see it" });
-    // Nothing left to ask when each thing has its date already.
-    router.push(picks.length && !picks.every((p) => p.visits?.length) ? `/make/${r.data.id}/tick` : `/l/${r.data.slug}`);
+    router.push(`/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
-    setName(""); setPicks([]); setSaid(null); setFilling(null); setChosen(null); setPublic(false); setDetails([]); setShowTotal(null); setLook(null); setOwn(null); setUnder(null); setAbout(""); setWord(""); setRanked(source !== null && !source.some); setFrom(source);
+    again();
   });
+  const setup: Setup = { ...set, look, numbers };
+  const change = (c: Partial<Setup>) => { const { numbers: num, ...rest } = c; if (num !== undefined) setRanked(num); setSet((s) => ({ ...s, ...rest })); };
 
+  if (step) return <SetUp value={setup} onChange={change} category={option} categoryKey={category} step={step} onStep={setStep} onClose={() => setStep(0)} canOpen={picks.length > 0}
+    done={!name.trim() ? "Give it a name" : pending ? "Making your list" : "Make this list"} pending={pending} onDone={() => (name.trim() ? save() : setStep(0))} />;
   return (
-    <div className="desk:grid desk:grid-cols-[minmax(0,1fr)_360px] desk:items-start desk:gap-x-8">
-    <div className="min-w-0">
-      <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="-ml-3 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
-      <div className="flex items-start gap-3.5">
-      <LookButton category={category} look={look} onChange={setLook} />
-      <div className="min-w-0 flex-1">
-      <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Name your list" aria-label="Name of your list" autoFocus={!source} autoComplete="off"
-        className="w-full border-b border-cl bg-transparent pb-1 font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
-      <input value={about} onChange={(e) => setAbout(e.target.value)} maxLength={500} placeholder="One line about it" aria-label="One line about it" autoComplete="off"
-        className="min-h-11 w-full bg-transparent text-base text-mut outline-none placeholder:text-mut focus-visible:text-ink focus-visible:outline-none" />
+    <div className="desk:grid desk:grid-cols-[minmax(0,1fr)_360px] desk:items-start desk:gap-x-8 desk:not-has-[#beside>*]:mx-auto desk:not-has-[#beside>*]:max-w-2xl desk:not-has-[#beside>*]:grid-cols-1">
+    <div className="min-w-0 pb-28">
+      <div className="mb-2 flex items-center justify-between">
+        <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="-ml-3 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
+        {(picks.length > 0 || (!source && name.trim())) && <button type="button" onClick={again} className="-mr-2 min-h-11 px-2 text-[15px] font-medium text-mut">Start over</button>}
       </div>
+      <div className="flex items-center gap-3.5">
+        <LookButton category={category} look={look} onChange={(l) => change({ look: l })} />
+        <textarea rows={1} value={name} onChange={(e) => setName(e.target.value.replace(/\n/g, " "))} maxLength={120} placeholder="Name your list" aria-label="Name of your list" autoFocus={!source && !draft} autoComplete="off"
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
+          className="min-w-0 flex-1 resize-none rounded-none border-b border-cl bg-transparent pb-1 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] outline-none [field-sizing:content] placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
       </div>
-      {!pasting && <div className="mt-2.5"><WhatIsIt kind={kind} category={options.find((o) => o.key === category)} details={details} onDetails={setDetails}
-        onKind={(k) => { setSaid(k); setChosen(null); setOwn(null); }} /></div>}
-      <div className="mt-3">
-        <AddThings list={name} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={(p) => on.has(pickKey(p))} pending={pending} onPaste={setPasting}
-          onAdd={(more) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...more.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; })} />
+      {tops && (
+        <div className="mt-4 flex items-center gap-2.5 rounded-tabs bg-tint py-1.5 pl-3.5 pr-1.5 text-tk">
+          <ListNumbers size={21} className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 text-[15px] font-medium">Number them, as a top list?</span>
+          <button type="button" onClick={() => setRanked(true)} className="tap-tall relative min-h-10 rounded-full bg-ink px-4 text-sm font-semibold text-bg">Yes</button>
+          <button type="button" onClick={() => setRanked(false)} className="tap-tall relative min-h-10 rounded-full px-3 text-[15px] font-medium">No</button>
+        </div>
+      )}
+      {asks && <div className="mt-4"><KindPills kind={kind} onKind={setSaid} /></div>}
+      <div className="mt-4">
+        <AddThings list={name} kind={category} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={has} pending={pending} onPaste={setPasting} onTyping={setTyping} onAdd={add} />
       </div>
       {named && !same && !from && (PICKED.test(name) ? <PickFrom type={named} onPick={() => { setFrom({ list: named.list, slug: named.slug, name: named.name, part: null, fact: named.fact, some: false }); setRanked(true); }} /> : <HaveIt key={named.part} type={named} />)}
-      {same && (
+      {same && !source && (
         <Link href={listHref(same.slug, same.part ? { id: same.part, fact: same.fact } : null)} className={`mt-4 ${LINE} pr-4`}>
           <span className="min-w-0 flex-1"><b className="block font-semibold">We have this already</b>
             <span className="text-sm">{same.own ?? <>{same.name}{same.part_name && ` in ${same.part_name}`}</>}, all {same.total.toLocaleString("en")}</span></span>
           <span className="font-semibold">Look</span>
         </Link>
       )}
+      {!from && !typing && <Ideas name={name} has={has} onAdd={(p) => add([p])} show={picks.length ? 3 : 4} pending={pending} onLooked={(k, count) => setBlank(count ? null : k)} />}
       {picks.length > 0 && (
-        <section className="mt-3" aria-labelledby="on-it">
+        <section className="mt-4" aria-labelledby="on-it">
           <h2 id="on-it" className="mb-1 text-sm font-medium text-mut">{picks.length} on your list</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {picks.map((p, i) => (
@@ -176,13 +207,13 @@ export function MakeList({ options, headings, themes, start: first, source = nul
                     className="-mr-2 flex min-h-14 shrink-0 cursor-grab touch-none select-none items-center gap-0.5 pl-2 pr-1 text-mut">
                     <DotsSixVertical size={20} weight="bold" aria-hidden /><span className="w-6 text-right text-sm tabular-nums">{i + 1}</span>
                   </button>
-                ) : ranked && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{i + 1}</span>}
+                ) : numbers && <span className="w-7 shrink-0 text-right text-sm tabular-nums text-mut">{i + 1}</span>}
                 <CategoryTile categoryKey={p.type ?? category} look={p.id === undefined && category === "other" ? kindLook(p.type ?? category, p.place?.kind) : null} size={32} />
                 <span className="min-w-0 flex-1 py-2">
-                {p.id === undefined ? <span className="block"><span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{p.name}</span><span className="block truncate text-sm text-mut">{p.place ? [p.place.address, p.place.city].filter(Boolean).join(", ") || "New, on the map" : askLine(optionOf(p), details) ? null : "New"}</span></span> : <Line p={p} inside bare={!!askLine(optionOf(p), details)} />}
-                {((!from && askLine(optionOf(p), details)) || !!p.visits?.length) && (
+                {p.id === undefined ? <span className="block"><span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{p.name}</span><span className="block truncate text-sm text-mut">{p.which ? null : p.place ? [p.place.address, p.place.city].filter(Boolean).join(", ") || "New, on the map" : askLine(optionOf(p), set.details) ? null : "Your own words"}</span></span> : <Line p={p} inside bare={!!askLine(optionOf(p), set.details)} />}
+                {p.which ? <button type="button" onClick={() => setWhich(p)} className="tap-tall relative block text-sm font-medium text-acc">Which one?</button> : ((!from && askLine(optionOf(p), set.details)) || !!p.visits?.length) && (
                   <button type="button" onClick={() => setFilling(pickKey(p))} className={`relative inline-flex min-h-7 max-w-full items-center gap-1.5 text-left text-sm after:absolute after:-inset-y-2 after:inset-x-0 ${p.visits?.length ? "text-mut" : "font-medium text-acc"}`}>
-                    {p.visits?.length ? <span className="truncate">{momentsLine(p.visits.map(visitText)) || "Logged"}</span> : <><Plus size={13} weight="bold" aria-hidden />{askLine(optionOf(p), details)}</>}
+                    {p.visits?.length ? <span className="truncate">{momentsLine(p.visits.map(visitText)) || "Logged"}</span> : <><Plus size={13} weight="bold" aria-hidden />{askLine(optionOf(p), set.details)}</>}
                   </button>
                 )}
                 </span>
@@ -193,29 +224,32 @@ export function MakeList({ options, headings, themes, start: first, source = nul
           </ul>
         </section>
       )}
-      <div className={pasting ? "hidden" : "mt-4 grid gap-3.5"}>
-        <div>
-          <WhoSees value={isPublic} onChange={setPublic} />
-          {isPublic && <p className="mt-1 text-[13px] text-mut">It shows in Explore and in search, with your name behind the three dots.</p>}
-        </div>
-        <Advanced>
-          <button type="button" role="switch" aria-checked={ranked} onClick={() => setRanked(!ranked)} className="flex min-h-10 w-full items-center gap-3 text-left">
-            <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">Number the things</span>
-              <span className="block text-[13px] text-mut">{ranked && picks.length > 1 && drags ? "Drag them into order above" : "For a ranking, such as a top 10"}</span></span><Switch on={ranked} />
-          </button>
-          <TickWord category={category} value={word} onChange={setWord} />
-          <ThemeChoice themes={themes} category={headings.find((h) => h.key === under) ?? options.find((o) => o.key === category)} own={themesNow} onChange={setOwn} />
-          <TotalChoice value={showTotal} onChange={setShowTotal} />
-          <CategorySelect value={category} options={options} onChange={setChosen} />
-          <UnderSelect value={under} kind={options.find((o) => o.key === category)} headings={headings} onChange={setUnder} />
-        </Advanced>
-        {error && <p role="alert" className="text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
-        <button type="button" onClick={save} disabled={pending || !name.trim() || (isPublic && !picks.length)} className="btn px-5 disabled:opacity-50">{pending ? "Making your list" : "Make this list"}</button>
-      </div>
+      {!pasting && picks.length > 0 && <button type="button" onClick={() => setStep(1)} className="mx-auto mt-4 flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-medium text-acc"><SlidersHorizontal size={18} aria-hidden />Advanced set-up</button>}
+      {error && <p role="alert" className="mt-3 text-sm font-medium text-bad">{error}</p>}
     </div>
     <div className="desk:sticky desk:top-24 desk:mt-12"><Beside /></div>
+    {!pasting && (
+      <div className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[640px] items-center gap-1 rounded-full p-1.5">
+        <button type="button" onClick={() => setWho(true)} aria-label={`Who sees it: ${set.open ? "everyone" : "only me"}`} className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold">{set.open ? <GlobeHemisphereWest size={18} aria-hidden /> : <LockSimple size={18} aria-hidden />}{set.open ? "Everyone" : "Only me"}<CaretDown size={13} aria-hidden /></button>
+        <button type="button" onClick={save} disabled={pending || !name.trim()} className="btn min-h-12 flex-1 rounded-full! disabled:opacity-50">{pending ? "Making your list" : "Make this list"}</button>
+      </div>
+    )}
+    {who && (
+      <Sheet title="Who sees it" onClose={() => setWho(false)}>
+        <ul role="radiogroup" aria-label="Who sees it" className="overflow-hidden rounded-card border border-cl bg-card">
+          {([[false, "Only me", "You can still send somebody a link", LockSimple], [true, "Everyone", "It shows in Explore and in search", GlobeHemisphereWest]] as const).map(([v, t, line, Icon]) => (
+            <li key={t} className="border-b border-line last:border-b-0"><button type="button" role="radio" aria-checked={set.open === v} onClick={() => { change({ open: v }); setWho(false); }} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2">
+              <Icon size={22} className="shrink-0 text-mut" aria-hidden /><span className="flex-1"><span className="block font-medium">{t}</span><span className="block text-sm text-mut">{line}</span></span>{set.open === v && <Check size={20} weight="bold" className="text-tk" aria-hidden />}</button></li>
+          ))}
+        </ul>
+      </Sheet>
+    )}
+    {which && <WhichSheet name={which.name} options={which.options} onClose={() => setWhich(null)} onPick={(f) => {
+      setPicks((old) => old.map((p) => (pickKey(p) !== pickKey(which) ? p : f ? { ...f, note: p.note, visits: p.visits } : { ...p, which: undefined, options: undefined })).filter((p, i, all) => all.findIndex((x) => pickKey(x) === pickKey(p)) === i));
+      setWhich(null);
+    }} />}
     {open && (
-      <VisitPanel key={pickKey(open)} name={open.name} type={open.type ?? category} entityId={open.id ?? null} details={details} held={open.visits ?? []} onClose={() => setFilling(null)}
+      <VisitPanel key={pickKey(open)} name={open.name} type={open.type ?? category} entityId={open.id ?? null} details={set.details} held={open.visits ?? []} onClose={() => setFilling(null)}
         onHeld={(visits) => setPicks((old) => old.map((p) => (pickKey(p) === pickKey(open) ? { ...p, visits } : p)))} />
     )}
     </div>

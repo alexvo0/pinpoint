@@ -347,6 +347,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // Somebody else's: did you join it through a link? Your own private one: does anybody else see it?
     user && l.owner_id && !mine ? supabase.from("list_people").select("can_add").eq("list_id", l.id).eq("user_id", user.id).maybeSingle() : none,
     mine && !open ? supabase.rpc("my_list_links", { p_list: l.id }) : none,
+    // What its maker shows with the things: the first photo of each comes first, because an answer stops at a thousand rows.
+    l.owner_id ? supabase.from("list_photos").select("entity_id,storage_path").eq("list_id", l.id).order("position").order("id") : none,
+    // Pasted names that could be several things.
+    mine ? supabase.from("list_members").select("entity_id").eq("list_id", l.id).eq("which", true).eq("excluded", false) : none,
   ]);
 
   // The part you look at is in the address.
@@ -458,7 +462,9 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const cut = limit === FEW_DESK && matched > FEW_DESK + 2;
   const more = !cut && matched > (opts.from ?? 0) + rowsIn.length ? (opts.from ?? 0) + rowsIn.length : null;
 
-  const [followedRes, explainedRes, ownerRes, sharedRes, countRes, lineRes, joinedRes, linksRes] = await aboutYou;
+  const [followedRes, explainedRes, ownerRes, sharedRes, countRes, lineRes, joinedRes, linksRes, photoRes, whichRes] = await aboutYou;
+  const photos: Record<string, string[]> = {};
+  for (const p of (photoRes.data ?? []) as { entity_id: number; storage_path: string }[]) (photos[s(p.entity_id)] ??= []).push(p.storage_path);
   const joined = joinedRes.data as { can_add: boolean } | null, links = linksRes.data as { look: string | null; add: string | null; people: unknown[] } | null;
   const owner = ownerRes.data as { username: string | null; display_name: string | null } | null;
   const follow = followedRes.data as { on_home: boolean; whole: boolean; way: Way | null } | null;
@@ -507,7 +513,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
     /** Private, and you came in through its link. */ guest: !open && !!joined, canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
-    showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank" && l.review_state !== "unchecked", failed,
+    showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank" && l.numbers && l.review_state !== "unchecked", failed,
+    /** Its maker put it in an order, without numbers. */ ownOrder: !l.numbers, /** Photos of its maker, by thing. */ photos: Object.keys(photos).length ? photos : null, guide: l.guide, /** Things its maker still has to say which one they are. */ which: ((whichRes.data ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)),
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
@@ -945,6 +952,17 @@ export async function getQuickLists() {
   return { lists: [...lists.slice(0, 400), ...parts.filter((p) => p.type?.can).slice(0, 200)] as QuickList[], words, themes: themes.filter((t) => used.has(t.name)) };
 }
 const MOST_LISTS = 8;
+/** What a trip is called, which says nothing about what to see there. */
+const TRIP = /\b(trip|travel|holiday|vacation|weekend|week|days?|visit|city ?trip|reis|vakantie|stedentrip|to|our|the|in|a|for|\d+)\b/gi;
+/** The list of ours that fits the name of a new one best: ideas come from it. In a city only a list about that city will do. */
+export async function getIdeaList(name: string, city: string | null): Promise<{ id: string; name: string; slug: string } | null> {
+  const index = (await listIndex()).filter((x) => !x.l.type && x.l.mark !== "unapproved");
+  const own = name.replace(/\b(my|our|mijn|onze|best|favou?rites?|beste|favoriete?)\b/gi, " ");
+  if (!city) return (findLists(index, own)[0] ?? findLists(index, own, { loose: true })[0])?.l ?? null;
+  const there = index.filter((x) => x.l.cityId && x.l.name.includes(city)), rest = own.replace(new RegExp(city, "i"), " ");
+  if (rest.replace(TRIP, " ").trim()) return findLists(there, rest)[0]?.l ?? null;
+  return (there.find((x) => /attraction|sight|things to/i.test(x.l.name)) ?? there[0])?.l ?? null;
+}
 
 /** Search things (name or alias, accents ignored) and lists, by name and by what they are about. Category narrows the things. */
 export async function search(q: string, categoryKey: string | null, /** Also say where the things are, for the map. */ spots = false) {
