@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
 import { Check, Plus } from "@phosphor-icons/react";
 import { setTick } from "@/app/actions";
-import { addToOwnList, saveOwnList } from "@/app/own-list-actions";
+import { addToOwnList, bringIn, saveOwnList } from "@/app/own-list-actions";
 import { AddThings } from "@/components/make/add-things";
 import { Ideas } from "@/components/make/ideas";
 import { Panel } from "@/components/panel";
@@ -41,6 +41,12 @@ function AddPanel({ list, onClose }: { list: For; onClose: () => void }) {
     setAdded((old) => new Set([...old, ...picks.map(pickKey), ...r.data.ids]));
     setLast({ ids: r.data.ids, name: picks.length === 1 ? picks[0].name : `${picks.length} things` }); setBeen(false);
   });
+  const bring = async (picks: Pick[]) => {
+    const r = await bringIn(list.id, picks).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    if (!r.ok) return r.error;
+    setError(null); setLast(null); setAdded((old) => new Set([...old, ...picks.map(pickKey), ...r.data.ids]));
+    return null;
+  };
   const tick = () => start(async () => {
     const id = last!.ids[0];
     const r = await keepAndSend({ entity: id, name: last!.name, way: null, log: null }, (key) => setTick(id, true, path, key)).catch(() => ({ ok: false }));
@@ -54,7 +60,7 @@ function AddPanel({ list, onClose }: { list: For; onClose: () => void }) {
           <button type="button" onClick={() => box.current?.close()} className="-mr-2 inline-flex min-h-11 shrink-0 items-center px-2 text-[15px] font-semibold text-acc">Done</button>
         </div>
         <div className="max-h-[66dvh] overflow-y-auto overscroll-contain">
-          <AddThings stay list={list.name} kind={list.category} hint={KINDS.find((k) => k.category === list.category)?.add} has={has} pending={pending} onAdd={add} onTyping={setTyping} />
+          <AddThings stay list={list.name} kind={list.category} hint={KINDS.find((k) => k.category === list.category)?.add} has={has} pending={pending} onAdd={add} onBring={bring} onBrought={() => box.current?.close()} onTyping={setTyping} />
           {!typing && <Ideas name={list.name} has={has} onAdd={(p) => add([p])} show={5} pending={pending} />}
         </div>
         {error ? <p role="alert" className="mt-3 px-1 text-sm font-medium text-bad">{error}</p> : last && (

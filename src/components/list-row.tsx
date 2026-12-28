@@ -6,6 +6,7 @@ import { WhichOne } from "@/components/make/which-one";
 import { Unfold } from "@/components/unfold";
 import { logDate, momentsLine } from "@/lib/log-lines";
 import { Tick } from "@/components/tick";
+import { MyColumn, RowPeople } from "@/components/together";
 import { distance } from "@/lib/spot";
 import { category, countWord } from "@/lib/categories";
 import { fitName, shortName } from "@/lib/name-width";
@@ -80,14 +81,14 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
         </div>
         <RowText large href={href} entityId={r.entityId} name={r.name} title={<span className="block font-display text-[23px] font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">{r.name}</span>}
           line={line && <span className="mt-1 flex items-center gap-1.5 text-[15px] text-mut">{r.country && <Flag code={r.country} size={16} />}<span className="truncate">{line}</span></span>}
-          note={r.note && <span className="mt-1.5 block [overflow-wrap:anywhere]">{r.note}</span>} below={ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />} />
+          note={r.note && <span className="mt-1.5 block [overflow-wrap:anywhere]">{r.note}</span>} below={<><RowPeople id={r.entityId} />{ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />}</>} />
       </li></FreshRow>
     );
   }
   if (seen.length > 1) {
     return (
       <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
-        <Unfold className={`flex ${row}`} label={`Each time you logged ${r.name}`} head={inside} tail={box}>
+        <Unfold className={`flex ${row}`} label={`Each time you logged ${r.name}`} head={inside} tail={<><RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></>}>
           <ul className="border-t border-line bg-bg py-1.5 pl-[60px] pr-4 text-[15px]">
             {seen.map((m) => (
               <li key={m.id}>
@@ -103,6 +104,6 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     );
   }
   return (
-    <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:flex" : "flex"} ${row} border-b border-line last:border-b-0`}>{inside}{box}</li></FreshRow>
+    <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:flex" : "flex"} ${row} border-b border-line last:border-b-0`}>{inside}<RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></li></FreshRow>
   );
 }
