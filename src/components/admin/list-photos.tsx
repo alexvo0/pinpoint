@@ -25,12 +25,12 @@ function Row({ t, on, pick }: { t: Thing; on?: string; pick: (id: string) => voi
   const [photos, setPhotos] = useState<FreePhoto[] | null>(null);
   useEffect(() => { let live = true; findPhotos(t.name, t.qid).then((f) => { if (live) setPhotos(f.photos.slice(0, 4)); }, () => { if (live) setPhotos([]); }); return () => { live = false; }; }, [t]);
   return (
-    <li className="grid gap-2.5 border-b border-line px-4 py-3.5 last:border-b-0 desk:grid-cols-[220px_minmax(0,1fr)] desk:items-center">
+    <li className="grid gap-2.5 border-b border-line px-4 py-3.5 last:border-b-0 desk:grid-cols-[240px_minmax(0,1fr)] desk:items-center">
       <span className="flex items-center justify-between gap-2"><Link href={`/admin/things/${t.id}`} className="min-w-0 truncate font-medium">{t.name}</Link>
-        <button type="button" aria-label={`Search more photos of ${t.name}`} className="inline-flex size-11 shrink-0 items-center justify-center text-mut desk:order-first"><MagnifyingGlass size={18} aria-hidden /></button></span>
+        <button type="button" aria-label={`Search more photos of ${t.name}`} className="inline-flex size-11 shrink-0 items-center justify-center text-mut"><MagnifyingGlass size={18} aria-hidden /></button></span>
       {photos && !photos.length ? <p className="text-mut">Nothing free found</p> : (
         <span className="flex gap-2 overflow-x-auto [scrollbar-width:none]">{(photos ?? [null, null, null]).map((p, i) => p ? (
-          <button key={p.id} type="button" aria-label={p.title} aria-pressed={on === p.id} onClick={() => pick(p.id)} className={`relative h-[92px] w-[138px] shrink-0 overflow-hidden rounded-tabs bg-[var(--sea)] ${on === p.id ? "border-3 border-acc" : on ? "opacity-45" : ""}`}>
+          <button key={p.id} type="button" aria-label={p.title} aria-pressed={on === p.id} onClick={() => pick(p.id)} className={`relative h-[92px] w-[138px] shrink-0 overflow-hidden desk:h-[120px] desk:w-[180px] rounded-tabs bg-[var(--sea)] ${on === p.id ? "border-3 border-acc" : on ? "opacity-45" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.thumb} alt="" className="h-full w-full object-cover" />
             {on === p.id && <span className="absolute right-1.5 top-1.5 inline-flex size-7 items-center justify-center rounded-full bg-[var(--acc)] text-card"><Check size={16} weight="bold" aria-hidden /></span>}

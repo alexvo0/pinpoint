@@ -130,7 +130,7 @@ function Mover({ name, ask, at, was, countries, inCountries, use, close }: { nam
         {found && (
           <ul className="max-h-[190px] overflow-y-auto rounded-card border border-cl bg-card">
             {found.map((f, i) => (
-              <li key={i} className="border-b border-line last:border-b-0"><button type="button" onClick={() => { setFound(null); engine.current?.go(f.place.lng!, f.place.lat!, 16); }} className="flex min-h-12 w-full items-center gap-3 px-3 py-1.5 text-left">
+              <li key={i} className="border-b border-line last:border-b-0"><button type="button" onClick={() => { setFound(null); engine.current?.go(f.place.lng!, f.place.lat!, 15.4); }} className="flex min-h-12 w-full items-center gap-3 px-3 py-1.5 text-left">
                 <MapPin size={18} aria-hidden className="shrink-0 text-mut" /><span className="min-w-0"><span className="block truncate font-medium">{f.name}</span><span className="block truncate text-sm text-mut">{f.line}</span></span></button></li>
             ))}
             {!found.length && <li className="px-4 py-3 text-mut">Nothing found with those words.</li>}

@@ -23,7 +23,7 @@ function AsInApp({ src, x, y, name, move }: { src: string; x: number; y: number;
   );
 }
 
-export function PhotoGrid({ q, qid, pick, on, most = 12 }: { most?: number; q: string; qid: string | null; pick: (p: FreePhoto) => void; on?: string }) {
+export function PhotoGrid({ q, qid, pick, on, most = 9 }: { most?: number; q: string; qid: string | null; pick: (p: FreePhoto) => void; on?: string }) {
   const [got, setGot] = useState<{ q: string; found: Found | null } | null>(null);
   useEffect(() => {
     let live = true;
@@ -36,7 +36,7 @@ export function PhotoGrid({ q, qid, pick, on, most = 12 }: { most?: number; q: s
   return (
     <ul className="grid grid-cols-2 gap-2 desk:grid-cols-3">
       {got.found.photos.slice(0, most).map((p) => (
-        <li key={p.id}>
+        <li key={p.id} className="last:nth-9:hidden desk:last:nth-9:block">
           <button type="button" onClick={() => pick(p)} aria-pressed={on === p.id} aria-label={p.title} className={`relative block aspect-[3/2] w-full overflow-hidden rounded-tabs bg-[var(--sea)] ${on === p.id ? "outline-3 outline-offset-2 outline-[var(--acc)]" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -65,7 +65,7 @@ export function PhotoCard({ name, qid, now, save }: { name: string; qid: string 
           <p className="truncate px-4 pt-2 text-sm text-mut">{now.author ? `${now.author}, ` : ""}{now.licence}</p>
           <div className="flex flex-wrap gap-2 p-4 pt-2.5">
             <button type="button" onClick={() => start(null)} className={secondary}><ImageSquare size={18} aria-hidden />Change</button>
-            <button type="button" onClick={() => start(now)} className={secondary}>Move</button>
+            <button type="button" onClick={() => start(now)} className={secondary}>Crop</button>
             <button type="button" onClick={() => save(null)} className={secondary}>Remove</button>
           </div>
         </>
