@@ -15,8 +15,8 @@ import { hueVars, listLook, type ListLook } from "@/lib/categories";
 type Look = Awaited<ReturnType<typeof peekList>>;
 
 /** A row of Explore on a phone: a tap opens a panel with the map and a few names, so you keep your place in Explore. */
-export function Peek({ listId, slug, name, sub, tile, signedIn, className, children }: {
-  listId: string; slug: string; name: string; sub: string; tile: ReactNode; signedIn: boolean; className: string; children: ReactNode;
+export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedIn, className, children }: {
+  listId: string; slug: string; name: string; sub: string; categoryKey: string | null; look: ListLook; tile: ReactNode; signedIn: boolean; className: string; children: ReactNode;
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
