@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "What do you like to keep track of?",
 /** The first minutes: themes, lists, ticks, then Home. Works without an account; signing in comes at the end. */
 export default function StartPage() {
   return (
-    <main className="flex min-h-dvh flex-col">
+    <main className="hue-top flex min-h-dvh flex-col">
       <Suspense fallback={<div className="mx-auto mt-24 h-80 w-full max-w-xl animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><Content /></Suspense>
     </main>
   );
