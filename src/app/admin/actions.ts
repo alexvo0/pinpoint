@@ -32,6 +32,10 @@ export async function applySourceValue(id: string, field: string) {
 export async function mergeThings(from: string, into: string) {
   return idOk(from) && idOk(into) ? edit("admin_merge", { p_from: Number(from), p_into: Number(into) }) : BAD;
 }
+/** Off our lists and out of search. Logs stay in the diary of who made them, and undoing puts it back. */
+export async function removeThing(id: string) {
+  return idOk(id) ? edit("admin_remove_thing", { p_id: Number(id) }) : BAD;
+}
 /** Two things on a list that look alike and are not the same one. */
 export async function keepApart(a: string, b: string) {
   return idOk(a) && idOk(b) ? edit("admin_keep_apart", { p_a: Number(a), p_b: Number(b) }) : BAD;
@@ -39,7 +43,7 @@ export async function keepApart(a: string, b: string) {
 /** Saves many answers from the table of doubles at once. What can't be done is said, and doesn't hold up the rest. */
 export async function settleDoubles(cases: Settled[]): Promise<Result> {
   const ids = (v: unknown) => Array.isArray(v) && v.every(idOk);
-  if (!Array.isArray(cases) || !cases.length || !cases.every((c) => (c.into === null || idOk(c.into)) && (c.other === undefined || idOk(c.other)) && ids(c.from) && ids(c.pairs) && ids(c.reports))) return BAD;
+  if (!Array.isArray(cases) || !cases.length || !cases.every((c) => (c.into === null || idOk(c.into)) && (c.other === undefined || idOk(c.other)) && ids(c.from) && ids(c.remove) && ids(c.closed) && ids(c.pairs) && ids(c.reports))) return BAD;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_settle_doubles", { p_cases: cases });
   if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : ERR };
