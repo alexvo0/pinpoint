@@ -93,5 +93,8 @@ select pg_temp.put_in('public.my_new_list(text,text,jsonb,boolean,jsonb,jsonb,bo
 select pg_temp.put_in('public.my_unplaced(bigint)', 'select e.id, e.canonical_name, m.rank', 'select e.id, e.canonical_name, e.attributes ->> ''address'' as address, m.rank');
 select pg_temp.put_in('public.my_unplaced(bigint)', '''name'', x.canonical_name)', '''name'', x.canonical_name, ''address'', x.address)');
 
+-- On the health page: who ticked what belongs to the page of a list.
+select pg_temp.put_in('public.health_area(text)', '''my_moments'')', '''my_moments'', ''my_together'')');
+
 revoke all on function public.my_log_many(jsonb), public.is_plain_log(jsonb), public.my_bring_in(bigint, jsonb) from public, anon, authenticated;
 grant execute on function public.my_log_many(jsonb), public.my_bring_in(bigint, jsonb) to authenticated;

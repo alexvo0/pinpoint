@@ -125,6 +125,10 @@ async function fill(db: Client): Promise<void> {
   await db.query("update profiles set bio = 'Cities by train', creator = true, instagram = 'sam', website = 'https://example.com' where id = $1", [sam]);
   await db.query("insert into first_steps (user_id) values ($1)", [noor]);
   await db.query("insert into list_links (list_id, code, kind) select id, $1, 'look' from lists where slug = 'own'", [SECRET_LINK]);
+  // Two people do one of them together, and each sees the ticks of the other.
+  await db.query("update lists set together_at = now() where slug = 'own-public'");
+  await db.query("insert into list_people (list_id, user_id, can_add) select id, $1, true from lists where slug = 'own-public'", [noor]);
+  await db.query("insert into user_list_settings (user_id, list_id, ticks_shown) select u, id, true from lists, unnest($1::uuid[]) u where slug = 'own-public' on conflict (user_id, list_id) do update set ticks_shown = true", [[sam, noor]]);
   await db.query("update lists set guide = true where slug = 'circuits'");
   // A list with types, of which one is followed on its own by noor and stands below the list for sam.
   await db.query(`insert into category_facts (entity_type_id, key, own_name) select id, 'make', '{} cars' from entity_types where key = 'car' on conflict do nothing`);
