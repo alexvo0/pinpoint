@@ -4,20 +4,23 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { ArrowsOutCardinal, MagnifyingGlass, MapPin, Minus, Plus, X } from "@phosphor-icons/react";
 import { findPlaces } from "@/app/place-actions";
-import { spotCountry } from "@/app/admin/spot-actions";
+import { spotCities, spotCountry, type CityCheck } from "@/app/admin/spot-actions";
 import type { Engine } from "@/components/map/engine";
 import type { FoundPlace } from "@/lib/places";
 import type { Option } from "@/lib/admin-types";
+import { parsePlace } from "@/lib/facts";
 import { Panel } from "@/components/panel";
 import { inputClass, primary, secondary } from "@/components/admin/ui";
 
 export type Spot = [lat: number, lng: number];
+/** As far as our links between places and cities go (scripts/import/README.md). */
+const CITY_KM = 22;
 const ROUND = "inline-flex size-11 items-center justify-center bg-card text-ink";
 const apart = (a: Spot, b: Spot) => {
   const r = Math.PI / 180, h = Math.sin(((b[0] - a[0]) * r) / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2;
   return 12742e3 * Math.asin(Math.sqrt(h));
 };
-const far = (m: number) => (m < 950 ? `${Math.round(m / 10) * 10} m` : m < 9500 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 1000)} km`);
+const distance = (m: number) => (m < 950 ? `${Math.round(m / 10) * 10} m` : m < 9500 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 1000)} km`);
 function Pin() {
   return (
     <svg width="38" height="50" viewBox="0 0 38 50" aria-hidden>
@@ -59,12 +62,41 @@ function useMap(at: Spot | null, moves: boolean, onMove: (e: Engine) => void) {
   return { canvas, engine, state };
 }
 
+/** Asks whether a place that moved far away is still in its city. Without an answer nothing changes. */
+function CityAsk({ spot, was, cities, setCities }: { spot: Spot; /** The cities it is in, before saving. */ was: string[]; cities: string[]; setCities: (c: string[]) => void }) {
+  const [got, setGot] = useState<{ key: string; check: CityCheck | null } | null>(null);
+  const key = JSON.stringify([spot, was]);
+  useEffect(() => {
+    let live = true;
+    const [[lat, lng], ids] = JSON.parse(key) as [Spot, string[]];
+    spotCities(lat, lng, ids).then((check) => { if (live) setGot({ key, check }); }, () => {});
+    return () => { live = false; };
+  }, [key]);
+  const check = got?.key === key ? got.check : null;
+  const far = check?.cities.map((c) => ({ ...c, m: apart(spot, [c.lat, c.lng]) })).filter((c) => c.m > CITY_KM * 1000) ?? [];
+  if (!check || !far.length) return null;
+  const rest = was.filter((c) => !far.some((f) => f.id === c)), names = far.map((c) => c.name).join(", ");
+  const near = check.near && !was.includes(check.near.id) ? check.near : null;
+  const answers = [{ text: `Still ${names}`, to: was }, ...(near ? [{ text: near.name, to: [...rest, near.id] }] : []), { text: near || !rest.length ? "No city" : `Not ${names}`, to: rest }];
+  const same = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join();
+  return (
+    <div role="group" aria-label="Which city is it in?" className="mt-2 rounded-tabs bg-[var(--cycling-tint)] p-3">
+      <p className="mb-2 font-medium text-[var(--cycling-deep)]">{names} is {distance(far[0].m)} away. Which city is it in?</p>
+      <div className="flex flex-wrap gap-2">
+        {answers.map((a) => <button key={a.text} type="button" aria-pressed={same(a.to, cities)} onClick={() => setCities(a.to)}
+          className={`min-h-11 rounded-tabs border px-3.5 font-medium ${same(a.to, cities) ? "ticked" : "border-cl bg-card"}`}>{a.text}</button>)}
+      </div>
+    </div>
+  );
+}
+
 /** The spot of a thing in the form: a small map that shows it, and a large one to move it. */
-export function SpotField({ name, value, was, countries, inCountries, change, setCountries, ask }: {
+export function SpotField({ name, value, was, countries, inCountries, change, setCountries, ask, wasCities = [], cities = [], setCities }: {
   name: string; /** The address somebody gave, ready to look for. */ ask?: string; value: Spot | null; /** Where it is now, before saving. */ was: Spot | null; countries: Option[]; inCountries: string[];
-  change: (s: Spot) => void; setCountries: (c: string[]) => void;
+  /** Null: no spot. */ change: (s: Spot | null) => void; setCountries: (c: string[]) => void;
+  /** The cities it is in before saving, and as they will be. */ wasCities?: string[]; cities?: string[]; setCities?: (c: string[]) => void;
 }) {
-  const box = useRef<HTMLDialogElement>(null), [open, setOpen] = useState(false), [numbers, setNumbers] = useState(false);
+  const box = useRef<HTMLDialogElement>(null), [open, setOpen] = useState(false), [numbers, setNumbers] = useState(false), [wrong, setWrong] = useState(false);
   return (
     <div>
       <span className="mb-1.5 block text-sm font-medium text-mut">On the map</span>
@@ -74,11 +106,17 @@ export function SpotField({ name, value, was, countries, inCountries, change, se
           <ArrowsOutCardinal size={18} aria-hidden />{value ? "Move it" : "Put it on the map"}</button>
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-mut">
-        {value && was && apart(value, was) > 5 && <span className="font-medium text-tk">{far(apart(value, was))} from where it was</span>}
+        {value && was && apart(value, was) > 5 && <span className="font-medium text-tk">{distance(apart(value, was))} from where it was</span>}
         <button type="button" aria-expanded={numbers} onClick={() => setNumbers(!numbers)} className="min-h-8 underline">Type the numbers</button>
       </p>
-      {numbers && <input aria-label="Latitude, longitude" defaultValue={value ? value.map((n) => n.toFixed(5)).join(", ") : ""} className={inputClass}
-        onBlur={(e) => { const p = e.target.value.split(/[,;\s]+/).filter(Boolean).map(Number); if (p.length === 2 && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180) change([p[0], p[1]]); }} />}
+      {numbers && <input key={value?.join()} aria-label="Latitude, longitude" aria-invalid={wrong} defaultValue={value ? value.map((n) => n.toFixed(5)).join(", ") : ""} className={inputClass}
+        onBlur={(e) => {
+          const p = parsePlace(e.target.value);
+          setWrong(p === undefined);
+          if (e.target.value !== e.target.defaultValue && p !== undefined) change(p as Spot | null);
+        }} />}
+      {numbers && wrong && <p className="mt-1.5 text-sm text-[var(--motor-deep)]">Two numbers, like 45.055, 6.03</p>}
+      {setCities && value && was && apart(value, was) > 5 && <CityAsk spot={value} was={wasCities} cities={cities} setCities={setCities} />}
       {/* Outside the form it belongs to: it has a search of its own. */}
       {open && createPortal(<Panel shown ref={box} onClose={() => setOpen(false)} aria-label={`Where ${name} is`} className="spot-panel desk:w-[860px]! desk:max-w-[92vw]!">
         <Mover name={name} ask={ask} at={value} was={was} countries={countries} inCountries={inCountries} close={() => box.current?.close()}
@@ -154,7 +192,7 @@ function Mover({ name, ask, at, was, countries, inCountries, use, close }: { nam
       </div>
       <div className="grid gap-2 px-4 pb-5 pt-3">
         <p className="text-[15px] text-mut">{abroad ? <span className="font-medium text-[var(--cycling-deep)]">Another country: {nameOf(code!)}, not {inCountries.map(nameOf).join(", ")}</span>
-          : away > 5 ? `${far(away)} from where it was` : was ? "Move the map until the pin is right" : "Find it, then move the map until the pin is right"}</p>
+          : away > 5 ? `${distance(away)} from where it was` : was ? "Move the map until the pin is right" : "Find it, then move the map until the pin is right"}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={!spot} onClick={() => use(spot!, abroad ? [code!] : null)} className={`${primary} flex-1`}>{abroad ? "Use this spot and country" : "Use this spot"}</button>
         </div>

@@ -19,7 +19,7 @@ export function PhotoBackdrop({ image, name }: { image: EntityImage; name: strin
   const sizes = [...image.sizes].sort((a, b) => a - b);
   const wide = sizes.find((s) => s >= 1200) ?? sizes[sizes.length - 1];
   const narrow = sizes.find((s) => s >= 800) ?? wide;
-  const src = (s: number) => `${BUCKET}/${image.storage_path}/${s}.webp`;
+  const src = (s: number) => `${BUCKET}/${image.storage_path}/${s}.${image.format}`;
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`Open the photo of ${name}`}
@@ -38,12 +38,13 @@ export function PhotoBackdrop({ image, name }: { image: EntityImage; name: strin
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src(sizes[sizes.length - 1])} alt={image.title ?? name}
             className="max-h-[78vh] max-w-full rounded-card object-contain" onClick={(e) => e.stopPropagation()} />
-          <p className="mt-3 max-w-xl text-center text-xs text-white/75" onClick={(e) => e.stopPropagation()}>
+          {/* One of our own has no source to name. */}
+          {image.source_url && <p className="mt-3 max-w-xl text-center text-xs text-white/75" onClick={(e) => e.stopPropagation()}>
             <a href={image.source_url} target="_blank" rel="noopener noreferrer" className="underline">Photo</a>
             {image.author ? <> by {image.author}</> : null},{" "}
             {image.licence_url ? <a href={image.licence_url} target="_blank" rel="noopener noreferrer" className="underline">{image.licence}</a> : image.licence}
             {image.changes ? <>, {image.changes}</> : null}
-          </p>
+          </p>}
         </div>
       )}
     </>

@@ -29,6 +29,10 @@ export async function saveEntity(id: string, fields: Fields) {
 export async function applySourceValue(id: string, field: string) {
   return idOk(id) ? edit("admin_use_source", { p_id: Number(id), p_field: field }) : BAD;
 }
+/** Another photo, another crop of the same one, or with null no photo. */
+export async function savePhoto(id: string, photo: { x: number; y: number; path?: string; size?: number; format?: "webp" | "jpg" } | null) {
+  return idOk(id) ? edit("admin_save_photo", { p_id: Number(id), p_photo: photo }) : BAD;
+}
 export async function mergeThings(from: string, into: string) {
   return idOk(from) && idOk(into) ? edit("admin_merge", { p_from: Number(from), p_into: Number(into) }) : BAD;
 }

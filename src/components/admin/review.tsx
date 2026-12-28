@@ -1,6 +1,5 @@
 "use client";
 
-import { PhotoGrid } from "@/components/admin/photo-pick";
 import { SpotField } from "@/components/admin/spot-pick";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -295,7 +294,8 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
   const [items, setItems] = useState<Item[] | null>(null);
   const [cat, setCat] = useState(categories.find((c) => c.name.toLowerCase() === s.value.trim().toLowerCase())?.key ?? "");
   const [codes, setCodes] = useState(countries.filter((c) => s.value.split("\n").includes(c.name)).map((c) => c.key));
-  const [shot, setShot] = useState<string>();
+  const wasCities = Array.isArray(e?.fields.cities) ? e.fields.cities.map(String) : [];
+  const [moved, setMoved] = useState<{ countries?: string[]; cities?: string[] }>({});
   const [reply, setReply] = useState("");
   const names = (cc: string[]) => cc.map((k) => countries.find((c) => c.key === k)?.name ?? k).join(", ");
 
@@ -314,11 +314,13 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
     );
   } else if (s.kind === "place" && e) {
     const p = parsePlace(text);
-    if (p) op = { op: "entity", id: e.id, fields: { place: p } };
+    if (p) op = { op: "entity", id: e.id, fields: { place: p, ...moved } };
     form = (
       <>
-        <SpotField name={e.name} ask={parsePlace(s.value) ? undefined : s.value} value={p ?? parsePlace(placeText(e.fields.place)) ?? null} was={parsePlace(placeText(e.fields.place)) ?? null} countries={countries} inCountries={e.countries.map((c) => c.code)}
-          change={(x) => setText(placeText(x.map((n) => Math.round(n * 1e5) / 1e5)))} setCountries={() => {}} />
+        <SpotField name={e.name} ask={parsePlace(s.value) ? undefined : s.value} value={p ?? parsePlace(placeText(e.fields.place)) ?? null} was={parsePlace(placeText(e.fields.place)) ?? null} countries={countries} inCountries={e.parts ? [] : moved.countries ?? e.countries.map((c) => c.code)}
+          change={(x) => { setText(x ? placeText(x.map((n) => Math.round(n * 1e5) / 1e5)) : ""); setMoved({}); }} setCountries={(c) => setMoved((m) => ({ ...m, countries: c }))}
+          wasCities={wasCities} cities={moved.cities ?? wasCities} setCities={(c) => setMoved((m) => ({ ...m, cities: c }))} />
+        {moved.countries && <p className="font-medium">Country: {names(moved.countries)}</p>}
       </>
     );
   } else if (s.field === "countries" && e && !e.parts) {
@@ -385,9 +387,6 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
   } else if (s.kind === "report" && l) {
     op = { op: "take_down", id: l.id };
     form = <p>If you accept, only its maker still sees {l.name}, and it cannot be public again. You can undo that under History. <Link className="font-medium underline" href={`/admin/lists/${l.id}`}>Look at the list first</Link></p>;
-  } else if (s.field === "photo" && e) {
-    byHand = true;
-    form = <PhotoGrid q={e.name} qid={null} most={6} on={shot} pick={(p) => setShot(p.id)} />;
   } else {
     byHand = true;
     if (s.field === "countries") why = "It is made of parts, and its countries follow from them. Change the country of the part instead. ";

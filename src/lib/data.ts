@@ -556,10 +556,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 }
 
 export type EntityImage = {
-  kind: "photo" | "outline" | "shape"; storage_path: string | null; sizes: number[];
+  kind: "photo" | "outline" | "shape"; storage_path: string | null; sizes: number[]; format: "webp" | "jpg";
   svg_path: string | null; svg_viewbox: string | null;
-  source: string; source_url: string; title: string | null; author: string | null;
-  licence: string; licence_url: string | null; changes: string | null;
+  source: string; /** Empty, like the licence, for a photo uploaded in the back-end. */ source_url: string | null; title: string | null; author: string | null;
+  licence: string | null; licence_url: string | null; changes: string | null;
   /** Where the photo's subject sits, 0 to 1 from the left and top; the crop keeps it in view. */
   focus_x: number | null; focus_y: number | null;
 };
@@ -676,7 +676,7 @@ export async function getEntity(id: string) {
     supabase.rpc("thing_list_reach", { p_id: Number(id) }),
     // The picture is read here only: one row by entity id, never in list or search queries.
     supabase.from("entity_images")
-      .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes,focus_x,focus_y")
+      .select("kind,storage_path,sizes,format,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes,focus_x,focus_y")
       .eq("entity_id", id).maybeSingle(),
     // Through its parts too: a World Heritage Site with parts has no country of its own.
     supabase.rpc("thing_countries", { p_id: Number(id) }),
