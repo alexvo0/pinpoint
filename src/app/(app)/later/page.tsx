@@ -46,7 +46,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
     <nav aria-label="Country" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
       {[null, ...all.countries].map((c) => (
         <Link key={c?.code ?? "all"} href={c ? `/later?land=${encodeURIComponent(c.code)}` : "/later"} replace scroll={false} aria-current={land === c ? "true" : undefined}
-          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${land === c ? "border-ink bg-ink text-bg" : "border-cl bg-card hover:bg-bg"}`}>
+          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${land === c ? "border-ink bg-ink text-bg" : "border-edge bg-pill hover:bg-segb"}`}>
           {c && <Flag code={c.code} size={18} />}{c?.name ?? "All"}<span className="tabular-nums opacity-70">{(c?.n ?? all.things).toLocaleString("en")}</span>
         </Link>
       ))}
@@ -57,7 +57,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
     return (
       <>
         {chips}
-        <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
           {rows.map((r) => (
             <li key={r.id} className="flex min-h-[60px] items-center gap-3.5 border-b border-line px-4 last:border-b-0">
               <CategoryTile categoryKey={r.type} />
@@ -77,7 +77,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
   return (
     <>
     {chips}
-    <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+    <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
       {all.categories.map((c) => {
         const on = c.key === open;
         return (

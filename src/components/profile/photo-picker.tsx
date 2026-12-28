@@ -72,7 +72,7 @@ export function PhotoPicker({ name, photo, size = 84, children }: { name: string
         <Sheet title="Your photo" sub="Everyone who opens your profile sees it" onClose={() => setSheet(false)}>
           <div className="grid gap-2.5">
             <button type="button" onClick={pick} className="btn w-full">Choose another</button>
-            <button type="button" onClick={remove} className="min-h-12 rounded-button border border-cl bg-card font-semibold">Remove it</button>
+            <button type="button" onClick={remove} className="min-h-12 rounded-button border border-edge bg-card font-semibold">Remove it</button>
           </div>
         </Sheet>
       )}

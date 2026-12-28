@@ -162,7 +162,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     <div className="desk:grid desk:grid-cols-[minmax(0,1fr)_360px] desk:items-start desk:gap-x-8 desk:not-has-[#beside>*]:mx-auto desk:not-has-[#beside>*]:max-w-2xl desk:not-has-[#beside>*]:grid-cols-1">
     <div className="min-w-0 pb-28">
       <div className="mb-2 flex items-center justify-between">
-        <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cl bg-card hover:bg-bg"><X size={20} aria-hidden /></Link>
+        <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill hover:bg-segb"><X size={20} aria-hidden /></Link>
         {(picks.length > 0 || (!source && name.trim())) && <button type="button" onClick={again} className="-mr-2 min-h-11 px-2 text-[15px] font-medium text-mut">Start over</button>}
       </div>
       <div className="flex items-center gap-3.5">
@@ -194,8 +194,8 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       {!from && !typing && <Ideas name={name} has={has} onAdd={(p) => add([p])} show={picks.length ? 3 : 4} pending={pending} onLooked={(k, count) => setBlank(count ? null : k)} />}
       {picks.length > 0 && (
         <section className="mt-4" aria-labelledby="on-it">
-          <h2 id="on-it" className="mb-1 text-sm font-medium text-mut">{picks.length} on your list</h2>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+          <h2 id="on-it" className="mb-1 heading">{picks.length} on your list</h2>
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">
             {picks.map((p, i) => (
               <li key={pickKey(p)} style={drags && (shiftOf(drag, i) || drag?.from === i) ? { transform: `translateY(${shiftOf(drag, i)}px)` } : undefined}
                 className={`flex min-h-14 items-center gap-3 border-b border-line pr-1 last:border-b-0 ${filling === pickKey(p) ? "desk:bg-tint/50" : ""} ${drags ? "" : "pl-4"} ${drag?.from === i ? "relative z-10 rounded-tabs bg-card shadow-xl" : ""}`}>
@@ -238,7 +238,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     )}
     {who && (
       <Sheet title="Who sees it" onClose={() => setWho(false)}>
-        <ul role="radiogroup" aria-label="Who sees it" className="overflow-hidden rounded-card border border-cl bg-card">
+        <ul role="radiogroup" aria-label="Who sees it" className="overflow-hidden rounded-card border border-edge bg-card">
           {SEES.map(([v, t, line, Icon]) => (
             <li key={v} className="border-b border-line last:border-b-0"><button type="button" role="radio" aria-checked={set.sees === v} onClick={() => { change({ sees: v }); setWho(false); }} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2">
               <Icon size={22} className="shrink-0 text-mut" aria-hidden /><span className="flex-1"><span className="block font-medium">{t}</span><span className="block text-sm text-mut">{line}</span></span>{set.sees === v && <Check size={20} weight="bold" className="text-tk" aria-hidden />}</button></li>

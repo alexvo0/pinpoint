@@ -28,7 +28,7 @@ export function FirstStepsCard({ steps }: { steps: FirstSteps }) {
     if (!r.ok) showToast({ title: "That didn’t work", line: "Try again in a moment" });
   });
   return (
-    <section data-day-only aria-labelledby="first-steps" className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
+    <section data-day-only aria-labelledby="first-steps" className="mt-4 overflow-hidden rounded-card border border-edge bg-card">
       <div className="flex items-center justify-between pl-4"><h2 id="first-steps" className="font-semibold">Get started</h2>
         <button type="button" aria-label="Close" onClick={() => { setClosed(true); void closeSteps().catch(() => {}); }} className="grid size-11 place-items-center text-mut"><X size={18} aria-hidden /></button></div>
       <ul>

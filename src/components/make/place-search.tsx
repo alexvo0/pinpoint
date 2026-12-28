@@ -32,7 +32,7 @@ export function PlaceSearch({ start: first, pending, onPick, onPlain, onBack }: 
   };
   const byAddress = name !== null;
   return (
-    <div className="mt-2 overflow-hidden rounded-card border border-cl bg-card">
+    <div className="mt-2 overflow-hidden rounded-card border border-edge bg-card">
       <div className="flex items-center gap-1 border-b border-line py-1 pl-1 pr-4">
         <button type="button" onClick={() => (byAddress ? (setName(null), setQ(first), setFound(null)) : onBack())} aria-label="Back" className="inline-flex size-11 shrink-0 items-center justify-center text-mut"><CaretLeft size={18} aria-hidden /></button>
         <h3 className="min-w-0 truncate font-medium">{byAddress ? "Where is it?" : "Find it on the map"}</h3>

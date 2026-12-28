@@ -16,7 +16,7 @@ import type { Friend } from "@/lib/profile";
 import { sharePath } from "@/lib/share";
 import { APP_NAME } from "@/lib/site";
 
-const card = "overflow-hidden rounded-card border border-cl bg-card", head = "mb-1 text-sm font-medium text-mut";
+const card = "overflow-hidden rounded-card border border-edge bg-card", head = "mb-1 heading";
 const line = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 disabled:opacity-50";
 const pill = "tap-tall relative min-h-10 rounded-full px-4 text-sm font-semibold disabled:opacity-50";
 

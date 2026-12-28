@@ -14,7 +14,7 @@ import { getFriendsNews, getMyFriends, type Friend } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Friends" };
 
-const H2 = "mb-2.5 text-sm font-medium text-mut";
+const H2 = "mb-2.5 heading";
 const ROWS = "card";
 
 export default function FriendsPage() {
@@ -75,7 +75,7 @@ async function FriendsContent() {
           </ul>
         </section>
       )}
-      <section className="mt-6 rounded-card border border-cl bg-card px-5 py-6 text-center" aria-labelledby="invite">
+      <section className="mt-6 rounded-card border border-edge bg-card px-5 py-6 text-center" aria-labelledby="invite">
         <h2 id="invite" className="font-medium">{friends.length ? "Add more friends" : "Add your first friend"}</h2>
         <p className="mx-auto mb-4 mt-1 max-w-sm text-sm text-mut">Send them the link to your profile. When they tap Add friend, you say yes here.</p>
         <CopyProfileLink path={`/u/${me.username}`} />

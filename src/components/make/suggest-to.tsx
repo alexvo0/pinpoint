@@ -78,10 +78,10 @@ function OnIt({ list, done, off, pending, onPick }: { list: string; done: (p: Pi
   }, [list, q]);
   return (
     <>
-      <label className="flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc"><MagnifyingGlass size={20} aria-hidden />
+      <label className="flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc"><MagnifyingGlass size={20} aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search this list" aria-label="Search this list" autoComplete="off" className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none placeholder:text-mut focus-visible:outline-none" /></label>
       {bad ? <p role="alert" className="px-1 py-3 text-sm text-mut">The list did not load. Try again in a moment.</p> : !rows ? <div className="mt-3 h-40 animate-pulse rounded-card bg-card/60" role="status" aria-label="Loading" /> : (
-        <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
           {rows.map((r) => (
             <li key={r.id} className="border-b border-line last:border-b-0"><button type="button" disabled={pending || done(r)} onClick={() => onPick(r)} aria-label={off ? `Suggest to take off ${r.name}` : `Write a tip for ${r.name}`} className="flex min-h-14 w-full items-center gap-3 px-4 text-left focus-visible:-outline-offset-2">
               <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{r.name}</span>{r.place && <span className="block truncate text-sm text-mut">{r.place}</span>}</span>{done(r) ? <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-tk"><Check size={16} weight="bold" aria-hidden />Sent</span> : off ? <Minus size={19} weight="bold" className="shrink-0 text-bad" aria-hidden /> : <Lightbulb size={19} className="shrink-0 text-tk" aria-hidden />}</button></li>

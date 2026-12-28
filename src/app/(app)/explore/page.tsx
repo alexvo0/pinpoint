@@ -33,10 +33,10 @@ const CARD = "card";
 const FEW = 4;
 /** So many cards on the map are still easy to swipe through. */
 const MAP_ROWS = 14;
-const H2 = "mt-5 text-sm font-medium text-mut";
+const H2 = "mt-5 heading";
 type SP = Record<string, string | string[] | undefined>;
 
-const chip = (on: boolean) => `tap-tall inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
+const chip = (on: boolean) => `tap-tall inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[15px] ${on ? "bg-ink/9 font-semibold text-ink" : "font-medium text-mut hover:text-ink"}`;
 
 export default function Explore({ searchParams }: PageProps<"/explore">) {
   return (
@@ -44,7 +44,7 @@ export default function Explore({ searchParams }: PageProps<"/explore">) {
       <Suspense fallback={(
         <>
           <h1 className="page-title flex min-h-11 items-center">Explore</h1>
-          <div className="mt-4 h-12 rounded-tabs border border-cl bg-card desk:max-w-[560px]" />
+          <div className="mt-4 h-12 rounded-full bg-pill desk:max-w-[560px]" />
           <LoadingRows className="mt-5" />
         </>
       )}>
@@ -126,7 +126,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const types = quick.lists.filter((l) => l.type).sort((a, b) => (followers.get(b.type!.id) ?? 0) - (followers.get(a.type!.id) ?? 0));
   const tk = theme?.key ?? null;
   const chips = themes.length > 0 && (
-    <nav aria-label="Themes" className={`-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0 ${map ? "" : "-mt-1 desk:flex-col"}`}>
+    <nav aria-label="Themes" className={`-mx-4 flex gap-0.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0 ${map ? "" : "-mt-1 desk:flex-col"}`}>
       <Link href={href(null, null)} className={chip(!tk)} aria-current={!tk ? "page" : undefined}>All</Link>
       {themes.map((t) => (
         <Link key={t.key} href={href(t.key, null)} className={chip(tk === t.key)} aria-current={tk === t.key ? "page" : undefined}>{t.name}</Link>
@@ -225,7 +225,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
             {!city && <p className="mt-3"><LocateButton known={false}>See what&rsquo;s near you</LocateButton></p>}
             {popularNow.length > 0 && <Few title="Popular" all={href(null, "popular")}>{popularNow.map(either)}</Few>}
             {amongFriends.length > 0 && <Few title="Friends" all={href(null, "friends")}>{amongFriends.map((l) => row(l))}</Few>}
-            <FriendsNews news={news} big />
+            <FriendsNews news={news} />
             <LocateQuietly known={city?.from === "phone"} />
             {here.length + parts.length + popular.length + friends.length === 0 && nothing}
           </>
@@ -235,13 +235,13 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
             {/* A heading for a category with several lists; those with one stand together. With one category the theme says it already: "Films" under Films. */}
             {apart.map(([k, lists]) => (
               <section key={k} aria-label={headingOf(k)} className={groups.size > 1 ? "" : "mt-4"}>
-                {groups.size > 1 && <h2 className="mb-2 mt-4 text-sm font-medium text-mut">{headingOf(k)}</h2>}
+                {groups.size > 1 && <h2 className="mb-2 mt-4 heading">{headingOf(k)}</h2>}
                 <ul className={CARD}>{lists.flatMap((l) => [row(l), ...typesOf(l.id)])}</ul>
               </section>
             ))}
             {rest.length > 0 && (
               <section aria-label="More lists" className={apart.length ? "" : "mt-4"}>
-                {apart.length > 0 && <h2 className="mb-2 mt-4 text-sm font-medium text-mut">More in {theme.name}</h2>}
+                {apart.length > 0 && <h2 className="mb-2 mt-4 heading">More in {theme.name}</h2>}
                 <ul className={CARD}>{rest.flatMap((l) => [row(l, true), ...typesOf(l.id)])}</ul>
               </section>
             )}
@@ -274,7 +274,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
           </div>
         )}
         {tab === "nearby" && !city && (
-          <div className="mt-1.5 rounded-card border border-cl bg-card px-4 py-4">
+          <div className="mt-1.5 rounded-card border border-edge bg-card px-4 py-4">
             <p className="font-medium">See lists for where you are</p>
             <p className="mt-1 text-sm text-mut">Your location is only used to find the city. It isn&rsquo;t kept.</p>
             <div className="mt-3"><LocateButton known={false} className="btn inline-flex items-center gap-2 px-5 disabled:opacity-60">Use my location</LocateButton></div>
@@ -307,7 +307,7 @@ function Few({ title, all, children }: { title: string; all: string; children: R
   return (
     <section aria-label={title} className="mt-1.5 desk:mt-4">
       <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3">
-        <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-[-0.03em] desk:text-[22px]">{title}</h2>
+        <h2 className="min-w-0 truncate heading desk:text-[22px]">{title}</h2>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
       </Link>
       <ul className={`${CARD} desk:mt-1.5 max-desk:[&>li]:min-h-14 max-desk:[&>li:nth-child(3)]:border-b-0 max-desk:[&>li:nth-child(n+4)]:hidden`}>{children}</ul>
@@ -318,5 +318,5 @@ function Few({ title, all, children }: { title: string; all: string; children: R
 /** The list looked inside on a computer. Streams on its own so the lists show at once. */
 async function OpenList({ slug, sp }: { slug: string; sp: SP }) {
   const list = await getList(slug, listOpts(sp));
-  return list ? <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={list} compact /></div> : null;
+  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} compact /></div> : null;
 }

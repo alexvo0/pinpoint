@@ -54,7 +54,7 @@ export function TopBar({ appName, news, me }: { appName: string; news: boolean; 
           ))}
         </nav>
         <Link href="/explore?find=" aria-label="Search (press /)"
-          className={`ml-auto min-h-10 w-72 items-center ${path.startsWith("/explore") ? "hidden" : "flex"} gap-2 rounded-tabs border border-cl bg-card px-3 text-sm text-mut hover:text-ink`}>
+          className={`ml-auto min-h-10 w-72 items-center ${path.startsWith("/explore") ? "hidden" : "flex"} gap-2 rounded-full border border-edge bg-pill px-3 text-sm text-mut hover:text-ink`}>
           <MagnifyingGlass size={18} aria-hidden />Search
           <kbd className="ml-auto rounded-md border border-cl px-1.5 text-xs">/</kbd>
         </Link>

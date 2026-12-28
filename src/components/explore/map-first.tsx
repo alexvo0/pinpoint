@@ -46,7 +46,7 @@ export function MapFirst({ rows, chips = false }: { rows: MapRow[]; /** A row of
           <span className="block h-full animate-pulse bg-[var(--sea)]" />
         </MapExplorer>
       </div>
-      <ul className="mt-3 self-start overflow-hidden rounded-card border border-cl bg-card desk:mt-0 desk:max-h-[calc(100dvh-222px)] desk:overflow-y-auto" aria-label="Lists on the map">
+      <ul className="mt-3 self-start overflow-hidden rounded-card border border-edge bg-card desk:mt-0 desk:max-h-[calc(100dvh-222px)] desk:overflow-y-auto" aria-label="Lists on the map">
         {rows.map((x) => (
           <li key={x.key} className={`flex items-center border-b border-line last:border-b-0 ${x.key === r.key ? "bg-tint" : ""}`}>
             <button type="button" aria-pressed={x.key === r.key} onClick={() => setKey(x.key)} className="flex min-h-[62px] min-w-0 flex-1 items-center gap-3.5 pl-4 pr-1"><Row r={x} /></button>

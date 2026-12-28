@@ -84,5 +84,5 @@ async function Counted({ numbers, ...rest }: Omit<ComponentProps<typeof HomeList
 /** The list chosen on a computer. Streams on its own so the left half shows at once. */
 async function ChosenList({ slug, sp }: { slug: string; sp: Record<string, string | string[] | undefined> }) {
   const list = await getList(slug, listOpts(sp));
-  return list ? <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={list} compact /></div> : null;
+  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} compact /></div> : null;
 }

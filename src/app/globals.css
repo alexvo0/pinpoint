@@ -7,27 +7,29 @@
 
 /* Pinpoint tokens, from the design system "Pinpoint guidelines" (tokens.json). */
 :root {
-  --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF;
+  --bg: #F4F4F6; --card: #fff; --ink: #1C1638; --mut: #625D78; --cl: #DEDFE5; --line: #ECECEF;
   --acc: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --b1: #6F5AF9; --b2: #5239EC;
   --sky: #C3B4FF; --sky2: #F3D9F3; --g1: rgba(255,255,255,.6); --g2: rgba(255,255,255,.34); --ge: rgba(255,255,255,.8);
   --p1: rgba(250,248,255,.9); --pe: rgba(255,255,255,.85); --sea: #E9EBEF; --land: #F9F9FA; --vis: #8A7BF5; --done: #5B45F5; --st: #D0D4DA;
   --rg: #E7E7EC; --off: #DCDDE3; --ring: #828591; --segb: #E6E7EC; --sel: #fff;
   --thr: #C9ECE8; --thr-ink: #0A615C; --bad: #AD3B34;
-  --cycling-tint: #FBEFCF; --cycling-mid: #E2A526; --cycling-deep: #875B06;
-  --lego-tint: #FBE1CF; --lego-mid: #E88B4E; --lego-deep: #9F450A;
-  --burger-tint: #FBE6CB; --burger-mid: #E79A45; --burger-deep: #96501B;
-  --cars-tint: #D3EDF0; --cars-mid: #5FB4BE; --cars-deep: #196B75;
-  --travel-tint: #DAE7FA; --travel-mid: #7FA9E6; --travel-deep: #2E62B0;
-  --nature-tint: #D6EEDF; --nature-mid: #64B587; --nature-deep: #2F7350;
-  --motor-tint: #FADDDA; --motor-mid: #E2776F; --motor-deep: #AD3B34;
-  --football-tint: #E3EDCF; --football-mid: #93B95C; --football-deep: #4D6B26;
-  --food-tint: #FAE3D0; --food-mid: #E29A62; --food-deep: #96501B;
-  --music-tint: #F4DCE9; --music-mid: #CC79A6; --music-deep: #93426E;
-  --film-tint: #F9DCE1; --film-mid: #DE7F92; --film-deep: #A93550;
-  --book-tint: #E9E2D6; --book-mid: #B79B70; --book-deep: #6F5630;
-  --art-tint: #DDE3EC; --art-mid: #8796AF; --art-deep: #47587A;
+  --cycling-tint: #FFECB6; --cycling-mid: #C5A01E; --cycling-deep: #796003;
+  --lego-tint: #FEE1C0; --lego-mid: #DC932E; --lego-deep: #7E4F02;
+  --burger-tint: #FFDFCF; --burger-mid: #EA8751; --burger-deep: #964C20;
+  --cars-tint: #C4F0F5; --cars-mid: #09BAC9; --cars-deep: #056770;
+  --travel-tint: #D1E5FE; --travel-mid: #61A7FE; --travel-deep: #1C5AA3;
+  --nature-tint: #CDF0DC; --nature-mid: #3FBF86; --nature-deep: #046C46;
+  --motor-tint: #FFD4CE; --motor-mid: #F9786A; --motor-deep: #97362E;
+  --football-tint: #D9EFC5; --football-mid: #87B651; --football-deep: #456714;
+  --food-tint: #FFDFCF; --food-mid: #EA8751; --food-deep: #8D4315;
+  --music-tint: #FED1F4; --music-mid: #D981C9; --music-deep: #803F75;
+  --film-tint: #FFDCE3; --film-mid: #EC7C9A; --film-deep: #8E3B53;
+  --book-tint: #F4E3D2; --book-mid: #BD9F7F; --book-deep: #6C563F;
+  --art-tint: #DEE6F8; --art-mid: #96A5C4; --art-deep: #505B72;
   --mk-white: #fff; --mk-edge: #A9ACB8; --mk-tick: #6B6E79; --mk-grey: #81848F; --mk-gold: #EDB52E; --mk-gold-ink: #3D2A00; --mk-violet: #5B45F5;
   --any-tint: #E8E9EE; --any-mid: #A3A7B5; --any-deep: #535766;
+  /* The line around a card and the ground of a small button: calm on a page, clear in a panel (.panel). */
+  --edge: transparent; --pill: color-mix(in srgb, var(--ink) 6%, transparent);
   color-scheme: light dark;
 }
 /* Dark: follows the device unless the person chose Light or Dark in Settings (class on <html>). */
@@ -38,13 +40,13 @@
     --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
     --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
     --thr: #14504B; --thr-ink: #8CE6DB; --bad: #F6A29B;
-    --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
-    --burger-tint: #50351A; --burger-deep: #F0B06A; --cars-tint: #17434B; --cars-deep: #82CFDA;
-    --travel-tint: #22386A; --travel-deep: #9CC0F7; --nature-tint: #1C4733; --nature-deep: #8AD5AB;
-    --motor-tint: #582726; --motor-deep: #F6A29B; --football-tint: #35481F; --football-deep: #B4D183;
-    --food-tint: #52341D; --food-deep: #F2AC7A; --music-tint: #4E2741; --music-deep: #EAA0CB;
-    --film-tint: #5A2433; --film-deep: #F7A0B2; --book-tint: #443822; --book-deep: #DCC190;
-    --art-tint: #2C3854; --art-deep: #AEBFE0; --any-tint: #322C55; --any-deep: #C9C5DC;
+    --cycling-tint: #785300; --cycling-mid: #CCA629; --cycling-deep: #F5D988; --lego-tint: #75410B; --lego-mid: #E29936; --lego-deep: #FAC280;
+    --burger-tint: #733216; --burger-mid: #F18D57; --burger-deep: #FFBD9B; --cars-tint: #024C52; --cars-mid: #04C1D0; --cars-deep: #70E2EE;
+    --travel-tint: #1B4373; --travel-mid: #6EADFE; --travel-deep: #ADD1FF; --nature-tint: #084F33; --nature-mid: #47C58C; --nature-deep: #8EE3B6;
+    --motor-tint: #732927; --motor-mid: #FE8071; --motor-deep: #FEBAB1; --football-tint: #344B17; --football-mid: #8DBC58; --football-deep: #B7DC92;
+    --food-tint: #733216; --food-mid: #F18D57; --food-deep: #FFBD9B; --music-tint: #5C3054; --music-mid: #DF87CF; --music-deep: #F8B4EA;
+    --film-tint: #652E3D; --film-mid: #F382A1; --film-deep: #FEB7C7; --book-tint: #4E3F30; --book-mid: #C3A585; --book-deep: #E1C9B1;
+    --art-tint: #3B4252; --art-mid: #9CABCB; --art-deep: #C2CEE7; --any-tint: #322C55; --any-deep: #C9C5DC;
   color-scheme: dark;
 }
 :root.light { color-scheme: light; }
@@ -56,13 +58,13 @@
     --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
     --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
     --thr: #14504B; --thr-ink: #8CE6DB; --bad: #F6A29B;
-    --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
-    --burger-tint: #50351A; --burger-deep: #F0B06A; --cars-tint: #17434B; --cars-deep: #82CFDA;
-    --travel-tint: #22386A; --travel-deep: #9CC0F7; --nature-tint: #1C4733; --nature-deep: #8AD5AB;
-    --motor-tint: #582726; --motor-deep: #F6A29B; --football-tint: #35481F; --football-deep: #B4D183;
-    --food-tint: #52341D; --food-deep: #F2AC7A; --music-tint: #4E2741; --music-deep: #EAA0CB;
-    --film-tint: #5A2433; --film-deep: #F7A0B2; --book-tint: #443822; --book-deep: #DCC190;
-    --art-tint: #2C3854; --art-deep: #AEBFE0; --any-tint: #322C55; --any-deep: #C9C5DC;
+    --cycling-tint: #785300; --cycling-mid: #CCA629; --cycling-deep: #F5D988; --lego-tint: #75410B; --lego-mid: #E29936; --lego-deep: #FAC280;
+    --burger-tint: #733216; --burger-mid: #F18D57; --burger-deep: #FFBD9B; --cars-tint: #024C52; --cars-mid: #04C1D0; --cars-deep: #70E2EE;
+    --travel-tint: #1B4373; --travel-mid: #6EADFE; --travel-deep: #ADD1FF; --nature-tint: #084F33; --nature-mid: #47C58C; --nature-deep: #8EE3B6;
+    --motor-tint: #732927; --motor-mid: #FE8071; --motor-deep: #FEBAB1; --football-tint: #344B17; --football-mid: #8DBC58; --football-deep: #B7DC92;
+    --food-tint: #733216; --food-mid: #F18D57; --food-deep: #FFBD9B; --music-tint: #5C3054; --music-mid: #DF87CF; --music-deep: #F8B4EA;
+    --film-tint: #652E3D; --film-mid: #F382A1; --film-deep: #FEB7C7; --book-tint: #4E3F30; --book-mid: #C3A585; --book-deep: #E1C9B1;
+    --art-tint: #3B4252; --art-mid: #9CABCB; --art-deep: #C2CEE7; --any-tint: #322C55; --any-deep: #C9C5DC;
   }
 }
 
@@ -71,7 +73,7 @@
   --color-cl: var(--cl); --color-line: var(--line); --color-acc: var(--acc); --color-tint: var(--tint);
   --color-tk: var(--tk); --color-rg: var(--rg); --color-off: var(--off); --color-ring: var(--ring);
   --color-done: var(--done); --color-thr: var(--thr); --color-thr-ink: var(--thr-ink); --color-bad: var(--bad);
-  --color-segb: var(--segb); --color-sel: var(--sel);
+  --color-segb: var(--segb); --color-edge: var(--edge); --color-pill: var(--pill); --color-sel: var(--sel);
   --font-sans: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-funnel), "Segoe UI", sans-serif;
   --radius-tick: 9px; --radius-tile: 13px; --radius-tabs: 14px; --radius-card: 18px;
@@ -86,9 +88,15 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @utility tap-tall { position: relative; &::after { content: ""; position: absolute; inset: -3px 0; } }
 
 /* The name of a page, the same everywhere. */
-@utility page-title { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; @media (min-width: 1000px) { font-size: 32px; } }
+@utility page-title { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 /* The box around rows. */
-@utility card { overflow: hidden; border: 1px solid var(--cl); border-radius: 18px; background: var(--card); }
+@utility card { overflow: hidden; border: 1px solid var(--edge); border-radius: 18px; background: var(--card); }
+
+/* The heading of a part of a page. On Home, and in a panel, headings are small and grey: text-sm font-medium text-mut. */
+@utility heading { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.2; letter-spacing: -0.02em; }
+
+/* A box that is ticked: soft, so a list with everything ticked stays calm. */
+@utility ticked { border-color: color-mix(in srgb, var(--acc) 26%, var(--tint)); background: var(--tint); color: var(--acc); }
 
 /* Glass, only on what floats. */
 .glass {
@@ -103,6 +111,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .stay[data-up] { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border-radius: 0 0 18px 18px; box-shadow: 0 6px 18px rgba(20, 16, 60, .08); }
 /* Panels. A little light of the app's colour shines through, so they never look plain white. */
 .panel {
+  --edge: var(--cl); --pill: var(--card);
   position: fixed; inset: auto 8px max(8px, env(safe-area-inset-bottom)); margin: 0 auto; padding: 0;
   width: auto; max-width: 480px; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain;
   border-radius: 32px; border: 1px solid var(--pe); color: var(--ink); text-align: left;

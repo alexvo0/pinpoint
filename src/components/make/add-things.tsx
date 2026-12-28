@@ -62,7 +62,7 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
           <button type="button" onClick={onLeave} className="-mr-2 min-h-11 shrink-0 px-2 font-medium text-acc">Add anything</button>
         </p>
       )}
-      <label className="flex min-h-12 items-start gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
+      <label className="flex min-h-12 items-start gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc">
         <MagnifyingGlass size={20} aria-hidden className="mt-3.5 shrink-0" />
         <textarea value={text} onChange={(e) => setText(one ? e.target.value.replace(/\n/g, " ") : e.target.value)} rows={many ? 6 : 1} placeholder={from ? "Search these" : one ? "Search" : hint ?? "Add anything, or paste names"} aria-label="Add things to the list: type a name, or paste names, one per line"
           autoComplete="off" enterKeyHint="search"
@@ -120,7 +120,7 @@ function Hits({ term, has, add, onAdd, pending, list = "", kind, sends }: { send
     </li>
   );
   return (
-    <ul aria-busy={busy} className="mt-2 max-h-[52vh] overflow-y-auto rounded-card border border-cl bg-card">
+    <ul aria-busy={busy} className="mt-2 max-h-[52vh] overflow-y-auto rounded-card border border-edge bg-card">
       {first.map(ours)}
       {byName.flatMap(({ label, rows }) => rows.filter((a) => !took.includes(a.qid)).map((a, i) => (
         <li key={`${a.type} ${a.qid}`} className="border-b border-line last:border-b-0">
@@ -184,7 +184,7 @@ function FromList({ from, term, has, add, pending }: { from: Source; term: strin
       <button type="button" disabled={adding || pending} onClick={every} className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-acc disabled:opacity-50">
         <Plus size={16} weight="bold" aria-hidden />{adding ? "Adding" : failed ? "That didn\u2019t work. Try again" : `Add all ${found.toLocaleString("en")}`}</button>
     )}
-    <ul aria-busy={busy} aria-label={`Things on ${from.name}`} className="mt-2 max-h-[44vh] overflow-y-auto rounded-card border border-cl bg-card">
+    <ul aria-busy={busy} aria-label={`Things on ${from.name}`} className="mt-2 max-h-[44vh] overflow-y-auto rounded-card border border-edge bg-card">
       {rows.map(({ done, place, ...p }) => {
         const on = has(p);
         return (
@@ -228,7 +228,7 @@ function Pasted({ kind, rows: all, has, add, pending, cancel }: { kind: string |
   const fresh = picks.filter((p) => !has(p));
   const news = fresh.filter((p) => p.id === undefined && !p.which).length;
   return (
-    <div aria-busy={busy} className="mt-2 overflow-hidden rounded-card border border-cl bg-card">
+    <div aria-busy={busy} className="mt-2 overflow-hidden rounded-card border border-edge bg-card">
       <p className="px-4 py-3 text-sm font-medium text-mut" role="status">
         {error ?? (busy ? `Looking up ${names.length} names` : [`${rows.length - open - rows.filter((m) => ["new", "skip"].includes(choice(m) ?? "")).length} found`, open ? `${open} to choose, now or later` : "", news ? `${news} new` : ""].filter(Boolean).join(", "))}
         {total > MAX_NAMES && `. These are the first ${MAX_NAMES}; bring in the rest after`}

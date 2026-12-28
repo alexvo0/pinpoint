@@ -8,7 +8,7 @@ import { showToast } from "@/components/toast";
 import type { HomeList } from "@/lib/data";
 import { groupByTheme, inOrder, type HomeTheme } from "@/lib/home-themes";
 
-const CARD = "rounded-card border border-cl bg-card";
+const CARD = "rounded-card border border-edge bg-card";
 const HEAD = "text-sm font-medium text-mut";
 
 /**

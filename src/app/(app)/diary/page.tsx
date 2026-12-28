@@ -49,7 +49,7 @@ async function DiaryContent({ searchParams }: { searchParams: PageProps<"/diary"
   const inYear = new Map(d.years.map((y) => [y.year, y.n]));
   const chip = (key: string | null, label: string) => (
     <Link key={key ?? "all"} href={href({ c: key })} replace scroll={false} aria-current={c === key ? "true" : undefined}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${c === key ? "border-ink bg-ink text-bg" : "border-cl bg-card hover:bg-bg"}`}>
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${c === key ? "border-ink bg-ink text-bg" : "border-edge bg-pill hover:bg-segb"}`}>
       {key && <CategoryIcon name={category(key).icon} size={18} />}{label}
     </Link>
   );

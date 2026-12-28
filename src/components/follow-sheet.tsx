@@ -55,7 +55,7 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
 
   const row = "flex min-h-[52px] w-full items-center gap-3 px-4 text-left";
   const mark = (on: boolean) => (
-    <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+    <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "ticked" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
   );
   return (
     <Panel ref={box} shown aria-label={`What do you follow of ${name}?`} onClose={onClose}>
@@ -64,12 +64,12 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
           <h2 className="pt-1 font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{first ? `Follow ${name}` : `What you follow of ${name}`}</h2>
           <button type="button" aria-label="Close" onClick={() => box.current?.close()} className="-mr-2 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut"><X size={20} aria-hidden /></button>
         </div>
-        <label className="mt-3 flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+        <label className="mt-3 flex min-h-11 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
           <MagnifyingGlass size={19} aria-hidden />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={words[0].toUpperCase() + words.slice(1)} aria-label={`Find a ${words}`} autoComplete="off" enterKeyHint="search"
             className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
         </label>
-        <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
           {rows.map((p) => (
             <li key={p.id} className="border-b border-line last:border-b-0">
               <button type="button" aria-pressed={has(p)} onClick={() => toggle(p)} className={row}>

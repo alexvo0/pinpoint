@@ -43,7 +43,7 @@ export function FriendButton({ username, name, state }: { username: string; name
       {line && <p className="max-w-[300px] text-sm text-mut">{line}</p>}
       {sheet && (
         <Sheet title={`You and ${name}`} sub="You see each other's lists and can compare them" onClose={() => setSheet(false)}>
-          <button type="button" onClick={() => { setSheet(false); act("remove"); }} className="min-h-12 w-full rounded-button border border-cl bg-card font-semibold">Stop being friends</button>
+          <button type="button" onClick={() => { setSheet(false); act("remove"); }} className="min-h-12 w-full rounded-button border border-edge bg-card font-semibold">Stop being friends</button>
         </Sheet>
       )}
     </div>

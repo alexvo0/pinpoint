@@ -89,7 +89,7 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
         </ul>
       )}
       {error && <p role="alert" className="mt-2 px-1 text-sm font-medium text-bad">{error}</p>}
-      <div className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
+      <div className="mt-4 overflow-hidden rounded-card border border-edge bg-card">
         <button type="button" onClick={() => { close(); onLog(); }} className={line}><LockSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Your own log</span><span className="max-w-[52%] truncate text-[15px] text-mut">{log ?? "Not yet"}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
         {maker && r.mine && <button type="button" onClick={() => { close(); onName(); }} className={line}><PencilSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Name and place</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>}
         {maker && <button type="button" onClick={() => { void saveTip(); setError(null); setSwap(true); }} className={line}><ArrowsLeftRight size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">This is another one</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>}

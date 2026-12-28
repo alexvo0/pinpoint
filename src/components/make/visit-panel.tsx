@@ -98,6 +98,6 @@ export function VisitPanel({ name, type, entityId, details, held, onHeld, onClos
     </div>
   );
   return host
-    ? createPortal(<section aria-label={name} className="sticky top-24 mb-5 rounded-card border border-cl bg-card">{inside}</section>, host)
+    ? createPortal(<section aria-label={name} className="sticky top-24 mb-5 rounded-card border border-edge bg-card">{inside}</section>, host)
     : <Panel shown ref={dialog} aria-label={name} onClose={onClose}>{inside}</Panel>;
 }

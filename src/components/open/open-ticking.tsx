@@ -129,7 +129,7 @@ export function SaveBar({ list, small = false }: { list: OpenInfo; /** In the ba
           {app ? (
             <>
               <p className="mt-4 font-medium">Open it in {browser} first. Your ticks come along.</p>
-              <ol className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+              <ol className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
                 {steps.map((s, i) => <li key={i} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0"><span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-semibold text-tk">{i + 1}</span><span>{s}</span></li>)}
               </ol>
               <button type="button" onClick={() => void copyLink(back(list.path, readTicks(list.id)), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>

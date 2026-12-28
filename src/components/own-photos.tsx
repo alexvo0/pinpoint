@@ -42,7 +42,7 @@ export function OwnPhotos({ photos, to, name }: { photos: OwnPhoto[]; /** What a
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0">
         {photos.map((p) => (
           <button key={p.id} type="button" onClick={() => setOpen(p)} aria-label={`Open your photo of ${name}`}
-            className="size-[92px] shrink-0 overflow-hidden rounded-card border border-cl">
+            className="size-[92px] shrink-0 overflow-hidden rounded-card border border-edge">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.url} alt="" className="h-full w-full object-cover" loading="lazy" />
           </button>

@@ -10,7 +10,7 @@ import type { HomeList } from "@/lib/data";
 import type { HomeTheme } from "@/lib/home-themes";
 import { partQuery } from "@/lib/list-parts";
 
-const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card text-ink hover:bg-bg";
+const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-edge bg-pill text-ink hover:bg-segb";
 /**
  * The top of Home and what stands below it: your lists, or the same lists while you rearrange them. That is `?edit=1` in the
  * address, so the back button of a phone ends it too. `chosen`: the list on the right on a computer, which stays put meanwhile.
@@ -41,7 +41,7 @@ export function HomeFrame({ signedIn, lists, themes, used, chosen, children }: {
         {editing ? <button type="button" autoFocus={pressed} onClick={stop} className="btn min-h-11 shrink-0 px-5">Done</button> : (
           <nav aria-label="Shortcuts" className="flex shrink-0 gap-2">
             {canEdit && <button type="button" autoFocus={pressed} aria-label="Set up Home" title="Set up Home" onClick={start} className={ROUND}><SlidersHorizontal size={20} aria-hidden /></button>}
-            <Link href="/make" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cl bg-card pl-3.5 pr-4 text-sm font-semibold hover:bg-bg"><NewListIcon size={21} />New list</Link>
+            <Link href="/make" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-edge bg-pill pl-3.5 pr-4 text-sm font-semibold hover:bg-segb"><NewListIcon size={21} />New list</Link>
             {/* Settings are on your profile. Without an account there is no profile, so they stand here. */}
             {!signedIn && <Link href="/settings" aria-label="Settings" title="Settings" className={ROUND}><GearSix size={22} aria-hidden /></Link>}
           </nav>

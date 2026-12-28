@@ -29,7 +29,7 @@ function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
 }
 
 /** The box around the rows: one card, or on a visual list loose large ones, in columns where there is room. */
-export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-x-5 gap-y-8" : "overflow-hidden rounded-card border border-cl bg-card");
+export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-x-5 gap-y-8" : "overflow-hidden rounded-card border border-edge bg-card");
 
 /** The name on one line: a long one gets a little smaller, and only then is it cut off. */
 function Name({ name }: { name: string }) {
@@ -45,7 +45,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   const same = list.same;
   const where = isCountry ? null : same?.city ? hereLine(r, list, same) : r.place === same?.country ? null : r.place;
   const place = [where ?? (list.byYear && r.year ? String(r.year) : null), r.logged && r.loggedYear ? String(r.loggedYear) : null]
-    .filter(Boolean).join(same?.city ? " · " : ", ");
+    .filter(Boolean).join(" · ");
   // An artist or festival: where and when you saw them says more. Several times fold open below the name.
   const seen = r.moments ?? [], when = momentsLine(seen);
   const sub = list.open && r.note && !r.closed ? null : when || [r.closed, r.metres != null ? distance(r.metres) : null, place].filter(Boolean).join(" · ") || null;

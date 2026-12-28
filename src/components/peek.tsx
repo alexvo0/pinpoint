@@ -62,7 +62,7 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
               {inside === "failed" && <p role="alert" className="text-mut">This didn&rsquo;t load. Open the list, or try again.</p>}
               {got && (
                 <>
-                  {got.map && <div className="h-[158px] overflow-hidden rounded-card border border-cl bg-[var(--sea)]">{got.map}</div>}
+                  {got.map && <div className="h-[158px] overflow-hidden rounded-card border border-edge bg-[var(--sea)]">{got.map}</div>}
                   <p className={`leading-snug ${got.map ? "mt-2.5" : ""}`}>
                     <span className="font-medium">{got.names.join(", ")}</span>
                     {got.more > 0 && <span className="text-mut"> and {got.more.toLocaleString("en")} more</span>}
@@ -76,7 +76,7 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
                   className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-button text-[17px] font-semibold ${followed ? "bg-tint text-tk" : "btn"}`}>
                   {followed && <Check size={18} weight="bold" aria-hidden />}{followed ? "Following" : "Follow"}</button>
               ) : <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn inline-flex min-h-12 flex-1 items-center justify-center">Sign in to follow</Link>}
-              <Link href={`/l/${slug}`} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-button border border-cl bg-card text-[17px] font-semibold">Open the list</Link>
+              <Link href={`/l/${slug}`} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-button border border-edge bg-card text-[17px] font-semibold">Open the list</Link>
             </div>
           </div>
         </Panel>

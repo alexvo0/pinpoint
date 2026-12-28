@@ -21,7 +21,7 @@ export function PartCard({ list, at, href }: { list: Of; at: OnScreen; /** Of th
   // "34 models": that they are cars is in the name.
   const n = at.total.toLocaleString("en"), things = plural(list.categoryKey, at.total).replace(/^car /, "");
   return (
-    <section aria-label={at.name} className={`relative mt-3 flex items-center gap-3 rounded-card border border-cl bg-card px-3.5 py-3 ${at.part ? "hover:border-ring" : ""}`}>
+    <section aria-label={at.name} className={`relative mt-3 flex items-center gap-3 rounded-card border border-edge bg-card px-3.5 py-3 ${at.part ? "hover:border-ring" : ""}`}>
       <CategoryTile categoryKey={list.categoryKey} look={list.look} size={40} />
       <div className="min-w-0 flex-1">
         <h2 className="line-clamp-2 text-base font-medium leading-snug [overflow-wrap:anywhere]">

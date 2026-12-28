@@ -109,7 +109,7 @@ export function OwnSettings({ listId, onHome, total, tracks, onClose }: { listId
   const stop = () => start(async () => { const r = await setFollow(listId, false, [], path).catch(() => ({ ok: false })); if (r.ok) { showToast({ title: "You don\u2019t follow it any more", line: "It is still yours, on your profile" }); onClose(); } else failed(); });
   return (
     <Sheet title="On your Home" onClose={onClose}>
-      <ul className="overflow-hidden rounded-card border border-cl bg-card">
+      <ul className="overflow-hidden rounded-card border border-edge bg-card">
         <TracksWhat listId={listId} tracks={tracks} /><OnHome plain listId={listId} now={onHome} /><ShowTotal plain listId={listId} {...total} />
       </ul>
       <button type="button" disabled={pending} onClick={stop} className="mt-2 min-h-11 w-full font-medium text-bad disabled:opacity-50">Stop following</button>

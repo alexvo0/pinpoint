@@ -5,7 +5,7 @@ import { CategoryTile } from "@/components/icon";
 import { shiftOf, useDrag } from "@/components/make/drag";
 import type { ListLook } from "@/lib/categories";
 
-const CARD = "rounded-card border border-cl bg-card";
+const CARD = "rounded-card border border-edge bg-card";
 type EditList = { id: string; name: string; categoryKey: string | null; look: ListLook; parts?: { name: string; own?: string | null }[] | null };
 
 /** Lists to put in order and to take off a place (Home, your profile). The handle drags, so a finger anywhere else on a row scrolls the page. */

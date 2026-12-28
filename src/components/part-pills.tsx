@@ -67,7 +67,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const typePills = chosen && !firstTypes.includes(chosen) ? [chosen, ...firstTypes.slice(0, 2)] : firstTypes;
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
 
-  const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`;
+  const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink hover:bg-segb"}`;
   const cross = <X size={13} weight="bold" aria-hidden />;
   return (
     <div className="mt-3" aria-busy={pending}>
@@ -157,12 +157,12 @@ function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onP
         {places && (
           <section aria-label="Place">
             <h3 className={head}>Place</h3>
-            <label className="flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+            <label className="flex min-h-11 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
               <MagnifyingGlass size={19} aria-hidden />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="City, country or continent" aria-label="Find a city, country or continent" autoComplete="off" enterKeyHint="search"
                 className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
             </label>
-            <ul className="mt-2 overflow-hidden rounded-card border border-cl bg-card">
+            <ul className="mt-2 overflow-hidden rounded-card border border-edge bg-card">
               {!searching && (
                 <li className="border-b border-line last:border-b-0">
                   <button type="button" aria-pressed={!part} onClick={() => { onPart(null); done(); }} className="flex min-h-[52px] w-full items-center gap-2 px-4 text-left text-base font-medium">
@@ -199,7 +199,7 @@ function Types({ fact: f, total, chosen, mine, press, canHold, onPick }: {
           const on = t.fact === chosen;
           return (
             <button key={t.id} type="button" aria-pressed={on} {...press(t, canHold(t), () => onPick(on ? null : t.fact!))}
-              className={`inline-flex min-h-11 select-none items-center gap-1.5 rounded-full border px-4 text-sm font-medium [-webkit-touch-callout:none] ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
+              className={`inline-flex min-h-11 select-none items-center gap-1.5 rounded-full border px-4 text-sm font-medium [-webkit-touch-callout:none] ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink"}`}>
               {t.name}<span className={`tabular-nums ${on ? "" : "text-mut"}`}>{count(t.members)}</span>{mine(t) && <Following on={on} />}{on && <X size={13} weight="bold" aria-hidden />}
             </button>
           );

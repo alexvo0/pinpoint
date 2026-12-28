@@ -41,7 +41,7 @@ export function InstallRow({ appName, guess }: { appName: string; guess: Device 
       </button>
       {open && (
         <Sheet title="On your home screen" sub={`${appName} then opens like any other app, on the whole screen.`} onClose={() => setOpen(false)}>
-          <ol className="overflow-hidden rounded-card border border-cl bg-card">
+          <ol className="overflow-hidden rounded-card border border-edge bg-card">
             {STEPS[on].map((s, i) => (
               <li key={i} className="flex items-center gap-3.5 border-b border-line px-4 py-3 last:border-b-0">
                 <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk">{s.icon}</span>

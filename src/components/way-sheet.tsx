@@ -32,7 +32,7 @@ export function WayQuestion() {
           <h2 id="way-q" className="pt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">What do you track?</h2>
           <button type="button" onClick={() => box.current?.close()} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} aria-hidden /></button>
         </div>
-        <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
           {options.map((o) => (
             <li key={o.label} className="border-b border-line last:border-b-0">
               <button type="button" onClick={() => { said.current = o.way; box.current?.close(); }} className="flex min-h-[62px] w-full items-center gap-3 px-4 py-2 text-left hover:bg-bg">

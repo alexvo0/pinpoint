@@ -23,7 +23,7 @@ function PinTick({ pin, who, on, off, onPick }: { pin: Pinned; who: Person; on: 
     <li className="relative w-full max-w-[88px]">
       <button type="button" aria-pressed={on} disabled={off} aria-label={name} onClick={onPick} className={`${PIN_LOOK} disabled:opacity-40`}>
         <span className={`flex w-full flex-col items-center [&>span:first-child]:transition motion-reduce:[&>span:first-child]:transition-none ${on ? "" : "[&>span:first-child]:opacity-75 [&>span:first-child]:grayscale-[.8] [&>span:nth-child(2)]:text-mut"}`}><PinFace pin={pin} who={who} /></span>
-        <span aria-hidden className={`absolute right-0 top-[-6px] grid size-[25px] place-items-center rounded-tick border-2 ${on ? "border-done bg-done text-white" : "border-ring bg-card text-transparent"}`}><Check size={14} weight="bold" /></span>
+        <span aria-hidden className={`absolute right-0 top-[-6px] grid size-[25px] place-items-center rounded-tick border-2 ${on ? "ticked" : "border-ring bg-card text-transparent"}`}><Check size={14} weight="bold" /></span>
       </button>
     </li>
   );

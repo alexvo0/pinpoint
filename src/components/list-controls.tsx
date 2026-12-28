@@ -59,7 +59,7 @@ export function ListSearch({ q, total }: { q: string; /** How many things there 
     t.current = setTimeout(() => router.replace(href({ q: val.trim() || null }), { scroll: false }), 250);
   };
   return (
-    <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+    <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
       <MagnifyingGlass size={19} aria-hidden />
       <input value={v} onChange={(e) => go(e.target.value)} placeholder={total > TOTAL_UP_TO ? `Search all ${total.toLocaleString("en")}` : "Search in this list"} aria-label="Search in this list"
         autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />

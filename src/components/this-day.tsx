@@ -24,7 +24,7 @@ export function ThisDayLine({ rows }: { rows: ThisDay[] }) {
   const d = rows[0];
   if (!d) return null;
   return (
-    <Link href={rows.length > 1 ? "/diary" : `/e/${d.entityId}/${d.slug}`} className="mt-3 flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card px-3.5 py-2">
+    <Link href={rows.length > 1 ? "/diary" : `/e/${d.entityId}/${d.slug}`} className="mt-3 flex min-h-14 items-center gap-3 rounded-card border border-edge bg-card px-3.5 py-2">
       <Entry d={d} sub={`${yearsAgo(d.years)} today${rows.length > 1 ? `, and ${rows.length - 1} more` : ""}`} />
     </Link>
   );
@@ -36,7 +36,7 @@ export function ThisDayCard({ rows }: { rows: ThisDay[] }) {
   return (
     <section className="mt-5" aria-labelledby="this-day">
       <h2 id="this-day" className="mb-2.5 text-sm font-medium text-mut">On this day</h2>
-      <ul className="overflow-hidden rounded-card border border-cl bg-card">
+      <ul className="overflow-hidden rounded-card border border-edge bg-card">
         {rows.slice(0, 5).map((d) => (
           <li key={d.id} className="border-b border-line last:border-b-0">
             <Link href={`/e/${d.entityId}/${d.slug}`} className="flex min-h-14 items-center gap-3 px-3.5 py-2 hover:bg-bg focus-visible:-outline-offset-2"><Entry d={d} sub={yearsAgo(d.years)} /></Link>

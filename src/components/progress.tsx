@@ -67,8 +67,8 @@ export function Count({ done, total, rule, categoryKey, word }: { done: number; 
   const goal = total > 0 && showsTotal({ done, total }, rule);
   return (
     <span className="whitespace-nowrap">
-      <span className={`text-[21px] ${FACE}`}>{done.toLocaleString("en")}</span>
-      {total > 0 && <span className={`ml-1 text-mut ${goal ? "text-xs" : "text-sm"}`}>{goal && `of ${total.toLocaleString("en")} `}{countWord(categoryKey, word)}</span>}
+      <span className="font-display text-[44px] font-bold leading-none tracking-[-0.05em]">{done.toLocaleString("en")}</span>
+      {total > 0 && <span className="ml-1.5 text-mut">{goal && `of ${total.toLocaleString("en")} `}{countWord(categoryKey, word)}</span>}
     </span>
   );
 }

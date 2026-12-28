@@ -17,7 +17,7 @@ export function Sheet({ title, sub, onClose, foot, children }: { title: string; 
             {sub && <p className="mt-1 text-sm text-mut" aria-live="polite">{sub}</p>}
           </div>
           <button type="button" onClick={end} aria-label="Close"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cl bg-card"><X size={20} /></button>
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill"><X size={20} /></button>
         </div>
         <div className="-mx-4 min-h-0 overflow-y-auto px-4">{children}</div>
         {foot && <div className="-mx-4 -mb-4 flex shrink-0 items-center gap-3 border-t border-line bg-card px-5 pb-4 pt-3">{foot(end)}</div>}

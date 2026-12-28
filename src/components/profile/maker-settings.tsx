@@ -8,7 +8,7 @@ import { Need } from "@/components/make/visual";
 import { Switch } from "@/components/switch";
 import { VISUAL, type MakerProfile } from "@/lib/own-lists";
 
-const card = "overflow-hidden rounded-card border border-cl bg-card";
+const card = "overflow-hidden rounded-card border border-edge bg-card";
 
 /** Your profile as others see it when you make lists for them: what it needs, on or off, and where else they find you. */
 export function MakerSettings({ maker }: { maker: MakerProfile }) {

@@ -42,11 +42,11 @@ export function SetUp({ value: v, onChange, category, categoryKey, step, onStep,
         <LookPicks icon={look.icon} hue={look.hue} onChange={(l) => onChange({ look: { icon: look.icon, hue: look.hue, ...l } })} />
       </div>) },
     { title: "What do you want to keep?", line: "We ask this when you tick one. You can always leave it empty.", body: (
-      <div className="rounded-card border border-cl bg-card p-4"><LogDetails category={category} value={v.details} onChange={(details) => onChange({ details })} /></div>) },
+      <div className="rounded-card border border-edge bg-card p-4"><LogDetails category={category} value={v.details} onChange={(details) => onChange({ details })} /></div>) },
     { title: "In which order?", line: "Everybody who looks can choose another one.", body: (
       <div className="grid gap-2.5">
         <Group label="In which order?">{ORDERS.map(([k, t, l]) => <Choice key={k} title={t} line={l} on={v.order === k} onPick={() => onChange({ order: k, ...(k && { numbers: false }) })} />)}</Group>
-        {!v.order && <button type="button" role="switch" aria-checked={v.numbers} onClick={() => onChange({ numbers: !v.numbers })} className="flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card px-4 text-left"><ListNumbers size={22} className="text-mut" aria-hidden /><span className="flex-1 font-medium">Show numbers</span><Switch on={v.numbers} /></button>}
+        {!v.order && <button type="button" role="switch" aria-checked={v.numbers} onClick={() => onChange({ numbers: !v.numbers })} className="flex min-h-14 items-center gap-3 rounded-card border border-edge bg-card px-4 text-left"><ListNumbers size={22} className="text-mut" aria-hidden /><span className="flex-1 font-medium">Show numbers</span><Switch on={v.numbers} /></button>}
       </div>) },
     { title: "Who sees it?", line: "You can change this whenever you like.", body: (
       <Group label="Who sees it?">
@@ -74,7 +74,7 @@ export function SetUp({ value: v, onChange, category, categoryKey, step, onStep,
       <h1 ref={head} tabIndex={-1} className="mt-7 font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] outline-none">{last ? "Ready?" : now.title}</h1>
       <p className="mb-5 mt-2 text-mut">{last ? "Tap a line to change it." : now.line}</p>
       {last ? (
-        <ul className="overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="overflow-hidden rounded-card border border-edge bg-card">
           {overview.map(([to, icon, name, value]) => (
             <li key={name} className="border-b border-line last:border-b-0"><button type="button" onClick={() => onStep(to)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2"><span aria-hidden className="text-mut">{icon}</span><span className="flex-1 font-medium">{name}</span><span className="max-w-[56%] truncate text-[15px] text-mut">{value}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button></li>
           ))}

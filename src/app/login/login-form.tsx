@@ -78,7 +78,7 @@ export function LoginForm() {
             autoComplete="email"
             aria-label="Email"
             placeholder="you@example.com"
-            className="min-h-[54px] rounded-button border border-cl bg-card px-4 text-base text-ink placeholder:text-mut"
+            className="min-h-[54px] rounded-button border border-edge bg-card px-4 text-base text-ink placeholder:text-mut"
           />
           <button
             type="submit"
@@ -93,7 +93,7 @@ export function LoginForm() {
         <button
           type="button"
           onClick={() => setByEmail(true)}
-          className="min-h-[54px] rounded-button border border-cl bg-card px-4 text-[17px] font-semibold"
+          className="min-h-[54px] rounded-button border border-edge bg-card px-4 text-[17px] font-semibold"
         >
           Use my email
         </button>

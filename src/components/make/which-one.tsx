@@ -26,7 +26,7 @@ export function WhichSheet({ name, options, pending = false, error = null, onPic
   return (
     <Sheet title={`Which one is “${name}”?`} onClose={onClose}>
       {!found && !failed && <div role="status" aria-label="Loading" className="h-28 animate-pulse rounded-card bg-segb/60" />}
-      <div className="overflow-hidden rounded-card border border-cl bg-card empty:hidden">
+      <div className="overflow-hidden rounded-card border border-edge bg-card empty:hidden">
         {found?.map((f) => <button key={f.id} type="button" disabled={pending} onClick={() => onPick(f)} className={row}><CategoryTile categoryKey={f.type} size={32} /><Line p={f} /><Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden /></button>)}
         {(found || failed) && <button type="button" disabled={pending} onClick={() => onPick(null)} className={row}>
           <span className="min-w-0 flex-1 py-2"><span className="block font-medium [overflow-wrap:anywhere]">Keep “{name}” as it is</span><span className="block text-sm text-mut">Your own words</span></span></button>}

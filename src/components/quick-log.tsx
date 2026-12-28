@@ -20,7 +20,7 @@ const PICKED = new Set(["series", "stand", "venue", "generation", "version"]);
 const ORDER = ["photos", "companions", "", "note", "visibility"];
 const place = (key: string) => { const i = ORDER.indexOf(key); return i < 0 ? 2 : i; };
 const CHIP = "tap-tall inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium";
-export const chip = (on: boolean) => `${CHIP} ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`;
+export const chip = (on: boolean) => `${CHIP} ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink"}`;
 /** One line of buttons that slides sideways, to the edge of the panel. */
 export const LINE = "-mr-5 flex gap-2 overflow-x-auto py-1 pr-5 [scrollbar-width:none]";
 

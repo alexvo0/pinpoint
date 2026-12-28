@@ -14,7 +14,7 @@ import { showsTotal } from "@/lib/total";
 type Look = "dark" | "light";
 const INKS = {
   dark: { ink: "#fff", mut: "rgba(255,255,255,.7)", track: "rgba(255,255,255,.16)", thin: "rgba(255,255,255,.45)", back: "#120E26", glow: "radial-gradient(circle at 82% 0%, #4B3BB5 0%, rgba(75,59,181,0) 52%)" },
-  light: { ink: "#17181C", mut: "#5F616A", track: "#E1E1E8", thin: "#A9AAB3", back: "#F4F4F6", glow: "radial-gradient(circle at 82% 0%, #CFC3FF 0%, rgba(207,195,255,0) 52%)" },
+  light: { ink: "#1C1638", mut: "#625D78", track: "#E1E1E8", thin: "#A9AAB3", back: "#F4F4F6", glow: "radial-gradient(circle at 82% 0%, #CFC3FF 0%, rgba(207,195,255,0) 52%)" },
 };
 const n = (v: number) => v.toLocaleString("en");
 

@@ -19,8 +19,8 @@ import type { Audience } from "@/lib/nearby";
 import type { ProfileList } from "@/lib/profile";
 import { PARTS, pinned, withPart, type Layout, type Part, type Pinned } from "@/lib/profile-layout";
 
-const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card hover:bg-bg";
-const HEAD = "px-1 text-sm font-medium text-mut", CARD = "rounded-card border border-cl bg-card";
+const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-edge bg-pill hover:bg-segb";
+const HEAD = "px-1 text-sm font-medium text-mut", CARD = "rounded-card border border-edge bg-card";
 const NAME: Record<Part, string> = { pins: "Pinned", lists: "My lists", map: "Map of where you’ve been", later: "For later", diary: "Diary" };
 const WHO: Record<Audience, string> = { private: "Only you", friends: "Friends", public: "Everyone" };
 /** Who may see the parts where somebody can choose that. Friends always see lists, as each list can be hidden by itself. */

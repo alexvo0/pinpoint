@@ -80,7 +80,7 @@ export function EditFrame({ list, tab, children }: { list: OwnList; tab: Tab; ch
   );
 }
 
-const card = "overflow-hidden rounded-card border border-cl bg-card";
+const card = "overflow-hidden rounded-card border border-edge bg-card";
 const lineClass = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 disabled:opacity-50";
 export const Line = ({ icon, name, value, onClick }: { icon: ReactNode; name: string; value: string; onClick: () => void }) => (
   <button type="button" onClick={onClick} className={lineClass}><span aria-hidden className="text-mut">{icon}</span><span className="shrink-0 font-medium">{name}</span><span className="min-w-0 flex-1 truncate text-right text-[15px] text-mut">{value}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
@@ -175,15 +175,15 @@ export function EditThings({ list, look, visual, filtered, tools }: { visual: Vi
   return (
     <section aria-label="On this list">
       <div className="mb-2 mt-4 flex min-h-10 items-center gap-2">
-        <h2 className="min-w-0 flex-1 text-sm font-medium text-mut">{n(list.things)} on {maker ? "your" : "this"} list</h2>
+        <h2 className="min-w-0 flex-1 heading">{n(list.things)} on {maker ? "your" : "this"} list</h2>
         <LookAfter listId={list.id} look={look} />
         <AddTo list={{ id: list.id, name: list.name, category: list.category, on: list.rows.map((r) => r.id), empty: maker && !list.things }} className="bg-card text-tk" />
       </div>
-      {maker && list.rows.length > 0 && !list.rows.some((r) => r.note || r.photos.length) && <p className="-mt-2 mb-3 text-sm text-mut">Tap a line to add a tip or photo</p>}
+      {maker && list.rows.length > 0 && !list.rows.some((r) => r.note || r.photos.length) && <p className="-mt-2 mb-3 text-sm text-acc">Tap a line to add a tip or photo</p>}
       <Wrong text={error} />
       {visual && <VisualShort list={list} visual={visual} />}
       {tools}
-      <ul className={list.rows.length ? "rounded-card border border-cl bg-card [&>li:first-child]:rounded-t-card [&>li:last-child]:rounded-b-card" : ""}>
+      <ul className={list.rows.length ? "rounded-card border border-edge bg-card [&>li:first-child]:rounded-t-card [&>li:last-child]:rounded-b-card" : ""}>
         {rows.map((r, i) => (
           <Row key={r.id} r={r} at={i + 1} list={list} pending={pending} open={() => setOpen(r.id)} numbered={list.ranked && list.numbers && !filtered} move={drags || types ? (to) => move(r, to) : undefined}
             handle={drags ? (e) => grab(e, i) : undefined} shift={shiftOf(drag, i)} held={drag?.from === i} off={() => off(r)} />
@@ -254,8 +254,8 @@ export function Suggestions({ items }: { items: ListSuggestion[] }) {
   const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-tile hover:bg-segb disabled:opacity-50";
   return (
     <section aria-labelledby="suggested">
-      <h2 id="suggested" className="mb-2 text-sm font-medium text-mut">Suggested by others</h2>
-      <ul className="overflow-hidden rounded-card border border-cl bg-card">
+      <h2 id="suggested" className="mb-2 heading">Suggested by others</h2>
+      <ul className="overflow-hidden rounded-card border border-edge bg-card">
         {items.map((s) => (
           <li key={s.id} className="flex min-h-14 items-center gap-1 border-b border-line py-2 pl-4 pr-1 last:border-b-0">
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><span className="block text-sm text-mut">{SAYS[s.kind]}</span><span className="font-medium">{s.value}</span>{s.note && <span className="block text-sm text-mut">{s.note}</span>}</span>

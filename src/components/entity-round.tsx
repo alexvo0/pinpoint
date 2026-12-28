@@ -53,7 +53,7 @@ export function PhotoBackdrop({ image, name }: { image: EntityImage; name: strin
 /** The round with the category icon beside the name, over a photo. */
 export function EntityRound({ categoryKey }: { categoryKey: string | null }) {
   return (
-    <span className="relative inline-flex size-[84px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-cl bg-card">
+    <span className="relative inline-flex size-[84px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-edge bg-pill">
       <CategoryTile categoryKey={categoryKey} size={42} />
     </span>
   );
