@@ -9,7 +9,7 @@ import { EXTRA_DETAILS } from "@/lib/own-lists";
 import { APP_NAME } from "@/lib/site";
 
 const FIELD: Record<string, string> = { name: "Name", description: "Line about it", category: "Category", themes: "Theme in Explore", default_order: "Opens sorted by", tick_word: "A tick means", follow_mode: "What people can follow", follow_parts: "Parts people can follow", details: "Extra log details" };
-const ORDER: Record<string, string> = { rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last", stars: "Your rating" };
+const ORDER: Record<string, string> = { rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Last logged", stars: "Your rating" };
 const MANY = 12;
 
 const show = (key: string, v: unknown): string =>

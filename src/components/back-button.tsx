@@ -41,7 +41,7 @@ export function BackButton({ className = "", tabIndex }: { className?: string; t
   };
   return (
     <Link href="/" onClick={back} aria-label="Back" tabIndex={tabIndex}
-      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cl bg-card text-ink hover:bg-bg desk:hidden ${className}`}>
+      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill text-ink hover:bg-segb desk:hidden ${className}`}>
       <CaretLeft size={20} aria-hidden />
     </Link>
   );

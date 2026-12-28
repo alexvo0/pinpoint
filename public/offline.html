@@ -6,11 +6,11 @@
 <title>No connection</title>
 <style>
   /* Stands on its own: without a connection nothing else loads. Colours from src/app/globals.css. */
-  :root { --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF; --acc: #5B45F5; --done: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --ring: #8D909C; --rg: #E7E7EC; --sky: #C3B4FF; --bad: #AD3B34; color-scheme: light; }
-  :root.dark { --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650; --acc: #A99CFF; --done: #705BF5; --tint: #33296A; --tk: #D5CEFF; --ring: #7E78A0; --rg: #352D5C; --sky: #3D2C94; --bad: #F6A29B; color-scheme: dark; }
+  :root { --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF; --acc: #5B45F5; --done: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --ring: #8D909C; --rg: #E7E7EC; --bad: #AD3B34; color-scheme: light; }
+  :root.dark { --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650; --acc: #A99CFF; --done: #705BF5; --tint: #33296A; --tk: #D5CEFF; --ring: #7E78A0; --rg: #352D5C; --bad: #F6A29B; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100dvh; padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased;
-    background: radial-gradient(120% 340px at 50% 0, color-mix(in srgb, var(--sky) 55%, transparent), transparent) no-repeat var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+    background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
   main { max-width: 480px; margin: 0 auto; }
   [hidden] { display: none !important; }
   h1 { margin: 14px 0 0; font-size: 30px; line-height: 1.1; letter-spacing: -.03em; }

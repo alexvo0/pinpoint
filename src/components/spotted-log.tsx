@@ -19,7 +19,7 @@ export function SpottedLog({ entityId, name, fields, log, photos }: { entityId: 
   if (!log) return null;
   return (
     <section className="mt-6" aria-label="Spotted">
-      <h2 className="mb-2 text-sm font-medium text-mut">Your log</h2>
+      <h2 className="mb-2 heading">Your log</h2>
       <div className={CARD}>
         {saver ? (
           <>

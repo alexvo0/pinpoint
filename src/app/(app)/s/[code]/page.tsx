@@ -1,3 +1,4 @@
+import { LoadingList } from "@/components/loading";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -16,8 +17,8 @@ export async function generateMetadata({ params }: PageProps<"/s/[code]">): Prom
 
 export default function SharedPage({ params, searchParams }: PageProps<"/s/[code]">) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-4 desk:px-6 desk:pt-6">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><Shared params={params} searchParams={searchParams} /></Suspense>
+    <main className="mx-auto max-w-[1400px] px-4 pt-4 desk:px-6 desk:pt-6">
+      <Suspense fallback={<LoadingList />}><Shared params={params} searchParams={searchParams} /></Suspense>
     </main>
   );
 }

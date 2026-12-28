@@ -51,19 +51,21 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   // A catalogue that shows what you logged: your list, that you add to.
   const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
+  // On a list you follow, adding goes before looking for something: that search finds what is ticked as well.
+  const adds = mineOnly || (list.names > 0 && list.signedIn) || (list.signedIn && list.followed && !list.mine && !list.own && !list.part && !list.fact && list.long && !list.q);
   const two = !compact && !!list.map;
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
   const count = own ? { done: own.done, total: own.total } : { done: list.allDone, total: list.allTotal };
   return (
-    <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : ""}>
+    <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : compact ? "" : "mx-auto max-w-3xl"}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival name={name} /></Suspense>}
       <div className="flex items-start gap-3">
         {!compact && <BackButton />}
         <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
-        <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : name.length > 14 ? "pt-2.5 desk:pt-2" : "pt-2"}`}>
-          <h1 className={`font-display font-semibold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : name.length > 14 ? "text-[20px] desk:text-[32px]" : "text-[25px] desk:text-[32px]"}`}>{name}</h1>
+        <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2.5 desk:pt-2"}`}>
+          <h1 className={`font-display font-bold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[22px] desk:text-[32px]"}`}>{name}</h1>
           {own && <p className="mt-1 text-sm text-mut">Part of <Link href={whole} scroll={!compact} className="tap-tall relative font-medium text-acc">{list.name}</Link></p>}
           {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{!list.yoursFirst && `${list.total.toLocaleString("en")} on it, `}{list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
           {/* Whose list it follows, where somebody chose what is on it. "World Heritage" says it by itself. */}
@@ -84,10 +86,10 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         <Count {...count} rule={list.rule} categoryKey={list.categoryKey} word={list.word} />
         {(list.mine || list.canAdd) && !own && !list.left && <span className="ml-auto flex shrink-0 gap-2">
           <AddTo list={{ id: list.id, name: list.name, category: list.categoryKey, on: list.rows.map((r) => r.entityId), empty: list.mine && !list.allTotal }} />
-          <Link href={`/make/${list.id}`} className="tap-tall relative flex min-h-10 items-center gap-1.5 rounded-full border border-cl bg-card px-4 text-sm font-semibold"><PencilSimple size={16} aria-hidden />Edit</Link>
+          <Link href={`/make/${list.id}`} className="tap-tall relative flex min-h-10 items-center gap-1.5 rounded-full border border-edge bg-pill px-4 text-sm font-semibold"><PencilSimple size={16} aria-hidden />Edit</Link>
         </span>}
         {list.guest && !list.canAdd && !own && <span className="ml-auto"><SuggestTo list={{ id: list.id, name: list.name, category: list.categoryKey, by: list.about.by.name, on: list.rows.map((r) => r.entityId), open: false }} /></span>}
-        {own ? <FollowPart list={list} at={own} /> : list.signedIn && !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} />}
+        {own ? <FollowPart list={list} at={own} /> : !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} />}
       </div>
       {showsTotal(count, list.rule) && <div className="mt-2"><Bar {...count} /></div>}
       {!compact && (list.followed || list.mine) && count.done > 1 && (
@@ -101,7 +103,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     {list.map && (
       <div className={`mt-2.5 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} way={list.way} saw={list.saw} label={name} className={compact ? "aspect-[2/1]" : "aspect-[2/1] desk:aspect-[1.1/1]"} />
+          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} way={list.way} saw={list.saw} label={name} className={compact ? "aspect-[16/5]" : "aspect-[2/1] desk:aspect-[1.1/1]"} />
         </div>
       </div>
     )}
@@ -114,9 +116,9 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
-          {mineOnly || (list.names > 0 && list.signedIn) ? <AddButton names={list.names} list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
+          {adds ? <AddButton names={list.names} list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
             : (list.long || list.q) && <ListSearch q={list.q} total={list.catalogue ? 0 : list.total} />}
-          <SortFilter locate={!!list.near && !list.near.city} row={list.long || !!list.q || mineOnly || (list.names > 0 && list.signedIn)} only={mineOnly}
+          <SortFilter locate={!!list.near && !list.near.city} row={list.long || !!list.q || adds} only={mineOnly}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : k === "rank" && list.ownOrder ? (list.mine ? "Your own order" : "The maker’s order") : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
             filter={list.filter} usual={list.yoursFirst ? "logged" : "all"}
@@ -133,7 +135,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
             {list.rows.map((r, i) => <Row key={r.entityId} r={r} list={forRows} i={i} />)}
           </ul>
         ) : (
-          <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
+          <p className="rounded-card border border-edge bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
         )}
         {list.yoursFirst && list.filter === "logged" && !list.q && !list.cut && list.more == null && list.total > list.matched && !list.names && <SeeWhole />}
         {list.cut && <ShowAll count={list.catalogue && !list.q ? null : list.matched} />}

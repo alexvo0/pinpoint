@@ -10,7 +10,7 @@ type Of = { id: string; name: string; categoryKey: string | null; look: ListLook
 
 /** Follow, for a part that can be followed. */
 export function FollowPart({ list, at }: { list: Of; at: OnScreen }) {
-  if (!list.signedIn || !at.part || !(at.part.can || at.part.on)) return null;
+  if (!at.part || !(at.part.can || at.part.on)) return null;
   return <FollowPartButton key={at.part.id} listId={list.id} name={list.name} part={at.part} called={at.name} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome}
     total={{ now: showsTotal(at, list.rule), usual: usualTotal(at, list.rule) }} tracks={list.tracks} />;
 }
@@ -21,7 +21,7 @@ export function PartCard({ list, at, href }: { list: Of; at: OnScreen; /** Of th
   // "34 models": that they are cars is in the name.
   const n = at.total.toLocaleString("en"), things = plural(list.categoryKey, at.total).replace(/^car /, "");
   return (
-    <section aria-label={at.name} className={`relative mt-3 flex items-center gap-3 rounded-card border border-cl bg-card px-3.5 py-3 ${at.part ? "hover:border-ring" : ""}`}>
+    <section aria-label={at.name} className={`relative mt-3 flex items-center gap-3 rounded-card border border-edge bg-card px-3.5 py-3 ${at.part ? "hover:border-ring" : ""}`}>
       <CategoryTile categoryKey={list.categoryKey} look={list.look} size={40} />
       <div className="min-w-0 flex-1">
         <h2 className="line-clamp-2 text-base font-medium leading-snug [overflow-wrap:anywhere]">

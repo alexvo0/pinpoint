@@ -149,7 +149,7 @@ export function ShareLine({ listId, name, path, show }: { listId: string; name: 
   const { visible, ref } = useOnce(show, "share", listId);
   if (!visible) return null;
   return (
-    <div ref={ref} className="mt-4 flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card py-2.5 pl-3.5">
+    <div ref={ref} className="mt-4 flex min-h-14 items-center gap-3 rounded-card border border-edge bg-card py-2.5 pl-3.5">
       <span className="inline-flex size-[26px] shrink-0 items-center justify-center text-acc"><Export size={16} weight="bold" aria-hidden /></span>
       <p className="min-w-0 flex-1"><b className="block font-semibold">Everyone can find it now</b><span className="text-sm">Send it to your friends</span></p>
       <button type="button" onClick={() => sharePath(path, name)} className="min-h-11 px-4 font-semibold text-acc">Share</button>

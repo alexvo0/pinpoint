@@ -14,7 +14,7 @@ import { sizeText } from "@/lib/explore";
 import { themeLook } from "@/lib/theme-look";
 import type { StartList, StartTheme } from "@/lib/start-data";
 
-const CARD = "overflow-hidden rounded-card border border-cl bg-card";
+const CARD = "overflow-hidden rounded-card border border-edge bg-card";
 const FEW_LISTS = 6, FEW_THINGS = 12;
 const STEPS = ["themes", "lists", "ticks"] as const;
 type Step = (typeof STEPS)[number];
@@ -64,7 +64,7 @@ export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; l
       <div className="mx-auto w-full max-w-xl flex-1 px-4 pb-32 pt-4">
         <div className="flex min-h-11 items-center justify-between">
           {at > 0
-            ? <button type="button" aria-label="Back" onClick={() => go(STEPS[at - 1])} className="inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card"><CaretLeft size={20} aria-hidden /></button>
+            ? <button type="button" aria-label="Back" onClick={() => go(STEPS[at - 1])} className="inline-flex size-11 items-center justify-center rounded-full border border-edge bg-pill"><CaretLeft size={20} aria-hidden /></button>
             : <span className="w-24" />}
           <span role="img" aria-label={`Step ${at + 1} of 3`} className="flex gap-1.5">{STEPS.map((s, i) => <i key={s} className={`size-1.5 rounded-full ${i <= at ? "bg-ink" : "bg-ring/50"}`} />)}</span>
           {signedIn ? <Link href="/" onClick={() => change(null)} className="inline-flex min-h-11 min-w-11 items-center justify-end px-1 text-[15px] font-medium text-tk">Skip</Link>
@@ -107,7 +107,7 @@ function Themes({ themes, lists }: { themes: StartTheme[]; lists: StartList[] })
           const on = d.themes.includes(t.id), [icon, hue] = themeLook(t.key), v = hueVars(hue);
           return (
             <button key={t.id} type="button" aria-pressed={on} onClick={() => tap(t)} style={on ? { background: v.tint, borderColor: v.mid } : undefined}
-              className="relative flex min-h-[104px] flex-col justify-between rounded-card border border-cl bg-card p-3.5 text-left font-medium">
+              className="relative flex min-h-[104px] flex-col justify-between rounded-card border border-edge bg-card p-3.5 text-left font-medium">
               <span style={{ color: v.deep }}><CategoryIcon name={icon} size={32} /></span>
               {on && <span aria-hidden className="absolute right-3 top-3 inline-flex size-6 items-center justify-center rounded-lg bg-[var(--b2)] text-white"><Check size={14} weight="bold" /></span>}
               {t.name}
@@ -121,12 +121,12 @@ function Themes({ themes, lists }: { themes: StartTheme[]; lists: StartList[] })
           <p className="px-1 text-[15px] text-mut">Tap what you want. Tap nothing and you see everything.</p>
           {wide.map(({ t, kinds }) => (
             <div key={t.id} role="group" aria-label={t.name} className="mt-4">
-              <h3 className="mb-2 px-1 text-sm font-medium text-mut">{t.name}</h3>
+              <h3 className="mb-2 text-sm font-medium text-mut">{t.name}</h3>
               <div className="flex flex-wrap gap-2">
                 {kinds.map((k) => {
                   const id = `${t.id}:${k}`, on = d.kinds.includes(id);
                   return <button key={k} type="button" aria-pressed={on} onClick={() => change({ kinds: flip(d.kinds, id) })}
-                    className={`min-h-11 rounded-full border px-4 text-[15px] font-medium ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card"}`}>{headingOf(k)}</button>;
+                    className={`min-h-11 rounded-full border px-4 text-[15px] font-medium ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill"}`}>{headingOf(k)}</button>;
                 })}
               </div>
             </div>
@@ -153,7 +153,7 @@ function Lists({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) 
         const all = open.includes(t.id) || some.length <= FEW_LISTS + 1;
         return (
           <section key={t.id} aria-labelledby={`t${t.id}`} className="mt-5">
-            <h2 id={`t${t.id}`} className="mb-2 px-1 text-sm font-medium text-mut">{t.name}</h2>
+            <h2 id={`t${t.id}`} className="mb-2 heading">{t.name}</h2>
             <ul className={CARD}>
               {(all ? some : some.slice(0, FEW_LISTS)).map((l) => {
                 const on = d.lists.includes(l.id);
@@ -181,7 +181,7 @@ function Lists({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) 
 function Which({ list: l }: { list: StartList }) {
   const d = useDraft(), some = typesOf(d.types, l);
   const set = (ids: string[]) => change({ types: { ...d.types, [l.id]: ids } });
-  const pill = (on: boolean) => `min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card"}`;
+  const pill = (on: boolean) => `min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill"}`;
   return (
     <div role="group" aria-label={`What of ${l.name}`} className="flex gap-2 overflow-x-auto pb-3.5 pl-[70px] pr-4 pt-0.5 [scrollbar-width:none]">
       <button type="button" aria-pressed={!some.length} onClick={() => set([])} className={pill(!some.length)}>All</button>
@@ -202,7 +202,7 @@ function Ticks({ lists }: { lists: StartList[] }) {
           {lists.map((l) => {
             const n = Object.values(d.ticks).filter((x) => x === l.id).length;
             return <button key={l.id} type="button" aria-pressed={l === list} onClick={() => setPick(l.id)}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${l === list ? "border-ink bg-ink text-bg" : "border-cl bg-card"}`}>{l.name}{n > 0 && <span className="tabular-nums opacity-70">{n}</span>}</button>;
+              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${l === list ? "border-ink bg-ink text-bg" : "border-edge bg-pill"}`}>{l.name}{n > 0 && <span className="tabular-nums opacity-70">{n}</span>}</button>;
           })}
         </div>
       )}
@@ -240,7 +240,7 @@ function Things({ list }: { list: StartList }) {
   };
   return (
     <section aria-label={list.name} className="mt-4">
-      <label className="flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 focus-within:border-acc">
+      <label className="flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 focus-within:border-acc">
         <MagnifyingGlass size={20} className="shrink-0 text-mut" aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={long && !list.catalogue ? `Search ${list.total.toLocaleString("en")} ${plural(list.categoryKey, 2)}` : `Search in ${list.name}`}
           aria-label={`Search in ${list.name}`} className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-mut" />

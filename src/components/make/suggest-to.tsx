@@ -46,7 +46,7 @@ export function SuggestPanel({ list, onClose }: { list: For; onClose: () => void
           <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-[-0.02em]">Suggest for {list.name}</h2>
           <button type="button" onClick={() => box.current?.close()} className="-mr-2 inline-flex min-h-11 shrink-0 items-center px-2 text-[15px] font-semibold text-acc">Done</button>
         </div>
-        <div role="group" aria-label="What you suggest" className="mb-3 flex gap-0.5 rounded-xl bg-segb p-0.5">
+        <div role="group" aria-label="What you suggest" className="mb-3 flex gap-0.5 rounded-tile bg-segb p-0.5">
           {TABS.map(([k, label]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setAbout(null); setError(null); setLast(null); }} className={`tap-tall relative min-h-10 flex-1 rounded-[10px] px-2 text-sm font-medium ${kind === k ? "bg-sel shadow-sm" : "text-mut"}`}>{label}</button>)}
         </div>
         <div className="max-h-[60dvh] min-h-[38dvh] overflow-y-auto overscroll-contain">
@@ -54,7 +54,7 @@ export function SuggestPanel({ list, onClose }: { list: For; onClose: () => void
             : about ? (
               <form onSubmit={(e) => { e.preventDefault(); send("tip", [{ ...about, note: tip.trim() }], () => { setAbout(null); setTip(""); }); }}>
                 <button type="button" onClick={() => setAbout(null)} className="-ml-2 mb-1 flex min-h-11 items-center gap-1 px-2 font-medium"><CaretLeft size={18} aria-hidden />{about.name}</button>
-                <textarea autoFocus rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} aria-label={`A tip for ${about.name}`} placeholder="Why it is worth it, or when to go" className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" />
+                <textarea autoFocus rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} aria-label={`A tip for ${about.name}`} placeholder="Why it is worth it, or when to go" className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" />
                 <button type="submit" disabled={pending || !tip.trim()} className="btn mt-3 min-h-12 w-full disabled:opacity-50">Send to {list.by}</button>
               </form>
             ) : <OnIt key={kind} list={list.id} done={(p) => sent.has(key(kind, p))} off={kind === "off"} pending={pending} onPick={(p) => (kind === "off" ? send("off", [p]) : setAbout(p))} />}
@@ -78,10 +78,10 @@ function OnIt({ list, done, off, pending, onPick }: { list: string; done: (p: Pi
   }, [list, q]);
   return (
     <>
-      <label className="flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc"><MagnifyingGlass size={20} aria-hidden />
+      <label className="flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc"><MagnifyingGlass size={20} aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search this list" aria-label="Search this list" autoComplete="off" className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none placeholder:text-mut focus-visible:outline-none" /></label>
       {bad ? <p role="alert" className="px-1 py-3 text-sm text-mut">The list did not load. Try again in a moment.</p> : !rows ? <div className="mt-3 h-40 animate-pulse rounded-card bg-card/60" role="status" aria-label="Loading" /> : (
-        <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
           {rows.map((r) => (
             <li key={r.id} className="border-b border-line last:border-b-0"><button type="button" disabled={pending || done(r)} onClick={() => onPick(r)} aria-label={off ? `Suggest to take off ${r.name}` : `Write a tip for ${r.name}`} className="flex min-h-14 w-full items-center gap-3 px-4 text-left focus-visible:-outline-offset-2">
               <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{r.name}</span>{r.place && <span className="block truncate text-sm text-mut">{r.place}</span>}</span>{done(r) ? <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-tk"><Check size={16} weight="bold" aria-hidden />Sent</span> : off ? <Minus size={19} weight="bold" className="shrink-0 text-bad" aria-hidden /> : <Lightbulb size={19} className="shrink-0 text-tk" aria-hidden />}</button></li>

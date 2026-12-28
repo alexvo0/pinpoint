@@ -13,7 +13,7 @@ import { listPhoto, MAX_PHOTOS, type OwnList, type OwnRow, type Pick } from "@/l
 import { addPhotoToList } from "@/lib/own-photos";
 
 const line = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 disabled:opacity-50";
-const tile = "flex h-[88px] min-w-[104px] flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-ring text-center text-sm font-medium text-acc disabled:opacity-50";
+const tile = "flex h-[88px] min-w-[104px] flex-1 flex-col items-center justify-center gap-1 rounded-tile border border-dashed border-ring text-center text-sm font-medium text-acc disabled:opacity-50";
 const FAIL = "No connection. Try again.";
 
 /** One thing on a list you make: your tip and photos there, your own log, and what to do when it is the wrong one. Everything saves by itself. */
@@ -64,12 +64,12 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
   );
   return (
     <Sheet title={r.name} sub={r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : category(r.type).label} onClose={close}>
-      <label className="block"><span className="mb-1 block px-1 text-sm font-medium text-mut">{maker ? "Your tip" : "A tip"}, for everybody who sees the list</span>
+      <label className="block"><span className="mb-1 block text-sm font-medium text-mut">{maker ? "Your tip" : "A tip"}, for everybody who sees the list</span>
         <textarea rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} onBlur={() => void saveTip()} placeholder="Why it is worth it, or when to go"
-          className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></label>
+          className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></label>
       {maker && <div className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {r.photos.map((p, i) => (
-          <span key={p.id} className="relative h-[88px] w-[104px] shrink-0 overflow-hidden rounded-xl bg-segb">
+          <span key={p.id} className="relative h-[88px] w-[104px] shrink-0 overflow-hidden rounded-tile bg-segb">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={listPhoto(p.path, true)} alt={`Photo ${i + 1} of ${r.name}`} className="size-full object-cover" />
             <button type="button" disabled={busy} onClick={() => off(p.id)} aria-label={`Take photo ${i + 1} off`} className="absolute right-0 top-0 grid size-11 place-items-center"><span className="grid size-7 place-items-center rounded-full bg-black/60 text-white"><X size={14} weight="bold" aria-hidden /></span></button>
@@ -80,7 +80,7 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
         <input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => { add([...e.target.files ?? []]); e.target.value = ""; }} />
       </div>}
       {pick && room && (
-        <ul aria-label="Photos from your log" className="mt-2 flex gap-2 overflow-x-auto rounded-xl bg-segb p-2 [scrollbar-width:none]">
+        <ul aria-label="Photos from your log" className="mt-2 flex gap-2 overflow-x-auto rounded-tile bg-segb p-2 [scrollbar-width:none]">
           {logged.map((u, i) => (
             <li key={u} className="shrink-0"><button type="button" disabled={busy} onClick={() => fromLog(u)} aria-label={`Show photo ${i + 1} from your log on this list`} className="block size-[72px] overflow-hidden rounded-[10px] disabled:opacity-50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,7 +89,7 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
         </ul>
       )}
       {error && <p role="alert" className="mt-2 px-1 text-sm font-medium text-bad">{error}</p>}
-      <div className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
+      <div className="mt-4 overflow-hidden rounded-card border border-edge bg-card">
         <button type="button" onClick={() => { close(); onLog(); }} className={line}><LockSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Your own log</span><span className="max-w-[52%] truncate text-[15px] text-mut">{log ?? "Not yet"}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
         {maker && r.mine && <button type="button" onClick={() => { close(); onName(); }} className={line}><PencilSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Name and place</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>}
         {maker && <button type="button" onClick={() => { void saveTip(); setError(null); setSwap(true); }} className={line}><ArrowsLeftRight size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">This is another one</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>}

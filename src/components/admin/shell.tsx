@@ -72,9 +72,9 @@ export function AdminShell({ appName, waiting, off, children }: { appName: strin
       </div>
       <div role="status" className="pointer-events-none fixed inset-x-4 bottom-6 z-30 flex justify-center">
         {toast && (
-          <div className={`pointer-events-auto flex min-h-12 items-center gap-2 rounded-2xl py-1.5 pl-4 pr-2 font-medium ${toast.bad ? "bg-[var(--motor-tint)] text-[var(--motor-deep)]" : "bg-ink text-bg"}`}>
+          <div className={`pointer-events-auto flex min-h-12 items-center gap-2 rounded-tabs py-1.5 pl-4 pr-2 font-medium ${toast.bad ? "bg-[var(--motor-tint)] text-[var(--motor-deep)]" : "bg-ink text-bg"}`}>
             <span className="py-1 pr-2">{toast.text}</span>
-            {toast.undo && <button type="button" disabled={pending} onClick={() => undo(toast.undo!)} className="min-h-9 rounded-xl px-3 font-semibold underline">Undo</button>}
+            {toast.undo && <button type="button" disabled={pending} onClick={() => undo(toast.undo!)} className="min-h-9 rounded-tile px-3 font-semibold underline">Undo</button>}
           </div>
         )}
       </div>

@@ -9,7 +9,7 @@ import { Sheet } from "@/components/profile/sheet";
 import { logDate } from "@/lib/log-lines";
 import { listPhoto, SPONSORED, VISUAL, visualDone, type OwnList, type Visual } from "@/lib/own-lists";
 
-const card = "overflow-hidden rounded-card border border-cl bg-card";
+const card = "overflow-hidden rounded-card border border-edge bg-card";
 
 /** One thing a visual list needs: ready, or what is left and where to do it. */
 export function Need({ ok, title, line, go }: { ok: boolean; title: string; line?: string | null; go?: { word: string; to: string | (() => void) } }) {
@@ -54,9 +54,9 @@ export function VisualLines({ list, visual, onLine }: { list: OwnList; visual: V
           )}
           <Wrong text={error} />
           <div className="mt-4 flex gap-2 pb-1">
-            {v.on ? <button type="button" disabled={pending} onClick={() => run(() => changeVisual(list.id, { on: false }), "Shows as a checklist now", () => setOpen(null))} className="min-h-12 flex-1 rounded-button border border-cl bg-card font-semibold disabled:opacity-50">Turn it off</button>
+            {v.on ? <button type="button" disabled={pending} onClick={() => run(() => changeVisual(list.id, { on: false }), "Shows as a checklist now", () => setOpen(null))} className="min-h-12 flex-1 rounded-button border border-edge bg-card font-semibold disabled:opacity-50">Turn it off</button>
               : <button type="button" disabled={pending || !n.ready || !mine} onClick={() => run(() => changeVisual(list.id, { mine: true, on: true }), `${list.name} shows large photos now`, () => setOpen(null))} className="btn flex-1 disabled:opacity-50">Turn it on</button>}
-            {n.things > 0 && <Link href={`/make/${list.id}/preview`} className="inline-flex min-h-12 items-center rounded-button border border-cl bg-card px-5 font-semibold">Preview</Link>}
+            {n.things > 0 && <Link href={`/make/${list.id}/preview`} className="inline-flex min-h-12 items-center rounded-button border border-edge bg-card px-5 font-semibold">Preview</Link>}
           </div>
         </Sheet>
       )}
@@ -65,7 +65,7 @@ export function VisualLines({ list, visual, onLine }: { list: OwnList; visual: V
           <ul className="grid grid-cols-2 gap-2.5 pb-1">
             {v.photos.map((p, i) => (
               <li key={p.id}><button type="button" aria-pressed={v.cover?.id === p.id} aria-label={`Photo ${i + 1}, ${p.name}`} onClick={() => run(() => changeVisual(list.id, { cover: p.id }), null, undefined, () => { set({ cover: p, needs: { ...n, cover: true } }); setOpen(visual.on || visual.cover ? null : "needs"); })}
-                className={`relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-segb ${v.cover?.id === p.id ? "outline-3 outline-offset-2 outline-acc" : ""}`}>
+                className={`relative block aspect-[4/3] w-full overflow-hidden rounded-tile bg-segb ${v.cover?.id === p.id ? "outline-3 outline-offset-2 outline-acc" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={listPhoto(p.path)} alt="" loading="lazy" className="size-full object-cover" />
               </button></li>
@@ -86,7 +86,7 @@ export function VisualShort({ list, visual: v }: { list: OwnList; visual: Visual
   const { photos } = v.needs;
   const what = photos ? `${photos} ${photos === 1 ? "thing has" : "things have"} no photo` : "Something is missing";
   return (
-    <Link href={`/make/${list.id}?tab=settings`} className="mb-3 flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card px-4 py-2.5">
+    <Link href={`/make/${list.id}?tab=settings`} className="mb-3 flex min-h-14 items-center gap-3 rounded-card border border-edge bg-card px-4 py-2.5">
       <WarningCircle size={22} weight="fill" className="shrink-0 text-[var(--cycling-deep)]" aria-hidden />
       <span className="min-w-0 flex-1 leading-snug"><span className="block font-medium">{what}</span>
         <span className="block text-sm text-mut">{v.shows && v.until ? `From ${day(v.until)} it shows as a checklist` : "It shows as a checklist until then"}</span></span>

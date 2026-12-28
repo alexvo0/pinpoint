@@ -54,7 +54,7 @@ export default function ProfilePage({ params, searchParams }: PageProps<"/u/[use
   );
 }
 
-const H2 = "text-sm font-medium text-mut";
+const H2 = "heading";
 const num = (n: number) => n.toLocaleString("en");
 
 async function ProfileContent({ params, searchParams }: PageProps<"/u/[username]">) {
@@ -103,7 +103,7 @@ const PinsPart = ({ pins, line, who, end }: { pins: Pinned[]; line: boolean; who
 function MapPart({ been, title, href }: { been: Been; title: string; href: string | null }) {
   const map = been.codes.length ? listMap(been.codes.map((country) => ({ done: true, country })), { aspect: 2 }) : null;
   if (!map) return null;
-  const n = "font-display text-[19px] font-semibold tracking-[-0.03em]", box = "block overflow-hidden rounded-card border border-cl bg-card";
+  const n = "font-display text-[19px] font-semibold tracking-[-0.03em]", box = "block overflow-hidden rounded-card border border-edge bg-card";
   const inside = (
     <>
       <span className="block aspect-[2]" style={{ background: "color-mix(in srgb, var(--tint) 35%, var(--card))" }}><StillMap map={map} label={title} /></span>
@@ -129,7 +129,7 @@ function Top({ p, left, right, about, friend }: { p: Profile; left: ReactNode; r
   const friends = <><b className="font-semibold text-ink">{num(p.friends)}</b> {p.friends === 1 ? "friend" : "friends"}</>;
   const name = (
     <>
-      <h1 className="mt-3.5 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{p.name}</h1>
+      <h1 className="mt-3.5 font-display text-[30px] font-bold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{p.name}</h1>
       {p.bio ? <p className="mx-auto mt-2 max-w-md text-[15px] text-mut [overflow-wrap:anywhere]">{p.bio}</p>
         : p.mine && <p className="mt-1 flex min-h-11 items-center justify-center gap-1.5 text-[15px] font-medium text-acc"><Plus size={16} weight="bold" aria-hidden />Add a line about you</p>}
     </>
@@ -175,7 +175,7 @@ async function Mine({ p }: { p: Profile }) {
   const picker = <PinPicker lists={lists} facts={facts} who={who} max={MAX_PINS} empty={!any} ready={ready} />;
   const badge = badgeToOffer(p.lists, facts.length), days = diaryDays(diary.rows, today);
   const laterRow = (later.things > 0 || !p.things) && (
-    <Link href="/later" className="flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card px-4 hover:bg-bg">
+    <Link href="/later" className="flex min-h-14 items-center gap-3 rounded-card border border-edge bg-card px-4 hover:bg-bg">
       <Heart size={23} weight="fill" className="text-acc" aria-hidden />
       <span className="flex-1 font-medium">For later</span>
       <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{num(later.things)}</span>
@@ -188,7 +188,7 @@ async function Mine({ p }: { p: Profile }) {
       <section aria-labelledby="lists">
         <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>My lists</h2>
         {lists.length ? <ListRows lists={lists} who={who} look={look} /> : (
-          <p className="rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
+          <p className="rounded-card border border-edge bg-card px-4 py-4 text-sm text-mut">
             {p.lists.length ? "Your lists are all off your profile." : <>Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.</>}
           </p>
         )}
@@ -203,7 +203,7 @@ async function Mine({ p }: { p: Profile }) {
           {diary.matched > 0 && <Link href="/diary" className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-acc">All {num(diary.matched)}</Link>}
         </div>
         {days.length ? <DiaryDays days={days} last={diary.matched > diary.rows.length ? diary.rows.at(-1)!.id : null} /> : (
-          <p className="rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut">
+          <p className="rounded-card border border-edge bg-card px-4 py-4 text-sm text-mut">
             {diary.failed ? "Your diary didn't load. Reload to try again." : "What you log stands here, newest first."}
           </p>
         )}

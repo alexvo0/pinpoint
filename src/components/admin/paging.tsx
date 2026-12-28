@@ -12,7 +12,7 @@ export function Chips({ base, keep, name, items, on }: { base: string; keep: Kee
     <div className="-mx-4 my-3 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
       {items.map(([k, label], i) => (
         <Link key={k} replace scroll={false} href={to(base, { ...keep, [name]: i ? k : null })} aria-current={k === on ? "true" : undefined}
-          className={`inline-flex min-h-10 shrink-0 items-center rounded-xl px-3.5 text-[15px] font-medium ${k === on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>{label}</Link>
+          className={`inline-flex min-h-10 shrink-0 items-center rounded-tile px-3.5 text-[15px] font-medium ${k === on ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>{label}</Link>
       ))}
     </div>
   );

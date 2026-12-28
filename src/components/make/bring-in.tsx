@@ -73,7 +73,7 @@ export function BringIn({ onRows, onClose }: { onRows: (rows: FileRow[]) => void
       ) : (!table || !cols) && other === "all" ? (
         <div className="grid gap-4 px-1 pb-1">
           {back(null)}
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">
             {SOURCES.map((s) => (
               <li key={s.name} className="border-b border-line last:border-b-0">
                 <button type="button" onClick={() => go(s)} className="flex min-h-16 w-full items-center gap-3 px-4 text-left hover:bg-bg">
@@ -98,7 +98,7 @@ export function BringIn({ onRows, onClose }: { onRows: (rows: FileRow[]) => void
           )}
           {width > 1 && <Field label="The names">{column("name", null)}</Field>}
           {width > 1 && <Field label="The line below each name">{column("note", "Leave out")}</Field>}
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">
             {rows.slice(0, 4).map((r, i) => (
               <li key={i} className="border-b border-line px-4 py-2.5 last:border-b-0"><span className="line-clamp-1 font-medium">{r.name}</span>{r.note && <span className="line-clamp-1 text-sm text-mut">{r.note}</span>}</li>
             ))}

@@ -70,7 +70,7 @@ export function EditFrame({ list, tab, children }: { list: OwnList; tab: Tab; ch
       </div>
       <Wrong text={error} />
       {list.taken_down && <p className="mb-3 text-sm text-mut">Somebody reported this list and we took it out of sight. It is still yours, but only you can see it.</p>}
-      {maker && <nav aria-label="What you change" className="flex gap-0.5 rounded-xl bg-segb p-0.5">
+      {maker && <nav aria-label="What you change" className="flex gap-0.5 rounded-tile bg-segb p-0.5">
         {TABS.map(([k, label]) => <Link key={k} replace scroll={false} href={`/make/${list.id}${k === "things" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}
           className={`relative flex min-h-10 flex-1 items-center justify-center rounded-[10px] px-2.5 text-sm font-medium after:absolute after:-inset-y-1 after:inset-x-0 ${tab === k ? "bg-sel shadow-sm" : "text-mut"}`}>{label}{k === "people" && list.ideas > 0 && <span className="ml-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-tint px-1.5 text-xs font-semibold tabular-nums text-tk">{n(list.ideas)}<span className="sr-only"> to answer</span></span>}</Link>)}
       </nav>}
@@ -80,7 +80,7 @@ export function EditFrame({ list, tab, children }: { list: OwnList; tab: Tab; ch
   );
 }
 
-const card = "overflow-hidden rounded-card border border-cl bg-card";
+const card = "overflow-hidden rounded-card border border-edge bg-card";
 const lineClass = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 disabled:opacity-50";
 export const Line = ({ icon, name, value, onClick }: { icon: ReactNode; name: string; value: string; onClick: () => void }) => (
   <button type="button" onClick={onClick} className={lineClass}><span aria-hidden className="text-mut">{icon}</span><span className="shrink-0 font-medium">{name}</span><span className="min-w-0 flex-1 truncate text-right text-[15px] text-mut">{value}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
@@ -132,7 +132,7 @@ export function EditSettings({ list, people, options, headings, themes, address,
       <div className={card}>
         {v.things > 1 && <Toggle icon={<ListNumbers size={20} />} name="Number them" on={numbers} onClick={() => number(!numbers)} />}
         <Toggle icon={<Trophy size={20} />} name="Show the total" on={total} onClick={() => save({ show_total: !total }, { show_total: !total })} />
-        <Line icon={<CalendarBlank size={20} />} name="We ask" value={upper(askWords(option, v.details ?? []).join(", "))} onClick={() => setOpen("asks")} />
+        <Line icon={<CalendarBlank size={20} />} name="Details to log" value={upper(askWords(option, v.details ?? []).join(", "))} onClick={() => setOpen("asks")} />
         <div className="flex min-h-14 items-center gap-3 px-4"><CheckSquare size={20} className="shrink-0 text-mut" aria-hidden /><div className="flex-1 [&_span]:text-base [&_span]:text-ink"><TickWord category={v.category} value={v.tick_word ?? ""} onChange={(k) => save({ tick_word: k || null }, { tick_word: k || null })} /></div></div>
       </div>
       <Advanced>
@@ -147,12 +147,12 @@ export function EditSettings({ list, people, options, headings, themes, address,
         <UnderSelect value={v.under} kind={option} headings={headings} onChange={(k) => save({ under: k }, { under: k })} />
       </Advanced>
       <Wrong text={error} />
-      <button type="button" onClick={() => setStep(1)} className="mx-auto flex min-h-11 items-center gap-1.5 px-3 font-medium text-tk"><SlidersHorizontal size={18} aria-hidden />Walk me through it</button>
+      <button type="button" onClick={() => setStep(1)} className="mx-auto flex min-h-11 items-center gap-1.5 px-3 font-medium text-tk"><SlidersHorizontal size={18} aria-hidden />Set up step by step</button>
       <RemoveList list={list} people={people} />
-      {open === "about" && <Sheet title="One line about it" onClose={() => { setOpen(null); saveAbout(); }}><textarea autoFocus rows={3} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} aria-label="One line about it" placeholder="What makes this list worth a look" className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></Sheet>}
+      {open === "about" && <Sheet title="One line about it" onClose={() => { setOpen(null); saveAbout(); }}><textarea autoFocus rows={3} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} aria-label="One line about it" placeholder="What makes this list worth a look" className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></Sheet>}
       {open === "address" && address && <AddressSheet listId={list.id} start={address.start} now={address.address} onClose={() => setOpen(null)} />}
       {open === "look" && <LookSheet category={v.category} look={v} onChange={(l) => save(l, l)} onClose={() => setOpen(null)} />}
-      {open === "asks" && <Sheet title="What we ask" sub="When you, or anybody who follows it, tick one" onClose={() => setOpen(null)}><WhatIsIt open kind={kindOf(v.category, v.themes ?? standard)} onKind={pickKind} category={option} details={v.details ?? []} onDetails={(details) => save({ details }, { details })} /></Sheet>}
+      {open === "asks" && <Sheet title="Details to log" sub="When you, or anybody who follows it, tick one" onClose={() => setOpen(null)}><WhatIsIt open kind={kindOf(v.category, v.themes ?? standard)} onKind={pickKind} category={option} details={v.details ?? []} onDetails={(details) => save({ details }, { details })} /></Sheet>}
     </div>
   );
 }
@@ -175,14 +175,15 @@ export function EditThings({ list, look, visual, filtered, tools }: { visual: Vi
   return (
     <section aria-label="On this list">
       <div className="mb-2 mt-4 flex min-h-10 items-center gap-2">
-        <h2 className="min-w-0 flex-1 text-sm font-medium text-mut">{n(list.things)} on {maker ? "your" : "this"} list</h2>
+        <h2 className="min-w-0 flex-1 heading">{n(list.things)} on {maker ? "your" : "this"} list</h2>
         <LookAfter listId={list.id} look={look} />
         <AddTo list={{ id: list.id, name: list.name, category: list.category, on: list.rows.map((r) => r.id), empty: maker && !list.things }} className="bg-card text-tk" />
       </div>
+      {maker && list.rows.length > 0 && !list.rows.some((r) => r.note || r.photos.length) && <p className="-mt-2 mb-3 text-sm text-acc">Tap a line to add a tip or photo</p>}
       <Wrong text={error} />
       {visual && <VisualShort list={list} visual={visual} />}
       {tools}
-      <ul className="grid grid-cols-1 gap-2">
+      <ul className={list.rows.length ? "rounded-card border border-edge bg-card [&>li:first-child]:rounded-t-card [&>li:last-child]:rounded-b-card" : ""}>
         {rows.map((r, i) => (
           <Row key={r.id} r={r} at={i + 1} list={list} pending={pending} open={() => setOpen(r.id)} numbered={list.ranked && list.numbers && !filtered} move={drags || types ? (to) => move(r, to) : undefined}
             handle={drags ? (e) => grab(e, i) : undefined} shift={shiftOf(drag, i)} held={drag?.from === i} off={() => off(r)} />
@@ -200,34 +201,35 @@ function Row({ r, at, list, pending, numbered, open, move, off, handle, shift, h
   r: OwnRow; at: number; list: OwnList; pending: boolean; numbered: boolean; open: () => void; move?: (to: number) => void; off: () => void;
   handle?: (e: React.PointerEvent<HTMLElement>) => void; shift: number; held: boolean;
 }) {
-  const maker = list.role === "maker", what = r.by ? `Added by ${r.by}` : r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : category(r.type).label;
+  const maker = list.role === "maker", what = r.by ? `Added by ${r.by}` : r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : r.type === list.category ? null : category(r.type).label;
   const inside = (
     <>
       {r.photos[0]
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={listPhoto(r.photos[0].path, true)} alt="" className="size-11 shrink-0 rounded-[10px] object-cover" />
+        ? <img src={listPhoto(r.photos[0].path, true)} alt="" className="size-11 shrink-0 rounded-tick object-cover" />
         : <CategoryTile categoryKey={r.type} look={kindLook(r.type, r.kind)} size={44} />}
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{r.name}</span>
         {r.note ? <span className="block truncate text-sm text-mut">{r.note}</span>
-          : !r.which && !r.photos.length ? <span className="block text-sm font-medium text-acc">{maker ? "Add a tip or photo" : "Add a tip"}</span>
-          : !r.which && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}<span className="truncate">{what}</span></span>}
+          : !r.which && (what || r.countries?.[0]) && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}<span className="truncate">{what}</span></span>}
       </span>
+      {/* The row opens tips and photos; the pencil says so once per row instead of a sentence. */}
+      <PencilSimple size={18} className="shrink-0 text-mut" aria-hidden />
     </>
   );
   const middle = `flex min-h-16 min-w-0 flex-1 gap-2.5 py-2.5 text-left ${r.which && maker ? "items-start" : "items-center"}`;
   return (
-    <li style={shift || held ? { transform: `translateY(${shift}px)` } : undefined} className={`flex items-center rounded-card border border-dashed border-ring bg-card ${held ? "relative z-10 shadow-xl" : ""} ${r.off ? "" : "pl-3"}`}>
+    <li style={shift || held ? { transform: `translateY(${shift}px)` } : undefined} className={`flex items-center border-b border-line bg-card last:border-b-0 ${held ? "relative z-10 rounded-tabs shadow-xl" : ""} ${r.off ? "" : "pl-3"}`}>
       {r.off && <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} onClick={off} className="grid h-16 w-12 shrink-0 place-items-center"><MinusCircle size={24} weight="fill" className="text-bad" aria-hidden /></button>}
       {numbered && !(move && !handle) && <span className="mr-2.5 min-w-4 text-right text-sm tabular-nums text-mut">{r.rank ?? at}</span>}
       {move && !handle && (
         <input key={r.rank ?? "none"} type="number" inputMode="numeric" min={1} max={list.things} defaultValue={r.rank ?? ""} aria-label={`Place of ${r.name}`} disabled={pending}
           onBlur={(e) => { const to = Number(e.target.value); if (Number.isInteger(to) && to >= 1 && to !== r.rank) move(Math.min(to, list.things)); else e.target.value = String(r.rank ?? ""); }}
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-          className="mr-2.5 min-h-11 w-14 shrink-0 rounded-xl border border-cl bg-card px-2 text-center text-base tabular-nums" />
+          className="mr-2.5 min-h-11 w-14 shrink-0 rounded-tile border border-cl bg-card px-2 text-center text-base tabular-nums" />
       )}
       <div className="min-w-0 flex-1">
-        <button type="button" onClick={open} aria-label={`Change ${r.name}`} className={`w-full ${middle}`}>{inside}</button>
+        <button type="button" onClick={open} aria-label={`${maker ? "Tip, photos and more" : "Tip"} for ${r.name}`} className={`w-full ${middle}`}>{inside}</button>
         {r.which && maker && <div className={`ml-[54px] ${r.note ? "" : "-mt-5"}`}><WhichOne listId={list.id} id={r.id} name={r.name} /></div>}
       </div>
       {handle && move && (
@@ -249,11 +251,11 @@ const SAYS: Record<ListSuggestion["kind"], string> = { missing: "Missing", not_h
 export function Suggestions({ items }: { items: ListSuggestion[] }) {
   const { error, pending, run } = useChange();
   if (!items.length) return null;
-  const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-segb disabled:opacity-50";
+  const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-tile hover:bg-segb disabled:opacity-50";
   return (
     <section aria-labelledby="suggested">
-      <h2 id="suggested" className="mb-2 text-sm font-medium text-mut">Suggested by others</h2>
-      <ul className="overflow-hidden rounded-card border border-cl bg-card">
+      <h2 id="suggested" className="mb-2 heading">Suggested by others</h2>
+      <ul className="overflow-hidden rounded-card border border-edge bg-card">
         {items.map((s) => (
           <li key={s.id} className="flex min-h-14 items-center gap-1 border-b border-line py-2 pl-4 pr-1 last:border-b-0">
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><span className="block text-sm text-mut">{SAYS[s.kind]}</span><span className="font-medium">{s.value}</span>{s.note && <span className="block text-sm text-mut">{s.note}</span>}</span>

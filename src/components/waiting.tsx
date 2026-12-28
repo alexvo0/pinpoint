@@ -82,7 +82,7 @@ export function Waiting({ me }: { me: string | null }) {
       {open && (
         <Sheet title={ask ? "You were signed out" : list.length === 1 ? "One log isn\u2019t saved" : `${list.length} logs aren\u2019t saved`} onClose={() => setOpen(false)}>
           <p className="px-1 pb-3 text-[15px] text-mut">{ask ? "Sign in again and these are saved by themselves." : list.length === 1 ? "It can\u2019t be saved as it is." : "They can\u2019t be saved as they are."}</p>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">{list.map((w) => <Row key={w.key} w={w} />)}</ul>
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">{list.map((w) => <Row key={w.key} w={w} />)}</ul>
           {ask && <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn mt-4 flex min-h-12 items-center justify-center">Sign in</Link>}
         </Sheet>
       )}

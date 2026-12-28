@@ -11,7 +11,7 @@ import { FIND_ID } from "@/lib/explore";
 const TABS = [
   { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") },
   { href: "/explore", label: "Explore", Icon: Compass, match: (p: string) => p.startsWith("/explore") },
-  { href: "/me", label: "Profile", Icon: User, match: (p: string, me: string) => p.toLowerCase() === me.toLowerCase() || ["/me", "/diary", "/later", "/friends", "/settings"].includes(p) },
+  { href: "/me", label: "Profile", Icon: User, match: (p: string, me: string) => p.toLowerCase() === me.toLowerCase() || ["/me", "/diary", "/later", "/friends", "/settings", "/suggestions"].includes(p) },
 ];
 
 /** On Explore the cursor goes to its search field; from elsewhere Explore opens with it. */
@@ -54,7 +54,7 @@ export function TopBar({ appName, news, me }: { appName: string; news: boolean; 
           ))}
         </nav>
         <Link href="/explore?find=" aria-label="Search (press /)"
-          className={`ml-auto min-h-10 w-72 items-center ${path.startsWith("/explore") ? "hidden" : "flex"} gap-2 rounded-tabs border border-cl bg-card px-3 text-sm text-mut hover:text-ink`}>
+          className={`ml-auto min-h-10 w-72 items-center ${path.startsWith("/explore") ? "hidden" : "flex"} gap-2 rounded-full border border-edge bg-pill px-3 text-sm text-mut hover:text-ink`}>
           <MagnifyingGlass size={18} aria-hidden />Search
           <kbd className="ml-auto rounded-md border border-cl px-1.5 text-xs">/</kbd>
         </Link>
@@ -78,7 +78,7 @@ export function TabBar({ news, me }: { news: boolean; me: string }) {
           <Fragment key={href}>
             {i === 2 && <LogButton size={24} className="size-12" />}
             <Link href={href === "/me" ? me : href} aria-current={on ? "page" : undefined}
-              className={`flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full text-[11px] font-medium ${on ? "text-ink" : "text-mut"}`}>
+              className={`flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full text-xs font-medium ${on ? "text-ink" : "text-mut"}`}>
               <span className="relative"><Icon size={24} weight={on ? "fill" : "regular"} />{href === "/me" && news && <Dot className="absolute -right-1 top-0 ring-2 ring-card" />}</span>
               {label}
             </Link>

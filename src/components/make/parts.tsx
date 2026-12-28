@@ -43,8 +43,8 @@ export const seesText = (v: Sees) => SEES.find(([k]) => k === v)!;
 export function WhoSees({ value, onChange, disabled }: { value: Sees; onChange: (to: Sees) => void; disabled?: boolean }) {
   return (
     <div role="radiogroup" aria-labelledby="who-sees">
-      <h2 id="who-sees" className={`mb-1 ${label}`}>Who sees it</h2>
-      <div className="flex gap-0.5 rounded-xl bg-segb p-0.5">
+      <h2 id="who-sees" className="mb-1 heading">Who sees it</h2>
+      <div className="flex gap-0.5 rounded-tile bg-segb p-0.5">
         {SEES.map(([v, name, , Icon]) => (
           <label key={v} className={`relative flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2 text-sm font-medium after:absolute after:-inset-y-1 after:inset-x-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
             <input type="radio" name="who" className="sr-only" disabled={disabled} checked={value === v} onChange={() => onChange(v)} />
@@ -61,7 +61,7 @@ export function Choice({ name, value, onChange, children }: { name: string; valu
   return (
     <label className="flex items-center justify-between gap-3">
       <span className={`shrink-0 ${label}`}>{name}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="min-h-10 min-w-0 max-w-[60%] rounded-xl border border-cl bg-card px-2.5 text-base text-ink">{children}</select>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="min-h-10 min-w-0 max-w-[60%] rounded-tile border border-cl bg-card px-2.5 text-base text-ink">{children}</select>
     </label>
   );
 }
@@ -125,13 +125,13 @@ export function WhatIsIt({ kind, onKind, category, details, onDetails, open: alw
   return (
     <div className="grid gap-2">
       <KindPills kind={kind} onKind={onKind} />
-      {always ? <div className="mt-2 rounded-card border border-cl bg-card px-4 py-3"><LogDetails category={category} value={details} onChange={onDetails} /></div> : <div className="rounded-tabs bg-tint text-tk">
+      {always ? <div className="mt-2 rounded-card border border-edge bg-card px-4 py-3"><LogDetails category={category} value={details} onChange={onDetails} /></div> : <div className="rounded-tabs bg-tint text-tk">
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-1.5 text-left text-sm">
           <PencilSimpleLine size={17} className="shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">Asks <b className="font-semibold">{askWords(category, details).join(", ")}</b></span>
           <span className="font-semibold">{open ? "Done" : "Change"}</span>
         </button>
-        {open && <div className="mx-0.5 mb-0.5 rounded-[14px] bg-card px-3 py-2.5 text-ink"><LogDetails category={category} value={details} onChange={onDetails} /></div>}
+        {open && <div className="mx-0.5 mb-0.5 rounded-tabs bg-card px-3 py-2.5 text-ink"><LogDetails category={category} value={details} onChange={onDetails} /></div>}
       </div>}
     </div>
   );
@@ -171,7 +171,7 @@ export function TickWord({ category, value, onChange }: { category: string; valu
 /** What most people never need, folded away. */
 export function Advanced({ children }: { children: ReactNode }) {
   return (
-    <details className="group rounded-tabs border border-cl bg-card">
+    <details className="group rounded-tabs border border-edge bg-card">
       <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between px-3 text-[15px] font-medium [&::-webkit-details-marker]:hidden">Advanced settings<CaretDown size={15} className="text-mut transition-transform group-open:rotate-180" aria-hidden /></summary>
       <div className="grid gap-3 border-t border-line p-3">{children}</div>
     </details>

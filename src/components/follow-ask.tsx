@@ -28,7 +28,7 @@ export function FollowAsk({ entityId, list, unsaved, onClose }: { entityId: stri
     else if (!r.stopped) done();
   });
   return (
-    <section aria-label={`Follow ${list.name}?`} className="mt-4 rounded-card border border-cl bg-card p-4">
+    <section aria-label={`Follow ${list.name}?`} className="mt-4 rounded-card border border-edge bg-card p-4">
       <div className="flex items-center gap-3.5">
         <CategoryTile categoryKey={list.categoryKey} look={list.look} />
         <p className="min-w-0 flex-1"><b className="block font-semibold leading-snug">Follow {list.name}?</b><span className="text-sm text-mut">One of the {list.total.toLocaleString("en")} on this list</span></p>

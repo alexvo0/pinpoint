@@ -8,7 +8,7 @@ import { logDate, momentsLine } from "@/lib/log-lines";
 import { Tick } from "@/components/tick";
 import { distance } from "@/lib/spot";
 import { category, countWord } from "@/lib/categories";
-import { nameWidth, shortName } from "@/lib/name-width";
+import { fitName, shortName } from "@/lib/name-width";
 import { FreshRow, RowText } from "@/components/row-text";
 import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
@@ -29,12 +29,12 @@ function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
 }
 
 /** The box around the rows: one card, or on a visual list loose large ones, in columns where there is room. */
-export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-x-5 gap-y-8" : "overflow-hidden rounded-card border border-cl bg-card");
+export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-x-5 gap-y-8" : "overflow-hidden rounded-card border border-edge bg-card");
 
 /** The name on one line: a long one gets a little smaller, and only then is it cut off. */
 function Name({ name }: { name: string }) {
   const short = shortName(name);
-  const line = (text: string, show: string) => <span className={`truncate font-medium leading-6 ${show}`} style={{ fontSize: `clamp(14px, calc(100cqw / ${nameWidth(text)}), 16px)` }}>{text}</span>;
+  const line = (text: string, show: string) => <span className={`truncate font-medium leading-5 ${show}`} style={{ fontSize: fitName(text) }}>{text}</span>;
   return short === name ? line(name, "block") : <>{line(short, "block desk:hidden")}{line(name, "hidden desk:block")}</>;
 }
 
@@ -45,7 +45,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   const same = list.same;
   const where = isCountry ? null : same?.city ? hereLine(r, list, same) : r.place === same?.country ? null : r.place;
   const place = [where ?? (list.byYear && r.year ? String(r.year) : null), r.logged && r.loggedYear ? String(r.loggedYear) : null]
-    .filter(Boolean).join(same?.city ? " · " : ", ");
+    .filter(Boolean).join(" · ");
   // An artist or festival: where and when you saw them says more. Several times fold open below the name.
   const seen = r.moments ?? [], when = momentsLine(seen);
   const sub = list.open && r.note && !r.closed ? null : when || [r.closed, r.metres != null ? distance(r.metres) : null, place].filter(Boolean).join(" · ") || null;
@@ -61,8 +61,8 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
         : list.categoryKey === "artist" ? tile
         : r.country && !(same?.country && !isCountry) && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
       <RowText href={href} entityId={r.entityId} name={r.name} title={<Name name={r.name} />}
-        line={sub && <span className={`mt-0.5 text-sm text-mut ${r.closed ? "line-clamp-2" : "block truncate"}`}>{sub}</span>}
-        note={r.note && !long && <span className={`mt-0.5 block text-mut [overflow-wrap:anywhere] text-sm`}>{r.note}</span>}
+        line={sub && <span className={`text-sm leading-[18px] text-mut ${r.closed ? "line-clamp-2" : "block truncate"}`}>{sub}</span>}
+        note={r.note && !long && <span className="block text-sm leading-[18px] text-mut [overflow-wrap:anywhere]">{r.note}</span>}
         below={(long || ask) && <>{long && <Tip text={r.note!} />}{ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />}</>} />
     </>
   );
@@ -73,7 +73,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     const line = [r.closed, r.metres != null ? distance(r.metres) : null, list.open ? r.place : place].filter(Boolean).join(" · ");
     return (
       <FreshRow><li data-id={r.entityId} className={phoneHidden ? "hidden desk:block" : ""}>
-        <div className="relative overflow-hidden rounded-[24px]">
+        <div className="relative overflow-hidden rounded-map">
           {photos ? <ThingPhoto large photos={photos} name={r.name} tip={r.note} href={href} /> : <span className="flex aspect-[3/2] items-center justify-center bg-segb"><CategoryTile categoryKey={r.categoryKey} size={72} /></span>}
           {list.ranked && r.rank != null && <span className="pointer-events-none absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-full bg-white px-2 font-display text-base font-semibold text-[#17181C]">{r.rank}</span>}
           <span className="absolute bottom-3 right-3">{tick("pill")}</span>

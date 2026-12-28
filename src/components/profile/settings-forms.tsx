@@ -32,7 +32,7 @@ export function WhoSees({ open, lists }: { open: boolean; lists: Promise<Profile
   const [on, setOn] = useOptimistic(open);
   const [, start] = useTransition();
   return (
-    <div className="overflow-hidden rounded-card border border-cl bg-card">
+    <div className="overflow-hidden rounded-card border border-edge bg-card">
       <button type="button" role="switch" aria-checked={on}
         onClick={() => start(async () => { setOn(!on); const r = await setShowLists(!on).catch(() => ({ ok: false })); if (!r.ok) failed(); })}
         className="flex min-h-[68px] w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left">
@@ -60,7 +60,7 @@ function HiddenLists({ lists: coming }: { lists: Promise<ProfileList[]> }) {
       {sheet && (
         <Sheet title="Your lists" sub="Turn a list off and nobody else sees it, friends included" onClose={() => setSheet(false)}>
           {lists.length
-            ? <ul className="overflow-hidden rounded-card border border-cl bg-card">{lists.map((l) => <HideRow key={l.id} list={l} />)}</ul>
+            ? <ul className="overflow-hidden rounded-card border border-edge bg-card">{lists.map((l) => <HideRow key={l.id} list={l} />)}</ul>
             : <p className="px-1 pb-4 text-mut">You don&rsquo;t follow a list yet.</p>}
         </Sheet>
       )}
@@ -76,7 +76,7 @@ export function AboutYou({ name, username, bio, onSaved }: { name: string; usern
   const changed = v.name !== name || v.username !== username || v.bio !== bio;
   const field = "mt-1 min-h-11 w-full rounded-tabs border border-cl bg-bg px-3 text-base";
   return (
-    <form className="space-y-3.5 rounded-card border border-cl bg-card p-4"
+    <form className="space-y-3.5 rounded-card border border-edge bg-card p-4"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);

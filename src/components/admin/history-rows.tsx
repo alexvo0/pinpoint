@@ -31,9 +31,9 @@ export function HistoryRows({ edits }: { edits: Edit[] }) {
                 {h.detail && <span className="block text-sm text-mut">{h.detail}</span>}
               </span>
               <span className="text-right text-sm text-mut"><When at={h.at} /></span>
-              {h.draft && !h.undone ? <Link href={`/admin/drafts/${h.draft}`} aria-label={`Undo: ${h.title}`} title="Undo" className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb"><ArrowCounterClockwise size={20} /></Link>
+              {h.draft && !h.undone ? <Link href={`/admin/drafts/${h.draft}`} aria-label={`Undo: ${h.title}`} title="Undo" className="inline-flex size-11 items-center justify-center rounded-tile text-mut hover:bg-segb"><ArrowCounterClockwise size={20} /></Link>
               : h.undone || h.action === "delete_draft" ? <span className="w-14 text-center text-sm text-mut">{h.undone ? "Undone" : ""}</span> : (
-                <button type="button" disabled={pending} aria-label={`Undo: ${h.title}`} title="Undo" className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb"
+                <button type="button" disabled={pending} aria-label={`Undo: ${h.title}`} title="Undo" className="inline-flex size-11 items-center justify-center rounded-tile text-mut hover:bg-segb"
                   onClick={() => act(() => undoEdit(h.id), "Undone", { noUndo: true })}><ArrowCounterClockwise size={20} /></button>
               )}
             </li>

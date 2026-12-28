@@ -18,8 +18,8 @@ export function ThingFriends({ friends, label }: { friends: Person[]; label: str
   );
   return (
     <section className="mt-6" aria-labelledby="thing-friends">
-      <h2 id="thing-friends" className="mb-2 text-sm font-medium text-mut">Friends</h2>
-      <div className="overflow-hidden rounded-card border border-cl bg-card">
+      <h2 id="thing-friends" className="mb-2 heading">Friends</h2>
+      <div className="overflow-hidden rounded-card border border-edge bg-card">
         {friends.length === 1 ? (
           <Link href={`/u/${friends[0].username}`} className="flex min-h-[64px] items-center gap-3.5 px-4 py-2 hover:bg-bg focus-visible:-outline-offset-2">
             {rounds(friends)}

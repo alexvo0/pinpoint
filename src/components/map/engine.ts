@@ -43,7 +43,7 @@ const unpack = (flat: number[]) => {
 };
 
 const NAME: ExpressionSpecification = ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name"]];
-const zoomed = (...stops: number[]): ExpressionSpecification =>
+const zoomed = (...stops: (number | ExpressionSpecification)[]): ExpressionSpecification =>
   ["interpolate", ["exponential", 1.5], ["zoom"], ...stops] as unknown as ExpressionSpecification;
 
 /** Everything that comes from the tiles, in two parts: under the dots, and the names. */
@@ -98,7 +98,7 @@ export async function createMap(el: HTMLElement, o: {
     ...(tiles ? tileLayers(c).filter((l) => l.type === "symbol") : []),
     { id: "picked", type: "circle", source: "points", filter: ["in", ["get", "id"], ["literal", picked]], paint: { "circle-radius": radius(6), "circle-color": c.acc, "circle-opacity": 0.25 } },
     { id: "dots", type: "circle", source: "points", filter: ["==", ["get", "n"], 1], layout: { "circle-sort-key": ["get", "d"] },
-      paint: { "circle-radius": radius(), "circle-color": ["case", done, c.acc, c.card], "circle-stroke-color": ["case", done, c.card, c.ring], "circle-stroke-width": 1.5 } },
+      paint: { "circle-radius": dots(), "circle-color": ["case", done, c.acc, c.ring], "circle-stroke-color": c.card, "circle-stroke-width": ["case", done, 2, 1] } },
     { id: "groups", type: "circle", source: "points", filter: [">", ["get", "n"], 1], layout: { "circle-sort-key": ["get", "n"] },
       paint: { "circle-radius": ["+", 8, ["*", 3.6, ["log10", ["get", "n"]]]], "circle-color": ["case", all, c.acc, done, c.tint, c.card], "circle-stroke-color": ["case", done, c.acc, c.ring], "circle-stroke-width": 1.5 } },
     { id: "counts", type: "symbol", source: "points", filter: [">", ["get", "n"], 1],
@@ -109,6 +109,12 @@ export async function createMap(el: HTMLElement, o: {
   function radius(extra = 0): ExpressionSpecification {
     const n = points.length, r = n < 40 ? 6 : n < 300 ? 4.5 : 3;
     return zoomed(1, r + extra, 8, Math.max(r, 6.5) + extra, 14, 8 + extra);
+  }
+  /** Your own stand out: larger, with a white ring. What is still open is only a small grey dot. */
+  function dots(): ExpressionSpecification {
+    const n = points.length, r = n < 40 ? 6 : n < 300 ? 4.5 : 3;
+    const at = (size: number): ExpressionSpecification => ["case", done, size + 1, size * 0.65];
+    return zoomed(1, at(r), 8, at(Math.max(r, 6.5)), 14, at(8));
   }
   const collection = (): GeoJSON.FeatureCollection => ({
     type: "FeatureCollection",

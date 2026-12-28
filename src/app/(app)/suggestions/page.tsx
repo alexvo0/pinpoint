@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { LoadingRows } from "@/components/loading";
+import { PageTop } from "@/components/page-top";
 import { getUser } from "@/lib/data";
 import { detailLabel } from "@/lib/facts";
 import { createClient } from "@/lib/supabase/server";
@@ -10,9 +12,9 @@ export const metadata: Metadata = { title: "Your suggestions" };
 
 export default function SuggestionsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 pt-6 desk:px-6">
-      <h1 className="mb-5 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">Your suggestions</h1>
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><Mine /></Suspense>
+    <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
+      <PageTop title="Your suggestions" back="/settings" label="Back to Settings" />
+      <Suspense fallback={<LoadingRows rows={3} className="mt-4" />}><Mine /></Suspense>
     </main>
   );
 }
@@ -29,9 +31,9 @@ async function Mine() {
     id: number; kind: string; field: string | null; value: string; status: string; reply: string | null;
     entities: { id: number; canonical_name: string; entity_types: { key: string } | null } | null; lists: { slug: string; name: string } | null;
   }[];
-  if (!rows.length) return <p className="rounded-card border border-cl bg-card px-4 py-8 text-center text-mut">Nothing yet. Tap the three dots on a list or a thing to suggest an edit.</p>;
+  if (!rows.length) return <p className="text-balance px-5 py-8 text-center text-sm text-mut">Suggest an edit from the three dots on any list or thing.</p>;
   return (
-    <ul className="overflow-hidden rounded-card border border-cl bg-card">
+    <ul className="card mt-4">
       {rows.map((r) => (
         <li key={r.id} className="border-b border-line px-4 py-3 last:border-b-0">
           <div className="flex items-baseline justify-between gap-3">

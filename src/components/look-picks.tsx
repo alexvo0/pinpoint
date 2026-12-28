@@ -3,7 +3,7 @@
 import { HUES, hueVars, ICON_NAMES, type Hue, type IconName } from "@/lib/categories";
 import { CategoryIcon } from "@/components/icon";
 
-const cell = "inline-flex size-11 items-center justify-center rounded-xl border";
+const cell = "inline-flex size-11 items-center justify-center rounded-tile border";
 
 /** An icon and a colour from our own set, for a category or a list. */
 export function LookPicks({ icon, hue, onChange }: { icon: string; hue: string; onChange: (look: { icon: IconName } | { hue: Hue }) => void }) {

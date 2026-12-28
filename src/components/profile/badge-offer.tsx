@@ -18,7 +18,7 @@ export function BadgeOffer({ listId, name, children }: { listId: string; name: s
   };
   if (gone) return null;
   return (
-    <div role="group" aria-label="A badge for you" className="mt-5 flex items-center gap-3 rounded-card border border-cl bg-card py-2 pl-3 pr-1 desk:max-w-[560px]">
+    <div role="group" aria-label="A badge for you" className="mt-5 flex items-center gap-3 rounded-card border border-edge bg-card py-2 pl-3 pr-1 desk:max-w-[560px]">
       {children}
       <span className="min-w-0 flex-1 leading-snug">
         <span className="block font-medium">You finished {name}</span>

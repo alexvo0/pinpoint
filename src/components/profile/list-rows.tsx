@@ -15,7 +15,7 @@ const FEW = 5;
 export function ListRows({ lists, who, others = false, compareWith, look = [] }: { lists: ProfileList[]; /** Whose profile this is. */ who: Person; others?: boolean; compareWith?: string; /** Your own lists with something to look at. */ look?: string[] }) {
   const [all, setAll] = useState(false);
   return (
-    <ul className="overflow-hidden rounded-card border border-cl bg-card">
+    <ul className="overflow-hidden rounded-card border border-edge bg-card">
       {(all ? lists : lists.slice(0, FEW)).map((l) => {
         const note = [others && l.yours ? " · You follow it too" : "", l.hidden ? " · Only you see it" : ""].join("");
         return (

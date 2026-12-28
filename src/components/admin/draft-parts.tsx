@@ -45,7 +45,7 @@ export function LookUp({ qid, name }: { qid: string | null; name: string }) {
   if (!qid) return null;
   return (
     <a href={`https://www.wikidata.org/wiki/${qid}`} target="_blank" rel="noreferrer" aria-label={`Look up ${name}`} title="Look it up"
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-mut hover:bg-segb hover:text-ink"><ArrowSquareOut size={19} aria-hidden /></a>
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-tile text-mut hover:bg-segb hover:text-ink"><ArrowSquareOut size={19} aria-hidden /></a>
   );
 }
 

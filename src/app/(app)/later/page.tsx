@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
-import { Back } from "@/components/profile/back";
+import { PageTop } from "@/components/page-top";
+import { LoadingRows } from "@/components/loading";
 import { Tick } from "@/components/tick";
 import { getUser } from "@/lib/data";
 import { category, headingOf } from "@/lib/categories";
@@ -13,13 +14,14 @@ import { getDiary } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "For later" };
 
+/** From how many things on the countries stand above them. */
+const CHIPS_FROM = 10;
 
 export default function LaterPage({ searchParams }: PageProps<"/later">) {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
-      <Back href="/me" label="Back to your profile" />
-      <h1 className="mt-4 px-1 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">For later</h1>
-      <Suspense fallback={<div className="mt-4 h-40 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
+      <PageTop title="For later" back="/me" label="Back to your profile" />
+      <Suspense fallback={<LoadingRows rows={4} className="mt-4" />}>
         <LaterContent searchParams={searchParams} />
       </Suspense>
     </main>
@@ -34,16 +36,17 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
   if (!all.categories.length) {
     return (
       <p className="px-8 py-8 text-center text-sm leading-relaxed text-mut">
-        {all.failed ? "This didn't load. Reload to try again." : "Open anything you still want to do and tap the heart, such as Want to go. Then it waits here."}
+        {all.failed ? "This didn't load. Reload to try again." : "Tap the heart on anything you still want to do, and it waits here."}
       </p>
     );
   }
   const land = all.countries.find((c) => c.code === sp.land) ?? null;
-  const chips = all.countries.length > 0 && all.things > 1 && (
+  // A few things are found faster by looking than by choosing a country first.
+  const chips = (land || (all.countries.length > 1 && all.things >= CHIPS_FROM)) && (
     <nav aria-label="Country" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
       {[null, ...all.countries].map((c) => (
         <Link key={c?.code ?? "all"} href={c ? `/later?land=${encodeURIComponent(c.code)}` : "/later"} replace scroll={false} aria-current={land === c ? "true" : undefined}
-          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${land === c ? "border-ink bg-ink text-bg" : "border-cl bg-card hover:bg-bg"}`}>
+          className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${land === c ? "border-ink bg-ink text-bg" : "border-edge bg-pill hover:bg-segb"}`}>
           {c && <Flag code={c.code} size={18} />}{c?.name ?? "All"}<span className="tabular-nums opacity-70">{(c?.n ?? all.things).toLocaleString("en")}</span>
         </Link>
       ))}
@@ -54,7 +57,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
     return (
       <>
         {chips}
-        <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
           {rows.map((r) => (
             <li key={r.id} className="flex min-h-[60px] items-center gap-3.5 border-b border-line px-4 last:border-b-0">
               <CategoryTile categoryKey={r.type} />
@@ -74,7 +77,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
   return (
     <>
     {chips}
-    <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+    <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
       {all.categories.map((c) => {
         const on = c.key === open;
         return (

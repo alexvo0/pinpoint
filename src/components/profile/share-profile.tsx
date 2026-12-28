@@ -6,7 +6,7 @@ import { Export, Eye, LinkSimple } from "@phosphor-icons/react";
 import { Sheet } from "@/components/profile/sheet";
 import { copyLink, sharePath } from "@/lib/share";
 
-const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card hover:bg-bg";
+const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-edge bg-pill hover:bg-segb";
 const LOOKS = ["dark", "light"] as const;
 type Look = (typeof LOOKS)[number];
 
@@ -58,7 +58,7 @@ function Share({ path, title }: { path: string; title: string }) {
   };
   return (
     <>
-      {failed && !urls[look] ? <p className="rounded-card border border-cl bg-card px-6 py-8 text-center text-sm text-mut">The picture didn&rsquo;t load. The link still works.</p> : (
+      {failed && !urls[look] ? <p className="rounded-card border border-edge bg-card px-6 py-8 text-center text-sm text-mut">The picture didn&rsquo;t load. The link still works.</p> : (
         <div role="radiogroup" aria-label="Which picture" className="mx-auto grid max-w-[300px] grid-cols-2 gap-3 p-1">
           {LOOKS.map((l) => (
             <button key={l} type="button" role="radio" aria-checked={look === l} aria-label={l === "dark" ? "Dark" : "Light"} onClick={() => setLook(l)}
@@ -75,7 +75,7 @@ function Share({ path, title }: { path: string; title: string }) {
         <button type="button" onClick={share} disabled={!urls[look]} className="btn inline-flex w-full items-center justify-center gap-2 disabled:opacity-50">
           <Export size={20} weight="bold" aria-hidden />Share the picture
         </button>
-        <button type="button" onClick={() => copyLink(path)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-cl bg-card font-semibold">
+        <button type="button" onClick={() => copyLink(path)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-edge bg-card font-semibold">
           <LinkSimple size={20} weight="bold" aria-hidden />Copy the link
         </button>
         <Link href={`${path}?look=everyone`} className="inline-flex min-h-11 items-center justify-center gap-2 font-medium text-acc"><Eye size={20} aria-hidden />See what others see</Link>

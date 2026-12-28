@@ -35,7 +35,7 @@ export function ShareOwn({ listId, name, path, onClose }: { listId: string; name
       <div role="radiogroup" aria-label="Picture for your story" className="flex gap-3 pt-1">
         {KINDS.map(([k, label]) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} aria-label={label} onClick={() => setKind(k)}
-            className={`aspect-[9/16] w-[112px] shrink-0 overflow-hidden rounded-2xl ${files[k] ? "" : "animate-pulse"} bg-segb ${kind === k ? "outline-3 outline-offset-2 outline-acc" : ""}`}>
+            className={`aspect-[9/16] w-[112px] shrink-0 overflow-hidden rounded-tabs ${files[k] ? "" : "animate-pulse"} bg-segb ${kind === k ? "outline-3 outline-offset-2 outline-acc" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {files[k] && <img src={files[k].url} alt="" className="size-full object-cover" />}
           </button>
@@ -43,7 +43,7 @@ export function ShareOwn({ listId, name, path, onClose }: { listId: string; name
         <p className="flex min-w-0 flex-1 flex-col justify-center gap-2 text-sm text-mut"><ImageSquare size={24} aria-hidden />Picture for your story</p>
       </div>
       <button type="button" disabled={!files[kind]} onClick={() => void send()} className="btn mt-4 w-full disabled:opacity-50">Share the picture</button>
-      <div className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+      <div className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
         <button type="button" onClick={() => void sharePath(path, name)} className={line}><Export size={20} className="text-mut" aria-hidden />Send the link</button>
         <button type="button" onClick={() => void copyLink(path)} className={line}><Copy size={20} className="text-mut" aria-hidden />Copy the link</button>
       </div>

@@ -24,10 +24,10 @@ export function CountsFor({ entityId, signedIn, lists }: { entityId: string; sig
   return (
     <section className="mt-6">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-mut">Counts for</h2>
+        <h2 className="heading">Counts for</h2>
         <AddToList entityId={entityId} signedIn={signedIn} small />
       </div>
-      <ul className="overflow-hidden rounded-card border border-cl bg-card">
+      <ul className="overflow-hidden rounded-card border border-edge bg-card">
         {lists.map((l) => l.follows
           ? <li key={l.id} className="flex border-b border-line px-4 last:border-b-0">{row(l)}</li>
           : <FollowRow key={l.id} listId={l.id} name={l.name} long={!l.catalogue && l.total > 4000}>{row(l)}</FollowRow>)}

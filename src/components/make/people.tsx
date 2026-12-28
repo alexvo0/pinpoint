@@ -16,7 +16,7 @@ import type { Friend } from "@/lib/profile";
 import { sharePath } from "@/lib/share";
 import { APP_NAME } from "@/lib/site";
 
-const card = "overflow-hidden rounded-card border border-cl bg-card", head = "mb-1 text-sm font-medium text-mut";
+const card = "overflow-hidden rounded-card border border-edge bg-card", head = "mb-1 heading";
 const line = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 disabled:opacity-50";
 const pill = "tap-tall relative min-h-10 rounded-full px-4 text-sm font-semibold disabled:opacity-50";
 
@@ -69,7 +69,7 @@ function Helpers({ list, links, friends }: { list: OwnList; links: ListLinks; fr
         <button type="button" role="switch" aria-checked={!!code} disabled={pending} onClick={() => run(() => setLink(list.id, "look", !code), code ? "The link is off. Who came in stays" : "The link works")} className={line}>
           <Export size={20} className="shrink-0 text-mut" aria-hidden /><span className="min-w-0 flex-1 py-2"><span className="block font-medium">Invite with a link</span><span className="block text-sm text-mut">Whoever has it sees this list and can suggest</span></span><Switch on={!!code} />
         </button>
-        {code && <div className="p-3"><button type="button" onClick={() => sharePath(`/s/${code}`, list.name)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-tint px-4 font-medium text-tk"><Export size={19} aria-hidden />Send this link</button></div>}
+        {code && <div className="p-3"><button type="button" onClick={() => sharePath(`/s/${code}`, list.name)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tabs bg-tint px-4 font-medium text-tk"><Export size={19} aria-hidden />Send this link</button></div>}
       </div>
       <Wrong text={error} />
       {open && <PersonSheet list={list} person={open} onClose={() => setOpen(null)} />}

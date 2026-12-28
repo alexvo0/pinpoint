@@ -42,7 +42,7 @@ export function MakerProfile({ m, signedIn, friend, children }: { m: MakerPage; 
           </Link></li>
         ))}
       </ul>
-      {rest.length > 0 && <ul aria-label="More lists" className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
+      {rest.length > 0 && <ul aria-label="More lists" className="mt-4 overflow-hidden rounded-card border border-edge bg-card">
         {rest.map((l) => <li key={l.id} className="border-b border-line last:border-b-0"><Link href={l.path} className="flex min-h-[60px] items-center gap-3 px-4 py-2 hover:bg-bg">
           <CategoryTile categoryKey={l.category} look={{ icon: l.icon, hue: l.hue } as never} /><span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{l.name}</span><span className="block text-sm text-mut">{size(l)}{l.paid && <Sponsored className="ml-2" />}</span></span><CaretRight size={16} className="text-mut" aria-hidden /></Link></li>)}
       </ul>}

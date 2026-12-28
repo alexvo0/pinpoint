@@ -1,3 +1,4 @@
+import { LoadingList } from "@/components/loading";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -15,8 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function Page({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-4 desk:px-6 desk:pt-6">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
+    <main className="mx-auto max-w-[1400px] px-4 pt-4 desk:px-6 desk:pt-6">
+      <Suspense fallback={<LoadingList />}>
         <Content params={params} searchParams={searchParams} />
       </Suspense>
     </main>

@@ -6,7 +6,7 @@ import { DatePick, sameWhen, today, type When } from "@/components/date-pick";
 import { logDate } from "@/lib/log-lines";
 
 const NONE: When = { year: null, month: null, day: null };
-const chip = (on: boolean) => `inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`;
+const chip = (on: boolean) => `inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink"}`;
 
 /** The date in the form of a log, asked as right after a tick: Today, or a calendar. A tap on the chosen one takes it off. */
 export function DateField({ value, onChange }: { value: When; onChange: (w: When) => void }) {

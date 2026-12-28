@@ -21,7 +21,7 @@ export function ListArrival({ name }: { name: string }) {
   }, [lit]);
   if (!finished) return null;
   return (
-    <div className="mb-4 flex items-center gap-3 rounded-card border border-cl bg-card px-4 py-3">
+    <div className="mb-4 flex items-center gap-3 rounded-card border border-edge bg-card px-4 py-3">
       <span className="grid size-11 shrink-0 place-items-center rounded-full text-white" style={{ background: "var(--acc)" }}>
         <SealCheck size={24} weight="fill" />
       </span>
