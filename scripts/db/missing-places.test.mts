@@ -1,0 +1,167 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { after, before, beforeEach, test } from "node:test";
+import { Client } from "pg";
+
+// A place somebody adds to a list of ours: it counts for them, nobody else sees or counts it, until the back-end says yes.
+// Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
+const serverUrl = process.env.TEST_DATABASE_URL;
+const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
+const DB_NAME = "missing_places_test";
+const SAM = "00000000-0000-0000-0000-000000000001", NOOR = "00000000-0000-0000-0000-000000000002", BOSS = "00000000-0000-0000-0000-000000000003";
+const root = path.join(import.meta.dirname, "../..");
+// Ids in the order they are inserted below.
+const LIST = 1, NL = 1, AMSTERDAM = 2, DAMRAK = 3;
+
+let db: Client;
+const withServer = async (sql: string) => { const server = new Client({ connectionString: serverUrl }); await server.connect(); await server.query(sql); await server.end(); };
+
+before(async () => {
+  if (!serverUrl) return;
+  await withServer(`drop database if exists ${DB_NAME}`);
+  await withServer(`create database ${DB_NAME}`);
+  const url = new URL(serverUrl);
+  url.pathname = `/${DB_NAME}`;
+  db = new Client({ connectionString: url.toString() });
+  await db.connect();
+  await db.query(await readFile(path.join(root, "scripts/import/test/setup.sql"), "utf8"));
+  const migrations = path.join(root, "supabase/migrations");
+  for (const file of (await readdir(migrations)).sort()) await db.query((await readFile(path.join(migrations, file), "utf8")).replace(/^create extension .*\bhttp\b.*$/m, ""));
+  await db.query(`
+    create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth, public, extensions to anon, authenticated;
+    grant select on all tables in schema public to anon, authenticated;
+    grant select, insert, update, delete on public.logs, public.way_ticks to authenticated;`);
+});
+after(async () => { if (!serverUrl) return; await db.end(); await withServer(`drop database ${DB_NAME}`); });
+
+beforeEach(async () => {
+  if (!serverUrl) return;
+  await db.query(`
+    reset role; select set_config('test.uid', '', false);
+    truncate public.entity_types, public.catalogues, public.entities, public.lists, auth.users, public.tick_explained restart identity cascade;
+    insert into public.entity_types (key, name, primitive) values ('country', 'Country', 'place'), ('city', 'City', 'place'), ('mcdonalds', 'Chain restaurant', 'place'), ('other', 'Other', 'place');
+    insert into public.entities (entity_type_id, canonical_name, slug, lat, lng, source, natural_key, attributes) values
+      (1, 'Netherlands', 'nl', 52, 5, 'iso3166', 'NL', '{}'), (2, 'Amsterdam', 'amsterdam', 52.37, 4.89, 'wikidata', 'Q727', '{}'),
+      (3, 'McDonald''s Amsterdam, Damrak 8', 'damrak', 52.3775, 4.8975, 'overture', 'a', '{"address": "Damrak 8", "city": "Amsterdam"}'),
+      (3, 'McDonald''s Amsterdam, Kalverstraat 45', 'kalver', 52.3710, 4.8915, 'overture', 'b', '{"address": "Kalverstraat 45", "city": "Amsterdam"}');
+    insert into public.catalogues (key, name, entity_type_id, size_class) values ('mcdonalds', 'McDonald''s', 3, 'large');
+    insert into public.lists (name, slug, kind, is_official, catalogue_id, yours_first, takes_missing) values ('McDonald''s', 'mcdonalds', 'manual', true, 1, true, true);
+    insert into public.list_members (list_id, entity_id) values (1, 3), (1, 4);
+    insert into public.containment_edges (child_id, parent_id, kind) values (2, 1, 'geographic'), (3, 2, 'geographic'), (4, 2, 'geographic');
+    select public.rebuild_containment_closure(); select public.refresh_list_member_places();
+    insert into auth.users (id, email) values ('${SAM}', 's@x'), ('${NOOR}', 'n@x'), ('${BOSS}', 'b@x');
+    update public.profiles set role = 'admin' where id = '${BOSS}';
+    insert into public.list_follows (user_id, list_id, whole) values ('${SAM}', 1, true), ('${NOOR}', 1, true);`);
+});
+
+const as = async (user: string) => { await db.query("reset role"); await db.query("select set_config('test.uid', $1, false)", [user]); await db.query(`set role ${user ? "authenticated" : "anon"}`); };
+const one = async <T,>(sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows[0]?.v as T;
+const MUNT = { name: "McDonald's Amsterdam, Muntplein 9", address: "Muntplein 9", city: "Amsterdam", country: "NL", lat: 52.3668, lng: 4.8931 };
+const add = async (user: string, item: object = MUNT, key = randomUUID()) => {
+  await as(user);
+  const id = await one<string>("select public.my_add_missing($1, 1, $2, 'map') v", [key, JSON.stringify(item)]);
+  await db.query("select public.my_send_log($1, $2)", [randomUUID(), id]);
+  return Number(id);
+};
+type Page = { total: number; done: number; matched: number; rows: { id: string; place: string; done: boolean }[] };
+const sees = async (user: string, words: string | null = null) => {
+  await as(user);
+  const pages = [];
+  for (const fn of ["my_list_page", "my_long_list_page"]) pages.push(await one<Page>(`select public.${fn}(1, p_q => $1, p_limit => 500) v`, [words]));
+  const [a, b] = pages.map((p) => p.rows.map((r) => r.id).sort());
+  assert.deepEqual(a, b);
+  return pages[0];
+};
+const progress = async (user: string) => { await as(user); return (await db.query("select done, total from public.my_followed_progress()")).rows[0]; };
+const inPart = async (user: string, part: number) => { await as(user); return (await db.query("select done, members from (select * from public.my_parts_progress(array[1], array[$1::bigint])) p(list, part, done, members)", [part])).rows[0]; };
+type Waiting = { id: string; people: number; city: string; things: string[]; near: { id: string; metres: number }[] };
+const waiting = async () => { await as(BOSS); return one<Waiting[]>("select public.admin_missing() v"); };
+const settle = async (things: number[], answer: string, into: number | null = null, why: string | null = null) => { await as(BOSS); return one<string>("select public.admin_settle_missing(1, $1, $2, $3, $4) v", [things, answer, into, why]); };
+
+test("what somebody adds counts for them, on the list and in its places, and for nobody else", options, async () => {
+  const key = randomUUID(), id = await add(SAM, MUNT, key);
+  assert.equal(await add(SAM, MUNT, key), id, "sent twice it is there once");
+  const mine = await sees(SAM, "muntplein");
+  assert.deepEqual([mine.rows.length, mine.rows[0].place, mine.rows[0].done], [1, "Amsterdam", true]);
+  assert.deepEqual(await progress(SAM), { done: 1, total: 3 });
+  assert.deepEqual(await inPart(SAM, AMSTERDAM), { done: 1, members: 3 });
+  assert.equal((await db.query("select * from public.my_ticked_points(1)")).rowCount, 1);
+  for (const user of [NOOR, ""]) {
+    assert.equal((await sees(user, "muntplein")).rows.length, 0);
+    assert.equal((await sees(user)).rows.length, 2);
+    assert.equal(await one("select count(*)::int v from public.entities where id = $1", [id]), 0);
+  }
+  assert.deepEqual(await progress(NOOR), { done: 0, total: 2 });
+  assert.deepEqual(await inPart(NOOR, AMSTERDAM), { done: 0, members: 2 });
+  // Also after everything is worked out again, as a load does.
+  await db.query("reset role; select public.rebuild_containment_closure(); select public.refresh_list_member_places(); select public.refresh_list(1); select public.count_list_sizes(array[1])");
+  assert.deepEqual(await inPart(SAM, NL), { done: 1, members: 3 });
+  assert.deepEqual(await inPart(NOOR, NL), { done: 0, members: 2 });
+  assert.equal(await one("select members v from public.list_sizes where list_id = 1"), 2);
+});
+
+test("a yes puts it on the list for everybody, joins what two people added, and can be undone", options, async () => {
+  const a = await add(SAM), b = await add(NOOR, { ...MUNT, name: "McDonald's Amsterdam, Munt 9", lat: 52.3669 });
+  assert.notEqual(a, b);
+  const [w, ...rest] = await waiting();
+  assert.deepEqual([rest.length, w.people, w.city, w.things, w.near[0].id], [0, 2, "Amsterdam", [String(a), String(b)], "4"]);
+  const edit = await settle([a, b], "yes");
+  for (const user of [SAM, NOOR]) assert.deepEqual(await progress(user), { done: 1, total: 3 });
+  assert.equal((await sees("", "muntplein")).rows.length, 1);
+  assert.equal((await waiting()).length, 0);
+  await as(BOSS); await db.query("select public.admin_undo($1)", [edit]);
+  assert.equal((await waiting()).length, 1);
+  assert.equal((await sees("", "muntplein")).rows.length, 0);
+  for (const user of [SAM, NOOR]) assert.equal((await progress(user)).done, 1);
+});
+
+test("a no takes it off their list with the reason, and leaves it in their diary", options, async () => {
+  const id = await add(SAM);
+  await assert.rejects(settle([id], "no"), /Say why/);
+  const edit = await settle([id], "no", null, "It is a McCafé");
+  assert.deepEqual(await progress(SAM), { done: 0, total: 2 });
+  assert.equal(await one("select count(*)::int v from public.logs where entity_id = $1", [id]), 1);
+  assert.equal(await one("select reason v from public.notices where kind = 'left_off'"), "It is a McCafé");
+  await as(BOSS); await db.query("select public.admin_undo($1)", [edit]);
+  assert.deepEqual(await progress(SAM), { done: 1, total: 3 });
+  assert.equal(await one("select count(*)::int v from public.notices"), 0);
+});
+
+test("when we have it already, their log goes to that one", options, async () => {
+  const id = await add(SAM);
+  await settle([id], "have", DAMRAK);
+  const page = await sees(SAM);
+  assert.deepEqual([page.rows.length, page.rows.find((r) => r.done)?.id], [2, String(DAMRAK)]);
+  assert.deepEqual(await progress(SAM), { done: 1, total: 2 });
+});
+
+test("what an admin adds is on the list for everybody at once", options, async () => {
+  await add(BOSS);
+  assert.equal((await sees("", "muntplein")).rows.length, 1);
+  assert.equal(await one("select members v from public.list_sizes where list_id = 1"), 3);
+  assert.equal((await waiting()).length, 0);
+});
+
+test("what was unticked again doesn't wait, and goes with the next one or with the account", options, async () => {
+  const id = await add(SAM);
+  await db.query("delete from public.logs");
+  assert.equal((await waiting()).length, 0);
+  await db.query("reset role; update public.list_waiting set created_at = now() - interval '2 days'");
+  const next = await add(SAM, { ...MUNT, name: "McDonald's Amsterdam, Osdorpplein 1", lat: 52.36, lng: 4.8 });
+  await db.query("reset role");
+  assert.deepEqual((await db.query("select id::int from public.entities where id = any ($1)", [[id, next]])).rows, [{ id: next }]);
+  await as(SAM); await db.query("select public.my_delete_account()"); await db.query("reset role");
+  assert.equal(await one("select count(*)::int v from public.list_members"), 2);
+  assert.equal(await one("select count(*)::int v from public.entities where source = 'pinpoint'"), 0);
+});
+
+test("only on lists that take them, only with a spot, and only for who is signed in", options, async () => {
+  await assert.rejects(add(SAM, { name: "McDonald's" }), /where it is/);
+  await assert.rejects(add(""), /permission denied|Sign in/);
+  await db.query("reset role; update public.lists set takes_missing = false");
+  await assert.rejects(add(SAM), /Nothing can be added/);
+  await assert.rejects((async () => { await as(SAM); await db.query("select public.admin_missing()"); })());
+});

@@ -33,7 +33,9 @@ export const COPIED: Table[] = [
   { name: "public.containment_edges", rows: `t.child_id in (${ADDED})`, owner: addedBy("child_id") },
   { name: "public.entity_locations", rows: `t.entity_id in (${ADDED})`, owner: addedBy("entity_id") },
   { name: "public.lists", rows: "t.owner_id is not null or t.left_at is not null", owner: "t.owner_id", quiet: true },
-  { name: "public.list_members", rows: `t.list_id in (${THEIR_LISTS})`, owner: listOwner },
+  // What somebody added to a list of ours and still waits for a yes is theirs too.
+  { name: "public.list_members", rows: `t.list_id in (${THEIR_LISTS}) or (t.list_id, t.entity_id) in (select list_id, entity_id from public.list_waiting)`, owner: `coalesce(${listOwner}, ${addedBy("entity_id")})` },
+  { name: "public.list_waiting", owner: "t.user_id" },
   { name: "public.list_themes", rows: `t.list_id in (${THEIR_LISTS})`, owner: listOwner },
   { name: "public.list_log_fields", rows: `t.list_id in (${THEIR_LISTS})`, owner: listOwner },
   { name: "public.list_photos", owner: "t.user_id" },
