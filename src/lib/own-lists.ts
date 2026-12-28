@@ -24,7 +24,7 @@ export type Idea = { pick: Pick; line: string | null; kind?: string };
 /** from: the list they come from. */
 export type Ideas = { from: string | null; ideas: Idea[] };
 /** One thing to put on a list: one that exists, or a new name. `note` is the line below it. */
-export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[]; /** Pasted, and it could be several things: asked later, on the list. */ which?: boolean; /** What it could be, as long as the page is open. */ options?: Found[] };
+export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place; /** The words of where it is, from a file: they find the spot later. */ address?: string }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[]; /** Pasted, and it could be several things: asked later, on the list. */ which?: boolean; /** What it could be, as long as the page is open. */ options?: Found[] };
 /** A place from the open data we search in: not a thing of ours until somebody adds it. */
 export type KnownPlace = { name: string; kind: string; line: string; type?: string; place: Place };
 /** Places in our own files. When that fails there are just none: our things and the map are still there. */
@@ -233,7 +233,7 @@ export const canHaveAddress = (name: string, category: string): boolean => {
   const sort = sortOf(name, category);
   return sort === "places" || (sort !== null ? sort.some((k) => !NO_PLACE.has(k) && !NO_ADDRESS.has(k)) : STANDS.test(name.toLowerCase()));
 };
-export type Unplaced = { placed: number; things: { id: string; name: string }[] };
+export type Unplaced = { placed: number; things: { id: string; name: string; /** Came along from a file. */ address: string | null }[] };
 
 export type Fit = { sort: Sort | null; /** The country the name of the list says, or nearly all of these are in. */ country: string | null; /** Where at least half of them are: it helps to choose, but rules nothing out. */ mostly: string | null };
 const most = (all: string[]): [string, number] | null => [...all.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0] ?? null;

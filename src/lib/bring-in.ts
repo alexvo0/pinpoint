@@ -1,21 +1,34 @@
 // Reads names out of a file somebody has: a spreadsheet, or the places they saved in Google Maps. Runs in the browser,
 // so the file itself never leaves the phone or computer; only the rows somebody adds do.
 
-/** One line of a file. `place` when the file says where it is. */
-export type FileRow = { name: string; note?: string; place?: { lat: number; lng: number; address?: string; country?: string } };
+export type Day = { year: number; month?: number; day?: number };
+/** One line of a file. `place` when the file says where it is, `address` when it only has the words of it. `done` with the day and the rating (1 to 10), when it says those. */
+export type FileRow = { name: string; note?: string; address?: string; place?: { lat: number; lng: number; address?: string; country?: string }; done?: Day | true; rating?: number };
 /** `name`: what to call it when a file holds more than one. */
 export type FileTable = { name: string; cells: string[][] };
 export type FileRead = { rows: FileRow[]; tables: FileTable[] };
 /** Which column is what. -1: none. */
-export type Columns = { name: number; note: number; lat: number; lng: number; address: number; url: number; heading: boolean };
+export type Columns = {
+  name: number; note: number; lat: number; lng: number; address: number; url: number; heading: boolean;
+  date: number; /** What 3/4/2026 is. Null: the column can't say, so somebody has to. */ order: "dmy" | "mdy" | null;
+  stars: number; outOf: number;
+  /** Which lines are done: a column that says `is` ("" is anything at all), every line, or only those with a date or stars. */ done: { at: number; is: string } | "all" | null;
+};
+type Plain = "name" | "note" | "lat" | "lng" | "address" | "url";
 
 const MAX_FILE = 15_000_000;
-const HEADS: Record<Exclude<keyof Columns, "heading">, RegExp> = {
+const HEADS: Record<Plain, RegExp> = {
   name: /^(name|naam|title|titel|titre|nombre|place|plaats|plek|what|wat|thing)$/i,
-  note: /^(notes?|notitie|notiz|comments?|opmerking(en)?|description|beschrijving|why|waarom)$/i,
+  note: /^(notes?|remarks?|tips?|notitie|notiz|comments?|opmerking(en)?|description|beschrijving|why|waarom)$/i,
   lat: /^(lat(itude)?|breedtegraad)$/i, lng: /^(lng|lon|long(itude)?|lengtegraad)$/i,
   address: /^(address|adres|location|locatie)$/i, url: /^(url|link)$/i,
 };
+/** Headings of what somebody did and gave, in English and Dutch. A file often has more dates and scores than those. */
+const DATE_HEAD = /\b(date|datum|when|wanneer|day|dag|on|op|read|seen|watched|visited|tried|tasted|played|done|finished|gelezen|gezien|bezocht|geproefd|gespeeld)\b/i;
+const OTHER_DATE = /\b(added|created|modified|updated|changed|bought|purchased|ordered|published|publication|released?|born|birth|started|due|toegevoegd|gewijzigd|gekocht|uitgave|verschenen)\b/i;
+const STARS_HEAD = /\b(ratings?|scores?|stars?|sterren|cijfer|beoordeling|waardering|grade|points|punten)\b/i, OTHER_STARS = /\b(average|avg|gemiddelde?|imdb|critics?|tomatoes|metacritic|community|number|count|aantal)\b/i;
+const DONE_HEAD = /\b(status|done|shelf|state|read|seen|watched|visited|tried|tasted|played|finished|completed|been|gedaan|klaar|gelezen|gezien|bezocht|geproefd|gespeeld)\b/i;
+const YES = /^(x|v|✓|✔|✅|☑|yes|y|ja|j|true|waar|1|done|did it|read|seen|watched|visited|tried|tasted|drunk|played|finished|completed?|been|been there|gedaan|klaar|af|gelezen|gezien|bezocht|geproefd|gespeeld)$/i;
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 const spot = (lat: unknown, lng: unknown) => {
   const a = Number(String(lat).replace(",", ".")), o = Number(String(lng).replace(",", "."));
@@ -43,18 +56,90 @@ export function parseTable(text: string): string[][] {
   return rows.map((r) => r.map(clean)).filter((r) => r.some(Boolean));
 }
 
+const MONTHS = [/^jan/, /^f[eé]v?b?/, /^(mar|mrt|maa|mär)/, /^a[pv]r/, /^(may|mei|mai)/, /^(jun|juin)/, /^(jul|juil)/, /^(aug|ao[uû])/, /^sep/, /^o[ck]t/, /^nov/, /^d[eé][cz]/];
+const monthOf = (word: string) => MONTHS.findIndex((m) => m.test(word.toLowerCase())) + 1;
+/** "26" is this century, "98" the one before. */
+const yearOf = (y: string) => (y.length > 2 ? Number(y) : Number(y) + (Number(y) <= (new Date().getFullYear() % 100) + 1 ? 2000 : 1900));
+const NUMBERS = /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})(?=$|[ T,])/;
+function dayOf(year: number, month?: number, day?: number): Day | null {
+  if (year < 1900 || year > 2100 || (month !== undefined && (month < 1 || month > 12))) return null;
+  if (day !== undefined && (day < 1 || day > new Date(year, month!, 0).getDate())) return null;
+  return { year, ...(month && { month }), ...(month && day && { day }) };
+}
+/** Reads a date the way people write them, with or without its day and month. The time beside it is left out. */
+export function readDay(text: string, order: Columns["order"] = "dmy"): Day | null {
+  const t = text.trim();
+  let m = /^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?(?=$|[ T,])/.exec(t);
+  if (m) return dayOf(Number(m[1]), Number(m[2]), m[3] ? Number(m[3]) : undefined);
+  if ((m = NUMBERS.exec(t))) { const [a, b] = order === "mdy" ? [m[3], m[1]] : [m[1], m[3]]; return dayOf(yearOf(m[4]), Number(b), Number(a)); }
+  if ((m = /^(\d{1,2})[/.-](\d{4})$/.exec(t))) return dayOf(Number(m[2]), Number(m[1]));
+  if (/^(19|20)\d\d$/.test(t)) return dayOf(Number(t));
+  // "Tue 3 February 2026", "3rd Feb 26", "February 3, 2026", "Feb 2026".
+  if ((m = /^(?:\p{L}+\.?,? )?(\d{1,2})(?:st|nd|rd|th|e)?\.?[ -]+(\p{L}{3,})\.?,?[ -]+'?(\d{4}|\d{2})(?=$|[ T,])/u.exec(t)) && monthOf(m[2])) return dayOf(yearOf(m[3]), monthOf(m[2]), Number(m[1]));
+  if ((m = /^(?:\p{L}+\.?,? )?(\p{L}{3,})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})(?=$|[ T,])/u.exec(t)) && monthOf(m[1])) return dayOf(Number(m[3]), monthOf(m[1]), Number(m[2]));
+  if ((m = /^(\p{L}{3,})\.?[ -]+(\d{4})$/u.exec(t)) && monthOf(m[1])) return dayOf(Number(m[2]), monthOf(m[1]));
+  return null;
+}
+const body = (cells: string[][], c: { heading: boolean }) => (c.heading ? cells.slice(1) : cells);
+const column = (rows: string[][], i: number) => rows.slice(0, 1000).flatMap((r) => r[i] || []);
+/** Whether 3/4/2026 is in April or in March: another line of the same column often says it. Null when none does. */
+export function orderOf(cells: string[][], heading: boolean, at: number): Columns["order"] {
+  const both = body(cells, { heading }).flatMap((r) => { const m = NUMBERS.exec((r[at] ?? "").trim()); return m ? [[Number(m[1]), Number(m[3])]] : []; });
+  if (both.some(([a]) => a > 12)) return "dmy";
+  if (both.some(([, b]) => b > 12)) return "mdy";
+  return both.some(([a, b]) => a !== b) ? null : "dmy";
+}
+const isDates = (values: string[], year: boolean) => values.length > 0 && values.filter((v) => (readDay(v) ?? readDay(v, "mdy")) && (year || !/^\d{4}$/.test(v))).length >= values.length * 0.8;
+
+/** What a score says and out of how much: "8/10", "★★★★", "4,5". */
+function scoreOf(text: string): { n: number; of: number | null } | null {
+  const t = text.trim(), drawn = /^([★⭐*]+)(½?)[☆✩]*$/u.exec(t.replace(/\uFE0F/g, ""));
+  if (drawn) return { n: [...drawn[1]].length + (drawn[2] ? 0.5 : 0), of: 5 };
+  const m = /^(\d+(?:[.,]\d+)?)(?:\s*(?:\/|out of|van|van de|uit)\s*(5|10|100)|\s*(%))?(?:\s*(?:stars?|sterren|points?|punten|pts))?$/i.exec(t);
+  return m ? { n: Number(m[1].replace(",", ".")), of: m[3] ? 100 : m[2] ? Number(m[2]) : null } : null;
+}
+/** What the scores in a column can be out of, the likeliest first. Nothing: they are no scores. */
+export function scalesOf(cells: string[][], heading: boolean, at: number): number[] {
+  const values = column(body(cells, { heading }), at), scores = values.map(scoreOf);
+  if (!values.length || scores.filter(Boolean).length < values.length * 0.8) return [];
+  const said = scores.find((s) => s?.of)?.of ?? Number(/\b(5|10|100)\b/.exec(heading ? cells[0][at] ?? "" : "")?.[1] ?? 0);
+  if (said) return [said];
+  const top = Math.max(...scores.map((s) => s?.n ?? 0));
+  return top > 0 ? [5, 10, 100].filter((x) => top <= x) : [];
+}
+
+/** The answers in a column that can say a line is done: a few that come back ("tried", "x"), never names or numbers. */
+export function answersOf(cells: string[][], heading: boolean, at: number): string[] {
+  const values = column(body(cells, { heading }), at), all = [...new Set(values)];
+  const marks = all.length > 0 && all.every((v) => YES.test(v) || /^(0|no?|nee|false|onwaar)$/i.test(v));
+  return marks || (all.length > 0 && all.length <= 6 && values.length > all.length && all.every((v) => v.length <= 30 && /\p{L}/u.test(v) && !readDay(v))) ? all : [];
+}
+
 /** A first idea of which column is what, from the headings, or from what stands in them. */
 export function guessColumns(cells: string[][]): Columns {
-  const head = cells[0] ?? [];
-  const at = (k: Exclude<keyof Columns, "heading">) => head.findIndex((h) => HEADS[k].test(h));
-  const c: Columns = { name: at("name"), note: at("note"), lat: at("lat"), lng: at("lng"), address: at("address"), url: at("url"), heading: false };
-  c.heading = Object.values(c).some((v) => typeof v === "number" && v >= 0);
+  const head = cells[0] ?? [], width = Math.max(0, ...cells.slice(0, 200).map((r) => r.length)), all = Array.from({ length: width }, (_, i) => i);
+  const at = (k: Plain) => head.findIndex((h) => HEADS[k].test(h));
+  const c: Columns = { name: at("name"), note: at("note"), lat: at("lat"), lng: at("lng"), address: at("address"), url: at("url"), heading: false, date: -1, order: "dmy", stars: -1, outOf: 5, done: null };
+  const named = (re: RegExp, not?: RegExp) => (i: number) => re.test(head[i] ?? "") && !not?.test(head[i]);
+  c.heading = [c.name, c.note, c.lat, c.lng, c.address, c.url].some((i) => i >= 0)
+    // "Whisky, Tasted on, Score": words on top of a column of dates or scores.
+    || all.some((i) => /\p{L}/u.test(head[i] ?? "") && !readDay(head[i]) && ((isDates(column(cells.slice(1), i), true) && named(DATE_HEAD)(i)) || (scalesOf([[], ...cells.slice(1)], true, i).length > 0 && named(STARS_HEAD)(i))));
+  const free = () => all.filter((i) => ![c.name, c.note, c.lat, c.lng, c.address, c.url, c.date, c.stars].includes(i)), rows = body(cells, c);
+  // A year by itself is often that of the book or the car, so its heading has to say more than "Year".
+  const dates = free().filter((i) => !(c.heading && named(OTHER_DATE)(i)) && isDates(column(rows, i), c.heading && named(DATE_HEAD)(i)));
+  c.date = dates.find(named(DATE_HEAD)) ?? dates[0] ?? -1;
+  if (c.date >= 0) c.order = orderOf(cells, c.heading, c.date);
+  const stars = c.heading ? free().filter((i) => named(STARS_HEAD, OTHER_STARS)(i) && scalesOf(cells, true, i).length > 0) : free().filter((i) => column(rows, i).every((v) => scoreOf(v)?.of));
+  c.stars = stars.find(named(/\b(my|mijn|own)\b/i)) ?? stars.find((i) => column(rows, i).length > 0) ?? -1;
+  if (c.stars >= 0) c.outOf = scalesOf(cells, c.heading, c.stars)[0];
+  if (c.heading) for (const i of free().filter(named(DONE_HEAD))) {
+    const is = answersOf(cells, true, i).find((v) => YES.test(v));
+    if (is !== undefined) { c.done = { at: i, is }; break; }
+  }
   if (c.name < 0) {
     // The column with the most different words in it; a column of numbers or links is no name.
-    const width = Math.max(0, ...cells.slice(0, 200).map((r) => r.length));
-    const score = (i: number) => new Set(cells.slice(c.heading ? 1 : 0, 200).map((r) => r[i] ?? "").filter((v) => /\p{L}/u.test(v) && !/^https?:/.test(v))).size;
-    c.name = Array.from({ length: width }, (_, i) => i).filter((i) => ![c.note, c.lat, c.lng, c.address, c.url].includes(i))
-      .reduce((best, i) => (score(i) > (best < 0 ? 0 : score(best)) ? i : best), -1);
+    const score = (i: number) => new Set(rows.slice(0, 200).map((r) => r[i] ?? "").filter((v) => /\p{L}/u.test(v) && !/^https?:/.test(v))).size;
+    c.name = free().filter((i) => typeof c.done !== "object" || c.done?.at !== i).reduce((best, i) => (score(i) > (best < 0 ? 0 : score(best)) ? i : best), -1);
   }
   return c;
 }
@@ -63,14 +148,30 @@ export function spotInLink(url: string) {
   const m = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(url) ?? /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(url) ?? /\/search\/(-?\d+\.\d+),\+?(-?\d+\.\d+)/.exec(url);
   return m ? spot(m[1], m[2]) : null;
 }
-export function rowsOf(cells: string[][], c: Columns): FileRow[] {
-  const get = (r: string[], i: number) => (i >= 0 ? r[i] ?? "" : "");
-  return cells.slice(c.heading ? 1 : 0).flatMap((r): FileRow[] => {
+/** `today`: a date after it is a plan, so that line is not done by its date. */
+export function rowsOf(cells: string[][], c: Columns, today = new Date()): FileRow[] {
+  const get = (r: string[], i: number) => (i >= 0 ? r[i] ?? "" : ""), now = [today.getFullYear(), today.getMonth() + 1, today.getDate()];
+  const later = (d: Day) => d.year > now[0] || (d.year === now[0] && ((d.month ?? 1) > now[1] || (d.month === now[1] && (d.day ?? 1) > now[2])));
+  return body(cells, c).flatMap((r): FileRow[] => {
     const name = get(r, c.name).slice(0, 200), note = get(r, c.note).slice(0, 200), address = get(r, c.address).slice(0, 200);
     if (!name) return [];
     const at = (get(r, c.lat) && get(r, c.lng) ? spot(get(r, c.lat), get(r, c.lng)) : null) ?? spotInLink(get(r, c.url));
-    return [{ name, ...(note && { note }), ...(at && { place: { ...at, ...(address && { address }) } }) }];
+    const read = readDay(get(r, c.date), c.order), day = read && !later(read) ? read : null, score = scoreOf(get(r, c.stars));
+    // 0 is how most files say that there is no score.
+    const rating = score && score.n > 0 && score.n <= (score.of ?? c.outOf) ? Math.max(1, Math.round((score.n / (score.of ?? c.outOf)) * 10)) : 0;
+    const done = c.done === "all" || (c.done ? (c.done.is ? get(r, c.done.at).toLowerCase() === c.done.is.toLowerCase() : !!get(r, c.done.at)) : !!day || rating > 0);
+    return [{ name, ...(note && { note }), ...(at ? { place: { ...at, ...(address && { address }) } } : address && { address }), ...(done && { done: day ?? true, ...(rating && { rating }) }) }];
   });
+}
+/** Lines with the same name are one thing, done several times. */
+export function togetherByName(rows: FileRow[]): (Omit<FileRow, "done" | "rating"> & { done: { day: Day | null; rating: number | null }[] })[] {
+  const out = new Map<string, ReturnType<typeof togetherByName>[number]>();
+  for (const { done, rating, ...r } of rows) {
+    const had = out.get(r.name) ?? { ...r, done: [] };
+    if (done) had.done.push({ day: done === true ? null : done, rating: rating ?? null });
+    out.set(r.name, { ...r, ...had });
+  }
+  return [...out.values()];
 }
 
 type Feature = { geometry?: { coordinates?: unknown } | null; properties?: Record<string, unknown> | null };
@@ -100,11 +201,17 @@ function rowsOfKml(text: string): FileRow[] {
     return name ? [{ name, ...(note && { note }), ...(at && { place: at }) }] : [];
   });
 }
+/** Excel counts days from the end of 1899, on an old Mac from 1904. */
+export const dayOfNumber = (n: number, old: boolean) => (Number.isFinite(n) && n >= 1 ? new Date(Date.UTC(1899, 11, 30) + (Math.floor(n) + (old ? 1462 : 0)) * 864e5).toISOString().slice(0, 10) : "");
 /** The first sheet of an Excel file. A cell says where it belongs ("C4"), because empty ones are left out. */
 function sheetOf(files: Record<string, string>): string[][] {
   const xml = (path: string) => new DOMParser().parseFromString(files[path] ?? "<x/>", "text/xml");
   const texts = (el: Element) => [...el.getElementsByTagName("t")].filter((t) => t.parentElement?.tagName !== "rPh").map((t) => t.textContent ?? "").join("");
   const shared = [...xml("xl/sharedStrings.xml").getElementsByTagName("si")].map(texts);
+  // A date is a number of days with a way to show it, and only the styles say so.
+  const styles = xml("xl/styles.xml"), old = /date1904="(1|true)"/.test(files["xl/workbook.xml"] ?? "");
+  const shown = new Map([...styles.getElementsByTagName("numFmt")].map((f) => [Number(f.getAttribute("numFmtId")), (f.getAttribute("formatCode") ?? "").replace(/"[^"]*"|\[[^\]]*\]|\\./g, "")]));
+  const dated = [...(styles.getElementsByTagName("cellXfs")[0]?.getElementsByTagName("xf") ?? [])].map((x) => { const n = Number(x.getAttribute("numFmtId")); return (n >= 14 && n <= 17) || n === 22 || (n >= 27 && n <= 36) || (n >= 50 && n <= 58) || /[yd]/i.test(shown.get(n) ?? ""); });
   const sheet = Object.keys(files).filter((f) => /^xl\/worksheets\/sheet\d+\.xml$/.test(f)).sort((a, b) => a.length - b.length || a.localeCompare(b))[0];
   if (!sheet) return [];
   return [...xml(sheet).getElementsByTagName("row")].map((r) => {
@@ -112,7 +219,7 @@ function sheetOf(files: Record<string, string>): string[][] {
     for (const c of r.getElementsByTagName("c")) {
       const col = [...(c.getAttribute("r") ?? "").replace(/\d/g, "")].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1;
       const v = c.getElementsByTagName("v")[0]?.textContent ?? "", type = c.getAttribute("t");
-      out[col < 0 ? out.length : Math.min(col, 200)] = clean(type === "s" ? shared[Number(v)] ?? "" : type === "inlineStr" ? texts(c) : v);
+      out[col < 0 ? out.length : Math.min(col, 200)] = clean((!type || type === "n") && v && dated[Number(c.getAttribute("s") ?? -1)] ? dayOfNumber(Number(v), old) : type === "b" ? (v === "1" ? "yes" : "no") : type === "s" ? shared[Number(v)] ?? "" : type === "inlineStr" ? texts(c) : v);
     }
     return Array.from(out, (x) => x ?? "");
   }).filter((r) => r.some(Boolean));
@@ -132,7 +239,7 @@ export async function readFile(file: File): Promise<FileRead> {
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
     const { unzipSync, strFromU8 } = await import("fflate");
     let room = 60_000_000;
-    const wanted = /^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$|\.(csv|json|geojson|kml)$/i;
+    const wanted = /^xl\/(sharedStrings|styles|workbook|worksheets\/sheet\d+)\.xml$|\.(csv|json|geojson|kml)$/i;
     let files: Record<string, string>;
     try {
       files = Object.fromEntries(Object.entries(unzipSync(bytes, { filter: (f) => wanted.test(f.name) && (room -= f.originalSize) > 0 })).map(([k, v]) => [k, strFromU8(v)]));

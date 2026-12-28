@@ -55,7 +55,7 @@ function Where({ list, things, onClose }: { list: Pick<OwnList, "id" | "name">; 
   });
   if (asking) return (
     <Sheet title={asking.name} onClose={onClose}>
-      <PlaceSearch start={city ? `${asking.name}, ${city}` : asking.name} pending={false} onBack={() => setAsking(null)}
+      <PlaceSearch start={asking.address ?? (city ? `${asking.name}, ${city}` : asking.name)} pending={false} onBack={() => setAsking(null)}
         onPick={(name, place) => { setOwn({ ...own, [asking.id]: { place, line: place.address ? lineOf(place) : name } }); setOff(off.filter((x) => x !== asking.id)); setAsking(null); }} />
     </Sheet>
   );
@@ -84,8 +84,8 @@ function Where({ list, things, onClose }: { list: Pick<OwnList, "id" | "name">; 
             <li key={t.id} className="flex min-h-[62px] items-center gap-2 border-b border-line pl-4 pr-1.5 last:border-b-0">
               <span className="min-w-0 flex-1 py-2 leading-snug">
                 <b className="block font-medium [overflow-wrap:anywhere]">{t.name}</b>
-                {spot ? <span className="block truncate text-sm text-mut">{spot.line}</span> : busy ? <span className="block text-sm text-mut">Looking</span> : null}
-                {!busy && (!spot || !ticked) && <button type="button" onClick={() => setAsking(t)} className="tap-tall relative text-sm font-medium text-acc">Type the address</button>}
+                {spot ? <span className="block truncate text-sm text-mut">{spot.line}</span> : busy ? <span className="block text-sm text-mut">Looking</span> : t.address ? <span className="block truncate text-sm text-mut">{t.address}</span> : null}
+                {!busy && (!spot || !ticked) && <button type="button" onClick={() => setAsking(t)} className="tap-tall relative text-sm font-medium text-acc">{t.address ? "Find it on the map" : "Type the address"}</button>}
               </span>
               {spot && <button type="button" role="checkbox" aria-checked={ticked} aria-label={`${t.name}, ${spot.line}`} onClick={() => setOff(ticked ? [...off, t.id] : off.filter((x) => x !== t.id))} className="grid size-11 shrink-0 place-items-center">
                 <span className={`grid size-[26px] place-items-center rounded-tick border-2 ${ticked ? "ticked" : "border-ring text-transparent"}`}><Check size={16} weight="bold" aria-hidden /></span></button>}

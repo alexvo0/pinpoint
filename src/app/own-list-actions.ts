@@ -32,7 +32,7 @@ async function call<T>(fn: string, args: Record<string, unknown>, changes = true
 }
 const some = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
-  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200), ...(p.which === true && { which: true }),
+  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place ? where(p.place) : { address: some(p.address, 200) }) }), note: some(p.note, 200), ...(p.which === true && { which: true }),
   ...(Array.isArray(p.visits) && p.visits.length > 0 && { logs: p.visits.slice(0, 50).map(cleanLog) }),
 }));
 
@@ -236,6 +236,10 @@ export async function findAddresses(names: string[], list: string, city: string 
     const at = cities.find((c) => plain(c) === plain(named ?? "")) ?? null;
     return { ok: true, data: { city: at, cities, found: (at && (await placesNamed(all, at))) || none } };
   } catch (e) { console.error(e); return { ok: false, error: "The addresses don\u2019t load right now. Try again in a moment." }; }
+}
+/** Lines of a spreadsheet, with when they did it and how many stars. The same line twice changes nothing. */
+export async function bringIn(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {
+  return idOk(id) && Array.isArray(picks) ? call("my_bring_in", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };
 }
 /** Gives things you added their place, many at once. */
 export async function saveAddresses(list: string, items: { id: string; place: Place }[]): Promise<OwnResult<number>> {
