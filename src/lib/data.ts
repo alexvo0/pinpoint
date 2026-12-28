@@ -15,7 +15,7 @@ import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase, sharedNameCounts, readNameCounts,
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldBase, type FieldSwitch, type ListBase, NO_LISTS,
 } from "@/lib/shared";
-import { findLists, indexLists } from "@/lib/list-words";
+import { close as comesClose, plain as plainWords, findLists, indexLists } from "@/lib/list-words";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, listHref, partItems, typeItems, type FactParts, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
@@ -1007,11 +1007,14 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   // Nothing at all: look for names that come close, so a typing mistake still finds it.
   const close = !exact.error && !exact.data?.length && !exactLists.data?.length && !partHits?.length && !fits.length;
   if (close) fits = findLists(index, term, { cityId, loose: true }).slice(0, 3);
-  const [{ data: all, error }, { data: listRecs }] = close ? await Promise.all([
+  const [{ data: like, error }, { data: listRecs }] = close ? await Promise.all([
     supabase.rpc("search_close", { p_q: term, p_category: inCategory, p_limit: 8 }),
     supabase.rpc("search_close_lists", { p_q: term, p_limit: 3 }).then((r) =>
       listsById([...new Set([...fits.filter((x) => !x.l.type).map((x) => Number(x.l.id)), ...idsOf(r)])].slice(0, 3))),
   ]) : [exact, exactLists];
+  // A branch is called after its street or town, so only who seems to mean the chain gets one: "munros" isn't McDonald's at Munro Street.
+  const typed = plainWords(term).split(" "), meansIt = (first: string) => typed.some((w) => comesClose(w, first) || (w.length > 2 && first.startsWith(w)));
+  const all = close ? ((like ?? []) as SearchHit[]).filter((h) => !BRANCH_TYPES.has(h.type) || meansIt(plainWords(h.name).split(" ")[0])) : like;
   const recs = (listRecs ?? []) as unknown as ListRec[], ways = waysOf(follows);
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
   // A list about a city has no part there of its own: "Top museums in Amsterdam" is whole.

@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getList, getListName, listOpts } from "@/lib/data";
 import { listHref, partQuery } from "@/lib/list-parts";
-import { ListView } from "@/components/list-view";
+import { OursOrView } from "@/components/open/list-page";
 
 type Props = PageProps<"/l/[slug]/[part]">;
 /** "make%3Aferrari" as we write it ourselves. Something we can't read is no part. */
@@ -32,5 +32,5 @@ async function PartContent({ params, searchParams }: Pick<Props, "params" | "sea
   if (!list) notFound();
   // No such part (any more): the list it was on.
   if (!list.own && !list.failed) redirect(listHref(slug));
-  return <ListView list={list} />;
+  return <OursOrView list={list} save={list.signedIn && sp.save === "1"} />;
 }

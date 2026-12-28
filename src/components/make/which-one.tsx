@@ -20,7 +20,7 @@ export function WhichSheet({ name, options, pending = false, error = null, onPic
   useEffect(() => {
     if (options) return;
     let live = true;
-    matchNames([name]).then((r) => { if (live) { if (r.ok) setFound(r.data[0]?.exact ?? r.data[0]?.like ?? []); else setFailed(true); } }, () => { if (live) setFailed(true); });
+    matchNames([name]).then((r) => { if (live) { if (r.ok) setFound(r.data.rows[0]?.exact ?? r.data.rows[0]?.like ?? []); else setFailed(true); } }, () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [name, options]);
   return (

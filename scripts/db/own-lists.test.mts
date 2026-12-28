@@ -1028,3 +1028,30 @@ test("a no says why, and new things we doubt wait apart from their list", option
   await call(ADMIN, "admin_settle_thing($1, false)", id("Nowhere hill"));
   assert.deepEqual(await queue(), []);
 });
+
+test("addresses: what has no place yet, and many at once, only on things you made", options, async () => {
+  const [{ made }] = await as<{ made: { id: string } }>(SANNE, `select public.my_new_list('Best bars', 'other', '[{"name": "Bar one"}, {"name": "Bar two"}, {"id": 3}]'::jsonb, false, '{}', '{}'::jsonb) as made`);
+  const open = async (who: string | null) => (await as<{ r: { placed: number; things: { id: string; name: string }[] } | null }>(who, "select public.my_unplaced($1) as r", [made.id]))[0].r;
+  const first = await open(SANNE);
+  assert.deepEqual(first?.things.map((t) => t.name).sort(), ["Bar one", "Bar two"]);
+  assert.equal(await open(TOM), null);
+  await assert.rejects(open(null), /permission denied/);
+  const put = (who: string, items: object[]) => as<{ n: number }>(who, "select public.my_place_things($1, $2) as n", [made.id, JSON.stringify(items)]);
+  const one = { id: first!.things[0].id, lat: 45.76, lng: 4.83, address: "Rue 1", city: "Lyon", country: "fr" };
+  await assert.rejects(put(TOM, [one]));
+  await assert.rejects(put(SANNE, [{ ...one, id: "3" }]), /Others use/);
+  await assert.rejects(put(SANNE, [{ ...one, lat: 145 }]), /not on the map/);
+  assert.equal((await put(SANNE, [one]))[0].n, 1);
+  assert.equal((await open(SANNE))?.things.length, 1);
+  const { rows } = await db.query("select e.attributes ->> 'city' as city, public.thing_countries(e.id)::text as c, m.lat from public.entities e join public.list_members m on m.entity_id = e.id where e.id = $1", [one.id]);
+  assert.equal(rows[0].city, "Lyon");
+  assert.equal(rows[0].lat, 45.76);
+});
+
+test("names: your own drafts are said to be yours", options, async () => {
+  await as(SANNE, `select public.my_new_list('Birds', 'other', '[{"name": "Kingfisher"}]'::jsonb, false, '{}', '{}'::jsonb)`);
+  const [{ r }] = await as<{ r: { exact: { name: string; mine: boolean }[] | null }[] }>(SANNE, "select public.my_match(array['kingfisher', 'jaws']) as r");
+  assert.deepEqual(r.map((n) => n.exact?.map((x) => x.mine)), [[true], [false]]);
+  const [{ r: other }] = await as<{ r: { exact: unknown }[] }>(TOM, "select public.my_match(array['kingfisher']) as r");
+  assert.equal(other[0].exact, null);
+});

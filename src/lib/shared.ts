@@ -130,6 +130,21 @@ export async function sharedNameCounts(): Promise<NameCounts> {
   return readNameCounts(publicClient());
 }
 
+/** Titles or artists of ours that have these words, and those we only know by name out of the database, for as long as they are there as well. For who has no account yet. */
+export type NameHit = { /** Of ours. */ id?: string; qid?: number; name: string; type: string; about: string | null };
+export async function sharedNames(q: string, artists: boolean, known: boolean): Promise<NameHit[]> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife({ stale: 300, revalidate: 86_400, expire: 86_400 * 7 });
+  const db = publicClient(), kinds = artists ? ["artist"] : ["film", "series", "book", "video_game"];
+  const [ours, names] = await Promise.all([db.rpc("search_things", { p_q: q, p_limit: 40 }), !known ? { data: [], error: null } : artists ? db.rpc("search_known_artists", { p_q: q, p_limit: 12 }) : db.rpc("search_known_titles", { p_q: q, p_limit: 12 })]);
+  if (ours.error || names.error) throw new Error((ours.error ?? names.error)!.message);
+  const mine = (ours.data as { id: string; name: string; type: string }[]).filter((t) => kinds.includes(t.type)).slice(0, 12);
+  const { data: more } = mine.length ? await db.from("entities").select("id,attributes").in("id", mine.map((t) => Number(t.id))) : { data: [] };
+  const line = new Map(((more ?? []) as { id: number; attributes: Record<string, unknown> | null }[]).map(({ id, attributes: a }) => [String(id), [a?.director ?? a?.author ?? a?.creator ?? a?.make, a?.year].filter((x) => typeof x === "string" || typeof x === "number").join(", ") || null]));
+  return [...mine.map((t) => ({ id: t.id, name: t.name, type: t.type, about: line.get(t.id) ?? null })), ...(names.data as { qid: number; name: string; type?: string; about: string | null }[]).map((t) => ({ qid: t.qid, name: t.name, type: t.type ?? "artist", about: t.about }))];
+}
+
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
