@@ -190,10 +190,10 @@ export async function getFollowedLists(): Promise<Omit<FollowedList, "lines">[]>
   return lists.map((l) => ({ ...l, done: counts.get(l.id)?.done ?? 0, total: counts.get(l.id)?.total ?? 0 }));
 }
 
-export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars" | "near";
+export type ListSort = "rank" | "newest" | "oldest" | "az" | "visited" | "logged" | "stars" | "near";
 export type ListFilter = "all" | "logged" | "through" | "notyet" | "later";
 export const SORT_LABEL: Record<ListSort, string> = {
-  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Last logged", stars: "Your rating", near: "Nearest first",
+  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", /** On screen with the word of the list ("Date driven"). */ visited: "Date visited", logged: "Last logged", stars: "Your rating", near: "Nearest first",
 };
 export const FILTER_LABEL: Record<ListFilter, string> = {
   all: "Everything", logged: "Only logged", through: "Only through other logs", notyet: "Only not yet", later: "Only for later",
@@ -377,7 +377,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const fact = opts.fact && FACT.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
 
   // The database sorts, filters and pages; only the rows on screen come back.
-  type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; visits?: number | null; rows: ViewRow[] };
+  type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; dated: boolean; visits?: number | null; rows: ViewRow[] };
   // Signed out, everybody sees the same, so it comes from the shared cache (somebody's own list never does).
   const rpc = async (fn: SharedFn, args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
     const direct = async () => (await supabase.rpc(fn, args)).data as unknown;
@@ -414,13 +414,13 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     }
     const data = await rpc("my_list_page", args, keep);
     if (!data) failed = true;
-    return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
+    return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, dated: false, rows: [] }) as Page;
   };
   const limitFor = (total: number) =>
     total > LONG && !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
-  const sortsFor = (f: { ranked: boolean; years: boolean; rated: boolean }): ListSort[] => [
+  const sortsFor = (f: { ranked: boolean; years: boolean; rated: boolean; dated: boolean }): ListSort[] => [
     ...(f.ranked ? ["rank" as const] : []), ...(f.years ? ["newest" as const, "oldest" as const] : []),
-    ...(measurable ? ["near" as const] : []), "az", ...(f.rated ? ["stars" as const] : []), "logged",
+    ...(measurable ? ["near" as const] : []), "az", ...(f.rated ? ["stars" as const] : []), ...(f.dated ? ["visited" as const] : []), "logged",
   ];
   const startFor = (f: { ranked: boolean; years: boolean; total: number }, sorts: ListSort[]): ListSort =>
     sorts.find((x) => x === l.default_order)
@@ -454,7 +454,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or ratings you
   // never gave: then once more.
-  const maybe = sortsFor({ ...known, rated: true });
+  const maybe = sortsFor({ ...known, rated: true, dated: true });
   const guess = maybe.find((x) => x === opts.sort) ?? startFor(known, maybe);
   const guessLimit = limitFor(known.total);
   let pg = await page(guess, guessLimit);
