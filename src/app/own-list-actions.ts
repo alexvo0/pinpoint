@@ -1,15 +1,16 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { branchName, getIdeaList } from "@/lib/data";
-import { cityNamed, knownPlaces } from "@/lib/known-places";
+import { branchName, getIdeaList, getUser } from "@/lib/data";
+import { cityNamed, knownPlaces, placeCities, placesNamed } from "@/lib/known-places";
 import { plain } from "@/lib/list-words";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
+import { getNearSpot } from "@/lib/nearby";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
-import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type MakerProfile, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing, type Visual } from "@/lib/own-lists";
+import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type KnownPlace, type MakerProfile, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing, type Visual } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -211,13 +212,40 @@ export async function saveOwnThing(id: string, fields: { name: string; countries
   return call("my_save_thing", { p_id: Number(id), p_fields: { name: String(fields.name), countries: fields.countries.map(String),
     ...(at && { place: [at.lat, at.lng], "a.address": at.address ?? null, "a.city": at.city ?? null, "a.osm": at.osm ?? null }) } });
 }
-/** Looks pasted names up, a hundred at a time. */
-export async function matchNames(names: string[]): Promise<OwnResult<NameMatch[]>> {
+/** Where the things of a list are, to check: `city` as somebody chose it, else the one in the name of the list, else the one they are in. */
+export async function findAddresses(names: string[], list: string, city: string | null): Promise<OwnResult<{ city: string | null; cities: string[]; found: (KnownPlace | null)[] }>> {
+  if (!Array.isArray(names) || !names.every((n) => typeof n === "string") || typeof list !== "string" || (city !== null && typeof city !== "string")) return { ok: false, error: ERR };
+  if (!(await getUser())) return { ok: false, error: "Sign in again." };
+  const all = names.slice(0, 100).map((n) => n.slice(0, 200)), none = all.map(() => null);
+  try {
+    const cities = await placeCities(), named = city ?? (await cityNamed(list.slice(0, 120)))?.name ?? (await getNearSpot().catch(() => null))?.name ?? null;
+    const at = cities.find((c) => plain(c) === plain(named ?? "")) ?? null;
+    return { ok: true, data: { city: at, cities, found: (at && (await placesNamed(all, at))) || none } };
+  } catch (e) { console.error(e); return { ok: false, error: "The addresses don\u2019t load right now. Try again in a moment." }; }
+}
+/** Gives things you added their place, many at once. */
+export async function saveAddresses(list: string, items: { id: string; place: Place }[]): Promise<OwnResult<number>> {
+  if (!idOk(list) || !Array.isArray(items) || items.length > 100 || !items.every((x) => idOk(x?.id) && x.place)) return { ok: false, error: ERR };
+  return call("my_place_things", { p_list: Number(list), p_items: items.map((x) => ({ id: x.id, ...where(x.place) })) });
+}
+
+const lands = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
+const LANDS = Array.from({ length: 676 }, (_, i) => String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26))).flatMap((code) => { const name = lands.of(code); return name ? [[code, ` ${plain(name)} `]] : []; });
+/** The country a list is about, when its name says so: "Castles in Scotland" does not, "Museums in Amsterdam" does. */
+async function countryIn(list: string): Promise<string | null> {
+  if (!list.trim()) return null;
+  const words = ` ${plain(list)} `, land = LANDS.find(([, name]) => words.includes(name));
+  if (land) return land[0];
+  const city = await cityNamed(list).catch(() => null);
+  return city && countryAt(city.lat, city.lng);
+}
+/** Looks pasted names up, a hundred at a time. `list`: the name of the list they are for. */
+export async function matchNames(names: string[], list = ""): Promise<OwnResult<{ rows: NameMatch[]; country: string | null }>> {
   const all = names.slice(0, MAX_NAMES).map(String);
   const parts = Array.from({ length: Math.ceil(all.length / 100) }, (_, i) => all.slice(i * 100, i * 100 + 100));
-  const got = await Promise.all(parts.map((p) => call<NameMatch[]>("my_match", { p_names: p }, false)));
+  const [country, ...got] = await Promise.all([countryIn(String(list).slice(0, 120)), ...parts.map((p) => call<NameMatch[]>("my_match", { p_names: p }, false))]);
   const bad = got.find((g) => !g.ok);
-  return bad && !bad.ok ? bad : { ok: true, data: got.flatMap((g) => (g.ok ? g.data : [])) };
+  return bad && !bad.ok ? bad : { ok: true, data: { rows: got.flatMap((g) => (g.ok ? g.data : [])), country } };
 }
 
 /** Things on one list, or a part of it, to pick a list of your own from: what you ticked first. `all`: as many as fit in one go. */
