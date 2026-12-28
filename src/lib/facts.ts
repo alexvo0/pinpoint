@@ -12,7 +12,7 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   stadium: [["clubs", "Clubs that play here", "list"], ["capacity", "Seats", "number"]],
   race_track: [["town", "Town", "text"], ["length_km", "Length in km", "number"]],
   restaurant: [["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
-  mcdonalds: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"]],
+  mcdonalds: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"], ["known", "Name people know", "text"]],
   festival: [["town", "Town", "text"], ["music", "Music", "text"], ["usual_month", "Usual month", "text"], ["first_year", "First year", "number"]],
   event: [["town", "Town", "text"], ["venue", "Venue", "text"], ["usual_month", "Usual month", "text"], ["level", "Level (tennis)", "text"]],
   rail_journey: [["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"]],

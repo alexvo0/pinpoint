@@ -45,7 +45,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   // Below the name: how far, where it is (city, else country), plus the year you logged it; things without a place show their own year when sorted by it.
   const same = list.same;
   const where = isCountry ? null : same?.city ? hereLine(r, list, same) : r.place === same?.country ? null : r.place;
-  const place = [where ?? (list.byYear && r.year ? String(r.year) : null), r.logged && r.loggedYear ? String(r.loggedYear) : null]
+  const place = [where === r.name && r.local ? null : where ?? (list.byYear && r.year ? String(r.year) : null), r.local, r.logged && r.loggedYear ? String(r.loggedYear) : null]
     .filter(Boolean).join(" · ");
   // An artist or festival: where and when you saw them says more. Several times fold open below the name.
   const seen = r.moments ?? [], when = momentsLine(seen);
