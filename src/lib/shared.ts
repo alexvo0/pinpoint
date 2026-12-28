@@ -130,14 +130,14 @@ export async function sharedNameCounts(): Promise<NameCounts> {
   return readNameCounts(publicClient());
 }
 
-/** Names we know that begin with these words, for who has no account yet: titles, artists and what is a thing of ours already. */
+/** Titles or artists of ours that have these words, and those we only know by name out of the database, for as long as they are there as well. For who has no account yet. */
 export type NameHit = { /** Of ours. */ id?: string; qid?: number; name: string; type: string; about: string | null };
-export async function sharedNames(q: string, artists: boolean): Promise<NameHit[]> {
+export async function sharedNames(q: string, artists: boolean, known: boolean): Promise<NameHit[]> {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife({ stale: 300, revalidate: 86_400, expire: 86_400 * 7 });
   const db = publicClient(), kinds = artists ? ["artist"] : ["film", "series", "book", "video_game"];
-  const [ours, names] = await Promise.all([db.rpc("search_things", { p_q: q, p_limit: 40 }), artists ? db.rpc("search_known_artists", { p_q: q, p_limit: 12 }) : db.rpc("search_known_titles", { p_q: q, p_limit: 12 })]);
+  const [ours, names] = await Promise.all([db.rpc("search_things", { p_q: q, p_limit: 40 }), !known ? { data: [], error: null } : artists ? db.rpc("search_known_artists", { p_q: q, p_limit: 12 }) : db.rpc("search_known_titles", { p_q: q, p_limit: 12 })]);
   if (ours.error || names.error) throw new Error((ours.error ?? names.error)!.message);
   const mine = (ours.data as { id: string; name: string; type: string }[]).filter((t) => kinds.includes(t.type)).slice(0, 12);
   const { data: more } = mine.length ? await db.from("entities").select("id,attributes").in("id", mine.map((t) => Number(t.id))) : { data: [] };

@@ -45,7 +45,7 @@ export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; l
     // A theme somebody picked that their lists alone would not show, such as Cars for race tracks.
     const shown = new Set(groupByTheme(chosen, themes.map((t) => ({ ...t, shown: null }))).flatMap((g) => g.theme?.id ?? []));
     const extra = mine.filter((t) => !shown.has(t.id) && chosen.some((l) => l.themes.includes(t.id))).map((t) => t.id);
-    const r = await finishStart({ themes: extra, lists: chosen.map((l) => l.id), types: Object.fromEntries(chosen.flatMap((l) => { const t = typesOf(d.types, l); return t.length ? [[l.id, t]] : []; })), things, own: made }).catch(() => ({ ok: false, slug: undefined }));
+    const r = await finishStart({ themes: extra, lists: chosen.map((l) => l.id), types: Object.fromEntries(chosen.flatMap((l) => { const t = typesOf(d.types, l); return t.length ? [[l.id, t]] : []; })), things, names: Object.fromEntries(Object.entries(d.titles).map(([id, t]) => [id, t.name])), own: made }).catch(() => ({ ok: false, slug: undefined }));
     if (!r.ok) { change({ save: false }); return setState("failed"); }
     // With nothing else to look at they go on with the list they made.
     router.replace(r.slug && !chosen.length ? `/l/${r.slug}` : "/");

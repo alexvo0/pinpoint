@@ -5,6 +5,7 @@ import { branchName } from "@/lib/data";
 import { matchNames } from "@/app/own-list-actions";
 import { takeArtist, takeTitle } from "@/app/log-actions";
 import { categoryNames } from "@/lib/categories";
+import { namesNotOurs } from "@/lib/known-names";
 import { mayAsk } from "@/lib/limit";
 import { autoPick, candidates, fitOf, guessCategory, guessDetails, guessKind, guessLook, guessWord, KINDS, MAX_NAMES, sortOf, type StartList } from "@/lib/own-lists";
 import { getCategoryOptions } from "@/lib/own-lists-data";
@@ -46,15 +47,20 @@ export async function startTitles(q: string, artists: boolean): Promise<(StartTi
   const find = typeof q === "string" ? q.trim().replace(/\s+/g, " ").toLowerCase().slice(0, 60) : "";
   if (find.length < 3) return [];
   if (!(await mayAsk("titles", 60))) return null;
-  try { return (await sharedNames(find, artists === true)).map(({ id, qid, ...t }) => ({ ...t, id: id ?? `${t.type === "artist" ? "a" : "q"}${qid}` })); } catch (e) { console.error(e); return null; }
+  try {
+    // The names stand in files; the database has them as well for when those can't be read.
+    const set = artists === true ? "artists" : "titles", files = await namesNotOurs(find, set, null, 12);
+    const names = await sharedNames(find, artists === true, !files);
+    return [...names, ...(files ?? []).map((n) => ({ ...n, id: undefined }))].map(({ id, qid, ...t }) => ({ ...t, id: id ?? `${t.type === "artist" ? "a" : "q"}${qid}` }));
+  } catch (e) { console.error(e); return null; }
 }
 
 const KNOWN = /^[qa]\d{1,10}$/;
 /** What somebody ticked by name only becomes a thing of ours now. */
-async function takeKnown(names: string[]): Promise<string[] | null> {
+async function takeKnown(names: string[], called: Record<string, string>): Promise<string[] | null> {
   const got: string[] = [];
   for (const part of some(names, 5)) {
-    const all = await Promise.all(part.map((n) => (n[0] === "a" ? takeArtist : takeTitle)(Number(n.slice(1)))));
+    const all = await Promise.all(part.map((n) => (n[0] === "a" ? takeArtist : takeTitle)(Number(n.slice(1)), called[n] ?? "")));
     if (all.some((id) => !id)) return null;
     got.push(...all.flatMap((id) => id ?? []));
   }
@@ -94,8 +100,9 @@ const ids = (v: unknown, most: number): v is string[] => Array.isArray(v) && v.l
 const some = <T,>(all: T[], n: number) => Array.from({ length: Math.ceil(all.length / n) }, (_, i) => all.slice(i * n, (i + 1) * n));
 
 /** Keeps what somebody chose and ticked in the first minutes. Can run again: what is there already stays as it is. */
-export async function finishStart(input: { themes: number[]; lists: string[]; /** Only these types of a list, by list id. */ types?: Record<string, string[]>; things: string[]; /** A list they made there. */ own?: StartList | null }): Promise<{ ok: boolean; signIn?: boolean; /** That list. */ slug?: string }> {
+export async function finishStart(input: { themes: number[]; lists: string[]; /** Only these types of a list, by list id. */ types?: Record<string, string[]>; things: string[]; /** What those we only know by name are called, by the id in `things`. */ names?: Record<string, string>; /** A list they made there. */ own?: StartList | null }): Promise<{ ok: boolean; signIn?: boolean; /** That list. */ slug?: string }> {
   const { themes, lists, types = {}, own = null } = input ?? {};
+  const called = Object.fromEntries(Object.entries(input?.names ?? {}).slice(0, 200).filter(([, n]) => typeof n === "string"));
   const all = Array.isArray(input?.things) ? input.things : [], known = all.filter((x) => typeof x === "string" && KNOWN.test(x)).slice(0, 200), things = all.filter((x) => !known.includes(x));
   if (own !== null && (typeof own?.name !== "string" || !Array.isArray(own.items) || !own.items.every((x) => typeof x?.name === "string"))) return { ok: false };
   if (!ids(lists, 200) || known.length + things.length !== all.length || !ids(things, 5000) || !Array.isArray(themes) || themes.length > 50 || !themes.every((t) => Number.isInteger(t) && t > 0)
@@ -129,7 +136,7 @@ export async function finishStart(input: { themes: number[]; lists: string[]; /*
       [...new Set(themes)].map((id) => ({ user_id: me, theme_id: id, shown: true })), { onConflict: "user_id,theme_id", ignoreDuplicates: true });
     if (error) return { ok: false };
   }
-  const taken = await takeKnown(known), mine = own && (await keepOwn(own));
+  const taken = await takeKnown(known, called), mine = own && (await keepOwn(own));
   if (!taken || (own && !mine)) return { ok: false };
   for (const part of some([...new Set([...things, ...taken, ...(mine?.ticked ?? [])])], 200)) {
     const { data: have, error } = await supabase.from("logs").select("entity_id").eq("user_id", me).eq("status", "logged").in("entity_id", part.map(Number));

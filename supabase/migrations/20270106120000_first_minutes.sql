@@ -12,10 +12,12 @@ begin
 end $$;
 
 -- 1. Names only, from Wikidata, by the start of the name, from three letters and at most twelve at a time. Picking one still
--- needs an account. The app keeps the answers for a day and counts how often one connection asks (startTitles()).
+-- needs an account. The app counts how often one connection asks (startTitles()).
 select pg_temp.put_in('public.search_known_titles(text,text,integer)', 'length(q.s) >= 3 and auth.uid() is not null and', 'length(q.s) >= 3 and');
 select pg_temp.put_in('public.search_known_artists(text,integer)', 'length(q.s) >= 3 and auth.uid() is not null', 'length(q.s) >= 3');
 grant execute on function public.search_known_titles(text, text, integer), public.search_known_artists(text, integer) to anon;
+-- The same for the names in files (names_in_files): which of them are a thing of ours, which anybody can see.
+grant execute on function public.names_ours(int[]) to anon;
 
 -- 2. Things you added by name that have no spot on the map yet, on a list you may change. placed: how many things there have one.
 create function public.my_unplaced(p_list bigint) returns jsonb
