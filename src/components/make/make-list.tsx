@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CaretDown, Check, DotsSixVertical, ListNumbers, Plus, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
-import { askLine, guessCategory, guessKind, guessLook, kindLook, kindOf, KINDS, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
+import { askLine, guessCategory, guessDetails, guessKind, guessLook, guessWord, kindLook, kindOf, KINDS, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Ideas } from "@/components/make/ideas";
@@ -103,7 +103,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const [said, setSaid] = useState<string | null>(draft?.said ?? null);
   // Null: "Number them, as a top list?" is still open.
   const [ranked, setRanked] = useState<boolean | null>(draft ? draft.ranked : best ? true : null);
-  const [set, setSet] = useState<Setup>({ ...EMPTY, ...draft?.setup });
+  const [settings, setSet] = useState<Setup>({ ...EMPTY, ...draft?.setup }), [asked, setAsked] = useState(!!draft?.setup?.details?.length);
   // The thing whose venue and date are being filled in, and the name that could be several things.
   const [filling, setFilling] = useState<string | null>(null), [which, setWhich] = useState<Pick | null>(null);
   // The list to pick from, until they want to add anything else.
@@ -116,6 +116,8 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const kind = said ?? guessKind(name) ?? (things !== "other" ? kindOf(things, options.find((o) => o.key === things)?.themes ?? []) : null);
   const what = KINDS.find((k) => k.key === kind);
   const category = options.find((o) => o.key === what?.category)?.key ?? things, option = options.find((o) => o.key === category);
+  // "Whiskies I tasted" asks for stars by itself, until they choose what it asks.
+  const set = asked || category !== "other" ? settings : { ...settings, details: guessDetails(name) };
   const optionOf = (p: Pick) => options.find((o) => o.key === (p.type ?? category));
   // A list of its own kind of things has only a theme from what it is of.
   const themesNow = category === "other" ? what?.themes ?? null : null;
@@ -131,9 +133,9 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   // Kept a moment after each change. Nothing to keep yet is nothing kept.
   useEffect(() => {
     if (!name.trim() && !picks.length) return;
-    const t = setTimeout(() => keepDraft({ at, name, picks, said, ranked, setup: set }), 300);
+    const t = setTimeout(() => keepDraft({ at, name, picks, said, ranked, setup: settings }), 300);
     return () => clearTimeout(t);
-  }, [at, name, picks, said, ranked, set]);
+  }, [at, name, picks, said, ranked, settings]);
 
   const add = (extra: Pick[]) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...extra.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; });
   const move = (a: number, b: number) => setPicks((old) => { const next = [...old]; next.splice(b, 0, ...next.splice(a, 1)); return next; });
@@ -145,7 +147,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     // An empty list stays with you.
     const sees = picks.length ? set.sees : "private";
     const r = await makeList({ name, category, picks: picks.map((p) => ({ ...p, options: undefined })), sees, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
-      fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: null, show_total: set.total, under: null, default_order: set.order || null, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+      fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: category === "other" ? guessWord(name) : null, show_total: set.total, under: null, default_order: set.order || null, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) { setStep(0); return setError(r.error); }
     showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
     router.push(`/l/${r.data.slug}`);
@@ -154,7 +156,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   });
   const [, seen, , Seen] = seesText(set.sees);
   const setup: Setup = { ...set, look, numbers };
-  const change = (c: Partial<Setup>) => { const { numbers: num, ...rest } = c; if (num !== undefined) setRanked(num); setSet((s) => ({ ...s, ...rest })); };
+  const change = (c: Partial<Setup>) => { const { numbers: num, ...rest } = c; if (num !== undefined) setRanked(num); if (c.details) setAsked(true); setSet((s) => ({ ...s, ...rest })); };
 
   if (step) return <SetUp value={setup} onChange={change} category={option} categoryKey={category} step={step} onStep={setStep} onClose={() => setStep(0)} canOpen={picks.length > 0}
     done={!name.trim() ? "Give it a name" : pending ? "Making your list" : "Make the list"} pending={pending} onDone={() => (name.trim() ? save() : setStep(0))} />;

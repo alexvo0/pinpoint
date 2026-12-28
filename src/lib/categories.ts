@@ -102,6 +102,10 @@ export const headingOf = (key: string): string => {
   const row = live.get(key), name = row?.heading || plural(key, 2);
   return name === "things" ? category(key).label : name.charAt(0).toUpperCase() + name.slice(1);
 };
+/** What our categories are called, to find one in the name of a list. */
+export const categoryNames = (): [key: string, names: string[]][] => [...live.values()].filter((r) => r.key !== "other" && r.key !== "event" && r.used_for !== "lists")
+  .map((r) => [r.key, [r.name, r.plural ?? "", r.heading ?? "", `${r.name}s`]]);
+
 /** The category a list stands under, or null: a stadium or an event says nothing about what somebody is into. */
 export const asCategory = (key: string | null | undefined): string | null =>
   key && (live.get(key)?.used_for ?? (key === "stadium" || key === "event" || key === "other" ? "things" : "both")) !== "things" ? key : null;

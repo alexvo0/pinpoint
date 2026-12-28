@@ -3,7 +3,8 @@ import { after } from "next/server";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import { noteSlip } from "@/lib/health";
-import { filesFor, NAME_INDEX, namePath, plainName, searchNames, type FoundRow, type NameIndex, type NameRow, type NameSet } from "@/lib/name-files";
+import { createClient } from "@/lib/supabase/server";
+import { filesFor, NAME_INDEX, NAME_KINDS, namePath, plainName, searchNames, type FoundRow, type NameIndex, type NameRow, type NameSet } from "@/lib/name-files";
 
 const FILES = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/names`;
 const open = promisify(gunzip);
@@ -53,6 +54,17 @@ export async function findNames(q: string, set: NameSet, kind: string | null = n
   if (start.length < 3) return [];
   const rows = await rowsFor(set, start);
   return rows && searchNames(rows, start, kind);
+}
+
+/** The first of those that are no thing of ours yet. Null when the files can't be read. */
+export async function namesNotOurs(q: string, set: NameSet, kind: string | null = null, limit = 6): Promise<{ qid: number; name: string; type: string; /** "Christopher Nolan, 2010". */ about: string | null }[] | null> {
+  const rows = await findNames(q, set, kind);
+  if (!rows?.length) return rows && [];
+  const { data, error } = await (await createClient()).rpc("names_ours", { p_qids: rows.map((r) => r[0]) });
+  if (error) return null;
+  const { ours, kinds } = data as { ours: number[]; kinds: string[] };
+  return rows.map(([qid, name, by, year, k]) => ({ qid, name, type: NAME_KINDS[k - 1], about: [by, year].filter(Boolean).join(", ") || null }))
+    .filter((r) => !ours.includes(r.qid) && kinds.includes(r.type)).slice(0, limit);
 }
 
 /** The row of one name, found by the name itself. */
