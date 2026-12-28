@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
-import { ArrowCounterClockwise, CaretDown, CaretRight, Check, Export, UserPlus, UsersThree } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CaretDown, ChartBar, CaretRight, Check, Export, UserPlus } from "@phosphor-icons/react";
 import { askCheck, askFriends, personMay, putBack, removePerson, saveOwnList, setLink, settleIdea } from "@/app/own-list-actions";
 import { Suggestions, useChange, Wrong } from "@/components/make/edit-list";
 import { WhoSees } from "@/components/make/parts";
@@ -26,7 +26,7 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
   const sees = seesOf(list);
   const checks = list.followers >= list.check_at ? `${APP_NAME} checks it soon.` : `${APP_NAME} checks it once ${list.check_at} people follow it, now ${list.followers}.`;
   return (
-    <div className="mx-auto mt-4 grid max-w-2xl gap-5">
+    <div className="mt-4 grid gap-5">
       <IdeasOfOthers items={ideas} />
       {!list.taken_down && <div>
         <WhoSees value={sees} disabled={pending} onChange={(to) => run(() => saveOwnList(list.id, { visibility: to }), { private: "Only you see it now", friends: "Your friends can see it now", public: "Everyone can find it now" }[to])} />
@@ -40,7 +40,7 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
         </p>
         <Wrong text={error} />
       </div>}
-      {list.public && list.followers > 0 && <Link href={`/make/${list.id}/followers`} className={`${card} ${line}`}><UsersThree size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</span><CaretRight size={15} className="text-mut" aria-hidden /></Link>}
+      {list.public && <Link href={`/make/${list.id}/followers`} className={`${card} ${line}`}><ChartBar size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">How it’s doing</span><span className="text-[15px] text-mut">{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</span><CaretRight size={15} className="text-mut" aria-hidden /></Link>}
       {links && !list.taken_down && <Helpers list={list} links={links} friends={friends} />}
       <Changes items={changes} />
       <Suggestions items={suggested} />

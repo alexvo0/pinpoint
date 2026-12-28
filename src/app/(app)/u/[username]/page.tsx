@@ -15,7 +15,9 @@ import { Badge, PinRow } from "@/components/profile/pins";
 import { Round } from "@/components/profile/round";
 import { ShareProfile } from "@/components/profile/share-profile";
 import { Notices } from "@/components/profile/notices";
-import { getListsToLook, getNotices } from "@/lib/own-lists-data";
+import { MakerProfile } from "@/components/profile/maker-page";
+import { getUser } from "@/lib/data";
+import { getListsToLook, getMakerPage, getNotices } from "@/lib/own-lists-data";
 import { badgeToOffer, getDiary, getDiaryTop, getPinnedFacts, getProfile, MAX_PINS, type Profile } from "@/lib/profile";
 import { columns, pinned, type Part } from "@/lib/profile-layout";
 
@@ -25,12 +27,12 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
   return { title: p?.name ?? "Profile", robots: { index: false } };
 }
 
-export default function ProfilePage({ params }: PageProps<"/u/[username]">) {
+export default function ProfilePage({ params, searchParams }: PageProps<"/u/[username]">) {
   return (
     <main>
       <div className="mx-auto max-w-[1160px] px-4 pt-5 desk:px-6 desk:pt-8">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
-          <ProfileContent params={params} />
+          <ProfileContent params={params} searchParams={searchParams} />
         </Suspense>
       </div>
     </main>
@@ -40,10 +42,12 @@ export default function ProfilePage({ params }: PageProps<"/u/[username]">) {
 const H2 = "text-sm font-medium text-mut";
 const num = (n: number) => n.toLocaleString("en");
 
-async function ProfileContent({ params }: { params: PageProps<"/u/[username]">["params"] }) {
+async function ProfileContent({ params, searchParams }: PageProps<"/u/[username]">) {
   const { username } = await params;
-  const [p, facts] = await Promise.all([getProfile(username), getPinnedFacts(username)]);
+  const [p, facts, maker, user, sp] = await Promise.all([getProfile(username), getPinnedFacts(username), getMakerPage(username), getUser(), searchParams]);
   if (!p) notFound();
+  // Whoever makes lists for others: their covers first. Their own look at it is ?look=1.
+  if (maker && (!p.mine || sp.look === "1")) return <MakerProfile m={maker} mine={p.mine} signedIn={!!user} friend={!p.mine && user ? <FriendButton username={p.username} name={p.name} state={p.state} /> : null}>{!p.mine && p.open && <Theirs p={p} />}</MakerProfile>;
   const pins = pinned(p.lists, facts, p.layout.pins), any = pins.length > 0;
   const picker = p.mine && <PinPicker lists={p.lists.filter((l) => !l.hidden)} facts={facts} max={MAX_PINS} empty={!any} />;
   const badge = p.mine ? badgeToOffer(p.lists, facts.length) : null;

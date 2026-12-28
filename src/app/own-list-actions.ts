@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
-import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing } from "@/lib/own-lists";
+import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type MakerProfile, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing, type Visual } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -51,6 +51,19 @@ export async function saveOwnList(id: string, fields: {
 export async function listAddress(id: string, address: string, save: boolean): Promise<OwnResult<{ address: string; free: boolean }>> {
   return idOk(id) && typeof address === "string" ? call("my_list_address", { p_id: Number(id), p_address: address.slice(0, 120), p_save: save === true }, save === true) : { ok: false, error: ERR };
 }
+/** Turns the large photos on or off, chooses the cover, says that the maker is paid for it, or that the photos are their own. */
+export async function changeVisual(id: string, change: { on?: boolean; cover?: string; paid?: boolean; mine?: true }): Promise<OwnResult<Visual>> {
+  const { on, cover, paid, mine } = change;
+  if (!idOk(id) || (cover !== undefined && !idOk(cover))) return { ok: false, error: ERR };
+  return call("my_visual_list", { p_id: Number(id), p_change: { ...(on !== undefined && { on: on === true }), ...(cover && { cover: Number(cover) }), ...(paid !== undefined && { paid: paid === true }), ...(mine && { mine: true }) } });
+}
+/** Your profile as a maker: on or off, and where else people find you. An empty one goes away. */
+export async function changeMaker(change: { on?: boolean; instagram?: string; website?: string }): Promise<OwnResult<MakerProfile>> {
+  const { on, instagram, website } = change;
+  return call("my_maker_profile", { p_change: { ...(on !== undefined && { on: on === true }), ...(instagram !== undefined && { instagram: String(instagram).slice(0, 200) }), ...(website !== undefined && { website: String(website).slice(0, 300) }) } });
+}
+/** The cross on the first steps on Home. */
+export async function closeSteps(): Promise<OwnResult<null>> { return call("my_first_steps", { p_do: "close" }); }
 /** n: how many were not on it yet. ids: what each of them became, in the same order. */
 export async function addToOwnList(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {
   return idOk(id) ? call("my_list_put", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };

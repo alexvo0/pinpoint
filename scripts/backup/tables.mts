@@ -84,7 +84,8 @@ export const LEFT_OUT: Record<string, string[]> = {
   ],
   "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_slips"],
-  "small notes that come up again by themselves": ["list_photos_loose", "things_left"],
+  "how often a list was opened, kept for ninety days": ["list_days"],
+  "small notes that come up again by themselves": ["first_steps", "list_photos_loose", "things_left"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
   "worked out from the rest": [
     "containment_closure", "list_member_places", "list_place_counts", "list_sizes", "list_types", "log_links",

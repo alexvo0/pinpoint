@@ -10,6 +10,7 @@ import { OwnSettings, type Settings } from "@/components/follow-button";
 import { followList } from "@/components/way-sheet";
 import { ListAbout, type About } from "@/components/list-about";
 import { SuggestPanel } from "@/components/make/suggest-to";
+import { ShareOwn } from "@/components/make/share-own";
 import { MoreMenu } from "@/components/more-menu";
 import { SuggestEdit } from "@/components/suggest-edit";
 import { showToast } from "@/components/toast";
@@ -21,7 +22,7 @@ import { sharePath } from "@/lib/share";
 
 /** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
 export function ListMenu({ listId, name, category, mark, about, mine, adds, settings, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable, share }: {
-  listId: string; name: string; /** What it is a list of. */ category: string | null; /** What Share sends: this list, or the part that stands here as one. */ share: { path: string; name: string }; mark: Mark | null; about: About; mine: boolean; /** Somebody else’s, and you may put things on it. */ adds: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
+  listId: string; name: string; /** What it is a list of. */ category: string | null; /** What Share sends: this list, or the part that stands here as one. */ share: { path: string; name: string; /** Not a part of it. */ whole?: boolean }; mark: Mark | null; about: About; mine: boolean; /** Somebody else’s, and you may put things on it. */ adds: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
   /** Your own list: how you follow it. */ settings: Settings | null; /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The type on screen: its number, and how the address says it ("setting:indoor"). */ typeId: string | null; fact: string | null; copyable: boolean;
 }) {
   const router = useRouter();
@@ -29,6 +30,7 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
   const who = useRef<HTMLDialogElement>(null), suggest = useRef<HTMLDialogElement>(null), report = useRef<HTMLDialogElement>(null);
   const [ask, setAsk] = useState<FollowChoices | null>(null);
   const [idea, setIdea] = useState(false);
+  const [shareOwn, setShareOwn] = useState(false);
   const [home, setHome] = useState(false);
   const [versions, setVersions] = useState(false);
   const [pending, start] = useTransition();
@@ -55,7 +57,7 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
   return (
     <>
       <MoreMenu label="More about this list" items={[
-        ...(onlyMe ? (mine ? [{ label: "Share", icon: <Export size={21} />, onSelect: () => router.push(`/make/${listId}?tab=people`) }] : []) : left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => void sharePath(share.path, share.name) }]),
+        ...(onlyMe ? (mine ? [{ label: "Share", icon: <Export size={21} />, onSelect: () => router.push(`/make/${listId}?tab=people`) }] : []) : left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => (mine && share.whole ? setShareOwn(true) : void sharePath(share.path, share.name)) }]),
         ...(signedIn && parts ? [{ label: "Choose what you follow", icon: <ListChecks size={21} />, onSelect: choose }] : []),
         ...(settings ? [settings.followed ? { label: "On your Home", icon: <House size={21} />, onSelect: () => setHome(true) } : { label: "Follow it, for on Home", icon: <House size={21} />, onSelect: follow }] : []),
         ...(mine ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }]
@@ -66,6 +68,7 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
         ...(byPerson ? [{ label: "Report this list", icon: <Flag size={21} />, onSelect: () => report.current?.showModal() }] : []),
       ]} />
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} />}
+      {shareOwn && <ShareOwn listId={listId} name={name} path={share.path} onClose={() => setShareOwn(false)} />}
       {home && settings && <OwnSettings listId={listId} {...settings} onClose={() => setHome(false)} />}
       {idea && <SuggestPanel list={{ id: listId, name, category, by: about.by.name, on: [], open: !guest }} onClose={() => setIdea(false)} />}
       {versions && <VersionSheet from={`/make?from=${listId}${part ? `&part=${part}` : ""}${fact ? `&fact=${encodeURIComponent(fact)}` : ""}`} name={sourceName({ name, part: partName, fact })} pending={pending} onCopy={copyable ? copy : null} onClose={() => setVersions(false)} />}

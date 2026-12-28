@@ -43,7 +43,7 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["own", "city", 5, true], ["own-public", "city", 5, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
 async function fill(db: Client): Promise<void> {
@@ -113,6 +113,17 @@ async function fill(db: Client): Promise<void> {
   // The page for who comes in through a link, public and secret, with a photo.
   await db.query(`insert into list_photos (list_id, entity_id, user_id, storage_path, width, height)
     select m.list_id, m.entity_id, l.owner_id, l.owner_id || '/' || l.id || '/' || gen_random_uuid() || '.webp', 1200, 800 from list_members m join lists l on l.id = m.list_id where l.slug = 'own-public' limit 1`);
+  // A visual list: with a cover, a line, a photo with each thing, and a maker with a photo.
+  await db.query(`insert into list_photos (list_id, entity_id, user_id, storage_path, width, height)
+    select m.list_id, m.entity_id, l.owner_id, l.owner_id || '/' || l.id || '/' || gen_random_uuid() || '.webp', 1200, 800 from list_members m join lists l on l.id = m.list_id where l.slug like 'own-visual%'`);
+  await db.query("update profiles set display_name = 'Sam', avatar_url = id || '/a.jpg' where id = $1", [sam]);
+  await db.query("update lists l set description = 'Five cities', paid = true, cover_id = (select min(p.id) from list_photos p where p.list_id = l.id) where slug like 'own-visual%'");
+  await db.query("select set_config('pinpoint.visual', 'on', false)");
+  await db.query("update lists set guide = true where slug like 'own-visual%'");
+  await db.query("select set_config('pinpoint.visual', '', false)");
+  // So sam has the profile of a maker for everybody else, and noor came in through a list.
+  await db.query("update profiles set bio = 'Cities by train', creator = true, instagram = 'sam', website = 'https://example.com' where id = $1", [sam]);
+  await db.query("insert into first_steps (user_id) values ($1)", [noor]);
   await db.query("insert into list_links (list_id, code, kind) select id, $1, 'look' from lists where slug = 'own'", [SECRET_LINK]);
   await db.query("update lists set guide = true where slug = 'circuits'");
   // A list with types, of which one is followed on its own by noor and stands below the list for sam.
@@ -263,10 +274,10 @@ try {
 
   const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/login",
     ...lists.filter((l) => !l.startsWith("own")).map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
-    `/l/stadiums/${place}`, "/sam/l/own-public", `/s/${SECRET_LINK}`, "/l/own-public/picture", `/s/${SECRET_LINK}/picture`];
+    `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/l/own-public/picture", `/s/${SECRET_LINK}/picture`];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
-  const admin = ["/l/own", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
+  const admin = ["/l/own", "/u/sam?look=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
   const bad: string[] = [];
   let opened = 0;

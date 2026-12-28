@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
-import { BookOpen, CalendarBlank, Cards, CaretRight, Check, CheckSquare, LinkSimple, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, X } from "@phosphor-icons/react";
+import { BookOpen, CalendarBlank, CaretRight, Check, CheckSquare, LinkSimple, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, X } from "@phosphor-icons/react";
 import { moveOnOwnList, removeFromOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { askWords, kindLook, kindOf, KINDS, listPhoto, seesOf, type CategoryOption, type Heading, type ListCare, type ListSuggestion, type OwnList, type OwnResult, type OwnRow, type Person } from "@/lib/own-lists";
+import { askWords, kindLook, kindOf, KINDS, listPhoto, seesOf, type CategoryOption, type Heading, type ListCare, type ListSuggestion, type OwnList, type OwnResult, type OwnRow, type Person, type Visual } from "@/lib/own-lists";
 import { TOTAL_UP_TO } from "@/lib/total";
 import { AddressSheet } from "@/components/make/address-sheet";
 import { AddTo } from "@/components/make/add-panel";
@@ -15,6 +15,7 @@ import { Advanced, CategorySelect, Choice, LookButton, LookSheet, ThemeChoice, T
 import { RemoveList } from "@/components/make/remove-list";
 import { ORDERS, SetUp, upper, type Setup } from "@/components/make/set-up";
 import { ThingSheet } from "@/components/make/thing-sheet";
+import { VisualLines, VisualShort } from "@/components/make/visual";
 import { VisitPanel } from "@/components/make/visit-panel";
 import { WhichOne } from "@/components/make/which-one";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
@@ -81,15 +82,15 @@ export function EditFrame({ list, tab, children }: { list: OwnList; tab: Tab; ch
 
 const card = "overflow-hidden rounded-card border border-cl bg-card";
 const lineClass = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 disabled:opacity-50";
-const Line = ({ icon, name, value, onClick }: { icon: ReactNode; name: string; value: string; onClick: () => void }) => (
+export const Line = ({ icon, name, value, onClick }: { icon: ReactNode; name: string; value: string; onClick: () => void }) => (
   <button type="button" onClick={onClick} className={lineClass}><span aria-hidden className="text-mut">{icon}</span><span className="shrink-0 font-medium">{name}</span><span className="min-w-0 flex-1 truncate text-right text-[15px] text-mut">{value}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
 );
-const Toggle = ({ icon, name, on, onClick }: { icon: ReactNode; name: string; on: boolean; onClick: () => void }) => (
+export const Toggle = ({ icon, name, on, onClick }: { icon: ReactNode; name: string; on: boolean; onClick: () => void }) => (
   <button type="button" role="switch" aria-checked={on} onClick={onClick} className={lineClass}><span aria-hidden className="text-mut">{icon}</span><span className="flex-1 font-medium">{name}</span><Switch on={on} /></button>
 );
 
 /** Everything about the list itself. Each change saves at once. */
-export function EditSettings({ list, people, options, headings, themes, address }: { list: OwnList; address: { start: string; address: string } | null; /** Who helps with it. */ people: Person[]; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
+export function EditSettings({ list, people, options, headings, themes, address, visual }: { visual: Visual | null; list: OwnList; address: { start: string; address: string } | null; /** Who helps with it. */ people: Person[]; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
   const { error, run } = useChange();
   const [v, set] = useOptimistic(list, (old: OwnList, change: Partial<OwnList>) => ({ ...old, ...change }));
   const [open, setOpen] = useState<"about" | "look" | "asks" | "address" | null>(null), [about, setAbout] = useState(list.description ?? "");
@@ -106,12 +107,11 @@ export function EditSettings({ list, people, options, headings, themes, address 
     save({ category: next, themes: own }, { category: next, themes: own });
   };
   const saveAbout = () => { if (about.trim() !== (list.description ?? "")) save({ description: about }, { description: about.trim() || null }); };
-  const setup: Setup = { look: v, about, guide: v.guide, details: v.details ?? [], numbers, order: v.default_order && v.default_order !== "rank" ? v.default_order : "", total: v.show_total, sees: seesOf(v) };
+  const setup: Setup = { look: v, about, details: v.details ?? [], numbers, order: v.default_order && v.default_order !== "rank" ? v.default_order : "", total: v.show_total, sees: seesOf(v) };
   const change = (c: Partial<Setup>) => {
     if (c.about !== undefined) setAbout(c.about);
     const f: Fields = {}, l: Partial<OwnList> = {};
     if (c.look) { Object.assign(f, c.look); Object.assign(l, c.look); }
-    if (c.guide !== undefined) f.guide = l.guide = c.guide;
     if (c.details) f.details = l.details = c.details;
     if (c.numbers !== undefined && c.numbers !== numbers) { f.numbers = l.numbers = c.numbers; l.ranked = c.numbers || v.ranked; }
     if (c.order !== undefined) f.default_order = l.default_order = c.order || null;
@@ -123,12 +123,11 @@ export function EditSettings({ list, people, options, headings, themes, address 
   };
   if (step) return <div className="fixed inset-0 z-40 overflow-y-auto bg-bg px-4 pt-4"><SetUp value={setup} onChange={change} category={option} categoryKey={v.category} step={step} onStep={(s) => { saveAbout(); setStep(s); }} onClose={() => { saveAbout(); setStep(0); }} onDone={() => { saveAbout(); setStep(0); }} done="Done" canOpen={v.things > 0 && !v.taken_down} /><div className="mt-2 pb-4"><Wrong text={error} /></div></div>;
   return (
-    <div className="mx-auto mt-4 grid max-w-2xl gap-3">
+    <div className="mt-4 grid gap-3">
       <div className={card}>
         <Line icon={<BookOpen size={20} />} name="One line about it" value={v.description || "Add"} onClick={() => setOpen("about")} />
         {address && <Line icon={<LinkSimple size={20} />} name="Address" value={address.address} onClick={() => setOpen("address")} />}
         <Line icon={<Palette size={20} />} name="Icon and colour" value="" onClick={() => setOpen("look")} />
-        <Toggle icon={<Cards size={20} />} name="A guide, with large photos" on={v.guide} onClick={() => save({ guide: !v.guide }, { guide: !v.guide })} />
       </div>
       <div className={card}>
         {v.things > 1 && <Toggle icon={<ListNumbers size={20} />} name="Number them" on={numbers} onClick={() => number(!numbers)} />}
@@ -137,6 +136,7 @@ export function EditSettings({ list, people, options, headings, themes, address 
         <div className="flex min-h-14 items-center gap-3 px-4"><CheckSquare size={20} className="shrink-0 text-mut" aria-hidden /><div className="flex-1 [&_span]:text-base [&_span]:text-ink"><TickWord category={v.category} value={v.tick_word ?? ""} onChange={(k) => save({ tick_word: k || null }, { tick_word: k || null })} /></div></div>
       </div>
       <Advanced>
+        {visual && <VisualLines list={list} visual={visual} onLine={() => setOpen("about")} />}
         <Choice name="Opens sorted by" value={v.default_order ?? ""} onChange={(k) => save({ default_order: k || null }, { default_order: k || null })}>
           <option value="">Your own order</option>{ORDERS.slice(1).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           {v.default_order && !ORDERS.some(([k]) => k === v.default_order) && <option value={v.default_order}>{v.default_order === "oldest" ? "Oldest first" : "What fits the list"}</option>}
@@ -157,7 +157,7 @@ export function EditSettings({ list, people, options, headings, themes, address 
   );
 }
 
-export function EditThings({ list, look, filtered, tools }: { list: OwnList; look: ListCare; filtered: boolean; tools: ReactNode }) {
+export function EditThings({ list, look, visual, filtered, tools }: { visual: Visual | null; list: OwnList; look: ListCare; filtered: boolean; tools: ReactNode }) {
   const { error, pending, run } = useChange();
   const [filling, setFilling] = useState<OwnRow | null>(null), [open, setOpen] = useState<string | null>(null), [naming, setNaming] = useState<OwnRow | null>(null);
   const name = useRef<HTMLDialogElement>(null);
@@ -180,6 +180,7 @@ export function EditThings({ list, look, filtered, tools }: { list: OwnList; loo
         <AddTo list={{ id: list.id, name: list.name, category: list.category, on: list.rows.map((r) => r.id), empty: maker && !list.things }} className="bg-card text-tk" />
       </div>
       <Wrong text={error} />
+      {visual && <VisualShort list={list} visual={visual} />}
       {tools}
       <ul className="grid grid-cols-1 gap-2">
         {rows.map((r, i) => (

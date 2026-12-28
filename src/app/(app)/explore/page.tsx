@@ -17,6 +17,7 @@ import { ListView } from "@/components/list-view";
 import { ExploreShell } from "@/components/explore/shell";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
+import { FitName } from "@/components/fit-name";
 import { MAP_COOKIE, countText, inPlace } from "@/lib/explore";
 
 export const metadata = { title: "Explore" };
@@ -252,7 +253,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
                     <li key={l.id} className="border-b border-line last:border-b-0">
                       <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 hover:bg-bg">
                         <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
-                        <span className="min-w-0 flex-1 py-2"><span className="block truncate text-base font-medium">{l.name}</span>
+                        <span className="min-w-0 flex-1 py-2"><FitName name={l.name} />
                           <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>
                         <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
                       </Link>

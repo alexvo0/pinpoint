@@ -9,6 +9,7 @@ import { CountRing, OfTotal } from "@/components/progress";
 import { FollowRow } from "@/components/follow-plus";
 import { countText } from "@/lib/explore";
 import { Tick } from "@/components/tick";
+import { branchOf, FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
 
 /** Branches (McDonald's) fold into one last row with their number; a tap shows them. */
@@ -19,9 +20,9 @@ function ThingRow({ t }: { t: SearchHit }) {
     <li className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0">
       <CategoryTile categoryKey={t.type} size={32} />
       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
-        <span className="line-clamp-2 font-medium">{t.name}</span>
+        <FitName name={branchOf(t.type, t.name).name} />
         <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
-          {t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
+          {t.type !== "country" && <Flag code={t.country} size={16} />}{branchOf(t.type, t.name).address ?? category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
         </span>
       </Link>
       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />

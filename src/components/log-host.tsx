@@ -9,10 +9,13 @@ const Sheet = lazy(() => load().then((m) => ({ default: m.LogSheet })));
 /** Heard by the pop-up below. A tap before it is there is remembered in `window.wantLog` (src/lib/last-home.ts). */
 const EVENT = "log";
 
+/** Opens the pop-up from anywhere. */
+export const openLog = () => { window.wantLog = true; window.dispatchEvent(new Event(EVENT)); };
+
 /** The plus: in the bar at the bottom of a phone, and at the top right of a computer (Alex, 26 Dec 2026). */
 export function LogButton({ className, size }: { className: string; size: number }) {
   return (
-    <button type="button" data-log aria-label="Log something" title="Log something" aria-haspopup="dialog" onClick={() => { window.wantLog = true; window.dispatchEvent(new Event(EVENT)); }}
+    <button type="button" data-log aria-label="Log something" title="Log something" aria-haspopup="dialog" onClick={openLog}
       className={`btn inline-flex shrink-0 items-center justify-center rounded-full! ${className}`}><Plus size={size} weight="bold" aria-hidden /></button>
   );
 }

@@ -7,14 +7,14 @@ import { Unfold } from "@/components/unfold";
 import { logDate, momentsLine } from "@/lib/log-lines";
 import { Tick } from "@/components/tick";
 import { distance } from "@/lib/spot";
-import { category } from "@/lib/categories";
+import { category, countWord } from "@/lib/categories";
 import { nameWidth, shortName } from "@/lib/name-width";
 import { FreshRow, RowText } from "@/components/row-text";
 import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
 
 /** What every row of one list needs to know about it. */
-export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** With large photos, as a guide. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
+export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** A visual list: large photos. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** What a tick means on this list, "visited", when its category doesn’t say it. */ word?: string | null; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
 
 /** On a list about one city: what the thing is and its area. A thing outside the city says its own place. */
 function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
@@ -28,8 +28,8 @@ function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
   return [is, where].filter(Boolean).join(" \u00b7 ") || null;
 }
 
-/** The box around the rows: one card, or a guide of loose ones, in columns where there is room. */
-export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-3" : "overflow-hidden rounded-card border border-cl bg-card");
+/** The box around the rows: one card, or on a visual list loose large ones, in columns where there is room. */
+export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-x-5 gap-y-8" : "overflow-hidden rounded-card border border-cl bg-card");
 
 /** The name on one line: a long one gets a little smaller, and only then is it cut off. */
 function Name({ name }: { name: string }) {
@@ -52,34 +52,42 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   const phoneHidden = list.few != null && i >= list.few;
   const href = `/e/${r.entityId}/${r.slug}`, photos = list.photos?.[r.entityId], ask = !!list.which?.includes(r.entityId);
   // A tip that doesn't fit on two lines unfolds by itself, so it stands outside the link.
-  const long = !list.guide && !!r.note && r.note.length > (list.open ? 50 : 70);
-  const tile = list.photos ? <span className="my-3 shrink-0"><CategoryTile categoryKey={r.categoryKey} size={list.guide ? 40 : 56} /></span> : <CategoryTile categoryKey={r.categoryKey} size={32} />;
+  const long = !!r.note && r.note.length > (list.open ? 50 : 70);
+  const tile = list.photos ? <span className="my-3 shrink-0"><CategoryTile categoryKey={r.categoryKey} size={56} /></span> : <CategoryTile categoryKey={r.categoryKey} size={32} />;
   const inside = (
     <>
       {list.ranked && r.rank != null && <span className={`${list.wide ? "w-7" : "w-5"} shrink-0 text-right text-sm tabular-nums text-mut`}>{r.rank}</span>}
-      {photos && list.guide ? null : photos ? <ThingPhoto photos={photos} name={r.name} tip={r.note} href={href} /> : list.photos && !isCountry ? tile
+      {photos ? <ThingPhoto photos={photos} name={r.name} tip={r.note} href={href} /> : list.photos && !isCountry ? tile
         : list.categoryKey === "artist" ? tile
         : r.country && !(same?.country && !isCountry) && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
       <RowText href={href} entityId={r.entityId} name={r.name} title={<Name name={r.name} />}
         line={sub && <span className={`mt-0.5 text-sm text-mut ${r.closed ? "line-clamp-2" : "block truncate"}`}>{sub}</span>}
-        note={r.note && !long && <span className={`mt-0.5 block text-mut [overflow-wrap:anywhere] ${list.guide ? "text-[15px]" : "text-sm"}`}>{r.note}</span>}
+        note={r.note && !long && <span className={`mt-0.5 block text-mut [overflow-wrap:anywhere] text-sm`}>{r.note}</span>}
         below={(long || ask) && <>{long && <Tip text={r.note!} />}{ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />}</>} />
     </>
   );
-  const tick = <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={list.plus ? "plus" : list.own ? "none" : "box"} onTicked={onTicked} />;
+  const tick = (look: "pill" | "box" | "plus" | "none") => <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={look} pill={countWord(list.categoryKey ?? r.categoryKey, list.word)} onTicked={onTicked} />;
+  const box = tick(list.plus ? "plus" : list.own ? "none" : "box");
   const row = `min-h-14 items-center gap-3 ${list.open && list.photos ? "pl-2.5 pr-4" : "px-4"}`;
   if (list.guide) {
+    const line = [r.closed, r.metres != null ? distance(r.metres) : null, list.open ? r.place : place].filter(Boolean).join(" · ");
     return (
-      <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:block" : ""} overflow-hidden rounded-card border border-cl bg-card`}>
-        {photos && <ThingPhoto large photos={photos} name={r.name} tip={r.note} href={href} />}
-        <div className="flex min-h-14 items-center gap-3 px-4">{inside}{tick}</div>
+      <FreshRow><li data-id={r.entityId} className={phoneHidden ? "hidden desk:block" : ""}>
+        <div className="relative overflow-hidden rounded-[24px]">
+          {photos ? <ThingPhoto large photos={photos} name={r.name} tip={r.note} href={href} /> : <span className="flex aspect-[3/2] items-center justify-center bg-segb"><CategoryTile categoryKey={r.categoryKey} size={72} /></span>}
+          {list.ranked && r.rank != null && <span className="pointer-events-none absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-full bg-white px-2 font-display text-base font-semibold text-[#17181C]">{r.rank}</span>}
+          <span className="absolute bottom-3 right-3">{tick("pill")}</span>
+        </div>
+        <RowText large href={href} entityId={r.entityId} name={r.name} title={<span className="block font-display text-[23px] font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">{r.name}</span>}
+          line={line && <span className="mt-1 flex items-center gap-1.5 text-[15px] text-mut">{r.country && <Flag code={r.country} size={16} />}<span className="truncate">{line}</span></span>}
+          note={r.note && <span className="mt-1.5 block [overflow-wrap:anywhere]">{r.note}</span>} below={ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />} />
       </li></FreshRow>
     );
   }
   if (seen.length > 1) {
     return (
       <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
-        <Unfold className={`flex ${row}`} label={`Each time you logged ${r.name}`} head={inside} tail={tick}>
+        <Unfold className={`flex ${row}`} label={`Each time you logged ${r.name}`} head={inside} tail={box}>
           <ul className="border-t border-line bg-bg py-1.5 pl-[60px] pr-4 text-[15px]">
             {seen.map((m) => (
               <li key={m.id}>
@@ -95,6 +103,6 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     );
   }
   return (
-    <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:flex" : "flex"} ${row} border-b border-line last:border-b-0`}>{inside}{tick}</li></FreshRow>
+    <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:flex" : "flex"} ${row} border-b border-line last:border-b-0`}>{inside}{box}</li></FreshRow>
   );
 }
