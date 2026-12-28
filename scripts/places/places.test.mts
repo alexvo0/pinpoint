@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
-import { cellPath, cellsAround, cityIn, INDEX_FILE, placeCell, searchPlaces, searchRow, toKnown, type PlaceRow } from "../../src/lib/place-files.ts";
+import { cellPath, cellsAround, cityIn, INDEX_FILE, matchPlaces, placeCell, searchPlaces, searchRow, toKnown, type PlaceRow } from "../../src/lib/place-files.ts";
 import { calm, kindName, oneOfEach, toFiles, wanted, type Pulled } from "./build.mts";
 import { putPlaces, type Bucket } from "./bucket.mts";
 import { CITIES } from "./cities.mts";
@@ -23,6 +23,13 @@ test("finds by name and by kind, and the nearest first", () => {
 
 test("a full name goes before what only starts with it", () => {
   assert.deepEqual(find([row("Hotel V Nesplein", "hotel"), row("Hotel V", "hotel", 52.39)], "hotel v"), ["Hotel V", "Hotel V Nesplein"]);
+});
+
+test("the place a name on a list is, and none when it only looks like it", () => {
+  const rows = [row("Lot Sixty One Coffee Roasters", "coffee shop"), row("Restaurant Bak", "restaurant"), row("Bak met Zand", "playground"), row("De Klepel", "restaurant"), row("White Label Amsterdam", "coffee shop"), row("White Label", "coffee shop", 52.45), row("Embassy", "hotel")];
+  const at = (...names: string[]) => matchPlaces(rows.map(searchRow), names, { name: "Amsterdam", ...DAM }).map((r) => r && r[1]);
+  assert.deepEqual(at("Lot Sixty One", "Bak", "Café de Klepel", "White Label", "That place near work", "Lot", "Scandinavian Embassy"),
+    ["Lot Sixty One Coffee Roasters", "Restaurant Bak", "De Klepel", "White Label Amsterdam", null, null, null]);
 });
 
 test("a city in the words, also by its other name", () => {

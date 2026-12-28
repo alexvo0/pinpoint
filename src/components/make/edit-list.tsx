@@ -5,8 +5,9 @@ import { useOptimistic, useRef, useState, useTransition, type ReactNode } from "
 import { BookOpen, CalendarBlank, CaretRight, Check, CheckSquare, LinkSimple, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, X } from "@phosphor-icons/react";
 import { moveOnOwnList, removeFromOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
-import { askWords, kindLook, kindOf, KINDS, listPhoto, seesOf, type CategoryOption, type Heading, type ListCare, type ListSuggestion, type OwnList, type OwnResult, type OwnRow, type Person, type Visual } from "@/lib/own-lists";
+import { askWords, canHaveAddress, kindLook, kindOf, KINDS, listPhoto, seesOf, type CategoryOption, type Heading, type ListCare, type ListSuggestion, type OwnList, type OwnResult, type OwnRow, type Person, type Unplaced, type Visual } from "@/lib/own-lists";
 import { TOTAL_UP_TO } from "@/lib/total";
+import { AddAddresses } from "@/components/make/add-addresses";
 import { AddressSheet } from "@/components/make/address-sheet";
 import { AddTo } from "@/components/make/add-panel";
 import { LookAfter } from "@/components/make/look-after";
@@ -157,7 +158,7 @@ export function EditSettings({ list, people, options, headings, themes, address,
   );
 }
 
-export function EditThings({ list, look, visual, filtered, tools }: { visual: Visual | null; list: OwnList; look: ListCare; filtered: boolean; tools: ReactNode }) {
+export function EditThings({ list, unplaced, look, visual, filtered, tools }: { unplaced: Unplaced | null; visual: Visual | null; list: OwnList; look: ListCare; filtered: boolean; tools: ReactNode }) {
   const { error, pending, run } = useChange();
   const [filling, setFilling] = useState<OwnRow | null>(null), [open, setOpen] = useState<string | null>(null), [naming, setNaming] = useState<OwnRow | null>(null);
   const name = useRef<HTMLDialogElement>(null);
@@ -182,6 +183,7 @@ export function EditThings({ list, look, visual, filtered, tools }: { visual: Vi
       {maker && list.rows.length > 0 && !list.rows.some((r) => r.note || r.photos.length) && <p className="-mt-2 mb-3 text-sm text-acc">Tap a line to add a tip or photo</p>}
       <Wrong text={error} />
       {visual && <VisualShort list={list} visual={visual} />}
+      {!filtered && !!unplaced?.things.length && (unplaced.placed > 0 || canHaveAddress(list.name, list.category)) && <AddAddresses key={unplaced.things.map((t) => t.id).join()} list={list} things={unplaced.things} />}
       {tools}
       <ul className={list.rows.length ? "rounded-card border border-edge bg-card [&>li:first-child]:rounded-t-card [&>li:last-child]:rounded-b-card" : ""}>
         {rows.map((r, i) => (

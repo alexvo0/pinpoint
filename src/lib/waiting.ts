@@ -27,6 +27,8 @@ const PRE = "waiting:", NOTE = "noted:", ME = "me";
 let me: string | null = null, cache: Waiting[] | null = null;
 /** Being sent from this page right now, since when. */
 const busy = new Map<string, number>();
+/** Ticks on their way to the server: they show as ticked from the first moment (`tickNow()`), and what needs them there first can wait. */
+const onWay = new Map<string, { entity: string; sent: Promise<unknown> }>();
 /** Sending these from this page went wrong once, so they show as waiting at once. */
 const failed = new Set<string>();
 const listeners = new Set<() => void>();
@@ -82,10 +84,10 @@ let perThing: { of: Waiting[]; by: Map<string, Waiting[]> } | null = null;
 export function useWaiting(entity: string, status: "logged" | "wishlisted" | Way) {
   return useSyncExternalStore(subscribe, () => {
     const of = visible();
-    if (!of.length && !arrived.length) return NONE;
+    if (!of.length && !arrived.length && !onWay.size) return NONE;
     if (perThing?.of !== of) {
       const by = new Map<string, Waiting[]>();
-      for (const w of [...of, ...arrived]) if (!w.refused) by.set(`${w.entity} ${statusOf(w)}`, [...(by.get(`${w.entity} ${statusOf(w)}`) ?? []), w]);
+      for (const w of new Set([...of, ...arrived, ...all().filter((x) => onWay.has(x.key) && !x.back)])) if (!w.refused) by.set(`${w.entity} ${statusOf(w)}`, [...(by.get(`${w.entity} ${statusOf(w)}`) ?? []), w]);
       perThing = { of, by };
     }
     return perThing.by.get(`${entity} ${status}`) ?? NONE;
@@ -185,6 +187,44 @@ export async function keepAndSend<R extends { ok: boolean; refused?: boolean }>(
   return "waiting";
 }
 
+/**
+ * A tick on a list. It goes to /send, not through a server action: that one only answers together with the whole page drawn
+ * again, which takes a second or more on a long list, and until then nothing else on the page moves on. Here the tick is in as
+ * soon as it is saved, and the page follows by itself. Null: nothing can be kept here, so it has to go another way.
+ */
+export function tickNow({ entity, name, log, way }: { entity: string; name: string; log: LogInput | null; way: Way | null }): Promise<"saved" | "waiting" | "refused"> | null {
+  const key = newKey(), later = navigator.onLine === false || waitingFor(entity).length > 0;
+  const { entityId: _, ...rest } = log ?? {} as LogInput;
+  void _;
+  if (me === null) return null;
+  const w: Waiting = { key, user: me, entity, name, at: Date.now(), log: log && rest, ...(way ? { way } : {}), tried: !later };
+  if (!write(w)) return null;
+  if (later) { if (navigator.onLine) void flush(); return Promise.resolve("waiting"); }
+  busy.set(key, w.at);
+  const sent = post(w).then((answer) => {
+    busy.delete(key); onWay.delete(key);
+    // Taken back while it was on its way: then the server hears that next.
+    const back = all().some((x) => x.key === key && x.back);
+    if (answer?.state === "saved" || answer?.state === "refused") {
+      if (back) { void flush(); return "saved"; }
+      if (answer.state === "saved") { arrived.push(w); if (answer.id) became.set(key, answer.id); }
+      drop(key);
+      if (answer.state === "refused") return "refused";
+      onNews({ sent: [], signIn: false, ticked: true });
+      return "saved";
+    }
+    failed.add(key);
+    tell();
+    if (answer?.state === "signin") onNews({ sent: [], signIn: true }); else again();
+    return "waiting";
+  });
+  onWay.set(key, { entity, sent });
+  tell();
+  return sent;
+}
+/** A tick of this thing that is still on its way, to wait for before opening its page. */
+export const onItsWay = (entity: string) => [...onWay.values()].find((w) => w.entity === entity)?.sent ?? null;
+
 /** Takes something back that waits. If it may have arrived already, the server is told first. */
 export function takeBack(w: Waiting) {
   arrived = arrived.filter((x) => x.key !== w.key);
@@ -194,7 +234,7 @@ export function takeBack(w: Waiting) {
 export function tryAgain(w: Waiting) { write({ ...w, refused: undefined }); void flush(); }
 
 export type Sent = { w: Waiting; answer: SendAnswer };
-type News = { sent: Sent[]; /** The server says they are signed out, or somebody else. */ signIn: boolean };
+type News = { sent: Sent[]; /** The server says they are signed out, or somebody else. */ signIn: boolean; /** A tick from this page is in: only the page has to follow. */ ticked?: boolean };
 let onNews: (n: News) => void = () => {};
 export const setOnNews = (f: (n: News) => void) => { onNews = f; };
 

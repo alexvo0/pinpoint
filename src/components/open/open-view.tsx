@@ -28,8 +28,8 @@ export function trackWord(category: string | null, word: string | null): string 
 }
 
 /** Its maker, the name, one line, and how far you are; the rows beside it on a computer (Alex, 27 Dec 2026). */
-function Frame({ top, by, maker, photo, name, line, paid, count, map, action, rows, foot }: { top: ReactNode; by: string; maker: string | null; photo: string | null; name: string; line: string | null; paid: boolean; count: ReactNode; map: ReactNode; action: ReactNode; rows: ReactNode; foot?: ReactNode }) {
-  const who = <><Round name={by} username={maker ?? undefined} photo={photo} size={36} /><span className="truncate text-[15px] font-semibold">{by}</span></>;
+function Frame({ asks = false, top, by, maker, photo, name, line, paid, count, map, action, rows, foot }: { /** They are asked to do it together. */ asks?: boolean; top: ReactNode; by: string; maker: string | null; photo: string | null; name: string; line: string | null; paid: boolean; count: ReactNode; map: ReactNode; action: ReactNode; rows: ReactNode; foot?: ReactNode }) {
+  const who = <><Round name={by} username={maker ?? undefined} photo={photo} size={36} /><span className="min-w-0 text-[15px] font-semibold">{by}{asks && <span className="font-normal text-mut"> asks you to do this together</span>}</span></>;
   return (
     <div className="pb-20 desk:mx-auto desk:grid desk:max-w-[1040px] desk:grid-cols-[360px_minmax(0,1fr)] desk:items-start desk:gap-12 desk:pb-10 desk:pt-4">
       <div className="desk:sticky desk:top-24">
@@ -72,11 +72,11 @@ const coverIn = (cover: string | null, rows: { id: string }[], photos: Record<st
 
 /** For who has no account. `code`: they came in through a secret link. */
 export function OpenView({ list, code = null, signedIn = false, preview = null }: { /** You made it and only look: where Back goes. */ preview?: string | null; list: OpenList; code?: string | null; /** They have an account and only join. */ signedIn?: boolean }) {
-  const { rows, total } = list.page, cover = list.visual ? coverIn(list.cover, rows, list.photos) : null, { points, count } = list.points, countries = list.category === "country";
+  const { rows, total } = list.page, cover = list.visual && !list.together ? coverIn(list.cover, rows, list.photos) : null, { points, count } = list.points, countries = list.category === "country";
   const map = countries ? listMap(rows.map((r) => ({ done: false, country: r.country })), { aspect: 1.6 }) : count >= 2 && count > total / 2 ? pointsMap(points, 1.6) : null;
   const forRows: RowList = { id: list.id, categoryKey: list.category, ranked: list.numbers && rows.some((r) => r.rank != null), wide: total > 99, byYear: false, few: null, same: null, photos: list.photos, open: true, guide: !!cover, word: list.word };
   const box = "aspect-[3/2] overflow-hidden rounded-map border border-edge bg-[var(--sea)]";
-  const path = code ? `/s/${code}` : list.path, info = { id: preview ? `preview-${list.id}` : list.id, name: list.name, path, code, total, things: rows.map((r) => r.id), done: rows.filter((r) => r.done).map((r) => r.id), signedIn, word: countWord(list.category, list.word), track: trackWord(list.category, list.word) };
+  const path = code ? `/s/${code}` : list.path, info = { id: preview ? `preview-${list.id}` : list.id, name: list.name, path, code, total, things: rows.map((r) => r.id), done: rows.filter((r) => r.done).map((r) => r.id), signedIn, word: countWord(list.category, list.word), track: trackWord(list.category, list.word), together: list.together };
   const shownMap = map && <MapBox>{code || preview ? <div className={box}><StillMap map={map} label={list.name} /></div> : <ListMap map={map} listId={list.id} part={null} done={0} shapes={countries} label={list.name} className="aspect-[3/2]" />}</MapBox>;
   const things = <ul className={rowsClass(!!cover)}>{rows.map((r, i) => <Row key={r.id} r={rowOf(r)} list={forRows} i={i} />)}</ul>;
   const foot = <div className="mt-6 flex justify-center gap-1 text-sm text-mut">{!signedIn && <Link href="/explore" className="inline-flex min-h-11 items-center px-3">Other lists</Link>}{signedIn && <span className="inline-flex min-h-11 items-center px-3">{list.by} sees who follows</span>}{!code && <ReportLink id={list.id} />}</div>;
@@ -86,17 +86,17 @@ export function OpenView({ list, code = null, signedIn = false, preview = null }
       {!preview && !code && <CountOpen id={list.id} />}
       <Visual {...who} cover={cover} map={shownMap} rows={things} foot={preview ? null : foot}
         top={<div className="flex items-center justify-between gap-2">{preview ? <Link href={preview} className="inline-flex min-h-11 items-center rounded-full bg-black/45 px-4 text-[15px] font-semibold backdrop-blur">Back to editing</Link> : <Link href="/explore" className="font-display text-[21px] font-semibold lowercase tracking-[-0.03em]">{APP_NAME}</Link>}<span className="flex gap-2">{map && <MapPill dark />}{!preview && <ShareButton dark path={path} name={list.name} />}</span></div>}
-        bar={<GlassBar tabs={signedIn} count={<OpenSmall list={info} />}>{preview ? null : <SaveBar list={info} small />}</GlassBar>} />
+        bar={<GlassBar tabs={signedIn} count={<OpenSmall list={info} />}>{preview ? null : <SaveBar list={info} look="small" />}</GlassBar>} />
     </OpenTicking>
   );
   return (
     <OpenTicking list={info}>
       {!preview && !code && <CountOpen id={list.id} />}
-      <Frame {...who}
+      <Frame {...who} asks={list.together}
         top={preview ? <Link href={preview} className="inline-flex min-h-11 items-center font-semibold text-acc">Back to editing</Link> : <div className="flex items-center justify-between gap-3"><Link href="/explore" className="font-display text-[21px] font-semibold lowercase tracking-[-0.03em]">{APP_NAME}</Link><ShareButton path={path} name={list.name} /></div>}
         count={<OpenCount list={info}>{map && <MapPill />}</OpenCount>}
         map={shownMap}
-        action={preview ? null : <SaveBar list={info} />}
+        action={preview ? null : list.together ? <><SaveBar list={info} look="join" /><p className="mt-3 text-center text-sm text-mut">You see what the others ticked here, and they see yours.</p></> : <SaveBar list={info} />}
         rows={things} foot={foot} />
     </OpenTicking>
   );

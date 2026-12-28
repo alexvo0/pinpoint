@@ -3,17 +3,17 @@ import path from "node:path";
 import { Client } from "pg";
 import { perItem } from "./catalogues/museums.mts";
 import { allMigrations, connection } from "./connection.mts";
+import { saveNames } from "../names/save.mts";
 import * as wd from "./wikidata.mts";
 
 /**
- * Fills `known_titles`: films and books that at least two Wikipedias write about, series and video games from one. Only
- * names to search in, with who made it and the year to tell two of one name apart, from Wikidata (CC0); see the migration
- * that makes the table.
- *   node scripts/import/known-titles.mts          (DATABASE_URL; without --apply it only counts)
+ * Makes the files of titles that the app searches (scripts/names): films and books that at least two Wikipedias write about, series and video games from one. Only
+ * names to search in, with who made it and the year to tell two of one name apart, from Wikidata (CC0).
+ *   node scripts/import/known-titles.mts          (DATABASE_URL, SUPABASE_URL and SUPABASE_SECRET_KEY; without --apply it only counts)
  *   --keep <folder>                               (keeps what was fetched there, for a next run)
  */
 type Kind = { key: string; id: number; classes: string[]; least: number; /** Who made it, best first. */ by: string; /** Left out when nobody made it. */ signed?: true };
-/** A title that is of two kinds goes with the first. The numbers are those of `known_titles.kind`. */
+/** A title that is of two kinds goes with the first. The numbers are their places in NAME_KINDS (src/lib/name-files.ts). */
 const KINDS: Kind[] = [
   // Film, short, television, animated, silent, serial, in parts; no projects, trailers or music videos.
   { key: "film", id: 1, least: 2, by: "P57", classes: ["Q11424", "Q24862", "Q506240", "Q202866", "Q17517379", "Q226730", "Q20650540", "Q1261214", "Q220898", "Q20667187", "Q98701476", "Q7751682",
@@ -94,25 +94,7 @@ if (process.argv.includes("--apply")) {
   await db.connect();
   try {
     await allMigrations(db);
-    await db.query("begin");
-    await db.query("set local statement_timeout = '10min'");
-    await db.query("create temp table incoming (qid int primary key, kind smallint, name text, maker text, year smallint, pages int) on commit drop");
-    for (let i = 0; i < rows.length; i += 10_000) {
-      await db.query("insert into incoming select * from jsonb_to_recordset($1) as x(qid int, kind smallint, name text, maker text, year smallint, pages int)", [JSON.stringify(rows.slice(i, i + 10_000))]);
-    }
-    // A third of a kind gone is a fault at the source or in ours, never news.
-    const { rows: short } = await db.query<{ kind: number; had: number; now: number }>(`select h.kind, h.n::int as had, coalesce(i.n, 0)::int as now
-      from (select kind, count(*) as n from public.known_titles group by 1) h left join (select kind, count(*) as n from incoming group by 1) i using (kind) where coalesce(i.n, 0) < h.n * 0.7`);
-    if (short.length) throw new Error(`Far fewer than last time: ${JSON.stringify(short)}`);
-    // Only what differs is written: rewriting everything makes the app wait. By name, so that a search finds its rows side by side.
-    await db.query("delete from public.known_titles k where not exists (select 1 from incoming i where i.qid = k.qid)");
-    const done = await db.query(`insert into public.known_titles as k (qid, kind, name, maker, year, pages)
-      select qid, kind, name, maker, year, least(pages, 32000) from incoming order by public.plain_title(name)
-      on conflict (qid) do update set kind = excluded.kind, name = excluded.name, maker = excluded.maker, year = excluded.year, pages = excluded.pages
-      where (k.kind, k.name, k.maker, k.year, k.pages) is distinct from (excluded.kind, excluded.name, excluded.maker, excluded.year, excluded.pages)`);
-    await db.query("select public.count_names()");
-    await db.query("commit");
-    console.log(`${done.rowCount} written`);
+    console.log(await saveNames(db, "titles", rows.map(({ maker, ...r }) => ({ ...r, by: maker }))));
   } finally {
     await db.end();
   }

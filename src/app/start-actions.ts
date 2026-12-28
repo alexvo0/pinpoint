@@ -2,7 +2,14 @@
 
 import { refresh } from "next/cache";
 import { branchName } from "@/lib/data";
-import { shared, sharedListBase, sharedRpc } from "@/lib/shared";
+import { matchNames } from "@/app/own-list-actions";
+import { takeArtist, takeTitle } from "@/app/log-actions";
+import { categoryNames } from "@/lib/categories";
+import { namesNotOurs } from "@/lib/known-names";
+import { mayAsk } from "@/lib/limit";
+import { autoPick, candidates, fitOf, guessCategory, guessDetails, guessKind, guessLook, guessWord, KINDS, MAX_NAMES, sortOf, type StartList } from "@/lib/own-lists";
+import { getCategoryOptions } from "@/lib/own-lists-data";
+import { shared, sharedListBase, sharedNames, sharedRpc } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 
 export type StartThing = { id: string; name: string; place: string | null; country: string | null; year: number | null };
@@ -33,13 +40,71 @@ export async function startThings(slug: string, q = ""): Promise<StartThings | n
   } catch { return null; }
 }
 
+/** id: a thing of ours, or "q123" (a title) and "a123" (an artist) for what we only know by name. */
+export type StartTitle = { name: string; type: string; about: string | null };
+/** Every film, book, series and game we know that begins with these words, or every artist: also for who has no account yet. */
+export async function startTitles(q: string, artists: boolean): Promise<(StartTitle & { id: string })[] | null> {
+  const find = typeof q === "string" ? q.trim().replace(/\s+/g, " ").toLowerCase().slice(0, 60) : "";
+  if (find.length < 3) return [];
+  if (!(await mayAsk("titles", 60))) return null;
+  try {
+    const [ours, names] = await Promise.all([sharedNames(find, artists === true), namesNotOurs(find, artists === true ? "artists" : "titles", null, 12)]);
+    // What is a thing of ours still shows when the files can't be read.
+    return names || ours.length ? [...ours, ...(names ?? []).map(({ qid, ...t }) => ({ ...t, id: `${t.type === "artist" ? "a" : "q"}${qid}` }))] : null;
+  } catch (e) { console.error(e); return null; }
+}
+
+const KNOWN = /^[qa]\d{1,10}$/;
+/** What somebody ticked by name only becomes a thing of ours now. */
+async function takeKnown(names: string[], called: Record<string, string>): Promise<string[] | null> {
+  const got: string[] = [];
+  for (const part of some(names, 5)) {
+    const all = await Promise.all(part.map((n) => (n[0] === "a" ? takeArtist : takeTitle)(Number(n.slice(1)), called[n] ?? "")));
+    if (all.some((id) => !id)) return null;
+    got.push(...all.flatMap((id) => id ?? []));
+  }
+  return got;
+}
+/** Makes the list somebody started without an account. The ids of what is ticked on it, and its address. */
+async function keepOwn(own: StartList): Promise<{ slug: string; ticked: string[] } | null> {
+  const supabase = await createClient(), name = own.name.trim().replace(/\s+/g, " ").slice(0, 120) || "My list";
+  const items = own.items.map((x) => ({ name: x.name.trim().slice(0, 200), on: x.on })).filter((x) => x.name).slice(0, MAX_NAMES);
+  const [match, options] = await Promise.all([items.length ? matchNames(items.map((x) => x.name), name) : null, getCategoryOptions()]);
+  // Without an answer every name stays the words they typed.
+  const rows = match?.ok ? match.data.rows : [], fit = fitOf(rows, sortOf(name, null, categoryNames()), match?.ok ? match.data.country : null);
+  const by = new Map(rows.map((r) => [r.name, r])), types: string[] = [];
+  const picks = items.map((x) => {
+    const m = by.get(x.name), id = m ? autoPick(m, fit) : "new", hit = m && id ? candidates(m, fit).find((f) => f.id === id) : undefined;
+    if (hit) types.push(hit.type);
+    return hit ? { id: hit.id } : { name: x.name, ...(id === null && { which: true }) };
+  });
+  const kind = KINDS.find((k) => k.key === guessKind(name)), things = types.length ? guessCategory(types, options) : "other";
+  const category = options.find((o) => o.key === kind?.category)?.key ?? things, look = guessLook(name, category);
+  // It ran before and stopped halfway: that one is still empty.
+  const { data: half } = await supabase.from("lists").select("id,slug,list_sizes(members)").eq("name", name).eq("visibility", "private").gte("created_at", new Date(Date.now() - 3_600_000).toISOString()).limit(5);
+  const again = ((half ?? []) as { id: number; slug: string; list_sizes: { members: number } | { members: number }[] | null }[]).find((l) => ![l.list_sizes].flat()[0]?.members);
+  const made = again ?? (await supabase.rpc("my_new_list", { p_name: name, p_category: category, p_items: [], p_public: false, p_details: category === "other" ? guessDetails(name) : [],
+    p_fields: { themes: category === "other" ? kind?.themes ?? null : null, icon: look.icon, hue: look.hue, tick_word: category === "other" ? guessWord(name) : null } })).data as { id: string | number; slug: string } | null;
+  if (!made) return null;
+  if (!picks.length) return { slug: made.slug, ticked: [] };
+  const { data, error } = await supabase.rpc("my_list_put", { p_list: Number(made.id), p_items: picks });
+  if (error) return null;
+  const { ids } = data as { ids: string[] };
+  // They keep the order somebody typed them in, without numbers.
+  if (ids.length > 1 && !(await supabase.rpc("my_list_move", { p_list: Number(made.id), p_entity: Number(ids[0]), p_to: 1 })).error) await supabase.rpc("my_save_list", { p_id: Number(made.id), p_fields: { numbers: false } });
+  return { slug: made.slug, ticked: ids.filter((_, i) => items[i].on) };
+}
+
 const ids = (v: unknown, most: number): v is string[] => Array.isArray(v) && v.length <= most && v.every((x) => typeof x === "string" && /^\d{1,18}$/.test(x));
 const some = <T,>(all: T[], n: number) => Array.from({ length: Math.ceil(all.length / n) }, (_, i) => all.slice(i * n, (i + 1) * n));
 
 /** Keeps what somebody chose and ticked in the first minutes. Can run again: what is there already stays as it is. */
-export async function finishStart(input: { themes: number[]; lists: string[]; /** Only these types of a list, by list id. */ types?: Record<string, string[]>; things: string[] }): Promise<{ ok: boolean; signIn?: boolean }> {
-  const { themes, lists, types = {}, things } = input ?? {};
-  if (!ids(lists, 200) || !ids(things, 5000) || !Array.isArray(themes) || themes.length > 50 || !themes.every((t) => Number.isInteger(t) && t > 0)
+export async function finishStart(input: { themes: number[]; lists: string[]; /** Only these types of a list, by list id. */ types?: Record<string, string[]>; things: string[]; /** What those we only know by name are called, by the id in `things`. */ names?: Record<string, string>; /** A list they made there. */ own?: StartList | null }): Promise<{ ok: boolean; signIn?: boolean; /** That list. */ slug?: string }> {
+  const { themes, lists, types = {}, own = null } = input ?? {};
+  const called = Object.fromEntries(Object.entries(input?.names ?? {}).slice(0, 200).filter(([, n]) => typeof n === "string"));
+  const all = Array.isArray(input?.things) ? input.things : [], known = all.filter((x) => typeof x === "string" && KNOWN.test(x)).slice(0, 200), things = all.filter((x) => !known.includes(x));
+  if (own !== null && (typeof own?.name !== "string" || !Array.isArray(own.items) || !own.items.every((x) => typeof x?.name === "string"))) return { ok: false };
+  if (!ids(lists, 200) || known.length + things.length !== all.length || !ids(things, 5000) || !Array.isArray(themes) || themes.length > 50 || !themes.every((t) => Number.isInteger(t) && t > 0)
     || !types || typeof types !== "object" || Object.keys(types).length > 200 || !Object.values(types).every((t) => ids(t, 20))) return { ok: false };
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -70,7 +135,9 @@ export async function finishStart(input: { themes: number[]; lists: string[]; /*
       [...new Set(themes)].map((id) => ({ user_id: me, theme_id: id, shown: true })), { onConflict: "user_id,theme_id", ignoreDuplicates: true });
     if (error) return { ok: false };
   }
-  for (const part of some([...new Set(things)], 200)) {
+  const taken = await takeKnown(known, called), mine = own && (await keepOwn(own));
+  if (!taken || (own && !mine)) return { ok: false };
+  for (const part of some([...new Set([...things, ...taken, ...(mine?.ticked ?? [])])], 200)) {
     const { data: have, error } = await supabase.from("logs").select("entity_id").eq("user_id", me).eq("status", "logged").in("entity_id", part.map(Number));
     if (error) return { ok: false };
     const known = new Set((have ?? []).map((r) => String(r.entity_id)));
@@ -78,15 +145,15 @@ export async function finishStart(input: { themes: number[]; lists: string[]; /*
     if (fresh.length && (await supabase.from("logs").insert(fresh)).error) return { ok: false };
   }
   refresh();
-  return { ok: true };
+  return { ok: true, ...(mine && { slug: mine.slug }) };
 }
 
-/** Somebody made an account to keep a list they came to see: they follow it, with what they ticked there. `code`: through its secret link. Can run again. */
-export async function saveOpen(input: { list: string; code: string | null; things: string[] }): Promise<{ ok: boolean; signIn?: boolean }> {
-  const { list, code, things } = input ?? {};
-  if (!ids([list], 1) || !ids(things, 500) || (code !== null && !/^[0-9a-f]{32}$/.test(String(code)))) return { ok: false };
+/** Somebody made an account to keep a list they came to see: they follow it, with what they ticked there. `code`: through its secret link. `part`: they follow only that part. Can run again. */
+export async function saveOpen(input: { list: string; code: string | null; things: string[]; part?: string | null }): Promise<{ ok: boolean; signIn?: boolean }> {
+  const { list, code, things, part = null } = input ?? {};
+  if (!ids([list], 1) || (part !== null && !ids([part], 1)) || !ids(things, 500) || (code !== null && !/^[0-9a-f]{32}$/.test(String(code)))) return { ok: false };
   if (code !== null && (await (await createClient()).rpc("join_shared", { p_code: code })).error) return { ok: false };
-  const r = await finishStart({ themes: [], lists: [list], things });
+  const r = await finishStart({ themes: [], lists: [list], things, ...(part && { types: { [list]: [part] } }) });
   // Somebody new skips /start this way, so Home shows two small steps instead.
   if (r.ok) await (await createClient()).rpc("my_first_steps", { p_do: "start" });
   return r;

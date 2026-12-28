@@ -125,6 +125,10 @@ async function fill(db: Client): Promise<void> {
   await db.query("update profiles set bio = 'Cities by train', creator = true, instagram = 'sam', website = 'https://example.com' where id = $1", [sam]);
   await db.query("insert into first_steps (user_id) values ($1)", [noor]);
   await db.query("insert into list_links (list_id, code, kind) select id, $1, 'look' from lists where slug = 'own'", [SECRET_LINK]);
+  // Two people do one of them together, and each sees the ticks of the other.
+  await db.query("update lists set together_at = now() where slug = 'own-public'");
+  await db.query("insert into list_people (list_id, user_id, can_add) select id, $1, true from lists where slug = 'own-public'", [noor]);
+  await db.query("insert into user_list_settings (user_id, list_id, ticks_shown) select u, id, true from lists, unnest($1::uuid[]) u where slug = 'own-public' on conflict (user_id, list_id) do update set ticks_shown = true", [[sam, noor]]);
   await db.query("update lists set guide = true where slug = 'circuits'");
   // A list with types, of which one is followed on its own by noor and stands below the list for sam.
   await db.query(`insert into category_facts (entity_type_id, key, own_name) select id, 'make', '{} cars' from entity_types where key = 'car' on conflict do nothing`);
@@ -257,6 +261,29 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
   return bad;
 }
 
+/** "Add a McDonald's" on the very long list: typed in two goes, only the answer to all the words counts. */
+async function addSearch(browser: Browser): Promise<string[]> {
+  const sam = PEOPLE[0]!, context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
+  const session = { access_token: token("authenticated", sam.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(sam.id) };
+  await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
+  try {
+    const page = await context.newPage();
+    await page.goto(`http://localhost:${APP}/l/mcdonalds`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /^Add a/ }).first().click();
+    const box = page.locator("dialog[open]"), field = box.locator("input").first();
+    await field.fill("mcdonalds");
+    await wait(300);
+    await field.fill("1077 mcdonalds");
+    await box.getByText(/^mcdonalds 1077$/i).first().waitFor({ timeout: 10_000 });
+    return [];
+  } catch (e) {
+    return [`searching in "Add a" on /l/mcdonalds: ${(e as Error).message.split("\n")[0]}`];
+  } finally {
+    await context.close();
+  }
+}
+
 const running: ChildProcess[] = [];
 let api: http.Server | undefined, browser: Browser | undefined;
 try {
@@ -272,14 +299,14 @@ try {
   await until(`http://localhost:${APP}/login`);
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 
-  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/login",
+  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login",
     ...lists.filter((l) => !l.startsWith("own")).map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
     `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
-  const bad: string[] = [];
+  const bad: string[] = await addSearch(browser);
   let opened = 0;
   for (const phone of [true, false]) {
     for (const [i, pages] of [[...signedIn, ...admin], signedIn, everybody].entries()) {

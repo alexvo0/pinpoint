@@ -20,10 +20,12 @@ import { ListMenu } from "@/components/list-menu";
 import { Row, rowsClass, type RowList } from "@/components/list-row";
 import { NearRows } from "@/components/near-rows";
 import { ListThroughLine, ShareLine } from "@/components/through";
+import { TogetherHead, TogetherHost, TogetherLine } from "@/components/together";
 import { ListMap } from "@/components/list-map";
 import { ListFacts } from "@/components/list-facts";
 import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
+import { OpenTicking, OursBar, OursCount, OursLine, SaveBar, type OpenInfo } from "@/components/open/open-ticking";
 import { Suspense } from "react";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
@@ -40,7 +42,7 @@ async function KnownNow({ id }: { id: string }) {
   return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
-export function ListView({ list, compact }: { list: List; compact?: boolean }) {
+export function ListView({ list, ours = null, compact }: { list: List; /** Its boxes tick on this device, because nobody is signed in. */ ours?: OpenInfo | null; compact?: boolean }) {
   const empty = list.failed ? "This list didn't load. Pull down or reload to try again."
     : list.q ? "Nothing on this list with that name"
     : list.filter === "logged" ? (list.yoursFirst ? "Nothing here yet. Search above for the first one" : "Nothing logged yet")
@@ -57,7 +59,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
   const count = own ? { done: own.done, total: own.total } : { done: list.allDone, total: list.allTotal };
-  return (
+  const page = (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : compact ? "" : "mx-auto max-w-3xl"}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival name={name} /></Suspense>}
@@ -82,16 +84,17 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {!own && list.mine && !list.onlyMe && list.followers > 0 && (
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}
-      <div className="mt-3 flex min-h-9 items-center justify-between gap-3">
-        <Count {...count} rule={list.rule} categoryKey={list.categoryKey} word={list.word} />
+      <div className="mt-3 flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        {ours ? <OursCount list={ours} rule={list.rule} categoryKey={list.categoryKey} word={list.word} /> : <Count {...count} rule={list.rule} categoryKey={list.categoryKey} word={list.word} />}
         {(list.mine || list.canAdd) && !own && !list.left && <span className="ml-auto flex shrink-0 gap-2">
           <AddTo list={{ id: list.id, name: list.name, category: list.categoryKey, on: list.rows.map((r) => r.entityId), empty: list.mine && !list.allTotal }} />
           <Link href={`/make/${list.id}`} className="tap-tall relative flex min-h-10 items-center gap-1.5 rounded-full border border-edge bg-pill px-4 text-sm font-semibold"><PencilSimple size={16} aria-hidden />Edit</Link>
         </span>}
         {list.guest && !list.canAdd && !own && <span className="ml-auto"><SuggestTo list={{ id: list.id, name: list.name, category: list.categoryKey, by: list.about.by.name, on: list.rows.map((r) => r.entityId), open: false }} /></span>}
-        {own ? <FollowPart list={list} at={own} /> : !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} />}
+        {ours ? <SaveBar list={ours} look="follow" /> : own ? <FollowPart list={list} at={own} /> : !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} />}
       </div>
-      {showsTotal(count, list.rule) && <div className="mt-2"><Bar {...count} /></div>}
+      {showsTotal(count, list.rule) && <div className="mt-2">{ours ? <OursLine list={ours} /> : <Bar {...count} />}</div>}
+      <TogetherLine />
       {!compact && (list.followed || list.mine) && count.done > 1 && (
         <Suspense fallback={<div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" />}><Facts key={own?.part?.id} list={list} /></Suspense>
       )}
@@ -127,6 +130,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       )}
 
       {!own && list.ideas.length > 0 && <Waiting key={list.ideas.map((i) => i.id).join()} items={list.ideas} by={list.about.by.name} />}
+      <TogetherHead />
       <div className="mt-1.5">
         {list.rows.length && list.near ? (
           <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} />
@@ -144,4 +148,5 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
     </div>
     </div>
   );
+  return ours ? <OpenTicking list={ours}>{page}<div aria-hidden className="h-16" /><OursBar list={ours} /></OpenTicking> : <TogetherHost list={{ id: list.id, done: count.done, total: count.total }} all={list.together}>{page}</TogetherHost>;
 }

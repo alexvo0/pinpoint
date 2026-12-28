@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BackButton } from "@/components/back-button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { findSpot, noSpotState, onSpot, spotState } from "@/lib/spot";
+import { ColumnsChoice } from "@/components/together";
 import { showToast } from "@/components/toast";
 import { MORE } from "@/components/more-style";
 import { CaretDown, Check, FunnelSimple, MagnifyingGlass, NavigationArrow, X } from "@phosphor-icons/react";
@@ -42,7 +43,7 @@ export function StayOnTop({ children, back }: { children: React.ReactNode; /** O
   return (
     <>
       <div ref={mark} className="mt-1.5 h-px" />
-      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{back && up && <BackButton className="-ml-1" />}{children}</div>
+      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{back && up && <BackButton className="-ml-1" />}{children}</div>
     </>
   );
 }
@@ -59,7 +60,7 @@ export function ListSearch({ q, total }: { q: string; /** How many things there 
     t.current = setTimeout(() => router.replace(href({ q: val.trim() || null }), { scroll: false }), 250);
   };
   return (
-    <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
+    <label className="flex min-h-11 min-w-24 flex-1 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
       <MagnifyingGlass size={19} aria-hidden />
       <input value={v} onChange={(e) => go(e.target.value)} placeholder={total > TOTAL_UP_TO ? `Search all ${total.toLocaleString("en")}` : "Search in this list"} aria-label="Search in this list"
         autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
@@ -91,6 +92,7 @@ function Menu({ label, icon, items, current, param, align = "right", short, usua
             </Link>
           </li>
         ))}
+        {param === "filter" && <ColumnsChoice onPick={() => ref.current?.removeAttribute("open")} />}
       </ul>
     </details>
   );

@@ -10,7 +10,7 @@ import { CATALOGUE, EXPLORE, shared } from "@/lib/shared";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
-import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Visual } from "@/lib/own-lists";
+import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Unplaced, type Visual } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -21,6 +21,12 @@ export async function getOwnList(id: string, q: string | null, page: number): Pr
   const { data, error } = await supabase.rpc("my_own_list", { p_id: Number(id), p_q: q, p_limit: OWN_PAGE, p_offset: page * OWN_PAGE });
   if (error) throw new Error(`my_own_list: ${error.message}`);
   return data as OwnList | null;
+}
+
+/** What you added to it by name and has no place on the map yet, where that says something. */
+export async function getUnplaced(id: string): Promise<Unplaced | null> {
+  const { data, error } = await (await createClient()).rpc("my_unplaced", { p_list: Number(id) });
+  return error ? null : (data as Unplaced | null);
 }
 
 /** Where others find your list: "/lotte/l/" and what comes after it. */
@@ -109,7 +115,7 @@ export async function getListLinks(id: string): Promise<ListLinks | null> {
 /** A list of somebody as people see it who come in through a link: `open_page()` in the database. */
 export type OpenList = {
   id: string; slug: string; name: string; description: string | null; category: string; icon: string | null; hue: string | null; word: string | null;
-  /** Its order shows as numbers. */ numbers: boolean; /** With large photos and a cover. */ visual: boolean; /** Its maker is paid for it. */ paid: boolean; /** The photo its maker chose for on top. */ cover: string | null; /** Its own address: "/lotte/l/europe-by-camper". */ path: string;
+  /** Its order shows as numbers. */ numbers: boolean; /** With large photos and a cover. */ visual: boolean; /** Its maker is paid for it. */ paid: boolean; /** The photo its maker chose for on top. */ cover: string | null; /** Through its link only: who joins does it together with the others. */ together?: boolean; /** Its own address: "/lotte/l/europe-by-camper". */ path: string;
   by: string; /** Only when others may see their profile. */ maker: { username: string; photo: string | null } | null;
   /** What its maker shows with the things, by thing. */ photos: Record<string, string[]> | null;
   page: { total: number; rows: ViewRow[] };

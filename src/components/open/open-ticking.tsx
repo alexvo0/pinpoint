@@ -6,14 +6,16 @@ import { DotsThree, Export, MapTrifold } from "@phosphor-icons/react";
 import { saveOpen } from "@/app/start-actions";
 import { AT_BOTTOM, BAR, OVER_TABS } from "@/components/open/bar";
 import { Panel } from "@/components/panel";
+import { Bar, Count } from "@/components/progress";
 import { SuggestEdit } from "@/components/suggest-edit";
 import { device } from "@/lib/install";
 import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, useOpenTicks } from "@/lib/open-ticks";
 import { copyLink, sharePath } from "@/lib/share";
 import { createClient } from "@/lib/supabase/client";
+import type { TotalRule } from "@/lib/total";
 
 /** What the page needs to know of the list, for somebody without an account. */
-export type OpenInfo = { id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string };
+export type OpenInfo = { id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The total shows. */ goal: boolean } };
 
 const MapOpen = createContext<{ open: boolean; flip: () => void }>({ open: false, flip: () => {} });
 const never = () => () => {};
@@ -95,12 +97,31 @@ export const GlassBar = ({ count, tabs, children }: { count: ReactNode; /** The 
   <div className={`glass fixed inset-x-3 z-30 mx-auto flex min-h-15 max-w-md items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 ${tabs ? `${OVER_TABS} desk:bottom-6` : AT_BOTTOM}`}>{count}{children}</div>
 );
 
+const oursOn = (list: OpenInfo, on: string[]) => (list.ours?.only ? on.filter((id) => list.ours!.only!.includes(id)) : on).length;
+/** The count of one of our lists, which moves with what somebody ticks without an account. */
+export function OursCount({ list, rule, categoryKey, word }: { list: OpenInfo; rule: TotalRule; categoryKey: string | null; word: string | null }) {
+  return <Count done={oursOn(list, useOpenTicks(list.id))} total={list.total} rule={rule} categoryKey={categoryKey} word={word} />;
+}
+export function OursLine({ list }: { list: OpenInfo }) { return <Bar done={oursOn(list, useOpenTicks(list.id))} total={list.total} />; }
+/** After the first tick on one of our lists: how many, and the one button that keeps them. */
+export function OursBar({ list }: { list: OpenInfo }) {
+  const n = oursOn(list, useOpenTicks(list.id));
+  if (!n) return null;
+  return (
+    <GlassBar tabs count={list.ours?.goal ? <SmallCount done={n} total={list.total} word={list.word} />
+      : <p role="status" className="min-w-0 flex-1 truncate text-[15px] text-mut"><b className="font-display text-xl font-semibold text-ink">{n.toLocaleString("en")}</b> {list.word}</p>}>
+      <SaveBar list={list} look="small" />
+    </GlassBar>
+  );
+}
+
 const H2 = "font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.03em]";
 /** Where they come back to: the same page, which then saves by itself. */
 const back = (path: string, ids: string[]) => `${path}?${new URLSearchParams({ save: "1", ...(ids.length && { t: packTicks(ids) }) })}`;
 
 /** One button at the bottom, on a computer beside the list. It makes the account and follows the list at once. */
-export function SaveBar({ list, small = false }: { list: OpenInfo; /** In the bar of a visual list. */ small?: boolean }) {
+export function SaveBar({ list, look = "bar" }: { list: OpenInfo; /** small: in a bar with the count. follow: the button on top of one of our lists. */ look?: "bar" | "small" | "follow" | "join" }) {
+  const on = useOpenTicks(list.id), small = look === "small" || look === "follow", second = look === "small" && !!list.ours;
   const box = useRef<HTMLDialogElement>(null), app = useInApp();
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   const google = async () => {
@@ -116,16 +137,17 @@ export function SaveBar({ list, small = false }: { list: OpenInfo; /** In the ba
     box.current?.showModal();
   };
   // Came from the browser of another app with "save" in the address: go on where they were.
-  useEffect(() => { if (!inApp(navigator.userAgent) && new URLSearchParams(location.search).get("save") === "1" && !box.current?.open) box.current?.showModal(); }, []);
+  useEffect(() => { if (!second && !inApp(navigator.userAgent) && new URLSearchParams(location.search).get("save") === "1" && !box.current?.open) box.current?.showModal(); }, [second]);
   const iphone = app && device() === "iphone", browser = iphone ? "Safari" : "your browser";
+  const says = look === "follow" ? "Follow" : list.together ? "Join" : list.signedIn ? "Follow" : "Save my list", title = list.together ? `Join ${list.name}` : "Save my list";
   const steps: ReactNode[] = [<>Tap <DotsThree size={24} weight="bold" className="inline" aria-label="the three dots" /> at the top</>, <b key="b" className="font-semibold">{iphone ? "Open in external browser" : "Open in browser"}</b>, "Sign in with Google there"];
   return (
     <>
-      <div className={small ? "shrink-0" : `${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className={`btn rounded-full! px-6 ${small ? "" : "w-full shadow-xl desk:shadow-none"}`}>{list.signedIn ? "Follow" : "Save my list"}</button></div>
-      <Panel ref={box} aria-label="Save my list" onClose={() => setState("idle")}>
+      <div className={look === "join" ? "mt-5" : small ? "shrink-0" : `${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className={look === "follow" ? "tap-tall relative inline-flex min-h-10 items-center rounded-full bg-tint px-5 text-sm font-semibold text-tk" : `btn rounded-full! px-6 ${small ? "" : look === "join" ? "w-full" : "w-full shadow-xl desk:shadow-none"}`}>{says}</button></div>
+      <Panel ref={box} aria-label={title} onClose={() => setState("idle")}>
         <div className="px-5 pb-6 pt-4">
-          <h2 className={H2}>Save my list</h2>
-          <p className="mt-1.5 text-mut">Follow this list and keep track of your {list.track}</p>
+          <h2 className={H2}>{title}</h2>
+          <p className="mt-1.5 text-mut">{list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep {on.length ? `your ${on.length === 1 ? "tick" : `${on.length.toLocaleString("en")} ticks`}` : `track of your ${list.track}`}</p>
           {app ? (
             <>
               <p className="mt-4 font-medium">Open it in {browser} first. Your ticks come along.</p>
@@ -135,6 +157,7 @@ export function SaveBar({ list, small = false }: { list: OpenInfo; /** In the ba
               <button type="button" onClick={() => void copyLink(back(list.path, readTicks(list.id)), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
             </>
           ) : <button type="button" disabled={state === "busy"} onClick={google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
+          <p className="mt-4 text-center text-sm text-mut">You can keep any log private. Your friends see the rest.</p>
           {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
         </div>
       </Panel>
@@ -143,12 +166,12 @@ export function SaveBar({ list, small = false }: { list: OpenInfo; /** In the ba
 }
 
 /** Back from signing in: follows the list with what they ticked, and goes Home. */
-export function SaveNow({ list }: { list: { id: string; name: string; code: string | null } }) {
+export function SaveNow({ list }: { list: { id: string; name: string; code: string | null; /** Only this part of it. */ part?: string | null } }) {
   const [failed, setFailed] = useState(false), started = useRef(false);
   const save = async () => {
     setFailed(false);
     try {
-      const r = await saveOpen({ list: list.id, code: list.code, things: readTicks(list.id) });
+      const r = await saveOpen({ list: list.id, code: list.code, things: readTicks(list.id), part: list.part ?? null });
       if (!r.ok) return setFailed(true);
       clearTicks(list.id);
       // Not through the router: Home reads everything afresh, and this page is gone from the way back.

@@ -34,7 +34,7 @@ export function indexLists<T extends Wordy>(lists: T[], byCategory: Record<strin
 }
 
 /** One letter wrong, missing, too many or swapped. Long words may have two. */
-function close(a: string, b: string): boolean {
+export function close(a: string, b: string): boolean {
   const max = Math.min(a.length, b.length) >= 8 ? 2 : 1;
   if (a.length < 5 || Math.abs(a.length - b.length) > max || a[0] !== b[0]) return false;
   let two: number[] = [], one = Array.from({ length: b.length + 1 }, (_, i) => i);

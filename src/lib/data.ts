@@ -9,13 +9,13 @@ import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import { photoUrl } from "@/lib/images";
-import type { ListIdea } from "@/lib/own-lists";
+import type { ListIdea, Together } from "@/lib/own-lists";
 import { readMoments, type Moment } from "@/lib/log-lines";
 import {
-  EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase, sharedNameCounts, readNameCounts,
-  sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldBase, type FieldSwitch, type ListBase, NO_LISTS,
+  EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase, sharedLongBasics, sharedNameCounts, readNameCounts,
+  sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldBase, type FieldSwitch, type Basics, type ListBase, NO_LISTS,
 } from "@/lib/shared";
-import { findLists, indexLists } from "@/lib/list-words";
+import { close as comesClose, plain as plainWords, findLists, indexLists } from "@/lib/list-words";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, listHref, partItems, typeItems, type FactParts, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
@@ -315,8 +315,8 @@ const ADD_ROWS = 40;
 /** Before a search: what is around you, or else the list's own order, or from A to Z. Of all cities the best known come first, not the villages next door. With one: everything with that name, also what is on your list. */
 export async function getRowsToAdd(listId: string, q: string, fact: string | null, part: string | null = null): Promise<AddAnswer | null> {
   const db = await createClient(), id = Number(listId);
-  const [{ data: basics }, here] = await Promise.all([db.rpc("list_basics", { p_list: id }), q || fact ? null : getNearSpot().catch(() => null)]);
-  const about = basics as { total: number; ranked?: boolean; placed?: boolean } | null;
+  const own = async () => (await db.rpc("list_basics", { p_list: id })).data as Basics | null;
+  const [about, here] = await Promise.all([shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then((b) => b ?? own()), q || fact ? null : getNearSpot().catch(() => null)]);
   if (!about) return null;
   const spot = about.placed && !(about.ranked && about.total > VERY_LONG) ? here : null;
   const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : about.ranked ? "rank" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
@@ -510,6 +510,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   } : null;
   const allDone = partId || byFact.p_fact ? all?.done ?? 0 : done, allTotal = partId || byFact.p_fact ? base.total : total;
 
+  // On a list you do together: who else is on it, and who ticked these.
+  const joint = l.together_at && !l.taken_down_at && (mine || joined) && !failed
+    ? (await supabase.rpc("my_together", { p_list: l.id, p_things: rowsIn.map((r) => Number(r.id)) })).data as (Omit<Together, "people"> & { people: (Omit<Together["people"][number], "photo"> & { avatar: string | null })[] }) | null : null;
+  const together: Together | null = joint && { ...joint, people: joint.people.map(({ avatar, ...p }) => ({ ...p, photo: photoUrl(avatar) })) };
+
   // From the middle of a city a distance per thing would say nothing: that needs the phone.
   const list: ListRow[] = rowsIn.map((r) => ({ ...rowOf(r), metres: null }));
   return {
@@ -519,7 +524,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
-    /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
+    /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, together, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
     showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank" && l.numbers && l.review_state !== "unchecked", failed,
     /** Its maker put it in an order, without numbers. */ ownOrder: !l.numbers, /** Photos of its maker, by thing. */ photos: Object.keys(photos).length ? photos : null, /** The photo its maker chose for on top. */ cover: ((photoRes.data ?? []) as { id: number; storage_path: string }[]).find((p) => p.id === l.cover_id)?.storage_path ?? null, /** With large photos: it has what that needs, or missed it for less than a week. */ guide: l.guide && (!l.short_since || Date.now() - Date.parse(l.short_since) < 7 * 86400e3), paid: l.paid, /** Things its maker still has to say which one they are. */ which: ((whichRes.data ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)),
@@ -1007,11 +1012,14 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   // Nothing at all: look for names that come close, so a typing mistake still finds it.
   const close = !exact.error && !exact.data?.length && !exactLists.data?.length && !partHits?.length && !fits.length;
   if (close) fits = findLists(index, term, { cityId, loose: true }).slice(0, 3);
-  const [{ data: all, error }, { data: listRecs }] = close ? await Promise.all([
+  const [{ data: like, error }, { data: listRecs }] = close ? await Promise.all([
     supabase.rpc("search_close", { p_q: term, p_category: inCategory, p_limit: 8 }),
     supabase.rpc("search_close_lists", { p_q: term, p_limit: 3 }).then((r) =>
       listsById([...new Set([...fits.filter((x) => !x.l.type).map((x) => Number(x.l.id)), ...idsOf(r)])].slice(0, 3))),
   ]) : [exact, exactLists];
+  // A branch is called after its street or town, so only who seems to mean the chain gets one: "munros" isn't McDonald's at Munro Street.
+  const typed = plainWords(term).split(" "), meansIt = (first: string) => typed.some((w) => comesClose(w, first) || (w.length > 2 && first.startsWith(w)));
+  const all = close ? ((like ?? []) as SearchHit[]).filter((h) => !BRANCH_TYPES.has(h.type) || meansIt(plainWords(h.name).split(" ")[0])) : like;
   const recs = (listRecs ?? []) as unknown as ListRec[], ways = waysOf(follows);
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
   // A list about a city has no part there of its own: "Top museums in Amsterdam" is whole.

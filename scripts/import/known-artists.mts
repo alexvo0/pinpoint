@@ -1,11 +1,12 @@
 import { Client } from "pg";
 import { perItem } from "./catalogues/museums.mts";
 import { allMigrations, connection } from "./connection.mts";
+import { saveNames } from "../names/save.mts";
 import * as wd from "./wikidata.mts";
 
 /**
- * Fills `known_artists`: every artist with a page at MusicBrainz that a Wikipedia writes about. Only names to search in, from Wikidata (CC0); see the migration that makes the table.
- *   node scripts/import/known-artists.mts          (DATABASE_URL; without --apply it only counts)
+ * Makes the files of artists that the app searches (scripts/names): every artist with a page at MusicBrainz that a Wikipedia writes about. Only names to search in, from Wikidata (CC0).
+ *   node scripts/import/known-artists.mts          (DATABASE_URL, SUPABASE_URL and SUPABASE_SECRET_KEY; without --apply it only counts)
  */
 const MUSIC = /\b(sing\w*|rapper|dj|drag|disc jockey|songwriter|guitarist|drummer|bassist|vocal\w*|band|duo|trio|quartet|group|ensemble|music\w*|composer|record producer|soprano|mezzo\w*|tenor|baritone|conductor|pianist|violinist|cellist|organist|\w*phonist|orchestra|choir|idol|entertainer|rock|pop|hip.?hop|jazz|blues|metal|techno|artist|mc|project|collective|troubadour|chansonnier)\b/i;
 /** Has a page at MusicBrainz, for a book or a speech: without a word about music they are not somebody to see. */
@@ -35,24 +36,7 @@ if (process.argv.includes("--apply")) {
   await db.connect();
   try {
     await allMigrations(db);
-    await db.query("begin");
-    await db.query("set local statement_timeout = '10min'");
-    const had = (await db.query<{ n: number }>("select count(*)::int as n from public.known_artists")).rows[0].n;
-    // A third gone is a fault at the source or in ours, never news.
-    if (rows.length < had * 0.7) throw new Error(`Only ${rows.length} artists instead of ${had}`);
-    await db.query("create temp table incoming (qid int primary key, name text, about text, pages int) on commit drop");
-    for (let i = 0; i < rows.length; i += 10_000) {
-      await db.query("insert into incoming select * from jsonb_to_recordset($1) as x(qid int, name text, about text, pages int) on conflict do nothing", [JSON.stringify(rows.slice(i, i + 10_000))]);
-    }
-    // Only what differs is written: rewriting everything makes the app wait.
-    await db.query("delete from public.known_artists k where not exists (select 1 from incoming i where i.qid = k.qid)");
-    const done = await db.query(`insert into public.known_artists as k (qid, name, plain, about, pages)
-      select qid, name, public.plain_artist(name), about, least(pages, 32000) from incoming
-      on conflict (qid) do update set name = excluded.name, plain = excluded.plain, about = excluded.about, pages = excluded.pages
-      where (k.name, k.about, k.pages) is distinct from (excluded.name, excluded.about, excluded.pages)`);
-    await db.query("select public.count_names()");
-    await db.query("commit");
-    console.log(`${done.rowCount} written`);
+    console.log(await saveNames(db, "artists", rows.map(({ about, ...r }) => ({ ...r, kind: 5, by: about, year: null }))));
   } finally {
     await db.end();
   }

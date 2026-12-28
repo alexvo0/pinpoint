@@ -2,7 +2,7 @@ import "server-only";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import type { KnownPlace } from "@/lib/own-lists";
-import { cellPath, cellsAround, cityIn, INDEX_FILE, searchPlaces, searchRow, toKnown, type PlaceIndex, type PlaceRow, type SearchRow } from "@/lib/place-files";
+import { cellPath, cellsAround, cityIn, INDEX_FILE, matchPlaces, plainWords, searchPlaces, searchRow, toKnown, type PlaceIndex, type PlaceRow, type SearchRow } from "@/lib/place-files";
 
 const FILES = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/places`;
 const open = promisify(gunzip);
@@ -56,4 +56,14 @@ export async function knownPlaces(q: string, list: string, near: { name: string;
   if (!at || !words) return [];
   const rows = (await Promise.all(cellsAround(index, at.lat, at.lng).map((c) => file(cellPath(index.release, c))))).flat();
   return searchPlaces(rows, words, at).map((r) => toKnown(r, at.name));
+}
+
+/** The cities whose places we have. */
+export const placeCities = async (): Promise<string[]> => ((await readIndex())?.cities ?? []).map((c) => c.name).sort((a, b) => a.localeCompare(b));
+/** The place each of these names is in one of those cities, null for a name we don't find. Null for all when the city is not one of them. */
+export async function placesNamed(names: string[], city: string): Promise<(KnownPlace | null)[] | null> {
+  const index = await readIndex(), words = plainWords(city), at = index?.cities.find((c) => [c.name, ...(c.also ?? [])].some((n) => plainWords(n) === words));
+  if (!index || !at) return null;
+  const rows = (await Promise.all(cellsAround(index, at.lat, at.lng).map((c) => file(cellPath(index.release, c))))).flat();
+  return matchPlaces(rows, names, at).map((r) => r && toKnown(r, at.name));
 }
