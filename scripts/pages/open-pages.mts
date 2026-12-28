@@ -128,8 +128,9 @@ async function fill(db: Client): Promise<void> {
   // Noor added a place that wasn't on a list, which waits for the back-end.
   await db.query("update lists set takes_missing = true where slug = 'mcdonalds'");
   await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: noor, role: "authenticated" })]);
-  await db.query(`select my_add_missing(gen_random_uuid(), id, '{"name": "Muntplein 9", "address": "Muntplein 9", "city": "Amsterdam", "country": "NL", "lat": 42.5, "lng": 1.5}', 'map') from lists where slug = 'mcdonalds'`);
+  const added = (await db.query<{ id: string }>(`select my_add_missing(gen_random_uuid(), id, '{"name": "Muntplein 9", "address": "Muntplein 9", "city": "Amsterdam", "country": "NL", "lat": 42.5, "lng": 1.5}', 'map') id from lists where slug = 'mcdonalds'`)).rows[0].id;
   await db.query("select set_config('request.jwt.claims', '', false)");
+  await db.query("insert into logs (user_id, entity_id, status) values ($1, $2, 'logged')", [noor, added]);
   // Two people do one of them together, and each sees the ticks of the other.
   await db.query("update lists set together_at = now() where slug = 'own-public'");
   await db.query("insert into list_people (list_id, user_id, can_add) select id, $1, true from lists where slug = 'own-public'", [noor]);
