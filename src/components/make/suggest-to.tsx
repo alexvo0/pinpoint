@@ -46,7 +46,7 @@ export function SuggestPanel({ list, onClose }: { list: For; onClose: () => void
           <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-[-0.02em]">Suggest for {list.name}</h2>
           <button type="button" onClick={() => box.current?.close()} className="-mr-2 inline-flex min-h-11 shrink-0 items-center px-2 text-[15px] font-semibold text-acc">Done</button>
         </div>
-        <div role="group" aria-label="What you suggest" className="mb-3 flex gap-0.5 rounded-xl bg-segb p-0.5">
+        <div role="group" aria-label="What you suggest" className="mb-3 flex gap-0.5 rounded-tile bg-segb p-0.5">
           {TABS.map(([k, label]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setAbout(null); setError(null); setLast(null); }} className={`tap-tall relative min-h-10 flex-1 rounded-[10px] px-2 text-sm font-medium ${kind === k ? "bg-sel shadow-sm" : "text-mut"}`}>{label}</button>)}
         </div>
         <div className="max-h-[60dvh] min-h-[38dvh] overflow-y-auto overscroll-contain">
@@ -54,7 +54,7 @@ export function SuggestPanel({ list, onClose }: { list: For; onClose: () => void
             : about ? (
               <form onSubmit={(e) => { e.preventDefault(); send("tip", [{ ...about, note: tip.trim() }], () => { setAbout(null); setTip(""); }); }}>
                 <button type="button" onClick={() => setAbout(null)} className="-ml-2 mb-1 flex min-h-11 items-center gap-1 px-2 font-medium"><CaretLeft size={18} aria-hidden />{about.name}</button>
-                <textarea autoFocus rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} aria-label={`A tip for ${about.name}`} placeholder="Why it is worth it, or when to go" className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" />
+                <textarea autoFocus rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} aria-label={`A tip for ${about.name}`} placeholder="Why it is worth it, or when to go" className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" />
                 <button type="submit" disabled={pending || !tip.trim()} className="btn mt-3 min-h-12 w-full disabled:opacity-50">Send to {list.by}</button>
               </form>
             ) : <OnIt key={kind} list={list.id} done={(p) => sent.has(key(kind, p))} off={kind === "off"} pending={pending} onPick={(p) => (kind === "off" ? send("off", [p]) : setAbout(p))} />}

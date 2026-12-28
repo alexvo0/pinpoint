@@ -1,3 +1,4 @@
+import { LoadingList } from "@/components/loading";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -17,8 +18,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** A part of a list as a list of its own: "Ferrari cars", "Museums in Amsterdam" (Alex, 25 Dec 2026). */
 export default function PartPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-6 desk:px-6">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
+    <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
+      <Suspense fallback={<LoadingList />}>
         <PartContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>

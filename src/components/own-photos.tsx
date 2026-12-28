@@ -42,14 +42,14 @@ export function OwnPhotos({ photos, to, name }: { photos: OwnPhoto[]; /** What a
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0">
         {photos.map((p) => (
           <button key={p.id} type="button" onClick={() => setOpen(p)} aria-label={`Open your photo of ${name}`}
-            className="size-[92px] shrink-0 overflow-hidden rounded-[18px] border border-cl">
+            className="size-[92px] shrink-0 overflow-hidden rounded-card border border-cl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.url} alt="" className="h-full w-full object-cover" loading="lazy" />
           </button>
         ))}
         {to && (
           <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label="Add photos"
-            className={`shrink-0 border border-cl bg-card text-[var(--acc)] disabled:opacity-50 ${photos.length ? "grid size-[92px] place-items-center rounded-[18px]" : "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium"}`}>
+            className={`shrink-0 border border-cl bg-card text-[var(--acc)] disabled:opacity-50 ${photos.length ? "grid size-[92px] place-items-center rounded-card" : "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium"}`}>
             {photos.length ? <Plus size={26} /> : <><Camera size={19} aria-hidden />Add photos</>}
           </button>
         )}

@@ -242,7 +242,7 @@ function Pasted({ kind, rows: all, has, add, pending, cancel }: { kind: string |
               {sure ? <><CategoryTile categoryKey={sure.type} size={32} /><Line p={sure} /></> : <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{m.name}</span>}
               {!sure && (options.length ? (
                 <select aria-label={`What is ${m.name}?`} value={c ?? ""} onChange={(e) => setPicked((p) => ({ ...p, [m.name]: e.target.value }))}
-                  className={`min-h-11 max-w-[60%] rounded-xl border bg-card px-2 text-base ${c ? "border-cl" : "border-acc"}`}>
+                  className={`min-h-11 max-w-[60%] rounded-tile border bg-card px-2 text-base ${c ? "border-cl" : "border-acc"}`}>
                   <option value="">Which one?</option>
                   {options.map((o) => <option key={o.id} value={o.id}>{o.name}, {category(o.type).label.toLowerCase()}{o.country && o.type !== "country" ? ` in ${countryName(o.country)}` : ""}</option>)}
                   <option value="new">Something new</option>

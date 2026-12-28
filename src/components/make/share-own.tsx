@@ -35,7 +35,7 @@ export function ShareOwn({ listId, name, path, onClose }: { listId: string; name
       <div role="radiogroup" aria-label="Picture for your story" className="flex gap-3 pt-1">
         {KINDS.map(([k, label]) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} aria-label={label} onClick={() => setKind(k)}
-            className={`aspect-[9/16] w-[112px] shrink-0 overflow-hidden rounded-2xl ${files[k] ? "" : "animate-pulse"} bg-segb ${kind === k ? "outline-3 outline-offset-2 outline-acc" : ""}`}>
+            className={`aspect-[9/16] w-[112px] shrink-0 overflow-hidden rounded-tabs ${files[k] ? "" : "animate-pulse"} bg-segb ${kind === k ? "outline-3 outline-offset-2 outline-acc" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {files[k] && <img src={files[k].url} alt="" className="size-full object-cover" />}
           </button>

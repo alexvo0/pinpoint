@@ -125,7 +125,7 @@ export function HealthView({ h, parts }: { h: Health; parts: HealthPart[] }) {
         <div><p className="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.02em]">{v.title}</p><p className="mt-1">{v.line}</p></div>
       </div>
       {off.length > 0 && rows(off)}
-      {off.length > 0 && good.length > 0 && <h2 className="mb-2 mt-6 px-1 text-sm font-medium text-mut">Fine</h2>}
+      {off.length > 0 && good.length > 0 && <h2 className="mb-2 mt-6 text-sm font-medium text-mut">Fine</h2>}
       {good.length > 0 && rows(good)}
     </div>
   );

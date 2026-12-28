@@ -188,7 +188,7 @@ export async function getFollowedLists(): Promise<Omit<FollowedList, "lines">[]>
 export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars" | "near";
 export type ListFilter = "all" | "logged" | "through" | "notyet" | "later";
 export const SORT_LABEL: Record<ListSort, string> = {
-  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Logged last", stars: "Your rating", near: "Nearest first",
+  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Last logged", stars: "Your rating", near: "Nearest first",
 };
 export const FILTER_LABEL: Record<ListFilter, string> = {
   all: "Everything", logged: "Only logged", through: "Only through other logs", notyet: "Only not yet", later: "Only for later",

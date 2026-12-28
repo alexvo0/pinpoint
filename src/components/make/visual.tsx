@@ -65,7 +65,7 @@ export function VisualLines({ list, visual, onLine }: { list: OwnList; visual: V
           <ul className="grid grid-cols-2 gap-2.5 pb-1">
             {v.photos.map((p, i) => (
               <li key={p.id}><button type="button" aria-pressed={v.cover?.id === p.id} aria-label={`Photo ${i + 1}, ${p.name}`} onClick={() => run(() => changeVisual(list.id, { cover: p.id }), null, undefined, () => { set({ cover: p, needs: { ...n, cover: true } }); setOpen(visual.on || visual.cover ? null : "needs"); })}
-                className={`relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-segb ${v.cover?.id === p.id ? "outline-3 outline-offset-2 outline-acc" : ""}`}>
+                className={`relative block aspect-[4/3] w-full overflow-hidden rounded-tile bg-segb ${v.cover?.id === p.id ? "outline-3 outline-offset-2 outline-acc" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={listPhoto(p.path)} alt="" loading="lazy" className="size-full object-cover" />
               </button></li>

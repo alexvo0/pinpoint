@@ -35,7 +35,7 @@ export function ThisDayCard({ rows }: { rows: ThisDay[] }) {
   if (!rows.length) return null;
   return (
     <section className="mt-5" aria-labelledby="this-day">
-      <h2 id="this-day" className="mb-2.5 px-1 text-sm font-medium text-mut">On this day</h2>
+      <h2 id="this-day" className="mb-2.5 text-sm font-medium text-mut">On this day</h2>
       <ul className="overflow-hidden rounded-card border border-cl bg-card">
         {rows.slice(0, 5).map((d) => (
           <li key={d.id} className="border-b border-line last:border-b-0">

@@ -69,7 +69,7 @@ function Helpers({ list, links, friends }: { list: OwnList; links: ListLinks; fr
         <button type="button" role="switch" aria-checked={!!code} disabled={pending} onClick={() => run(() => setLink(list.id, "look", !code), code ? "The link is off. Who came in stays" : "The link works")} className={line}>
           <Export size={20} className="shrink-0 text-mut" aria-hidden /><span className="min-w-0 flex-1 py-2"><span className="block font-medium">Invite with a link</span><span className="block text-sm text-mut">Whoever has it sees this list and can suggest</span></span><Switch on={!!code} />
         </button>
-        {code && <div className="p-3"><button type="button" onClick={() => sharePath(`/s/${code}`, list.name)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-tint px-4 font-medium text-tk"><Export size={19} aria-hidden />Send this link</button></div>}
+        {code && <div className="p-3"><button type="button" onClick={() => sharePath(`/s/${code}`, list.name)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tabs bg-tint px-4 font-medium text-tk"><Export size={19} aria-hidden />Send this link</button></div>}
       </div>
       <Wrong text={error} />
       {open && <PersonSheet list={list} person={open} onClose={() => setOpen(null)} />}

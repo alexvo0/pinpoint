@@ -10,7 +10,7 @@ type Of = { id: string; name: string; categoryKey: string | null; look: ListLook
 
 /** Follow, for a part that can be followed. */
 export function FollowPart({ list, at }: { list: Of; at: OnScreen }) {
-  if (!list.signedIn || !at.part || !(at.part.can || at.part.on)) return null;
+  if (!at.part || !(at.part.can || at.part.on)) return null;
   return <FollowPartButton key={at.part.id} listId={list.id} name={list.name} part={at.part} called={at.name} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome}
     total={{ now: showsTotal(at, list.rule), usual: usualTotal(at, list.rule) }} tracks={list.tracks} />;
 }

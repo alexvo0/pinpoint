@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
-import { Back } from "@/components/profile/back";
+import { PageTop } from "@/components/page-top";
+import { LoadingRows } from "@/components/loading";
 import { AnswerButtons } from "@/components/profile/friend-button";
 import { Round } from "@/components/profile/round";
 import { FriendsNews } from "@/components/friends-news";
@@ -13,15 +14,14 @@ import { getFriendsNews, getMyFriends, type Friend } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Friends" };
 
-const H2 = "mb-2.5 px-1 text-sm font-medium text-mut";
-const ROWS = "overflow-hidden rounded-card border border-cl bg-card";
+const H2 = "mb-2.5 text-sm font-medium text-mut";
+const ROWS = "card";
 
 export default function FriendsPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
-      <Back href="/me" label="Back to your profile" />
-      <h1 className="mt-4 px-1 font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Friends</h1>
-      <Suspense fallback={<div className="mt-4 h-40 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
+      <PageTop title="Friends" back="/me" label="Back to your profile" />
+      <Suspense fallback={<LoadingRows rows={3} className="mt-4" />}>
         <FriendsContent />
       </Suspense>
     </main>
@@ -77,7 +77,7 @@ async function FriendsContent() {
       )}
       <section className="mt-6 rounded-card border border-cl bg-card px-5 py-6 text-center" aria-labelledby="invite">
         <h2 id="invite" className="font-medium">{friends.length ? "Add more friends" : "Add your first friend"}</h2>
-        <p className="mx-auto mb-4 mt-1 max-w-sm text-sm text-mut">Send them the link to your profile. They open it, tap Add friend, and you say yes here.</p>
+        <p className="mx-auto mb-4 mt-1 max-w-sm text-sm text-mut">Send them the link to your profile. When they tap Add friend, you say yes here.</p>
         <CopyProfileLink path={`/u/${me.username}`} />
       </section>
     </>

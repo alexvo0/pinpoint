@@ -70,7 +70,7 @@ export function EditFrame({ list, tab, children }: { list: OwnList; tab: Tab; ch
       </div>
       <Wrong text={error} />
       {list.taken_down && <p className="mb-3 text-sm text-mut">Somebody reported this list and we took it out of sight. It is still yours, but only you can see it.</p>}
-      {maker && <nav aria-label="What you change" className="flex gap-0.5 rounded-xl bg-segb p-0.5">
+      {maker && <nav aria-label="What you change" className="flex gap-0.5 rounded-tile bg-segb p-0.5">
         {TABS.map(([k, label]) => <Link key={k} replace scroll={false} href={`/make/${list.id}${k === "things" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}
           className={`relative flex min-h-10 flex-1 items-center justify-center rounded-[10px] px-2.5 text-sm font-medium after:absolute after:-inset-y-1 after:inset-x-0 ${tab === k ? "bg-sel shadow-sm" : "text-mut"}`}>{label}{k === "people" && list.ideas > 0 && <span className="ml-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-tint px-1.5 text-xs font-semibold tabular-nums text-tk">{n(list.ideas)}<span className="sr-only"> to answer</span></span>}</Link>)}
       </nav>}
@@ -132,7 +132,7 @@ export function EditSettings({ list, people, options, headings, themes, address,
       <div className={card}>
         {v.things > 1 && <Toggle icon={<ListNumbers size={20} />} name="Number them" on={numbers} onClick={() => number(!numbers)} />}
         <Toggle icon={<Trophy size={20} />} name="Show the total" on={total} onClick={() => save({ show_total: !total }, { show_total: !total })} />
-        <Line icon={<CalendarBlank size={20} />} name="We ask" value={upper(askWords(option, v.details ?? []).join(", "))} onClick={() => setOpen("asks")} />
+        <Line icon={<CalendarBlank size={20} />} name="Details to log" value={upper(askWords(option, v.details ?? []).join(", "))} onClick={() => setOpen("asks")} />
         <div className="flex min-h-14 items-center gap-3 px-4"><CheckSquare size={20} className="shrink-0 text-mut" aria-hidden /><div className="flex-1 [&_span]:text-base [&_span]:text-ink"><TickWord category={v.category} value={v.tick_word ?? ""} onChange={(k) => save({ tick_word: k || null }, { tick_word: k || null })} /></div></div>
       </div>
       <Advanced>
@@ -147,12 +147,12 @@ export function EditSettings({ list, people, options, headings, themes, address,
         <UnderSelect value={v.under} kind={option} headings={headings} onChange={(k) => save({ under: k }, { under: k })} />
       </Advanced>
       <Wrong text={error} />
-      <button type="button" onClick={() => setStep(1)} className="mx-auto flex min-h-11 items-center gap-1.5 px-3 font-medium text-tk"><SlidersHorizontal size={18} aria-hidden />Walk me through it</button>
+      <button type="button" onClick={() => setStep(1)} className="mx-auto flex min-h-11 items-center gap-1.5 px-3 font-medium text-tk"><SlidersHorizontal size={18} aria-hidden />Set up step by step</button>
       <RemoveList list={list} people={people} />
-      {open === "about" && <Sheet title="One line about it" onClose={() => { setOpen(null); saveAbout(); }}><textarea autoFocus rows={3} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} aria-label="One line about it" placeholder="What makes this list worth a look" className="w-full rounded-xl border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></Sheet>}
+      {open === "about" && <Sheet title="One line about it" onClose={() => { setOpen(null); saveAbout(); }}><textarea autoFocus rows={3} maxLength={500} value={about} onChange={(e) => setAbout(e.target.value)} aria-label="One line about it" placeholder="What makes this list worth a look" className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></Sheet>}
       {open === "address" && address && <AddressSheet listId={list.id} start={address.start} now={address.address} onClose={() => setOpen(null)} />}
       {open === "look" && <LookSheet category={v.category} look={v} onChange={(l) => save(l, l)} onClose={() => setOpen(null)} />}
-      {open === "asks" && <Sheet title="What we ask" sub="When you, or anybody who follows it, tick one" onClose={() => setOpen(null)}><WhatIsIt open kind={kindOf(v.category, v.themes ?? standard)} onKind={pickKind} category={option} details={v.details ?? []} onDetails={(details) => save({ details }, { details })} /></Sheet>}
+      {open === "asks" && <Sheet title="Details to log" sub="When you, or anybody who follows it, tick one" onClose={() => setOpen(null)}><WhatIsIt open kind={kindOf(v.category, v.themes ?? standard)} onKind={pickKind} category={option} details={v.details ?? []} onDetails={(details) => save({ details }, { details })} /></Sheet>}
     </div>
   );
 }
@@ -224,7 +224,7 @@ function Row({ r, at, list, pending, numbered, open, move, off, handle, shift, h
         <input key={r.rank ?? "none"} type="number" inputMode="numeric" min={1} max={list.things} defaultValue={r.rank ?? ""} aria-label={`Place of ${r.name}`} disabled={pending}
           onBlur={(e) => { const to = Number(e.target.value); if (Number.isInteger(to) && to >= 1 && to !== r.rank) move(Math.min(to, list.things)); else e.target.value = String(r.rank ?? ""); }}
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-          className="mr-2.5 min-h-11 w-14 shrink-0 rounded-xl border border-cl bg-card px-2 text-center text-base tabular-nums" />
+          className="mr-2.5 min-h-11 w-14 shrink-0 rounded-tile border border-cl bg-card px-2 text-center text-base tabular-nums" />
       )}
       <div className="min-w-0 flex-1">
         <button type="button" onClick={open} aria-label={`Change ${r.name}`} className={`w-full ${middle}`}>{inside}</button>
@@ -249,7 +249,7 @@ const SAYS: Record<ListSuggestion["kind"], string> = { missing: "Missing", not_h
 export function Suggestions({ items }: { items: ListSuggestion[] }) {
   const { error, pending, run } = useChange();
   if (!items.length) return null;
-  const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-segb disabled:opacity-50";
+  const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-tile hover:bg-segb disabled:opacity-50";
   return (
     <section aria-labelledby="suggested">
       <h2 id="suggested" className="mb-2 text-sm font-medium text-mut">Suggested by others</h2>

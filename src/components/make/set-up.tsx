@@ -58,7 +58,7 @@ export function SetUp({ value: v, onChange, category, categoryKey, step, onStep,
   const overview: [number, ReactNode, string, string][] = [
     [1, <ListChecks key="i" size={20} />, "For", goals[goal][0]],
     [2, <Palette key="i" size={20} />, "Look", v.about || "An icon and a colour"],
-    [3, <CalendarBlank key="i" size={20} />, "We ask", upper(askWords(category, v.details).join(", "))],
+    [3, <CalendarBlank key="i" size={20} />, "Details to log", upper(askWords(category, v.details).join(", "))],
     [4, <ListNumbers key="i" size={20} />, "Order", ORDERS.find(([k]) => k === v.order)?.[1] ?? ""],
     [5, <Seen key="i" size={20} />, "Who sees it", seesText(v.sees)[1]],
   ];

@@ -95,7 +95,7 @@ function TracksWhat({ listId, tracks }: { listId: string; tracks: Tracks }) {
       <span role="group" aria-label="You track" className="flex rounded-full bg-segb p-0.5">
         {options.map((o) => (
           <button key={o.label} type="button" role="menuitemradio" aria-checked={o.way === now} tabIndex={-1} onClick={() => choose(o.way)}
-            className={`relative min-h-8 rounded-full px-3 text-[13px] font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0 ${o.way === now ? "bg-sel text-ink shadow-sm" : "text-mut"}`}>{o.label}</button>
+            className={`relative min-h-8 rounded-full px-3 text-sm font-medium after:absolute after:-inset-y-1.5 after:inset-x-0 ${o.way === now ? "bg-sel text-ink shadow-sm" : "text-mut"}`}>{o.label}</button>
         ))}
       </span>
     </li>
@@ -177,7 +177,7 @@ function FollowMenu({ on, pending, label, onFollow, onClose, wide, children }: {
     <div ref={box} className="relative shrink-0" onKeyDown={keys}>
       <button ref={button} type="button" disabled={pending && !on} aria-haspopup={on ? "menu" : undefined} aria-expanded={on ? open : undefined} aria-controls={open ? id : undefined}
         aria-label={`${on ? "Following" : "Follow"} ${label}`} onClick={() => (on ? (open ? close() : setOpen(true)) : onFollow())}
-        className={wide && !on ? "btn w-full rounded-full! px-6 shadow-xl desk:shadow-none" : `relative inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-[13px] font-semibold after:absolute after:-inset-1 ${on ? "bg-segb text-mut" : "bg-tint text-tk"}`}>
+        className={wide && !on ? "btn w-full rounded-full! px-6 shadow-xl desk:shadow-none" : `relative inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 text-sm font-semibold after:absolute after:-inset-1 ${on ? "bg-segb text-mut" : "bg-done text-white"}`}>
         {on ? <>Following<CaretDown size={12} weight="bold" aria-hidden /></> : "Follow"}
       </button>
       {open && on && (

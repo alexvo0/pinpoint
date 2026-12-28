@@ -139,7 +139,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
                   </button>
                 )}
                 {find && !list && !stale && (empty || data.close) && <Unlisted key={find} q={find} has={[]} open last={last} onDate={setLast} onLeave={() => box.current?.close()} />}
-                {find && !list && data.mine.length > 0 && <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">{data.close ? "Did you mean" : "On your lists"}</h2>}
+                {find && !list && data.mine.length > 0 && <h2 className="flex min-h-9 items-center text-sm font-medium text-mut">{data.close ? "Did you mean" : "On your lists"}</h2>}
                 {data.mine.length > 0 && <ul>{rows(data.mine)}</ul>}
                 {!find && !list && data.own.length > 0 && <Own lists={data.own} onPick={(l) => { setList(l); setQ(""); }} />}
                 {!data.mine.length && !data.here && !data.own.length && !(find && empty) && !find && <p className="px-1 pb-2 text-[15px] text-mut">{list ? "Nothing here is still open. Search to log something again." : data.near ? "Nothing close by that is still open on your lists." : "Search for anything, or see what is near you."}</p>}
@@ -226,7 +226,7 @@ function Cities({ chosen, onPick }: { chosen: City | null; onPick: (c: City | nu
 function Own({ lists, onPick }: { lists: LogList[]; onPick: (l: LogList) => void }) {
   return (
     <section>
-      <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">Your lists</h2>
+      <h2 className="flex min-h-9 items-center text-sm font-medium text-mut">Your lists</h2>
       <ul>
         {lists.map((l) => (
           <li key={l.id} className="border-b border-line last:border-b-0">
@@ -371,7 +371,7 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
     void knownPlaces(q).then((r) => { if (!gone) setPlaces(r); }, () => { if (!gone) setPlaces([]); });
     return () => { gone = true; };
   }, [open, q]);
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-mut"><Plus size={14} weight="bold" aria-hidden />Something else</button>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-mut"><Plus size={14} weight="bold" aria-hidden />Something else</button>;
 
   const plain = plainWords(q), taken = new Set(has.map((t) => plainWords(t.name)));
   const rows: Fresh[] = [...found,
@@ -408,7 +408,7 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
   };
   return (
     <section>
-      <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">Not on any list yet</h2>
+      <h2 className="flex min-h-9 items-center text-sm font-medium text-mut">Not on any list yet</h2>
       <ul>
         {rows.map(row)}
         {!places && <li role="status" aria-label="Looking for places" className="my-2 h-10 animate-pulse rounded-tabs bg-segb/60" />}

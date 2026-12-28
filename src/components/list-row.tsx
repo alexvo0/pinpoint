@@ -73,7 +73,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     const line = [r.closed, r.metres != null ? distance(r.metres) : null, list.open ? r.place : place].filter(Boolean).join(" · ");
     return (
       <FreshRow><li data-id={r.entityId} className={phoneHidden ? "hidden desk:block" : ""}>
-        <div className="relative overflow-hidden rounded-[24px]">
+        <div className="relative overflow-hidden rounded-map">
           {photos ? <ThingPhoto large photos={photos} name={r.name} tip={r.note} href={href} /> : <span className="flex aspect-[3/2] items-center justify-center bg-segb"><CategoryTile categoryKey={r.categoryKey} size={72} /></span>}
           {list.ranked && r.rank != null && <span className="pointer-events-none absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-full bg-white px-2 font-display text-base font-semibold text-[#17181C]">{r.rank}</span>}
           <span className="absolute bottom-3 right-3">{tick("pill")}</span>

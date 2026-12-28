@@ -61,7 +61,7 @@ export function PlaceForm({ place }: { place: MyPlace | null }) {
       )}
       {now && (
         <div role="radiogroup" aria-label="Who sees it">
-          <p className="mb-1.5 px-1 text-sm font-medium text-mut">Who sees it</p>
+          <p className="mb-1.5 text-sm font-medium text-mut">Who sees it</p>
           <div className="overflow-hidden rounded-card border border-cl bg-card">
             {WHO.map((w) => (
               <button key={w.key} type="button" role="radio" aria-checked={who === w.key} onClick={() => save(now, w.key)}

@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
 import { getUser } from "@/lib/data";
 import { getListStats } from "@/lib/own-lists-data";
 import { Bar } from "@/components/progress";
-import { secondary } from "@/components/admin/ui";
+import { LoadingRows } from "@/components/loading";
+import { PageTop } from "@/components/page-top";
 
 export const metadata: Metadata = { title: "How it’s doing" };
 
 export default function FollowersPage({ params }: PageProps<"/make/[id]/followers">) {
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-6 desk:px-6">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><Stats params={params} /></Suspense>
+    <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
+      <Suspense fallback={<LoadingRows />}><Stats params={params} /></Suspense>
     </main>
   );
 }
@@ -29,15 +28,14 @@ async function Stats({ params }: Pick<PageProps<"/make/[id]/followers">, "params
   if (!s) notFound();
   return (
     <>
-      <Link href={`/l/${s.slug}`} className={secondary}><CaretLeft size={16} aria-hidden />Back to the list</Link>
-      <p className="mt-5 text-mut [overflow-wrap:anywhere]">{s.name}</p>
-      <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">How it’s doing</h1>
+      <PageTop title="How it’s doing" back={`/l/${s.slug}`} label="Back to the list" />
+      <p className="mt-2 text-mut [overflow-wrap:anywhere]">{s.name}</p>
       <h2 className="mb-2 mt-5 text-sm font-medium text-mut">Last 7 days</h2>
       <dl className="grid grid-cols-2 gap-2.5">
         <Num n={n(s.opened)} what="opened it" /><Num n={n(s.ticked)} what="ticked without an account" />
         <Num n={n(s.new)} what={s.new === 1 ? "new follower" : "new followers"} /><Num n={s.average === null ? "–" : s.average.toLocaleString("en")} what="done by each follower" />
       </dl>
-      <h2 className="mb-2 mt-6 font-display text-xl font-semibold tracking-[-0.02em]">{n(s.followers)} {s.followers === 1 ? "follower" : "followers"}</h2>
+      <h2 className="mb-2 mt-6 text-sm font-medium text-mut">{n(s.followers)} {s.followers === 1 ? "follower" : "followers"}</h2>
       {s.enough ? (
         <>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">

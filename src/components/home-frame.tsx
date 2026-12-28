@@ -49,10 +49,10 @@ export function HomeFrame({ signedIn, lists, themes, used, chosen, children }: {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h1 id="my-lists" className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Your lists</h1>
+        <h1 id="my-lists" className="page-title">Your lists</h1>
         {editing ? <button type="button" autoFocus={pressed} onClick={stop} className="btn min-h-11 shrink-0 px-5">Done</button> : (
           <nav aria-label="Shortcuts" className="flex shrink-0 gap-2">
-            <Link href="/make" aria-label="Make a new list" title="Make a new list" className={ROUND}><NewListIcon size={23} /></Link>
+            <Link href="/make" aria-label="New list" title="New list" className={ROUND}><NewListIcon size={23} /></Link>
             {/* Settings are on your profile. Without an account there is no profile, so they stand here. */}
             {!signedIn && <Link href="/settings" aria-label="Settings" title="Settings" className={ROUND}><GearSix size={22} aria-hidden /></Link>}
           </nav>

@@ -9,7 +9,7 @@ import { Sheet } from "@/components/profile/sheet";
 export function Rows({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="mt-5">
-      {title && <h2 className="mb-1.5 px-1 text-sm font-medium text-mut">{title}</h2>}
+      {title && <h2 className="mb-1.5 text-sm font-medium text-mut">{title}</h2>}
       <div className="overflow-hidden rounded-card border border-cl bg-card [&>*+*]:border-t [&>*+*]:border-line">{children}</div>
     </section>
   );

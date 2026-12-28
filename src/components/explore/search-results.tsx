@@ -91,7 +91,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
       {best && <Best t={best} />}
       {lists.length > 0 && !cat && (
         <section className="mt-5" aria-labelledby="s-lists">
-          <h2 id="s-lists" className="mb-2 px-1 text-sm font-medium text-mut">Lists</h2>
+          <h2 id="s-lists" className="mb-2 text-sm font-medium text-mut">Lists</h2>
           <ul className="overflow-hidden rounded-card border border-cl bg-card">
             {lists.map((l) => {
               const on = pick.chosen === l.key ? "desk:bg-tint" : "";
@@ -104,7 +104,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
       )}
       {/* "mcdonalds france" finds a part of a list and no thing: that is an answer, not a miss. */}
       {(things.length > 0 || (!close && lists.length === 0 && !best)) && <section className="mt-5" aria-labelledby="s-things">
-        <h2 id="s-things" className="mb-2 px-1 text-sm font-medium text-mut">
+        <h2 id="s-things" className="mb-2 text-sm font-medium text-mut">
           {things.length ? `${things.length}${things.length === 40 ? "+" : ""} ${plural(cat, things.length)}` : "Things"}
         </h2>
         {failed ? (

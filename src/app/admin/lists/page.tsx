@@ -45,7 +45,8 @@ export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
                   </span>
                   <span className="flex flex-wrap gap-1.5 pl-[52px] sm:shrink-0 sm:pl-0">
                     {l.no_place > 0 && <Pill tone="amber">{l.no_place} without a place</Pill>}
-                    <ListState live={l.live} review={l.review} />
+                    {/* Live is how nearly all are, so only the rest say something. */}
+                    {(!l.live || ["waiting", "declined", "unchecked"].includes(l.review)) && <ListState live={l.live} review={l.review} />}
                   </span>
                 </Link>
               </li>

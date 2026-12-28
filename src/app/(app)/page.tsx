@@ -10,6 +10,7 @@ import { HomeLeft, KeptLists, LastHome } from "@/components/last-home";
 import { FirstStepsCard } from "@/components/first-steps";
 import { getFirstSteps } from "@/lib/own-lists-data";
 import { SearchLink } from "@/components/search-link";
+import { LoadingList, LoadingRows } from "@/components/loading";
 import { ListView } from "@/components/list-view";
 import { partKey, partQuery } from "@/lib/list-parts";
 
@@ -25,16 +26,12 @@ export default function Home({ searchParams }: PageProps<"/">) {
   );
 }
 
-function HomeSkeleton() {
-  return <div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />;
-}
-
 /** Your last Home on this device, until the new one is in. */
 function HomeLoading() {
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
-      <section aria-label="Your lists"><LastHome piece="all"><HomeSkeleton /></LastHome></section>
-      <div className="hidden desk:block"><HomeSkeleton /></div>
+      <section aria-label="Your lists"><LastHome piece="all"><LoadingRows /></LastHome></section>
+      <div className="hidden desk:block"><LoadingList /></div>
     </div>
   );
 }
@@ -66,7 +63,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
-          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={part ? { ...sp, ...partQuery(part), ...(typeof sp.l !== "string" && { own: "1" }) } : sp} /></Suspense>
+          <Suspense key={pick} fallback={<LoadingList />}><ChosenList slug={pick} sp={part ? { ...sp, ...partQuery(part), ...(typeof sp.l !== "string" && { own: "1" }) } : sp} /></Suspense>
         ) : null}
       </section>
     </div>

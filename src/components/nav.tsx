@@ -11,7 +11,7 @@ import { FIND_ID } from "@/lib/explore";
 const TABS = [
   { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") },
   { href: "/explore", label: "Explore", Icon: Compass, match: (p: string) => p.startsWith("/explore") },
-  { href: "/me", label: "Profile", Icon: User, match: (p: string) => p.startsWith("/u/") || ["/me", "/diary", "/later", "/friends", "/settings"].includes(p) },
+  { href: "/me", label: "Profile", Icon: User, match: (p: string) => p.startsWith("/u/") || ["/me", "/diary", "/later", "/friends", "/settings", "/suggestions"].includes(p) },
 ];
 
 /** On Explore the cursor goes to its search field; from elsewhere Explore opens with it. */
@@ -78,7 +78,7 @@ export function TabBar({ news, me }: { news: boolean; me: string }) {
           <Fragment key={href}>
             {i === 2 && <LogButton size={24} className="size-12" />}
             <Link href={href === "/me" ? me : href} aria-current={on ? "page" : undefined}
-              className={`flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full text-[11px] font-medium ${on ? "text-ink" : "text-mut"}`}>
+              className={`flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full text-xs font-medium ${on ? "text-ink" : "text-mut"}`}>
               <span className="relative"><Icon size={24} weight={on ? "fill" : "regular"} />{href === "/me" && news && <Dot className="absolute -right-1 top-0 ring-2 ring-card" />}</span>
               {label}
             </Link>

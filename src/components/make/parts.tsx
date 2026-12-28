@@ -44,7 +44,7 @@ export function WhoSees({ value, onChange, disabled }: { value: Sees; onChange: 
   return (
     <div role="radiogroup" aria-labelledby="who-sees">
       <h2 id="who-sees" className={`mb-1 ${label}`}>Who sees it</h2>
-      <div className="flex gap-0.5 rounded-xl bg-segb p-0.5">
+      <div className="flex gap-0.5 rounded-tile bg-segb p-0.5">
         {SEES.map(([v, name, , Icon]) => (
           <label key={v} className={`relative flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2 text-sm font-medium after:absolute after:-inset-y-1 after:inset-x-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
             <input type="radio" name="who" className="sr-only" disabled={disabled} checked={value === v} onChange={() => onChange(v)} />
@@ -61,7 +61,7 @@ export function Choice({ name, value, onChange, children }: { name: string; valu
   return (
     <label className="flex items-center justify-between gap-3">
       <span className={`shrink-0 ${label}`}>{name}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="min-h-10 min-w-0 max-w-[60%] rounded-xl border border-cl bg-card px-2.5 text-base text-ink">{children}</select>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="min-h-10 min-w-0 max-w-[60%] rounded-tile border border-cl bg-card px-2.5 text-base text-ink">{children}</select>
     </label>
   );
 }
@@ -131,7 +131,7 @@ export function WhatIsIt({ kind, onKind, category, details, onDetails, open: alw
           <span className="min-w-0 flex-1">Asks <b className="font-semibold">{askWords(category, details).join(", ")}</b></span>
           <span className="font-semibold">{open ? "Done" : "Change"}</span>
         </button>
-        {open && <div className="mx-0.5 mb-0.5 rounded-[14px] bg-card px-3 py-2.5 text-ink"><LogDetails category={category} value={details} onChange={onDetails} /></div>}
+        {open && <div className="mx-0.5 mb-0.5 rounded-tabs bg-card px-3 py-2.5 text-ink"><LogDetails category={category} value={details} onChange={onDetails} /></div>}
       </div>}
     </div>
   );

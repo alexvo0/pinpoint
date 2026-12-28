@@ -13,7 +13,7 @@ export function ThingPhoto({ photos, name, tip, href, large = false }: { photos:
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`${photos.length > 1 ? `${photos.length} photos` : "Photo"} of ${name}`}
-        className={large ? "relative block aspect-[3/2] w-full overflow-hidden bg-segb focus-visible:-outline-offset-2" : "my-3 size-14 shrink-0 overflow-hidden rounded-xl bg-segb"}>
+        className={large ? "relative block aspect-[3/2] w-full overflow-hidden bg-segb focus-visible:-outline-offset-2" : "my-3 size-14 shrink-0 overflow-hidden rounded-tile bg-segb"}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={listPhoto(photos[0], !large)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         {large && photos.length > 1 && <span aria-hidden className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[13px] font-medium text-white"><Images size={15} />{photos.length}</span>}

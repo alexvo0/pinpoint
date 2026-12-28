@@ -120,7 +120,7 @@ function Themes({ themes, lists }: { themes: StartTheme[]; lists: StartList[] })
           <p className="px-1 text-[15px] text-mut">Tap what you want. Tap nothing and you see everything.</p>
           {wide.map(({ t, kinds }) => (
             <div key={t.id} role="group" aria-label={t.name} className="mt-4">
-              <h3 className="mb-2 px-1 text-sm font-medium text-mut">{t.name}</h3>
+              <h3 className="mb-2 text-sm font-medium text-mut">{t.name}</h3>
               <div className="flex flex-wrap gap-2">
                 {kinds.map((k) => {
                   const id = `${t.id}:${k}`, on = d.kinds.includes(id);
@@ -152,7 +152,7 @@ function Lists({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) 
         const all = open.includes(t.id) || some.length <= FEW_LISTS + 1;
         return (
           <section key={t.id} aria-labelledby={`t${t.id}`} className="mt-5">
-            <h2 id={`t${t.id}`} className="mb-2 px-1 text-sm font-medium text-mut">{t.name}</h2>
+            <h2 id={`t${t.id}`} className="mb-2 text-sm font-medium text-mut">{t.name}</h2>
             <ul className={CARD}>
               {(all ? some : some.slice(0, FEW_LISTS)).map((l) => {
                 const on = d.lists.includes(l.id);

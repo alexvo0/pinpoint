@@ -56,7 +56,7 @@ export function KnownLine({ listId, known }: { listId: string; known: Known[] })
           })}
         </ul>
         {error && <p role="alert" className="mt-3 text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
-        <button type="button" disabled={pending} onClick={save} className="btn mt-4 min-h-12 w-full rounded-2xl px-5 disabled:opacity-50">
+        <button type="button" disabled={pending} onClick={save} className="btn mt-4 min-h-12 w-full rounded-tabs px-5 disabled:opacity-50">
           {!yes.length ? (one ? "No, another one" : "No, others") : off.length ? `Yes, these ${yes.length}` : one ? "Yes, this one" : "Yes, all of them"}</button>
         </div>
       </Panel>

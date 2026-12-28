@@ -85,6 +85,11 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 /* A pill of 40 px that takes a tap over 44. A row that scrolls sideways needs py-1 for it, or it cuts this off. */
 @utility tap-tall { position: relative; &::after { content: ""; position: absolute; inset: -3px 0; } }
 
+/* The name of a page, the same everywhere. */
+@utility page-title { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; @media (min-width: 1000px) { font-size: 32px; } }
+/* The box around rows. */
+@utility card { overflow: hidden; border: 1px solid var(--cl); border-radius: 18px; background: var(--card); }
+
 /* Glass, only on what floats. */
 .glass {
   background: linear-gradient(180deg, var(--g1), var(--g2));

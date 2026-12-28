@@ -46,7 +46,7 @@ export function DeleteAccount({ username }: { username: string }) {
           if (r) setError(r.message);
         });
       }}>
-        <label className="grid gap-1.5 px-1 text-sm font-medium text-mut">
+        <label className="grid gap-1.5 text-sm font-medium text-mut">
           <span>Type <b className="font-semibold text-ink">{username}</b> to go on</span>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false}
             className="-mx-1 min-h-12 rounded-tabs border border-cl bg-card px-3.5 text-base font-normal text-ink focus-visible:-outline-offset-2" />

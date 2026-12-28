@@ -13,7 +13,7 @@ import type { PartRef } from "@/lib/list-parts";
 import { isFinished } from "@/lib/total";
 import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
-const CARD = "overflow-hidden rounded-card border border-cl bg-card";
+const CARD = "card";
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
 /** What a chip narrows your lists down to. */
@@ -73,7 +73,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
       ) : lists.length > 0 && (
         // Nothing to choose between: the name of what you follow, with the same button in the same place.
         <div className="-mb-2 mt-3.5 flex min-h-10 items-center justify-between gap-2">
-          <h2 className="px-1 text-sm font-medium text-mut">{only?.name ?? "Lists"}</h2>
+          <h2 className="text-sm font-medium text-mut">{only?.name ?? "Lists"}</h2>
           <ArrangeButton />
         </div>
       )}
@@ -92,7 +92,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
           const some = going.filter((r) => g.ids.includes(r.list.id));
           return some.length > 0 && (
             <section key={g.theme?.key ?? ""} aria-label={g.theme?.name ?? "Other lists"} className="mt-4">
-              <h2 className="mb-2 px-1 text-sm font-medium text-mut">{g.theme?.name ?? "Other lists"}</h2>
+              <h2 className="mb-2 text-sm font-medium text-mut">{g.theme?.name ?? "Other lists"}</h2>
               <ul className={CARD}>{rows(some)}</ul>
             </section>
           );
@@ -111,7 +111,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
       )}
       <ul className={`${CARD} mt-3`}>
         <More href={theme ? `/explore?theme=${theme.key}` : "/explore"} icon={<Compass size={22} weight="duotone" />}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</More>
-        <More href="/make" icon={<NewListIcon size={23} />}>Add your own list</More>
+        <More href="/make" icon={<NewListIcon size={23} />}>New list</More>
       </ul>
     </>
   );

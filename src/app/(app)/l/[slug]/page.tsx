@@ -1,3 +1,4 @@
+import { LoadingList } from "@/components/loading";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getListName } from "@/lib/data";
@@ -10,8 +11,8 @@ export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Prom
 
 export default function Page({ params, searchParams }: PageProps<"/l/[slug]">) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-6 desk:px-6">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
+    <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
+      <Suspense fallback={<LoadingList />}>
         <Content params={params} searchParams={searchParams} />
       </Suspense>
     </main>

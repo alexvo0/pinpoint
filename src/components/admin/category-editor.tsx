@@ -142,9 +142,9 @@ export function CategoryEditor({ cat, all, themes, details }: {
                   <Where of={label(d.key)} value={d.place} set={(to) => place(d.key, to)} always={d.key === "date" || d.key === "visibility" || d.key === "status"} />
                   <span className="flex">
                     <button type="button" aria-label={`${label(d.key)} up`} disabled={i === 0 || rows[i - 1].place !== d.place} onClick={() => move(i, -1)}
-                      className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb disabled:opacity-30"><ArrowUp size={18} /></button>
+                      className="inline-flex size-11 items-center justify-center rounded-tile text-mut hover:bg-segb disabled:opacity-30"><ArrowUp size={18} /></button>
                     <button type="button" aria-label={`${label(d.key)} down`} disabled={i === rows.length - 1 || rows[i + 1].place !== d.place} onClick={() => move(i, 1)}
-                      className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb disabled:opacity-30"><ArrowDown size={18} /></button>
+                      className="inline-flex size-11 items-center justify-center rounded-tile text-mut hover:bg-segb disabled:opacity-30"><ArrowDown size={18} /></button>
                   </span>
                 </li>
               ))}

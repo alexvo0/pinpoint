@@ -7,7 +7,8 @@ import { BackButton } from "@/components/back-button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { findSpot, noSpotState, onSpot, spotState } from "@/lib/spot";
 import { showToast } from "@/components/toast";
-import { CaretDown, FunnelSimple, MagnifyingGlass, NavigationArrow, X } from "@phosphor-icons/react";
+import { MORE } from "@/components/more-style";
+import { CaretDown, Check, FunnelSimple, MagnifyingGlass, NavigationArrow, X } from "@phosphor-icons/react";
 
 type Sort = { key: string; label: string };
 
@@ -85,8 +86,8 @@ function Menu({ label, icon, items, current, param, align = "right", short, usua
             <Link role="menuitemradio" aria-checked={i.key === current} replace scroll={false}
               href={href({ [param]: i.key === usual ? null : i.key, all: null })}
               onClick={() => { ref.current?.removeAttribute("open"); if (param === "sort" && i.key === "near") findSpot(); }}
-              className={`flex min-h-11 items-center px-4 text-sm ${i.key === current ? "font-semibold text-acc" : "text-ink hover:bg-bg"}`}>
-              {i.label}
+              className={`flex min-h-11 items-center justify-between gap-6 px-4 text-sm font-medium hover:bg-bg ${i.key === current ? "text-acc" : "text-ink"}`}>
+              {i.label}<Check size={16} weight="bold" aria-hidden className={i.key === current ? "" : "invisible"} />
             </Link>
           </li>
         ))}
@@ -138,7 +139,7 @@ export function SeeWhole({ count }: { count: number }) {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ filter: "all" })}
-      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
+      className={MORE}>
       See all {count.toLocaleString("en")}
     </Link>
   );
@@ -148,7 +149,7 @@ export function ShowAll({ count }: { count: number }) {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ all: "1" })}
-      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
+      className={MORE}>
       Show all {count.toLocaleString("en")}
     </Link>
   );
@@ -159,7 +160,7 @@ export function ShowMore({ from }: { from: number }) {
   const href = useHref();
   return (
     <Link scroll={false} href={href({ all: "1", from: String(from) })}
-      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
+      className={MORE}>
       Show more
     </Link>
   );

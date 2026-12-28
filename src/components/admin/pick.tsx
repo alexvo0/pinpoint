@@ -92,7 +92,7 @@ export function NameMatch({ text, type, onItems }: { text: string; type: string;
               {options.length > 1 || !m.exact ? (
                 options.length ? (
                   <select aria-label={`What is ${m.name}?`} value={v} onChange={(e) => setPicked((p) => ({ ...p, [`${type}/${m.name}`]: e.target.value }))}
-                    className={`min-h-10 max-w-full rounded-xl border bg-card px-2 text-[15px] ${v ? "border-cl" : "border-acc"}`}>
+                    className={`min-h-10 max-w-full rounded-tile border bg-card px-2 text-[15px] ${v ? "border-cl" : "border-acc"}`}>
                     <option value="" disabled>Which one?</option>
                     {options.map((o) => <option key={o.id} value={o.id}>{o.name}{o.country ? ` (${o.country})` : ""}</option>)}
                     <option value="new">Something new</option>

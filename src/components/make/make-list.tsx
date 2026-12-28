@@ -157,7 +157,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const change = (c: Partial<Setup>) => { const { numbers: num, ...rest } = c; if (num !== undefined) setRanked(num); setSet((s) => ({ ...s, ...rest })); };
 
   if (step) return <SetUp value={setup} onChange={change} category={option} categoryKey={category} step={step} onStep={setStep} onClose={() => setStep(0)} canOpen={picks.length > 0}
-    done={!name.trim() ? "Give it a name" : pending ? "Making your list" : "Make this list"} pending={pending} onDone={() => (name.trim() ? save() : setStep(0))} />;
+    done={!name.trim() ? "Give it a name" : pending ? "Making your list" : "Make the list"} pending={pending} onDone={() => (name.trim() ? save() : setStep(0))} />;
   return (
     <div className="desk:grid desk:grid-cols-[minmax(0,1fr)_360px] desk:items-start desk:gap-x-8 desk:not-has-[#beside>*]:mx-auto desk:not-has-[#beside>*]:max-w-2xl desk:not-has-[#beside>*]:grid-cols-1">
     <div className="min-w-0 pb-28">
@@ -220,20 +220,20 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
                 )}
                 </span>
                 <button type="button" aria-label={`Take ${p.name} off`} onClick={() => setPicks((old) => old.filter((x) => pickKey(x) !== pickKey(p)))}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-mut hover:bg-segb"><X size={18} aria-hidden /></button>
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-tile text-mut hover:bg-segb"><X size={18} aria-hidden /></button>
               </li>
             ))}
           </ul>
         </section>
       )}
-      {!pasting && picks.length > 0 && <button type="button" onClick={() => setStep(1)} className="mx-auto mt-4 flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-medium text-acc"><SlidersHorizontal size={18} aria-hidden />Advanced set-up</button>}
+      {!pasting && picks.length > 0 && <button type="button" onClick={() => setStep(1)} className="mx-auto mt-4 flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-medium text-acc"><SlidersHorizontal size={18} aria-hidden />Set up step by step</button>}
       {error && <p role="alert" className="mt-3 text-sm font-medium text-bad">{error}</p>}
     </div>
     <div className="desk:sticky desk:top-24 desk:mt-12"><Beside /></div>
     {!pasting && (
       <div className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[640px] items-center gap-1 rounded-full p-1.5">
         <button type="button" onClick={() => setWho(true)} aria-label={`Who sees it: ${seen}`} className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold"><Seen size={18} aria-hidden />{seen}<CaretDown size={13} aria-hidden /></button>
-        <button type="button" onClick={save} disabled={pending || !name.trim()} className="btn min-h-12 flex-1 rounded-full! disabled:opacity-50">{pending ? "Making your list" : "Make this list"}</button>
+        <button type="button" onClick={save} disabled={pending || !name.trim()} className="btn min-h-12 flex-1 rounded-full! disabled:opacity-50">{pending ? "Making your list" : "Make the list"}</button>
       </div>
     )}
     {who && (
