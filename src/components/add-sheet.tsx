@@ -14,22 +14,14 @@ import { TITLES } from "@/lib/own-lists";
 import { newKey } from "@/lib/waiting";
 
 /** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
-export function AddButton({ list, word, name, total, types, names = 0, field = false, foot = false }: { list: RowList; /** How many more can be found by name. */ names?: number; field?: boolean; foot?: boolean; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
+export function AddButton({ list, word, name, total, types, names = 0 }: { list: RowList; /** How many more can be found by name. */ names?: number; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      {field ? (
-        <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-left text-base text-mut">
-          <MagnifyingGlass size={19} aria-hidden className="shrink-0" /><span className="truncate">{searchNames(names)}</span>
-        </button>
-      ) : foot ? (
-        <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
-          className="mt-3 flex min-h-12 w-full items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">{searchNames(names)}</button>
-      ) : <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
+      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
         className="mr-auto flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-tint px-4 text-sm font-semibold text-tk">
         <Plus size={16} weight="bold" aria-hidden /><span className="truncate">Add {word}</span>
-      </button>}
+      </button>
       {open && <AddPanel list={list} word={word} name={name} total={total} names={names} types={types} onClose={() => setOpen(false)} />}
     </>
   );
