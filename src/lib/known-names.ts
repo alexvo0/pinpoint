@@ -20,11 +20,14 @@ async function readIndex(set: NameSet): Promise<NameIndex | null> {
 // Opened files stay in memory while this server lives, the last used ones: 1,500 names each, some half a megabyte.
 const ROOM = 60;
 const kept = new Map<string, Promise<FoundRow[]>>();
-async function read(set: NameSet, path: string): Promise<FoundRow[]> {
+async function packed(set: NameSet, path: string): Promise<Buffer> {
   // A file never changes under its name, so the cache all servers share may keep it.
   const res = await fetch(`${FILES}/${set}/${path}`, { next: { revalidate: 30 * 86_400 }, signal: AbortSignal.timeout(4000) });
   if (!res.ok) throw new Error(`names: ${res.status} for ${path}`);
-  return (JSON.parse((await open(Buffer.from(await res.arrayBuffer()))).toString()) as NameRow[]).map((row) => ({ row, plain: plainName(row[1], set) }));
+  return Buffer.from(await res.arrayBuffer());
+}
+async function read(set: NameSet, path: string): Promise<FoundRow[]> {
+  return (JSON.parse((await open(await packed(set, path))).toString()) as NameRow[]).map((row) => ({ row, plain: plainName(row[1], set) }));
 }
 function file(set: NameSet, path: string): Promise<FoundRow[]> {
   const key = `${set}/${path}`, have = kept.get(key) ?? read(set, path);
@@ -34,12 +37,28 @@ function file(set: NameSet, path: string): Promise<FoundRow[]> {
   return have;
 }
 
+// Getting a file from storage is most of the wait of a first search. So each server, once per release and after it has
+// answered, puts some of the files in the shared cache: after a few servers nobody waits for storage any more.
+const SOME = 40;
+const helped = new Set<string>();
+function fillCache(set: NameSet, index: NameIndex) {
+  const key = `${set}/${index.release}`;
+  if (helped.has(key)) return;
+  helped.add(key);
+  after(async () => {
+    const from = Math.floor(Math.random() * index.starts.length), todo = Array.from({ length: Math.min(SOME, index.starts.length) }, (_, i) => (from + i) % index.starts.length);
+    // One that fails is fetched when a search needs it.
+    await Promise.all(Array.from({ length: 4 }, async () => { for (let n = todo.pop(); n !== undefined; n = todo.pop()) await packed(set, namePath(index.release, n)).catch(() => {}); }));
+  });
+}
+
 async function rowsFor(set: NameSet, start: string): Promise<FoundRow[] | null> {
   const began = performance.now(), note = (why: "broke" | null) => { const ms = performance.now() - began; if (why || ms >= 1000) after(() => noteSlip("search_names", ms, why)); };
   try {
     const index = await readIndex(set);
     const rows = index && (await Promise.all(filesFor(index, start).map((n) => file(set, namePath(index.release, n))))).flat();
     note(null);
+    if (index) fillCache(set, index);
     return rows;
   } catch (e) {
     console.error(e);

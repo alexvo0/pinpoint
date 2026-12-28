@@ -243,11 +243,7 @@ const namesInFiles = async (q: string, set: NameSet, kind: string | null): Promi
 /** Artists by the start of their name, that are no thing of ours yet. None when that did not load. */
 export async function knownArtists(q: string): Promise<KnownArtist[]> {
   if (typeof q !== "string" || q.trim().length < 3) return [];
-  const found = await namesInFiles(q.trim().slice(0, 80), "artists", null);
-  if (found) return found;
-  // Until the files have proven themselves the names are in the database as well.
-  const { data } = await (await createClient()).rpc("search_known_artists", { p_q: q.trim().slice(0, 80) });
-  return (data ?? []) as KnownArtist[];
+  return (await namesInFiles(q.trim().slice(0, 80), "artists", null)) ?? [];
 }
 /** Films, books, series and video games by the start of their name, that are no thing of ours yet; `kind`: only of that category. */
 export async function knownTitles(q: string, kind: string | null = null): Promise<KnownTitle[]> {
@@ -255,10 +251,7 @@ export async function knownTitles(q: string, kind: string | null = null): Promis
   const only = typeof kind === "string" ? kind : null;
   // A category without such names.
   if (only && setOf(only) !== "titles") return [];
-  const found = await namesInFiles(q.trim().slice(0, 120), "titles", only);
-  if (found) return found;
-  const { data } = await (await createClient()).rpc("search_known_titles", { p_q: q.trim().slice(0, 120), p_kind: only });
-  return (data ?? []) as KnownTitle[];
+  return (await namesInFiles(q.trim().slice(0, 120), "titles", only)) ?? [];
 }
 /** Names of this category that are no thing of ours yet. None for a category without such names. */
 export async function knownNames(q: string, type: string): Promise<KnownTitle[]> {
@@ -267,10 +260,9 @@ export async function knownNames(q: string, type: string): Promise<KnownTitle[]>
 /** The thing for one of them, made now if nobody picked it before. Its id, or null when that did not work. The name only says where to look: what the thing is called comes from our file. */
 async function takeName(set: NameSet, qid: number, name: string): Promise<string | null> {
   if (!Number.isInteger(qid) || qid <= 0 || qid > 2_147_483_647) return null;
-  const supabase = await createClient(), row = typeof name === "string" ? await nameRow(qid, name.slice(0, 200), set) : null;
-  const { data, error } = row
-    ? await supabase.rpc("my_take_name", { p_qid: qid, p_kind: row[4], p_name: row[1], p_by: row[2], p_year: row[3], p_mark: row[6] })
-    : await supabase.rpc(set === "artists" ? "my_take_artist" : "my_take_title", { p_qid: qid });
+  const row = typeof name === "string" ? await nameRow(qid, name.slice(0, 200), set) : null;
+  if (!row) return null;
+  const { data, error } = await (await createClient()).rpc("my_take_name", { p_qid: qid, p_kind: row[4], p_name: row[1], p_by: row[2], p_year: row[3], p_mark: row[6] });
   return error ? null : String(data);
 }
 export async function takeArtist(qid: number, name: string): Promise<string | null> { return takeName("artists", qid, name); }
