@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   // The address carries a version, so browsers keep it for good.
   headers: async () => [{ source: "/world.svg", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }],
   // The pictures of a profile and a list read these when they are drawn.
-  outputFileTracingIncludes: Object.fromEntries(["/u/*/picture", "/l/*/picture", "/s/*/picture", "/make/*/story"].map((r) => [r, ["./src/assets/fonts/*.ttf"]])),
+  outputFileTracingIncludes: Object.fromEntries(["/u/*/picture", "/u/*/card", "/l/*/picture", "/s/*/picture", "/make/*/story"].map((r) => [r, ["./src/assets/fonts/*.ttf"]])),
   turbopack: {
     rules: {
       "*.css": {

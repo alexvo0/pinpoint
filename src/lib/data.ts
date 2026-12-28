@@ -39,7 +39,7 @@ export type ListSummary = {
   /** The word beside the count, when it isn’t the one of the category: what you track, or what its maker chose. */ word: string | null; way: Way | null; /** When its counts show a total. */ rule: TotalRule;
 };
 /** A list you follow, with a few of its parts as smaller lines below it. */
-export type FollowedList = ListSummary & { lines: PartCount[]; parts: PartRef[] | null };
+export type FollowedList = ListSummary & { lines: PartCount[]; parts: PartRef[] | null; /** Everybody can see it: not a private list of yours. */ open?: boolean };
 export type ListRow = {
   entityId: string; name: string; slug: string; rank: number | null; ordinal: number | null;
   categoryKey: string; done: boolean; logged: boolean; wished: boolean;
@@ -166,7 +166,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   const codes = new Map(flagged.map((p) => [p.id, p.code]));
   for (const parts of partsOf.values()) for (const p of parts) p.code = codes.get(p.id) ?? null;
   const lists = summarise(recs, new Map(), new Set(recs.map((r) => s(r.id))), ruleOf, waysOf(data)).map((l, i) => ({
-    ...l, folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
+    ...l, open: recs[i].visibility === "public", folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
     category: recs[i].own?.key ?? recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
   }));
   return { lists, themes, numbers };

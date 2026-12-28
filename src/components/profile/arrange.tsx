@@ -1,40 +1,43 @@
 "use client";
 
-import { startTransition, useEffect, useOptimistic, useRef, type ReactNode } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowUp, GearSix, Minus, Plus, SlidersHorizontal } from "@phosphor-icons/react";
-import { arrangeProfile, setFactPin, setListHidden, setPins } from "@/app/profile-actions";
+import { CaretDown, CaretRight, Check, DotsSixVertical, Eye, GearSix, SlidersHorizontal } from "@phosphor-icons/react";
+import { arrangeProfile, countriesBeen, setFactPin, setListHidden, setPins, setShowLists } from "@/app/profile-actions";
 import { EditRows, OffRows } from "@/components/edit-rows";
+import { CategoryTile } from "@/components/icon";
+import { shiftOf, useDrag } from "@/components/make/drag";
 import { PinEdit } from "@/components/profile/pin-edit";
+import type { Person } from "@/components/profile/round";
+import { Sheet } from "@/components/profile/sheet";
+import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
 import { inOrder } from "@/lib/home-themes";
 import type { PinnedFact } from "@/lib/list-facts";
+import type { Audience } from "@/lib/nearby";
 import type { ProfileList } from "@/lib/profile";
-import { PARTS, pinned, type Layout, type Part, type Pinned } from "@/lib/profile-layout";
+import { PARTS, pinned, withPart, type Layout, type Part, type Pinned } from "@/lib/profile-layout";
 
 const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card hover:bg-bg";
-const HEAD = "px-1 text-sm font-medium text-mut", NOTE = "rounded-card border border-cl bg-card px-4 py-4 text-sm text-mut";
-const NAME: Record<Part, string> = { lists: "My lists", later: "For later", diary: "Diary" };
+const HEAD = "px-1 text-sm font-medium text-mut", CARD = "rounded-card border border-cl bg-card";
+const NAME: Record<Part, string> = { pins: "Pinned", lists: "My lists", map: "Map of where you’ve been", later: "For later", diary: "Diary" };
+const WHO: Record<Audience, string> = { private: "Only you", friends: "Friends", public: "Everyone" };
+/** Who may see the parts where somebody can choose that. Friends always see lists, as each list can be hidden by itself. */
+const CHOICES: Partial<Record<Part, Audience[]>> = { lists: ["friends", "public"], map: ["friends", "public", "private"] };
+/** From so many countries a map says something. */
+const ENOUGH = 2;
 
 /** As on Home, arranging is `?edit=1` in the address, so the back button of a phone ends it too. */
 const useEditing = () => useSearchParams().get("edit") === "1";
 
-/** The buttons at the top of your own profile: share, arrange and settings, or Done while you arrange it. */
+/** The buttons at the top of your own profile: share, arrange and settings. */
 export function ProfileButtons({ share }: { share: ReactNode }) {
-  const editing = useEditing(), was = useRef(editing), button = useRef<HTMLButtonElement>(null);
-  // The button you pressed is gone afterwards, so the one in its place takes the focus.
-  useEffect(() => { if (was.current !== editing) { was.current = editing; button.current?.focus(); } }, [editing]);
-  if (editing) return (
-    <span className="ml-auto">
-      <button key="done" ref={button} type="button" onClick={() => { window.history.replaceState(null, "", window.location.pathname); window.scrollTo(0, 0); }} className="btn min-h-11 px-5">Done</button>
-    </span>
-  );
   return (
     <>
       {share}
       <span className="flex gap-2">
-        <button key="start" ref={button} type="button" aria-label="Arrange your profile" title="Arrange your profile" className={ROUND}
+        <button type="button" aria-label="Arrange your profile" title="Arrange your profile" className={ROUND}
           onClick={() => { window.history.pushState(null, "", "?edit=1"); window.scrollTo(0, 0); }}><SlidersHorizontal size={20} aria-hidden /></button>
         <Link href="/settings" aria-label="Settings" className={ROUND}><GearSix size={22} aria-hidden /></Link>
       </span>
@@ -47,53 +50,105 @@ export function NotWhileArranging({ children }: { children: ReactNode }) {
   return useEditing() ? null : children;
 }
 
-/** Your profile while you arrange it: your pins, and the parts below them with your lists. Every change is kept at once. */
-export function ArrangeProfile(now: { lists: ProfileList[]; facts: PinnedFact[]; layout: Layout; pins: ReactNode }) {
-  const editing = useEditing();
+type Props = { path: string; who: Person; lists: ProfileList[]; facts: PinnedFact[]; layout: Layout; /** Everyone sees all lists. */ open: boolean; pins: ReactNode };
+/** Your profile while you arrange it: its parts and who sees them, then your pins and lists. Every change is kept at once. */
+export function ArrangeProfile(props: Props) {
+  return useEditing() ? <Arrange {...props} /> : null;
+}
+
+function Arrange({ path, who, pins, ...now }: Props) {
   const [lists, setLists] = useOptimistic(now.lists);
   const [facts, setFacts] = useOptimistic(now.facts);
   const [layout, setLayout] = useOptimistic(now.layout);
-  if (!editing) return null;
+  const [open, setOpen] = useOptimistic(now.open);
+  const [asking, setAsking] = useState<Part | null>(null);
+  const [countries, setCountries] = useState(0);
+  const done = useRef<HTMLButtonElement>(null);
+  useEffect(() => { done.current?.focus({ preventScroll: true }); countriesBeen().then(setCountries, () => null); }, []);
 
   const save = (show: () => void, work: () => Promise<{ ok: boolean }>) => startTransition(async () => {
     show();
     const r = await work().catch(() => ({ ok: false }));
-    if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+    if (!r.ok) showToast({ title: "That didn’t work", line: "Try again in a moment" });
   });
   const row = pinned(lists, facts, layout.pins);
   const unpin = ({ key, list, fact }: Pinned) => {
     if (fact) save(() => setFacts(facts.filter((f) => f !== fact)), () => setFactPin(fact.list.id, fact.key, false));
     else save(() => setLists(lists.map((l) => (l === list ? { ...l, pin: null } : l))), () => setPins(row.flatMap((r) => (r.list && r.key !== key ? r.key : []))));
   };
-  const orderPins = (pins: string[]) => save(() => setLayout({ ...layout, pins }), () => arrangeProfile({ pins }));
+  const orderPins = (keys: string[]) => save(() => setLayout({ ...layout, pins: keys }), () => arrangeProfile({ pins: keys }));
   const orderLists = (ids: string[]) => { const next = inOrder(lists, ids); save(() => setLists(next), () => arrangeProfile({ lists: next.map((l) => l.id) })); };
   const hide = (l: ProfileList, hidden: boolean) => save(() => setLists(lists.map((x) => (x === l ? { ...x, hidden, pin: hidden ? null : x.pin } : x))), () => setListHidden(l.id, hidden));
   const setParts = (parts: Part[]) => save(() => setLayout({ ...layout, parts }), () => arrangeProfile({ parts }));
-  const movePart = (i: number, by: number) => { const next = [...layout.parts]; [next[i], next[i + by]] = [next[i + by], next[i]]; setParts(next); };
-  const shown = lists.filter((l) => !l.hidden), off = lists.filter((l) => l.hidden), away = PARTS.filter((p) => !layout.parts.includes(p));
+  const turn = (p: Part, on: boolean) => setParts(on ? withPart(layout.parts, p) : layout.parts.filter((x) => x !== p));
+  const move = (from: number, to: number) => { const next = [...layout.parts]; next.splice(to, 0, ...next.splice(from, 1)); setParts(next); };
+  const seen = (p: Part): Audience => (p === "pins" ? "public" : p === "lists" ? (open ? "public" : "friends") : p === "map" ? layout.mapFor : "private");
+  const show = (p: Part, to: Audience) => {
+    setAsking(null);
+    if (p === "map") save(() => setLayout({ ...layout, mapFor: to }), () => arrangeProfile({ mapFor: to }));
+    else save(() => setOpen(to === "public"), () => setShowLists(to === "public"));
+  };
+  const { drag, grab } = useDrag((from, to) => move(from, Math.min(to, layout.parts.length - 1)));
+  const shown = lists.filter((l) => !l.hidden), off = lists.filter((l) => l.hidden), away = PARTS.filter((p) => p !== "map" && !layout.parts.includes(p));
+  const mapOff = !layout.parts.includes("map");
+
+  const partRow = (p: Part, i: number, on: boolean) => {
+    const held = on && drag?.from === i, shift = on ? shiftOf(drag && { ...drag, to: Math.min(drag.to, layout.parts.length - 1) }, i) : 0, choices = on ? CHOICES[p] : undefined;
+    const eye = <><Eye size={14} aria-hidden />{WHO[seen(p)]}</>;
+    return (
+      <li key={p} style={shift || held ? { transform: `translateY(${shift}px)` } : undefined}
+        className={`flex min-h-[62px] items-center border-b border-line pr-4 last:border-b-0 ${held ? "relative z-10 rounded-tabs bg-card shadow-xl" : ""}`}>
+        {on ? (
+          <button type="button" aria-label={`Move ${NAME[p]}, number ${i + 1} of ${layout.parts.length}. Use the arrow keys`} onPointerDown={(e) => grab(e, i)}
+            onKeyDown={(e) => { const by = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0; if (by) { e.preventDefault(); if (layout.parts[i + by]) move(i, i + by); } }}
+            className="flex min-h-[62px] w-12 shrink-0 cursor-grab touch-none select-none items-center justify-center text-mut"><DotsSixVertical size={22} weight="bold" aria-hidden /></button>
+        ) : <span className="w-12 shrink-0" />}
+        <span className="min-w-0 flex-1 py-1 leading-snug">
+          <span className={`block font-medium ${on ? "" : "text-mut"}`}>{NAME[p]}</span>
+          {choices ? <button type="button" onClick={() => setAsking(p)} aria-label={`Who sees ${NAME[p]}: ${WHO[seen(p)]}`} className="-my-2 -ml-1 inline-flex min-h-9 items-center gap-1 px-1 text-sm text-mut">{eye}<CaretDown size={12} aria-hidden /></button>
+            : <span className="flex items-center gap-1 text-sm text-mut">{on ? eye : "Off"}</span>}
+        </span>
+        <button type="button" role="switch" aria-checked={on} aria-label={`${NAME[p]} on your profile`} onClick={() => turn(p, !on)} className="grid min-h-11 place-items-center"><Switch on={on} /></button>
+      </li>
+    );
+  };
 
   return (
-    <div className="mx-auto mt-6 max-w-2xl pb-4">
-      <section aria-labelledby="edit-pins">
-        <div className="mb-1 flex min-h-11 items-center justify-between"><h2 id="edit-pins" className={HEAD}>Pinned</h2>{row.length > 0 && now.pins}</div>
-        {row.length ? <PinEdit pins={row} onOrder={orderPins} onOff={unpin} /> : now.pins}
-      </section>
-      {layout.parts.map((part, i) => (
-        <section key={part} aria-labelledby={`edit-${part}`} className="mt-4">
-          <div className="mb-1 flex min-h-11 items-center">
-            <h2 id={`edit-${part}`} className={`${HEAD} flex-1`}>{NAME[part]}</h2>
-            {([[-1, "up", ArrowUp], [1, "down", ArrowDown]] as const).map(([by, word, Arrow]) => (
-              <button key={by} type="button" aria-label={`Move ${NAME[part]} ${word}`} title={`Move ${word}`} disabled={!layout.parts[i + by]} onClick={() => movePart(i, by)}
-                className="inline-flex size-11 items-center justify-center rounded-full text-mut hover:text-ink disabled:opacity-30"><Arrow size={18} weight="bold" aria-hidden /></button>
-            ))}
-            <button type="button" aria-label={`Take ${NAME[part]} off your profile`} title="Take off your profile" onClick={() => setParts(layout.parts.filter((p) => p !== part))}
-              className="inline-flex size-11 items-center justify-center"><span className="inline-flex size-6 items-center justify-center rounded-full bg-off text-ink"><Minus size={13} weight="bold" aria-hidden /></span></button>
-          </div>
-          {part === "later" ? <p className={NOTE}>One line, with how many things you keep for later. Only you see it.</p>
-            : part === "diary" ? <p className={NOTE}>Your newest logs. Only you see them.</p>
-            : shown.length ? <EditRows place="your profile" lists={shown} onOrder={orderLists} onOff={(l) => hide(l, true)} />
-            : <p className={NOTE}>{lists.length ? "Your lists are all off your profile. Put one back below." : "Lists you follow stand here."}</p>}
-          {part === "lists" && off.length > 0 && (
+    <div className="mx-auto max-w-2xl pb-4">
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <h1 className="font-display text-[30px] font-semibold tracking-[-0.03em]">Arrange</h1>
+        <button ref={done} type="button" onClick={() => { window.history.replaceState(null, "", window.location.pathname); window.scrollTo(0, 0); }} className="btn min-h-11! px-5 text-base!">Done</button>
+      </div>
+      <Link href={`${path}?look=everyone`} className={`${CARD} mt-5 flex min-h-12 items-center gap-3 px-4 font-medium text-acc hover:bg-bg`}>
+        <Eye size={21} aria-hidden /><span className="flex-1">See what others see</span><CaretRight size={16} className="text-mut" aria-hidden />
+      </Link>
+      <h2 id="edit-parts" className={`${HEAD} mb-2 mt-7`}>On your profile</h2>
+      <ul aria-labelledby="edit-parts" className={CARD}>
+        {layout.parts.map((p, i) => partRow(p, i, true))}
+        {away.map((p) => partRow(p, -1, false))}
+      </ul>
+      {mapOff && countries >= ENOUGH && (
+        <section aria-labelledby="edit-extra" className="mt-6">
+          <h2 id="edit-extra" className={`${HEAD} mb-2`}>Extra</h2>
+          <button type="button" role="switch" aria-checked={false} onClick={() => turn("map", true)} className={`${CARD} flex min-h-[62px] w-full items-center gap-3 px-4 text-left`}>
+            <CategoryTile categoryKey="country" />
+            <span className="min-w-0 flex-1 leading-snug"><span className="block font-medium">{NAME.map}</span><span className="block text-sm text-mut">{countries} countries</span></span>
+            <Switch on={false} />
+          </button>
+        </section>
+      )}
+      {layout.parts.includes("pins") && lists.length > 0 && (
+        <section aria-labelledby="edit-pins" className="mt-6">
+          <div className="mb-1 flex min-h-11 items-center justify-between"><h2 id="edit-pins" className={HEAD}>Order of your pins</h2>{row.length > 0 && pins}</div>
+          {row.length ? <PinEdit pins={row} who={who} onOrder={orderPins} onOff={unpin} /> : pins}
+        </section>
+      )}
+      {layout.parts.includes("lists") && lists.length > 0 && (
+        <section aria-labelledby="edit-lists" className="mt-6">
+          <h2 id="edit-lists" className={`${HEAD} mb-2`}>Order of your lists</h2>
+          {shown.length ? <EditRows place="your profile" lists={shown} onOrder={orderLists} onOff={(l) => hide(l, true)} />
+            : <p className={`${CARD} px-4 py-4 text-sm text-mut`}>Your lists are all off your profile. Put one back below.</p>}
+          {off.length > 0 && (
             <>
               <h3 className={`${HEAD} mt-4`}>Not on your profile</h3>
               <p className="mb-2 mt-0.5 px-1 text-sm text-mut">You still follow these. Nobody else sees them, friends included.</p>
@@ -101,17 +156,18 @@ export function ArrangeProfile(now: { lists: ProfileList[]; facts: PinnedFact[];
             </>
           )}
         </section>
-      ))}
-      {away.length > 0 && (
-        <section aria-labelledby="edit-away" className="mt-6">
-          <h2 id="edit-away" className={HEAD}>Parts you took off</h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {away.map((p) => (
-              <button key={p} type="button" onClick={() => setParts([...layout.parts, p])} aria-label={`Put ${NAME[p]} back on your profile`}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-dashed border-ring px-3.5 text-[15px] font-medium text-mut"><Plus size={14} weight="bold" aria-hidden />{NAME[p]}</button>
+      )}
+      {asking && (
+        <Sheet title="Who sees it" sub={NAME[asking]} onClose={() => setAsking(null)}>
+          <div role="radiogroup" aria-label={`Who sees ${NAME[asking]}`} className={`${CARD} mb-1 overflow-hidden`}>
+            {CHOICES[asking]!.map((w) => (
+              <button key={w} type="button" role="radio" aria-checked={seen(asking) === w} onClick={() => show(asking, w)}
+                className="flex min-h-[52px] w-full items-center border-b border-line px-4 text-left font-medium last:border-b-0">
+                <span className="flex-1">{WHO[w]}</span>{seen(asking) === w && <Check size={18} weight="bold" className="text-acc" aria-hidden />}
+              </button>
             ))}
           </div>
-        </section>
+        </Sheet>
       )}
     </div>
   );
