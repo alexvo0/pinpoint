@@ -6,7 +6,7 @@ import type { WaitingFile, WaitingThing } from "./types.mts";
 /**
  * Films, books, series and video games: a catalogue of each (Alex, 27 Dec 2026), to look at in the back-end. It starts
  * with what we have, the best known hundred and the winners of prizes; the hundreds of thousands of others are names in
- * `known_titles` and come on it one by one, when somebody picks them. Writes a file per catalogue for hand-in.mts.
+ * the files of names (scripts/names) and come on it one by one, when somebody picks them. Writes a file per catalogue for hand-in.mts.
  *   node scripts/import/waiting/title-catalogues.mts <folder with top-films.json, top-books.json, top-series.json, top-video-games.json>
  */
 const here = import.meta.dirname, from = process.argv[2];

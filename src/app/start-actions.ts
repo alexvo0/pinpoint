@@ -48,10 +48,9 @@ export async function startTitles(q: string, artists: boolean): Promise<(StartTi
   if (find.length < 3) return [];
   if (!(await mayAsk("titles", 60))) return null;
   try {
-    // The names stand in files; the database has them as well for when those can't be read.
-    const set = artists === true ? "artists" : "titles", files = await namesNotOurs(find, set, null, 12);
-    const names = await sharedNames(find, artists === true, !files);
-    return [...names, ...(files ?? []).map((n) => ({ ...n, id: undefined }))].map(({ id, qid, ...t }) => ({ ...t, id: id ?? `${t.type === "artist" ? "a" : "q"}${qid}` }));
+    const [ours, names] = await Promise.all([sharedNames(find, artists === true), namesNotOurs(find, artists === true ? "artists" : "titles", null, 12)]);
+    // What is a thing of ours still shows when the files can't be read.
+    return names || ours.length ? [...ours, ...(names ?? []).map(({ qid, ...t }) => ({ ...t, id: `${t.type === "artist" ? "a" : "q"}${qid}` }))] : null;
   } catch (e) { console.error(e); return null; }
 }
 
