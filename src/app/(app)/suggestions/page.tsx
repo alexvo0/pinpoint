@@ -31,7 +31,7 @@ async function Mine() {
     id: number; kind: string; field: string | null; value: string; status: string; reply: string | null;
     entities: { id: number; canonical_name: string; entity_types: { key: string } | null } | null; lists: { slug: string; name: string } | null;
   }[];
-  if (!rows.length) return <p className="px-5 py-8 text-center text-sm text-mut">Suggest an edit from the three dots on any list or thing.</p>;
+  if (!rows.length) return <p className="text-balance px-5 py-8 text-center text-sm text-mut">Suggest an edit from the three dots on any list or thing.</p>;
   return (
     <ul className="card mt-4">
       {rows.map((r) => (

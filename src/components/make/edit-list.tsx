@@ -200,7 +200,7 @@ function Row({ r, at, list, pending, numbered, open, move, off, handle, shift, h
   r: OwnRow; at: number; list: OwnList; pending: boolean; numbered: boolean; open: () => void; move?: (to: number) => void; off: () => void;
   handle?: (e: React.PointerEvent<HTMLElement>) => void; shift: number; held: boolean;
 }) {
-  const maker = list.role === "maker", what = r.by ? `Added by ${r.by}` : r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : category(r.type).label;
+  const maker = list.role === "maker", what = r.by ? `Added by ${r.by}` : r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : r.type === list.category ? null : category(r.type).label;
   const inside = (
     <>
       {r.photos[0]
@@ -210,7 +210,7 @@ function Row({ r, at, list, pending, numbered, open, move, off, handle, shift, h
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{r.name}</span>
         {r.note ? <span className="block truncate text-sm text-mut">{r.note}</span>
-          : !r.which && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}<span className="truncate">{what}</span></span>}
+          : !r.which && (what || r.countries?.[0]) && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}<span className="truncate">{what}</span></span>}
       </span>
       {/* The row opens tips and photos; the pencil says so once per row instead of a sentence. */}
       <PencilSimple size={18} className="shrink-0 text-mut" aria-hidden />
