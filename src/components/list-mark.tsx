@@ -17,8 +17,9 @@ export function ListMark({ mark, size = 16, className = "" }: { mark: Mark; size
       <path d={SEAL} fill={fill} stroke={edge} strokeWidth={edge ? 13 : undefined} />
       {mark === "unapproved" ? (
         <>
-          <path d="M100 107a28 26 0 1 1 39 24c-8 5-11 8-11 16" fill="none" stroke={glyph} strokeWidth={20} strokeLinecap="round" />
-          <circle cx={128} cy={178} r={12.5} fill={glyph} />
+          {/* A person: somebody made it. */}
+          <circle cx={128} cy={100} r={27} fill={glyph} />
+          <path d="M78 178a50 42 0 0 1 100 0z" fill={glyph} />
         </>
       ) : (
         <path d="M89 131l27 27 52-56" fill="none" stroke={glyph} strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" />
