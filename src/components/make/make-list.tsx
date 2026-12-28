@@ -4,8 +4,8 @@ import { useEffect, useState, useSyncExternalStore, useTransition } from "react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CaretDown, Check, DotsSixVertical, ListNumbers, Plus, SlidersHorizontal, X } from "@phosphor-icons/react";
-import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
-import { askLine, guessCategory, guessDetails, guessKind, guessLook, guessWord, kindLook, kindOf, KINDS, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
+import { bringIn, makeList, sameList, typeNamed } from "@/app/own-list-actions";
+import { askLine, guessCategory, guessDetails, guessKind, guessLook, guessWord, kindLook, kindOf, KINDS, MAX_NAMES, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Ideas } from "@/components/make/ideas";
@@ -92,6 +92,8 @@ export function MakeList(props: Props) {
 }
 const draftOf = (at: string) => { const d = getDraft(); return d?.at === at ? d : null; };
 
+/** More rows than this make a phone slow; the list itself shows them all. */
+const SHOWN = 300;
 const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", details: [], numbers: false, order: "", total: null, sees: "private" };
 
 function Form({ options, start: first, source = null, at, draft, again }: Props & { draft: Draft | null; /** Starts over. */ again: () => void }) {
@@ -138,6 +140,16 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   }, [at, name, picks, said, ranked, settings]);
 
   const add = (extra: Pick[]) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...extra.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; });
+  // From a spreadsheet: what stands here already gets its dates and stars along.
+  const bring = async (extra: Pick[]) => {
+    setPicks((old) => {
+      const all = new Map(old.map((p) => [pickKey(p), p]));
+      for (const p of extra) { const had = all.get(pickKey(p)); all.set(pickKey(p), had ? { ...had, note: had.note ?? p.note, visits: [...(had.visits ?? []), ...(p.visits ?? [])] } : p); }
+      return [...all.values()];
+    });
+    if (extra.some((p) => p.visits?.some((v) => v.rating)) && !set.details.includes("rating")) change({ details: [...set.details, "rating"] });
+    return null;
+  };
   const move = (a: number, b: number) => setPicks((old) => { const next = [...old]; next.splice(b, 0, ...next.splice(a, 1)); return next; });
   const { drag, grab } = useDrag(move);
   const drags = numbers && picks.length > 1 && picks.length <= DRAG_MAX;
@@ -146,10 +158,17 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     setError(null);
     // An empty list stays with you.
     const sees = picks.length ? set.sees : "private";
-    const r = await makeList({ name, category, picks: picks.map((p) => ({ ...p, options: undefined })), sees, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
+    const sent = picks.map((p) => ({ ...p, options: undefined }));
+    const r = await makeList({ name, category, picks: sent.slice(0, MAX_NAMES), sees, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
       fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: category === "other" ? guessWord(name) : null, show_total: set.total, under: null, default_order: set.order || null, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) { setStep(0); return setError(r.error); }
-    showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
+    // The rest of a long spreadsheet comes after, in parts.
+    let left = 0;
+    for (let i = MAX_NAMES; i < sent.length && !left; i += MAX_NAMES) {
+      const more = await bringIn(r.data.id, sent.slice(i, i + MAX_NAMES)).catch(() => ({ ok: false as const }));
+      if (!more.ok) left = sent.length - i;
+    }
+    if (left) showToast({ title: `${left.toLocaleString("en")} did not come along`, line: "Bring in the file again on the list" }); else showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
     router.push(`/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
     again();
@@ -183,7 +202,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       )}
       {asks && <div className="mt-4"><KindPills kind={kind} onKind={setSaid} /></div>}
       <div className="mt-4">
-        <AddThings list={name} kind={category} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={has} pending={pending} onPaste={setPasting} onTyping={setTyping} onAdd={add} />
+        <AddThings list={name} kind={category} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={has} pending={pending} onPaste={setPasting} onTyping={setTyping} onAdd={add} onBring={bring} />
       </div>
       {named && !same && !from && (PICKED.test(name) ? <PickFrom type={named} onPick={() => { setFrom({ list: named.list, slug: named.slug, name: named.name, part: null, fact: named.fact, some: false }); setRanked(true); }} /> : <HaveIt key={named.part} type={named} />)}
       {same && !source && (
@@ -196,9 +215,9 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       {!from && !typing && <Ideas name={name} has={has} onAdd={(p) => add([p])} show={picks.length ? 3 : 4} pending={pending} onLooked={(k, count) => setBlank(count ? null : k)} />}
       {picks.length > 0 && (
         <section className="mt-4" aria-labelledby="on-it">
-          <h2 id="on-it" className="mb-1 heading">{picks.length} on your list</h2>
+          <h2 id="on-it" className="mb-1 heading">{picks.length.toLocaleString("en")} on your list</h2>
           <ul className="overflow-hidden rounded-card border border-edge bg-card">
-            {picks.map((p, i) => (
+            {picks.slice(0, SHOWN).map((p, i) => (
               <li key={pickKey(p)} style={drags && (shiftOf(drag, i) || drag?.from === i) ? { transform: `translateY(${shiftOf(drag, i)}px)` } : undefined}
                 className={`flex min-h-14 items-center gap-3 border-b border-line pr-1 last:border-b-0 ${filling === pickKey(p) ? "desk:bg-tint/50" : ""} ${drags ? "" : "pl-4"} ${drag?.from === i ? "relative z-10 rounded-tabs bg-card shadow-xl" : ""}`}>
                 {drags ? (
@@ -225,6 +244,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
                   className="inline-flex size-11 shrink-0 items-center justify-center rounded-tile text-mut hover:bg-segb"><X size={18} aria-hidden /></button>
               </li>
             ))}
+            {picks.length > SHOWN && <li className="px-4 py-3 text-sm text-mut">And {(picks.length - SHOWN).toLocaleString("en")} more</li>}
           </ul>
         </section>
       )}

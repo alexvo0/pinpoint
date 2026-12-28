@@ -1055,3 +1055,79 @@ test("names: your own drafts are said to be yours", options, async () => {
   const [{ r: other }] = await as<{ r: { exact: unknown }[] }>(TOM, "select public.my_match(array['kingfisher']) as r");
   assert.equal(other[0].exact, null);
 });
+
+test("a spreadsheet: many logs at once, and the same lines again change nothing", options, async () => {
+  await db.query("update public.entity_types set repeatable = true");
+  const l = await make("Whiskies", [], false, "other");
+  const on = (o: string | null, rating: number | null = null) => ({ status: "logged", on: o, precision: o ? "day" : "unknown", rating, note: null, mode: "default", visibility: "friends", fields: {}, with: [], price: null });
+  const rows = [{ name: "Talisker 10", note: "Smoky", logs: [on("2026-02-03", 8), on("2025-01-01")] }, { name: "Oban 14", address: "Stafford St", logs: [on(null)] }, { name: "Springbank 10" }, { id: "3", logs: [on("2024-07-01", 9)] }];
+  const bring = (who = SANNE) => call<{ n: number; ids: string[] }>(who, "my_bring_in($1, $2)", l.id, json(rows));
+  const logs = async () => (await db.query("select e.canonical_name as n, l.occurred_on::text as d, l.rating as r from public.logs l join public.entities e on e.id = l.entity_id where l.user_id = $1 order by 1, 2", [SANNE])).rows.map((r) => [r.n, r.d, r.r]);
+  // A wish becomes the visit, a bare tick gets the date.
+  await log(SANNE, 3, "wishlisted");
+  assert.equal((await bring()).n, 4);
+  const all = [["Mont Ventoux", "2024-07-01", 9], ["Oban 14", null, null], ["Talisker 10", "2025-01-01", null], ["Talisker 10", "2026-02-03", 8]];
+  assert.deepEqual(await logs(), all);
+  assert.equal((await bring()).n, 0);
+  assert.deepEqual(await logs(), all);
+  assert.deepEqual(await names(SANNE, l.id), ["Talisker 10", "Oban 14", "Springbank 10", "Mont Ventoux"]);
+  assert.equal((await db.query("select 1 from public.list_log_fields where list_id = $1 and field_key = 'rating'", [l.id])).rowCount, 1);
+  assert.deepEqual((await call<{ things: object[] }>(SANNE, "my_unplaced($1)", l.id)).things.find((t) => (t as { name: string }).name === "Oban 14"), { id: await idOf("Oban 14"), name: "Oban 14", address: "Stafford St" });
+  await assert.rejects(bring(TOM), /not a list/);
+  // Somebody else's own thing can't be logged by its number.
+  assert.equal(await call(TOM, "my_log_many($1)", json([{ entity: await idOf("Oban 14"), on: null, rating: 3 }])), 0);
+  // What is there stays: a rating only fills an empty one.
+  await call(SANNE, "my_log_many($1)", json([{ entity: 3, on: "2024-07-01", precision: "day", rating: 2 }, { entity: await idOf("Oban 14"), on: null, rating: 7 }]));
+  assert.deepEqual((await logs()).slice(0, 2), [["Mont Ventoux", "2024-07-01", 9], ["Oban 14", null, 7]]);
+  // The same file with its dates this time: the visit without one gets it.
+  await call(SANNE, "my_log_many($1)", json([{ entity: await idOf("Oban 14"), on: "2026-05-01", precision: "day", rating: 7 }]));
+  assert.deepEqual((await logs()).filter((x) => x[0] === "Oban 14"), [["Oban 14", "2026-05-01", 7]]);
+  await assertFresh();
+});
+
+test("a new list out of a spreadsheet takes hundreds of logs along", options, async () => {
+  const day = (i: number) => new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10);
+  const l = await make("Birds I saw", Array.from({ length: 300 }, (_, i) => ({ name: `Bird ${i}`, logs: [{ status: "logged", on: day(i), precision: "day", rating: null }] })), false, "other");
+  assert.deepEqual(await counted(SANNE, l.id), [300, 300]);
+  assert.equal((await db.query("select count(distinct occurred_on)::int as n from public.logs where user_id = $1", [SANNE])).rows[0].n, 300);
+});
+
+type Shown = { shown: boolean | null; people: { id: string; mine: boolean; done: number | null }[]; ticks: Record<string, string[]> } | null;
+test("a list done together shows who ticked what, only to those on it and only of who wants that", options, async () => {
+  const l = await make("Climbs we want", [{ id: "3" }, { id: "4" }, { name: "Keutenberg" }]);
+  const own = (await idOf("Keutenberg"))!;
+  const see = (who: string) => call<Shown>(who, "my_together($1, $2)", l.id, [3, 4, own]);
+  await log(SANNE, 3);
+  assert.equal(await see(SANNE), null);
+  // Who was on it before keeps their ticks to themselves until they say otherwise.
+  await call(ADMIN, "join_shared($1)", await link(l.id, "look"));
+  await log(ADMIN, 4);
+  await assert.rejects(call(TOM, "my_do_together($1, true)", l.id), /not a list of yours/);
+  await call(SANNE, "my_do_together($1, true)", l.id);
+  await call(TOM, "join_shared($1)", await link(l.id, "look"));
+  await log(TOM, 3); await log(TOM, own);
+  const seen = (await see(SANNE))!;
+  assert.equal(seen.shown, true);
+  assert.deepEqual(Object.fromEntries(seen.people.map((p) => [p.id, p.done])), { [SANNE]: null, [ADMIN]: null, [TOM]: 2 });
+  assert.deepEqual(seen.ticks, { 3: [TOM], [own]: [TOM] });
+  assert.deepEqual((await see(TOM))!.ticks, { 3: [SANNE] });
+  assert.equal((await see(ADMIN))!.shown, null);
+  // Everybody on it may change things at once.
+  assert.deepEqual((await db.query("select bool_and(can_add) as a from public.list_people where list_id = $1", [l.id])).rows, [{ a: true }]);
+  // A private log shows no face.
+  await db.query("update public.logs set visibility = 'private' where user_id = $1 and entity_id = 3", [TOM]);
+  assert.deepEqual((await see(SANNE))!.ticks, { [own]: [TOM] });
+  await db.query("update public.user_list_settings set ticks_shown = false where user_id = $1 and list_id = $2", [TOM, l.id]);
+  assert.deepEqual((await see(SANNE))!.ticks, {});
+  // Off again: nobody sees anything of the others.
+  await call(SANNE, "my_do_together($1, false)", l.id);
+  assert.equal(await see(TOM), null);
+});
+test("a list two friends only follow says nothing about the other", options, async () => {
+  const l = await make("Open climbs", [{ id: "3" }, { id: "4" }], true);
+  await as(TOM, "insert into public.list_follows (user_id, list_id) values ($1, $2)", [TOM, l.id]);
+  await log(TOM, 3);
+  await call(SANNE, "my_do_together($1, true)", l.id);
+  assert.deepEqual((await call<Shown>(SANNE, "my_together($1, $2)", l.id, [3]))!.people.map((p) => p.id), [SANNE]);
+  assert.equal(await call(TOM, "my_together($1, $2)", l.id, [3]), null);
+});
