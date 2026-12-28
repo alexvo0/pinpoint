@@ -182,7 +182,7 @@ export function EditThings({ list, look, visual, filtered, tools }: { visual: Vi
       <Wrong text={error} />
       {visual && <VisualShort list={list} visual={visual} />}
       {tools}
-      <ul className="grid grid-cols-1 gap-2">
+      <ul className={list.rows.length ? "rounded-card border border-cl bg-card [&>li:first-child]:rounded-t-card [&>li:last-child]:rounded-b-card" : ""}>
         {rows.map((r, i) => (
           <Row key={r.id} r={r} at={i + 1} list={list} pending={pending} open={() => setOpen(r.id)} numbered={list.ranked && list.numbers && !filtered} move={drags || types ? (to) => move(r, to) : undefined}
             handle={drags ? (e) => grab(e, i) : undefined} shift={shiftOf(drag, i)} held={drag?.from === i} off={() => off(r)} />
@@ -205,19 +205,20 @@ function Row({ r, at, list, pending, numbered, open, move, off, handle, shift, h
     <>
       {r.photos[0]
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={listPhoto(r.photos[0].path, true)} alt="" className="size-11 shrink-0 rounded-[10px] object-cover" />
+        ? <img src={listPhoto(r.photos[0].path, true)} alt="" className="size-11 shrink-0 rounded-tick object-cover" />
         : <CategoryTile categoryKey={r.type} look={kindLook(r.type, r.kind)} size={44} />}
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{r.name}</span>
         {r.note ? <span className="block truncate text-sm text-mut">{r.note}</span>
-          : !r.which && !r.photos.length ? <span className="block text-sm font-medium text-acc">{maker ? "Add a tip or photo" : "Add a tip"}</span>
           : !r.which && <span className="flex items-center gap-1.5 text-sm text-mut">{r.countries?.[0] && <Flag code={r.countries[0]} size={16} />}<span className="truncate">{what}</span></span>}
       </span>
+      {/* The row opens tips and photos; the pencil says so once per row instead of a sentence. */}
+      <PencilSimple size={18} className="shrink-0 text-mut" aria-hidden />
     </>
   );
   const middle = `flex min-h-16 min-w-0 flex-1 gap-2.5 py-2.5 text-left ${r.which && maker ? "items-start" : "items-center"}`;
   return (
-    <li style={shift || held ? { transform: `translateY(${shift}px)` } : undefined} className={`flex items-center rounded-card border border-dashed border-ring bg-card ${held ? "relative z-10 shadow-xl" : ""} ${r.off ? "" : "pl-3"}`}>
+    <li style={shift || held ? { transform: `translateY(${shift}px)` } : undefined} className={`flex items-center border-b border-line bg-card last:border-b-0 ${held ? "relative z-10 rounded-tabs shadow-xl" : ""} ${r.off ? "" : "pl-3"}`}>
       {r.off && <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} onClick={off} className="grid h-16 w-12 shrink-0 place-items-center"><MinusCircle size={24} weight="fill" className="text-bad" aria-hidden /></button>}
       {numbered && !(move && !handle) && <span className="mr-2.5 min-w-4 text-right text-sm tabular-nums text-mut">{r.rank ?? at}</span>}
       {move && !handle && (
@@ -227,7 +228,7 @@ function Row({ r, at, list, pending, numbered, open, move, off, handle, shift, h
           className="mr-2.5 min-h-11 w-14 shrink-0 rounded-tile border border-cl bg-card px-2 text-center text-base tabular-nums" />
       )}
       <div className="min-w-0 flex-1">
-        <button type="button" onClick={open} aria-label={`Change ${r.name}`} className={`w-full ${middle}`}>{inside}</button>
+        <button type="button" onClick={open} aria-label={`${maker ? "Tip, photos and more" : "Tip"} for ${r.name}`} className={`w-full ${middle}`}>{inside}</button>
         {r.which && maker && <div className={`ml-[54px] ${r.note ? "" : "-mt-5"}`}><WhichOne listId={list.id} id={r.id} name={r.name} /></div>}
       </div>
       {handle && move && (
