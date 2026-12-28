@@ -13,7 +13,7 @@ import { listHref, partKey, partQuery, typeItems } from "@/lib/list-parts";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { AddButton } from "@/components/add-sheet";
-import { addWord } from "@/lib/categories";
+import { addWord, countWord } from "@/lib/categories";
 import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
 import { ListMenu } from "@/components/list-menu";
@@ -122,7 +122,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
           {adds ? <AddButton names={list.names} list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
             : (list.long || list.q) && <ListSearch q={list.q} total={list.catalogue ? 0 : list.total} />}
           <SortFilter locate={!!list.near && !list.near.city} row={list.long || !!list.q || adds} only={mineOnly}
-            sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : k === "rank" && list.ownOrder ? (list.mine ? "Your own order" : "The maker’s order") : SORT_LABEL[k] }))} sort={list.sort}
+            sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : k === "rank" && list.ownOrder ? (list.mine ? "Your own order" : "The maker’s order") : k === "visited" ? `Date ${countWord(list.categoryKey, list.word)}` : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
             filter={list.filter} usual={list.yoursFirst ? "logged" : "all"}
           />
