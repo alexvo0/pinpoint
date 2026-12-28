@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, Suspense, use, useRef, useState, type ReactNode } from "react";
+import { Suspense, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { GearSix, SlidersHorizontal } from "@phosphor-icons/react";
@@ -10,19 +10,7 @@ import type { HomeList } from "@/lib/data";
 import type { HomeTheme } from "@/lib/home-themes";
 import { partQuery } from "@/lib/list-parts";
 
-const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card text-ink";
-/** Starts rearranging Home. Null when there is nothing to rearrange. `focus`: you just came back from it. */
-const Arrange = createContext<{ start: () => void; focus: boolean } | null>(null);
-
-/** Rearrange your lists. Stands at the end of the row above them, with the sliders (Alex, 24 Dec 2026). */
-export function ArrangeButton() {
-  const arrange = use(Arrange);
-  return arrange && (
-    <button type="button" autoFocus={arrange.focus} aria-label="Set up Home" title="Set up Home" onClick={arrange.start}
-      className="tap-tall inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-cl bg-card text-ink hover:bg-bg"><SlidersHorizontal size={19} aria-hidden /></button>
-  );
-}
-
+const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-cl bg-card text-ink hover:bg-bg";
 /**
  * The top of Home and what stands below it: your lists, or the same lists while you rearrange them. That is `?edit=1` in the
  * address, so the back button of a phone ends it too. `chosen`: the list on the right on a computer, which stays put meanwhile.
@@ -52,13 +40,14 @@ export function HomeFrame({ signedIn, lists, themes, used, chosen, children }: {
         <h1 id="my-lists" className="page-title">Your lists</h1>
         {editing ? <button type="button" autoFocus={pressed} onClick={stop} className="btn min-h-11 shrink-0 px-5">Done</button> : (
           <nav aria-label="Shortcuts" className="flex shrink-0 gap-2">
-            <Link href="/make" aria-label="New list" title="New list" className={ROUND}><NewListIcon size={23} /></Link>
+            {canEdit && <button type="button" autoFocus={pressed} aria-label="Set up Home" title="Set up Home" onClick={start} className={ROUND}><SlidersHorizontal size={20} aria-hidden /></button>}
+            <Link href="/make" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cl bg-card pl-3.5 pr-4 text-sm font-semibold hover:bg-bg"><NewListIcon size={21} />New list</Link>
             {/* Settings are on your profile. Without an account there is no profile, so they stand here. */}
             {!signedIn && <Link href="/settings" aria-label="Settings" title="Settings" className={ROUND}><GearSix size={22} aria-hidden /></Link>}
           </nav>
         )}
       </div>
-      {editing ? <Suspense><HomeEdit lists={lists} themes={themes} used={used} /></Suspense> : <Arrange value={canEdit ? { start, focus: pressed } : null}>{children}</Arrange>}
+      {editing ? <Suspense><HomeEdit lists={lists} themes={themes} used={used} /></Suspense> : children}
     </>
   );
 }

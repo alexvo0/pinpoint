@@ -1,12 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CaretDown, CaretRight, Compass, Trophy } from "@phosphor-icons/react";
-import { ArrangeButton } from "@/components/home-frame";
+import { CaretDown, Trophy } from "@phosphor-icons/react";
 import { HomeRow } from "@/components/home-row";
-import { NewListIcon } from "@/components/new-list-icon";
+import { MORE } from "@/components/more-style";
 import { asCategory, headingOf } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
 import type { PartRef } from "@/lib/list-parts";
@@ -16,6 +14,8 @@ import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 const CARD = "card";
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
+/** From how many lists on the themes stand above them to choose from. Before that they only repeat the headings below them. */
+const THEMES_FROM = 12;
 /** What a chip narrows your lists down to. */
 type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
 
@@ -33,9 +33,9 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
   const several = groups.length > 1;
   const only = several ? null : groups[0]?.theme ?? null;
   const kinds = [...new Set(lists.flatMap((l) => asCategory(l.category) ?? []))];
-  const chips: Chip[] = several
+  const chips: Chip[] = lists.length < THEMES_FROM ? [] : several
     ? groups.flatMap(({ theme: t, ids }) => (t ? [{ key: t.key, name: t.name, theme: t, has: (l: HomeList) => ids.includes(l.id) || l.themes.includes(t.id) }] : []))
-    : kinds.length > 1 && lists.length > 2
+    : kinds.length > 1
       ? kinds.map((k) => ({ key: k, name: headingOf(k), theme: only, has: (l: HomeList) => l.category === k })) : [];
   // In the address, so that coming back from a list shows the same lists. Nothing has to be read again for it.
   const chip = chips.find((c) => c.key === sp.get("show")) ?? null;
@@ -58,23 +58,14 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
 
   return (
     <>
-      {chips.length > 0 ? (
-        <div className="-mb-0.5 mt-2.5 flex items-start gap-2">
-          <div role="group" aria-label={several ? "Themes" : "Categories"} className="-ml-4 flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 pl-4 pr-6 [mask-image:linear-gradient(to_left,transparent,#000_24px)] [scrollbar-width:none] desk:ml-0 desk:flex-wrap desk:px-0 desk:[mask-image:none]">
-            {[null, ...chips].map((c) => (
-              <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
-                className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
-                {c?.name ?? "All"}
-              </button>
-            ))}
-          </div>
-          <div className="py-1"><ArrangeButton /></div>
-        </div>
-      ) : lists.length > 0 && (
-        // Nothing to choose between: the name of what you follow, with the same button in the same place.
-        <div className="-mb-2 mt-3.5 flex min-h-10 items-center justify-between gap-2">
-          <h2 className="text-sm font-medium text-mut">{only?.name ?? "Lists"}</h2>
-          <ArrangeButton />
+      {chips.length > 0 && (
+        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mx-4 -mb-0.5 mt-2.5 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
+          {[null, ...chips].map((c) => (
+            <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
+              className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-medium ${chip === c ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
+              {c?.name ?? "All"}
+            </button>
+          ))}
         </div>
       )}
       {!all.length && !chip ? (
@@ -109,23 +100,8 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
           <ul className="border-t border-line">{rows(finished)}</ul>
         </details>
       )}
-      <ul className={`${CARD} mt-3`}>
-        <More href={theme ? `/explore?theme=${theme.key}` : "/explore"} icon={<Compass size={22} weight="duotone" />}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</More>
-        <More href="/make" icon={<NewListIcon size={23} />}>New list</More>
-      </ul>
+      {/* One way to the next lists. Making one stands at the top of the page. */}
+      {all.length > 0 && <Link href={theme ? `/explore?theme=${theme.key}` : "/explore"} className={MORE}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</Link>}
     </>
-  );
-}
-
-/** The end of your lists: where the next one comes from. */
-function More({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
-  return (
-    <li className="border-b border-line last:border-b-0">
-      <Link href={href} className="flex min-h-[58px] items-center gap-3.5 px-4 font-medium hover:bg-bg">
-        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk">{icon}</span>
-        <span className="flex-1">{children}</span>
-        <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
-      </Link>
-    </li>
   );
 }

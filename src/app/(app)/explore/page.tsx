@@ -164,7 +164,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const row = (l: ExploreList, alone = false) => (
     <FollowRow key={l.id} listId={l.id} name={l.name} long={l.total > 4000}>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
-      <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
+      <Peek listId={l.id} slug={l.slug} name={l.name} signedIn={!!user}
         sub={countText(l.total, l.categoryKey)}
         tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
         className={`min-w-0 flex-1 ${pad} desk:hidden`}>
