@@ -11,15 +11,14 @@ import type { MakerPage } from "@/lib/own-lists-data";
 import { APP_NAME } from "@/lib/site";
 
 /** The profile of somebody who makes lists for others, for the link in their bio: covers first, then their other lists (Alex, 27 Dec 2026). */
-export function MakerProfile({ m, mine, signedIn, friend, children }: { m: MakerPage; mine: boolean; signedIn: boolean; /** To ask them as a friend. */ friend: ReactNode; /** What they follow, when they show that. */ children: ReactNode }) {
+export function MakerProfile({ m, signedIn, friend, children }: { m: MakerPage; signedIn: boolean; /** To ask them as a friend. */ friend: ReactNode; /** What they follow, when they show that. */ children: ReactNode }) {
   const large = m.lists.filter((l) => l.cover), rest = m.lists.filter((l) => !l.cover);
   const size = (l: MakerPage["lists"][number]) => `${l.things.toLocaleString("en")} ${plural(l.category, l.things)}`;
   const link = "inline-flex min-h-11 max-w-full items-center gap-1.5 font-medium text-acc";
   return (
     <div data-alone={signedIn ? undefined : ""} className="mx-auto max-w-[880px]">
       <div className="flex min-h-11 items-center justify-between gap-3">
-        {mine ? <Link href="/settings" className="inline-flex min-h-11 items-center font-semibold text-acc">Back to settings</Link>
-          : <Link href="/" className={`font-display text-[21px] font-semibold lowercase tracking-[-0.03em] ${signedIn ? "desk:invisible" : ""}`}>{APP_NAME}</Link>}
+        <Link href="/" className={`font-display text-[21px] font-semibold lowercase tracking-[-0.03em] ${signedIn ? "desk:invisible" : ""}`}>{APP_NAME}</Link>
         <ShareButton path={`/u/${m.username}`} name={m.name} />
       </div>
       <div className="mt-4 flex flex-col items-center text-center">

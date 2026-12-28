@@ -21,7 +21,7 @@ export default function SuggestionsPage() {
 
 const STATE: Record<string, string> = { open: "We are looking at it", accepted: "Used, thank you", declined: "Not used" };
 /** The same for "it is on here twice", where the answer is about two things. */
-const DOUBLE: Record<string, string> = { ...STATE, accepted: "One thing now, thank you", declined: "They stay apart" };
+const DOUBLE: Record<string, string> = { ...STATE, accepted: "Fixed, thank you", declined: "They stay apart" };
 
 async function Mine() {
   if (!(await getUser())) redirect("/login?next=/suggestions");
