@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PinnedFact } from "@/lib/list-facts";
-import { getStatIdeas } from "@/lib/profile";
+import type { Audience } from "@/lib/nearby";
+import { getMyBeen, getStatIdeas } from "@/lib/profile";
 import { PARTS, type Part } from "@/lib/profile-layout";
 import type { OutOf } from "@/lib/rating";
 import { createClient } from "@/lib/supabase/server";
@@ -54,17 +55,23 @@ export async function statIdeas(listIds: string[], pinned: string[]): Promise<Pi
   return getStatIdeas(listIds, pinned.filter((k) => typeof k === "string").slice(0, 8)).catch(() => null);
 }
 
-/** How your profile is arranged: which parts show and the order of parts, lists and pins. Only what you give changes. */
-export async function arrangeProfile(input: { parts?: Part[]; lists?: string[]; pins?: string[] }): Promise<Result> {
-  const { parts, lists, pins } = input ?? {};
+/** How your profile is arranged: which parts show, the order of parts, lists and pins, and who sees the map. Only what you give changes. */
+export async function arrangeProfile(input: { parts?: Part[]; lists?: string[]; pins?: string[]; mapFor?: Audience; /** The ready choice of pins came: it comes once. */ pinsAsked?: true }): Promise<Result> {
+  const { parts, lists, pins, mapFor, pinsAsked } = input ?? {};
   const texts = (v: unknown, most: number, ok: (x: string) => boolean) => v === undefined || (Array.isArray(v) && v.length <= most && new Set(v).size === v.length && v.every((x) => typeof x === "string" && ok(x)));
-  if (!texts(parts, PARTS.length, (x) => PARTS.some((p) => p === x)) || !texts(lists, 1000, idOk) || !texts(pins, 16, (x) => /^\d{1,18}(:[a-z_]{1,20})?$/.test(x))) return { ok: false };
+  if (!texts(parts, PARTS.length, (x) => PARTS.some((p) => p === x)) || !texts(lists, 1000, idOk) || !texts(pins, 16, (x) => /^\d{1,18}(:[a-z_]{1,20})?$/.test(x)) || (mapFor !== undefined && !["private", "friends", "public"].includes(mapFor))) return { ok: false };
   const { supabase, user } = await requireUser("/me");
   const { error } = await supabase.from("profile_layouts").upsert(
-    { user_id: user.id, ...(parts && { parts }), ...(lists && { lists: lists.map(Number) }), ...(pins && { pins }), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    { user_id: user.id, ...(parts && { parts }), ...(lists && { lists: lists.map(Number) }), ...(pins && { pins }), ...(mapFor && { map_for: mapFor }), ...(pinsAsked && { pins_asked: true }), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) return { ok: false };
   refresh();
   return { ok: true };
+}
+
+/** How many countries the map would show, for the switch that puts it on your profile. */
+export async function countriesBeen(): Promise<number> {
+  await requireUser("/me");
+  return (await getMyBeen())?.codes.length ?? 0;
 }
 
 /** Shows a fact about one of your lists on your profile, or takes it off. */
@@ -112,7 +119,8 @@ export async function setListHidden(listId: string, hidden: boolean): Promise<Re
   return { ok: true };
 }
 
-export async function saveProfile(input: { name: string; username: string; bio: string }): Promise<Result> {
+/** `moves`: saved on the profile itself with another username, so the page goes there by itself. */
+export async function saveProfile(input: { name: string; username: string; bio: string; moves?: boolean }): Promise<Result> {
   const name = String(input.name ?? "").trim().slice(0, 60);
   const username = String(input.username ?? "").trim().toLowerCase();
   const bio = String(input.bio ?? "").trim().slice(0, 160);
@@ -123,7 +131,7 @@ export async function saveProfile(input: { name: string; username: string; bio: 
     .update({ display_name: name, username, bio: bio || null, updated_at: new Date().toISOString() }).eq("id", user.id).select("id");
   if (error?.code === "23505") return { ok: false, error: "That username is taken." };
   if (error || !data?.length) return { ok: false, error: "That didn't save. Please try again." };
-  refresh();
+  if (!input.moves) refresh();
   return { ok: true };
 }
 

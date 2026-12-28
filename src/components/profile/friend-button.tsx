@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { UserPlus } from "@phosphor-icons/react";
 import { setFriend } from "@/app/profile-actions";
 import { Sheet } from "@/components/profile/sheet";
@@ -14,7 +15,7 @@ const SOFT = `${MAIN} bg-segb text-ink`;
 function useFriend(username: string) {
   const [busy, start] = useTransition();
   const act = (action: "add" | "decline" | "remove", done?: string) => start(async () => {
-    const r: { ok: boolean; state?: string } = await setFriend(username, action).catch(() => ({ ok: false }));
+    const r: { ok: boolean; state?: string } = await setFriend(username, action).catch((e: unknown) => { unstable_rethrow(e); /* Signed out: on to the sign-in page, and back here. */ return { ok: false }; });
     if (!r.ok) showToast({ title: "That didn't work", line: "Please try again" });
     else if (done) showToast({ title: done });
   });
@@ -29,7 +30,7 @@ export function FriendButton({ username, name, state }: { username: string; name
     : state === "asked" ? `${name} hasn't answered yet.`
     : state === "none" ? "After a yes, you see each other's lists." : null;
   return (
-    <div className="mt-5 flex flex-col items-center gap-2 text-center desk:mt-4 desk:items-start desk:text-left">
+    <div className="mt-5 flex flex-col items-center gap-2 text-center">
       <div className="flex gap-2">
         {state === "none" && <button type="button" disabled={busy} onClick={() => act("add")} className={FILLED}><UserPlus size={19} weight="bold" aria-hidden />Add friend</button>}
         {state === "asks_you" && <>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, use, useOptimistic, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { CaretRight } from "@phosphor-icons/react";
 import { saveProfile, setListHidden, setShowLists } from "@/app/profile-actions";
 import { CategoryTile } from "@/components/icon";
@@ -67,7 +68,8 @@ function HiddenLists({ lists: coming }: { lists: Promise<ProfileList[]> }) {
   );
 }
 
-export function AboutYou({ name, username, bio }: { name: string; username: string; bio: string }) {
+export function AboutYou({ name, username, bio, onSaved }: { name: string; username: string; bio: string; /** On the profile itself: closes the panel, and the page goes along to another username. */ onSaved?: () => void }) {
+  const router = useRouter();
   const [v, setV] = useState({ name, username, bio });
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -79,8 +81,13 @@ export function AboutYou({ name, username, bio }: { name: string; username: stri
         e.preventDefault();
         setError(null);
         start(async () => {
-          const r = await saveProfile(v).catch(() => ({ ok: false, error: undefined }));
-          if (r.ok) showToast({ title: "Saved" }); else setError(r.error ?? "That didn't save. Please try again.");
+          const moves = !!onSaved && v.username.trim() !== username;
+          const r = await saveProfile({ ...v, moves }).catch(() => ({ ok: false, error: undefined }));
+          if (r.ok) {
+            onSaved?.();
+            if (moves) { router.replace(`/u/${v.username.trim()}`); router.refresh(); }
+            showToast({ title: "Saved" });
+          } else setError(r.error ?? "That didn't save. Please try again.");
         });
       }}>
       <label className="block text-sm text-mut">Name
@@ -89,7 +96,7 @@ export function AboutYou({ name, username, bio }: { name: string; username: stri
       <label className="block text-sm text-mut">Username
         <input className={`${field} text-ink`} value={v.username} maxLength={30} required autoCapitalize="none" autoComplete="off" spellCheck={false}
           onChange={(e) => setV({ ...v, username: e.target.value.toLowerCase() })} />
-        <span className="mt-1 block">Links to your profile change with it</span>
+        <span className="mt-1 block">Old links to your profile keep working</span>
       </label>
       <label className="block text-sm text-mut">A line about you
         <input className={`${field} text-ink`} value={v.bio} maxLength={160} onChange={(e) => setV({ ...v, bio: e.target.value })} />

@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/icon";
 import { countWord, hueVars, listLook, type ListLook } from "@/lib/categories";
+import { MadeBy, type Person } from "@/components/profile/round";
 import type { PinnedFact } from "@/lib/list-facts";
 import type { ProfileList } from "@/lib/profile";
 import { showsTotal } from "@/lib/total";
@@ -55,10 +56,10 @@ function PinPlain({ list }: { list: ProfileList }) {
   );
 }
 
-function ListFace({ list, done }: { list: ProfileList; done: boolean }) {
+function ListFace({ list, done, who }: { list: ProfileList; done: boolean; who: Person }) {
   return (
     <>
-      <span className="grid h-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : showsTotal(list, list.rule) ? <PinRing list={list} /> : <PinPlain list={list} />}</span>
+      <span className="relative grid h-[72px] w-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : showsTotal(list, list.rule) ? <PinRing list={list} /> : <PinPlain list={list} />}{list.rule.made && <MadeBy who={who} size={24} className="-right-0.5 bottom-0" />}</span>
       <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
       <span className="mt-0.5 text-mut">
         {done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : showsTotal(list, list.rule) ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey, list.word)}`}
@@ -74,7 +75,7 @@ function perforated(w: number, h: number, across: number, down: number, r: numbe
   return `M0 0${side(across, `h${x / 2 - r}a${r} ${r} 0 0 0 ${2 * r} 0h${x / 2 - r}`)}${side(down, `v${y / 2 - r}a${r} ${r} 0 0 0 0 ${2 * r}v${y / 2 - r}`)}`
     + `${side(across, `h${r - x / 2}a${r} ${r} 0 0 0 ${-2 * r} 0h${r - x / 2}`)}${side(down, `v${r - y / 2}a${r} ${r} 0 0 0 0 ${-2 * r}v${r - y / 2}`)}Z`;
 }
-const STAMP = perforated(80, 72, 9, 8, 2.5);
+export const STAMP = perforated(80, 72, 9, 8, 2.5);
 
 /** A fact is a stamp, so it never looks like a list on its way (ring) or a finished one (diamond). The unit stands small below the number. */
 function Stamp({ fact: f }: { fact: PinnedFact }) {
@@ -104,18 +105,18 @@ function FactFace({ fact: f }: { fact: PinnedFact }) {
 }
 
 export const PIN_BOX = "w-[84px] shrink-0 desk:w-[88px]", PIN_LOOK = "flex w-full flex-col items-center rounded-tile text-center text-[13px] leading-tight";
-/** How a pin looks, on the profile and while it is dragged there. */
-export const PinFace = ({ pin: p }: { pin: Pinned }) => (p.list ? <ListFace list={p.list} done={p.done} /> : <FactFace fact={p.fact} />);
+/** How a pin looks, on the profile and while it is dragged there. `who`: whose profile it is, for the lists they made. */
+export const PinFace = ({ pin: p, who }: { pin: Pinned; who: Person }) => (p.list ? <ListFace list={p.list} done={p.done} who={who} /> : <FactFace fact={p.fact} />);
 
 /** One row (Alex, 22 Dec): in the order somebody chose; else (`line`) badges of finished lists, a line, then the lists on their way and facts. */
-export function PinRow({ pins, line }: { pins: Pinned[]; line: boolean }) {
+export function PinRow({ pins, line, who }: { pins: Pinned[]; line: boolean; who: Person }) {
   const turn = line ? pins.findIndex((p) => !p.done) : 0;
   return (
-    <ul aria-label="Pinned" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:ml-auto desk:w-max desk:max-w-full desk:gap-0.5 desk:px-0 desk:pt-1">
+    <ul aria-label="Pinned" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:gap-0.5 desk:px-0 desk:pt-1">
       {pins.map((p, i) => (
         <Fragment key={p.key}>
           {i > 0 && i === turn && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
-          <li className={PIN_BOX}><Link href={`/l/${(p.list ?? p.fact.list).slug}`} className={`${PIN_LOOK} focus-visible:-outline-offset-2`}><PinFace pin={p} /></Link></li>
+          <li className={PIN_BOX}><Link href={`/l/${(p.list ?? p.fact.list).slug}`} className={`${PIN_LOOK} focus-visible:-outline-offset-2`}><PinFace pin={p} who={who} /></Link></li>
         </Fragment>
       ))}
     </ul>
