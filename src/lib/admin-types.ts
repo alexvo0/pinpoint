@@ -40,7 +40,8 @@ export type AdminList = {
 };
 export type AdminEntity = {
   id: string; type: string; status: string; source: string; source_ref: string | null; merged_into: string | null; /** The edit that removed it, to put it back. */ removed_by: string | null; /** Other things are inside it, so it can not be removed. */ inside: boolean;
-  fields: Fields; overrides: Fields; parts: boolean; logs: number; lists: { id: string; name: string; type: string | null }[];
+  fields: Fields; overrides: Fields; parts: boolean; logs: number; /** Names of the cities it is in, or was in before somebody changed that. */ cities: Record<string, string>;
+  photo: { path: string; size: number; format: "webp" | "jpg"; x: number; y: number; author: string | null; licence: string | null } | null; lists: { id: string; name: string; type: string | null }[];
 };
 export type Double = { a: string; b: string; name: string; km: number };
 export type Edit = {

@@ -71,6 +71,7 @@ export const COPIED: Table[] = [
   { name: "public.kept_apart", owner: "t.user_id" },
   { name: "public.tick_explained", owner: "t.user_id" },
   { name: "public.notices", owner: "t.user_id" },
+  { name: "public.entity_images", rows: "t.by_hand" },
   { name: "public.catalogue_edits" },
   { name: "public.entity_merges" },
   { name: "public.double_pairs" },
@@ -81,7 +82,7 @@ export const COPIED: Table[] = [
 /** Not in a copy, with the reason. A new table goes in one of the two; a test fails until it does. */
 export const LEFT_OUT: Record<string, string[]> = {
   "the catalogue, which comes from the imports, the seeds and the migrations": [
-    "catalogues", "category_facts", "category_types", "currency_rates", "entity_images", "entity_type_log_fields", "entity_type_themes", "entity_types",
+    "catalogues", "category_facts", "category_types", "currency_rates", "entity_type_log_fields", "entity_type_themes", "entity_types",
     "name_counts", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
   ],
   "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],

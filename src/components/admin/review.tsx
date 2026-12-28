@@ -1,5 +1,6 @@
 "use client";
 
+import { SpotField } from "@/components/admin/spot-pick";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
@@ -294,6 +295,8 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
   const [items, setItems] = useState<Item[] | null>(null);
   const [cat, setCat] = useState(categories.find((c) => c.name.toLowerCase() === s.value.trim().toLowerCase())?.key ?? "");
   const [codes, setCodes] = useState(countries.filter((c) => s.value.split("\n").includes(c.name)).map((c) => c.key));
+  const wasCities = Array.isArray(e?.fields.cities) ? e.fields.cities.map(String) : [];
+  const [moved, setMoved] = useState<{ countries?: string[]; cities?: string[] }>({});
   const [reply, setReply] = useState("");
   const names = (cc: string[]) => cc.map((k) => countries.find((c) => c.key === k)?.name ?? k).join(", ");
 
@@ -312,13 +315,13 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
     );
   } else if (s.kind === "place" && e) {
     const p = parsePlace(text);
-    if (p) op = { op: "entity", id: e.id, fields: { place: p } };
+    if (p) op = { op: "entity", id: e.id, fields: { place: p, ...moved } };
     form = (
       <>
-        <Diff now={placeText(e.fields.place)} next={p ? placeText(p) : ""} />
-        <Field label="Latitude, longitude"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
-        {!p && <a className="text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(s.value)}`}>Look up the address on the map</a>}
-        {p && <a className="text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${p[0]}&mlon=${p[1]}#map=14/${p[0]}/${p[1]}`}>See it on the map</a>}
+        <SpotField name={e.name} ask={parsePlace(s.value) ? undefined : s.value} value={p ?? parsePlace(placeText(e.fields.place)) ?? null} was={parsePlace(placeText(e.fields.place)) ?? null} countries={countries} inCountries={e.parts ? [] : moved.countries ?? e.countries.map((c) => c.code)}
+          change={(x) => { setText(x ? placeText(x.map((n) => Math.round(n * 1e5) / 1e5)) : ""); setMoved({}); }} setCountries={(c) => setMoved((m) => ({ ...m, countries: c }))}
+          wasCities={wasCities} cities={moved.cities ?? wasCities} setCities={(c) => setMoved((m) => ({ ...m, cities: c }))} />
+        {moved.countries && <p className="font-medium">Country: {names(moved.countries)}</p>}
       </>
     );
   } else if (s.field === "countries" && e && !e.parts) {

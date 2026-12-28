@@ -105,6 +105,21 @@ test("a copy that was cut off is refused", options, async () => {
   await assert.rejects(readCopy(from([...lines.slice(0, 5), lines.at(-1)!])), /not complete/);
 });
 
+test("a photo of a thing from the back-end is copied and comes back, and those from the repository are not", options, async () => {
+  const store = memoryStore(), path = "2/00000000-0000-4000-8000-000000000001", photo = `entity-images/${path}/1280.jpg`;
+  await db.query("insert into public.entity_images (entity_id, kind, storage_path, sizes, format, source, by_hand) values (2, 'photo', $1, '{1280}', 'jpg', 'pinpoint', true)", [path]);
+  await store.upload(photo, Buffer.from("the stadium"));
+  await store.upload("entity-images/3/1280.webp", Buffer.from("from the repository"));
+  assert.equal((await nightly(db, store, new Date("2025-06-01T02:23:00Z"))).photosCopied, 1);
+  await store.remove([photo]);
+  await db.query("delete from public.entity_images");
+  await bringBack(db, await openCopy(store, await findCopy(db)), { apply: true });
+  // The one of Anna's log has no file here.
+  assert.deepEqual(await bringPhotosBack(db, store, true), { back: 1, lost: 1 });
+  assert.equal(store.files.get(photo)?.toString(), "the stadium");
+  await db.query("delete from public.entity_images; delete from storage.objects");
+});
+
 test("trying it changes nothing", options, async () => {
   await db.query("delete from public.logs where user_id = $1", [BEN]);
   const before = await everything();
