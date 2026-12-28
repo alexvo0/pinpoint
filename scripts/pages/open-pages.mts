@@ -261,6 +261,29 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
   return bad;
 }
 
+/** "Add a McDonald's" on the very long list: typed in two goes, only the answer to all the words counts. */
+async function addSearch(browser: Browser): Promise<string[]> {
+  const sam = PEOPLE[0]!, context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
+  const session = { access_token: token("authenticated", sam.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(sam.id) };
+  await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
+  try {
+    const page = await context.newPage();
+    await page.goto(`http://localhost:${APP}/l/mcdonalds`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /^Add a/ }).first().click();
+    const box = page.locator("dialog[open]"), field = box.locator("input").first();
+    await field.fill("mcdonalds");
+    await wait(300);
+    await field.fill("1077 mcdonalds");
+    await box.getByText(/^mcdonalds 1077$/i).first().waitFor({ timeout: 10_000 });
+    return [];
+  } catch (e) {
+    return [`searching in "Add a" on /l/mcdonalds: ${(e as Error).message.split("\n")[0]}`];
+  } finally {
+    await context.close();
+  }
+}
+
 const running: ChildProcess[] = [];
 let api: http.Server | undefined, browser: Browser | undefined;
 try {
@@ -283,7 +306,7 @@ try {
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
-  const bad: string[] = [];
+  const bad: string[] = await addSearch(browser);
   let opened = 0;
   for (const phone of [true, false]) {
     for (const [i, pages] of [[...signedIn, ...admin], signedIn, everybody].entries()) {
