@@ -75,7 +75,7 @@ const LISTS: List[] = [
   { list: "ehl", file: "european-heritage-label", key: "european_heritage_label", name: "European Heritage Label sites", category: { key: "wonder" }, under: "wonder", prize: "European Heritage Label",
     description: "Places that carry the European Union's Heritage Label.", source: "The European Commission's list of sites",
     credit: hand("European Commission. Places from Wikidata", "https://culture.ec.europa.eu/node/237", "CC BY 4.0") },
-  { list: "turner", file: "turner-prize", key: "turner_prize", name: "Turner Prize winners", category: ARTIST, under: "visual_artist", prize: "Turner Prize", order: "newest",
+  { list: "turner", file: "turner-prize", key: "turner_prize", name: "Turner Prize winners", category: ARTIST, under: "visual_artist", prize: "Turner Prize",
     description: "Artists who won the Turner Prize." },
   { list: "superhalfs", file: "superhalfs", key: "superhalfs", name: "SuperHalfs", category: RACE, under: "running_race", own: "race",
     description: "The six half marathons of the SuperHalfs.", source: "superhalfs.com", credit: hand("SuperHalfs. Cities from Wikidata", "https://superhalfs.com/") },
@@ -125,7 +125,7 @@ for (const l of LISTS) {
         ...(prize && { awards: [prize] }),
         ...(row.extra.endsWith("|demolished") && { closed: "2025" }),
       },
-      score: l.list === "museums" || l.list === "birds" ? 100 - i : l.order === "newest" ? Number(row.year) : (pages.get(row.qid) ?? 0),
+      score: l.list === "museums" || l.list === "birds" ? 100 - i : l.order === "newest" || l.list === "turner" ? Number(row.year) : (pages.get(row.qid) ?? 0),
       ...((l.list === "museums" || l.list === "birds") && { rank: i + 1 }),
     };
     if (l.list !== "n7w" && onMap && (thing.lat === null || countries.length !== 1)) { thing.group = "nowhere"; }
