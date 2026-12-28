@@ -116,6 +116,20 @@ export type ExploreBase = {
   /** The same per category (entity_types.key). */
   words: Record<string, string>;
 };
+/** By kind, how many films, books, artists and so on can be found by name (name_counts). */
+export type NameCounts = Record<string, number>;
+/** Never a reason for a page to fail. */
+export async function readNameCounts(db: Client): Promise<NameCounts> {
+  const { data } = await db.from("name_counts").select("kind,names");
+  return Object.fromEntries((data ?? []).map((r) => [r.kind as string, r.names as number]));
+}
+export async function sharedNameCounts(): Promise<NameCounts> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readNameCounts(publicClient());
+}
+
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;

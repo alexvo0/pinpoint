@@ -71,7 +71,7 @@ function PickFrom({ type: t, onPick }: { type: NamedType; onPick: () => void }) 
   return (
     <button type="button" onClick={onPick} className={`mt-4 ${LINE} w-full pr-4 text-left`}>
       <span className="min-w-0 flex-1"><b className="block font-semibold">Choose from {t.name}</b>
-        <span className="text-sm">We know {t.total.toLocaleString("en")}, those you logged come first</span></span>
+        <span className="text-sm">Those you logged come first</span></span>
       <span className="font-semibold">Choose</span>
     </button>
   );

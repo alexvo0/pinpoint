@@ -288,6 +288,13 @@ test("what can be followed goes by the length of a list, or by what the back-end
   assert.equal(await mode(SMALL), "whole");
   await db.query("update public.lists set follow_mode = null where id = $1", [CHAIN]);
   assert.equal(await mode(), "whole");
+  // A very long one asks which part first, but a catalogue never does.
+  await db.query("update public.list_sizes set members = 5000 where list_id = $1", [CHAIN]);
+  assert.equal(await mode(), "part");
+  await db.query("update public.lists set yours_first = true where id = $1", [CHAIN]);
+  assert.equal(await mode(), "both");
+  await db.query("update public.lists set yours_first = false where id = $1", [CHAIN]);
+  await db.query("select public.refresh_list($1)", [CHAIN]);
   await db.query("update public.lists set follow_mode = 'part', visibility = 'private' where id = $1", [CHAIN]);
   assert.equal(await mode(), "whole");
 });

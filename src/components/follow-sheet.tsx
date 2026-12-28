@@ -45,7 +45,7 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
   };
   const none = !whole && !picked.length;
   const label = none ? (first ? "Choose a part" : "Stop following")
-    : !first ? "Save" : whole ? `Follow all ${choices.total.toLocaleString("en")}` : picked.length === 1 ? `Follow ${picked[0].name}` : `Follow ${picked.length} parts`;
+    : !first ? "Save" : whole ? "Follow the whole list" : picked.length === 1 ? `Follow ${picked[0].name}` : `Follow ${picked.length} parts`;
   const save = () => run(async () => {
     const r = await setFollow(listId, whole, whole ? [] : picked.map((p) => p.id), path, choices.way).catch(() => ({ ok: false }));
     if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
@@ -86,7 +86,7 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
               <button type="button" aria-pressed={whole} onClick={() => setWhole(!whole)} className={row}>
                 <span aria-hidden className="grid w-6 shrink-0 place-items-center text-mut"><GlobeHemisphereWest size={20} /></span>
                 <span className="min-w-0 flex-1 font-medium">The whole list</span>
-                <span className="text-sm tabular-nums text-mut">{choices.total.toLocaleString("en")}</span>{mark(whole)}
+                {choices.total <= 1000 && <span className="text-sm tabular-nums text-mut">{choices.total}</span>}{mark(whole)}
               </button>
             </li>
           )}

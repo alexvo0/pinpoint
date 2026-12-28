@@ -72,6 +72,7 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0" aria-live="polite">
               <p className="font-semibold">{live && !draft.todo ? `${draft.name} is live` : `${num(live ? draft.todo : draft.on)} ${things(live ? draft.todo : draft.on)}`}{live && draft.todo ? " to add" : !live && <span className="hidden desk:inline"> {draft.yours_first ? "in the catalogue" : "on the list"}</span>}</p>
+              {first.names ? <p className="text-sm text-mut">{num(first.names)} to search by name</p> : null}
               <p className="text-sm text-mut">{draft.open ? <>{num(draft.open)} to decide. <span className="desk:hidden">Those stay off</span><span className="hidden desk:inline">What you leave open stays off</span></> : "Everything is decided"}</p>
             </div>
             <span className="flex shrink-0 gap-2">
@@ -88,6 +89,7 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
             <ul className="mb-5 grid gap-2.5">
               <Point>{num(draft.on)} {things(draft.on)}{draft.countries > 0 && ` in ${num(draft.countries)} ${draft.countries === 1 ? "country" : "countries"}`}, for everybody to see</Point>
               {draft.yours_first && <Point>A catalogue: people follow {draft.name}, which opens on what they logged. The rest shows when they search or make a list</Point>}
+              {first.names ? <Point>{num(first.names)} {things(first.names)} can be found by name. Each joins the catalogue when somebody picks it</Point> : null}
               {look && <Point>A new category: {look.heading ?? look.name}</Point>}
               {draft.open > 0 && <Point>The {num(draft.open)} you left open stay off, and keep waiting here</Point>}
               {draft.pairs.some((p) => !p.answer) && <Point>The possible doubles you left open go to Doubles</Point>}

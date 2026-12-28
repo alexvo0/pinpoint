@@ -20,7 +20,7 @@ import { ExploreShell } from "@/components/explore/shell";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
 import { FitName } from "@/components/fit-name";
-import { MAP_COOKIE, countText, inPlace } from "@/lib/explore";
+import { MAP_COOKIE, countText, sizeText, inPlace } from "@/lib/explore";
 
 export const metadata = { title: "Explore" };
 
@@ -92,7 +92,7 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
       },
     }] : [];
     const lists: MapRow[] = found.lists.filter((l) => !l.flat).map((l) => ({
-      key: l.key, listId: l.id, part: l.part?.id ?? null, name: l.name, sub: countText(l.total, l.categoryKey, l.part?.own ? null : (l.part ?? l.scope)?.name),
+      key: l.key, listId: l.id, part: l.part?.id ?? null, name: l.name, sub: sizeText(l, l.part?.own ? null : (l.part ?? l.scope)?.name),
       code: l.part?.code ?? null, href: l.href, categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country" && !l.part, done: l.done, way: l.way, given: null,
     }));
     const rows = found.best ? [...things, ...lists] : [...lists, ...things];
@@ -141,7 +141,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const ranked: (ExploreList | (PartRow & { followers: number }))[] = [...popular, ...popularParts].sort((a, b) => b.followers - a.followers || Number("partId" in a) - Number("partId" in b));
   if (map) {
     const ofList = (l: ExploreList): MapRow => ({
-      key: l.id, listId: l.id, part: null, name: short(l), sub: countText(l.total, l.categoryKey), code: null, href: `/l/${l.slug}`,
+      key: l.id, listId: l.id, part: null, name: short(l), sub: sizeText(l), code: null, href: `/l/${l.slug}`,
       categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country", done: l.done, way: l.way, given: null,
     });
     const ofPart = (l: PartRow): MapRow => ({
@@ -159,14 +159,14 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const pad = tab ? "py-3" : "py-1.5 desk:py-3";
   // A category with one list has no heading of its own: the small line names it, unless the list or its count does already.
   const small = (l: ExploreList, alone: boolean) => {
-    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = l.catalogue ? `${countText(l.total, l.categoryKey)} to choose from` : countText(l.total, l.categoryKey);
+    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = sizeText(l);
     return `${l.mine ? "Your own list, " : ""}${about && !`${l.name} ${count}`.toLowerCase().includes(about.toLowerCase()) ? `${about}, ` : ""}${count}`;
   };
   const row = (l: ExploreList, alone = false) => (
-    <FollowRow key={l.id} listId={l.id} name={l.name} long={l.total > 4000}>
+    <FollowRow key={l.id} listId={l.id} name={l.name} long={!l.catalogue && l.total > 4000}>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
       <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
-        sub={countText(l.total, l.categoryKey)}
+        sub={sizeText(l)}
         tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
         className={`min-w-0 flex-1 [container-type:inline-size] ${pad} desk:hidden`}>
         <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>

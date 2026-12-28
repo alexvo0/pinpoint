@@ -50,6 +50,7 @@ if (process.argv.includes("--apply")) {
       select qid, name, public.plain_artist(name), about, least(pages, 32000) from incoming
       on conflict (qid) do update set name = excluded.name, plain = excluded.plain, about = excluded.about, pages = excluded.pages
       where (k.name, k.about, k.pages) is distinct from (excluded.name, excluded.about, excluded.pages)`);
+    await db.query("select public.count_names()");
     await db.query("commit");
     console.log(`${done.rowCount} written`);
   } finally {

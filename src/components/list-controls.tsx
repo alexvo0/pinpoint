@@ -135,22 +135,22 @@ export function SortFilter({ sorts, sort, filters, filter, usual = "all", row, o
 }
 
 /** Everything on a list that opens on what you logged. */
-export function SeeWhole({ count }: { count: number }) {
+export function SeeWhole() {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ filter: "all" })}
       className={MORE}>
-      See all {count.toLocaleString("en")}
+      See all
     </Link>
   );
 }
 
-export function ShowAll({ count }: { count: number }) {
+export function ShowAll({ count }: { /** Null on a catalogue, which never says how large it is. */ count: number | null }) {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ all: "1" })}
       className={MORE}>
-      Show all {count.toLocaleString("en")}
+      {count === null ? "Show more" : `Show all ${count.toLocaleString("en")}`}
     </Link>
   );
 }

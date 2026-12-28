@@ -7,7 +7,7 @@ import { CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
 import { CountRing, OfTotal } from "@/components/progress";
 import { FollowRow } from "@/components/follow-plus";
-import { countText } from "@/lib/explore";
+import { sizeText } from "@/lib/explore";
 import { Tick } from "@/components/tick";
 import { branchOf, FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
@@ -61,7 +61,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
       <span className="min-w-0 flex-1 py-2">
         {l.mine ? <ListName name={l.name} part={place(l)} total={<OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} />} />
-          : <ListName name={l.name} part={{ id: l.key, name: countText(l.total, l.categoryKey, place(l)?.name), code: place(l)?.code ?? null }} />}
+          : <ListName name={l.name} part={{ id: l.key, name: sizeText(l, place(l)?.name), code: place(l)?.code ?? null }} />}
       </span>
       {l.mine && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
     </>
@@ -96,7 +96,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
             {lists.map((l) => {
               const on = pick.chosen === l.key ? "desk:bg-tint" : "";
               return l.can && !l.mine
-                ? <FollowRow key={l.key} listId={l.id} part={l.part?.id} name={l.part && !l.part.own ? `${l.name} in ${l.part.name}` : l.name} long={!l.part && l.total > 4000} stay className={on}>{links(l, "")}</FollowRow>
+                ? <FollowRow key={l.key} listId={l.id} part={l.part?.id} name={l.part && !l.part.own ? `${l.name} in ${l.part.name}` : l.name} long={!l.part && !l.catalogue && l.total > 4000} stay className={on}>{links(l, "")}</FollowRow>
                 : <li key={l.key} className={`border-b border-line last:border-b-0 hover:bg-bg ${on}`}>{links(l, "px-4")}</li>;
             })}
           </ul>

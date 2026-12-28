@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { createClient } from "@/lib/supabase/server";
+import { readNameCounts } from "@/lib/shared";
 import type { Health } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
 import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
@@ -29,16 +30,27 @@ async function read<T>(fn: string, args: Record<string, unknown> = {}): Promise<
 export type ThingChoices = { field: string; label: string; shared: boolean; fixed: Choice[]; added: AddedChoice[] };
 
 export const PAGE = 100;
+const getNames = cache(async () => readNameCounts(await createClient()));
+/** How many can be searched by name, beside a catalogue: its own things are only the start. */
+async function withNames<T extends { yours_first: boolean; names?: number }>(rows: T[], kind: (r: T) => string | null): Promise<T[]> {
+  if (!rows.some((r) => r.yours_first)) return rows;
+  const names = await getNames();
+  return rows.map((r) => (r.yours_first ? { ...r, names: names[kind(r) ?? ""] } : r));
+}
 export const getQueue = cache(async (): Promise<Queue> => {
   const [queue, answers, doubles] = await Promise.all([
     read<Omit<Queue, "answers" | "doubles">>("admin_queue"), read<TypedAnswer[]>("admin_answers"), read<DoublesQueue>("admin_doubles_queue"),
   ]);
   return { ...queue, answers, doubles: doubleCases(doubles) };
 });
-export const getLists = (q: string | null, filter: string, page: number) =>
-  read<{ total: number; rows: AdminListRow[] }>("admin_lists", { p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
-export const getAdminList = (id: string, q: string | null, filter: string, page: number) =>
-  read<AdminList | null>("admin_list", { p_id: Number(id), p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
+export async function getLists(q: string | null, filter: string, page: number) {
+  const { total, rows } = await read<{ total: number; rows: AdminListRow[] }>("admin_lists", { p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
+  return { total, rows: await withNames(rows, (l) => l.type) };
+}
+export async function getAdminList(id: string, q: string | null, filter: string, page: number) {
+  const list = await read<AdminList | null>("admin_list", { p_id: Number(id), p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
+  return list && (await withNames([list], (l) => l.type))[0];
+}
 export const getDoubles = (id: string) => read<Double[]>("admin_doubles", { p_list: Number(id) });
 export const getAdminEntity = (id: string) => read<AdminEntity | null>("admin_entity", { p_id: Number(id) });
 export const findThings = (q: string, type: string | null = null) => read<Ref[]>("admin_find", { p_q: q, p_type: type });
@@ -52,8 +64,11 @@ export const getLacking = (type: string, detail: string, page: number) =>
 /** Words at least two people searched for and found nothing. */
 export const getMissed = () => read<{ words: string; people: number; at: string }[]>("admin_missed");
 
-export const getDrafts = cache(() => read<DraftRow[]>("admin_drafts"));
-export const getDraft = (id: string) => read<Draft | null>("admin_draft", { p_id: Number(id) });
+export const getDrafts = cache(async () => withNames(await read<DraftRow[]>("admin_drafts"), (d) => d.type));
+export async function getDraft(id: string) {
+  const draft = await read<Draft | null>("admin_draft", { p_id: Number(id) });
+  return draft && (await withNames([draft], (d) => d.category))[0];
+}
 export const getDraftThings = (id: string, show: string, limit = 20) => read<DraftShow>("admin_draft_things", { p_id: Number(id), p_show: show, p_limit: limit });
 export const getDraftPoints = (id: string) => read<[lat: number, lng: number, n: number][]>("admin_draft_points", { p_id: Number(id) });
 
