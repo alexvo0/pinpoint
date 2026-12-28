@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CaretRight, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { knownNames, logKnown, type KnownTitle } from "@/app/log-actions";
 import { rowsToAdd } from "@/app/near-actions";
+import { CategoryTile } from "@/components/icon";
 import { Row, type RowList } from "@/components/list-row";
 import { Panel } from "@/components/panel";
 import type { AddAnswer } from "@/lib/data";
 import type { PartItem } from "@/lib/list-parts";
+import { TITLES } from "@/lib/own-lists";
+import { newKey } from "@/lib/waiting";
 
 /** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
 export function AddButton({ list, word, name, total, types }: { list: RowList; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
@@ -35,6 +39,26 @@ function AddPanel({ list, word, name, total, types, onClose }: { list: RowList; 
     }, find ? 220 : 0);
     return () => { gone = true; clearTimeout(t); };
   }, [key, list.id, find, fact]);
+  // Artists, films and so on that we only know by name: they become a thing, on this list, with the first tap.
+  const kind = list.categoryKey ?? "", byName = kind === "artist" || TITLES.includes(kind);
+  const [names, setNames] = useState<{ find: string; rows: KnownTitle[] }>({ find: "", rows: [] });
+  const [taking, setTaking] = useState<number | null>(null), [failed, setFailed] = useState<string | null>(null), keys = useRef<Record<number, string>>({});
+  useEffect(() => {
+    if (!byName || find.length < 3) return;
+    let gone = false;
+    const t = setTimeout(() => void knownNames(find, kind).then((rows) => { if (!gone) setNames({ find, rows }); }, () => {}), 220);
+    return () => { gone = true; clearTimeout(t); };
+  }, [byName, kind, find]);
+  const more = names.find === find && !fact ? names.rows : [];
+  const take = async (n: KnownTitle) => {
+    setTaking(n.qid); setFailed(null);
+    const r = await logKnown((keys.current[n.qid] ??= newKey()), n.type, n.qid).catch(() => null);
+    setTaking(null);
+    if (!r?.ok) return setFailed(r?.error ?? "That didn\u2019t work. Check your connection and try again.");
+    setNames((all) => ({ ...all, rows: all.rows.filter((x) => x.qid !== n.qid) }));
+    // It is a thing of ours now, so it comes among the rows above, ticked.
+    setAgain((a) => a + 1);
+  };
   // On a computer you type at once. On a phone the keyboard would cover what there is to pick.
   useEffect(() => { if (window.matchMedia("(hover: hover) and (min-width: 1000px)").matches) field.current?.focus(); }, []);
 
@@ -52,7 +76,7 @@ function AddPanel({ list, word, name, total, types, onClose }: { list: RowList; 
         </div>
         <label className="mt-1 flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
           <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
-          <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={`Search all ${total.toLocaleString("en")}`} aria-label={`Search ${word} to add`}
+          <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={byName ? "Search by name" : `Search all ${total.toLocaleString("en")}`} aria-label={`Search ${word} to add`}
             className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
           {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="relative -mr-1.5 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
         </label>
@@ -74,6 +98,7 @@ function AddPanel({ list, word, name, total, types, onClose }: { list: RowList; 
                 ))}
               </ul>
             )
+            : !data.rows.length && more.length ? null
             : !data.rows.length ? <p className="px-1 py-3 text-[15px] text-mut">{find ? <>Nothing here is called &ldquo;{find}&rdquo;.</> : "You have them all."}</p>
             : (
               <>
@@ -84,6 +109,20 @@ function AddPanel({ list, word, name, total, types, onClose }: { list: RowList; 
                 {data.more && <p className="px-1 pt-3 text-center text-sm text-mut">{find ? "Type more to find the rest" : "Search to find the rest"}</p>}
               </>
             )}
+          {data && more.length > 0 && (
+            <ul className={`overflow-hidden rounded-card border border-cl bg-card ${data.rows.length ? "mt-3" : ""}`}>
+              {more.map((n) => (
+                <li key={n.qid} className="border-b border-line last:border-b-0">
+                  <button type="button" disabled={taking !== null} onClick={() => void take(n)} className={`flex min-h-14 w-full items-center gap-3 px-4 text-left ${taking === n.qid ? "animate-pulse" : ""}`}>
+                    <CategoryTile categoryKey={n.type} size={32} />
+                    <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{n.name}</span>{n.about && <span className="block truncate text-sm text-mut">{n.about}</span>}</span>
+                    <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {failed && <p role="status" className="px-1 pt-2 text-sm">{failed}</p>}
         </div>
       </div>
     </Panel>

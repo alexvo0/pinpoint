@@ -123,7 +123,7 @@ export function EditSettings({ list, people, options, headings, themes, address,
   };
   if (step) return <div className="fixed inset-0 z-40 overflow-y-auto bg-bg px-4 pt-4"><SetUp value={setup} onChange={change} category={option} categoryKey={v.category} step={step} onStep={(s) => { saveAbout(); setStep(s); }} onClose={() => { saveAbout(); setStep(0); }} onDone={() => { saveAbout(); setStep(0); }} done="Done" canOpen={v.things > 0 && !v.taken_down} /><div className="mt-2 pb-4"><Wrong text={error} /></div></div>;
   return (
-    <div className="mx-auto mt-4 grid max-w-2xl gap-3">
+    <div className="mt-4 grid gap-3">
       <div className={card}>
         <Line icon={<BookOpen size={20} />} name="One line about it" value={v.description || "Add"} onClick={() => setOpen("about")} />
         {address && <Line icon={<LinkSimple size={20} />} name="Address" value={address.address} onClick={() => setOpen("address")} />}

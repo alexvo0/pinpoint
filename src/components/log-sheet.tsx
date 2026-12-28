@@ -5,10 +5,11 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { CaretDown, CaretRight, Check, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
 import { wayDetails } from "@/app/actions";
-import { logCities, logForm, logInList, logOwn, logThings, type LogFormData, type LogList, type LogThing, type LogThings } from "@/app/log-actions";
+import { logCities, logForm, logInList, logOwn, logThings, logKnown, knownTitles, type LogFormData, type LogList, type KnownTitle, type LogThing, type LogThings } from "@/app/log-actions";
 import { findPlaces } from "@/app/near-actions";
 import { addToOwnList, listsFor, makeList, removeFromOwnList } from "@/app/own-list-actions";
 import type { When } from "@/components/date-pick";
+import { branchOf, FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
 import { LogForm } from "@/components/log-form";
@@ -311,8 +312,8 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
         <Link href={`/e/${t.id}/${t.slug}`} onClick={onLeave} className="flex min-w-0 flex-1 items-center gap-3 py-2">
           <span className={t.list && !here ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} look={kindLook(t.type, t.what) ?? venueLook(t.uses)} size={34} /></span>
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
-            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[t.own ? (t.what ? t.what[0].toUpperCase() + t.what.slice(1) : "Added by you") : category(t.type).label, t.own && t.city, t.way && t.way[0].toUpperCase() + t.way.slice(1), here && before ? "Logged before" : null, !here && t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
+            <FitName name={branchOf(t.type, t.name).name} />
+            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[t.own ? (t.what ? t.what[0].toUpperCase() + t.what.slice(1) : "Added by you") : branchOf(t.type, t.name).address ?? category(t.type).label, t.own && t.city, t.way && t.way[0].toUpperCase() + t.way.slice(1), here && before ? "Logged before" : null, !here && t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
           </span>
         </Link>
         <button type="button" disabled={busy} aria-pressed={on} aria-label={label} onClick={() => void tick()}
@@ -350,7 +351,7 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
   );
 }
 
-type Fresh = { key: string; name: string; place: Place | null; type?: string; kind: string | null; line: string };
+type Fresh = { key: string; /** A title we know by name. */ qid?: number; name: string; place: Place | null; type?: string; kind: string | null; line: string };
 /**
  * What we don't have (Alex, 26 Dec 2026): places out of our files, any other place after a tap on the map, or only the name. A tick
  * logs it at once, in their diary; where to keep it is asked after that.
@@ -361,16 +362,21 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
   const [made, setMade] = useState<Record<string, { thing: LogThing; saver: QuickLog | null }>>({});
   const [busy, setBusy] = useState<string | null>(null), [failed, setFailed] = useState<{ of: string; why: string } | null>(null);
   const keys = useRef<Record<string, string>>({}), [found, setFound] = useState<Fresh[]>([]);
+  // Films, books, series and games we only know by name.
+  const [titles, setTitles] = useState<KnownTitle[]>([]);
   useEffect(() => {
     if (!open) return;
     let gone = false;
+    void knownTitles(q).then((r) => { if (!gone) setTitles(r); }, () => {});
     void knownPlaces(q).then((r) => { if (!gone) setPlaces(r); }, () => { if (!gone) setPlaces([]); });
     return () => { gone = true; };
   }, [open, q]);
   if (!open) return <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-mut"><Plus size={14} weight="bold" aria-hidden />Something else</button>;
 
   const plain = plainWords(q), taken = new Set(has.map((t) => plainWords(t.name)));
-  const rows: Fresh[] = [...found, ...(places ?? []).filter((p) => !taken.has(plainWords(p.name))).slice(0, 5).map((p) => ({ key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: p.name, place: p.place, type: p.type, kind: p.kind, line: p.line }))];
+  const rows: Fresh[] = [...found,
+    ...titles.slice(0, 5).map((t) => ({ key: `title ${t.qid}`, qid: t.qid, name: t.name, place: null, type: t.type, kind: category(t.type).label, line: t.about ?? "" })),
+    ...(places ?? []).filter((p) => !taken.has(plainWords(p.name))).slice(0, 5).map((p) => ({ key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: p.name, place: p.place, type: p.type, kind: p.kind, line: p.line }))];
   // Nothing twice: a name of their own that is there already stands above.
   const own: Fresh | null = has.some((t) => t.own && plainWords(t.name) === plain) ? null : { key: "own", name: q, place: null, kind: null, line: "Only you see it" };
   const log = async (f: Fresh) => {
@@ -378,7 +384,7 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
     setBusy(f.key); setFailed(null);
     // One key per row, so a second try after a lost answer logs it once.
     const key = (keys.current[f.key] ??= newKey());
-    const r = await logOwn(key, f.name, f.place, f.type).catch((e: unknown) => { unstable_rethrow(e); return null; });
+    const r = await (f.qid ? logKnown(key, f.type ?? "", f.qid) : logOwn(key, f.name, f.place, f.type)).catch((e: unknown) => { unstable_rethrow(e); return null; });
     setBusy(null);
     if (!r?.ok) return setFailed({ of: f.key, why: r?.error ?? "That didn\u2019t work. Check your connection and try again." });
     setMade((m) => ({ ...m, [f.key]: { thing: r.thing, saver: r.log ? new QuickLog(r.thing, false, {}, r.log) : null } }));
@@ -388,10 +394,10 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
     if (m) return <Row key={f.key} t={m.thing} made={m.saver} last={last} onDate={onDate} onLeave={onLeave} />;
     return (
       <li key={f.key} className="border-b border-line last:border-b-0">
-        <button type="button" disabled={!!busy} onClick={() => void log(f)} aria-label={f.place ? `Log ${f.name}` : `Add ${f.name} yourself`} className={`flex min-h-[54px] w-full items-center gap-3 px-1 text-left ${busy === f.key ? "animate-pulse" : ""}`}>
+        <button type="button" disabled={!!busy} onClick={() => void log(f)} aria-label={f.place || f.qid ? `Log ${f.name}` : `Add ${f.name} yourself`} className={`flex min-h-[54px] w-full items-center gap-3 px-1 text-left ${busy === f.key ? "animate-pulse" : ""}`}>
           <CategoryTile categoryKey={f.type ?? "other"} look={kindLook(f.type ?? "other", f.kind)} size={34} />
           <span className="min-w-0 flex-1 py-2">
-            <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{f.place ? f.name : <>Add &ldquo;{f.name}&rdquo; yourself</>}</span>
+            <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{f.place || f.qid ? f.name : <>Add &ldquo;{f.name}&rdquo; yourself</>}</span>
             <Small><span className="truncate">{[f.kind && f.kind[0].toUpperCase() + f.kind.slice(1), f.line].filter(Boolean).join(" \u00b7 ")}</span></Small>
           </span>
           <span aria-hidden className="mr-px inline-flex size-[26px] shrink-0 rounded-tick border-2 border-ring" />

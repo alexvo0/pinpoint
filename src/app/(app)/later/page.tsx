@@ -44,7 +44,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
       {[null, ...all.countries].map((c) => (
         <Link key={c?.code ?? "all"} href={c ? `/later?land=${encodeURIComponent(c.code)}` : "/later"} replace scroll={false} aria-current={land === c ? "true" : undefined}
           className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${land === c ? "border-ink bg-ink text-bg" : "border-cl bg-card hover:bg-bg"}`}>
-          {c && <Flag code={c.code} size={18} strong />}{c?.name ?? "All"}<span className="tabular-nums opacity-70">{(c?.n ?? all.things).toLocaleString("en")}</span>
+          {c && <Flag code={c.code} size={18} />}{c?.name ?? "All"}<span className="tabular-nums opacity-70">{(c?.n ?? all.things).toLocaleString("en")}</span>
         </Link>
       ))}
     </nav>

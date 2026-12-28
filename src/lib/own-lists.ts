@@ -122,6 +122,8 @@ export const KINDS: { key: string; label: string; category: string | null; theme
   { key: "books", label: "Books", category: "book", words: /\b(books?|boeken|novels?|reading)\b/, add: "Add a book, or paste names" },
   { key: "else", label: "Something else", category: null, words: /(?!)/ },
 ];
+/** Kinds that we know far more names of than things (known_titles). */
+export const TITLES = ["film", "book", "series", "video_game"];
 export const guessKind = (name: string) => KINDS.find((k) => k.words.test(name.toLowerCase()))?.key ?? null;
 const EATEN = new Set(["restaurant", "mcdonalds"]);
 /** The other way round, for a list that is there: from its category and, without one of its own, its theme. */
