@@ -110,7 +110,7 @@ test("a removed thing goes off our lists and out of search, a log and somebody's
   const page = await as<{ status: string; removed_by: string }>(BEN, "select public.admin_entity($1) as r", [CAMBERLEY]);
   assert.deepEqual([page.status, page.removed_by], ["retired", edit]);
   await assert.rejects(remove(CAMBERLEY), /gone already/);
-  await assert.rejects(as(BEN, "select public.admin_merge($1, $2) as r", [CAMBERLEY, FARNBOROUGH]), /gone already/);
+  await assert.rejects(as(BEN, "select public.admin_merge($1, $2) as r", [CAMBERLEY, FARNBOROUGH]), /removed already/);
 
   await undo(edit);
   assert.equal(await status(CAMBERLEY), "active");

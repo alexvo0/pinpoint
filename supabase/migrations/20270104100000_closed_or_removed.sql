@@ -88,7 +88,8 @@ $a$);
 select pg_temp.put_in('public.admin_settle_doubles(jsonb)', $a$if v_mine = '{}' then raise exception 'Tick at least two$a$,
   $a$if jsonb_array_length(c.v -> 'from') = 0 then raise exception 'Tick at least two$a$);
 select pg_temp.put_in('public.merge_into(bigint,bigint)', $a$if a.status = 'merged' or b.status = 'merged' then raise exception 'One of these was merged already'$a$,
-  $a$if a.status in ('merged', 'retired') or b.status in ('merged', 'retired') then raise exception 'One of these is gone already'$a$);
+  $a$if a.status = 'retired' or b.status = 'retired' then raise exception 'One of these was removed already'; end if;
+  if a.status = 'merged' or b.status = 'merged' then raise exception 'One of these was merged already'$a$);
 
 -- The back-end doesn't offer a removed thing for a merge or a list. Its own page and the history still have it.
 select pg_temp.put_in('public.admin_find(text,text)', $a$e.status <> 'merged'$a$, $a$e.status not in ('merged', 'retired')$a$);
