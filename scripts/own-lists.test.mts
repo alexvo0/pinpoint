@@ -4,7 +4,6 @@ import { autoPick, fitOf, guessCategory, sortOf, splitNames, type CategoryOption
 
 const opt = (key: string, under: string | null = null): CategoryOption => ({ key, name: key, under, asks: [], themes: [] });
 const options = [opt("country"), opt("city"), opt("restaurant"), opt("mcdonalds", "restaurant"), opt("other")];
-const f = (id: string, type: string): Found => ({ id, name: "x", type, country: null });
 
 test("pasted names lose bullets and numbers, and double lines", () => {
   assert.deepEqual(splitNames("1. Rome\n- Paris\r\n• Oslo\n\nRome\n1984\n24 Hours"), ["Rome", "Paris", "Oslo", "1984", "24 Hours"]);

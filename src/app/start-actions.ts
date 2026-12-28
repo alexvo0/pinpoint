@@ -142,12 +142,12 @@ export async function finishStart(input: { themes: number[]; lists: string[]; /*
   return { ok: true, ...(mine && { slug: mine.slug }) };
 }
 
-/** Somebody made an account to keep a list they came to see: they follow it, with what they ticked there. `code`: through its secret link. Can run again. */
-export async function saveOpen(input: { list: string; code: string | null; things: string[] }): Promise<{ ok: boolean; signIn?: boolean }> {
-  const { list, code, things } = input ?? {};
-  if (!ids([list], 1) || !ids(things, 500) || (code !== null && !/^[0-9a-f]{32}$/.test(String(code)))) return { ok: false };
+/** Somebody made an account to keep a list they came to see: they follow it, with what they ticked there. `code`: through its secret link. `part`: they follow only that part. Can run again. */
+export async function saveOpen(input: { list: string; code: string | null; things: string[]; part?: string | null }): Promise<{ ok: boolean; signIn?: boolean }> {
+  const { list, code, things, part = null } = input ?? {};
+  if (!ids([list], 1) || (part !== null && !ids([part], 1)) || !ids(things, 500) || (code !== null && !/^[0-9a-f]{32}$/.test(String(code)))) return { ok: false };
   if (code !== null && (await (await createClient()).rpc("join_shared", { p_code: code })).error) return { ok: false };
-  const r = await finishStart({ themes: [], lists: [list], things });
+  const r = await finishStart({ themes: [], lists: [list], things, ...(part && { types: { [list]: [part] } }) });
   // Somebody new skips /start this way, so Home shows two small steps instead.
   if (r.ok) await (await createClient()).rpc("my_first_steps", { p_do: "start" });
   return r;
