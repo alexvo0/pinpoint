@@ -115,7 +115,7 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
       {list.total > 1 && (
         <StayOnTop back={!compact}>
           {mineOnly || (list.names > 0 && list.signedIn) ? <AddButton names={list.names} list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
-            : (list.long || list.q) && <ListSearch q={list.q} total={list.names ? 0 : list.total} />}
+            : (list.long || list.q) && <ListSearch q={list.q} total={list.catalogue ? 0 : list.total} />}
           <SortFilter locate={!!list.near && !list.near.city} row={list.long || !!list.q || mineOnly || (list.names > 0 && list.signedIn)} only={mineOnly}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : k === "rank" && list.ownOrder ? (list.mine ? "Your own order" : "The maker’s order") : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
@@ -135,8 +135,8 @@ export function ListView({ list, compact }: { list: List; compact?: boolean }) {
         ) : (
           <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
         )}
-        {list.yoursFirst && list.filter === "logged" && !list.q && !list.cut && list.more == null && list.total > list.matched && !list.names && <SeeWhole count={list.total} />}
-        {list.cut && <ShowAll count={list.names ? null : list.matched} />}
+        {list.yoursFirst && list.filter === "logged" && !list.q && !list.cut && list.more == null && list.total > list.matched && !list.names && <SeeWhole />}
+        {list.cut && <ShowAll count={list.catalogue && !list.q ? null : list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}
       </div>
     </div>

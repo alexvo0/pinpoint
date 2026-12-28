@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type StartTheme = { id: number; key: string; name: string };
 /** category: the one it shows under (McDonald's under Restaurants). */
-export type StartList = { id: string; name: string; slug: string; categoryKey: string | null; category: string | null; look: ListLook; total: number; themes: number[]; /** A few of its types (the makes of cars), to follow only those. */ types: { id: string; name: string }[] };
+export type StartList = { id: string; name: string; slug: string; categoryKey: string | null; category: string | null; look: ListLook; total: number; catalogue: boolean; themes: number[]; /** A few of its types (the makes of cars), to follow only those. */ types: { id: string; name: string }[] };
 
 /** More lists of one category than this is no choice any more; the rest is in Explore. */
 const PER_CATEGORY = 60;
@@ -28,11 +28,11 @@ export async function getStart(): Promise<{ themes: StartTheme[]; lists: StartLi
     seen.set(key, n);
     return n <= PER_CATEGORY || rank(rec.city_id) === 0;
   });
-  const lists = offered.sort((a, b) => rank(a.rec.city_id) - rank(b.rec.city_id) || b.followers - a.followers).map(({ rec, total }) => {
+  const lists = offered.sort((a, b) => rank(a.rec.city_id) - rank(b.rec.city_id) || b.followers - a.followers).map(({ rec, total, catalogue }) => {
     const type = rec.catalogues?.entity_types ?? null;
     return {
       id: String(rec.id), name: rec.name, slug: rec.slug, categoryKey: type?.key ?? null, category: type?.under?.key ?? type?.key ?? null,
-      look: { icon: rec.icon, hue: rec.hue }, total, themes: base.under[rec.id] ?? [], types: types[rec.id] ?? [],
+      look: { icon: rec.icon, hue: rec.hue }, total, catalogue, themes: base.under[rec.id] ?? [], types: types[rec.id] ?? [],
     };
   });
   const used = new Set(lists.flatMap((l) => l.themes));
