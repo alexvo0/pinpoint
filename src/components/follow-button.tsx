@@ -95,7 +95,7 @@ function TracksWhat({ listId, tracks }: { listId: string; tracks: Tracks }) {
       <span role="group" aria-label="You track" className="flex rounded-full bg-segb p-0.5">
         {options.map((o) => (
           <button key={o.label} type="button" role="menuitemradio" aria-checked={o.way === now} tabIndex={-1} onClick={() => choose(o.way)}
-            className={`relative min-h-8 rounded-full px-3 text-[13px] font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0 ${o.way === now ? "bg-ink text-bg" : "text-mut"}`}>{o.label}</button>
+            className={`relative min-h-8 rounded-full px-3 text-[13px] font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0 ${o.way === now ? "bg-sel text-ink shadow-sm" : "text-mut"}`}>{o.label}</button>
         ))}
       </span>
     </li>

@@ -162,7 +162,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     <div className="desk:grid desk:grid-cols-[minmax(0,1fr)_360px] desk:items-start desk:gap-x-8 desk:not-has-[#beside>*]:mx-auto desk:not-has-[#beside>*]:max-w-2xl desk:not-has-[#beside>*]:grid-cols-1">
     <div className="min-w-0 pb-28">
       <div className="mb-2 flex items-center justify-between">
-        <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="-ml-3 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
+        <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cl bg-card hover:bg-bg"><X size={20} aria-hidden /></Link>
         {(picks.length > 0 || (!source && name.trim())) && <button type="button" onClick={again} className="-mr-2 min-h-11 px-2 text-[15px] font-medium text-mut">Start over</button>}
       </div>
       <div className="flex items-center gap-3.5">
@@ -174,8 +174,9 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       {tops && (
         <div className="mt-4 flex items-center gap-2.5 rounded-tabs bg-tint py-1.5 pl-3.5 pr-1.5 text-tk">
           <ListNumbers size={21} className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 text-[15px] font-medium">Number them, as a top list?</span>
-          <button type="button" onClick={() => setRanked(true)} className="tap-tall relative min-h-10 rounded-full bg-ink px-4 text-sm font-semibold text-bg">Yes</button>
-          <button type="button" onClick={() => setRanked(false)} className="tap-tall relative min-h-10 rounded-full px-3 text-[15px] font-medium">No</button>
+          <span className="flex shrink-0 rounded-full bg-segb p-0.5"><button type="button" onClick={() => setRanked(true)} className="tap-tall relative min-h-9 rounded-full bg-sel px-4 text-sm font-semibold text-ink shadow-sm">Yes</button>
+          <button type="button" onClick={() => setRanked(false)} className="tap-tall relative min-h-9 rounded-full px-4 text-sm font-semibold text-mut">No</button>
+          </span>
         </div>
       )}
       {asks && <div className="mt-4"><KindPills kind={kind} onKind={setSaid} /></div>}

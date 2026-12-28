@@ -26,7 +26,7 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
   const sees = seesOf(list);
   const checks = list.followers >= list.check_at ? `${APP_NAME} checks it soon.` : `${APP_NAME} checks it once ${list.check_at} people follow it, now ${list.followers}.`;
   return (
-    <div className="mx-auto mt-4 grid max-w-2xl gap-5">
+    <div className="mt-4 grid gap-5">
       <IdeasOfOthers items={ideas} />
       {!list.taken_down && <div>
         <WhoSees value={sees} disabled={pending} onChange={(to) => run(() => saveOwnList(list.id, { visibility: to }), { private: "Only you see it now", friends: "Your friends can see it now", public: "Everyone can find it now" }[to])} />
