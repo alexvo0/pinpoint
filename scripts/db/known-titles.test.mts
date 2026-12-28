@@ -91,3 +91,10 @@ test("it goes on the catalogue of films once there is one", options, async () =>
   const id = await take(2);
   assert.equal((await db.query("select count(*)::int as n from public.list_members m join public.lists l on l.id = m.list_id where l.slug = 'films-test' and m.entity_id = $1", [id])).rows[0].n, 1);
 });
+
+test("everybody reads how many names there are per kind, and only the imports count them", options, async () => {
+  await db.query("select public.count_names()");
+  assert.equal(await as(null, "select jsonb_object_agg(kind, names) ->> 'film' as r from public.name_counts", []), "3");
+  await assert.rejects(as(SANNE, "select public.count_names() as r", []), /permission denied/);
+  await assert.rejects(as(SANNE, "update public.name_counts set names = 0 returning 1 as r", []), /permission denied/);
+});

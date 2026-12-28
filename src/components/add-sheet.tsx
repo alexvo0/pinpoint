@@ -9,11 +9,12 @@ import { Row, type RowList } from "@/components/list-row";
 import { Panel } from "@/components/panel";
 import type { AddAnswer } from "@/lib/data";
 import type { PartItem } from "@/lib/list-parts";
+import { searchNames } from "@/lib/categories";
 import { TITLES } from "@/lib/own-lists";
 import { newKey } from "@/lib/waiting";
 
 /** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
-export function AddButton({ list, word, name, total, types }: { list: RowList; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
+export function AddButton({ list, word, name, total, types, names = 0 }: { list: RowList; /** How many more can be found by name. */ names?: number; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -21,12 +22,12 @@ export function AddButton({ list, word, name, total, types }: { list: RowList; /
         className="mr-auto flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-tint px-4 text-sm font-semibold text-tk">
         <Plus size={16} weight="bold" aria-hidden /><span className="truncate">Add {word}</span>
       </button>
-      {open && <AddPanel list={list} word={word} name={name} total={total} types={types} onClose={() => setOpen(false)} />}
+      {open && <AddPanel list={list} word={word} name={name} total={total} names={names} types={types} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function AddPanel({ list, word, name, total, types, onClose }: { list: RowList; word: string; name: string; total: number; types: PartItem[]; onClose: () => void }) {
+function AddPanel({ list, word, name, total, names: known, types, onClose }: { names: number; list: RowList; word: string; name: string; total: number; types: PartItem[]; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null), field = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState(""), [fact, setFact] = useState<string | null>(null), [again, setAgain] = useState(0);
   const [got, setGot] = useState<{ key: string; data: AddAnswer | null } | null>(null);
@@ -76,7 +77,7 @@ function AddPanel({ list, word, name, total, types, onClose }: { list: RowList; 
         </div>
         <label className="mt-1 flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
           <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
-          <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={byName ? "Search by name" : `Search all ${total.toLocaleString("en")}`} aria-label={`Search ${word} to add`}
+          <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={known ? searchNames(known) : byName ? "Search by name" : `Search all ${total.toLocaleString("en")}`} aria-label={`Search ${word} to add`}
             className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
           {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="relative -mr-1.5 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
         </label>

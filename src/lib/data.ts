@@ -12,7 +12,7 @@ import { photoUrl } from "@/lib/images";
 import type { ListIdea } from "@/lib/own-lists";
 import { readMoments, type Moment } from "@/lib/log-lines";
 import {
-  EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase,
+  EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase, sharedNameCounts, readNameCounts,
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldBase, type FieldSwitch, type ListBase, NO_LISTS,
 } from "@/lib/shared";
 import { findLists, indexLists } from "@/lib/list-words";
@@ -97,11 +97,12 @@ type Ways = Map<number, Way>;
 const waysOf = (follows: unknown): Ways => new Map(((follows ?? []) as { list_id: number; way: Way | null }[]).flatMap((f) => (f.way ? [[f.list_id, f.way] as const] : [])));
 
 /** Says of a list when its counts show a total, with what the person who looks chose for it. Once per request. */
-export const getTotalRules = cache(async (): Promise<(l: { id: number; show_total: boolean | null; owner_id: string | null }) => TotalRule> => {
+export const getTotalRules = cache(async (): Promise<(l: { id: number; show_total: boolean | null; owner_id: string | null; yours_first?: boolean }) => TotalRule> => {
   const user = await getUser();
   const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total").eq("user_id", user.id).not("show_total", "is", null) : { data: null };
   const mine = new Map(((data ?? []) as { list_id: number; show_total: boolean }[]).map((r) => [r.list_id, r.show_total]));
-  return (l) => ({ list: l.show_total, mine: mine.get(l.id) ?? null, made: !!user && l.owner_id === user.id });
+  // A catalogue is what you did, and never something to finish.
+  return (l) => ({ list: l.show_total ?? (l.yours_first ? false : null), mine: mine.get(l.id) ?? null, made: !!user && l.owner_id === user.id });
 });
 
 function summarise(recs: ListRec[], prog: Map<string, { done: number; total: number }>, followed: Set<string>, ruleOf: Awaited<ReturnType<typeof getTotalRules>>, ways: Ways = new Map()): ListSummary[] {
@@ -364,6 +365,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const catKey = l.catalogues?.entity_types?.key ?? null;
   // Nobody ticks off every artist: Concerts opens on who you saw, and a search finds the rest. A part of it is a list like any other.
   const yoursFirst = !!user && l.yours_first && !wanted && !opts.fact;
+  const names = l.yours_first && !wanted && !opts.fact ? shared(sharedNameCounts, () => readNameCounts(supabase)).then((n) => n[catKey ?? ""] ?? 0, () => 0) : 0;
   let filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? (yoursFirst && !opts.filter && !(opts.q ?? "").trim() && !opts.all ? "logged" : "all");
   const q = (opts.q ?? "").trim().slice(0, 80);
   // A part by a fact ("setting:indoor"), only on a list that has that fact: Home keeps the address when you switch lists.
@@ -521,7 +523,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
-    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, yoursFirst, done, total, matched, cut, long, map, more,
+    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, yoursFirst, /** How many more there are to find by name, on a catalogue that has them. */ names: await names, done, total, matched, cut, long, map, more,
     /** Nearest first: the city it goes by for now, and what the page asks again once the phone says where it is. */
     near: sort === "near" && !failed ? {
       city: spot?.name ?? null,

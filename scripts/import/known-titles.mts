@@ -110,6 +110,7 @@ if (process.argv.includes("--apply")) {
       select qid, kind, name, maker, year, least(pages, 32000) from incoming order by public.plain_title(name)
       on conflict (qid) do update set kind = excluded.kind, name = excluded.name, maker = excluded.maker, year = excluded.year, pages = excluded.pages
       where (k.kind, k.name, k.maker, k.year, k.pages) is distinct from (excluded.kind, excluded.name, excluded.maker, excluded.year, excluded.pages)`);
+    await db.query("select public.count_names()");
     await db.query("commit");
     console.log(`${done.rowCount} written`);
   } finally {

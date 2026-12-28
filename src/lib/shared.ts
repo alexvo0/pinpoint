@@ -116,19 +116,33 @@ export type ExploreBase = {
   /** The same per category (entity_types.key). */
   words: Record<string, string>;
 };
+/** By kind, how many films, books, artists and so on can be found by name (name_counts). */
+export type NameCounts = Record<string, number>;
+/** Never a reason for a page to fail. */
+export async function readNameCounts(db: Client): Promise<NameCounts> {
+  const { data } = await db.from("name_counts").select("kind,names");
+  return Object.fromEntries((data ?? []).map((r) => [r.kind as string, r.names as number]));
+}
+export async function sharedNameCounts(): Promise<NameCounts> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readNameCounts(publicClient());
+}
+
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
   show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
 };
-type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
+type ExploreRows = { names?: NameCounts; themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
   followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
 async function readRows(db: Client): Promise<ExploreRows> {
-  const { data, error } = await db.rpc("explore_lists");
+  const [{ data, error }, names] = await Promise.all([db.rpc("explore_lists"), readNameCounts(db)]);
   if (error) throw new Error(error.message);
-  return data as ExploreRows;
+  return { ...(data as ExploreRows), names };
 }
-function unpack({ themes, lists, words, types, followed }: ExploreRows): ExploreBase {
+function unpack({ themes, lists, words, types, followed, names = {} }: ExploreRows): ExploreBase {
   return {
     themes, words: words ?? {},
     types: (types ?? []).map(([list, id, name, own, fact, members, can]) => ({ listId: String(list), id: String(id), name, own, fact, members, can })),
@@ -141,7 +155,8 @@ function unpack({ themes, lists, words, types, followed }: ExploreRows): Explore
         review_state: l.review ?? "none", org_approved_at: l.approved ?? null, yours_first: !!l.yours_first, picked: !l.facts,
         catalogues: l.type ? { entity_types: { key: l.type, under: l.under ? { key: l.under } : null } } : null,
       },
-      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
+      // A catalogue is as large as what you can find on it, by name too.
+      total: Math.max(l.total ?? 0, l.yours_first && l.total ? names[l.type ?? ""] ?? 0 : 0), followers: l.followers ?? 0, words: l.words ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
     })),
   };
 }
