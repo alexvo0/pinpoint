@@ -22,7 +22,7 @@ export const LinkRow = ({ icon, onClick, disabled, children }: { icon: ReactNode
 
 /** Adds a missing place to a list and ticks it, the way that list ticks. */
 export function useAdd(list: RowList, onAdded: (id: string, name: string) => void) {
-  const [busy, setBusy] = useState<string | null>(null), [error, setError] = useState<string | null>(null), keys = useRef<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null), [error, setError] = useState<string | null>(null), [gone, setGone] = useState<string[]>([]), keys = useRef<Record<string, string>>({});
   const tick = async (id: string, name: string) => {
     const log: LogInput | null = list.saw && !list.way ? { entityId: id, status: "logged", fields: { saw: [list.saw] } } : null, way = list.way ?? null;
     const sent = tickNow({ entity: id, name, log, way });
@@ -36,10 +36,12 @@ export function useAdd(list: RowList, onAdded: (id: string, name: string) => voi
     setBusy(of); setError(null);
     const r = await f().catch(() => null), done = r?.ok ? await tick(r.id, r.name).catch(() => false) : false;
     setBusy(null);
-    if (r?.ok && done) onAdded(r.id, r.name); else setError(r && !r.ok ? r.error : OFFLINE);
+    if (r?.ok && done) { setGone((g) => [...g, of]); onAdded(r.id, r.name); } else setError(r && !r.ok ? r.error : OFFLINE);
   };
   return {
     busy, error,
+    /** What was added just now: no longer offered. */
+    gone,
     /** One key per place, so a second try after a lost answer adds it once. */
     add: (of: string, how: How, place: Place, name: string | null) => run(of, () => addMissing((keys.current[of] ??= newKey()), list.id, how, place, name)),
     /** We have it after all. */

@@ -69,6 +69,12 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 
 `built/mcdonalds-cities.json` does the same for McDonald's, and holds the cities it needs. A capital that is loaded already is left as it is; the others are entities of type `city` on no list. `npm run import -- build mcdonalds-cities` looks up every city named in an address on Wikidata; run it after rebuilding `mcdonalds`. It takes about 40 minutes and goes on where it stopped (answers are kept in `overture/city-names/`, not committed; delete that folder for fresh ones). A restaurant whose address names no city within 22 km keeps only its country, and is counted in `review`.
 
+## Names people know
+
+McDonald's at an airport or a big station, and those with a street in another script, get a name people know: "Arlanda Airport", "Central Station", "Near Ōtsuka Station" (Alex, 28 Dec 2026). `npm run import -- build mcdonalds-names` works them out from our airports and the stations on Wikidata and writes `built/mcdonalds-names.json`; the build of `mcdonalds` puts them in `attributes.known`, and the app shows the address behind the city. So the order is `mcdonalds`, `mcdonalds-cities`, `mcdonalds-names`, `mcdonalds` again.
+
+That last build also writes `src/lib/left-out/mcdonalds.json`: branches our source has but we left out as uncertain. "Add a McDonald's" offers them under "Not on the list yet".
+
 ## What a load does
 
 - Runs in one transaction, ending with the closure and the list places of what it touched (all of them only when that is more than 20,000 things).

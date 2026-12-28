@@ -77,8 +77,8 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
   const isIn = (id: string, called: string) => { count(id, true); setSelf(false); if (called !== find) setQ(called); setAgain((a) => a + 1); };
   const adding = useAdd(list, isIn);
   // What the map found and we have after all stands above already, or comes without the heading.
-  const listed = new Set(got?.data?.rows.map((r) => r.entityId)), ours = (onMap?.rows ?? []).filter((m) => m.have && !listed.has(m.have.id));
-  const news = onMap?.rows?.some((m) => !m.have) ? onMap.rows.filter((m) => !m.have) : got?.data?.missing ?? [];
+  const listed = new Set([...(got?.data?.rows.map((r) => r.entityId) ?? []), ...adding.gone]), ours = (onMap?.rows ?? []).filter((m) => m.have && !listed.has(m.have.id));
+  const news = (onMap?.rows?.some((m) => !m.have) ? onMap.rows.filter((m) => !m.have) : got?.data?.missing ?? []).filter((m) => !adding.gone.includes(m.key));
   const data = got?.data, stale = got?.key !== key, chosen = types.find((t) => t.fact === fact);
   // Before a search, thousands of things from A to Z say little: then the makes or genres come first, unless we know what is near.
   const byType = !find && !chosen && types.length > 1 && !data?.near;
