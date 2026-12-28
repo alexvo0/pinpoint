@@ -901,6 +901,7 @@ export type SearchList = {
   key: string; id: string; slug: string; name: string; href: string; part: PartRef | null; /** Nothing on it has a spot on the map. */ flat: boolean;
   /** Where a whole list is, said when a part of it stands below. */
   scope?: Scope;
+  /** A catalogue with names to find besides what is on it: how many there are to pick from. */ names?: number;
   categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null; word: string | null; way: Way | null; rule: TotalRule;
   /** You follow this list, or this part of it by itself. */ mine: boolean; /** It can be followed; a small part can’t. */ can: boolean;
 };
@@ -932,8 +933,8 @@ async function kindUnder(key: string): Promise<string> {
 const wordyLists = cache(async () => {
   const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
   const theme = new Map(base.themes.map((t) => [t.id, t.name]));
-  const lists = base.lists.filter((x) => x.total > 0).map(({ rec, words, total, flat, parts }) => ({
-    id: s(rec.id), name: rec.name, words, flat, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
+  const lists = base.lists.filter((x) => x.total > 0).map(({ rec, words, total, named, flat, parts }) => ({
+    id: s(rec.id), name: rec.name, words, named, flat, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
     keys: [rec.catalogues?.entity_types?.key, rec.catalogues?.entity_types?.under?.key].filter((k) => k != null),
     themes: (base.under[rec.id] ?? []).flatMap((t) => theme.get(t) ?? []), type: null as PartType | null,
   }));
@@ -941,7 +942,7 @@ const wordyLists = cache(async () => {
   // "Ferrari cars" is found like a list, under its own name and that of its list.
   const parts = base.types.flatMap((t) => {
     const l = by.get(t.listId);
-    return l ? [{ ...l, name: t.own, words: `${t.name}, ${l.name}`, part: t.name, total: t.members, type: { listId: l.id, list: l.name, id: t.id, name: t.name, fact: t.fact, can: t.can } }] : [];
+    return l ? [{ ...l, name: t.own, words: `${t.name}, ${l.name}`, part: t.name, total: t.members, named: false, type: { listId: l.id, list: l.name, id: t.id, name: t.name, fact: t.fact, can: t.can } }] : [];
   });
   return { words: base.words, themes: base.themes, lists, parts };
 });
@@ -1093,7 +1094,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const wholly = new Set(((follows ?? []) as { list_id: number; whole: boolean }[]).filter((f) => f.whole).map((f) => s(f.list_id)));
   const scopes = await scopesOf(supabase, whole.map((l) => ({ id: Number(l.id), total: l.total, parts: under(l).map((p) => Number(p.part!.id)) })));
   // Each list with its part near you right below it, and parts by type in between, by how well they fit.
-  const lines = new Map(whole.map((l): [string, SearchList[]] => [l.id, [{ ...l, key: l.id, flat: !!allowed.get(l.id)?.flat, href: listHref(l.slug), part: null, mine: wholly.has(l.id), can: true, scope: scopes.get(Number(l.id)) }, ...under(l)]]));
+  const lines = new Map(whole.map((l): [string, SearchList[]] => [l.id, [{ ...l, key: l.id, flat: !!allowed.get(l.id)?.flat, href: listHref(l.slug), part: null, names: allowed.get(l.id)?.named ? allowed.get(l.id)!.total : undefined, mine: wholly.has(l.id), can: true, scope: scopes.get(Number(l.id)) }, ...under(l)]]));
   for (const p of typeParts) lines.set(s(p.part_id), partRow(p));
   const fitting = fits.map((x) => x.l.type?.id ?? x.l.id), first = whole.filter((l) => !inIndex.has(l.id)).map((l) => l.id);
   const inOrder = [...[...new Set([...first, ...fitting, ...lines.keys()])].flatMap((id) => lines.get(id) ?? []), ...found.flatMap(partRow)];
