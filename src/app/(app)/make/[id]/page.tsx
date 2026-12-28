@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getThemes } from "@/lib/admin";
 import { getUser } from "@/lib/data";
-import { getAddress, getCategoryOptions, getHeadings, getListChanges, getListIdeas, getListLinks, getListLook, getListSuggestions, getOwnList, getVisual, OWN_PAGE } from "@/lib/own-lists-data";
+import { getAddress, getCategoryOptions, getHeadings, getListChanges, getListIdeas, getListLinks, getListLook, getListSuggestions, getOwnList, getUnplaced, getVisual, OWN_PAGE } from "@/lib/own-lists-data";
 import { EditFrame, EditSettings, EditThings, type Tab } from "@/components/make/edit-list";
 import { EditPeople } from "@/components/make/people";
 import { getMyFriends } from "@/lib/profile";
@@ -28,14 +28,14 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
   const q = typeof sp.q === "string" && sp.q.trim() ? sp.q.slice(0, 80) : null;
   const page = Math.min(1000, Math.max(0, Math.floor(Number(sp.p)) || 0));
   const tab: Tab = sp.tab === "settings" || sp.tab === "people" ? sp.tab : "things";
-  const [list, about, people, look, visual] = await Promise.all([getOwnList(id, q, page),
+  const [list, about, people, look, visual, unplaced] = await Promise.all([getOwnList(id, q, page),
     tab === "settings" ? Promise.all([getCategoryOptions(), getHeadings(), getThemes(), getListLinks(id), getAddress(id)]) : null,
     tab === "people" ? Promise.all([getListSuggestions(id), getListLinks(id), getListIdeas(id), getListChanges(id), getMyFriends()]) : null,
-    tab === "things" ? getListLook(id) : null, tab === "people" ? null : getVisual(id)]);
+    tab === "things" ? getListLook(id) : null, tab === "people" ? null : getVisual(id), tab === "things" ? getUnplaced(id) : null]);
   if (!list) notFound();
   const things = (
     <>
-      <EditThings list={list} look={look ?? {}} visual={visual} filtered={q !== null}
+      <EditThings list={list} unplaced={unplaced} look={look ?? {}} visual={visual} filtered={q !== null}
         tools={(list.things > 30 || q !== null) && <div className="mb-3"><QuerySearch label="Find on this list" /></div>} />
       <Pager base={`/make/${id}`} keep={{ q }} page={page} size={OWN_PAGE} total={q ? list.found : list.things} />
     </>

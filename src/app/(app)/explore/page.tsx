@@ -16,6 +16,7 @@ import { listHref, partKey, partQuery } from "@/lib/list-parts";
 import { FollowRow } from "@/components/follow-plus";
 import { LocateButton, LocateQuietly } from "@/components/locate-button";
 import { ListView } from "@/components/list-view";
+import { oursInfo } from "@/components/open/ours";
 import { ExploreShell } from "@/components/explore/shell";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
@@ -318,5 +319,5 @@ function Few({ title, all, children }: { title: string; all: string; children: R
 /** The list looked inside on a computer. Streams on its own so the lists show at once. */
 async function OpenList({ slug, sp }: { slug: string; sp: SP }) {
   const list = await getList(slug, listOpts(sp));
-  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} compact /></div> : null;
+  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} ours={await oursInfo(list)} compact /></div> : null;
 }

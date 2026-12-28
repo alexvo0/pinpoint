@@ -86,7 +86,7 @@ export function OpenView({ list, code = null, signedIn = false, preview = null }
       {!preview && !code && <CountOpen id={list.id} />}
       <Visual {...who} cover={cover} map={shownMap} rows={things} foot={preview ? null : foot}
         top={<div className="flex items-center justify-between gap-2">{preview ? <Link href={preview} className="inline-flex min-h-11 items-center rounded-full bg-black/45 px-4 text-[15px] font-semibold backdrop-blur">Back to editing</Link> : <Link href="/explore" className="font-display text-[21px] font-semibold lowercase tracking-[-0.03em]">{APP_NAME}</Link>}<span className="flex gap-2">{map && <MapPill dark />}{!preview && <ShareButton dark path={path} name={list.name} />}</span></div>}
-        bar={<GlassBar tabs={signedIn} count={<OpenSmall list={info} />}>{preview ? null : <SaveBar list={info} small />}</GlassBar>} />
+        bar={<GlassBar tabs={signedIn} count={<OpenSmall list={info} />}>{preview ? null : <SaveBar list={info} look="small" />}</GlassBar>} />
     </OpenTicking>
   );
   return (

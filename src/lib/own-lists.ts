@@ -1,10 +1,11 @@
 import type { Hue, IconName, ListLook } from "@/lib/categories";
 import type { LogInput } from "@/lib/log-input";
 import type { Moment } from "@/lib/log-lines";
+import { close, plain } from "./list-words.ts";
 
 // What making a list needs on both sides: types, reading pasted names, and guessing the category.
 
-export type Found = { /** Somewhere else than the city the list is about. */ far?: boolean; id: string; name: string; type: string; country: string | null };
+export type Found = { /** How well known it is among all of its kind, 1 first (cities only). */ known?: number | null; /** You added it yourself, by this name. */ mine?: boolean; /** Somewhere else than the city the list is about. */ far?: boolean; id: string; name: string; type: string; country: string | null };
 /** The list, or the part of it, somebody picks from for a list of their own. */
 export type Source = { list: string; slug: string; name: string; part: { id: string; name: string } | null; /** A part by a fact, such as "setting:indoor". */ fact: string | null; /** A subset of it, so not a ranking. */ some: boolean };
 /** "Karting tracks, Netherlands, Indoor" */
@@ -162,6 +163,7 @@ export function guessCategory(types: string[], options: CategoryOption[]): strin
 }
 
 const LOOKS: [RegExp, IconName, Hue][] = [
+  [/\b(birds?|vogels?|wildlife|animals?|dieren)\b/, "PawPrint", "nature"], [/\b(records?|vinyl|lps?|albums?|platen)\b/, "MusicNotes", "music"], [/\bwhisk(y|ys|ies|ey|eys)\b/, "Wine", "burger"], [/\bthings to do\b/, "Star", "cycling"],
   [/\b(beers?|bier|brewer(y|ies)|pubs?|kroeg(en)?|biergartens?)\b/, "BeerStein", "food"], [/\b(cocktails?|bars?)\b/, "Martini", "music"], [/\b(ice ?creams?|gelat(o|eria)s?|ijsjes|ijssalons?)\b/, "IceCream", "football"],
   [/\bpizz/, "Pizza", "burger"], [/\bburgers?\b/, "Hamburger", "burger"], [/\b(coffee|koffie|cafes?)\b/, "Coffee", "burger"], [/\b(wines?|wijn|winer)/, "Wine", "football"],
   [/\b(camp(ing|sites?)s?|tents?)\b/, "Tent", "nature"], [/\b(lighthouses?|vuurtoren)/, "Lighthouse", "motor"], [/\b(bridges?|brug(gen)?)\b/, "Bridge", "travel"], [/\b(castles?|kasteel|kastelen|forts?)\b/, "CastleTurret", "art"],
@@ -176,26 +178,95 @@ export function guessLook(name: string, category: string): ListLook {
   const hit = category === "other" ? LOOKS.find(([word]) => word.test(name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""))) : undefined;
   return { icon: hit?.[1] ?? null, hue: hit?.[2] ?? null };
 }
+const WORDS: [RegExp, string][] = [
+  [/\b(own|owned|collect(ion|ed)?|verzameling|vinyl)\b/, "owned"], [/\b(saw|seen|spotted|birds?|vogels?|gezien|wildlife|animals?)\b/, "seen"], [/\b(tried|tasted|tastings?|whisk(y|ys|ies|ey|eys)|beers?|bieren|wines?|wijnen|cheeses?|kazen|geproefd|to eat|recipes?)\b/, "tried"],
+  [/\b(played|board ?games?|bordspellen|spelletjes)\b/, "played"], [/\b(climbed|munros?|summits?|peaks?)\b/, "climbed"], [/\b(been|visited|places|plekken|bezocht)\b/, "visited"], [/\bread\b/, "read"],
+];
+/** The word beside the count of a list without a category of its own: "3 of 8 seen". Null: done. */
+export const guessWord = (name: string): string | null => WORDS.find(([w]) => w.test(name.toLowerCase()))?.[1] ?? null;
+/** Somebody who tasted them, or picks the best, wants stars: those are asked without setting anything up. */
+export const guessDetails = (name: string): string[] => (/\b(best|top|beste|favou?rites?|tasted|tastings?|tried|whisk(y|ys|ies|ey|eys)|beers?|bieren|wines?|wijnen|geproefd)\b/i.test(name) ? ["rating"] : []);
+
+/** To start with when no theme fits (Alex, 28 Dec 2026). The year is that of the moment. */
+export const examples = (year: number): string[] => [`Things to do in ${year}`, "Birds I saw", "Records I own", "Whiskies", "Board games"];
+/** A list somebody made before there was an account: names, and which of them are ticked. */
+export type StartList = { name: string; items: { name: string; on: boolean }[] };
+
 /** The icon of what something is ("yoga studio"), when its category says nothing. */
 export const kindLook = (type: string, kind: string | null | undefined): ListLook | null => (type === "other" && kind ? guessLook(kind, "other") : null);
 
 /** A list of one of these holds nothing else, unless somebody says so. */
 export const ONE_KIND = new Set(["film", "book", "country", "car", "lego_set"]);
-/** What a pasted name most likely is: the only thing with that name, or the one in the category the others are in. Null: ask. */
-export function autoPick(m: NameMatch, leading: string | null, /** What the list is of. */ kind: string | null = null): string | null {
-  if (m.exact) {
-    // "Home Alone" among films is not the LEGO set of that name.
-    if (m.exact.length === 1) return kind && ONE_KIND.has(kind) && m.exact[0].type !== kind ? null : m.exact[0].id;
-    const same = m.exact.filter((x) => x.type === leading);
-    return same.length === 1 ? same[0].id : null;
-  }
-  return m.like ? null : "new";
+
+// Pasted names (Alex, 28 Dec 2026): one becomes a thing of ours only when that fits the list. On "Birds I saw" the
+// Kingfisher is no city in the United States: it stays the words somebody typed, and nothing is asked.
+/** Kinds that go together on a list. */
+const TOGETHER = [["country", "territory"], ["city", "capital"], ["restaurant", "mcdonalds"], ["artist", "festival"], ["whs", "wonder"]];
+const NO_PLACE = new Set(["artist", "film", "book", "series", "video_game", "car", "lego_set", "musical", "airline", "plane_type", "event", "other"]);
+/** What the name of a list says is on it, besides the names of our categories. "Countries and cities" holds both. */
+const SAYS: [RegExp, string[]][] = [
+  [/\b(restaurants?|eten|food|pizza'?s?|pizzerias?|burgers?|dinner|lunch|brunch|coffees?|koffie|caf[eé]s?|bars?|pubs?|bakery|bakeries)\b/, ["restaurant", "mcdonalds"]],
+  [/\b(museums?|musea|galler(y|ies))\b/, ["museum"]], [/\b(countries|country|landen)\b/, ["country", "territory"]], [/\b(cities|city ?trips?|capitals?|steden|stedentrips?)\b/, ["city", "capital"]],
+  [/\b(festivals?)\b/, ["festival"]], [/\b(concert(s|en)?|gigs?|live music|bands?|artists?|artiesten|optredens?|singers?|djs?)\b/, ["artist", "festival"]],
+  [/\b(musicals?|voorstellingen|plays)\b/, ["musical"]], [/\b(films?|movies?|cinema)\b/, ["film"]], [/\b(books?|boeken|novels?|comics?|manga)\b/, ["book"]], [/\b(series|tv shows?)\b/, ["series"]], [/\bvideo ?games?\b/, ["video_game"]],
+  [/\b(stadi(on|ums?|a)|arenas?|venues?|theat(re|er)s?|concert halls?|football grounds?)\b/, ["stadium"]], [/\b(cars?|auto'?s)\b/, ["car"]], [/\blego\b/, ["lego_set"]], [/\b(race ?tracks?|circuits?)\b/, ["race_track"]],
+  [/\b(world heritage|unesco)\b/, ["whs", "wonder"]], [/\b(national parks?|nationale parken)\b/, ["national_park"]], [/\b(climbs?|cols?|mountain passes)\b/, ["climb"]], [/\bairports?\b/, ["airport"]], [/\bairlines?\b/, ["airline"]],
+];
+const ANYWHERE = /\b(places|plekken|travels?|reizen|trips?|holidays?|vakanties?|bucket ?list|destinations?)\b/;
+export type Sort = string[] | "places";
+/** What a list with this name holds, when the name says it. `ours`: the names of our categories, by key. */
+export function sortOf(name: string, category: string | null, ours: [key: string, names: string[]][] = []): Sort | null {
+  if (category && category !== "other") return TOGETHER.find((t) => t.includes(category)) ?? [category];
+  const text = name.toLowerCase(), said = [...new Set(SAYS.flatMap(([w, keys]) => (w.test(text) ? keys : [])))];
+  if (said.length) return said;
+  const words = ` ${text.replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  const key = ours.find(([, names]) => names.some((n) => n && words.includes(` ${n.toLowerCase()} `)))?.[0];
+  return key ? TOGETHER.find((t) => t.includes(key)) ?? [key] : ANYWHERE.test(text) ? "places" : null;
 }
-/** The category that leads among names with one clear match. */
-export function leadingType(rows: NameMatch[]): string | null {
-  const n = new Map<string, number>();
-  for (const r of rows) if (r.exact?.length === 1) n.set(r.exact[0].type, (n.get(r.exact[0].type) ?? 0) + 1);
-  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+
+// "Add addresses" only shows where the things can have one (Alex, 28 Dec 2026): not on Birds, and a city needs none.
+const NO_ADDRESS = new Set(["city", "capital", "country", "territory", "state", "national_park", "climb", "festival", "rail_journey"]);
+const STANDS = /\b(shops?|stores?|winkels?|yoga|pilates|gyms?|hotels?|hostels?|camp(ing|sites?)s?|lighthouses?|vuurtorens?|bridges?|brug(gen)?|castles?|kastelen|church(es)?|kerk(en)?|cathedrals?|parks?|gardens?|beach(es)?|strand(en)?|cinemas?|bioscopen|markets?|markten|sauna'?s?|spas?|playgrounds?|speeltuinen|viewpoints?|street art|breweries|wineries|bookshops?)\b/;
+export const canHaveAddress = (name: string, category: string): boolean => {
+  const sort = sortOf(name, category);
+  return sort === "places" || (sort !== null ? sort.some((k) => !NO_PLACE.has(k) && !NO_ADDRESS.has(k)) : STANDS.test(name.toLowerCase()));
+};
+export type Unplaced = { placed: number; things: { id: string; name: string }[] };
+
+export type Fit = { sort: Sort | null; /** The country the name of the list says, or nearly all of these are in. */ country: string | null; /** Where at least half of them are: it helps to choose, but rules nothing out. */ mostly: string | null };
+const most = (all: string[]): [string, number] | null => [...all.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0] ?? null;
+const inSort = (sort: Sort | null, f: Found) => sort !== null && (sort === "places" ? !NO_PLACE.has(f.type) : sort.includes(f.type));
+const isLand = (f: Found) => f.type === "country" || f.type === "territory";
+/** What these names have in common. Without a word in the name of the list more than half of them, and at least three, have to be one kind. */
+export function fitOf(rows: NameMatch[], named: Sort | null, country: string | null): Fit {
+  let sort = named;
+  if (!sort) {
+    const lead = most(rows.flatMap((r) => [...new Set((r.exact ?? []).filter((x) => !x.mine).map((x) => x.type))]));
+    if (lead && lead[0] !== "other" && rows.length >= 3 && lead[1] * 2 > rows.length) sort = TOGETHER.find((t) => t.includes(lead[0])) ?? [lead[0]];
+  }
+  const sure = rows.flatMap((r) => { const all = (r.exact ?? []).filter((x) => inSort(sort, x)); return all.length === 1 && all[0].country && !isLand(all[0]) ? [all[0].country] : []; });
+  const lead = most(sure), share = lead ? lead[1] / sure.length : 0;
+  return { sort, country: country ?? (lead && sure.length >= 4 && share >= 0.75 ? lead[0] : null), mostly: lead && share >= 0.5 ? lead[0] : null };
+}
+/** The things a name can be on this list. */
+export const candidates = (m: NameMatch, fit: Fit): Found[] => (m.exact ?? (m.like ?? []).filter((x) => nearly(m.name, x.name))).filter((x) => (fit.sort ? inSort(fit.sort, x) : x.mine && x.type === "other"));
+/** "NEMO" is in "NEMO Science Museum", and "Rijksmusem" is one letter off. "White Label" is no "White Lake". */
+const nearly = (typed: string, name: string) => { const all = plain(name).split(" "); return plain(typed).split(" ").every((w) => all.some((x) => x === w || close(w, x))); };
+/** What a pasted name is: the id of a thing, "new" for only the words, or null: "Which one?" is asked. */
+export function autoPick(m: NameMatch, fit: Fit): string | null {
+  const all = candidates(m, fit);
+  // The same words on another list of yours are the same thing.
+  const own = fit.sort ? [] : (m.exact ?? []).filter((x) => x.mine && x.type === "other");
+  if (own.length === 1) return own[0].id;
+  if (!all.length) return "new";
+  if (!m.exact) return null;
+  const here = fit.country ? all.filter((x) => isLand(x) || x.country === fit.country) : all;
+  if (here.length === 1) return here[0].id;
+  const best = fit.mostly ? here.filter((x) => x.country === fit.mostly) : [];
+  if (best.length === 1) return best[0].id;
+  // Paris is the one in France: far better known than the next one of that name.
+  const [first, second] = here.flatMap((x) => (x.known ? [{ id: x.id, known: x.known }] : [])).sort((a, b) => a.known - b.known);
+  return first && !best.length && (!second || first.known * 4 <= second.known) ? first.id : null;
 }
 
 /** A thing of ours with the name somebody typed on their own list. */

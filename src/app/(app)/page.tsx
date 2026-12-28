@@ -12,6 +12,7 @@ import { getFirstSteps } from "@/lib/own-lists-data";
 import { SearchLink } from "@/components/search-link";
 import { LoadingList, LoadingRows } from "@/components/loading";
 import { ListView } from "@/components/list-view";
+import { oursInfo } from "@/components/open/ours";
 import { partKey, partQuery } from "@/lib/list-parts";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -84,5 +85,5 @@ async function Counted({ numbers, ...rest }: Omit<ComponentProps<typeof HomeList
 /** The list chosen on a computer. Streams on its own so the left half shows at once. */
 async function ChosenList({ slug, sp }: { slug: string; sp: Record<string, string | string[] | undefined> }) {
   const list = await getList(slug, listOpts(sp));
-  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} compact /></div> : null;
+  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} ours={await oursInfo(list)} compact /></div> : null;
 }

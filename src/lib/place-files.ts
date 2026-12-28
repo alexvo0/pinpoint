@@ -57,6 +57,35 @@ export function searchPlaces(rows: Iterable<SearchRow>, q: string, at: { lat: nu
   return found.sort((a, b) => a.first - b.first || a.far - b.far).slice(0, limit).map((f) => f.row);
 }
 
+/** What a name often has behind it without being another place: "Bak" is "Restaurant Bak". */
+const COMMON = new Set("the de het la le il restaurant ristorante cafe coffee roasters espresso bar bistro hotel museum".split(" "));
+/**
+ * The place each of these names most likely is, or null: the same name, or one that only says more ("Lot Sixty One" and
+ * "Lot Sixty One Coffee Roasters"). Of several with that name the one nearest to the middle of the city.
+ */
+export function matchPlaces(rows: SearchRow[], names: string[], at: { name: string; lat: number; lng: number }): (PlaceRow | null)[] {
+  const city = plainWords(at.name), wide = Math.cos((at.lat * Math.PI) / 180);
+  const bare = (s: string) => ` ${s} `.replace(` ${city} `, " ").trim();
+  const far = (r: PlaceRow) => Math.hypot(r[6] - at.lat, (r[7] - at.lng) * wide);
+  // By first word, so a long list of names doesn't go through every place again for each of them.
+  const first = new Map<string, SearchRow[]>();
+  for (const r of rows) for (const w of new Set(r.name.split(" ").slice(0, 3))) { const have = first.get(w); if (have) have.push(r); else first.set(w, [r]); }
+  const core = (s: string) => s.split(" ").filter((w) => !COMMON.has(w)).join(" ");
+  return names.map((name) => {
+    const n = bare(plainWords(name)), few = !n.includes(" "), c = core(n);
+    if (n.length < 2) return null;
+    let best: { row: PlaceRow; score: number } | null = null;
+    for (const r of first.get((c || n).split(" ")[0]) ?? []) {
+      const own = bare(r.name), left = ` ${own} `.includes(` ${n} `) ? ` ${own} `.replace(` ${n} `, " ").trim().split(" ").filter(Boolean) : null;
+      const same = !left ? (c && core(own) === c ? 1 : null) : !left.length ? 0 : left.every((w) => COMMON.has(w) || ` ${r.kind} `.includes(` ${w} `)) ? 1 : !few && own.startsWith(`${n} `) ? 2 : c && core(own) === c ? 1 : null;
+      if (same === null) continue;
+      const score = same * 100 + far(r.row);
+      if (!best || score < best.score) best = { row: r.row, score };
+    }
+    return best?.row ?? null;
+  });
+}
+
 // The few kinds we have a category for.
 const typeOf = (kind: string) => (/(^| )restaurant$/.test(kind) ? "restaurant" : /(^| )museum$/.test(kind) ? "museum" : undefined);
 /** near: the city they are in, whose name says nothing new there. */

@@ -6,8 +6,8 @@ import { closedText } from "@/lib/closed";
 import { readChoices, type Choice } from "@/lib/choices";
 import { category, type ListLook } from "@/lib/categories";
 import { followedName, type PartRef } from "@/lib/list-parts";
-import { findNames, nameRow } from "@/lib/known-names";
-import { NAME_KINDS, setOf, type NameSet } from "@/lib/name-files";
+import { nameRow, namesNotOurs } from "@/lib/known-names";
+import { setOf, type NameSet } from "@/lib/name-files";
 import { getNearSpot, spotOf } from "@/lib/nearby";
 import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields } from "@/lib/shared";
@@ -238,18 +238,8 @@ export async function findArtists(q: string): Promise<Choice[] | null> {
 
 export type KnownArtist = { qid: number; name: string; about: string | null };
 export type KnownTitle = { qid: number; name: string; type: string; /** "Christopher Nolan, 2010". */ about: string | null };
-/** Names out of our files (src/lib/known-names.ts) that are no thing of ours yet. Null when the files can't be read. */
-async function namesInFiles(q: string, set: NameSet, kind: string | null): Promise<KnownTitle[] | null> {
-  // The names are for people with an account, as they always were.
-  if (!(await getUser())) return [];
-  const rows = await findNames(q, set, kind);
-  if (!rows?.length) return rows && [];
-  const { data, error } = await (await createClient()).rpc("names_ours", { p_qids: rows.map((r) => r[0]) });
-  if (error) return null;
-  const { ours, kinds } = data as { ours: number[]; kinds: string[] };
-  return rows.map(([qid, name, by, year, k]) => ({ qid, name, type: NAME_KINDS[k - 1], about: [by, year].filter(Boolean).join(", ") || null }))
-    .filter((r) => !ours.includes(r.qid) && kinds.includes(r.type)).slice(0, 6);
-}
+/** The names are for people with an account here; the first minutes ask them with a limit (startTitles()). */
+const namesInFiles = async (q: string, set: NameSet, kind: string | null): Promise<KnownTitle[] | null> => ((await getUser()) ? namesNotOurs(q, set, kind) : []);
 /** Artists by the start of their name, that are no thing of ours yet. None when that did not load. */
 export async function knownArtists(q: string): Promise<KnownArtist[]> {
   if (typeof q !== "string" || q.trim().length < 3) return [];
