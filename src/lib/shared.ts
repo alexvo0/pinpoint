@@ -108,7 +108,7 @@ export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];
   /** Theme ids per list id. */
   under: Record<string, number[]>;
-  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
+  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Most of it is found by name only (name_counts), and total says how many. */ named: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
   /** Parts of lists by type ("Ferrari cars"), the largest first. can: they may be followed. */
   types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean }[];
   /** The parts most people follow by themselves, of any kind. */
@@ -148,7 +148,7 @@ function unpack({ themes, lists, words, types, followed, names = {} }: ExploreRo
     types: (types ?? []).map(([list, id, name, own, fact, members, can]) => ({ listId: String(list), id: String(id), name, own, fact, members, can })),
     followed: (followed ?? []).map(([list, id, name, code, fact, own, members, followers]) => ({ listId: String(list), id: String(id), name, code, fact, own, members, followers })),
     under: Object.fromEntries(lists.flatMap((l) => (l.themes ? [[l.id, l.themes]] : []))),
-    lists: lists.map((l) => ({
+    lists: lists.map((l) => { const all = l.yours_first && l.total ? names[l.type ?? ""] ?? 0 : 0; return {
       rec: {
         id: l.id, name: l.name, slug: l.slug, icon: l.icon ?? null, hue: l.hue ?? null, tick_word: l.word ?? null, is_official: !!l.official, city_id: l.city ?? null, show_total: l.show_total ?? null,
         visibility: l.visibility ?? "public", owner_id: l.owner ?? null, maker_org_id: l.org ?? null,
@@ -156,8 +156,8 @@ function unpack({ themes, lists, words, types, followed, names = {} }: ExploreRo
         catalogues: l.type ? { entity_types: { key: l.type, under: l.under ? { key: l.under } : null } } : null,
       },
       // A catalogue is as large as what you can find on it, by name too.
-      total: Math.max(l.total ?? 0, l.yours_first && l.total ? names[l.type ?? ""] ?? 0 : 0), followers: l.followers ?? 0, words: l.words ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
-    })),
+      total: Math.max(l.total ?? 0, all), named: all > (l.total ?? 0), followers: l.followers ?? 0, words: l.words ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
+    }; }),
   };
 }
 export const NO_LISTS: ExploreBase = { themes: [], under: {}, lists: [], words: {}, types: [], followed: [] };
