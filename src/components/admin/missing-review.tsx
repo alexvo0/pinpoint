@@ -83,7 +83,7 @@ function One({ p }: { p: MissingPlace }) {
         </div>
       ) : (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2">
             <button type="button" disabled={pending} onClick={() => setAsk("no")} className={`${secondary} min-h-12! justify-center`}>No</button>
             <button type="button" disabled={pending} onClick={yes} className={`${primary} min-h-12! justify-center`}>Put it on the list</button>
           </div>

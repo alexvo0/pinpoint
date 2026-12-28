@@ -13,7 +13,7 @@ const DB_NAME = "missing_places_test";
 const SAM = "00000000-0000-0000-0000-000000000001", NOOR = "00000000-0000-0000-0000-000000000002", BOSS = "00000000-0000-0000-0000-000000000003";
 const root = path.join(import.meta.dirname, "../..");
 // Ids in the order they are inserted below.
-const LIST = 1, NL = 1, AMSTERDAM = 2, DAMRAK = 3;
+const NL = 1, AMSTERDAM = 2, DAMRAK = 3;
 
 let db: Client;
 const withServer = async (sql: string) => { const server = new Client({ connectionString: serverUrl }); await server.connect(); await server.query(sql); await server.end(); };

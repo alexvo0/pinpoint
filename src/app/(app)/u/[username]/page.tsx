@@ -217,7 +217,7 @@ async function Mine({ p }: { p: Profile }) {
   return (
     <>
       <NotWhileArranging>
-        <Columns top={<>{top}{badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>}{notices.length > 0 && <div className="mt-6"><Notices items={notices} /></div>}</>} side={p.layout.parts.includes("later") && laterRow} parts={parts} order={p.layout.parts} />
+        <Columns top={<>{top}{badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>}<Notices items={notices} /></>} side={p.layout.parts.includes("later") && laterRow} parts={parts} order={p.layout.parts} />
       </NotWhileArranging>
       <ArrangeProfile path={path} who={who} lists={p.lists} facts={facts} layout={p.layout} open={p.open} pins={picker} />
     </>
