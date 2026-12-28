@@ -384,7 +384,7 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
     setBusy(f.key); setFailed(null);
     // One key per row, so a second try after a lost answer logs it once.
     const key = (keys.current[f.key] ??= newKey());
-    const r = await (f.qid ? logKnown(key, f.type ?? "", f.qid) : logOwn(key, f.name, f.place, f.type)).catch((e: unknown) => { unstable_rethrow(e); return null; });
+    const r = await (f.qid ? logKnown(key, f.type ?? "", f.qid, f.name) : logOwn(key, f.name, f.place, f.type)).catch((e: unknown) => { unstable_rethrow(e); return null; });
     setBusy(null);
     if (!r?.ok) return setFailed({ of: f.key, why: r?.error ?? "That didn\u2019t work. Check your connection and try again." });
     setMade((m) => ({ ...m, [f.key]: { thing: r.thing, saver: r.log ? new QuickLog(r.thing, false, {}, r.log) : null } }));

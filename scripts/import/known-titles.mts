@@ -3,13 +3,14 @@ import path from "node:path";
 import { Client } from "pg";
 import { perItem } from "./catalogues/museums.mts";
 import { allMigrations, connection } from "./connection.mts";
+import { saveNames } from "../names/save.mts";
 import * as wd from "./wikidata.mts";
 
 /**
- * Fills `known_titles`: films and books that at least two Wikipedias write about, series and video games from one. Only
+ * Fills `known_titles` and the files that the app searches (scripts/names): films and books that at least two Wikipedias write about, series and video games from one. Only
  * names to search in, with who made it and the year to tell two of one name apart, from Wikidata (CC0); see the migration
  * that makes the table.
- *   node scripts/import/known-titles.mts          (DATABASE_URL; without --apply it only counts)
+ *   node scripts/import/known-titles.mts          (DATABASE_URL, SUPABASE_URL and SUPABASE_SECRET_KEY; without --apply it only counts)
  *   --keep <folder>                               (keeps what was fetched there, for a next run)
  */
 type Kind = { key: string; id: number; classes: string[]; least: number; /** Who made it, best first. */ by: string; /** Left out when nobody made it. */ signed?: true };
@@ -113,6 +114,7 @@ if (process.argv.includes("--apply")) {
     await db.query("select public.count_names()");
     await db.query("commit");
     console.log(`${done.rowCount} written`);
+    console.log(await saveNames(db, "titles", rows.map(({ maker, ...r }) => ({ ...r, by: maker }))));
   } finally {
     await db.end();
   }
