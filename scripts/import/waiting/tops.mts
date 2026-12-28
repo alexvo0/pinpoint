@@ -6,9 +6,10 @@ import * as wd from "../wikidata.mts";
 import type { WaitingFile, WaitingThing } from "./types.mts";
 
 /**
- * Eight top lists (Alex picked them on 27 Dec 2026), to look at in the back-end: the 100 of a kind that Wikidata has a
+ * Top lists of places (Alex picked them on 27 Dec 2026), to look at in the back-end: the 100 of a kind that Wikidata has a
  * page about in the most languages. Writes one file per list for hand-in.mts. A thing that we have already (a prize
  * winner, a landmark) keeps its source and key, taken from tops-ours.tsv (Wikidata id, source, key).
+ * Films, books, series and video games were taken out again on 28 Dec: Alex wants a source people recognise first.
  *   node scripts/import/waiting/tops.mts
  */
 const here = import.meta.dirname;
@@ -29,18 +30,6 @@ type List = {
   /** Left out by name: pages in many languages, but not what the list is about. */ skip?: RegExp;
 };
 const LISTS: List[] = [
-  { file: "top-films", name: "Top 100 films", description: "The films that Wikipedia writes about in the most languages.",
-    category: { key: "film" }, classes: ["Q11424", "Q202866", "Q29168811", "Q20650540"], least: 70, skip: /^Bad Cat$/ },
-  { file: "top-books", name: "Top 100 books", description: "The books that Wikipedia writes about in the most languages.",
-    category: { key: "book" }, classes: ["Q7725634", "Q47461344", "Q8261", "Q571"], least: 55, needs: "?i wdt:P50 [] .",
-    // Scripture, charters and reference works are not books somebody ticks off as read.
-    skip: /Gospel|Epistle|Testament|^Book of|Book of (Revelation|Mormon|Samuel)|^(Torah|Talmud|Exodus|Leviticus|Genesis|Numbers|Deuteronomy|Proverbs|Psalms|Sirach|Rigveda|Bhagavad Gita|Acts of the Apostles|Ecclesiastes|Isaiah|Song of Songs)$|Declaration|Constitution|Charter|Encyclop|Hippocratic Oath|Code of/ },
-  { file: "top-series", name: "Top 100 series", description: "The TV series that Wikipedia writes about in the most languages.",
-    category: fresh("series", "Series", "series", "Television", "film", "Seen", "Want to see", "seen", "work", ["films"]),
-    classes: ["Q5398426", "Q63952888", "Q581714", "Q1259759", "Q117467246"], least: 45, skip: /^(Go, Dog\. Go!|As Aventuras de Gui & Estopa|Liv and Maddie|Father of the Pride)$/ },
-  { file: "top-video-games", name: "Top 100 video games", description: "The video games that Wikipedia writes about in the most languages.",
-    category: fresh("video_game", "Video game", "video games", "GameController", "lego", "Played", "Want to play", "played", "work", ["games"]),
-    classes: ["Q7889"], least: 45 },
   { file: "top-castles", name: "Top 100 castles and palaces", description: "The castles and palaces that Wikipedia writes about in the most languages.",
     category: fresh("castle", "Castle", "castles and palaces", "CastleTurret", "travel", "Been here", "Want to go", "visited", "place", ["travel", "culture"], "Castles"),
     classes: ["Q23413", "Q16560", "Q751876"], least: 40, deep: true },
