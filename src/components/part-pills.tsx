@@ -72,7 +72,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   return (
     <div className="mt-3" aria-busy={pending}>
       <div className="flex items-center gap-2">
-        <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
+        <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 pr-4 [mask-image:linear-gradient(to_left,transparent,#000_16px)] [scrollbar-width:none] desk:ml-0 desk:px-0 desk:[mask-image:none]">
           {/* With a city chosen: the best of them there, a list of its own. */}
           {top1 && !fact && <Link href={hrefOf(top1)} className={look(false)}>Top {count(top1.total)}</Link>}
           {typePills.map((t) => {

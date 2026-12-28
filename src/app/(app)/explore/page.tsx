@@ -305,7 +305,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
 function Few({ title, all, children }: { title: string; all: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="mt-1.5 desk:mt-4">
-      <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3 px-1">
+      <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3">
         <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-[-0.03em] desk:text-[22px]">{title}</h2>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
       </Link>
