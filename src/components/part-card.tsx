@@ -27,7 +27,7 @@ export function PartCard({ list, at, href }: { list: Of; at: OnScreen; /** Of th
         <h2 className="line-clamp-2 text-base font-medium leading-snug [overflow-wrap:anywhere]">
           {at.part ? <Link href={href} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-acc">{at.name}</Link> : at.name}
         </h2>
-        <p className="flex items-center gap-1 text-sm text-mut">{at.part ? <>A list of {n} {things}<CaretRight size={13} weight="bold" aria-hidden /></> : `${n} ${things}`}</p>
+        <p className="flex items-center gap-1 text-sm text-mut">{at.part ? <>{at.large ? "See as a list" : `A list of ${n} ${things}`}<CaretRight size={13} weight="bold" aria-hidden /></> : `${n} ${things}`}</p>
       </div>
       <div className="relative z-[1] empty:hidden"><FollowPart list={list} at={at} /></div>
     </section>
