@@ -1,11 +1,12 @@
 import { Client } from "pg";
 import { perItem } from "./catalogues/museums.mts";
 import { allMigrations, connection } from "./connection.mts";
+import { saveNames } from "../names/save.mts";
 import * as wd from "./wikidata.mts";
 
 /**
- * Fills `known_artists`: every artist with a page at MusicBrainz that a Wikipedia writes about. Only names to search in, from Wikidata (CC0); see the migration that makes the table.
- *   node scripts/import/known-artists.mts          (DATABASE_URL; without --apply it only counts)
+ * Fills `known_artists` and the files that the app searches (scripts/names): every artist with a page at MusicBrainz that a Wikipedia writes about. Only names to search in, from Wikidata (CC0); see the migration that makes the table.
+ *   node scripts/import/known-artists.mts          (DATABASE_URL, SUPABASE_URL and SUPABASE_SECRET_KEY; without --apply it only counts)
  */
 const MUSIC = /\b(sing\w*|rapper|dj|drag|disc jockey|songwriter|guitarist|drummer|bassist|vocal\w*|band|duo|trio|quartet|group|ensemble|music\w*|composer|record producer|soprano|mezzo\w*|tenor|baritone|conductor|pianist|violinist|cellist|organist|\w*phonist|orchestra|choir|idol|entertainer|rock|pop|hip.?hop|jazz|blues|metal|techno|artist|mc|project|collective|troubadour|chansonnier)\b/i;
 /** Has a page at MusicBrainz, for a book or a speech: without a word about music they are not somebody to see. */
@@ -53,6 +54,7 @@ if (process.argv.includes("--apply")) {
     await db.query("select public.count_names()");
     await db.query("commit");
     console.log(`${done.rowCount} written`);
+    console.log(await saveNames(db, "artists", rows.map(({ about, ...r }) => ({ ...r, kind: 5, by: about, year: null }))));
   } finally {
     await db.end();
   }

@@ -7,7 +7,7 @@ on:
     - cron: "17 2 5 * *"
   push:
     branches: [main]
-    paths: ["scripts/import/known-artists.mts", ".github/workflows/known-artists.yml"]
+    paths: ["scripts/import/known-artists.mts", "scripts/names/**", "src/lib/name-files.ts", ".github/workflows/known-artists.yml"]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 90
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

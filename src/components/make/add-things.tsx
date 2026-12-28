@@ -99,7 +99,7 @@ function Hits({ term, has, add, onAdd, pending, list = "", kind, sends }: { send
   const [taking, setTaking] = useState(false), [took, setTook] = useState<number[]>([]);
   const take = async (a: Known) => {
     setTaking(true);
-    const id = await (a.type === "artist" ? takeArtist(a.qid) : takeTitle(a.qid)).catch(() => null);
+    const id = await (a.type === "artist" ? takeArtist(a.qid, a.name) : takeTitle(a.qid, a.name)).catch(() => null);
     setTaking(false);
     if (id) setTook((all) => [...all, a.qid]);
     onAdd([id ? { id, name: a.name, type: a.type, country: null } : { name: a.name }]);

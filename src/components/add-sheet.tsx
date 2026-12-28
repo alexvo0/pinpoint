@@ -55,7 +55,7 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
   const more = names.find === find && !fact ? names.rows : [];
   const take = async (n: KnownTitle) => {
     setTaking(n.qid); setFailed(null);
-    const r = await logKnown((keys.current[n.qid] ??= newKey()), n.type, n.qid).catch(() => null);
+    const r = await logKnown((keys.current[n.qid] ??= newKey()), n.type, n.qid, n.name).catch(() => null);
     setTaking(null);
     if (!r?.ok) return setFailed(r?.error ?? "That didn\u2019t work. Check your connection and try again.");
     setNames((all) => ({ ...all, rows: all.rows.filter((x) => x.qid !== n.qid) }));
