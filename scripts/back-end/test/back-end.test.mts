@@ -673,6 +673,23 @@ test("a new list waits unseen, goes live with what was decided, and can be taken
   await assertFresh();
 });
 
+test("a list of many things goes live in a few steps, each of small parts", options, async () => {
+  const many = Array.from({ length: 60 }, (_, i) => stage(`Q90${i}`, `Stage number ${i}`, { lat: 40 + i / 10, attributes: { wikidata: `Q90${i}` } }));
+  const { draft } = (await handIn(db, stages(many, { key: "many", name: "Many stages" })))!;
+  await admin("admin_draft_start($1, true)", draft);
+  const step = async () => (await admin("admin_draft_step($1)", draft)) as { ready: boolean; done: number };
+  assert.ok((await step()).done > 25, "goes on after the first part");
+  let n = 1;
+  while (!(await step()).ready) assert.ok(++n < 12, "never ready");
+  const [list] = await as<{ id: string }>(null, "select id from public.lists where name = 'Many stages'");
+  assert.equal((await members(list.id)).length, 60);
+  // A step may take eight seconds on the live machine: the look-up of countries and World Heritage never reads all things.
+  const place = (await db.query("select prosrc from pg_proc where oid = 'public.draft_place(public.list_drafts, integer)'::regprocedure")).rows[0].prosrc as string;
+  assert.match(place, /cross join lateral/);
+  await steps(draft, false);
+  await assertFresh();
+});
+
 test("two of one name: kept apart for good, or left for the doubles", options, async () => {
   const { draft } = (await handIn(db, stages(all)))!;
   await steps(draft, true);
