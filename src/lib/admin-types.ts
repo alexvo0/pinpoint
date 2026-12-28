@@ -37,7 +37,7 @@ export type AdminList = {
   rows: { id: string; name: string; type: string; rank: number | null; draft: boolean }[];
 };
 export type AdminEntity = {
-  id: string; type: string; status: string; source: string; source_ref: string | null; merged_into: string | null;
+  id: string; type: string; status: string; source: string; source_ref: string | null; merged_into: string | null; /** The edit that removed it, to put it back. */ removed_by: string | null; /** Other things are inside it, so it can not be removed. */ inside: boolean;
   fields: Fields; overrides: Fields; parts: boolean; logs: number; lists: { id: string; name: string; type: string | null }[];
 };
 export type Double = { a: string; b: string; name: string; km: number };
@@ -66,8 +66,8 @@ export type Op =
   | { op: "list"; id: string; fields: Fields }
   | { op: "take_down"; id: string };
 
-/** One answer in the table of doubles: `into` stays and `from` goes into it; without `into` they stay apart. */
-export type Settled = { into: string | null; from: string[]; pairs: string[]; reports: string[]; /** Found by hand, for a report that only had a name. */ other?: string; reply: string };
+/** One answer in the table of doubles: what is in `remove` goes and in `closed` says so; then `into` stays and `from` goes into it, or without `into` they stay apart. */
+export type Settled = { into: string | null; from: string[]; pairs: string[]; reports: string[]; remove: string[]; closed: string[]; /** Found by hand, for a report that only had a name. */ other?: string; reply: string };
 export type Result = { ok: true; edit: string | null; /** Several at once; undone together. */ edits?: string[]; /** What did not work, while the rest did. */ note?: string } | { ok: false; error: string };
 
 /** A list, or an update to one, that waits to be looked at (list_drafts). */
