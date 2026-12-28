@@ -123,7 +123,7 @@ export const KINDS: { key: string; label: string; category: string | null; theme
   { key: "books", label: "Books", category: "book", words: /\b(books?|boeken|novels?|reading)\b/, add: "Add a book, or paste names" },
   { key: "else", label: "Something else", category: null, words: /(?!)/ },
 ];
-/** Kinds that we know far more names of than things (known_titles). */
+/** Kinds that we know far more names of than things (src/lib/name-files.ts). */
 export const TITLES = ["film", "book", "series", "video_game"];
 export const guessKind = (name: string) => KINDS.find((k) => k.words.test(name.toLowerCase()))?.key ?? null;
 const EATEN = new Set(["restaurant", "mcdonalds"]);

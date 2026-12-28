@@ -15,5 +15,8 @@ export async function saveNames(db: Pick<Client, "query">, set: NameSet, names: 
     const short = Object.entries(before.names).find(([k, n]) => (index.names[k] ?? 0) < n * 0.7);
     return short ? `${index.names[short[0]] ?? 0} of ${short[0]} instead of ${short[1]}` : null;
   });
+  // How many there are, for "Search all 202,000" and the back-end.
+  await db.query(`insert into public.name_counts as c select key, value::int from jsonb_each_text($1)
+    on conflict (kind) do update set names = excluded.names where c.names <> excluded.names`, [JSON.stringify(index.names)]);
   return `${total(index)} names: ${said}`;
 }

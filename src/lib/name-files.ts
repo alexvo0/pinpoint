@@ -31,7 +31,7 @@ export function filesFor(index: NameIndex, start: string): number[] {
 /** A row with what it is found by, made once per file. */
 export type FoundRow = { row: NameRow; plain: string };
 /** Those that begin with what somebody typed: the same name first, then the best known. More than are shown, because what we have as a thing drops out later. */
-export function searchNames(rows: Iterable<FoundRow>, start: string, kind: string | null, limit = 40): NameRow[] {
+export function searchNames(rows: Iterable<FoundRow>, start: string, kind: string | null, limit = 100): NameRow[] {
   const only = kind ? NAME_KINDS.indexOf(kind as (typeof NAME_KINDS)[number]) + 1 : 0;
   const hits: FoundRow[] = [];
   for (const r of rows) if (r.plain.startsWith(start) && (!only || r.row[4] === only)) hits.push(r);
