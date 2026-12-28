@@ -11,7 +11,7 @@ import { FIND_ID } from "@/lib/explore";
 const TABS = [
   { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") },
   { href: "/explore", label: "Explore", Icon: Compass, match: (p: string) => p.startsWith("/explore") },
-  { href: "/me", label: "Profile", Icon: User, match: (p: string) => p.startsWith("/u/") || ["/me", "/diary", "/later", "/friends", "/settings"].includes(p) },
+  { href: "/me", label: "Profile", Icon: User, match: (p: string, me: string) => p.toLowerCase() === me.toLowerCase() || ["/me", "/diary", "/later", "/friends", "/settings"].includes(p) },
 ];
 
 /** On Explore the cursor goes to its search field; from elsewhere Explore opens with it. */
@@ -47,8 +47,8 @@ export function TopBar({ appName, news, me }: { appName: string; news: boolean; 
         <Link href="/" className="font-display text-[22px] font-semibold tracking-[-0.03em] lowercase">{appName}</Link>
         <nav className="flex gap-1" aria-label="Main">
           {TABS.map(({ href, label, match }) => (
-            <Link key={href} href={href === "/me" ? me : href} aria-current={match(path) ? "page" : undefined}
-              className={`rounded-tabs px-3 py-2 text-[15px] font-medium ${match(path) ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
+            <Link key={href} href={href === "/me" ? me : href} aria-current={match(path, me) ? "page" : undefined}
+              className={`rounded-tabs px-3 py-2 text-[15px] font-medium ${match(path, me) ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
               {label}{href === "/me" && news && <Dot className="ml-1.5 inline-block align-middle" />}
             </Link>
           ))}
@@ -73,7 +73,7 @@ export function TabBar({ news, me }: { news: boolean; me: string }) {
     <nav aria-label="Main" data-bar
       className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-sm justify-around rounded-full px-2 py-1.5 desk:hidden">
       {TABS.map(({ href, label, Icon, match }, i) => {
-        const on = match(path);
+        const on = match(path, me);
         return (
           <Fragment key={href}>
             {i === 2 && <LogButton size={24} className="size-12" />}

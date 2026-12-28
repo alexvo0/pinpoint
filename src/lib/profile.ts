@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { getMyPlace } from "@/lib/nearby";
+import { getMyPlace, type Audience } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
 import type { ListLook } from "@/lib/categories";
 import { followedName } from "@/lib/list-parts";
@@ -10,7 +10,7 @@ import { todayHere } from "@/lib/today";
 import { daysAgo } from "@/lib/about";
 import type { Fact, PinnedFact, RawFacts } from "@/lib/list-facts";
 import { isFinished, type TotalRule } from "@/lib/total";
-import { partsOf, type Layout } from "@/lib/profile-layout";
+import { partsOf, type Been, type Layout } from "@/lib/profile-layout";
 
 export const MAX_PINS = 8;
 
@@ -18,13 +18,13 @@ type RawPin = { id: string; name: string; slug: string; category: string | null;
 const onList = (f: Fact, r: RawPin): PinnedFact => ({ ...f, list: { id: r.id, name: r.name, slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue } } });
 
 /** The facts somebody pinned. A fact without an answer any more is left out. Nothing when it can't be read. */
-export async function getPinnedFacts(username: string): Promise<PinnedFact[]> {
-  const [{ data }, outOf] = await Promise.all([(await createClient()).rpc("profile_facts", { p_username: username }), getRatingOutOf()]);
+export const getPinnedFacts = cache(async (username: string, /** As others see them, also when they are yours. */ others = false): Promise<PinnedFact[]> => {
+  const [{ data }, outOf] = await Promise.all([(await createClient()).rpc("profile_facts", { p_username: username, p_as_others: others }), getRatingOutOf()]);
   return ((data ?? []) as (RawPin & { fact: string })[]).flatMap((r) => {
     const f = factsOf(r.raw, r.category, outOf).find((x) => x.key === r.fact);
     return f ? [onList(f, r)] : [];
   });
-}
+});
 
 /** The stats of these lists that may stand on your profile, the ones to suggest first in front: one per list, a kind you don't have yet where it can. */
 export async function getStatIdeas(listIds: string[], pinned: string[]): Promise<PinnedFact[]> {
@@ -43,6 +43,8 @@ export type ProfileList = {
   pin: number | null; hidden: boolean;
   /** Only on someone else's page: you follow this list as well. */
   yours: boolean;
+  /** Only on your own: false for a private list, which others don't see. */
+  open?: boolean;
   /** Only on your own: the badge of this list was offered and the message closed. */
   badgeAsked?: boolean;
 };
@@ -56,7 +58,7 @@ export type Diary = {
 };
 export type DiaryRow = {
   id: string; entityId: string; name: string; slug: string; type: string;
-  year: number | null; date: string | null; shortDate: string | null; place: string | null; rating: number | null; private: boolean;
+  year: number | null; /** "2026-11-01" */ day: string | null; prec: "day" | "month" | "year" | "unknown"; date: string | null; shortDate: string | null; place: string | null; rating: number | null; private: boolean;
 };
 export type Profile = {
   username: string; name: string; bio: string | null; mine: boolean;
@@ -64,6 +66,8 @@ export type Profile = {
   open: boolean;
   things: number; listCount: number; lists: ProfileList[];
   layout: Layout;
+  /** Where they have been, when the map is on their profile and you may see it. */
+  been: Been | null;
   /** Address of the photo in the round, or null for the letter. */
   photo: string | null; friends: number;
   /** Where you two stand; on your own page always "none". */
@@ -98,23 +102,29 @@ export async function getDiary(opts: { status?: "logged" | "wishlisted"; categor
       const shortDate = month && (r.prec === "day" ? `${d} ${month}` : month);
       return {
         id: r.id, entityId: r.entity, name: branchName(r.type, r.name, r.street), slug: r.slug, type: r.type,
-        year: r.day ? y : null, date: r.day ? [shortDate, y].filter(Boolean).join(" ") : null, shortDate,
+        year: r.day ? y : null, day: r.day, prec: r.day ? r.prec : "unknown", date: r.day ? [shortDate, y].filter(Boolean).join(" ") : null, shortDate,
         place: r.place, rating: r.rating, private: r.private,
       };
     }),
   };
 }
 
-/** The top of your diary, on your own profile. Once per request: the number of things beside your name comes from it too. */
-export const getDiaryTop = cache((): Promise<Diary> => getDiary({ limit: 6 }));
+/** The top of your diary, on your own profile: more than shows, because a day with ten films is one line. Once per request: the number of things beside your name comes from it too. */
+export const getDiaryTop = cache((): Promise<Diary> => getDiary({ limit: 100 }));
 
 /** How you arranged your profile. */
 const getMyLayout = cache(async () => {
   const user = await getUser();
   if (!user) return null;
-  const { data } = await (await createClient()).from("profile_layouts").select("parts,lists,pins").eq("user_id", user.id).maybeSingle();
-  return data as { parts: string[] | null; lists: number[] | null; pins: string[] | null } | null;
+  const { data } = await (await createClient()).from("profile_layouts").select("parts,lists,pins,map_for,pins_asked").eq("user_id", user.id).maybeSingle();
+  return data as { parts: string[] | null; lists: number[] | null; pins: string[] | null; map_for: Audience; pins_asked: boolean } | null;
 });
+
+/** Every country you ticked and how many cities, for your own map. */
+export async function getMyBeen(): Promise<Been | null> {
+  const { data } = await (await createClient()).rpc("my_been");
+  return data as Been | null;
+}
 
 /** The lists you follow in the order of your profile, with your pins and which ones you hide from others. */
 export async function getMyLists(): Promise<ProfileList[]> {
@@ -133,7 +143,7 @@ export async function getMyLists(): Promise<ProfileList[]> {
     return {
       id: l.id, name: followedName(l.name, l.parts), slug: l.slug, categoryKey: l.categoryKey, look: l.look, word: l.word, done: l.done, total: l.total, rule: l.rule,
       pin: s?.progress_hidden ? null : s?.pin_position ?? null,
-      hidden: !!s?.progress_hidden, yours: false, badgeAsked: !!s?.badge_asked,
+      hidden: !!s?.progress_hidden, yours: false, open: l.open, badgeAsked: !!s?.badge_asked,
     };
   });
 }
@@ -142,10 +152,11 @@ export async function getMyLists(): Promise<ProfileList[]> {
 export const getProfile = cache(async (username: string): Promise<Profile | null> => {
   const me = await getMyProfile();
   if (me && me.username.toLowerCase() === username.toLowerCase()) {
-    const [lists, diary, friends, place, layout] = await Promise.all([getMyLists(), getDiaryTop(), getMyFriends(), getMyPlace(), getMyLayout()]);
+    const [lists, diary, friends, place, layout, been] = await Promise.all([getMyLists(), getDiaryTop(), getMyFriends(), getMyPlace(), getMyLayout(),
+      getMyLayout().then((l) => (l?.parts?.includes("map") ? getMyBeen() : null))]);
     return {
       username: me.username, name: me.display_name || me.username, bio: me.bio, mine: true, open: me.show_lists,
-      layout: { parts: partsOf(layout?.parts), pins: layout?.pins ?? [] }, things: diary.things, listCount: lists.filter((l) => !l.hidden).length, lists,
+      layout: { parts: partsOf(layout?.parts), pins: layout?.pins ?? [], mapFor: layout?.map_for ?? "friends", pinsAsked: !!layout?.pins_asked }, been, things: diary.things, listCount: lists.filter((l) => !l.hidden).length, lists,
       photo: photoUrl(me.avatar_url), friends: friends.friends.length, state: "none", asks: friends.asks.length,
       place: place?.countryId || place?.cityId ? place : null,
     };
@@ -153,19 +164,19 @@ export const getProfile = cache(async (username: string): Promise<Profile | null
   return getShownProfile(username);
 });
 
-/** A profile as its page shows it to others, also when it is your own. Null when it is closed to you. */
-export async function getShownProfile(username: string): Promise<Profile | null> {
+/** A profile as its page shows it to others. `as`: your own, the way everybody or a friend sees it. Null when it is closed to you, and `username` may be an older one. */
+export async function getShownProfile(username: string, as?: "public" | "friends"): Promise<Profile | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("profile_page", { p_username: username });
+  const { data, error } = await supabase.rpc("profile_page", { p_username: username, ...(as && { p_as: as }) });
   if (error) throw new Error("The profile did not load.");
   if (!data) return null;
   const p = data as {
-    username: string; name: string; bio: string | null; open: boolean; things: number; lists: number; pin_order: string[] | null;
+    username: string; name: string; bio: string | null; open: boolean; things: number; lists: number; pin_order: string[] | null; parts: string[]; been: Been | null;
     avatar: string | null; friends: number; state: FriendState; place: Profile["place"];
     rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; word: string | null; pin: number | null; done: number; total: number; yours: boolean; /** As its owner chose. */ show_total: boolean | null; /** They made this list. */ made: boolean; /** Only these parts are followed. */ parts?: string[] | null; /** The name of a type that is all they follow ("Ferrari cars"). */ own?: string | null }[];
   };
   return {
-    username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: [], pins: p.pin_order ?? [] }, things: p.things, listCount: p.lists,
+    username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: partsOf(p.parts), pins: p.pin_order ?? [], mapFor: "friends", pinsAsked: true }, been: p.been, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
       id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name, _, all) => ({ name, /* Several come without saying which are types, so they stand behind a comma. */ fact: all.length > 1 ? "?" : null }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, word: r.word, done: r.done, total: r.total,

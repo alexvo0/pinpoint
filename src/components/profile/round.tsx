@@ -23,3 +23,14 @@ export function Round({ name, username, photo, mine = false, size = 84 }: { name
     </span>
   );
 }
+
+export type Person = { name: string; username: string; photo: string | null; mine?: boolean };
+
+/** On the corner of a list somebody made: their own small round (Alex, 28 Dec 2026). Stands in something `relative`. */
+export function MadeBy({ who, size = 20, className = "-bottom-1.5 -right-1.5" }: { who: Person; size?: number; className?: string }) {
+  return (
+    <span role="img" aria-label={who.mine ? "Made by you" : `Made by ${who.name}`} className={`absolute flex rounded-full ring-2 ring-card ${className}`}>
+      <Round {...who} size={size} />
+    </span>
+  );
+}

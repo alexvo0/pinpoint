@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Press } from "react";
 import { Minus } from "@phosphor-icons/react";
 import { PIN_BOX, PIN_LOOK, PinFace } from "@/components/profile/pins";
+import type { Person } from "@/components/profile/round";
 import type { Pinned } from "@/lib/profile-layout";
 
 type Spot = { x: number; y: number };
@@ -12,7 +13,7 @@ type Drag = { from: number; to: number; by: Spot; spots: Spot[] };
  * Your pins while you arrange them: they look as on your profile. The whole pin drags, to any side. All of them show, so with
  * many there is a second row instead of one that scrolls. They only change places for real when you let go.
  */
-export function PinEdit({ pins, onOrder, onOff }: { pins: Pinned[]; onOrder: (keys: string[]) => void; onOff: (p: Pinned) => void }) {
+export function PinEdit({ pins, who, onOrder, onOff }: { pins: Pinned[]; who: Person; onOrder: (keys: string[]) => void; onOff: (p: Pinned) => void }) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
@@ -70,7 +71,7 @@ export function PinEdit({ pins, onOrder, onOff }: { pins: Pinned[]; onOrder: (ke
           <li key={p.key} className={`relative ${PIN_BOX} ${held ? "z-10" : drag ? "transition-transform duration-150 motion-reduce:transition-none" : ""}`}
             style={drag ? { transform: `translate(${s.x}px, ${s.y}px)${held ? " scale(1.06)" : ""}` } : undefined}>
             <button type="button" aria-label={`Move ${name}, number ${i + 1} of ${pins.length}. Use the arrow keys`} onPointerDown={(e) => grab(e, i)} onKeyDown={(e) => keys(e, i)}
-              className={`${PIN_LOOK} touch-none select-none ${held ? "cursor-grabbing" : "cursor-grab"}`}><PinFace pin={p} /></button>
+              className={`${PIN_LOOK} touch-none select-none ${held ? "cursor-grabbing" : "cursor-grab"}`}><PinFace pin={p} who={who} /></button>
             <button type="button" aria-label={`Take ${name} off your pins`} title="Take off your pins" onClick={() => onOff(p)}
               className="absolute -left-2 -top-3 inline-flex size-11 items-center justify-center">
               <span className="inline-flex size-6 items-center justify-center rounded-full border border-cl bg-off text-ink shadow-sm"><Minus size={13} weight="bold" aria-hidden /></span>
