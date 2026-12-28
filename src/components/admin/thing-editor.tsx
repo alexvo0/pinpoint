@@ -12,6 +12,8 @@ import { category } from "@/lib/categories";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
 import { ThingAnswers } from "@/components/admin/choices";
+import { PhotoCard, type Picked } from "@/components/admin/photo-pick";
+import { SpotField } from "@/components/admin/spot-pick";
 import { ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { Card, Field, inputClass, Pill, primary, secondary } from "@/components/admin/ui";
@@ -40,6 +42,9 @@ export function ThingEditor({ thing, details, countries, categories }: { thing: 
   const place = parsePlace(v.place);
   const title = String(thing.fields.name);
   const gone = thing.status === "merged" || thing.status === "retired";
+  // Prototype: a photo is only kept on this page.
+  const [photo, setPhoto] = useState<Picked | null>(null);
+  const qid = thing.source_ref?.match(/Q\d+$/)?.[0] ?? "";
   const [sure, setSure] = useState(false);
 
   /** Only what you changed goes along, so an edit never locks a field you left alone. */
@@ -106,9 +111,8 @@ export function ThingEditor({ thing, details, countries, categories }: { thing: 
               </div>
             )}
             <div>
-              <Field label="Place: latitude, longitude"><input value={v.place} onChange={(e) => setV({ ...v, place: e.target.value })} inputMode="text" aria-invalid={place === undefined} className={inputClass} /></Field>
-              {place === undefined && <p className="mt-1.5 text-sm text-[var(--motor-deep)]">Two numbers, like 45.055, 6.03</p>}
-              {place && <a className="mt-1 inline-flex min-h-8 items-center text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${place[0]}&mlon=${place[1]}#map=14/${place[0]}/${place[1]}`}>See it on the map</a>}
+              <SpotField name={title} value={place ?? null} was={parsePlace(start.place) ?? null} countries={countries} inCountries={cc}
+                change={(p) => setV({ ...v, place: placeText(p.map((n) => Math.round(n * 1e5) / 1e5)) })} setCountries={setCc} />
               {kept("place")}
             </div>
             {facts.length > 0 && (
@@ -124,6 +128,7 @@ export function ThingEditor({ thing, details, countries, categories }: { thing: 
           </form>
         </Card>
         <div className="grid gap-5">
+          <PhotoCard name={title} qid={/^Q\d+$/.test(thing.source === "wikidata" ? qid : String(thing.fields["a.wikidata"] ?? "")) ? (thing.source === "wikidata" ? qid : String(thing.fields["a.wikidata"])) : null} now={photo} save={setPhoto} />
           <Card className="overflow-hidden">
             <h2 className="px-4 pb-1 pt-4 text-sm font-medium text-mut">On these lists</h2>
             <ul>{thing.lists.map((l) => <li key={l.id}><Link href={`/admin/lists/${l.id}`} className="flex min-h-14 items-center gap-3 px-4 hover:bg-bg"><CategoryTile categoryKey={l.type} size={32} /><span className="font-medium">{l.name}</span></Link></li>)}

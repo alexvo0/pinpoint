@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowsMerge, CaretLeft, Check, Minus, PencilSimple, Plus, Question, SquaresFour, X } from "@phosphor-icons/react";
 import { loadDetails, suggestEdit } from "@/app/suggest-actions";
 import { Panel } from "@/components/panel";
+import { PhotoGrid } from "@/components/admin/photo-pick";
 import { CountryPick } from "@/components/country-pick";
 import { SuggestDouble } from "@/components/suggest-double";
 import type { Detail, ThingDetails } from "@/lib/suggest-details";
@@ -59,6 +60,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
   const [pick, setPick] = useState<Choice | null>(report ? REPORT : null);
   const [value, setValue] = useState("");
   const [codes, setCodes] = useState<string[]>([]);
+  const [photo, setPhoto] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -136,11 +138,12 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
             if (r.ok) setSent(true); else setError(r.error ?? "That did not work.");
           });
         }}>
-          {detail && !startOf(detail) && detail.input !== "countries" && <p className="break-words text-mut">{detail.now ? `Now: ${detail.now}` : "Not filled in yet."}</p>}
+          {detail?.input === "photo" && all && <div><span className="mb-1.5 block text-sm font-medium text-mut">Tap a better one</span><PhotoGrid q={all.details[0].now} qid={null} most={6} on={photo ?? undefined} pick={(p) => { setPhoto(p.id); setValue(p.page); }} /></div>}
+          {detail && !startOf(detail) && detail.input !== "photo" && detail.input !== "countries" && <p className="break-words text-mut">{detail.now ? `Now: ${detail.now}` : "Not filled in yet."}</p>}
           {detail?.input === "countries" ? (
             <CountryPick label={pick.ask} countries={all?.countries ?? []} value={codes} onChange={setCodes} />
-          ) : (
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-mut">{pick.ask}</span>
+          ) : photo ? null : (
+            <label className="block"><span className="mb-1.5 block text-sm font-medium text-mut">{detail?.input === "photo" ? "Or say what is wrong with it" : pick.ask}</span>
               {detail?.input === "category" ? (
                 <select autoFocus required value={value} onChange={(e) => setValue(e.target.value)} className={input}>
                   <option value="" disabled>Pick a category</option>
@@ -149,7 +152,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
               ) : detail && ["text", "number", "alias"].includes(detail.input) ? (
                 <input autoFocus required maxLength={500} inputMode={detail.input === "number" ? "decimal" : "text"} value={value} onChange={(e) => setValue(e.target.value)} className={input} />
               ) : (
-                <textarea autoFocus required rows={2} maxLength={500} value={value} onChange={(e) => setValue(e.target.value)} className={input} />
+                <textarea autoFocus={detail?.input !== "photo"} required rows={2} maxLength={500} value={value} onChange={(e) => setValue(e.target.value)} className={input} />
               )}</label>
           )}
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-mut">{pick.more}</span>

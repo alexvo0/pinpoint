@@ -1,5 +1,7 @@
 "use client";
 
+import { PhotoGrid } from "@/components/admin/photo-pick";
+import { SpotField } from "@/components/admin/spot-pick";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
@@ -293,6 +295,7 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
   const [items, setItems] = useState<Item[] | null>(null);
   const [cat, setCat] = useState(categories.find((c) => c.name.toLowerCase() === s.value.trim().toLowerCase())?.key ?? "");
   const [codes, setCodes] = useState(countries.filter((c) => s.value.split("\n").includes(c.name)).map((c) => c.key));
+  const [shot, setShot] = useState<string>();
   const [reply, setReply] = useState("");
   const names = (cc: string[]) => cc.map((k) => countries.find((c) => c.key === k)?.name ?? k).join(", ");
 
@@ -314,10 +317,8 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
     if (p) op = { op: "entity", id: e.id, fields: { place: p } };
     form = (
       <>
-        <Diff now={placeText(e.fields.place)} next={p ? placeText(p) : ""} />
-        <Field label="Latitude, longitude"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
-        {!p && <a className="text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(s.value)}`}>Look up the address on the map</a>}
-        {p && <a className="text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${p[0]}&mlon=${p[1]}#map=14/${p[0]}/${p[1]}`}>See it on the map</a>}
+        <SpotField name={e.name} ask={parsePlace(s.value) ? undefined : s.value} value={p ?? parsePlace(placeText(e.fields.place)) ?? null} was={parsePlace(placeText(e.fields.place)) ?? null} countries={countries} inCountries={e.countries.map((c) => c.code)}
+          change={(x) => setText(placeText(x.map((n) => Math.round(n * 1e5) / 1e5)))} setCountries={() => {}} />
       </>
     );
   } else if (s.field === "countries" && e && !e.parts) {
@@ -384,6 +385,9 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
   } else if (s.kind === "report" && l) {
     op = { op: "take_down", id: l.id };
     form = <p>If you accept, only its maker still sees {l.name}, and it cannot be public again. You can undo that under History. <Link className="font-medium underline" href={`/admin/lists/${l.id}`}>Look at the list first</Link></p>;
+  } else if (s.field === "photo" && e) {
+    byHand = true;
+    form = <PhotoGrid q={e.name} qid={null} most={6} on={shot} pick={(p) => setShot(p.id)} />;
   } else {
     byHand = true;
     if (s.field === "countries") why = "It is made of parts, and its countries follow from them. Change the country of the part instead. ";
