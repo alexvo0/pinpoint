@@ -144,12 +144,12 @@ export function SeeWhole({ count }: { count: number }) {
   );
 }
 
-export function ShowAll({ count }: { count: number }) {
+export function ShowAll({ count }: { /** Null on a catalogue: what is on it is only the start. */ count: number | null }) {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ all: "1" })}
       className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
-      Show all {count.toLocaleString("en")}
+      {count === null ? "Show more" : `Show all ${count.toLocaleString("en")}`}
     </Link>
   );
 }
