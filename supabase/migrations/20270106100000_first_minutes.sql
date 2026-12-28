@@ -77,8 +77,8 @@ begin
     select coalesce(jsonb_agg(jsonb_build_object('name', n.name, 'exact', x.found, 'like', case when x.found is null then y.found end) order by n.o), '[]')
     from (select left(trim(u), 200) as name, public.f_unaccent(left(trim(u), 200)) as s, min(o) as o from unnest(p_names) with ordinality t(u, o) where trim(u) <> '' group by 1, 2) n
     left join lateral (
-      select jsonb_agg(jsonb_build_object('id', h.id::text, 'name', h.canonical_name, 'type', h.key, 'country', public.entity_country_codes(h.id) ->> 0, 'known', h.known) order by h.known nulls last, h.id) as found from (
-        select e.id, e.canonical_name, t.key, k.known from (
+      select jsonb_agg(jsonb_build_object('id', h.id::text, 'name', h.canonical_name, 'type', h.key, 'country', public.entity_country_codes(h.id) ->> 0, 'known', h.known, 'mine', h.mine) order by h.known nulls last, h.id) as found from (
+        select e.id, e.canonical_name, t.key, k.known, e.created_by is not distinct from v_me and e.status in ('draft', 'unchecked') as mine from (
           select i.id from public.entities i where public.f_unaccent(i.canonical_name) = n.s
           union select a.entity_id from public.entity_aliases a where public.f_unaccent(a.alias) = n.s) c
         join public.entities e on e.id = c.id join public.entity_types t on t.id = e.entity_type_id

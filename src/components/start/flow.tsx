@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CaretDown, CaretLeft, Check, MagnifyingGlass, Plus } from "@phosphor-icons/react";
-import { finishStart, startThings, type StartThings } from "@/app/start-actions";
-import { Flag } from "@/components/flag";
+import { CaretDown, CaretLeft, CaretRight, Check, ListPlus, MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import { finishStart, startThings, startTitles, type StartThings, type StartTitle } from "@/app/start-actions";
 import { CategoryIcon, CategoryTile } from "@/components/icon";
+import { TickRow } from "@/components/start/tick-row";
 import { change, useDraft } from "@/components/start/draft";
+import { Examples, OwnList } from "@/components/start/own";
+import { listLook } from "@/lib/categories";
+import { guessLook, TITLES } from "@/lib/own-lists";
 import { asCategory, headingOf, hueVars, plural } from "@/lib/categories";
 import { groupByTheme } from "@/lib/home-themes";
 import { sizeText } from "@/lib/explore";
@@ -17,7 +20,8 @@ import type { StartList, StartTheme } from "@/lib/start-data";
 const CARD = "overflow-hidden rounded-card border border-edge bg-card";
 const FEW_LISTS = 6, FEW_THINGS = 12;
 const STEPS = ["themes", "lists", "ticks"] as const;
-type Step = (typeof STEPS)[number];
+/** A list of their own, for what fits no theme: beside the three steps. */
+type Step = (typeof STEPS)[number] | "examples" | "own";
 const flip = <T,>(all: T[], x: T) => (all.includes(x) ? all.filter((y) => y !== x) : [...all, x]);
 const plain = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 /** The types somebody chose of a list, as far as they are still there. */
@@ -31,7 +35,8 @@ export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; l
   // A tick counts as long as the list it was made on is still chosen.
   const things = Object.keys(d.ticks).filter((id) => chosen.some((l) => l.id === d.ticks[id]));
   // In the address, so the back button of the phone goes one step back.
-  const want = sp.get("step"), step: Step = want === "ticks" && chosen.length ? "ticks" : (want === "lists" || want === "ticks") && mine.length ? "lists" : "themes";
+  const want = sp.get("step"), step: Step = want === "own" && d.own ? "own" : want === "own" || want === "examples" ? "examples" : want === "ticks" && chosen.length ? "ticks" : (want === "lists" || want === "ticks") && mine.length ? "lists" : "themes";
+  const made = d.own?.items.length ? d.own : null;
   const go = (s: Step) => { window.history.pushState(null, "", s === "themes" ? "/start" : `/start?step=${s}`); window.scrollTo(0, 0); };
 
   const finish = async () => {
@@ -40,9 +45,10 @@ export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; l
     // A theme somebody picked that their lists alone would not show, such as Cars for race tracks.
     const shown = new Set(groupByTheme(chosen, themes.map((t) => ({ ...t, shown: null }))).flatMap((g) => g.theme?.id ?? []));
     const extra = mine.filter((t) => !shown.has(t.id) && chosen.some((l) => l.themes.includes(t.id))).map((t) => t.id);
-    const r = await finishStart({ themes: extra, lists: chosen.map((l) => l.id), types: Object.fromEntries(chosen.flatMap((l) => { const t = typesOf(d.types, l); return t.length ? [[l.id, t]] : []; })), things }).catch(() => ({ ok: false }));
+    const r = await finishStart({ themes: extra, lists: chosen.map((l) => l.id), types: Object.fromEntries(chosen.flatMap((l) => { const t = typesOf(d.types, l); return t.length ? [[l.id, t]] : []; })), things, own: made }).catch(() => ({ ok: false, slug: undefined }));
     if (!r.ok) { change({ save: false }); return setState("failed"); }
-    router.replace("/");
+    // With nothing else to look at they go on with the list they made.
+    router.replace(r.slug && !chosen.length ? `/l/${r.slug}` : "/");
     change(null);
   };
   // Back from signing in with the last button pressed: save it, once.
@@ -56,25 +62,27 @@ export function StartFlow({ themes, lists, signedIn }: { themes: StartTheme[]; l
   }, [saving]);
   // Next keeps a page you left: coming back starts fresh, not on the last message.
   useEffect(() => () => setState("idle"), []);
-  if (saving || state === "busy") return <p role="status" className="m-auto px-6 py-24 text-lg font-medium">Putting your lists on Home…</p>;
+  if (saving || state === "busy") return <p role="status" className="m-auto px-6 py-24 text-lg font-medium">{chosen.length ? "Putting your lists on Home…" : "Saving your list…"}</p>;
 
-  const n = things.length, at = STEPS.indexOf(step);
+  const n = things.length + (made?.items.filter((x) => x.on).length ?? 0), at = step === "examples" ? 1 : step === "own" ? 2 : STEPS.indexOf(step);
+  const back = () => go(step === "own" ? "examples" : step === "examples" ? "themes" : STEPS[at - 1]);
   return (
     <>
       <div className="mx-auto w-full max-w-xl flex-1 px-4 pb-32 pt-4">
         <div className="flex min-h-11 items-center justify-between">
           {at > 0
-            ? <button type="button" aria-label="Back" onClick={() => go(STEPS[at - 1])} className="inline-flex size-11 items-center justify-center rounded-full border border-edge bg-pill"><CaretLeft size={20} aria-hidden /></button>
+            ? <button type="button" aria-label="Back" onClick={back} className="inline-flex size-11 items-center justify-center rounded-full border border-edge bg-pill"><CaretLeft size={20} aria-hidden /></button>
             : <span className="w-24" />}
           <span role="img" aria-label={`Step ${at + 1} of 3`} className="flex gap-1.5">{STEPS.map((s, i) => <i key={s} className={`size-1.5 rounded-full ${i <= at ? "bg-ink" : "bg-ring/50"}`} />)}</span>
           {signedIn ? <Link href="/" onClick={() => change(null)} className="inline-flex min-h-11 min-w-11 items-center justify-end px-1 text-[15px] font-medium text-tk">Skip</Link>
             : <Link href="/login" className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-tk">Sign in</Link>}
         </div>
-        {step === "themes" ? <Themes themes={themes} lists={lists} /> : step === "lists" ? <Lists themes={mine} lists={lists} /> : <Ticks lists={chosen} />}
+        {step === "examples" ? <Examples onPick={() => go("own")} /> : step === "own" ? <OwnList /> : step === "themes" ? <Themes themes={themes} lists={lists} onOwn={() => go(d.own ? "own" : "examples")} /> : step === "lists" ? <Lists themes={mine} lists={lists} /> : <Ticks lists={chosen} />}
         {state === "failed" && <p role="alert" className="mt-4 px-1 text-[15px] font-medium">That didn&rsquo;t work. What you chose is still here, try again.</p>}
       </div>
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg from-60% to-transparent px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-8">
-        {step === "themes" ? <Main off={!mine.length} onClick={() => go("lists")}>Next</Main>
+        {step === "examples" ? null : step === "own" ? <Main off={!made} onClick={finish}>{signedIn ? "Keep this list" : "Sign in to keep your list"}</Main>
+          : step === "themes" ? <Main off={!mine.length} onClick={() => go("lists")}>Next</Main>
           : step === "lists" ? <Main off={!chosen.length} onClick={() => go("ticks")}>{chosen.length ? `Next, with ${chosen.length} ${chosen.length === 1 ? "list" : "lists"}` : "Follow at least one"}</Main>
           : <Main onClick={finish}>{signedIn ? "Go to Home" : n ? `Sign in to keep ${n} ${n === 1 ? "tick" : "ticks"}` : "Sign in to keep your lists"}</Main>}
       </div>
@@ -95,8 +103,8 @@ function Title({ children, sub }: { children: ReactNode; sub?: string }) {
 }
 
 /** Themes, and below them the categories inside the ones you tapped, to narrow it down. */
-function Themes({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) {
-  const d = useDraft();
+function Themes({ themes, lists, onOwn }: { themes: StartTheme[]; lists: StartList[]; onOwn: () => void }) {
+  const d = useDraft(), own = d.own && (d.own.name.trim() || d.own.items.length) ? d.own : null, look = own && listLook("other", guessLook(own.name, "other"));
   const wide = themes.filter((t) => d.themes.includes(t.id)).map((t) => ({ t, kinds: kindsOf(lists, t.id) })).filter((x) => x.kinds.length > 1);
   const tap = (t: StartTheme) => change({ themes: flip(d.themes, t.id), kinds: d.kinds.filter((k) => !k.startsWith(`${t.id}:`)) });
   return (
@@ -115,6 +123,10 @@ function Themes({ themes, lists }: { themes: StartTheme[]; lists: StartList[] })
           );
         })}
       </div>
+      <button type="button" onClick={onOwn} className="mt-2.5 flex min-h-[72px] w-full items-center gap-3.5 rounded-card border border-dashed border-ring px-4 text-left">
+        {look ? <span style={{ color: hueVars(look.hue).deep }}><CategoryIcon name={look.icon} size={30} /></span> : <ListPlus size={30} className="shrink-0 text-tk" aria-hidden />}
+        <span className="min-w-0 flex-1 truncate font-medium">{own ? own.name.trim() || "Your own list" : "Something else"}</span>{own && <span className="text-sm text-mut">{own.items.length} on it</span>}<CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
+      </button>
       {wide.length > 0 && (
         <section aria-labelledby="narrow" className="mt-7">
           <h2 id="narrow" className="px-1 text-lg font-semibold">Only a part of it?</h2>
@@ -238,6 +250,10 @@ function Things({ list }: { list: StartList }) {
     if (ticks[id]) delete ticks[id]; else ticks[id] = list.id;
     change({ ticks });
   };
+  // On a list of films, books, series, games or artists the search finds every one we know (Alex, 28 Dec 2026).
+  const names = list.categoryKey === "artist" || TITLES.includes(list.categoryKey ?? ""), more = useTitles(names ? q.trim() : "", list.categoryKey === "artist");
+  const others = (more.rows ?? []).filter((t) => !rows.some((r) => r.id === t.id)), mine = !find ? Object.entries(d.titles).filter(([id]) => d.ticks[id] === list.id && !rows.some((r) => r.id === id)).map(([id, t]) => ({ id, ...t })) : [];
+  const tickTitle = ({ id, ...t }: StartTitle & { id: string }) => { if (!d.ticks[id]) change({ titles: { ...d.titles, [id]: t } }); tick(id); };
   return (
     <section aria-label={list.name} className="mt-4">
       <label className="flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 focus-within:border-acc">
@@ -245,26 +261,52 @@ function Things({ list }: { list: StartList }) {
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={long && !list.catalogue ? `Search ${list.total.toLocaleString("en")} ${plural(list.categoryKey, 2)}` : `Search in ${list.name}`}
           aria-label={`Search in ${list.name}`} className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-mut" />
       </label>
-      {idle ? <p className="px-1 py-5 text-[15px] text-mut">This is a long list. Type a name or a city and tick what you know.</p>
+      {mine.length > 0 && <Titles rows={mine} on={d.ticks} tick={tickTitle} />}
+      {idle ? <p className="px-1 py-5 text-[15px] text-mut">{names ? "Type a name and tick what you know." : "This is a long list. Type a name or a city and tick what you know."}</p>
         : data === undefined ? <div className="mt-3 h-64 animate-pulse rounded-card bg-card/60" role="status" aria-label="Loading" />
         : data === null ? <p className={`${CARD} mt-3 flex items-center justify-between gap-3 px-4 py-2 text-[15px] text-mut`}>This list didn&rsquo;t load.<button type="button" onClick={() => { setGot(null); setAgain(again + 1); }} className="min-h-11 font-medium text-acc">Try again</button></p>
-        : !rows.length ? <p className="px-1 py-5 text-[15px] text-mut">Nothing found with that name.</p> : (
+        : !rows.length ? (more.busy || others.length ? null : <p className="px-1 py-5 text-[15px] text-mut">Nothing found with that name.</p>) : (
+          <>
+          {others.length > 0 && <h2 className="heading mb-2 mt-5">{list.name}</h2>}
           <ul className={`${CARD} mt-3`}>
-            {rows.map((r) => {
-              const on = !!d.ticks[r.id], sub = [r.place, r.year].filter(Boolean).join(", ");
-              return (
-                <li key={r.id} className="border-b border-line last:border-b-0">
-                  <button type="button" role="checkbox" aria-checked={on} onClick={() => tick(r.id)} className="flex min-h-[58px] w-full items-center gap-3 px-4 py-2 text-left focus-visible:-outline-offset-2">
-                    {r.country && <Flag code={r.country} size={20} />}
-                    <span className="min-w-0 flex-1"><span className="line-clamp-2 font-medium leading-snug">{r.name}</span>{sub && <span className="block truncate text-sm text-mut">{sub}</span>}</span>
-                    <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-[var(--b2)] bg-[var(--b2)] text-white" : "border-ring"}`}>{on && <Check size={15} weight="bold" />}</span>
-                  </button>
-                </li>
-              );
-            })}
+            {rows.map((r) => <li key={r.id} className="border-b border-line last:border-b-0"><TickRow code={r.country} name={r.name} sub={[r.place, r.year].filter(Boolean).join(", ")} on={!!d.ticks[r.id]} onTap={() => tick(r.id)} /></li>)}
             {rows.length < found.length && <li><button type="button" onClick={() => setAll(true)} className="flex min-h-[52px] w-full items-center justify-between px-4 font-medium text-acc focus-visible:-outline-offset-2">Show all {found.length}<CaretDown size={16} className="text-mut" aria-hidden /></button></li>}
           </ul>
+          </>
         )}
+      {more.busy && !rows.length && <div className="mt-3 h-40 animate-pulse rounded-card bg-card/60" role="status" aria-label="Loading" />}
+      {[...new Set([list.categoryKey ?? "", ...TITLES, "artist"])].map((kind) => {
+        const some = others.filter((t) => t.type === kind);
+        return some.length > 0 && <Fragment key={kind}><h2 className="heading mb-2 mt-5">{headingName(kind)}</h2><Titles rows={some} on={d.ticks} tick={tickTitle} /></Fragment>;
+      })}
+      {more.failed && <p role="status" className="px-1 py-3 text-[15px] text-mut">Searching all of them didn&rsquo;t work. Try again in a minute.</p>}
     </section>
+  );
+}
+/** "Films", also for artists, whose category is called Concerts. */
+const headingName = (kind: string) => { const t = plural(kind, 2); return t[0].toUpperCase() + t.slice(1); };
+
+const titles = new Map<string, (StartTitle & { id: string })[]>();
+/** Everything we know by these words, from three letters. */
+function useTitles(q: string, artists: boolean) {
+  const key = q.length >= 3 ? `${artists} ${plain(q)}` : "", [got, setGot] = useState<{ key: string; failed: boolean }>({ key: "", failed: false });
+  useEffect(() => {
+    if (!key || titles.has(key)) return;
+    let gone = false;
+    const t = setTimeout(async () => {
+      const r = await startTitles(q, artists).catch(() => null);
+      if (r) titles.set(key, r);
+      if (!gone) setGot({ key, failed: !r });
+    }, 300);
+    return () => { gone = true; clearTimeout(t); };
+  }, [key, q, artists]);
+  const rows = key ? titles.get(key) : undefined;
+  return { rows, busy: !!key && !rows && got.key !== key, failed: !!key && !rows && got.key === key && got.failed };
+}
+function Titles({ rows, on, tick }: { rows: (StartTitle & { id: string })[]; on: Record<string, string>; tick: (t: StartTitle & { id: string }) => void }) {
+  return (
+    <ul className={`${CARD} mt-3`}>
+      {rows.map((t) => <li key={t.id} className="border-b border-line last:border-b-0"><TickRow name={t.name} sub={t.about} on={!!on[t.id]} onTap={() => tick(t)} /></li>)}
+    </ul>
   );
 }

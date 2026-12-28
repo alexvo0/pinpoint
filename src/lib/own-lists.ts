@@ -5,7 +5,7 @@ import { close, plain } from "./list-words.ts";
 
 // What making a list needs on both sides: types, reading pasted names, and guessing the category.
 
-export type Found = { /** How well known it is among all of its kind, 1 first (cities only). */ known?: number | null; /** Somewhere else than the city the list is about. */ far?: boolean; id: string; name: string; type: string; country: string | null };
+export type Found = { /** How well known it is among all of its kind, 1 first (cities only). */ known?: number | null; /** You added it yourself, by this name. */ mine?: boolean; /** Somewhere else than the city the list is about. */ far?: boolean; id: string; name: string; type: string; country: string | null };
 /** The list, or the part of it, somebody picks from for a list of their own. */
 export type Source = { list: string; slug: string; name: string; part: { id: string; name: string } | null; /** A part by a fact, such as "setting:indoor". */ fact: string | null; /** A subset of it, so not a ranking. */ some: boolean };
 /** "Karting tracks, Netherlands, Indoor" */
@@ -163,6 +163,7 @@ export function guessCategory(types: string[], options: CategoryOption[]): strin
 }
 
 const LOOKS: [RegExp, IconName, Hue][] = [
+  [/\b(birds?|vogels?|wildlife|animals?|dieren)\b/, "PawPrint", "nature"], [/\b(records?|vinyl|lps?|albums?|platen)\b/, "MusicNotes", "music"], [/\bwhisk(y|ys|ies|ey|eys)\b/, "Wine", "burger"], [/\bthings to do\b/, "Star", "cycling"],
   [/\b(beers?|bier|brewer(y|ies)|pubs?|kroeg(en)?|biergartens?)\b/, "BeerStein", "food"], [/\b(cocktails?|bars?)\b/, "Martini", "music"], [/\b(ice ?creams?|gelat(o|eria)s?|ijsjes|ijssalons?)\b/, "IceCream", "football"],
   [/\bpizz/, "Pizza", "burger"], [/\bburgers?\b/, "Hamburger", "burger"], [/\b(coffee|koffie|cafes?)\b/, "Coffee", "burger"], [/\b(wines?|wijn|winer)/, "Wine", "football"],
   [/\b(camp(ing|sites?)s?|tents?)\b/, "Tent", "nature"], [/\b(lighthouses?|vuurtoren)/, "Lighthouse", "motor"], [/\b(bridges?|brug(gen)?)\b/, "Bridge", "travel"], [/\b(castles?|kasteel|kastelen|forts?)\b/, "CastleTurret", "art"],
@@ -177,6 +178,20 @@ export function guessLook(name: string, category: string): ListLook {
   const hit = category === "other" ? LOOKS.find(([word]) => word.test(name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""))) : undefined;
   return { icon: hit?.[1] ?? null, hue: hit?.[2] ?? null };
 }
+const WORDS: [RegExp, string][] = [
+  [/\b(own|owned|collect(ion|ed)?|verzameling|vinyl)\b/, "owned"], [/\b(saw|seen|spotted|birds?|vogels?|gezien|wildlife|animals?)\b/, "seen"], [/\b(tried|tasted|tastings?|whisk(y|ys|ies|ey|eys)|beers?|bieren|wines?|wijnen|cheeses?|kazen|geproefd|to eat|recipes?)\b/, "tried"],
+  [/\b(played|board ?games?|bordspellen|spelletjes)\b/, "played"], [/\b(climbed|munros?|summits?|peaks?)\b/, "climbed"], [/\b(been|visited|places|plekken|bezocht)\b/, "visited"], [/\bread\b/, "read"],
+];
+/** The word beside the count of a list without a category of its own: "3 of 8 seen". Null: done. */
+export const guessWord = (name: string): string | null => WORDS.find(([w]) => w.test(name.toLowerCase()))?.[1] ?? null;
+/** Somebody who tasted them, or picks the best, wants stars: those are asked without setting anything up. */
+export const guessDetails = (name: string): string[] => (/\b(best|top|beste|favou?rites?|tasted|tastings?|tried|whisk(y|ys|ies|ey|eys)|beers?|bieren|wines?|wijnen|geproefd)\b/i.test(name) ? ["rating"] : []);
+
+/** To start with when no theme fits (Alex, 28 Dec 2026). The year is that of the moment. */
+export const examples = (year: number): string[] => [`Things to do in ${year}`, "Birds I saw", "Records I own", "Whiskies", "Board games"];
+/** A list somebody made before there was an account: names, and which of them are ticked. */
+export type StartList = { name: string; items: { name: string; on: boolean }[] };
+
 /** The icon of what something is ("yoga studio"), when its category says nothing. */
 export const kindLook = (type: string, kind: string | null | undefined): ListLook | null => (type === "other" && kind ? guessLook(kind, "other") : null);
 
@@ -226,7 +241,7 @@ const isLand = (f: Found) => f.type === "country" || f.type === "territory";
 export function fitOf(rows: NameMatch[], named: Sort | null, country: string | null): Fit {
   let sort = named;
   if (!sort) {
-    const lead = most(rows.flatMap((r) => [...new Set((r.exact ?? []).map((x) => x.type))]));
+    const lead = most(rows.flatMap((r) => [...new Set((r.exact ?? []).filter((x) => !x.mine).map((x) => x.type))]));
     if (lead && lead[0] !== "other" && rows.length >= 3 && lead[1] * 2 > rows.length) sort = TOGETHER.find((t) => t.includes(lead[0])) ?? [lead[0]];
   }
   const sure = rows.flatMap((r) => { const all = (r.exact ?? []).filter((x) => inSort(sort, x)); return all.length === 1 && all[0].country && !isLand(all[0]) ? [all[0].country] : []; });
@@ -234,12 +249,15 @@ export function fitOf(rows: NameMatch[], named: Sort | null, country: string | n
   return { sort, country: country ?? (lead && sure.length >= 4 && share >= 0.75 ? lead[0] : null), mostly: lead && share >= 0.5 ? lead[0] : null };
 }
 /** The things a name can be on this list. */
-export const candidates = (m: NameMatch, fit: Fit): Found[] => (m.exact ?? (m.like ?? []).filter((x) => nearly(m.name, x.name))).filter((x) => inSort(fit.sort, x));
+export const candidates = (m: NameMatch, fit: Fit): Found[] => (m.exact ?? (m.like ?? []).filter((x) => nearly(m.name, x.name))).filter((x) => (fit.sort ? inSort(fit.sort, x) : x.mine && x.type === "other"));
 /** "NEMO" is in "NEMO Science Museum", and "Rijksmusem" is one letter off. "White Label" is no "White Lake". */
 const nearly = (typed: string, name: string) => { const all = plain(name).split(" "); return plain(typed).split(" ").every((w) => all.some((x) => x === w || close(w, x))); };
 /** What a pasted name is: the id of a thing, "new" for only the words, or null: "Which one?" is asked. */
 export function autoPick(m: NameMatch, fit: Fit): string | null {
   const all = candidates(m, fit);
+  // The same words on another list of yours are the same thing.
+  const own = fit.sort ? [] : (m.exact ?? []).filter((x) => x.mine && x.type === "other");
+  if (own.length === 1) return own[0].id;
   if (!all.length) return "new";
   if (!m.exact) return null;
   const here = fit.country ? all.filter((x) => isLand(x) || x.country === fit.country) : all;
