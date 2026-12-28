@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Plus } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react";
 import { FollowSheet } from "@/components/follow-sheet";
 import { showToast } from "@/components/toast";
 import { followList, followPart } from "@/components/way-sheet";
 import type { FollowChoices } from "@/lib/list-parts";
 
-/** Plus follows the list; it turns into a tick, and a second later the row leaves. A very long list asks which part first. `long`: it probably will, so no tick yet.
+/** Follows the list from its row. The plus stands for logging only. The word turns into a tick, and a second later the row leaves. A very long list asks which part first. `long`: it probably will, so no tick yet.
  *  `part`: only that part of the list. `stay`: the row stays, as in a search, where the page then shows your count in its place. */
 export function FollowRow({ listId, name, long = false, part = null, stay = false, className = "", children }: { listId: string; name: string; long?: boolean; part?: string | null; stay?: boolean; className?: string; children: React.ReactNode }) {
   const [state, setState] = useState<"idle" | "done" | "gone">("idle");
@@ -28,8 +28,8 @@ export function FollowRow({ listId, name, long = false, part = null, stay = fals
           else if (r.ask) setAsk(r.ask);
           else if (!r.stopped) done();
         }); }}
-        className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full ${state === "done" ? "bg-done text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
-        {state === "done" ? <Check size={20} weight="bold" /> : <Plus size={20} weight="bold" />}
+        className={`tap-tall inline-flex min-h-9 w-[68px] shrink-0 items-center justify-center rounded-full text-sm font-semibold ${state === "done" ? "bg-done text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
+        {state === "done" ? <Check size={18} weight="bold" aria-hidden /> : "Follow"}
       </button>
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} onSaved={done} />}
     </li>
