@@ -26,7 +26,7 @@ export function ActsPick({ label, value, onChange }: { label: string; value: Cho
     setQ("");
     if (!c.id?.startsWith("q")) return put(c);
     // One we only know by name becomes a thing of ours now. When that fails, the name stays as words.
-    takeArtist(Number(c.id.slice(1))).then((id) => put(id ? { id, name: c.name } : { name: c.name }), () => put({ name: c.name }));
+    takeArtist(Number(c.id.slice(1)), c.name).then((id) => put(id ? { id, name: c.name } : { name: c.name }), () => put({ name: c.name }));
   };
   const typed = () => { if (word) add((ready ? found.items : []).find((c) => isNamed(c, word)) ?? { name: word.slice(0, 120) }); };
   return (

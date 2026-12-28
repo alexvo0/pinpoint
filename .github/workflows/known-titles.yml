@@ -8,7 +8,7 @@ on:
     - cron: "43 3 * * *"
   push:
     branches: [main]
-    paths: ["scripts/import/known-titles.mts", ".github/workflows/known-titles.yml"]
+    paths: ["scripts/import/known-titles.mts", "scripts/names/**", "src/lib/name-files.ts", ".github/workflows/known-titles.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 150
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
