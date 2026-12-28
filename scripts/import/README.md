@@ -73,7 +73,7 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 
 McDonald's at an airport or a big station, and those with a street in another script, get a name people know: "Arlanda Airport", "Central Station", "Near Ōtsuka Station" (Alex, 28 Dec 2026). `npm run import -- build mcdonalds-names` works them out from our airports and the stations on Wikidata and writes `built/mcdonalds-names.json`; the build of `mcdonalds` puts them in `attributes.known`, and the app shows the address behind the city. So the order is `mcdonalds`, `mcdonalds-cities`, `mcdonalds-names`, `mcdonalds` again.
 
-That last build also writes `src/lib/left-out/mcdonalds.json`: branches our source has but we left out as uncertain. "Add a McDonald's" offers them under "Not on the list yet".
+`mcdonalds-names` is no list: a load accepts the name, because the workflow gives every built file that changed, and does nothing with it. That last build also writes `src/lib/left-out/mcdonalds.json`: branches our source has but we left out as uncertain. "Add a McDonald's" offers them under "Not on the list yet".
 
 ## What a load does
 

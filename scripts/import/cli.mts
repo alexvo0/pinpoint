@@ -52,9 +52,10 @@ const { values, positionals } = parseArgs({
   options: { apply: { type: "boolean", default: false }, "remove-stale": { type: "boolean", default: false } },
 });
 const [command, name, ...more] = positionals;
-// The two files with links are part of every load; naming only them loads them without a list.
-const isKnown = (n: string | undefined) => Object.hasOwn(BUILDERS, n ?? "") || [CITY_LINKS, RESTAURANT_CITIES].includes(n ?? "");
-const known = command === "load" ? (name === "all" && !more.length) || [name, ...more].every(isKnown) : (isKnown(name) || name === RESTAURANT_NAMES) && !more.length;
+// The two files with links are part of every load; naming only them loads them without a list. The names people know are in
+// mcdonalds.json already, but the workflow gives the name of every file that changed.
+const isKnown = (n: string | undefined) => Object.hasOwn(BUILDERS, n ?? "") || [CITY_LINKS, RESTAURANT_CITIES, RESTAURANT_NAMES].includes(n ?? "");
+const known = command === "load" ? (name === "all" && !more.length) || [name, ...more].every(isKnown) : isKnown(name) && !more.length;
 if (!known || !["build", "load"].includes(command)) {
   console.error(USAGE);
   process.exit(1);
