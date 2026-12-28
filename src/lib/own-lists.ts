@@ -210,11 +210,25 @@ const SAYS: [RegExp, string[]][] = [
   [/\b(restaurants?|eten|food|pizza'?s?|pizzerias?|burgers?|dinner|lunch|brunch|coffees?|koffie|caf[eé]s?|bars?|pubs?|bakery|bakeries)\b/, ["restaurant", "mcdonalds"]],
   [/\b(museums?|musea|galler(y|ies))\b/, ["museum"]], [/\b(countries|country|landen)\b/, ["country", "territory"]], [/\b(cities|city ?trips?|capitals?|steden|stedentrips?)\b/, ["city", "capital"]],
   [/\b(festivals?)\b/, ["festival"]], [/\b(concert(s|en)?|gigs?|live music|bands?|artists?|artiesten|optredens?|singers?|djs?)\b/, ["artist", "festival"]],
-  [/\b(musicals?|voorstellingen|plays)\b/, ["musical"]], [/\b(films?|movies?|cinema)\b/, ["film"]], [/\b(books?|boeken|novels?|comics?|manga)\b/, ["book"]], [/\b(series|tv shows?)\b/, ["series"]], [/\bvideo ?games?\b/, ["video_game"]],
+  [/\b(musicals?|voorstellingen|plays|(?<!tv )shows?|theatre|theater|west end|broadway)\b/, ["musical"]], [/\b(films?|movies?|cinema)\b/, ["film"]], [/\b(books?|boeken|novels?|comics?|manga)\b/, ["book"]], [/\b(series|tv shows?)\b/, ["series"]], [/\bvideo ?games?\b/, ["video_game"]],
   [/\b(stadi(on|ums?|a)|arenas?|venues?|theat(re|er)s?|concert halls?|football grounds?)\b/, ["stadium"]], [/\b(cars?|auto'?s)\b/, ["car"]], [/\blego\b/, ["lego_set"]], [/\b(race ?tracks?|circuits?)\b/, ["race_track"]],
   [/\b(world heritage|unesco)\b/, ["whs", "wonder"]], [/\b(national parks?|nationale parken)\b/, ["national_park"]], [/\b(climbs?|cols?|mountain passes)\b/, ["climb"]], [/\bairports?\b/, ["airport"]], [/\bairlines?\b/, ["airline"]],
 ];
 const ANYWHERE = /\b(places|plekken|travels?|reizen|trips?|holidays?|vakanties?|bucket ?list|destinations?)\b/;
+/** Where somebody saw something, as the words of a file. */
+export type VenueWords = { name: string; city?: string };
+/** What it can be of ours, all in the city that was said when there is one. */
+export type VenueMatch = VenueWords & { found: { id: string; name: string; city: string | null; type: string; /** Its other names that look like it. */ also?: string[] | null; /** One where musicals and plays are. */ shows?: boolean }[] | null };
+/** The one place it is, however "theatre" was typed: the same name, then one with typing mistakes, then only a part of it ("Carré"), when we know the city. Null when that is none or several. */
+export function pickVenue(m: VenueMatch): NonNullable<VenueMatch["found"]>[number] | null {
+  const words = (s: string) => core(s).map((w) => w.replace(/^theath?(re|er)$/, "theatre")), typed = words(m.name), own = typed.filter((w) => w !== "theatre");
+  if (!own.length) return null;
+  const all = (m.found ?? []).map((f) => ({ f, w: [f.name, ...(f.also ?? [])].map(words) }));
+  const only = (test: (w: string[]) => boolean) => { const hits = all.filter((x) => x.w.some(test)), stage = hits.filter((x) => x.f.shows); return hits.length < 2 ? hits[0]?.f : stage.length === 1 ? stage[0].f : "several"; };
+  const hit = only((w) => w.join(" ") === typed.join(" ")) ?? only((w) => w.length === typed.length && w.every((x, i) => x === typed[i] || close(x, typed[i])))
+    ?? (m.city && own.join("").length >= 4 ? only((w) => own.every((x) => w.includes(x))) : undefined);
+  return !hit || hit === "several" ? null : hit;
+}
 export type Sort = string[] | "places";
 /** What a list with this name holds, when the name says it. `ours`: the names of our categories, by key. */
 export function sortOf(name: string, category: string | null, ours: [key: string, names: string[]][] = []): Sort | null {
@@ -254,6 +268,16 @@ export function fitOf(rows: NameMatch[], named: Sort | null, country: string | n
 export const candidates = (m: NameMatch, fit: Fit): Found[] => (m.exact ?? (m.like ?? []).filter((x) => nearly(m.name, x.name))).filter((x) => (fit.sort ? inSort(fit.sort, x) : x.mine && x.type === "other"));
 /** "NEMO" is in "NEMO Science Museum", and "Rijksmusem" is one letter off. "White Label" is no "White Lake". */
 const nearly = (typed: string, name: string) => { const all = plain(name).split(" "); return plain(typed).split(" ").every((w) => all.some((x) => x === w || close(w, x))); };
+const LITTLE = new Set(["the", "a", "an", "de", "het", "een", "and"]);
+const core = (s: string) => plain(s).replace(/ (the|a|de) musical$/, "").split(" ").filter((w, i, all) => all.length < 2 || !LITTLE.has(w) || (i > 0 && w !== "and"));
+/**
+ * Written a little differently, but clearly the same: "Book of Mormon" is "The Book of Mormon", "Guys & Dolls" is "Guys
+ * and Dolls", and one word of a longer name may have one letter wrong (Alex, 29 Dec 2026). "Australian" is not "Austrian", and a number has to be the same.
+ */
+export function sameWords(typed: string, name: string): boolean {
+  const a = core(typed), b = core(name), off = a.length === b.length ? a.filter((w, i) => w !== b[i]) : null;
+  return !!off && (!off.length || (off.length === 1 && off[0].length >= 6 && !/\d/.test(off[0]) && a.join("").length >= 10 && close(off[0], b[a.indexOf(off[0])], 1)));
+}
 /** What a pasted name is: the id of a thing, "new" for only the words, or null: "Which one?" is asked. */
 export function autoPick(m: NameMatch, fit: Fit): string | null {
   const all = candidates(m, fit);
@@ -261,8 +285,9 @@ export function autoPick(m: NameMatch, fit: Fit): string | null {
   const own = fit.sort ? [] : (m.exact ?? []).filter((x) => x.mine && x.type === "other");
   if (own.length === 1) return own[0].id;
   if (!all.length) return "new";
-  if (!m.exact) return null;
   const here = fit.country ? all.filter((x) => isLand(x) || x.country === fit.country) : all;
+  // One that is clearly it needs no question, two do.
+  if (!m.exact) { const same = here.filter((x) => sameWords(m.name, x.name)); return same.length === 1 ? same[0].id : null; }
   if (here.length === 1) return here[0].id;
   const best = fit.mostly ? here.filter((x) => x.country === fit.mostly) : [];
   if (best.length === 1) return best[0].id;

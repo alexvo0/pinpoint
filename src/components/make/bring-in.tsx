@@ -39,7 +39,7 @@ function Detail({ label, value, onPick, options }: { label: string; value: strin
 const MOST = 5000, EXAMPLE = /^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/;
 
 /** Brings names in from a file: a spreadsheet, or one step further, a file from another app. */
-export function BringIn({ onRows, onSheet, onClose }: { /** Lines to look up and check first. */ onRows: (rows: FileRow[]) => void; /** Puts the lines of a spreadsheet on the list and says how far it is. Gives back what went wrong. */ onSheet?: (rows: FileRow[], say: (done: number) => void) => Promise<string | null>; onClose: () => void }) {
+export function BringIn({ onRows, onSheet, onClose }: { /** Lines to look up and check first. */ onRows: (rows: FileRow[]) => void; /** Puts the lines of a spreadsheet on the list and says how far it is. Gives back what went wrong. */ onSheet?: (rows: FileRow[], say: (done: number) => void, /** What the file is called. */ name: string) => Promise<string | null>; onClose: () => void }) {
   const [tables, setTables] = useState<FileTable[] | null>(null);
   const [at, setAt] = useState(0);
   const [cols, setCols] = useState<Columns | null>(null);
@@ -47,7 +47,7 @@ export function BringIn({ onRows, onSheet, onClose }: { /** Lines to look up and
   const [other, setOther] = useState<"all" | (typeof SOURCES)[number] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
-  const show = (all: FileTable[], i: number) => { setTables(all); setAt(i); setCols(guessColumns(all[i].cells)); };
+  const show = (all: FileTable[], i: number) => { setMore(false); setWide(false); setTables(all); setAt(i); setCols(guessColumns(all[i].cells)); };
   const pick = (file: File | undefined) => file && start(async () => {
     setError(null);
     try {
@@ -64,17 +64,23 @@ export function BringIn({ onRows, onSheet, onClose }: { /** Lines to look up and
   const label = (i: number) => (cols?.heading && table?.cells[0][i]) || `Column ${i + 1}: ${(table?.cells[cols?.heading ? 1 : 0]?.[i] ?? "").slice(0, 30) || "empty"}`;
   const things = togetherByName(rows).slice(0, MOST);
   // Lines that show what comes along best: the first with a date or stars, and one that is not done.
-  const full = (t: (typeof things)[number]) => t.done.reduce((n, d) => Math.max(n, (d.day ? 2 : 0) + (d.rating ? 2 : 0) + 1), 0);
+  const full = (t: (typeof things)[number]) => t.done.reduce((n, d) => Math.max(n, (d.day ? 2 : 0) + (d.rating ? 2 : 0) + (d.venue ? 1 : 0) + (d.with.length ? 1 : 0) + 1), 0);
   const some = [...things].sort((x, y) => full(y) - full(x)).slice(0, 2), open = things.find((t) => !t.done.length && !some.includes(t));
   const shown = things.filter((t) => some.includes(t) || t === open || (!open && t === things.find((x) => !some.includes(x))));
   const asks = !!onSheet && width > 1, now = cols as Columns;
+  // Where and who with stand there when the file has them; for any other file they are one tap away.
+  // What we recognised is one line; the columns behind it open by themselves when there is only a name.
+  const said = !cols ? [] : ["name", cols.date >= 0 && "date", cols.stars >= 0 && "stars", cols.where >= 0 && "where", cols.where >= 0 && cols.city >= 0 && cols.city !== cols.where && "city", cols.with >= 0 && "who with", typeof cols.done === "object" && cols.done && "done", cols.note >= 0 && "tip"].filter(Boolean);
+  const [wide, setWide] = useState(false), folded = asks && !wide && said.length > 1;
+  const [more, setMore] = useState(false), rest = asks && !more && (now.where < 0 || now.with < 0);
+  const choose = (not: number[]): [string, string][] => [["-1", "Leave out"], ...columns.filter((i) => !not.includes(i)).map((i): [string, string] => [String(i), label(i)])];
   const [done, setDone] = useState<number | null>(null);
   const bring = () => {
     if (!onSheet) return onRows(rows);
     const names = new Set(things.map((t) => t.name));
     start(async () => {
       setError(null);
-      const wrong = await onSheet(rows.filter((r) => names.has(r.name)), setDone);
+      const wrong = await onSheet(rows.filter((r) => names.has(r.name)), setDone, table?.name ?? "");
       setDone(null);
       if (wrong) setError(wrong); else onClose();
     });
@@ -124,7 +130,13 @@ export function BringIn({ onRows, onSheet, onClose }: { /** Lines to look up and
           {tables!.length > 1 && (
             <Field label="Which list"><select value={at} onChange={(e) => show(tables!, Number(e.target.value))} className={inputClass}>{tables!.map((t, i) => <option key={i} value={i}>{t.name}</option>)}</select></Field>
           )}
-          {width > 1 && table && (
+          {folded && (
+            <div className="flex min-h-14 items-center gap-3 rounded-card border border-edge bg-card px-4 py-2.5">
+              <span className="min-w-0 flex-1 leading-snug"><b className="block font-medium">We found {said.length} details</b><span className="block text-sm text-mut first-letter:uppercase">{said.join(", ")}</span></span>
+              <button type="button" onClick={() => setWide(true)} className="-mr-2 min-h-11 shrink-0 px-2 font-medium text-acc">Change</button>
+            </div>
+          )}
+          {!folded && width > 1 && table && (
             <ul className="overflow-hidden rounded-card border border-edge bg-card">
               <Detail label="Name" value={String(now.name)} options={columns.map((i) => [String(i), label(i)])} onPick={(v) => setCols({ ...now, name: Number(v) })} />
               {onSheet && <Detail label="Date" value={String(now.date)} options={[["-1", "Leave out"], ...columns.filter((i) => i !== now.name).map((i): [string, string] => [String(i), label(i)])]}
@@ -136,7 +148,10 @@ export function BringIn({ onRows, onSheet, onClose }: { /** Lines to look up and
                 options={[["none", now.date >= 0 || now.stars >= 0 ? "Lines with a date or stars" : "None of them yet"], ["all", "All of them"],
                   ...columns.filter((i) => i !== now.name && i !== now.date && i !== now.stars).flatMap((i) => answersOf(table.cells, now.heading, i).map((is): [string, string] => [JSON.stringify({ at: i, is }), `${label(i)} is \u201c${is}\u201d`]))]}
                 onPick={(v) => setCols({ ...now, done: v === "none" ? null : v === "all" ? "all" : JSON.parse(v) })} />}
+              {onSheet && (more || now.where >= 0) && <Detail label="Where" value={String(now.where)} options={choose([now.name]).map(([v, t]) => [v, Number(v) >= 0 && now.city >= 0 && Number(v) !== now.city ? `${t}, ${label(now.city)}` : t])} onPick={(v) => setCols({ ...now, where: Number(v) })} />}
+              {onSheet && (more || now.with >= 0) && <Detail label="With" value={String(now.with)} options={choose([now.name])} onPick={(v) => setCols({ ...now, with: Number(v) })} />}
               <Detail label="Tip" value={String(now.note)} options={[["-1", "Leave out"], ...columns.filter((i) => i !== now.name).map((i): [string, string] => [String(i), label(i)])]} onPick={(v) => setCols({ ...now, note: Number(v) })} />
+              {rest && <li><button type="button" onClick={() => setMore(true)} className="min-h-12 w-full px-4 text-left font-medium text-acc">{now.where < 0 && now.with < 0 ? "Where and who with" : now.where < 0 ? "Where" : "Who with"}</button></li>}
             </ul>
           )}
           {asks && now.date >= 0 && orderOf(table!.cells, now.heading, now.date) === null && (
@@ -154,6 +169,8 @@ export function BringIn({ onRows, onSheet, onClose }: { /** Lines to look up and
                   <li key={t.name} className="flex min-h-[60px] items-center gap-3 border-b border-line px-4 py-2 last:border-b-0">
                     <span className="min-w-0 flex-1 leading-snug"><b className="line-clamp-1 font-medium">{t.name}</b>
                       {asks && (day || d?.rating) && <span className="flex items-center gap-2 text-sm text-mut">{day}{d?.rating && <RatingStars value={d.rating} />}</span>}
+                      {asks && d?.venue && <span className="line-clamp-1 text-sm text-mut">{[d.venue.name, d.venue.city].filter(Boolean).join(", ")}</span>}
+                      {asks && !!d?.with.length && <span className="line-clamp-1 text-sm text-mut">With {d.with.join(", ")}</span>}
                       {t.note && <span className="line-clamp-1 text-sm text-mut">{t.note}</span>}</span>
                     {asks && <span role="img" aria-label={d ? "Done" : "Not done"} className={`grid size-[26px] shrink-0 place-items-center rounded-tick border-2 ${d ? "ticked" : "border-ring text-transparent"}`}><Check size={16} weight="bold" aria-hidden /></span>}
                   </li>
