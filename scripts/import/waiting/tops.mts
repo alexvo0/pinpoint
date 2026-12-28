@@ -9,7 +9,8 @@ import type { WaitingFile, WaitingThing } from "./types.mts";
  * Top lists of places (Alex picked them on 27 Dec 2026), to look at in the back-end: the 100 of a kind that Wikidata has a
  * page about in the most languages. Writes one file per list for hand-in.mts. A thing that we have already (a prize
  * winner, a landmark) keeps its source and key, taken from tops-ours.tsv (Wikidata id, source, key).
- * Films, books, series and video games were taken out again on 28 Dec: Alex wants a source people recognise first.
+ * Films, books, series, video games and castles were taken out again on 28 Dec: Alex wants a source people recognise,
+ * or something more picked, and finds 100 too many to follow for castles.
  *   node scripts/import/waiting/tops.mts
  */
 const here = import.meta.dirname;
@@ -30,9 +31,6 @@ type List = {
   /** Left out by name: pages in many languages, but not what the list is about. */ skip?: RegExp;
 };
 const LISTS: List[] = [
-  { file: "top-castles", name: "Top 100 castles and palaces", description: "The castles and palaces that Wikipedia writes about in the most languages.",
-    category: fresh("castle", "Castle", "castles and palaces", "CastleTurret", "travel", "Been here", "Want to go", "visited", "place", ["travel", "culture"], "Castles"),
-    classes: ["Q23413", "Q16560", "Q751876"], least: 40, deep: true },
   { file: "top-zoos", name: "Top 100 zoos and aquariums", description: "The zoos and aquariums that Wikipedia writes about in the most languages.",
     category: fresh("zoo", "Zoo", "zoos and aquariums", "PawPrint", "nature", "Been here", "Want to go", "visited", "place", ["travel"], "Zoos"),
     classes: ["Q43501", "Q2281788"], least: 12, deep: true, skip: /^(Castle Clinton|Harewood House|Neeltje Jans)$/ },
