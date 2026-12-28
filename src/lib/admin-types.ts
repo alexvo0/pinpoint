@@ -23,8 +23,10 @@ export type ListChanges = { added: string[]; removed: string[]; fields: { key: s
 export type Doubts = { no_place: boolean; same: (Ref & { place: string | null })[] };
 /** A new thing on a list we approved that we doubted, so it was not approved along with it. */
 export type NewThing = { id: string; name: string; type: string; who: string | null; at: string; list: string; list_id: string; doubts: Doubts | null };
+/** A place somebody missed on a list of ours and added. It counts for them already. */
+export type MissingPlace = { id: string; list: string; list_id: string; type: string; name: string; city: string | null; country: string | null; lat: number; lng: number; people: number; /** Our own source has it too, though it was left out. */ ours: boolean; /** Somebody stood there. */ here: boolean; at: string; /** The same place, added by several people. */ things: string[]; /** The closest we have, within 3 km. */ near: { id: string; name: string; lat: number; lng: number; metres: number }[] };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
-export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[] };
+export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[]; missing: MissingPlace[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
   imported: boolean; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;

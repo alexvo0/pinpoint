@@ -171,6 +171,8 @@ begin
   t := public.own_thing(p_item - 'kind', v_type);
   v_id := t.id;
   if t.made then
+    if (select key from public.entity_types where id = v_type) = 'mcdonalds' then
+      update public.entities set attributes = attributes || '{"brand": "McDonald''s"}' where id = v_id; end if;
     v_city := public.city_for_new(l.id, v_id, p_item ->> 'city');
     insert into public.containment_edges (child_id, parent_id, kind) select v_id, v_city, 'geographic' where v_city is not null on conflict do nothing;
   end if;
@@ -212,18 +214,25 @@ begin
       select f.list_id, f.of as id, sum(f.people)::int as people, bool_or(f.ours) as ours, bool_or(f.here) as here, min(f.at) as at, jsonb_agg(f.entity_id::text order by f.entity_id) as things
       from first f group by 1, 2 order by min(f.at), 2 limit 100
     )
-    select coalesce(jsonb_agg(jsonb_build_object('id', o.id::text, 'list', l.name, 'list_id', l.id::text, 'type', t.key, 'name', e.canonical_name, 'address', e.attributes ->> 'address',
+    select coalesce(jsonb_agg(jsonb_build_object('id', o.id::text, 'list', l.name, 'list_id', l.id::text, 'type', t.key, 'name', e.canonical_name, 'address', coalesce(e.attributes ->> 'known', e.attributes ->> 'address'),
         'city', coalesce((select c.canonical_name from public.list_member_places p join public.entities c on c.id = p.place_id join public.entity_types ct on ct.id = c.entity_type_id and ct.key = 'city'
           where p.list_id = o.list_id and p.entity_id = o.id limit 1), e.attributes ->> 'city'),
         'country', public.entity_country_codes(e.id) ->> 0, 'lat', e.lat, 'lng', e.lng, 'people', o.people, 'ours', o.ours, 'here', o.here, 'at', o.at, 'things', o.things,
         'near', (select coalesce(jsonb_agg(jsonb_build_object('id', n.id::text, 'name', n.canonical_name, 'type', n.key, 'address', n.address, 'lat', n.lat, 'lng', n.lng, 'metres', n.metres) order by n.metres), '[]') from (
-            select x.id, x.canonical_name, xt.key, x.attributes ->> 'address' as address, x.lat, x.lng, round(extensions.st_distance(x.geog, e.geog))::int as metres
+            select x.id, x.canonical_name, xt.key, coalesce(x.attributes ->> 'known', x.attributes ->> 'address') as address, x.lat, x.lng, round(extensions.st_distance(x.geog, e.geog))::int as metres
             from public.entities x join public.entity_types xt on xt.id = x.entity_type_id
             where extensions.st_dwithin(x.geog, e.geog, 3000)
               and exists (select 1 from public.list_members m where m.list_id = o.list_id and m.entity_id = x.id and not m.excluded offset 0)
               and not exists (select 1 from public.list_waiting q where q.list_id = o.list_id and q.entity_id = x.id offset 0)
             order by x.geog operator(extensions.<->) e.geog limit 6) n)) order by o.at, o.id), '[]')
     from one o join public.lists l on l.id = o.list_id join public.entities e on e.id = o.id join public.entity_types t on t.id = e.entity_type_id);
+end $$;
+
+do $$
+declare d text := pg_get_functiondef('public.health_area(text)'::regprocedure);
+begin
+  if strpos(d, '''my_together'')') = 0 then raise exception 'health_area has changed'; end if;
+  execute replace(d, '''my_together'')', '''my_together'', ''my_add_missing'')');
 end $$;
 
 alter table public.notices drop constraint notices_kind_check;

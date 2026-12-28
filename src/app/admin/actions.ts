@@ -80,6 +80,11 @@ export async function reviewList(id: string, approve: boolean, reason: string | 
 export async function settleThing(id: string, ok: boolean) {
   return idOk(id) ? edit("admin_settle_thing", { p_id: Number(id), p_ok: ok }) : BAD;
 }
+/** A missing place that people added: on the list, left off with the reason they read, or one we have already. */
+export async function settleMissing(list: string, things: string[], answer: "yes" | "no" | "have", into: string | null = null, reason: string | null = null) {
+  if (!idOk(list) || !Array.isArray(things) || !things.length || things.length > 100 || !things.every(idOk) || !["yes", "no", "have"].includes(answer) || (into !== null && !idOk(into))) return BAD;
+  return edit("admin_settle_missing", { p_list: Number(list), p_things: things.map(Number), p_answer: answer, p_into: into && Number(into), p_reason: reason });
+}
 export async function setOrgApproval(id: string, approved: boolean, note: string) {
   return idOk(id) ? edit("admin_org_approval", { p_id: Number(id), p_approved: approved, p_note: note }) : BAD;
 }

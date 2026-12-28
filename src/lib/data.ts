@@ -8,6 +8,8 @@ import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
+import { missingFor } from "@/lib/missing";
+import type { Missing } from "@/lib/missing-words";
 import { photoUrl } from "@/lib/images";
 import type { ListIdea, Together } from "@/lib/own-lists";
 import { readMoments, type Moment } from "@/lib/log-lines";
@@ -311,7 +313,7 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
 }
 
 /** What can be added to a list that shows only your own. near: the city it is measured from. more: there is more than this. */
-export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean };
+export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean; /** On a list where a missing place can be added: what we know of and isn't on it. */ missing?: Missing[] | null; /** Where a map to point on opens. */ around?: { lat: number; lng: number } | null };
 const ADD_ROWS = 40;
 /** Before a search: what is around you, or else the list's own order, or from A to Z. Of all cities the best known come first, not the villages next door. With one: everything with that name, also what is on your list. */
 export async function getRowsToAdd(listId: string, q: string, fact: string | null, part: string | null = null): Promise<AddAnswer | null> {
@@ -320,13 +322,14 @@ export async function getRowsToAdd(listId: string, q: string, fact: string | nul
   const [about, here] = await Promise.all([shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then((b) => b ?? own()), q || fact ? null : getNearSpot().catch(() => null)]);
   if (!about) return null;
   const spot = about.placed && !(about.ranked && about.total > VERY_LONG) ? here : null;
+  const missing = part ? null : missingFor(listId, q).catch(() => null);
   const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : about.ranked ? "rank" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
     ...(fact ? { p_fact: fact } : {}), ...(spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}) });
   let data = about.total > VERY_LONG && !fact ? (await ask("my_long_list_page")).data : null;
   data ??= (await ask("my_list_page")).data;
   if (!data) return null;
   const page = data as { matched: number; rows: ViewRow[] };
-  return { rows: page.rows.map((r) => ({ ...rowOf(r), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length };
+  return { rows: page.rows.map((r) => ({ ...rowOf(r), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length, ...(await missing) };
 }
 
 export async function getList(slug: string, opts: ListOpts = {}) {
