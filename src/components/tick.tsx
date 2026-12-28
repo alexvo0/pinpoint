@@ -1,11 +1,11 @@
 "use client";
 
-import { useOptimistic, useRef, useTransition } from "react";
+import { startTransition, useOptimistic, useRef, useTransition } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
 import { useState } from "react";
 import { Check, LinkSimple, PencilSimple, Plus } from "@phosphor-icons/react";
 import { setSaw, setTick } from "@/app/actions";
+import { DetailsLink } from "@/components/details-link";
 import { Rating } from "@/components/rating";
 import { useFresh } from "@/components/row-text";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
@@ -14,7 +14,7 @@ import { useOpen } from "@/lib/open-ticks";
 import type { LogInput } from "@/lib/log-input";
 import type { Via } from "@/lib/data";
 import type { Way } from "@/lib/ways";
-import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
+import { keepAndSend, takeBack, tickNow, useWaiting } from "@/lib/waiting";
 
 /**
  * Tap ticks (a log without a date). Hold opens the log for this thing.
@@ -46,7 +46,7 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
   const path = usePathname();
   const router = useRouter();
   const [{ on: ticked, own: ownTick }, setState] = useOptimistic({ on: done, own: logged });
-  // Kept on this device, not sent yet.
+  // Kept on this device: not sent yet, on its way, or arrived while the page still has to follow.
   const kept = useWaiting(entityId, way ?? "logged"), state = ticked || kept.length > 0, own = ownTick || kept.length > 0;
   const [, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -63,14 +63,28 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
     timer.current = setTimeout(() => { held.current = true; router.push(`/e/${entityId}?log=1`); }, 450);
   };
   const up = () => { if (timer.current) clearTimeout(timer.current); };
+  // The box falls back by itself; without a word it looks as if the tap was missed.
+  const missed = (on: boolean) => {
+    setFresh(false);
+    showToast({ title: on ? "Couldn't tick it" : "Couldn't untick it", line: "Check your connection and try again" });
+  };
   const click = () => {
     if (held.current) return;
-    if (kept.length) return kept.forEach(takeBack);
+    if (kept.length) { kept.forEach(takeBack); setFresh(false); onTicked?.(false); return; }
     const next = through || !state;
+    const log: LogInput | null = saw && !way ? { entityId, status: "logged", another: logged, fields: { saw: [saw] } } : null;
+    // At once, not together with the answer: the pencil and "Add date or photo" are there with the tick.
+    setFresh(next && !bare);
+    const sent = next ? tickNow({ entity: entityId, name, log, way }) : null;
+    if (sent) {
+      void sent.then((r) => {
+        if (r === "saved") startTransition(() => onTicked?.(true));
+        if (r === "refused") missed(true);
+      });
+      return;
+    }
     start(async () => {
       setState({ on: next, own: next });
-      setFresh(next && !bare);
-      const log: LogInput | null = saw && !way ? { entityId, status: "logged", another: logged, fields: { saw: [saw] } } : null;
       const res = next ? await keepAndSend({ entity: entityId, name, way, log }, (key) => (log ? setSaw(log, path, key) : setTick(entityId, true, path, key, way)))
         : await setTick(entityId, false, path, undefined, way, false, saw).catch((e: unknown) => {
           unstable_rethrow(e); // Signed out: on to the sign-in page.
@@ -82,9 +96,7 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
       if (res?.ok && onTicked) start(() => onTicked(next));
       if (!res || res.ok) return;
       if ("reason" in res) { router.push(`/e/${entityId}`); return; }
-      // The box falls back by itself; without a word it looks as if the tap was missed.
-      setFresh(false);
-      showToast({ title: next ? "Couldn't tick it" : "Couldn't untick it", line: "Check your connection and try again" });
+      missed(next);
     });
   };
 
@@ -93,7 +105,7 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
   const mine = state && own;
   if (look === "pill") return (
     <span className={`${PILL} pr-0! pl-0! ${state ? (own ? "bg-done text-white" : "bg-tint text-tk") : "bg-white text-[#17181C]"}`}>
-      {mine && !bare && <Link href={`/e/${entityId}?log=1`} aria-label={`${rating ? "Change" : "Add"} details of ${name}`} className="-mr-3 inline-flex min-h-11 items-center pl-4 pr-1">{rating ? <Rating value={rating} /> : <PencilSimple size={17} aria-hidden />}</Link>}
+      {mine && !bare && <DetailsLink entityId={entityId} aria-label={`${rating ? "Change" : "Add"} details of ${name}`} className="-mr-3 inline-flex min-h-11 items-center pl-4 pr-1">{rating ? <Rating value={rating} /> : <PencilSimple size={17} aria-hidden />}</DetailsLink>}
       <button type="button" aria-pressed={mine} aria-label={through ? `Tick ${name} yourself` : state ? `${name}, done` : `Tick ${name}`} onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click} onContextMenu={(e) => e.preventDefault()}
         className="inline-flex min-h-11 items-center gap-2 rounded-full px-4"><PillBox on={state} />{pillWord(pill)}</button>
       {through && <button type="button" onClick={() => setWhy(true)} aria-label={`Why ${name} is ticked`} className="-ml-3 inline-flex min-h-11 items-center pl-1 pr-4"><LinkSimple size={17} aria-hidden /></button>}
@@ -103,10 +115,10 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
   return (
     <>
     {mine && !bare && (
-      <Link href={`/e/${entityId}?log=1`} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
+      <DetailsLink entityId={entityId} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
         className={`-my-2 -ml-2 -mr-1.5 inline-flex h-11 min-w-7 shrink-0 items-center justify-end gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
         {rating ? <Rating value={rating} /> : <PencilSimple size={16} aria-hidden />}
-      </Link>
+      </DetailsLink>
     )}
     {through && <WhyButton name={name} via={via} onClick={() => setWhy(true)} />}
     {!(look === "none" && mine && !bare) && <button
