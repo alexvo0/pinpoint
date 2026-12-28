@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { LoadingList, LoadingRows } from "@/components/loading";
 import { Peek } from "@/components/peek";
+import { fitName } from "@/lib/name-width";
 import { getExplore, getList, getQuickLists, getUser, listOpts, search, type ExploreList, type ExploreTab, type PartRow, type SearchList } from "@/lib/data";
 import { FriendsNews } from "@/components/friends-news";
 import { getFriendsNews } from "@/lib/profile";
@@ -155,7 +156,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   }
   const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0] ?? yours[0])?.slug;
 
-  const pad = tab ? "py-3" : "py-1.5 desk:py-3", lines = tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2";
+  const pad = tab ? "py-3" : "py-1.5 desk:py-3";
   // A category with one list has no heading of its own: the small line names it, unless the list or its count does already.
   const small = (l: ExploreList, alone: boolean) => {
     const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = l.catalogue ? `${countText(l.total, l.categoryKey)} to choose from` : countText(l.total, l.categoryKey);
@@ -167,12 +168,12 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
       <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
         sub={countText(l.total, l.categoryKey)}
         tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
-        className={`min-w-0 flex-1 ${pad} desk:hidden`}>
-        <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>
+        className={`min-w-0 flex-1 [container-type:inline-size] ${pad} desk:hidden`}>
+        <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>
         <span className="text-sm text-mut">{small(l, alone)}</span>
       </Peek>
-      <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 desk:block ${pick === l.slug ? "text-acc" : ""}`}>
-        <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>
+      <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 [container-type:inline-size] desk:block ${pick === l.slug ? "text-acc" : ""}`}>
+        <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>
         <span className="text-sm text-mut">{small(l, alone)}</span>
       </Link>
     </FollowRow>
@@ -183,7 +184,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
       <Link href={l.href} className={`flex min-w-0 flex-1 items-center gap-3.5 ${pads}`}>
         <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={below ? null : l.mark} size={below ? 32 : undefined} />
         <span className="min-w-0 flex-1">
-          <span className={`${lines} text-base font-medium leading-snug`}>{l.name}</span>
+          <span className={`${tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2"} text-base font-medium leading-snug`}>{l.name}</span>
           <span className="text-sm text-mut">{size(l)}</span>
         </span>
         {!l.open && <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />}

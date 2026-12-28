@@ -16,7 +16,7 @@ export function FollowRow({ listId, name, long = false, part = null, stay = fals
   const done = () => { setState("done"); if (!stay) setTimeout(() => setState("gone"), 1000); };
   if (state === "gone") return null;
   return (
-    <li className={`flex min-h-[62px] items-center gap-3.5 border-b border-line px-4 transition-opacity duration-300 last:border-b-0 ${state === "done" && !stay ? "opacity-60" : ""} ${className}`}>
+    <li className={`flex min-h-[62px] items-center gap-3 border-b border-line px-4 transition-opacity duration-300 last:border-b-0 ${state === "done" && !stay ? "opacity-60" : ""} ${className}`}>
       {children}
       <button type="button" aria-label={state === "done" ? `Following ${name}` : `Follow ${name}`} disabled={state !== "idle" || pending}
         onClick={() => { if (!long) setState("done"); start(async () => {
@@ -28,7 +28,7 @@ export function FollowRow({ listId, name, long = false, part = null, stay = fals
           else if (r.ask) setAsk(r.ask);
           else if (!r.stopped) done();
         }); }}
-        className={`tap-tall inline-flex min-h-9 w-[68px] shrink-0 items-center justify-center rounded-full text-sm font-semibold ${state === "done" ? "bg-done text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
+        className={`tap-tall inline-flex min-h-9 w-[60px] shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${state === "done" ? "bg-done text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
         {state === "done" ? <Check size={18} weight="bold" aria-hidden /> : "Follow"}
       </button>
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} onSaved={done} />}

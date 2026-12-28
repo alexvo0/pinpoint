@@ -179,6 +179,7 @@ export function EditThings({ list, look, visual, filtered, tools }: { visual: Vi
         <LookAfter listId={list.id} look={look} />
         <AddTo list={{ id: list.id, name: list.name, category: list.category, on: list.rows.map((r) => r.id), empty: maker && !list.things }} className="bg-card text-tk" />
       </div>
+      {maker && list.rows.length > 0 && !list.rows.some((r) => r.note || r.photos.length) && <p className="-mt-2 mb-3 text-sm text-mut">Tap a line to add a tip or photo</p>}
       <Wrong text={error} />
       {visual && <VisualShort list={list} visual={visual} />}
       {tools}

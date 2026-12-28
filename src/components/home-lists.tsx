@@ -14,8 +14,8 @@ import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 const CARD = "card";
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
-/** From how many lists on the themes stand above them to choose from. Before that they only repeat the headings below them. */
-const THEMES_FROM = 12;
+/** From how many lists on Home is in themes. Fewer are one card: they fit on a screen, and the colour of the icons groups them. */
+const THEMES_FROM = 9;
 /** What a chip narrows your lists down to. */
 type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
 
@@ -49,7 +49,9 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
     && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
   const isDone = (r: Row) => { const c = count(r); return !!c && isFinished(c, r.list.rule); };
   const seen = chip ? lists.filter(chip.has) : lists;
-  const each = seen.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
+  // One card keeps the lists of a theme together as well.
+  const inThemes = several && !chips.length ? groups.flatMap((g) => seen.filter((l) => g.ids.includes(l.id))) : seen;
+  const each = inThemes.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
   const rows = (some: Row[]) => some.map((r) => (
     <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} scope={r.list.parts ? undefined : numbers?.scopes.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
@@ -78,7 +80,7 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
           {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? <>Your lists are all off Home. <Link href="/?edit=1" className="font-medium text-acc">Set up Home</Link></> : "Lists you follow stand here."}
         </p>
-      ) : several && !chip ? (
+      ) : several && chips.length > 0 && !chip ? (
         groups.map((g) => {
           const some = going.filter((r) => g.ids.includes(r.list.id));
           return some.length > 0 && (

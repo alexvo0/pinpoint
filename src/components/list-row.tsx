@@ -8,7 +8,7 @@ import { logDate, momentsLine } from "@/lib/log-lines";
 import { Tick } from "@/components/tick";
 import { distance } from "@/lib/spot";
 import { category, countWord } from "@/lib/categories";
-import { nameWidth, shortName } from "@/lib/name-width";
+import { fitName, shortName } from "@/lib/name-width";
 import { FreshRow, RowText } from "@/components/row-text";
 import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
@@ -34,7 +34,7 @@ export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(a
 /** The name on one line: a long one gets a little smaller, and only then is it cut off. */
 function Name({ name }: { name: string }) {
   const short = shortName(name);
-  const line = (text: string, show: string) => <span className={`truncate font-medium leading-6 ${show}`} style={{ fontSize: `clamp(14px, calc(100cqw / ${nameWidth(text)}), 16px)` }}>{text}</span>;
+  const line = (text: string, show: string) => <span className={`truncate font-medium leading-5 ${show}`} style={{ fontSize: fitName(text) }}>{text}</span>;
   return short === name ? line(name, "block") : <>{line(short, "block desk:hidden")}{line(name, "hidden desk:block")}</>;
 }
 
@@ -61,8 +61,8 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
         : list.categoryKey === "artist" ? tile
         : r.country && !(same?.country && !isCountry) && list.categoryKey !== "continent" && <Flag code={r.country} size={isCountry ? 30 : 20} strong={isCountry} />}
       <RowText href={href} entityId={r.entityId} name={r.name} title={<Name name={r.name} />}
-        line={sub && <span className={`mt-0.5 text-sm text-mut ${r.closed ? "line-clamp-2" : "block truncate"}`}>{sub}</span>}
-        note={r.note && !long && <span className={`mt-0.5 block text-mut [overflow-wrap:anywhere] text-sm`}>{r.note}</span>}
+        line={sub && <span className={`text-sm leading-[18px] text-mut ${r.closed ? "line-clamp-2" : "block truncate"}`}>{sub}</span>}
+        note={r.note && !long && <span className="block text-sm leading-[18px] text-mut [overflow-wrap:anywhere]">{r.note}</span>}
         below={(long || ask) && <>{long && <Tip text={r.note!} />}{ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />}</>} />
     </>
   );
