@@ -14,5 +14,4 @@ create function public.count_names() returns void language sql security definer 
   on conflict (kind) do update set names = excluded.names where c.names <> excluded.names
 $$;
 revoke all on function public.count_names() from public, anon, authenticated;
-grant execute on function public.count_names() to service_role;
 select public.count_names();
