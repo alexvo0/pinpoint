@@ -93,11 +93,9 @@ export async function buildMcDonalds(): Promise<Bundle> {
 
 /** Drops what is not a restaurant, joins double entries and removes leftovers of closed branches. */
 export function cleanBranches(rows: Candidate[]): Branch[] {
-  const cafes = Map.groupBy(rows.filter(isOpenCafe).map(toBranch), (c) => cellOf(c).join());
   const found = rows
     .filter(isRestaurant)
     .map(toBranch)
-    .map((b) => ({ ...b, open: b.open || nearby(cafes, b).some((c) => metres(b, c) < 75) }))
     .filter((b) => b.country in OWN_COUNTS || INSIDE_ANOTHER_MARKET.includes(b.country))
     .filter((b) => fromTheChain(b) || b.confidence >= 0.5)
     .sort(byEvidence);
@@ -139,10 +137,6 @@ function isRestaurant(row: Candidate): boolean {
   return (!category || FOOD.has(category)) && row.operating_status !== "permanently_closed";
 }
 
-/** A McCafé is no restaurant of its own, but one that the chain itself lists as open says that the restaurant around it is too. */
-const isOpenCafe = (row: Candidate) =>
-  /mc ?caf/i.test(row.names.primary) && row.operating_status === "open" && row.sources.some((s) => FROM_THE_CHAIN.includes(s.dataset));
-
 function toBranch(row: Candidate): Branch {
   const address = row.addresses?.[0];
   return {
@@ -162,13 +156,8 @@ function toBranch(row: Candidate): Branch {
 const round = (degrees: number) => Math.round(degrees * 1e5) / 1e5;
 
 const fromTheChain = (b: Branch) => FROM_THE_CHAIN.some((source) => b.sources.has(source));
-/**
- * Of those from Microsoft alone, 10 of 14 with this confidence stood on another map too, and 0 of 10 below it (a sample
- * of December 2026). Muntplein in Amsterdam was one that went missing.
- */
-const SURE = 0.95;
 const isWeak = (b: Branch) =>
-  !b.open && b.sources.size === 1 && (b.sources.has("Foursquare") || (b.sources.has("Microsoft") && b.confidence < SURE));
+  !b.open && b.sources.size === 1 && (b.sources.has("Foursquare") || b.sources.has("Microsoft"));
 
 /** Best evidence first, so that the best of several double entries is the one that stays. */
 function byEvidence(a: Branch, b: Branch): number {
@@ -183,11 +172,8 @@ function isSame(branch: Branch, better: Branch): boolean {
   if (distance < 100) return true;
   const number = houseNumber(branch);
   if (distance < 1000 && number && number === houseNumber(better)) return true;
-  // Two branches can be this close in a city centre, so only believe it from a well-supported entry, or from a sure one
-  // at another address: Nieuwendijk 212 in Amsterdam is 300 metres from Kalverstraat 45.
-  if (distance >= 400 || (branch.open && branch.sources.has("meta"))) return false;
-  const other = houseNumber(better);
-  return !(distance >= 150 && number && other && branch.confidence >= SURE && !isWeak(branch));
+  // Two branches can be this close in a city centre, so only believe it from a well-supported entry.
+  return distance < 400 && !(branch.open && branch.sources.has("meta"));
 }
 
 const houseNumber = (b: Branch) => b.street?.match(/\d+/)?.[0];

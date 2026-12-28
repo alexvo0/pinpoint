@@ -233,28 +233,6 @@ test("McDonald's: two well-supported branches in one city centre both stay", () 
   assert.deepEqual(kept.map((b) => [b.id, b.city]), [["a", "Amsterdam"], ["b", "Amsterdam"]]);
 });
 
-test("McDonald's: a sure branch from one source outlives the chain's own count, a weak one does not", () => {
-  const only = (id: string, i: number, confidence: number, dataset: string) => branch(id, {
-    confidence, operating_status: null, sources: [{ dataset }], bbox: { xmin: -56 + i / 10, xmax: -56 + i / 10, ymin: 5, ymax: 5 },
-    addresses: [{ freeform: `Straat ${i}`, locality: "Paramaribo", country: "SR" }],
-  });
-  // The chain counts two in Suriname. An open McCafé at the door says that the restaurant is open too.
-  const cafe = { ...only("cafe", 4, 0.9, "Uberall"), names: { primary: "McCafé" }, operating_status: "open" };
-  const kept = cleanBranches([
-    only("sure", 1, 0.99, "Microsoft"), only("weak", 2, 0.85, "Microsoft"), only("old", 3, 0.77, "Foursquare"), only("beside-cafe", 4, 0.77, "Foursquare"), cafe,
-  ]);
-  assert.deepEqual(kept.map((b) => b.id), ["beside-cafe", "sure"]);
-});
-
-test("McDonald's: a sure branch 300 metres on at another address is not a double", () => {
-  const near = { xmin: 4.9, xmax: 4.9, ymin: 52.3727, ymax: 52.3727 };
-  const other = (confidence: number, freeform: string) =>
-    cleanBranches([branch("a"), branch("b", { bbox: near, confidence, operating_status: null, addresses: [{ freeform, locality: "Amsterdam", country: "NL" }] })]).length;
-  assert.equal(other(0.99, "Nieuwendijk 212"), 2);
-  assert.equal(other(0.8, "Nieuwendijk 212"), 1);
-  assert.equal(other(0.99, "Nieuwendijk"), 1);
-});
-
 test("closed dates in words become the form the app reads", () => {
   const given = ["Year 2018", "October 2024", "19 March 2027", "2027-03-19", "Date unknown", ""];
   assert.deepEqual(given.map(closedDate), ["2018", "2024-10", "2027-03-19", "2027-03-19", "yes", undefined]);
