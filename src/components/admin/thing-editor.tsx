@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowSquareOut, CaretLeft, Lock } from "@phosphor-icons/react";
-import { applySourceValue, mergeThings, saveEntity } from "@/app/admin/actions";
+import { ArrowCounterClockwise, ArrowSquareOut, CaretLeft, Lock, Prohibit, Trash } from "@phosphor-icons/react";
+import { applySourceValue, mergeThings, removeThing, saveEntity, undoEdit } from "@/app/admin/actions";
 import type { ThingChoices } from "@/lib/admin";
 import type { AdminEntity, Option, Ref } from "@/lib/admin-types";
-import { factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText, type Fields, type FieldValue } from "@/lib/facts";
+import { CAN_CLOSE, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText, type Fields, type FieldValue } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
@@ -17,7 +17,7 @@ import { useAct } from "@/components/admin/shell";
 import { Card, Field, inputClass, Pill, primary, secondary } from "@/components/admin/ui";
 
 const SOURCE: Record<string, string> = {
-  pinpoint: "Made in the back-end", wikidata: "Wikidata", curated: "A hand-picked list", unesco: "UNESCO", f1db: "F1DB", iso3166: "ISO country list",
+  pinpoint: "Made in the back-end", wikidata: "Wikidata", curated: "A hand-picked list", unesco: "UNESCO", f1db: "F1DB", iso3166: "ISO country list", overture: "Overture Maps",
 };
 const list = (v: FieldValue | undefined) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 const show = (v: FieldValue | undefined, countries: Option[]): string =>
@@ -39,6 +39,8 @@ export function ThingEditor({ thing, details, countries, categories }: { thing: 
   const [twin, setTwin] = useState<Ref | null>(null);
   const place = parsePlace(v.place);
   const title = String(thing.fields.name);
+  const gone = thing.status === "merged" || thing.status === "retired";
+  const [sure, setSure] = useState(false);
 
   /** Only what you changed goes along, so an edit never locks a field you left alone. */
   const changed = (): Fields => {
@@ -75,9 +77,16 @@ export function ThingEditor({ thing, details, countries, categories }: { thing: 
         </div>
         {thing.status === "draft" && <Pill tone="amber">Draft</Pill>}
         {thing.status === "unchecked" && <Pill tone="amber">Not checked yet</Pill>}
+        {thing.status === "retired" && <Pill tone="grey">Removed</Pill>}
         {(thing.status === "active" || thing.status === "unchecked") && <Link href={`/e/${thing.id}`} className={secondary}><ArrowSquareOut size={18} aria-hidden />Open in the app</Link>}
       </div>
       {thing.merged_into && <Card className="mb-5 p-4">This was merged into <Link className="font-medium underline" href={`/admin/things/${thing.merged_into}`}>another one</Link>.</Card>}
+      {thing.status === "retired" && (
+        <Card className="mb-5 flex flex-wrap items-center gap-3 p-4">
+          <p className="min-w-0 flex-[1_1_220px]">You removed this. It is on no list of ours, and nobody finds it by searching.</p>
+          {thing.removed_by && <button type="button" disabled={pending} className={secondary} onClick={() => act(() => undoEdit(thing.removed_by), `${title} is back`, { noUndo: true })}><ArrowCounterClockwise size={18} aria-hidden />Put it back</button>}
+        </Card>
+      )}
       <div className="grid items-start gap-5 desk:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="p-4">
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveEntity(thing.id, changed()), "Saved"); }}>
@@ -111,7 +120,7 @@ export function ThingEditor({ thing, details, countries, categories }: { thing: 
             )}
             <Field label="A line about it"><textarea rows={2} value={v.summary} onChange={(e) => setV({ ...v, summary: e.target.value })} className={`${inputClass} py-2.5`} /></Field>
             {badNumber && <p className="text-sm text-[var(--motor-deep)]">One of the facts should be a number.</p>}
-            <button type="submit" disabled={pending || place === undefined || badNumber || thing.status === "merged"} className={`${primary} justify-self-start`}>Save</button>
+            <button type="submit" disabled={pending || place === undefined || badNumber || gone} className={`${primary} justify-self-start`}>Save</button>
           </form>
         </Card>
         <div className="grid gap-5">
@@ -120,12 +129,12 @@ export function ThingEditor({ thing, details, countries, categories }: { thing: 
             <ul>{thing.lists.map((l) => <li key={l.id}><Link href={`/admin/lists/${l.id}`} className="flex min-h-14 items-center gap-3 px-4 hover:bg-bg"><CategoryTile categoryKey={l.type} size={32} /><span className="font-medium">{l.name}</span></Link></li>)}
               {!thing.lists.length && <li className="px-4 pb-4 pt-1">None</li>}</ul>
           </Card>
-          {thing.status !== "merged" && <ThingAnswers id={thing.id} name={title} type={thing.type} details={details} />}
+          {!gone && <ThingAnswers id={thing.id} name={title} type={thing.type} details={details} />}
           <Card className="p-4">
             <h2 className="mb-1 text-sm font-medium text-mut">Comes from</h2>
             {thing.source_ref && /^https:\/\//.test(thing.source_ref) ? <a className="underline" target="_blank" rel="noreferrer" href={thing.source_ref}>{SOURCE[thing.source] ?? thing.source}</a> : <p>{SOURCE[thing.source] ?? thing.source}</p>}
           </Card>
-          {thing.status !== "merged" && (
+          {!gone && (
             <Card className="p-4">
               <h2 className="mb-2 font-medium">On here twice?</h2>
               <ThingPicker label="Find the other one" type={thing.type} not={thing.id} onPick={setTwin} />
@@ -139,6 +148,32 @@ export function ThingEditor({ thing, details, countries, categories }: { thing: 
                   }, "Merged")}>Merge into {twin.name}</button>
                 </div>
               )}
+            </Card>
+          )}
+          {!gone && thing.status !== "draft" && (CAN_CLOSE.includes(thing.type) || !(FIXED_CATEGORIES.includes(thing.type) || thing.inside)) && (
+            <Card className="p-4">
+              <h2 className="mb-3 font-medium">Not there any more?</h2>
+              <div className="grid gap-4">
+                {CAN_CLOSE.includes(thing.type) && !thing.fields["a.closed"] && (
+                  <div>
+                    <button type="button" disabled={pending} className={secondary} onClick={() => act(() => saveEntity(thing.id, { "a.closed": "yes" }), `${title} is marked as closed`)}><Prohibit size={18} aria-hidden />It has closed</button>
+                    <p className="mt-1.5 text-sm text-mut">Stays on its lists and says so. Who has been there can still tick it.</p>
+                  </div>
+                )}
+                {!FIXED_CATEGORIES.includes(thing.type) && !thing.inside && (
+                  <div>
+                    {!sure ? <button type="button" disabled={pending} className={secondary} onClick={() => setSure(true)}><Trash size={18} aria-hidden />Remove it</button> : (
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" disabled={pending} className={primary} onClick={() => act(() => removeThing(thing.id), `${title} is removed`, { then: () => setSure(false) })}>Yes, remove it</button>
+                        <button type="button" className={secondary} onClick={() => setSure(false)}>Keep it</button>
+                      </div>
+                    )}
+                    <p className="mt-1.5 text-sm text-mut">{thing.logs > 0
+                      ? <><b className="font-semibold text-ink">{thing.logs === 1 ? "Logged once." : `Logged ${thing.logs} times.`}</b> Goes off our lists and out of search, but stays in the diary of who logged it.</>
+                      : "For what never existed or doesn’t belong here. Goes off our lists and out of search."}</p>
+                  </div>
+                )}
+              </div>
             </Card>
           )}
         </div>
