@@ -11,7 +11,7 @@ import { askWords, type CategoryOption, type Sees } from "@/lib/own-lists";
 /** Everything the steps ask. A new list keeps it on the page, a list that is there saves each answer at once. */
 export type Setup = { look: ListLook; about: string; details: string[]; numbers: boolean; /** Empty: your own order. */ order: string; total: boolean | null; sees: Sees };
 export const STEPS = 6;
-export const ORDERS: [string, string, string][] = [["", "Your own order", "Drag them where you want them"], ["newest", "Newest first", "By the year of each thing"], ["az", "A to Z", "By name"], ["logged", "Logged last", "What you ticked last on top"]];
+export const ORDERS: [string, string, string][] = [["", "Your own order", "Drag them where you want them"], ["newest", "Newest first", "By the year of each thing"], ["az", "A to Z", "By name"], ["logged", "Last logged", "What you ticked last on top"]];
 
 const Choice = ({ icon, title, line, on, onPick }: { icon?: ReactNode; title: string; line: string; on: boolean; onPick: () => void }) => (
   <li><button type="button" role="radio" aria-checked={on} onClick={onPick} className={`flex min-h-[68px] w-full items-center gap-3.5 rounded-card border px-4 py-2.5 text-left ${on ? "border-acc bg-tint" : "border-cl bg-card"}`}>

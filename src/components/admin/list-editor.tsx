@@ -112,7 +112,7 @@ export function ListRows({ list, filter, offset, tools }: { list: AdminList; fil
   );
 }
 
-const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["logged", "Logged last"], ["az", "A to Z"]];
+const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["logged", "Last logged"], ["az", "A to Z"]];
 
 const PARTS: [string, string][] = [["continent", "Continents"], ["country", "Countries"], ["city", "Cities"]];
 
