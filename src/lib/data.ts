@@ -27,7 +27,7 @@ import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-f
 import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
 import { wayOptions, type Way } from "@/lib/ways";
-import type { TotalRule } from "@/lib/total";
+import { TOTAL_UP_TO, type TotalRule } from "@/lib/total";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
@@ -487,10 +487,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const partChoices: PartChoices | null = parts.length ? {
     pills: partItems(await pills),
     top: parts.map((p) => ({ ...p, kind: byContinent ? "continent" : "country" })),
-    kinds: base.followMode !== "whole" ? followKinds(l.follow_parts) : [], total: base.total,
+    kinds: base.followMode !== "whole" ? followKinds(l.follow_parts) : [], total: l.yours_first ? 0 : base.total,
     chosen: at && partItems([at])[0],
   } : null;
-  const factParts = ((await facts) as FactParts | null) ?? null;
+  const counted = ((await facts) as FactParts | null) ?? null, factParts = counted && l.yours_first ? { ...counted, total: 0 } : counted;
   const types = typeItems(factParts), type = types.find((t) => t.fact === fact) ?? null;
   const ticks = new Map((((await ticksPerType).data ?? []) as { part_id: number; n: number }[]).map((r) => [s(r.part_id), r.n]));
   const partsToFollow = base.followMode !== "whole" && (parts.length > 0 || types.some((t) => t.own));
@@ -502,9 +502,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const all = whole ? (await whole).get(s(l.id)) : null;
   // The part itself, as a list: a type in a place has a name but can't be followed.
   const named = [...(type ? [type] : []), ...(part ? [part] : [])];
+  // A type of a catalogue that nobody can keep track of says no more about its size than the catalogue itself.
+  const large = l.yours_first && !!type && !part && !type.own && total > TOTAL_UP_TO;
   const onScreen: OnScreen | null = named.length && !failed ? {
     name: type && part ? followedName(type.called ?? `${l.name}, ${type.name}`, [part]) : followedName(l.name, [type ? { ...type, own: type.called, fact } : part!]),
-    done, total, part: seen && { ...seen, on: onHome.includes(seen.id) },
+    done, total, large, part: seen && { ...seen, on: onHome.includes(seen.id) },
   } : null;
   const allDone = partId || byFact.p_fact ? all?.done ?? 0 : done, allTotal = partId || byFact.p_fact ? base.total : total;
 
@@ -524,7 +526,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
-    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, yoursFirst, /** The whole of a catalogue, which never says how large it is. */ catalogue: l.yours_first && !wanted && !opts.fact, /** How many more there are to find by name, on a catalogue that has them. */ names: await names, done, total, matched, cut, long, map, more,
+    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, yoursFirst, /** The whole of a catalogue, which never says how large it is. */ catalogue: l.yours_first && !wanted && !opts.fact || large, /** How many more there are to find by name, on a catalogue that has them. */ names: await names, done, total, matched, cut, long, map, more,
     /** Nearest first: the city it goes by for now, and what the page asks again once the phone says where it is. */
     near: sort === "near" && !failed ? {
       city: spot?.name ?? null,

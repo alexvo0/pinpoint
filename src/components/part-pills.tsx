@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CaretDown, Check, MagnifyingGlass, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { setPartFollow } from "@/app/actions";
 import { findParts, partsBelow } from "@/app/part-actions";
+import { TOTAL_UP_TO } from "@/lib/total";
 import { useHref } from "@/components/list-controls";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
@@ -54,7 +55,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
 
   const hrefOf = (t: TopList) => (path === "/" ? `/?l=${t.slug}` : listHref(t.slug));
   const mine = (p: PartItem) => onHome.includes(p.id);
-  const canHold = (p: PartItem) => signedIn && (mine(p) || !!p.own || (!!places?.kinds.includes(p.kind) && p.members >= 10 && p.members < places.total));
+  const canHold = (p: PartItem) => signedIn && (mine(p) || !!p.own || (!!places?.kinds.includes(p.kind) && p.members >= 10 && (!places.total || p.members < places.total)));
   // The message with Undo stands on the page, so the pop-up goes.
   const press = useHold((p: PartItem) => { setOpen(false); follow(p, !mine(p)); });
 
@@ -167,7 +168,7 @@ function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onP
                 <li className="border-b border-line last:border-b-0">
                   <button type="button" aria-pressed={!part} onClick={() => { onPart(null); done(); }} className="flex min-h-[52px] w-full items-center gap-2 px-4 text-left text-base font-medium">
                     <span className="flex-1">Everywhere</span>{!part && <Check size={17} weight="bold" className="text-acc" aria-hidden />}
-                    <span className="text-sm font-normal tabular-nums text-mut">{count(places.total)}</span>
+                    {places.total > 0 && <span className="text-sm font-normal tabular-nums text-mut">{count(places.total)}</span>}
                   </button>
                 </li>
               )}
@@ -200,7 +201,7 @@ function Types({ fact: f, total, chosen, mine, press, canHold, onPick }: {
           return (
             <button key={t.id} type="button" aria-pressed={on} {...press(t, canHold(t), () => onPick(on ? null : t.fact!))}
               className={`inline-flex min-h-11 select-none items-center gap-1.5 rounded-full border px-4 text-sm font-medium [-webkit-touch-callout:none] ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
-              {t.name}<span className={`tabular-nums ${on ? "" : "text-mut"}`}>{count(t.members)}</span>{mine(t) && <Following on={on} />}{on && <X size={13} weight="bold" aria-hidden />}
+              {t.name}{(total > 0 || t.own || t.members <= TOTAL_UP_TO) && <span className={`tabular-nums ${on ? "" : "text-mut"}`}>{count(t.members)}</span>}{mine(t) && <Following on={on} />}{on && <X size={13} weight="bold" aria-hidden />}
             </button>
           );
         })}

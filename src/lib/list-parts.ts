@@ -52,7 +52,7 @@ export type PartKind = "continent" | "country" | "state" | "city" | "type";
  *  called: its name as a list, also when it can't be followed ("Tennis Grand Slam"). */
 export type PartItem = { id: string; name: string; kind: PartKind; members: number; inside?: string | null; fact?: string; own?: string | null; called?: string | null };
 /** The types of a list: per fact how many things say something, and how many say each. all: on the whole list, also when you look at one place. */
-export type FactParts = { total: number; facts: { key: string; known: number; values: { id: string; value: string; name: string; members: number; all: number; own: string | null; called?: string | null }[] }[] };
+export type FactParts = { /** 0 on a catalogue. */ total: number; facts: { key: string; known: number; values: { id: string; value: string; name: string; members: number; all: number; own: string | null; called?: string | null }[] }[] };
 const TITLE: Record<string, string> = { make: "Make", group: "Series" };
 /** What the types of a fact are called together: "Make", "Series", or just "Type". */
 export const factTitle = (key: string) => TITLE[key] ?? "Type";
@@ -60,9 +60,9 @@ export const typeItems = (facts: FactParts | null): PartItem[] => (facts?.facts 
   f.values.map((v) => ({ id: v.id, name: v.name, kind: "type" as const, members: v.members, fact: `${f.key}:${v.value}`, own: v.own, called: v.called ?? v.own })));
 /** What a page of a list is narrowed to: one part, or a type in a place. It stands there as a list of its own. name: of that list.
  *  part: null when it can't be followed. can: it may be followed. on: you do. */
-export type OnScreen = { name: string; done: number; total: number; part: (PartRef & { can: boolean; on: boolean }) | null };
+export type OnScreen = { name: string; done: number; total: number; /** Too large to keep track of ("Pop artists"): it doesn't say how large. */ large: boolean; part: (PartRef & { can: boolean; on: boolean }) | null };
 /** What the filter pills of a list know: a few parts that fit you, the first level of all parts, and which kinds can be followed. */
-export type PartChoices = { pills: PartItem[]; top: PartItem[]; kinds: string[]; total: number; chosen: PartItem | null };
+export type PartChoices = { pills: PartItem[]; top: PartItem[]; kinds: string[]; /** 0 on a catalogue, which never says how large it is. */ total: number; chosen: PartItem | null };
 
 export const partItems = (rows: unknown, kind?: PartKind): PartItem[] =>
   ((rows ?? []) as { entity_id: number; name: string; members: number; part_type?: string; inside?: string | null }[]).map((r) => ({
