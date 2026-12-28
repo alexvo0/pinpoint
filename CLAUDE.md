@@ -158,7 +158,7 @@ Vercel builds only `main` (`git.deploymentEnabled` in `vercel.json`), because th
 
 ## Tidying the database
 
-Deleted and changed rows leave holes in the big tables. The workflow "Tidy the database" (`scripts/db/tidy.sh`, only by hand) rebuilds their indexes without locking anybody out. Run it after a very large list goes live, never on a timer.
+Deleted and changed rows leave holes in the big tables. The workflow "Tidy the database" (`scripts/db/tidy.sh`, only by hand) rebuilds their indexes without locking anybody out. It goes one index at a time and leaves out what would bring the database above 475 MB (`MAX_MB`), because the new one stands beside the old one for a moment. Run it after a very large list goes live, never on a timer.
 
 ## Checks before pushing
 
