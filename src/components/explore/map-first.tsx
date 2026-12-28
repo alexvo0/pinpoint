@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react";
+import { FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
 import { MapExplorer, type MapThing } from "@/components/map/map-explorer";
@@ -23,7 +24,7 @@ const Row = ({ r }: { r: MapRow }) => (
   <>
     <CategoryTile categoryKey={r.categoryKey} look={r.look} mark={r.mark} />
     <span className="min-w-0 flex-1 text-left">
-      <span className="block truncate text-base font-medium leading-snug">{r.name}</span>
+      <FitName name={r.name} />
       <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">{r.code && <Flag code={r.code} size={16} />}<span className="truncate">{r.sub}</span></span>
     </span>
   </>
