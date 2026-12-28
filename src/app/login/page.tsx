@@ -19,7 +19,7 @@ const ROUND = "inline-flex size-[58px] items-center justify-center rounded-full"
 
 export default function LoginPage() {
   return (
-    <main className="hue-top flex min-h-dvh flex-col px-5 pb-6 pt-8 desk:justify-center">
+    <main className="flex min-h-dvh flex-col px-5 pb-6 pt-8 desk:justify-center">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col text-center desk:flex-none">
         <p className="font-display text-lg font-semibold tracking-[-0.03em]">{APP_NAME}</p>
         <h1 className="mt-5 text-balance font-display text-[33px] font-semibold leading-[1.06] tracking-[-0.03em]">Keep track of anything</h1>

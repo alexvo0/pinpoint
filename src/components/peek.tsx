@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { Check, X } from "@phosphor-icons/react";
 import { FollowSheet } from "@/components/follow-sheet";
 import { peekList } from "@/app/peek-actions";
@@ -10,7 +10,7 @@ import { showToast } from "@/components/toast";
 import { followList } from "@/components/way-sheet";
 import { Panel } from "@/components/panel";
 import type { FollowChoices } from "@/lib/list-parts";
-import { hueVars, listLook, type ListLook } from "@/lib/categories";
+import { type ListLook } from "@/lib/categories";
 
 type Look = Awaited<ReturnType<typeof peekList>>;
 
@@ -24,7 +24,6 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
   const [followed, setFollowed] = useState(false);
   const [ask, setAsk] = useState<FollowChoices | null>(null);
   const [pending, start] = useTransition();
-  const c = hueVars(listLook(categoryKey, look).hue);
   const show = () => {
     setOpen(true);
     if (!inside || inside === "failed") {
@@ -46,7 +45,7 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
         onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(); }}>{children}</Link>
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} onSaved={done} />}
       {open && (
-        <Panel shown aria-label={name} onClose={() => setOpen(false)} style={{ "--ph": c.mid } as CSSProperties}>
+        <Panel shown aria-label={name} onClose={() => setOpen(false)}>
           <div className="px-5 pb-5 pt-2 desk:pt-5">
             <div className="flex items-start gap-3">
               {tile}

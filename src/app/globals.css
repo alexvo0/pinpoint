@@ -8,9 +8,9 @@
 /* Pinpoint tokens, from the design system "Pinpoint guidelines" (tokens.json). */
 :root {
   --bg: #F4F4F6; --card: #fff; --ink: #17181C; --mut: #5F616A; --cl: #DEDFE5; --line: #ECECEF;
-  --acc: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --b1: #6F5AF9; --b2: #5239EC;
-  --sky: #C3B4FF; --sky2: #F3D9F3; --g1: rgba(255,255,255,.6); --g2: rgba(255,255,255,.34); --ge: rgba(255,255,255,.8);
-  --p1: rgba(250,248,255,.9); --pe: rgba(255,255,255,.85); --sea: #E9EBEF; --land: #F9F9FA; --vis: #8A7BF5; --done: #5B45F5; --st: #D0D4DA;
+  --acc: #5B45F5; --tint: #E9E5FE; --tk: #3F2BC4; --b2: #5239EC;
+  --g1: rgba(255,255,255,.6); --g2: rgba(255,255,255,.34); --ge: rgba(255,255,255,.8);
+  --sea: #E9EBEF; --land: #F9F9FA; --vis: #8A7BF5; --done: #5B45F5; --st: #D0D4DA;
   --rg: #E7E7EC; --off: #DCDDE3; --ring: #828591; --segb: #E6E7EC; --sel: #fff;
   --thr: #C9ECE8; --thr-ink: #0A615C; --bad: #AD3B34;
   --cycling-tint: #FBEFCF; --cycling-mid: #E2A526; --cycling-deep: #875B06;
@@ -33,9 +33,9 @@
 /* Dark: follows the device unless the person chose Light or Dark in Settings (class on <html>). */
 :root.dark {
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
-    --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
-    --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
-    --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
+    --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b2: #5A44EE;
+    --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
+    --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
     --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
     --thr: #14504B; --thr-ink: #8CE6DB; --bad: #F6A29B;
     --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
@@ -51,9 +51,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
-    --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
-    --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
-    --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
+    --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b2: #5A44EE;
+    --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
+    --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
     --rg: #352D5C; --off: #3B3360; --ring: #7E78A0; --segb: #1E1838; --sel: #4A3F7E;
     --thr: #14504B; --thr-ink: #8CE6DB; --bad: #F6A29B;
     --cycling-tint: #4A3A12; --cycling-deep: #F0C25A; --lego-tint: #542E19; --lego-deep: #F5A671;
@@ -101,15 +101,13 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 /* Search and order of a list once they float over it. */
 .stay { transition: background .2s; }
 .stay[data-up] { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border-radius: 0 0 18px 18px; box-shadow: 0 6px 18px rgba(20, 16, 60, .08); }
-/* Panels. A little light of the app's colour shines through, so they never look plain white. */
+/* Panels. */
 .panel {
   position: fixed; inset: auto 8px max(8px, env(safe-area-inset-bottom)); margin: 0 auto; padding: 0;
   width: auto; max-width: 480px; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain;
-  border-radius: 32px; border: 1px solid var(--pe); color: var(--ink); text-align: left;
-  background: radial-gradient(70% 170px at 88% 0, color-mix(in srgb, var(--ph, var(--sky)) 42%, transparent), transparent),
-    radial-gradient(60% 150px at 6% 0, color-mix(in srgb, var(--ph, var(--sky2)) 42%, transparent), transparent), var(--p1);
-  -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7);
-  box-shadow: inset 0 1px 0 var(--pe), 0 18px 50px rgba(20, 14, 60, .28);
+  border-radius: 32px; border: 1px solid var(--cl); color: var(--ink); text-align: left;
+  background: var(--bg);
+  box-shadow: 0 18px 50px rgba(20, 14, 60, .28);
 }
 .panel:not([open]) { display: none; }
 .panel[open] { animation: panel-in .24s cubic-bezier(.2, .8, .3, 1); }
@@ -131,15 +129,10 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   .panel-side .date-pick { margin-right: 47px; }
 }
 @keyframes panel-side-in { from { opacity: 0; transform: translateX(40px); } }
-@media (prefers-reduced-transparency: reduce) { .panel { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .btn {
-  background: linear-gradient(180deg, var(--b1), var(--b2));
+  background: var(--b2);
   color: #fff; font-weight: 600; font-size: 17px; border-radius: 20px; min-height: 48px;
 }
-.hue-top { background: radial-gradient(60% 260px at 85% 0, color-mix(in srgb, var(--sky) 45%, transparent), transparent),
-  radial-gradient(50% 220px at 10% 0, color-mix(in srgb, var(--sky2) 45%, transparent), transparent);
-  background-repeat: no-repeat; background-size: 100% 340px; }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
