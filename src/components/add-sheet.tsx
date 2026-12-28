@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CaretRight, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
 import { knownNames, logKnown, type KnownTitle } from "@/app/log-actions";
-import { rowsToAdd } from "@/app/near-actions";
 import { CategoryTile } from "@/components/icon";
 import { Row, type RowList } from "@/components/list-row";
 import { Panel } from "@/components/panel";
@@ -12,6 +11,11 @@ import type { PartItem } from "@/lib/list-parts";
 import { searchNames } from "@/lib/categories";
 import { TITLES } from "@/lib/own-lists";
 import { newKey } from "@/lib/waiting";
+
+/** Null when it didn't load. A search that is typed over is left. */
+const rowsToAdd = (list: string, q: string, fact: string | null, signal: AbortSignal): Promise<AddAnswer | null> =>
+  fetch("/places/to-add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ list, q, fact }), signal })
+    .then((r) => (r.ok ? r.json() as Promise<AddAnswer> : null), () => null).catch(() => null);
 
 /** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
 export function AddButton({ list, word, name, total, types, names = 0 }: { list: RowList; /** How many more can be found by name. */ names?: number; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
@@ -35,12 +39,12 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
   const find = q.trim(), key = `${find}|${fact}|${again}`;
   useEffect(() => {
-    let gone = false;
+    const stop = new AbortController();
     const t = setTimeout(async () => {
-      const data = await rowsToAdd(list.id, find, fact).catch(() => null);
-      if (!gone) setGot({ key, data });
+      const data = await rowsToAdd(list.id, find, fact, stop.signal);
+      if (!stop.signal.aborted) setGot({ key, data });
     }, find ? 220 : 0);
-    return () => { gone = true; clearTimeout(t); };
+    return () => { stop.abort(); clearTimeout(t); };
   }, [key, list.id, find, fact]);
   // Artists, films and so on that we only know by name: they become a thing, on this list, with the first tap.
   const kind = list.categoryKey ?? "", byName = kind === "artist" || TITLES.includes(kind);

@@ -59,7 +59,7 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   ]);
   const err = parts.error ?? first.error ?? mode.error;
   if (err) throw new Error(err.message);
-  const f = first.data as { total: number; ranked: boolean | null; years: boolean | null; placed?: boolean };
+  const f = first.data as Basics;
   return {
     rec, parts: partsOf(parts.data), byContinent: ((parts.data ?? []) as PartRow[])[0]?.part_type === "continent",
     total: f.total, ranked: !!f.ranked, years: !!f.years, placed: !!f.placed, followMode: mode.data as ListBase["followMode"],
@@ -74,6 +74,18 @@ export async function sharedListBase(slug: string): Promise<ListBase | null> {
   cacheLife(LIFE);
   const base = await readListBase(publicClient(), slug);
   return base?.rec.owner_id ? null : base;
+}
+
+export type Basics = { total: number; ranked: boolean | null; years: boolean | null; placed?: boolean };
+/** How long a list is and how it is ordered, for a very long one: working that out takes longer than a search in it. Null for the others, which are quick and may be somebody's own. */
+export async function sharedLongBasics(listId: number, over: number): Promise<Basics | null> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  const { data, error } = await publicClient().rpc("list_basics", { p_list: listId });
+  if (error) throw new Error(error.message);
+  const b = data as Basics | null;
+  return b && b.total > over ? b : null;
 }
 
 /** One part of a list, or null when the list has no such part. */
