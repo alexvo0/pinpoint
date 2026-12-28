@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { DetailsLink } from "@/components/details-link";
 import { useOpen } from "@/lib/open-ticks";
 
 const Fresh = createContext<{ fresh: boolean; setFresh: (on: boolean) => void } | null>(null);
@@ -21,7 +22,7 @@ export function RowText({ href, entityId, name, title, line, note, below, large 
     <div className="min-w-0 flex-1 [container-type:inline-size]">
       <Link href={href} title={name} className={`block pt-3 ${large ? "px-1" : ""} ${ask || large ? "" : "pb-3"}`}>{title}{!ask && <>{line}{note}</>}</Link>
       {!ask && below}
-      {ask && <Link href={`/e/${entityId}?log=1`} aria-label={`Add date or photo of ${name}`} className={`${large ? "ml-1" : ""} block w-fit pb-3 pr-3 pt-0.5 text-sm font-medium text-acc`}>Add date or photo</Link>}
+      {ask && <DetailsLink entityId={entityId} aria-label={`Add date or photo of ${name}`} className={`${large ? "ml-1" : ""} block w-fit pb-3 pr-3 pt-0.5 text-sm font-medium text-acc`}>Add date or photo</DetailsLink>}
     </div>
   );
 }
