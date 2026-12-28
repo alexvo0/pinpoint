@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { branchName, getIdeaList, getUser } from "@/lib/data";
 import { cityNamed, knownPlaces, placeCities, placesNamed } from "@/lib/known-places";
 import { plain } from "@/lib/list-words";
@@ -162,6 +163,19 @@ const personOk = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f
 /** Asks friends to help with your list. */
 export async function askFriends(id: string, usernames: string[]): Promise<OwnResult<number>> {
   return idOk(id) && Array.isArray(usernames) ? call("my_ask_friends", { p_list: Number(id), p_usernames: usernames.slice(0, 50).map(String) }) : { ok: false, error: ERR };
+}
+/** Everybody on it sees who ticked what, and may change things. */
+export async function doTogether(id: string, on: boolean): Promise<OwnResult<null>> {
+  return idOk(id) ? call("my_do_together", { p_list: Number(id), p_on: on === true }) : { ok: false, error: ERR };
+}
+/** Whether the others on such a list see what you tick there. */
+export async function showTicks(id: string, on: boolean): Promise<{ ok: boolean }> {
+  if (!idOk(id)) return { ok: false };
+  const supabase = await createClient(), me = (await supabase.auth.getClaims()).data?.claims?.sub;
+  if (typeof me !== "string") redirect("/login");
+  const { error } = await supabase.from("user_list_settings").upsert({ user_id: me, list_id: Number(id), ticks_shown: on === true, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" });
+  if (!error) refresh();
+  return { ok: !error };
 }
 /** What somebody on your list may do: change things, or only suggest. */
 export async function personMay(id: string, person: string, change: boolean): Promise<OwnResult<null>> {

@@ -9,7 +9,7 @@ import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import { photoUrl } from "@/lib/images";
-import type { ListIdea } from "@/lib/own-lists";
+import type { ListIdea, Together } from "@/lib/own-lists";
 import { readMoments, type Moment } from "@/lib/log-lines";
 import {
   EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase, sharedNameCounts, readNameCounts,
@@ -510,6 +510,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   } : null;
   const allDone = partId || byFact.p_fact ? all?.done ?? 0 : done, allTotal = partId || byFact.p_fact ? base.total : total;
 
+  // On a list you do together: who else is on it, and who ticked these.
+  const joint = l.together_at && !l.taken_down_at && (mine || joined) && !failed
+    ? (await supabase.rpc("my_together", { p_list: l.id, p_things: rowsIn.map((r) => Number(r.id)) })).data as (Omit<Together, "people"> & { people: (Omit<Together["people"][number], "photo"> & { avatar: string | null })[] }) | null : null;
+  const together: Together | null = joint && { ...joint, people: joint.people.map(({ avatar, ...p }) => ({ ...p, photo: photoUrl(avatar) })) };
+
   // From the middle of a city a distance per thing would say nothing: that needs the phone.
   const list: ListRow[] = rowsIn.map((r) => ({ ...rowOf(r), metres: null }));
   return {
@@ -519,7 +524,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
-    /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
+    /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, together, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
     showShare: mine && open && !sharedRes.data, followers: Number((countRes.data as { followers: number }[] | null)?.[0]?.followers ?? 0), ranked: sort === "rank" && l.numbers && l.review_state !== "unchecked", failed,
     /** Its maker put it in an order, without numbers. */ ownOrder: !l.numbers, /** Photos of its maker, by thing. */ photos: Object.keys(photos).length ? photos : null, /** The photo its maker chose for on top. */ cover: ((photoRes.data ?? []) as { id: number; storage_path: string }[]).find((p) => p.id === l.cover_id)?.storage_path ?? null, /** With large photos: it has what that needs, or missed it for less than a week. */ guide: l.guide && (!l.short_since || Date.now() - Date.parse(l.short_since) < 7 * 86400e3), paid: l.paid, /** Things its maker still has to say which one they are. */ which: ((whichRes.data ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)),

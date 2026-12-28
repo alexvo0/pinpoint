@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BackButton } from "@/components/back-button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { findSpot, noSpotState, onSpot, spotState } from "@/lib/spot";
+import { ColumnsChoice } from "@/components/together";
 import { showToast } from "@/components/toast";
 import { MORE } from "@/components/more-style";
 import { CaretDown, Check, FunnelSimple, MagnifyingGlass, NavigationArrow, X } from "@phosphor-icons/react";
@@ -91,6 +92,7 @@ function Menu({ label, icon, items, current, param, align = "right", short, usua
             </Link>
           </li>
         ))}
+        {param === "filter" && <ColumnsChoice onPick={() => ref.current?.removeAttribute("open")} />}
       </ul>
     </details>
   );

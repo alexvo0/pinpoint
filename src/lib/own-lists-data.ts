@@ -115,7 +115,7 @@ export async function getListLinks(id: string): Promise<ListLinks | null> {
 /** A list of somebody as people see it who come in through a link: `open_page()` in the database. */
 export type OpenList = {
   id: string; slug: string; name: string; description: string | null; category: string; icon: string | null; hue: string | null; word: string | null;
-  /** Its order shows as numbers. */ numbers: boolean; /** With large photos and a cover. */ visual: boolean; /** Its maker is paid for it. */ paid: boolean; /** The photo its maker chose for on top. */ cover: string | null; /** Its own address: "/lotte/l/europe-by-camper". */ path: string;
+  /** Its order shows as numbers. */ numbers: boolean; /** With large photos and a cover. */ visual: boolean; /** Its maker is paid for it. */ paid: boolean; /** The photo its maker chose for on top. */ cover: string | null; /** Through its link only: who joins does it together with the others. */ together?: boolean; /** Its own address: "/lotte/l/europe-by-camper". */ path: string;
   by: string; /** Only when others may see their profile. */ maker: { username: string; photo: string | null } | null;
   /** What its maker shows with the things, by thing. */ photos: Record<string, string[]> | null;
   page: { total: number; rows: ViewRow[] };

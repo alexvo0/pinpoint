@@ -20,6 +20,7 @@ import { ListMenu } from "@/components/list-menu";
 import { Row, rowsClass, type RowList } from "@/components/list-row";
 import { NearRows } from "@/components/near-rows";
 import { ListThroughLine, ShareLine } from "@/components/through";
+import { TogetherHead, TogetherHost, TogetherLine } from "@/components/together";
 import { ListMap } from "@/components/list-map";
 import { ListFacts } from "@/components/list-facts";
 import { KnownLine } from "@/components/known-now";
@@ -93,6 +94,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
         {ours ? <SaveBar list={ours} look="follow" /> : own ? <FollowPart list={list} at={own} /> : !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} />}
       </div>
       {showsTotal(count, list.rule) && <div className="mt-2">{ours ? <OursLine list={ours} /> : <Bar {...count} />}</div>}
+      <TogetherLine />
       {!compact && (list.followed || list.mine) && count.done > 1 && (
         <Suspense fallback={<div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" />}><Facts key={own?.part?.id} list={list} /></Suspense>
       )}
@@ -128,6 +130,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       )}
 
       {!own && list.ideas.length > 0 && <Waiting key={list.ideas.map((i) => i.id).join()} items={list.ideas} by={list.about.by.name} />}
+      <TogetherHead />
       <div className="mt-1.5">
         {list.rows.length && list.near ? (
           <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} />
@@ -145,5 +148,5 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     </div>
     </div>
   );
-  return ours ? <OpenTicking list={ours}>{page}<div aria-hidden className="h-16" /><OursBar list={ours} /></OpenTicking> : page;
+  return ours ? <OpenTicking list={ours}>{page}<div aria-hidden className="h-16" /><OursBar list={ours} /></OpenTicking> : <TogetherHost list={{ id: list.id, done: count.done, total: count.total }} all={list.together}>{page}</TogetherHost>;
 }
