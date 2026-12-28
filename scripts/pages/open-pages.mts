@@ -5,7 +5,7 @@ import http from "node:http";
 import path from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { Client } from "pg";
-import { chromium, type Browser } from "playwright-core";
+import { chromium, type Browser, type Page } from "playwright-core";
 import { category as lookOf } from "../../src/lib/categories.ts";
 
 // Opens the pages of the app in a browser, signed in and signed out, on a phone and a computer, with a small made-up
@@ -261,27 +261,48 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
   return bad;
 }
 
-/** "Add a McDonald's" on the very long list: typed in two goes, only the answer to all the words counts. */
-async function addSearch(browser: Browser): Promise<string[]> {
+/** Something done on a page by the first person, on a phone. */
+async function act(browser: Browser, what: string, path: string, run: (page: Page) => Promise<void>): Promise<string[]> {
   const sam = PEOPLE[0]!, context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
   const session = { access_token: token("authenticated", sam.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(sam.id) };
   await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
   try {
     const page = await context.newPage();
-    await page.goto(`http://localhost:${APP}/l/mcdonalds`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /^Add a/ }).first().click();
-    const box = page.locator("dialog[open]"), field = box.locator("input").first();
-    await field.fill("mcdonalds");
-    await wait(300);
-    await field.fill("1077 mcdonalds");
-    await box.getByText(/^mcdonalds 1077$/i).first().waitFor({ timeout: 10_000 });
+    await page.goto(`http://localhost:${APP}${path}`, { waitUntil: "networkidle" });
+    await run(page);
     return [];
   } catch (e) {
-    return [`searching in "Add a" on /l/mcdonalds: ${(e as Error).message.split("\n")[0]}`];
+    return [`${what} on ${path}: ${(e as Error).message.split("\n")[0]}`];
   } finally {
     await context.close();
   }
+}
+
+/** "Add a McDonald's" on the very long list: typed in two goes, only the answer to all the words counts. */
+async function addSearch(page: Page) {
+  await page.getByRole("button", { name: /^Add a/ }).first().click();
+  const box = page.locator("dialog[open]"), field = box.locator("input").first();
+  await field.fill("mcdonalds");
+  await wait(300);
+  await field.fill("1077 mcdonalds");
+  await box.getByText(/^mcdonalds 1077$/i).first().waitFor({ timeout: 10_000 });
+}
+
+/** The pop-up behind the pencil: two answers right after each other are both kept, and opening it again shows them. */
+async function pencil(page: Page) {
+  const pencils = page.locator('main li a[aria-label*=" details of "]:visible'), of = (await pencils.first().getAttribute("aria-label"))!.replace(/^.* details of /, "");
+  const open = page.locator(`main li a[aria-label$=" details of ${of}"]:visible`).first(), box = page.locator("dialog.panel[open]");
+  await open.click();
+  const today = box.getByRole("button", { name: "Today", exact: true }), secret = box.getByRole("button", { name: /^Private/ });
+  await today.click();
+  await secret.click();
+  await page.waitForLoadState("networkidle");
+  await wait(1500);
+  await box.getByRole("button", { name: "Done" }).click();
+  await box.waitFor({ state: "detached" });
+  await open.click();
+  await box.locator('[aria-pressed="true"]').nth(1).waitFor({ timeout: 10_000 });
 }
 
 const running: ChildProcess[] = [];
@@ -306,7 +327,7 @@ try {
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
-  const bad: string[] = await addSearch(browser);
+  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil))];
   let opened = 0;
   for (const phone of [true, false]) {
     for (const [i, pages] of [[...signedIn, ...admin], signedIn, everybody].entries()) {

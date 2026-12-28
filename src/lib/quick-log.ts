@@ -45,7 +45,8 @@ export class QuickLog {
       const now = this.open;
       if (this.id && !Object.keys(now).length) return true;
       const r = await this.send(now);
-      if (r) this.open = Object.fromEntries(Object.entries(this.open).filter(([k, v]) => k in now && JSON.stringify(v) !== JSON.stringify(now[k as keyof Details])));
+      // What was filled in while this was on its way still has to go.
+      if (r) this.open = Object.fromEntries(Object.entries(this.open).filter(([k, v]) => !(k in now) || JSON.stringify(v) !== JSON.stringify(now[k as keyof Details])));
       return r;
     });
   }

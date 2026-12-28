@@ -68,12 +68,14 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     </>
   );
   const tick = (look: "pill" | "box" | "plus" | "none") => <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={look} pill={countWord(list.categoryKey ?? r.categoryKey, list.word)} onTicked={onTicked} />;
+  // Adding happens in a pop-up, so the details unfold there.
+  const below = list.plus ? { id: r.entityId, name: r.name } : undefined;
   const box = tick(list.plus ? "plus" : list.own ? "none" : "box");
   const row = `min-h-14 items-center gap-3 ${list.open && list.photos ? "pl-2.5 pr-4" : "px-4"}`;
   if (list.guide) {
     const line = [r.closed, r.metres != null ? distance(r.metres) : null, list.open ? r.place : place].filter(Boolean).join(" · ");
     return (
-      <FreshRow><li data-id={r.entityId} className={phoneHidden ? "hidden desk:block" : ""}>
+      <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={phoneHidden ? "hidden desk:block" : ""}>
         <div className="relative overflow-hidden rounded-map">
           {photos ? <ThingPhoto large photos={photos} name={r.name} tip={r.note} href={href} /> : <span className="flex aspect-[3/2] items-center justify-center bg-segb"><CategoryTile categoryKey={r.categoryKey} size={72} /></span>}
           {list.ranked && r.rank != null && <span className="pointer-events-none absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-full bg-white px-2 font-display text-base font-semibold text-[#17181C]">{r.rank}</span>}
@@ -87,7 +89,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   }
   if (seen.length > 1) {
     return (
-      <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
+      <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
         <Unfold className={`flex ${row}`} label={`Each time you logged ${r.name}`} head={inside} tail={<><RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></>}>
           <ul className="border-t border-line bg-bg py-1.5 pl-[60px] pr-4 text-[15px]">
             {seen.map((m) => (
@@ -104,6 +106,6 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     );
   }
   return (
-    <FreshRow><li data-id={r.entityId} className={`${phoneHidden ? "hidden desk:flex" : "flex"} ${row} border-b border-line last:border-b-0`}>{inside}<RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></li></FreshRow>
+    <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:flex" : "flex"} ${row} border-b border-line last:border-b-0`}>{inside}<RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></li></FreshRow>
   );
 }

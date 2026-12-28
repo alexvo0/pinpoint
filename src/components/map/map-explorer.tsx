@@ -236,7 +236,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
               {things ? (
                 <ul className="max-h-[216px] overflow-y-auto overscroll-contain pr-9">
                   {things.map((t) => (
-                    <li key={t.id} className="flex min-h-16 items-center gap-2.5 border-b border-line py-2 pl-3 pr-1 last:border-b-0">
+                    <li key={t.id} data-where={t.place ?? undefined} className="flex min-h-16 items-center gap-2.5 border-b border-line py-2 pl-3 pr-1 last:border-b-0">
                       <CategoryTile categoryKey={t.type} size={36} />
                       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-1">
                         <span className="line-clamp-2 text-sm font-semibold leading-snug">{t.name}</span>

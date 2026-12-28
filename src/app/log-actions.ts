@@ -178,11 +178,14 @@ export async function logForm(entityId: string) {
   if (!idOk(entityId)) return null;
   const e = await getEntity(entityId).catch(() => null);
   if (!e?.signedIn) return null;
-  const latest = [...e.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
+  const newest = [...e.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), latest = newest[0] ?? null;
+  const visits = newest.filter((l) => l.status === "logged"), last = visits[0] ?? null;
   return {
     fields: e.fields, currency: e.currency,
     // Things you do once keep their one log; on the others the form is for a new visit.
     edit: e.repeatable ? null : latest,
+    /** Behind the pencil on a list: the visit logged last, its photos, and how many visits there are. */
+    last, photos: e.photos.filter((p) => p.logId === last?.id).length, visits: visits.length,
   };
 }
 export type LogFormData = NonNullable<Awaited<ReturnType<typeof logForm>>>;

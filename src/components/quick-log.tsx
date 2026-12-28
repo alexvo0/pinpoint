@@ -7,6 +7,7 @@ import { logForm, logPeople, type LogThing } from "@/app/log-actions";
 import { DatePick, sameWhen, today, type When } from "@/components/date-pick";
 import { askedNow, FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
 import { RatingInput } from "@/components/rating";
+import { showToast } from "@/components/toast";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
 import { logDate } from "@/lib/log-lines";
@@ -42,7 +43,7 @@ function difference(was: LogInput, now: LogInput): Details {
 export function QuickLog({ t, saver, had, last = null, fresh = false, flat = false, onDate, onFilled, onPhotos }: {
   t: Pick<LogThing, "id" | "fields">; saver: Saver; /** What was filled in before. */ had?: { log: EntityLog; photos: number }; /** The date picked for the thing before this one. */ last?: When | null;
   /** Another visit: nothing is logged before there is a date. */ fresh?: boolean; /** Not below a row with an icon. */ flat?: boolean;
-  onDate?: (w: When) => void; onFilled?: () => void; onPhotos?: (n: number) => void;
+  onDate?: (w: When) => void; /** What was filled in just now; nothing in it for a photo. */ onFilled?: (more: Details) => void; onPhotos?: (n: number) => void;
 }) {
   const router = useRouter();
   const [fields, setFields] = useState(t.fields), [currency, setCurrency] = useState("EUR");
@@ -53,7 +54,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
   const files = useRef<HTMLInputElement>(null);
 
   // What is filled in goes at once; words after a pause, or when this goes away.
-  const seen = useRef(v), sent = useRef(v), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const seen = useRef(v), sent = useRef(v), timer = useRef<ReturnType<typeof setTimeout>>(undefined), closed = useRef(false);
   const push = () => {
     clearTimeout(timer.current);
     const now = toInput(t.id, seen.current), was = toInput(t.id, sent.current);
@@ -61,8 +62,9 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
     const more = difference(was, now);
     if (!Object.keys(more).length) return;
     sent.current = seen.current;
-    onFilled?.();
-    void saver.save(more).then((ok) => setState(ok ? "" : "failed"), () => setState("failed"));
+    onFilled?.(more);
+    const said = (ok: boolean) => { if (!closed.current) setState(ok ? "" : "failed"); else if (!ok) showToast({ title: "Couldn\u2019t save that", line: "Check your connection and try again" }); };
+    void saver.save(more).then(said, () => said(false));
   };
   const change = (to: LogValues, wait: boolean) => {
     seen.current = to; setV(to);
@@ -75,8 +77,9 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
   useEffect(() => { flush.current = push; });
   useEffect(() => {
     const away = () => { if (document.visibilityState === "hidden") flush.current(); };
+    closed.current = false;
     document.addEventListener("visibilitychange", away);
-    return () => { document.removeEventListener("visibilitychange", away); flush.current(); };
+    return () => { document.removeEventListener("visibilitychange", away); closed.current = true; flush.current(); };
   }, []);
 
   const when: When | null = v.year === "" ? null : { year: v.year, month: v.month || null, day: v.day || null };
@@ -112,7 +115,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
   };
   const addFiles = async (some: File[]) => {
     if (!some.length) return;
-    setBusy(true); setSaid(null); onFilled?.();
+    setBusy(true); setSaid(null); onFilled?.({});
     const to = await saver.photosTo().catch(() => null);
     if (!to) setSaid("Photos need a connection. Try again once you\u2019re online.");
     else {
