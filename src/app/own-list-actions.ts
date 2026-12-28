@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { branchName, getIdeaList, getUser } from "@/lib/data";
 import { cityNamed, knownPlaces, placeCities, placesNamed } from "@/lib/known-places";
 import { plain } from "@/lib/list-words";
@@ -31,7 +32,7 @@ async function call<T>(fn: string, args: Record<string, unknown>, changes = true
 }
 const some = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
-  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200), ...(p.which === true && { which: true }),
+  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place ? where(p.place) : { address: some(p.address, 200) }) }), note: some(p.note, 200), ...(p.which === true && { which: true }),
   ...(Array.isArray(p.visits) && p.visits.length > 0 && { logs: p.visits.slice(0, 50).map(cleanLog) }),
 }));
 
@@ -163,6 +164,19 @@ const personOk = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f
 export async function askFriends(id: string, usernames: string[]): Promise<OwnResult<number>> {
   return idOk(id) && Array.isArray(usernames) ? call("my_ask_friends", { p_list: Number(id), p_usernames: usernames.slice(0, 50).map(String) }) : { ok: false, error: ERR };
 }
+/** Everybody on it sees who ticked what, and may change things. */
+export async function doTogether(id: string, on: boolean): Promise<OwnResult<null>> {
+  return idOk(id) ? call("my_do_together", { p_list: Number(id), p_on: on === true }) : { ok: false, error: ERR };
+}
+/** Whether the others on such a list see what you tick there. */
+export async function showTicks(id: string, on: boolean): Promise<{ ok: boolean }> {
+  if (!idOk(id)) return { ok: false };
+  const supabase = await createClient(), me = (await supabase.auth.getClaims()).data?.claims?.sub;
+  if (typeof me !== "string") redirect("/login");
+  const { error } = await supabase.from("user_list_settings").upsert({ user_id: me, list_id: Number(id), ticks_shown: on === true, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" });
+  if (!error) refresh();
+  return { ok: !error };
+}
 /** What somebody on your list may do: change things, or only suggest. */
 export async function personMay(id: string, person: string, change: boolean): Promise<OwnResult<null>> {
   return idOk(id) && personOk(person) ? call("my_person_may", { p_list: Number(id), p_user: person, p_change: change === true }) : { ok: false, error: ERR };
@@ -222,6 +236,10 @@ export async function findAddresses(names: string[], list: string, city: string 
     const at = cities.find((c) => plain(c) === plain(named ?? "")) ?? null;
     return { ok: true, data: { city: at, cities, found: (at && (await placesNamed(all, at))) || none } };
   } catch (e) { console.error(e); return { ok: false, error: "The addresses don\u2019t load right now. Try again in a moment." }; }
+}
+/** Lines of a spreadsheet, with when they did it and how many stars. The same line twice changes nothing. */
+export async function bringIn(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {
+  return idOk(id) && Array.isArray(picks) ? call("my_bring_in", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };
 }
 /** Gives things you added their place, many at once. */
 export async function saveAddresses(list: string, items: { id: string; place: Place }[]): Promise<OwnResult<number>> {

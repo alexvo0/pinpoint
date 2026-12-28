@@ -24,7 +24,7 @@ export type Idea = { pick: Pick; line: string | null; kind?: string };
 /** from: the list they come from. */
 export type Ideas = { from: string | null; ideas: Idea[] };
 /** One thing to put on a list: one that exists, or a new name. `note` is the line below it. */
-export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[]; /** Pasted, and it could be several things: asked later, on the list. */ which?: boolean; /** What it could be, as long as the page is open. */ options?: Found[] };
+export type Pick = (Found | { id?: undefined; name: string; type?: string; place?: Place; /** The words of where it is, from a file: they find the spot later. */ address?: string }) & { note?: string; /** What was filled in below it before the list is there. */ visits?: LogInput[]; /** Pasted, and it could be several things: asked later, on the list. */ which?: boolean; /** What it could be, as long as the page is open. */ options?: Found[] };
 /** A place from the open data we search in: not a thing of ours until somebody adds it. */
 export type KnownPlace = { name: string; kind: string; line: string; type?: string; place: Place };
 /** Places in our own files. When that fails there are just none: our things and the map are still there. */
@@ -35,12 +35,14 @@ export const pickKey = (p: Pick) => p.id ?? `new ${p.name.toLowerCase()}${p.plac
 export type OwnRow = { id: string; name: string; type: string; /** What it is, when it came from the places we search in: "yoga studio". */ kind?: string | null; rank: number | null; note: string | null; /** You may take it off. */ off: boolean; /** Who put it there, when that was somebody else. */ by: string | null; mine: boolean; countries: string[] | null; /** It could be several things of ours. */ which: boolean; /** What you show with it on this list. */ photos: ListPhoto[]; /** As `my_moments()` gives them: for `readMoments()`. */ moments?: unknown };
 export type { Moment };
 export type ListPhoto = { id: string; path: string };
+/** A list you do together, as my_together() gives it. shown: whether the others see your ticks, null when you were not asked yet. done: null for you, and for who keeps their ticks to themselves. ticks: who ticked a thing, by thing. */
+export type Together = { shown: boolean | null; people: { id: string; username: string | null; name: string; photo: string | null; mine: boolean; done: number | null }[]; ticks: Record<string, string[]> };
 export type OwnList = {
   id: string; /** adder: somebody else's list that you may put things on. */ role: "maker" | "adder"; name: string; slug: string; description: string | null; default_order: string | null; category: string; /** Its own category, when its things don’t say it. */ under: string | null; themes: string[] | null; details: string[] | null;
   /** How many others must follow it before Pinpoint checks it by itself. */ check_at: number;
   tick_word: string | null; /** Its counts show a total: always, never, or what fits. */ show_total: boolean | null;
   icon: string | null; hue: string | null; /** Out of sight after a report: it cannot be public. */ taken_down: boolean;
-  public: boolean; /** Private, but friends of its maker see it. */ friends: boolean; /** Who made it. */ by: string; /** What others suggested and nobody answered yet. */ ideas: number; review: "none" | "waiting" | "approved" | "declined"; /** Why it was not approved. */ reason: string | null; followers: number;
+  public: boolean; /** Private, but friends of its maker see it. */ friends: boolean; /** The people on it see who ticked what. */ together: boolean; /** Who made it. */ by: string; /** What others suggested and nobody answered yet. */ ideas: number; review: "none" | "waiting" | "approved" | "declined"; /** Why it was not approved. */ reason: string | null; followers: number;
   /** It has an order of its own. */ ranked: boolean; /** That order shows as numbers. */ numbers: boolean; /** Others see it with large photos. */ guide: boolean; things: number; found: number; rows: OwnRow[];
 };
 /** One thing in the pop-up with what needs a look. */
@@ -231,7 +233,7 @@ export const canHaveAddress = (name: string, category: string): boolean => {
   const sort = sortOf(name, category);
   return sort === "places" || (sort !== null ? sort.some((k) => !NO_PLACE.has(k) && !NO_ADDRESS.has(k)) : STANDS.test(name.toLowerCase()));
 };
-export type Unplaced = { placed: number; things: { id: string; name: string }[] };
+export type Unplaced = { placed: number; things: { id: string; name: string; /** Came along from a file. */ address: string | null }[] };
 
 export type Fit = { sort: Sort | null; /** The country the name of the list says, or nearly all of these are in. */ country: string | null; /** Where at least half of them are: it helps to choose, but rules nothing out. */ mostly: string | null };
 const most = (all: string[]): [string, number] | null => [...all.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0] ?? null;
