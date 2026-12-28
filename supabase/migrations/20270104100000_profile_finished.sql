@@ -18,7 +18,6 @@ language sql stable security definer set search_path to '' as $$
                   (select user_id from public.old_usernames where username = lower(p_username)))
 $$;
 revoke all on function public.person_called(text) from public, anon, authenticated;
-grant execute on function public.person_called(text) to service_role;
 
 -- Our list of countries: what the map of a person colours.
 create function public.countries_list() returns bigint
@@ -29,7 +28,7 @@ language sql stable security definer set search_path to '' as $$
   order by l.id limit 1
 $$;
 revoke all on function public.countries_list() from public, anon;
-grant execute on function public.countries_list() to authenticated, service_role;
+grant execute on function public.countries_list() to authenticated;
 
 -- Your own map: every country you ticked, also through a private log, because only you get this.
 create function public.my_been() returns jsonb
@@ -46,7 +45,7 @@ language sql stable set search_path to '' as $$
     'slug', (select slug from public.lists where id = public.countries_list()))
 $$;
 revoke all on function public.my_been() from public, anon;
-grant execute on function public.my_been() to authenticated, service_role;
+grant execute on function public.my_been() to authenticated;
 
 drop function public.profile_page(text);
 CREATE OR REPLACE FUNCTION public.profile_page(p_username text, p_as text default null)
@@ -150,7 +149,7 @@ AS $function$
   from who
 $function$;
 revoke all on function public.profile_page(text, text) from public;
-grant execute on function public.profile_page(text, text) to anon, authenticated, service_role;
+grant execute on function public.profile_page(text, text) to anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.profile_facts(p_username text, p_as_others boolean DEFAULT false)
  RETURNS jsonb
