@@ -10,6 +10,7 @@ import { CategoryIcon, CategoryTile } from "@/components/icon";
 import { change, useDraft } from "@/components/start/draft";
 import { asCategory, headingOf, hueVars, plural } from "@/lib/categories";
 import { groupByTheme } from "@/lib/home-themes";
+import { sizeText } from "@/lib/explore";
 import { themeLook } from "@/lib/theme-look";
 import type { StartList, StartTheme } from "@/lib/start-data";
 
@@ -160,7 +161,7 @@ function Lists({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) 
                   <li key={l.id} className="border-b border-line last:border-b-0">
                     <button type="button" aria-pressed={on} onClick={() => change({ lists: flip(d.lists, l.id) })} className="flex min-h-[66px] w-full items-center gap-3.5 px-4 py-2 text-left focus-visible:-outline-offset-2">
                       <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-                      <span className="min-w-0 flex-1"><span className="line-clamp-2 font-medium leading-snug">{l.name}</span><span className="block text-sm text-mut">{l.total.toLocaleString("en")} {plural(l.categoryKey, l.total)}</span></span>
+                      <span className="min-w-0 flex-1"><span className="line-clamp-2 font-medium leading-snug">{l.name}</span><span className="block text-sm text-mut">{sizeText(l)}</span></span>
                       <span aria-hidden className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full ${on ? "bg-[var(--b2)] text-white" : "bg-tint text-tk"}`}>{on ? <Check size={18} weight="bold" /> : <Plus size={18} weight="bold" />}</span>
                     </button>
                     {on && l.types.length > 0 && <Which list={l} />}
@@ -241,7 +242,7 @@ function Things({ list }: { list: StartList }) {
     <section aria-label={list.name} className="mt-4">
       <label className="flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 focus-within:border-acc">
         <MagnifyingGlass size={20} className="shrink-0 text-mut" aria-hidden />
-        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={long ? `Search ${list.total.toLocaleString("en")} ${plural(list.categoryKey, 2)}` : `Search in ${list.name}`}
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={long && !list.catalogue ? `Search ${list.total.toLocaleString("en")} ${plural(list.categoryKey, 2)}` : `Search in ${list.name}`}
           aria-label={`Search in ${list.name}`} className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-mut" />
       </label>
       {idle ? <p className="px-1 py-5 text-[15px] text-mut">This is a long list. Type a name or a city and tick what you know.</p>

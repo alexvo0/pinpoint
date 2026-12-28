@@ -36,6 +36,7 @@ const s = (v: unknown) => (v == null ? "" : String(v));
 export type ListSummary = {
   id: string; name: string; slug: string; categoryKey: string | null; look: ListLook;
   done: number; total: number; followed: boolean; mark: Mark | null;
+  /** Everything of a kind: its size is never shown. */ catalogue: boolean;
   /** The word beside the count, when it isn’t the one of the category: what you track, or what its maker chose. */ word: string | null; way: Way | null; /** When its counts show a total. */ rule: TotalRule;
 };
 /** A list you follow, with a few of its parts as smaller lines below it. */
@@ -110,7 +111,7 @@ function summarise(recs: ListRec[], prog: Map<string, { done: number; total: num
     id: s(l.id), name: l.name, slug: l.slug,
     categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue },
     done: prog.get(s(l.id))?.done ?? 0, total: prog.get(s(l.id))?.total ?? 0,
-    followed: followed.has(s(l.id)), mark: markOf(l), way: ways.get(l.id) ?? null, word: ways.get(l.id) ?? l.tick_word, rule: ruleOf(l),
+    followed: followed.has(s(l.id)), catalogue: l.yours_first, mark: markOf(l), way: ways.get(l.id) ?? null, word: ways.get(l.id) ?? l.tick_word, rule: ruleOf(l),
   }));
 }
 
@@ -523,7 +524,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     // The line about things that were ticked already: once, when you follow the list.
     through: pg.through ?? 0, explainThrough: !!follow && !explainedRes.data,
     /** Made by computer, and nobody of ours looked at it yet. */ unchecked: l.review_state === "unchecked",
-    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, yoursFirst, /** How many more there are to find by name, on a catalogue that has them. */ names: await names, done, total, matched, cut, long, map, more,
+    /** Short enough for a copy with everything on it (my_copy_list). */ copyable: base.total <= 5000, /** On a list of artists: how many concerts. */ concerts: catKey === "artist" ? pg.visits ?? 0 : 0, rows: list, yoursFirst, /** The whole of a catalogue, which never says how large it is. */ catalogue: l.yours_first && !wanted && !opts.fact, /** How many more there are to find by name, on a catalogue that has them. */ names: await names, done, total, matched, cut, long, map, more,
     /** Nearest first: the city it goes by for now, and what the page asks again once the phone says where it is. */
     near: sort === "near" && !failed ? {
       city: spot?.name ?? null,
@@ -789,7 +790,7 @@ function withCountry(facts: string[], countries: string[]): string[] {
 }
 
 export type ExploreTab = "nearby" | "popular" | "friends";
-export type ExploreList = ListSummary & { followers: number; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** Nobody ticks it off: it opens on what somebody logged. */ catalogue: boolean; /** The category it shows under. */ under: string | null };
+export type ExploreList = ListSummary & { followers: number; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** The category it shows under. */ under: string | null };
 /** A part of one of our lists as a row of its own: what a big list has near you, or a part that people follow ("Ferrari cars"). */
 export type PartRow = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about; null for a type, whose name says it. */ place: string | null; /** It can be followed by itself, and you don’t yet. */ open: boolean; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; way: Way | null; done: number; total: number };
 
@@ -842,7 +843,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   for (const { rec, total } of shown) if (!prog.has(s(rec.id))) prog.set(s(rec.id), { done: 0, total });
   const by = new Map(shown.map((x) => [s(x.rec.id), x]));
   const lists: ExploreList[] = summarise(shown.map((x) => x.rec), prog, followed, await getTotalRules(), waysOf(f))
-    .map((l) => { const x = by.get(l.id), t = x?.rec.catalogues?.entity_types; return { ...l, followers: x?.followers ?? 0, mine: !!x?.mine, flat: !!x?.flat, catalogue: !!x?.catalogue, under: t?.under?.key ?? t?.key ?? null }; });
+    .map((l) => { const x = by.get(l.id), t = x?.rec.catalogues?.entity_types; return { ...l, followers: x?.followers ?? 0, mine: !!x?.mine, flat: !!x?.flat, under: t?.under?.key ?? t?.key ?? null }; });
   const rec = (l: ExploreList) => by.get(l.id)?.rec;
   lists.sort((a, b) =>
     // Lists about one city come after the others: they are for people who are there.
@@ -901,7 +902,7 @@ export type SearchList = {
   key: string; id: string; slug: string; name: string; href: string; part: PartRef | null; /** Nothing on it has a spot on the map. */ flat: boolean;
   /** Where a whole list is, said when a part of it stands below. */
   scope?: Scope;
-  /** A catalogue with names to find besides what is on it: how many there are to pick from. */ names?: number;
+  /** The whole of a catalogue. */ catalogue?: boolean;
   categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null; word: string | null; way: Way | null; rule: TotalRule;
   /** You follow this list, or this part of it by itself. */ mine: boolean; /** It can be followed; a small part can’t. */ can: boolean;
 };
@@ -933,8 +934,8 @@ async function kindUnder(key: string): Promise<string> {
 const wordyLists = cache(async () => {
   const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
   const theme = new Map(base.themes.map((t) => [t.id, t.name]));
-  const lists = base.lists.filter((x) => x.total > 0).map(({ rec, words, total, named, flat, parts }) => ({
-    id: s(rec.id), name: rec.name, words, named, flat, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
+  const lists = base.lists.filter((x) => x.total > 0).map(({ rec, words, total, flat, catalogue, parts }) => ({
+    id: s(rec.id), name: rec.name, words, flat, catalogue, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
     keys: [rec.catalogues?.entity_types?.key, rec.catalogues?.entity_types?.under?.key].filter((k) => k != null),
     themes: (base.under[rec.id] ?? []).flatMap((t) => theme.get(t) ?? []), type: null as PartType | null,
   }));
@@ -942,7 +943,7 @@ const wordyLists = cache(async () => {
   // "Ferrari cars" is found like a list, under its own name and that of its list.
   const parts = base.types.flatMap((t) => {
     const l = by.get(t.listId);
-    return l ? [{ ...l, name: t.own, words: `${t.name}, ${l.name}`, part: t.name, total: t.members, named: false, type: { listId: l.id, list: l.name, id: t.id, name: t.name, fact: t.fact, can: t.can } }] : [];
+    return l ? [{ ...l, name: t.own, words: `${t.name}, ${l.name}`, part: t.name, total: t.members, catalogue: false, type: { listId: l.id, list: l.name, id: t.id, name: t.name, fact: t.fact, can: t.can } }] : [];
   });
   return { words: base.words, themes: base.themes, lists, parts };
 });
@@ -1094,7 +1095,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const wholly = new Set(((follows ?? []) as { list_id: number; whole: boolean }[]).filter((f) => f.whole).map((f) => s(f.list_id)));
   const scopes = await scopesOf(supabase, whole.map((l) => ({ id: Number(l.id), total: l.total, parts: under(l).map((p) => Number(p.part!.id)) })));
   // Each list with its part near you right below it, and parts by type in between, by how well they fit.
-  const lines = new Map(whole.map((l): [string, SearchList[]] => [l.id, [{ ...l, key: l.id, flat: !!allowed.get(l.id)?.flat, href: listHref(l.slug), part: null, names: allowed.get(l.id)?.named ? allowed.get(l.id)!.total : undefined, mine: wholly.has(l.id), can: true, scope: scopes.get(Number(l.id)) }, ...under(l)]]));
+  const lines = new Map(whole.map((l): [string, SearchList[]] => [l.id, [{ ...l, key: l.id, flat: !!allowed.get(l.id)?.flat, href: listHref(l.slug), part: null, mine: wholly.has(l.id), can: true, scope: scopes.get(Number(l.id)) }, ...under(l)]]));
   for (const p of typeParts) lines.set(s(p.part_id), partRow(p));
   const fitting = fits.map((x) => x.l.type?.id ?? x.l.id), first = whole.filter((l) => !inIndex.has(l.id)).map((l) => l.id);
   const inOrder = [...[...new Set([...first, ...fitting, ...lines.keys()])].flatMap((id) => lines.get(id) ?? []), ...found.flatMap(partRow)];

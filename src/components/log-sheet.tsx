@@ -159,7 +159,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
                             <Link href={`/l/${l.slug}`} onClick={() => box.current?.close()} className="flex min-h-[52px] items-center gap-3 px-1">
                               <span className="opacity-60"><CategoryTile categoryKey={l.type} look={l.look} size={32} /></span>
                               <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
-                              <span className="text-sm tabular-nums">List of {l.total.toLocaleString("en")}</span><CaretRight size={14} aria-hidden />
+                              <span className="text-sm tabular-nums">{l.total > 1000 ? "List" : `List of ${l.total}`}</span><CaretRight size={14} aria-hidden />
                             </Link>
                           </li>
                         ))}

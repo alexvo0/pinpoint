@@ -134,17 +134,17 @@ export function SortFilter({ sorts, sort, filters, filter, usual = "all", row, o
 }
 
 /** Everything on a list that opens on what you logged. */
-export function SeeWhole({ count }: { count: number }) {
+export function SeeWhole() {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ filter: "all" })}
       className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
-      See all {count.toLocaleString("en")}
+      See all
     </Link>
   );
 }
 
-export function ShowAll({ count }: { /** Null on a catalogue: what is on it is only the start. */ count: number | null }) {
+export function ShowAll({ count }: { /** Null on a catalogue, which never says how large it is. */ count: number | null }) {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ all: "1" })}

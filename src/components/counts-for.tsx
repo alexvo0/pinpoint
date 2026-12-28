@@ -4,7 +4,7 @@ import { FollowRow } from "@/components/follow-plus";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
 import { FitName } from "@/components/fit-name";
-import { countText } from "@/lib/explore";
+import { sizeText } from "@/lib/explore";
 import type { ListSummary } from "@/lib/data";
 
 /** Below your log: the lists this thing counts for. From near to far (src/lib/counts-for.ts): yours with your count, a few others with a plus. */
@@ -16,7 +16,7 @@ export function CountsFor({ entityId, signedIn, lists }: { entityId: string; sig
       <span className="min-w-0 flex-1 py-2">
         <FitName name={l.name} />
         {l.follows ? <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} />
-          : <span className="block text-sm text-mut">{countText(l.total, l.categoryKey)}</span>}
+          : <span className="block text-sm text-mut">{sizeText(l)}</span>}
       </span>
       {l.follows && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
     </Link>
@@ -30,7 +30,7 @@ export function CountsFor({ entityId, signedIn, lists }: { entityId: string; sig
       <ul className="overflow-hidden rounded-card border border-cl bg-card">
         {lists.map((l) => l.follows
           ? <li key={l.id} className="flex border-b border-line px-4 last:border-b-0">{row(l)}</li>
-          : <FollowRow key={l.id} listId={l.id} name={l.name} long={l.total > 4000}>{row(l)}</FollowRow>)}
+          : <FollowRow key={l.id} listId={l.id} name={l.name} long={!l.catalogue && l.total > 4000}>{row(l)}</FollowRow>)}
       </ul>
     </section>
   );
