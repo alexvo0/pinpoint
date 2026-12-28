@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, use, useOptimistic, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { CaretRight } from "@phosphor-icons/react";
 import { saveProfile, setListHidden, setShowLists } from "@/app/profile-actions";
 import { CategoryTile } from "@/components/icon";
@@ -31,7 +32,7 @@ export function WhoSees({ open, lists }: { open: boolean; lists: Promise<Profile
   const [on, setOn] = useOptimistic(open);
   const [, start] = useTransition();
   return (
-    <div className="overflow-hidden rounded-card border border-cl bg-card">
+    <div className="overflow-hidden rounded-card border border-edge bg-card">
       <button type="button" role="switch" aria-checked={on}
         onClick={() => start(async () => { setOn(!on); const r = await setShowLists(!on).catch(() => ({ ok: false })); if (!r.ok) failed(); })}
         className="flex min-h-[68px] w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left">
@@ -59,7 +60,7 @@ function HiddenLists({ lists: coming }: { lists: Promise<ProfileList[]> }) {
       {sheet && (
         <Sheet title="Your lists" sub="Turn a list off and nobody else sees it, friends included" onClose={() => setSheet(false)}>
           {lists.length
-            ? <ul className="overflow-hidden rounded-card border border-cl bg-card">{lists.map((l) => <HideRow key={l.id} list={l} />)}</ul>
+            ? <ul className="overflow-hidden rounded-card border border-edge bg-card">{lists.map((l) => <HideRow key={l.id} list={l} />)}</ul>
             : <p className="px-1 pb-4 text-mut">You don&rsquo;t follow a list yet.</p>}
         </Sheet>
       )}
@@ -67,20 +68,26 @@ function HiddenLists({ lists: coming }: { lists: Promise<ProfileList[]> }) {
   );
 }
 
-export function AboutYou({ name, username, bio }: { name: string; username: string; bio: string }) {
+export function AboutYou({ name, username, bio, onSaved }: { name: string; username: string; bio: string; /** On the profile itself: closes the panel, and the page goes along to another username. */ onSaved?: () => void }) {
+  const router = useRouter();
   const [v, setV] = useState({ name, username, bio });
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const changed = v.name !== name || v.username !== username || v.bio !== bio;
   const field = "mt-1 min-h-11 w-full rounded-tabs border border-cl bg-bg px-3 text-base";
   return (
-    <form className="space-y-3.5 rounded-card border border-cl bg-card p-4"
+    <form className="space-y-3.5 rounded-card border border-edge bg-card p-4"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);
         start(async () => {
-          const r = await saveProfile(v).catch(() => ({ ok: false, error: undefined }));
-          if (r.ok) showToast({ title: "Saved" }); else setError(r.error ?? "That didn't save. Please try again.");
+          const moves = !!onSaved && v.username.trim() !== username;
+          const r = await saveProfile({ ...v, moves }).catch(() => ({ ok: false, error: undefined }));
+          if (r.ok) {
+            onSaved?.();
+            if (moves) { router.replace(`/u/${v.username.trim()}`); router.refresh(); }
+            showToast({ title: "Saved" });
+          } else setError(r.error ?? "That didn't save. Please try again.");
         });
       }}>
       <label className="block text-sm text-mut">Name
@@ -89,7 +96,7 @@ export function AboutYou({ name, username, bio }: { name: string; username: stri
       <label className="block text-sm text-mut">Username
         <input className={`${field} text-ink`} value={v.username} maxLength={30} required autoCapitalize="none" autoComplete="off" spellCheck={false}
           onChange={(e) => setV({ ...v, username: e.target.value.toLowerCase() })} />
-        <span className="mt-1 block">Links to your profile change with it</span>
+        <span className="mt-1 block">Old links to your profile keep working</span>
       </label>
       <label className="block text-sm text-mut">A line about you
         <input className={`${field} text-ink`} value={v.bio} maxLength={160} onChange={(e) => setV({ ...v, bio: e.target.value })} />

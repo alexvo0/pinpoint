@@ -2,15 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
-import { knownArtists, takeArtist, type KnownArtist } from "@/app/log-actions";
+import { knownArtists, knownTitles, takeArtist, takeTitle } from "@/app/log-actions";
 import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
-import { category, countWord } from "@/lib/categories";
-import { autoPick, kindLook, knownPlaces, leadingType, MAX_NAMES, sourceName, splitNames, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
-import type { FileRow } from "@/lib/bring-in";
+import { category, categoryNames, countWord } from "@/lib/categories";
+import { autoPick, candidates, fitOf, kindLook, knownPlaces, MAX_NAMES, sortOf, sourceName, splitNames, TITLES, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
+import { togetherByName, type FileRow } from "@/lib/bring-in";
 import { BringIn } from "@/components/make/bring-in";
 import { PlaceSearch } from "@/components/make/place-search";
 import { plainWords } from "@/lib/place-files";
 import { CategoryTile } from "@/components/icon";
+import { showToast } from "@/components/toast";
 import { Flag } from "@/components/flag";
 
 /** Runs `load` a moment after `key` stops changing, and drops answers that come back too late. */
@@ -45,7 +46,7 @@ const row = "flex min-h-14 w-full items-center gap-3 px-4 text-left";
  * With `from` it offers the things on that list, until they tap it away (`onLeave`).
  * `has` says what is on the list already; `onPaste` tells when pasted names still wait to be added.
  */
-export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from = null, onLeave, hint, list, kind = null, stay = false, one = false, sends = false }: { /** It goes to the maker as an idea, so it is sent and not added. */ sends?: boolean; /** Looking for one thing: no pasting and no files. */ one?: boolean; /** What is on the list: that is looked for first. */ kind?: string | null; /** What you added stays on screen with your words, for the next one. */ stay?: boolean; /** Words are in the field. */ onTyping?: (typing: boolean) => void; /** The name of the list: "Yoga in Amsterdam" says where to look. */ list?: string; /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
+export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from = null, onLeave, hint, list, kind = null, stay = false, one = false, sends = false, onBring, onBrought }: { /** All lines of the spreadsheet are on it. */ onBrought?: () => void; /** Lines of a spreadsheet, at most 500 at a time, with what they did. Says what went wrong. Without it they are looked up and added like pasted names. */ onBring?: (picks: Pick[]) => Promise<string | null>; /** It goes to the maker as an idea, so it is sent and not added. */ sends?: boolean; /** Looking for one thing: no pasting and no files. */ one?: boolean; /** What is on the list: that is looked for first. */ kind?: string | null; /** What you added stays on screen with your words, for the next one. */ stay?: boolean; /** Words are in the field. */ onTyping?: (typing: boolean) => void; /** The name of the list: "Yoga in Amsterdam" says where to look. */ list?: string; /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
   const [text, setBare] = useState("");
   // Rows from a file wait below the field, like pasted names do.
   const [file, setFile] = useState<FileRow[] | null>(null);
@@ -54,6 +55,27 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
   const many = text.trim().includes("\n");
   const term = !many && text.trim().length >= 2 ? text.trim() : "";
   const add = (picks: Pick[]) => { onAdd(picks); setText(""); };
+  const bringRows = async (rows: FileRow[], say: (done: number) => void): Promise<string | null> => {
+    const things = togetherByName(rows);
+    for (let i = 0; i < things.length; i += MAX_NAMES) {
+      say(i);
+      const part = things.slice(i, i + MAX_NAMES);
+      const r = await matchNames(part.map((t) => t.name), list).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+      if (!r.ok) return r.error;
+      const fit = fitOf(r.data.rows, sortOf(list ?? "", kind, categoryNames()), r.data.country), found = new Map(r.data.rows.map((m) => [m.name, m]));
+      const error = await onBring!(part.map((t): Pick => {
+        const m = found.get(t.name), sure = m ? autoPick(m, fit) : "new", thing = [...(m?.exact ?? []), ...(m?.like ?? [])].find((x) => x.id === sure);
+        const visits = t.done.map((d) => ({ entityId: thing?.id ?? "", status: "logged" as const, year: d.day?.year, month: d.day?.month, day: d.day?.day, rating: d.rating }));
+        const more = { note: t.note, ...(visits.length && { visits }) };
+        if (thing) return { ...thing, ...more };
+        return { name: t.name, place: t.place as Place | undefined, address: t.address, ...more, ...(!sure && m && { which: true, options: candidates(m, fit) }) };
+      }));
+      if (error) return error;
+    }
+    showToast({ title: `${things.length.toLocaleString("en")} brought in` });
+    onBrought?.();
+    return null;
+  };
   return (
     <div>
       {from && (
@@ -62,7 +84,7 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
           <button type="button" onClick={onLeave} className="-mr-2 min-h-11 shrink-0 px-2 font-medium text-acc">Add anything</button>
         </p>
       )}
-      <label className="flex min-h-12 items-start gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
+      <label className={`flex min-h-12 items-start gap-2 ${many ? "rounded-card" : "rounded-full"} border border-edge bg-pill px-3.5 text-mut focus-within:border-acc`}>
         <MagnifyingGlass size={20} aria-hidden className="mt-3.5 shrink-0" />
         <textarea value={text} onChange={(e) => setText(one ? e.target.value.replace(/\n/g, " ") : e.target.value)} rows={many ? 6 : 1} placeholder={from ? "Search these" : one ? "Search" : hint ?? "Add anything, or paste names"} aria-label="Add things to the list: type a name, or paste names, one per line"
           autoComplete="off" enterKeyHint="search"
@@ -72,28 +94,37 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
       </label>
       {from && !many && !file && <FromList from={from} term={term} has={has} add={onAdd} pending={pending} />}
       {term && !from && <Hits key="one" term={term} has={has} add={stay ? onAdd : add} onAdd={onAdd} pending={pending} list={list} kind={kind} sends={sends} />}
-      {many && !file && <Pasted key="many" kind={kind} rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
-      {file && <Pasted key="file" kind={kind} rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
-      {bring && <BringIn onClose={() => setBring(false)} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
+      {many && !file && <Pasted key="many" list={list} kind={kind} rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
+      {file && <Pasted key="file" list={list} kind={kind} rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
+      {bring && <BringIn onClose={() => setBring(false)} onSheet={onBring && bringRows} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
     </div>
   );
 }
 
+/** Only known by name so far: it becomes a thing of ours when somebody adds it. */
+type Known = { qid: number; name: string; type: string; about: string | null };
 const sameName = (a: string, b: string) => plainWords(a) === plainWords(b);
 
 function Hits({ term, has, add, onAdd, pending, list = "", kind, sends }: { sends: boolean; list?: string; kind: string | null; term: string; has: (p: Pick) => boolean; add: (p: Pick[]) => void; /** Adds and leaves the search open, for several in a row. */ onAdd: (p: Pick[]) => void; pending: boolean }) {
   const { value, error, busy } = useLookup<Found[]>(term, () => findThings(term, list, kind));
   const hits = value ?? [];
   const near = useLookup<KnownPlace[]>(term, () => knownPlaces(term, list).then((data) => ({ ok: true, data })));
-  // Artists we only know by name: they become a thing when somebody adds one. Not on a list of something else.
-  const acts = useLookup<KnownArtist[]>(!kind || kind === "other" || kind === "artist" ? term : "", async () => ({ ok: true, data: await knownArtists(term) }));
-  const artists = near.value?.length && kind !== "artist" ? [] : acts.value ?? [];
-  const [taking, setTaking] = useState(false);
-  const take = async (a: KnownArtist) => {
+  // Artists and titles we only know by name. Not on a list of something else.
+  const open = !kind || kind === "other", title = !!kind && TITLES.includes(kind);
+  const names = useLookup<{ artists: Known[]; titles: Known[] }>(open || kind === "artist" || title ? term : "", async () => {
+    const [artists, titles] = await Promise.all([open || kind === "artist" ? knownArtists(term) : [], open || title ? knownTitles(term, title ? kind : null) : []]);
+    return { ok: true, data: { artists: artists.map((a) => ({ ...a, type: "artist" })), titles } };
+  });
+  const byName = near.value?.length && open ? [] : [{ label: "Artists", rows: names.value?.artists ?? [] }, { label: "Films, books and games", rows: names.value?.titles ?? [] }]
+    // On a list of everything both show, a few of each.
+    .map((g) => (open ? { ...g, rows: g.rows.slice(0, 4) } : g)).filter((g) => g.rows.length);
+  const [taking, setTaking] = useState(false), [took, setTook] = useState<number[]>([]);
+  const take = async (a: Known) => {
     setTaking(true);
-    const id = await takeArtist(a.qid).catch(() => null);
+    const id = await (a.type === "artist" ? takeArtist(a.qid, a.name) : takeTitle(a.qid, a.name)).catch(() => null);
     setTaking(false);
-    onAdd([id ? { id, name: a.name, type: "artist", country: null } : { name: a.name }]);
+    if (id) setTook((all) => [...all, a.qid]);
+    onAdd([id ? { id, name: a.name, type: a.type, country: null } : { name: a.name }]);
   };
   // What is a thing of ours already stands above.
   const places = (near.value ?? []).filter((p) => !hits.some((h) => sameName(h.name, p.name) && (!h.country || h.country === p.place.country)));
@@ -111,18 +142,18 @@ function Hits({ term, has, add, onAdd, pending, list = "", kind, sends }: { send
     </li>
   );
   return (
-    <ul aria-busy={busy} className="mt-2 max-h-[52vh] overflow-y-auto rounded-card border border-cl bg-card">
+    <ul aria-busy={busy} className="mt-2 max-h-[52vh] overflow-y-auto rounded-card border border-edge bg-card">
       {first.map(ours)}
-      {artists.map((a, i) => (
-        <li key={a.qid} className="border-b border-line last:border-b-0">
-          {i === 0 && <p className="px-4 pb-1 pt-3 text-sm font-medium text-mut">Artists</p>}
+      {byName.flatMap(({ label, rows }) => rows.filter((a) => !took.includes(a.qid)).map((a, i) => (
+        <li key={`${a.type} ${a.qid}`} className="border-b border-line last:border-b-0">
+          {i === 0 && !title && <p className="px-4 pb-1 pt-3 text-sm font-medium text-mut">{label}</p>}
           <button type="button" disabled={taking || pending} onClick={() => take(a)} className={`${row} hover:bg-bg`}>
-            <CategoryTile categoryKey="artist" size={32} />
+            <CategoryTile categoryKey={a.type} size={32} />
             <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{a.name}</span>{a.about && <span className="block truncate text-sm text-mut">{a.about}</span>}</span>
             <Plus size={18} weight="bold" className="shrink-0 text-tk" aria-hidden />
           </button>
         </li>
-      ))}
+      )))}
       {places.map(({ kind, line, ...p }, i) => {
         const on = has(p);
         return (
@@ -175,7 +206,7 @@ function FromList({ from, term, has, add, pending }: { from: Source; term: strin
       <button type="button" disabled={adding || pending} onClick={every} className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-acc disabled:opacity-50">
         <Plus size={16} weight="bold" aria-hidden />{adding ? "Adding" : failed ? "That didn\u2019t work. Try again" : `Add all ${found.toLocaleString("en")}`}</button>
     )}
-    <ul aria-busy={busy} aria-label={`Things on ${from.name}`} className="mt-2 max-h-[44vh] overflow-y-auto rounded-card border border-cl bg-card">
+    <ul aria-busy={busy} aria-label={`Things on ${from.name}`} className="mt-2 max-h-[44vh] overflow-y-auto rounded-card border border-edge bg-card">
       {rows.map(({ done, place, ...p }) => {
         const on = has(p);
         return (
@@ -198,48 +229,49 @@ function FromList({ from, term, has, add, pending }: { from: Source; term: strin
   );
 }
 
-/** Each pasted name, or line of a file, with what it is. Only names that could be several things ask for a choice. */
-function Pasted({ kind, rows: all, has, add, pending, cancel }: { kind: string | null; rows: FileRow[]; cancel?: () => void; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
+/** Each pasted name, or line of a file. One that fits the list is a thing of ours, one that could be several things asks for a
+ *  choice, and the rest are the words somebody typed (Alex, 28 Dec 2026). */
+function Pasted({ list = "", kind, rows: all, has, add, pending, cancel }: { kind: string | null; rows: FileRow[]; list?: string; cancel?: () => void; has: (p: Pick) => boolean; add: (p: Pick[]) => void; pending: boolean }) {
   const names = [...new Set(all.map((r) => r.name))].slice(0, MAX_NAMES), total = new Set(all.map((r) => r.name)).size;
   const extra = new Map(all.toReversed().map((r) => [r.name, r]));
-  const { value, error, busy } = useLookup<NameMatch[]>(names.join("\n"), () => matchNames(names));
+  const { value, error, busy } = useLookup<{ rows: NameMatch[]; country: string | null }>(names.join("\n"), () => matchNames(names, list));
   const [picked, setPicked] = useState<Record<string, string>>({});
-  const rows = value ?? [];
-  const lead = leadingType(rows);
-  const choice = (m: NameMatch) => picked[m.name] ?? autoPick(m, lead, kind);
+  const rows = value?.rows ?? [];
+  const fit = fitOf(rows, sortOf(list, kind, categoryNames()), value?.country ?? null);
+  const choice = (m: NameMatch) => picked[m.name] ?? autoPick(m, fit);
   const open = rows.filter((m) => !choice(m)).length;
   const picks = rows.flatMap((m): Pick[] => {
     const c = choice(m);
     if (c === "skip") return [];
     const { note, place } = extra.get(m.name) ?? {};
     // Not chosen: it goes on the list as it was typed, and the list asks later (Alex, 26 Dec 2026).
-    if (!c) return [{ name: m.name, note, place: place as Place | undefined, which: true, options: m.exact ?? m.like ?? [] }];
+    if (!c) return [{ name: m.name, note, place: place as Place | undefined, which: true, options: candidates(m, fit) }];
     return c === "new" ? [{ name: m.name, note, place: place as Place | undefined }] : (m.exact ?? m.like ?? []).filter((x) => x.id === c).map((x) => ({ ...x, note }));
   });
   const fresh = picks.filter((p) => !has(p));
-  const news = fresh.filter((p) => p.id === undefined && !p.which).length;
+  const found = rows.length - open - rows.filter((m) => ["new", "skip"].includes(choice(m) ?? "")).length;
   return (
-    <div aria-busy={busy} className="mt-2 overflow-hidden rounded-card border border-cl bg-card">
+    <div aria-busy={busy} className="mt-2 overflow-hidden rounded-card border border-edge bg-card">
       <p className="px-4 py-3 text-sm font-medium text-mut" role="status">
-        {error ?? (busy ? `Looking up ${names.length} names` : [`${rows.length - open - rows.filter((m) => ["new", "skip"].includes(choice(m) ?? "")).length} found`, open ? `${open} to choose, now or later` : "", news ? `${news} new` : ""].filter(Boolean).join(", "))}
+        {error ?? (busy ? `Looking up ${names.length} names` : [found ? `${found} found` : `${rows.length} ${rows.length === 1 ? "name" : "names"}`, open ? `${open} to choose, now or later` : ""].filter(Boolean).join(", "))}
         {total > MAX_NAMES && `. These are the first ${MAX_NAMES}; bring in the rest after`}
       </p>
       <ul className="max-h-[46vh] overflow-y-auto border-t border-line">
         {rows.map((m) => {
-          const options = m.exact ?? m.like ?? [], c = choice(m);
-          const sure = m.exact?.length === 1 && autoPick(m, lead, kind) ? m.exact[0] : null;
+          const options = candidates(m, fit), c = choice(m), auto = autoPick(m, fit);
+          const sure = auto && auto !== "new" ? options.find((o) => o.id === auto) : null;
           return (
             <li key={m.name} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-1.5 last:border-b-0">
               {sure ? <><CategoryTile categoryKey={sure.type} size={32} /><Line p={sure} /></> : <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{m.name}</span>}
               {!sure && (options.length ? (
                 <select aria-label={`What is ${m.name}?`} value={c ?? ""} onChange={(e) => setPicked((p) => ({ ...p, [m.name]: e.target.value }))}
-                  className={`min-h-11 max-w-[60%] rounded-xl border bg-card px-2 text-base ${c ? "border-cl" : "border-acc"}`}>
+                  className={`min-h-11 max-w-[60%] rounded-tile border bg-card px-2 text-base ${c ? "border-cl" : "border-acc"}`}>
                   <option value="">Which one?</option>
                   {options.map((o) => <option key={o.id} value={o.id}>{o.name}, {category(o.type).label.toLowerCase()}{o.country && o.type !== "country" ? ` in ${countryName(o.country)}` : ""}</option>)}
-                  <option value="new">Something new</option>
+                  <option value="new">My own words</option>
                   <option value="skip">Leave out</option>
                 </select>
-              ) : <span className="flex items-center gap-1 text-sm text-mut">{extra.get(m.name)?.place && <MapPin size={15} role="img" aria-label="With a place" />}New</span>)}
+              ) : extra.get(m.name)?.place && <MapPin size={15} role="img" aria-label="With a place" className="text-mut" />)}
             </li>
           );
         })}

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
-import { ArrowCounterClockwise, CaretDown, CaretRight, Check, Export, UserPlus, UsersThree } from "@phosphor-icons/react";
-import { askCheck, askFriends, personMay, putBack, removePerson, saveOwnList, setLink, settleIdea } from "@/app/own-list-actions";
+import { ArrowCounterClockwise, CaretDown, ChartBar, CaretRight, Check, Export, UserPlus, UsersThree } from "@phosphor-icons/react";
+import { askCheck, askFriends, doTogether, personMay, putBack, removePerson, saveOwnList, setLink, settleIdea } from "@/app/own-list-actions";
 import { Suggestions, useChange, Wrong } from "@/components/make/edit-list";
 import { WhoSees } from "@/components/make/parts";
 import { CategoryTile } from "@/components/icon";
@@ -16,7 +16,7 @@ import type { Friend } from "@/lib/profile";
 import { sharePath } from "@/lib/share";
 import { APP_NAME } from "@/lib/site";
 
-const card = "overflow-hidden rounded-card border border-cl bg-card", head = "mb-1 text-sm font-medium text-mut";
+const card = "overflow-hidden rounded-card border border-edge bg-card", head = "mb-1 heading";
 const line = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 disabled:opacity-50";
 const pill = "tap-tall relative min-h-10 rounded-full px-4 text-sm font-semibold disabled:opacity-50";
 
@@ -26,7 +26,7 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
   const sees = seesOf(list);
   const checks = list.followers >= list.check_at ? `${APP_NAME} checks it soon.` : `${APP_NAME} checks it once ${list.check_at} people follow it, now ${list.followers}.`;
   return (
-    <div className="mx-auto mt-4 grid max-w-2xl gap-5">
+    <div className="mt-4 grid gap-5">
       <IdeasOfOthers items={ideas} />
       {!list.taken_down && <div>
         <WhoSees value={sees} disabled={pending} onChange={(to) => run(() => saveOwnList(list.id, { visibility: to }), { private: "Only you see it now", friends: "Your friends can see it now", public: "Everyone can find it now" }[to])} />
@@ -40,7 +40,7 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
         </p>
         <Wrong text={error} />
       </div>}
-      {list.public && list.followers > 0 && <Link href={`/make/${list.id}/followers`} className={`${card} ${line}`}><UsersThree size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</span><CaretRight size={15} className="text-mut" aria-hidden /></Link>}
+      {list.public && <Link href={`/make/${list.id}/followers`} className={`${card} ${line}`}><ChartBar size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">How it’s doing</span><span className="text-[15px] text-mut">{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</span><CaretRight size={15} className="text-mut" aria-hidden /></Link>}
       {links && !list.taken_down && <Helpers list={list} links={links} friends={friends} />}
       <Changes items={changes} />
       <Suggestions items={suggested} />
@@ -67,10 +67,13 @@ function Helpers({ list, links, friends }: { list: OwnList; links: ListLinks; fr
         {friends.length > 0 ? <button type="button" aria-haspopup="dialog" disabled={!left.length} onClick={() => setChoose(true)} className={line}><UserPlus size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">Choose friends</span><CaretRight size={15} className="text-mut" aria-hidden /></button>
           : <Link href="/friends" className={line}><UserPlus size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">Add friends first</span><CaretRight size={15} className="text-mut" aria-hidden /></Link>}
         <button type="button" role="switch" aria-checked={!!code} disabled={pending} onClick={() => run(() => setLink(list.id, "look", !code), code ? "The link is off. Who came in stays" : "The link works")} className={line}>
-          <Export size={20} className="shrink-0 text-mut" aria-hidden /><span className="min-w-0 flex-1 py-2"><span className="block font-medium">Invite with a link</span><span className="block text-sm text-mut">Whoever has it sees this list and can suggest</span></span><Switch on={!!code} />
+          <Export size={20} className="shrink-0 text-mut" aria-hidden /><span className="min-w-0 flex-1 py-2"><span className="block font-medium">Invite with a link</span><span className="block text-sm text-mut">{list.together ? "Whoever has it joins you" : "Whoever has it sees this list and can suggest"}</span></span><Switch on={!!code} />
         </button>
-        {code && <div className="p-3"><button type="button" onClick={() => sharePath(`/s/${code}`, list.name)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-tint px-4 font-medium text-tk"><Export size={19} aria-hidden />Send this link</button></div>}
+        {code && <div className="p-3"><button type="button" onClick={() => sharePath(`/s/${code}`, list.name)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tabs bg-tint px-4 font-medium text-tk"><Export size={19} aria-hidden />Send this link</button></div>}
       </div>
+      <button type="button" role="switch" aria-checked={list.together} disabled={pending} onClick={() => run(() => doTogether(list.id, !list.together), list.together ? "You don\u2019t do it together any more" : "You do this list together now")} className="mt-3 flex min-h-16 w-full items-center gap-3 rounded-card border border-edge bg-card px-4 py-2 text-left disabled:opacity-50">
+        <UsersThree size={22} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 leading-snug"><span className="block font-medium">Do it together</span><span className="block text-sm text-mut">Everyone sees who ticked what, and can change things</span></span><Switch on={list.together} />
+      </button>
       <Wrong text={error} />
       {open && <PersonSheet list={list} person={open} onClose={() => setOpen(null)} />}
       {choose && <ChooseFriends list={list} friends={left} onClose={() => setChoose(false)} />}
@@ -100,7 +103,7 @@ function ChooseFriends({ list, friends, onClose }: { list: OwnList; friends: Fri
   const { error, pending, run } = useChange();
   const [on, setOn] = useState<string[]>([]);
   return (
-    <Sheet title="Choose friends" sub="They hear about it and start by suggesting" onClose={onClose}>
+    <Sheet title="Choose friends" sub={list.together ? "They hear about it" : "They hear about it and start by suggesting"} onClose={onClose}>
       <ul className={card}>
         {friends.map((f) => {
           const yes = on.includes(f.username);

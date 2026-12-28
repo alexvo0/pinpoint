@@ -7,8 +7,9 @@ import { CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
 import { CountRing, OfTotal } from "@/components/progress";
 import { FollowRow } from "@/components/follow-plus";
-import { countText } from "@/lib/explore";
+import { sizeText } from "@/lib/explore";
 import { Tick } from "@/components/tick";
+import { branchOf, FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
 
 /** Branches (McDonald's) fold into one last row with their number; a tap shows them. */
@@ -19,9 +20,9 @@ function ThingRow({ t }: { t: SearchHit }) {
     <li className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0">
       <CategoryTile categoryKey={t.type} size={32} />
       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
-        <span className="line-clamp-2 font-medium">{t.name}</span>
+        <FitName name={branchOf(t.type, t.name).name} />
         <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
-          {t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
+          {t.type !== "country" && <Flag code={t.country} size={16} />}{branchOf(t.type, t.name).address ?? category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
         </span>
       </Link>
       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />
@@ -32,7 +33,7 @@ function ThingRow({ t }: { t: SearchHit }) {
 /** The one you most likely mean, large and on top. */
 function Best({ t }: { t: SearchHit }) {
   return (
-    <section aria-label="Best result" className="mt-4 flex items-center gap-3.5 rounded-card border border-cl bg-card p-4">
+    <section aria-label="Best result" className="mt-4 flex items-center gap-3.5 rounded-card border border-edge bg-card p-4">
       <Link href={`/e/${t.id}/${t.slug}`} className="flex min-w-0 flex-1 items-center gap-3.5">
         <CategoryTile categoryKey={t.type} size={56} />
         <span className="min-w-0 flex-1">
@@ -52,7 +53,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
 }) {
   const { best, things, lists, categories, close, failed } = found;
   const single = things.filter((t) => !BRANCHES.has(t.type)), branches = things.filter((t) => BRANCHES.has(t.type));
-  const chip = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-cl bg-card text-ink"}`;
+  const chip = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-edge bg-pill text-ink"}`;
   const place = (l: SearchList) => (l.part?.own ? null : l.part ?? (l.scope ? { ...l.scope, id: l.id } : null));
   // What you follow shows how far you are; anything else how large it is, with a plus to follow it, as in Explore.
   const inside = (l: SearchList) => (
@@ -60,7 +61,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
       <span className="min-w-0 flex-1 py-2">
         {l.mine ? <ListName name={l.name} part={place(l)} total={<OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} />} />
-          : <ListName name={l.name} part={{ id: l.key, name: countText(l.total, l.categoryKey, place(l)?.name), code: place(l)?.code ?? null }} />}
+          : <ListName name={l.name} part={{ id: l.key, name: sizeText(l, place(l)?.name), code: place(l)?.code ?? null }} />}
       </span>
       {l.mine && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
     </>
@@ -90,12 +91,12 @@ export function SearchResults({ q, cat, found, href, pick }: {
       {best && <Best t={best} />}
       {lists.length > 0 && !cat && (
         <section className="mt-5" aria-labelledby="s-lists">
-          <h2 id="s-lists" className="mb-2 px-1 text-sm font-medium text-mut">Lists</h2>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+          <h2 id="s-lists" className="mb-2 heading">Lists</h2>
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">
             {lists.map((l) => {
               const on = pick.chosen === l.key ? "desk:bg-tint" : "";
               return l.can && !l.mine
-                ? <FollowRow key={l.key} listId={l.id} part={l.part?.id} name={l.part && !l.part.own ? `${l.name} in ${l.part.name}` : l.name} long={!l.part && l.total > 4000} stay className={on}>{links(l, "")}</FollowRow>
+                ? <FollowRow key={l.key} listId={l.id} part={l.part?.id} name={l.part && !l.part.own ? `${l.name} in ${l.part.name}` : l.name} long={!l.part && !l.catalogue && l.total > 4000} stay className={on}>{links(l, "")}</FollowRow>
                 : <li key={l.key} className={`border-b border-line last:border-b-0 hover:bg-bg ${on}`}>{links(l, "px-4")}</li>;
             })}
           </ul>
@@ -103,13 +104,13 @@ export function SearchResults({ q, cat, found, href, pick }: {
       )}
       {/* "mcdonalds france" finds a part of a list and no thing: that is an answer, not a miss. */}
       {(things.length > 0 || (!close && lists.length === 0 && !best)) && <section className="mt-5" aria-labelledby="s-things">
-        <h2 id="s-things" className="mb-2 px-1 text-sm font-medium text-mut">
+        <h2 id="s-things" className="mb-2 heading">
           {things.length ? `${things.length}${things.length === 40 ? "+" : ""} ${plural(cat, things.length)}` : "Things"}
         </h2>
         {failed ? (
-          <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">Search didn&apos;t answer in time. Try again.</p>
+          <p className="rounded-card border border-edge bg-card px-4 py-6 text-center text-sm text-mut">Search didn&apos;t answer in time. Try again.</p>
         ) : things.length ? (
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">
             {single.map((t) => <ThingRow key={t.id} t={t} />)}
             {/* Branches (McDonald's) fold into one last row with their number; a tap shows them. */}
             {branches.length > 0 && (
@@ -129,7 +130,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
             )}
           </ul>
         ) : (
-          <p className="rounded-card border border-cl bg-card px-4 py-6 text-center text-sm text-mut">
+          <p className="rounded-card border border-edge bg-card px-4 py-6 text-center text-sm text-mut">
             Nothing found for &ldquo;{q}&rdquo;. You can add it to <Link href="/make" className="font-medium text-acc">a list of your own</Link>.
           </p>
         )}

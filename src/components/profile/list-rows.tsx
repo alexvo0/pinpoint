@@ -5,22 +5,23 @@ import Link from "next/link";
 import { CaretDown, Warning } from "@phosphor-icons/react";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
+import { MadeBy, type Person } from "@/components/profile/round";
 import type { ProfileList } from "@/lib/profile";
 
 /** How many show before "See all", so the diary has room too (Alex, 24 Dec 2026). */
 const FEW = 5;
 
 /** The lists someone follows, each with the same counter as on Home. The first few, then all of them. A friend's rows open the comparison (`compareWith` their username). */
-export function ListRows({ lists, others = false, compareWith, look = [] }: { lists: ProfileList[]; others?: boolean; compareWith?: string; /** Your own lists with something to look at. */ look?: string[] }) {
+export function ListRows({ lists, who, others = false, compareWith, look = [] }: { lists: ProfileList[]; /** Whose profile this is. */ who: Person; others?: boolean; compareWith?: string; /** Your own lists with something to look at. */ look?: string[] }) {
   const [all, setAll] = useState(false);
   return (
-    <ul className="overflow-hidden rounded-card border border-cl bg-card">
+    <ul className="overflow-hidden rounded-card border border-edge bg-card">
       {(all ? lists : lists.slice(0, FEW)).map((l) => {
         const note = [others && l.yours ? " · You follow it too" : "", l.hidden ? " · Only you see it" : ""].join("");
         return (
           <li key={l.id} className="relative border-t border-line first:border-t-0">
             <Link href={compareWith ? `/u/${compareWith}/l/${l.slug}` : `/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 py-2 hover:bg-bg desk:min-h-[70px] focus-visible:-outline-offset-2">
-              <CategoryTile categoryKey={l.categoryKey} look={l.look} />
+              <span className="relative flex shrink-0"><CategoryTile categoryKey={l.categoryKey} look={l.look} />{l.rule.made && <MadeBy who={who} />}</span>
               <span className={`min-w-0 flex-1 ${look.includes(l.id) ? "pr-9" : ""}`}>
                 <span className="line-clamp-2 font-medium leading-snug desk:text-[17px]">{l.name}</span>
                 <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} note={note} />

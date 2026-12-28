@@ -1,0 +1,36 @@
+name: Known titles
+
+# Names of films, books, series and video games to search in, from Wikidata (scripts/import/known-titles.mts): on the 6th
+# of each month and when this changes on main. Each night the cast and so on of what people picked (title-details.mts).
+on:
+  schedule:
+    - cron: "17 2 6 * *"
+    - cron: "43 3 * * *"
+  push:
+    branches: [main]
+    paths: ["scripts/import/known-titles.mts", "scripts/names/**", "src/lib/name-files.ts", ".github/workflows/known-titles.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: known-titles
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - if: github.event.schedule != '43 3 * * *'
+        run: node scripts/import/known-titles.mts --apply
+      - run: node scripts/import/title-details.mts --apply

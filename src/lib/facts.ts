@@ -21,7 +21,7 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   wonder: [["area", "Area", "text"], ["landmark_type", "What it is", "text"]],
   artist: [["genres", "Genres", "list"]],
   film: [["released", "Released", "text"], ["director", "Director", "text"], ["length_min", "Length in minutes", "number"], ["cast", "Cast", "list"], ["awards", "Prizes", "hand"]],
-  book: [["author", "Author", "text"], ["year", "Year of the prize", "number"], ["awards", "Prizes", "hand"]],
+  book: [["author", "Author", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
   car: [["make", "Make", "text"], ["generations", "Generations", "hand"]],
   lego_set: [["set_number", "Set number", "text"], ["group", "Series", "text"], ["year", "Year", "number"], ["pieces", "Pieces", "number"]],
   whs: [["category", "Cultural or natural", "text"], ["dateInscribed", "World Heritage since", "number"]],
@@ -36,7 +36,7 @@ Object.assign(FACTS, {
   karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["website", "Website", "text"]],
 } satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */
-const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "festival", "museum", "theatre", "wonder", "musical", "rail_journey", "airport", "airline", "karting_track"];
+export const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "festival", "museum", "theatre", "wonder", "musical", "rail_journey", "airport", "airline", "karting_track"];
 for (const key of CAN_CLOSE) FACTS[key] = [...(FACTS[key] ?? []), ["closed", "Closed since", "text"], ["reopens", "Reopens", "text"]];
 FACTS.other = [["kind", "What it is", "text"], ["city", "City", "text"], ["address", "Address", "text"]];
 const HIDDEN = new Set(["wikidata", "nearby_wikidata", "whs_refs", "approximate_position", "componentOf", "componentIdSource", "cca2", "cca3", "osm", "overture"].map((k) => `a.${k}`));

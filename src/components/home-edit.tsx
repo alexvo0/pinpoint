@@ -8,8 +8,8 @@ import { showToast } from "@/components/toast";
 import type { HomeList } from "@/lib/data";
 import { groupByTheme, inOrder, type HomeTheme } from "@/lib/home-themes";
 
-const CARD = "rounded-card border border-cl bg-card";
-const HEAD = "px-1 text-sm font-medium text-mut";
+const CARD = "rounded-card border border-edge bg-card";
+const HEAD = "text-sm font-medium text-mut";
 
 /**
  * Home while you rearrange it: the same lists under the same themes, now to drag, to take off Home and to put back.

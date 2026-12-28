@@ -42,17 +42,17 @@ export function AddToList({ entityId, signedIn, small = false }: { entityId: str
     <>
       {small ? (
         <button type="button" onClick={show} aria-label="Add to a list of your own" title="Add to a list of your own" className="-my-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:text-acc"><ListPlus size={21} aria-hidden /></button>
-      ) : <button type="button" onClick={show} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-cl bg-card px-5 text-[17px] font-semibold"><ListPlus size={21} aria-hidden />Add to a list</button>}
+      ) : <button type="button" onClick={show} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-edge bg-card px-5 text-[17px] font-semibold"><ListPlus size={21} aria-hidden />Add to a list</button>}
       {open && (
         <Sheet title="Add to your lists" onClose={() => setOpen(false)}>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card" aria-busy={pending}>
+          <ul className="overflow-hidden rounded-card border border-edge bg-card" aria-busy={pending}>
             {!lists && !error && <li className="h-14 animate-pulse" role="status" aria-label="Loading" />}
             {lists?.map((l) => (
               <li key={l.id} className="border-b border-line">
                 <button type="button" role="checkbox" aria-checked={l.on} disabled={busy === l.id} onClick={() => toggle(l)} className={row}>
                   <CategoryTile categoryKey={l.category} look={l} size={36} />
                   <span className="min-w-0 flex-1 py-2 font-medium [overflow-wrap:anywhere]">{l.name}</span>
-                  <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${l.on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+                  <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${l.on ? "ticked" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
                 </button>
               </li>
             ))}

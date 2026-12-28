@@ -5,17 +5,18 @@ import Link from "next/link";
 import { Images } from "@phosphor-icons/react";
 import { Sheet } from "@/components/profile/sheet";
 import { listPhoto } from "@/lib/own-lists";
+import { useOpen } from "@/lib/open-ticks";
 
-/** A photo its maker shows with a thing on a list: small in a row, or large in a guide. A tap opens all of them with the whole tip. */
+/** A photo its maker shows with a thing on a list: small in a row, or large on a visual list. A tap opens all of them with the whole tip. */
 export function ThingPhoto({ photos, name, tip, href, large = false }: { photos: string[]; name: string; tip: string | null; href: string; large?: boolean }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), look = useOpen();
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`${photos.length > 1 ? `${photos.length} photos` : "Photo"} of ${name}`}
-        className={large ? "relative block aspect-[2/1] w-full overflow-hidden bg-segb focus-visible:-outline-offset-2" : "my-3 size-14 shrink-0 overflow-hidden rounded-xl bg-segb"}>
+        className={large ? "relative block aspect-[3/2] w-full overflow-hidden bg-segb focus-visible:-outline-offset-2" : "my-3 size-14 shrink-0 overflow-hidden rounded-tile bg-segb"}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={listPhoto(photos[0], !large)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
-        {large && photos.length > 1 && <span aria-hidden className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[13px] font-medium text-white"><Images size={15} />{photos.length}</span>}
+        {large && photos.length > 1 && <span aria-hidden className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[13px] font-medium text-white"><Images size={15} />{photos.length}</span>}
       </button>
       {open && (
         <Sheet title={name} onClose={() => setOpen(false)}>
@@ -28,7 +29,7 @@ export function ThingPhoto({ photos, name, tip, href, large = false }: { photos:
             ))}
           </ul>
           {tip && <p className="mt-3 px-1 [overflow-wrap:anywhere]">{tip}</p>}
-          <Link href={href} onClick={() => setOpen(false)} className="mt-1 inline-flex min-h-11 items-center px-1 font-medium text-acc">More about {name}</Link>
+          {!look && <Link href={href} onClick={() => setOpen(false)} className="mt-1 inline-flex min-h-11 items-center px-1 font-medium text-acc">More about {name}</Link>}
         </Sheet>
       )}
     </>

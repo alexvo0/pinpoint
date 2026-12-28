@@ -1,15 +1,17 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { branchName, getIdeaList } from "@/lib/data";
-import { cityNamed, knownPlaces } from "@/lib/known-places";
+import { redirect } from "next/navigation";
+import { branchName, getIdeaList, getUser } from "@/lib/data";
+import { cityNamed, knownPlaces, placeCities, placesNamed } from "@/lib/known-places";
 import { plain } from "@/lib/list-words";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
+import { getNearSpot } from "@/lib/nearby";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
-import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing } from "@/lib/own-lists";
+import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type KnownPlace, type MakerProfile, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing, type Visual } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -30,7 +32,7 @@ async function call<T>(fn: string, args: Record<string, unknown>, changes = true
 }
 const some = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 const items = (picks: Pick[]) => picks.slice(0, MAX_NAMES).map((p) => ({
-  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place && where(p.place)) }), note: some(p.note, 200), ...(p.which === true && { which: true }),
+  ...(p.id !== undefined ? { id: String(p.id) } : { name: String(p.name), type: some(p.type, 40), ...(p.place ? where(p.place) : { address: some(p.address, 200) }) }), note: some(p.note, 200), ...(p.which === true && { which: true }),
   ...(Array.isArray(p.visits) && p.visits.length > 0 && { logs: p.visits.slice(0, 50).map(cleanLog) }),
 }));
 
@@ -47,6 +49,23 @@ export async function saveOwnList(id: string, fields: {
 }): Promise<OwnResult<string>> {
   return idOk(id) ? call("my_save_list", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }
+/** What an address becomes and whether it is free. save: it is that from now on, and an empty one follows the name again. */
+export async function listAddress(id: string, address: string, save: boolean): Promise<OwnResult<{ address: string; free: boolean }>> {
+  return idOk(id) && typeof address === "string" ? call("my_list_address", { p_id: Number(id), p_address: address.slice(0, 120), p_save: save === true }, save === true) : { ok: false, error: ERR };
+}
+/** Turns the large photos on or off, chooses the cover, says that the maker is paid for it, or that the photos are their own. */
+export async function changeVisual(id: string, change: { on?: boolean; cover?: string; paid?: boolean; mine?: true }): Promise<OwnResult<Visual>> {
+  const { on, cover, paid, mine } = change;
+  if (!idOk(id) || (cover !== undefined && !idOk(cover))) return { ok: false, error: ERR };
+  return call("my_visual_list", { p_id: Number(id), p_change: { ...(on !== undefined && { on: on === true }), ...(cover && { cover: Number(cover) }), ...(paid !== undefined && { paid: paid === true }), ...(mine && { mine: true }) } });
+}
+/** Your profile as a maker: on or off, and where else people find you. An empty one goes away. */
+export async function changeMaker(change: { on?: boolean; instagram?: string; website?: string }): Promise<OwnResult<MakerProfile>> {
+  const { on, instagram, website } = change;
+  return call("my_maker_profile", { p_change: { ...(on !== undefined && { on: on === true }), ...(instagram !== undefined && { instagram: String(instagram).slice(0, 200) }), ...(website !== undefined && { website: String(website).slice(0, 300) }) } });
+}
+/** The cross on the first steps on Home. */
+export async function closeSteps(): Promise<OwnResult<null>> { return call("my_first_steps", { p_do: "close" }); }
 /** n: how many were not on it yet. ids: what each of them became, in the same order. */
 export async function addToOwnList(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {
   return idOk(id) ? call("my_list_put", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };
@@ -145,6 +164,19 @@ const personOk = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f
 export async function askFriends(id: string, usernames: string[]): Promise<OwnResult<number>> {
   return idOk(id) && Array.isArray(usernames) ? call("my_ask_friends", { p_list: Number(id), p_usernames: usernames.slice(0, 50).map(String) }) : { ok: false, error: ERR };
 }
+/** Everybody on it sees who ticked what, and may change things. */
+export async function doTogether(id: string, on: boolean): Promise<OwnResult<null>> {
+  return idOk(id) ? call("my_do_together", { p_list: Number(id), p_on: on === true }) : { ok: false, error: ERR };
+}
+/** Whether the others on such a list see what you tick there. */
+export async function showTicks(id: string, on: boolean): Promise<{ ok: boolean }> {
+  if (!idOk(id)) return { ok: false };
+  const supabase = await createClient(), me = (await supabase.auth.getClaims()).data?.claims?.sub;
+  if (typeof me !== "string") redirect("/login");
+  const { error } = await supabase.from("user_list_settings").upsert({ user_id: me, list_id: Number(id), ticks_shown: on === true, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" });
+  if (!error) refresh();
+  return { ok: !error };
+}
 /** What somebody on your list may do: change things, or only suggest. */
 export async function personMay(id: string, person: string, change: boolean): Promise<OwnResult<null>> {
   return idOk(id) && personOk(person) ? call("my_person_may", { p_list: Number(id), p_user: person, p_change: change === true }) : { ok: false, error: ERR };
@@ -194,13 +226,44 @@ export async function saveOwnThing(id: string, fields: { name: string; countries
   return call("my_save_thing", { p_id: Number(id), p_fields: { name: String(fields.name), countries: fields.countries.map(String),
     ...(at && { place: [at.lat, at.lng], "a.address": at.address ?? null, "a.city": at.city ?? null, "a.osm": at.osm ?? null }) } });
 }
-/** Looks pasted names up, a hundred at a time. */
-export async function matchNames(names: string[]): Promise<OwnResult<NameMatch[]>> {
+/** Where the things of a list are, to check: `city` as somebody chose it, else the one in the name of the list, else the one they are in. */
+export async function findAddresses(names: string[], list: string, city: string | null): Promise<OwnResult<{ city: string | null; cities: string[]; found: (KnownPlace | null)[] }>> {
+  if (!Array.isArray(names) || !names.every((n) => typeof n === "string") || typeof list !== "string" || (city !== null && typeof city !== "string")) return { ok: false, error: ERR };
+  if (!(await getUser())) return { ok: false, error: "Sign in again." };
+  const all = names.slice(0, 100).map((n) => n.slice(0, 200)), none = all.map(() => null);
+  try {
+    const cities = await placeCities(), named = city ?? (await cityNamed(list.slice(0, 120)))?.name ?? (await getNearSpot().catch(() => null))?.name ?? null;
+    const at = cities.find((c) => plain(c) === plain(named ?? "")) ?? null;
+    return { ok: true, data: { city: at, cities, found: (at && (await placesNamed(all, at))) || none } };
+  } catch (e) { console.error(e); return { ok: false, error: "The addresses don\u2019t load right now. Try again in a moment." }; }
+}
+/** Lines of a spreadsheet, with when they did it and how many stars. The same line twice changes nothing. */
+export async function bringIn(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {
+  return idOk(id) && Array.isArray(picks) ? call("my_bring_in", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };
+}
+/** Gives things you added their place, many at once. */
+export async function saveAddresses(list: string, items: { id: string; place: Place }[]): Promise<OwnResult<number>> {
+  if (!idOk(list) || !Array.isArray(items) || items.length > 100 || !items.every((x) => idOk(x?.id) && x.place)) return { ok: false, error: ERR };
+  return call("my_place_things", { p_list: Number(list), p_items: items.map((x) => ({ id: x.id, ...where(x.place) })) });
+}
+
+const lands = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
+const LANDS = Array.from({ length: 676 }, (_, i) => String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26))).flatMap((code) => { const name = lands.of(code); return name ? [[code, ` ${plain(name)} `]] : []; });
+/** The country a list is about, when its name says so: "Castles in Scotland" does not, "Museums in Amsterdam" does. */
+async function countryIn(list: string): Promise<string | null> {
+  if (!list.trim()) return null;
+  const words = ` ${plain(list)} `, land = LANDS.find(([, name]) => words.includes(name));
+  if (land) return land[0];
+  const city = await cityNamed(list).catch(() => null);
+  return city && countryAt(city.lat, city.lng);
+}
+/** Looks pasted names up, a hundred at a time. `list`: the name of the list they are for. */
+export async function matchNames(names: string[], list = ""): Promise<OwnResult<{ rows: NameMatch[]; country: string | null }>> {
   const all = names.slice(0, MAX_NAMES).map(String);
   const parts = Array.from({ length: Math.ceil(all.length / 100) }, (_, i) => all.slice(i * 100, i * 100 + 100));
-  const got = await Promise.all(parts.map((p) => call<NameMatch[]>("my_match", { p_names: p }, false)));
+  const [country, ...got] = await Promise.all([countryIn(String(list).slice(0, 120)), ...parts.map((p) => call<NameMatch[]>("my_match", { p_names: p }, false))]);
   const bad = got.find((g) => !g.ok);
-  return bad && !bad.ok ? bad : { ok: true, data: got.flatMap((g) => (g.ok ? g.data : [])) };
+  return bad && !bad.ok ? bad : { ok: true, data: { rows: got.flatMap((g) => (g.ok ? g.data : [])), country } };
 }
 
 /** Things on one list, or a part of it, to pick a list of your own from: what you ticked first. `all`: as many as fit in one go. */

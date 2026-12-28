@@ -1,11 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { branchName, formFields, getEntity, getRowsToAdd, OWN_ASKS, type FieldDef } from "@/lib/data";
+import { branchName, formFields, getEntity, getRowsToAdd, getUser, OWN_ASKS, type FieldDef } from "@/lib/data";
 import { closedText } from "@/lib/closed";
 import { readChoices, type Choice } from "@/lib/choices";
 import { category, type ListLook } from "@/lib/categories";
 import { followedName, type PartRef } from "@/lib/list-parts";
+import { nameRow, namesNotOurs } from "@/lib/known-names";
+import { setOf, type NameSet } from "@/lib/name-files";
 import { getNearSpot, spotOf } from "@/lib/nearby";
 import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields } from "@/lib/shared";
@@ -116,18 +118,34 @@ export async function logOwn(key: string, name: string, place: Place | null, typ
   const { data, error } = await supabase.rpc("my_log_own", { p_key: key, p_item: { name: name.trim().slice(0, 200), ...at, ...(typeof type === "string" && { type: type.slice(0, 40) }) } });
   // P0001 is a message written for people.
   if (error || !data) return error?.code === "P0001" ? { ok: false, error: `${error.message}.` } : FAILED;
-  const made = data as { entity: string; id?: string };
+  return (await justLogged(supabase, data as { entity: string; id?: string }, at?.country ?? null)) ?? FAILED;
+}
+
+/** What was logged just now, as a row of the pop-up. */
+async function justLogged(supabase: Db, made: { entity: string; id?: string }, country: string | null): Promise<{ ok: true; thing: LogThing; log: string | null } | null> {
   const { data: row } = await supabase.from("entities").select("id,canonical_name,slug,status,attributes,entity_types(id,key,repeatable)").eq("id", Number(made.entity)).maybeSingle();
-  if (!row) return FAILED;
+  if (!row) return null;
   refresh();
   const e = row as unknown as { id: number; canonical_name: string; slug: string; status: string; attributes: Record<string, unknown>; entity_types: { id: number; key: string; repeatable: boolean } };
   const uses = VENUES.has(e.entity_types.key) ? (await usesOf(supabase, [String(e.id)])).get(String(e.id)) : null;
   const text = (k: string) => (typeof e.attributes[k] === "string" ? e.attributes[k] as string : null), own = e.status !== "active";
   return { ok: true, log: made.id ?? null, thing: {
-    id: String(e.id), name: e.canonical_name, slug: e.slug, type: e.entity_types.key, country: at?.country ?? null, closed: closedText(e.attributes.closed, e.attributes.reopens), repeatable: e.entity_types.repeatable,
+    id: String(e.id), name: e.canonical_name, slug: e.slug, type: e.entity_types.key, country, closed: closedText(e.attributes.closed, e.attributes.reopens), repeatable: e.entity_types.repeatable,
     own, what: text("kind"), city: text("city"), metres: null, done: !made.id, logged: !made.id, way: null, list: null,
     uses, fields: askSaw((await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null), uses),
   } };
+}
+
+/** Logs an artist or title we only knew by name: it becomes a thing of ours, and that is ticked. `key`: sending it twice logs it once. */
+export async function logKnown(key: string, type: string, qid: number, name: string): Promise<{ ok: true; thing: LogThing; log: string | null } | { ok: false; error: string }> {
+  const FAILED = { ok: false as const, error: "That didn\u2019t work. Check your connection and try again." };
+  if (typeof key !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(key)) return FAILED;
+  const entity = await (type === "artist" ? takeArtist(qid, name) : takeTitle(qid, name));
+  if (!entity) return FAILED;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_send_log", { p_key: key, p_entity: Number(entity) });
+  if (error || !data) return FAILED;
+  return (await justLogged(supabase, { entity, id: (data as { id?: string }).id }, null)) ?? FAILED;
 }
 
 /** Who can be named as company with one tap: who they named before, the latest first, and then their friends. */
@@ -219,18 +237,44 @@ export async function findArtists(q: string): Promise<Choice[] | null> {
 }
 
 export type KnownArtist = { qid: number; name: string; about: string | null };
+export type KnownTitle = { qid: number; name: string; type: string; /** "Christopher Nolan, 2010". */ about: string | null };
+/** The names are for people with an account here; the first minutes ask them with a limit (startTitles()). */
+const namesInFiles = async (q: string, set: NameSet, kind: string | null): Promise<KnownTitle[] | null> => ((await getUser()) ? namesNotOurs(q, set, kind) : []);
 /** Artists by the start of their name, that are no thing of ours yet. None when that did not load. */
 export async function knownArtists(q: string): Promise<KnownArtist[]> {
   if (typeof q !== "string" || q.trim().length < 3) return [];
+  const found = await namesInFiles(q.trim().slice(0, 80), "artists", null);
+  if (found) return found;
+  // Until the files have proven themselves the names are in the database as well.
   const { data } = await (await createClient()).rpc("search_known_artists", { p_q: q.trim().slice(0, 80) });
   return (data ?? []) as KnownArtist[];
 }
-/** The thing for one of them, made now if nobody picked it before. Its id, or null when that did not work. */
-export async function takeArtist(qid: number): Promise<string | null> {
+/** Films, books, series and video games by the start of their name, that are no thing of ours yet; `kind`: only of that category. */
+export async function knownTitles(q: string, kind: string | null = null): Promise<KnownTitle[]> {
+  if (typeof q !== "string" || q.trim().length < 3) return [];
+  const only = typeof kind === "string" ? kind : null;
+  // A category without such names.
+  if (only && setOf(only) !== "titles") return [];
+  const found = await namesInFiles(q.trim().slice(0, 120), "titles", only);
+  if (found) return found;
+  const { data } = await (await createClient()).rpc("search_known_titles", { p_q: q.trim().slice(0, 120), p_kind: only });
+  return (data ?? []) as KnownTitle[];
+}
+/** Names of this category that are no thing of ours yet. None for a category without such names. */
+export async function knownNames(q: string, type: string): Promise<KnownTitle[]> {
+  return type === "artist" ? (await knownArtists(q)).map((a) => ({ ...a, type })) : knownTitles(q, type);
+}
+/** The thing for one of them, made now if nobody picked it before. Its id, or null when that did not work. The name only says where to look: what the thing is called comes from our file. */
+async function takeName(set: NameSet, qid: number, name: string): Promise<string | null> {
   if (!Number.isInteger(qid) || qid <= 0 || qid > 2_147_483_647) return null;
-  const { data, error } = await (await createClient()).rpc("my_take_artist", { p_qid: qid });
+  const supabase = await createClient(), row = typeof name === "string" ? await nameRow(qid, name.slice(0, 200), set) : null;
+  const { data, error } = row
+    ? await supabase.rpc("my_take_name", { p_qid: qid, p_kind: row[4], p_name: row[1], p_by: row[2], p_year: row[3], p_mark: row[6] })
+    : await supabase.rpc(set === "artists" ? "my_take_artist" : "my_take_title", { p_qid: qid });
   return error ? null : String(data);
 }
+export async function takeArtist(qid: number, name: string): Promise<string | null> { return takeName("artists", qid, name); }
+export async function takeTitle(qid: number, name: string): Promise<string | null> { return takeName("titles", qid, name); }
 
 /** A place from the map as the answer of a log. We don't have it, so it ticks its city, or else its country. */
 export async function venueOnMap(name: string, place: Place): Promise<Choice> {

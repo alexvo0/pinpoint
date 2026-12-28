@@ -78,13 +78,28 @@ test("the quick page is the same as the full one, for everybody, in every order,
   for (const user of [SAM, NOOR, ""]) {
     await as(user);
     for (const part of [null, NL, FR]) for (const sort of ["logged", "az", "stars", "oldest", "near"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]])
-      for (const [filter, words] of [["all", null], ["notyet", null], ["logged", null], ["through", null], ["later", null], ["all", "place 1"], ["all", "neth"], ["notyet", "1"]]) {
+      for (const [filter, words] of [["all", null], ["notyet", null], ["logged", null], ["through", null], ["later", null], ["all", "place 1"], ["all", "neth"], ["notyet", "1"], ["all", "12 place"], ["all", "netherlands place"], ["all", "1 france"], ["all", "100% _"]]) {
       type Page = Record<string, unknown>;
       const full = await one<Page>("select public.my_list_page($1, $2, $6, $3, $7, $4, $5, p_lat => 48.3, p_lng => 4.2) v", [LIST, part, sort, limit, offset, filter, words]);
       const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5, $6, $7, 48.3, 4.2) v", [LIST, part, sort, limit, offset, filter, words]);
       assert.deepEqual({ ...quick, ranked: 0, years: 0 }, { ...full, ranked: 0, years: 0 }, `${user} ${part} ${sort} ${limit} ${offset} ${filter} ${words}`);
     }
   }
+});
+
+test("every word counts, in any order, and the place may stand before or behind the name", options, async () => {
+  await db.query(`update public.entities set canonical_name = 'Don Mueang International Airport' where id = 4;
+    update public.entities set canonical_name = 'Kalverstraat 5' where id = 5;
+    update public.entities set canonical_name = 'New Zealand' where id = 1;`);
+  await as("");
+  type Page = { matched: number; rows: { id: string }[] };
+  // 4 and 5 are in what is called New Zealand here (id 1).
+  for (const [words, ids] of [["don mueang airport", ["4"]], ["Airport Don", ["4"]], ["new zealand airport", ["4"]], ["airport international new zealand", ["4"]],
+    ["kalverstraat new zealand", ["5"]], ["new zealand kalverstraat 5", ["5"]], ["kalverstraat france", []], ["don mueang station", []], ["kalver%", []]] as const)
+    for (const fn of ["my_list_page", "my_long_list_page"]) {
+      const page = await one<Page>(`select public.${fn}(1, p_q => $1) v`, [words]);
+      assert.deepEqual([page.matched, page.rows.map((r) => r.id)], [ids.length, ids], `${fn} ${words}`);
+    }
 });
 
 test("what the page of a list asks first is the same as reading the whole list", options, async () => {

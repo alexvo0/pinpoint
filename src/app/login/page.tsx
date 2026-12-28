@@ -40,7 +40,7 @@ export default function LoginPage() {
           <LoginForm />
         </Suspense>
         <Link href="/explore" className="mt-1.5 inline-flex min-h-11 items-center self-center px-4 text-[15px] text-mut">Look around first</Link>
-        <p className="text-balance text-xs text-mut">Your friends see what you log. You can keep any log, or your progress on a list, private.</p>
+        <p className="text-balance text-xs text-mut">You can keep any log, or your progress on a list, private. Your friends see the rest.</p>
       </div>
     </main>
   );

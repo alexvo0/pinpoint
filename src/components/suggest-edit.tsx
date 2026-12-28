@@ -64,7 +64,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const input = "min-h-11 w-full rounded-tabs border border-cl bg-card px-3 py-2.5 text-base";
-  const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-mut";
+  const icon = "inline-flex size-11 shrink-0 items-center justify-center rounded-tile text-mut";
   const body = "grid gap-2.5 px-5 pb-5 pt-2 desk:pt-4";
 
   const load = open && signedIn ? entityId : undefined;
@@ -88,7 +88,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
         <span className="inline-flex size-12 items-center justify-center rounded-full bg-tint text-tk"><Check size={24} weight="bold" aria-hidden /></span>
         <h2 id="suggest-title" className="font-display text-2xl font-semibold tracking-[-0.03em]">Thank you</h2>
         <p className="text-mut">See what happens with it under <Link href="/suggestions" className="underline">your suggestions</Link>.</p>
-        <button type="button" onClick={close} className="min-h-11 rounded-2xl bg-segb px-6 font-medium">Close</button>
+        <button type="button" onClick={close} className="min-h-11 rounded-tabs bg-segb px-6 font-medium">Close</button>
       </div>
     );
   }

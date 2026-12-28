@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   AirplaneTilt, Armchair, CalendarBlank, Camera, Car, Coffee, Hash, Lock, MicrophoneStage, NotePencil, Receipt, Star, Ticket, Timer, Trophy, Users,
 } from "@phosphor-icons/react";
+import { DateField } from "@/components/date-field";
 import { ActsPick } from "@/components/acts-pick";
 import { ChoicePick } from "@/components/choice-pick";
 import { RatingInput } from "@/components/rating";
@@ -19,7 +20,6 @@ export const FIELD_ICON: Record<string, typeof Star> = {
   stand: Armchair, series: Trophy, venue: Ticket, acts: MicrophoneStage, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
   flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer, price: Receipt,
 };
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 
 /** What is filled in, as the fields hold it. */
@@ -72,29 +72,14 @@ export function toInput(entityId: string, v: LogValues): LogInput | null {
 
 /** One question with its answer. `start`: somebody just asked for it. */
 export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogValues; set: <K extends keyof LogValues>(k: K, val: LogValues[K]) => void; entityId: string; start: boolean }): ReactNode {
-  const now = new Date().getFullYear();
   const label = <span className="mb-1 block text-sm font-medium text-mut">{f.label}</span>;
   const input = "min-h-11 w-full rounded-tabs border border-cl bg-card px-3 text-base";
   switch (f.key) {
     case "date":
       return (
         <div>{label}
-          <div className="flex gap-2">
-            <select aria-label="Year" className={input} value={v.year} onChange={(e) => set("year", e.target.value ? Number(e.target.value) : "")}>
-              <option value="">Year</option>
-              {Array.from({ length: now - 1899 }, (_, i) => now - i).map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-            <select aria-label="Month" className={input} value={v.month} onChange={(e) => set("month", e.target.value ? Number(e.target.value) : "")}>
-              <option value="">Month</option>
-              {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-            </select>
-            {v.month !== "" && (
-              <select aria-label="Day" className={input} value={v.day} onChange={(e) => set("day", e.target.value ? Number(e.target.value) : "")}>
-                <option value="">Day</option>
-                {Array.from({ length: v.month ? new Date(Number(v.year) || 2000, Number(v.month), 0).getDate() : 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
-            )}
-          </div>
+          <DateField value={{ year: v.year || null, month: v.month || null, day: v.day || null }}
+            onChange={(w) => { set("year", w.year ?? ""); set("month", w.month ?? ""); set("day", w.day ?? ""); }} />
         </div>
       );
     case "rating":

@@ -40,12 +40,13 @@ export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
                   <span className="min-w-0 flex-[1_1_70%] sm:flex-1">
                     <span className="block truncate font-medium">{l.yours_first ? catalogueName(l.type, l.name) : l.name}</span>
                     <span className="block text-sm text-mut">
-                      {l.yours_first && (catalogueName(l.type, l.name) === l.name ? "Catalogue, " : `Catalogue, followed as ${l.name}, `)}{l.things.toLocaleString("en")} things, by {l.by ?? APP_NAME}{l.imported ? ", imported" : ""}{l.followers ? `, ${l.followers} following` : ""}
+                      {l.yours_first && (catalogueName(l.type, l.name) === l.name ? "Catalogue, " : `Catalogue, followed as ${l.name}, `)}{l.things.toLocaleString("en")} things{l.names ? `, ${l.names.toLocaleString("en")} to search` : ""}, by {l.by ?? APP_NAME}{l.imported ? ", imported" : ""}{l.followers ? `, ${l.followers} following` : ""}
                     </span>
                   </span>
                   <span className="flex flex-wrap gap-1.5 pl-[52px] sm:shrink-0 sm:pl-0">
                     {l.no_place > 0 && <Pill tone="amber">{l.no_place} without a place</Pill>}
-                    <ListState live={l.live} review={l.review} />
+                    {/* Live is how nearly all are, so only the rest say something. */}
+                    {(!l.live || ["waiting", "declined", "unchecked"].includes(l.review)) && <ListState live={l.live} review={l.review} />}
                   </span>
                 </Link>
               </li>

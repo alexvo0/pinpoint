@@ -31,7 +31,7 @@ export function PlaceForm({ place }: { place: MyPlace | null }) {
   return (
     <div className="space-y-4 pb-2">
       {now && (
-        <div className="flex min-h-14 items-center gap-3 rounded-card border border-cl bg-card pl-4 pr-1.5">
+        <div className="flex min-h-14 items-center gap-3 rounded-card border border-edge bg-card pl-4 pr-1.5">
           <Flag code={place!.code} />
           <span className="min-w-0 flex-1 font-medium">{[place!.city, place!.country].filter(Boolean).join(", ")}</span>
           {place!.cityId && place!.countryId && (
@@ -46,7 +46,7 @@ export function PlaceForm({ place }: { place: MyPlace | null }) {
       </label>
       {term.length >= 2 && found.q === term && (
         found.hits.length ? (
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">
             {found.hits.map((h) => (
               <li key={h.id} className="border-b border-line last:border-b-0">
                 <button type="button" disabled={pending} onClick={() => save(h.id)} className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left">
@@ -61,8 +61,8 @@ export function PlaceForm({ place }: { place: MyPlace | null }) {
       )}
       {now && (
         <div role="radiogroup" aria-label="Who sees it">
-          <p className="mb-1.5 px-1 text-sm font-medium text-mut">Who sees it</p>
-          <div className="overflow-hidden rounded-card border border-cl bg-card">
+          <p className="mb-1.5 text-sm font-medium text-mut">Who sees it</p>
+          <div className="overflow-hidden rounded-card border border-edge bg-card">
             {WHO.map((w) => (
               <button key={w.key} type="button" role="radio" aria-checked={who === w.key} onClick={() => save(now, w.key)}
                 className="flex min-h-[52px] w-full items-center border-b border-line px-4 text-left font-medium last:border-b-0">

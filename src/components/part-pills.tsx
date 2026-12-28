@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CaretDown, Check, MagnifyingGlass, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { setPartFollow } from "@/app/actions";
 import { findParts, partsBelow } from "@/app/part-actions";
+import { TOTAL_UP_TO } from "@/lib/total";
 import { useHref } from "@/components/list-controls";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
@@ -54,7 +55,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
 
   const hrefOf = (t: TopList) => (path === "/" ? `/?l=${t.slug}` : listHref(t.slug));
   const mine = (p: PartItem) => onHome.includes(p.id);
-  const canHold = (p: PartItem) => signedIn && (mine(p) || !!p.own || (!!places?.kinds.includes(p.kind) && p.members >= 10 && p.members < places.total));
+  const canHold = (p: PartItem) => signedIn && (mine(p) || !!p.own || (!!places?.kinds.includes(p.kind) && p.members >= 10 && (!places.total || p.members < places.total)));
   // The message with Undo stands on the page, so the pop-up goes.
   const press = useHold((p: PartItem) => { setOpen(false); follow(p, !mine(p)); });
 
@@ -67,12 +68,12 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const typePills = chosen && !firstTypes.includes(chosen) ? [chosen, ...firstTypes.slice(0, 2)] : firstTypes;
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
 
-  const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink hover:bg-bg"}`;
+  const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink hover:bg-segb"}`;
   const cross = <X size={13} weight="bold" aria-hidden />;
   return (
     <div className="mt-3" aria-busy={pending}>
       <div className="flex items-center gap-2">
-        <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 [scrollbar-width:none] desk:ml-0 desk:pl-0">
+        <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 pr-4 [mask-image:linear-gradient(to_left,transparent,#000_16px)] [scrollbar-width:none] desk:ml-0 desk:px-0 desk:[mask-image:none]">
           {/* With a city chosen: the best of them there, a list of its own. */}
           {top1 && !fact && <Link href={hrefOf(top1)} className={look(false)}>Top {count(top1.total)}</Link>}
           {typePills.map((t) => {
@@ -157,17 +158,17 @@ function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onP
         {places && (
           <section aria-label="Place">
             <h3 className={head}>Place</h3>
-            <label className="flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+            <label className="flex min-h-11 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
               <MagnifyingGlass size={19} aria-hidden />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="City, country or continent" aria-label="Find a city, country or continent" autoComplete="off" enterKeyHint="search"
                 className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
             </label>
-            <ul className="mt-2 overflow-hidden rounded-card border border-cl bg-card">
+            <ul className="mt-2 overflow-hidden rounded-card border border-edge bg-card">
               {!searching && (
                 <li className="border-b border-line last:border-b-0">
                   <button type="button" aria-pressed={!part} onClick={() => { onPart(null); done(); }} className="flex min-h-[52px] w-full items-center gap-2 px-4 text-left text-base font-medium">
                     <span className="flex-1">Everywhere</span>{!part && <Check size={17} weight="bold" className="text-acc" aria-hidden />}
-                    <span className="text-sm font-normal tabular-nums text-mut">{count(places.total)}</span>
+                    {places.total > 0 && <span className="text-sm font-normal tabular-nums text-mut">{count(places.total)}</span>}
                   </button>
                 </li>
               )}
@@ -199,8 +200,8 @@ function Types({ fact: f, total, chosen, mine, press, canHold, onPick }: {
           const on = t.fact === chosen;
           return (
             <button key={t.id} type="button" aria-pressed={on} {...press(t, canHold(t), () => onPick(on ? null : t.fact!))}
-              className={`inline-flex min-h-11 select-none items-center gap-1.5 rounded-full border px-4 text-sm font-medium [-webkit-touch-callout:none] ${on ? "border-ink bg-ink text-bg" : "border-cl bg-card text-ink"}`}>
-              {t.name}<span className={`tabular-nums ${on ? "" : "text-mut"}`}>{count(t.members)}</span>{mine(t) && <Following on={on} />}{on && <X size={13} weight="bold" aria-hidden />}
+              className={`inline-flex min-h-11 select-none items-center gap-1.5 rounded-full border px-4 text-sm font-medium [-webkit-touch-callout:none] ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink"}`}>
+              {t.name}{(total > 0 || t.own || t.members <= TOTAL_UP_TO) && <span className={`tabular-nums ${on ? "" : "text-mut"}`}>{count(t.members)}</span>}{mine(t) && <Following on={on} />}{on && <X size={13} weight="bold" aria-hidden />}
             </button>
           );
         })}

@@ -4,8 +4,8 @@ import { useEffect, useState, useSyncExternalStore, useTransition } from "react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CaretDown, Check, DotsSixVertical, ListNumbers, Plus, SlidersHorizontal, X } from "@phosphor-icons/react";
-import { makeList, sameList, typeNamed } from "@/app/own-list-actions";
-import { askLine, guessCategory, guessKind, guessLook, kindLook, kindOf, KINDS, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
+import { bringIn, makeList, sameList, typeNamed } from "@/app/own-list-actions";
+import { askLine, guessCategory, guessDetails, guessKind, guessLook, guessWord, kindLook, kindOf, KINDS, MAX_NAMES, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Ideas } from "@/components/make/ideas";
@@ -71,7 +71,7 @@ function PickFrom({ type: t, onPick }: { type: NamedType; onPick: () => void }) 
   return (
     <button type="button" onClick={onPick} className={`mt-4 ${LINE} w-full pr-4 text-left`}>
       <span className="min-w-0 flex-1"><b className="block font-semibold">Choose from {t.name}</b>
-        <span className="text-sm">We know {t.total.toLocaleString("en")}, those you logged come first</span></span>
+        <span className="text-sm">Those you logged come first</span></span>
       <span className="font-semibold">Choose</span>
     </button>
   );
@@ -92,7 +92,9 @@ export function MakeList(props: Props) {
 }
 const draftOf = (at: string) => { const d = getDraft(); return d?.at === at ? d : null; };
 
-const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", guide: false, details: [], numbers: false, order: "", total: null, sees: "private" };
+/** More rows than this make a phone slow; the list itself shows them all. */
+const SHOWN = 300;
+const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", details: [], numbers: false, order: "", total: null, sees: "private" };
 
 function Form({ options, start: first, source = null, at, draft, again }: Props & { draft: Draft | null; /** Starts over. */ again: () => void }) {
   const router = useRouter();
@@ -103,7 +105,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const [said, setSaid] = useState<string | null>(draft?.said ?? null);
   // Null: "Number them, as a top list?" is still open.
   const [ranked, setRanked] = useState<boolean | null>(draft ? draft.ranked : best ? true : null);
-  const [set, setSet] = useState<Setup>({ ...EMPTY, ...draft?.setup });
+  const [settings, setSet] = useState<Setup>({ ...EMPTY, ...draft?.setup }), [asked, setAsked] = useState(!!draft?.setup?.details?.length);
   // The thing whose venue and date are being filled in, and the name that could be several things.
   const [filling, setFilling] = useState<string | null>(null), [which, setWhich] = useState<Pick | null>(null);
   // The list to pick from, until they want to add anything else.
@@ -116,6 +118,8 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const kind = said ?? guessKind(name) ?? (things !== "other" ? kindOf(things, options.find((o) => o.key === things)?.themes ?? []) : null);
   const what = KINDS.find((k) => k.key === kind);
   const category = options.find((o) => o.key === what?.category)?.key ?? things, option = options.find((o) => o.key === category);
+  // "Whiskies I tasted" asks for stars by itself, until they choose what it asks.
+  const set = asked || category !== "other" ? settings : { ...settings, details: guessDetails(name) };
   const optionOf = (p: Pick) => options.find((o) => o.key === (p.type ?? category));
   // A list of its own kind of things has only a theme from what it is of.
   const themesNow = category === "other" ? what?.themes ?? null : null;
@@ -131,11 +135,21 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   // Kept a moment after each change. Nothing to keep yet is nothing kept.
   useEffect(() => {
     if (!name.trim() && !picks.length) return;
-    const t = setTimeout(() => keepDraft({ at, name, picks, said, ranked, setup: set }), 300);
+    const t = setTimeout(() => keepDraft({ at, name, picks, said, ranked, setup: settings }), 300);
     return () => clearTimeout(t);
-  }, [at, name, picks, said, ranked, set]);
+  }, [at, name, picks, said, ranked, settings]);
 
   const add = (extra: Pick[]) => setPicks((old) => { const have = new Set(old.map(pickKey)); return [...old, ...extra.filter((p) => !have.has(pickKey(p)) && have.add(pickKey(p)))]; });
+  // From a spreadsheet: what stands here already gets its dates and stars along.
+  const bring = async (extra: Pick[]) => {
+    setPicks((old) => {
+      const all = new Map(old.map((p) => [pickKey(p), p]));
+      for (const p of extra) { const had = all.get(pickKey(p)); all.set(pickKey(p), had ? { ...had, note: had.note ?? p.note, visits: [...(had.visits ?? []), ...(p.visits ?? [])] } : p); }
+      return [...all.values()];
+    });
+    if (extra.some((p) => p.visits?.some((v) => v.rating)) && !set.details.includes("rating")) change({ details: [...set.details, "rating"] });
+    return null;
+  };
   const move = (a: number, b: number) => setPicks((old) => { const next = [...old]; next.splice(b, 0, ...next.splice(a, 1)); return next; });
   const { drag, grab } = useDrag(move);
   const drags = numbers && picks.length > 1 && picks.length <= DRAG_MAX;
@@ -144,25 +158,32 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     setError(null);
     // An empty list stays with you.
     const sees = picks.length ? set.sees : "private";
-    const r = await makeList({ name, category, picks: picks.map((p) => ({ ...p, options: undefined })), sees, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
-      fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: null, show_total: set.total, under: null, default_order: set.order || null, guide: set.guide, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    const sent = picks.map((p) => ({ ...p, options: undefined }));
+    const r = await makeList({ name, category, picks: sent.slice(0, MAX_NAMES), sees, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
+      fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: category === "other" ? guessWord(name) : null, show_total: set.total, under: null, default_order: set.order || null, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) { setStep(0); return setError(r.error); }
-    showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
+    // The rest of a long spreadsheet comes after, in parts.
+    let left = 0;
+    for (let i = MAX_NAMES; i < sent.length && !left; i += MAX_NAMES) {
+      const more = await bringIn(r.data.id, sent.slice(i, i + MAX_NAMES)).catch(() => ({ ok: false as const }));
+      if (!more.ok) left = sent.length - i;
+    }
+    if (left) showToast({ title: `${left.toLocaleString("en")} did not come along`, line: "Bring in the file again on the list" }); else showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
     router.push(`/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
     again();
   });
   const [, seen, , Seen] = seesText(set.sees);
   const setup: Setup = { ...set, look, numbers };
-  const change = (c: Partial<Setup>) => { const { numbers: num, ...rest } = c; if (num !== undefined) setRanked(num); setSet((s) => ({ ...s, ...rest })); };
+  const change = (c: Partial<Setup>) => { const { numbers: num, ...rest } = c; if (num !== undefined) setRanked(num); if (c.details) setAsked(true); setSet((s) => ({ ...s, ...rest })); };
 
   if (step) return <SetUp value={setup} onChange={change} category={option} categoryKey={category} step={step} onStep={setStep} onClose={() => setStep(0)} canOpen={picks.length > 0}
-    done={!name.trim() ? "Give it a name" : pending ? "Making your list" : "Make this list"} pending={pending} onDone={() => (name.trim() ? save() : setStep(0))} />;
+    done={!name.trim() ? "Give it a name" : pending ? "Making your list" : "Make the list"} pending={pending} onDone={() => (name.trim() ? save() : setStep(0))} />;
   return (
     <div className="desk:grid desk:grid-cols-[minmax(0,1fr)_360px] desk:items-start desk:gap-x-8 desk:not-has-[#beside>*]:mx-auto desk:not-has-[#beside>*]:max-w-2xl desk:not-has-[#beside>*]:grid-cols-1">
     <div className="min-w-0 pb-28">
       <div className="mb-2 flex items-center justify-between">
-        <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="-ml-3 inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb"><X size={22} aria-hidden /></Link>
+        <Link href={source ? sourceHref(source) : "/explore"} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill hover:bg-segb"><X size={20} aria-hidden /></Link>
         {(picks.length > 0 || (!source && name.trim())) && <button type="button" onClick={again} className="-mr-2 min-h-11 px-2 text-[15px] font-medium text-mut">Start over</button>}
       </div>
       <div className="flex items-center gap-3.5">
@@ -174,13 +195,14 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       {tops && (
         <div className="mt-4 flex items-center gap-2.5 rounded-tabs bg-tint py-1.5 pl-3.5 pr-1.5 text-tk">
           <ListNumbers size={21} className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 text-[15px] font-medium">Number them, as a top list?</span>
-          <button type="button" onClick={() => setRanked(true)} className="tap-tall relative min-h-10 rounded-full bg-ink px-4 text-sm font-semibold text-bg">Yes</button>
-          <button type="button" onClick={() => setRanked(false)} className="tap-tall relative min-h-10 rounded-full px-3 text-[15px] font-medium">No</button>
+          <span className="flex shrink-0 rounded-full bg-segb p-0.5"><button type="button" onClick={() => setRanked(true)} className="tap-tall relative min-h-9 rounded-full bg-sel px-4 text-sm font-semibold text-ink shadow-sm">Yes</button>
+          <button type="button" onClick={() => setRanked(false)} className="tap-tall relative min-h-9 rounded-full px-4 text-sm font-semibold text-mut">No</button>
+          </span>
         </div>
       )}
       {asks && <div className="mt-4"><KindPills kind={kind} onKind={setSaid} /></div>}
       <div className="mt-4">
-        <AddThings list={name} kind={category} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={has} pending={pending} onPaste={setPasting} onTyping={setTyping} onAdd={add} />
+        <AddThings list={name} kind={category} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={has} pending={pending} onPaste={setPasting} onTyping={setTyping} onAdd={add} onBring={bring} />
       </div>
       {named && !same && !from && (PICKED.test(name) ? <PickFrom type={named} onPick={() => { setFrom({ list: named.list, slug: named.slug, name: named.name, part: null, fact: named.fact, some: false }); setRanked(true); }} /> : <HaveIt key={named.part} type={named} />)}
       {same && !source && (
@@ -193,9 +215,9 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       {!from && !typing && <Ideas name={name} has={has} onAdd={(p) => add([p])} show={picks.length ? 3 : 4} pending={pending} onLooked={(k, count) => setBlank(count ? null : k)} />}
       {picks.length > 0 && (
         <section className="mt-4" aria-labelledby="on-it">
-          <h2 id="on-it" className="mb-1 text-sm font-medium text-mut">{picks.length} on your list</h2>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">
-            {picks.map((p, i) => (
+          <h2 id="on-it" className="mb-1 heading">{picks.length.toLocaleString("en")} on your list</h2>
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">
+            {picks.slice(0, SHOWN).map((p, i) => (
               <li key={pickKey(p)} style={drags && (shiftOf(drag, i) || drag?.from === i) ? { transform: `translateY(${shiftOf(drag, i)}px)` } : undefined}
                 className={`flex min-h-14 items-center gap-3 border-b border-line pr-1 last:border-b-0 ${filling === pickKey(p) ? "desk:bg-tint/50" : ""} ${drags ? "" : "pl-4"} ${drag?.from === i ? "relative z-10 rounded-tabs bg-card shadow-xl" : ""}`}>
                 {drags ? (
@@ -219,25 +241,26 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
                 )}
                 </span>
                 <button type="button" aria-label={`Take ${p.name} off`} onClick={() => setPicks((old) => old.filter((x) => pickKey(x) !== pickKey(p)))}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-mut hover:bg-segb"><X size={18} aria-hidden /></button>
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-tile text-mut hover:bg-segb"><X size={18} aria-hidden /></button>
               </li>
             ))}
+            {picks.length > SHOWN && <li className="px-4 py-3 text-sm text-mut">And {(picks.length - SHOWN).toLocaleString("en")} more</li>}
           </ul>
         </section>
       )}
-      {!pasting && picks.length > 0 && <button type="button" onClick={() => setStep(1)} className="mx-auto mt-4 flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-medium text-acc"><SlidersHorizontal size={18} aria-hidden />Advanced set-up</button>}
+      {!pasting && picks.length > 0 && <button type="button" onClick={() => setStep(1)} className="mx-auto mt-4 flex min-h-11 items-center gap-1.5 px-3 text-[15px] font-medium text-acc"><SlidersHorizontal size={18} aria-hidden />Set up step by step</button>}
       {error && <p role="alert" className="mt-3 text-sm font-medium text-bad">{error}</p>}
     </div>
     <div className="desk:sticky desk:top-24 desk:mt-12"><Beside /></div>
     {!pasting && (
       <div className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[640px] items-center gap-1 rounded-full p-1.5">
         <button type="button" onClick={() => setWho(true)} aria-label={`Who sees it: ${seen}`} className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold"><Seen size={18} aria-hidden />{seen}<CaretDown size={13} aria-hidden /></button>
-        <button type="button" onClick={save} disabled={pending || !name.trim()} className="btn min-h-12 flex-1 rounded-full! disabled:opacity-50">{pending ? "Making your list" : "Make this list"}</button>
+        <button type="button" onClick={save} disabled={pending || !name.trim()} className="btn min-h-12 flex-1 rounded-full! disabled:opacity-50">{pending ? "Making your list" : "Make the list"}</button>
       </div>
     )}
     {who && (
       <Sheet title="Who sees it" onClose={() => setWho(false)}>
-        <ul role="radiogroup" aria-label="Who sees it" className="overflow-hidden rounded-card border border-cl bg-card">
+        <ul role="radiogroup" aria-label="Who sees it" className="overflow-hidden rounded-card border border-edge bg-card">
           {SEES.map(([v, t, line, Icon]) => (
             <li key={v} className="border-b border-line last:border-b-0"><button type="button" role="radio" aria-checked={set.sees === v} onClick={() => { change({ sees: v }); setWho(false); }} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2">
               <Icon size={22} className="shrink-0 text-mut" aria-hidden /><span className="flex-1"><span className="block font-medium">{t}</span><span className="block text-sm text-mut">{line}</span></span>{set.sees === v && <Check size={20} weight="bold" className="text-tk" aria-hidden />}</button></li>

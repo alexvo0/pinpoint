@@ -102,9 +102,17 @@ export const headingOf = (key: string): string => {
   const row = live.get(key), name = row?.heading || plural(key, 2);
   return name === "things" ? category(key).label : name.charAt(0).toUpperCase() + name.slice(1);
 };
+/** What our categories are called, to find one in the name of a list. */
+export const categoryNames = (): [key: string, names: string[]][] => [...live.values()].filter((r) => r.key !== "other" && r.key !== "event" && r.used_for !== "lists")
+  .map((r) => [r.key, [r.name, r.plural ?? "", r.heading ?? "", `${r.name}s`]]);
+
 /** The category a list stands under, or null: a stadium or an event says nothing about what somebody is into. */
 export const asCategory = (key: string | null | undefined): string | null =>
   key && (live.get(key)?.used_for ?? (key === "stadium" || key === "event" || key === "other" ? "things" : "both")) !== "things" ? key : null;
+
+/** "Search all 202,000": what a catalogue finds by name. In whole thousands, because it changes every month. */
+export const searchNames = (names: number): string =>
+  `Search all ${(names >= 10_000 ? Math.floor(names / 1000) * 1000 : names).toLocaleString("en")}`;
 
 /** "Artists": what a catalogue is called in the back-end. People follow it by its own name, Concerts. */
 export const catalogueName = (key: string | null | undefined, name: string): string => { if (!key || !live.get(key)?.heading) return name; const t = plural(key, 2); return t.charAt(0).toUpperCase() + t.slice(1); };

@@ -17,7 +17,7 @@ export function CountryPick({ label, countries, value, onChange }: {
       {value.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-2">
           {value.map((k) => (
-            <span key={k} className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-segb pl-3 text-[15px]">
+            <span key={k} className="inline-flex min-h-11 items-center gap-1 rounded-tile bg-segb pl-3 text-[15px]">
               {name(k)}
               <button type="button" aria-label={`Take ${name(k)} off`} className="inline-flex size-11 items-center justify-center" onClick={() => onChange(value.filter((x) => x !== k))}><X size={15} /></button>
             </span>

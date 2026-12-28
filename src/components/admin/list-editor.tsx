@@ -31,7 +31,7 @@ export function ListHead({ list }: { list: AdminList }) {
         <CategoryTile categoryKey={list.under ?? list.type} size={52} />
         <div className="min-w-0 flex-[1_1_220px]">
           <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{list.name}</h1>
-          <p className="text-[15px] text-mut">{list.things.toLocaleString("en")} things, by {list.owner ?? APP_NAME}</p>
+          <p className="text-[15px] text-mut">{list.things.toLocaleString("en")} things{list.names ? `, ${list.names.toLocaleString("en")} to search` : ""}, by {list.owner ?? APP_NAME}</p>
         </div>
         <ListState live={list.live} review={list.review} />
         {list.live && <Link href={`/l/${list.slug}`} className={secondary}><ArrowSquareOut size={18} aria-hidden />Open in the app</Link>}
@@ -92,16 +92,16 @@ export function ListRows({ list, filter, offset, tools }: { list: AdminList; fil
                   if (to !== r.rank && Number.isInteger(to) && to >= 1) act(() => moveOnList(list.id, r.id, Math.min(to, list.things)), `${r.name} moved`);
                 }}
                 onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                className="min-h-10 w-16 rounded-xl border border-cl bg-card px-2 text-right text-base tabular-nums" />
+                className="min-h-10 w-16 rounded-tile border border-cl bg-card px-2 text-right text-base tabular-nums" />
             )}
             <Link href={`/admin/things/${r.id}`} className="min-w-0 flex-1 py-3 font-medium hover:underline">{r.name}</Link>
             {r.type !== list.type && <span className="text-sm text-mut">{category(r.type).label}</span>}
             {r.draft && <Pill tone="violet">New</Pill>}
             {filter === "off" ? (
-              <button type="button" disabled={pending} aria-label={`Put ${r.name} back`} className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb"
+              <button type="button" disabled={pending} aria-label={`Put ${r.name} back`} className="inline-flex size-11 items-center justify-center rounded-tile text-mut hover:bg-segb"
                 onClick={() => act(() => addToList(list.id, [{ id: r.id }]), `${r.name} is back`)}><ArrowCounterClockwise size={20} /></button>
             ) : (
-              <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} className="inline-flex size-11 items-center justify-center rounded-xl text-mut hover:bg-segb"
+              <button type="button" disabled={pending} aria-label={`Take ${r.name} off this list`} className="inline-flex size-11 items-center justify-center rounded-tile text-mut hover:bg-segb"
                 onClick={() => act(() => removeFromList(list.id, r.id), `${r.name} is off this list`)}><X size={20} /></button>
             )}
           </li>
@@ -112,7 +112,7 @@ export function ListRows({ list, filter, offset, tools }: { list: AdminList; fil
   );
 }
 
-const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["logged", "Logged last"], ["az", "A to Z"]];
+const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["logged", "Last logged"], ["az", "A to Z"]];
 
 const PARTS: [string, string][] = [["continent", "Continents"], ["country", "Countries"], ["city", "Cities"]];
 

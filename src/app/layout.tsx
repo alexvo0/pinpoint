@@ -10,7 +10,7 @@ import { LOOK_SCRIPT } from "@/lib/look";
 import { APP_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const funnel = Funnel_Display({ variable: "--font-funnel", subsets: ["latin"], weight: ["600"] });
+const funnel = Funnel_Display({ variable: "--font-funnel", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -19,7 +19,7 @@ type Props = {
 };
 /** What makes sense before you went. */
 const WISH = new Set(["note", "companions", "visibility"]);
-export const CARD = "overflow-hidden rounded-card border border-cl bg-card";
+export const CARD = "overflow-hidden rounded-card border border-edge bg-card";
 
 /**
  * On the page of a thing: what you logged. One log is a small card with what you filled in; several visits stand along a line, like
@@ -74,7 +74,7 @@ export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs,
   };
   const section = (title: string, children: ReactNode) => (
     <section ref={box} className="mt-6 scroll-mt-20">
-      <h2 className="mb-2 text-sm font-medium text-mut">{title}</h2>
+      <h2 className="mb-2 heading">{title}</h2>
       <div className={CARD}>{children}</div>
     </section>
   );

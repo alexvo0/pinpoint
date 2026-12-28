@@ -28,14 +28,13 @@ export function StillMap({ map, label }: { map: MapData; label: string }) {
       <g fill="none" strokeLinecap="round">
         {sizes(map.dots.filter((d) => !d[2])).map(([k, d]) => (
           <g key={`o${k}`}>
-            <path d={d} className="stroke-ring" strokeWidth={map.r * (1.7 * k + 0.385)} />
-            <path d={d} className="stroke-card" strokeWidth={map.r * (1.7 * k - 0.385)} />
+            <path d={d} className="stroke-ring" strokeWidth={map.r * (2.2 * k - 1.15)} />
           </g>
         ))}
         {sizes(map.dots.filter((d) => d[2])).map(([k, d]) => (
           <g key={`d${k}`}>
-            <path d={d} className="stroke-card" strokeWidth={map.r * (2 * k + 1 / 3)} />
-            <path d={d} className="stroke-acc" strokeWidth={map.r * (2 * k - 1 / 3)} />
+            <path d={d} className="stroke-card" strokeWidth={map.r * (2 * k + 3.7)} />
+            <path d={d} className="stroke-acc" strokeWidth={map.r * (2 * k + 2)} />
           </g>
         ))}
       </g>

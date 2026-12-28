@@ -105,6 +105,26 @@ test("only the types with ten things can be followed, by a name of their own", o
     [["Ferrari", "Ferrari cars", "make:ferrari", 12, true], ["Fiat", "Fiat cars", "make:fiat", 11, true]]);
 });
 
+test("a type of a catalogue can be followed only while somebody can keep track of it", options, async () => {
+  await db.query("reset role");
+  const can = async () => (await rows("select name from public.list_type_parts($1) order by members desc", [cars])).map((r) => r.name);
+  const explore = async () => (await rows("select public.explore_lists() as x"))[0].x.types.filter((t: unknown[]) => String(t[0]) === String(cars)).map((t: unknown[]) => t[6]);
+  await db.query("update public.lists set yours_first = true where id = $1", [cars]);
+  assert.deepEqual(await can(), ["Ferrari", "Fiat"]);
+  const size = (n: number) => db.query("update public.list_place_counts set members = $2 where list_id = $1 and place_id = (select id from public.part_names where fact = 'make:ferrari')", [cars, n]);
+  await db.query("update public.list_sizes set members = 500 where list_id = $1", [cars]);
+  await size(101);
+  assert.deepEqual([await can(), await explore()], [["Fiat"], [false, true]]);
+  await size(12);
+  // Most of them are known by name only: then no type is small enough.
+  await db.query("insert into public.name_counts values ('car', 9000)");
+  assert.deepEqual([await can(), await explore()], [[], [false, false]]);
+  await db.query("delete from public.name_counts where kind = 'car'");
+  await db.query("update public.lists set yours_first = false where id = $1", [cars]);
+  await db.query("update public.list_sizes set members = 26 where list_id = $1", [cars]);
+  assert.deepEqual(await can(), ["Ferrari", "Fiat"]);
+});
+
 test("following one type counts only that, and two count together with a line each", options, async () => {
   await startOver();
   const [ferrari, fiat, lada] = [await type("make:ferrari"), await type("make:fiat"), await type("make:lada")];

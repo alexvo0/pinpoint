@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react";
+import { FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
 import { MapExplorer, type MapThing } from "@/components/map/map-explorer";
@@ -23,7 +24,7 @@ const Row = ({ r }: { r: MapRow }) => (
   <>
     <CategoryTile categoryKey={r.categoryKey} look={r.look} mark={r.mark} />
     <span className="min-w-0 flex-1 text-left">
-      <span className="block truncate text-base font-medium leading-snug">{r.name}</span>
+      <FitName name={r.name} />
       <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">{r.code && <Flag code={r.code} size={16} />}<span className="truncate">{r.sub}</span></span>
     </span>
   </>
@@ -45,7 +46,7 @@ export function MapFirst({ rows, chips = false }: { rows: MapRow[]; /** A row of
           <span className="block h-full animate-pulse bg-[var(--sea)]" />
         </MapExplorer>
       </div>
-      <ul className="mt-3 self-start overflow-hidden rounded-card border border-cl bg-card desk:mt-0 desk:max-h-[calc(100dvh-222px)] desk:overflow-y-auto" aria-label="Lists on the map">
+      <ul className="mt-3 self-start overflow-hidden rounded-card border border-edge bg-card desk:mt-0 desk:max-h-[calc(100dvh-222px)] desk:overflow-y-auto" aria-label="Lists on the map">
         {rows.map((x) => (
           <li key={x.key} className={`flex items-center border-b border-line last:border-b-0 ${x.key === r.key ? "bg-tint" : ""}`}>
             <button type="button" aria-pressed={x.key === r.key} onClick={() => setKey(x.key)} className="flex min-h-[62px] min-w-0 flex-1 items-center gap-3.5 pl-4 pr-1"><Row r={x} /></button>

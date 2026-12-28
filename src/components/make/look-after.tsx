@@ -10,7 +10,7 @@ import { closedText } from "@/lib/closed";
 import { kindLook, type ListCare, type LookThing } from "@/lib/own-lists";
 
 export const lookCount = (l: ListCare) => (l.closed?.length ?? 0) + (l.twice?.length ?? 0) + (l.new?.length ?? 0);
-const head = "mb-1 text-sm font-medium text-mut", card = "overflow-hidden rounded-card border border-cl bg-card", line = "border-b border-line last:border-b-0";
+const head = "mb-1 text-sm font-medium text-mut", card = "overflow-hidden rounded-card border border-edge bg-card", line = "border-b border-line last:border-b-0";
 const word = "tap-tall relative min-h-10 shrink-0 rounded-full px-3 text-[15px] font-semibold disabled:opacity-50";
 
 const Thing = ({ t, sub, children }: { t: LookThing; sub?: string | null; children: ReactNode }) => (

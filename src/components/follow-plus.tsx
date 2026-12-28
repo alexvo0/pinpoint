@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Plus } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react";
 import { FollowSheet } from "@/components/follow-sheet";
 import { showToast } from "@/components/toast";
 import { followList, followPart } from "@/components/way-sheet";
 import type { FollowChoices } from "@/lib/list-parts";
 
-/** Plus follows the list; it turns into a tick, and a second later the row leaves. A very long list asks which part first. `long`: it probably will, so no tick yet.
+/** Follows the list from its row. The plus stands for logging only. The word turns into a tick, and a second later the row leaves. A very long list asks which part first. `long`: it probably will, so no tick yet.
  *  `part`: only that part of the list. `stay`: the row stays, as in a search, where the page then shows your count in its place. */
 export function FollowRow({ listId, name, long = false, part = null, stay = false, className = "", children }: { listId: string; name: string; long?: boolean; part?: string | null; stay?: boolean; className?: string; children: React.ReactNode }) {
   const [state, setState] = useState<"idle" | "done" | "gone">("idle");
@@ -16,7 +16,7 @@ export function FollowRow({ listId, name, long = false, part = null, stay = fals
   const done = () => { setState("done"); if (!stay) setTimeout(() => setState("gone"), 1000); };
   if (state === "gone") return null;
   return (
-    <li className={`flex min-h-[62px] items-center gap-3.5 border-b border-line px-4 transition-opacity duration-300 last:border-b-0 ${state === "done" && !stay ? "opacity-60" : ""} ${className}`}>
+    <li className={`flex min-h-[62px] items-center gap-3 border-b border-line px-4 transition-opacity duration-300 last:border-b-0 ${state === "done" && !stay ? "opacity-60" : ""} ${className}`}>
       {children}
       <button type="button" aria-label={state === "done" ? `Following ${name}` : `Follow ${name}`} disabled={state !== "idle" || pending}
         onClick={() => { if (!long) setState("done"); start(async () => {
@@ -28,8 +28,8 @@ export function FollowRow({ listId, name, long = false, part = null, stay = fals
           else if (r.ask) setAsk(r.ask);
           else if (!r.stopped) done();
         }); }}
-        className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full ${state === "done" ? "bg-done text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
-        {state === "done" ? <Check size={20} weight="bold" /> : <Plus size={20} weight="bold" />}
+        className={`tap-tall inline-flex min-h-9 w-[60px] shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${state === "done" ? "bg-done text-white" : "bg-tint text-tk"} ${pending ? "opacity-60" : ""}`}>
+        {state === "done" ? <Check size={18} weight="bold" aria-hidden /> : "Follow"}
       </button>
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} onSaved={done} />}
     </li>

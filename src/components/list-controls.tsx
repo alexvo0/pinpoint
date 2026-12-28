@@ -6,8 +6,10 @@ import Link from "next/link";
 import { BackButton } from "@/components/back-button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { findSpot, noSpotState, onSpot, spotState } from "@/lib/spot";
+import { ColumnsChoice } from "@/components/together";
 import { showToast } from "@/components/toast";
-import { CaretDown, FunnelSimple, MagnifyingGlass, NavigationArrow, X } from "@phosphor-icons/react";
+import { MORE } from "@/components/more-style";
+import { CaretDown, Check, FunnelSimple, MagnifyingGlass, NavigationArrow, X } from "@phosphor-icons/react";
 
 type Sort = { key: string; label: string };
 
@@ -41,7 +43,7 @@ export function StayOnTop({ children, back }: { children: React.ReactNode; /** O
   return (
     <>
       <div ref={mark} className="mt-1.5 h-px" />
-      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{back && up && <BackButton className="-ml-1" />}{children}</div>
+      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{back && up && <BackButton className="-ml-1" />}{children}</div>
     </>
   );
 }
@@ -58,7 +60,7 @@ export function ListSearch({ q, total }: { q: string; /** How many things there 
     t.current = setTimeout(() => router.replace(href({ q: val.trim() || null }), { scroll: false }), 250);
   };
   return (
-    <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+    <label className="flex min-h-11 min-w-24 flex-1 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
       <MagnifyingGlass size={19} aria-hidden />
       <input value={v} onChange={(e) => go(e.target.value)} placeholder={total > TOTAL_UP_TO ? `Search all ${total.toLocaleString("en")}` : "Search in this list"} aria-label="Search in this list"
         autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
@@ -85,11 +87,12 @@ function Menu({ label, icon, items, current, param, align = "right", short, usua
             <Link role="menuitemradio" aria-checked={i.key === current} replace scroll={false}
               href={href({ [param]: i.key === usual ? null : i.key, all: null })}
               onClick={() => { ref.current?.removeAttribute("open"); if (param === "sort" && i.key === "near") findSpot(); }}
-              className={`flex min-h-11 items-center px-4 text-sm ${i.key === current ? "font-semibold text-acc" : "text-ink hover:bg-bg"}`}>
-              {i.label}
+              className={`flex min-h-11 items-center justify-between gap-6 px-4 text-sm font-medium hover:bg-bg ${i.key === current ? "text-acc" : "text-ink"}`}>
+              {i.label}<Check size={16} weight="bold" aria-hidden className={i.key === current ? "" : "invisible"} />
             </Link>
           </li>
         ))}
+        {param === "filter" && <ColumnsChoice onPick={() => ref.current?.removeAttribute("open")} />}
       </ul>
     </details>
   );
@@ -134,22 +137,22 @@ export function SortFilter({ sorts, sort, filters, filter, usual = "all", row, o
 }
 
 /** Everything on a list that opens on what you logged. */
-export function SeeWhole({ count }: { count: number }) {
+export function SeeWhole() {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ filter: "all" })}
-      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
-      See all {count.toLocaleString("en")}
+      className={MORE}>
+      See all
     </Link>
   );
 }
 
-export function ShowAll({ count }: { count: number }) {
+export function ShowAll({ count }: { /** Null on a catalogue, which never says how large it is. */ count: number | null }) {
   const href = useHref();
   return (
     <Link replace scroll={false} href={href({ all: "1" })}
-      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
-      Show all {count.toLocaleString("en")}
+      className={MORE}>
+      {count === null ? "Show more" : `Show all ${count.toLocaleString("en")}`}
     </Link>
   );
 }
@@ -159,7 +162,7 @@ export function ShowMore({ from }: { from: number }) {
   const href = useHref();
   return (
     <Link scroll={false} href={href({ all: "1", from: String(from) })}
-      className="mt-3 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card text-sm font-semibold text-acc hover:bg-bg">
+      className={MORE}>
       Show more
     </Link>
   );

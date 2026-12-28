@@ -200,7 +200,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
       onKeyDown={(e) => { if (e.key === "Escape" && !big && hit) setHit(null); }}
       className={big
         ? "fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[var(--sea)] p-0 text-ink"
-        : `relative m-0 block w-full max-w-none overflow-hidden border-cl bg-[var(--sea)] p-0 text-ink rounded-map border ${className}`}>
+        : `relative m-0 block w-full max-w-none overflow-hidden border-edge bg-[var(--sea)] p-0 text-ink rounded-map border ${className}`}>
       <div className={`absolute inset-0 ${ready ? "invisible" : ""}`}>{children}</div>
       <div ref={canvas} className={`absolute! inset-0 transition-opacity duration-300 ${ready ? "" : "pointer-events-none opacity-0"}`} />
       {ready && (
@@ -232,7 +232,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
           )}
           {hit && (
             <div ref={card} role="region" aria-label="Selected on the map" aria-live="polite"
-              className="absolute left-0 top-0 w-[min(320px,calc(100%-16px))] rounded-card border border-cl bg-card shadow-lg">
+              className="absolute left-0 top-0 w-[min(320px,calc(100%-16px))] rounded-card border border-edge bg-card shadow-lg">
               {things ? (
                 <ul className="max-h-[216px] overflow-y-auto overscroll-contain pr-9">
                   {things.map((t) => (

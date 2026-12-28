@@ -35,7 +35,8 @@ export function CategoryTile({ categoryKey, look, size = 40, mark = null }: { ca
       <I size={Math.round(size * 0.55)} weight="duotone" />
     </span>
   );
-  if (!mark) return tile;
+  // Nearly every list is ours, so that says nothing in a row. "About this list" tells who made it.
+  if (!mark || mark === "pinpoint") return tile;
   return (
     <span className="relative inline-flex shrink-0">
       {tile}

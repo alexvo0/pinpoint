@@ -57,7 +57,7 @@ function Pick({ n, onDone, onSkip }: { n: Name; onDone: () => void; onSkip?: () 
   return (
     <>
       <p className="px-1 pb-3 text-[15px] text-mut [overflow-wrap:anywhere]">You wrote down {[`\u201c${n.name}\u201d`, when, l?.note].filter(Boolean).join(" \u00b7 ")}</p>
-      <label className="flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
+      <label className="flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc">
         <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder="Search by another name" aria-label="Search by another name"
           className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut" />

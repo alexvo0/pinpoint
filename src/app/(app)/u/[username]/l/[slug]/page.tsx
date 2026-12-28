@@ -4,7 +4,8 @@ import Link from "next/link";
 import { countWord } from "@/lib/categories";
 import { notFound, redirect } from "next/navigation";
 import { CategoryTile } from "@/components/icon";
-import { Back } from "@/components/profile/back";
+import { LoadingRows } from "@/components/loading";
+import { PageTop } from "@/components/page-top";
 import { Round } from "@/components/profile/round";
 import { getMyProfile, getUser } from "@/lib/data";
 import { doneText } from "@/lib/total";
@@ -19,7 +20,7 @@ type Props = PageProps<"/u/[username]/l/[slug]">;
 export default function ComparePage(props: Props) {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
+      <Suspense fallback={<LoadingRows />}>
         <Compare {...props} />
       </Suspense>
     </main>
@@ -50,24 +51,21 @@ async function Compare({ params, searchParams }: Props) {
   );
   return (
     <>
-      <Back href={`/u/${c.username}`} label={`Back to ${c.name}`} />
-      <h1 className="mt-4 px-1 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">
-        <Link href={`/l/${c.slug}`}>{c.list}</Link>
-      </h1>
-      <div className="mt-4 flex divide-x divide-line rounded-card border border-cl bg-card">
+      <PageTop title={<Link href={`/l/${c.slug}`}>{c.list}</Link>} back={`/u/${c.username}`} label={`Back to ${c.name}`} />
+      <div className="mt-4 flex divide-x divide-line rounded-card border border-edge bg-card">
         {who(c.name, c.photo, c.them + c.both, false)}
         {who(me.display_name || me.username, photoUrl(me.avatar_url), c.me + c.both, true)}
       </div>
       <nav aria-label="Show" className="mt-3.5 flex rounded-tabs bg-segb p-1">
         {tabs.map(([key, label, n]) => (
           <Link key={key} href={key === "them" ? base : `${base}?tab=${key}`} replace scroll={false} aria-current={tab === key ? "true" : undefined}
-            className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[11px] px-1 text-sm font-medium ${tab === key ? "bg-sel shadow-sm" : "text-mut"}`}>
+            className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-tile px-1 text-sm font-medium ${tab === key ? "bg-sel shadow-sm" : "text-mut"}`}>
             <span className="truncate">{label}</span><span className="tabular-nums">{n.toLocaleString("en")}</span>
           </Link>
         ))}
       </nav>
       {c.rows.length ? (
-        <ul className="mt-4 overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="mt-4 overflow-hidden rounded-card border border-edge bg-card">
           {c.rows.map((r) => (
             <li key={r.id} className="border-b border-line last:border-b-0">
               <Link href={`/e/${r.id}/${r.slug}`} className="flex min-h-[60px] items-center gap-3.5 px-4 py-2 hover:bg-bg focus-visible:-outline-offset-2">
@@ -83,7 +81,7 @@ async function Compare({ params, searchParams }: Props) {
       ) : <p className="px-5 py-10 text-center text-sm text-mut">{empty}</p>}
       {count > c.rows.length && (limit < MOST
         ? <Link href={`${base}?tab=${tab}&n=${Math.min(limit + PAGE * 2, MOST)}`} replace scroll={false}
-            className="mt-4 flex min-h-12 items-center justify-center rounded-card border border-cl bg-card font-medium text-acc">Show more</Link>
+            className="mt-4 flex min-h-12 items-center justify-center rounded-card border border-edge bg-card font-medium text-acc">Show more</Link>
         : <p className="mt-4 text-center text-sm text-mut">These are the first {MOST}.</p>)}
     </>
   );

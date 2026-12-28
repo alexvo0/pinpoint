@@ -14,7 +14,7 @@ import type { Way } from "@/lib/ways";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 type Kind = "logged" | "wishlisted";
-const BUTTON = "inline-flex min-h-12 min-w-0 items-center justify-center gap-2.5 rounded-tabs border px-3 text-base font-semibold leading-tight";
+const BUTTON = "inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full border border-edge bg-card pl-3 pr-4.5 text-[15px] font-semibold leading-tight";
 type Props = {
   entityId: string; name: string; logged: boolean; wished: boolean; /** The wish is private, and stays so as a log. */ hidden: boolean;
   /** Ticked through another log, not logged itself. */ through: boolean;
@@ -87,18 +87,18 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
   return (
     <>
       <button type="button" onClick={() => tap("logged")} aria-pressed={state.logged} title={state.logged ? "Tap to remove your log" : undefined}
-        className={`${BUTTON} ${state.logged ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
+        className={BUTTON}>
         {through && !state.logged ? <LinkedBox /> : (
-          <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state.logged ? "border-done bg-done text-white" : "border-ring text-transparent"}`}>
-            <Check size={15} weight="bold" />
+          <span aria-hidden className={`inline-flex size-[22px] shrink-0 items-center justify-center rounded-[7px] border-2 ${state.logged ? "ticked" : "border-ring text-transparent"}`}>
+            <Check size={14} weight="bold" />
           </span>
         )}
         {doneLabel}
       </button>
       {!state.logged && (
-        <button type="button" onClick={() => tap("wishlisted")} aria-pressed={state.wished} className={`${BUTTON} ${state.wished ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
-          <Heart size={22} weight={state.wished ? "fill" : "regular"} aria-hidden className="shrink-0" />
-          {wishLabel}
+        <button type="button" onClick={() => tap("wishlisted")} aria-pressed={state.wished} aria-label={wishLabel} title={wishLabel}
+          className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-card ${state.wished ? "text-acc" : ""}`}>
+          <Heart size={22} weight={state.wished ? "fill" : "regular"} aria-hidden />
         </button>
       )}
       {ask && <AskFirst name={name} {...ask} busy={busy} onClose={() => setAsk(null)} onRemove={() => takeOff(state.logged ? "logged" : "wishlisted", true)} />}
@@ -125,8 +125,8 @@ export function WayButton({ entityId, name, way, on }: { entityId: string; name:
   };
   return (
     <>
-    <button type="button" onClick={() => tap()} disabled={busy} aria-pressed={state} className={`${BUTTON} ${state ? "border-transparent bg-tint text-tk" : "border-cl bg-card"}`}>
-      <span aria-hidden className={`inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] border-2 ${state ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={15} weight="bold" /></span>
+    <button type="button" onClick={() => tap()} disabled={busy} aria-pressed={state} className={BUTTON}>
+      <span aria-hidden className={`inline-flex size-[22px] shrink-0 items-center justify-center rounded-[7px] border-2 ${state ? "ticked" : "border-ring text-transparent"}`}><Check size={14} weight="bold" /></span>
       {way === "spotted" ? "Spotted" : "Driven"}
     </button>
     {ask && <AskFirst name={name} visits={1} photos={0} busy={busy} onClose={() => setAsk(false)} onRemove={() => tap(true)} />}

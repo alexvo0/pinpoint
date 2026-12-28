@@ -396,6 +396,70 @@ test("only you read and change how your profile is arranged", options, async () 
   } finally { await db.query("reset role"); }
 });
 
+type Seen = Page & { username: string; state: string; parts: string[]; been: { codes: string[]; cities: number; slug: string } | null };
+const seen = async (name = "alex", as: string | null = null) => (await db.query<{ p: Seen | null }>("select public.profile_page($1, $2) as p", [name, as])).rows[0].p;
+const arrange = (set: string) => admin(`insert into public.profile_layouts (user_id) values ('${ALEX}') on conflict do nothing; update public.profile_layouts set ${set} where user_id = '${ALEX}'`);
+
+test("the map is off until somebody puts it on, and only goes to who may see it, without private logs", options, async () => {
+  await log(ARENA);
+  await admin("insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, attributes) values (1, 'France', 'fr', 't', '7', '{}')");
+  const fr = Number((await db.query("select id from public.entities where slug = 'fr'")).rows[0].id);
+  await admin(`insert into public.list_members (list_id, entity_id) values (${COUNTRIES}, ${fr}); insert into public.containment_closure (ancestor_id, descendant_id, depth, kind) values (${fr}, ${fr}, 0, 'geographic') on conflict do nothing`);
+  await log(fr, { visibility: "private" });
+  await friends();
+  await as(NOOR);
+  assert.equal((await seen())!.been, null);
+  await arrange("parts = '{pins,lists,map}'");
+  await as(NOOR);
+  assert.deepEqual((await seen())!.been, { codes: ["1"], cities: 1, slug: "countries" }, "friends, unless changed");
+  await as(null);
+  assert.equal((await seen())!.been, null);
+  await arrange("map_for = 'public'");
+  await as(null);
+  assert.deepEqual((await seen())!.been!.codes, ["1"]);
+  await arrange("map_for = 'private'");
+  await as(NOOR);
+  assert.equal((await seen())!.been, null);
+  await as(ALEX);
+  assert.deepEqual((await db.query("select public.my_been() as b")).rows[0].b, { codes: ["1", "7"], cities: 1, slug: "countries" }, "your own has everything");
+  await as(null);
+  await assert.rejects(db.query("select public.my_been()"), /permission denied/);
+});
+
+test("a part that is off is off for everybody", options, async () => {
+  await log(ARENA);
+  await as(ALEX); await pins(CITIES);
+  await friends();
+  await arrange("parts = '{pins,diary}'");
+  await as(NOOR);
+  let p = (await seen())!;
+  assert.deepEqual([p.open, p.parts, p.rows.map((r) => r.id)], [false, ["pins"], [String(CITIES)]]);
+  await arrange("parts = '{lists}'");
+  await as(NOOR);
+  p = (await seen())!;
+  assert.deepEqual(p.rows.map((r) => r.pin), [null, null, null]);
+  await as(null);
+  assert.deepEqual((await seen())!.rows, []);
+});
+
+test("your own page as others see it, and an old username still leads there", options, async () => {
+  await log(ARENA);
+  await as(ALEX);
+  assert.deepEqual([(await seen("alex", "public"))!.rows.length, (await seen("alex", "friends"))!.rows.length], [0, 3]);
+  await friends();
+  await as(NOOR);
+  assert.equal((await seen("alex", "public"))!.state, "none", "less than they may see is fine");
+  await as(null);
+  assert.equal((await seen("alex", "friends"))!.state, "none", "more is not");
+  await admin(`update public.profiles set username = 'alexander' where id = '${ALEX}'`);
+  await as(null);
+  assert.equal((await seen("Alex"))!.username, "alexander");
+  await admin(`update public.profiles set username = 'alex' where id = '${NOOR}'`);
+  await as(null);
+  assert.equal((await seen("alex"))!.username, "alex", "who has the name now goes first");
+  await assert.rejects(db.query("select public.person_called('alex')"), /permission denied/);
+});
+
 test("stats to pin: only lists you follow and show, with two ticks, never from your home city", options, async () => {
   await log(ARENA);
   await log(PARIS);

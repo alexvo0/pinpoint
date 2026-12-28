@@ -20,7 +20,7 @@ export function VersionSheet({ from, name, pending, onCopy, onClose }: {
   // The list page stays in memory after you leave it: with the panel still open there, nothing on the next page would react.
   return (
     <Sheet title="Make your own version" sub={`From ${name}`} onClose={onClose}>
-      <ul className="overflow-hidden rounded-card border border-cl bg-card">
+      <ul className="overflow-hidden rounded-card border border-edge bg-card">
         <li className="border-b border-line last:border-b-0"><Link href={from} onClick={onClose} className={row}>{inner(<Ranking size={21} />, "Pick your bests", "Your favourites, in your order")}</Link></li>
         <li className="border-b border-line last:border-b-0"><Link href={`${from}&some=1`} onClick={onClose} className={row}>{inner(<ListPlus size={21} />, "Subset of the list", "Only the ones you choose")}</Link></li>
         {onCopy && <li><button type="button" disabled={pending} onClick={onCopy} className={row}>{inner(<CopySimple size={21} />, "Custom", "Change anything")}</button></li>}

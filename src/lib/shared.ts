@@ -31,8 +31,8 @@ export async function shared<T>(cached: () => Promise<T>, direct: () => Promise<
 type Client = SupabaseClient;
 type Org = { name: string; website: string | null };
 export type ListFacts = MakerFacts & ListLook & {
-  tick_word: string | null; left_at: string | null; taken_down_at: string | null;
-  id: number; name: string; slug: string; /** The city the whole list is about. */ city_id: number | null; description: string | null; default_order: string | null; show_total: boolean | null; /** Shown with large photos. */ guide: boolean; /** Private, but friends of its maker see it. */ for_friends: boolean; /** Off: its ranks are only an order. */ numbers: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
+  tick_word: string | null; left_at: string | null; taken_down_at: string | null; /** Its maker made it one to do together. */ together_at: string | null;
+  id: number; name: string; slug: string; /** After the username of its maker. */ address: string | null; /** The city the whole list is about. */ city_id: number | null; description: string | null; default_order: string | null; show_total: boolean | null; /** Its maker chose large photos. */ guide: boolean; /** Since when it misses something it needs for that. */ short_since: string | null; /** The photo on top of it. */ cover_id: number | null; /** Its maker is paid for it. */ paid: boolean; /** Private, but friends of its maker see it. */ for_friends: boolean; /** Off: its ranks are only an order. */ numbers: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
   based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null; /** Its own category, when its things don't say it. */ own: { key: string } | null;
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string; /** What somebody can track, see src/lib/ways.ts. */ ways: string[] | null } | null } | null;
 };
@@ -45,7 +45,7 @@ const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) =
 /** A list with its parts and what decides its first order. Null when this reader can't see it. */
 export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
   const { data, error } = await db.from("lists")
-    .select(`id,name,slug,icon,hue,tick_word,left_at,taken_down_at,city_id,description,default_order,show_total,guide,for_friends,numbers,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
+    .select(`id,name,slug,address,icon,hue,tick_word,left_at,taken_down_at,together_at,city_id,description,default_order,show_total,guide,short_since,paid,cover_id,for_friends,numbers,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
       + "own:entity_types!lists_category_id_fkey(key),catalogues(attribution,licence,source_url,entity_types(key,ways,category_facts(key)))")
     .eq("slug", slug).maybeSingle();
@@ -116,6 +116,35 @@ export type ExploreBase = {
   /** The same per category (entity_types.key). */
   words: Record<string, string>;
 };
+/** By kind, how many films, books, artists and so on can be found by name (name_counts). */
+export type NameCounts = Record<string, number>;
+/** Never a reason for a page to fail. */
+export async function readNameCounts(db: Client): Promise<NameCounts> {
+  const { data } = await db.from("name_counts").select("kind,names");
+  return Object.fromEntries((data ?? []).map((r) => [r.kind as string, r.names as number]));
+}
+export async function sharedNameCounts(): Promise<NameCounts> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readNameCounts(publicClient());
+}
+
+/** Titles or artists of ours that have these words, and those we only know by name out of the database, for as long as they are there as well. For who has no account yet. */
+export type NameHit = { /** Of ours. */ id?: string; qid?: number; name: string; type: string; about: string | null };
+export async function sharedNames(q: string, artists: boolean, known: boolean): Promise<NameHit[]> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife({ stale: 300, revalidate: 86_400, expire: 86_400 * 7 });
+  const db = publicClient(), kinds = artists ? ["artist"] : ["film", "series", "book", "video_game"];
+  const [ours, names] = await Promise.all([db.rpc("search_things", { p_q: q, p_limit: 40 }), !known ? { data: [], error: null } : artists ? db.rpc("search_known_artists", { p_q: q, p_limit: 12 }) : db.rpc("search_known_titles", { p_q: q, p_limit: 12 })]);
+  if (ours.error || names.error) throw new Error((ours.error ?? names.error)!.message);
+  const mine = (ours.data as { id: string; name: string; type: string }[]).filter((t) => kinds.includes(t.type)).slice(0, 12);
+  const { data: more } = mine.length ? await db.from("entities").select("id,attributes").in("id", mine.map((t) => Number(t.id))) : { data: [] };
+  const line = new Map(((more ?? []) as { id: number; attributes: Record<string, unknown> | null }[]).map(({ id, attributes: a }) => [String(id), [a?.director ?? a?.author ?? a?.creator ?? a?.make, a?.year].filter((x) => typeof x === "string" || typeof x === "number").join(", ") || null]));
+  return [...mine.map((t) => ({ id: t.id, name: t.name, type: t.type, about: line.get(t.id) ?? null })), ...(names.data as { qid: number; name: string; type?: string; about: string | null }[]).map((t) => ({ qid: t.qid, name: t.name, type: t.type ?? "artist", about: t.about }))];
+}
+
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;

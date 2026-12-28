@@ -10,7 +10,7 @@ import { NewListIcon } from "@/components/new-list-icon";
 import { hueVars } from "@/lib/categories";
 import type { QuickList } from "@/lib/data";
 import { listHref } from "@/lib/list-parts";
-import { FIND_ID, MAP_COOKIE, countText } from "@/lib/explore";
+import { FIND_ID, MAP_COOKIE, sizeText } from "@/lib/explore";
 import { findLists, indexLists } from "@/lib/list-words";
 import { themeLook } from "@/lib/theme-look";
 
@@ -29,11 +29,11 @@ function Lately({ pick }: { pick: (s: string) => void }) {
   const last = parse(kept);
   return last.length ? (
     <section className="mt-4" aria-labelledby="x-last">
-      <h2 id="x-last" className="mb-1 px-1 text-sm font-medium text-mut">Lately</h2>
+      <h2 id="x-last" className="mb-1 heading">Lately</h2>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0">
         {last.slice(0, 3).map((s) => (
           <button key={s} type="button" onClick={() => pick(s)}
-            className="tap-tall inline-flex min-h-10 max-w-[70vw] shrink-0 items-center gap-1.5 rounded-full border border-cl bg-card px-3.5 text-[15px] font-medium"><ClockCounterClockwise size={16} className="shrink-0 text-mut" aria-hidden /><span className="truncate">{s}</span></button>
+            className="tap-tall inline-flex min-h-10 max-w-[70vw] shrink-0 items-center gap-1.5 rounded-full border border-edge bg-pill px-3.5 text-[15px] font-medium"><ClockCounterClockwise size={16} className="shrink-0 text-mut" aria-hidden /><span className="truncate">{s}</span></button>
         ))}
       </div>
     </section>
@@ -106,12 +106,12 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
   return (
     <>
       <div className={`${open || map ? "max-desk:sr-only" : ""} flex items-center justify-between gap-3 desk:float-left desk:mr-6 desk:min-h-12`}>
-        <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Explore</h1>
-        <Link href="/make" aria-label="Make your own list" title="Make your own list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cl bg-card desk:hidden"><NewListIcon size={23} /></Link>
+        <h1 className="page-title">Explore</h1>
+        <Link href="/make" aria-label="New list" title="New list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill desk:hidden"><NewListIcon size={23} /></Link>
       </div>
       <div className={`flex items-center gap-2 ${open || map ? "" : "max-desk:mt-4"}`}>
         <form role="search" className="min-w-0 flex-1 desk:max-w-[560px]" onSubmit={(e) => { e.preventDefault(); remember(v); field.current?.blur(); go(v, 0); }}>
-          <label className="flex min-h-12 items-center gap-2 rounded-tabs border border-cl bg-card pl-3.5 pr-2 text-mut focus-within:border-acc">
+          <label className="flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill pl-3.5 pr-2 text-mut focus-within:border-acc">
             {open ? <button type="button" onClick={close} aria-label="Close search" className="relative -ml-1.5 inline-flex size-8 shrink-0 items-center justify-center text-ink after:absolute after:-inset-1.5"><CaretLeft size={20} aria-hidden /></button>
               : <MagnifyingGlass size={20} className="shrink-0" aria-hidden />}
             <input ref={field} id={FIND_ID} value={v} onFocus={show} onClick={show} onChange={(e) => { show(); go(e.target.value); }}
@@ -122,20 +122,20 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
           </label>
         </form>
         <button type="button" onClick={flip} aria-pressed={mapOn} aria-label="Show on the map" title={mapOn ? "Back to lists" : "Show on the map"}
-          className={`inline-flex size-12 shrink-0 items-center justify-center rounded-tabs ${mapOn ? "bg-ink text-bg" : "border border-cl bg-card text-ink"}`}>
+          className={`inline-flex size-12 shrink-0 items-center justify-center rounded-tabs ${mapOn ? "bg-ink text-bg" : "border border-edge bg-pill text-ink"}`}>
           <MapTrifold size={22} weight={mapOn ? "fill" : "regular"} aria-hidden />
         </button>
-        <Link href="/make" aria-label="Make your own list" title="Make your own list" className="ml-auto hidden size-12 shrink-0 items-center justify-center rounded-full border border-cl bg-card desk:inline-flex"><NewListIcon size={23} /></Link>
+        <Link href="/make" aria-label="New list" title="New list" className="ml-auto hidden size-12 shrink-0 items-center justify-center rounded-full border border-edge bg-pill desk:inline-flex"><NewListIcon size={23} /></Link>
       </div>
       {open && typed.length < 2 && !category ? (
         <div className="desk:max-w-[760px]">
           <Lately pick={(x) => { field.current?.blur(); go(x, 0); }} />
           <section className="mt-4" aria-labelledby="x-themes">
-            <h2 id="x-themes" className="mb-2 px-1 text-sm font-medium text-mut">Browse</h2>
+            <h2 id="x-themes" className="mb-2 heading">Browse</h2>
             <ul className="grid grid-cols-3 gap-2.5 desk:grid-cols-5">
               {themes.map((t) => { const [icon, hue] = themeLook(t.key), c = hueVars(hue); return (
                 <li key={t.key}>
-                  <Link href={`/explore?theme=${t.key}`} className="flex flex-col items-center gap-1.5 rounded-card border border-cl bg-card px-2 py-3 text-[15px] font-medium">
+                  <Link href={`/explore?theme=${t.key}`} className="flex flex-col items-center gap-1.5 rounded-card border border-edge bg-card px-2 py-3 text-[15px] font-medium">
                     <span aria-hidden className="inline-flex size-9 items-center justify-center rounded-tile" style={{ background: c.tint, color: c.deep }}><CategoryIcon name={icon} size={20} /></span>{t.name}
                   </Link>
                 </li>
@@ -147,13 +147,13 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
         <div aria-busy className="desk:max-w-[620px]">
           {quick.length > 0 && (
             <section className="mt-4" aria-labelledby="x-quick">
-              <h2 id="x-quick" className="mb-2 px-1 text-sm font-medium text-mut">Lists</h2>
-              <ul className="overflow-hidden rounded-card border border-cl bg-card">
+              <h2 id="x-quick" className="mb-2 heading">Lists</h2>
+              <ul className="overflow-hidden rounded-card border border-edge bg-card">
                 {quick.map((l) => (
                   <li key={l.id} className="border-b border-line last:border-b-0">
                     <Link href={listHref(l.slug, l.type)} prefetch={false} onClick={() => remember(v)} className="flex min-h-[58px] items-center gap-3 px-4 hover:bg-bg">
                       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
-                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={null} total={countText(l.total, l.categoryKey)} /></span>
+                      <span className="min-w-0 flex-1 py-2"><ListName name={l.name} part={null} total={sizeText(l)} /></span>
                     </Link>
                   </li>
                 ))}

@@ -7,8 +7,12 @@ import { getHomeLists, getList, getUser, listOpts, usedThemes, type HomeNumbers 
 import { HomeFrame } from "@/components/home-frame";
 import { HomeLists } from "@/components/home-lists";
 import { HomeLeft, KeptLists, LastHome } from "@/components/last-home";
+import { FirstStepsCard } from "@/components/first-steps";
+import { getFirstSteps } from "@/lib/own-lists-data";
 import { SearchLink } from "@/components/search-link";
+import { LoadingList, LoadingRows } from "@/components/loading";
 import { ListView } from "@/components/list-view";
+import { oursInfo } from "@/components/open/ours";
 import { partKey, partQuery } from "@/lib/list-parts";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -23,16 +27,12 @@ export default function Home({ searchParams }: PageProps<"/">) {
   );
 }
 
-function HomeSkeleton() {
-  return <div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />;
-}
-
 /** Your last Home on this device, until the new one is in. */
 function HomeLoading() {
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
-      <section aria-label="Your lists"><LastHome piece="all"><HomeSkeleton /></LastHome></section>
-      <div className="hidden desk:block"><HomeSkeleton /></div>
+      <section aria-label="Your lists"><LastHome piece="all"><LoadingRows /></LastHome></section>
+      <div className="hidden desk:block"><LoadingList /></div>
     </div>
   );
 }
@@ -51,6 +51,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         <HomeLeft>
         <HomeFrame signedIn={!!user} lists={lists} themes={themes} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
           <SearchLink />
+          <Suspense><Steps /></Suspense>
           {day.length > 0 && <div data-day-only><ThisDayLine rows={day} /></div>}
           {!user && (
             <p className="mt-3 text-sm text-mut">
@@ -63,11 +64,17 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
         {pick && !phone ? (
-          <Suspense key={pick} fallback={<HomeSkeleton />}><ChosenList slug={pick} sp={part ? { ...sp, ...partQuery(part), ...(typeof sp.l !== "string" && { own: "1" }) } : sp} /></Suspense>
+          <Suspense key={pick} fallback={<LoadingList />}><ChosenList slug={pick} sp={part ? { ...sp, ...partQuery(part), ...(typeof sp.l !== "string" && { own: "1" }) } : sp} /></Suspense>
         ) : null}
       </section>
     </div>
   );
+}
+
+/** Only for who came in through a list of somebody and is still new. */
+async function Steps() {
+  const steps = await getFirstSteps();
+  return steps && <FirstStepsCard steps={steps} />;
 }
 
 /** The same lists with their numbers, as soon as those are counted. */
@@ -78,5 +85,5 @@ async function Counted({ numbers, ...rest }: Omit<ComponentProps<typeof HomeList
 /** The list chosen on a computer. Streams on its own so the left half shows at once. */
 async function ChosenList({ slug, sp }: { slug: string; sp: Record<string, string | string[] | undefined> }) {
   const list = await getList(slug, listOpts(sp));
-  return list ? <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={list} compact /></div> : null;
+  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} ours={await oursInfo(list)} compact /></div> : null;
 }

@@ -22,7 +22,7 @@ export function DiarySearch({ q, category }: { q: string; category: string | nul
     }, 250);
   };
   return (
-    <label className="mt-4 flex min-h-12 items-center gap-2.5 rounded-tabs border border-cl bg-card px-3.5 focus-within:outline focus-within:outline-2 focus-within:outline-acc">
+    <label className="mt-4 flex min-h-12 items-center gap-2.5 rounded-full border border-edge bg-pill px-3.5 focus-within:outline focus-within:outline-2 focus-within:outline-acc">
       <MagnifyingGlass size={20} className="shrink-0 text-mut" aria-hidden />
       <input type="search" value={v} onChange={(e) => change(e.target.value)} aria-label="Search in your diary" aria-busy={pending}
         placeholder="Search in what you did" autoComplete="off" enterKeyHint="search" maxLength={80}

@@ -5,10 +5,11 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { CaretDown, CaretRight, Check, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
 import { wayDetails } from "@/app/actions";
-import { logCities, logForm, logInList, logOwn, logThings, type LogFormData, type LogList, type LogThing, type LogThings } from "@/app/log-actions";
+import { logCities, logForm, logInList, logOwn, logThings, logKnown, knownTitles, type LogFormData, type LogList, type KnownTitle, type LogThing, type LogThings } from "@/app/log-actions";
 import { findPlaces } from "@/app/near-actions";
 import { addToOwnList, listsFor, makeList, removeFromOwnList } from "@/app/own-list-actions";
 import type { When } from "@/components/date-pick";
+import { branchOf, FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
 import { LogForm } from "@/components/log-form";
@@ -96,7 +97,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
       <div className="px-4 pb-3 pt-2 desk:pt-4">
         <h1 tabIndex={-1} className="sr-only">Log something</h1>
         <div className="flex items-center gap-1.5">
-          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-tabs border border-cl bg-card px-3.5 text-mut focus-within:border-acc">
+          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc">
             <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
             <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={list ? `Search ${list.name}` : "What do you want to log?"} aria-label="Search something to log"
               className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
@@ -138,7 +139,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
                   </button>
                 )}
                 {find && !list && !stale && (empty || data.close) && <Unlisted key={find} q={find} has={[]} open last={last} onDate={setLast} onLeave={() => box.current?.close()} />}
-                {find && !list && data.mine.length > 0 && <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">{data.close ? "Did you mean" : "On your lists"}</h2>}
+                {find && !list && data.mine.length > 0 && <h2 className="flex min-h-9 items-center text-sm font-medium text-mut">{data.close ? "Did you mean" : "On your lists"}</h2>}
                 {data.mine.length > 0 && <ul>{rows(data.mine)}</ul>}
                 {!find && !list && data.own.length > 0 && <Own lists={data.own} onPick={(l) => { setList(l); setQ(""); }} />}
                 {!data.mine.length && !data.here && !data.own.length && !(find && empty) && !find && <p className="px-1 pb-2 text-[15px] text-mut">{list ? "Nothing here is still open. Search to log something again." : data.near ? "Nothing close by that is still open on your lists." : "Search for anything, or see what is near you."}</p>}
@@ -158,7 +159,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
                             <Link href={`/l/${l.slug}`} onClick={() => box.current?.close()} className="flex min-h-[52px] items-center gap-3 px-1">
                               <span className="opacity-60"><CategoryTile categoryKey={l.type} look={l.look} size={32} /></span>
                               <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
-                              <span className="text-sm tabular-nums">List of {l.total.toLocaleString("en")}</span><CaretRight size={14} aria-hidden />
+                              <span className="text-sm tabular-nums">{l.total > 1000 ? "List" : `List of ${l.total}`}</span><CaretRight size={14} aria-hidden />
                             </Link>
                           </li>
                         ))}
@@ -206,8 +207,8 @@ function Cities({ chosen, onPick }: { chosen: City | null; onPick: (c: City | nu
   }, [word]);
   const some = word.length >= 2 ? found.hits : chosen && !before.some((c) => c.id === chosen.id) ? [chosen, ...before] : before;
   return (
-    <div className="mb-2 rounded-card border border-cl bg-card/70 p-2.5">
-      <label className="flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+    <div className="mb-2 rounded-card border border-edge bg-card/70 p-2.5">
+      <label className="flex min-h-11 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
         <MapPin size={18} className="shrink-0" aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder="Another city" aria-label="Another city"
           className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
@@ -225,7 +226,7 @@ function Cities({ chosen, onPick }: { chosen: City | null; onPick: (c: City | nu
 function Own({ lists, onPick }: { lists: LogList[]; onPick: (l: LogList) => void }) {
   return (
     <section>
-      <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">Your lists</h2>
+      <h2 className="flex min-h-9 items-center text-sm font-medium text-mut">Your lists</h2>
       <ul>
         {lists.map((l) => (
           <li key={l.id} className="border-b border-line last:border-b-0">
@@ -311,14 +312,14 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
         <Link href={`/e/${t.id}/${t.slug}`} onClick={onLeave} className="flex min-w-0 flex-1 items-center gap-3 py-2">
           <span className={t.list && !here ? "opacity-60" : ""}><CategoryTile categoryKey={t.type} look={kindLook(t.type, t.what) ?? venueLook(t.uses)} size={34} /></span>
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 font-medium leading-snug">{t.name}</span>
-            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[t.own ? (t.what ? t.what[0].toUpperCase() + t.what.slice(1) : "Added by you") : category(t.type).label, t.own && t.city, t.way && t.way[0].toUpperCase() + t.way.slice(1), here && before ? "Logged before" : null, !here && t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
+            <FitName name={branchOf(t.type, t.name).name} />
+            <Small>{t.type !== "country" && <Flag code={t.country} size={14} />}<span className="truncate">{[t.own ? (t.what ? t.what[0].toUpperCase() + t.what.slice(1) : "Added by you") : branchOf(t.type, t.name).address ?? category(t.type).label, t.own && t.city, t.way && t.way[0].toUpperCase() + t.way.slice(1), here && before ? "Logged before" : null, !here && t.metres !== null && t.metres < 100_000 ? distance(t.metres) : null, t.closed].filter(Boolean).join(" · ")}</span></Small>
           </span>
         </Link>
         <button type="button" disabled={busy} aria-pressed={on} aria-label={label} onClick={() => void tick()}
           className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center">
           {through ? <LinkedBox /> : (
-            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+            <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "ticked" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
           )}
         </button>
       </div>
@@ -340,7 +341,7 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
         </>
       )}
       {form && (
-        <div className="mx-1 mb-3 mt-1 rounded-card border border-cl bg-card/70 p-3.5 text-ink">
+        <div className="mx-1 mb-3 mt-1 rounded-card border border-edge bg-card/70 p-3.5 text-ink">
           {form === "loading" ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
             : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => void load()} className="min-h-11 font-medium text-acc">Try again</button></p>
             : <LogForm {...form} entityId={t.id} name={t.name} onLeave={onLeave} onSaved={(removed) => { setForm(null); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
@@ -350,7 +351,7 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
   );
 }
 
-type Fresh = { key: string; name: string; place: Place | null; type?: string; kind: string | null; line: string };
+type Fresh = { key: string; /** A title we know by name. */ qid?: number; name: string; place: Place | null; type?: string; kind: string | null; line: string };
 /**
  * What we don't have (Alex, 26 Dec 2026): places out of our files, any other place after a tap on the map, or only the name. A tick
  * logs it at once, in their diary; where to keep it is asked after that.
@@ -361,16 +362,21 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
   const [made, setMade] = useState<Record<string, { thing: LogThing; saver: QuickLog | null }>>({});
   const [busy, setBusy] = useState<string | null>(null), [failed, setFailed] = useState<{ of: string; why: string } | null>(null);
   const keys = useRef<Record<string, string>>({}), [found, setFound] = useState<Fresh[]>([]);
+  // Films, books, series and games we only know by name.
+  const [titles, setTitles] = useState<KnownTitle[]>([]);
   useEffect(() => {
     if (!open) return;
     let gone = false;
+    void knownTitles(q).then((r) => { if (!gone) setTitles(r); }, () => {});
     void knownPlaces(q).then((r) => { if (!gone) setPlaces(r); }, () => { if (!gone) setPlaces([]); });
     return () => { gone = true; };
   }, [open, q]);
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-mut"><Plus size={14} weight="bold" aria-hidden />Something else</button>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-mut"><Plus size={14} weight="bold" aria-hidden />Something else</button>;
 
   const plain = plainWords(q), taken = new Set(has.map((t) => plainWords(t.name)));
-  const rows: Fresh[] = [...found, ...(places ?? []).filter((p) => !taken.has(plainWords(p.name))).slice(0, 5).map((p) => ({ key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: p.name, place: p.place, type: p.type, kind: p.kind, line: p.line }))];
+  const rows: Fresh[] = [...found,
+    ...titles.slice(0, 5).map((t) => ({ key: `title ${t.qid}`, qid: t.qid, name: t.name, place: null, type: t.type, kind: category(t.type).label, line: t.about ?? "" })),
+    ...(places ?? []).filter((p) => !taken.has(plainWords(p.name))).slice(0, 5).map((p) => ({ key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: p.name, place: p.place, type: p.type, kind: p.kind, line: p.line }))];
   // Nothing twice: a name of their own that is there already stands above.
   const own: Fresh | null = has.some((t) => t.own && plainWords(t.name) === plain) ? null : { key: "own", name: q, place: null, kind: null, line: "Only you see it" };
   const log = async (f: Fresh) => {
@@ -378,7 +384,7 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
     setBusy(f.key); setFailed(null);
     // One key per row, so a second try after a lost answer logs it once.
     const key = (keys.current[f.key] ??= newKey());
-    const r = await logOwn(key, f.name, f.place, f.type).catch((e: unknown) => { unstable_rethrow(e); return null; });
+    const r = await (f.qid ? logKnown(key, f.type ?? "", f.qid, f.name) : logOwn(key, f.name, f.place, f.type)).catch((e: unknown) => { unstable_rethrow(e); return null; });
     setBusy(null);
     if (!r?.ok) return setFailed({ of: f.key, why: r?.error ?? "That didn\u2019t work. Check your connection and try again." });
     setMade((m) => ({ ...m, [f.key]: { thing: r.thing, saver: r.log ? new QuickLog(r.thing, false, {}, r.log) : null } }));
@@ -388,10 +394,10 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
     if (m) return <Row key={f.key} t={m.thing} made={m.saver} last={last} onDate={onDate} onLeave={onLeave} />;
     return (
       <li key={f.key} className="border-b border-line last:border-b-0">
-        <button type="button" disabled={!!busy} onClick={() => void log(f)} aria-label={f.place ? `Log ${f.name}` : `Add ${f.name} yourself`} className={`flex min-h-[54px] w-full items-center gap-3 px-1 text-left ${busy === f.key ? "animate-pulse" : ""}`}>
+        <button type="button" disabled={!!busy} onClick={() => void log(f)} aria-label={f.place || f.qid ? `Log ${f.name}` : `Add ${f.name} yourself`} className={`flex min-h-[54px] w-full items-center gap-3 px-1 text-left ${busy === f.key ? "animate-pulse" : ""}`}>
           <CategoryTile categoryKey={f.type ?? "other"} look={kindLook(f.type ?? "other", f.kind)} size={34} />
           <span className="min-w-0 flex-1 py-2">
-            <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{f.place ? f.name : <>Add &ldquo;{f.name}&rdquo; yourself</>}</span>
+            <span className="line-clamp-2 font-medium leading-snug [overflow-wrap:anywhere]">{f.place || f.qid ? f.name : <>Add &ldquo;{f.name}&rdquo; yourself</>}</span>
             <Small><span className="truncate">{[f.kind && f.kind[0].toUpperCase() + f.kind.slice(1), f.line].filter(Boolean).join(" \u00b7 ")}</span></Small>
           </span>
           <span aria-hidden className="mr-px inline-flex size-[26px] shrink-0 rounded-tick border-2 border-ring" />
@@ -402,7 +408,7 @@ function Unlisted({ q, has, open: first, last, onDate, onLeave }: { q: string; /
   };
   return (
     <section>
-      <h2 className="flex min-h-9 items-center px-1 text-sm font-medium text-mut">Not on any list yet</h2>
+      <h2 className="flex min-h-9 items-center text-sm font-medium text-mut">Not on any list yet</h2>
       <ul>
         {rows.map(row)}
         {!places && <li role="status" aria-label="Looking for places" className="my-2 h-10 animate-pulse rounded-tabs bg-segb/60" />}

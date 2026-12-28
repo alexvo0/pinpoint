@@ -45,7 +45,7 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
   };
   const none = !whole && !picked.length;
   const label = none ? (first ? "Choose a part" : "Stop following")
-    : !first ? "Save" : whole ? `Follow all ${choices.total.toLocaleString("en")}` : picked.length === 1 ? `Follow ${picked[0].name}` : `Follow ${picked.length} parts`;
+    : !first ? "Save" : whole ? "Follow the whole list" : picked.length === 1 ? `Follow ${picked[0].name}` : `Follow ${picked.length} parts`;
   const save = () => run(async () => {
     const r = await setFollow(listId, whole, whole ? [] : picked.map((p) => p.id), path, choices.way).catch(() => ({ ok: false }));
     if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
@@ -55,7 +55,7 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
 
   const row = "flex min-h-[52px] w-full items-center gap-3 px-4 text-left";
   const mark = (on: boolean) => (
-    <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "border-done bg-done text-white" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
+    <span aria-hidden className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-tick border-2 ${on ? "ticked" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>
   );
   return (
     <Panel ref={box} shown aria-label={`What do you follow of ${name}?`} onClose={onClose}>
@@ -64,12 +64,12 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
           <h2 className="pt-1 font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{first ? `Follow ${name}` : `What you follow of ${name}`}</h2>
           <button type="button" aria-label="Close" onClick={() => box.current?.close()} className="-mr-2 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut"><X size={20} aria-hidden /></button>
         </div>
-        <label className="mt-3 flex min-h-11 items-center gap-2 rounded-tabs border border-cl bg-card px-3 text-mut focus-within:border-acc">
+        <label className="mt-3 flex min-h-11 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
           <MagnifyingGlass size={19} aria-hidden />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={words[0].toUpperCase() + words.slice(1)} aria-label={`Find a ${words}`} autoComplete="off" enterKeyHint="search"
             className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
         </label>
-        <ul className="mt-3 overflow-hidden rounded-card border border-cl bg-card">
+        <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
           {rows.map((p) => (
             <li key={p.id} className="border-b border-line last:border-b-0">
               <button type="button" aria-pressed={has(p)} onClick={() => toggle(p)} className={row}>
@@ -86,7 +86,7 @@ export function FollowSheet({ listId, name, choices, onClose, onSaved }: {
               <button type="button" aria-pressed={whole} onClick={() => setWhole(!whole)} className={row}>
                 <span aria-hidden className="grid w-6 shrink-0 place-items-center text-mut"><GlobeHemisphereWest size={20} /></span>
                 <span className="min-w-0 flex-1 font-medium">The whole list</span>
-                <span className="text-sm tabular-nums text-mut">{choices.total.toLocaleString("en")}</span>{mark(whole)}
+                {choices.total <= 1000 && <span className="text-sm tabular-nums text-mut">{choices.total}</span>}{mark(whole)}
               </button>
             </li>
           )}

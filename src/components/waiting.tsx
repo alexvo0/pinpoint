@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { WarningCircle } from "@phosphor-icons/react";
@@ -37,6 +37,13 @@ export function Waiting({ me }: { me: string | null }) {
   const logs = useAllWaiting();
   const [open, setOpen] = useState(false), [signIn, setSignIn] = useState(false);
   const [loading, start] = useTransition();
+  // Several ticks in a row draw the page again once or twice, not once each: what arrives meanwhile waits for the next time.
+  const drawing = useRef(false), more = useRef(false);
+  const draw = useCallback(() => {
+    if (drawing.current) { more.current = true; return; }
+    drawing.current = true;
+    start(() => router.refresh());
+  }, [router]);
 
   const tellSent = useCallback((sent: Sent[]) => {
     const saved = sent.flatMap((s) => (s.answer.state === "saved" ? [{ w: s.w, ...s.answer }] : []));
@@ -53,8 +60,8 @@ export function Waiting({ me }: { me: string | null }) {
     setMe(me);
     setOnNews((n) => {
       setSignIn(n.signIn);
+      if (n.sent.length || n.ticked) draw();
       if (!n.sent.length) return;
-      start(() => router.refresh());
       tellSent(n.sent);
       void keepThings(me, true);
     });
@@ -64,9 +71,13 @@ export function Waiting({ me }: { me: string | null }) {
     window.addEventListener("online", go);
     document.addEventListener("visibilitychange", go);
     return () => { clearTimeout(t); window.removeEventListener("online", go); document.removeEventListener("visibilitychange", go); };
-  }, [me, router, tellSent]);
+  }, [me, draw, tellSent]);
   // The new page is in, with these logs on it.
-  useEffect(() => { if (!loading) settle(); }, [loading]);
+  useEffect(() => {
+    if (loading) return;
+    drawing.current = false;
+    if (more.current) { more.current = false; draw(); } else settle();
+  }, [loading, draw]);
 
   // A browser may clear what a site keeps when nobody opens it for a while. From the home screen it can promise not to.
   const some = logs.length > 0;
@@ -82,7 +93,7 @@ export function Waiting({ me }: { me: string | null }) {
       {open && (
         <Sheet title={ask ? "You were signed out" : list.length === 1 ? "One log isn\u2019t saved" : `${list.length} logs aren\u2019t saved`} onClose={() => setOpen(false)}>
           <p className="px-1 pb-3 text-[15px] text-mut">{ask ? "Sign in again and these are saved by themselves." : list.length === 1 ? "It can\u2019t be saved as it is." : "They can\u2019t be saved as they are."}</p>
-          <ul className="overflow-hidden rounded-card border border-cl bg-card">{list.map((w) => <Row key={w.key} w={w} />)}</ul>
+          <ul className="overflow-hidden rounded-card border border-edge bg-card">{list.map((w) => <Row key={w.key} w={w} />)}</ul>
           {ask && <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn mt-4 flex min-h-12 items-center justify-center">Sign in</Link>}
         </Sheet>
       )}

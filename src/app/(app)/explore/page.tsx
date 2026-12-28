@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { LoadingList, LoadingRows } from "@/components/loading";
 import { Peek } from "@/components/peek";
+import { fitName } from "@/lib/name-width";
 import { getExplore, getList, getQuickLists, getUser, listOpts, search, type ExploreList, type ExploreTab, type PartRow, type SearchList } from "@/lib/data";
 import { FriendsNews } from "@/components/friends-news";
 import { getFriendsNews } from "@/lib/profile";
@@ -14,10 +16,12 @@ import { listHref, partKey, partQuery } from "@/lib/list-parts";
 import { FollowRow } from "@/components/follow-plus";
 import { LocateButton, LocateQuietly } from "@/components/locate-button";
 import { ListView } from "@/components/list-view";
+import { oursInfo } from "@/components/open/ours";
 import { ExploreShell } from "@/components/explore/shell";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
-import { MAP_COOKIE, countText, inPlace } from "@/lib/explore";
+import { FitName } from "@/components/fit-name";
+import { MAP_COOKIE, countText, sizeText, inPlace } from "@/lib/explore";
 
 export const metadata = { title: "Explore" };
 
@@ -25,24 +29,24 @@ const TABS: { key: ExploreTab; label: string }[] = [
   { key: "nearby", label: "Nearby" }, { key: "popular", label: "Popular" }, { key: "friends", label: "Friends" },
 ];
 
-const CARD = "overflow-hidden rounded-card border border-cl bg-card";
+const CARD = "card";
 /** How many rows of each the overview shows. A phone shows the first three. */
 const FEW = 4;
 /** So many cards on the map are still easy to swipe through. */
 const MAP_ROWS = 14;
-const H2 = "mt-5 px-1 text-sm font-medium text-mut";
+const H2 = "mt-5 heading";
 type SP = Record<string, string | string[] | undefined>;
 
-const chip = (on: boolean) => `tap-tall inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${on ? "bg-ink text-bg" : "bg-card border border-cl text-ink"}`;
+const chip = (on: boolean) => `tap-tall inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[15px] ${on ? "bg-ink/9 font-semibold text-ink" : "font-medium text-mut hover:text-ink"}`;
 
 export default function Explore({ searchParams }: PageProps<"/explore">) {
   return (
     <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
       <Suspense fallback={(
         <>
-          <h1 className="flex min-h-11 items-center font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Explore</h1>
-          <div className="mt-4 h-12 rounded-tabs border border-cl bg-card desk:max-w-[560px]" />
-          <div className="mt-5 h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />
+          <h1 className="page-title flex min-h-11 items-center">Explore</h1>
+          <div className="mt-4 h-12 rounded-full bg-pill desk:max-w-[560px]" />
+          <LoadingRows className="mt-5" />
         </>
       )}>
         <Shell searchParams={searchParams} />
@@ -67,7 +71,7 @@ async function Shell({ searchParams }: { searchParams: PageProps<"/explore">["se
   const theme = typeof sp.theme === "string" ? sp.theme : null, tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
   return (
     <ExploreShell q={q} category={cat ? { key: cat, label: headingOf(cat) } : null} base={href(theme, tab)} {...quick} map={map} now={`${theme}-${tab}`}>
-      <Suspense key={q === null ? `${theme}-${tab}-${map}` : "search"} fallback={<div className="mt-5 h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
+      <Suspense key={q === null ? `${theme}-${tab}-${map}` : "search"} fallback={<LoadingRows className="mt-5" />}>
         {q !== null && (q.trim().length >= 2 || cat) ? <Found q={q} cat={cat} sp={sp} map={map} /> : q === null ? <ExploreContent sp={sp} map={map} /> : null}
       </Suspense>
     </ExploreShell>
@@ -89,7 +93,7 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
       },
     }] : [];
     const lists: MapRow[] = found.lists.filter((l) => !l.flat).map((l) => ({
-      key: l.key, listId: l.id, part: l.part?.id ?? null, name: l.name, sub: countText(l.total, l.categoryKey, l.part?.own ? null : (l.part ?? l.scope)?.name),
+      key: l.key, listId: l.id, part: l.part?.id ?? null, name: l.name, sub: sizeText(l, l.part?.own ? null : (l.part ?? l.scope)?.name),
       code: l.part?.code ?? null, href: l.href, categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country" && !l.part, done: l.done, way: l.way, given: null,
     }));
     const rows = found.best ? [...things, ...lists] : [...lists, ...things];
@@ -104,11 +108,11 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
   return (
     <div className="desk:mt-5 desk:grid desk:grid-cols-[minmax(320px,560px)_1fr] desk:gap-6">
       <div className="[&>:first-child]:mt-4 desk:[&>:first-child]:mt-0">
-        {map && <p className="px-1 text-sm text-mut">This has no spot on the map, so you see lists.</p>}
+        {map && <p className="text-sm text-mut">This has no spot on the map, so you see lists.</p>}
         <SearchResults q={q} cat={cat} found={found} href={(c) => to({ c })} pick={{ chosen: open?.key ?? null, href: (l) => to({ l: l.slug, ...(l.part && { ...partQuery(partKey(l.part)), own: "1" }) }) }} />
       </div>
       <section className="hidden desk:block" aria-label="Chosen list">
-        {chosen && !phone && <Suspense key={`${chosen}-${beside.part}-${beside.fact}`} fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><OpenList slug={chosen} sp={beside} /></Suspense>}
+        {chosen && !phone && <Suspense key={`${chosen}-${beside.part}-${beside.fact}`} fallback={<LoadingList />}><OpenList slug={chosen} sp={beside} /></Suspense>}
       </section>
     </div>
   );
@@ -123,7 +127,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const types = quick.lists.filter((l) => l.type).sort((a, b) => (followers.get(b.type!.id) ?? 0) - (followers.get(a.type!.id) ?? 0));
   const tk = theme?.key ?? null;
   const chips = themes.length > 0 && (
-    <nav aria-label="Themes" className={`-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0 ${map ? "" : "-mt-1 desk:flex-col"}`}>
+    <nav aria-label="Themes" className={`-mx-4 flex gap-0.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0 ${map ? "" : "-mt-1 desk:flex-col"}`}>
       <Link href={href(null, null)} className={chip(!tk)} aria-current={!tk ? "page" : undefined}>All</Link>
       {themes.map((t) => (
         <Link key={t.key} href={href(t.key, null)} className={chip(tk === t.key)} aria-current={tk === t.key ? "page" : undefined}>{t.name}</Link>
@@ -138,7 +142,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const ranked: (ExploreList | (PartRow & { followers: number }))[] = [...popular, ...popularParts].sort((a, b) => b.followers - a.followers || Number("partId" in a) - Number("partId" in b));
   if (map) {
     const ofList = (l: ExploreList): MapRow => ({
-      key: l.id, listId: l.id, part: null, name: short(l), sub: countText(l.total, l.categoryKey), code: null, href: `/l/${l.slug}`,
+      key: l.id, listId: l.id, part: null, name: short(l), sub: sizeText(l), code: null, href: `/l/${l.slug}`,
       categoryKey: l.categoryKey, look: l.look, mark: l.mark, shapes: l.categoryKey === "country", done: l.done, way: l.way, given: null,
     });
     const ofPart = (l: PartRow): MapRow => ({
@@ -153,24 +157,24 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   }
   const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0] ?? yours[0])?.slug;
 
-  const pad = tab ? "py-3" : "py-1.5 desk:py-3", lines = tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2";
+  const pad = tab ? "py-3" : "py-1.5 desk:py-3";
   // A category with one list has no heading of its own: the small line names it, unless the list or its count does already.
   const small = (l: ExploreList, alone: boolean) => {
-    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = l.catalogue ? `${countText(l.total, l.categoryKey)} to pick from` : countText(l.total, l.categoryKey);
+    const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = sizeText(l);
     return `${l.mine ? "Your own list, " : ""}${about && !`${l.name} ${count}`.toLowerCase().includes(about.toLowerCase()) ? `${about}, ` : ""}${count}`;
   };
   const row = (l: ExploreList, alone = false) => (
-    <FollowRow key={l.id} listId={l.id} name={l.name} long={l.total > 4000}>
+    <FollowRow key={l.id} listId={l.id} name={l.name} long={!l.catalogue && l.total > 4000}>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
       <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
-        sub={countText(l.total, l.categoryKey)}
+        sub={sizeText(l)}
         tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
-        className={`min-w-0 flex-1 ${pad} desk:hidden`}>
-        <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>
+        className={`min-w-0 flex-1 [container-type:inline-size] ${pad} desk:hidden`}>
+        <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>
         <span className="text-sm text-mut">{small(l, alone)}</span>
       </Peek>
-      <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 desk:block ${pick === l.slug ? "text-acc" : ""}`}>
-        <span className={`${lines} text-base font-medium leading-snug`}>{short(l)}</span>
+      <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 [container-type:inline-size] desk:block ${pick === l.slug ? "text-acc" : ""}`}>
+        <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>
         <span className="text-sm text-mut">{small(l, alone)}</span>
       </Link>
     </FollowRow>
@@ -181,7 +185,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
       <Link href={l.href} className={`flex min-w-0 flex-1 items-center gap-3.5 ${pads}`}>
         <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={below ? null : l.mark} size={below ? 32 : undefined} />
         <span className="min-w-0 flex-1">
-          <span className={`${lines} text-base font-medium leading-snug`}>{l.name}</span>
+          <span className={`${tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2"} text-base font-medium leading-snug`}>{l.name}</span>
           <span className="text-sm text-mut">{size(l)}</span>
         </span>
         {!l.open && <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />}
@@ -210,7 +214,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
     <div className="mt-3 desk:mt-5 desk:grid desk:grid-cols-[150px_minmax(320px,440px)_1fr] desk:gap-6">
       {chips}
       <section className="desk:[&>:first-child]:mt-0">
-        {map && <p className="mt-3 px-1 text-sm text-mut">This has no spot on the map, so you see lists.</p>}
+        {map && <p className="mt-3 text-sm text-mut">This has no spot on the map, so you see lists.</p>}
         {!tab && !theme && (
           <>
             {city && here.length + parts.length > 0 && (
@@ -219,10 +223,10 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
                 {parts.slice(0, Math.max(0, FEW - here.length)).map((l) => part(l))}
               </Few>
             )}
-            {!city && <p className="mt-3 px-1"><LocateButton known={false}>See what&rsquo;s near you</LocateButton></p>}
+            {!city && <p className="mt-3"><LocateButton known={false}>See what&rsquo;s near you</LocateButton></p>}
             {popularNow.length > 0 && <Few title="Popular" all={href(null, "popular")}>{popularNow.map(either)}</Few>}
             {amongFriends.length > 0 && <Few title="Friends" all={href(null, "friends")}>{amongFriends.map((l) => row(l))}</Few>}
-            <FriendsNews news={news} big />
+            <FriendsNews news={news} />
             <LocateQuietly known={city?.from === "phone"} />
             {here.length + parts.length + popular.length + friends.length === 0 && nothing}
           </>
@@ -232,13 +236,13 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
             {/* A heading for a category with several lists; those with one stand together. With one category the theme says it already: "Films" under Films. */}
             {apart.map(([k, lists]) => (
               <section key={k} aria-label={headingOf(k)} className={groups.size > 1 ? "" : "mt-4"}>
-                {groups.size > 1 && <h2 className="mb-2 mt-4 px-1 text-sm font-medium text-mut">{headingOf(k)}</h2>}
+                {groups.size > 1 && <h2 className="mb-2 mt-4 heading">{headingOf(k)}</h2>}
                 <ul className={CARD}>{lists.flatMap((l) => [row(l), ...typesOf(l.id)])}</ul>
               </section>
             ))}
             {rest.length > 0 && (
               <section aria-label="More lists" className={apart.length ? "" : "mt-4"}>
-                {apart.length > 0 && <h2 className="mb-2 mt-4 px-1 text-sm font-medium text-mut">More in {theme.name}</h2>}
+                {apart.length > 0 && <h2 className="mb-2 mt-4 heading">More in {theme.name}</h2>}
                 <ul className={CARD}>{rest.flatMap((l) => [row(l, true), ...typesOf(l.id)])}</ul>
               </section>
             )}
@@ -252,7 +256,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
                     <li key={l.id} className="border-b border-line last:border-b-0">
                       <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 hover:bg-bg">
                         <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
-                        <span className="min-w-0 flex-1 py-2"><span className="block truncate text-base font-medium">{l.name}</span>
+                        <span className="min-w-0 flex-1 py-2"><FitName name={l.name} />
                           <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>
                         <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
                       </Link>
@@ -271,7 +275,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
           </div>
         )}
         {tab === "nearby" && !city && (
-          <div className="mt-1.5 rounded-card border border-cl bg-card px-4 py-4">
+          <div className="mt-1.5 rounded-card border border-edge bg-card px-4 py-4">
             <p className="font-medium">See lists for where you are</p>
             <p className="mt-1 text-sm text-mut">Your location is only used to find the city. It isn&rsquo;t kept.</p>
             <div className="mt-3"><LocateButton known={false} className="btn inline-flex items-center gap-2 px-5 disabled:opacity-60">Use my location</LocateButton></div>
@@ -293,7 +297,7 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
         ))}
       </section>
       <section className="hidden desk:block" aria-label="Chosen list">
-        {pick && !phone && <Suspense key={pick} fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}><OpenList slug={pick} sp={sp} /></Suspense>}
+        {pick && !phone && <Suspense key={pick} fallback={<LoadingList />}><OpenList slug={pick} sp={sp} /></Suspense>}
       </section>
     </div>
   );
@@ -303,8 +307,8 @@ async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
 function Few({ title, all, children }: { title: string; all: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="mt-1.5 desk:mt-4">
-      <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3 px-1">
-        <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-[-0.03em] desk:text-[22px]">{title}</h2>
+      <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3">
+        <h2 className="min-w-0 truncate heading desk:text-[22px]">{title}</h2>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
       </Link>
       <ul className={`${CARD} desk:mt-1.5 max-desk:[&>li]:min-h-14 max-desk:[&>li:nth-child(3)]:border-b-0 max-desk:[&>li:nth-child(n+4)]:hidden`}>{children}</ul>
@@ -315,5 +319,5 @@ function Few({ title, all, children }: { title: string; all: string; children: R
 /** The list looked inside on a computer. Streams on its own so the lists show at once. */
 async function OpenList({ slug, sp }: { slug: string; sp: SP }) {
   const list = await getList(slug, listOpts(sp));
-  return list ? <div className="rounded-map border border-cl bg-card/70 p-6"><ListView list={list} compact /></div> : null;
+  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} ours={await oursInfo(list)} compact /></div> : null;
 }

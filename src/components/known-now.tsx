@@ -40,7 +40,7 @@ export function KnownLine({ listId, known }: { listId: string; known: Known[] })
           <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:bg-bg"><X size={20} /></button>
         </div>
         <p className="mt-1 text-sm text-mut">You typed {one ? "it" : "them"} before {APP_NAME} had {one ? "it" : "them"}. Your logs, venues and dates come along.</p>
-        <ul className="mt-3 max-h-[50dvh] divide-y divide-cl overflow-y-auto rounded-card border border-cl bg-card">
+        <ul className="mt-3 max-h-[50dvh] divide-y divide-cl overflow-y-auto rounded-card border border-edge bg-card">
           {known.map((k) => {
             const look = hueVars(category(k.type).hue);
             return (
@@ -56,7 +56,7 @@ export function KnownLine({ listId, known }: { listId: string; known: Known[] })
           })}
         </ul>
         {error && <p role="alert" className="mt-3 text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
-        <button type="button" disabled={pending} onClick={save} className="btn mt-4 min-h-12 w-full rounded-2xl px-5 disabled:opacity-50">
+        <button type="button" disabled={pending} onClick={save} className="btn mt-4 min-h-12 w-full rounded-tabs px-5 disabled:opacity-50">
           {!yes.length ? (one ? "No, another one" : "No, others") : off.length ? `Yes, these ${yes.length}` : one ? "Yes, this one" : "Yes, all of them"}</button>
         </div>
       </Panel>
