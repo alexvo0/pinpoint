@@ -86,15 +86,17 @@ export function bestRow(rows: NameRow[], year?: number): NameRow | null {
 export function sortOut(rows: NameMatch[], fit: Fit, files: Map<string, NameRow[]> = new Map(), years: Map<string, number> = new Map()): { sure: Map<string, Option>; near: Near[]; fresh: string[] } {
   const sure = new Map<string, Option>(), near: Near[] = [], fresh: string[] = [];
   for (const r of rows) {
-    // Typed by themselves before, and ours by now: ours it is, and my_import() puts the two together.
-    const ours = (r.exact ?? []).filter((x) => !x.mine), m = candidates({ ...r, exact: ours, like: null }, fit).length ? { ...r, exact: ours } : r;
+    // Typed by themselves before, and ours by now: ours it is, and my_import() puts the two together. What only comes close is
+    // asked, as it is of somebody who never typed it.
+    const theirs = { ...r, exact: (r.exact ?? []).filter((x) => !x.mine) }, of = Array.isArray(fit.sort) ? fit.sort : [];
+    const m = candidates(theirs, fit).length || (r.like ?? []).some((x) => !x.mine && of.includes(x.type) && begins(r.name, x.name)) ? theirs : r;
     const auto = autoPick(m, fit), all = [...(m.exact ?? []), ...(m.like ?? [])], hit = all.find((x) => x.id === auto);
     if (hit) { sure.set(m.name, hit); continue; }
     const known = files.get(m.name) ?? [], row = bestRow(known, years.get(m.name));
     if (row) { sure.set(m.name, rowOption(row)); continue; }
     if (known.length) { near.push({ name: m.name, options: known.toSorted((x, y) => y[5] - x[5]).slice(0, 6).map(rowOption), on: true }); continue; }
-    const types = Array.isArray(fit.sort) ? fit.sort : [], found = candidates(m, fit);
-    const options = found.length ? found : (m.like ?? []).filter((x) => types.includes(x.type) && begins(m.name, x.name)), [first, second] = options;
+    const found = candidates(m, fit);
+    const options = found.length ? found : (m.like ?? []).filter((x) => of.includes(x.type) && begins(m.name, x.name)), [first, second] = options;
     if (!first) { fresh.push(m.name); continue; }
     const exact = (m.exact ?? []).some((x) => x.id === first.id), close = share(m.name, first.name);
     near.push({ name: m.name, options, on: exact || (close >= 0.5 && (!second || share(m.name, second.name) < close)) });

@@ -126,11 +126,15 @@ language sql stable security definer set search_path = '' as $$
       from m left join g on g.entity_id = m.id))
   from public.lists l where l.id = p_list and l.owner_id = auth.uid();
 $$;
--- What the names they typed are of ours. my_match() finds what they typed itself, and then doesn't look for what comes close.
+-- my_match(): when only something they typed themselves has that name, what comes close of ours is looked for as well. "Les Mis"
+-- on a list of their own hid "Les Misérables" when a file was brought in. my_match_ours() leaves theirs out altogether.
 do $$
 declare d text := pg_get_functiondef('public.my_match(text[])'::regprocedure);
 begin
-  if strpos(d, 'e.created_by = v_me and') = 0 then raise exception 'my_match() has changed, look at this step again'; end if;
+  if strpos(d, 'case when x.found is null then y.found') = 0 or strpos(d, 'where x.found is null and length(n.s) >= 3') = 0 or strpos(d, 'e.created_by = v_me and') = 0 then raise exception 'my_match() has changed, look at this step again'; end if;
+  d := replace(d, 'case when x.found is null then y.found', 'case when (x.found @> ''[{"mine": false}]'') is not true then y.found');
+  d := replace(d, 'where x.found is null and length(n.s) >= 3', 'where (x.found @> ''[{"mine": false}]'') is not true and (x.found is null or e.status = ''active'') and length(n.s) >= 3');
+  execute d;
   execute replace(replace(d, 'FUNCTION public.my_match(', 'FUNCTION public.my_match_ours('), 'e.created_by = v_me and', 'false and');
 end $$;
 -- Which of these things stand on each of these lists of ours.

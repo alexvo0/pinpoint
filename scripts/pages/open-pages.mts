@@ -399,7 +399,8 @@ async function firstTicks(page: Page) {
   await page.getByRole("checkbox", { name: /^mcdonalds 7\b/i }).first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: /another city|^Choose a city/ }).click();
   // Before typing: the cities they ticked last.
-  await page.getByRole("button", { name: /^cities [12]$/ }).first().waitFor({ timeout: 10_000 });
+  // Everything sam ticked has the same moment here, so any of those cities can be the last.
+  await page.getByRole("button", { name: /^(cities|own)\S* \d+$/ }).first().waitFor({ timeout: 10_000 });
   await page.getByLabel("Another city").fill("cities 3");
   await page.getByRole("button", { name: "cities 3", exact: true }).click();
   await page.getByRole("heading", { name: /^In cities 3/ }).waitFor({ timeout: 10_000 });
@@ -469,11 +470,11 @@ async function mergeShows(page: Page) {
   await page.getByText("Are these the same?").waitFor({ timeout: 10_000 });
   await page.locator("dialog[open]").last().getByRole("button", { name: "Merge", exact: true }).click();
   await page.waitForURL(/\/l\/musicals/, { timeout: 15_000 });
-  await page.getByText("Our Village Show").first().waitFor({ timeout: 10_000 });
+  await page.locator("main:visible").getByText("Our Village Show").first().waitFor({ timeout: 10_000 });
   // An old link leads on, and all of it comes back.
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await page.waitForURL(/theatre-nights/, { timeout: 15_000 });
-  await page.getByText("Les Mis", { exact: true }).first().waitFor({ timeout: 10_000 });
+  await page.getByRole("link", { name: /^Les Mis\b(?!é)/ }).first().waitFor({ timeout: 10_000 });
 }
 
 async function newNames(page: Page) {
