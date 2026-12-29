@@ -283,4 +283,13 @@ test("a name goes before somebody else's other name, and The Beatles are found w
   const list = (await db.query("select id from public.lists where slug = 'mine'")).rows[0].id;
   assert.deepEqual((await call<Known[]>(SANNE, "my_known($1)", list)).map((k) => [k.typed, k.name]),
     [["pink", "P!nk"], ["santana", "Santana"], ["beatles", "The Beatles"], ["the pearl", "The Pearl"]]);
+  // A kind of the same category counts too (a play typed as a musical), but its own kind goes first.
+  await db.query(`insert into public.entity_types (key, name, primitive, shown_under_id) select 'orchestra', 'Orchestra', primitive, id from public.entity_types where key = 'artist'`);
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, status, created_by)
+    select id, 'residentie', 'r', 'pinpoint', 'own-r', 'draft', '${SANNE}' from public.entity_types where key = 'artist'`);
+  await db.query("insert into public.list_members (list_id, entity_id) select $1, id from public.entities where natural_key = 'own-r'", [list]);
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key)
+    select id, n, n, 'wikidata', 'o-' || n from public.entity_types, unnest(array['Residentie', 'Santana']) n where key = 'orchestra'`);
+  const now = await call<Known[]>(SANNE, "my_known($1)", list);
+  assert.deepEqual(now.filter((k) => ["residentie", "santana"].includes(k.typed)).map((k) => [k.typed, k.type]), [["residentie", "orchestra"], ["santana", "artist"]]);
 });
