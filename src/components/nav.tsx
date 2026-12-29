@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Compass, House, MagnifyingGlass, User } from "@phosphor-icons/react";
+import { useGoing } from "@/components/going";
 import { LogButton } from "@/components/log-host";
 import { FIND_ID } from "@/lib/explore";
 
@@ -65,7 +66,7 @@ export function TopBar({ appName, news, me }: { appName: string; news: boolean; 
 }
 
 export function TabBar({ news, me }: { news: boolean; me: string }) {
-  const path = usePathname();
+  const path = usePathname(), to = useGoing();
   // Making or editing a list has its own button at the bottom.
   if (alone(path, me)) return null;
   if (path === "/make" || /^\/make\/\d+(\/preview)?$/.test(path)) return null;
@@ -73,7 +74,8 @@ export function TabBar({ news, me }: { news: boolean; me: string }) {
     <nav aria-label="Main" data-bar
       className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-sm justify-around rounded-full px-2 py-1.5 desk:hidden">
       {TABS.map(({ href, label, Icon, match }, i) => {
-        const on = match(path, me);
+        // Lit the moment it is tapped, not only once the page is there.
+        const on = match(to ?? path, me);
         return (
           <Fragment key={href}>
             {i === 2 && <LogButton size={24} className="size-[48px]" />}

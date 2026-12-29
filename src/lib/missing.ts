@@ -1,0 +1,61 @@
+import "server-only";
+import { knownPlaces } from "@/lib/known-places";
+import { chainOf, type Missing } from "@/lib/missing-words";
+import { getNearSpot } from "@/lib/nearby";
+import { plainWords } from "@/lib/place-files";
+import { createClient } from "@/lib/supabase/server";
+
+type Row = [id: string, street: string, city: string | null, country: string, lat: number, lng: number];
+type Search = { row: Row; words: string };
+
+/** What the import of McDonald's was not sure enough of (`leftOut()` in scripts/import). Opened with the first search that needs it. */
+let branches: Promise<Search[]> | null = null;
+const leftOut = () => (branches ??= import("@/lib/left-out/mcdonalds.json").then((m) => (m.default as unknown as Row[]).map((row) => ({ row, words: ` ${plainWords(`${row[1]} ${row[2] ?? ""}`)} ` }))));
+
+/** Which of the places in our own files belong on a list, by its kind. */
+const KIND: Record<string, RegExp> = {
+  museum: /museum|gallery/, castle: /castle|palace|fort/, cathedral: /cathedral|church/, zoo: /zoo|aquarium/, theme_park: /theme park|amusement/, karting_track: /kart/, race_track: /race|motorsport|speedway/,
+  stadium: /stadium|arena|venue|theat|music|concert|opera|hall|club/, national_park: /park/, airport: /airport/,
+};
+const apart = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.hypot((a.lat - b.lat) * 111_000, (a.lng - b.lng) * 111_000 * Math.cos((a.lat * Math.PI) / 180));
+
+/** The kind of a list where missing places can be added, or null. */
+export async function kindOf(list: string): Promise<string | null> {
+  const { data } = await (await createClient()).from("lists").select("takes_missing,catalogues(entity_types(key))").eq("id", list).maybeSingle();
+  const l = data as unknown as { takes_missing: boolean; catalogues: { entity_types: { key: string } | null } | null } | null;
+  return l?.takes_missing ? l.catalogues?.entity_types?.key ?? null : null;
+}
+
+export const NEAR_ENOUGH = 150;
+/** Whether our own source has a branch at this spot too, though we left it out. */
+export async function sourceHas(kind: string, at: { lat: number; lng: number }): Promise<boolean> {
+  return kind === "mcdonalds" && (await leftOut()).some(({ row }) => apart({ lat: row[4], lng: row[5] }, at) < NEAR_ENOUGH);
+}
+
+async function found(kind: string, q: string, near: { name: string; lat: number; lng: number } | null): Promise<Missing[]> {
+  const chain = chainOf(kind);
+  if (!chain) {
+    const fits = KIND[kind];
+    return fits ? (await knownPlaces(q, "", near)).filter((p) => fits.test(p.kind)).slice(0, 5).map((p) => ({ key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: p.name, line: p.line, place: p.place, how: "source" })) : [];
+  }
+  const words = plainWords(q.replace(chain.words, " ")).split(" ").filter(Boolean);
+  if (words.join("").length < 3) return [];
+  const hits = (await leftOut()).filter((r) => words.every((w) => r.words.includes(` ${w}`)));
+  if (near) hits.sort((a, b) => apart({ lat: a.row[4], lng: a.row[5] }, near) - apart({ lat: b.row[4], lng: b.row[5] }, near));
+  return hits.slice(0, 5).map(({ row: [id, street, city, country, lat, lng] }) => ({ key: id, name: street, line: city ?? "", place: { lat, lng, country, address: street, ...(city && { city }), overture: id }, how: "source" }));
+}
+
+/** What we know of with these words that is not on the list. Null where nothing can be added, or signed out. */
+export async function missingFor(list: string, q: string): Promise<{ missing: Missing[]; around: { lat: number; lng: number } | null } | null> {
+  if (q.length < 3) return null;
+  const db = await createClient();
+  const [kind, { data: claims }] = await Promise.all([kindOf(list), db.auth.getClaims()]);
+  if (!kind || !claims?.claims?.sub) return null;
+  const near = await getNearSpot().catch(() => null), all = await found(kind, q, near).catch(() => []);
+  // The list may have it by now, from somebody or from a later import.
+  // One question for all of them: this goes with every search.
+  const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place.lat), p_lngs: all.map((m) => m.place.lng), p_metres: chainOf(kind) ? NEAR_ENOUGH : 60 }) : { data: [], error: null };
+  // Without an answer nothing is offered, or it could come in twice.
+  const there = new Set((data ?? []) as number[]);
+  return { missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };
+}

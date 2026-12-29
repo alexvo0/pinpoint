@@ -1,10 +1,8 @@
 name: Load pictures
 
-# Loads scripts/import/pictures into the live database and the entity-images bucket. A pull request
-# only gets a dry run; the real load happens on main. See scripts/import/README.md.
+# Loads scripts/import/pictures into the live database and the entity-images bucket. Only on main: a pull request is tried
+# on a copy ("Try on a copy"). See scripts/import/README.md.
 on:
-  pull_request:
-    paths: ["scripts/import/pictures/**", ".github/workflows/load-pictures.yml"]
   push:
     branches: [main]
     paths: ["scripts/import/pictures/**"]
@@ -18,6 +16,7 @@ concurrency:
 
 jobs:
   load:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -29,10 +28,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - if: github.ref != 'refs/heads/main'
-        run: npm run pictures
-      - if: github.ref == 'refs/heads/main'
-        env:
+      - env:
           SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: npm run pictures -- --apply

@@ -1,5 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type { KnownNames } from "../mcdonalds-names.mts";
 import { OVERTURE, type Bundle, type EntityInput } from "../types.mts";
 
 /** A row as `overture/mcdonalds.py` writes it. */
@@ -64,18 +65,22 @@ const FROM_THE_CHAIN = ["AllThePlaces", "Uberall"];
 const WRONG_IN_SOURCE = [
   "35399c98-d62b-47c4-8b8d-252dd7c3fe66", // Henderson, 1421-A Hwy 39
   "41efa364-5a4b-478d-8d3f-abf0e98e71db", // La Loma
+  "46948135-fa80-4e56-9245-6ea09b72f963", // Arlanda Flygplats, but in Solna; the real one is there too
 ];
 
 export async function buildMcDonalds(): Promise<Bundle> {
   const file = path.join(import.meta.dirname, "../overture/candidates.json");
   const { release, rows } = JSON.parse(await readFile(file, "utf8")) as { release: string; rows: Candidate[] };
-  const branches = cleanBranches(rows.filter((row) => !WRONG_IN_SOURCE.includes(row.id)));
+  const right = rows.filter((row) => !WRONG_IN_SOURCE.includes(row.id)), branches = cleanBranches(right);
+  // The app looks in here when somebody misses one: src/lib/missing.ts.
+  await writeFile(path.join(import.meta.dirname, "../../../src/lib/left-out/mcdonalds.json"), `[\n${leftOut(right, branches).map((b) => JSON.stringify(b)).join(",\n")}\n]\n`);
+  const { names } = await readFile(path.join(import.meta.dirname, "../built/mcdonalds-names.json"), "utf8").then((t) => JSON.parse(t) as KnownNames, () => ({ names: {} as KnownNames["names"] }));
   return {
     catalogueKey: "mcdonalds",
     entityTypeKey: "mcdonalds",
     source: OVERTURE,
     builtAt: new Date().toISOString(),
-    entities: branches.map(toEntity),
+    entities: branches.map((b) => toEntity(b, names[b.id])),
     review: [`Overture Maps release ${release}`, ...compareCounts(branches)],
     credit: {
       attribution:
@@ -91,14 +96,35 @@ export async function buildMcDonalds(): Promise<Bundle> {
   };
 }
 
-/** Drops what is not a restaurant, joins double entries and removes leftovers of closed branches. */
-export function cleanBranches(rows: Candidate[]): Branch[] {
-  const found = rows
+/** What the source has and we were not sure enough of, further than 150 metres from what we did take. Never on a list by itself. */
+export type LeftOut = [id: string, street: string, city: string | null, country: string, lat: number, lng: number];
+export function leftOut(rows: Candidate[], kept: Branch[]): LeftOut[] {
+  const grid = Map.groupBy(kept, (b) => cellOf(b).join());
+  const out: Branch[] = [];
+  for (const b of openRestaurants(rows)) {
+    if (!b.street || nearby(grid, b).some((other) => metres(b, other) < 150)) continue;
+    const cell = cellOf(b).join();
+    grid.set(cell, [...(grid.get(cell) ?? []), b]);
+    out.push(b);
+  }
+  fillCities([...kept.map((b) => ({ ...b })), ...out]);
+  return out.sort((a, b) => (a.country + a.id < b.country + b.id ? -1 : 1)).map((b) => [b.id.replaceAll("-", "").slice(0, 10), b.street!.slice(0, 100), b.city, b.country, b.lat, b.lng]);
+}
+
+function openRestaurants(rows: Candidate[]): Branch[] {
+  const cafes = Map.groupBy(rows.filter(isOpenCafe).map(toBranch), (c) => cellOf(c).join());
+  return rows
     .filter(isRestaurant)
     .map(toBranch)
+    .map((b) => ({ ...b, open: b.open || nearby(cafes, b).some((c) => metres(b, c) < 75) }))
     .filter((b) => b.country in OWN_COUNTS || INSIDE_ANOTHER_MARKET.includes(b.country))
     .filter((b) => fromTheChain(b) || b.confidence >= 0.5)
     .sort(byEvidence);
+}
+
+/** Drops what is not a restaurant, joins double entries and removes leftovers of closed branches. */
+export function cleanBranches(rows: Candidate[]): Branch[] {
+  const found = openRestaurants(rows);
 
   const grid = new Map<string, Branch[]>();
   const kept: Branch[] = [];
@@ -137,6 +163,10 @@ function isRestaurant(row: Candidate): boolean {
   return (!category || FOOD.has(category)) && row.operating_status !== "permanently_closed";
 }
 
+/** A McCafé is no restaurant of its own, but one that the chain itself lists as open says that the restaurant around it is too. */
+const isOpenCafe = (row: Candidate) =>
+  /mc ?caf/i.test(row.names.primary) && row.operating_status === "open" && row.sources.some((s) => FROM_THE_CHAIN.includes(s.dataset));
+
 function toBranch(row: Candidate): Branch {
   const address = row.addresses?.[0];
   return {
@@ -156,8 +186,13 @@ function toBranch(row: Candidate): Branch {
 const round = (degrees: number) => Math.round(degrees * 1e5) / 1e5;
 
 const fromTheChain = (b: Branch) => FROM_THE_CHAIN.some((source) => b.sources.has(source));
+/**
+ * Of those from Microsoft alone, 10 of 14 with this confidence stood on another map too, and 0 of 10 below it (a sample
+ * of December 2026). Muntplein in Amsterdam was one that went missing.
+ */
+const SURE = 0.95;
 const isWeak = (b: Branch) =>
-  !b.open && b.sources.size === 1 && (b.sources.has("Foursquare") || b.sources.has("Microsoft"));
+  !b.open && b.sources.size === 1 && (b.sources.has("Foursquare") || (b.sources.has("Microsoft") && b.confidence < SURE));
 
 /** Best evidence first, so that the best of several double entries is the one that stays. */
 function byEvidence(a: Branch, b: Branch): number {
@@ -172,8 +207,11 @@ function isSame(branch: Branch, better: Branch): boolean {
   if (distance < 100) return true;
   const number = houseNumber(branch);
   if (distance < 1000 && number && number === houseNumber(better)) return true;
-  // Two branches can be this close in a city centre, so only believe it from a well-supported entry.
-  return distance < 400 && !(branch.open && branch.sources.has("meta"));
+  // Two branches can be this close in a city centre, so only believe it from a well-supported entry, or from a sure one
+  // at another address: Nieuwendijk 212 in Amsterdam is 300 metres from Kalverstraat 45.
+  if (distance >= 400 || (branch.open && branch.sources.has("meta"))) return false;
+  const other = houseNumber(better);
+  return !(distance >= 150 && number && other && branch.confidence >= SURE && !isWeak(branch));
 }
 
 const houseNumber = (b: Branch) => b.street?.match(/\d+/)?.[0];
@@ -240,10 +278,11 @@ function fillCities(branches: Branch[]): void {
   }
 }
 
-function toEntity(branch: Branch): EntityInput {
+function toEntity(branch: Branch, known?: [name: string, code?: string]): EntityInput {
   // All branches have the same name, so the place is what tells them apart.
   const street = branch.street && branch.street.length > 60 ? branch.street.split(",")[0].slice(0, 60).trim() : branch.street;
-  const place = [branch.city, street].filter(Boolean).join(", ");
+  // The known name goes before the local one, so a search finds both, and an airport by its code too.
+  const place = [branch.city, known && known[0] !== branch.city && (known[1] ? `${known[0]} (${known[1]})` : known[0]), street].filter(Boolean).join(", ");
   return {
     qid: null,
     importKey: branch.id,
@@ -255,6 +294,7 @@ function toEntity(branch: Branch): EntityInput {
       brand: "McDonald's",
       ...(branch.city ? { city: branch.city } : {}),
       ...(branch.street ? { address: branch.street } : {}),
+      ...(known && branch.street ? { known: known[0] } : {}),
     },
     countries: [branch.country],
   };

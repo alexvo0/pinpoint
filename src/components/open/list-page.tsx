@@ -23,7 +23,7 @@ export async function ListPage({ slug, sp, at }: { slug: string; sp: SP; /** The
     }
     if (open) return <OpenView list={open} />;
   }
-  const list = await getList(slug, listOpts(sp));
+  const list = await getList(slug, { ...listOpts(sp), soon: true });
   if (!list) notFound();
   const theirs = list.about.by.kind === "person" && !list.mine && !list.left;
   if (user && theirs && sp.save === "1" && !list.onlyMe) return <SaveNow list={{ id: list.id, name: list.name, code: null }} />;

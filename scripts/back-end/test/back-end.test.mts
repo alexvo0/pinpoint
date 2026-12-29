@@ -4,7 +4,8 @@ import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
 import { check, handIn } from "../../import/hand-in.mts";
-import { loadBundle } from "../../import/load.mts";
+import { loadBundle, loadBundles } from "../../import/load.mts";
+import { loadPictures, type Picture } from "../../import/pictures/load.mts";
 import type { Bundle, EntityInput } from "../../import/types.mts";
 import type { WaitingFile, WaitingThing } from "../../import/waiting/types.mts";
 
@@ -673,6 +674,23 @@ test("a new list waits unseen, goes live with what was decided, and can be taken
   await assertFresh();
 });
 
+test("a list of many things goes live in a few steps, each of small parts", options, async () => {
+  const many = Array.from({ length: 60 }, (_, i) => stage(`Q90${i}`, `Stage number ${i}`, { lat: 40 + i / 10, attributes: { wikidata: `Q90${i}` } }));
+  const { draft } = (await handIn(db, stages(many, { key: "many", name: "Many stages" })))!;
+  await admin("admin_draft_start($1, true)", draft);
+  const step = async () => (await admin("admin_draft_step($1)", draft)) as { ready: boolean; done: number };
+  assert.ok((await step()).done > 25, "goes on after the first part");
+  let n = 1;
+  while (!(await step()).ready) assert.ok(++n < 12, "never ready");
+  const [list] = await as<{ id: string }>(null, "select id from public.lists where name = 'Many stages'");
+  assert.equal((await members(list.id)).length, 60);
+  // A step may take eight seconds on the live machine: the look-up of countries and World Heritage never reads all things.
+  const place = (await db.query("select prosrc from pg_proc where oid = 'public.draft_place(public.list_drafts, integer)'::regprocedure")).rows[0].prosrc as string;
+  assert.match(place, /cross join lateral/);
+  await steps(draft, false);
+  await assertFresh();
+});
+
 test("two of one name: kept apart for good, or left for the doubles", options, async () => {
   const { draft } = (await handIn(db, stages(all)))!;
   await steps(draft, true);
@@ -805,4 +823,74 @@ test("a file with mistakes is refused before it reaches the database", () => {
   assert.deepEqual(check(stages(all)), []);
   const wrong = check(stages([stage("Q1", "A"), stage("Q1", "A"), stage("Q2", " "), stage("Q3", "C", { lat: null }), stage("Q4", "D", { group: "x" }), stage("Q5", "E", { tags: ["y"] })]));
   assert.equal(wrong.length, 5);
+});
+
+test("a photo from the back-end replaces, crops, goes and comes back, and an import leaves it alone", options, async () => {
+  const ventoux = await id("Mont Ventoux"), file = (n: number) => `${ventoux}/00000000-0000-4000-8000-00000000000${n}`;
+  const now = async () => (await db.query("select storage_path as path, kind, focus_y as y, by_hand, licence from public.entity_images where entity_id = $1", [ventoux])).rows[0];
+  const put = (p: object | null) => admin("admin_save_photo($1, $2)", ventoux, p && JSON.stringify(p));
+  const picture: Picture = { entity: { source: "curated", key: "climb/ventoux" }, kind: "outline", svgPath: "M0 0L1 1Z", svgViewbox: "0 0 1 1", source: "osm", sourceUrl: "https://example.org", licence: "ODbL" };
+  assert.equal((await loadPictures(db, [picture], { apply: true })).drawings, 1);
+
+  await assert.rejects(put({ path: "4/00000000-0000-4000-8000-000000000001", size: 1280 }), /did not arrive/);
+  await assert.rejects(put({ path: file(1), size: 1280, y: 2 }), /outside the photo/);
+  assert.equal(await put(null), null);
+  const first = await put({ path: file(1), size: 1280, format: "jpg", x: 0.5, y: 0.25 });
+  assert.deepEqual(await now(), { path: file(1), kind: "photo", y: 0.25, by_hand: true, licence: null });
+  assert.deepEqual((await loadPictures(db, [picture], { apply: true })).byHand, ["curated climb/ventoux"]);
+  assert.equal((await now()).path, file(1));
+
+  assert.equal(await put({ x: 0.5, y: 0.25 }), null);
+  const second = await put({ x: 0.5, y: 0.75 });
+  await assert.rejects(admin("admin_undo($1)", first), /Undo that first/);
+  // Off again: the drawing that was there before the photo comes back, and still no import touches it.
+  const third = await put(null);
+  assert.equal((await now()).kind, "outline");
+  assert.equal((await loadPictures(db, [picture], { apply: true })).byHand.length, 1);
+  await admin("admin_undo($1)", third);
+  assert.equal((await now()).y, 0.75);
+  await admin("admin_undo($1)", second);
+  assert.equal((await now()).y, 0.25);
+  // A merge takes the photo along, so that one goes first.
+  const merge = await admin("admin_merge($1, $2)", ventoux, await id("Alpe d'Huez"));
+  await assert.rejects(admin("admin_undo($1)", first), /Undo that first/);
+  await admin("admin_undo($1)", merge);
+  await admin("admin_undo($1)", first);
+  assert.deepEqual([(await now()).kind, (await now()).by_hand], ["outline", false]);
+  assert.equal((await loadPictures(db, [picture], { apply: true })).byHand.length, 0);
+});
+
+test("only the back-end uploads a photo of a thing, under a name of its own", options, async () => {
+  await db.query("grant usage on schema storage to authenticated; grant insert on storage.objects to authenticated; alter table storage.objects enable row level security");
+  const upload = (who: string, name: string) => as(who, "insert into storage.objects (bucket_id, name) values ('entity-images', $1)", [name]);
+  const name = "3/00000000-0000-4000-8000-000000000001/1280.jpg";
+  await upload(ADMIN, name);
+  await assert.rejects(upload(SANNE, name), /row-level security/);
+  await assert.rejects(upload(ADMIN, "3/1280.webp"), /row-level security/);
+});
+
+test("the city of a thing changes by hand, with undo, and links from a file leave it alone", options, async () => {
+  await db.query(`insert into public.entity_types (key, name, primitive) values ('city', 'City', 'place');
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, lat, lng)
+      select id, c, lower(c), 'wikidata', k, 45, 6 from public.entity_types, (values ('Lyon', 'Q456'), ('Nice', 'Q33959')) x(c, k) where key = 'city'`);
+  const lyon = await id("Lyon"), nice = await id("Nice"), huez = await id("Alpe d'Huez");
+  await db.query("select public.refresh_entities($1)", [[lyon, nice]]);
+  const links = { links: [{ source: "curated", key: "climb/huez", qid: null, name: "Alpe d'Huez", cities: ["Q456"] }] } as unknown as Parameters<typeof loadBundles>[2]["cityLinks"];
+  const link = () => loadBundles(db, [], { apply: true, cityLinks: links } as Parameters<typeof loadBundles>[2]);
+  const cities = async () => (await db.query("select public.entity_cities($1) as c", [huez])).rows[0].c;
+  await link();
+  assert.deepEqual(await cities(), [lyon]);
+  await assert.rejects(save("Alpe d'Huez", { cities: [await id("France")] }), /not a city/);
+  const edit = await save("Alpe d'Huez", { place: [43.7, 7.2], cities: [nice] });
+  assert.deepEqual([await cities(), (await entity("Alpe d'Huez")).overrides.cities], [[nice], [lyon]]);
+  assert.deepEqual((await admin("admin_entity($1)", huez) as { cities: object }).cities, { [lyon]: "Lyon", [nice]: "Nice" });
+  await assertFresh();
+  await link();
+  assert.deepEqual(await cities(), [nice]);
+  await admin("admin_undo($1)", edit);
+  assert.deepEqual([await cities(), (await entity("Alpe d'Huez")).overrides], [[lyon], {}]);
+  await save("Alpe d'Huez", { cities: [] });
+  await link();
+  assert.deepEqual(await cities(), []);
+  await assertFresh();
 });

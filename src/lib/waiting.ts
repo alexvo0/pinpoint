@@ -238,6 +238,13 @@ type News = { sent: Sent[]; /** The server says they are signed out, or somebody
 let onNews: (n: News) => void = () => {};
 export const setOnNews = (f: (n: News) => void) => { onNews = f; };
 
+let soon: ReturnType<typeof setTimeout> | undefined;
+/** Something was changed outside a server action: the page is drawn again in a moment, once for several changes in a row. */
+export function drawSoon() {
+  clearTimeout(soon);
+  soon = setTimeout(() => onNews({ sent: [], signIn: false, ticked: true }), 700);
+}
+
 let timer: ReturnType<typeof setTimeout> | undefined, wait = 15_000;
 /** Once more in a while, less often each time. Coming back online or to the app starts over. */
 function again() {

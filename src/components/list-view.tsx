@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Sponsored } from "@/components/sponsored";
 import { InstagramLogo, LockSimple, PencilSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
-import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type getList } from "@/lib/data";
+import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type Pills, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
@@ -13,10 +13,11 @@ import { listHref, partKey, partQuery, typeItems } from "@/lib/list-parts";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { AddButton } from "@/components/add-sheet";
-import { addWord } from "@/lib/categories";
+import { addWord, countWord } from "@/lib/categories";
 import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
 import { ListMenu } from "@/components/list-menu";
+import { PullOnce } from "@/components/later";
 import { Row, rowsClass, type RowList } from "@/components/list-row";
 import { NearRows } from "@/components/near-rows";
 import { ListThroughLine, ShareLine } from "@/components/through";
@@ -27,6 +28,7 @@ import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
 import { OpenTicking, OursBar, OursCount, OursLine, SaveBar, type OpenInfo } from "@/components/open/open-ticking";
 import { Suspense } from "react";
+import { LastPage, Piece } from "@/components/last-page";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 
@@ -42,20 +44,32 @@ async function KnownNow({ id }: { id: string }) {
   return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
+const MAP_BOX = (compact?: boolean) => (compact ? "aspect-[16/5]" : "aspect-[2/1] desk:aspect-[1.1/1]");
+
+async function MapOf({ list, name, compact }: { list: List; name: string; compact?: boolean }) {
+  const map = list.map ?? await list.soon.map;
+  return map && <ListMap map={map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} way={list.way} saw={list.saw} label={name} className={MAP_BOX(compact)} />;
+}
+async function PillsOf({ list }: { list: List }) {
+  const p: Pills = (await list.soon.pills) ?? list;
+  return <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
+    places={p.partChoices} facts={list.factParts} fact={list.fact} top={p.topTypes} topLists={p.topLists} onHome={p.onHome} />;
+}
+
 export function ListView({ list, ours = null, compact }: { list: List; /** Its boxes tick on this device, because nobody is signed in. */ ours?: OpenInfo | null; compact?: boolean }) {
   const empty = list.failed ? "This list didn't load. Pull down or reload to try again."
     : list.q ? "Nothing on this list with that name"
     : list.filter === "logged" ? (list.yoursFirst ? "Nothing here yet. Search above for the first one" : "Nothing logged yet")
     : list.filter === "through" ? "Nothing here is ticked through another log"
-    : list.filter === "later" ? "Tap the heart on a page to keep it for later"
+    : list.filter === "later" ? "Nothing saved for later on this list"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
-  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined };
+  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, later: list.signedIn && !ours };
   // A catalogue that shows what you logged: your list, that you add to.
   const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
   // On a list you follow, adding goes before looking for something: that search finds what is ticked as well.
   const adds = mineOnly || (list.names > 0 && list.signedIn) || (list.signedIn && list.followed && !list.mine && !list.own && !list.part && !list.fact && list.long && !list.q);
-  const two = !compact && !!list.map;
+  const mapped = !!list.map || !!list.soon.map, two = !compact && mapped;
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
   const count = own ? { done: own.done, total: own.total } : { done: list.allDone, total: list.allTotal };
@@ -96,25 +110,25 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       {showsTotal(count, list.rule) && <div className="mt-2">{ours ? <OursLine list={ours} /> : <Bar {...count} />}</div>}
       <TogetherLine />
       {!compact && (list.followed || list.mine) && count.done > 1 && (
-        <Suspense fallback={<div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" />}><Facts key={own?.part?.id} list={list} /></Suspense>
+        <Suspense fallback={<LastPage piece="facts"><div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" /></LastPage>}><Piece name="facts"><Facts key={own?.part?.id} list={list} /></Piece></Suspense>
       )}
       {list.paid && !own && <p className="mt-2.5"><Sponsored /></p>}
       {/* Only where somebody chose what is on it, on one line: "Cities" needs no words. The rest is under "About this list". */}
       {!own && list.description && (list.mark !== null || !list.about.line) && <p className={`mt-2.5 text-sm text-mut ${list.about.line ? "truncate" : ""}`}>{list.description}</p>}
     </div>
     {/* One map: under the title on a phone, the right column on a computer. */}
-    {list.map && (
+    {mapped && (
       <div className={`mt-2.5 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} way={list.way} saw={list.saw} label={name} className={compact ? "aspect-[16/5]" : "aspect-[2/1] desk:aspect-[1.1/1]"} />
+          {/* The rows never wait for the map: it comes in where it will stand. */}
+          <Suspense fallback={<LastPage piece="map"><div aria-hidden className={`rounded-map border border-edge bg-[var(--sea)] ${MAP_BOX(compact)}`} /></LastPage>}><Piece name="map"><MapOf list={list} name={name} compact={compact} /></Piece></Suspense>
         </div>
       </div>
     )}
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
-      {!own && (list.partChoices || !!list.factParts?.facts.length) && (
-        <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
-          places={list.partChoices} facts={list.factParts} fact={list.fact} top={list.topTypes} topLists={list.topLists} onHome={list.onHome} />
+      {!own && list.hasPills && (
+        <Suspense fallback={<LastPage piece="pills"><div aria-hidden className="mt-3 h-10" /></LastPage>}><Piece name="pills"><PillsOf list={list} /></Piece></Suspense>
       )}
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
@@ -122,7 +136,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
           {adds ? <AddButton names={list.names} list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} />
             : (list.long || list.q) && <ListSearch q={list.q} total={list.catalogue ? 0 : list.total} />}
           <SortFilter locate={!!list.near && !list.near.city} row={list.long || !!list.q || adds} only={mineOnly}
-            sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : k === "rank" && list.ownOrder ? (list.mine ? "Your own order" : "The maker’s order") : SORT_LABEL[k] }))} sort={list.sort}
+            sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : k === "rank" && list.ownOrder ? (list.mine ? "Your own order" : "The maker’s order") : k === "visited" ? `Date ${countWord(list.categoryKey, list.word)}` : SORT_LABEL[k] }))} sort={list.sort}
             filters={(Object.keys(FILTER_LABEL) as (keyof typeof FILTER_LABEL)[]).map((k) => ({ key: k, label: FILTER_LABEL[k] }))}
             filter={list.filter} usual={list.yoursFirst ? "logged" : "all"}
           />
@@ -132,6 +146,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       {!own && list.ideas.length > 0 && <Waiting key={list.ideas.map((i) => i.id).join()} items={list.ideas} by={list.about.by.name} />}
       <TogetherHead />
       <div className="mt-1.5">
+        {forRows.later && !forRows.own && !list.guide && list.rows.length > 0 && <PullOnce />}
         {list.rows.length && list.near ? (
           <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} />
         ) : list.rows.length ? (

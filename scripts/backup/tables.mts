@@ -33,7 +33,9 @@ export const COPIED: Table[] = [
   { name: "public.containment_edges", rows: `t.child_id in (${ADDED})`, owner: addedBy("child_id") },
   { name: "public.entity_locations", rows: `t.entity_id in (${ADDED})`, owner: addedBy("entity_id") },
   { name: "public.lists", rows: "t.owner_id is not null or t.left_at is not null", owner: "t.owner_id", quiet: true },
-  { name: "public.list_members", rows: `t.list_id in (${THEIR_LISTS})`, owner: listOwner },
+  // What somebody added to a list of ours and still waits for a yes is theirs too.
+  { name: "public.list_members", rows: `t.list_id in (${THEIR_LISTS}) or (t.list_id, t.entity_id) in (select list_id, entity_id from public.list_waiting)`, owner: `coalesce(${listOwner}, ${addedBy("entity_id")})` },
+  { name: "public.list_waiting", owner: "t.user_id" },
   { name: "public.list_themes", rows: `t.list_id in (${THEIR_LISTS})`, owner: listOwner },
   { name: "public.list_log_fields", rows: `t.list_id in (${THEIR_LISTS})`, owner: listOwner },
   { name: "public.list_photos", owner: "t.user_id" },
@@ -69,6 +71,7 @@ export const COPIED: Table[] = [
   { name: "public.kept_apart", owner: "t.user_id" },
   { name: "public.tick_explained", owner: "t.user_id" },
   { name: "public.notices", owner: "t.user_id" },
+  { name: "public.entity_images", rows: "t.by_hand" },
   { name: "public.catalogue_edits" },
   { name: "public.entity_merges" },
   { name: "public.double_pairs" },
@@ -79,11 +82,11 @@ export const COPIED: Table[] = [
 /** Not in a copy, with the reason. A new table goes in one of the two; a test fails until it does. */
 export const LEFT_OUT: Record<string, string[]> = {
   "the catalogue, which comes from the imports, the seeds and the migrations": [
-    "catalogues", "category_facts", "category_types", "currency_rates", "entity_images", "entity_type_log_fields", "entity_type_themes", "entity_types",
-    "known_artists", "known_titles", "name_counts", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
+    "catalogues", "category_facts", "category_types", "currency_rates", "entity_type_log_fields", "entity_type_themes", "entity_types",
+    "name_counts", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
   ],
   "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],
-  "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_slips"],
+  "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_pace", "health_slips"],
   "signs the names in our files; a new one goes with the next import of them": ["name_secret"],
   "how often a list was opened, kept for ninety days": ["list_days"],
   "small notes that come up again by themselves": ["first_steps", "list_photos_loose", "things_left"],

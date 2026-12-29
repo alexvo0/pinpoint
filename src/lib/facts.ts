@@ -12,7 +12,7 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   stadium: [["clubs", "Clubs that play here", "list"], ["capacity", "Seats", "number"]],
   race_track: [["town", "Town", "text"], ["length_km", "Length in km", "number"]],
   restaurant: [["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
-  mcdonalds: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"]],
+  mcdonalds: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"], ["known", "Name people know", "text"]],
   festival: [["town", "Town", "text"], ["music", "Music", "text"], ["usual_month", "Usual month", "text"], ["first_year", "First year", "number"]],
   event: [["town", "Town", "text"], ["venue", "Venue", "text"], ["usual_month", "Usual month", "text"], ["level", "Level (tennis)", "text"]],
   rail_journey: [["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"]],
@@ -44,9 +44,9 @@ for (const key of CAN_CLOSE) FACTS[key] = [...(FACTS[key] ?? []), ["closed", "Cl
 FACTS.other = [["kind", "What it is", "text"], ["city", "City", "text"], ["address", "Address", "text"]];
 const HIDDEN = new Set(["wikidata", "nearby_wikidata", "whs_refs", "approximate_position", "componentOf", "componentIdSource", "cca2", "cca3", "osm", "overture"].map((k) => `a.${k}`));
 
-/** The facts to show for a thing: the usual ones of its category, then what else it carries as text or a number. */
-export function factFields(type: string, fields: Fields): Fact[] {
-  const usual = (FACTS[type] ?? []).map(([k, label, kind]): Fact => {
+/** The facts to show for a thing: the usual ones of its category, then what else it carries as text or a number. `not`: those that make no sense for this one, left out while they are empty. */
+export function factFields(type: string, fields: Fields, not: string[] = []): Fact[] {
+  const usual = (FACTS[type] ?? []).filter(([k]) => !not.includes(k) || factText(fields[`a.${k}`])).map(([k, label, kind]): Fact => {
     const v = fields[`a.${k}`];
     // What it holds wins over what we expect, so an edit never turns one into the other.
     return { key: `a.${k}`, label, kind: typeof v === "number" ? "number" : typeof v === "string" && v ? "text" : kind };

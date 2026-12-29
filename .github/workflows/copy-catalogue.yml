@@ -1,0 +1,36 @@
+name: Copy the catalogue
+
+# Once a week a copy of the catalogue, for "Try on a copy": so a pull request needs nothing from the live database. Read a
+# little at a time, and only what is ours and public (scripts/db/catalogue-copy.mts), because everybody can see this repository.
+on:
+  schedule:
+    - cron: "37 1 * * 0"
+  push:
+    branches: [main]
+    paths: ["scripts/db/catalogue-copy.mts", ".github/workflows/copy-catalogue.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: copy-catalogue
+
+jobs:
+  copy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/db/catalogue-copy.mts take catalogue-copy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - uses: actions/cache/save@v4
+        with:
+          path: catalogue-copy
+          key: catalogue-copy-${{ github.run_id }}

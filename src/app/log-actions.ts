@@ -9,6 +9,7 @@ import { followedName, type PartRef } from "@/lib/list-parts";
 import { nameRow, namesNotOurs } from "@/lib/known-names";
 import { setOf, type NameSet } from "@/lib/name-files";
 import { getNearSpot, spotOf } from "@/lib/nearby";
+import { wordsFor } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
@@ -88,11 +89,11 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
 }
 
 /** The same rows for one of your lists: what is still open on it, or what has these words. */
-export async function logInList(list: Pick<LogList, "id" | "part" | "way">, q: string): Promise<LogThing[] | null> {
+export async function logInList(list: Pick<LogList, "id" | "part" | "way" | "type">, q: string): Promise<LogThing[] | null> {
   if (!list || !idOk(list.id) || (list.part !== null && !idOk(list.part)) || (list.way !== null && !isWay(list.way)) || typeof q !== "string") return null;
   const supabase = await createClient();
   const [got, { data: types }, { data: asks }] = await Promise.all([
-    getRowsToAdd(list.id, q.trim().slice(0, 80), null, list.part).catch(() => null),
+    getRowsToAdd(list.id, wordsFor(typeof list.type === "string" ? list.type : null, q.slice(0, 80)), null, list.part).catch(() => null),
     supabase.from("entity_types").select("id,key,repeatable"),
     supabase.from("list_log_fields").select("field_key,placement,position,label_override,options_override").eq("list_id", Number(list.id)),
   ]);
@@ -178,11 +179,14 @@ export async function logForm(entityId: string) {
   if (!idOk(entityId)) return null;
   const e = await getEntity(entityId).catch(() => null);
   if (!e?.signedIn) return null;
-  const latest = [...e.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
+  const newest = [...e.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), latest = newest[0] ?? null;
+  const visits = newest.filter((l) => l.status === "logged"), last = visits[0] ?? null;
   return {
     fields: e.fields, currency: e.currency,
     // Things you do once keep their one log; on the others the form is for a new visit.
     edit: e.repeatable ? null : latest,
+    /** Behind the pencil on a list: the visit logged last, its photos, and how many visits there are. */
+    last, photos: e.photos.filter((p) => p.logId === last?.id).length, visits: visits.length,
   };
 }
 export type LogFormData = NonNullable<Awaited<ReturnType<typeof logForm>>>;
@@ -243,11 +247,7 @@ const namesInFiles = async (q: string, set: NameSet, kind: string | null): Promi
 /** Artists by the start of their name, that are no thing of ours yet. None when that did not load. */
 export async function knownArtists(q: string): Promise<KnownArtist[]> {
   if (typeof q !== "string" || q.trim().length < 3) return [];
-  const found = await namesInFiles(q.trim().slice(0, 80), "artists", null);
-  if (found) return found;
-  // Until the files have proven themselves the names are in the database as well.
-  const { data } = await (await createClient()).rpc("search_known_artists", { p_q: q.trim().slice(0, 80) });
-  return (data ?? []) as KnownArtist[];
+  return (await namesInFiles(q.trim().slice(0, 80), "artists", null)) ?? [];
 }
 /** Films, books, series and video games by the start of their name, that are no thing of ours yet; `kind`: only of that category. */
 export async function knownTitles(q: string, kind: string | null = null): Promise<KnownTitle[]> {
@@ -255,10 +255,7 @@ export async function knownTitles(q: string, kind: string | null = null): Promis
   const only = typeof kind === "string" ? kind : null;
   // A category without such names.
   if (only && setOf(only) !== "titles") return [];
-  const found = await namesInFiles(q.trim().slice(0, 120), "titles", only);
-  if (found) return found;
-  const { data } = await (await createClient()).rpc("search_known_titles", { p_q: q.trim().slice(0, 120), p_kind: only });
-  return (data ?? []) as KnownTitle[];
+  return (await namesInFiles(q.trim().slice(0, 120), "titles", only)) ?? [];
 }
 /** Names of this category that are no thing of ours yet. None for a category without such names. */
 export async function knownNames(q: string, type: string): Promise<KnownTitle[]> {
@@ -267,10 +264,9 @@ export async function knownNames(q: string, type: string): Promise<KnownTitle[]>
 /** The thing for one of them, made now if nobody picked it before. Its id, or null when that did not work. The name only says where to look: what the thing is called comes from our file. */
 async function takeName(set: NameSet, qid: number, name: string): Promise<string | null> {
   if (!Number.isInteger(qid) || qid <= 0 || qid > 2_147_483_647) return null;
-  const supabase = await createClient(), row = typeof name === "string" ? await nameRow(qid, name.slice(0, 200), set) : null;
-  const { data, error } = row
-    ? await supabase.rpc("my_take_name", { p_qid: qid, p_kind: row[4], p_name: row[1], p_by: row[2], p_year: row[3], p_mark: row[6] })
-    : await supabase.rpc(set === "artists" ? "my_take_artist" : "my_take_title", { p_qid: qid });
+  const row = typeof name === "string" ? await nameRow(qid, name.slice(0, 200), set) : null;
+  if (!row) return null;
+  const { data, error } = await (await createClient()).rpc("my_take_name", { p_qid: qid, p_kind: row[4], p_name: row[1], p_by: row[2], p_year: row[3], p_mark: row[6] });
   return error ? null : String(data);
 }
 export async function takeArtist(qid: number, name: string): Promise<string | null> { return takeName("artists", qid, name); }

@@ -4,6 +4,8 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { Client } from "pg";
 import { markOf, type Name } from "../names/build.mts";
+import { saveNames } from "../names/save.mts";
+import type { Bucket } from "../places/bucket.mts";
 
 // Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
 const serverUrl = process.env.TEST_DATABASE_URL;
@@ -79,6 +81,27 @@ test("a name that somebody made up or changed is refused, and so is a kind that 
   await assert.rejects(as(null, TAKE, good), /permission denied/);
   await assert.rejects(as(SANNE, "select secret as r from public.name_secret", []), /permission denied/);
   await assert.rejects(as(SANNE, "select public.name_mark(13, 1::smallint, 'x', null, null) as r", []), /permission denied/);
+});
+
+test("it goes on the catalogue of its kind once there is one", options, async () => {
+  await db.query(`insert into public.catalogues (key, name, entity_type_id, size_class) select 'films', 'Films', id, 'large' from public.entity_types where key = 'film';
+    insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility, yours_first)
+    select id, 'Films', 'films-test', 'manual', true, 'public', true from public.catalogues where key = 'films'`);
+  const id = await as<string>(SANNE, TAKE, await row({ ...film, qid: 15 }));
+  assert.equal((await db.query("select count(*)::int as n from public.list_members m join public.lists l on l.id = m.list_id where l.slug = 'films-test' and m.entity_id = $1", [id])).rows[0].n, 1);
+});
+
+test("an import puts the files away and writes how many there are, which everybody reads and nobody else changes", options, async () => {
+  const files = new Map<string, Buffer>();
+  const to: Bucket = {
+    ready: async () => {}, get: async (p) => files.get(p) ?? null, put: async (p, body) => { files.set(p, body); },
+    list: async (folder) => [...new Set([...files.keys()].filter((p) => p.startsWith(`${folder}/`)).map((p) => p.slice(folder.length + 1).split("/")[0]))],
+    remove: async (paths) => { for (const p of paths) files.delete(p); },
+  };
+  await saveNames(db, "titles", [film, { ...film, qid: 16, name: "Zelig" }], to);
+  assert.ok(files.has("titles/index.json") && files.size > 1);
+  assert.equal(await as(null, "select jsonb_object_agg(kind, names) ->> 'film' as r from public.name_counts", []), "2");
+  await assert.rejects(as(SANNE, "update public.name_counts set names = 0 returning 1 as r", []), /permission denied/);
 });
 
 test("a search hears which names are a thing of ours already, a prize winner too", options, async () => {

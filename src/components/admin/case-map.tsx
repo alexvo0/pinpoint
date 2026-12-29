@@ -14,7 +14,7 @@ export function Pin({ n, off }: { n: number; off?: boolean }) {
 }
 
 /** Where the copies are, each with its number. The map loads only for a row that is open. */
-export function CaseMap({ things, className }: { things: DoubleThing[]; className: string }) {
+export function CaseMap({ things, className }: { things: Pick<DoubleThing, "lat" | "lng">[]; className: string }) {
   const canvas = useRef<HTMLDivElement>(null), pins = useRef<(HTMLSpanElement | null)[]>([]);
   const [failed, setFailed] = useState(false), [ready, setReady] = useState(false);
   const spots = things.flatMap((t, i) => (t.lat !== null && t.lng !== null ? [{ n: i + 1, lat: t.lat, lng: t.lng }] : []));

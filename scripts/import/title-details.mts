@@ -3,7 +3,7 @@ import { perItem } from "./catalogues/museums.mts";
 import { allMigrations, connection } from "./connection.mts";
 
 /**
- * Cast, length, seasons and platforms of the titles that people picked from `known_titles` in the past week, from
+ * Cast, length, seasons and platforms of the titles that people picked by name in the past week, from
  * Wikidata (CC0). The table itself has only the maker and the year, or it would not fit. Only what is missing is filled
  * in, never a detail somebody changed or took off in the back-end.
  *   node scripts/import/title-details.mts          (DATABASE_URL; without --apply it only shows them)

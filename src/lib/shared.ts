@@ -59,7 +59,7 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   ]);
   const err = parts.error ?? first.error ?? mode.error;
   if (err) throw new Error(err.message);
-  const f = first.data as { total: number; ranked: boolean | null; years: boolean | null; placed?: boolean };
+  const f = first.data as Basics;
   return {
     rec, parts: partsOf(parts.data), byContinent: ((parts.data ?? []) as PartRow[])[0]?.part_type === "continent",
     total: f.total, ranked: !!f.ranked, years: !!f.years, placed: !!f.placed, followMode: mode.data as ListBase["followMode"],
@@ -76,6 +76,18 @@ export async function sharedListBase(slug: string): Promise<ListBase | null> {
   return base?.rec.owner_id ? null : base;
 }
 
+export type Basics = { total: number; ranked: boolean | null; years: boolean | null; placed?: boolean };
+/** How long a list is and how it is ordered, for a very long one: working that out takes longer than a search in it. Null for the others, which are quick and may be somebody's own. */
+export async function sharedLongBasics(listId: number, over: number): Promise<Basics | null> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  const { data, error } = await publicClient().rpc("list_basics", { p_list: listId });
+  if (error) throw new Error(error.message);
+  const b = data as Basics | null;
+  return b && b.total > over ? b : null;
+}
+
 /** One part of a list, or null when the list has no such part. */
 export async function readPart(db: Client, listId: number, part: string): Promise<PartRow | null> {
   const { data, error } = await db.rpc("list_part_trail", { p_list_id: listId, p_part_id: Number(part) });
@@ -89,7 +101,7 @@ export async function sharedPart(listId: number, part: string) {
   return readPart(publicClient(), listId, part);
 }
 
-export type SharedFn = "my_list_page" | "my_long_list_page" | "my_list_points" | "list_facts" | "my_part_pills" | "list_same_place";
+export type SharedFn = "my_list_page" | "my_long_list_page" | "my_list_points" | "list_facts" | "my_part_pills" | "list_same_place" | "list_map_view";
 /** One page of a list, or the points of its map, as somebody without an account sees them. Not for searches. */
 export async function sharedRpc(fn: SharedFn, args: Record<string, string | number | null>): Promise<unknown> {
   "use cache: remote";
@@ -108,7 +120,7 @@ export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];
   /** Theme ids per list id. */
   under: Record<string, number[]>;
-  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
+  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Its place under Popular, set in the back-end. */ featured: number | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
   /** Parts of lists by type ("Ferrari cars"), the largest first. can: they may be followed. */
   types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean }[];
   /** The parts most people follow by themselves, of any kind. */
@@ -130,25 +142,25 @@ export async function sharedNameCounts(): Promise<NameCounts> {
   return readNameCounts(publicClient());
 }
 
-/** Titles or artists of ours that have these words, and those we only know by name out of the database, for as long as they are there as well. For who has no account yet. */
-export type NameHit = { /** Of ours. */ id?: string; qid?: number; name: string; type: string; about: string | null };
-export async function sharedNames(q: string, artists: boolean, known: boolean): Promise<NameHit[]> {
+/** Titles or artists of ours that have these words, for who has no account yet. Those we only know by name come from namesNotOurs(). */
+export type NameHit = { id: string; name: string; type: string; about: string | null };
+export async function sharedNames(q: string, artists: boolean): Promise<NameHit[]> {
   "use cache: remote";
   cacheTag(CATALOGUE);
   cacheLife({ stale: 300, revalidate: 86_400, expire: 86_400 * 7 });
   const db = publicClient(), kinds = artists ? ["artist"] : ["film", "series", "book", "video_game"];
-  const [ours, names] = await Promise.all([db.rpc("search_things", { p_q: q, p_limit: 40 }), !known ? { data: [], error: null } : artists ? db.rpc("search_known_artists", { p_q: q, p_limit: 12 }) : db.rpc("search_known_titles", { p_q: q, p_limit: 12 })]);
-  if (ours.error || names.error) throw new Error((ours.error ?? names.error)!.message);
+  const ours = await db.rpc("search_things", { p_q: q, p_limit: 40 });
+  if (ours.error) throw new Error(ours.error.message);
   const mine = (ours.data as { id: string; name: string; type: string }[]).filter((t) => kinds.includes(t.type)).slice(0, 12);
   const { data: more } = mine.length ? await db.from("entities").select("id,attributes").in("id", mine.map((t) => Number(t.id))) : { data: [] };
   const line = new Map(((more ?? []) as { id: number; attributes: Record<string, unknown> | null }[]).map(({ id, attributes: a }) => [String(id), [a?.director ?? a?.author ?? a?.creator ?? a?.make, a?.year].filter((x) => typeof x === "string" || typeof x === "number").join(", ") || null]));
-  return [...mine.map((t) => ({ id: t.id, name: t.name, type: t.type, about: line.get(t.id) ?? null })), ...(names.data as { qid: number; name: string; type?: string; about: string | null }[]).map((t) => ({ qid: t.qid, name: t.name, type: t.type ?? "artist", about: t.about }))];
+  return mine.map((t) => ({ id: t.id, name: t.name, type: t.type, about: line.get(t.id) ?? null }));
 }
 
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
-  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
+  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; featured?: number; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
 };
 type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
   followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
@@ -170,7 +182,7 @@ function unpack({ themes, lists, words, types, followed }: ExploreRows): Explore
         review_state: l.review ?? "none", org_approved_at: l.approved ?? null, yours_first: !!l.yours_first, picked: !l.facts,
         catalogues: l.type ? { entity_types: { key: l.type, under: l.under ? { key: l.under } : null } } : null,
       },
-      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
+      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, featured: l.featured ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
     })),
   };
 }

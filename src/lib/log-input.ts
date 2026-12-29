@@ -1,3 +1,4 @@
+import { toHalf } from "./rating.ts";
 import { readSaw } from "@/lib/venues";
 import { CURRENCIES, type Price } from "@/lib/currency";
 
@@ -30,7 +31,7 @@ export function cleanLog(input: Omit<LogInput, "entityId">) {
     on = `${y}-${String(m ?? 1).padStart(2, "0")}-${String(d ?? 1).padStart(2, "0")}`;
     precision = d ? "day" : m ? "month" : "year";
   }
-  const rating = input.rating && input.rating >= 1 && input.rating <= 10 ? Math.round(input.rating) : null;
+  const rating = input.rating && input.rating >= 1 && input.rating <= 10 ? toHalf(input.rating) : null;
   const fields: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(input.fields ?? {})) {
     if (FIELD_KEYS.has(k) && v !== "" && v != null) fields[k] = v;

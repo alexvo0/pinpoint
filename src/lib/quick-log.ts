@@ -1,13 +1,23 @@
 import { unstable_rethrow } from "next/navigation";
-import { addToLog, removeLog, saveLog, saveWay, setTick, type SaveResult } from "@/app/actions";
+import { removeLog, saveLog, saveWay, setTick, type SaveResult } from "@/app/actions";
 import type { LogInput } from "@/lib/log-input";
 import type { PhotosTo } from "@/lib/own-photos";
-import { keepAndSend, logOf, takeBack, waitingFor } from "@/lib/waiting";
+import { drawSoon, keepAndSend, logOf, takeBack, waitingFor } from "@/lib/waiting";
 import type { Way } from "@/lib/ways";
 
 export type Details = Omit<Partial<LogInput>, "entityId" | "logId" | "another" | "status">;
 const merge = (a: Details, b: Details): Details => ({ ...a, ...b, ...((a.fields || b.fields) && { fields: { ...a.fields, ...b.fields } }) });
 const failed = (e: unknown): SaveResult => { unstable_rethrow(e); return { ok: false }; };
+
+/** Adds to a log that is there. The page follows by itself, once for several details in a row. */
+async function addToLog(log: string, entity: string, more: Details): Promise<SaveResult> {
+  const r = await fetch("/details/save", { method: "POST", headers: { "Content-Type": "application/json" }, // What was emptied goes along as null, or JSON would leave it out and the old value would stay.
+    body: JSON.stringify({ log, entity, more }, (_, v: unknown) => v ?? null), cache: "no-store" }).catch(() => null);
+  if (r?.status === 401) window.location.href = new URL(`/login?next=${encodeURIComponent(window.location.pathname)}`, window.location.origin).toString();
+  const said = r?.ok ? await r.json().catch(() => null) as SaveResult | null : null;
+  if (said?.ok) drawSoon();
+  return said ?? { ok: false };
+}
 
 /**
  * One log that is filled in bit by bit right after a tick, each bit saved by itself. What is asked goes one after the other, so
@@ -45,7 +55,8 @@ export class QuickLog {
       const now = this.open;
       if (this.id && !Object.keys(now).length) return true;
       const r = await this.send(now);
-      if (r) this.open = Object.fromEntries(Object.entries(this.open).filter(([k, v]) => k in now && JSON.stringify(v) !== JSON.stringify(now[k as keyof Details])));
+      // What was filled in while this was on its way still has to go.
+      if (r) this.open = Object.fromEntries(Object.entries(this.open).filter(([k, v]) => !(k in now) || JSON.stringify(v) !== JSON.stringify(now[k as keyof Details])));
       return r;
     });
   }
@@ -61,7 +72,7 @@ export class QuickLog {
     }
     const waits = waitingFor(id).filter((w) => !w.way);
     if (!this.id && !waits.length && this.key) this.id = logOf(this.key);
-    if (this.id) return (await addToLog(this.id, id, more).catch(failed)).ok;
+    if (this.id) return (await addToLog(this.id, id, more)).ok;
     // It still waits here: then it goes with everything at once.
     waits.forEach(takeBack);
     const log: LogInput = { ...this.all, entityId: id, status: "logged", another: this.another };

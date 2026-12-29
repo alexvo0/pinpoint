@@ -8,8 +8,9 @@ import { Tick } from "@/components/tick";
 import { category } from "@/lib/categories";
 import { createClient } from "@/lib/supabase/client";
 import type { Via } from "@/lib/data";
+import type { OwnPoint } from "@/lib/points";
 import type { Way } from "@/lib/ways";
-import type { Engine, Hit, MapPoint, View } from "@/components/map/engine";
+import type { Engine, Hit, Long, MapPoint, View } from "@/components/map/engine";
 
 export type MapThing = {
   id: string; name: string; slug: string; type: string; year: number | null; place: string | null;
@@ -19,16 +20,36 @@ export type MapThing = {
 const BUTTON = "inline-flex size-11 items-center justify-center text-ink hover:bg-bg disabled:opacity-40";
 const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-card shadow-sm";
 
+const NONE: MapPoint[] = [];
+
+/**
+ * The map of the page that was left last. Such a page stays in the browser for a while, hidden, and building its map again
+ * takes a phone up to a second in which nothing moves; so that one map stays too, for five minutes.
+ */
+let parked: { engine: Engine; until: ReturnType<typeof setTimeout> } | null = null;
+function drop() { if (!parked) return; clearTimeout(parked.until); parked.engine.destroy(); parked = null; }
+function park(engine: Engine, box: Element) {
+  drop();
+  const mine = { engine, until: setTimeout(() => { if (parked === mine) drop(); }, 300_000) };
+  parked = mine;
+  // Not hidden but gone for good.
+  setTimeout(() => { if (parked === mine && !box.isConnected) drop(); });
+}
+/** Whether the map is still there. */
+function unpark(engine: Engine) { if (parked?.engine !== engine) return false; clearTimeout(parked.until); parked = null; return true; }
+
 /**
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
  */
-export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, label, className, way = null, saw = null, given = null, roam = false, children }: {
+export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, label, className, way = null, saw = null, own = null, given = null, hearts = null, roam = false, children }: {
   /** Empty when the things are given. */ listId: string; part: string | null; fact: string | null;
   /** Changes when a tick changes, so the dots are read again. */
   rev: number;
   shapes: boolean; bounds: [number, number, number, number]; /** Everything on it, when it opens on what you logged. */ all?: [number, number, number, number]; label: string; className: string; /** What somebody tracks on this list, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick says they saw. */ saw?: string | null;
+  /** What is yours on a list of more than 4,000 places, when the page knows. Then the map asks nothing until you are close. */ own?: OwnPoint[] | null;
   /** Things that are on no single list, such as what a search found. */ given?: { points: MapPoint[]; things: MapThing[] } | null;
+  /** Saved for later, when the page knows it. Otherwise the map asks for yours. */ hearts?: string[] | null;
   /** The map in Explore: it goes from one list to the next, as close as its places allow. */
   roam?: boolean;
   children: ReactNode;
@@ -48,35 +69,127 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
 
   /** After another list the map goes to its places, whichever question about it is answered first. */
   const go = useRef(false);
-  const show = (points: MapPoint[], all: boolean) => {
-    engine.current?.setPoints(points, all);
+  const show = (points: MapPoint[], all: boolean, l: Long | null = null) => {
+    engine.current?.setPoints(points, all, l);
     if (go.current) { go.current = false; engine.current?.fit(); setMoved(false); }
   };
 
-  /** Reads what is in view. A list of up to 4,000 places comes whole, so moving around asks nothing more. */
-  const read = useCallback(async (v: View) => {
-    const mine = ++call.current;
-    if (given) { whole.current = true; show(given.points, true); return; }
-    const { data, error } = await createClient().rpc("my_list_map", {
-      p_list_id: Number(listId), p_part: part ? Number(part) : null,
-      ...(fact ? { p_fact: fact } : {}),
-      p_west: v.west, p_south: v.south, p_east: v.east, p_north: v.north, p_cell: v.cell,
+  /** A list of more than 4,000 places: what is yours, and the last view that was read. */
+  const long = useRef<(Long & { of: string }) | null>(null), last = useRef<{ west: number; south: number; east: number; north: number; points: MapPoint[] } | null>(null);
+  const mineOnly = useCallback(async (): Promise<{ whole: boolean; points: MapPoint[] }> => {
+    if (own) return { whole: false, points: own.map(([, , lng, lat, id]) => [lng, lat, 1, 1, id, null]) };
+    const { data, error } = await createClient().rpc("my_list_map", { p_list_id: Number(listId), p_part: part ? Number(part) : null, ...(fact ? { p_fact: fact } : {}) });
+    if (error) throw new Error(error.message);
+    return data as { whole: boolean; points: MapPoint[] };
+  }, [own, listId, part, fact]);
+
+  /**
+   * Reads what the map needs. A list of up to 4,000 places comes whole, so moving around asks nothing more. Of a longer one
+   * your own come once; the others only close by, and a little more than is in view, so a small move asks nothing either.
+   */
+  const read = useCallback(async (v: View, again = false) => {
+    const mine = ++call.current, of = `${listId}-${part ?? ""}-${fact ?? ""}`;
+    if (given) { whole.current = true; long.current = null; show(given.points, true); return; }
+    if (again || long.current?.of !== of) {
+      const d = await mineOnly();
+      if (mine !== call.current) return;
+      whole.current = d.whole;
+      if (long.current?.of !== of) last.current = null;
+      long.current = d.whole ? null : { of, own: d.points, haze: long.current?.of === of ? long.current.haze : [] };
+      if (d.whole) { show(d.points, true); return; }
+    }
+    const l = long.current!, yours = new Set(l.own.map((p) => p[4]));
+    const draw = (points: MapPoint[]) => show(points.filter((p) => !yours.has(p[4])), false, l);
+    const { NEAR } = await import("@/components/map/engine");
+    if (mine !== call.current) return;
+    if (v.zoom < NEAR) {
+      draw([]);
+      if (l.own.length || l.haze.length) return;
+      const all = await fetch(`/haze?${new URLSearchParams({ list: listId, ...(part ? { part } : {}), ...(fact ? { fact } : {}) })}`).then((r) => (r.ok ? r.json() as Promise<Long["haze"]> : []));
+      if (long.current !== l) return;
+      l.haze = all;
+      if (mine === call.current) draw([]);
+      return;
+    }
+    const read = last.current;
+    if (read && v.west >= read.west && v.east <= read.east && v.south >= read.south && v.north <= read.north) { draw(read.points); return; }
+    const mx = (v.east - v.west) * 0.25, my = (v.north - v.south) * 0.25, box = { west: v.west - mx, south: v.south - my, east: v.east + mx, north: v.north + my };
+    const { data, error } = await createClient().rpc("list_map_view", {
+      p_list_id: Number(listId), p_part: part ? Number(part) : null, ...(fact ? { p_fact: fact } : {}),
+      p_west: box.west, p_south: box.south, p_east: box.east, p_north: box.north,
+      // Too many to tell apart: then they wait until you are closer.
+      p_most: Math.round(Math.max(300, Math.min(1500, v.area / 700))),
     });
     if (error) throw new Error(error.message);
     if (mine !== call.current) return;
-    const d = data as { whole: boolean; points: MapPoint[] };
-    whole.current = d.whole;
-    show(d.points, d.whole);
-  }, [listId, part, fact, given]);
+    const points = (data as [number, number, string][] | null)?.map(([lng, lat, id]): MapPoint => [lng, lat, 0, 1, id, null]);
+    last.current = points ? { ...box, points } : null;
+    draw(points ?? []);
+  }, [listId, part, fact, given, mineOnly]);
   // What the map asks for while it moves is about the list of now.
   const reader = useRef(read);
   useEffect(() => { reader.current = read; }, [read]);
+
+  // What you saved for later has a heart. Only your own, and never more than the first thousand.
+  const saved = useRef(new Set<string>(hearts)), told = hearts?.join();
+  useEffect(() => {
+    let on = true;
+    let far = NONE;
+    const draw = () => engine.current?.setHearts([...saved.current], far);
+    /** A long list holds no places from far, so there it asks where the saved ones are. */
+    const find = async () => {
+      if (!own || part || fact || !saved.current.size) return;
+      const { data } = await createClient().from("list_members").select("entity_id, lng, lat").eq("list_id", Number(listId))
+        .in("entity_id", [...saved.current].slice(0, 300).map(Number)).eq("excluded", false).not("lat", "is", null);
+      if (!on || !data) return;
+      far = data.map((m): MapPoint => [Number(m.lng), Number(m.lat), 0, 1, String(m.entity_id), null]);
+      draw();
+    };
+    const change = (e: Event) => {
+      const { id, on: now } = (e as CustomEvent<{ id: string; on: boolean }>).detail;
+      if (now) saved.current.add(id); else saved.current.delete(id);
+      draw();
+      if (now) void find();
+    };
+    window.addEventListener("pp-later", change);
+    if (told !== undefined) { saved.current = new Set(told ? told.split(",") : []); draw(); }
+    else if (ready) void (async () => {
+      const db = createClient(), me = (await db.auth.getSession()).data.session?.user.id;
+      if (!me) return;
+      const { data } = await db.from("logs").select("entity_id").eq("user_id", me).eq("status", "wishlisted").limit(1000);
+      if (!on || !data) return;
+      saved.current = new Set(data.map((l) => String(l.entity_id)));
+      draw();
+      void find();
+    })();
+    return () => { on = false; window.removeEventListener("pp-later", change); };
+  }, [ready, told, rev, own, listId, part, fact]);
 
   // Loads the map once it is on screen and the page itself has settled.
   useEffect(() => {
     const el = box.current;
     if (!el || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    let off = false, idle: number | undefined;
+    let off = false, idle: number | undefined, up = false;
+    const watch = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      watch.disconnect();
+      if ("requestIdleCallback" in window) idle = requestIdleCallback(() => void start(), { timeout: 1500 });
+      else setTimeout(() => void start(), 300);
+    });
+    const leave = () => {
+      off = true; watch.disconnect();
+      if (idle !== undefined) cancelIdleCallback(idle);
+      const e = engine.current;
+      if (!e) return;
+      if (up) park(e, el); else { e.destroy(); engine.current = null; }
+    };
+    if (engine.current) {
+      // Back on this page: its map is still there, as it was left.
+      if (unpark(engine.current)) { up = true; return leave; }
+      // It had to make room meanwhile: the drawing stands in for it until there is a new one.
+      engine.current = null; view.current = null; long.current = null; last.current = null; whole.current = false;
+      setReady(false); setHit(null); setMoved(false); setTiles(false);
+    }
     const start = async () => {
       try {
         const { createMap } = await import("@/components/map/engine");
@@ -101,7 +214,8 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
         if (off || !view.current) return;
         await reader.current(view.current);
         if (off) return;
-        if (whole.current) e.fit(true);
+        if (whole.current || roam) e.fit(true);
+        up = true;
         setReady(true);
       } catch (err) {
         // The still drawing stays.
@@ -110,27 +224,19 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
         engine.current = null;
       }
     };
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((x) => x.isIntersecting)) return;
-      io.disconnect();
-      if ("requestIdleCallback" in window) idle = requestIdleCallback(() => void start(), { timeout: 1500 });
-      else setTimeout(() => void start(), 300);
-    });
-    io.observe(el);
-    return () => {
-      off = true; io.disconnect();
-      if (idle !== undefined) cancelIdleCallback(idle);
-      engine.current?.destroy(); engine.current = null;
-    };
+    watch.observe(el);
+    return leave;
     // The list and part are in this component's key; the rest describes the same list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // The next list in Explore, on the same map.
-  const about = `${listId}-${part ?? ""}-${fact ?? ""}-${given ? given.things.map((t) => t.id).join() : ""}`, showing = useRef(about);
+  const seen = useRef(rev), about = `${listId}-${part ?? ""}-${fact ?? ""}-${given ? given.things.map((t) => t.id).join() : ""}`, showing = useRef(about);
   useEffect(() => {
     if (showing.current === about || !ready || !engine.current || !view.current) return;
     showing.current = about;
+    // Its count differs too, which is no reason to ask twice.
+    seen.current = rev;
     setHit(null);
     engine.current.setList({ bounds, shapes });
     whole.current = false;
@@ -139,11 +245,10 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [about, ready, read]);
 
-  const seen = useRef(rev);
   useEffect(() => {
     if (seen.current === rev) return;
     seen.current = rev;
-    if (engine.current && view.current) read(view.current).catch(() => {});
+    if (engine.current && view.current) read(view.current, true).catch(() => {});
   }, [rev, read]);
 
   // The pop-up: what was tapped, read when it is tapped.
@@ -195,7 +300,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   }, [big]);
 
   return (
-    <dialog ref={box} open role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
+    <dialog ref={box} open data-map role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
       onCancel={(e) => { if (e.target !== box.current) return; e.preventDefault(); if (hit) setHit(null); else grow(false); }}
       onKeyDown={(e) => { if (e.key === "Escape" && !big && hit) setHit(null); }}
       className={big
@@ -214,7 +319,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
           </div>
           {(moved || (big && all)) && (
             <div className={`absolute left-2.5 ${big ? "top-[max(10px,env(safe-area-inset-top))]" : "top-2.5"} ${GROUP}`}>
-              <button type="button" className={BUTTON} onClick={() => { setHit(null); setWide(toWide); if (toWide) engine.current?.show(all); else engine.current?.fit(); }} aria-label={!all || toWide ? "Show the whole list on the map" : "Back to what you logged"}>
+              <button type="button" className={BUTTON} onClick={() => { setHit(null); setWide(toWide); if (toWide) engine.current?.show(all); else engine.current?.fit(); }} aria-label={(!all && !own?.length) || toWide ? "Show the whole list on the map" : "Back to how it opened"}>
                 <CornersOut size={20} aria-hidden />
               </button>
             </div>
@@ -236,7 +341,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
               {things ? (
                 <ul className="max-h-[216px] overflow-y-auto overscroll-contain pr-9">
                   {things.map((t) => (
-                    <li key={t.id} className="flex min-h-16 items-center gap-2.5 border-b border-line py-2 pl-3 pr-1 last:border-b-0">
+                    <li key={t.id} data-where={t.place ?? undefined} className="flex min-h-16 items-center gap-2.5 border-b border-line py-2 pl-3 pr-1 last:border-b-0">
                       <CategoryTile categoryKey={t.type} size={36} />
                       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-1">
                         <span className="line-clamp-2 text-sm font-semibold leading-snug">{t.name}</span>

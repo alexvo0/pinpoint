@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useRef, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ClockCounterClockwise, Cube, Heartbeat, ListBullets, SquaresFour, Tray } from "@phosphor-icons/react";
 import { undoEdit, undoEdits } from "@/app/admin/actions";
 import type { Result } from "@/lib/admin-types";
@@ -19,11 +19,29 @@ const NAV = [
 type Toast = { text: string; bad?: boolean; undo?: { edit: string | null; edits?: string[]; suggestion?: string } };
 type Act = (run: () => Promise<Result>, done: string, opts?: { suggestion?: string; noUndo?: boolean; then?: (edit: string | null) => void }) => void;
 const Ctx = createContext<{ act: Act; pending: boolean }>({ act: () => {}, pending: false });
+const Waiting = createContext<(n: number) => void>(() => {});
 /** Runs an edit, says what happened and offers undo. */
 export const useAct = () => useContext(Ctx);
 
-export function AdminShell({ appName, waiting, off, children }: { appName: string; waiting: number; /** Parts of Health that need a look. */ off: number; children: React.ReactNode }) {
+/** To review has the whole queue already, so it says itself how much waits. */
+export function SetWaiting({ n }: { n: number }) {
+  const set = useContext(Waiting);
+  useEffect(() => set(n), [set, n]);
+  return null;
+}
+
+export function AdminShell({ appName, drawn, off, children }: { appName: string; /** Another object each time the server draws this, which it does after every edit. */ drawn: object; /** Parts of Health that need a look. */ off: number; children: React.ReactNode }) {
   const path = usePathname();
+  const [waiting, setWaiting] = useState(0);
+  // Any other page asks for the number once it stands there, and again after an edit.
+  const review = path === "/admin", onReview = useRef(review);
+  useEffect(() => { onReview.current = review; }, [review]);
+  useEffect(() => {
+    if (onReview.current) return;
+    const stop = new AbortController();
+    fetch("/admin/waiting", { signal: stop.signal }).then((r) => (r.ok ? r.json() : null)).then((r: { n: number } | null) => { if (r) setWaiting(r.n); }).catch(() => {});
+    return () => stop.abort();
+  }, [drawn]);
   const [toast, setToast] = useState<Toast | null>(null);
   const [pending, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -68,7 +86,7 @@ export function AdminShell({ appName, waiting, off, children }: { appName: strin
             </Link>
           </nav>
         </header>
-        <main aria-busy={pending} className="w-full max-w-[1240px] px-4 pb-28 pt-5 desk:px-8 desk:pt-8">{children}</main>
+        <main aria-busy={pending} className="w-full max-w-[1240px] px-4 pb-28 pt-5 desk:px-8 desk:pt-8"><Waiting value={setWaiting}>{children}</Waiting></main>
       </div>
       <div role="status" className="pointer-events-none fixed inset-x-4 bottom-6 z-30 flex justify-center">
         {toast && (

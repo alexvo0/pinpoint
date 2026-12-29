@@ -7,7 +7,10 @@ import { noticesSeen } from "@/app/own-list-actions";
 import type { Notice } from "@/lib/own-lists-data";
 import { APP_NAME } from "@/lib/site";
 
-function show({ kind, n, reason, list }: Notice) {
+/** "McDonald's Zaandam, Ankersmidplein 17" on McDonald's is "Ankersmidplein 17". */
+const short = (thing: string | null | undefined, list: string) => !thing ? "A place" : thing.startsWith(`${list} `) && thing.includes(", ") ? thing.slice(thing.indexOf(", ") + 2) : thing;
+
+function show({ kind, n, reason, thing, list }: Notice) {
   const edit = `/make/${list.id}`;
   switch (kind) {
     case "approved": return { Icon: SealCheck, title: `${APP_NAME} approved ${list.name}`, line: null, href: `/l/${list.slug}` };
@@ -16,6 +19,7 @@ function show({ kind, n, reason, list }: Notice) {
     case "followers": return { Icon: UsersThree, title: `${n.toLocaleString("en")} people follow ${list.name}`, line: "See what they did", href: `${edit}/followers` };
     case "joined": return { Icon: UserPlus, title: n === 1 ? `Somebody joined ${list.name}` : `${n} people joined ${list.name}`, line: "They can suggest things", href: `${edit}?tab=people` };
     case "suggested": return { Icon: ChatText, title: n === 1 ? `Somebody suggested something for ${list.name}` : `${n} ideas for ${list.name}`, line: null, href: `${edit}?tab=people` };
+    case "left_off": return { Icon: Prohibit, title: `${short(thing, list.name)} is not on ${list.name}`, line: `${reason ?? "It doesn\u2019t belong there"}. It stays in your diary`, href: `/l/${list.slug}` };
     case "visual": return { Icon: ImageSquare, title: `${list.name} misses something for its large photos`, line: "After a week it shows as a checklist", href: edit };
     case "given": return { Icon: UserPlus, title: `${list.name} is yours now`, line: "Its maker gave it to you", href: edit };
     case "invited": return { Icon: UserPlus, title: `A friend asks you to help with ${list.name}`, line: "Look, and suggest what is missing", href: `/l/${list.slug}` };
@@ -26,7 +30,9 @@ function show({ kind, n, reason, list }: Notice) {
 
 /** What happened to the lists you made or helped with. Seen once it was on screen; it stays until you leave the page. */
 export function Notices({ items }: { items: Notice[] }) {
-  const [shown] = useState(items);
+  // Once seen the page comes again without them: these stay.
+  const [shown, setShown] = useState(items);
+  if (!shown.length && items.length) setShown(items);
   const ref = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (!shown.length || !ref.current) return;
@@ -38,7 +44,7 @@ export function Notices({ items }: { items: Notice[] }) {
   }, [shown]);
   if (!shown.length) return null;
   return (
-    <ul ref={ref} aria-label="New about your lists" className="mb-5 overflow-hidden rounded-card bg-tint">
+    <ul ref={ref} data-once aria-label="New about your lists" className="mt-6 mb-5 overflow-hidden rounded-card bg-tint">
       {shown.map((x) => {
         const { Icon, title, line, href } = show(x);
         return (

@@ -10,3 +10,4 @@ create function storage.foldername(name text) returns text[] language sql immuta
 -- Test files run side by side on one server, so another one may create the roles at the same moment.
 do $$ begin create role anon; exception when duplicate_object or unique_violation then null; end $$;
 do $$ begin create role authenticated; exception when duplicate_object or unique_violation then null; end $$;
+do $$ begin create role service_role bypassrls; exception when duplicate_object or unique_violation then null; end $$;

@@ -1,11 +1,11 @@
 "use client";
 
-import { startTransition, useOptimistic, useRef, useTransition } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useTransition, type PointerEvent } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, LinkSimple, PencilSimple, Plus } from "@phosphor-icons/react";
-import { setSaw, setTick } from "@/app/actions";
-import { DetailsLink } from "@/components/details-link";
+import { putBack, setSaw, setTick, unlog, type Unlogged } from "@/app/actions";
+import { DetailsLink, useDetails } from "@/components/details-link";
 import { Rating } from "@/components/rating";
 import { useFresh } from "@/components/row-text";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
@@ -38,9 +38,11 @@ const PillBox = ({ on }: { on: boolean }) => (on ? <Check size={18} weight="bold
 const pillWord = (counted?: string) => (counted === "visited" || !counted ? "Been here" : counted[0].toUpperCase() + counted.slice(1));
 const Box = ({ on }: { on: boolean }) => <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "ticked" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>;
 type TickProps = { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; listId?: string; via?: Via | null; way?: Way | null; /** On a list of venues: what a tick says they saw there. Seen something else before is a visit of its own. */ saw?: string | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none" | "pill"; /** How its category counts, for the word on a pill: "seen". */ pill?: string; onTicked?: (on: boolean) => void };
-function OwnTick({ entityId, done, logged, name, rating = null, listId, via: other = null, way = null, saw = null, look = "box", pill, onTicked }: TickProps) {
+function OwnTick({ entityId, done, logged, name, rating: before = null, listId, via: other = null, way = null, saw = null, look = "box", pill, onTicked }: TickProps) {
   const [why, setWhy] = useState(false);
-  const [freshHere, setFreshHere] = useState(false), row = useFresh();
+  const [freshHere, setFreshHere] = useState(false), row = useFresh(), details = useDetails(entityId, name);
+  // Filled in below the row while adding: the row itself is not read again there.
+  const rating = row?.kept?.rating === undefined ? before : row.kept.rating;
   // In a list the line below the name wants to know too.
   const { fresh, setFresh } = row ?? { fresh: freshHere, setFresh: setFreshHere };
   const path = usePathname();
@@ -57,16 +59,31 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
 
   const bare = way === "spotted", via = bare && through ? { name: "Driven", n: 1 } : other;
 
-  const down = () => {
+  const down = (e: PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
     held.current = false;
-    if (bare) return;
-    timer.current = setTimeout(() => { held.current = true; router.push(`/e/${entityId}?log=1`); }, 450);
+    if (bare || row?.toggle) return;
+    timer.current = setTimeout(() => { held.current = true; if (!(state && own && details(el))) router.push(`/e/${entityId}?log=1`); }, 450);
   };
   const up = () => { if (timer.current) clearTimeout(timer.current); };
   // The box falls back by itself; without a word it looks as if the tap was missed.
   const missed = (on: boolean) => {
     setFresh(false);
     showToast({ title: on ? "Couldn't tick it" : "Couldn't untick it", line: "Check your connection and try again" });
+  };
+  /** While adding, something with details goes at once as well, with Undo. What can't come back stays, and shows what it is. */
+  const takeOff = async () => {
+    const r: Unlogged = saw ? { ok: true, ask: { visits: 1, photos: 0 } } : await unlog(entityId, "logged").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
+    if (!r.ok) return missed(false);
+    if (r.ask) {
+      if (!row?.unfolded) row?.toggle?.();
+      showToast({ title: "This has details that can\u2019t come back", line: "Take it off on its own page" });
+      return;
+    }
+    const { back } = r;
+    setFresh(false);
+    start(() => onTicked?.(false));
+    showToast({ title: "Log removed", ...(back && { action: { label: "Undo", run: () => void putBack(back).then((u) => { if (u.ok) onTicked?.(true); else missed(true); }, () => missed(true)) } }) });
   };
   const click = () => {
     if (held.current) return;
@@ -95,17 +112,20 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
       // For a tick outside the page's own data, such as the pop-up on a map. Same transition, so it doesn't flicker.
       if (res?.ok && onTicked) start(() => onTicked(next));
       if (!res || res.ok) return;
-      if ("reason" in res) { router.push(`/e/${entityId}`); return; }
+      if ("reason" in res) { if (row?.toggle && !bare) await takeOff(); else router.push(`/e/${entityId}`); return; }
       missed(next);
     });
   };
+
+  // While adding, the whole row does this.
+  useEffect(() => { row?.onTap(() => { if (!(state && own)) { held.current = false; click(); } else if (!bare) row.toggle?.(); }); });
 
   // Once you have ticked it yourself, one button beside the tick opens the log: your rating if it has one,
   // else a small pencil, right beside the tick. Violet right after ticking, grey after that.
   const mine = state && own;
   if (look === "pill") return (
     <span className={`${PILL} pr-0! pl-0! ${state ? (own ? "bg-done text-white" : "bg-tint text-tk") : "bg-white text-[#17181C]"}`}>
-      {mine && !bare && <DetailsLink entityId={entityId} aria-label={`${rating ? "Change" : "Add"} details of ${name}`} className="-mr-3 inline-flex min-h-11 items-center pl-4 pr-1">{rating ? <Rating value={rating} /> : <PencilSimple size={17} aria-hidden />}</DetailsLink>}
+      {mine && !bare && <DetailsLink entityId={entityId} name={name} aria-label={`${rating ? "Change" : "Add"} details of ${name}`} className="-mr-3 inline-flex min-h-11 items-center pl-4 pr-1">{rating ? <Rating value={rating} /> : <PencilSimple size={17} aria-hidden />}</DetailsLink>}
       <button type="button" aria-pressed={mine} aria-label={through ? `Tick ${name} yourself` : state ? `${name}, done` : `Tick ${name}`} onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click} onContextMenu={(e) => e.preventDefault()}
         className="inline-flex min-h-11 items-center gap-2 rounded-full px-4"><PillBox on={state} />{pillWord(pill)}</button>
       {through && <button type="button" onClick={() => setWhy(true)} aria-label={`Why ${name} is ticked`} className="-ml-3 inline-flex min-h-11 items-center pl-1 pr-4"><LinkSimple size={17} aria-hidden /></button>}
@@ -115,7 +135,7 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
   return (
     <>
     {mine && !bare && (
-      <DetailsLink entityId={entityId} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
+      <DetailsLink entityId={entityId} name={name} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
         className={`-my-2 -ml-2 -mr-1.5 inline-flex h-11 min-w-7 shrink-0 items-center justify-end gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
         {rating ? <Rating value={rating} /> : <PencilSimple size={16} aria-hidden />}
       </DetailsLink>
@@ -135,7 +155,7 @@ function OwnTick({ entityId, done, logged, name, rating = null, listId, via: oth
         </span>
       )}
     </button>}
-    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} drove={bare} onClose={() => setWhy(false)} />}
+    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} drove={bare} {...(row?.toggle && { onOwn: click })} onClose={() => setWhy(false)} />}
     </>
   );
 }

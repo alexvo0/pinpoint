@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Applies the files in supabase/migrations that the live database doesn't have yet, oldest name first.
-#   scripts/db/migrate.sh --check   try each pending file inside a transaction and roll it back (pull requests)
-#   scripts/db/migrate.sh --apply   apply each pending file in its own transaction and record it (main)
+#   scripts/db/migrate.sh --apply   apply each pending file in its own transaction and record it: on main, and for a pull
+#                                   request on a throwaway copy (.github/workflows/trial.yml)
+#   scripts/db/migrate.sh --check   try each pending file inside a transaction and roll it back; not for the live database
 #
 # A file counts as applied when its name without the leading digits (20261222190000_profile.sql -> profile)
 # is a name in supabase_migrations.schema_migrations. Names, not versions, because migrations applied through the
@@ -74,10 +75,12 @@ fi
 for f in "${pending[@]}"; do
   name="$(basename "$f" .sql)"
   label="${name#*_}"
-  version="$(date -u +%Y%m%d%H%M%S)"; sleep 1
+  version="$(date -u +%Y%m%d%H%M%S)"; sleep 1; from=$SECONDS
   echo "Applying $name…"
   { echo "$START"; cat "$f"; echo
     echo "insert into supabase_migrations.schema_migrations (version, name) values ('$version', '$label');"
     echo "commit;"; } | run
-  echo "  done"
+  took=$((SECONDS - from)); echo "  done in $took seconds"
+  # The live database is a few times slower than the machine of a workflow, and people wait for a table that is being changed.
+  if (( took >= 5 )); then echo "::warning::$name took $took seconds. Make it lighter, or do the work in small steps after the merge."; fi
 done

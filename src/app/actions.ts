@@ -10,7 +10,7 @@ import { readSaw } from "@/lib/venues";
 import { isWay, type Way } from "@/lib/ways";
 import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { LOG_COLS, readLog, readWay, type EntityLog } from "@/lib/data";
+import { readWay, type EntityLog } from "@/lib/data";
 import { isBare } from "@/lib/log-lines";
 import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
 
@@ -234,19 +234,6 @@ export async function saveLog(input: LogInput, key?: string): Promise<SaveResult
   refresh();
   const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
   return { ok: true, id: saved.id, moved, finished: finishedBy(moved) };
-}
-
-/** Changes only these details of a log of yours. A field that is null comes off; what isn't named stays. */
-export async function addToLog(logId: string, entityId: string, more: Omit<Partial<LogInput>, "entityId" | "logId">): Promise<SaveResult> {
-  if (!idOk(logId) || !idOk(entityId) || !more || typeof more !== "object") return { ok: false };
-  const { supabase, user } = await requireUser(`/e/${entityId}`);
-  const { data } = await supabase.from("logs").select(LOG_COLS).eq("id", Number(logId)).eq("user_id", user.id).eq("entity_id", Number(entityId)).maybeSingle();
-  if (!data) return { ok: false, refused: true, error: "This log is gone." };
-  const l = readLog(data as Record<string, unknown>);
-  return saveLog({
-    status: "logged", year: l.year, month: l.month, day: l.day, rating: l.rating, note: l.note, private: l.private, mode: l.mode, companions: l.companions, price: l.price,
-    ...more, fields: { ...l.fields, ...more.fields }, entityId, logId,
-  });
 }
 
 /** Whether your counts of a list and its parts show a total. Null: what the list does by itself. */
