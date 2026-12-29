@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { findPlaces } from "@/app/place-actions";
 import { branchName, getUser } from "@/lib/data";
-import { kindOf, NEAR_ENOUGH, sourceHas } from "@/lib/missing";
+import { kindOf, NEAR_ENOUGH, sameWithin, sourceHas } from "@/lib/missing";
 import { askMap, branchTitle, chainOf, type Close, type How, type Missing } from "@/lib/missing-words";
 import type { OwnResult, Place } from "@/lib/own-lists";
 import { readNominatim } from "@/lib/places";
@@ -32,14 +32,14 @@ export async function findMissing(list: string, q: string): Promise<OwnResult<Mi
   // "McDonald's" and a street also finds the street itself, which is no McDonald's.
   const right = (got.data ?? []).filter((p) => !chain || p.name.search(chain.words) >= 0).slice(0, 6);
   return { ok: true, data: await Promise.all(right.map(async (p): Promise<Missing> => {
-    const have = (await closeTo(list, p.place.lat, p.place.lng, chain ? NEAR_ENOUGH : 60))[0];
+    const have = (await closeTo(list, p.place.lat, p.place.lng, sameWithin(kind)))[0];
     return { key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: chain ? p.place.address ?? p.line : p.name, line: chain ? p.place.city ?? p.line : p.line, place: p.place, how: "map", have: have ? { id: have.id, name: have.name } : null };
   })) };
 }
 
 /** What the list has around a spot already. */
 export async function closeBy(list: string, lat: number, lng: number): Promise<Close[]> {
-  return isId(list) && spot(lat, lng) && (await getUser()) ? closeTo(list, lat, lng, NEAR_ENOUGH) : [];
+  return isId(list) && spot(lat, lng) && (await getUser()) ? closeTo(list, lat, lng, Math.max(NEAR_ENOUGH, sameWithin((await kindOf(list)) ?? ""))) : [];
 }
 
 /** The street and city of a spot somebody chose for a new place. Only that spot goes out, never who asks. The country is from our own map. */

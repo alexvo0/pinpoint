@@ -3,6 +3,7 @@ import { branchName } from "@/lib/data";
 import { category } from "@/lib/categories";
 import { closedText } from "@/lib/closed";
 import { lineFor } from "@/lib/about";
+import { saysCountry } from "@/lib/place-line";
 import { createClient } from "@/lib/supabase/server";
 
 export type Place = { /** Of the city, else the code of the country. */ id: string; name: string; code: string | null };
@@ -32,7 +33,7 @@ export async function getLater(): Promise<Later[] | null> {
     return {
       id: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, type: r.type, category: r.category, note: r.note?.trim() || null, closed: closedText(r.closed, r.reopens),
       lat: r.lat, lng: r.lng, what: whatOf(r),
-      place: r.city ? { ...r.city, code: land?.code ?? null } : land ? { id: land.code, name: land.name, code: land.code } : null,
+      place: r.city && !(land && saysCountry(r.type)) ? { ...r.city, code: land?.code ?? null } : land && r.town && !saysCountry(r.type) ? { id: `${land.code} ${r.town}`, name: r.town, code: land.code } : land ? { id: land.code, name: land.name, code: land.code } : null,
     };
   });
 }

@@ -12,6 +12,11 @@ type Search = { row: Row; words: string };
 let branches: Promise<Search[]> | null = null;
 const leftOut = () => (branches ??= import("@/lib/left-out/mcdonalds.json").then((m) => (m.default as unknown as Row[]).map((row) => ({ row, words: ` ${plainWords(`${row[1]} ${row[2] ?? ""}`)} ` }))));
 
+type Resort = [id: string, name: string, country: string, lat: number, lng: number];
+/** Ski areas and the villages within ten kilometres of one (Wikidata), best known first, without what the list has. The map alone knows eight Kirchbergs, and not one with lifts among the first. */
+let resorts: Promise<{ row: Resort; words: string }[]> | null = null;
+const skiing = () => (resorts ??= import("@/lib/left-out/ski-resorts.json").then((m) => (m.default as unknown as Resort[]).map((row) => ({ row, words: ` ${plainWords(row[1])} ` }))));
+
 /** Which of the places in our own files belong on a list, by its kind. */
 const KIND: Record<string, RegExp> = {
   museum: /museum|gallery/, castle: /castle|palace|fort/, cathedral: /cathedral|church/, zoo: /zoo|aquarium/, theme_park: /theme park|amusement/, karting_track: /kart/, race_track: /race|motorsport|speedway/,
@@ -27,12 +32,20 @@ export async function kindOf(list: string): Promise<string | null> {
 }
 
 export const NEAR_ENOUGH = 150;
+/** Within how many metres it is the same thing: a resort is a whole village, a museum a building. */
+export const sameWithin = (kind: string) => (kind === "ski_resort" ? 1500 : chainOf(kind) ? NEAR_ENOUGH : 60);
 /** Whether our own source has a branch at this spot too, though we left it out. */
 export async function sourceHas(kind: string, at: { lat: number; lng: number }): Promise<boolean> {
   return kind === "mcdonalds" && (await leftOut()).some(({ row }) => apart({ lat: row[4], lng: row[5] }, at) < NEAR_ENOUGH);
 }
 
 async function found(kind: string, q: string, near: { name: string; lat: number; lng: number } | null): Promise<Missing[]> {
+  if (kind === "ski_resort") {
+    const words = plainWords(q).split(" ").filter((w) => w && !/^(ski|resort|area)$/.test(w)), land = new Intl.DisplayNames("en", { type: "region" });
+    if (words.join("").length < 3) return [];
+    return (await skiing()).filter((r) => words.every((w) => r.words.includes(` ${w}`))).slice(0, 5)
+      .map(({ row: [key, name, country, lat, lng] }) => ({ key, name, line: land.of(country) ?? "", place: { lat, lng, country }, how: "source" }));
+  }
   const chain = chainOf(kind);
   if (!chain) {
     const fits = KIND[kind];
@@ -54,7 +67,7 @@ export async function missingFor(list: string, q: string): Promise<{ missing: Mi
   const near = await getNearSpot().catch(() => null), all = await found(kind, q, near).catch(() => []);
   // The list may have it by now, from somebody or from a later import.
   // One question for all of them: this goes with every search.
-  const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place.lat), p_lngs: all.map((m) => m.place.lng), p_metres: chainOf(kind) ? NEAR_ENOUGH : 60 }) : { data: [], error: null };
+  const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place.lat), p_lngs: all.map((m) => m.place.lng), p_metres: sameWithin(kind) }) : { data: [], error: null };
   // Without an answer nothing is offered, or it could come in twice.
   const there = new Set((data ?? []) as number[]);
   return { missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };

@@ -169,6 +169,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
         ) : (
           <p className="rounded-card border border-edge bg-card px-4 py-6 text-center text-sm text-mut">{empty}</p>
         )}
+        {!list.rows.length && list.q && list.takesMissing && list.signedIn && !adds && <div className="mt-3 flex"><AddButton centre typed={list.q} names={list.names} list={forRows} word={addWord(list.categoryKey)} name={list.name} total={list.total} types={[]} /></div>}
         {list.yoursFirst && list.filter === "logged" && !list.q && !list.cut && list.more == null && list.total > list.matched && !list.names && <SeeWhole />}
         {list.cut && <ShowAll count={list.catalogue && !list.q ? null : list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}

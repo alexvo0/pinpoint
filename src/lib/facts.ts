@@ -9,7 +9,7 @@ export type Fact = { key: string; label: string; kind: FactKind };
 /** Facts a category usually has, so an empty one can be filled in. Others show once a thing carries them. */
 const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   climb: [["height_m", "Height in metres", "number"], ["area", "Area", "text"], ["known_for", "Known for", "text"]],
-  stadium: [["clubs", "Clubs that play here", "list"], ["capacity", "Seats", "number"]],
+  stadium: [["city", "Town", "text"], ["clubs", "Clubs that play here", "list"], ["capacity", "Seats", "number"]],
   race_track: [["town", "Town", "text"], ["length_km", "Length in km", "number"]],
   restaurant: [["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
   mcdonalds: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"], ["known", "Name people know", "text"]],
@@ -17,9 +17,9 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   event: [["town", "Town", "text"], ["venue", "Venue", "text"], ["usual_month", "Usual month", "text"], ["level", "Level (tennis)", "text"]],
   rail_journey: [["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"]],
   musical: [["writer", "Writer", "text"], ["first_year", "First year", "number"], ["venues", "Theatres", "hand"], ["awards", "Prizes", "hand"]],
-  museum: [["area", "Area", "text"], ["museum_type", "Kind of museum", "text"], ["awards", "Prizes", "hand"]],
+  museum: [["city", "Town", "text"], ["area", "Area", "text"], ["museum_type", "Kind of museum", "text"], ["awards", "Prizes", "hand"]],
   play: [["writer", "Writer", "text"], ["first_year", "First year", "number"], ["venues", "Theatres", "hand"], ["awards", "Prizes", "hand"]],
-  wonder: [["architect", "Architect", "text"], ["area", "Area", "text"], ["landmark_type", "What it is", "text"], ["awards", "Prizes", "hand"]],
+  wonder: [["city", "Town", "text"], ["architect", "Architect", "text"], ["area", "Area", "text"], ["landmark_type", "What it is", "text"], ["awards", "Prizes", "hand"]],
   artist: [["genres", "Genres", "list"], ["awards", "Prizes", "hand"]],
   film: [["released", "Released", "text"], ["director", "Director", "text"], ["length_min", "Length in minutes", "number"], ["cast", "Cast", "list"], ["awards", "Prizes", "hand"]],
   book: [["author", "Author", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
@@ -34,6 +34,10 @@ Object.assign(FACTS, {
   plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
   series: [["year", "First year", "number"], ["creator", "Creator", "text"], ["seasons", "Seasons", "number"], ["cast", "Cast", "list"]],
   video_game: [["year", "Year", "number"], ["make", "Maker", "text"], ["platforms", "Platforms", "list"]],
+  castle: [["city", "Town", "text"]],
+  cathedral: [["city", "Town", "text"]],
+  zoo: [["city", "Town", "text"]],
+  theme_park: [["city", "Town", "text"]],
   karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["website", "Website", "text"]],
 } satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */

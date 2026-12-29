@@ -14,9 +14,9 @@ test("clubs are only asked where sports are played", () => {
 
 test("what makes no sense for a thing is left out, unless it is filled in", () => {
   const keys = (fields: Parameters<typeof factFields>[1], not?: string[]) => factFields("stadium", fields, not).map((f) => f.key);
-  assert.deepEqual(keys({}), ["a.clubs", "a.capacity", "a.closed", "a.reopens"]);
-  assert.deepEqual(keys({}, ["clubs", "reopens"]), ["a.capacity", "a.closed"]);
-  assert.deepEqual(keys({ "a.clubs": [] }, ["clubs"]), ["a.capacity", "a.closed", "a.reopens"]);
-  assert.deepEqual(keys({ "a.clubs": ["Ajax"] }, ["clubs"]), ["a.clubs", "a.capacity", "a.closed", "a.reopens"]);
+  assert.deepEqual(keys({}), ["a.city", "a.clubs", "a.capacity", "a.closed", "a.reopens"]);
+  assert.deepEqual(keys({}, ["clubs", "reopens"]), ["a.city", "a.capacity", "a.closed"]);
+  assert.deepEqual(keys({ "a.clubs": [] }, ["clubs"]), ["a.city", "a.capacity", "a.closed", "a.reopens"]);
+  assert.deepEqual(keys({ "a.clubs": ["Ajax"] }, ["clubs"]), ["a.city", "a.clubs", "a.capacity", "a.closed", "a.reopens"]);
   assert.equal(detailLabel("a.clubs", "stadium"), "Clubs that play here");
 });
