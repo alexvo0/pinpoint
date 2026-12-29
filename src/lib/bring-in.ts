@@ -1,8 +1,9 @@
 // Reads names out of a file somebody has: a spreadsheet, or the places they saved in Google Maps. Runs in the browser,
 // so the file itself never leaves the phone or computer; only the rows somebody adds do.
+import { toHalf } from "./rating.ts";
 
 export type Day = { year: number; month?: number; day?: number };
-/** One line of a file. `place` when the file says where it is, `address` when it only has the words of it. `done` with the day and the rating (1 to 10), when it says those. */
+/** One line of a file. `place` when the file says where it is, `address` when it only has the words of it. `done` with the day and the rating (1 to 10, half points too), when it says those. */
 export type FileRow = { name: string; note?: string; address?: string; place?: { lat: number; lng: number; address?: string; country?: string }; done?: Day | true; rating?: number; /** Where they saw it, in the words of the file. */ venue?: { name: string; city?: string }; /** Who came along. */ with?: string[] };
 /** `name`: what to call it when a file holds more than one. */
 export type FileTable = { name: string; cells: string[][] };
@@ -185,7 +186,7 @@ export function rowsOf(cells: string[][], c: Columns, today = new Date()): FileR
     const at = (get(r, c.lat) && get(r, c.lng) ? spot(get(r, c.lat), get(r, c.lng)) : null) ?? spotInLink(get(r, c.url));
     const read = readDay(get(r, c.date), c.order), day = read && !later(read) ? read : null, score = scoreOf(get(r, c.stars));
     // 0 is how most files say that there is no score.
-    const rating = score && score.n > 0 && score.n <= (score.of ?? c.outOf) ? Math.max(1, Math.round((score.n / (score.of ?? c.outOf)) * 10)) : 0;
+    const rating = score && score.n > 0 && score.n <= (score.of ?? c.outOf) ? toHalf((score.n / (score.of ?? c.outOf)) * 10) : 0;
     const done = c.done === "none" ? false : c.done === "all" || (c.done ? (c.done.is ? get(r, c.done.at).toLowerCase() === c.done.is.toLowerCase() : !!get(r, c.done.at)) : !!day || rating > 0);
     return [{ name, ...(note && { note }), ...(at ? { place: { ...at, ...(address && { address }) } } : address && { address }), ...(done && { done: day ?? true, ...(rating && { rating }), ...(venue && { venue: { name: venue, ...(city && { city }) } }), ...(people.length && { with: people }) }) }];
   });

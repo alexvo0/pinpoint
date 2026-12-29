@@ -40,7 +40,7 @@ test("Letterboxd: half stars; the year is that of the film", () => {
 });
 test("Dutch: a semicolon, a comma in the score, a cross for done", () => {
   const { rows } = all("Vogel;Gezien;Datum;Cijfer\nIjsvogel;x;3-2-2026;8,5\nWielewaal;;;\nBuizerd;x;14-5-2025;\n");
-  assert.deepEqual(rows, [{ name: "Ijsvogel", done: { year: 2026, month: 2, day: 3 }, rating: 9 }, { name: "Wielewaal" }, { name: "Buizerd", done: { year: 2025, month: 5, day: 14 } }]);
+  assert.deepEqual(rows, [{ name: "Ijsvogel", done: { year: 2026, month: 2, day: 3 }, rating: 8.5 }, { name: "Wielewaal" }, { name: "Buizerd", done: { year: 2025, month: 5, day: 14 } }]);
 });
 test("3/4/2026 is asked, unless another line says it", () => {
   assert.equal(all("Name,Date\nA,3/4/2026\nB,5/6/2026\n").c.order, null);
@@ -83,6 +83,10 @@ test("a list of theatres keeps them as the names", () => {
 test("a last column with remarks or countries is not who came along", () => {
   assert.equal(all("Name,Date,\nA,2024-01-02,Great night out\nB,2024-01-03,Bit long\nC,2024-01-04,Lovely\nD,2024-01-05,Great night out\n").c.with, -1);
   assert.equal(all("Name,Date,\nA,2024-01-02,France\nB,2024-01-03,France\nC,2024-01-04,Italy\nD,2024-01-05,Italy\n").c.with, -1);
+});
+test("half points stay, out of five or a hundred they go to the nearest half", () => {
+  const rates = (scores: string) => all(`Name,Score\n${scores.split(" ").map((s, i) => `${"ABCD"[i]},${s}`).join("\n")}\n`).rows.map((r) => r.rating);
+  assert.deepEqual([rates("8.5/10 9,5/10 7/10".replace(",", ".")), rates("4.5/5 4.25/5 0.2/5"), rates("87/100 84/100")], [[8.5, 9.5, 7], [9, 8.5, 1], [8.5, 8.5]]);
 });
 test("none yet: dates and stars stay out, and the names come in open", () => {
   const cells = parseTable("Musical,Date,Score\nHamilton,2021-10-13,9.5\nWicked,2023-12-18,7.5\n"), c = guessColumns(cells);
