@@ -15,8 +15,3 @@ insert into public.entity_type_themes (entity_type_id, theme_id)
 select t.id, th.id from public.entity_types t join public.themes th on th.key = case t.key when 'running' then 'sports' else 'culture' end
 where t.key in ('running', 'art')
 on conflict do nothing;
-
--- A play is logged like a musical, so both are of one kind, called by what they are together.
-update public.entity_types set name = 'Show', plural = 'shows',
-  words = case when words like '%plays%' then words else concat_ws(', ', words, 'plays') end
-where key = 'musical' and name = 'Musical';
