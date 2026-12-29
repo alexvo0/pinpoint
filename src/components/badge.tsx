@@ -7,9 +7,9 @@ const DIAMOND = { x: 17, y: 17, width: 66, height: 66, rx: 21, transform: "rotat
 
 /**
  * The badge of a short list on its way: the diamond in as many pieces as there are things, one filled per thing
- * (Alex, 29 Dec 2026). Complete, it is the diamond of a finished list (`Badge`, profile/pins.tsx). In the middle its icon, or `text`.
+ * (Alex, 29 Dec 2026). Complete, it is the diamond of a finished list (`Badge`, profile/pins.tsx). Rows, such as on Home, keep the ring.
  */
-export function PieceBadge({ done, total, categoryKey, look, size = 46, text }: { done: number; total: number; categoryKey: string | null; look?: ListLook | null; size?: number; /** Stands in the middle instead of the icon. */ text?: string }) {
+export function PieceBadge({ done, total, categoryKey, look, size = 46 }: { done: number; total: number; categoryKey: string | null; look?: ListLook | null; size?: number }) {
   const id = useId(), l = listLook(categoryKey, look), v = hueVars(l.hue), full = done >= total;
   return (
     <span aria-hidden data-badge className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size, color: full ? "#fff" : v.deep }}>
@@ -35,8 +35,7 @@ export function PieceBadge({ done, total, categoryKey, look, size = 46, text }: 
           </>
         )}
       </svg>
-      <span className="relative">{text === undefined ? <CategoryIcon name={l.icon} size={Math.round(size * (full ? 0.38 : 0.28))} weight={full ? "fill" : "duotone"} />
-        : <span className={`font-display font-semibold leading-none tracking-[-0.04em] ${full ? "" : "text-ink"}`} style={{ fontSize: Math.round(size * (text.length > 1 ? 0.27 : 0.32)) }}>{text}</span>}</span>
+      <span className="relative"><CategoryIcon name={l.icon} size={Math.round(size * (full ? 0.38 : 0.28))} weight={full ? "fill" : "duotone"} /></span>
     </span>
   );
 }

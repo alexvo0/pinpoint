@@ -52,7 +52,10 @@ before(async () => {
     select public.refresh_list_member_places();
     update public.category_types set follow_few = true where value = 'grand slam';
     insert into public.list_follows (user_id, list_id, whole) values ('${ANNA}', 1, false);
-    insert into public.list_part_choices (user_id, list_id, part_id, shown) select '${ANNA}', 1, id, true from public.category_types where value = 'grand slam';`);
+    insert into public.list_part_choices (user_id, list_id, part_id, shown) select '${ANNA}', 1, id, true from public.category_types where value = 'grand slam';
+    insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility) values (1, 'Cricket venues', 'cricket-venues', 'manual', true, 'public'), (1, 'Test cricket grounds', 'test-cricket-grounds', 'manual', true, 'public');
+    insert into public.list_members (list_id, entity_id, hosts, excluded) select l.id, e.id, e.natural_key = 't11', e.natural_key = 't11' from public.lists l, public.entities e where l.slug = 'cricket-venues' and e.natural_key in ('t10', 't11');
+    insert into public.list_members (list_id, entity_id) select l.id, e.id from public.lists l, public.entities e where l.slug = 'test-cricket-grounds' and e.natural_key in ('t10', 't11', 't12');`);
   // What the migration does with what is there, on this small catalogue.
   const sql = await readFile(path.join(migrations, "20270117100000_lists_inside_lists.sql"), "utf8");
   await db.query(sql.slice(sql.indexOf("-- ── What we have")));
@@ -90,7 +93,7 @@ test("a type becomes a list of its own, and who followed it follows that", optio
   type Explore = { types: unknown[][]; lists: { slug: string; part_of?: number; famous?: boolean }[] };
   const all = await as<Explore>(ANNA, "select public.explore_lists() r");
   assert.deepEqual(all.types.map((t) => t[4]), ["level:250"]);
-  assert.deepEqual(all.lists.filter((l) => l.part_of).map((l) => [l.slug, l.part_of, l.famous]), [["grand-slams", 1, true]]);
+  assert.deepEqual(all.lists.filter((l) => l.part_of).map((l) => [l.slug, l.part_of, l.famous]), [["grand-slams", 1, true], ["test-cricket-grounds", 2, true]]);
 });
 
 test("the badge moves only for the first log of something on a short list", options, async () => {
@@ -112,4 +115,11 @@ test("the back-end puts a list inside another, one level deep", options, async (
   await save(slams, { part_of_id: 1, famous: true });
   const row = (await db.query("select part_of_id::int as p, famous from public.lists where id = $1", [slams])).rows[0];
   assert.deepEqual(row, { p: 1, famous: true });
+});
+
+test("what stands on a small list is on the bigger one, and a guest stays a guest", options, async () => {
+  const { rows } = await db.query(`select e.natural_key k, m.excluded x from public.list_members m join public.lists l on l.id = m.list_id join public.entities e on e.id = m.entity_id where l.slug = 'cricket-venues' order by 1`);
+  assert.deepEqual(rows, [{ k: "t10", x: false }, { k: "t11", x: true }, { k: "t12", x: false }]);
+  const { rows: [small] } = await db.query(`select b.slug, l.famous from public.lists l join public.lists b on b.id = l.part_of_id where l.slug = 'test-cricket-grounds'`);
+  assert.deepEqual(small, { slug: "cricket-venues", famous: true });
 });

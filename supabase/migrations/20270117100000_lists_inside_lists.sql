@@ -42,6 +42,25 @@ select pg_temp.put_in('public.admin_save_list(bigint,jsonb)', $q$    picked = ca
     famous = case when v_changed ? 'famous' then coalesce((v_changed ->> 'famous')::boolean, false) else famous end,
     picked = case$q$);
 
+-- What stands on a small list is on its bigger one too (Alex, 29 Dec 2026): a few arenas and museums were missing there.
+-- What was taken off the bigger one, or is a guest there (Ellis Park, for cricket), stays as it is.
+create function public.fill_bigger(p_list bigint default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_ids bigint[];
+begin
+  with added as (insert into public.list_members (list_id, entity_id, pinned)
+    select distinct l.part_of_id, m.entity_id, true from public.lists l join public.list_members m on m.list_id = l.id and not m.excluded
+    where l.part_of_id is not null and (p_list is null or l.id = p_list)
+      and not exists (select 1 from public.list_members o where o.list_id = l.part_of_id and o.entity_id = m.entity_id)
+    on conflict do nothing returning entity_id)
+  select array_agg(entity_id) into v_ids from added;
+  if v_ids is not null then perform public.refresh_entities(v_ids); end if;
+end $$;
+revoke all on function public.fill_bigger(bigint) from public, anon, authenticated;
+grant execute on function public.fill_bigger(bigint) to service_role;
+select pg_temp.put_in('public.admin_save_list(bigint,jsonb)', $q$  v_edit := public.note_edit('edit_list', null, p_id$q$, $q$  if v_changed ? 'part_of_id' then perform public.fill_bigger(p_id); end if;
+  v_edit := public.note_edit('edit_list', null, p_id$q$);
+
 -- ── The badge of a short list ────────────────────────────────────────────
 -- Which short list (2 to 12 things) moved because of this one new tick, the nearest to its end first. Null when none did.
 -- Asked by the device after a tick is saved, so nothing waits for it.
@@ -102,6 +121,11 @@ update public.lists set icon = 'Globe', hue = 'travel' where slug = 'continents'
 
 update public.lists l set part_of_id = b.id, famous = x.famous
 from (values ('booker-prize-winners', 'books', true), ('womens-prize-for-fiction-winners', 'books', false), ('pulitzer-prize-for-fiction-winners', 'books', false), ('international-booker-prize-winners', 'books', false),
-  ('best-picture-winners', 'films', true), ('olivier-best-new-play-winners', 'plays', false), ('european-museum-of-the-year-winners', 'museums', false), ('european-capitals-of-culture', 'cities', false)) x(slug, big, famous)
+  ('best-picture-winners', 'films', true), ('olivier-best-new-play-winners', 'plays', false), ('european-museum-of-the-year-winners', 'museums', false), ('european-capitals-of-culture', 'cities', false),
+  -- The sports lists too (Alex, 29 Dec 2026). Basketball venues may not be live yet: then NBA arenas is put inside it in the back-end.
+  ('formula-1-circuits', 'race-tracks', true), ('nfl-stadiums', 'american-football-venues', true), ('mlb-ballparks', 'baseball-venues', true), ('nba-arenas', 'basketball-venues', true),
+  ('nhl-arenas', 'ice-hockey-venues', true), ('test-cricket-grounds', 'cricket-venues', true)) x(slug, big, famous)
 join public.lists b on b.slug = x.big and b.is_official
 where l.slug = x.slug and l.is_official and l.id <> b.id;
+
+select public.fill_bigger();
