@@ -19,10 +19,9 @@ Amsterdam Marathon	Marathon		Q727	NL	Q478328
 Anchorage Mayor's Marathon	Marathon		Q39450	US		
 Angkor Empire Marathon	Marathon		Q11711	KH		
 Angkor Wat Half Marathon	Half marathon		Q11711	KH		
-Annapurna 100	Ultramarathon	100	Q6640	NP		
 Annecy Lake Maxi-Race	Ultramarathon	86	Q50189	FR	Q56310187	
 Annecy Marathon	Marathon		Q50189	FR		
-Antalya Marathon	Marathon		Q6487	TR	Q570843	
+Runtalya Marathon	Marathon		Q6487	TR	Q570843	
 Antarctica Marathon	Marathon				Q4771031	
 Antwerp 10 Miles	10 miles		Q12892	BE	Q2668163	
 Antwerp Marathon	Marathon		Q12892	BE	Q2629108	
@@ -35,6 +34,7 @@ Auckland Marathon	Marathon		Q37100	NZ	Q4819534
 Auray-Vannes Half Marathon	Half marathon		Q6593	FR	Q774652	
 Austin Half Marathon	Half marathon		Q16559	US		
 Austin Marathon	Marathon		Q16559	US	Q4823188	
+Australian Outback Marathon	Marathon		Q18042	AU		
 B.A.A. 5K	Other	5	Q100	US		
 Badwater 135	Ultramarathon	217	Q118388	US	Q788373	
 Bagan Temple Marathon	Marathon		Q29317	MM		
@@ -82,7 +82,7 @@ Boston 10K for Women	10 km		Q100	US
 Boston Half Marathon	Half marathon		Q100	US		
 Boston Marathon	Marathon		Q100	US	Q826038	
 Boulogne-Billancourt Half Marathon	Half marathon		Q172455	FR	Q895100	
-Bournemouth Marathon	Marathon		Q170478	GB	Q22000395	
+Bournemouth Marathon	Marathon		Q170478	GB	Q22000395	2020
 Brass Monkey Half Marathon	Half marathon		Q42462	GB	Q30589739	
 Bratislava Marathon	Marathon		Q1780	SK	Q56326221	
 Brighton Half Marathon	Half marathon		Q131491	GB	Q17986079	
@@ -137,7 +137,7 @@ Cork City Marathon	Marathon		Q36647	IE
 Course de l'Escalade	Other	7.3	Q71	CH	Q1137736	
 CPC Loop The Hague	Half marathon		Q36600	NL		
 Crescent City Classic	10 km		Q34404	US	Q5184342	
-Cursa Jean Bouin	10 km		Q1492	ES	Q18558904	
+Cursa Jean Bouin	10 km		Q1492	ES		
 Da Nang Marathon	Marathon		Q25282	VN		
 Daegu Marathon	Marathon		Q20927	KR	Q203716	
 Dallas Marathon	Marathon		Q16557	US	Q5211362	
@@ -147,7 +147,7 @@ Deauville Marathon	Marathon		Q209021	FR
 Delhi Half Marathon	Half marathon		Q1353	IN	Q1184175	
 Des Moines Marathon	Marathon		Q39709	US	Q5263520	
 Detroit Marathon	Marathon		Q12439	US		
-Diagonale des Fous	Ultramarathon	175	Q47045	RE		
+Diagonale des Fous	Ultramarathon	180	Q47045	RE		
 Dingle Marathon	Marathon		Q274780	IE	Q5278216	
 Disney Princess Half Marathon	Half marathon		Q49233	US	Q135184701	
 Doha Marathon	Marathon		Q3861	QA	Q116371162	
@@ -172,7 +172,6 @@ Enschede Marathon	Marathon		Q10002	NL	Q479215
 Erbil Marathon	Marathon		Q132754	IQ	Q30592926	
 Everest Marathon	Marathon		Q376123	NP	Q5416957	
 Falmouth Road Race	Other	11.3	Q1523514	US	Q1394789	
-Fiji Marathon	Marathon		Q38807	FJ		
 Florence Marathon	Marathon		Q2044	IT	Q731526	
 Flying Pig Marathon	Marathon		Q43196	US	Q5463487	
 Frankfurt Half Marathon	Half marathon		Q1794	DE		
@@ -222,18 +221,16 @@ Hamburg Marathon	Marathon		Q1055	DE	Q448958
 Hangzhou International Marathon	Marathon		Q4970	CN	Q5648117	
 Hannover Marathon	Marathon		Q1715	DE	Q879268	
 Hanoi Marathon	Marathon		Q1858	VN	Q106610398	
-Hardrock 100	Ultramarathon	161	Q679125	US		
+Hardrock 100	Ultramarathon	165	Q679125	US		
 Hastings Half Marathon	Half marathon		Q29245	GB	Q1871841	
 Havana Marathon	Marathon		Q1563	CU		
 Heidelberg Half Marathon	Half marathon		Q2966	DE		
 Helsinki City Half Marathon	Half marathon		Q1757	FI	Q13425506	
 Helsinki City Marathon	Marathon		Q1757	FI	Q1604568	
-Hemmeromloop	10 km		Q1025079	NL	Q27349696	
-Hiroshima Peace Marathon	Marathon		Q34664	JP		
 Ho Chi Minh City Marathon	Marathon		Q1854	VN		
 Hobart Marathon	Marathon		Q40191	AU		
 Hokkaido Marathon	Marathon		Q37951	JP	Q1337155	
-Hong Kong 100	Ultramarathon	100	Q8646	HK		
+Hong Kong 100	Ultramarathon	103	Q8646	HK		
 Hong Kong Four Trails Ultra Challenge	Ultramarathon	298	Q8646	HK	Q132125242	
 Hong Kong Half Marathon	Half marathon		Q8646	HK		
 Hong Kong Marathon	Marathon		Q8646	HK	Q842293	
@@ -249,7 +246,7 @@ Indy Mini-Marathon	Half marathon		Q6346	US	Q7092363
 Istanbul Half Marathon	Half marathon		Q406	TR	Q24908279	
 Istanbul Marathon	Marathon		Q406	TR	Q1674834	
 Jakarta Marathon	Marathon		Q3630	ID	Q21714423	
-Jamaica Reggae Marathon	Marathon		Q974239	JM		
+Reggae Half Marathon	Half marathon		Q34692	JM		
 Javelina Jundred	Ultramarathon	161	Q31820343	US	Q23991068	
 Jeju Marathon	Marathon		Q42142	KR		
 Jersey Half Marathon	Half marathon		Q147738	JE	Q6184878	
@@ -310,7 +307,7 @@ Lisbon Half Marathon	Half marathon		Q597	PT	Q122695
 Lisbon Marathon	Marathon		Q597	PT	Q1828049	
 Little Rock Marathon	Marathon		Q33405	US	Q6651761	
 Liverpool Half Marathon	Half marathon		Q24826	GB	Q6658462	
-Liverpool Marathon	Marathon		Q24826	GB	Q6658502	
+Liverpool Marathon	Marathon		Q24826	GB	Q6658502	yes
 Ljubljana Marathon	Marathon		Q437	SI	Q1127632	
 Loch Ness Marathon	Marathon		Q160493	GB	Q6664991	
 London 10,000	10 km		Q84	GB	Q1707715	
@@ -327,11 +324,12 @@ Madeira Island Ultra Trail	Ultramarathon	115	Q25444	PT
 Madeira Marathon	Marathon		Q25444	PT		
 Madrid Half Marathon	Half marathon		Q2807	ES	Q16898022	
 Madrid Marathon	Marathon		Q2807	ES	Q679106	
-Mainz Marathon	Marathon		Q1720	DE		
+Mainz Half Marathon	Half marathon		Q1720	DE		
 Malta Half Marathon	Half marathon		Q39526	MT		
 Malta Marathon	Marathon		Q39526	MT		
 Manchester Half Marathon	Half marathon		Q18125	GB		
 Manchester Marathon	Marathon		Q18125	GB	Q5600641	
+Mandela Day Marathon	Marathon		Q185591	ZA		
 Manila Marathon	Marathon		Q1461	PH	Q139759911	
 Mar del Plata Marathon	Marathon		Q52607	AR	Q6754458	
 Marathon des Sables	Ultramarathon	250	Q505208	MA	Q1892382	
@@ -342,7 +340,7 @@ Marrakech Marathon	Marathon		Q101625	MA	Q1902469
 Marseille-Cassis	Other	20	Q23482	FR	Q1553289	
 Marugame Half Marathon	Half marathon		Q460835	JP	Q1376156	
 Maui Marathon	Marathon		Q1012975	US	Q28224520	
-Mauritius Marathon	Marathon		Q3929	MU		
+Mauritius Marathon	Marathon		Q2215428	MU		
 Medellín Marathon	Marathon		Q48278	CO	Q70287297	
 Melbourne Half Marathon	Half marathon		Q3141	AU		
 Melbourne Marathon	Marathon		Q3141	AU	Q16970842	
@@ -375,10 +373,9 @@ Naha Marathon	Marathon		Q181966	JP	Q11234342
 Nairobi Marathon	Marathon		Q3870	KE	Q1963862	
 Nanjing Marathon	Marathon		Q16666	CN	Q22099084	
 Nantes Marathon	Marathon		Q12191	FR		
-Napoli City Half Marathon	Half marathon		Q2634	IT	Q6964972	
+Napoli City Half Marathon	Half marathon		Q2634	IT		
 Nara Marathon	Marathon		Q169134	JP	Q11444991	
 Nashville Marathon	Marathon		Q23197	US	Q1137231	
-Nelson Mandela Marathon	Marathon		Q185591	ZA	Q139792626	
 New Taipei City Wan Jin Shi Marathon	Marathon		Q1867	TW	Q16929393	
 New York City Half Marathon	Half marathon		Q60	US	Q1643485	
 New York City Marathon	Marathon		Q60	US	Q752138	
@@ -407,7 +404,7 @@ Palma de Mallorca Marathon	Marathon		Q8826	ES	Q1887565
 Paris 10K Adidas	10 km		Q90	FR		
 Paris Half Marathon	Half marathon		Q90	FR	Q1815468	
 Paris Marathon	Marathon		Q90	FR	Q1071285	
-Patagonia Marathon	Marathon		Q1001339	CL		
+Patagonian International Marathon	Marathon		Q1001339	CL		
 Peachtree Road Race	10 km		Q23556	US	Q7157720	
 Penang Bridge Marathon	Marathon		Q61092	MY		
 Perth City to Surf	Other	12	Q3183	AU		
@@ -439,13 +436,12 @@ Rapa Nui Marathon	Marathon		Q233369	CL
 Ras Al Khaimah Half Marathon	Half marathon		Q170024	AE	Q927906	
 Reading Half Marathon	Half marathon		Q161491	GB	Q6002693	
 Reims Half Marathon	Half marathon		Q41876	FR	Q1509452	
-Rennsteiglauf	Ultramarathon	74	Q7070	DE	Q1557252	
+Rennsteiglauf	Ultramarathon	72.7	Q7070	DE	Q1557252	
 Reykjavik Half Marathon	Half marathon		Q1764	IS		
 Reykjavík Marathon	Marathon		Q1764	IS	Q7319502	
 Rhein-Ruhr-Marathon	Marathon		Q2100	DE	Q1266205	
 Richmond Half Marathon	Half marathon		Q84	GB		
-Richmond Marathon	Marathon		Q84	GB	Q7330912	
-Richmond Marathon (Virginia)	Marathon		Q43421	US		
+Richmond Marathon	Marathon		Q43421	US	Q7330912	
 Riga Half Marathon	Half marathon		Q1773	LV		
 Riga Marathon	Marathon		Q1773	LV	Q1161244	
 Rimini Marathon	Marathon		Q13369	IT		
@@ -454,7 +450,7 @@ Rio de Janeiro Marathon	Marathon		Q8678	BR	Q10324940
 Riyadh Marathon	Marathon		Q3692	SA	Q115959691	
 Rock 'n' Roll Arizona Marathon	Marathon		Q16556	US	Q2160541	
 Rock 'n' Roll Las Vegas Marathon	Marathon		Q23768	US	Q984040	
-Rock 'n' Roll New Orleans Marathon	Marathon		Q34404	US	Q743892	
+Rock 'n' Roll New Orleans Marathon	Marathon		Q34404	US	Q743892	2022
 Rock 'n' Roll Philadelphia Half Marathon	Half marathon		Q1345	US	Q1628651	
 Rock 'n' Roll San Diego Marathon	Marathon		Q16552	US	Q2160555	
 Rock 'n' Roll San Jose Half Marathon	Half marathon		Q16553	US	Q2219154	
@@ -467,8 +463,8 @@ Royal Parks Half Marathon	Half marathon		Q84	GB	Q21585377
 Royal Ten	10 km		Q36600	NL		
 Royal Victoria Marathon	Marathon		Q2132	CA		
 Run Melbourne Half Marathon	Half marathon		Q3141	AU		
-Runatolia Half Marathon	Half marathon		Q6487	TR		
-Sabarmati Marathon	Marathon		Q1070	IN	Q16385	
+Runtalya Half Marathon	Half marathon		Q6487	TR		
+Sabarmati Marathon	Marathon		Q1070	IN	Q16385	2015
 Saint Silvester Road Race	Other	15	Q174	BR	Q1135337	
 SaintéLyon	Ultramarathon	80	Q42716	FR	Q3464626	
 Samarkand Half Marathon	Half marathon		Q5753	UZ	Q115180034	
@@ -477,7 +473,7 @@ San Francisco Marathon	Marathon		Q62	US	Q1760313
 San Sebastián Marathon	Marathon		Q10313	ES	Q1768954	
 San Silvestre Vallecana	10 km		Q2807	ES	Q1549242	
 Santiago Marathon	Marathon		Q2887	CL	Q5995281	
-Sapporo Half Marathon	Half marathon		Q37951	JP	Q965660	
+Sapporo Half Marathon	Half marathon		Q37951	JP	Q965660	2012
 Seattle Marathon	Marathon		Q5083	US	Q7442129	
 Sendai Half Marathon	Half marathon		Q46747	JP	Q2099153	
 Seoul Marathon	Marathon		Q8684	KR	Q484129	
@@ -511,6 +507,7 @@ Stockholm Marathon	Marathon		Q1754	SE	Q1477977
 Stramilano Half Marathon	Half marathon		Q490	IT	Q2353362	
 Sundown Marathon	Marathon		Q334	SG	Q7639828	
 Sunshine Coast Marathon	Marathon		Q828357	AU	Q24189678	
+Suva Marathon	Marathon		Q38807	FJ		
 Sydney Half Marathon	Half marathon		Q3130	AU	Q16971619	
 Sydney Marathon	Marathon		Q3130	AU	Q15553343	
 São Paulo Marathon	Marathon		Q174	BR	Q2116756	
@@ -537,7 +534,7 @@ Toronto Waterfront Half Marathon	Half marathon		Q172	CA
 Toronto Waterfront Marathon	Marathon		Q172	CA	Q246920	
 Toulouse Marathon	Marathon		Q7880	FR	Q3287486	
 Tours 20 km	Other	20	Q288	FR	Q15140178	
-Trail du Ventoux	Ultramarathon	46	Q379954	FR	Q65153275	
+Trail du Ventoux	Ultramarathon	48.5	Q379954	FR	Q65153275	
 Transgrancanaria	Ultramarathon	126	Q11974	ES	Q6151669	
 Trondheim Marathon	Marathon		Q25804	NO	Q12007633	
 Tunis-Carthage Marathon	Marathon		Q3572	TN	Q123243742	
@@ -550,9 +547,8 @@ Udine Half Marathon	Half marathon		Q2790	IT	Q15127284
 Uganda Marathon	Marathon		Q956659	UG	Q48989165	
 Ultra-Trail Australia	Ultramarathon	100	Q1530148	AU		
 Ultra-Trail Cape Town	Ultramarathon	100	Q5465	ZA		
-Ultra-Trail du Mont-Blanc	Ultramarathon	171	Q83236	FR	Q588586	
+Ultra-Trail du Mont-Blanc	Ultramarathon	170	Q83236	FR	Q588586	
 Ultra-Trail Mount Fuji	Ultramarathon	165	Q1004231	JP		
-Uluru Marathon	Marathon		Q18042	AU		
 Utrecht Half Marathon	Half marathon		Q803	NL		
 Utrecht Marathon	Marathon		Q803	NL	Q1052426	
 Valencia 10K	10 km		Q8818	ES		
@@ -583,7 +579,7 @@ Warsaw Half Marathon	Half marathon		Q270	PL
 Warsaw Marathon	Marathon		Q270	PL	Q643742	
 Western States 100	Ultramarathon	161	Q79728	US	Q50037724	
 White Nights International Marathon	Marathon		Q656	RU	Q4083019	
-World's Best 10K	10 km		Q41211	PR	Q2593905	
+World's Best 10K	10 km		Q41211	PR	Q2593905	2017
 Wrocław Marathon	Marathon		Q1799	PL	Q910187	
 Xiamen International Marathon	Marathon		Q68744	CN	Q1513658	
 Yangzhou Half Marathon	Half marathon		Q57906	CN	Q2599411	
