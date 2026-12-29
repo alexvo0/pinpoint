@@ -167,9 +167,15 @@
         for (var i = 1; i <= (ten ? 10 : 5); i++) (function (n) {
           var worth = ten ? n : n * 2, b = button(ten ? n : "\u2605", function () { change(w.key, { rating: l.rating === worth ? null : worth }); draw(); });
           b.setAttribute("aria-label", ten ? n + " out of 10" : n === 1 ? "1 star" : n + " stars");
-          if (ten) b.setAttribute("aria-pressed", l.rating === worth); else if (l.rating >= worth) b.className = "on";
+          if (ten) b.setAttribute("aria-pressed", Math.floor(l.rating) === worth); else if (Math.round(l.rating) >= worth) b.className = "on";
           rate.append(b);
         })(i);
+        if (ten && l.rating && l.rating < 10) {
+          var half = button("+ \u00bd", function () { change(w.key, { rating: l.rating % 1 ? Math.floor(l.rating) : l.rating + 0.5 }); draw(); });
+          half.setAttribute("aria-label", "Half a point more");
+          half.setAttribute("aria-pressed", l.rating % 1 > 0);
+          rate.append(half);
+        }
         box.append(rate);
       }
       var note = el("textarea");
@@ -230,7 +236,7 @@
       $("count").textContent = out.length < all.length ? "Also logged here" : "Logged here";
       $("waits").replaceChildren.apply($("waits"), out.map(function (w) {
         var li = el("li"), l = w.log || {};
-        var line = w.refused || [!w.entity && open !== w.key ? "Pick the right one once you\u2019re online" : null, l.status === "wishlisted" ? "For later" : null, when(l), l.rating ? (kept && kept.outOf === 10 ? l.rating + "/10" : "\u2605 " + l.rating / 2) : null, l.note].filter(Boolean).join(" \u00b7 ");
+        var line = w.refused || [!w.entity && open !== w.key ? "Pick the right one once you\u2019re online" : null, l.status === "wishlisted" ? "For later" : null, when(l), l.rating ? (kept && kept.outOf === 10 ? l.rating + "/10" : "\u2605 " + Math.round(l.rating) / 2) : null, l.note].filter(Boolean).join(" \u00b7 ");
         var b = row(w.name, line, w.entity ? w.refused ? "" : "done" : "name", function () { open = open === w.key ? null : w.key; draw(); });
         li.append(b);
         if (open === w.key) {

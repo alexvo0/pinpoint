@@ -4,7 +4,7 @@ import { createContext, use, useOptimistic, useRef, useState, useTransition } fr
 import { Star, StarHalf, X } from "@phosphor-icons/react";
 import { setRatingOutOf } from "@/app/profile-actions";
 import { showToast } from "@/components/toast";
-import { ratingText, ratingWords, type OutOf } from "@/lib/rating";
+import { inStars, ratingText, ratingWords, type OutOf } from "@/lib/rating";
 
 const Scale = createContext<Promise<OutOf> | OutOf>(5);
 
@@ -30,13 +30,14 @@ export function Rating({ value }: { value: number }) {
 /** The stars drawn one by one, or "9/10". `outline` is a little larger, with the empty stars there too. */
 export function RatingStars({ value, outline = false }: { value: number; outline?: boolean }) {
   const outOf = useOutOf();
+  const half = Math.round(value);
   if (outOf === 10) return <span className="shrink-0 text-sm font-medium tabular-nums text-acc">{ratingText(value, 10)}</span>;
   return (
     <span role="img" aria-label={ratingWords(value, 5)} className="flex shrink-0 gap-0.5 text-acc">
-      {outline ? [2, 4, 6, 8, 10].map((n) => <StarShape key={n} n={n} value={value} size={16} />) : (
+      {outline ? [2, 4, 6, 8, 10].map((n) => <StarShape key={n} n={n} value={half} size={16} />) : (
         <>
-          {Array.from({ length: Math.floor(value / 2) }, (_, i) => <Star key={i} size={12} weight="fill" />)}
-          {value % 2 === 1 && <StarHalf size={12} weight="fill" />}
+          {Array.from({ length: Math.floor(half / 2) }, (_, i) => <Star key={i} size={12} weight="fill" />)}
+          {half % 2 === 1 && <StarHalf size={12} weight="fill" />}
         </>
       )}
     </span>
@@ -54,10 +55,17 @@ function StarShape({ n, value, size }: { n: number; value: number; size: number 
 }
 
 const STEP: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+/** What an arrow key makes of it: a half star, or a half point out of 10. Below 1 there is only no rating. */
+const stepped = (value: number, by: number, outOf: OutOf) => {
+  const to = outOf === 5 ? Math.round(value) + by : value + by / 2;
+  return to >= 1 ? Math.min(10, to) : by > 0 ? 1 : 0;
+};
 
 /**
  * Giving a rating, 1 to 10 with 0 for none: tap, or slide along the row and let go. The left half of a star is a half
- * star. Scrolling the page that starts on the row leaves the rating as it was. `alone`: only the stars, for right after a tick.
+ * star. Out of 10 a tap is a whole point and the button beside the rating makes it a half more (Alex, 29 Dec 2026).
+ * Scrolling the page that starts on the row leaves the rating as it was.
+ * `alone`: only the stars, for right after a tick.
  */
 export function RatingInput({ label, value, onChange, alone = false }: { label: string; value: number; onChange: (v: number) => void; alone?: boolean }) {
   const outOf = useOutOf();
@@ -68,33 +76,39 @@ export function RatingInput({ label, value, onChange, alone = false }: { label: 
     const r = row.current!.getBoundingClientRect();
     return Math.min(10, Math.max(1, Math.ceil(((x - r.left) / r.width) * 10)));
   };
+  // Out of 10 needs the whole width for its numbers, so there the rating stands above them once it is given.
+  const beside = alone && outOf === 5;
   return (
-    <div className={alone ? "flex items-center gap-2" : undefined}>
-      <div className={alone ? "order-last flex items-center gap-2 text-sm" : "flex min-h-11 items-center gap-2 text-sm"}>
-        <span className={alone ? "hidden" : "flex-1 font-medium text-mut"}>{label}</span>
+    <div className={beside ? "flex items-center gap-2" : undefined}>
+      <div className={beside ? "order-last flex items-center gap-2 text-sm" : alone && !shown ? "hidden" : "flex min-h-11 items-center gap-2 text-sm"}>
+        <span className={beside ? "hidden" : "flex-1 font-medium text-mut"}>{label}</span>
         {shown ? (
           <>
             <span className="text-base font-semibold tabular-nums">{ratingText(shown, outOf)}</span>
+            {outOf === 10 && shown < 10 && (
+              <button type="button" aria-label="Half a point more" aria-pressed={shown % 1 > 0} onClick={() => onChange(shown % 1 ? Math.floor(shown) : shown + 0.5)}
+                className={`relative ml-1 h-9 rounded-full px-3.5 text-[15px] font-medium after:absolute after:-inset-1 ${shown % 1 ? "bg-acc text-bg" : "bg-tint text-tk"}`}>+ ½</button>
+            )}
             <button type="button" aria-label="Take the rating off" onClick={() => { onChange(0); row.current?.focus({ preventScroll: true }); }}
               className="-mr-3 inline-flex size-11 items-center justify-center rounded-full text-mut hover:text-ink"><X size={16} aria-hidden /></button>
           </>
         ) : alone ? null : <span className="text-[13px] text-mut">{outOf === 5 ? "Tap or slide, half stars too" : "Tap or slide"}</span>}
       </div>
-      <div ref={row} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={outOf} aria-valuenow={outOf === 5 ? shown / 2 : shown}
+      <div ref={row} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={outOf} aria-valuenow={outOf === 5 ? inStars(shown) : shown}
         aria-valuetext={shown ? ratingWords(shown, outOf) : "No rating"}
         onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setSliding(at(e.clientX)); }}
         onPointerMove={(e) => { if (sliding !== null) setSliding(at(e.clientX)); }}
         onPointerUp={(e) => { if (sliding !== null) { setSliding(null); onChange(at(e.clientX)); } }}
         onPointerCancel={() => setSliding(null)}
         onKeyDown={(e) => {
-          const to = e.key === "Home" ? 0 : e.key === "End" ? 10 : e.key in STEP ? Math.min(10, Math.max(0, value + STEP[e.key])) : null;
+          const to = e.key === "Home" ? 0 : e.key === "End" ? 10 : e.key in STEP ? stepped(value, STEP[e.key], outOf) : null;
           if (to !== null) { e.preventDefault(); onChange(to); }
         }}
-        className={`cursor-pointer touch-pan-y select-none rounded-tabs ${outOf === 5 ? `-ml-1 flex ${alone ? "w-[200px]" : "w-[230px]"}` : `${alone ? "min-w-0 flex-1" : ""} grid grid-cols-10 border border-cl bg-segb p-1`}`}>
+        className={`cursor-pointer touch-pan-y select-none rounded-tabs ${outOf === 5 ? `-ml-1 flex ${alone ? "w-[200px]" : "w-[230px]"}` : `grid grid-cols-10 border border-cl bg-segb p-1`}`}>
         {outOf === 5 ? [2, 4, 6, 8, 10].map((n) => (
-          <span key={n} className="grid h-11 flex-1 place-items-center"><StarShape n={n} value={shown} size={alone ? 32 : 38} /></span>
+          <span key={n} className="grid h-11 flex-1 place-items-center"><StarShape n={n} value={Math.round(shown)} size={alone ? 32 : 38} /></span>
         )) : Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-          <span key={n} aria-hidden className={`grid h-10 place-items-center text-[15px] font-medium tabular-nums ${n === 1 ? "rounded-l-[11px]" : ""} ${n === shown ? "rounded-r-[11px] bg-acc text-bg" : n < shown ? "bg-tint text-tk" : "text-mut"}`}>{n}</span>
+          <span key={n} aria-hidden className={`grid h-10 place-items-center text-[15px] font-medium tabular-nums ${n === 1 ? "rounded-l-[11px]" : ""} ${n === Math.floor(shown) ? "rounded-r-[11px] bg-acc text-bg" : n < shown ? "bg-tint text-tk" : "text-mut"}`}>{n}</span>
         ))}
       </div>
     </div>
