@@ -256,11 +256,12 @@ begin
         'looked', k.type_id is not null, 'found', k.found,
         -- Ours that it may be: the one Wikidata names, else a name that comes close. Of the kinds of one category (musicals, plays).
         'same', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id::text, 'name', s.canonical_name, 'type', s.key, 'sure', s.sure) order by s.sure desc, s.sim desc, s.id), '[]') from (
-          select e.id, e.canonical_name, y.key, e.id = public.title_thing(substr(k.found ->> 'qid', 2)::int) as sure, extensions.similarity(o.key, public.f_unaccent(e.canonical_name)) as sim
-          from public.entities e join public.entity_types y on y.id = e.entity_type_id
-          where e.status = 'active' and (e.id = public.title_thing(substr(k.found ->> 'qid', 2)::int)
-              or e.id in (select c.id from public.entities c where public.f_unaccent(c.canonical_name) operator(extensions.%) o.key and c.status = 'active'
-                and c.entity_type_id in (select a.id from public.entity_types a where a.primitive = t.primitive and coalesce(a.shown_under_id, a.id) = coalesce(t.shown_under_id, t.id))))
+          select e.id, e.canonical_name, y.key, bool_or(c.sure) as sure, extensions.similarity(o.key, public.f_unaccent(e.canonical_name)) as sim
+          from (select public.title_thing(substr(k.found ->> 'qid', 2)::int) as id, true as sure
+            union all (select c.id, false from public.entities c where public.f_unaccent(c.canonical_name) operator(extensions.%) o.key and c.status = 'active'
+              and c.entity_type_id in (select a.id from public.entity_types a where a.primitive = t.primitive and coalesce(a.shown_under_id, a.id) = coalesce(t.shown_under_id, t.id)) offset 0)) c
+          join public.entities e on e.id = c.id and e.status = 'active' join public.entity_types y on y.id = e.entity_type_id
+          group by e.id, y.key
           order by sure desc, sim desc, e.id limit 3) s)) order by l.name, o.at, o.key), '[]')
     from one o join public.lists l on l.id = o.list_id join public.entity_types t on t.id = o.entity_type_id
     left join public.new_name_looks k on k.type_id = o.entity_type_id and k.name = o.key);
