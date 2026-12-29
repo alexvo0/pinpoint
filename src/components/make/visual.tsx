@@ -41,7 +41,7 @@ export function VisualLines({ list, visual, onLine }: { list: OwnList; visual: V
       {v.paid && <p className="-mt-1.5 px-1 text-sm text-mut">Shows “{SPONSORED}” with your name</p>}
       <Wrong text={error} />
       {open === "needs" && (
-        <Sheet title={VISUAL} sub="Large photos, with your tips below" onClose={() => setOpen(null)}>
+        <Sheet title={VISUAL} sub="Large photos, with your notes below" onClose={() => setOpen(null)}>
           <ul className={card}>
             <Need ok={done[0]} title="A cover photo" line={v.photos.length ? null : "Add photos first"} go={v.photos.length ? { word: "Choose", to: () => setOpen("cover") } : undefined} />
             <Need ok={done[1]} title="One line about it" go={{ word: "Write", to: () => { setOpen(null); onLine(); } }} />

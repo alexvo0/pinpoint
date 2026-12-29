@@ -136,7 +136,7 @@ export function BringIn({ onRows, onSheet, onClose }: { /** Lines to look up and
                 options={[["none", now.date >= 0 || now.stars >= 0 ? "Lines with a date or stars" : "None of them yet"], ["all", "All of them"],
                   ...columns.filter((i) => i !== now.name && i !== now.date && i !== now.stars).flatMap((i) => answersOf(table.cells, now.heading, i).map((is): [string, string] => [JSON.stringify({ at: i, is }), `${label(i)} is \u201c${is}\u201d`]))]}
                 onPick={(v) => setCols({ ...now, done: v === "none" ? null : v === "all" ? "all" : JSON.parse(v) })} />}
-              <Detail label="Tip" value={String(now.note)} options={[["-1", "Leave out"], ...columns.filter((i) => i !== now.name).map((i): [string, string] => [String(i), label(i)])]} onPick={(v) => setCols({ ...now, note: Number(v) })} />
+              <Detail label="Note" value={String(now.note)} options={[["-1", "Leave out"], ...columns.filter((i) => i !== now.name).map((i): [string, string] => [String(i), label(i)])]} onPick={(v) => setCols({ ...now, note: Number(v) })} />
             </ul>
           )}
           {asks && now.date >= 0 && orderOf(table!.cells, now.heading, now.date) === null && (

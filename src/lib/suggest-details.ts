@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { detailLabel, factFields, factText, FIXED_CATEGORIES, type FactKind, type Fields } from "@/lib/facts";
+import { withoutSports } from "@/lib/venues";
 
 type Option = { key: string; name: string };
 /** One detail someone can suggest an edit to. `now` is what it says today, empty when it is not filled in yet. */
@@ -10,13 +11,15 @@ export type ThingDetails = { details: Detail[]; countries: Option[]; codes: stri
 /** Everything there is to say about a thing, filled in or not. Read when someone opens "Suggest an edit", not with the page. */
 export async function thingDetails(id: number): Promise<ThingDetails | null> {
   const supabase = await createClient();
-  const [{ data: e }, { data: aliases }, { data: own }, { data: photo }, { data: countries }, { data: categories }] = await Promise.all([
+  const [{ data: e }, { data: aliases }, { data: own }, { data: photo }, { data: countries }, { data: categories }, { data: usesRow }] = await Promise.all([
     supabase.from("entities").select("canonical_name,summary,lat,attributes,entity_types(key,name,primitive)").eq("id", id).maybeSingle(),
     supabase.from("entity_aliases").select("alias").eq("entity_id", id).order("alias").limit(50),
     supabase.rpc("thing_countries", { p_id: id }),
     supabase.from("entity_images").select("kind").eq("entity_id", id).maybeSingle(),
     supabase.from("entities").select("natural_key,canonical_name").eq("source", "iso3166").not("natural_key", "like", "%-%").order("canonical_name").limit(400),
     supabase.from("entity_types").select("key,name").is("merged_into_id", null).neq("used_for", "lists").order("name"),
+    // Only for venues; empty for anything else.
+    supabase.rpc("venue_uses", { p_ids: [id] }),
   ]);
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; primitive: string } }).entity_types;
@@ -24,6 +27,8 @@ export async function thingDetails(id: number): Promise<ThingDetails | null> {
   const at = (own ?? []) as { code: string; name: string }[];
   // Films and cars are nowhere, unless one of them happens to have a place.
   const somewhere = type.primitive === "place" || type.primitive === "event" || at.length > 0 || e.lat != null;
+  // Clubs only where sports are played, and when it reopens only once it is closed.
+  const not = [...(withoutSports(((usesRow ?? []) as { uses: string[] }[])[0]?.uses) ? ["clubs"] : []), ...(factText(fields["a.closed"]) ? [] : ["reopens"])];
   const d = (key: string, now: string, input: Detail["input"]): Detail => ({ key, label: detailLabel(key, type.key), now, input });
 
   const details = [
@@ -31,7 +36,7 @@ export async function thingDetails(id: number): Promise<ThingDetails | null> {
     d("aliases", ((aliases ?? []) as { alias: string }[]).map((a) => a.alias).join(", "), "alias"),
     ...(somewhere && !["country", "continent", "territory"].includes(type.key) ? [d("countries", at.map((c) => c.name).join(", "), "countries")] : []),
     ...(somewhere ? [d("place", e.lat == null ? "" : "On the map", "place")] : []),
-    ...factFields(type.key, fields).map((f): Detail => ({ key: f.key, label: f.label, now: factText(fields[f.key]), input: f.kind })),
+    ...factFields(type.key, fields, not).map((f): Detail => ({ key: f.key, label: f.label, now: factText(fields[f.key]), input: f.kind })),
     ...(FIXED_CATEGORIES.includes(type.key) ? [] : [d("category", type.name, "category")]),
     d("summary", (e.summary as string | null) ?? "", "line"),
     d("photo", photo ? "There is one" : "", "photo"),
