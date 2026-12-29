@@ -53,6 +53,9 @@ export async function missingFor(list: string, q: string): Promise<{ missing: Mi
   if (!kind || !claims?.claims?.sub) return null;
   const near = await getNearSpot().catch(() => null), all = await found(kind, q, near).catch(() => []);
   // The list may have it by now, from somebody or from a later import.
-  const there = await Promise.all(all.map((m) => db.rpc("list_close_by", { p_list: Number(list), p_lat: m.place.lat, p_lng: m.place.lng, p_metres: chainOf(kind) ? NEAR_ENOUGH : 60 }).then(({ data }) => !!(data as unknown[] | null)?.length)));
-  return { missing: all.filter((_, i) => !there[i]), around: near && { lat: near.lat, lng: near.lng } };
+  // One question for all of them: this goes with every search.
+  const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place.lat), p_lngs: all.map((m) => m.place.lng), p_metres: chainOf(kind) ? NEAR_ENOUGH : 60 }) : { data: [], error: null };
+  // Without an answer nothing is offered, or it could come in twice.
+  const there = new Set((data ?? []) as number[]);
+  return { missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };
 }

@@ -9,6 +9,7 @@ import { followedName, type PartRef } from "@/lib/list-parts";
 import { nameRow, namesNotOurs } from "@/lib/known-names";
 import { setOf, type NameSet } from "@/lib/name-files";
 import { getNearSpot, spotOf } from "@/lib/nearby";
+import { wordsFor } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
@@ -88,11 +89,11 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
 }
 
 /** The same rows for one of your lists: what is still open on it, or what has these words. */
-export async function logInList(list: Pick<LogList, "id" | "part" | "way">, q: string): Promise<LogThing[] | null> {
+export async function logInList(list: Pick<LogList, "id" | "part" | "way" | "type">, q: string): Promise<LogThing[] | null> {
   if (!list || !idOk(list.id) || (list.part !== null && !idOk(list.part)) || (list.way !== null && !isWay(list.way)) || typeof q !== "string") return null;
   const supabase = await createClient();
   const [got, { data: types }, { data: asks }] = await Promise.all([
-    getRowsToAdd(list.id, q.trim().slice(0, 80), null, list.part).catch(() => null),
+    getRowsToAdd(list.id, wordsFor(typeof list.type === "string" ? list.type : null, q.slice(0, 80)), null, list.part).catch(() => null),
     supabase.from("entity_types").select("id,key,repeatable"),
     supabase.from("list_log_fields").select("field_key,placement,position,label_override,options_override").eq("list_id", Number(list.id)),
   ]);

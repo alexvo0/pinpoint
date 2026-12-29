@@ -9,6 +9,7 @@ import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import { missingFor } from "@/lib/missing";
+import { wordsFor } from "@/lib/missing-words";
 import type { Missing } from "@/lib/missing-words";
 import { photoUrl } from "@/lib/images";
 import type { ListIdea, Together } from "@/lib/own-lists";
@@ -316,17 +317,24 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
 export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean; /** On a list where a missing place can be added: what we know of and isn't on it. */ missing?: Missing[] | null; /** Where a map to point on opens. */ around?: { lat: number; lng: number } | null };
 const ADD_ROWS = 40;
 /** Before a search: what is around you, or else the list's own order, or from A to Z. Of all cities the best known come first, not the villages next door. With one: everything with that name, also what is on your list. */
-export async function getRowsToAdd(listId: string, q: string, fact: string | null, part: string | null = null): Promise<AddAnswer | null> {
+/** What to look for on a list. On a very long one a single letter finds thousands, so that waits for the next. */
+function searchFor(typed: string, type: string | null, total: number) {
+  const q = wordsFor(type, typed.slice(0, 80));
+  return total > VERY_LONG && /^[a-z0-9]$/i.test(q) ? "" : q;
+}
+
+export async function getRowsToAdd(listId: string, typed: string, fact: string | null, part: string | null = null): Promise<AddAnswer | null> {
   const db = await createClient(), id = Number(listId);
   const own = async () => (await db.rpc("list_basics", { p_list: id })).data as Basics | null;
-  const [about, here] = await Promise.all([shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then((b) => b ?? own()), q || fact ? null : getNearSpot().catch(() => null)]);
+  const [about, here] = await Promise.all([shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then((b) => b ?? own()), typed.length > 1 || fact ? null : getNearSpot().catch(() => null)]);
   if (!about) return null;
+  const q = searchFor(typed, null, about.total);
   const spot = about.placed && !(about.ranked && about.total > VERY_LONG) ? here : null;
   const missing = part ? null : missingFor(listId, q).catch(() => null);
   const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : about.ranked ? "rank" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
     ...(fact ? { p_fact: fact } : {}), ...(spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}) });
-  let data = about.total > VERY_LONG && !fact ? (await ask("my_long_list_page")).data : null;
-  data ??= (await ask("my_list_page")).data;
+  // Never the slow one after the quick one: when that ran out of time, this would only make it wait longer.
+  const { data } = await ask(about.total > VERY_LONG && !fact ? "my_long_list_page" : "my_list_page");
   if (!data) return null;
   const page = data as { matched: number; rows: ViewRow[] };
   return { rows: page.rows.map((r) => ({ ...rowOf(r), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length, ...(await missing) };
@@ -374,7 +382,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const yoursFirst = !!user && l.yours_first && !wanted && !opts.fact;
   const names = l.yours_first && !wanted && !opts.fact ? shared(sharedNameCounts, () => readNameCounts(supabase)).then((n) => n[catKey ?? ""] ?? 0, () => 0) : 0;
   let filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? (yoursFirst && !opts.filter && !(opts.q ?? "").trim() && !opts.all ? "logged" : "all");
-  const q = (opts.q ?? "").trim().slice(0, 80);
+  const q = searchFor(opts.q ?? "", catKey, base.total);
   // A part by a fact ("setting:indoor"), only on a list that has that fact: Home keeps the address when you switch lists.
   const fact = opts.fact && FACT.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
 
@@ -410,11 +418,9 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     const keep = !args.p_q && sort !== "near";
     // Thousands of things, also when you look at one part of them: a function that finds the first ones without reading all.
     // What it leaves out, we know already.
-    if (base.total > VERY_LONG && !byFact.p_fact) {
-      const quick = await rpc("my_long_list_page", args, keep);
-      if (quick) return { ...(quick as Page), ranked: known.ranked, years: known.years };
-    }
-    const data = await rpc("my_list_page", args, keep);
+    // Without an answer in time it never goes on to the slow one: that kept the whole app waiting (29 Dec 2026).
+    const quick = base.total > VERY_LONG && !byFact.p_fact, data = await rpc(quick ? "my_long_list_page" : "my_list_page", args, keep);
+    if (data && quick) return { ...(data as Page), ranked: known.ranked, years: known.years };
     if (!data) failed = true;
     return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, dated: false, rows: [] }) as Page;
   };
