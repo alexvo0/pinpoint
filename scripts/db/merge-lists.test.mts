@@ -95,6 +95,8 @@ test("a list goes into ours: every log stays as it is, and what is new counts an
   const look = await one<{ things: { name: string; mine?: boolean; done?: boolean }[]; others: number; notes: number; numbered: boolean }>("select my_merge_look($1) as x", [l.id]);
   assert.deepEqual(look.things.map((t) => [t.name, !!t.mine, !!t.done]), [["Hamilton", false, true], ["Cabaret", false, true], ["Lion Kng", true, true], ["Waitress", true, true], ["The Lion King", false, false]]);
   assert.deepEqual([look.others, look.notes, look.numbered], [0, 2, false]);
+  // What they typed is looked for among ours only, also what comes close.
+  assert.deepEqual((await one<{ exact: null; like: { name: string }[] | null }[]>("select my_match_ours('{Lion Kng,Waitress}') as x")).map((m) => [m.exact, m.like?.[0].name ?? null]), [[null, "The Lion King"], [null, null]]);
   const r = await merge(key, l.id, [{ list: MUSICALS, items: [{ mine: "1" }, { mine: "2" }, { mine: l.lion, id: String(LION) }, { mine: l.waitress }, { mine: String(LION) }] }]);
   assert.deepEqual([r.slug, r.gone], ["musicals", true]);
   assert.deepEqual(await onList(SAM), ["Cabaret", "Hamilton", "The Lion King", "Waitress"]);

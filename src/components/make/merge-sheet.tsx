@@ -65,12 +65,13 @@ export function MergeSheet({ id, name, to, onClose }: { id: string; name: string
       router.push(`/l/${u.data.slug}`);
     };
     router.replace(`/l/${r.data.slug}`);
-    showToast({ title: `Merged into ${r.data.name}`, action: { label: "Undo", run: () => void undo() }, stay: 12_000 });
     if (!closed.current) onClose();
+    // Once the pop-up is gone, or the message goes with it.
+    setTimeout(() => showToast({ title: `Merged into ${r.data.name}`, action: { label: "Undo", run: () => void undo() }, stay: 12_000 }), 100);
   };
   const go = () => (near.length ? setSheet("same") : void merge({}));
   const asPlan = (t: MergeTo | null): Plan => ({ target: !t ? { to: "new" } : t.kind === "own" ? { to: "mine", list: t.list } : { to: "ours", list: t.list, also: [] }, sorted: null });
-  const change = <button type="button" onClick={() => setSheet("change")} className="-my-2 -mr-2 min-h-11 shrink-0 px-2 font-medium text-acc">Change</button>;
+  const change = <button type="button" onClick={() => setSheet("change")} className="-my-2 -mr-2 min-h-11 shrink-0 px-2 font-medium text-acc">{goes ? "Change" : "Choose"}</button>;
   const several = into.length > 1;
   const box = (t: MergeThing) => {
     const on = !off.has(t.id), day = when(t);
@@ -85,7 +86,7 @@ export function MergeSheet({ id, name, to, onClose }: { id: string; name: string
   };
   return (
     <Sheet title="Merge this list" onClose={() => { closed.current = true; onClose(); }} foot={() => <button type="button" disabled={!count || busy || !now} onClick={go} className="btn min-h-12 flex-1 px-5 disabled:opacity-50">{busy ? "Merging" : "Merge"}</button>}>
-      <div className="grid gap-4 pb-3 text-left text-ink">
+      <div className="grid grid-cols-1 gap-4 pb-3 text-left text-ink">
         <section aria-label="Goes to">
           <div className="flex items-baseline justify-between"><h3 className={head}>Goes to</h3>{several && change}</div>
           {!now ? <div className={`${card} ${row} min-h-[68px]`} aria-busy><span aria-hidden className="size-10 shrink-0 animate-pulse rounded-tile bg-segb" /><span role="status" className="text-mut">Looking it up</span></div>

@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { refresh, updateTag } from "next/cache";
+import { refresh, revalidateTag, updateTag } from "next/cache";
 import { after } from "next/server";
 import { importLists, listsYouMade, namesInFiles } from "@/app/import-actions";
 import { matchNames } from "@/app/own-list-actions";
@@ -40,7 +40,7 @@ export async function lookMerge(id: string, to?: string): Promise<OwnResult<Merg
   const typed = look.things.filter((t) => t.mine).map((t) => t.name), found: NameMatch[] = [];
   let country: string | null = null;
   for (let i = 0; i < typed.length; i += MAX_NAMES) {
-    const r = await matchNames(typed.slice(i, i + MAX_NAMES), look.name);
+    const r = await matchNames(typed.slice(i, i + MAX_NAMES), look.name, true);
     if (!r.ok) return r;
     found.push(...r.data.rows); country ??= r.data.country;
   }
@@ -72,7 +72,8 @@ export async function mergeList(key: string, id: string, into: { list: string; i
   const r = await call<{ slug: string; name: string; gone: boolean; photos: Photo[] }>("my_merge_list", { p_key: key, p_list: Number(id), p_keep: keep === true,
     p_into: into.map((g) => ({ list: Number(g.list), items: g.items.map((x) => ({ mine: x.mine, ...((ids.get(x.mine) ?? x.id) && { id: ids.get(x.mine) ?? x.id }) })) })) });
   if (!r.ok) return r;
-  updateTag(EXPLORE);
+  // Afterwards, because now would draw the page they are on again, which is that of a list that may be gone.
+  after(() => revalidateTag(EXPLORE, { expire: 0 }));
   const { photos, ...said } = r.data, supabase = await createClient();
   // Files can't be moved by the database, and nobody waits for them.
   if (photos.length) after(() => copyPhotos(supabase, key, photos));

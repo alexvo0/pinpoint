@@ -268,10 +268,10 @@ async function countryIn(list: string): Promise<string | null> {
   return city && countryAt(city.lat, city.lng);
 }
 /** Looks pasted names up, a hundred at a time. `list`: the name of the list they are for. */
-export async function matchNames(names: string[], list = ""): Promise<OwnResult<{ rows: NameMatch[]; country: string | null }>> {
+export async function matchNames(names: string[], list = "", /** What they typed themselves before doesn't count. */ ours = false): Promise<OwnResult<{ rows: NameMatch[]; country: string | null }>> {
   const all = names.slice(0, MAX_NAMES).map(String);
   const parts = Array.from({ length: Math.ceil(all.length / 100) }, (_, i) => all.slice(i * 100, i * 100 + 100));
-  const [country, ...got] = await Promise.all([countryIn(String(list).slice(0, 120)), ...parts.map((p) => call<NameMatch[]>("my_match", { p_names: p }, false))]);
+  const [country, ...got] = await Promise.all([countryIn(String(list).slice(0, 120)), ...parts.map((p) => call<NameMatch[]>(ours === true ? "my_match_ours" : "my_match", { p_names: p }, false))]);
   const bad = got.find((g) => !g.ok);
   return bad && !bad.ok ? bad : { ok: true, data: { rows: got.flatMap((g) => (g.ok ? g.data : [])), country } };
 }

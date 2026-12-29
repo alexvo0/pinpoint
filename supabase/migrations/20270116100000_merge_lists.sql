@@ -126,6 +126,13 @@ language sql stable security definer set search_path = '' as $$
       from m left join g on g.entity_id = m.id))
   from public.lists l where l.id = p_list and l.owner_id = auth.uid();
 $$;
+-- What the names they typed are of ours. my_match() finds what they typed itself, and then doesn't look for what comes close.
+do $$
+declare d text := pg_get_functiondef('public.my_match(text[])'::regprocedure);
+begin
+  if strpos(d, 'e.created_by = v_me and') = 0 then raise exception 'my_match() has changed, look at this step again'; end if;
+  execute replace(replace(d, 'FUNCTION public.my_match(', 'FUNCTION public.my_match_ours('), 'e.created_by = v_me and', 'false and');
+end $$;
 -- Which of these things stand on each of these lists of ours.
 create function public.my_on_lists(p_lists bigint[], p_ids bigint[]) returns jsonb
 language sql stable set search_path = '' as $$
@@ -418,8 +425,8 @@ language sql stable security definer set search_path = '' as $$
   limit 1;
 $$;
 
-revoke all on function public.list_tables(), public.save_list(public.lists), public.put_list_back(jsonb, bigint[]), public.swap_in_layout(uuid, bigint, bigint), public.my_merge_look(bigint), public.my_on_lists(bigint[], bigint[]), public.my_merge_offer(bigint),
+revoke all on function public.list_tables(), public.save_list(public.lists), public.put_list_back(jsonb, bigint[]), public.swap_in_layout(uuid, bigint, bigint), public.my_merge_look(bigint), public.my_match_ours(text[]), public.my_on_lists(bigint[], bigint[]), public.my_merge_offer(bigint),
   public.my_merge_asked(bigint), public.my_merge_list(uuid, bigint, jsonb, boolean), public.my_merge_photo(uuid, text, text), public.my_undo_merge(uuid, boolean), public.my_merged_into(bigint), public.list_went(text) from public, anon, authenticated;
-grant execute on function public.my_merge_look(bigint), public.my_on_lists(bigint[], bigint[]), public.my_merge_offer(bigint), public.my_merge_asked(bigint), public.my_merge_list(uuid, bigint, jsonb, boolean),
+grant execute on function public.my_merge_look(bigint), public.my_match_ours(text[]), public.my_on_lists(bigint[], bigint[]), public.my_merge_offer(bigint), public.my_merge_asked(bigint), public.my_merge_list(uuid, bigint, jsonb, boolean),
   public.my_merge_photo(uuid, text, text), public.my_undo_merge(uuid, boolean), public.my_merged_into(bigint) to authenticated;
 grant execute on function public.list_went(text) to anon, authenticated;
