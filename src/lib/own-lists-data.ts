@@ -80,11 +80,11 @@ export async function getListLook(id: string): Promise<ListCare> {
   return (data ?? {}) as ListCare;
 }
 /** Which of your own lists have something to look at or to answer, for the mark on your profile. */
-export async function getListsToLook(): Promise<string[]> {
+export const getListsToLook = cache(async (): Promise<string[]> => {
   const supabase = await createClient();
   const { data } = await supabase.rpc("my_lists_to_look");
   return (data ?? []) as string[];
-}
+});
 
 /** What the followers of your list did. Null when it is somebody else's. */
 export async function getListStats(id: string): Promise<ListStats | null> {
@@ -157,12 +157,12 @@ export async function getListSuggestions(id: string): Promise<ListSuggestion[]> 
 
 export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given" | "visual" | "left_off"; n: number; /** The place that was left off. */ thing: string | null; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
 /** What happened to your lists since you last looked, newest first. */
-export async function getNotices(): Promise<Notice[]> {
+export const getNotices = cache(async (): Promise<Notice[]> => {
   const supabase = await createClient();
   const { data } = await supabase.from("notices").select("id,kind,n,reason,thing,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
   return ((data ?? []) as unknown as (Omit<Notice, "id" | "list"> & { id: number; lists: { id: number; name: string; slug: string } | null })[])
     .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, reason: r.reason, thing: r.thing, list: { ...r.lists, id: String(r.lists.id) } }] : []));
-}
+});
 /** For the dot on Profile. Once per request. */
 export const hasNotices = cache(async (): Promise<boolean> => {
   if (!(await getUser())) return false;

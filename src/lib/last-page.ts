@@ -6,9 +6,9 @@
  */
 const PAGE = "page:", INDEX = "pages";
 /** One page, and all of them together, in letters: logs that wait need the room more. */
-const MOST = 150_000, MOST_ALL = 900_000, MOST_PAGES = 12;
+const MOST = 150_000, MOST_ALL = 1_400_000, MOST_PAGES = 30;
 /** How many screens of a long page are kept. */
-const SCREENS = 3;
+const SCREENS = 2;
 type Kept = { user: string; day: string; html: string; /** The look of what is around it, for when it stands somewhere else (src/components/going.tsx). */ main?: string };
 type Entry = { path: string; size: number };
 
