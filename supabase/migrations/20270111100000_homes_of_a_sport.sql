@@ -6,6 +6,7 @@ set lock_timeout = '8s';
 alter table public.list_members add column hosts boolean not null default false;
 comment on column public.list_members.hosts is 'Hosts what this list is about now and then, without being on it. Who saw that there has it on their own list (list_waiting, how = host).';
 create index list_members_hosts_idx on public.list_members (entity_id) where hosts;
+create index list_members_hosts_of_idx on public.list_members (list_id) where hosts;
 -- Lists of venues that work this way. A list gets it when it goes live from the back-end.
 alter table public.lists add column takes_hosts boolean not null default false;
 comment on column public.lists.takes_hosts is 'Holds the homes of a sport; any other venue is added by who saw it there, for themselves only.';
@@ -127,10 +128,18 @@ end $$;
 create function public.my_hosts_to_add(p_list bigint, p_q text, p_limit int default 8) returns jsonb
 language sql stable set search_path = '' as $$
   with l as (select x.id, v.category from public.lists x join public.venue_lists() v on v.list_id = x.id where x.id = p_list and x.takes_hosts and x.visibility = 'public' limit 1),
-  found as materialized (select c.id from l cross join lateral public.search_candidates(p_q) c(id)),
+  found as materialized (
+    select c.id from l cross join lateral public.search_candidates(p_q) c(id)
+    -- "Milan" finds San Siro too: who is known to play there now and then, by the city or country.
+    union
+    select m.entity_id from l join public.list_members m on m.list_id = l.id and m.hosts
+    where exists (select 1 from public.containment_edges g join public.entities c on c.id = g.parent_id
+      where g.child_id = m.entity_id and g.kind = 'geographic' and c.name_key = public.f_unaccent(trim(p_q)))),
   one as (
     select e.id, e.canonical_name, e.slug, e.attributes, t.key,
       exists (select 1 from public.list_members m where m.list_id = l.id and m.entity_id = e.id and m.hosts) as hosts,
+      -- For a sport another sport's ground goes before a jazz club, for concerts it makes no difference.
+      l.category <> 'artist' and exists (select 1 from public.list_members m join public.venue_lists() v on v.list_id = m.list_id and v.category not in ('artist', 'musical') where m.entity_id = e.id) as ground,
       e.name_key like public.f_unaccent(trim(p_q)) || '%' as begins
     from l cross join found f join public.entities e on e.id = f.id and e.status in ('active', 'unchecked')
     join public.entity_types t on t.id = e.entity_type_id and t.key in ('stadium', 'wonder')
@@ -141,8 +150,8 @@ language sql stable set search_path = '' as $$
       'logged', exists (select 1 from public.logs g where g.user_id = (select auth.uid()) and g.entity_id = x.id and g.status = 'logged'),
       'closed', x.attributes ->> 'closed', 'reopens', x.attributes ->> 'reopens', 'hosts', x.hosts, 'country', tc -> 0 ->> 'code',
       'place', concat_ws(', ', (select c.canonical_name from public.containment_edges g join public.entities c on c.id = g.parent_id join public.entity_types ct on ct.id = c.entity_type_id and ct.key = 'city'
-        where g.child_id = x.id and g.kind = 'geographic' limit 1), tc -> 0 ->> 'name')) order by x.hosts desc, x.begins desc, length(x.canonical_name), x.id), '[]')
-  from (select * from one order by hosts desc, begins desc, length(canonical_name), id limit least(greatest(p_limit, 1), 20)) x cross join lateral (select public.thing_countries(x.id) as tc) y
+        where g.child_id = x.id and g.kind = 'geographic' limit 1), tc -> 0 ->> 'name')) order by x.hosts desc, x.ground desc, x.begins desc, length(x.canonical_name), x.id), '[]')
+  from (select * from one order by hosts desc, ground desc, begins desc, length(canonical_name), id limit least(greatest(p_limit, 1), 20)) x cross join lateral (select public.thing_countries(x.id) as tc) y
 $$;
 
 create or replace function pg_temp.put_in(p_fn regprocedure, p_old text, p_new text) returns void language plpgsql as $$
@@ -174,7 +183,10 @@ select pg_temp.put_in('public.admin_list_add(bigint,jsonb)', 'select coalesce(js
 -- The back-end: a new list brings its guests along, an update can set a venue aside.
 select pg_temp.put_in('public.admin_draft_start(bigint,boolean)', 'update public.list_drafts set status = ''going'' where id = p_id;', 'update public.list_drafts set status = ''going'' where id = p_id;
   if (d.about ->> ''takes_hosts'')::boolean then
-    update public.lists set takes_hosts = true where not takes_hosts and id = (select x.list_id from public.list_drafts x where x.id = p_id); end if;');
+    -- What the list says of itself goes along, unless somebody changed it by hand.
+    update public.lists l set takes_hosts = true,
+      description = case when l.description in (select x.about ->> ''description'' from public.list_drafts x where x.list_id = l.id and x.id <> p_id) then coalesce(d.about ->> ''description'', l.description) else l.description end
+    where not l.takes_hosts and l.id = (select x.list_id from public.list_drafts x where x.id = p_id); end if;');
 select pg_temp.put_in('public.draft_place(public.list_drafts,integer)', 'insert into public.list_members (list_id, entity_id, rank) select d.list_id, eid, min(rank) from draft_now group by eid on conflict do nothing;',
   'perform public.make_homes(d.list_id, array(select eid from draft_now where not hosts));
   insert into public.list_members as m (list_id, entity_id, rank, excluded, hosts) select d.list_id, eid, min(rank), bool_and(hosts), bool_and(hosts) from draft_now group by eid
