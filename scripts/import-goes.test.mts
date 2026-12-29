@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { bestRow, goesTo, isRanked, plainTopic, recognise, sortOut, yearsOf, type OurList } from "../src/lib/import-goes.ts";
+import { fitOf, type NameMatch } from "../src/lib/own-lists.ts";
+import type { NameRow } from "../src/lib/name-files.ts";
+
+// What each name is on Pinpoint, looked up on 29 Dec 2026: kind:the lists it is on.
+const IS = `Hamilton=musical:303,city:403,city:403|Wicked=musical:303|Hadestown=musical:303|Lion King=film:|Cabaret=musical:303|Hamlet=film:|Six=musical:303|Rijksmuseum=museum:384|Louvre=museum:384|Tate Modern=museum:384|Prado=museum:384|MoMA=museum:384|Van Gogh Museum=museum:384|Uffizi=museum:384|Kunsthal=museum:384|Foam=museum:384|Lisbon=city:403,city:403|Paris=city:403,city:403,artist:406|Rome=city:403,city:403|Cape Town=city:403|Kyoto=city:403|New York=city:403,state:|Porto=city:403|Marrakech=city:403|Highland Park=city:403|Kingfisher=city:403|Osprey=stadium:|Zandvoort=race_track:301+307|Spa-Francorchamps=race_track:301+307|Nürburgring=race_track:301+307|Assen=city:403|Silverstone=race_track:301+307|Monza=race_track:301+307,city:403,karting_track:|Zolder=race_track:301+307|Carcassonne=city:403|Borough Market=wonder:|Sky Garden=wonder:|Wembley Stadium=wonder:|British Museum=museum:384|Hyde Park=city:403,wonder:|Coldplay=artist:406|Radiohead=artist:406|The National=artist:406,stadium:|Taylor Swift=artist:406|Arctic Monkeys=artist:406|Spinvis=artist:406|Froukje=artist:406`;
+const on = new Map<string, string[]>();
+const KNOWN = new Map(IS.split("|").map((x) => { const [name, all] = x.split("="); return [name, all.split(",").map((k, i) => { const [type, lists] = k.split(":"), id = `${name}/${i}`; on.set(id, lists.split("+")); return { id, name, type, country: null }; })]; }));
+const match = (name: string): NameMatch => ({ name, exact: KNOWN.get(name) ?? null, like: name === "Lion King" ? [{ id: "tlk", name: "The Lion King", type: "musical", country: null }] : null });
+on.set("tlk", ["303"]);
+const list = (id: string, name: string, type: string, more: Partial<OurList>): OurList => ({ id, name, slug: name, type, n: 0, size: 0, ...more });
+const LISTS = [list("303", "Musicals", "musical", { all: true, takes: true }), list("384", "Museums", "museum", { all: true, takes: true }), list("307", "Race tracks", "race_track", { all: true, takes: true }), list("301", "F1 circuits", "race_track", {}),
+  list("406", "Concerts", "artist", { all: true, takes: true }), list("403", "Cities", "city", { all: true })];
+
+/** The list a file goes to, or "own". */
+function goes(name: string, names: string[], heads: string[] = []) {
+  const rows = names.map(match), types = recognise({ names: [name], heads, ranked: false }, rows);
+  if (!types) return "own";
+  const { sure } = sortOut(rows, fitOf(rows, types, null)), ids = [...sure.values()].map((x) => x.id);
+  return goesTo(LISTS.map((l) => ({ ...l, n: ids.filter((i) => on.get(i)?.includes(l.id)).length })), types, names.length)?.list.name ?? "own";
+}
+
+// The ten files of Alex's question (29 Dec 2026), as they were promised.
+const TEN: [string, string, string][] = [
+  ["Theatre log", "Musicals", "Hamilton,Wicked,Hadestown,Lion King,Soldaat van Oranje,Waitress,Cabaret,Hamlet,The Lehman Trilogy,Six"],
+  ["Sheet1", "Museums", "Rijksmuseum,Louvre,Tate Modern,Prado,MoMA,Van Gogh Museum,Uffizi,Kunsthal,Foam,Stedelijk"],
+  ["Trips", "own", "Lisbon,Paris,Rome,Cape Town,Kyoto,New York,Porto,Marrakech,Bali,Texel"],
+  ["Whiskies", "own", "Lagavulin 16,Talisker 10,Ardbeg,Oban 14,Macallan 12,Laphroaig,Highland Park,Bowmore"],
+  ["Birds 2025", "own", "Kingfisher,Blue tit,Robin,Grey heron,Barn owl,Puffin,Common tern,Osprey"],
+  ["Tracks driven", "Race tracks", "Zandvoort,Spa-Francorchamps,Nürburgring,Assen,Silverstone,Monza,Zolder"],
+  ["Games night", "own", "Catan,Ticket to Ride,Azul,Wingspan,Monopoly,Risk,Carcassonne,Chess"],
+  ["London May 2024", "own", "Tate Modern,Hadestown,Dishoom,Borough Market,Sky Garden,Wembley Stadium,British Museum,Hyde Park"],
+  ["Goals 2026", "own", "Amsterdam Marathon,Learn to surf,Read 20 books,Berlin Marathon,Paris,Climb Mont Ventoux,Paint the hallway"],
+  ["Gigs", "Concerts", "Coldplay,Radiohead,The National,Taylor Swift,Fred again..,Arctic Monkeys,Spinvis,Froukje"],
+];
+for (const [name, to, names] of TEN) test(`"${name}" goes to ${to === "own" ? "a list of their own" : to}`, () => assert.equal(goes(name, names.split(",")), to));
+
+test("a pick of the best and a numbered file stay their own", () => {
+  assert.equal(goes("Top 10 musicals", ["Hamilton", "Wicked", "Six"]), "own");
+  assert.equal(goes("Favourite museums", ["Prado", "Foam", "MoMA"]), "own");
+  assert.equal(isRanked([["Rank", "Name"], ["1", "Six"], ["2", "Wicked"]], true), true);
+  const long = [["#", "Name"], ...Array.from({ length: 40 }, (_, i) => [String(i + 1), "x"])];
+  assert.equal(isRanked(long, true), false);
+  assert.equal(isRanked(long.slice(0, 12), true), true);
+});
+
+test("what it is called is not believed when the names say something else, or when it says two things", () => {
+  assert.equal(goes("Shows", ["Coldplay", "Radiohead", "Spinvis", "Froukje"]), "own");
+  assert.equal(goes("Museums and concerts", ["Prado", "Foam", "Coldplay", "Radiohead"]), "own");
+  assert.equal(goes("Musicals", ["Waitress", "Soldaat van Oranje"]), "Musicals");
+  assert.equal(goes("Sheet1", ["Waitress", "Spinvis"], ["Musical", "Date"]), "Musicals");
+});
+
+test("the headings of Letterboxd and Goodreads say what it is", () => {
+  const rows = ["Dune", "Past Lives"].map(match);
+  assert.deepEqual(recognise({ names: ["diary"], heads: ["Name", "Date", "Year", "Letterboxd URI", "Rating"], ranked: false }, rows), ["film"]);
+  assert.deepEqual(recognise({ names: ["export"], heads: ["Title", "Author", "ISBN"], ranked: false }, rows), ["book"]);
+});
+
+test("a list that takes nothing new only when nearly all of it is there; venues go by their names", () => {
+  const land = [list("2", "Countries", "country", { n: 9 })];
+  assert.equal(goesTo(land, ["country", "territory"], 10)?.list.name, "Countries");
+  assert.equal(goesTo(land, ["country", "territory"], 20), null);
+  const venues = [list("1", "Theatres", "stadium", { all: true, takes: true, n: 2 }), list("3", "Concert venues", "stadium", { all: true, takes: true, n: 6 })];
+  assert.equal(goesTo(venues, ["stadium"], 8)?.list.name, "Concert venues");
+  assert.equal(goesTo(venues, ["stadium"], 20), null);
+  const shows = goesTo([list("1", "Plays", "play", { all: true, takes: true, n: 2 }), list("2", "Musicals", "musical", { all: true, takes: true, n: 9 })], ["musical", "play"], 12);
+  assert.deepEqual([shows?.list.name, shows?.also.map((l) => l.name)], ["Musicals", ["Plays"]]);
+});
+
+test("Are these the same? The likely ones are ticked, and Lion King is never asked", () => {
+  const like = (name: string, ...all: string[]): NameMatch => ({ name, exact: null, like: all.map((n) => ({ id: n, name: n, type: "musical", country: null })) });
+  const rows = [like("Les Mis", "Les Misérables"), like("Phantom", "The Phantom of the Opera"), like("Rocky", "The Rocky Horror Show"), match("Lion King"), like("Waitress", "Wait for me")];
+  const got = sortOut(rows, fitOf(rows, ["musical", "play"], null));
+  assert.deepEqual(got.near.map((n) => [n.name, n.options[0].name, n.on]), [["Les Mis", "Les Misérables", true], ["Phantom", "The Phantom of the Opera", true], ["Rocky", "The Rocky Horror Show", false]]);
+  assert.equal(got.sure.get("Lion King")?.name, "The Lion King");
+  assert.deepEqual(got.fresh, ["Waitress"]);
+});
+
+test("a film out of the name files: by its year, else far the best known, else we ask", () => {
+  const dune = [[1, "Dune", "David Lynch", 1984, 1, 40, "a"], [2, "Dune", "Denis Villeneuve", 2021, 1, 60, "b"]] as NameRow[];
+  assert.equal(bestRow(dune, 1984)?.[0], 1);
+  assert.equal(bestRow(dune), null);
+  assert.equal(bestRow([dune[0], [3, "Dune", null, 1999, 1, 2, "c"]])?.[0], 1);
+  const got = sortOut([match("Dune")], { sort: ["film"], country: null, mostly: null }, new Map([["Dune", dune]]));
+  assert.deepEqual(got.near[0].options.map((o) => o.line), ["Denis Villeneuve, 2021", "David Lynch, 1984"]);
+  assert.deepEqual([...yearsOf([["Date", "Name", "Year"], ["2024-01-01", "Dune", "1984"]], true, 1)], [["Dune", 1984]]);
+});
+
+test("a name that says no more than what somebody saw", () => {
+  for (const [name, topic] of [["Musicals I\u2019ve seen", "musicals"], ["my musicals", "musicals"], ["Museums visited", "museums"], ["Concerts", "concerts"], ["All the films I have watched", "films"], ["My top 10 musicals", null], ["Best museums", null]] as const) assert.equal(plainTopic(name), topic, name);
+});

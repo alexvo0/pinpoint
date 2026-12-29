@@ -203,8 +203,8 @@ export const ONE_KIND = new Set(["film", "book", "country", "car", "lego_set"]);
 // Pasted names (Alex, 28 Dec 2026): one becomes a thing of ours only when that fits the list. On "Birds I saw" the
 // Kingfisher is no city in the United States: it stays the words somebody typed, and nothing is asked.
 /** Kinds that go together on a list. */
-const TOGETHER = [["country", "territory"], ["city", "capital"], ["restaurant", "mcdonalds"], ["artist", "festival"], ["whs", "wonder"], ["musical", "play"]];
-const NO_PLACE = new Set(["artist", "film", "book", "series", "video_game", "car", "lego_set", "musical", "play", "airline", "plane_type", "event", "other"]);
+export const TOGETHER = [["country", "territory"], ["city", "capital"], ["restaurant", "mcdonalds"], ["artist", "festival"], ["whs", "wonder"], ["musical", "play"]];
+export const NO_PLACE = new Set(["artist", "film", "book", "series", "video_game", "car", "lego_set", "musical", "play", "airline", "plane_type", "event", "other"]);
 /** What the name of a list says is on it, besides the names of our categories. "Countries and cities" holds both. */
 const SAYS: [RegExp, string[]][] = [
   [/\b(restaurants?|eten|food|pizza'?s?|pizzerias?|burgers?|dinner|lunch|brunch|coffees?|koffie|caf[eé]s?|bars?|pubs?|bakery|bakeries)\b/, ["restaurant", "mcdonalds"]],
@@ -214,7 +214,7 @@ const SAYS: [RegExp, string[]][] = [
   [/\b(stadi(on|ums?|a)|arenas?|venues?|theat(re|er)s?|concert halls?|football grounds?)\b/, ["stadium"]], [/\b(cars?|auto'?s)\b/, ["car"]], [/\blego\b/, ["lego_set"]], [/\b(race ?tracks?|circuits?)\b/, ["race_track"]],
   [/\b(world heritage|unesco)\b/, ["whs", "wonder"]], [/\b(national parks?|nationale parken)\b/, ["national_park"]], [/\b(climbs?|cols?|mountain passes)\b/, ["climb"]], [/\bairports?\b/, ["airport"]], [/\bairlines?\b/, ["airline"]],
 ];
-const ANYWHERE = /\b(places|plekken|travels?|reizen|trips?|holidays?|vakanties?|bucket ?list|destinations?)\b/;
+export const ANYWHERE = /\b(places|plekken|travels?|reizen|trips?|holidays?|vakanties?|bucket ?list|destinations?)\b/;
 /** Where somebody saw something, as the words of a file. */
 export type VenueWords = { name: string; city?: string };
 /** What it can be of ours, all in the city that was said when there is one. */
@@ -272,7 +272,7 @@ const fitting = (m: NameMatch, fit: Fit): { exact: boolean; all: Found[] } => {
 export const candidates = (m: NameMatch, fit: Fit): Found[] => fitting(m, fit).all;
 /** "NEMO" is in "NEMO Science Museum", and "Rijksmusem" is one letter off. "White Label" is no "White Lake". */
 const nearly = (typed: string, name: string) => { const all = plain(name).split(" "); return plain(typed).split(" ").every((w) => all.some((x) => x === w || close(w, x))); };
-const LITTLE = new Set(["the", "a", "an", "de", "het", "een", "and"]);
+export const LITTLE = new Set(["the", "a", "an", "de", "het", "een", "and"]);
 const core = (s: string) => plain(s).replace(/ (the|a|de) musical$/, "").split(" ").filter((w, i, all) => all.length < 2 || !LITTLE.has(w) || (i > 0 && w !== "and"));
 /**
  * Written a little differently, but clearly the same: "Book of Mormon" is "The Book of Mormon", "Guys & Dolls" is "Guys

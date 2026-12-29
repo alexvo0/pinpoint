@@ -10,7 +10,7 @@ import { wayOptions, type Way } from "@/lib/ways";
 type Question = { ways: string[]; answer: (way: Way | null | undefined) => void };
 
 /** Opens the question from anywhere. Undefined: closed without an answer. */
-const askWay = (ways: string[]) => new Promise<Way | null | undefined>((answer) => {
+export const askWay = (ways: string[]) => new Promise<Way | null | undefined>((answer) => {
   window.dispatchEvent(new CustomEvent<Question>("pp-way", { detail: { ways, answer } }));
 });
 

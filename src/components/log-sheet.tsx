@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { CaretDown, CaretRight, Check, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Check, FileArrowUp, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
 import { wayDetails } from "@/app/actions";
 import { logForm, logInList, logOwn, logThings, logKnown, knownTitles, type LogFormData, type LogList, type KnownTitle, type LogThing, type LogThings } from "@/app/log-actions";
 import { addToOwnList, listsFor, makeList, removeFromOwnList } from "@/app/own-list-actions";
@@ -29,6 +29,8 @@ import { distance, type Spot } from "@/lib/spot";
 import { newKey, writeDown } from "@/lib/waiting";
 import { spottedFields } from "@/lib/ways";
 
+/** Reading files is a lot of code that few need, so it comes after the tap. */
+const BringIn = lazy(() => import("@/components/make/bring-in").then((m) => ({ default: m.BringIn })));
 const NOTHING: LogThings = { here: null, mine: [], others: [], lists: [], own: [], close: false, near: null };
 
 /** The pop-up behind the plus: tick what is close by, or search for it. Opened from the bar (log-host.tsx), on every page. */
@@ -52,7 +54,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
   }, [key, find, at, city, list]);
 
   // On a computer you type at once. On a phone the keyboard would cover what is close by, so it waits for a tap.
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLInputElement>(null), [file, setFile] = useState(false);
   useEffect(() => { if (window.matchMedia("(hover: hover) and (min-width: 1000px)").matches) field.current?.focus(); }, []);
 
   // About a hundred metres: enough to put what is near first. It goes along with the question and is not kept.
@@ -168,10 +170,18 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
                   </details>
                 )}
                 {find && !list && !stale && !empty && !data.close && <Unlisted key={find} q={find} has={[...data.mine, ...data.others]} open={false} last={last} onDate={setLast} onLeave={() => box.current?.close()} />}
+                {!find && !list && (
+                  <button type="button" onClick={() => setFile(true)} className="mt-4 flex min-h-[60px] w-full items-center gap-3 rounded-card border border-edge bg-card px-4 text-left">
+                    <FileArrowUp size={22} className="shrink-0 text-acc" aria-hidden />
+                    <span className="min-w-0 flex-1 py-2 leading-snug"><span className="block font-medium">Bring in a lot at once</span><span className="block text-sm text-mut">Excel, CSV or Google Maps</span></span>
+                    <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
+                  </button>
+                )}
               </>
             )}
         </div>
       </div>
+      {file && <Suspense><BringIn goes={{ onDone: () => box.current?.close() }} onClose={() => setFile(false)} /></Suspense>}
     </Panel>
   );
 }
