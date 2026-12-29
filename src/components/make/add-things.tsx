@@ -104,7 +104,7 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
       {term && !from && <Hits key="one" term={term} has={has} add={stay ? onAdd : add} onAdd={onAdd} pending={pending} list={list} kind={kind} sends={sends} />}
       {many && !file && <Pasted key="many" list={list} kind={kind} rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
       {file && <Pasted key="file" list={list} kind={kind} rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
-      {bring && <BringIn onClose={() => setBring(false)} onSheet={onBring && bringRows} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
+      {bring && <BringIn word={(file) => { const sort = sortOf(list?.trim() || file, kind, categoryNames()); return sort === "places" ? "visited" : countWord(sort?.[0]); }} onClose={() => setBring(false)} onSheet={onBring && bringRows} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
     </div>
   );
 }

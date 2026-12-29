@@ -84,3 +84,8 @@ test("a last column with remarks or countries is not who came along", () => {
   assert.equal(all("Name,Date,\nA,2024-01-02,Great night out\nB,2024-01-03,Bit long\nC,2024-01-04,Lovely\nD,2024-01-05,Great night out\n").c.with, -1);
   assert.equal(all("Name,Date,\nA,2024-01-02,France\nB,2024-01-03,France\nC,2024-01-04,Italy\nD,2024-01-05,Italy\n").c.with, -1);
 });
+test("none yet: dates and stars stay out, and the names come in open", () => {
+  const cells = parseTable("Musical,Date,Score\nHamilton,2021-10-13,9.5\nWicked,2023-12-18,7.5\n"), c = guessColumns(cells);
+  assert.deepEqual(rowsOf(cells, { ...c, done: "none" }, NOW), [{ name: "Hamilton" }, { name: "Wicked" }]);
+});
+test("a heading that only says what the names are", () => assert.deepEqual(read("Musical,Colour\nHamilton,red\nWicked,green\n"), [{ name: "Hamilton" }, { name: "Wicked" }]));

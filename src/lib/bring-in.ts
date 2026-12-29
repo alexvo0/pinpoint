@@ -12,7 +12,7 @@ export type Columns = {
   name: number; note: number; lat: number; lng: number; address: number; url: number; heading: boolean;
   date: number; /** What 3/4/2026 is. Null: the column can't say, so somebody has to. */ order: "dmy" | "mdy" | null;
   stars: number; outOf: number;
-  /** Which lines are done: a column that says `is` ("" is anything at all), every line, or only those with a date or stars. */ done: { at: number; is: string } | "all" | null;
+  /** Which lines are done: a column that says `is` ("" is anything at all), every line, no line, or (null) only those with a date or stars. */ done: { at: number; is: string } | "all" | "none" | null;
   /** Where they saw it (a theatre), its city when that has a column of its own, and who came along. */ where: number; city: number; with: number;
 };
 type Plain = "name" | "note" | "lat" | "lng" | "address" | "url";
@@ -24,6 +24,8 @@ const HEADS: Record<Plain, RegExp> = {
   lat: /^(lat(itude)?|breedtegraad)$/i, lng: /^(lng|lon|long(itude)?|lengtegraad)$/i,
   address: /^(address|adres|location|locatie)$/i, url: /^(url|link)$/i,
 };
+/** "Musical, Colour": words that only stand on top of a column of names. Says that there is a heading, not which column has the names. */
+const THING_HEAD = /^(musicals?|shows?|films?|movies?|books?|boek(en)?|artists?|artiest(en)?|bands?|restaurants?|caf[eé]s?|bars?|museums?|musea|games?|series|cars?|auto'?s?|beach(es)?|strand(en)?|countr(y|ies)|land(en)?|birds?|vogels?|whisk(e)?y|wines?|wijn(en)?|beers?|bier(en)?)$/i;
 /** Headings of what somebody did and gave, in English and Dutch. A file often has more dates and scores than those. */
 const DATE_HEAD = /\b(date|datum|when|wanneer|day|dag|on|op|read|seen|watched|visited|tried|tasted|played|done|finished|gelezen|gezien|bezocht|geproefd|gespeeld)\b/i;
 const OTHER_DATE = /\b(added|created|modified|updated|changed|bought|purchased|ordered|published|publication|released?|born|birth|started|due|toegevoegd|gewijzigd|gekocht|uitgave|verschenen)\b/i;
@@ -138,7 +140,7 @@ export function guessColumns(cells: string[][]): Columns {
   const at = (k: Plain) => head.findIndex((h) => HEADS[k].test(h));
   const c: Columns = { name: at("name"), note: at("note"), lat: at("lat"), lng: at("lng"), address: at("address"), url: at("url"), heading: false, date: -1, order: "dmy", stars: -1, outOf: 5, done: null, where: -1, city: -1, with: -1 };
   const named = (re: RegExp, not?: RegExp) => (i: number) => re.test(head[i] ?? "") && !not?.test(head[i]);
-  c.heading = [c.name, c.note, c.lat, c.lng, c.address, c.url].some((i) => i >= 0)
+  c.heading = [c.name, c.note, c.lat, c.lng, c.address, c.url].some((i) => i >= 0) || head.some((h) => THING_HEAD.test(h))
     // "Whisky, Tasted on, Score": words on top of a column of dates or scores.
     || all.some((i) => /\p{L}/u.test(head[i] ?? "") && !readDay(head[i]) && ((isDates(column(cells.slice(1), i), true) && named(DATE_HEAD)(i)) || (scalesOf([[], ...cells.slice(1)], true, i).length > 0 && named(STARS_HEAD)(i))));
   const free = () => all.filter((i) => ![c.name, c.note, c.lat, c.lng, c.address, c.url, c.date, c.stars, c.where, c.city, c.with].includes(i)), rows = body(cells, c);
@@ -184,7 +186,7 @@ export function rowsOf(cells: string[][], c: Columns, today = new Date()): FileR
     const read = readDay(get(r, c.date), c.order), day = read && !later(read) ? read : null, score = scoreOf(get(r, c.stars));
     // 0 is how most files say that there is no score.
     const rating = score && score.n > 0 && score.n <= (score.of ?? c.outOf) ? Math.max(1, Math.round((score.n / (score.of ?? c.outOf)) * 10)) : 0;
-    const done = c.done === "all" || (c.done ? (c.done.is ? get(r, c.done.at).toLowerCase() === c.done.is.toLowerCase() : !!get(r, c.done.at)) : !!day || rating > 0);
+    const done = c.done === "none" ? false : c.done === "all" || (c.done ? (c.done.is ? get(r, c.done.at).toLowerCase() === c.done.is.toLowerCase() : !!get(r, c.done.at)) : !!day || rating > 0);
     return [{ name, ...(note && { note }), ...(at ? { place: { ...at, ...(address && { address }) } } : address && { address }), ...(done && { done: day ?? true, ...(rating && { rating }), ...(venue && { venue: { name: venue, ...(city && { city }) } }), ...(people.length && { with: people }) }) }];
   });
 }
