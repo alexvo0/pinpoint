@@ -22,7 +22,7 @@ export function SuggestTo({ list }: { list: For }) {
   );
 }
 
-const TABS = [["add", "Add"], ["off", "Take off"], ["tip", "Write a tip"]] as const;
+const TABS = [["add", "Add"], ["off", "Take off"], ["tip", "Write a note"]] as const;
 type Kind = (typeof TABS)[number][0];
 
 export function SuggestPanel({ list, onClose }: { list: For; onClose: () => void }) {
@@ -54,7 +54,7 @@ export function SuggestPanel({ list, onClose }: { list: For; onClose: () => void
             : about ? (
               <form onSubmit={(e) => { e.preventDefault(); send("tip", [{ ...about, note: tip.trim() }], () => { setAbout(null); setTip(""); }); }}>
                 <button type="button" onClick={() => setAbout(null)} className="-ml-2 mb-1 flex min-h-11 items-center gap-1 px-2 font-medium"><CaretLeft size={18} aria-hidden />{about.name}</button>
-                <textarea autoFocus rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} aria-label={`A tip for ${about.name}`} placeholder="Why it is worth it, or when to go" className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" />
+                <textarea autoFocus rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} aria-label={`A note for ${about.name}`} placeholder="Why it is worth it, or when to go" className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" />
                 <button type="submit" disabled={pending || !tip.trim()} className="btn mt-3 min-h-12 w-full disabled:opacity-50">Send to {list.by}</button>
               </form>
             ) : <OnIt key={kind} list={list.id} done={(p) => sent.has(key(kind, p))} off={kind === "off"} pending={pending} onPick={(p) => (kind === "off" ? send("off", [p]) : setAbout(p))} />}
@@ -83,7 +83,7 @@ function OnIt({ list, done, off, pending, onPick }: { list: string; done: (p: Pi
       {bad ? <p role="alert" className="px-1 py-3 text-sm text-mut">The list did not load. Try again in a moment.</p> : !rows ? <div className="mt-3 h-40 animate-pulse rounded-card bg-card/60" role="status" aria-label="Loading" /> : (
         <ul className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
           {rows.map((r) => (
-            <li key={r.id} className="border-b border-line last:border-b-0"><button type="button" disabled={pending || done(r)} onClick={() => onPick(r)} aria-label={off ? `Suggest to take off ${r.name}` : `Write a tip for ${r.name}`} className="flex min-h-14 w-full items-center gap-3 px-4 text-left focus-visible:-outline-offset-2">
+            <li key={r.id} className="border-b border-line last:border-b-0"><button type="button" disabled={pending || done(r)} onClick={() => onPick(r)} aria-label={off ? `Suggest to take off ${r.name}` : `Write a note for ${r.name}`} className="flex min-h-14 w-full items-center gap-3 px-4 text-left focus-visible:-outline-offset-2">
               <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{r.name}</span>{r.place && <span className="block truncate text-sm text-mut">{r.place}</span>}</span>{done(r) ? <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-tk"><Check size={16} weight="bold" aria-hidden />Sent</span> : off ? <Minus size={19} weight="bold" className="shrink-0 text-bad" aria-hidden /> : <Lightbulb size={19} className="shrink-0 text-tk" aria-hidden />}</button></li>
           ))}
           {!rows.length && <li className="px-4 py-6 text-center text-sm text-mut">Nothing on this list with that name</li>}
@@ -104,7 +104,7 @@ export function Waiting({ items, by }: { items: ListIdea[]; by: string }) {
       {left.map((i) => (
         <li key={i.id} className="flex min-h-14 items-center gap-3 border-b border-line pl-4 pr-1 text-mut last:border-b-0">
           <HourglassMedium size={20} className="shrink-0" aria-hidden />
-          <span className="min-w-0 flex-1 py-2"><span className="block truncate font-medium">{{ add: "", off: "Take off ", tip: "Tip for " }[i.kind]}{i.name}</span><span className="block truncate text-sm">Waiting for {by}</span></span>
+          <span className="min-w-0 flex-1 py-2"><span className="block truncate font-medium">{{ add: "", off: "Take off ", tip: "Note for " }[i.kind]}{i.name}</span><span className="block truncate text-sm">Waiting for {by}</span></span>
           <button type="button" disabled={pending} aria-label={`Take back: ${i.name}`} onClick={() => undo(i.id)} className="min-h-11 shrink-0 px-3 text-[15px] font-medium text-acc disabled:opacity-50">Undo</button>
         </li>
       ))}

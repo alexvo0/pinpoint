@@ -1,10 +1,10 @@
 "use client";
 
-import { startTransition, useOptimistic, useRef, useTransition, type PointerEvent } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useTransition, type PointerEvent } from "react";
 import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, LinkSimple, PencilSimple, Plus } from "@phosphor-icons/react";
-import { setSaw, setTick } from "@/app/actions";
+import { putBack, setSaw, setTick, unlog, type Unlogged } from "@/app/actions";
 import { DetailsLink, useDetails } from "@/components/details-link";
 import { Rating } from "@/components/rating";
 import { useFresh } from "@/components/row-text";
@@ -62,7 +62,7 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, listId, 
   const down = (e: PointerEvent<HTMLElement>) => {
     const el = e.currentTarget;
     held.current = false;
-    if (bare) return;
+    if (bare || row?.toggle) return;
     timer.current = setTimeout(() => { held.current = true; if (!(state && own && details(el))) router.push(`/e/${entityId}?log=1`); }, 450);
   };
   const up = () => { if (timer.current) clearTimeout(timer.current); };
@@ -70,6 +70,20 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, listId, 
   const missed = (on: boolean) => {
     setFresh(false);
     showToast({ title: on ? "Couldn't tick it" : "Couldn't untick it", line: "Check your connection and try again" });
+  };
+  /** While adding, something with details goes at once as well, with Undo. What can't come back stays, and shows what it is. */
+  const takeOff = async () => {
+    const r: Unlogged = saw ? { ok: true, ask: { visits: 1, photos: 0 } } : await unlog(entityId, "logged").catch((e: unknown) => { unstable_rethrow(e); return { ok: false }; });
+    if (!r.ok) return missed(false);
+    if (r.ask) {
+      if (!row?.unfolded) row?.toggle?.();
+      showToast({ title: "This has details that can\u2019t come back", line: "Take it off on its own page" });
+      return;
+    }
+    const { back } = r;
+    setFresh(false);
+    start(() => onTicked?.(false));
+    showToast({ title: "Log removed", ...(back && { action: { label: "Undo", run: () => void putBack(back).then((u) => { if (u.ok) onTicked?.(true); else missed(true); }, () => missed(true)) } }) });
   };
   const click = () => {
     if (held.current) return;
@@ -98,10 +112,13 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, listId, 
       // For a tick outside the page's own data, such as the pop-up on a map. Same transition, so it doesn't flicker.
       if (res?.ok && onTicked) start(() => onTicked(next));
       if (!res || res.ok) return;
-      if ("reason" in res) { router.push(`/e/${entityId}`); return; }
+      if ("reason" in res) { if (row?.toggle && !bare) await takeOff(); else router.push(`/e/${entityId}`); return; }
       missed(next);
     });
   };
+
+  // While adding, the whole row does this.
+  useEffect(() => { row?.onTap(() => { if (!(state && own)) { held.current = false; click(); } else if (!bare) row.toggle?.(); }); });
 
   // Once you have ticked it yourself, one button beside the tick opens the log: your rating if it has one,
   // else a small pencil, right beside the tick. Violet right after ticking, grey after that.
@@ -138,7 +155,7 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, listId, 
         </span>
       )}
     </button>}
-    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} drove={bare} onClose={() => setWhy(false)} />}
+    {why && <ThroughSheet entityId={entityId} name={name} listId={listId} drove={bare} {...(row?.toggle && { onOwn: click })} onClose={() => setWhy(false)} />}
     </>
   );
 }

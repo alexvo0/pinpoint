@@ -106,7 +106,7 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into logs (user_id, entity_id, status, visibility) select $1, unnest($2::bigint[]), 'logged', 'friends'", [noor, cities.slice(0, 3)]);
   await db.query("insert into list_follows (user_id, list_id, position) select $1, id, id from lists", [sam]);
   await db.query("select rebuild_containment_closure()");
-  // What a maker adds to a list: a tip, a photo and a pasted name nobody chose yet. And a list that shows as a guide.
+  // What a maker adds to a list: a note, a photo and a pasted name nobody chose yet. And a list that shows as a guide.
   await db.query(`update list_members m set note = repeat('Go early. ', 12), which = m.entity_id = (select min(x.entity_id) from list_members x where x.list_id = m.list_id) from lists l where l.id = m.list_id and l.slug = 'own'`);
   await db.query(`insert into list_photos (list_id, entity_id, user_id, storage_path, width, height)
     select m.list_id, m.entity_id, l.owner_id, l.owner_id || '/' || l.id || '/' || gen_random_uuid() || '.webp', 1200, 800 from list_members m join lists l on l.id = m.list_id where l.slug = 'own' limit 2`);
@@ -293,6 +293,12 @@ async function addSearch(page: Page) {
   await wait(300);
   await field.fill("1077 mcdonalds");
   await box.getByText(/^mcdonalds 1077$/i).first().waitFor({ timeout: 10_000 });
+  // A tap on the name adds it, and the next one asks for its details there: adding never leads to the page of the thing.
+  const name = box.locator('li button[title="mcdonalds 1077" i]').first();
+  await name.click();
+  await box.getByRole("button", { name: /^mcdonalds 1077, done$/i }).first().waitFor({ timeout: 10_000 });
+  await name.click();
+  await box.getByRole("button", { name: "Today", exact: true }).waitFor({ timeout: 10_000 });
 }
 
 /** The pop-up behind the pencil: two answers right after each other are both kept, and opening it again shows them. */

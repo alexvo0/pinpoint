@@ -1,4 +1,4 @@
-import type { OutOf } from "./rating.ts";
+import { inStars, type OutOf } from "./rating.ts";
 import { sheetFile, type Cell } from "./sheet-file.ts";
 
 /** One log as `my_logs_export()` gives it. */
@@ -33,7 +33,7 @@ export function logsFile(logs: ExportedLog[], labels: Record<string, string>, ou
     ["Status", 12, (l) => (l.status === "wishlisted" ? "For later" : "Done"), true],
     // As exact as you gave it: a year, a month or a day.
     ["When", 12, (l) => l.day && l.day.slice(0, l.prec === "year" ? 4 : l.prec === "month" ? 7 : 10), true],
-    [outOf === 10 ? "Rating out of 10" : "Stars", outOf === 10 ? 16 : 8, (l) => l.rating && (outOf === 10 ? l.rating : l.rating / 2)],
+    [outOf === 10 ? "Rating out of 10" : "Stars", outOf === 10 ? 16 : 8, (l) => l.rating && (outOf === 10 ? l.rating : inStars(l.rating))],
     ["Note", 40, (l) => l.note],
     ["Review", 40, (l) => l.review],
     ["With", 20, (l) => l.with?.join(", ")],
