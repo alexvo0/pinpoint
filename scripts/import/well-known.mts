@@ -23,6 +23,8 @@ await db.connect();
 type Thing = { id: string; qid: string | null; iata: string | null; name: string; closed: boolean };
 try {
   await allMigrations(db);
+  // Never beside a load of a list, which reads and writes the same things on a small machine (Steps in load.mts takes the same turn).
+  if (apply) while (!(await db.query("select pg_try_advisory_lock(hashtext('catalogue-load')) as yes")).rows[0].yes) await sleep(5_000);
   const { rows: lists } = await db.query<{ id: string; slug: string; type: string }>(`select l.id::text, l.slug, t.key as type from public.lists l
     join public.list_sizes z on z.list_id = l.id and z.members > $1 join public.catalogues c on c.id = l.catalogue_id join public.entity_types t on t.id = c.entity_type_id
     where l.is_official and l.visibility = 'public' and l.taken_down_at is null and l.derived_from_entity_id is null and not t.key = any($2) order by l.id`, [LONG, NOTHING_KNOWN]);
