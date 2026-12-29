@@ -432,6 +432,19 @@ async function addResort(page: Page) {
   await page.locator("main:visible").getByRole("link", { name: /^Kirchberg in Tirol/ }).first().waitFor({ timeout: 10_000 });
 }
 
+/** A list that takes nothing says why, and brings what was typed to the pop-up behind the plus: from the page, and from its own pop-up. */
+const logAnyway = (why: string | null) => async (page: Page) => {
+  if (!why) {
+    await page.getByRole("button", { name: /^Add a/ }).first().click();
+    await page.locator("dialog[open] input[type=search]").fill("zaanse schans");
+  } else await page.getByText(why).first().waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Log it anyway" }).click();
+  const field = page.getByRole("dialog", { name: "Log something" }).getByRole("searchbox");
+  await field.waitFor({ timeout: 10_000 });
+  if (!/^zaanse/.test(await field.inputValue())) throw new Error("what was typed did not come along");
+  await page.getByRole("button", { name: /^Add zaanse.* yourself/ }).waitFor({ timeout: 10_000 });
+};
+
 const SHOWS = `Musical,Date,Stars,Theatre
 Hamilton,20/10/2025,5,Victoria Palace
 Wicked,1/2/2024,4,
@@ -553,7 +566,7 @@ try {
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
-    ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
