@@ -198,3 +198,22 @@ test("two venues become one: a guest stays a guest", options, async () => {
   await as(SANNE);
   assert.deepEqual(await names("rugby"), [twickenham, dome].sort());
 });
+
+test("a file brought into the rugby list puts a guest on theirs, and Undo takes it off", options, async () => {
+  await db.query("select make_hosts($1, array[$2]::bigint[])", [lists.rugby, trafford]);
+  const items = JSON.stringify([twickenham, trafford].map((id) => ({ id, logs: [{ on: "2024-03-02", precision: "day" }] })));
+  const key = "00000000-0000-0000-0000-0000000000aa";
+  await as(SANNE);
+  await db.query("select my_import($1, $2, $3)", [key, lists.rugby, items]);
+  await db.query("reset role");
+  const theirs = "select count(*)::int from list_waiting where list_id = $1 and entity_id = $2 and user_id = $3 and how = 'host'";
+  assert.equal(await one(theirs, [lists.rugby, trafford, SANNE]), 1);
+  // A home needs no answer: it counts for all it is home of.
+  assert.equal(await one("select fields ? 'saw' from logs where user_id = $1 and entity_id = $2", [SANNE, twickenham]), false);
+  await as(SANNE);
+  await db.query("select my_undo_import($1)", [key]);
+  await db.query("reset role");
+  assert.equal(await one("select count(*)::int from logs where user_id = $1", [SANNE]), 0);
+  assert.equal(await one(theirs, [lists.rugby, trafford, SANNE]), 0);
+  assert.equal(await one("select excluded and hosts from list_members where list_id = $1 and entity_id = $2", [lists.rugby, trafford]), true);
+});

@@ -16,7 +16,7 @@ alter table public.list_draft_things add constraint list_draft_things_change_che
 
 -- host: they said they saw it there. kept: the venue left the list and they had logged it, so it stays on theirs.
 alter table public.list_waiting drop constraint list_waiting_how_check;
-alter table public.list_waiting add constraint list_waiting_how_check check (how in ('source', 'map', 'here', 'pin', 'address', 'host', 'kept'));
+alter table public.list_waiting add constraint list_waiting_how_check check (how in ('source', 'map', 'here', 'pin', 'address', 'file', 'host', 'kept'));
 
 -- The last one who had it on their list is gone, or their account: off again. Pinned is something the back-end decided on.
 create function public.host_left() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -174,11 +174,20 @@ select pg_temp.put_in('public.merge_into(bigint,bigint)', 'insert into public.li
 -- These are nobody's missing places: the back-end isn't asked, and they are not thrown away with those.
 select pg_temp.put_in('public.my_delete_account()', 'where w.user_id = me and m.list_id = w.list_id', 'where w.user_id = me and w.how not in (''host'', ''kept'') and m.list_id = w.list_id');
 select pg_temp.put_in('public.my_add_missing(uuid,bigint,jsonb,text,boolean)', 'where w.user_id = me and w.created_at', 'where w.user_id = me and w.how not in (''host'', ''kept'') and w.created_at');
-select pg_temp.put_in('public.admin_missing()', 'from public.list_waiting w join public.entities e on e.id = w.entity_id
-      where exists', 'from (select * from public.list_waiting z where z.how not in (''host'', ''kept'')) w join public.entities e on e.id = w.entity_id
+select pg_temp.put_in('public.admin_missing()', 'from public.list_waiting w join public.entities e on e.id = w.entity_id and e.geog is not null
+      where exists', 'from (select * from public.list_waiting z where z.how not in (''host'', ''kept'')) w join public.entities e on e.id = w.entity_id and e.geog is not null
       where exists');
 select pg_temp.put_in('public.admin_list_add(bigint,jsonb)', 'select coalesce(jsonb_agg(entity_id), ''[]'') into v_before', 'perform public.make_homes(p_list, v_ids);
   select coalesce(jsonb_agg(entity_id), ''[]'') into v_before');
+
+-- A file brought into a list of venues says what they saw there, for what isn't a home of it.
+select pg_temp.put_in('public.my_import(uuid,bigint,jsonb,text,bigint[])', '  -- Following it already changes nothing.', '  if l.takes_hosts then
+    update public.logs g set fields = g.fields || jsonb_build_object(''saw'', jsonb_build_array(v.category)) from public.venue_lists() v, public.entities e join public.entity_types k on k.id = e.entity_type_id
+      where v.list_id = l.id and g.user_id = me and g.entity_id = any (v_ids) and g.status = ''logged'' and g.updated_at = now() and not g.fields ? ''saw''
+        and e.id = g.entity_id and k.key in (''stadium'', ''wonder'')
+        and not exists (select 1 from public.list_members m where m.list_id = l.id and m.entity_id = g.entity_id and not m.excluded);
+  end if;
+  -- Following it already changes nothing.');
 
 -- The back-end: a new list brings its guests along, an update can set a venue aside.
 select pg_temp.put_in('public.admin_draft_start(bigint,boolean)', 'update public.list_drafts set status = ''going'' where id = p_id;', 'update public.list_drafts set status = ''going'' where id = p_id;
