@@ -241,3 +241,17 @@ test("a month of nights: rows and photos are copied, come back, and go after thi
   assert.equal(await findCopy(db), "rows/2026-02-03T02-23-00.gz");
   await assert.rejects(findCopy(db, "2026-01-01"), /no copy of that day/);
 });
+
+test("the photos of a list that was merged stay a month, and one without its copy stays longer", options, async () => {
+  const store = memoryStore(), night = (day: number) => nightly(db, store, new Date(Date.UTC(2026, 0, day, 2, 23)));
+  const photo = (n: number, small = "") => `${ANNA}/7/${small}00000000-0000-4000-8000-00000000000${n}.webp`;
+  for (const n of [1, 2]) for (const small of ["", "small-"]) await store.upload(`list-photos/${photo(n, small)}`, Buffer.from("a photo"));
+  await db.query(`insert into public.list_merges (id, user_id, list_id, into_list, lists, name, slug, open, gone, saved, photos, merged_at)
+    values (gen_random_uuid(), $1, 999, (select min(id) from public.lists), '{}', 'Shows', 'shows', false, true, $2, $3, '2026-01-01T12:00:00Z')`,
+  [ANNA, JSON.stringify({ rows: { list_photos: [1, 2].map((n) => ({ storage_path: photo(n) })) } }), JSON.stringify([{ path: photo(1), to: `${ANNA}/8/x.webp` }, { path: photo(2) }])]);
+  await night(30);
+  assert.ok(store.files.has(`list-photos/${photo(1)}`));
+  await night(33);
+  assert.deepEqual([photo(1), photo(1, "small-"), photo(2), photo(2, "small-")].map((p) => store.files.has(`list-photos/${p}`)), [false, false, true, true]);
+  assert.equal((await db.query("select count(*)::int as n from public.list_merges where saved is null")).rows[0].n, 1);
+});
