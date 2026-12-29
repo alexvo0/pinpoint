@@ -59,6 +59,8 @@ export type NamedType = { list: string; slug: string; name: string; part: string
 export type ListStats = { opened: number; ticked: number; new: number; average: number | null; name: string; slug: string; followers: number; counted: number; enough: boolean; rows: { id: string; name: string; n: number }[] };
 export type ListSuggestion = { id: string; kind: "missing" | "not_here" | "text" | "category" | "other"; value: string; note: string | null };
 /** Links to a list, and who came in through one. */
+/** Who else has a list of yours, so it is not deleted by a swipe. */
+export type Held = { followers: number; helpers: number };
 export type ListLinks = { look: string | null; add: string | null; people: Person[] };
 /** can_add: may change what is on the list; otherwise they suggest. */
 export type Person = { id: string; name: string; username: string | null; photo: string | null; can_add: boolean };

@@ -361,6 +361,27 @@ async function pullAside(page: Page) {
   await page.locator("main").getByText(name, { exact: true }).first().waitFor({ timeout: 10_000 });
 }
 
+/** On Home: a list to the left is unfollowed and comes back with Undo, and your own list that somebody helps with stays. */
+async function swipeAway(page: Page) {
+  const phone = await page.context().newCDPSession(page);
+  const row = (slug: string) => page.locator(`main li:has(a[href="/l/${slug}"]) [data-swipe]:visible`).first();
+  const left = async (slug: string) => {
+    await row(slug).scrollIntoViewIfNeeded();
+    const at = (await row(slug).boundingBox())!, y = at.y + at.height / 2, from = at.x + at.width - 60;
+    const touch = (type: string, x?: number) => phone.send("Input.dispatchTouchEvent" as never, { type, touchPoints: x === undefined ? [] : [{ x, y }] } as never);
+    await touch("touchStart", from);
+    for (let dx = 10; dx <= 150; dx += 10) await touch("touchMove", from - dx);
+    await touch("touchEnd");
+  };
+  await left("books");
+  await page.getByText("Unfollowed").waitFor({ timeout: 10_000 });
+  await row("books").waitFor({ state: "detached", timeout: 10_000 });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await row("books").waitFor({ timeout: 10_000 });
+  await left("own-public");
+  await page.getByRole("heading", { name: "This list stays" }).waitFor({ timeout: 10_000 });
+}
+
 /** Things to tick on a long list before anything is typed, there and in another city. */
 async function firstTicks(page: Page) {
   const [list, theme] = await page.evaluate(async (api) => {
@@ -518,7 +539,7 @@ try {
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
-    ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;

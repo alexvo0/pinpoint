@@ -138,7 +138,9 @@ type ChosenRow = Omit<LineRow, "done" | "total">;
 export type Count = { done: number; total: number };
 export type Counts = Map<string, Count>;
 /** folded: the parts below it are hidden on Home. onHome: off means you follow it, but Home leaves it out. themes: ids. */
-export type HomeList = Omit<FollowedList, "done" | "total" | "lines" | "parts"> & { folded: boolean; onHome: boolean; themes: number[]; /** Only these parts of it are followed; null when it is the whole list. */ parts: PartRef[] | null; /** Its own category (Rugby), or the one its things show under (McDonald's under Restaurants). */ category: string | null };
+export type HomeList = Omit<FollowedList, "done" | "total" | "lines" | "parts"> & { folded: boolean; onHome: boolean; themes: number[]; /** What swiping it away on Home does: it is yours, or somebody else's that you wouldn't get back as it was. */ away: "unfollow" | "delete" | Leaves; /** Only these parts of it are followed; null when it is the whole list. */ parts: PartRef[] | null; /** Its own category (Rugby), or the one its things show under (McDonald's under Restaurants). */ category: string | null };
+/** Why leaving asks first: no way back at all, only by the link, or you no longer help with it. */
+export type Leaves = "gone" | "link" | "help";
 /** By list id. */
 export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]>; /** What a list with lines below it says of itself. */ scopes: Map<string, Scope> };
 /** The lists you follow, also those that are not on Home, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted.
@@ -154,7 +156,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
     return { counts, lines, scopes: new Map([...scopes].map(([id, x]) => [s(id), x])) };
   });
   const [{ data }, { data: foldedRows }, { data: byTheme }, { data: partRows }, ruleOf] = await Promise.all([
-    supabase.from("list_follows").select(`list_id, way, position, on_home, whole, lists(id,name,slug,icon,hue,tick_word,show_total,${MARK_COLS},own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key,under:shown_under_id(key))))`)
+    supabase.from("list_follows").select(`list_id, way, position, on_home, whole, lists(id,name,slug,icon,hue,tick_word,show_total,left_at,for_friends,list_people(can_add),${MARK_COLS},own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key,under:shown_under_id(key))))`)
       .eq("user_id", user.id).order("position").order("followed_at"),
     countsOnly ? { data: [] } : supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_folded", true),
     countsOnly ? { data: null } : supabase.rpc("my_home_themes"),
@@ -163,7 +165,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   ]);
   const { themes = [], lists: themesOf = {} } = (byTheme ?? {}) as { themes?: HomeTheme[]; lists?: Record<string, number[]> };
   const folded = new Set((foldedRows ?? []).map((r) => s(r.list_id)));
-  const rows = ((data ?? []) as unknown as { on_home: boolean; whole: boolean; lists: (ListRec & { /** The category of the list itself, where its things don’t say it. */ own: { key: string } | null; catalogues: { entity_types: { under: { key: string } | null } | null } | null }) | null }[])
+  const rows = ((data ?? []) as unknown as { on_home: boolean; whole: boolean; lists: (ListRec & { left_at: string | null; for_friends: boolean; /** Only your own place on it. */ list_people: { can_add: boolean }[]; /** The category of the list itself, where its things don’t say it. */ own: { key: string } | null; catalogues: { entity_types: { under: { key: string } | null } | null } | null }) | null }[])
     .flatMap((r) => (r.lists ? [{ onHome: r.on_home, whole: r.whole, rec: r.lists }] : []));
   const recs = rows.map((r) => r.rec);
   const partsOf = new Map<string, PartRef[]>();
@@ -174,10 +176,18 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   const codes = new Map(flagged.map((p) => [p.id, p.code]));
   for (const parts of partsOf.values()) for (const p of parts) p.code = codes.get(p.id) ?? null;
   const lists = summarise(recs, new Map(), new Set(recs.map((r) => s(r.id))), ruleOf, waysOf(data)).map((l, i) => ({
-    ...l, open: recs[i].visibility === "public", folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
+    ...l, open: recs[i].visibility === "public", away: awayOf(recs[i], user.id), folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
     category: recs[i].own?.key ?? recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
   }));
   return { lists, themes, numbers };
+}
+
+/** The same rules as list_unfollowed() in the database: what goes with following it can't be put back by Undo. */
+function awayOf(l: { owner_id: string | null; visibility: string; left_at: string | null; for_friends: boolean; list_people: { can_add: boolean }[] }, me: string): HomeList["away"] {
+  if (l.owner_id === me) return "delete";
+  if (l.left_at) return "gone";
+  if (l.visibility === "private" && !l.for_friends) return "link";
+  return l.list_people.some((p) => l.visibility === "private" || !p.can_add) ? "help" : "unfollow";
 }
 
 /** Ids of the themes with at least one public list. */

@@ -10,7 +10,7 @@ import { CATALOGUE, EXPLORE, shared } from "@/lib/shared";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
-import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Unplaced, type Visual } from "@/lib/own-lists";
+import { type Held, EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Unplaced, type Visual } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -104,6 +104,14 @@ export async function getListChanges(id: string): Promise<ListChange[]> {
   const [supabase, today] = await Promise.all([createClient(), todayHere()]);
   const { data } = await supabase.rpc("my_list_changes", { p_list: Number(id) });
   return ((data ?? []) as (Omit<ListChange, "when"> & { at: string })[]).map(({ at, ...c }) => ({ ...c, when: daysAgo(at.slice(0, 10), today) }));
+}
+/** Who else has your list: how many follow it, and how many help with it. */
+export async function getHeld(id: string): Promise<Held | null> {
+  const supabase = await createClient();
+  const [f, l] = await Promise.all([supabase.rpc("list_follower_counts", { p_list_ids: [Number(id)] }), supabase.rpc("my_list_links", { p_list: Number(id) })]);
+  // No links at all: it isn't yours.
+  if (f.error || l.error || !l.data) return null;
+  return { followers: Number((f.data as { followers: number }[])[0]?.followers ?? 0), helpers: (l.data as { people: unknown[] }).people.length };
 }
 /** The links to your list and who joined. Null when it is somebody else's. */
 export async function getListLinks(id: string): Promise<ListLinks | null> {

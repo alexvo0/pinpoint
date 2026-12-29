@@ -8,6 +8,7 @@ import { plain } from "@/lib/list-words";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { getNearSpot } from "@/lib/nearby";
+import { getHeld } from "@/lib/own-lists-data";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
@@ -219,6 +220,13 @@ export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   const r = await call<null>("my_delete_list", { p_id: Number(id) });
   if (r.ok && paths.length) await dropFiles(paths);
   return r;
+}
+/** Deletes your list after a swipe, only while nobody else has it. `held`: somebody follows it by now, so it stayed. */
+export async function removeUnheld(id: string): Promise<{ ok: boolean; held?: boolean }> {
+  if (!idOk(id)) return { ok: false };
+  const held = await getHeld(id);
+  if (!held) return { ok: false };
+  return held.followers || held.helpers ? { ok: false, held: true } : { ok: (await removeOwnList(id)).ok };
 }
 export async function saveOwnThing(id: string, fields: { name: string; countries: string[]; place?: Place }): Promise<OwnResult<null>> {
   if (!idOk(id)) return { ok: false, error: ERR };
