@@ -812,9 +812,10 @@ export type PartRow = { id: string; partId: string; slug: string; name: string; 
 
 /**
  * Explore: lists you don't follow yet, optionally inside one theme. One tab whole, or without a tab all three for the overview,
- * where the lists of the city you are in stand under Nearby only.
+ * where the lists of the city you are in stand under Nearby only. Your counts are only asked for where they show: on the map
+ * (its dots) and beside the lists you follow in a theme. A list you don't follow says how large it is.
  */
-export async function getExplore(themeKey: string | null, tab: ExploreTab | null) {
+export async function getExplore(themeKey: string | null, tab: ExploreTab | null, map: boolean) {
   // Read at the end, so it goes out now, together with the rest.
   void getTotalRules();
   const [user, supabase] = [await getUser(), await createClient()];
@@ -824,7 +825,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
     user ? supabase.from("list_follows").select("list_id,way").eq("user_id", user.id) : Promise.resolve({ data: null }),
     myParts(),
     // Only the lists where something of yours counts.
-    user ? supabase.rpc("my_lists_reached") : Promise.resolve({ data: null }),
+    user && (map || themeKey) ? supabase.rpc("my_lists_reached") : Promise.resolve({ data: null }),
     // Your own, private ones too: read here, never from the cache everybody shares.
     user ? supabase.from("lists").select(EXPLORE_COLS).eq("owner_id", user.id).is("derived_from_entity_id", null) : Promise.resolve({ data: null }),
     user && (!tab || tab === "friends") ? supabase.rpc("my_friends_lists") : Promise.resolve({ data: null }),
@@ -872,7 +873,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   const ownLists = new Set(all.filter((x) => city && s(x.rec.city_id) === city.id && x.total > 0).map((x) => x.rec.catalogues?.entity_types?.key));
   return {
     themes, theme, city, here,
-    parts: city ? await cityParts(city.id, chosen, waysOf(f), all.filter((x) => (!theme || x.under.includes(theme.id))
+    parts: city ? await cityParts(city.id, map, chosen, waysOf(f), all.filter((x) => (!theme || x.under.includes(theme.id))
       // An unchecked list makes way for the city's own list in that category, which was picked by hand.
       && !(x.rec.review_state === "unchecked" && ownLists.has(x.rec.catalogues?.entity_types?.key)))) : [],
     /** Parts that people follow by themselves, and you don’t: they stand among the popular lists. */
@@ -887,15 +888,15 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   };
 }
 
-/** What our bigger lists have near a city (the city, else its state or country), with your own count. Also for lists you follow: it is another look at them. */
-async function cityParts(cityId: string, chosen: Set<string>, ways: Ways, lists: { rec: ExploreRec; total: number; parts?: "all" | string[] | null }[]): Promise<PartRow[]> {
+/** What our bigger lists have near a city (the city, else its state or country); `counts`: with your own count. Also for lists you follow: it is another look at them. */
+async function cityParts(cityId: string, counts: boolean, chosen: Set<string>, ways: Ways, lists: { rec: ExploreRec; total: number; parts?: "all" | string[] | null }[]): Promise<PartRow[]> {
   const by = new Map(lists.map((x) => [x.rec.id, x.rec])), of = new Map(lists.map((x) => [x.rec.id, x]));
   // Where a city has no lists of its own, its museums stand in for them. So they come first, unless there are only a few.
   const first = (r: NearList) => Number(r.kind === "city" && by.get(r.list_id)?.review_state === "unchecked" && r.members >= 5);
   const rows = (await listsNear(cityId).catch(() => [])).filter((r) => by.has(r.list_id)).sort((a, b) => first(b) - first(a)).slice(0, 40);
   if (!rows.length) return [];
   const supabase = await createClient();
-  const { data } = await getUser()
+  const { data } = counts && await getUser()
     ? await supabase.rpc("my_parts_progress", { p_list_ids: rows.map((r) => r.list_id), p_part_ids: rows.map((r) => r.place_id) }) : { data: null };
   const done = new Map(((data ?? []) as { list_id: number; done: number }[]).map((r) => [r.list_id, r.done]));
   return rows.map((r) => partOf(by.get(r.list_id)!, { id: s(r.place_id), name: r.place }, r.members, done.get(r.list_id) ?? 0,
