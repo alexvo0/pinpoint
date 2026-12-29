@@ -161,7 +161,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
           </Field>
           {!!list.could_be_in?.length && (
             <div>
-              <Field label="Stands inside">
+              <Field label="Part of">
                 <select value={v.part_of_id} onChange={set("part_of_id")} className={inputClass}>
                   <option value="">No other list</option>
                   {list.could_be_in.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
