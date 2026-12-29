@@ -1,36 +1,26 @@
 name: Load catalogues
 
 # Loads the files of scripts/import/built that changed into the live database, not all of them: writing every list again
-# keeps the database busy for minutes. A pull request only gets a dry run, which is rolled back; the real load happens on
-# main. Start it by hand for all lists, for instance after changing the loader. See scripts/import/README.md.
+# keeps the database busy for minutes. Only on main: a pull request is tried on a copy ("Try on a copy"). Start it by hand
+# for all lists, for instance after changing the loader. See scripts/import/README.md.
 on:
-  pull_request:
-    paths: ["scripts/import/built/**", ".github/workflows/load-catalogues.yml"]
   push:
     branches: [main]
     paths: ["scripts/import/built/**"]
   workflow_dispatch:
-    inputs:
-      apply:
-        description: Keep the result (otherwise a dry run)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
-# A newer push of a pull request makes its older dry run pointless. A real load has a group of its own, because GitHub
-# drops all but one waiting run of a group and each load has other lists. They wait for each other in the database.
-concurrency:
-  group: load-catalogues-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+# No group for all loads: GitHub drops all but one waiting run of a group and each load has other lists. They wait for each
+# other in the database. One that is stopped halfway keeps what it did; run it again for the rest.
 
 jobs:
   load:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      APPLY: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.apply == true) }}
     steps:
       - name: Check that the database address is set
         run: |
@@ -50,10 +40,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             lists=all
           else
-            # A pull request is checked out as merged into main: its first parent is main. Not `before`, which on a
-            # second push is the previous commit of the branch, so that lists changed earlier would be left out.
-            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then base="HEAD^1"; else base="$BEFORE"; fi
-            lists="$(git diff --name-only --diff-filter=d "$base" HEAD -- scripts/import/built | xargs -r -n1 basename -s .json | xargs)"
+            lists="$(git diff --name-only --diff-filter=d "$BEFORE" HEAD -- scripts/import/built | xargs -r -n1 basename -s .json | xargs)"
           fi
           echo "lists=$lists" >> "$GITHUB_OUTPUT"
           echo "To load: ${lists:-nothing}"
@@ -67,6 +54,4 @@ jobs:
       - if: steps.changed.outputs.lists
         env:
           LISTS: ${{ steps.changed.outputs.lists }}
-        run: |
-          [ "$APPLY" = true ] && keep=--apply
-          npm run import -- load $LISTS $keep
+        run: npm run import -- load $LISTS --apply

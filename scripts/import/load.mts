@@ -1,10 +1,9 @@
 import type { Client } from "pg";
+import { setTimeout as sleep } from "node:timers/promises";
 import type { CityLinks } from "./city-links.mts";
 import type { CityInput } from "./mcdonalds-cities.mts";
-import { CURATED, F1DB, OURAIRPORTS, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle } from "./types.mts";
+import { CURATED, F1DB, OURAIRPORTS, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle, type EntityInput } from "./types.mts";
 
-/** Sources whose entities may be reused when they carry the same Wikidata id. */
-const MATCHED_SOURCES = ["iso3166", "unesco"];
 /** Sources that these imports own, so they may change the geography of such entities. */
 const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE, OURAIRPORTS];
 /** Sources whose city links are all in the city links file. City edges of other sources are left alone. */
@@ -58,79 +57,152 @@ export async function loadBundle(db: Client, bundle: Bundle, options: LoadOption
 }
 
 /**
- * Loads catalogues in the given order in a single transaction: all of them, or none if one fails.
- * Everything runs set-based over a temp table, so a list of several thousand entities takes a
- * handful of round trips.
+ * Loads catalogues in the given order, in small steps that each stand by themselves and with a pause after every one,
+ * because the app uses the same small machine: one load of 41,793 restaurants in a single transaction kept everybody
+ * waiting for five minutes (28 Dec 2026). So a load that stops halfway keeps what was done; running it again does the
+ * rest, and changes nothing that is there already. Without `apply` it all runs in one transaction that is rolled back:
+ * only for a copy, never for the live database.
  */
 export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOptions): Promise<LoadReport[]> {
-  await db.query("begin");
+  const steps = new Steps(db, options.apply);
+  await steps.start();
   try {
-    // Two loads at once would both rebuild the closure. Waiting for the other one can take longer than the
-    // database's two minutes per statement.
-    await db.query("set local statement_timeout = '10min'");
-    await db.query("select pg_advisory_xact_lock(hashtext('catalogue-import'))");
-    // Everything that got another place, another list or is new. Only that is worked out again at the end.
-    await db.query("drop table if exists pg_temp.touched");
-    await db.query("create temp table touched (id bigint primary key) on commit drop");
+    const targets: Targets[] = [];
+    for (const bundle of bundles) targets.push(await findTargets(db, bundle));
     const reports: LoadReport[] = [];
-    for (const bundle of bundles) {
-      await db.query("drop table if exists pg_temp.incoming, pg_temp.country_ids");
-      reports.push(await loadInTransaction(db, bundle, options));
-    }
-    if (options.cities) await loadCities(db, options.cities);
+    for (const [i, bundle] of bundles.entries()) reports.push(await loadList(db, steps, bundle, targets[i], options));
+    if (options.cities) await loadCities(steps, options.cities);
     if (options.cityLinks) {
-      const report = await linkCities(db, options.cityLinks);
+      const report = await linkCities(db, steps, options.cityLinks);
       console.log("city links", JSON.stringify(report, null, 2));
     }
-    // A trial stops here: what follows is worked out from the rows above, takes the longest, and would keep the
-    // live app waiting for something that is thrown away.
-    if (!options.apply) {
-      await db.query("rollback");
-      return reports;
+    if (options.apply) {
+      await refreshRest(db, steps);
+      // Details may have been filled in or gone missing: the page Health counts them again when somebody opens it.
+      if (await hasTable(db, "health_gaps")) await db.query("update public.health_gaps set stale = true where not stale");
     }
-    await refreshTouched(db);
-    // Details may have been filled in or gone missing: the page Health counts them again when somebody opens it.
-    if (await hasTable(db, "health_gaps")) await db.query("update public.health_gaps set stale = true where not stale");
-    await db.query("commit");
     return reports;
-  } catch (error) {
-    await db.query("rollback");
-    throw error;
+  } finally {
+    await steps.end();
   }
 }
 
-/** More than this and working out everything again is quicker than one thing at a time. */
-const REBUILD_FROM = 20_000;
+/** The work of a load in small parts. Each is a transaction, and after it the database is left alone for as long. */
+class Steps {
+  private longest = 0;
+  private count = 0;
+  readonly db: Client;
+  private readonly apply: boolean;
+  constructor(db: Client, apply: boolean) {
+    this.db = db;
+    this.apply = apply;
+  }
 
-/**
- * Brings the closure and the places of lists up to date, once for all lists together. Only for what this load touched:
- * a rebuild reads the whole catalogue and sorts it on disk, however little changed.
- */
-async function refreshTouched(db: Client): Promise<void> {
-  // A country of something that is in it without counting for it (an airport) is put apart by a trigger, which reports nothing back.
-  if (await hasLocations(db)) {
-    await db.query(`
-      insert into touched
-      select distinct el.entity_id from public.entity_locations el
+  async start(): Promise<void> {
+    if (!this.apply) return void (await this.db.query("begin"));
+    // One load at a time. Asked again and again, because waiting inside the database can take longer than it allows.
+    while (!(await this.db.query<{ yes: boolean }>("select pg_try_advisory_lock(hashtext('catalogue-load')) as yes")).rows[0].yes) {
+      await sleep(5_000);
+    }
+  }
+
+  async end(): Promise<void> {
+    if (!this.apply) return void (await this.db.query("rollback"));
+    await this.db.query("drop table if exists pg_temp.on_list, pg_temp.city_links; select pg_advisory_unlock(hashtext('catalogue-load'))");
+    console.log(`${this.count} steps, the longest took ${this.longest} ms`);
+  }
+
+  /** One step. What it notes in `touched` (another place, another list, or new) is worked out again in the same step. */
+  async one<T>(work: () => Promise<T>): Promise<T> {
+    const from = performance.now();
+    if (this.apply) await this.db.query("begin");
+    let result: T;
+    try {
+      if (this.apply) {
+        // A migration waits for this step, see scripts/db/migrate.sh, and this waits for a migration.
+        await this.db.query("set local statement_timeout = '10min'");
+        await this.db.query("select pg_advisory_xact_lock(hashtext('catalogue-import'))");
+        // Nothing here should take long. What does is stopped, so it can't keep the app waiting.
+        await this.db.query("set local statement_timeout = '30s'");
+      }
+      await this.db.query("drop table if exists pg_temp.touched; create temp table touched (id bigint primary key) on commit drop");
+      result = await work();
+      if (this.apply) {
+        await this.db.query("select public.refresh_entities(ids) from (select array_agg(id) as ids from touched) t where ids is not null");
+        await this.db.query("commit");
+      }
+    } catch (error) {
+      if (this.apply) await this.db.query("rollback");
+      throw error;
+    }
+    const took = Math.round(performance.now() - from);
+    this.longest = Math.max(this.longest, took);
+    this.count++;
+    if (this.apply) await sleep(took);
+    return result;
+  }
+
+  /** All rows, a part per step: smaller parts when a step takes long, larger ones when it is quick. */
+  async each<T>(rows: T[], work: (part: T[]) => Promise<void>, size = 250): Promise<void> {
+    for (let at = 0; at < rows.length; ) {
+      const part = rows.slice(at, at + size);
+      const from = performance.now();
+      await this.one(() => work(part));
+      const took = performance.now() - from;
+      at += part.length;
+      // Twice the time of the step, because the pause is in it.
+      if (took > 2_000) size = Math.max(25, Math.floor(size / 2));
+      else if (took < 600) size = Math.min(1_000, size * 2);
+    }
+  }
+}
+
+/** What nobody worked out yet, for instance because it was added by hand in a migration. */
+async function refreshRest(db: Client, steps: Steps): Promise<void> {
+  const rest = await steps.one(async () => {
+    // A country of something that is in it without counting for it (an airport) is put apart by a trigger, which reports nothing back.
+    const apart = (await hasLocations(db)) ? `
+      union
+      select el.entity_id from public.entity_locations el
       join public.list_members lm on lm.entity_id = el.entity_id and not lm.excluded
       where not exists (select 1 from public.list_member_places p
-        where p.list_id = lm.list_id and p.place_id = el.place_id and p.entity_id = el.entity_id)
-      on conflict do nothing`);
+        where p.list_id = lm.list_id and p.place_id = el.place_id and p.entity_id = el.entity_id)` : "";
+    return (await db.query<{ id: string }>(`
+      select e.id from public.entities e
+      where not exists (select 1 from public.containment_closure c where c.descendant_id = e.id and c.kind = 'geographic' and c.ancestor_id = e.id)
+      ${apart}`)).rows.map((row) => row.id);
+  });
+  console.log(`${rest.length} other things to work out again`);
+  await steps.each(rest, async (ids) => void (await db.query("insert into touched select unnest($1::bigint[])", [ids])));
+}
+
+/** Rows that may end up on the same thing stay together, because its countries and its rank follow from all of them. */
+async function inParts(db: Client, bundle: Bundle): Promise<EntityInput[][]> {
+  const merged = await db.query<{ from: string; into: string }>(`
+    select a.source || '|' || a.natural_key as from, b.source || '|' || b.natural_key as into
+    from public.entity_merges m join public.entities a on a.id = m.merged_id join public.entities b on b.id = public.resolve_entity(a.id)
+    where m.unmerged_at is null and a.natural_key is not null and b.natural_key is not null`);
+  const next = new Map<string, string>();
+  const first = (name: string): string => {
+    let at = name;
+    while (next.has(at)) at = next.get(at)!;
+    return at;
+  };
+  const same = (one: string, other: string) => {
+    if (first(one) !== first(other)) next.set(first(one), first(other));
+  };
+  for (const row of merged.rows) same(row.from, row.into);
+  const keyOf = (e: EntityInput) => (e.importKey ? `${bundle.source ?? CURATED}|${e.importKey}` : `${WIKIDATA}|${e.qid}`);
+  for (const entity of bundle.entities) {
+    if (entity.qid) same(keyOf(entity), `qid|${entity.qid}`);
+    if (entity.whsRef) same(keyOf(entity), `unesco|${entity.whsRef}`);
   }
-  // Something added by hand, in a migration for instance, that nobody worked out yet.
-  await db.query(`
-    insert into touched
-    select e.id from public.entities e
-    where not exists (select 1 from public.containment_closure c where c.descendant_id = e.id and c.kind = 'geographic' and c.ancestor_id = e.id)
-    on conflict do nothing`);
-  const { rows } = await db.query<{ n: number }>("select count(*)::int as n from touched");
-  console.log(`${rows[0].n} things to work out again`);
-  if (rows[0].n > REBUILD_FROM) {
-    await db.query("select public.rebuild_containment_closure()");
-    await db.query("select public.refresh_list_member_places()");
-  } else if (rows[0].n > 0) {
-    await db.query("select public.refresh_entities(array(select id from touched))");
+  const parts = new Map<string, EntityInput[]>();
+  for (const entity of bundle.entities) {
+    const name = first(keyOf(entity));
+    parts.set(name, [...(parts.get(name) ?? []), entity]);
   }
+  return [...parts.values()];
 }
 
 /** Runs an insert, update or delete that ends in `returning <the thing> as id` and remembers those things. */
@@ -143,11 +215,83 @@ async function touching(db: Client, sql: string, params: unknown[] = []): Promis
   return done.rows[0].n;
 }
 
-async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOptions): Promise<LoadReport> {
-  const { listId, typeId } = await findTargets(db, bundle);
+type Targets = { listId: string; typeId: number };
+
+/**
+ * The country or World Heritage site that carries the Wikidata id of a row that has no thing yet. Only those two sources may
+ * be reused. Looked up per id, with the index entities_wikidata_of_places: written as a join it reads every thing we have.
+ */
+const sameWikidata = (table: string, column: string, also = "true") => `
+  select q.qid, x.id, x.source, x.natural_key
+  from (select distinct qid from ${table} where ${column} is null and qid is not null) q
+  cross join lateral (
+    select x.id, x.source, x.natural_key from public.entities x
+    where x.attributes ->> 'wikidata' = q.qid and x.source in ('iso3166', 'unesco') and x.status <> 'merged' and ${also}
+    order by x.source = 'iso3166' desc, x.natural_key like '%-%', x.natural_key limit 1) x`;
+
+/** One list: its things in parts, and then what goes for the list as a whole. */
+async function loadList(db: Client, steps: Steps, bundle: Bundle, targets: Targets, options: LoadOptions): Promise<LoadReport> {
+  // Everything of the file that is there, whichever thing it turned out to be. What else is on the list has left the source.
+  await db.query("drop table if exists pg_temp.on_list; create temp table on_list (id bigint primary key)");
+  const reports: PartReport[] = [];
+  await steps.each(await inParts(db, bundle), async (part) => void reports.push(await loadPart(db, { ...bundle, entities: part.flat() }, targets)));
+  const end = await finishList(db, steps, bundle, targets.listId, options);
+  const sum = (key: "inserted" | "updated" | "membersAdded" | "doublesNoted") => reports.reduce((n, report) => n + report[key], 0);
+  const all = (key: "reused" | "skipped" | "withoutCountry" | "possibleDuplicates") => reports.flatMap((report) => report[key]);
+  return {
+    inserted: sum("inserted"), updated: sum("updated"), reused: all("reused"), skipped: all("skipped"), withoutCountry: all("withoutCountry"),
+    membersAdded: sum("membersAdded"), ...end, possibleDuplicates: all("possibleDuplicates"), doublesNoted: sum("doublesNoted"),
+  };
+}
+
+async function finishList(
+  db: Client, steps: Steps, bundle: Bundle, listId: string, options: LoadOptions,
+): Promise<Pick<LoadReport, "membersTotal" | "stale">> {
+  await db.query("analyze on_list");
+  const stale = (await db.query<{ id: string; label: string }>(
+    `select lm.entity_id as id, e.canonical_name || ' [' || coalesce(e.natural_key, e.id::text) || ']' as label
+     from public.list_members lm join public.entities e on e.id = lm.entity_id
+     where lm.list_id = $1 and not lm.pinned and not lm.excluded and not exists (select 1 from on_list o where o.id = lm.entity_id)
+     order by 2`,
+    [listId],
+  )).rows;
+  if (options.removeStale) {
+    await steps.each(stale.map((row) => row.id), async (ids) => void (await touching(
+      db, "delete from public.list_members where list_id = $1 and entity_id = any($2) returning entity_id as id", [listId, ids])));
+  }
+  return steps.one(async () => {
+    if (bundle.takenOff) {
+      await touching(
+        db,
+        `update public.list_members lm set excluded = true
+         from public.entities e
+         where lm.list_id = $1 and e.id = lm.entity_id and e.source = $2 and e.natural_key = any($3)
+           and not lm.excluded
+         returning lm.entity_id as id`,
+        [listId, bundle.source ?? CURATED, bundle.takenOff],
+      );
+    }
+    const credit = bundle.credit ?? WIKIDATA_CREDIT;
+    await db.query(
+      `update public.catalogues set attribution = $2, licence = $3, source_url = $4, last_synced_at = now()
+       where key = $1`,
+      [bundle.catalogueKey, credit.attribution, credit.licence, credit.sourceUrl],
+    );
+    const total = await db.query<{ n: number }>(
+      "select count(*)::int as n from public.list_members where list_id = $1 and not excluded",
+      [listId],
+    );
+    return { membersTotal: total.rows[0].n, stale: stale.map((row) => row.label) };
+  });
+}
+
+type PartReport = Omit<LoadReport, "membersTotal" | "stale">;
+
+async function loadPart(db: Client, bundle: Bundle, { listId, typeId }: Targets): Promise<PartReport> {
   const names = async (sql: string, params: unknown[] = []) =>
     (await db.query<{ label: string }>(sql, params)).rows.map((row) => row.label);
 
+  await db.query("drop table if exists pg_temp.incoming, pg_temp.country_ids");
   await db.query(`
     create temp table incoming (
       source text not null, key text not null, qid text, whs_ref text, rank int,
@@ -205,15 +349,10 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   //     McDonald's cities added Singapore the city. Matching the city would put it on the list twice.
   const reusedOnList = await names(
     `update incoming i set entity_id = e.id
-     from (
-       select distinct on (e.attributes->>'wikidata') e.id, e.source, e.natural_key, e.attributes->>'wikidata' as qid
-       from public.list_members lm join public.entities e on e.id = lm.entity_id
-       where lm.list_id = $2 and e.source = any($1) and e.status <> 'merged'
-       order by e.attributes->>'wikidata', e.source = 'iso3166' desc, e.natural_key like '%-%', e.natural_key
-     ) e
+     from (${sameWikidata("incoming", "entity_id", "exists (select 1 from public.list_members lm where lm.list_id = $1 and lm.entity_id = x.id)")}) e
      where i.entity_id is null and e.qid = i.qid
      returning i.name || ' [' || i.qid || '] is already ' || e.source || ' ' || coalesce(e.natural_key, '?') as label`,
-    [MATCHED_SOURCES, listId],
+    [listId],
   );
   // 1. Already loaded by an import.
   await db.query(`
@@ -227,15 +366,9 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   //    be split into numbered parts of a site. The country wins, then the whole site, then its first part.
   const reusedByQid = await names(
     `update incoming i set entity_id = e.id
-     from (
-       select distinct on (attributes->>'wikidata') id, source, natural_key, attributes->>'wikidata' as qid
-       from public.entities
-       where attributes->>'wikidata' in (select qid from incoming) and source = any($1) and status <> 'merged'
-       order by attributes->>'wikidata', source = 'iso3166' desc, natural_key like '%-%', natural_key
-     ) e
+     from (${sameWikidata("incoming", "entity_id")}) e
      where i.entity_id is null and e.qid = i.qid
      returning i.name || ' [' || i.qid || '] is already ' || e.source || ' ' || coalesce(e.natural_key, '?') as label`,
-    [MATCHED_SOURCES],
   );
   // 3. New.
   const inserted = await db.query(
@@ -353,35 +486,7 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     [WIKIDATA],
   );
 
-  const stale = await names(
-    `select e.canonical_name || ' [' || coalesce(e.natural_key, e.id::text) || ']' as label
-     from public.list_members lm join public.entities e on e.id = lm.entity_id
-     where lm.list_id = $1 and not lm.pinned and not lm.excluded
-       and not exists (select 1 from incoming i where i.entity_id = lm.entity_id)
-     order by 1`,
-    [listId],
-  );
-  if (options.removeStale) {
-    await touching(
-      db,
-      `delete from public.list_members lm
-       where lm.list_id = $1 and not lm.pinned and not lm.excluded
-         and not exists (select 1 from incoming i where i.entity_id = lm.entity_id)
-       returning lm.entity_id as id`,
-      [listId],
-    );
-  }
-  if (bundle.takenOff) {
-    await touching(
-      db,
-      `update public.list_members lm set excluded = true
-       from public.entities e
-       where lm.list_id = $1 and e.id = lm.entity_id and e.source = $2 and e.natural_key = any($3)
-         and not lm.excluded
-       returning lm.entity_id as id`,
-      [listId, bundle.source ?? CURATED, bundle.takenOff],
-    );
-  }
+  await db.query("insert into on_list select distinct entity_id from incoming where entity_id is not null on conflict do nothing");
   // An existing row wins, so an entity that an editor excluded stays excluded.
   const added = await touching(
     db,
@@ -393,23 +498,11 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
   // Not when the order was set by hand.
   await db.query(
     `update public.list_members lm set rank = i.rank
-     from incoming i
+     from (select entity_id, min(rank) as rank from incoming group by entity_id) i
      where lm.list_id = $1 and lm.entity_id = i.entity_id and lm.rank is distinct from i.rank
        and not (select order_locked from public.lists where id = $1)`,
     [listId],
   );
-  const total = await db.query<{ n: number }>(
-    "select count(*)::int as n from public.list_members where list_id = $1 and not excluded",
-    [listId],
-  );
-
-  const credit = bundle.credit ?? WIKIDATA_CREDIT;
-  await db.query(
-    `update public.catalogues set attribution = $2, licence = $3, source_url = $4, last_synced_at = now()
-     where key = $1`,
-    [bundle.catalogueKey, credit.attribution, credit.licence, credit.sourceUrl],
-  );
-
   // Pairs that may be one thing go to the back-end ("To review", Doubles). Only what is new or moved is looked at, and a
   // pair that was settled before stays settled. The table is not there before its migration.
   let doublesNoted = 0;
@@ -450,15 +543,19 @@ async function loadInTransaction(db: Client, bundle: Bundle, options: LoadOption
     skipped,
     withoutCountry,
     membersAdded: added,
-    membersTotal: total.rows[0].n,
-    stale,
     possibleDuplicates,
     doublesNoted,
   };
 }
 
 /** Adds cities that are on no list, each inside its country. A city that is there already is left as it is. */
-export async function loadCities(db: Client, cities: CityInput[]): Promise<void> {
+async function loadCities(steps: Steps, cities: CityInput[]): Promise<void> {
+  let added = 0;
+  await steps.each(cities, async (part) => void (added += await loadCityPart(steps.db, part)));
+  console.log(`cities: ${added} added, ${cities.length} in the file`);
+}
+
+async function loadCityPart(db: Client, cities: CityInput[]): Promise<number> {
   await db.query("drop table if exists pg_temp.incoming_cities");
   await db.query(
     "create temp table incoming_cities (qid text primary key, name text, lat float8, lng float8, country text, aliases text[]) on commit drop",
@@ -497,103 +594,122 @@ export async function loadCities(db: Client, cities: CityInput[]): Promise<void>
      on conflict do nothing returning child_id as id`,
     [WIKIDATA],
   );
-  console.log(`cities: ${added} added, ${cities.length} in the file`);
+  return added;
 }
 
 /**
  * Makes the edges from places to cities equal to the file, for places from `CITY_LINK_SOURCES`. The
  * edge to the country stays. A serial World Heritage property gets none.
  */
-export async function linkCities(db: Client, { links }: CityLinks): Promise<CityReport> {
-  const names = async (sql: string, params: unknown[] = []) =>
-    (await db.query<{ label: string }>(sql, params)).rows.map((row) => row.label);
+async function linkCities(db: Client, steps: Steps, { links }: CityLinks): Promise<CityReport> {
+  // Every link of the file with the things it is about, for the comparison at the end.
+  await db.query("drop table if exists pg_temp.city_links; create temp table city_links (place_id bigint, city_id bigint)");
+  const missingPlaces = new Set<string>();
+  const missingCities = new Map<string, string[]>();
+  const farAway: string[] = [];
+  await steps.each(links, async (part) => {
+    const found = await findLinks(db, part);
+    found.missingPlaces.forEach((label) => missingPlaces.add(label));
+    found.missingCities.forEach(({ city, name }) => missingCities.set(city, [...(missingCities.get(city) ?? []), name]));
+    farAway.push(...found.farAway);
+  });
+  await db.query("create index on city_links (place_id, city_id); analyze city_links");
 
-  await db.query("drop table if exists pg_temp.city_links");
+  // Edges to a city that the file no longer has. Cities set by hand stay as they are, here and below. What came in through
+  // the back-end (list_drafts) has its city from there, and is in no file here.
+  const drafts = await hasTable(db, "list_draft_things");
+  const gone = (table: string, child: string, parent: string) => `
+    select x.${child} as place, x.${parent} as city, place.canonical_name || ' in ' || city.canonical_name as label
+    from public.${table} x
+    join public.entities city on city.id = x.${parent} and city.source = $1
+    join public.entity_types t on t.id = city.entity_type_id and t.key = 'city'
+    join public.entities place on place.id = x.${child} and place.source = any($2) and not place.overrides ? 'cities'
+    where ${table === "containment_edges" ? "x.kind = 'geographic' and" : ""}
+      not exists (select 1 from city_links l where l.place_id = x.${child} and l.city_id = x.${parent})
+      ${drafts ? `and not exists (select 1 from public.list_draft_things d where d.entity_id = x.${child} and d.made)` : ""}
+    order by 3`;
+  type Pair = { place: string; city: string; label: string };
+  const pairs = (rows: Pair[]) => [rows.map((row) => row.place), rows.map((row) => row.city)];
+  const edges = (await db.query<Pair>(gone("containment_edges", "child_id", "parent_id"), [WIKIDATA, CITY_LINK_SOURCES])).rows;
+  await steps.each(edges, async (part) => void (await touching(db, `
+    delete from public.containment_edges ce using unnest($1::bigint[], $2::bigint[]) as x(place, city)
+    where ce.child_id = x.place and ce.parent_id = x.city and ce.kind = 'geographic' returning ce.child_id as id`, pairs(part))));
+  const locations = await hasLocations(db);
+  if (locations) {
+    const rows = (await db.query<Pair>(gone("entity_locations", "entity_id", "place_id"), [WIKIDATA, CITY_LINK_SOURCES])).rows;
+    await steps.each(rows, async (part) => void (await touching(db, `
+      delete from public.entity_locations el using unnest($1::bigint[], $2::bigint[]) as x(place, city)
+      where el.entity_id = x.place and el.place_id = x.city returning el.entity_id as id`, pairs(part))));
+  }
+
+  const missing = (await db.query<Pair>(`
+    select distinct l.place_id as place, l.city_id as city, '' as label from city_links l
+    where not exists (select 1 from public.containment_edges ce where ce.child_id = l.place_id and ce.parent_id = l.city_id and ce.kind = 'geographic')
+      ${locations ? "and not exists (select 1 from public.entity_locations el where el.entity_id = l.place_id and el.place_id = l.city_id)" : ""}`)).rows;
+  let added = 0;
+  await steps.each(missing, async (part) => {
+    added += await touching(db, `
+      insert into public.containment_edges (child_id, parent_id, kind)
+      select place, city, 'geographic'::public.containment_kind from unnest($1::bigint[], $2::bigint[]) as x(place, city)
+      on conflict do nothing returning child_id as id`, pairs(part));
+  });
+  const linked = await db.query<{ n: number }>("select count(distinct place_id)::int as n from city_links");
+  return {
+    linked: linked.rows[0].n, added, removed: edges.map((row) => row.label), farAway, missingPlaces: [...missingPlaces].sort(),
+    missingCities: [...missingCities].map(([city, names]) => `${city}, for ${names.sort().join(", ")}`).sort(),
+  };
+}
+
+/** The things that some of the links are about. Those that are right go into `city_links`. */
+async function findLinks(db: Client, links: CityLinks["links"]) {
   await db.query(`
-    create temp table city_links (
+    drop table if exists pg_temp.some_links;
+    create temp table some_links (
       source text not null, key text not null, qid text, name text not null, city_qid text not null,
       place_id bigint, city_id bigint
     ) on commit drop`);
   await db.query(
-    `insert into city_links (source, key, qid, name, city_qid)
+    `insert into some_links (source, key, qid, name, city_qid)
      select x.source, x.key, x.qid, x.name, city.qid
      from jsonb_to_recordset($1::jsonb) as x(source text, key text, qid text, name text, cities jsonb)
      cross join lateral jsonb_array_elements_text(x.cities) as city(qid)`,
     [JSON.stringify(links)],
   );
+  await db.query("analyze some_links");
   // A site number is only trusted if the site does not carry another Wikidata id: UNESCO renumbers parts.
   await db.query(`
-    update city_links l set place_id = public.resolve_entity(e.id)
+    update some_links l set place_id = public.resolve_entity(e.id)
     from public.entities e
     where e.source = l.source and e.natural_key = l.key
       and (l.source <> 'unesco' or l.qid is null or coalesce(e.attributes->>'wikidata', l.qid) = l.qid)`);
+  await db.query(`
+    update some_links l set place_id = public.resolve_entity(e.id)
+    from (${sameWikidata("some_links", "place_id")}) e
+    where l.place_id is null and l.qid = e.qid`);
   await db.query(
-    `update city_links l set place_id = public.resolve_entity(e.id)
-     from (
-       select distinct on (attributes->>'wikidata') id, attributes->>'wikidata' as qid
-       from public.entities
-       where attributes->>'wikidata' in (select qid from city_links where place_id is null)
-         and source = any($1) and status <> 'merged'
-       order by attributes->>'wikidata', source = 'iso3166' desc, natural_key like '%-%', natural_key
-     ) e
-     where l.place_id is null and l.qid = e.qid`,
-    [MATCHED_SOURCES],
-  );
-  await db.query(
-    `update city_links l set city_id = public.resolve_entity(e.id)
+    `update some_links l set city_id = public.resolve_entity(e.id)
      from public.entities e where e.source = $1 and e.natural_key = l.city_qid`,
     [WIKIDATA],
   );
-  const missingPlaces = await names(
-    "select distinct name || ' (' || key || ')' as label from city_links where place_id is null order by 1",
-  );
-  const missingCities = await names(
-    "select city_qid || ', for ' || string_agg(name, ', ' order by name) as label from city_links where city_id is null group by city_qid order by 1",
-  );
-  const farAway = await names(`
-    delete from city_links l
+  const missingPlaces = (await db.query<{ label: string }>(
+    "select distinct name || ' (' || key || ')' as label from some_links where place_id is null",
+  )).rows.map((row) => row.label);
+  const missingCities = (await db.query<{ city: string; name: string }>(
+    "select city_qid as city, name from some_links where city_id is null",
+  )).rows;
+  const farAway = (await db.query<{ label: string }>(`
+    delete from some_links l
     using public.entities place, public.entities city
     where l.source = 'unesco' and place.id = l.place_id and city.id = l.city_id
       and not extensions.st_dwithin(place.geog, city.geog, 25000)
-    returning l.name || ' (' || l.key || ')' as label`);
+    returning l.name || ' (' || l.key || ')' as label`)).rows.map((row) => row.label);
   await db.query(`
-    delete from city_links l
-    where place_id is null or city_id is null or place_id = city_id
-      or exists (select 1 from public.containment_edges part where part.parent_id = l.place_id and part.kind = 'component')`);
-
-  // What came in through the back-end (list_drafts) has its city from there, and is in no file here.
-  const drafts = await db.query<{ yes: boolean }>("select to_regclass('public.list_draft_things') is not null as yes");
-  const ours = drafts.rows[0].yes ? " and not exists (select 1 from public.list_draft_things t where t.entity_id = ce.child_id and t.made)" : "";
-  const removed = await names(
-    `with gone as (
-       delete from public.containment_edges ce
-       using public.entities city, public.entity_types t, public.entities place
-       where city.id = ce.parent_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
-         and place.id = ce.child_id and place.source = any($2) and ce.kind = 'geographic'${ours}
-         and not exists (select 1 from city_links l where l.place_id = ce.child_id and l.city_id = ce.parent_id)
-       returning ce.child_id as id, place.canonical_name || ' in ' || city.canonical_name as label
-     ), noted as (insert into touched select distinct id from gone on conflict do nothing)
-     select label from gone order by 1`,
-    [WIKIDATA, CITY_LINK_SOURCES],
-  );
-  if (await hasLocations(db)) {
-    await touching(
-      db,
-      `delete from public.entity_locations el
-       using public.entities city, public.entity_types t, public.entities place
-       where city.id = el.place_id and t.id = city.entity_type_id and t.key = 'city' and city.source = $1
-         and place.id = el.entity_id and place.source = any($2)${ours.replace("ce.child_id", "el.entity_id")}
-         and not exists (select 1 from city_links l where l.place_id = el.entity_id and l.city_id = el.place_id)
-       returning el.entity_id as id`,
-      [WIKIDATA, CITY_LINK_SOURCES],
-    );
-  }
-  const added = await touching(db, `
-    insert into public.containment_edges (child_id, parent_id, kind)
-    select distinct place_id, city_id, 'geographic'::public.containment_kind from city_links
-    on conflict do nothing returning child_id as id`);
-  const linked = await db.query<{ n: number }>("select count(distinct place_id)::int as n from city_links");
-  return { linked: linked.rows[0].n, added, removed, farAway, missingPlaces, missingCities };
+    insert into city_links
+    select distinct l.place_id, l.city_id from some_links l
+    where l.place_id is not null and l.city_id is not null and l.place_id <> l.city_id
+      and not exists (select 1 from public.entities h where h.id = l.place_id and h.overrides ? 'cities')
+      and not exists (select 1 from public.containment_edges part where part.parent_id = l.place_id and part.kind = 'component')`);
+  return { missingPlaces, missingCities, farAway };
 }
 
 const hasLocations = (db: Client) => hasTable(db, "entity_locations");
@@ -603,7 +719,7 @@ async function hasTable(db: Client, name: string): Promise<boolean> {
 }
 
 /** The catalogue, its entity type and its one official list must already exist. */
-async function findTargets(db: Client, bundle: Bundle): Promise<{ listId: string; typeId: number }> {
+async function findTargets(db: Client, bundle: Bundle): Promise<Targets> {
   const type = await db.query<{ id: number }>("select id from public.entity_types where key = $1", [
     bundle.entityTypeKey,
   ]);

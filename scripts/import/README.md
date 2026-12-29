@@ -40,9 +40,9 @@ The four lists above need the migration `transport_karting`. A real load waits f
 
 ```bash
 npm run import -- build capitals          # download, writes built/capitals.json
-npm run import -- load capitals           # dry run against DATABASE_URL, rolled back
+npm run import -- load capitals           # rolled back at the end; only against a copy, never the live database
 npm run import -- load capitals --apply   # keep the result
-npm run import -- load all                # every list, in the right order, all or nothing
+npm run import -- load all                # every list, in the right order
 ```
 
 Read the `review` part of the built file before loading. It names what was left out and what looks doubtful. Behind a proxy, set `NODE_USE_ENV_PROXY=1` for the build.
@@ -51,9 +51,9 @@ Read the `review` part of the built file before loading. It names what was left 
 
 The built files are committed, so what is loaded is what was reviewed. The "Load catalogues" workflow loads them into the live database:
 
-- on a pull request that changes a built file: a dry run of the lists that changed, rolled back, with the report in its log. It skips the rebuild of the closure and the progress, which take longest;
+- on a pull request nothing goes to the live database: "Try on a copy" loads the lists that changed, for real, into a throwaway Postgres with a copy of the catalogue (`scripts/db/catalogue-copy.mts`, made each week), after the new migrations, with the report in its log;
 - when a built file changes on `main`: the real load of the lists that changed, after the migrations of the same merge;
-- when started by hand: every list, for real on `main` with "apply". Do this after changing the loader itself, at a quiet hour: it keeps the database busy for minutes.
+- when started by hand on `main`: every list. Do this after changing the loader itself.
 
 It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" address, because GitHub cannot reach the direct one. After loading, run `supabase/seed/list_themes.sql` if a list was added there.
 
@@ -71,7 +71,9 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 
 ## What a load does
 
-- Runs in one transaction, ending with the closure and the list places of what it touched (all of them only when that is more than 20,000 things).
+- Goes in small steps (`Steps` in `load.mts`), each a transaction of its own with the closure and the list places of what it touched, and rests after each for as long as it took. A step is a few hundred things, larger while that is quick, and one of more than 30 seconds is stopped. The app shares a small machine with it: a load of 41,793 restaurants in one transaction needed 183 MB of its memory and made the app fail for five minutes (28 Dec 2026); in steps it needs 25 MB.
+- One that stops halfway keeps what it did. Run it again: what is there already doesn't change.
+- Rows that may be one thing (merged, the same Wikidata id) are always in the same step, because its rank and countries follow from all of them.
 - Matches on `(source, natural_key)`: the Wikidata id, or the import key of a hand-picked entry or of a circuit that is not on Wikidata. A country or World Heritage site with the same id in `attributes.wikidata` is reused, not copied, and keeps its own name and geography. If several carry the id, the country wins, then the whole site, then its first part.
 - Never matches on names. Similar names close together are printed as `possibleDuplicates` for a person to check.
 - Never creates catalogues, entity types or themes. They must exist first, with the keys that the scripts name.
@@ -111,11 +113,11 @@ A later version under the same `key` (or with `list`, the slug of a list that wa
 `pictures/pictures.json` names the picture of each thing that has one, with its credit. A photo is either a file in `pictures/files` or a `download` address on Wikimedia, which the load fetches, turns into one webp of at most 1280 pixels wide and uploads; the repository holds no copy. `focus` is the point the crop keeps. A photo already loaded from the same page is not fetched again. Country shapes come from Natural Earth 1:50m, simplified; countries that end up as specks or a few corners are left out and keep the category icon.
 
 ```bash
-npm run pictures              # dry run: checks everything, changes nothing
+npm run pictures              # checks everything and rolls back; only against a copy, never the live database
 npm run pictures -- --apply   # uploads the photos and keeps the rows
 ```
 
-Besides `DATABASE_URL`, `--apply` needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the photos. Without them it loads the shapes and outlines and says which photos it left out. The "Load pictures" workflow does a dry run on a pull request and the real load on `main`. Loading again replaces a thing's picture. It never removes one, only files of a photo in a size that it no longer has (at most 25 at once; the dry run names them).
+Besides `DATABASE_URL`, `--apply` needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the photos. Without them it loads the shapes and outlines and says which photos it left out. The "Load pictures" workflow does the real load on `main`; a pull request is tried on a copy. Loading again replaces a thing's picture. It never removes one, only files of a photo in a size that it no longer has (at most 25 at once; the dry run names them).
 
 Add only photos that are public domain, CC BY or CC BY-SA, and only for things on short, well-known lists or that someone logged.
 
