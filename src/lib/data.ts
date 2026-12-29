@@ -551,8 +551,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const types = typeItems(factParts), type = types.find((t) => t.fact === fact) ?? null;
   const partsToFollow = base.followMode !== "whole" && (parts.length > 0 || types.some((t) => t.own));
   const kinds = base.followMode !== "whole" ? followKinds(l.follow_parts) : [];
-  const insideRecs = await insideNow;
   const readPills = async (): Promise<Pills> => {
+    const insideRecs = await insideNow;
     const [topLists, places, { data: perType }, onHome] = await Promise.all([tops, pills, ticksPerType, linesOnHome()]);
     const [mineInside, ruleOf] = await Promise.all([user && insideRecs.length ? progressFor(insideRecs.map((x) => x.rec.id)) : null, getTotalRules()]);
     const ticks = new Map(((perType ?? []) as { part_id: number; n: number }[]).map((r) => [s(r.part_id), r.n]));
@@ -589,7 +589,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // The map and the pills take longest and stand apart on the page, so the page of a list shows without them and they follow.
   const mapSoon = opts.soon && !!user && (!!wholeMap || (!!points && base.placed));
   const map = mapSoon ? null : await readMap();
-  const hasPills = parts.length > 0 || types.length > 0 || insideRecs.length > 0, pillsSoon = opts.soon && !!user && hasPills && !ownPage;
+  // The lists inside it only decide this when there is nothing else, so the rows don't wait for them.
+  const hasPills = parts.length > 0 || types.length > 0 || (await insideNow).length > 0, pillsSoon = opts.soon && !!user && hasPills && !ownPage;
   const { partChoices, topLists, inside, topTypes, onHome: pillsOnHome } = pillsSoon ? { partChoices: null, topLists: [], inside: [], topTypes: [], onHome } : await readPills();
 
   // From the middle of a city a distance per thing would say nothing: that needs the phone.
