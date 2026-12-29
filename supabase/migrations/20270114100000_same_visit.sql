@@ -50,7 +50,14 @@ select pg_temp.put_in('public.my_log_many(jsonb)', '    if v_log is not null and
 -- What of theirs an import put on our list, which stood on a list of their own already.
 alter table public.imports add column put bigint[] not null default '{}';
 
-select pg_temp.put_in('public.my_import(uuid,bigint,jsonb,text,bigint[])', 'v_list bigint; v_room int;', 'v_list bigint; v_room int; v_put bigint[] := ''{}''; v_mine bigint; v_name text;');
+select pg_temp.put_in('public.my_import(uuid,bigint,jsonb,text,bigint[])', 'v_list bigint; v_room int;', 'v_list bigint; v_room int; v_put bigint[] := ''{}''; v_mine bigint; v_name text; v_own jsonb;');
+select pg_temp.put_in('public.my_import(uuid,bigint,jsonb,text,bigint[])', '  for i in select x.item, x.nr', '  -- What they typed themselves of these kinds, by name.
+  if not v_place then
+    select jsonb_object_agg(q.n, q.ids) into v_own from (select public.f_unaccent(e.canonical_name) as n, jsonb_agg(e.id) as ids from public.entities e
+        join public.entity_types k on k.id = e.entity_type_id join public.entity_types o on o.id = v_type
+        where e.created_by = me and e.status in (''draft'', ''unchecked'') and k.primitive = o.primitive and coalesce(k.shown_under_id, k.id) = coalesce(o.shown_under_id, o.id) group by 1) q;
+  end if;
+  for i in select x.item, x.nr');
 select pg_temp.put_in('public.my_import(uuid,bigint,jsonb,text,bigint[])', 'e.status = ''draft'' and e.created_by = me);
     else', 'e.status = ''draft'' and e.created_by = me);
       v_name := public.f_unaccent(trim(i.item ->> ''name''));
@@ -63,10 +70,9 @@ select pg_temp.put_in('public.my_import(uuid,bigint,jsonb,text,bigint[])', 'e.st
         end if;
       elsif not v_place then
         -- Ours now, while they typed it themselves before: that becomes ours, with its logs, or the same evening is there twice.
-        for v_mine in select e.id from public.entities e join public.entities o on o.id = v_id join public.entity_types k on k.id = e.entity_type_id join public.entity_types y on y.id = o.entity_type_id
-            where e.created_by = me and e.status in (''draft'', ''unchecked'') and e.id <> v_id and public.f_unaccent(e.canonical_name) in (v_name, public.f_unaccent(o.canonical_name))
-              and k.primitive = y.primitive and coalesce(k.shown_under_id, k.id) = coalesce(y.shown_under_id, y.id) loop
-          if public.is_my_thing(v_mine) then
+        for v_mine in select distinct x::bigint from (select v_name as n union select public.f_unaccent(o.canonical_name) from public.entities o where o.id = v_id) k,
+            jsonb_array_elements_text(coalesce(v_own -> k.n, ''[]'')) x where x::bigint <> v_id loop
+          if public.is_my_thing(v_mine) and exists (select 1 from public.entities e where e.id = v_mine and e.status <> ''merged'') then
             for v_list in select distinct u from unnest(public.own_becomes(v_mine, v_id)) u loop perform public.refresh_list(v_list); end loop;
           end if;
         end loop;
