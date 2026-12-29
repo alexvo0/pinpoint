@@ -168,7 +168,7 @@ export async function logCities(): Promise<{ id: string; name: string }[]> {
   const supabase = await createClient(), { data: claims } = await supabase.auth.getClaims();
   const me = claims?.claims?.sub;
   if (!me) return [];
-  const { data } = await supabase.from("logs").select("entity_id,entities!inner(canonical_name,entity_types!inner(key))")
+  const { data } = await supabase.from("logs").select("entity_id,entities!logs_entity_id_fkey!inner(canonical_name,entity_types!inner(key))")
     .eq("user_id", me).eq("status", "logged").eq("entities.entity_types.key", "city").order("created_at", { ascending: false }).limit(12);
   const all = ((data ?? []) as unknown as { entity_id: number; entities: { canonical_name: string } }[]).map((r) => ({ id: String(r.entity_id), name: r.entities.canonical_name }));
   return all.filter((c, i) => all.findIndex((x) => x.id === c.id) === i).slice(0, 5);

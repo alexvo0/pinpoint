@@ -343,8 +343,13 @@ async function firstTicks(page: Page) {
     return [await get("lists?slug=eq.mcdonalds&select=id"), await get("themes?key=eq.travel&select=id")];
   }, `http://localhost:${API}`);
   await page.evaluate((d) => localStorage.setItem("start", d), JSON.stringify({ themes: [theme], lists: [String(list)] }));
-  await page.goto(`http://localhost:${APP}/start?step=ticks`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: /^Well known/ }).waitFor({ timeout: 10_000 });
+  // What everybody shares can still be empty right after a build without a database.
+  const known = page.getByRole("heading", { name: /^Well known/ });
+  for (let i = 0; i < 5 && !(await known.isVisible()); i++) {
+    if (i) await wait(1000);
+    await page.goto(`http://localhost:${APP}/start?step=ticks`, { waitUntil: "networkidle" });
+  }
+  await known.waitFor({ timeout: 10_000 });
   await page.getByRole("checkbox", { name: /^mcdonalds 7\b/i }).first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: /another city|^Choose a city/ }).click();
   await page.getByLabel("Another city").fill("cities 3");
