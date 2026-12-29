@@ -7,7 +7,7 @@ import type { CityInput } from "../mcdonalds-cities.mts";
 import type { WaitingFile, WaitingThing } from "./types.mts";
 
 /**
- * Ten culture lists and two new themes, Running and Nature (Alex, 28 Dec 2026), to look at in the back-end. Which things
+ * Ten culture lists, running under Sports and a new theme Nature (Alex, 28 Dec 2026), to look at in the back-end. Which things
  * are on them is in culture-candidates.tsv, taken from Wikipedia's tables of winners, the European Commission's list of
  * Heritage Label sites, the SuperHalfs and RSPB pages and a few hand-picked names. culture-ours.tsv holds the keys of
  * things we already have under another source. Writes one file per list for hand-in.mts.
@@ -41,7 +41,7 @@ const PLAY = fresh("play", "work", "Play", "plays", "MaskHappy", "music", "Seen"
   details: [{ key: "rating", place: "first" }, { key: "venue", place: "first", label: "Theatre" }, { key: "stand", place: "first", label: "Seat area" }, DATE, ...MORE] });
 const BUILDING = fresh("building", "place", "Building", "buildings", "Buildings", "art", "Been here", "Want to go", "visited", { shown_under: "cathedral", themes: ["culture"], words: "architecture, buildings" });
 const ARTIST = fresh("visual_artist", "person", "Visual artist", "visual artists", "PaintBrush", "art", "Seen", "Want to see", "seen", { heading: "Art", themes: ["culture"], words: "art, artists, turner prize" });
-const RACE = fresh("running_race", "event", "Road race", "road races", "PersonSimpleRun", "cycling", "Ran it", "Want to run", "run", { heading: "Road races", themes: ["running"], words: "running, marathon, marathons, half marathon" });
+const RACE = fresh("running_event", "event", "Running event", "running events", "PersonSimpleRun", "cycling", "Ran it", "Want to run", "run", { heading: "Running", themes: ["sports"], words: "running, marathon, marathons, half marathon" });
 const ANIMAL = fresh("animal", "work", "Animal", "animals", "PawPrint", "nature", "Seen", "Want to see", "seen", { heading: "Wildlife", themes: ["nature"], words: "animals, wildlife, safari" });
 const BIRD = fresh("bird", "work", "Bird", "birds", "Bird", "nature", "Seen", "Want to see", "seen", { heading: "Birds", themes: ["nature"], words: "birds, birding, birdwatching" });
 const NATURAL = fresh("natural_site", "place", "Natural wonder", "natural wonders", "Mountains", "nature", "Been here", "Want to go", "visited", { heading: "Landscapes", themes: ["nature", "travel"], words: "nature, natural wonders" });
@@ -77,11 +77,11 @@ const LISTS: List[] = [
     credit: hand("European Commission. Places from Wikidata", "https://culture.ec.europa.eu/node/237", "CC BY 4.0") },
   { list: "turner", file: "turner-prize", key: "turner_prize", name: "Turner Prize winners", category: ARTIST, under: "visual_artist", prize: "Turner Prize",
     description: "Artists who won the Turner Prize." },
-  { list: "superhalfs", file: "superhalfs", key: "superhalfs", name: "SuperHalfs", category: RACE, under: "running_race", own: "race",
+  { list: "superhalfs", file: "superhalfs", key: "superhalfs", name: "SuperHalfs", category: RACE, under: "running_event", own: "race",
     description: "The six half marathons of the SuperHalfs.", source: "superhalfs.com", credit: hand("SuperHalfs. Cities from Wikidata", "https://superhalfs.com/") },
-  { list: "europa", file: "superhalfs-europa", key: "superhalfs_europa", name: "SuperHalfs Europa", category: RACE, under: "running_race", own: "race",
+  { list: "europa", file: "superhalfs-europa", key: "superhalfs_europa", name: "SuperHalfs Europa", category: RACE, under: "running_event", own: "race",
     description: "The six half marathons of the second series, from 2027.", source: "superhalfs.com", credit: hand("SuperHalfs. Cities from Wikidata", "https://superhalfs.com/") },
-  { list: "majors", file: "marathon-majors", key: "marathon_majors", name: "World Marathon Majors", category: RACE, under: "running_race", own: "race",
+  { list: "majors", file: "marathon-majors", key: "marathon_majors", name: "World Marathon Majors", category: RACE, under: "running_event", own: "race",
     description: "The eight marathons of the World Marathon Majors.", source: "Wikipedia, with Wikidata" },
   { list: "bigfive", file: "big-five", key: "big_five", name: "The Big Five", category: ANIMAL, under: "animal",
     description: "Lion, leopard, elephant, rhino and buffalo." },
