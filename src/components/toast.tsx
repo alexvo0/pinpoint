@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type ToastMsg = { title: string; line?: string; done?: number; total?: number; action?: { label: string; run: () => void } };
 
@@ -11,11 +12,14 @@ export function showToast(msg: ToastMsg) {
 
 export function Toaster() {
   const [msg, setMsg] = useState<ToastMsg | null>(null);
+  /** The pop-up that is open: it covers the rest of the page and takes every tap, so the message has to stand inside it. */
+  const [over, setOver] = useState<Element | null>(null);
   useEffect(() => {
     let t: ReturnType<typeof setTimeout> | undefined;
     const on = (e: Event) => {
       const next = (e as CustomEvent<ToastMsg>).detail;
       setMsg(next);
+      setOver([...document.querySelectorAll("dialog:modal")].filter((d) => d.getClientRects().length).at(-1) ?? null);
       clearTimeout(t);
       t = setTimeout(() => setMsg(null), next.action ? 5000 : 2400);
     };
@@ -24,9 +28,9 @@ export function Toaster() {
   }, []);
   if (!msg) return null;
   const p = msg.total ? Math.min(100, Math.round(((msg.done ?? 0) / msg.total) * 100)) : null;
-  return (
+  const said = (
     <div role="status" aria-live="polite"
-      className="toast fixed inset-x-4 bottom-28 z-[60] mx-auto flex max-w-sm items-center gap-3 rounded-card px-4 py-3 desk:bottom-8">
+      className={`toast fixed inset-x-4 ${over ? "bottom-20 desk:bottom-20" : "bottom-28 desk:bottom-8"} z-[60] mx-auto flex max-w-sm items-center gap-3 rounded-card px-4 py-3`}>
       {p != null && (
         <span aria-hidden className="tn relative grid size-9 shrink-0 place-items-center rounded-full text-[10px] font-semibold tabular-nums"
           style={{ "--p": `${p}%` } as React.CSSProperties}>
@@ -43,4 +47,5 @@ export function Toaster() {
       )}
     </div>
   );
+  return over?.isConnected ? createPortal(said, over) : said;
 }

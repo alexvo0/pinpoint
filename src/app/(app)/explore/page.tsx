@@ -122,7 +122,7 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
 async function ExploreContent({ sp, map }: { sp: SP; map: boolean }) {
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
-  const [{ themes, theme, city, here, parts, popular, popularParts, chosen, friends, yours }, phone, user, news, quick] = await Promise.all([getExplore(themeKey, tab), onPhone(), getUser(),
+  const [{ themes, theme, city, here, parts, popular, popularParts, chosen, friends, yours }, phone, user, news, quick] = await Promise.all([getExplore(themeKey, tab, map), onPhone(), getUser(),
     !map && !themeKey && (!tab || tab === "friends") ? getFriendsNews() : [], getQuickLists()]);
   const followers = new Map(popularParts.map((p) => [p.partId, p.followers]));
   const types = quick.lists.filter((l) => l.type).sort((a, b) => (followers.get(b.type!.id) ?? 0) - (followers.get(a.type!.id) ?? 0));

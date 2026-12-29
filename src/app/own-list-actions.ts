@@ -11,7 +11,7 @@ import { getNearSpot } from "@/lib/nearby";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
-import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type KnownPlace, type MakerProfile, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing, type Visual } from "@/lib/own-lists";
+import { MAX_NAMES, ONE_KIND, smallOf, type Found, type Ideas, type KnownPlace, type MakerProfile, type ListFor, type NamedType, type NameMatch, type OwnResult, type Pick, type Place, type SameList, type Sees, type Source, type SourceThing, type VenueMatch, type VenueWords, type Visual } from "@/lib/own-lists";
 
 // Every my_* database function checks that the list is the caller's own, so these actions only pass things on.
 const idOk = (v: unknown): v is string => typeof v === "string" && /^\d{1,18}$/.test(v);
@@ -240,6 +240,16 @@ export async function findAddresses(names: string[], list: string, city: string 
 /** Lines of a spreadsheet, with when they did it and how many stars. The same line twice changes nothing. */
 export async function bringIn(id: string, picks: Pick[]): Promise<OwnResult<{ n: number; ids: string[] }>> {
   return idOk(id) && Array.isArray(picks) ? call("my_bring_in", { p_list: Number(id), p_items: items(picks) }) : { ok: false, error: ERR };
+}
+/** What the theatres and stadiums of a file can be of ours. Looking for names that come close is work, so a few at a time; what fails stays words. */
+export async function matchVenues(all: VenueWords[]): Promise<VenueMatch[]> {
+  if (!Array.isArray(all)) return [];
+  const rows = all.slice(0, MAX_NAMES).map((v) => ({ name: String(v?.name ?? ""), ...(v?.city && { city: String(v.city) }) })), out: VenueMatch[] = [];
+  for (let i = 0; i < rows.length; i += 100) {
+    const got = await Promise.all([0, 25, 50, 75].map((n) => rows.slice(i + n, i + n + 25)).filter((p) => p.length).map((p) => call<VenueMatch[]>("my_match_venues", { p_rows: p }, false)));
+    out.push(...got.flatMap((g) => (g.ok ? g.data : [])));
+  }
+  return out;
 }
 /** Gives things you added their place, many at once. */
 export async function saveAddresses(list: string, items: { id: string; place: Place }[]): Promise<OwnResult<number>> {

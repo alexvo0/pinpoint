@@ -86,7 +86,7 @@ export async function createMap(el: HTMLElement, o: {
   onMove: () => void; onView: (v: View) => void; onHit: (h: Hit | null) => void; onTiles: () => void;
 }) {
   const land = await loadShapes();
-  let c = colours(), points: MapPoint[] = [], picked: string[] = [], tiles = false, whole = false;
+  let c = colours(), points: MapPoint[] = [], picked: string[] = [], hearts = new Set<string>(), far: MapPoint[] = [], tiles = false, whole = false;
   const tiny = new Set(land.filter((l) => l[1]).map((l) => l[0]));
   const shaped = new Set(land.map((l) => l[0]));
 
@@ -118,8 +118,29 @@ export async function createMap(el: HTMLElement, o: {
     { id: "picked", type: "circle", source: "points", filter: ["in", ["get", "id"], ["literal", picked]], paint: { "circle-radius": radius(6), "circle-color": c.acc, "circle-opacity": 0.25 } },
     { id: "dots", type: "circle", source: "points", layout: { "circle-sort-key": ["get", "d"] },
       paint: { "circle-radius": dots(), "circle-color": ["case", done, c.acc, c.ring], "circle-stroke-color": c.card, "circle-stroke-width": ["case", done, 2, 1] } },
+    { id: "hearts", type: "symbol", source: "hearts", layout: { "icon-image": heartName(), "icon-size": zoomed(8, 0.65, 12, 1), "icon-allow-overlap": true, "icon-ignore-placement": true } },
+    // Above the hearts: a number must stay readable.
     ...(long ? ownLayers() : []),
   ];
+  /** The heart is drawn here, once per look, so there is no picture to fetch. */
+  function heartName() { return `heart ${c.acc} ${c.card}`; }
+  function heart(): ImageData {
+    const size = 28, by = 2, el = document.createElement("canvas");
+    el.width = el.height = size * by;
+    const x = el.getContext("2d")!;
+    x.scale(by, by);
+    x.beginPath(); x.arc(14, 14, 12.5, 0, 7); x.fillStyle = c.acc; x.fill();
+    x.lineWidth = 2; x.strokeStyle = "#fff"; x.stroke();
+    x.translate(6.75, 7.2); x.scale(14.5 / 256, 14.5 / 256);
+    x.fillStyle = c.card;
+    x.fill(new Path2D("M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"));
+    return x.getImageData(0, 0, el.width, el.height);
+  }
+  /** Saved for later and not ticked. Countries too, which have a shape and no dot. */
+  const saved = (): GeoJSON.FeatureCollection => {
+    const yours = new Set(long?.own.map((p) => p[4])), all = new Map([...(long ? far : []), ...points].map((p) => [p[4], p]));
+    return features([...all.values()].filter((p) => p[4] && !p[2] && hearts.has(p[4]) && !yours.has(p[4])).map(([lng, lat, d, , id]) => [lng, lat, { d, id: id! }]));
+  };
   /** Small when a long list is seen from far, larger as you come closer. */
   function radius(extra = 0): ExpressionSpecification {
     const n = points.length, r = n < 40 ? 6 : n < 300 ? 4.5 : 3;
@@ -144,7 +165,7 @@ export async function createMap(el: HTMLElement, o: {
   const style = (): StyleSpecification => ({
     version: 8,
     sources: {
-      land: { type: "geojson", data: landData, tolerance: 0.2 }, points: { type: "geojson", data: collection() },
+      land: { type: "geojson", data: landData, tolerance: 0.2 }, points: { type: "geojson", data: collection() }, hearts: { type: "geojson", data: saved() },
       ...(long && {
         own: { type: "geojson", data: features(long.own.map(([lng, lat, , , id]) => [lng, lat, { d: 1, id: id ?? "" }])), cluster: true, clusterRadius: 30, clusterMaxZoom: 7 },
         haze: { type: "geojson", data: features(long.haze.map(([lng, lat, n]) => [lng, lat, { n }])) },
@@ -164,9 +185,12 @@ export async function createMap(el: HTMLElement, o: {
       "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map",
     },
   });
+  map.on("styleimagemissing", (ev) => { if (ev.id === heartName() && !map.hasImage(ev.id)) map.addImage(ev.id, heart(), { pixelRatio: 2 }); });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  const redraw = () => map.setStyle(style(), { diff: true });
+  // There before a layer asks for it: added later, only some of the places get it.
+  const addHeart = () => { if (hearts.size && !map.hasImage(heartName())) map.addImage(heartName(), heart(), { pixelRatio: 2 }); };
+  const redraw = () => { addHeart(); map.setStyle(style(), { diff: true }); };
 
   let homing = true;
   const view = () => {
@@ -212,7 +236,7 @@ export async function createMap(el: HTMLElement, o: {
       const q = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
       return Math.hypot(q.x - p.x, q.y - p.y);
     };
-    return map.queryRenderedFeatures(box, { layers: long ? ["dots", "own", "own-many"] : ["dots"] }).map((f) => ({ f, d: away(f) })).sort((a, b) => a.d - b.d);
+    return map.queryRenderedFeatures(box, { layers: long ? ["hearts", "dots", "own", "own-many"] : ["hearts", "dots"] }).map((f) => ({ f, d: away(f) })).sort((a, b) => a.d - b.d);
   };
   const countryAt = (p: maplibre.Point) => {
     if (!o.shapes) return undefined;
@@ -268,10 +292,13 @@ export async function createMap(el: HTMLElement, o: {
     setPoints(p: MapPoint[], all: boolean, l: Long | null = null) {
       points = p; whole = all; long = l;
       map.getSource<GeoJSONSource>("points")?.setData(collection());
+      map.getSource<GeoJSONSource>("hearts")?.setData(saved());
       redraw();
     },
     /** Another list on the same map: the next points belong to it. */
     setList(l: { bounds: [number, number, number, number]; shapes: boolean }) { [w, s, e, n] = l.bounds; o.shapes = l.shapes; },
+    /** What is saved for later, by id. Of a long list with where they are, because its places aren't here from far. */
+    setHearts(ids: string[], where: MapPoint[] = []) { hearts = new Set(ids); far = where; addHeart(); map.getSource<GeoJSONSource>("hearts")?.setData(saved()); redraw(); },
     setPicked(ids: string[]) { picked = ids; redraw(); },
     setTwoFingers(on: boolean) { if (on) map.cooperativeGestures.enable(); else map.cooperativeGestures.disable(); },
     zoom(by: 1 | -1) { map.easeTo({ zoom: map.getZoom() + by, duration: still() ? 0 : 250 }); },

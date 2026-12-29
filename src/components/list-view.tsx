@@ -17,6 +17,7 @@ import { addWord, countWord } from "@/lib/categories";
 import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
 import { ListMenu } from "@/components/list-menu";
+import { PullOnce } from "@/components/later";
 import { Row, rowsClass, type RowList } from "@/components/list-row";
 import { NearRows } from "@/components/near-rows";
 import { ListThroughLine, ShareLine } from "@/components/through";
@@ -48,9 +49,9 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     : list.q ? "Nothing on this list with that name"
     : list.filter === "logged" ? (list.yoursFirst ? "Nothing here yet. Search above for the first one" : "Nothing logged yet")
     : list.filter === "through" ? "Nothing here is ticked through another log"
-    : list.filter === "later" ? "Tap the heart on a page to keep it for later"
+    : list.filter === "later" ? "Nothing saved for later on this list"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
-  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined };
+  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, later: list.signedIn && !ours };
   // A catalogue that shows what you logged: your list, that you add to.
   const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
@@ -133,6 +134,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       {!own && list.ideas.length > 0 && <Waiting key={list.ideas.map((i) => i.id).join()} items={list.ideas} by={list.about.by.name} />}
       <TogetherHead />
       <div className="mt-1.5">
+        {forRows.later && !forRows.own && !list.guide && list.rows.length > 0 && <PullOnce />}
         {list.rows.length && list.near ? (
           <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} />
         ) : list.rows.length ? (

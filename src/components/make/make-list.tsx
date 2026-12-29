@@ -16,6 +16,7 @@ import { WhichSheet } from "@/components/make/which-one";
 import { Sheet } from "@/components/profile/sheet";
 import { getDraft, keepDraft, type Draft } from "@/lib/list-draft";
 import { listHref } from "@/lib/list-parts";
+import type { LogInput } from "@/lib/log-input";
 import { momentsLine } from "@/lib/log-lines";
 import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
@@ -147,7 +148,10 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       for (const p of extra) { const had = all.get(pickKey(p)); all.set(pickKey(p), had ? { ...had, note: had.note ?? p.note, visits: [...(had.visits ?? []), ...(p.visits ?? [])] } : p); }
       return [...all.values()];
     });
-    if (extra.some((p) => p.visits?.some((v) => v.rating)) && !set.details.includes("rating")) change({ details: [...set.details, "rating"] });
+    // Stars, the theatre and who came along are asked from then on, unless its things ask them already.
+    const some = (test: (v: LogInput) => unknown, key: string) => extra.some((p) => p.visits?.some(test) && (key === "rating" || !optionOf(p)?.asks.some((a) => a.key === key)));
+    const more = [some((v) => v.rating, "rating") && "rating", some((v) => v.fields?.venue, "venue") && "venue", some((v) => v.companions?.length, "companions") && "companions"].filter((k): k is string => !!k && !set.details.includes(k));
+    if (more.length) change({ details: [...set.details, ...more] });
     return null;
   };
   const move = (a: number, b: number) => setPicks((old) => { const next = [...old]; next.splice(b, 0, ...next.splice(a, 1)); return next; });

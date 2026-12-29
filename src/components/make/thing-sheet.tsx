@@ -31,7 +31,7 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
     if (next === before) return;
     kept.current = next;
     const s = await noteOnOwnList(list.id, r.id, next).catch(() => ({ ok: false as const, error: FAIL }));
-    if (!s.ok) { kept.current = before; setError(s.error); showToast({ title: "Your tip wasn\u2019t saved", line: s.error }); }
+    if (!s.ok) { kept.current = before; setError(s.error); showToast({ title: "Your note wasn\u2019t saved", line: s.error }); }
   };
   const close = () => { void saveTip(); onClose(); };
   const add = (files: Blob[]) => start(async () => {
@@ -51,7 +51,7 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
   const other = (picks: Pick[]) => start(async () => {
     const x = await swapOnOwnList(list.id, r.id, picks[0]).catch(() => ({ ok: false as const, error: FAIL }));
     if (!x.ok) return setError(x.error);
-    showToast({ title: `It is ${picks[0].name} now`, line: "Your tip and photos came along" });
+    showToast({ title: `It is ${picks[0].name} now`, line: "Your note and photos came along" });
     onClose();
   });
   const maker = list.role === "maker";
@@ -64,7 +64,7 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
   );
   return (
     <Sheet title={r.name} sub={r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : category(r.type).label} onClose={close}>
-      <label className="block"><span className="mb-1 block text-sm font-medium text-mut">{maker ? "Your tip" : "A tip"}, for everybody who sees the list</span>
+      <label className="block"><span className="mb-1 block text-sm font-medium text-mut">{maker ? "Your note" : "A note"}, for everybody who sees the list</span>
         <textarea rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} onBlur={() => void saveTip()} placeholder="Why it is worth it, or when to go"
           className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></label>
       {maker && <div className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
