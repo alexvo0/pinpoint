@@ -232,7 +232,7 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
   const [saver, setSaver] = useState<QuickLog | null>(made);
   /** Something spotted before: what was filled in then. */
   const [had, setHad] = useState<{ log: EntityLog; photos: number } | undefined>(undefined);
-  const [filled, setFilled] = useState(false), [photos, setPhotos] = useState(0), [sure, setSure] = useState(false);
+  const [filled, setFilled] = useState(false), [saw, setSaw] = useState(false), [photos, setPhotos] = useState(0), [sure, setSure] = useState(false);
   const [form, setForm] = useState<LogFormData | "loading" | "failed" | null>(null);
   const [said, setSaid] = useState<string | null>(null), [gone, setGone] = useState<QuickLog | null>(null);
   const through = !on && t.done, FAILED = "That didn\u2019t work. Check your connection and try again.";
@@ -311,8 +311,9 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
       {saver && (
         <>
           {before && <p className="pl-[50px] pr-1 text-sm text-mut">When was it this time?</p>}
-          <QuickLogLine t={t.way === "spotted" ? { id: t.id, fields: spottedFields(t.fields) } : t} saver={saver} had={had} last={last} fresh={before} onDate={onDate} onFilled={() => setFilled(true)} onPhotos={setPhotos} />
-          {t.list && !here && !before && <p className="-mt-1 pb-2.5 pl-[50px] pr-1 text-sm text-mut">On <Link href={`/l/${t.list.slug}`} onClick={onLeave} className="font-medium text-acc">{t.list.name}</Link>, a list you don&rsquo;t follow yet.</p>}
+          <QuickLogLine t={t.way === "spotted" ? { id: t.id, fields: spottedFields(t.fields) } : t} saver={saver} had={had} last={last} fresh={before} onDate={onDate} onFilled={(more) => { setFilled(true); if (more.fields?.saw) setSaw(true); }} onPhotos={setPhotos} />
+          {/* What they saw decides on which lists it is, so no guess any more. */}
+          {t.list && !here && !before && !saw && <p className="-mt-1 pb-2.5 pl-[50px] pr-1 text-sm text-mut">On <Link href={`/l/${t.list.slug}`} onClick={onLeave} className="font-medium text-acc">{t.list.name}</Link>, a list you don&rsquo;t follow yet.</p>}
           {t.own && <KeepOn id={t.id} type={t.type} />}
         </>
       )}
