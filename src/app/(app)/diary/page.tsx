@@ -67,7 +67,7 @@ async function DiaryContent({ searchParams }: { searchParams: PageProps<"/diary"
       {d.rows.length === 0 && (
         <p className="px-5 py-8 text-center text-sm text-mut">
           {d.failed ? "Your diary didn't load. Reload to try again."
-            : q || c ? "Nothing with that name in your diary" : "What you log stands here, newest first."}
+            : q || c ? "Nothing with that name in your diary" : "Nothing logged yet"}
         </p>
       )}
       {[...groups].map(([year, rows]) => (

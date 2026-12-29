@@ -67,8 +67,7 @@ export function ListFacts({ listId, facts, title, pinned, canPin }: { listId: st
               );
             })}
           </ul>
-          {facts.some((f) => f.key === "price") && <p className="mt-3 text-[13px] text-mut">Only you see what you paid. Compared in euros, at the European Central Bank&rsquo;s rate for that year.</p>}
-          {canPin && <p className="mt-3 text-[13px] text-mut">Pinned stats show on your profile</p>}
+          {facts.some((f) => f.key === "price") && <p className="mt-3 text-[13px] text-mut">Only you see what you paid. Compared in euros.</p>}
         </div>
       </Panel>
     </>

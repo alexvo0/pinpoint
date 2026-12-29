@@ -61,7 +61,7 @@ async function Everything() {
           <span className="font-medium">Ratings</span>
           <span className="ml-auto w-[210px]"><RatingChoice outOf={me.rating_out_of === 10 ? 10 : 5} /></span>
         </div>
-      )} install={<InstallRow appName={APP_NAME} guess={deviceOf(agent)} />} />
+      )} install={<InstallRow guess={deviceOf(agent)} />} />
       {me && <Account username={me.username} />}
     </>
   );

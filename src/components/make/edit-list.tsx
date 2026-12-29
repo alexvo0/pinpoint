@@ -70,7 +70,7 @@ export function EditFrame({ list, tab, children }: { list: OwnList; tab: Tab; ch
           className="block w-full resize-none rounded-none border-b-2 border-dashed border-ring bg-transparent pb-1 font-display text-[25px] font-semibold leading-[1.15] tracking-[-0.03em] outline-none [field-sizing:content] focus-visible:border-acc focus-visible:outline-none" /></h1></>}
       </div>
       <Wrong text={error} />
-      {list.taken_down && <p className="mb-3 text-sm text-mut">Somebody reported this list and we took it out of sight. It is still yours, but only you can see it.</p>}
+      {list.taken_down && <p className="mb-3 text-sm text-mut">Reported by somebody. Only you see it now.</p>}
       {maker && <nav aria-label="What you change" className="flex gap-0.5 rounded-tile bg-segb p-0.5">
         {TABS.map(([k, label]) => <Link key={k} replace scroll={false} href={`/make/${list.id}${k === "things" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}
           className={`relative flex min-h-10 flex-1 items-center justify-center rounded-[10px] px-2.5 text-sm font-medium after:absolute after:-inset-y-1 after:inset-x-0 ${tab === k ? "bg-sel shadow-sm" : "text-mut"}`}>{label}{k === "people" && list.ideas > 0 && <span className="ml-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-tint px-1.5 text-xs font-semibold tabular-nums text-tk">{n(list.ideas)}<span className="sr-only"> to answer</span></span>}</Link>)}

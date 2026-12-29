@@ -81,7 +81,7 @@ export function ListAbout({ ref, mark, about }: { ref: RefObject<HTMLDialogEleme
             <Item icon={<ListMark mark={mark} size={30} />} title={mark === "approved" ? `Approved by ${APP_NAME}` : `Not approved by ${APP_NAME}`} />
           )}
           {mark === "organisation" ? <Item icon={<ListMark mark="organisation" size={30} />} title={`Approved by ${org ?? "the organisation"}`} />
-            : org && mark && <Item quiet icon={<Round dashed />} title={`${org} has not checked this list`} sub="A gold mark shows here if they do" />}
+            : org && mark && <Item quiet icon={<Round dashed />} title={`${org} has not checked this list`} />}
         </ul>
         {data && (
           <p className="mt-3 text-[13px] text-mut">

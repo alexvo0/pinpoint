@@ -36,13 +36,12 @@ export function WayQuestion() {
           {options.map((o) => (
             <li key={o.label} className="border-b border-line last:border-b-0">
               <button type="button" onClick={() => { said.current = o.way; box.current?.close(); }} className="flex min-h-[62px] w-full items-center gap-3 px-4 py-2 text-left hover:bg-bg">
-                <span className="min-w-0 flex-1"><span className="block font-medium">{o.label}</span><span className="block text-sm text-mut">{o.line}</span></span>
+                <span className="min-w-0 flex-1 font-medium">{o.label}</span>
                 <CaretRight size={15} weight="bold" className="shrink-0 text-mut" aria-hidden />
               </button>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm text-mut">You can switch later, under Following.</p>
       </div>
     </Panel>
   );
