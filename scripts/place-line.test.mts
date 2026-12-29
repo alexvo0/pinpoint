@@ -12,8 +12,13 @@ test("every ski resort says its country, also when we know a town", () => {
   assert.equal(placeOnMap("ski_resort", null), null);
 });
 
+test("what mostly lies outside a town says its country too", () => {
+  for (const type of ["race_track", "whs", "national_park", "festival", "rail_journey"]) assert.equal(placeOf(type, "Berlin", "DE"), "Germany");
+});
+
 test("anything else keeps its city", () => {
   assert.equal(placeOf("museum", "Amsterdam", "NL"), "Amsterdam");
+  assert.equal(placeOf("stadium", "Liverpool", "GB"), "Liverpool");
   assert.equal(placeOf("artist", null, null), null);
   assert.equal(placeOnMap("museum", "Amsterdam, Netherlands"), "Amsterdam, Netherlands");
 });
