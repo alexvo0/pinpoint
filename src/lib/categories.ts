@@ -28,6 +28,7 @@ const MAP: Record<string, Look> = {
   whs_component: { hue: "travel", icon: "Bank", label: "World Heritage Site part" },
   wonder: { hue: "travel", icon: "Bank", label: "Landmark" },
   national_park: { hue: "nature", icon: "Tree", label: "National park" },
+  ski_resort: { hue: "travel", icon: "PersonSimpleSki", label: "Ski resort" },
   climb: { hue: "cycling", icon: "Mountains", label: "Climb" },
   race_track: { hue: "motor", icon: "FlagCheckered", label: "Race track" },
   stadium: { hue: "football", icon: "Stadium", label: "Venue" },
@@ -90,7 +91,7 @@ export const hueVars = (hue: Hue) => ({
 
 const PLURAL: Record<string, string> = {
   country: "countries", territory: "territories", state: "states", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
-  wonder: "landmarks", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "venues",
+  wonder: "landmarks", national_park: "national parks", climb: "climbs", ski_resort: "ski resorts", race_track: "race tracks", stadium: "venues",
   restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
   festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
 };

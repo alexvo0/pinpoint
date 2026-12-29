@@ -3,9 +3,10 @@
 import { refresh } from "next/cache";
 import { findPlaces } from "@/app/place-actions";
 import { branchName, getUser } from "@/lib/data";
-import { kindOf, NEAR_ENOUGH, sourceHas } from "@/lib/missing";
+import { kindOf, askWithin, sameWithin, sourceHas } from "@/lib/missing";
 import { askMap, branchTitle, chainOf, type Close, type How, type Missing } from "@/lib/missing-words";
 import type { OwnResult, Place } from "@/lib/own-lists";
+import { plainWords } from "@/lib/place-files";
 import { readNominatim } from "@/lib/places";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
@@ -30,16 +31,17 @@ export async function findMissing(list: string, q: string): Promise<OwnResult<Mi
   const got = await findPlaces(askMap(kind, q.slice(0, 80)));
   if (!got.ok) return got;
   // "McDonald's" and a street also finds the street itself, which is no McDonald's.
-  const right = (got.data ?? []).filter((p) => !chain || p.name.search(chain.words) >= 0).slice(0, 6);
+  const city = kind === "city", right = (got.data ?? []).filter((p) => (city ? p.town : !chain || p.name.search(chain.words) >= 0)).slice(0, 6);
   return { ok: true, data: await Promise.all(right.map(async (p): Promise<Missing> => {
-    const have = (await closeTo(list, p.place.lat, p.place.lng, chain ? NEAR_ENOUGH : 60))[0];
+    // The middle of a city is a few streets further on another map, so there the name says it.
+    const near = await closeTo(list, p.place.lat, p.place.lng, city ? 8000 : sameWithin(kind)), have = city ? near.find((n) => plainWords(n.name) === plainWords(p.name) || n.metres < 1000) : near[0];
     return { key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: chain ? p.place.address ?? p.line : p.name, line: chain ? p.place.city ?? p.line : p.line, place: p.place, how: "map", have: have ? { id: have.id, name: have.name } : null };
   })) };
 }
 
 /** What the list has around a spot already. */
 export async function closeBy(list: string, lat: number, lng: number): Promise<Close[]> {
-  return isId(list) && spot(lat, lng) && (await getUser()) ? closeTo(list, lat, lng, NEAR_ENOUGH) : [];
+  return isId(list) && spot(lat, lng) && (await getUser()) ? closeTo(list, lat, lng, askWithin((await kindOf(list)) ?? "")) : [];
 }
 
 /** The street and city of a spot somebody chose for a new place. Only that spot goes out, never who asks. The country is from our own map. */
@@ -61,6 +63,8 @@ export async function addMissing(key: string, list: string, how: How, at: Place,
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(String(key)) || !isId(list) || !["source", "map", "here", "pin", "address"].includes(how) || !spot(at?.lat, at?.lng)) return FAILED;
   const kind = await kindOf(list), chain = chainOf(kind), place = placeFields(at);
   if (!kind) return FAILED;
+  // Only by its name, never with a pin: other things are counted in a city. And it is in no other one.
+  if (kind === "city") { if (how !== "map") return FAILED; delete place.city; delete place.address; }
   const title = chain ? place.address && branchTitle(chain.name, place.city, place.address) : name?.trim();
   if (!title) return { ok: false, error: chain ? "Say which street it is on." : "Give it a name." };
   const ours = how === "source" || (await sourceHas(kind, place).catch(() => false));

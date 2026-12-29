@@ -1,6 +1,6 @@
 import "server-only";
 import { knownPlaces } from "@/lib/known-places";
-import { chainOf, type Missing } from "@/lib/missing-words";
+import { chainOf, noStreet, type Missing } from "@/lib/missing-words";
 import { getNearSpot } from "@/lib/nearby";
 import { plainWords } from "@/lib/place-files";
 import { createClient } from "@/lib/supabase/server";
@@ -12,30 +12,50 @@ type Search = { row: Row; words: string };
 let branches: Promise<Search[]> | null = null;
 const leftOut = () => (branches ??= import("@/lib/left-out/mcdonalds.json").then((m) => (m.default as unknown as Row[]).map((row) => ({ row, words: ` ${plainWords(`${row[1]} ${row[2] ?? ""}`)} ` }))));
 
+type Resort = [id: string, name: string, country: string, lat: number, lng: number];
+/** Ski areas and the villages within ten kilometres of one (Wikidata), best known first, without what the list has. The map alone knows eight Kirchbergs, and not one with lifts among the first. */
+let resorts: Promise<{ row: Resort; words: string }[]> | null = null;
+const skiing = () => (resorts ??= import("@/lib/left-out/ski-resorts.json").then((m) => (m.default as unknown as Resort[]).map((row) => ({ row, words: ` ${plainWords(row[1])} ` }))));
+
 /** Which of the places in our own files belong on a list, by its kind. */
 const KIND: Record<string, RegExp> = {
   museum: /museum|gallery/, castle: /castle|palace|fort/, cathedral: /cathedral|church/, zoo: /zoo|aquarium/, theme_park: /theme park|amusement/, karting_track: /kart/, race_track: /race|motorsport|speedway/,
   stadium: /stadium|arena|venue|theat|music|concert|opera|hall|club/, national_park: /park/, airport: /airport/,
 };
+/** A ground for a sport is no theatre, and a racecourse no arena. */
+const fitsIn = (kind: string, under: string | null) => (kind !== "stadium" || !under || ["artist", "theatre", "musical"].includes(under) ? KIND[kind] : under === "horse_racing" ? /race|hippodrome/ : /stadium|arena|sport/);
 const apart = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.hypot((a.lat - b.lat) * 111_000, (a.lng - b.lng) * 111_000 * Math.cos((a.lat * Math.PI) / 180));
 
-/** The kind of a list where missing places can be added, or null. */
-export async function kindOf(list: string): Promise<string | null> {
-  const { data } = await (await createClient()).from("lists").select("takes_missing,catalogues(entity_types(key))").eq("id", list).maybeSingle();
-  const l = data as unknown as { takes_missing: boolean; catalogues: { entity_types: { key: string } | null } | null } | null;
-  return l?.takes_missing ? l.catalogues?.entity_types?.key ?? null : null;
+/** What it is a list of, and its own category when it has one: a stadium for horse racing. */
+async function listOf(list: string): Promise<{ kind: string; under: string | null } | null> {
+  const { data } = await (await createClient()).from("lists").select("takes_missing,own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key))").eq("id", list).maybeSingle();
+  const l = data as unknown as { takes_missing: boolean; own: { key: string } | null; catalogues: { entity_types: { key: string } | null } | null } | null;
+  const kind = l?.takes_missing && l.catalogues?.entity_types?.key;
+  return kind ? { kind, under: l.own?.key ?? null } : null;
 }
+/** The kind of a list where missing places can be added, or null. */
+export const kindOf = async (list: string): Promise<string | null> => (await listOf(list))?.kind ?? null;
 
 export const NEAR_ENOUGH = 150;
+/** Within how many metres it is the same thing: a resort is a whole village, a museum a building. */
+export const sameWithin = (kind: string) => (kind === "ski_resort" ? 1500 : chainOf(kind) ? NEAR_ENOUGH : 60);
+/** Within how many metres it may be the same thing, which is asked before somebody adds their own: a walk or a climb has no address. */
+export const askWithin = (kind: string) => (noStreet(kind) ? 1500 : NEAR_ENOUGH);
 /** Whether our own source has a branch at this spot too, though we left it out. */
 export async function sourceHas(kind: string, at: { lat: number; lng: number }): Promise<boolean> {
   return kind === "mcdonalds" && (await leftOut()).some(({ row }) => apart({ lat: row[4], lng: row[5] }, at) < NEAR_ENOUGH);
 }
 
-async function found(kind: string, q: string, near: { name: string; lat: number; lng: number } | null): Promise<Missing[]> {
+async function found(kind: string, under: string | null, q: string, near: { name: string; lat: number; lng: number } | null): Promise<Missing[]> {
+  if (kind === "ski_resort") {
+    const words = plainWords(q).split(" ").filter((w) => w && !/^(ski|resort|area)$/.test(w)), land = new Intl.DisplayNames("en", { type: "region" });
+    if (words.join("").length < 3) return [];
+    return (await skiing()).filter((r) => words.every((w) => r.words.includes(` ${w}`))).slice(0, 5)
+      .map(({ row: [key, name, country, lat, lng] }) => ({ key, name, line: land.of(country) ?? "", place: { lat, lng, country }, how: "source" }));
+  }
   const chain = chainOf(kind);
   if (!chain) {
-    const fits = KIND[kind];
+    const fits = fitsIn(kind, under);
     return fits ? (await knownPlaces(q, "", near)).filter((p) => fits.test(p.kind)).slice(0, 5).map((p) => ({ key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: p.name, line: p.line, place: p.place, how: "source" })) : [];
   }
   const words = plainWords(q.replace(chain.words, " ")).split(" ").filter(Boolean);
@@ -49,12 +69,12 @@ async function found(kind: string, q: string, near: { name: string; lat: number;
 export async function missingFor(list: string, q: string): Promise<{ missing: Missing[]; around: { lat: number; lng: number } | null } | null> {
   if (q.length < 3) return null;
   const db = await createClient();
-  const [kind, { data: claims }] = await Promise.all([kindOf(list), db.auth.getClaims()]);
-  if (!kind || !claims?.claims?.sub) return null;
-  const near = await getNearSpot().catch(() => null), all = await found(kind, q, near).catch(() => []);
+  const [of, { data: claims }] = await Promise.all([listOf(list), db.auth.getClaims()]), kind = of?.kind;
+  if (!of || !kind || !claims?.claims?.sub) return null;
+  const near = await getNearSpot().catch(() => null), all = await found(kind, of.under, q, near).catch(() => []);
   // The list may have it by now, from somebody or from a later import.
   // One question for all of them: this goes with every search.
-  const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place.lat), p_lngs: all.map((m) => m.place.lng), p_metres: chainOf(kind) ? NEAR_ENOUGH : 60 }) : { data: [], error: null };
+  const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place.lat), p_lngs: all.map((m) => m.place.lng), p_metres: sameWithin(kind) }) : { data: [], error: null };
   // Without an answer nothing is offered, or it could come in twice.
   const there = new Set((data ?? []) as number[]);
   return { missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };

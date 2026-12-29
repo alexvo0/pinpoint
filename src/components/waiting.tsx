@@ -11,7 +11,8 @@ import { isInstalled } from "@/lib/install";
 import { forgetHome } from "@/lib/last-home";
 import { keepDraft } from "@/lib/list-draft";
 import { logDate } from "@/lib/log-lines";
-import { flush, setMe, setOnNews, settle, takeBack, tryAgain, useAllWaiting, type Sent, type Waiting as Log } from "@/lib/waiting";
+import { flush, setMe, setOnNews, setOnTick, settle, takeBack, tryAgain, useAllWaiting, type Sent, type Waiting as Log } from "@/lib/waiting";
+import type { Moved } from "@/app/details/badge/route";
 import { forgetPages } from "@/lib/last-page";
 
 const KEPT = "kept", BOX = "mine-1", HOUR = 3_600_000;
@@ -73,6 +74,21 @@ export function Waiting({ me }: { me: string | null }) {
     document.addEventListener("visibilitychange", go);
     return () => { clearTimeout(t); window.removeEventListener("online", go); document.removeEventListener("visibilitychange", go); };
   }, [me, draw, tellSent]);
+  // One more of the Grand Slams: its badge says so. On the page of that list you see it there, until it is complete.
+  useEffect(() => {
+    let last = 0;
+    setOnTick(async (entity) => {
+      const mine = ++last;
+      const b = await fetch(`/details/badge?e=${entity}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() as Promise<Moved | null> : null), () => null);
+      const there = path === `/l/${b?.slug}`, full = !!b && b.done >= b.total;
+      if (!b || mine !== last || (there && !full)) return;
+      showToast({
+        title: full ? `You finished ${b.name}` : b.name, line: full ? undefined : `${b.done} of ${b.total}`, badge: { done: b.done, total: b.total, categoryKey: b.category, look: { icon: b.icon, hue: b.hue } },
+        action: there ? undefined : { label: "Show", run: () => router.push(`/l/${b.slug}${full ? `?finished=1&lit=${entity}` : ""}`) },
+      });
+    });
+    return () => setOnTick(() => {});
+  }, [path, router]);
   // The new page is in, with these logs on it.
   useEffect(() => {
     if (loading) return;

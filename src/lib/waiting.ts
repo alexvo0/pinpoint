@@ -179,6 +179,8 @@ export async function keepAndSend<R extends { ok: boolean; refused?: boolean }>(
       busy.delete(key);
       // Taken back while it was on its way: then the server hears that next.
       if (all().some((w) => w.key === key && w.back)) void flush(); else drop(key);
+      // A finished list opens by itself.
+      if (r.ok && !way && (log?.status ?? "logged") === "logged" && !("finished" in r && r.finished)) onTick(entity);
       return r;
     }
   } catch (e) {
@@ -217,6 +219,7 @@ export function tickNow({ entity, name, log, way }: { entity: string; name: stri
       drop(key);
       if (answer.state === "refused") return "refused";
       onNews({ sent: [], signIn: false, ticked: true });
+      if (statusOf(w) === "logged") onTick(entity);
       return "saved";
     }
     failed.add(key);
@@ -243,6 +246,10 @@ export type Sent = { w: Waiting; answer: SendAnswer };
 type News = { sent: Sent[]; /** The server says they are signed out, or somebody else. */ signIn: boolean; /** A tick from this page is in: only the page has to follow. */ ticked?: boolean };
 let onNews: (n: News) => void = () => {};
 export const setOnNews = (f: (n: News) => void) => { onNews = f; };
+
+/** Something was just ticked and saved: a short list may have moved. */
+let onTick: (entity: string) => void = () => {};
+export const setOnTick = (f: (entity: string) => void) => { onTick = f; };
 
 let soon: ReturnType<typeof setTimeout> | undefined;
 /** Something was changed outside a server action: the page is drawn again in a moment, once for several changes in a row. */

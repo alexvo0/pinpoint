@@ -29,3 +29,9 @@ test("what the map leaves out of a name", () => {
   assert.equal(isAbout("Cafe de Jaren", [jaren]), true);
   assert.equal(isAbout("Cafe de Jaren", []), false);
 });
+
+test("a village says its state, so eight of one name stay apart", () => {
+  const at = (state: string, more = {}) => ({ name: "Kirchberg", category: "boundary", type: "administrative", addresstype: "village", osm_type: "relation", osm_id: 1, lat: "47.4", lon: "12.3", address: { village: "Kirchberg", state, country: "Austria", country_code: "at" }, ...more });
+  const found = readNominatim([at("Tyrol"), at("Styria"), at("Tyrol"), at("Tyrol", { name: "Kirchberg Church", category: "amenity", type: "place_of_worship", addresstype: "amenity" })]);
+  assert.deepEqual(found.map((f) => [f.name, f.line, f.town]), [["Kirchberg", "Tyrol, Austria", true], ["Kirchberg", "Styria, Austria", true], ["Kirchberg Church", "Kirchberg, Austria", undefined]]);
+});

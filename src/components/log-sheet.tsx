@@ -34,9 +34,9 @@ const BringIn = lazy(() => import("@/components/make/bring-in").then((m) => ({ d
 const NOTHING: LogThings = { here: null, mine: [], others: [], lists: [], own: [], close: false, near: null };
 
 /** The pop-up behind the plus: tick what is close by, or search for it. Opened from the bar (log-host.tsx), on every page. */
-export function LogSheet({ onClose }: { onClose: () => void }) {
+export function LogSheet({ find: typed = "", onClose }: { /** What to look for at once. */ find?: string; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
-  const [q, setQ] = useState(""), [at, setAt] = useState<Spot | null>(null), [again, setAgain] = useState(0);
+  const [q, setQ] = useState(typed), [at, setAt] = useState<Spot | null>(null), [again, setAgain] = useState(0);
   const [city, setCity] = useState<City | null>(null), [cities, setCities] = useState(false), [list, setList] = useState<LogList | null>(null);
   /** The date picked for the last thing, as a button for the next. Gone when this closes. */
   const [last, setLast] = useState<When | null>(null);
