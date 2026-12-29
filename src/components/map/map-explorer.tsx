@@ -298,14 +298,23 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
       if (big) setTimeout(() => { if (el?.isConnected && el.matches(":modal") && !el.getClientRects().length) { el.close(); el.show(); setBig(false); } });
     };
   }, [big]);
+  // Large and on the browser's top layer always go together, also on a page that comes back: else the list shows through the map.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el?.isConnected || el.matches(":modal") === big) return;
+    el.close();
+    if (big) el.showModal(); else el.show();
+  });
 
+  const small = `relative m-0 block w-full max-w-none overflow-hidden border-edge bg-[var(--sea)] p-0 text-ink rounded-map border ${className}`;
   return (
-    <dialog ref={box} open data-map role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
+    <dialog ref={box} open data-map data-small={small} role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
       onCancel={(e) => { if (e.target !== box.current) return; e.preventDefault(); if (hit) setHit(null); else grow(false); }}
       onKeyDown={(e) => { if (e.key === "Escape" && !big && hit) setHit(null); }}
       className={big
-        ? "fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[var(--sea)] p-0 text-ink"
-        : `relative m-0 block w-full max-w-none overflow-hidden border-edge bg-[var(--sea)] p-0 text-ink rounded-map border ${className}`}>
+        // The layer is for a phone that takes it off the top layer by itself (Alex saw that, 29 Dec 2026).
+        ? "fixed inset-0 z-50 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[var(--sea)] p-0 text-ink"
+        : small}>
       <div className={`absolute inset-0 ${ready ? "invisible" : ""}`}>{children}</div>
       <div ref={canvas} className={`absolute! inset-0 transition-opacity duration-300 ${ready ? "" : "pointer-events-none opacity-0"}`} />
       {ready && (
