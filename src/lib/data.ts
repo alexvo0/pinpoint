@@ -27,6 +27,7 @@ import { askSaw, usesText, venueLook } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
+import { placeOf } from "@/lib/place-line";
 import { popularOrder } from "@/lib/popular";
 import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
@@ -230,7 +231,7 @@ export type ViewRow = {
 };
 export const rowOf = (r: ViewRow): ListRow => ({
   entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, local: r.local?.normalize("NFKC") ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens), metres: r.metres ?? null, moments: readMoments(r.moments),
+  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: placeOf(r.type, r.place, r.country), local: r.local?.normalize("NFKC") ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens), metres: r.metres ?? null, moments: readMoments(r.moments),
 });
 
 /** Lists longer than this open with a few names and "Show all". */

@@ -9,6 +9,7 @@ import { namesNotOurs } from "@/lib/known-names";
 import { mayAsk } from "@/lib/limit";
 import { autoPick, candidates, fitOf, guessCategory, guessDetails, guessKind, guessLook, guessWord, KINDS, MAX_NAMES, sortOf, type StartList } from "@/lib/own-lists";
 import { getCategoryOptions } from "@/lib/own-lists-data";
+import { placeOf } from "@/lib/place-line";
 import { readFirstTicks, shared, sharedFirstTicks, sharedListBase, sharedNames, sharedRpc } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,7 +36,7 @@ export async function startThings(slug: string, q = ""): Promise<StartThings | n
     if (!page) return null;
     return {
       total: base.total, whole,
-      rows: page.rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: r.place ?? null, country: r.country, year: r.year })),
+      rows: page.rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: placeOf(r.type, r.place, r.country), country: r.country, year: r.year })),
     };
   } catch { return null; }
 }
@@ -52,7 +53,7 @@ export async function startFirst(slug: string, city: string | null): Promise<Sta
     const got = await shared(() => sharedFirstTicks(base.rec.id, at), async () => readFirstTicks(await createClient(), base.rec.id, at));
     if (!got) return null;
     type Got = NonNullable<typeof got>;
-    const things = (rows: Got["known"]) => rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: r.place ?? null, country: r.country, year: r.year }));
+    const things = (rows: Got["known"]) => rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: placeOf(r.type, r.place, r.country), country: r.country, year: r.year }));
     const place = (p: Got["near"]) => p && { name: p.name, city: p.kind === "city", rows: things(p.rows) };
     return { places: base.placed, near: place(got.near), wider: place(got.wider), known: things(got.known) };
   } catch (e) { console.error(e); return null; }
