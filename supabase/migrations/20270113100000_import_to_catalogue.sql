@@ -18,14 +18,15 @@ language sql stable security definer set search_path = '' as $$
     where l.id = p_list and l.owner_id is null and l.left_at is null and l.visibility = 'public' and l.yours_first and (l.takes_missing or t.primitive <> 'place'))
 $$;
 
--- Our lists of these kinds, with how many of these things are on each: the app picks the one a file goes to.
+-- Our lists of these kinds, with how many of these things are on each: the app picks the one a file goes to. Without kinds: all our
+-- catalogues, to choose another one.
 create function public.my_import_lists(p_ids bigint[], p_types text[]) returns jsonb
 language sql stable set search_path = '' as $$
   with ours as materialized (
     select l.id, l.name, l.slug, l.icon, l.hue, l.yours_first, l.city_id, t.key, t.ways, coalesce(g.key, u.key) as under
     from public.lists l join public.catalogues c on c.id = l.catalogue_id join public.entity_types t on t.id = c.entity_type_id
     left join public.entity_types g on g.id = l.category_id left join public.entity_types u on u.id = t.shown_under_id
-    where l.owner_id is null and l.left_at is null and l.is_official and l.visibility = 'public' and l.derived_from_entity_id is null and t.key = any (p_types)
+    where l.owner_id is null and l.left_at is null and l.is_official and l.visibility = 'public' and l.derived_from_entity_id is null and (t.key = any (p_types) or p_types is null and l.yours_first)
   ), hits as (
     select m.list_id, count(*)::int as n from public.list_members m
     where m.entity_id = any (p_ids[1:5000]) and not m.excluded and m.list_id in (select o.id from ours o) group by 1

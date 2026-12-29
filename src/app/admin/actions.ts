@@ -4,7 +4,9 @@ import { revalidatePath, updateTag } from "next/cache";
 import { CATALOGUE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import type { DoubleThing } from "@/lib/doubles";
-import type { CategoryFields, ChoiceScope, Item, ListChanges, Match, Op, Ref, Result, Settled } from "@/lib/admin-types";
+import { getNewNames, isAdmin } from "@/lib/admin";
+import { lookUp } from "@/lib/wikidata-look";
+import type { CategoryFields, ChoiceScope, FoundName, Item, ListChanges, Match, NameAnswer, NewName, Op, Ref, Result, Settled } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
 
 // Each database function checks that the caller is an admin, so these actions only pass things on.
@@ -59,6 +61,30 @@ export async function settleDoubles(cases: Settled[]): Promise<Result> {
 }
 export async function undoEdits(edits: string[]): Promise<Result> {
   return edits.length && edits.every(idOk) ? edit("admin_undo_many", { p_edits: edits.map(Number) }) : BAD;
+}
+/** Saves many answers about names from files at once, in the same way. */
+export async function settleNames(rows: NameAnswer[]): Promise<Result> {
+  if (!Array.isArray(rows) || !rows.length || !rows.every((r) => idOk(r.list) && Array.isArray(r.things) && r.things.length > 0 && r.things.every(idOk) && (r.into === undefined || idOk(r.into)))) return BAD;
+  const { data, error } = await (await createClient()).rpc("admin_settle_names", { p_rows: rows });
+  if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : ERR };
+  const { edits, failed } = data as { edits: string[]; failed: { i: number; error: string }[] };
+  if (!edits.length) return { ok: false, error: failed[0] ? `${failed[0].error}.` : ERR };
+  updateTag(CATALOGUE);
+  revalidatePath("/", "layout");
+  return { ok: true, edit: null, edits, note: failed.length ? `${failed.length} not saved: ${failed[0].error}` : undefined };
+}
+/** Looks some of the names that wait up on Wikidata, two at a time, because it is free for few questions. Gives all of them back as they are now; more: there are others to look up. */
+export async function lookNamesUp(): Promise<{ names: NewName[]; more: boolean } | null> {
+  if (!(await isAdmin())) return null;
+  const todo = (await getNewNames()).filter((n) => !n.looked).slice(0, 8), found: { type: string; name: string; found: FoundName | null }[] = [];
+  await Promise.all([0, 1].map(async (odd) => {
+    for (const n of todo.filter((_, i) => i % 2 === odd)) {
+      try { found.push({ type: n.type, name: n.name, found: await lookUp(n.name, n.type) }); } catch (e) { console.error(e); return; }
+    }
+  }));
+  if (found.length) await (await createClient()).rpc("admin_note_looks", { p_rows: found });
+  const names = await getNewNames();
+  return { names, more: found.length > 0 && names.some((n) => !n.looked) };
 }
 /** One thing, for a row that somebody finds the other one for. */
 export async function doubleThing(id: string): Promise<DoubleThing | null> {

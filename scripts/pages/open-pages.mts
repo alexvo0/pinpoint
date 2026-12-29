@@ -43,7 +43,7 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
 async function fill(db: Client): Promise<void> {
@@ -146,6 +146,12 @@ async function fill(db: Client): Promise<void> {
   await db.query("update lists set follow_mode = 'both' where slug = 'cars'");
   // A catalogue: it opens on what they logged, with a button to add.
   await db.query("update lists set yours_first = true where slug = 'films'");
+  // One of shows, with names that a file writes a little differently. Noor brought one we don't have, which waits for the back-end.
+  await db.query("update lists set yours_first = true, name = 'Musicals' where slug = 'musicals'");
+  await db.query("update entities e set canonical_name = n.name from unnest($1::text[]) with ordinality n(name, i) where e.natural_key = 'musicals:' || n.i", [["Hamilton", "Wicked", "Hadestown", "Les Misérables", "The Phantom of the Opera", "The Rocky Horror Show", "Six", "Cabaret"]]);
+  await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: noor, role: "authenticated" })]);
+  await db.query(`select my_import(gen_random_uuid(), id, '[{"name": "Waitress", "logs": [{"status": "logged", "on": "2026-03-03", "precision": "day"}]}]') from lists where slug = 'musicals'`);
+  await db.query("select set_config('request.jwt.claims', '', false)");
   await db.query("select refresh_list_member_places()");
   await db.query("insert into list_follows (user_id, list_id, position, whole) select $1, id, 0, false from lists where slug = 'cars'", [noor]);
   // Sam tracks the cars they spotted and the tracks they drove on.
@@ -382,6 +388,56 @@ async function addMissing(page: Page) {
   await box.getByRole("button", { name: "Find it" }).waitFor({ timeout: 10_000 });
 }
 
+const SHOWS = `Musical,Date,Stars,Theatre
+Hamilton,20/10/2025,5,Victoria Palace
+Wicked,1/2/2024,4,
+Six,9/2/2025,4,
+Cabaret,14/6/2025,3,Kit Kat Club
+Les Mis,11/1/2026,5,
+Rocky,5/5/2023,3,
+Come From Away,3/9/2022,5,
+`;
+/** Behind the plus: a file of musicals goes straight into ours, asks what comes close, and Undo takes it back. */
+async function bringMany(page: Page) {
+  await page.locator("[data-log]:visible").first().click();
+  await page.getByRole("button", { name: /Bring in a lot at once/ }).click();
+  await page.locator('dialog[open] input[type="file"]').setInputFiles({ name: "Theatre log.csv", mimeType: "text/csv", buffer: Buffer.from(SHOWS) });
+  await page.getByText("6 we have, 1 is new").waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Change", exact: true }).click();
+  await page.getByRole("radio", { name: /A new list of your own/ }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).last().click();
+  await page.getByText("A new list, only you see it").waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Change", exact: true }).click();
+  await page.getByRole("radio", { name: /^Musicals/ }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).last().click();
+  await page.getByText("6 we have, 1 is new").waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Add 7" }).click();
+  await page.getByRole("heading", { name: "Are these the same?" }).waitFor({ timeout: 10_000 });
+  if ((await page.getByRole("checkbox", { name: /^Les Mis is/ }).getAttribute("aria-checked")) !== "true" || (await page.getByRole("checkbox", { name: /^Rocky is/ }).getAttribute("aria-checked")) !== "false") throw new Error("the wrong ones are ticked");
+  await page.getByRole("button", { name: "Add 7" }).last().click();
+  await page.waitForURL(/\/l\/musicals$/, { timeout: 15_000 });
+  await page.locator("main").getByText("Come From Away").first().waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByText("All of it is taken back").waitFor({ timeout: 10_000 });
+  await page.locator("main").getByText("Come From Away").first().waitFor({ state: "detached", timeout: 10_000 });
+}
+/** "Musicals I've seen" needs no list of your own. */
+async function logThere(page: Page) {
+  await page.getByLabel("Name of your list").fill("Musicals I\u2019ve seen");
+  await page.getByText("Log these in Musicals").waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await page.waitForURL(/\/l\/musicals$/, { timeout: 15_000 });
+}
+/** A name from a file: without Wikidata nothing is filled in, so it is answered by hand. */
+async function newNames(page: Page) {
+  await page.getByRole("button", { name: /^Missing/ }).click();
+  await page.getByRole("button", { name: "Waitress: Choose" }).click();
+  await page.getByRole("radio", { name: "Add to Musicals" }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Save 1" }).click();
+  await page.getByText("Saved", { exact: true }).waitFor({ timeout: 10_000 });
+}
+
 /** What somebody added goes on the list for everybody. */
 async function missing(page: Page) {
   await page.getByRole("button", { name: /^Missing/ }).click();
@@ -437,6 +493,7 @@ try {
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {

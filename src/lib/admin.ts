@@ -6,7 +6,7 @@ import { readNameCounts } from "@/lib/shared";
 import { branchName } from "@/lib/data";
 import type { Health, Pace } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
-import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, MissingPlace, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, MissingPlace, NameList, NewName, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -39,12 +39,13 @@ async function withNames<T extends { yours_first: boolean; names?: number }>(row
   return rows.map((r) => (r.yours_first ? { ...r, names: names[kind(r) ?? ""] } : r));
 }
 type RawMissing = Omit<MissingPlace, "near"> & { address: string | null; near: (MissingPlace["near"][number] & { type: string; address: string | null })[] };
+export const getNewNames = () => read<NewName[]>("admin_new_names");
 export const getQueue = cache(async (): Promise<Queue> => {
-  const [queue, answers, doubles, missing] = await Promise.all([
-    read<Omit<Queue, "answers" | "doubles" | "missing">>("admin_queue"), read<TypedAnswer[]>("admin_answers"), read<DoublesQueue>("admin_doubles_queue"),
-    read<RawMissing[]>("admin_missing"),
+  const [queue, answers, doubles, missing, names] = await Promise.all([
+    read<Omit<Queue, "answers" | "doubles" | "missing" | "names" | "nameLists">>("admin_queue"), read<TypedAnswer[]>("admin_answers"), read<DoublesQueue>("admin_doubles_queue"),
+    read<RawMissing[]>("admin_missing"), getNewNames(),
   ]);
-  return { ...queue, answers, doubles: doubleCases(doubles),
+  return { ...queue, answers, names, nameLists: names.length ? await read<NameList[]>("admin_name_lists") : [], doubles: doubleCases(doubles),
     missing: missing.map((m) => ({ ...m, name: branchName(m.type, m.name, m.address), near: m.near.map((n) => ({ ...n, name: branchName(n.type, n.name, n.address) })) })) };
 });
 export async function getLists(q: string | null, filter: string, page: number) {
@@ -74,7 +75,7 @@ export const getMissed = () => read<{ words: string; people: number; at: string 
 
 /** How much waits for an answer: the number beside "To review". */
 export const waitingIn = (q: Queue, drafts: DraftRow[]) =>
-  q.counts.reduce((n, c) => n + c.n, q.lists.length + q.things.length + q.answers.length + q.doubles.length + q.missing.length + drafts.length);
+  q.counts.reduce((n, c) => n + c.n, q.lists.length + q.things.length + q.answers.length + q.doubles.length + q.missing.length + q.names.length + drafts.length);
 export const getDrafts = cache(async () => withNames(await read<DraftRow[]>("admin_drafts"), (d) => d.type));
 export async function getDraft(id: string) {
   const draft = await read<Draft | null>("admin_draft", { p_id: Number(id) });
