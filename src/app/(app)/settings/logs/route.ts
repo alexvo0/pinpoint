@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   if (typeof data?.claims?.sub !== "string") return NextResponse.redirect(new URL("/login?next=/settings", request.url));
 
-  const defs = supabase.from("log_field_defs").select("key,label");
+  const defs = supabase.from("log_field_defs").select("key,label").then((r) => r);
   const outOf = getRatingOutOf();
   const logs: ExportedLog[] = [];
   for (let last = "0"; ;) {

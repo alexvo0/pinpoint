@@ -8,6 +8,8 @@ import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
+import { missingFor } from "@/lib/missing";
+import type { Missing } from "@/lib/missing-words";
 import { photoUrl } from "@/lib/images";
 import type { ListIdea, Together } from "@/lib/own-lists";
 import { readMoments, type Moment } from "@/lib/log-lines";
@@ -47,6 +49,7 @@ export type ListRow = {
   rating: number | null; year: number | null; country: string | null; via: Via | null;
   /** City, else country; and the year you logged it. */
   place: string | null; loggedYear: number | null;
+  /** What the sign says, when the name is the one people from elsewhere know: "Arlanda Flygplats". */ local?: string | null;
   /** "Closed November 2026", when it is. */ closed?: string | null;
   /** How far it is, when the phone said where it is and the nearest come first. */ metres?: number | null;
   /** Why it is on the list, by its maker. */ note: string | null;
@@ -187,10 +190,10 @@ export async function getFollowedLists(): Promise<Omit<FollowedList, "lines">[]>
   return lists.map((l) => ({ ...l, done: counts.get(l.id)?.done ?? 0, total: counts.get(l.id)?.total ?? 0 }));
 }
 
-export type ListSort = "rank" | "newest" | "oldest" | "az" | "logged" | "stars" | "near";
+export type ListSort = "rank" | "newest" | "oldest" | "az" | "visited" | "logged" | "stars" | "near";
 export type ListFilter = "all" | "logged" | "through" | "notyet" | "later";
 export const SORT_LABEL: Record<ListSort, string> = {
-  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", logged: "Last logged", stars: "Your rating", near: "Nearest first",
+  rank: "Ranking", newest: "Newest first", oldest: "Oldest first", az: "A to Z", /** On screen with the word of the list ("Date driven"). */ visited: "Date visited", logged: "Last logged", stars: "Your rating", near: "Nearest first",
 };
 export const FILTER_LABEL: Record<ListFilter, string> = {
   all: "Everything", logged: "Only logged", through: "Only through other logs", notyet: "Only not yet", later: "Only for later",
@@ -210,11 +213,11 @@ export function listOpts(sp: SP): ListOpts {
 export type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
-  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; closed?: string | null; reopens?: string | null; metres?: number | null; moments?: unknown;
+  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; local?: string | null; closed?: string | null; reopens?: string | null; metres?: number | null; moments?: unknown;
 };
 export const rowOf = (r: ViewRow): ListRow => ({
   entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens), metres: r.metres ?? null, moments: readMoments(r.moments),
+  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: r.place ?? null, local: r.local?.normalize("NFKC") ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens), metres: r.metres ?? null, moments: readMoments(r.moments),
 });
 
 /** Lists longer than this open with a few names and "Show all". */
@@ -310,7 +313,7 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
 }
 
 /** What can be added to a list that shows only your own. near: the city it is measured from. more: there is more than this. */
-export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean };
+export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean; /** On a list where a missing place can be added: what we know of and isn't on it. */ missing?: Missing[] | null; /** Where a map to point on opens. */ around?: { lat: number; lng: number } | null };
 const ADD_ROWS = 40;
 /** Before a search: what is around you, or else the list's own order, or from A to Z. Of all cities the best known come first, not the villages next door. With one: everything with that name, also what is on your list. */
 export async function getRowsToAdd(listId: string, q: string, fact: string | null, part: string | null = null): Promise<AddAnswer | null> {
@@ -319,19 +322,22 @@ export async function getRowsToAdd(listId: string, q: string, fact: string | nul
   const [about, here] = await Promise.all([shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then((b) => b ?? own()), q || fact ? null : getNearSpot().catch(() => null)]);
   if (!about) return null;
   const spot = about.placed && !(about.ranked && about.total > VERY_LONG) ? here : null;
+  const missing = part ? null : missingFor(listId, q).catch(() => null);
   const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : about.ranked ? "rank" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
     ...(fact ? { p_fact: fact } : {}), ...(spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}) });
   let data = about.total > VERY_LONG && !fact ? (await ask("my_long_list_page")).data : null;
   data ??= (await ask("my_list_page")).data;
   if (!data) return null;
   const page = data as { matched: number; rows: ViewRow[] };
-  return { rows: page.rows.map((r) => ({ ...rowOf(r), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length };
+  return { rows: page.rows.map((r) => ({ ...rowOf(r), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length, ...(await missing) };
 }
 
 export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [base, user] = await Promise.all([getListBase(slug), getUser()]);
   if (!base) return null;
+  // Read at the end, so it goes out now, together with the rest.
+  void getTotalRules();
   const { rec: l, parts, byContinent } = base;
 
   const mine = !!user && l.owner_id === user.id, open = l.visibility !== "private";
@@ -373,7 +379,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const fact = opts.fact && FACT.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
 
   // The database sorts, filters and pages; only the rows on screen come back.
-  type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; visits?: number | null; rows: ViewRow[] };
+  type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; dated: boolean; visits?: number | null; rows: ViewRow[] };
   // Signed out, everybody sees the same, so it comes from the shared cache (somebody's own list never does).
   const rpc = async (fn: SharedFn, args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
     const direct = async () => (await supabase.rpc(fn, args)).data as unknown;
@@ -410,13 +416,13 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     }
     const data = await rpc("my_list_page", args, keep);
     if (!data) failed = true;
-    return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, rows: [] }) as Page;
+    return (data ?? { total: 0, done: 0, matched: 0, ranked: false, years: false, rated: false, dated: false, rows: [] }) as Page;
   };
   const limitFor = (total: number) =>
     total > LONG && !q && !opts.all && (filter === "all" || filter === "notyet") ? FEW_DESK : PAGE;
-  const sortsFor = (f: { ranked: boolean; years: boolean; rated: boolean }): ListSort[] => [
+  const sortsFor = (f: { ranked: boolean; years: boolean; rated: boolean; dated: boolean }): ListSort[] => [
     ...(f.ranked ? ["rank" as const] : []), ...(f.years ? ["newest" as const, "oldest" as const] : []),
-    ...(measurable ? ["near" as const] : []), "az", ...(f.rated ? ["stars" as const] : []), "logged",
+    ...(measurable ? ["near" as const] : []), "az", ...(f.rated ? ["stars" as const] : []), ...(f.dated ? ["visited" as const] : []), "logged",
   ];
   const startFor = (f: { ranked: boolean; years: boolean; total: number }, sorts: ListSort[]): ListSort =>
     sorts.find((x) => x === l.default_order)
@@ -446,11 +452,12 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const sameArgs = { p_list: l.id, p_part: part ? Number(part.id) : null };
   const same = (l.owner_id || !open ? rpc("list_same_place", sameArgs)
     : shared(() => sharedRpc("list_same_place", sameArgs), async () => (await supabase.rpc("list_same_place", sameArgs)).data as unknown)).catch(() => null) as Promise<SamePlace | null>;
-  const ticksPerType = user && base.factKeys.length ? supabase.rpc("my_type_ticks", { p_list: l.id }) : none;
+  // Only then() sends a question: without it this one would leave when everything else is back.
+  const ticksPerType = user && base.factKeys.length ? supabase.rpc("my_type_ticks", { p_list: l.id }).then((r) => r) : none;
 
   // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or ratings you
   // never gave: then once more.
-  const maybe = sortsFor({ ...known, rated: true });
+  const maybe = sortsFor({ ...known, rated: true, dated: true });
   const guess = maybe.find((x) => x === opts.sort) ?? startFor(known, maybe);
   const guessLimit = limitFor(known.total);
   let pg = await page(guess, guessLimit);
@@ -556,10 +563,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 }
 
 export type EntityImage = {
-  kind: "photo" | "outline" | "shape"; storage_path: string | null; sizes: number[];
+  kind: "photo" | "outline" | "shape"; storage_path: string | null; sizes: number[]; format: "webp" | "jpg";
   svg_path: string | null; svg_viewbox: string | null;
-  source: string; source_url: string; title: string | null; author: string | null;
-  licence: string; licence_url: string | null; changes: string | null;
+  source: string; /** Empty, like the licence, for a photo uploaded in the back-end. */ source_url: string | null; title: string | null; author: string | null;
+  licence: string | null; licence_url: string | null; changes: string | null;
   /** Where the photo's subject sits, 0 to 1 from the left and top; the crop keeps it in view. */
   focus_x: number | null; focus_y: number | null;
 };
@@ -669,6 +676,8 @@ export async function getEntity(id: string) {
   const supabase = await createClient();
   const user = await getUser();
   // Everything that needs only the id goes out at once; asking one after the other is what made this page slow.
+  // Read at the end, so it goes out now, together with the rest.
+  void getTotalRules();
   const none = Promise.resolve({ data: null });
   const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }, { data: friendRows }, { data: usesRow }] = await Promise.all([
     getThing(id),
@@ -676,7 +685,7 @@ export async function getEntity(id: string) {
     supabase.rpc("thing_list_reach", { p_id: Number(id) }),
     // The picture is read here only: one row by entity id, never in list or search queries.
     supabase.from("entity_images")
-      .select("kind,storage_path,sizes,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes,focus_x,focus_y")
+      .select("kind,storage_path,sizes,format,svg_path,svg_viewbox,source,source_url,title,author,licence,licence_url,changes,focus_x,focus_y")
       .eq("entity_id", id).maybeSingle(),
     // Through its parts too: a World Heritage Site with parts has no country of its own.
     supabase.rpc("thing_countries", { p_id: Number(id) }),
@@ -806,6 +815,8 @@ export type PartRow = { id: string; partId: string; slug: string; name: string; 
  * where the lists of the city you are in stand under Nearby only.
  */
 export async function getExplore(themeKey: string | null, tab: ExploreTab | null) {
+  // Read at the end, so it goes out now, together with the rest.
+  void getTotalRules();
   const [user, supabase] = [await getUser(), await createClient()];
   const [base, { data: f }, chosen, { data: reached }, { data: ownRecs }, { data: friendRows }, city] = await Promise.all([
     // Pinpoint's lists and lists people made for everyone.

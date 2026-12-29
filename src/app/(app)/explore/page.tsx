@@ -22,6 +22,7 @@ import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
 import { FitName } from "@/components/fit-name";
 import { MAP_COOKIE, countText, sizeText, inPlace } from "@/lib/explore";
+import { KeptPage, LastPage, Piece } from "@/components/last-page";
 
 export const metadata = { title: "Explore" };
 
@@ -43,13 +44,13 @@ export default function Explore({ searchParams }: PageProps<"/explore">) {
   return (
     <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
       <Suspense fallback={(
-        <>
+        <LastPage>
           <h1 className="page-title flex min-h-11 items-center">Explore</h1>
           <div className="mt-4 h-12 rounded-full bg-pill desk:max-w-[560px]" />
           <LoadingRows className="mt-5" />
-        </>
+        </LastPage>
       )}>
-        <Shell searchParams={searchParams} />
+        <KeptPage><Shell searchParams={searchParams} /></KeptPage>
       </Suspense>
     </main>
   );
@@ -71,9 +72,9 @@ async function Shell({ searchParams }: { searchParams: PageProps<"/explore">["se
   const theme = typeof sp.theme === "string" ? sp.theme : null, tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
   return (
     <ExploreShell q={q} category={cat ? { key: cat, label: headingOf(cat) } : null} base={href(theme, tab)} {...quick} map={map} now={`${theme}-${tab}`}>
-      <Suspense key={q === null ? `${theme}-${tab}-${map}` : "search"} fallback={<LoadingRows className="mt-5" />}>
+      <Suspense key={q === null ? `${theme}-${tab}-${map}` : "search"} fallback={<LastPage piece="rows"><LoadingRows className="mt-5" /></LastPage>}><Piece name="rows">
         {q !== null && (q.trim().length >= 2 || cat) ? <Found q={q} cat={cat} sp={sp} map={map} /> : q === null ? <ExploreContent sp={sp} map={map} /> : null}
-      </Suspense>
+      </Piece></Suspense>
     </ExploreShell>
   );
 }

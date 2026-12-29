@@ -7,7 +7,7 @@ export type IconName =
   | "Globe" | "Bank" | "Mountains" | "Tree" | "FlagCheckered" | "SoccerBall" | "ForkKnife"
   | "Hamburger" | "Car" | "Cube" | "MaskHappy" | "FilmSlate" | "BookOpen" | "MusicNotes"
   | "Train" | "Buildings" | "Trophy" | "MapPin"
-  | "Shapes" | "Wine" | "Coffee" | "Bed" | "PersonSimpleHike" | "PersonSimpleTaiChi" | "Waves" | "GameController" | "Television"
+  | "Shapes" | "Wine" | "Coffee" | "Bed" | "PersonSimpleHike" | "PersonSimpleRun" | "Bird" | "PersonSimpleTaiChi" | "Waves" | "GameController" | "Television"
   | "MicrophoneStage" | "PaintBrush" | "AirplaneTilt" | "Boat" | "Bicycle" | "Barbell" | "Flower" | "PawPrint" | "Guitar" | "Medal"
   | "BeerStein" | "Martini" | "IceCream" | "Pizza" | "Tent" | "Lighthouse" | "Bridge" | "CastleTurret" | "Church" | "Footprints" | "Camera" | "DiceFive" | "Dog" | "Fish" | "Star" | "Heart"
   | "Golf" | "PersonSimpleSki" | "TennisBall" | "Horse" | "Cricket" | "Football" | "Basketball" | "Baseball" | "Hockey" | "SteeringWheel" | "PersonSimpleBike" | "Stadium";
@@ -52,7 +52,7 @@ const MAP: Record<string, Look> = {
 
 export const HUES: Hue[] = ["travel", "nature", "cycling", "lego", "burger", "food", "motor", "film", "music", "book", "football", "cars", "art", "any"];
 export const ICON_NAMES: IconName[] = [
-  "Globe", "Buildings", "Bank", "MapPin", "Mountains", "Tree", "Flower", "Waves", "PawPrint", "PersonSimpleHike", "PersonSimpleTaiChi", "Bicycle", "Barbell",
+  "Globe", "Buildings", "Bank", "MapPin", "Mountains", "Tree", "Flower", "Waves", "PawPrint", "PersonSimpleHike", "PersonSimpleRun", "Bird", "PersonSimpleTaiChi", "Bicycle", "Barbell",
   "Golf", "PersonSimpleSki", "TennisBall", "Horse", "Cricket", "Football", "Basketball", "Baseball", "Hockey", "SteeringWheel", "PersonSimpleBike",
   "FlagCheckered", "Stadium", "SoccerBall", "Trophy", "Medal", "Car", "Train", "AirplaneTilt", "Boat", "Bed", "ForkKnife", "Hamburger", "Wine", "Coffee",
   "FilmSlate", "Television", "BookOpen", "MusicNotes", "MicrophoneStage", "Guitar", "MaskHappy", "PaintBrush", "GameController", "Cube", "Shapes",

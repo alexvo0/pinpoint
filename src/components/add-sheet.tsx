@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CaretRight, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { CaretRight, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { knownNames, logKnown, type KnownTitle } from "@/app/log-actions";
 import { CategoryTile } from "@/components/icon";
 import { Row, type RowList } from "@/components/list-row";
+import { AddYourself, LinkRow, MissingRows, useAdd, useMapSearch } from "@/components/missing";
 import { Panel } from "@/components/panel";
 import type { AddAnswer } from "@/lib/data";
 import type { PartItem } from "@/lib/list-parts";
@@ -37,6 +38,7 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
   const [got, setGot] = useState<{ key: string; data: AddAnswer | null } | null>(null);
   /** What was added while this is open, for the button at the bottom. */
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
+  const count = (id: string, on: boolean) => setAdded((was) => { const now = new Set(was); if (on) now.add(id); else now.delete(id); return now; });
   const find = q.trim(), key = `${find}|${fact}|${again}`;
   useEffect(() => {
     const stop = new AbortController();
@@ -70,15 +72,21 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
   // On a computer you type at once. On a phone the keyboard would cover what there is to pick.
   useEffect(() => { if (window.matchMedia("(hover: hover) and (min-width: 1000px)").matches) field.current?.focus(); }, []);
 
+  // A place that isn't on the list: out of our own source, from the map after a tap, or added by hand.
+  const [self, setSelf] = useState(false), map = useMapSearch(list.id), onMap = map.state?.q === find ? map.state : null;
+  const isIn = (id: string, called: string) => { count(id, true); setSelf(false); if (called !== find) setQ(called); setAgain((a) => a + 1); };
+  const adding = useAdd(list, isIn);
+  // What the map found and we have after all stands above already, or comes without the heading.
+  const listed = new Set([...(got?.data?.rows.map((r) => r.entityId) ?? []), ...adding.gone]), ours = (onMap?.rows ?? []).filter((m) => m.have && !listed.has(m.have.id));
+  const news = (onMap?.rows?.some((m) => !m.have) ? onMap.rows.filter((m) => !m.have) : got?.data?.missing ?? []).filter((m) => !adding.gone.includes(m.key));
   const data = got?.data, stale = got?.key !== key, chosen = types.find((t) => t.fact === fact);
   // Before a search, thousands of things from A to Z say little: then the makes or genres come first, unless we know what is near.
   const byType = !find && !chosen && types.length > 1 && !data?.near;
-  const count = (id: string, on: boolean) => setAdded((was) => { const now = new Set(was); if (on) now.add(id); else now.delete(id); return now; });
   // Ticked here: the row stays where it is, now with a check.
   const ticked = (id: string) => (on: boolean) => { count(id, on); setGot((g) => g?.data ? { ...g, data: { ...g.data, rows: g.data.rows.map((r) => (r.entityId === id ? { ...r, done: on, logged: on, via: null } : r)) } } : g); };
   return (
     <Panel shown ref={box} aria-label={`Add ${word}`} onClose={onClose}>
-      <div className="px-4 pb-4 pt-2 desk:pt-4">
+      {self ? <div className="px-4 pb-4 pt-2 desk:pt-4"><AddYourself list={list} word={word} typed={find} around={data?.around ?? null} onAdded={isIn} onBack={() => setSelf(false)} /></div> : <div className="px-4 pb-4 pt-2 desk:pt-4">
         <h2 className="flex min-h-11 items-center font-display text-xl font-semibold tracking-[-0.02em]">Add to {name}</h2>
         <label className="mt-1 flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc">
           <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
@@ -128,11 +136,27 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
               ))}
             </ul>
           )}
+          {data?.missing && find && !stale && (
+            <>
+              {ours.length > 0 && <div className="mt-3"><MissingRows rows={ours} list={list} adding={adding} /></div>}
+              {news.length > 0 && (
+                <div className={data.rows.length ? "mt-4" : ""}><h3 className="px-1 pb-1.5 text-sm font-medium text-mut">Not on the list yet</h3>
+                  <MissingRows rows={news} list={list} adding={adding} /></div>
+              )}
+              {adding.error && <p role="alert" className="px-1 pt-2 text-sm">{adding.error}</p>}
+              <div className="mt-2">
+                {!onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
+                  : <p className="px-1 py-1.5 text-sm text-mut">{ours.length || onMap.rows.some((m) => !m.have) ? <>From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a></> : onMap.rows.length ? "The map has no others." : "Not on the map either."}</p>}
+                {onMap?.error && <p role="alert" className="px-1 pb-1 text-sm">{onMap.error}</p>}
+                <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} onClick={() => setSelf(true)}>Add it yourself</LinkRow>
+              </div>
+            </>
+          )}
           {failed && <p role="status" className="px-1 pt-2 text-sm">{failed}</p>}
         </div>
         {/* Every tick is saved already; this only says so, and closes. */}
         <button type="button" onClick={() => box.current?.close()} className="btn mt-3 w-full rounded-full!">Done{added.size > 0 && `, ${added.size} added`}</button>
-      </div>
+      </div>}
     </Panel>
   );
 }

@@ -29,6 +29,7 @@ import { badgeToOffer, getDiary, getDiaryTop, getPinnedFacts, getProfile, getSho
 import { pinned, readyPins, type Been, type Part, type Pinned } from "@/lib/profile-layout";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 import { todayHere } from "@/lib/today";
+import { KeptPage, LastPage } from "@/components/last-page";
 
 /** From so many things on, a ready choice of pins is offered, once. */
 const SOME = 10;
@@ -46,8 +47,8 @@ export default function ProfilePage({ params, searchParams }: PageProps<"/u/[use
   return (
     <main>
       <div className="mx-auto max-w-[1160px] px-4 pt-5 desk:px-6 desk:pt-8">
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
-          <ProfileContent params={params} searchParams={searchParams} />
+        <Suspense fallback={<LastPage><div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" /></LastPage>}>
+          <KeptPage><ProfileContent params={params} searchParams={searchParams} /></KeptPage>
         </Suspense>
       </div>
     </main>
@@ -217,7 +218,7 @@ async function Mine({ p }: { p: Profile }) {
   return (
     <>
       <NotWhileArranging>
-        <Columns top={<>{top}{badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>}{notices.length > 0 && <div className="mt-6"><Notices items={notices} /></div>}</>} side={p.layout.parts.includes("later") && laterRow} parts={parts} order={p.layout.parts} />
+        <Columns top={<>{top}{badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>}<Notices items={notices} /></>} side={p.layout.parts.includes("later") && laterRow} parts={parts} order={p.layout.parts} />
       </NotWhileArranging>
       <ArrangeProfile path={path} who={who} lists={p.lists} facts={facts} layout={p.layout} open={p.open} pins={picker} />
     </>

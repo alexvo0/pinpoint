@@ -28,7 +28,7 @@ export type Picture = {
 
 export type Upload = (storagePath: string, body: Buffer) => Promise<void>;
 export type Download = (url: string) => Promise<Buffer>;
-export type PictureReport = { photos: number; drawings: number; unknownEntities: string[]; photosLeftOut: string[]; failed: string[] };
+export type PictureReport = { photos: number; drawings: number; unknownEntities: string[]; photosLeftOut: string[]; /** Changed in the back-end, so left alone. */ byHand: string[]; failed: string[] };
 
 const FILES_DIR = path.join(import.meta.dirname, "files");
 const MAX_FILE_BYTES = 1_048_576;
@@ -84,9 +84,11 @@ async function photoFiles(p: Picture, download: Download) {
 export async function loadPictures(
   db: Client, pictures: Picture[], options: { apply: boolean; upload?: Upload; download?: Download },
 ): Promise<PictureReport> {
-  const report: PictureReport = { photos: 0, drawings: 0, unknownEntities: [], photosLeftOut: [], failed: [] };
-  const { rows } = await db.query<{ id: string; source: string; natural_key: string; source_url: string | null; sizes: number[] | null }>(
-    `select e.id, e.source, e.natural_key, i.source_url, i.sizes from public.entities e
+  const report: PictureReport = { photos: 0, drawings: 0, unknownEntities: [], photosLeftOut: [], byHand: [], failed: [] };
+  const { rows } = await db.query<{ id: string; source: string; natural_key: string; source_url: string | null; sizes: number[] | null; by_hand: boolean }>(
+    // The column by_hand is not there yet in a trial against a database without its migration.
+    `select e.id, e.source, e.natural_key, i.source_url, i.sizes, coalesce((to_jsonb(i) ->> 'by_hand')::boolean, false)
+       or exists (select 1 from public.catalogue_edits h where h.entity_id = e.id and h.action = 'edit_photo' and h.undone_at is null) as by_hand from public.entities e
      join unnest($1::text[], $2::text[]) k(source, key) on k.source = e.source and k.key = e.natural_key
      left join public.entity_images i on i.entity_id = e.id`,
     [pictures.map((p) => p.entity.source), pictures.map((p) => p.entity.key)],
@@ -98,6 +100,10 @@ export async function loadPictures(
     const entity = found.get(label(p));
     if (!entity) {
       report.unknownEntities.push(label(p));
+      continue;
+    }
+    if (entity.by_hand) {
+      report.byHand.push(label(p));
       continue;
     }
     if (p.kind === "photo") {
@@ -121,34 +127,42 @@ export async function loadPictures(
     ready.push({ id: entity.id, p });
   }
 
-  await db.query("begin");
+  // A part at a time and only what differs, because the app uses the same small machine.
+  if (!options.apply) await db.query("begin");
   try {
-    for (const { id, p } of ready) {
+    for (let at = 0; at < ready.length; at += AT_ONCE) {
+      const from = performance.now();
       await db.query(
         `insert into public.entity_images
            (entity_id, kind, storage_path, sizes, svg_path, svg_viewbox, source, source_url, title, author,
             licence, licence_url, changes, focus_x, focus_y, checked_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now())
+         select x.*, now() from jsonb_to_recordset($1::jsonb) as x(
+           entity_id bigint, kind text, storage_path text, sizes int[], svg_path text, svg_viewbox text, source text, source_url text,
+           title text, author text, licence text, licence_url text, changes text, focus_x float8, focus_y float8)
          on conflict (entity_id) do update set
            kind = excluded.kind, storage_path = excluded.storage_path, sizes = excluded.sizes,
            svg_path = excluded.svg_path, svg_viewbox = excluded.svg_viewbox, source = excluded.source,
            source_url = excluded.source_url, title = excluded.title, author = excluded.author,
            licence = excluded.licence, licence_url = excluded.licence_url, changes = excluded.changes,
-           focus_x = excluded.focus_x, focus_y = excluded.focus_y, checked_at = excluded.checked_at`,
-        [id, p.kind, p.kind === "photo" ? id : null, p.sizes ?? [], p.svgPath ?? null, p.svgViewbox ?? null, p.source,
-          p.sourceUrl, p.title ?? null, p.author ?? null, p.licence, p.licenceUrl ?? null, p.changes ?? null,
-          p.focus?.[0] ?? 0.5, p.focus?.[1] ?? 0.5],
+           focus_x = excluded.focus_x, focus_y = excluded.focus_y, checked_at = excluded.checked_at
+         where to_jsonb(entity_images) - array['id', 'created_at', 'checked_at'] is distinct from to_jsonb(excluded) - array['id', 'created_at', 'checked_at']`,
+        [JSON.stringify(ready.slice(at, at + AT_ONCE).map(({ id, p }) => ({
+          entity_id: id, kind: p.kind, storage_path: p.kind === "photo" ? id : null, sizes: p.sizes ?? [], svg_path: p.svgPath,
+          svg_viewbox: p.svgViewbox, source: p.source, source_url: p.sourceUrl, title: p.title, author: p.author, licence: p.licence,
+          licence_url: p.licenceUrl, changes: p.changes, focus_x: p.focus?.[0] ?? 0.5, focus_y: p.focus?.[1] ?? 0.5,
+        })))],
       );
+      if (options.apply) await sleep(performance.now() - from);
     }
-    await db.query(options.apply ? "commit" : "rollback");
     return report;
-  } catch (error) {
-    await db.query("rollback");
-    throw error;
+  } finally {
+    if (!options.apply) await db.query("rollback");
   }
 }
 
 const PAUSE_MS = 1500;
+/** Pictures per step of a load. */
+const AT_ONCE = 100;
 
 /** One file at a time from Wikimedia, waiting as long as it asks. */
 export const wikimediaDownload: Download = async (url) => {
