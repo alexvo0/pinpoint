@@ -68,7 +68,7 @@ const run = (name: string, distance: string, extra: Partial<WaitingThing> = {}):
 });
 const file = (key: string, name: string, things: WaitingThing[], extra: Partial<WaitingFile>): WaitingFile => ({
   key, name, source: "Wikidata", credit: { attribution: "Wikidata", licence: "CC0", sourceUrl: "https://www.wikidata.org" }, builtAt: "2026-12-29",
-  category: { key: "event" }, under: "running", asks: ["finish_time"], questions: [], groups: [], cities: [], things, ...extra,
+  category: { key: "event" }, under: "running", asks: ["finish_time"], tickWord: "done", questions: [], groups: [], cities: [], things, ...extra,
 });
 const majors = [run("Boston Marathon", "Marathon"), run("London Marathon", "Marathon", { key: "event/london-marathon" })];
 const all = [...majors, ...Array.from({ length: 12 }, (_, i) => run(`Town ${i} Half Marathon`, "Half marathon")), run("Long Way", "Ultramarathon")];
@@ -92,6 +92,7 @@ test("the catalogue of runs filters by distance, and the short lists stand insid
   const runs = await list("runs"), short = await list("world-marathon-majors");
   assert.deepEqual([runs.yours_first, runs.takes_missing, runs.part_of_id, runs.famous], [true, true, null, false]);
   assert.deepEqual([short.yours_first, short.takes_missing, short.part_of_id, short.famous], [false, false, runs.id, true]);
+  assert.deepEqual([runs.tick_word, short.tick_word], ["done", "done"]);
   assert.equal((await db.query("select 1 from entities where canonical_name = 'London Marathon'")).rowCount, 1, "the one we had is used");
   assert.deepEqual((await db.query("select list_id from list_log_fields where field_key = 'finish_time' order by 1")).rows.map((r) => r.list_id), [runs.id, short.id]);
 

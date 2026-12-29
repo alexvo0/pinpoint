@@ -73,7 +73,7 @@ const LISTS: List[] = [
 const builtAt = new Date().toISOString();
 for (const { file, more, ...l } of LISTS) {
   const sorted = [...l.things].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  const out: WaitingFile = { ...l, builtAt, category: { key: "event" }, under: "running", asks: ["finish_time"], ...more, questions: [], groups: [], cities: [...cities.values()].filter((c) => sorted.some((t) => t.city === c.qid)), things: sorted };
+  const out: WaitingFile = { ...l, builtAt, category: { key: "event" }, under: "running", asks: ["finish_time"], tickWord: "done", ...more, questions: [], groups: [], cities: [...cities.values()].filter((c) => sorted.some((t) => t.city === c.qid)), things: sorted };
   await writeFile(path.join(here, `${file}.json`), JSON.stringify(out));
   console.log(`${l.name}: ${sorted.length}, ${sorted.filter((t) => t.city).length} in a city, ${out.cities.length} new cities (${out.cities.map((c) => c.name).join(", ")})`);
 }

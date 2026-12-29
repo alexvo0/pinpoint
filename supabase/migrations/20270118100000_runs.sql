@@ -22,6 +22,9 @@ insert into public.category_types (entity_type_id, key, value, name, own_name)
 update public.entities set attributes = attributes || '{"distance": "Marathon", "km": 42.2}', overrides = overrides || '{"a.distance": null, "a.km": null}'
   where source = 'curated' and natural_key = 'event/london-marathon' and not attributes ? 'distance';
 
+-- "8 runs" in Explore, where the kind would say "8 events".
+update public.entity_types set plural = 'runs' where key = 'running' and coalesce(plural, 'things') = 'things';
+
 -- What the name of a run says about its distance, for one that somebody adds. Null when it doesn't say.
 create function public.run_distance(p_name text) returns text language sql immutable set search_path = '' as $$
   select case when n ~ '\m(half|halve|21 ?km?)\M|halfmarathon|halbmarathon|semi-?marathon|media marat|mezza marat|meia marat' then 'Half marathon'
@@ -51,7 +54,7 @@ select pg_temp.put_in('public.admin_draft_start(bigint,boolean)', $q$  if d.list
     c :=$q$);
 select pg_temp.put_in('public.admin_draft_start(bigint,boolean)', $q$returning id into v_list;
     update public.list_drafts set list_id = v_list where id = p_id;$q$, $q$returning id into v_list;
-    update public.lists set takes_missing = coalesce((d.about ->> 'takes_missing')::boolean, false), famous = coalesce((d.about ->> 'famous')::boolean, false),
+    update public.lists set tick_word = d.about ->> 'tick_word', takes_missing = coalesce((d.about ->> 'takes_missing')::boolean, false), famous = coalesce((d.about ->> 'famous')::boolean, false),
       part_of_id = (select b.id from public.lists b where b.slug = d.about ->> 'part_of') where id = v_list;
     insert into public.list_log_fields (list_id, field_key, placement, position)
       select v_list, f.key, 'button', 10 + a.nr from jsonb_array_elements_text(d.about -> 'asks') with ordinality a(key, nr) join public.log_field_defs f on f.key = a.key;

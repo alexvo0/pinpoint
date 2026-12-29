@@ -66,6 +66,7 @@ export type WaitingFile = {
   /** Nobody ticks this one off: it opens on what somebody logged, and the rest is found by searching. */ yoursFirst?: boolean;
   /** Holds the homes of a sport. Any other venue is added by who saw it there, for themselves only. */ takesHosts?: boolean;
   /** Anybody can add what is missing here ("Add a run"). */ takesMissing?: boolean;
+  /** The word beside its count, one of TICK_WORDS, when its kind says another. */ tickWord?: string;
   /** What a log on it asks on top of its category, keys of log_field_defs. */ asks?: string[];
   /** Slug of the bigger list of ours that this one stands inside. */ partOf?: string;
   /** Always shown in Explore. Only says something for a list inside another. */ famous?: boolean;
