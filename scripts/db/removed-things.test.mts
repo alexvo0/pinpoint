@@ -158,3 +158,23 @@ test("of three, one goes and the other two are merged", options, async () => {
   assert.deepEqual(await on(OURS), [CAMBERLEY, FARNBOROUGH, THIRD]);
   assert.deepEqual(await Promise.all(pairs.map(state)), ["open", "open", "open"]);
 });
+
+test("the back-end counts a list without reading its things, and without what waits for an answer", options, async () => {
+  await db.query(`reset role;
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) values (2, 'Nowhere Karting', 'nowhere', 'test', 'n1'), (2, 'Waiting Karting', 'waiting', 'test', 'n2');
+    insert into public.list_members (list_id, entity_id) select ${NEXT}, id from public.entities where source = 'test';
+    insert into public.list_waiting (list_id, entity_id, user_id, how, key) select ${NEXT}, id, '${ANNA}', 'map', gen_random_uuid() from public.entities where natural_key = 'n2'`);
+  const before = (await db.query(`select count(*)::int as n from public.list_members where list_id = ${NEXT} and not excluded`)).rows[0].n;
+  const { rows } = await as<{ rows: { id: string; things: number; no_place: number }[] }>(BEN, "select public.admin_lists() as r");
+  assert.deepEqual(rows.filter((l) => l.id === String(NEXT)).map((l) => [l.things, l.no_place]), [[before - 1, 1]]);
+});
+
+test("a list that is live stands under To review only while something on it is still open", options, async () => {
+  await db.query(`reset role;
+    insert into public.list_drafts (key, kind, status, name, source, groups, about) values ('d', 'new', 'live', 'Tracks', 'test', '[{"key":"odd"}]', '{"category":{"key":"karting_track"}}');
+    insert into public.list_draft_things (draft_id, source, key, name, grp, done) select d.id, 'test', x.k, x.k, x.g, x.g is null from public.list_drafts d, (values ('a', null), ('b', 'odd')) x(k, g)`);
+  const waits = async () => (await as<{ on: number; open: number }[]>(BEN, "select public.admin_drafts() as r")).map((d) => [d.on, d.open]);
+  assert.deepEqual(await waits(), [[1, 1]]);
+  await db.query(`reset role; update public.list_drafts set answers = '{"groups":{"odd":"off"}}'`);
+  assert.deepEqual(await waits(), []);
+});

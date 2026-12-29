@@ -71,6 +71,9 @@ export const getPopular = async () => (await read<{ id: string; name: string; ty
 /** Words at least two people searched for and found nothing. */
 export const getMissed = () => read<{ words: string; people: number; at: string }[]>("admin_missed");
 
+/** How much waits for an answer: the number beside "To review". */
+export const waitingIn = (q: Queue, drafts: DraftRow[]) =>
+  q.counts.reduce((n, c) => n + c.n, q.lists.length + q.things.length + q.answers.length + q.doubles.length + q.missing.length + drafts.length);
 export const getDrafts = cache(async () => withNames(await read<DraftRow[]>("admin_drafts"), (d) => d.type));
 export async function getDraft(id: string) {
   const draft = await read<Draft | null>("admin_draft", { p_id: Number(id) });
