@@ -33,7 +33,7 @@ export async function getLater(): Promise<Later[] | null> {
     return {
       id: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, type: r.type, category: r.category, note: r.note?.trim() || null, closed: closedText(r.closed, r.reopens),
       lat: r.lat, lng: r.lng, what: whatOf(r),
-      place: r.city && !(land && saysCountry(r.type)) ? { ...r.city, code: land?.code ?? null } : land ? { id: land.code, name: land.name, code: land.code } : null,
+      place: r.city && !(land && saysCountry(r.type)) ? { ...r.city, code: land?.code ?? null } : land && r.town && !saysCountry(r.type) ? { id: `${land.code} ${r.town}`, name: r.town, code: land.code } : land ? { id: land.code, name: land.name, code: land.code } : null,
     };
   });
 }

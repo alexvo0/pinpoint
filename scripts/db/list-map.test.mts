@@ -152,3 +152,16 @@ test("the pop-up only knows things on the list, and only your own logs", options
     assert.equal(byId(await map(CAPITALS))[PARIS][2], 0);
   }
 });
+
+test("the pop-up says the town of a building that is linked to no city", options, async () => {
+  await db.query(`
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, lat, lng, attributes) values
+      (3, 'Anfield', 'anfield', 't', '6', 53.43, -2.96, '{"city": "Liverpool"}');
+    insert into public.containment_edges (parent_id, child_id, kind) values (${NL}, 6, 'geographic');
+    insert into public.list_members (list_id, entity_id) values (${CAPITALS}, 6), (${CAPITALS}, ${ARENA});
+    select public.rebuild_containment_closure();`);
+  await db.query(`update public.entities set attributes = '{"city": "Elsewhere"}' where id = ${ARENA}`);
+  await as(ALEX);
+  const place = Object.fromEntries((await things(CAPITALS, [6, ARENA]) as unknown as { id: string; place: string }[]).map((t) => [t.id, t.place]));
+  assert.deepEqual(place, { 6: "Liverpool, Netherlands", [ARENA]: "Amsterdam, Netherlands" });
+});

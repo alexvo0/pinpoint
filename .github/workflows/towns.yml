@@ -1,0 +1,31 @@
+name: Towns
+
+# The town of buildings that are linked to no city of ours (scripts/import/towns.mts), from Wikidata: on the 8th of each
+# month and when this changes on main.
+on:
+  schedule:
+    - cron: "37 2 8 * *"
+  push:
+    branches: [main]
+    paths: ["scripts/import/towns.mts", "scripts/import/town-of.mts", ".github/workflows/towns.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: towns
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/import/towns.mts --apply
