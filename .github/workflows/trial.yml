@@ -57,13 +57,16 @@ jobs:
         run: node scripts/db/catalogue-copy.mts take catalogue-copy
       # A pull request is checked out as merged into main: its first parent is main.
       - name: Make the throwaway database
-        run: scripts/db/trial-database.sh catalogue-copy HEAD^1
+        # A database of its own, because the one that is there has the map functions in it already.
+        run: |
+          psql postgres://postgres:postgres@localhost:5432/postgres -c "create database trial"
+          scripts/db/trial-database.sh catalogue-copy HEAD^1
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/trial
       - name: Migrations
         run: scripts/db/migrate.sh --apply
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/trial
       - name: Catalogues that changed
         run: |
           lists="$(git diff --name-only --diff-filter=d HEAD^1 HEAD -- scripts/import/built | xargs -r -n1 basename -s .json | xargs)"
@@ -72,9 +75,9 @@ jobs:
           echo "To load: ${lists:-nothing}"
           if [ -n "$lists" ]; then npm run import -- load $lists --apply; fi
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/trial
       - name: Pictures
         run: |
           if git diff --quiet HEAD^1 HEAD -- scripts/import/pictures; then echo "Nothing changed"; else npm run pictures; fi
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/trial
