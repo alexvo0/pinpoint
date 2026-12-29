@@ -44,25 +44,20 @@ const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) =
 
 /** A list with its parts and what decides its first order. Null when this reader can't see it. */
 export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
-  const { data, error } = await db.from("lists")
+  // Both by the name in the address, so neither waits for the other.
+  const [{ data, error }, start] = await Promise.all([db.from("lists")
     .select(`id,name,slug,address,icon,hue,tick_word,left_at,taken_down_at,together_at,city_id,description,default_order,show_total,guide,short_since,paid,cover_id,for_friends,numbers,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
       + "own:entity_types!lists_category_id_fkey(key),catalogues(attribution,licence,source_url,entity_types(key,ways,category_facts(key)))")
-    .eq("slug", slug).maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) return null;
-  const rec = data as unknown as ListFacts;
-  const [parts, first, mode] = await Promise.all([
-    db.rpc("list_parts", { p_list_id: rec.id }),
-    db.rpc("list_basics", { p_list: rec.id }),
-    db.rpc("list_follow_mode", { p_list: rec.id }),
-  ]);
-  const err = parts.error ?? first.error ?? mode.error;
+    .eq("slug", slug).maybeSingle(), db.rpc("list_start", { p_slug: slug })]);
+  const err = error ?? start.error;
   if (err) throw new Error(err.message);
-  const f = first.data as Basics;
+  if (!data || !start.data) return null;
+  const rec = data as unknown as ListFacts;
+  const { parts, basics: f, mode } = start.data as { parts: PartRow[]; basics: Basics; mode: ListBase["followMode"] };
   return {
-    rec, parts: partsOf(parts.data), byContinent: ((parts.data ?? []) as PartRow[])[0]?.part_type === "continent",
-    total: f.total, ranked: !!f.ranked, years: !!f.years, placed: !!f.placed, followMode: mode.data as ListBase["followMode"],
+    rec, parts: partsOf(parts), byContinent: parts[0]?.part_type === "continent",
+    total: f.total, ranked: !!f.ranked, years: !!f.years, placed: !!f.placed, followMode: mode,
     factKeys: (data as unknown as { catalogues: { entity_types: { category_facts: { key: string }[] | null } | null } | null }).catalogues?.entity_types?.category_facts?.map((f) => f.key) ?? [],
   };
 }
