@@ -14,7 +14,7 @@ import type { Mark } from "@/lib/list-mark";
 
 /** One list, or part of it, that the map can show; or what a search found (`given`). */
 export type MapRow = {
-  key: string; listId: string; part: string | null; name: string; sub: string; code: string | null; href: string | null;
+  /** The heading it stands under. */ group?: string; key: string; listId: string; part: string | null; name: string; sub: string; code: string | null; href: string | null;
   categoryKey: string | null; look: ListLook | null; mark: Mark | null; shapes: boolean; done: number; /** What you track on it. */ way?: Way | null;
   given: { points: MapPoint[]; things: MapThing[] } | null;
 };
@@ -42,18 +42,25 @@ export function MapFirst({ rows, chips = false }: { rows: MapRow[]; /** A row of
     <div className="mt-3 desk:mt-4 desk:grid desk:grid-cols-[minmax(320px,400px)_1fr] desk:gap-6">
       <div className="desk:order-2">
         <MapExplorer listId={r.listId} part={r.part} fact={null} rev={r.done} shapes={r.shapes} bounds={WORLD} label={r.name} given={r.given} way={r.way} roam
-          className={`h-[44svh] min-h-[280px] desk:min-h-[420px] ${chips ? "desk:h-[calc(100dvh-222px)]" : "desk:h-[calc(100dvh-176px)]"}`}>
+          className={`h-[38svh] min-h-[260px] desk:min-h-[420px] ${chips ? "desk:h-[calc(100dvh-222px)]" : "desk:h-[calc(100dvh-176px)]"}`}>
           <span className="block h-full animate-pulse bg-[var(--sea)]" />
         </MapExplorer>
       </div>
-      <ul className="mt-3 self-start overflow-hidden rounded-card border border-edge bg-card desk:mt-0 desk:max-h-[calc(100dvh-222px)] desk:overflow-y-auto" aria-label="Lists on the map">
-        {rows.map((x) => (
-          <li key={x.key} className={`flex items-center border-b border-line last:border-b-0 ${x.key === r.key ? "bg-tint" : ""}`}>
-            <button type="button" aria-pressed={x.key === r.key} onClick={() => setKey(x.key)} className="flex min-h-[62px] min-w-0 flex-1 items-center gap-3.5 pl-4 pr-1"><Row r={x} /></button>
-            {x.href && <Link href={x.href} aria-label={`Open ${x.name}`} className="inline-flex size-12 shrink-0 items-center justify-center text-mut hover:text-ink"><CaretRight size={16} aria-hidden /></Link>}
-          </li>
+      <div className="desk:max-h-[calc(100dvh-222px)] desk:overflow-y-auto">
+        {[...new Set(rows.map((x) => x.group))].map((g, i) => (
+          <section key={g ?? ""} aria-label={g ?? "Lists on the map"}>
+            {g && <h2 className={`mb-2 mt-4 heading ${i ? "" : "desk:mt-0"}`}>{g}</h2>}
+            <ul className={`card ${g ? "" : "mt-3 desk:mt-0"}`}>
+              {rows.filter((x) => x.group === g).map((x) => (
+                <li key={x.key} className={`flex items-center border-b border-line last:border-b-0 ${x.key === r.key ? "bg-tint" : ""}`}>
+                  <button type="button" aria-pressed={x.key === r.key} onClick={() => setKey(x.key)} className="flex min-h-[62px] min-w-0 flex-1 items-center gap-3.5 pl-4 pr-1"><Row r={x} /></button>
+                  {x.href && <Link href={x.href} aria-label={`Open ${x.name}`} className="inline-flex size-12 shrink-0 items-center justify-center text-mut hover:text-ink"><CaretRight size={16} aria-hidden /></Link>}
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

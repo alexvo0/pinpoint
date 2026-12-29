@@ -10,7 +10,7 @@ import { NewListIcon } from "@/components/new-list-icon";
 import { hueVars } from "@/lib/categories";
 import type { QuickList } from "@/lib/data";
 import { listHref } from "@/lib/list-parts";
-import { FIND_ID, MAP_COOKIE, sizeText } from "@/lib/explore";
+import { FIND_ID, sizeText } from "@/lib/explore";
 import { findLists, indexLists } from "@/lib/list-words";
 import { themeLook } from "@/lib/theme-look";
 
@@ -45,11 +45,11 @@ function Lately({ pick }: { pick: (s: string) => void }) {
  * searches and the themes; while you type, lists come at once from the words we already have, and the rest follows from the
  * database. Your last searches stay on this device.
  */
-export function ExploreShell({ q, category, base, lists, words, themes, map, now, children }: {
+export function ExploreShell({ q, category, base, lists, words, themes, map, placed, now, children }: {
   /** What the address asks for: null when nothing is searched, empty when the field was opened from elsewhere. */ q: string | null;
   category: { key: string; label: string } | null; /** This page without the search. */ base: string;
   lists: QuickList[]; words: Record<string, string>; themes: { key: string; name: string }[];
-  map: boolean; /** Changes when another theme or part of Explore opens. */ now: string; children: ReactNode;
+  map: boolean; /** Something here has a place, so there is a map to switch to. */ placed: boolean; /** Changes when another theme or part of Explore opens. */ now: string; children: ReactNode;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(q !== null), [v, setV] = useState(q ?? ""), [mapOn, setMapOn] = useState(map);
@@ -59,6 +59,7 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
   const [seen, setSeen] = useState({ q, now });
   if (seen.q !== q || seen.now !== now) {
     setSeen({ q, now });
+    setMapOn(map);
     if (q === null) { setOpen(false); setV(""); } else if (!open) { setOpen(true); setV(q); }
   }
   useEffect(() => { if (q === "") field.current?.focus(); }, [q]);
@@ -97,19 +98,19 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
     if (q !== null) router.push(base, { scroll: false });
   };
   const flip = () => {
-    const on = !mapOn;
+    const on = !mapOn, p = new URLSearchParams(location.search);
     setMapOn(on);
-    document.cookie = `${MAP_COOKIE}=${on ? 1 : ""}; path=/; max-age=${on ? 31536000 : 0}; samesite=lax`;
-    start(() => router.refresh());
+    if (on) p.set("map", "1"); else p.delete("map");
+    start(() => router.push(`/explore${p.size ? `?${p}` : ""}`, { scroll: false }));
   };
 
   return (
     <>
-      <div className={`${open || map ? "max-desk:sr-only" : ""} flex items-center justify-between gap-3 desk:float-left desk:mr-6 desk:min-h-12`}>
+      <div className={`${open ? "max-desk:sr-only" : ""} flex items-center justify-between gap-3 desk:float-left desk:mr-6 desk:min-h-12`}>
         <h1 className="page-title">Explore</h1>
         <Link href="/make" aria-label="New list" title="New list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill desk:hidden"><NewListIcon size={23} /></Link>
       </div>
-      <div className={`flex items-center gap-2 ${open || map ? "" : "max-desk:mt-4"}`}>
+      <div className={`flex items-center gap-2 ${open ? "" : "max-desk:mt-4"}`}>
         <form role="search" className="min-w-0 flex-1 desk:max-w-[560px]" onSubmit={(e) => { e.preventDefault(); remember(v); field.current?.blur(); go(v, 0); }}>
           <label className="flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill pl-3.5 pr-2 text-mut focus-within:border-acc">
             {open ? <button type="button" onClick={close} aria-label="Close search" className="relative -ml-1.5 inline-flex size-8 shrink-0 items-center justify-center text-ink after:absolute after:-inset-1.5"><CaretLeft size={20} aria-hidden /></button>
@@ -121,10 +122,10 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
             {v && <button type="button" onClick={() => { go("", 0); field.current?.focus(); }} aria-label="Clear search" className="relative inline-flex size-8 shrink-0 items-center justify-center after:absolute after:-inset-1.5"><X size={16} aria-hidden /></button>}
           </label>
         </form>
-        <button type="button" onClick={flip} aria-pressed={mapOn} aria-label="Show on the map" title={mapOn ? "Back to lists" : "Show on the map"}
+        {placed && <button type="button" onClick={flip} aria-pressed={mapOn} aria-label="Show on the map" title={mapOn ? "Back to lists" : "Show on the map"}
           className={`inline-flex size-12 shrink-0 items-center justify-center rounded-tabs ${mapOn ? "bg-ink text-bg" : "border border-edge bg-pill text-ink"}`}>
           <MapTrifold size={22} weight={mapOn ? "fill" : "regular"} aria-hidden />
-        </button>
+        </button>}
         <Link href="/make" aria-label="New list" title="New list" className="ml-auto hidden size-12 shrink-0 items-center justify-center rounded-full border border-edge bg-pill desk:inline-flex"><NewListIcon size={23} /></Link>
       </div>
       {open && typed.length < 2 && !category ? (
@@ -135,7 +136,7 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, now
             <ul className="grid grid-cols-3 gap-2.5 desk:grid-cols-5">
               {themes.map((t) => { const [icon, hue] = themeLook(t.key), c = hueVars(hue); return (
                 <li key={t.key}>
-                  <Link href={`/explore?theme=${t.key}`} className="flex flex-col items-center gap-1.5 rounded-card border border-edge bg-card px-2 py-3 text-[15px] font-medium">
+                  <Link href={`/explore?theme=${t.key}${mapOn ? "&map=1" : ""}`} className="flex flex-col items-center gap-1.5 rounded-card border border-edge bg-card px-2 py-3 text-[15px] font-medium">
                     <span aria-hidden className="inline-flex size-9 items-center justify-center rounded-tile" style={{ background: c.tint, color: c.deep }}><CategoryIcon name={icon} size={20} /></span>{t.name}
                   </Link>
                 </li>

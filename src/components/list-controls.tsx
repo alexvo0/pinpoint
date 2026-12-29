@@ -1,7 +1,7 @@
 "use client";
 
 import { TOTAL_UP_TO } from "@/lib/total";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { BackButton } from "@/components/back-button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -54,14 +54,18 @@ export function ListSearch({ q, total }: { q: string; /** How many things there 
   const router = useRouter();
   const [v, setV] = useState(q);
   const t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // One search at a time: what is typed while one is on its way goes when that is in, and the half words between never go.
+  const [busy, start] = useTransition(), [want, setWant] = useState(q);
+  const send = useEffectEvent(() => { if (want !== q) start(() => router.replace(href({ q: want || null }), { scroll: false })); });
+  useEffect(() => { if (!busy) send(); }, [busy, want]);
   const go = (val: string) => {
     setV(val);
     if (t.current) clearTimeout(t.current);
-    t.current = setTimeout(() => router.replace(href({ q: val.trim() || null }), { scroll: false }), 250);
+    t.current = setTimeout(() => setWant(val.trim()), 250);
   };
   return (
     <label className="flex min-h-11 min-w-24 flex-1 items-center gap-2 rounded-full border border-edge bg-pill px-3 text-mut focus-within:border-acc">
-      <MagnifyingGlass size={19} aria-hidden />
+      <MagnifyingGlass size={19} aria-hidden className={busy ? "animate-pulse" : ""} />
       <input value={v} onChange={(e) => go(e.target.value)} placeholder={total > TOTAL_UP_TO ? `Search all ${total.toLocaleString("en")}` : "Search in this list"} aria-label="Search in this list"
         autoComplete="off" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none focus-visible:outline-none placeholder:text-mut" />
       {v && <button type="button" onClick={() => go("")} aria-label="Clear search" className="relative -mr-1 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
