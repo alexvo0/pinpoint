@@ -1,23 +1,26 @@
 import type { Place } from "@/lib/own-lists";
 
 /** One place found on the map, with the line that tells it apart from others of that name. */
-export type FoundPlace = { name: string; line: string; type?: string; place: Place };
+export type FoundPlace = { name: string; line: string; type?: string; /** A city, town or village itself, not something in it. */ town?: true; place: Place };
 
 // The few kinds of place we have a category for.
 const TYPE: Record<string, string> = { "amenity.restaurant": "restaurant", "leisure.stadium": "stadium", "tourism.museum": "museum", "highway.raceway": "race_track" };
 const type = (kind: string) => TYPE[kind] && { type: TYPE[kind] };
 const text = (from: Record<string, unknown>, k: string) => (from[k] == null ? "" : String(from[k]).trim());
 
+/** What we take for a city: also a village, never a part of one. */
+const TOWN = new Set(["city", "town", "village", "municipality", "hamlet"]);
+
 /** The same place once, with the line below it. */
-function oneOfEach(all: { name: string; street: string; city: string; country: string; code: string; osm: string; kind: string; lat: number; lng: number }[]): FoundPlace[] {
+function oneOfEach(all: { name: string; street: string; city: string; country: string; code: string; osm: string; kind: string; /** Only for a city, town or village: the state or county, because many share a name. */ region?: string | null; lat: number; lng: number }[]): FoundPlace[] {
   const seen = new Set<string>();
   return all.flatMap((p): FoundPlace[] => {
     const name = p.name || p.street;
-    const line = [...new Set([p.name ? p.street : "", p.city, p.country])].filter((x) => x && x !== name).join(", ");
+    const town = p.region != null, line = [...new Set(town ? [p.region!, p.country] : [p.name ? p.street : "", p.city, p.country])].filter((x) => x && x !== name).join(", ");
     if (!name || !Number.isFinite(p.lat) || !Number.isFinite(p.lng) || seen.has(`${name}|${line}`)) return [];
     seen.add(`${name}|${line}`);
     return [{
-      name: name.slice(0, 200), line, ...type(p.kind),
+      name: name.slice(0, 200), line, ...type(p.kind), ...(town && { town }),
       place: {
         lat: p.lat, lng: p.lng, ...(/^[A-Za-z]{2}$/.test(p.code) && { country: p.code.toUpperCase() }),
         ...(p.city && { city: p.city.slice(0, 100) }), ...(p.street && { address: p.street.slice(0, 200) }), ...(/^[NWR]\d{1,15}$/.test(p.osm) && { osm: p.osm }),
@@ -33,7 +36,8 @@ export function readNominatim(json: unknown): FoundPlace[] {
     return {
       name, street: road === name ? "" : [road, text(a, "house_number")].filter(Boolean).join(" "),
       city: ["city", "town", "village", "municipality"].map((k) => text(a, k)).find(Boolean) ?? "", country: text(a, "country"), code: text(a, "country_code"),
-      osm: `${text(r, "osm_type").slice(0, 1).toUpperCase()}${text(r, "osm_id")}`, kind: `${text(r, "category")}.${text(r, "type")}`, lat: Number(r.lat ?? NaN), lng: Number(r.lon ?? NaN),
+      osm: `${text(r, "osm_type").slice(0, 1).toUpperCase()}${text(r, "osm_id")}`, kind: `${text(r, "category")}.${text(r, "type")}`,
+      region: ["place", "boundary"].includes(text(r, "category")) && TOWN.has(text(r, "addresstype")) ? text(a, "state") || text(a, "county") : null, lat: Number(r.lat ?? NaN), lng: Number(r.lon ?? NaN),
     };
   }));
 }
@@ -63,7 +67,8 @@ export function readPhoton(json: unknown): FoundPlace[] {
     return {
       name: text(p, "name"), street: [text(p, "street"), text(p, "housenumber")].filter(Boolean).join(" "),
       city: text(p, "city") || text(p, "town") || text(p, "village") || (text(p, "osm_key") === "place" ? "" : text(p, "county")), country: text(p, "country"), code: text(p, "countrycode"),
-      osm: `${text(p, "osm_type")}${text(p, "osm_id")}`, kind: `${text(p, "osm_key")}.${text(p, "osm_value")}`, lat: at?.[1] ?? NaN, lng: at?.[0] ?? NaN,
+      osm: `${text(p, "osm_type")}${text(p, "osm_id")}`, kind: `${text(p, "osm_key")}.${text(p, "osm_value")}`,
+      region: text(p, "osm_key") === "place" && TOWN.has(text(p, "osm_value")) ? text(p, "state") || text(p, "county") : null, lat: at?.[1] ?? NaN, lng: at?.[0] ?? NaN,
     };
   }));
 }

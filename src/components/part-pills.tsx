@@ -6,13 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { CaretDown, Check, MagnifyingGlass, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { setPartFollow } from "@/app/actions";
 import { findParts, partsBelow } from "@/app/part-actions";
-import { TOTAL_UP_TO } from "@/lib/total";
+import { TOTAL_UP_TO, isShort } from "@/lib/total";
+import { PieceBadge } from "@/components/badge";
 import { useHref } from "@/components/list-controls";
 import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
 import { followPart } from "@/components/way-sheet";
 import type { Way } from "@/lib/ways";
-import { factTitle, followedName, listHref, typeItems, type FactParts, type PartChoices, type PartItem, type TopList } from "@/lib/list-parts";
+import { factTitle, followedName, listHref, typeItems, type FactParts, type InsideList, type PartChoices, type PartItem, type TopList } from "@/lib/list-parts";
 
 const HOLD = 450, MANY = 8;
 const count = (n: number) => n.toLocaleString("en");
@@ -22,7 +23,8 @@ const count = (n: number) => n.toLocaleString("en");
  * type (indoor or outdoor, the make of a car). The choice lives in the address (`?part=` and `?fact=`) and the two combine. Tap a chosen one again to
  * let go. Holding one (or a right click, or Shift and Enter) follows that part, or stops it.
  */
-export function PartPills({ listId, listName, slug, followed, whole, signedIn, places, facts, fact: factNow, top, topLists, onHome: now }: {
+export function PartPills({ listId, listName, slug, followed, whole, signedIn, places, facts, fact: factNow, top, topLists, inside, onHome: now }: {
+  /** Smaller lists inside this one, each with a page of its own. */ inside: InsideList[];
   /** The best of these per city, each a list of its own. */ topLists: TopList[];
   listId: string; listName: string; slug: string; followed: boolean; /** You follow the whole list, not only parts of it. */ whole: boolean; signedIn: boolean;
   places: PartChoices | null; facts: FactParts | null; fact: string | null; /** The types to show first, by id. */ top: string[]; onHome: string[];
@@ -53,7 +55,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const choosePart = (p: PartItem | null) => start(() => { setPart(p); go({ part: p?.id ?? null }); });
   const chooseFact = (f: string | null) => start(() => { setFact(f); go({ fact: f }); });
 
-  const hrefOf = (t: TopList) => (path === "/" ? `/?l=${t.slug}` : listHref(t.slug));
+  const hrefOf = (t: { slug: string }) => (path === "/" ? `/?l=${t.slug}` : listHref(t.slug));
   const mine = (p: PartItem) => onHome.includes(p.id);
   const canHold = (p: PartItem) => signedIn && (mine(p) || !!p.own || (!!places?.kinds.includes(p.kind) && p.members >= 10 && (!places.total || p.members < places.total)));
   // The message with Undo stands on the page, so the pop-up goes.
@@ -76,6 +78,12 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
         <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 pr-4 [mask-image:linear-gradient(to_left,transparent,#000_16px)] [scrollbar-width:none] desk:ml-0 desk:px-0 desk:[mask-image:none]">
           {/* With a city chosen: the best of them there, a list of its own. */}
           {top1 && !fact && <Link href={hrefOf(top1)} className={look(false)}>Top {count(top1.total)}</Link>}
+          {/* Up to three lists inside this one. A short one shows its badge once you began. */}
+          {!part && !fact && inside.slice(0, 3).map((l) => (
+            <Link key={l.id} href={hrefOf(l)} className={`${look(false)} ${l.done && isShort(l, l.rule) ? "pl-1.5" : ""}`}>
+              {l.done > 0 && isShort(l, l.rule) && <PieceBadge done={l.done} total={l.total} categoryKey={l.categoryKey} look={l.look} size={30} />}{l.name}
+            </Link>
+          ))}
           {typePills.map((t) => {
             const on = t === chosen;
             return (
@@ -93,7 +101,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
             );
           })}
         </div>
-        {(places || types.length > 3) && (
+        {(places || types.length > 3 || inside.length > 3) && (
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={`${look(false)} ml-auto desk:ml-0`}><SlidersHorizontal size={16} aria-hidden className="hidden desk:block" />More</button>
         )}
       </div>
@@ -101,7 +109,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
         <p className="mt-1.5 text-sm text-mut">Known for {count(known.known)} of {count(facts.total)}</p>
       )}
       {open && (
-        <AllParts listId={listId} places={places} facts={facts} part={part} fact={fact} mine={mine} press={press} canHold={canHold}
+        <AllParts inside={inside} hrefOf={hrefOf} listId={listId} places={places} facts={facts} part={part} fact={fact} mine={mine} press={press} canHold={canHold}
           onPart={choosePart} onFact={chooseFact} onClose={() => setOpen(false)} />
       )}
     </div>
@@ -128,8 +136,8 @@ function useHold(onHold: (p: PartItem) => void) {
 }
 
 /** Every part, in a pop-up: the types as pills, the places as rows that open (continent, country, US state, city), and a search. */
-function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onPart, onFact, onClose }: {
-  listId: string; places: PartChoices | null; facts: FactParts | null; part: PartItem | null; fact: string | null;
+function AllParts({ inside, hrefOf, listId, places, facts, part, fact, mine, press, canHold, onPart, onFact, onClose }: {
+  inside: InsideList[]; hrefOf: (l: InsideList) => string; listId: string; places: PartChoices | null; facts: FactParts | null; part: PartItem | null; fact: string | null;
   mine: (p: PartItem) => boolean; press: Press; canHold: (p: PartItem) => boolean;
   onPart: (p: PartItem | null) => void; onFact: (f: string | null) => void; onClose: () => void;
 }) {
@@ -153,6 +161,19 @@ function AllParts({ listId, places, facts, part, fact, mine, press, canHold, onP
   return (
     <Sheet title="Filter this list" onClose={onClose}>
       <div ref={box} className="space-y-5 pb-2">
+        {inside.length > 0 && (
+          <section aria-label="Lists">
+            <h3 className={head}>Lists</h3>
+            <ul className="overflow-hidden rounded-card border border-edge bg-card">
+              {inside.map((l) => (
+                <li key={l.id} className="border-b border-line last:border-b-0">
+                  <Link href={hrefOf(l)} className="flex min-h-[52px] items-center gap-2 px-4 text-base font-medium"><span className="min-w-0 flex-1 truncate">{l.name}</span>
+                    <span className="text-sm font-normal tabular-nums text-mut">{l.done > 0 ? `${count(l.done)} of ${count(l.total)}` : count(l.total)}</span></Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {facts?.facts.map((f) => <Types key={f.key} fact={f} total={facts.total} chosen={fact} mine={mine} press={press} canHold={canHold} onPick={(t) => { onFact(t); done(); }} />)}
         {!places && holdable && <p className="pl-1 text-sm text-mut">{HINT}</p>}
         {places && (

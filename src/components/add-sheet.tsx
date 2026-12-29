@@ -6,6 +6,7 @@ import { knownNames, logKnown, type KnownTitle } from "@/app/log-actions";
 import { CategoryTile } from "@/components/icon";
 import { Row, type RowList } from "@/components/list-row";
 import { AddYourself, LinkRow, MissingRows, useAdd, useMapSearch } from "@/components/missing";
+import { LogAnyway } from "@/components/log-anyway";
 import { Panel } from "@/components/panel";
 import type { AddAnswer, ListRow } from "@/lib/data";
 import type { PartItem } from "@/lib/list-parts";
@@ -20,22 +21,22 @@ const rowsToAdd = (list: string, q: string, fact: string | null): Promise<AddAns
     .then((r) => (r.ok ? r.json() as Promise<AddAnswer> : null), () => null).catch(() => null);
 
 /** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
-export function AddButton({ list, word, name, total, types, names = 0 }: { list: RowList; /** How many more can be found by name. */ names?: number; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
+export function AddButton({ list, word, name, total, types, names = 0, typed = "", centre, closed = null }: { list: RowList; /** Nothing can be added to it, and why. */ closed?: { why: string | null } | null; /** What was looked for on the page itself and is not on it. */ typed?: string; /** On its own below an empty search. */ centre?: boolean; /** How many more can be found by name. */ names?: number; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tabs bg-tint px-3.5 text-base font-semibold text-tk">
+        className={`${centre ? "mx-auto" : "flex-1"} flex min-h-11 min-w-0 items-center gap-2 rounded-tabs bg-tint px-3.5 text-base font-semibold text-tk`}>
         <Plus size={16} weight="bold" aria-hidden /><span className="truncate">Add {word}</span>
       </button>
-      {open && <AddPanel list={list} word={word} name={name} total={total} names={names} types={types} onClose={() => setOpen(false)} />}
+      {open && <AddPanel list={list} word={word} name={name} total={total} names={names} types={types} typed={typed} closed={closed} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function AddPanel({ list, word, name, total, names: known, types, onClose }: { names: number; list: RowList; word: string; name: string; total: number; types: PartItem[]; onClose: () => void }) {
+function AddPanel({ list, word, name, total, names: known, types, typed, closed, onClose }: { closed: { why: string | null } | null; typed: string; names: number; list: RowList; word: string; name: string; total: number; types: PartItem[]; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null), field = useRef<HTMLInputElement>(null);
-  const [q, setQ] = useState(""), [fact, setFact] = useState<string | null>(null), [again, setAgain] = useState(0);
+  const [q, setQ] = useState(typed), [fact, setFact] = useState<string | null>(null), [again, setAgain] = useState(0);
   const [got, setGot] = useState<{ key: string; data: AddAnswer | null } | null>(null);
   /** What was added while this is open, for the button at the bottom. */
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
@@ -125,7 +126,7 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
               </ul>
             )
             : !data.rows.length && (more.length || guests.length) ? null
-            : !data.rows.length ? <p className="px-1 py-3 text-[15px] text-mut">{find ? <>Nothing here is called &ldquo;{find}&rdquo;.</> : "You have them all."}</p>
+            : !data.rows.length ? <p className="px-1 py-3 text-[15px] text-mut">{find ? <>Nothing here is called &ldquo;{find}&rdquo;.{closed?.why && <span className="mt-1 block">{closed.why}.</span>}</> : "You have them all."}</p>
             : (
               <>
                 {data.near && <h3 className="px-1 pb-1.5 pt-1 text-sm font-medium text-mut">Around {data.near}</h3>}
@@ -148,6 +149,7 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
               ))}
             </ul>
           )}
+          {closed && data && find && !stale && !data.rows.length && !more.length && !guests.length && <div className="mt-2"><LogAnyway name={find} onOpen={() => box.current?.close()} /></div>}
           {data?.missing && find && !stale && (
             <>
               {ours.length > 0 && <div className="mt-3"><MissingRows rows={ours} list={list} adding={adding} /></div>}
@@ -160,7 +162,8 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
                 {!onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
                   : <p className="px-1 py-1.5 text-sm text-mut">{ours.length || onMap.rows.some((m) => !m.have) ? <>From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a></> : onMap.rows.length ? "The map has no others." : "Not on the map either."}</p>}
                 {onMap?.error && <p role="alert" className="px-1 pb-1 text-sm">{onMap.error}</p>}
-                <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} onClick={() => setSelf(true)}>Add it yourself</LinkRow>
+                {/* A city only by its name on the map: other things are counted in it, so nobody draws one by hand. */}
+                {list.categoryKey !== "city" && <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} onClick={() => setSelf(true)}>Add it yourself</LinkRow>}
               </div>
             </>
           )}

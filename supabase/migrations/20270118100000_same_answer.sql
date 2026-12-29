@@ -214,4 +214,4 @@ select pg_temp.put_in('public.admin_undo(bigint)', 'elsif h.action in (''add_cho
 
 revoke all on function public.choice_kinds(int, text), public.choices_everywhere(int), public.answer_choices(bigint, text), public.admin_same_choice(bigint, text, text, jsonb), public.admin_settle_answers(jsonb) from public, anon, authenticated;
 grant execute on function public.choice_kinds(int, text), public.choices_everywhere(int) to anon, authenticated;
-grant execute on function public.admin_settle_answers(jsonb) to authenticated;
+grant execute on function public.admin_same_choice(bigint, text, text, jsonb), public.admin_settle_answers(jsonb) to authenticated;

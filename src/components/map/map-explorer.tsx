@@ -6,6 +6,7 @@ import { ArrowsIn, ArrowsOut, CornersOut, Minus, Plus, X } from "@phosphor-icons
 import { CategoryTile } from "@/components/icon";
 import { Tick } from "@/components/tick";
 import { category } from "@/lib/categories";
+import { placeOnMap } from "@/lib/place-line";
 import { createClient } from "@/lib/supabase/client";
 import type { Via } from "@/lib/data";
 import type { OwnPoint } from "@/lib/points";
@@ -258,7 +259,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
     let on = true;
     (given ? Promise.resolve({ data: given.things.filter((t) => hit.ids.includes(t.id)), error: null }) : createClient().rpc("my_list_things", { p_list_id: Number(listId), p_ids: hit.ids.map(Number) })).then(({ data, error }) => {
       if (!on) return;
-      if (error) setFailed(true); else setThings(data as MapThing[]);
+      if (error) setFailed(true); else setThings((data as MapThing[]).map((t) => ({ ...t, place: placeOnMap(t.type, t.place) })));
     });
     return () => { on = false; setThings(null); setFailed(false); };
   }, [hit, listId, given]);
