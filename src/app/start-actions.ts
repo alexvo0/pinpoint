@@ -9,7 +9,7 @@ import { namesNotOurs } from "@/lib/known-names";
 import { mayAsk } from "@/lib/limit";
 import { autoPick, candidates, fitOf, guessCategory, guessDetails, guessKind, guessLook, guessWord, KINDS, MAX_NAMES, sortOf, type StartList } from "@/lib/own-lists";
 import { getCategoryOptions } from "@/lib/own-lists-data";
-import { shared, sharedListBase, sharedNames, sharedRpc } from "@/lib/shared";
+import { readFirstTicks, shared, sharedFirstTicks, sharedListBase, sharedNames, sharedRpc } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 
 export type StartThing = { id: string; name: string; place: string | null; country: string | null; year: number | null };
@@ -38,6 +38,24 @@ export async function startThings(slug: string, q = ""): Promise<StartThings | n
       rows: page.rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: r.place ?? null, country: r.country, year: r.year })),
     };
   } catch { return null; }
+}
+
+export type StartPlace = { /** Null: what is closest around the city. */ name: string | null; city: boolean; rows: StartThing[] };
+export type StartFirst = { /** Things on it have a spot, so a city says something. */ places: boolean; near: StartPlace | null; wider: StartPlace | null; known: StartThing[] };
+/** What stands on a long list before somebody types: what is in the city they are in, and what is well known. The same for everybody there. */
+export async function startFirst(slug: string, city: string | null): Promise<StartFirst | null> {
+  if (typeof slug !== "string" || (city !== null && !/^\d{1,18}$/.test(String(city))) || !(await mayAsk("first", 120))) return null;
+  try {
+    const base = await sharedListBase(slug);
+    if (!base) return null;
+    const at = base.placed ? city : null;
+    const got = await shared(() => sharedFirstTicks(base.rec.id, at), async () => readFirstTicks(await createClient(), base.rec.id, at));
+    if (!got) return null;
+    type Got = NonNullable<typeof got>;
+    const things = (rows: Got["known"]) => rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: r.place ?? null, country: r.country, year: r.year }));
+    const place = (p: Got["near"]) => p && { name: p.name, city: p.kind === "city", rows: things(p.rows) };
+    return { places: base.placed, near: place(got.near), wider: place(got.wider), known: things(got.known) };
+  } catch (e) { console.error(e); return null; }
 }
 
 /** id: a thing of ours, or "q123" (a title) and "a123" (an artist) for what we only know by name. */

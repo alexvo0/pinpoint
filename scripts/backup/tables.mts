@@ -83,7 +83,7 @@ export const COPIED: Table[] = [
 export const LEFT_OUT: Record<string, string[]> = {
   "the catalogue, which comes from the imports, the seeds and the migrations": [
     "catalogues", "category_facts", "category_types", "currency_rates", "entity_type_log_fields", "entity_type_themes", "entity_types",
-    "name_counts", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
+    "name_counts", "known_things", "list_well_known", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
   ],
   "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_pace", "health_slips"],
