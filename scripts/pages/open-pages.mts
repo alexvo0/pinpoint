@@ -162,6 +162,9 @@ async function fill(db: Client): Promise<void> {
       || '[{"name": "Our Village Show", "logs": [{"status": "logged", "on": "2025-06-01", "precision": "month"}]}, {"name": "Les Mis", "logs": [{"status": "logged", "on": "2025-01-01", "precision": "year"}]}]')`);
   await db.query("select set_config('request.jwt.claims', '', false)");
   await db.query("select refresh_list_member_places()");
+  // A short list inside a bigger one, with one of its things ticked.
+  await db.query(`with l as (insert into lists (catalogue_id, name, slug, kind, is_official, visibility, part_of_id, famous) select catalogue_id, 'inside', 'inside', 'manual', true, 'public', id, true from lists where slug = 'books' returning id)
+    insert into list_members (list_id, entity_id) select l.id, m.entity_id from l, lists b join list_members m on m.list_id = b.id where b.slug = 'books' order by m.entity_id limit 5`);
   await db.query("insert into list_follows (user_id, list_id, position, whole) select $1, id, 0, false from lists where slug = 'cars'", [noor]);
   // Sam tracks the cars they spotted and the tracks they drove on.
   await db.query("update entity_types set ways = case key when 'car' then '{driven,spotted}'::text[] else '{visited,driven}' end where key in ('car', 'race_track')");

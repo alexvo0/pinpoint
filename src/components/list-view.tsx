@@ -3,13 +3,15 @@ import { Sponsored } from "@/components/sponsored";
 import { InstagramLogo, LockSimple, PencilSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getMergeOffer, getListFacts, type Pills, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
+import { PieceBadge } from "@/components/badge";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
-import { showsTotal, usualTotal } from "@/lib/total";
+import { isFinished, isShort, showsTotal, usualTotal } from "@/lib/total";
 import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { FollowPart, PartCard } from "@/components/part-card";
 import { listHref, partKey, partQuery, typeItems } from "@/lib/list-parts";
+import { Badge } from "@/components/profile/pins";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { AddButton } from "@/components/add-sheet";
@@ -38,6 +40,9 @@ type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 async function Facts({ list }: { list: List }) {
   const { own } = list;
   const { facts, pinned } = await getListFacts(list.id, own?.part?.id ?? null, list.categoryKey);
+  // Of the lists inside this one only what you have there: "4 Booker Prize".
+  const inside = own ? [] : ((await list.soon.pills) ?? list).inside.filter((l) => l.done > 0 && !isShort(l, l.rule));
+  facts.push(...inside.map((l) => ({ key: `list:${l.id}`, value: l.done.toLocaleString("en"), label: l.name, short: l.name, note: null, thing: null, own: true, href: listHref(l.slug) })));
   return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed && !own} title={own?.name ?? list.name} /> : null;
 }
 
@@ -57,7 +62,7 @@ async function MapOf({ list, name, compact }: { list: List; name: string; compac
 async function PillsOf({ list }: { list: List }) {
   const p: Pills = (await list.soon.pills) ?? list;
   return <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
-    places={p.partChoices} facts={list.factParts} fact={list.fact} top={p.topTypes} topLists={p.topLists} onHome={p.onHome} />;
+    places={p.partChoices} facts={list.factParts} fact={list.fact} top={p.topTypes} topLists={p.topLists} inside={p.inside} onHome={p.onHome} />;
 }
 
 export function ListView({ list, ours = null, compact }: { list: List; /** Its boxes tick on this device, because nobody is signed in. */ ours?: OpenInfo | null; compact?: boolean }) {
@@ -77,16 +82,20 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
   const count = own ? { done: own.done, total: own.total } : { done: list.allDone, total: list.allTotal };
+  // A short list shows how far you are in its badge, so it needs no line for that.
+  const short = !ours && list.signedIn && isShort(count, list.rule) && (!list.mark || list.mark === "pinpoint");
   const page = (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : compact ? "" : "mx-auto max-w-3xl"}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
-      {!compact && <Suspense><ListArrival name={name} /></Suspense>}
+      {!compact && <Suspense><ListArrival name={name} badge={isFinished(count, list.rule) ? <Badge categoryKey={list.categoryKey} look={list.look} size={56} /> : undefined} /></Suspense>}
       <div className="flex items-start gap-3">
         {!compact && <BackButton />}
-        <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />
+        {short ? <span className="-m-1 flex shrink-0"><PieceBadge {...count} categoryKey={list.categoryKey} look={list.look} size={compact ? 48 : 60} /></span>
+          : <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />}
         <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2.5 desk:pt-2"}`}>
           <h1 className={`font-display font-bold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[22px] desk:text-[32px]"}`}>{name}</h1>
           {own && <p className="mt-1 text-sm text-mut">Part of <Link href={whole} scroll={!compact} className="tap-tall relative font-medium text-acc">{list.name}</Link></p>}
+          {!own && list.partOf && <p className="mt-1 text-sm text-mut">Part of <Link href={listHref(list.partOf.slug)} className="tap-tall relative font-medium text-acc">{list.partOf.name}</Link></p>}
           {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{!list.yoursFirst && `${list.total.toLocaleString("en")} on it, `}{list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
           {/* Whose list it follows, where somebody chose what is on it. "World Heritage" says it by itself. */}
           {!own && list.mark !== null && list.about.source?.org && <p className="mt-1 flex items-center gap-1 text-sm text-mut"><span className="truncate">Source: {list.about.source.org}</span>
@@ -111,7 +120,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
         {list.guest && !list.canAdd && !own && <span className="ml-auto"><SuggestTo list={{ id: list.id, name: list.name, category: list.categoryKey, by: list.about.by.name, on: list.rows.map((r) => r.entityId), open: false }} /></span>}
         {ours ? <SaveBar list={ours} look="follow" /> : own ? <FollowPart list={list} at={own} /> : !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} />}
       </div>
-      {showsTotal(count, list.rule) && <div className="mt-2">{ours ? <OursLine list={ours} /> : <Bar {...count} />}</div>}
+      {showsTotal(count, list.rule) && !short && <div className="mt-2">{ours ? <OursLine list={ours} /> : <Bar {...count} />}</div>}
       <TogetherLine />
       {!compact && (list.followed || list.mine) && count.done > 1 && (
         <Suspense fallback={<LastPage piece="facts"><div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" /></LastPage>}><Piece name="facts"><Facts key={own?.part?.id} list={list} /></Piece></Suspense>

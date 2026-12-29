@@ -13,6 +13,10 @@ export const usualTotal = ({ done, total }: Counted, rule: TotalRule) =>
 
 export const showsTotal = (count: Counted, rule: TotalRule) => rule.mine ?? usualTotal(count, rule);
 
+/** A list this short can be finished, so its progress is a badge in as many pieces (Alex, 29 Dec 2026). */
+export const SHORT_UP_TO = 12;
+export const isShort = (count: Counted, rule: TotalRule) => count.total > 1 && count.total <= SHORT_UP_TO && showsTotal(count, rule);
+
 /** Everything done, and that says something: a list of things you did is always full. */
 export const isFinished = (count: Counted, rule: TotalRule) =>
   count.total > 0 && count.done >= count.total && (!rule.made || showsTotal(count, rule));

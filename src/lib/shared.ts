@@ -33,7 +33,7 @@ type Org = { name: string; website: string | null };
 export type ListFacts = MakerFacts & ListLook & {
   tick_word: string | null; left_at: string | null; taken_down_at: string | null; /** Its maker made it one to do together. */ together_at: string | null;
   id: number; name: string; slug: string; /** After the username of its maker. */ address: string | null; /** The city the whole list is about. */ city_id: number | null; description: string | null; default_order: string | null; show_total: boolean | null; /** Its maker chose large photos. */ guide: boolean; /** Since when it misses something it needs for that. */ short_since: string | null; /** The photo on top of it. */ cover_id: number | null; /** Its maker is paid for it. */ paid: boolean; /** Private, but friends of its maker see it. */ for_friends: boolean; /** Off: its ranks are only an order. */ numbers: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null;
-  based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null; /** Its own category, when its things don't say it. */ own: { key: string } | null;
+  based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null; /** The bigger list of ours it stands in: Books, for Booker. */ part_of: { name: string; slug: string } | null; /** Its own category, when its things don't say it. */ own: { key: string } | null;
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string; /** What somebody can track, see src/lib/ways.ts. */ ways: string[] | null } | null } | null;
 };
 export type Part = { id: string; name: string; members: number };
@@ -48,7 +48,7 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   const [{ data, error }, start] = await Promise.all([db.from("lists")
     .select(`id,name,slug,address,icon,hue,tick_word,left_at,taken_down_at,together_at,city_id,description,default_order,show_total,guide,short_since,paid,cover_id,for_friends,numbers,follow_parts,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
-      + "own:entity_types!lists_category_id_fkey(key),catalogues(attribution,licence,source_url,entity_types(key,ways,category_facts(key)))")
+      + "part_of:part_of_id(name,slug),own:entity_types!lists_category_id_fkey(key),catalogues(attribution,licence,source_url,entity_types(key,ways,category_facts(key)))")
     .eq("slug", slug).maybeSingle(), db.rpc("list_start", { p_slug: slug })]);
   const err = error ?? start.error;
   if (err) throw new Error(err.message);
@@ -131,7 +131,7 @@ export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];
   /** Theme ids per list id. */
   under: Record<string, number[]>;
-  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Its place under Popular, set in the back-end. */ featured: number | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
+  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Its place under Popular, set in the back-end. */ featured: number | null; /** The bigger list it stands in, by id. */ partOf: string | null; /** Known by its own name, so it always shows. */ famous: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
   /** Parts of lists by type ("Ferrari cars"), the largest first. can: they may be followed. */
   types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean }[];
   /** The parts most people follow by themselves, of any kind. */
@@ -171,7 +171,7 @@ export async function sharedNames(q: string, artists: boolean): Promise<NameHit[
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
-  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; featured?: number; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
+  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; featured?: number; part_of?: number; famous?: true; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
 };
 type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
   followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
@@ -193,7 +193,7 @@ function unpack({ themes, lists, words, types, followed }: ExploreRows): Explore
         review_state: l.review ?? "none", org_approved_at: l.approved ?? null, yours_first: !!l.yours_first, picked: !l.facts,
         catalogues: l.type ? { entity_types: { key: l.type, under: l.under ? { key: l.under } : null } } : null,
       },
-      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, featured: l.featured ?? null, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
+      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, featured: l.featured ?? null, partOf: l.part_of ? String(l.part_of) : null, famous: !!l.famous, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
     })),
   };
 }

@@ -20,6 +20,7 @@ import { ExploreShell } from "@/components/explore/shell";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
 import { FitName } from "@/components/fit-name";
+import { REAL_FOLLOWERS } from "@/lib/popular";
 import { countText, sizeText, inPlace } from "@/lib/explore";
 import { KeptPage, LastPage, Piece } from "@/components/last-page";
 
@@ -203,12 +204,21 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
     );
     const key = `${l.id}-${l.partId}`, left = below ? "pl-9" : "";
     return l.open
-      ? <FollowRow key={key} listId={l.id} part={l.partId} name={l.place ? `${l.name} in ${inPlace(l.place)}` : l.name} className={left}>{link(pad)}</FollowRow>
+      ? <FollowRow key={key} listId={l.id} part={l.partId || undefined} name={l.place ? `${l.name} in ${inPlace(l.place)}` : l.name} className={left}>{link(pad)}</FollowRow>
       : <li key={key} className="border-b border-line last:border-b-0">{link(`${tab ? "min-h-[62px]" : "min-h-14 desk:min-h-[62px]"} px-4 ${pad} ${left} hover:bg-bg`)}</li>;
   };
   // Up to three of its parts by type stand below a list in its theme ("Ferrari cars" below Cars): what most people follow, then the largest. The page of the list has them all.
   const typesOf = (id: string) => types.filter((t) => t.type!.listId === id && !chosen.has(`${id}-${t.type!.id}`)).slice(0, 3).map((t) => part({
     id, partId: t.type!.id, slug: t.slug, name: t.name, place: null, open: true, href: listHref(t.slug, t.type), categoryKey: t.categoryKey, look: t.look, mark: t.mark, way: null, done: 0, total: t.total }, true));
+  // Smaller lists stand below the one they are inside: the famous ones, with types up to three together, and the rest behind one line.
+  const insideOf = (l: ExploreList) => {
+    const inside = nested.get(l.id) ?? [], shown = inside.filter((x) => x.famous || x.followers >= REAL_FOLLOWERS).slice(0, 3), more = inside.length - shown.length;
+    return [
+      ...shown.map((x) => part({ id: x.id, partId: "", slug: x.slug, name: x.name, place: null, open: true, href: `/l/${x.slug}`, categoryKey: x.categoryKey, look: x.look, mark: null, way: null, done: 0, total: x.total }, true)),
+      ...typesOf(l.id).slice(0, 3 - shown.length),
+      ...(more ? [<li key={`${l.id}-more`} className="border-b border-line last:border-b-0"><Link href={`/l/${l.slug}`} className="flex min-h-11 items-center gap-1 pl-[82px] pr-4 text-sm font-medium text-acc hover:bg-bg">{more} {shown.length ? "more" : more === 1 ? "list" : "lists"} in {l.name}<CaretRight size={13} weight="bold" aria-hidden /></Link></li>] : []),
+    ];
+  };
   // The overview shows a list once: near you first, then popular, then among friends.
   const either = (l: ExploreList | PartRow) => ("partId" in l ? part(l) : row(l));
   const popularNow = popular.slice(0, SWIPE), seen = popular.slice(0, FEW);
@@ -218,7 +228,11 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
   const whole = tab === "friends" ? friends : popular;
   // A theme shows all its lists by category, what is near you first in each.
   const groups = new Map<string, ExploreList[]>();
-  if (theme && !tab) for (const l of [...here, ...popular.filter(isList)]) { const k = asCategory(l.under) ?? ""; groups.set(k, [...(groups.get(k) ?? []), l]); }
+  const nested = new Map<string, ExploreList[]>();
+  if (theme && !tab) for (const l of [...here, ...popular.filter(isList)]) {
+    // Following the bigger list, or without it here, the smaller one stands by itself.
+    if (l.partOf && popular.some((x) => isList(x) && x.id === l.partOf)) { nested.set(l.partOf, [...(nested.get(l.partOf) ?? []), l]); continue; }
+     const k = asCategory(l.under) ?? ""; groups.set(k, [...(groups.get(k) ?? []), l]); }
   const all = [...groups], apart = all.filter(([k, lists]) => k && (lists.length > 1 || groups.size === 1)), rest = all.filter((g) => !apart.includes(g)).flatMap((g) => g[1]);
   const nothing = <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>;
 
@@ -244,13 +258,13 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
             {apart.map(([k, lists]) => (
               <section key={k} aria-label={headingOf(k)} className={groups.size > 1 ? "" : "mt-4"}>
                 {groups.size > 1 && <h2 className="mb-2 mt-4 heading">{headingOf(k)}</h2>}
-                <ul className={CARD}>{lists.flatMap((l) => [row(l), ...typesOf(l.id)])}</ul>
+                <ul className={CARD}>{lists.flatMap((l) => [row(l), ...insideOf(l)])}</ul>
               </section>
             ))}
             {rest.length > 0 && (
               <section aria-label="More lists" className={apart.length ? "" : "mt-4"}>
                 {apart.length > 0 && <h2 className="mb-2 mt-4 heading">More in {theme.name}</h2>}
-                <ul className={CARD}>{rest.flatMap((l) => [row(l, true), ...typesOf(l.id)])}</ul>
+                <ul className={CARD}>{rest.flatMap((l) => [row(l, true), ...insideOf(l)])}</ul>
               </section>
             )}
             {!groups.size && nothing}

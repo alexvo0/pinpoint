@@ -23,7 +23,7 @@ export type RawFacts = {
 };
 
 /** One fact: "105,000", "most seats", "Camp Nou". `thing` opens when you tap it. */
-export type Fact = { key: string; value: string; label: string; /** A word or two for the card on a list: what it is about stands only in the pop-up. */ short: string; note: string | null; thing: ThingRef | null; /** Says where you live or what you paid: never on a profile. */ own?: boolean };
+export type Fact = { key: string; value: string; label: string; /** A word or two for the card on a list: what it is about stands only in the pop-up. */ short: string; note: string | null; thing: ThingRef | null; /** Says where you live or what you paid: never on a profile. */ own?: boolean; /** Opens on a tap when it is about no thing. */ href?: string };
 /** One fact on a profile, with the list it is about. */
 export type PinnedFact = Fact & { list: { id: string; name: string; slug: string; categoryKey: string | null; look: { icon: string | null; hue: string | null } } };
 

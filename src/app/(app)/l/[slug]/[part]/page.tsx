@@ -37,6 +37,8 @@ async function PartContent({ params, searchParams }: Pick<Props, "params" | "sea
   const [{ slug, part }, sp] = await Promise.all([params, searchParams]);
   const list = await getList(slug, { ...listOpts(sp), part: undefined, fact: undefined, ...partQuery(keyOf(part)), own: true, soon: true });
   if (!list) notFound();
+  // "Grand Slams" is a list by itself.
+  if (list.leadsTo) redirect(listHref(list.leadsTo));
   // No such part (any more): the list it was on.
   if (!list.own && !list.failed) redirect(listHref(slug));
   return <OursOrView list={list} save={list.signedIn && sp.save === "1"} />;

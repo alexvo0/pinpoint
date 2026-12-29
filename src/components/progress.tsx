@@ -1,5 +1,6 @@
 import { countWord, hueVars, listLook, type ListLook } from "@/lib/categories";
-import { showsTotal, type TotalRule } from "@/lib/total";
+import { PieceBadge } from "@/components/badge";
+import { isShort, showsTotal, type TotalRule } from "@/lib/total";
 
 /** Ring for a list on its way: middle category colour on the empty ring. */
 export function Ring({ done, total, categoryKey, look, size = 44 }: { done: number; total: number; categoryKey: string | null; look?: ListLook | null; size?: number }) {
@@ -34,6 +35,8 @@ export function CountRing({ done, total, rule, categoryKey, look }: { done?: num
       </span>
     );
   }
+  // A short list can be finished: its badge, with the number in it, in place of the ring.
+  if (done !== undefined && isShort({ done, total }, rule)) return <PieceBadge done={done} total={total} categoryKey={categoryKey} look={look} size={52} text={text} />;
   return (
     <span aria-hidden className="relative inline-grid shrink-0 place-items-center">
       <Ring done={done ?? 0} total={total} categoryKey={categoryKey} look={look} size={46} />
