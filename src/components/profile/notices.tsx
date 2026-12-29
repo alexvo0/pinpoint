@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CaretRight, ChatText, EyeSlash, ImageSquare, Lightbulb, Prohibit, SealCheck, UserPlus, UsersThree } from "@phosphor-icons/react";
+import { ArrowBendUpRight, CaretRight, ChatText, EyeSlash, ImageSquare, Lightbulb, Prohibit, SealCheck, UserPlus, UsersThree } from "@phosphor-icons/react";
 import { noticesSeen } from "@/app/own-list-actions";
 import type { Notice } from "@/lib/own-lists-data";
 import { APP_NAME } from "@/lib/site";
@@ -20,6 +20,7 @@ function show({ kind, n, reason, thing, list }: Notice) {
     case "joined": return { Icon: UserPlus, title: n === 1 ? `Somebody joined ${list.name}` : `${n} people joined ${list.name}`, line: null, href: `${edit}?tab=people` };
     case "suggested": return { Icon: ChatText, title: n === 1 ? `Somebody suggested something for ${list.name}` : `${n} ideas for ${list.name}`, line: null, href: `${edit}?tab=people` };
     case "left_off": return { Icon: Prohibit, title: `${short(thing, list.name)} is not on ${list.name}`, line: `${reason ?? "It doesn\u2019t belong there"}. It stays in your diary`, href: `/l/${list.slug}` };
+    case "moved": return { Icon: ArrowBendUpRight, title: `${thing} is on ${list.name} now`, line: reason, href: `/l/${list.slug}` };
     case "visual": return { Icon: ImageSquare, title: `${list.name} misses something for its large photos`, line: "After a week it shows as a checklist", href: edit };
     case "given": return { Icon: UserPlus, title: `${list.name} is yours now`, line: null, href: edit };
     case "invited": return { Icon: UserPlus, title: `A friend asks you to help with ${list.name}`, line: null, href: `/l/${list.slug}` };

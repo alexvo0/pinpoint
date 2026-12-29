@@ -19,6 +19,7 @@ import { When } from "@/components/admin/when";
 import { Card, Choose, Field, inputClass, primary, secondary } from "@/components/admin/ui";
 import { DraftRows } from "@/components/admin/draft-inbox";
 import { MissingReview } from "@/components/admin/missing-review";
+import { NamesReview } from "@/components/admin/names-review";
 import { DoublesTable } from "@/components/admin/doubles-table";
 
 const KIND: Record<Suggestion["kind"], string> = {
@@ -59,6 +60,7 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
     .filter((t) => t.about === about && (!group || t.group === group) && (!change || t.change === change)).reduce((n, t) => n + t.n, 0);
   const count = (about: About, group?: Group) => waits(about, group) + (about === "lists" ? drafts.filter((d) => !group || groupOf(d) === group).length : 0);
 
+  const missing = queue.missing.length + queue.names.length;
   // Until you choose, it opens where something waits.
   const [tabPick, setTab] = useState<About | "doubles" | "missing" | null>(null);
   const [groupPick, setGroup] = useState<Group | null>(null);
@@ -67,7 +69,7 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
   // Its place in the row, so the next one comes after an answer, not the first again.
   const [at, setAt] = useState(0);
   const go = (i: number) => { setSel(shown[i].key); setAt(i); };
-  const tab = tabPick ?? (count("lists") ? "lists" : count("things") ? "things" : queue.missing.length ? "missing" : queue.doubles.length ? "doubles" : "lists");
+  const tab = tabPick ?? (count("lists") ? "lists" : count("things") ? "things" : missing ? "missing" : queue.doubles.length ? "doubles" : "lists");
   const about: About = tab === "doubles" || tab === "missing" ? "things" : tab, apart = tab === "doubles" || tab === "missing";
   const group = groupPick ?? (count(about, "new") || !count(about, "changes") ? "new" : "changes");
   const changes = group === "changes" ? (Object.keys(CHANGE) as Change[]).filter((c) => waits(about, group, c)) : [];
@@ -85,8 +87,8 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
     <>
       <h1 className="mb-4 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">To review</h1>
       <div className={`mb-4 grid gap-1 ${open && !apart ? "hidden desk:grid" : ""}`}>
-        <Choose big label="Lists, things, missing places or doubles" on={tab} pick={(k) => { setTab(k); setGroup(null); setChange("all"); setSel(null); setAt(0); }}
-          items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "things", label: "Things", n: count("things") }, { key: "missing", label: "Missing", n: queue.missing.length }, { key: "doubles", label: "Doubles", n: queue.doubles.length }]} />
+        <Choose big label="Lists, things, what is missing or doubles" on={tab} pick={(k) => { setTab(k); setGroup(null); setChange("all"); setSel(null); setAt(0); }}
+          items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "things", label: "Things", n: count("things") }, { key: "missing", label: "Missing", n: missing }, { key: "doubles", label: "Doubles", n: queue.doubles.length }]} />
         {!apart && <Choose label="New or changes" on={group} pick={(k) => { setTab(about); setGroup(k); setChange("all"); setSel(null); setAt(0); }}
           items={[{ key: "new", label: "New", n: count(about, "new") }, { key: "changes", label: "Changes", n: count(about, "changes") }]} />}
         {!apart && changes.length > 1 && (
@@ -98,9 +100,9 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
         )}
       </div>
       {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows drafts={ours} /></div>}
-      {tab === "missing" ? <MissingReview places={queue.missing} /> : tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? ours.length === 0 && (
+      {tab === "missing" ? <>{queue.names.length > 0 && <NamesReview start={queue.names} lists={queue.nameLists} />}{(queue.missing.length > 0 || !queue.names.length) && <MissingReview places={queue.missing} />}</> : tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? ours.length === 0 && (
         <Card className="px-4 py-14 text-center text-mut">
-          {tally.length + drafts.length + queue.missing.length === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
+          {tally.length + drafts.length + missing === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
         </Card>
       ) : (
       <div className="grid items-start gap-5 desk:grid-cols-[320px_minmax(0,1fr)]">

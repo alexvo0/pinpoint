@@ -26,7 +26,8 @@ export function keepPage(path: string, box: Element) {
     // The map you can move is a drawing that can't be copied: the still one below it takes its place.
     copy.querySelectorAll("dialog[data-map]").forEach((map) => {
       const still = document.createElement("div");
-      still.className = map.className;
+      // Small, also when it was large at that moment.
+      still.className = map.getAttribute("data-small") ?? map.className;
       if (map.firstElementChild) { map.firstElementChild.classList.remove("invisible"); still.append(map.firstElementChild); }
       map.replaceWith(still);
     });

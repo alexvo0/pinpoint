@@ -53,7 +53,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
     : key === "musical" ? [["First year", text(a.first_year)], ["Prizes", list(a.awards)]]
     : key === "museum" ? [["Kind of museum", text(a.museum_type)], ["Prizes", list(a.awards)]]
     : key === "wonder" ? [["What it is", text(a.landmark_type)], ["What happens here", uses], ["Today", text(a.today)], ["Prizes", list(a.awards)]]
-    : key === "play" ? [["Prizes", list(a.awards)]]
+    : key === "play" ? [["First year", text(a.first_year)], ["Prizes", list(a.awards)]]
     : key === "artist" ? [["Genres", list(a.genres)], ["Prizes", list(a.awards)]]
     : key === "film" ? [["Director", text(a.director)], ["Length", a.length_min != null ? `${num(a.length_min)} min` : null], ["Cast", list(a.cast)], ["Prizes", list(a.awards)]]
     : key === "series" ? [["Creator", text(a.creator)], ["Seasons", num(a.seasons)], ["Cast", list(a.cast)]]

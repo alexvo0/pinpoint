@@ -83,13 +83,14 @@ export const COPIED: Table[] = [
 export const LEFT_OUT: Record<string, string[]> = {
   "the catalogue, which comes from the imports, the seeds and the migrations": [
     "catalogues", "category_facts", "category_types", "currency_rates", "entity_type_log_fields", "entity_type_themes", "entity_types",
-    "name_counts", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
+    "name_counts", "known_things", "list_well_known", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
   ],
   "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_pace", "health_slips"],
   "signs the names in our files; a new one goes with the next import of them": ["name_secret"],
   "how often a list was opened, kept for ninety days": ["list_days"],
   "small notes that come up again by themselves": ["first_steps", "list_photos_loose", "things_left"],
+  "what Undo needs right after an import, gone after a day, and what Wikidata said about a name": ["imports", "new_name_looks"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
   "worked out from the rest": [
     "containment_closure", "list_member_places", "list_place_counts", "list_sizes", "list_types", "log_links",

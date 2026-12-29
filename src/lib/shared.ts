@@ -107,6 +107,22 @@ export async function sharedRpc(fn: SharedFn, args: Record<string, string | numb
   return data;
 }
 
+/** What to tick straight away on a long list, see start_things(). `kind`: what sort of place it is, or "around" for what is closest to the city. */
+type StartRow = { id: string; type: string; name: string; street?: string | null; place?: string | null; country: string | null; year: number | null };
+type StartPlace = { name: string | null; kind: string; rows: StartRow[] };
+export type FirstTicks = { near: StartPlace | null; wider: StartPlace | null; known: StartRow[] };
+export async function readFirstTicks(db: Client, listId: number, city: string | null): Promise<FirstTicks | null> {
+  const { data, error } = await db.rpc("start_things", { p_list: listId, p_city: city === null ? null : Number(city) });
+  if (error) throw new Error(error.message);
+  return data as FirstTicks | null;
+}
+export async function sharedFirstTicks(listId: number, city: string | null) {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  return readFirstTicks(publicClient(), listId, city);
+}
+
 export const EXPLORE_COLS = `id,name,slug,icon,hue,tick_word,is_official,city_id,show_total,${MARK_COLS},catalogues(entity_types(key,under:shown_under_id(key)))` as const;
 export type ExploreRec = MakerFacts & ListLook & {
   id: number; name: string; slug: string; tick_word: string | null; is_official: boolean; show_total: boolean | null; /** The city the whole list is about. */ city_id: number | null; catalogues: { entity_types: { key: string; /** The category it shows under (McDonald's under Restaurants). */ under: { key: string } | null } | null } | null;

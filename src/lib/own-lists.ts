@@ -203,18 +203,18 @@ export const ONE_KIND = new Set(["film", "book", "country", "car", "lego_set"]);
 // Pasted names (Alex, 28 Dec 2026): one becomes a thing of ours only when that fits the list. On "Birds I saw" the
 // Kingfisher is no city in the United States: it stays the words somebody typed, and nothing is asked.
 /** Kinds that go together on a list. */
-const TOGETHER = [["country", "territory"], ["city", "capital"], ["restaurant", "mcdonalds"], ["artist", "festival"], ["whs", "wonder"]];
-const NO_PLACE = new Set(["artist", "film", "book", "series", "video_game", "car", "lego_set", "musical", "airline", "plane_type", "event", "other"]);
+export const TOGETHER = [["country", "territory"], ["city", "capital"], ["restaurant", "mcdonalds"], ["artist", "festival"], ["whs", "wonder"], ["musical", "play"]];
+export const NO_PLACE = new Set(["artist", "film", "book", "series", "video_game", "car", "lego_set", "musical", "play", "airline", "plane_type", "event", "other"]);
 /** What the name of a list says is on it, besides the names of our categories. "Countries and cities" holds both. */
 const SAYS: [RegExp, string[]][] = [
   [/\b(restaurants?|eten|food|pizza'?s?|pizzerias?|burgers?|dinner|lunch|brunch|coffees?|koffie|caf[eé]s?|bars?|pubs?|bakery|bakeries)\b/, ["restaurant", "mcdonalds"]],
   [/\b(museums?|musea|galler(y|ies))\b/, ["museum"]], [/\b(countries|country|landen)\b/, ["country", "territory"]], [/\b(cities|city ?trips?|capitals?|steden|stedentrips?)\b/, ["city", "capital"]],
   [/\b(festivals?)\b/, ["festival"]], [/\b(concert(s|en)?|gigs?|live music|bands?|artists?|artiesten|optredens?|singers?|djs?)\b/, ["artist", "festival"]],
-  [/\b(musicals?|voorstellingen|plays|(?<!tv )shows?|theatre|theater|west end|broadway)\b/, ["musical"]], [/\b(films?|movies?|cinema)\b/, ["film"]], [/\b(books?|boeken|novels?|comics?|manga)\b/, ["book"]], [/\b(series|tv shows?)\b/, ["series"]], [/\bvideo ?games?\b/, ["video_game"]],
+  [/\b(musicals?|voorstellingen|plays|(?<!tv )shows?|theatre|theater|west end|broadway)\b/, ["musical", "play"]], [/\b(films?|movies?|cinema)\b/, ["film"]], [/\b(books?|boeken|novels?|comics?|manga)\b/, ["book"]], [/\b(series|tv shows?)\b/, ["series"]], [/\bvideo ?games?\b/, ["video_game"]],
   [/\b(stadi(on|ums?|a)|arenas?|venues?|theat(re|er)s?|concert halls?|football grounds?)\b/, ["stadium"]], [/\b(cars?|auto'?s)\b/, ["car"]], [/\blego\b/, ["lego_set"]], [/\b(race ?tracks?|circuits?)\b/, ["race_track"]],
   [/\b(world heritage|unesco)\b/, ["whs", "wonder"]], [/\b(national parks?|nationale parken)\b/, ["national_park"]], [/\b(climbs?|cols?|mountain passes)\b/, ["climb"]], [/\bairports?\b/, ["airport"]], [/\bairlines?\b/, ["airline"]],
 ];
-const ANYWHERE = /\b(places|plekken|travels?|reizen|trips?|holidays?|vakanties?|bucket ?list|destinations?)\b/;
+export const ANYWHERE = /\b(places|plekken|travels?|reizen|trips?|holidays?|vakanties?|bucket ?list|destinations?)\b/;
 /** Where somebody saw something, as the words of a file. */
 export type VenueWords = { name: string; city?: string };
 /** What it can be of ours, all in the city that was said when there is one. */
@@ -264,11 +264,15 @@ export function fitOf(rows: NameMatch[], named: Sort | null, country: string | n
   const lead = most(sure), share = lead ? lead[1] / sure.length : 0;
   return { sort, country: country ?? (lead && sure.length >= 4 && share >= 0.75 ? lead[0] : null), mostly: lead && share >= 0.5 ? lead[0] : null };
 }
-/** The things a name can be on this list. */
-export const candidates = (m: NameMatch, fit: Fit): Found[] => (m.exact ?? (m.like ?? []).filter((x) => nearly(m.name, x.name))).filter((x) => (fit.sort ? inSort(fit.sort, x) : x.mine && x.type === "other"));
+/** The things a name can be on this list. A film called "Lion King" doesn't hide the musical "The Lion King" (Alex, 29 Dec 2026). */
+const fitting = (m: NameMatch, fit: Fit): { exact: boolean; all: Found[] } => {
+  const fits = (x: Found) => (fit.sort ? inSort(fit.sort, x) : !!x.mine && x.type === "other"), exact = (m.exact ?? []).filter(fits);
+  return exact.length ? { exact: true, all: exact } : { exact: false, all: (m.like ?? []).filter((x) => nearly(m.name, x.name) && fits(x)) };
+};
+export const candidates = (m: NameMatch, fit: Fit): Found[] => fitting(m, fit).all;
 /** "NEMO" is in "NEMO Science Museum", and "Rijksmusem" is one letter off. "White Label" is no "White Lake". */
 const nearly = (typed: string, name: string) => { const all = plain(name).split(" "); return plain(typed).split(" ").every((w) => all.some((x) => x === w || close(w, x))); };
-const LITTLE = new Set(["the", "a", "an", "de", "het", "een", "and"]);
+export const LITTLE = new Set(["the", "a", "an", "de", "het", "een", "and"]);
 const core = (s: string) => plain(s).replace(/ (the|a|de) musical$/, "").split(" ").filter((w, i, all) => all.length < 2 || !LITTLE.has(w) || (i > 0 && w !== "and"));
 /**
  * Written a little differently, but clearly the same: "Book of Mormon" is "The Book of Mormon", "Guys & Dolls" is "Guys
@@ -280,14 +284,14 @@ export function sameWords(typed: string, name: string): boolean {
 }
 /** What a pasted name is: the id of a thing, "new" for only the words, or null: "Which one?" is asked. */
 export function autoPick(m: NameMatch, fit: Fit): string | null {
-  const all = candidates(m, fit);
+  const { exact, all } = fitting(m, fit);
   // The same words on another list of yours are the same thing.
   const own = fit.sort ? [] : (m.exact ?? []).filter((x) => x.mine && x.type === "other");
   if (own.length === 1) return own[0].id;
   if (!all.length) return "new";
   const here = fit.country ? all.filter((x) => isLand(x) || x.country === fit.country) : all;
   // One that is clearly it needs no question, two do.
-  if (!m.exact) { const same = here.filter((x) => sameWords(m.name, x.name)); return same.length === 1 ? same[0].id : null; }
+  if (!exact) { const same = here.filter((x) => sameWords(m.name, x.name)); return same.length === 1 ? same[0].id : null; }
   if (here.length === 1) return here[0].id;
   const best = fit.mostly ? here.filter((x) => x.country === fit.mostly) : [];
   if (best.length === 1) return best[0].id;

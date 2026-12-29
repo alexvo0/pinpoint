@@ -25,8 +25,15 @@ export type Doubts = { no_place: boolean; same: (Ref & { place: string | null })
 export type NewThing = { id: string; name: string; type: string; who: string | null; at: string; list: string; list_id: string; doubts: Doubts | null };
 /** A place somebody missed on a list of ours and added. It counts for them already. */
 export type MissingPlace = { id: string; list: string; list_id: string; type: string; name: string; city: string | null; country: string | null; lat: number; lng: number; people: number; /** Our own source has it too, though it was left out. */ ours: boolean; /** Somebody stood there. */ here: boolean; at: string; /** The same place, added by several people. */ things: string[]; /** The closest we have, within 3 km. */ near: { id: string; name: string; lat: number; lng: number; metres: number }[] };
+/** What Wikidata says about a name. name: only when it is what somebody meant to type. type: which kind of ours it is. */
+export type FoundName = { qid: string; type: string; name?: string; year?: number | null };
+/** A name from a file that waits for one of our lists. things: the same name, brought in by several people. */
+export type NewName = { list: string; list_id: string; type: string; name: string; people: number; things: string[]; /** Asked on Wikidata. */ looked: boolean; found: FoundName | null; /** Ours that it may be. sure: Wikidata says so. */ same: { id: string; name: string; type: string; sure: boolean | null }[] };
+/** Our lists that take such names. */
+export type NameList = { id: string; name: string; type: string };
+export type NameAnswer = { list: string; things: string[]; answer: "add" | "have" | "move" | "leave"; into?: string; found?: FoundName | null };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
-export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[]; missing: MissingPlace[] };
+export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[]; missing: MissingPlace[]; names: NewName[]; /** Only when names wait. */ nameLists: NameList[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
   imported: boolean; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
-export type ToastMsg = { title: string; line?: string; done?: number; total?: number; action?: { label: string; run: () => void } };
+export type ToastMsg = { title: string; line?: string; done?: number; total?: number; action?: { label: string; run: () => void }; /** Longer on screen than usual, in ms: Undo of something large. */ stay?: number };
 
 /** Shows the light glass message for 2.4 s, or 5 s when there is something to tap. Call from any client component. */
 export function showToast(msg: ToastMsg) {
@@ -21,7 +21,7 @@ export function Toaster() {
       setMsg(next);
       setOver([...document.querySelectorAll("dialog:modal")].filter((d) => d.getClientRects().length).at(-1) ?? null);
       clearTimeout(t);
-      t = setTimeout(() => setMsg(null), next.action ? 5000 : 2400);
+      t = setTimeout(() => setMsg(null), next.stay ?? (next.action ? 5000 : 2400));
     };
     window.addEventListener("pp-toast", on);
     return () => { window.removeEventListener("pp-toast", on); clearTimeout(t); };
