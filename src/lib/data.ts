@@ -1,8 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { listMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
-import { tickPoints, type Points } from "@/lib/points";
+import { around, listMap, longMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
+import { tickPoints, type OwnPoint, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
 import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
@@ -433,12 +433,24 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const wholeMap = catKey === "country" ? page("az", PAGE, true) : null;
   // The dots of our own lists are the same for everybody, so they come from the shared cache, and yours go on top of them.
   const pointArgs = { p_list_id: l.id, p_part: partId, p_max: MAX_POINTS, ...byFact };
+  const everywhere = (fn: SharedFn, args: Record<string, string | number | null>) => (l.owner_id || !open ? rpc(fn, args)
+    : shared(() => sharedRpc(fn, args), async () => (await supabase.rpc(fn, args)).data as unknown)).catch(() => null);
+  // Nothing ticked on a very long list: the map opens on the city somebody seems to be in.
+  const nearby = async () => {
+    const at = await getNearSpot().catch(() => null);
+    if (!at) return null;
+    const [w, south, e, n] = around([at.lng, at.lat]);
+    const places = await everywhere("list_map_view", { p_list_id: l.id, p_west: w, p_south: south, p_east: e, p_north: n, p_most: MAX_POINTS }) as [number, number, string][] | null;
+    return places && { at: [at.lng, at.lat] as [number, number], places: places.map(([lng, lat]): [number, number] => [lng, lat]) };
+  };
   const points = catKey === "country" || catKey === "continent" ? null
-    : !user || l.owner_id || byFact.p_fact ? rpc("my_list_points", pointArgs) as Promise<Points | null>
     : Promise.all([
-      shared(() => sharedRpc("my_list_points", pointArgs), async () => (await supabase.rpc("my_list_points", pointArgs)).data as unknown).catch(() => null) as Promise<Points | null>,
-      supabase.rpc("my_ticked_points", { p_list_id: l.id, p_part: partId }),
-    ]).then(([all, { data: ticked }]) => (all && ticked ? tickPoints(all, ticked as [number, number][]) : all));
+      everywhere("my_list_points", pointArgs) as Promise<Points | null>,
+      user ? supabase.rpc("my_ticked_points", { p_list_id: l.id, p_part: partId, ...byFact }).then(({ data }) => (data ?? []) as OwnPoint[]) : [],
+    ]).then(async ([all, own]) => {
+      if (!all?.grouped) return { all: all && tickPoints(all, own), own, near: null };
+      return { all, own, near: own.length || partId || byFact.p_fact ? null : await nearby() };
+    });
   // The few parts that fit you: what you follow, where you ticked most, where you are now.
   const pills = parts.length && !ownPage ? getNearCity().catch(() => null).then((c) => rpc("my_part_pills", { p_list: l.id, p_city: c ? Number(c.id) : null })) : null;
   // Looking at a part, the top of the page still counts the whole list.
@@ -486,8 +498,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   let map: MapData | null = null;
   if (wholeMap) map = listMap((await wholeMap).rows, { aspect: 2 });
   else if (points) {
-    const p = await points;
-    if (p && p.count >= 2 && p.count > total / 2) map = pointsMap(p.points, 2, !partId && !byFact.p_fact);
+    const { all, own, near } = await points, mine = !partId && !byFact.p_fact;
+    if (all && all.count >= 2 && all.count > total / 2) map = all.grouped ? longMap(all.points, own, { mine, near }) : pointsMap(all.points, 2, mine);
   }
 
   const topLists = await tops;

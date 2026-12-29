@@ -9,13 +9,17 @@ import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, StyleS
  * load, our own shapes stay.
  */
 
-/** lng, lat, how many done, how many, id when it is one thing, ISO code when it is a country. */
+/** lng, lat, done, how many (always 1), its id, ISO code when it is a country. */
 export type MapPoint = [number, number, number, number, string | null, string | null];
-export type View = { west: number; south: number; east: number; north: number; cell: number; /** The whole list, as the map opens. */ home: boolean };
+export type View = { west: number; south: number; east: number; north: number; zoom: number; /** How large the map is on screen, in px². */ area: number; /** The whole list, as the map opens. */ home: boolean };
+/** A list of more than 4,000 places: what is yours, and a rough picture of all of it ([lng, lat, how many]) while nothing is. */
+export type Long = { own: MapPoint[]; haze: [number, number, number][] };
 export type Hit = { ids: string[]; lng: number; lat: number };
 
 const TILES = "https://tiles.openfreemap.org/planet";
 const TILES_FROM = 4;
+/** From here the map of a list with more than 4,000 places shows those that aren't yours: about a region (Alex, 29 Dec 2026). */
+export const NEAR = 7.4;
 
 maplibre.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
@@ -86,7 +90,22 @@ export async function createMap(el: HTMLElement, o: {
   const tiny = new Set(land.filter((l) => l[1]).map((l) => l[0]));
   const shaped = new Set(land.map((l) => l[0]));
 
-  const done: ExpressionSpecification = [">", ["get", "d"], 0], all: ExpressionSpecification = [">=", ["get", "d"], ["get", "n"]];
+  let long: Long | null = null;
+  const done: ExpressionSpecification = [">", ["get", "d"], 0];
+  /** Your own on a long list, always there; close together they are one with a number. */
+  const ownLayers = (): LayerSpecification[] => {
+    const many: ExpressionSpecification = ["has", "point_count"], round = { "circle-color": c.acc, "circle-stroke-color": c.card, "circle-stroke-width": 2 };
+    return [
+      // Gone where the places themselves come.
+      { id: "haze", type: "circle", source: "haze", maxzoom: NEAR, paint: {
+        "circle-color": c.ring, "circle-opacity": ["interpolate", ["linear"], ["zoom"], NEAR - 1.5, 0.28, NEAR, 0.15],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, ["+", 0.9, ["*", 0.5, ["log10", ["get", "n"]]]], 4, ["+", 1.5, ["*", 1.2, ["log10", ["get", "n"]]]], NEAR, ["+", 2, ["*", 4, ["log10", ["get", "n"]]]]] } },
+      { id: "picked-own", type: "circle", source: "own", filter: ["in", ["get", "id"], ["literal", picked]], paint: { "circle-radius": 15, "circle-color": c.acc, "circle-opacity": 0.25 } },
+      { id: "own", type: "circle", source: "own", filter: ["!", many], paint: { "circle-radius": zoomed(0, 4.5, 6, 6, 12, 8.5), ...round } },
+      { id: "own-many", type: "circle", source: "own", filter: many, paint: { "circle-radius": ["+", 9, ["*", 3, ["log10", ["get", "point_count"]]]], ...round } },
+      { id: "own-count", type: "symbol", source: "own", filter: many, layout: { "text-field": ["to-string", ["get", "point_count"]], "text-font": font(), "text-size": 12, "text-allow-overlap": true, "text-ignore-placement": true }, paint: { "text-color": c.card } },
+    ];
+  };
   const layers = (): LayerSpecification[] => [
     // Close by, the tiles draw the coast: all that isn't water is land.
     { id: "sea", type: "background", paint: { "background-color": tiles ? ["step", ["zoom"], c.sea, 6, c.land] : c.sea } },
@@ -97,13 +116,9 @@ export async function createMap(el: HTMLElement, o: {
     { id: "picked-country", type: "line", source: "land", filter: ["in", ["get", "iso"], ["literal", points.filter((p) => p[5] && picked.includes(p[4]!)).map((p) => p[5]!)]], layout: { "line-join": "round" }, paint: { "line-color": c.acc, "line-width": 2 } },
     ...(tiles ? tileLayers(c).filter((l) => l.type === "symbol") : []),
     { id: "picked", type: "circle", source: "points", filter: ["in", ["get", "id"], ["literal", picked]], paint: { "circle-radius": radius(6), "circle-color": c.acc, "circle-opacity": 0.25 } },
-    { id: "dots", type: "circle", source: "points", filter: ["==", ["get", "n"], 1], layout: { "circle-sort-key": ["get", "d"] },
+    { id: "dots", type: "circle", source: "points", layout: { "circle-sort-key": ["get", "d"] },
       paint: { "circle-radius": dots(), "circle-color": ["case", done, c.acc, c.ring], "circle-stroke-color": c.card, "circle-stroke-width": ["case", done, 2, 1] } },
-    { id: "groups", type: "circle", source: "points", filter: [">", ["get", "n"], 1], layout: { "circle-sort-key": ["get", "n"] },
-      paint: { "circle-radius": ["+", 8, ["*", 3.6, ["log10", ["get", "n"]]]], "circle-color": ["case", all, c.acc, done, c.tint, c.card], "circle-stroke-color": ["case", done, c.acc, c.ring], "circle-stroke-width": 1.5 } },
-    { id: "counts", type: "symbol", source: "points", filter: [">", ["get", "n"], 1],
-      layout: { "text-field": ["get", "t"], "text-font": font(), "text-size": 11.5, "text-allow-overlap": true, "text-ignore-placement": true },
-      paint: { "text-color": ["case", all, "#fff", done, c.tk, c.ink] } },
+    ...(long ? ownLayers() : []),
   ];
   /** Small when a long list is seen from far, larger as you come closer. */
   function radius(extra = 0): ExpressionSpecification {
@@ -116,13 +131,10 @@ export async function createMap(el: HTMLElement, o: {
     const at = (size: number): ExpressionSpecification => ["case", done, size + 1, size * 0.65];
     return zoomed(1, at(r), 8, at(Math.max(r, 6.5)), 14, at(8));
   }
-  const collection = (): GeoJSON.FeatureCollection => ({
-    type: "FeatureCollection",
-    features: points.filter((p) => !o.shapes || !p[5] || !shaped.has(p[5]) || tiny.has(p[5])).map(([lng, lat, d, n, id]) => ({
-      type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] },
-      properties: { d, n, id: id ?? "", t: n >= 1000 ? `${(n / 1000).toFixed(n < 10000 ? 1 : 0).replace(".0", "")}k` : String(n) },
-    })),
+  const features = (list: [lng: number, lat: number, properties: Record<string, string | number>][]): GeoJSON.FeatureCollection => ({
+    type: "FeatureCollection", features: list.map(([lng, lat, properties]) => ({ type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] }, properties })),
   });
+  const collection = () => features(points.filter((p) => !o.shapes || !p[5] || !shaped.has(p[5]) || tiny.has(p[5])).map(([lng, lat, d, , id]) => [lng, lat, { d, id: id ?? "" }]));
   const landData: GeoJSON.FeatureCollection = {
     type: "FeatureCollection",
     features: land.map(([iso, , polys]) => ({
@@ -133,6 +145,10 @@ export async function createMap(el: HTMLElement, o: {
     version: 8,
     sources: {
       land: { type: "geojson", data: landData, tolerance: 0.2 }, points: { type: "geojson", data: collection() },
+      ...(long && {
+        own: { type: "geojson", data: features(long.own.map(([lng, lat, , , id]) => [lng, lat, { d: 1, id: id ?? "" }])), cluster: true, clusterRadius: 30, clusterMaxZoom: 7 },
+        haze: { type: "geojson", data: features(long.haze.map(([lng, lat, n]) => [lng, lat, { n }])) },
+      }),
       ...(tiles && { tiles: { type: "vector", url: TILES } }),
     },
     layers: layers(),
@@ -155,12 +171,10 @@ export async function createMap(el: HTMLElement, o: {
   let homing = true;
   const view = () => {
     const b = map.getBounds();
-    // A group gets about 68 px. Whole zoom steps, so groups keep still while you drag.
-    const cell = (68 / (512 * 2 ** Math.round(map.getZoom()))) * 1000;
-    const mx = (b.getEast() - b.getWest()) * 0.15, my = (b.getNorth() - b.getSouth()) * 0.15;
+    const { clientWidth, clientHeight } = map.getContainer();
     const atHome = homing;
     homing = false;
-    o.onView({ home: atHome, west: b.getWest() - mx, south: b.getSouth() - my, east: b.getEast() + mx, north: b.getNorth() + my, cell });
+    o.onView({ home: atHome, west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth(), zoom: map.getZoom(), area: clientWidth * clientHeight });
     // The names and streets are asked for only once someone comes close enough.
     if (!tiles && map.getZoom() >= TILES_FROM) void addTiles();
   };
@@ -179,11 +193,12 @@ export async function createMap(el: HTMLElement, o: {
   let gone = false;
   /** A list inside one city or region opens on its own places; the drawing on the page can't come that close. */
   const fit = (duration: number) => {
-    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+    const shown = long?.own ?? points, xs = shown.map((p) => p[0]), ys = shown.map((p) => p[1]);
     const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-    const close = whole && points.length > (o.close ? 0 : 1) && !o.shapes && (o.close || (box[2] - box[0] < 4 && box[3] - box[1] < 3));
+    // A long list on a page opens as the page says, in Explore on what is yours.
+    const close = (long ? o.close : whole) && shown.length > (o.close ? 0 : 1) && !o.shapes && (o.close || (box[2] - box[0] < 4 && box[3] - box[1] < 3));
     homing = true;
-    if (close) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: o.close ? 44 : 56, maxZoom: 14, duration });
+    if (close) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: o.close ? 44 : 56, maxZoom: long ? 10 : 14, duration });
     else map.fitBounds([[w, s], [e, n]], { padding: 0, duration });
   };
   const ready = new Promise<void>((res) => map.once("load", () => { view(); res(); }));
@@ -197,7 +212,7 @@ export async function createMap(el: HTMLElement, o: {
       const q = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
       return Math.hypot(q.x - p.x, q.y - p.y);
     };
-    return map.queryRenderedFeatures(box, { layers: ["dots", "groups"] }).map((f) => ({ f, d: away(f) })).sort((a, b) => a.d - b.d);
+    return map.queryRenderedFeatures(box, { layers: long ? ["dots", "own", "own-many"] : ["dots"] }).map((f) => ({ f, d: away(f) })).sort((a, b) => a.d - b.d);
   };
   const countryAt = (p: maplibre.Point) => {
     if (!o.shapes) return undefined;
@@ -209,17 +224,21 @@ export async function createMap(el: HTMLElement, o: {
     const near = at(ev.point, coarse ? 16 : 6), first = near[0];
     if (first) {
       const [lng, lat] = (first.f.geometry as GeoJSON.Point).coordinates;
-      if (first.f.properties.n > 1) {
+      if (first.f.properties.point_count) {
         o.onHit(null);
-        // Straight to where the group falls apart.
-        map.easeTo({ center: [lng, lat], zoom: Math.min(map.getZoom() + 2.2, 18) });
+        // Straight to all that is in it.
+        void map.getSource<GeoJSONSource>("own")?.getClusterLeaves(first.f.properties.cluster_id, Infinity, 0).then((all) => {
+          const area = new maplibre.LngLatBounds();
+          for (const f of all) area.extend((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+          map.fitBounds(area, { padding: 64, maxZoom: 14, duration: still() ? 0 : 500 });
+        }).catch(() => {});
         return;
       }
       // Things on the same spot (four races on one circuit) open together.
       const q = map.project([lng, lat]);
       const same = near.filter(({ f }) => {
         const z = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
-        return f.properties.n === 1 && Math.hypot(z.x - q.x, z.y - q.y) < 3;
+        return !f.properties.point_count && Math.hypot(z.x - q.x, z.y - q.y) < 3;
       });
       const spots = same.map(({ f }) => (f.geometry as GeoJSON.Point).coordinates);
       if (map.getZoom() < 14 && spots.some((c) => Math.hypot(c[0] - lng, c[1] - lat) > 0.0005)) {
@@ -245,8 +264,9 @@ export async function createMap(el: HTMLElement, o: {
 
   return {
     ready,
-    setPoints(p: MapPoint[], all: boolean) {
-      points = p; whole = all;
+    /** With `l` a long list: then the points are only what is in view and not yours. */
+    setPoints(p: MapPoint[], all: boolean, l: Long | null = null) {
+      points = p; whole = all; long = l;
       map.getSource<GeoJSONSource>("points")?.setData(collection());
       redraw();
     },

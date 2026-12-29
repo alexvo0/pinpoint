@@ -4,7 +4,7 @@ import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
 
-// What the explorable map of a list reads: my_list_map and my_list_things.
+// What the explorable map of a list reads: my_list_map, list_map_view and my_list_things.
 // Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
 const serverUrl = process.env.TEST_DATABASE_URL;
 const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
@@ -79,33 +79,50 @@ type Thing = { id: string; name: string; place: string | null; done: boolean; lo
 const as = (id: string | null) => db.query(`reset role; select set_config('test.uid', '${id ?? ""}', false); set role ${id ? "authenticated" : "anon"}`);
 const log = (entity: number, who = ALEX) =>
   db.query("insert into public.logs (user_id, entity_id, status, visibility) values ($1, $2, 'logged', 'private')", [who, entity]);
-const BIG = 20;
-/** p_whole 0 makes a short list behave like a very long one. */
-const map = async (list: number, o: { box?: number[]; cell?: number; whole?: number; single?: number; part?: number } = {}) =>
-  (await db.query<{ m: MapPage }>("select public.my_list_map($1, $2, $3, $4, $5, $6, $7, $8, $9) as m",
-    [list, o.part ?? null, ...(o.box ?? [-180, -90, 180, 90]), o.cell ?? BIG, o.whole ?? 4000, o.single ?? 600])).rows[0].m;
+/** `whole` 0 makes a short list behave like a very long one. */
+const map = async (list: number, o: { whole?: number; part?: number } = {}) =>
+  (await db.query<{ m: MapPage }>("select public.my_list_map($1, $2, p_whole => $3) as m", [list, o.part ?? null, o.whole ?? 4000])).rows[0].m;
+const view = async (list: number, [w, s, e, n]: number[], o: { part?: number; fact?: string; most?: number } = {}) =>
+  (await db.query<{ v: [number, number, string][] | null }>("select public.list_map_view($1, $2, $3, $4, $5, $6, $7, $8) as v",
+    [list, w, s, e, n, o.part ?? null, o.fact ?? null, o.most ?? 400])).rows[0].v;
 const things = async (list: number, ids: number[]) =>
   (await db.query<{ t: Thing[] }>("select public.my_list_things($1, $2) as t", [list, ids])).rows[0].t;
 const byId = (m: MapPage) => Object.fromEntries(m.points.map((p) => [p[4], p]));
 
-test("a short list comes whole, whatever is in view, with what is done", options, async () => {
+test("a short list comes whole, with what is done", options, async () => {
   await as(ALEX);
   await log(ARENA);
-  const m = await map(CAPITALS, { box: [100, 0, 110, 10] });
+  const m = await map(CAPITALS);
   assert.equal(m.whole, true);
   assert.deepEqual(byId(m)[AMS], [4.9, 52.37, 1, 1, String(AMS), null]);
   assert.deepEqual(byId(m)[PARIS], [2.35, 48.86, 0, 1, String(PARIS), null]);
   assert.equal((await map(COUNTRIES)).points[0][5], "NL");
 });
 
-test("a long list comes per view: single places when there are few, else groups", options, async () => {
+test("of a long list your own come by themselves, and the rest per view", options, async () => {
   await as(ALEX);
   await log(ARENA);
-  const north = await map(CAPITALS, { box: [4, 51, 6, 53], whole: 0 });
-  assert.deepEqual([north.whole, north.points.map((p) => p[4])], [false, [String(AMS)]]);
-  assert.equal((await map(CAPITALS, { whole: 0 })).points.length, 2);
-  const grouped = (await map(CAPITALS, { whole: 0, single: 1, cell: 500 })).points;
-  assert.deepEqual(grouped.map((p) => p.slice(2, 5)), [[1, 2, null]]);
+  assert.deepEqual(await map(CAPITALS, { whole: 0 }), { whole: false, points: [[4.9, 52.37, 1, 1, String(AMS), null]] });
+  assert.deepEqual(await view(CAPITALS, [2, 48, 3, 49]), [[2.35, 48.86, String(PARIS)]]);
+  const all = [-180, -90, 180, 90];
+  assert.equal((await view(CAPITALS, all))?.length, 2);
+  // More than can be told apart: nothing, which is not the same as an empty view.
+  assert.equal(await view(CAPITALS, all, { most: 1 }), null);
+  assert.deepEqual(await view(CAPITALS, [100, 0, 110, 10]), []);
+  assert.deepEqual((await view(CAPITALS, all, { part: NL }))?.map((p) => p[2]), [String(AMS)]);
+  await db.query("insert into public.list_tick_exceptions (user_id, list_id, entity_id) values ($1, $2, $3)", [ALEX, CAPITALS, AMS]);
+  assert.deepEqual((await map(CAPITALS, { whole: 0 })).points, []);
+  await as(null);
+  assert.deepEqual(await map(CAPITALS, { whole: 0 }), { whole: false, points: [] });
+  assert.equal((await view(CAPITALS, all))?.length, 2);
+});
+
+test("a private list shows nothing of itself on the map to others", options, async () => {
+  await db.query("update public.lists set visibility = 'private', owner_id = $1, is_official = false where id = $2", [ALEX, CAPITALS]);
+  await as(NOOR);
+  assert.deepEqual(await view(CAPITALS, [-180, -90, 180, 90]), []);
+  await as(ALEX);
+  assert.equal((await view(CAPITALS, [-180, -90, 180, 90]))?.length, 2);
 });
 
 test("a chosen part leaves out the rest", options, async () => {
