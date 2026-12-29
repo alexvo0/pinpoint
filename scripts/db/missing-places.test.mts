@@ -165,3 +165,20 @@ test("only on lists that take them, only with a spot, and only for who is signed
   await assert.rejects(add(SAM), /Nothing can be added/);
   await assert.rejects((async () => { await as(SAM); await db.query("select public.admin_missing()"); })());
 });
+
+test("which spots the list has something at, in one question", options, async () => {
+  const has = async (user: string, metres = 150) => { await as(user); return one<number[]>("select public.list_has_close(1, array[52.3776, 10, 52.3668, 52.3711], array[4.8976, 10, 4.8931, 4.8916], $1) v", [metres]); };
+  const near = async (user: string) => { await as(user); return (await db.query("select id::int, metres from public.list_close_by(1, 52.3668, 4.8931, 150)")).rows; };
+  assert.deepEqual(await has(SAM), [1, 4]);
+  assert.deepEqual(await has(""), [1, 4]);
+  assert.deepEqual(await has(SAM, 1), []);
+  // What Sam added and still waits is there for Sam only.
+  const id = await add(SAM);
+  assert.deepEqual(await has(SAM), [1, 3, 4]);
+  assert.deepEqual(await has(NOOR), [1, 4]);
+  assert.deepEqual(await near(SAM), [{ id, metres: 0 }]);
+  assert.deepEqual(await near(NOOR), []);
+  // A spot that is none.
+  await as(SAM);
+  assert.deepEqual(await one("select public.list_has_close(1, array[999], array[4.9]) v"), []);
+});
