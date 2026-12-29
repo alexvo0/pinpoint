@@ -12,6 +12,8 @@ const alone = new Map<string, string[]>();
 export const groupOf = (type: string) => { const g = TOGETHER.find((t) => t.includes(type)) ?? alone.get(type) ?? [type]; if (g.length === 1) alone.set(type, g); return g; };
 /** Numbered or a pick of the best: that is somebody's own list. */
 const PICKED = /\b(top|best|beste|favou?rites?|favoriete?n?|ranking|ranked|\d+ (best|greatest))\b/i;
+/** "Best musicals" and "Trips" are never offered to go into one of ours by themselves. */
+export const isPick = (name: string): boolean => PICKED.test(name) || ANYWHERE.test(name.toLowerCase());
 const RANK = /^(rank(ing)?|position|pos|positie|plek|plaats nr)\.?$/i, NUMBER = /^(#|nr|no|number|nummer)\.?$/i;
 /** Headings that only one kind of file has: Letterboxd, Goodreads. */
 const SAID_BY: [RegExp, string][] = [[/^(letterboxd uri|director|regisseur|directors)$/i, "film"], [/^(isbn(13)?|author|auteur|schrijver|authors)$/i, "book"]];

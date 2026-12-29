@@ -2,8 +2,9 @@
 
 import { useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { CopySimple, Export, Flag, House, Lightbulb, ListChecks, NotePencil, PencilSimple, SealCheck } from "@phosphor-icons/react";
+import { ArrowsMerge, CopySimple, Export, Flag, House, Lightbulb, ListChecks, NotePencil, PencilSimple, SealCheck } from "@phosphor-icons/react";
 import { followChoices } from "@/app/actions";
+import { mergedInto, undoMerge, type MergedInto } from "@/app/merge-actions";
 import { copyList } from "@/app/own-list-actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { OwnSettings, type Settings } from "@/components/follow-button";
@@ -20,6 +21,7 @@ import { sourceName } from "@/lib/own-lists";
 import type { FollowChoices } from "@/lib/list-parts";
 import { sharePath } from "@/lib/share";
 
+const dayMonth = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 /** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
 export function ListMenu({ listId, name, category, mark, about, mine, adds, settings, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable, share }: {
   listId: string; name: string; /** What it is a list of. */ category: string | null; /** What Share sends: this list, or the part that stands here as one. */ share: { path: string; name: string; /** Not a part of it. */ whole?: boolean }; mark: Mark | null; about: About; mine: boolean; /** Somebody else’s, and you may put things on it. */ adds: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
@@ -34,6 +36,15 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
   const [home, setHome] = useState(false);
   const [versions, setVersions] = useState(false);
   const [pending, start] = useTransition();
+  // What was merged into it, up to thirty days ago. Only asked when somebody opens the menu.
+  const [merged, setMerged] = useState<MergedInto[]>([]);
+  const look = () => { if (signedIn && !left && !guest) void mergedInto(listId).then(setMerged, () => {}); };
+  const back = (m: MergedInto) => start(async () => {
+    const r = await undoMerge(m.id, false).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+    if (!r.ok) return showToast({ title: "That didn\u2019t work", line: r.error });
+    showToast({ title: `${m.name} is back` });
+    router.push(`/l/${r.data.slug}`);
+  });
   const choose = () => start(async () => {
     const c = await followChoices(listId, part ?? typeId).catch(() => null);
     if (c) setAsk({ ...c, mode: "part" }); else showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
@@ -56,12 +67,13 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
   const byPerson = about.by.kind === "person" && !mine && !left && !guest;
   return (
     <>
-      <MoreMenu label="More about this list" items={[
+      <MoreMenu label="More about this list" onOpen={look} items={[
         ...(onlyMe ? (mine ? [{ label: "Share", icon: <Export size={21} />, onSelect: () => router.push(`/make/${listId}?tab=people`) }] : []) : left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => (mine && share.whole ? setShareOwn(true) : void sharePath(share.path, share.name)) }]),
         ...(signedIn && parts ? [{ label: "Choose what you follow", icon: <ListChecks size={21} />, onSelect: choose }] : []),
         ...(settings ? [settings.followed ? { label: "On your Home", icon: <House size={21} />, onSelect: () => setHome(true) } : { label: "Follow it, for on Home", icon: <House size={21} />, onSelect: follow }] : []),
         ...(mine ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }]
           : [...(adds ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }] : []), { label: "Make your own version", icon: <CopySimple size={21} />, onSelect: () => setVersions(true) }]),
+        ...merged.map((m) => ({ label: `Bring back ${m.name}`, line: `Until ${dayMonth(m.until)}`, icon: <ArrowsMerge size={21} />, onSelect: () => back(m) })),
         ...(mine || left || adds ? [] : [byMaker && signedIn ? { label: "Suggest something", icon: <Lightbulb size={21} />, onSelect: () => setIdea(true) } : { label: "Suggest an edit", icon: <NotePencil size={21} />, onSelect: () => suggest.current?.showModal() }]),
         // Left out when a list of facts has nothing to say about itself.
         ...(mark || about.by.kind !== "pinpoint" || about.line || about.source || about.data ? [{ label: "About this list", icon: <SealCheck size={21} />, onSelect: () => who.current?.showModal() }] : []),

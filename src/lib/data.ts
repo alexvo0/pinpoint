@@ -30,6 +30,7 @@ import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-f
 import { popularOrder } from "@/lib/popular";
 import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
+import type { MergeOffer } from "@/lib/merge-plan";
 import { wayOptions, type Way } from "@/lib/ways";
 import { TOTAL_UP_TO, type TotalRule } from "@/lib/total";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
@@ -262,6 +263,17 @@ export async function getListFacts(listId: string, part: string | null, category
 export async function getKnown(listId: string): Promise<Known[]> {
   const { data } = await (await createClient()).rpc("my_known", { p_list: Number(listId) });
   return (data ?? []) as Known[];
+}
+
+/** "Merge with Musicals": the list of ours that nearly all of your own list fits, once. */
+export async function getMergeOffer(listId: string): Promise<MergeOffer | null> {
+  const { data } = await (await createClient()).rpc("my_merge_offer", { p_list: Number(listId) });
+  return data as MergeOffer | null;
+}
+/** Where a list went that isn't there any more, for old links to it. */
+export async function getWent(slug: string): Promise<string | null> {
+  const { data } = await (await createClient()).rpc("list_went", { p_slug: slug });
+  return data as string | null;
 }
 
 /** Facts with things named as everywhere in the app. */

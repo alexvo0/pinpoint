@@ -3,10 +3,10 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { DotsThree } from "@phosphor-icons/react";
 
-export type MoreItem = { label: string; icon: ReactNode; onSelect: () => void };
+export type MoreItem = { label: string; /** Small below it. */ line?: string; icon: ReactNode; onSelect: () => void };
 
 /** Three dots for things people rarely need. One per page: add an item here rather than a second button. */
-export function MoreMenu({ label, items }: { label: string; items: MoreItem[] }) {
+export function MoreMenu({ label, items, onOpen }: { label: string; items: MoreItem[]; onOpen?: () => void }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ export function MoreMenu({ label, items }: { label: string; items: MoreItem[] })
   return (
     <div ref={box} className="relative -ml-1 -mr-2 shrink-0" onKeyDown={keys}>
       <button ref={button} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
-        onClick={() => setOpen(!open)}
+        onClick={() => { if (!open) onOpen?.(); setOpen(!open); }}
         className="inline-flex size-11 items-center justify-center rounded-full text-mut hover:bg-segb">
         <DotsThree size={26} weight="bold" aria-hidden />
       </button>
@@ -46,7 +46,7 @@ export function MoreMenu({ label, items }: { label: string; items: MoreItem[] })
                 // The button gets focus back first, so a panel that opens returns to it when it closes.
                 onClick={() => { setOpen(false); button.current?.focus(); i.onSelect(); }}
                 className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] font-medium text-ink hover:bg-bg focus-visible:bg-bg focus-visible:-outline-offset-2">
-                <span aria-hidden className="text-mut">{i.icon}</span>{i.label}
+                <span aria-hidden className="text-mut">{i.icon}</span>{i.line ? <span className="min-w-0 py-1.5 leading-snug [overflow-wrap:anywhere]">{i.label}<span className="block text-sm font-normal text-mut">{i.line}</span></span> : i.label}
               </button>
             </li>
           ))}
