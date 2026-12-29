@@ -24,9 +24,12 @@ export function askSaw(fields: FieldDef[], uses: string[] | null | undefined): F
 export const isAsked = (f: FieldDef, all: FieldDef[], saw: string[], filled: boolean): boolean =>
   f.key !== "acts" || filled || saw.includes(CONCERT) || !all.some((x) => x.key === "saw");
 
+/** No clubs play at a concert hall or theatre. A venue we know nothing about may still have some. */
+export const withoutSports = (uses: string[] | null | undefined): boolean => !!uses?.length && uses.every((k) => k === CONCERT || k === "musical");
+
 /** A concert hall or theatre without sports has the icon of that, instead of a stadium. */
 export function venueLook(uses: string[] | null | undefined): ListLook | null {
-  if (!uses?.length || uses.some((k) => k !== CONCERT && k !== "musical")) return null;
+  if (!uses?.length || !withoutSports(uses)) return null;
   const { icon, hue } = category(uses[0]);
   return { icon, hue };
 }

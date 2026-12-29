@@ -85,6 +85,11 @@ export async function getThemes(): Promise<Option[]> {
   const { data } = await supabase.from("themes").select("key,name").order("position");
   return (data ?? []) as Option[];
 }
+/** What happens at a venue; nothing for any other thing. */
+export async function getVenueUses(id: string): Promise<string[]> {
+  const { data } = await (await createClient()).rpc("venue_uses", { p_ids: [Number(id)] });
+  return ((data ?? []) as { uses: string[] }[])[0]?.uses ?? [];
+}
 /** The details of a log that people can answer in their own words, with what the back-end added for one thing. */
 export async function getThingChoices(id: string, type: string): Promise<ThingChoices[]> {
   const supabase = await createClient();

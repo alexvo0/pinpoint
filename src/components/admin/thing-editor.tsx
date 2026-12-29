@@ -9,6 +9,7 @@ import type { ThingChoices } from "@/lib/admin";
 import type { AdminEntity, Option, Ref } from "@/lib/admin-types";
 import { CAN_CLOSE, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText, type Fields, type FieldValue } from "@/lib/facts";
 import { category } from "@/lib/categories";
+import { withoutSports } from "@/lib/venues";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
 import { ThingAnswers } from "@/components/admin/choices";
@@ -25,10 +26,10 @@ const show = (v: FieldValue | undefined, countries: Option[]): string =>
     ? typeof v[0] === "number" ? placeText(v) : list(v).map((x) => countries.find((c) => c.key === x)?.name ?? x).join(", ") || "empty"
     : String(v);
 
-export function ThingEditor({ thing, details, countries, categories }: { thing: AdminEntity; details: ThingChoices[]; countries: Option[]; categories: Option[] }) {
+export function ThingEditor({ thing, uses, details, countries, categories }: { thing: AdminEntity; /** What happens there, for a venue. */ uses: string[]; details: ThingChoices[]; countries: Option[]; categories: Option[] }) {
   const { act, pending } = useAct();
   const router = useRouter();
-  const facts = factFields(thing.type, thing.fields).filter((x) => x.kind !== "hand");
+  const facts = factFields(thing.type, thing.fields, withoutSports(uses) ? ["clubs"] : []).filter((x) => x.kind !== "hand");
   const start = {
     name: String(thing.fields.name ?? ""), aliases: list(thing.fields.aliases).join("\n"), place: placeText(thing.fields.place),
     summary: String(thing.fields.summary ?? ""), category: thing.type,
