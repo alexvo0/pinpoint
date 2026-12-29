@@ -158,6 +158,14 @@ test("what was unticked again doesn't wait, and goes with the next one or with t
   assert.equal(await one("select count(*)::int v from public.entities where source = 'pinpoint'"), 0);
 });
 
+test("a ski resort is a place of its own: never in the city of its neighbour, only in one that was named", options, async () => {
+  await db.query("update public.entity_types set key = 'ski_resort' where id = 3");
+  const cities = async (id: number) => { await db.query("reset role"); return one<number>("select count(*)::int v from public.containment_edges where child_id = $1 and parent_id = $2", [id, AMSTERDAM]); };
+  const bare = { ...MUNT, city: undefined };
+  assert.equal(await cities(await add(SAM, { ...bare, name: "Kirchberg in Tirol" })), 0);
+  assert.equal(await cities(await add(SAM, { ...MUNT, name: "Westendorf", lat: 52.4 })), 1);
+});
+
 test("only on lists that take them, only with a spot, and only for who is signed in", options, async () => {
   await assert.rejects(add(SAM, { name: "McDonald's" }), /where it is/);
   await assert.rejects(add(""), /permission denied|Sign in/);

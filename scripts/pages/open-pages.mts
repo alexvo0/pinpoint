@@ -43,14 +43,14 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["ski-resorts", "ski_resort", 60, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
 async function fill(db: Client): Promise<void> {
   for (const p of PEOPLE) {
     if (p) await db.query("insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)", [p.id, `${p.name}@example.com`, { full_name: p.name }]);
   }
-  const places = ["continent", "country", "city", "stadium", "mcdonalds", "museum", "restaurant", "race_track", "whs"];
+  const places = ["continent", "country", "city", "stadium", "mcdonalds", "museum", "restaurant", "race_track", "whs", "ski_resort"];
   // With the names the app starts with: the build had no database, so the first page after it still has those.
   for (const key of new Set(["continent", ...LISTS.map((l) => l[1])])) {
     await db.query("insert into entity_types (key, name, primitive, repeatable) values ($1, $2, $3, true) on conflict (key) do nothing",
@@ -129,7 +129,7 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into first_steps (user_id) values ($1)", [noor]);
   await db.query("insert into list_links (list_id, code, kind) select id, $1, 'look' from lists where slug = 'own'", [SECRET_LINK]);
   // Noor added a place that wasn't on a list, which waits for the back-end.
-  await db.query("update lists set takes_missing = true where slug = 'mcdonalds'");
+  await db.query("update lists set takes_missing = true where slug in ('mcdonalds', 'ski-resorts')");
   await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: noor, role: "authenticated" })]);
   const added = (await db.query<{ id: string }>(`select my_add_missing(gen_random_uuid(), id, '{"name": "Muntplein 9", "address": "Muntplein 9", "city": "Amsterdam", "country": "NL", "lat": 42.5, "lng": 1.5}', 'map') id from lists where slug = 'mcdonalds'`)).rows[0].id;
   await db.query("select set_config('request.jwt.claims', '', false)");
@@ -419,6 +419,16 @@ async function addMissing(page: Page) {
   await box.getByRole("button", { name: "Find it" }).waitFor({ timeout: 10_000 });
 }
 
+/** A search on the page itself that finds nothing offers to add it: a village with lifts, out of our own file. */
+async function addResort(page: Page) {
+  await page.getByText("Nothing on this list with that name").first().waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: /^Add a/ }).first().click();
+  const box = page.locator("dialog[open]");
+  await box.getByRole("button", { name: "Add Kirchberg in Tirol" }).click();
+  await box.getByRole("button", { name: "Done, 1 added" }).click();
+  await page.getByText("Kirchberg in Tirol").first().waitFor({ timeout: 10_000 });
+}
+
 const SHOWS = `Musical,Date,Stars,Theatre
 Hamilton,20/10/2025,5,Victoria Palace
 Wicked,1/2/2024,4,
@@ -540,7 +550,7 @@ try {
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
-    ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;

@@ -20,22 +20,22 @@ const rowsToAdd = (list: string, q: string, fact: string | null): Promise<AddAns
     .then((r) => (r.ok ? r.json() as Promise<AddAnswer> : null), () => null).catch(() => null);
 
 /** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
-export function AddButton({ list, word, name, total, types, names = 0 }: { list: RowList; /** How many more can be found by name. */ names?: number; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
+export function AddButton({ list, word, name, total, types, names = 0, typed = "", centre }: { list: RowList; /** What was looked for on the page itself and is not on it. */ typed?: string; /** On its own below an empty search. */ centre?: boolean; /** How many more can be found by name. */ names?: number; /** "a car". */ word: string; name: string; total: number; types: PartItem[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tabs bg-tint px-3.5 text-base font-semibold text-tk">
+        className={`${centre ? "mx-auto" : "flex-1"} flex min-h-11 min-w-0 items-center gap-2 rounded-tabs bg-tint px-3.5 text-base font-semibold text-tk`}>
         <Plus size={16} weight="bold" aria-hidden /><span className="truncate">Add {word}</span>
       </button>
-      {open && <AddPanel list={list} word={word} name={name} total={total} names={names} types={types} onClose={() => setOpen(false)} />}
+      {open && <AddPanel list={list} word={word} name={name} total={total} names={names} types={types} typed={typed} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function AddPanel({ list, word, name, total, names: known, types, onClose }: { names: number; list: RowList; word: string; name: string; total: number; types: PartItem[]; onClose: () => void }) {
+function AddPanel({ list, word, name, total, names: known, types, typed, onClose }: { typed: string; names: number; list: RowList; word: string; name: string; total: number; types: PartItem[]; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null), field = useRef<HTMLInputElement>(null);
-  const [q, setQ] = useState(""), [fact, setFact] = useState<string | null>(null), [again, setAgain] = useState(0);
+  const [q, setQ] = useState(typed), [fact, setFact] = useState<string | null>(null), [again, setAgain] = useState(0);
   const [got, setGot] = useState<{ key: string; data: AddAnswer | null } | null>(null);
   /** What was added while this is open, for the button at the bottom. */
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
