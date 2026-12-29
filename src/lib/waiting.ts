@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { unstable_rethrow } from "next/navigation";
+import { forgetPages } from "@/lib/last-page";
 import type { LogInput } from "@/lib/log-input";
 import type { Way } from "@/lib/ways";
 import type { SendAnswer } from "@/app/send/route";
@@ -51,8 +52,13 @@ function all(): Waiting[] {
   return (cache = out.filter((w) => w.user === me).sort((a, b) => a.at - b.at));
 }
 function tell() { cache = null; shown = null; notes = null; listeners.forEach((f) => f()); }
+/** A log goes before the pages kept to open quickly: when there is no room, those go. */
+function put(key: string, text: string): boolean {
+  try { localStorage.setItem(key, text); return true; } catch { forgetPages(); }
+  try { localStorage.setItem(key, text); return true; } catch { return false; }
+}
 function write(w: Waiting): boolean {
-  try { localStorage.setItem(PRE + w.key, JSON.stringify(w)); } catch { return false; }
+  if (!put(PRE + w.key, JSON.stringify(w))) return false;
   tell();
   return true;
 }
@@ -117,7 +123,7 @@ export const useNoted = () => useSyncExternalStore(subscribe, allNoted, () => NO
 export function writeDown(name: string): boolean {
   if (!me) return false;
   const n: Noted = { key: newKey(), user: me, name, at: Date.now(), log: null };
-  try { localStorage.setItem(NOTE + n.key, JSON.stringify(n)); } catch { return false; }
+  if (!put(NOTE + n.key, JSON.stringify(n))) return false;
   tell();
   return true;
 }

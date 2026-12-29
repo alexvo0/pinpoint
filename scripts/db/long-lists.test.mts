@@ -126,6 +126,11 @@ test("what the page of a list asks first is the same as reading the whole list",
   await as("");
   const { total, ranked, years } = await one<Record<string, unknown>>("select public.my_list_page(1, null, 'all', 'az', null, 1, 0) v");
   assert.deepEqual(await one("select public.list_basics(1) v"), { total, ranked, years, placed: true });
+  // And in one go, by the name in the address.
+  const slug = await one<string>("select slug v from public.lists where id = 1");
+  assert.deepEqual(await one("select public.list_start($1) v", [slug]), await one(`select jsonb_build_object('basics', public.list_basics(1), 'mode', public.list_follow_mode(1),
+    'parts', (select coalesce(jsonb_agg(to_jsonb(p)), '[]') from public.list_parts(1) p)) v`));
+  assert.equal(await one("select public.list_start('no-such-list') v"), null);
   await db.query("reset role; update public.entities set lat = null, lng = null where id > 25");
   assert.equal((await one<{ placed: boolean }>("select public.list_basics(1) v")).placed, false);
 });
