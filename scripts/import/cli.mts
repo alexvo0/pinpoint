@@ -15,6 +15,7 @@ import { buildCityLinks, type CityLinks } from "./city-links.mts";
 import { allMigrations, connection } from "./connection.mts";
 import { loadBundles } from "./load.mts";
 import { buildRestaurantCities, toCityLinks, type RestaurantCities } from "./mcdonalds-cities.mts";
+import { buildKnownNames } from "./mcdonalds-names.mts";
 import type { Builder, Bundle } from "./types.mts";
 import { validateBundle } from "./validate.mts";
 
@@ -40,8 +41,10 @@ const LOAD_ORDER = ["race-tracks", ...Object.keys(BUILDERS).filter((name) => nam
 const CITY_LINKS = "city-links";
 /** The same for McDonald's, with the cities it needs. */
 const RESTAURANT_CITIES = "mcdonalds-cities";
+/** Names people from elsewhere know: airports and stations. Build this after the two above, and then McDonald's once more. */
+const RESTAURANT_NAMES = "mcdonalds-names";
 const USAGE = `Usage:
-  npm run import -- build <${[...Object.keys(BUILDERS), CITY_LINKS, RESTAURANT_CITIES].join("|")}>
+  npm run import -- build <${[...Object.keys(BUILDERS), CITY_LINKS, RESTAURANT_CITIES, RESTAURANT_NAMES].join("|")}>
   npm run import -- load <all|name...> [--apply] [--remove-stale]`;
 
 const { values, positionals } = parseArgs({
@@ -49,8 +52,9 @@ const { values, positionals } = parseArgs({
   options: { apply: { type: "boolean", default: false }, "remove-stale": { type: "boolean", default: false } },
 });
 const [command, name, ...more] = positionals;
-// The two files with links are part of every load; naming only them loads them without a list.
-const isKnown = (n: string | undefined) => Object.hasOwn(BUILDERS, n ?? "") || [CITY_LINKS, RESTAURANT_CITIES].includes(n ?? "");
+// The two files with links are part of every load; naming only them loads them without a list. The names people know are in
+// mcdonalds.json already, but the workflow gives the name of every file that changed.
+const isKnown = (n: string | undefined) => Object.hasOwn(BUILDERS, n ?? "") || [CITY_LINKS, RESTAURANT_CITIES, RESTAURANT_NAMES].includes(n ?? "");
 const known = command === "load" ? (name === "all" && !more.length) || [name, ...more].every(isKnown) : isKnown(name) && !more.length;
 if (!known || !["build", "load"].includes(command)) {
   console.error(USAGE);
@@ -73,6 +77,10 @@ if (command === "build" && name === CITY_LINKS) {
     `${Object.keys(built.restaurants).length} restaurants in a city, ${built.cities.length} cities ` +
       `and ${built.review.length} review notes written to ${fileOf(name)}`,
   );
+} else if (command === "build" && name === RESTAURANT_NAMES) {
+  const built = await buildKnownNames(await readBuilt<Bundle>("mcdonalds"), await readBuilt<Bundle>("airports"), await readBuilt<RestaurantCities>(RESTAURANT_CITIES));
+  await writeFile(fileOf(name), JSON.stringify(built).replaceAll('],"', '],\n"') + "\n");
+  console.log(`${Object.keys(built.names).length} restaurants with a name people know written to ${fileOf(name)}`);
 } else if (command === "build") {
   const bundle = await BUILDERS[name]();
   await mkdir(OUTPUT_DIR, { recursive: true });

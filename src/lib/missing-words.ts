@@ -1,0 +1,21 @@
+import type { Place } from "@/lib/own-lists";
+
+// Adding a place that is missing from a list of ours with everything of a kind (`lists.takes_missing`).
+
+/** A place we found that is not on the list. `how` it was found, as `my_add_missing()` wants it. */
+export type Missing = { key: string; name: string; line: string; place: Place; how: "source" | "map"; /** We have it after all: only the tick is missing. */ have?: { id: string; name: string } | null };
+export type How = Missing["how"] | "here" | "pin" | "address";
+/** Something of ours close to a spot. */
+export type Close = { id: string; name: string; line: string | null; metres: number };
+
+/** A list with the branches of one chain: its name goes before what somebody types, and a branch is called by its street. */
+const CHAINS: Record<string, { name: string; words: RegExp }> = { mcdonalds: { name: "McDonald's", words: /\bmc ?donald.?s?\b|\bmacdonald.?s?\b|\bmacca.?s\b/giu } };
+export const chainOf = (type: string | null) => (type && CHAINS[type]) || null;
+
+/** What to ask the map: "muntplein" on McDonald's is "McDonald's muntplein". */
+export function askMap(type: string | null, q: string): string {
+  const chain = chainOf(type), rest = chain ? q.replace(chain.words, " ") : q, words = rest.replace(/\s+/g, " ").trim();
+  return chain ? `${chain.name} ${words}`.trim() : words;
+}
+/** What a branch is called: "McDonald's Amsterdam, Muntplein 9", as the import does. */
+export const branchTitle = (chain: string, city: string | null | undefined, street: string) => `${chain} ${[city, street].filter(Boolean).join(", ")}`;

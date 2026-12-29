@@ -77,13 +77,32 @@ const one = async <T,>(sql: string, params: unknown[] = []) => (await db.query(s
 test("the quick page is the same as the full one, for everybody, in every order, filter, search and part", options, async () => {
   for (const user of [SAM, NOOR, ""]) {
     await as(user);
-    for (const part of [null, NL, FR]) for (const sort of ["logged", "az", "stars", "oldest", "near"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]])
+    for (const part of [null, NL, FR]) for (const sort of ["logged", "az", "stars", "oldest", "near", "visited"]) for (const [limit, offset] of [[8, 0], [16, 16], [500, 0]])
       for (const [filter, words] of [["all", null], ["notyet", null], ["logged", null], ["through", null], ["later", null], ["all", "place 1"], ["all", "neth"], ["notyet", "1"], ["all", "12 place"], ["all", "netherlands place"], ["all", "1 france"], ["all", "100% _"]]) {
       type Page = Record<string, unknown>;
       const full = await one<Page>("select public.my_list_page($1, $2, $6, $3, $7, $4, $5, p_lat => 48.3, p_lng => 4.2) v", [LIST, part, sort, limit, offset, filter, words]);
       const quick = await one<Page>("select public.my_long_list_page($1, $2, $3, $4, $5, $6, $7, 48.3, 4.2) v", [LIST, part, sort, limit, offset, filter, words]);
       assert.deepEqual({ ...quick, ranked: 0, years: 0 }, { ...full, ranked: 0, years: 0 }, `${user} ${part} ${sort} ${limit} ${offset} ${filter} ${words}`);
     }
+  }
+});
+
+test("the date visited goes by the day they were there, not by when they ticked it", options, async () => {
+  // Ticked in the order 10, 11, 13, 14; been there in another. 11 has no date, 12 is unticked on this list, the rest is only in a country they went to.
+  await db.query(`update public.logs set occurred_on = '2024-03-01', occurred_precision = 'day', created_at = now() - interval '4 days' where entity_id = 10;
+    update public.logs set created_at = now() - interval '3 days' where entity_id = 11;
+    update public.logs set occurred_on = '2026-01-01', occurred_precision = 'day' where entity_id = 12;
+    insert into public.logs (user_id, entity_id, status, occurred_on, occurred_precision, created_at) values
+      ('${SAM}', 13, 'logged', '2019-07-01', 'month', now() - interval '2 days'), ('${SAM}', 14, 'logged', '2025-01-01', 'year', now() - interval '1 day'), ('${SAM}', 13, 'logged', '2018-01-01', 'year', now())`);
+  type Page = { dated: boolean; rows: { id: string; done: boolean }[] };
+  for (const fn of ["my_list_page", "my_long_list_page"]) {
+    await as(SAM);
+    const { dated, rows } = await one<Page>(`select public.${fn}(1, p_sort => 'visited', p_limit => 500) v`);
+    assert.deepEqual([dated, rows.length, rows.slice(0, 4).map((r) => r.id)], [true, 60, ["14", "10", "13", "11"]], fn);
+    const open = rows.slice(4).map((r) => r.done);
+    assert.deepEqual(open, [...open].sort((a, b) => Number(b) - Number(a)));
+    await as(NOOR);
+    assert.equal((await one<Page>(`select public.${fn}(1) v`)).dated, false, fn);
   }
 });
 

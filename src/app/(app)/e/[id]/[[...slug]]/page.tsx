@@ -18,6 +18,7 @@ import { StillMap } from "@/components/list-map";
 import { PlaceMap } from "@/components/map/place-map";
 import { OwnPhotos } from "@/components/own-photos";
 import { SpottedLog } from "@/components/spotted-log";
+import { KeptPage, LastPage } from "@/components/last-page";
 
 export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]]">): Promise<Metadata> {
   const { id } = await params;
@@ -28,8 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/e/[id]/[[...slug]
 export default function EntityPage({ params }: PageProps<"/e/[id]/[[...slug]]">) {
   return (
     <main data-own-hue className="mx-auto max-w-3xl px-4 pt-6 desk:px-6">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" />}>
-        <EntityContent params={params} />
+      <Suspense fallback={<LastPage><div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" /></LastPage>}>
+        <KeptPage><EntityContent params={params} /></KeptPage>
       </Suspense>
     </main>
   );

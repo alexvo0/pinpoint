@@ -13,6 +13,8 @@ import { withoutSports } from "@/lib/venues";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
 import { ThingAnswers } from "@/components/admin/choices";
+import { PhotoCard } from "@/components/admin/photo-pick";
+import { SpotField } from "@/components/admin/spot-pick";
 import { ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { Card, Field, inputClass, Pill, primary, secondary } from "@/components/admin/ui";
@@ -36,6 +38,8 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
   };
   const [v, setV] = useState(start);
   const [cc, setCc] = useState(list(thing.fields.countries));
+  const wasCities = list(thing.fields.cities);
+  const [cities, setCities] = useState(wasCities);
   const [f, setF] = useState<Record<string, string>>(Object.fromEntries(facts.map((x) => [x.key, factText(thing.fields[x.key])])));
   const [twin, setTwin] = useState<Ref | null>(null);
   const place = parsePlace(v.place);
@@ -52,6 +56,8 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
     if (v.aliases !== start.aliases) out.aliases = v.aliases.split("\n").map((s) => s.trim()).filter(Boolean);
     if (v.place !== start.place && place !== undefined) out.place = place ?? [null, null];
     if ([...cc].sort().join() !== [...list(thing.fields.countries)].sort().join()) out.countries = cc;
+    // The question about the city is only there while the place is another one.
+    if (out.place && [...cities].sort().join() !== [...wasCities].sort().join()) out.cities = cities;
     for (const x of facts) {
       const next = factValue(x.kind, f[x.key]);
       if (f[x.key] !== factText(thing.fields[x.key]) && next !== undefined) out[x.key] = next;
@@ -62,7 +68,7 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
 
   const kept = (key: string) => key in thing.overrides && (
     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-tk">
-      <Lock size={15} aria-hidden />Changed by you. The source says: {show(thing.overrides[key], countries)}
+      <Lock size={15} aria-hidden />{key === "cities" ? `City changed by you${wasCities.length ? `: ${wasCities.map((c) => thing.cities[c] ?? c).join(", ")}` : ""}.` : "Changed by you."} The source says: {key === "cities" ? list(thing.overrides.cities).map((c) => thing.cities[c] ?? c).join(", ") || "no city" : show(thing.overrides[key], countries)}
       <button type="button" disabled={pending} className="min-h-8 font-medium underline" onClick={() => act(() => applySourceValue(thing.id, key), "Back to the source")}>Use that</button>
     </p>
   );
@@ -107,10 +113,10 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
               </div>
             )}
             <div>
-              <Field label="Place: latitude, longitude"><input value={v.place} onChange={(e) => setV({ ...v, place: e.target.value })} inputMode="text" aria-invalid={place === undefined} className={inputClass} /></Field>
-              {place === undefined && <p className="mt-1.5 text-sm text-[var(--motor-deep)]">Two numbers, like 45.055, 6.03</p>}
-              {place && <a className="mt-1 inline-flex min-h-8 items-center text-sm underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${place[0]}&mlon=${place[1]}#map=14/${place[0]}/${place[1]}`}>See it on the map</a>}
+              <SpotField name={title} value={place ?? null} was={parsePlace(start.place) ?? null} countries={countries} inCountries={thing.parts ? [] : cc}
+                change={(p) => { setV({ ...v, place: p ? placeText(p.map((n) => Math.round(n * 1e5) / 1e5)) : "" }); setCities(wasCities); }} setCountries={setCc} wasCities={wasCities} cities={cities} setCities={setCities} />
               {kept("place")}
+              {kept("cities")}
             </div>
             {facts.length > 0 && (
               <div className="grid items-start gap-4 sm:grid-cols-2">
@@ -125,6 +131,7 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
           </form>
         </Card>
         <div className="grid gap-5">
+          <PhotoCard id={thing.id} name={title} photo={thing.photo} />
           <Card className="overflow-hidden">
             <h2 className="px-4 pb-1 pt-4 text-sm font-medium text-mut">On these lists</h2>
             <ul>{thing.lists.map((l) => <li key={l.id}><Link href={`/admin/lists/${l.id}`} className="flex min-h-14 items-center gap-3 px-4 hover:bg-bg"><CategoryTile categoryKey={l.type} size={32} /><span className="font-medium">{l.name}</span></Link></li>)}

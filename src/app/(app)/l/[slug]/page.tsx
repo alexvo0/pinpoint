@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getListName } from "@/lib/data";
 import { ListPage, listMeta } from "@/components/open/list-page";
+import { KeptPage, LastPage } from "@/components/last-page";
 
 export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -12,8 +13,8 @@ export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Prom
 export default function Page({ params, searchParams }: PageProps<"/l/[slug]">) {
   return (
     <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
-      <Suspense fallback={<LoadingList />}>
-        <Content params={params} searchParams={searchParams} />
+      <Suspense fallback={<LastPage><LoadingList /></LastPage>}>
+        <KeptPage><Content params={params} searchParams={searchParams} /></KeptPage>
       </Suspense>
     </main>
   );

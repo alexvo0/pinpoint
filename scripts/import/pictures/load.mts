@@ -28,7 +28,7 @@ export type Picture = {
 
 export type Upload = (storagePath: string, body: Buffer) => Promise<void>;
 export type Download = (url: string) => Promise<Buffer>;
-export type PictureReport = { photos: number; drawings: number; unknownEntities: string[]; photosLeftOut: string[]; failed: string[] };
+export type PictureReport = { photos: number; drawings: number; unknownEntities: string[]; photosLeftOut: string[]; /** Changed in the back-end, so left alone. */ byHand: string[]; failed: string[] };
 
 const FILES_DIR = path.join(import.meta.dirname, "files");
 const MAX_FILE_BYTES = 1_048_576;
@@ -84,9 +84,11 @@ async function photoFiles(p: Picture, download: Download) {
 export async function loadPictures(
   db: Client, pictures: Picture[], options: { apply: boolean; upload?: Upload; download?: Download },
 ): Promise<PictureReport> {
-  const report: PictureReport = { photos: 0, drawings: 0, unknownEntities: [], photosLeftOut: [], failed: [] };
-  const { rows } = await db.query<{ id: string; source: string; natural_key: string; source_url: string | null; sizes: number[] | null }>(
-    `select e.id, e.source, e.natural_key, i.source_url, i.sizes from public.entities e
+  const report: PictureReport = { photos: 0, drawings: 0, unknownEntities: [], photosLeftOut: [], byHand: [], failed: [] };
+  const { rows } = await db.query<{ id: string; source: string; natural_key: string; source_url: string | null; sizes: number[] | null; by_hand: boolean }>(
+    // The column by_hand is not there yet in a trial against a database without its migration.
+    `select e.id, e.source, e.natural_key, i.source_url, i.sizes, coalesce((to_jsonb(i) ->> 'by_hand')::boolean, false)
+       or exists (select 1 from public.catalogue_edits h where h.entity_id = e.id and h.action = 'edit_photo' and h.undone_at is null) as by_hand from public.entities e
      join unnest($1::text[], $2::text[]) k(source, key) on k.source = e.source and k.key = e.natural_key
      left join public.entity_images i on i.entity_id = e.id`,
     [pictures.map((p) => p.entity.source), pictures.map((p) => p.entity.key)],
@@ -98,6 +100,10 @@ export async function loadPictures(
     const entity = found.get(label(p));
     if (!entity) {
       report.unknownEntities.push(label(p));
+      continue;
+    }
+    if (entity.by_hand) {
+      report.byHand.push(label(p));
       continue;
     }
     if (p.kind === "photo") {

@@ -1,7 +1,7 @@
 import {
-  AirplaneTilt, Bank, Barbell, Bed, Bicycle, Boat, BookOpen, Buildings, Car, Coffee, Cube, FilmSlate, FlagCheckered, Flower, ForkKnife,
+  AirplaneTilt, Bank, Barbell, Bed, Bicycle, Bird, Boat, BookOpen, Buildings, Car, Coffee, Cube, FilmSlate, FlagCheckered, Flower, ForkKnife,
   GameController, Globe, Guitar, Hamburger, MapPin, MaskHappy, Medal, MicrophoneStage, Mountains, MusicNotes, PaintBrush, PawPrint,
-  PersonSimpleHike, PersonSimpleTaiChi, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
+  PersonSimpleHike, PersonSimpleRun, PersonSimpleTaiChi, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
   BeerStein, Martini, IceCream, Pizza, Tent, Lighthouse, Bridge, CastleTurret, Church, Footprints, Camera, DiceFive, Dog, Fish, Star, Heart,
   Golf, PersonSimpleSki, TennisBall, Horse, Cricket, Football, Basketball, Baseball, Hockey, SteeringWheel, PersonSimpleBike,
 } from "@phosphor-icons/react/dist/ssr";
@@ -11,9 +11,9 @@ import type { Mark } from "@/lib/list-mark";
 import { hueVars, listLook, type IconName, type ListLook } from "@/lib/categories";
 
 const ICONS: Record<IconName, typeof Globe> = {
-  AirplaneTilt, Bank, Barbell, Bed, Bicycle, Boat, BookOpen, Buildings, Car, Coffee, Cube, FilmSlate, FlagCheckered, Flower, ForkKnife,
+  AirplaneTilt, Bank, Barbell, Bed, Bicycle, Bird, Boat, BookOpen, Buildings, Car, Coffee, Cube, FilmSlate, FlagCheckered, Flower, ForkKnife,
   GameController, Globe, Guitar, Hamburger, MapPin, MaskHappy, Medal, MicrophoneStage, Mountains, MusicNotes, PaintBrush, PawPrint,
-  PersonSimpleHike, PersonSimpleTaiChi, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
+  PersonSimpleHike, PersonSimpleRun, PersonSimpleTaiChi, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
   BeerStein, Martini, IceCream, Pizza, Tent, Lighthouse, Bridge, CastleTurret, Church, Footprints, Camera, DiceFive, Dog, Fish, Star, Heart,
   Golf, PersonSimpleSki, TennisBall, Horse, Cricket, Football, Basketball, Baseball, Hockey, SteeringWheel, PersonSimpleBike, Stadium: StadiumIcon,
 };

@@ -7,8 +7,9 @@ const MAX = 1600;
 /** On a list others look at: large enough for a guide on a computer, and small enough for a phone on the road. */
 const LIST_MAX = 1200, SMALL = 224;
 
-/** Shrinks a photo in the browser to at most so many pixels as WebP, which also drops its location data. */
-async function shrink(file: Blob, max = MAX): Promise<{ blob: Blob; width: number; height: number }> {
+type Kind = "image/webp" | "image/jpeg";
+/** Shrinks a photo in the browser to at most so many pixels as WebP, which also drops its location data. A browser that can't make WebP gives a PNG. */
+async function shrink(file: Blob, max = MAX, kind: Kind = "image/webp", quality = 0.82): Promise<{ blob: Blob; width: number; height: number }> {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const width = Math.round(bmp.width * k), height = Math.round(bmp.height * k);
@@ -16,7 +17,7 @@ async function shrink(file: Blob, max = MAX): Promise<{ blob: Blob; width: numbe
   c.width = width; c.height = height;
   c.getContext("2d")!.drawImage(bmp, 0, 0, width, height);
   bmp.close();
-  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.82));
+  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, kind, quality));
   if (!blob) throw new Error("Could not read this photo.");
   return { blob, width, height };
 }
@@ -80,5 +81,24 @@ export async function addPhotoToList(listId: string, entity: string, file: Blob)
   } catch {
     if (paths.length) await bucket.remove(paths).catch(() => {});
     return "That photo could not be added.";
+  }
+}
+
+/** Uploads a photo of a thing from the back-end, under a name of its own, so the old one is still there for undo. Null when it didn't work. */
+export async function uploadThingPhoto(id: string, file: Blob): Promise<{ path: string; size: number; format: "webp" | "jpg" } | null> {
+  const MOST = 1_048_576;
+  try {
+    let shot = await shrink(file, 1280);
+    // An iPhone can't make WebP.
+    const kind: Kind = shot.blob.type === "image/webp" ? "image/webp" : "image/jpeg";
+    for (const quality of [0.82, 0.65, 0.5]) {
+      if (shot.blob.type === kind && shot.blob.size <= MOST) break;
+      shot = await shrink(file, 1280, kind, quality);
+    }
+    const format = kind === "image/webp" ? "webp" : "jpg", path = `${id}/${crypto.randomUUID()}`;
+    const { error } = await createClient().storage.from("entity-images").upload(`${path}/${shot.width}.${format}`, shot.blob, { contentType: kind, cacheControl: "31536000" });
+    return error ? null : { path, size: shot.width, format };
+  } catch {
+    return null;
   }
 }

@@ -5,7 +5,7 @@ import http from "node:http";
 import path from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { Client } from "pg";
-import { chromium, type Browser } from "playwright-core";
+import { chromium, type Browser, type Page } from "playwright-core";
 import { category as lookOf } from "../../src/lib/categories.ts";
 
 // Opens the pages of the app in a browser, signed in and signed out, on a phone and a computer, with a small made-up
@@ -125,6 +125,12 @@ async function fill(db: Client): Promise<void> {
   await db.query("update profiles set bio = 'Cities by train', creator = true, instagram = 'sam', website = 'https://example.com' where id = $1", [sam]);
   await db.query("insert into first_steps (user_id) values ($1)", [noor]);
   await db.query("insert into list_links (list_id, code, kind) select id, $1, 'look' from lists where slug = 'own'", [SECRET_LINK]);
+  // Noor added a place that wasn't on a list, which waits for the back-end.
+  await db.query("update lists set takes_missing = true where slug = 'mcdonalds'");
+  await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: noor, role: "authenticated" })]);
+  const added = (await db.query<{ id: string }>(`select my_add_missing(gen_random_uuid(), id, '{"name": "Muntplein 9", "address": "Muntplein 9", "city": "Amsterdam", "country": "NL", "lat": 42.5, "lng": 1.5}', 'map') id from lists where slug = 'mcdonalds'`)).rows[0].id;
+  await db.query("select set_config('request.jwt.claims', '', false)");
+  await db.query("insert into logs (user_id, entity_id, status) values ($1, $2, 'logged')", [noor, added]);
   // Two people do one of them together, and each sees the ticks of the other.
   await db.query("update lists set together_at = now() where slug = 'own-public'");
   await db.query("insert into list_people (list_id, user_id, can_add) select id, $1, true from lists where slug = 'own-public'", [noor]);
@@ -261,27 +267,90 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
   return bad;
 }
 
-/** "Add a McDonald's" on the very long list: typed in two goes, only the answer to all the words counts. */
-async function addSearch(browser: Browser): Promise<string[]> {
+/** Something done on a page by the first person, on a phone. */
+async function act(browser: Browser, what: string, path: string, run: (page: Page) => Promise<void>): Promise<string[]> {
   const sam = PEOPLE[0]!, context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
   const session = { access_token: token("authenticated", sam.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(sam.id) };
   await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
   try {
     const page = await context.newPage();
-    await page.goto(`http://localhost:${APP}/l/mcdonalds`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /^Add a/ }).first().click();
-    const box = page.locator("dialog[open]"), field = box.locator("input").first();
-    await field.fill("mcdonalds");
-    await wait(300);
-    await field.fill("1077 mcdonalds");
-    await box.getByText(/^mcdonalds 1077$/i).first().waitFor({ timeout: 10_000 });
+    await page.goto(`http://localhost:${APP}${path}`, { waitUntil: "networkidle" });
+    await run(page);
     return [];
   } catch (e) {
-    return [`searching in "Add a" on /l/mcdonalds: ${(e as Error).message.split("\n")[0]}`];
+    return [`${what} on ${path}: ${(e as Error).message.split("\n")[0]}`];
   } finally {
     await context.close();
   }
+}
+
+/** "Add a McDonald's" on the very long list: typed in two goes, only the answer to all the words counts. */
+async function addSearch(page: Page) {
+  await page.getByRole("button", { name: /^Add a/ }).first().click();
+  const box = page.locator("dialog[open]"), field = box.locator("input").first();
+  await field.fill("mcdonalds");
+  await wait(300);
+  await field.fill("1077 mcdonalds");
+  await box.getByText(/^mcdonalds 1077$/i).first().waitFor({ timeout: 10_000 });
+}
+
+/** The pop-up behind the pencil: two answers right after each other are both kept, and opening it again shows them. */
+async function pencil(page: Page) {
+  const pencils = page.locator('main li a[aria-label*=" details of "]:visible'), of = (await pencils.first().getAttribute("aria-label"))!.replace(/^.* details of /, "");
+  const open = page.locator(`main li a[aria-label$=" details of ${of}"]:visible`).first(), box = page.locator("dialog.panel[open]");
+  await open.click();
+  const today = box.getByRole("button", { name: "Today", exact: true }), secret = box.getByRole("button", { name: /^Private/ });
+  await today.click();
+  await secret.click();
+  await page.waitForLoadState("networkidle");
+  await wait(1500);
+  await box.getByRole("button", { name: "Done" }).click();
+  await box.waitFor({ state: "detached" });
+  await open.click();
+  await box.locator('[aria-pressed="true"]').nth(1).waitFor({ timeout: 10_000 });
+}
+
+/** A search without an answer offers the map and three ways to add it by hand. */
+async function addMissing(page: Page) {
+  await page.getByRole("button", { name: /^Add a/ }).first().click();
+  const box = page.locator("dialog[open]");
+  await box.locator("input").first().fill("nowhere at all");
+  await box.getByRole("button", { name: "Search the map" }).waitFor({ timeout: 10_000 });
+  await box.getByRole("button", { name: "Add it yourself" }).click();
+  await box.getByText("Type the address").click();
+  await box.getByRole("button", { name: "Find it" }).waitFor({ timeout: 10_000 });
+}
+
+/** What somebody added goes on the list for everybody. */
+async function missing(page: Page) {
+  await page.getByRole("button", { name: /^Missing/ }).click();
+  await page.getByRole("button", { name: "Put it on the list" }).click();
+  await page.getByText(/Muntplein 9 is on/).waitFor({ timeout: 10_000 });
+}
+
+/** The second time a page opens, its last version is there first, and the real one takes its place (src/lib/last-page.ts). */
+async function lastVersions(browser: Browser, pages: string[]): Promise<string[]> {
+  const sam = PEOPLE[0]!, context = await browser.newContext({ viewport: { width: 390, height: 844 } }), bad: string[] = [];
+  await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
+  const session = { access_token: token("authenticated", sam.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(sam.id) };
+  await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
+  // Remembers whether a box was filled, because the real page can be there before this looks.
+  await context.addInitScript(`let fill;Object.defineProperty(window,"fillPage",{get:()=>fill,set:(f)=>{fill=(b,p)=>{f(b,p);if(b.hasAttribute("data-last"))window.sawLast=true}}})`);
+  const page = await context.newPage();
+  for (const at of pages) {
+    try {
+      await page.goto(`http://localhost:${APP}${at}`, { waitUntil: "networkidle" });
+      await page.waitForFunction(() => localStorage.getItem(`page:${location.pathname}`), null, { timeout: 10_000 });
+      await page.goto(`http://localhost:${APP}${at}`, { waitUntil: "networkidle" });
+      if (!(await page.evaluate("window.sawLast === true"))) bad.push(`${at}: its last version didn't show`);
+      await page.waitForFunction(() => !document.querySelector("[data-last]"), null, { timeout: 10_000 });
+    } catch (e) {
+      bad.push(`the last version of ${at}: ${(e as Error).message.split("\n")[0]}`);
+    }
+  }
+  await context.close();
+  return bad;
 }
 
 const running: ChildProcess[] = [];
@@ -306,7 +375,9 @@ try {
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
-  const bad: string[] = await addSearch(browser);
+  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)),
+    ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {
     for (const [i, pages] of [[...signedIn, ...admin], signedIn, everybody].entries()) {

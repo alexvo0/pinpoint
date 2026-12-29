@@ -3,9 +3,10 @@ import { cache } from "react";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { createClient } from "@/lib/supabase/server";
 import { readNameCounts } from "@/lib/shared";
+import { branchName } from "@/lib/data";
 import type { Health } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
-import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, MissingPlace, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -37,11 +38,14 @@ async function withNames<T extends { yours_first: boolean; names?: number }>(row
   const names = await getNames();
   return rows.map((r) => (r.yours_first ? { ...r, names: names[kind(r) ?? ""] } : r));
 }
+type RawMissing = Omit<MissingPlace, "near"> & { address: string | null; near: (MissingPlace["near"][number] & { type: string; address: string | null })[] };
 export const getQueue = cache(async (): Promise<Queue> => {
-  const [queue, answers, doubles] = await Promise.all([
-    read<Omit<Queue, "answers" | "doubles">>("admin_queue"), read<TypedAnswer[]>("admin_answers"), read<DoublesQueue>("admin_doubles_queue"),
+  const [queue, answers, doubles, missing] = await Promise.all([
+    read<Omit<Queue, "answers" | "doubles" | "missing">>("admin_queue"), read<TypedAnswer[]>("admin_answers"), read<DoublesQueue>("admin_doubles_queue"),
+    read<RawMissing[]>("admin_missing"),
   ]);
-  return { ...queue, answers, doubles: doubleCases(doubles) };
+  return { ...queue, answers, doubles: doubleCases(doubles),
+    missing: missing.map((m) => ({ ...m, name: branchName(m.type, m.name, m.address), near: m.near.map((n) => ({ ...n, name: branchName(n.type, n.name, n.address) })) })) };
 });
 export async function getLists(q: string | null, filter: string, page: number) {
   const { total, rows } = await read<{ total: number; rows: AdminListRow[] }>("admin_lists", { p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });

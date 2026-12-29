@@ -262,6 +262,10 @@ export async function createMap(el: HTMLElement, o: {
     resize() { map.resize(); },
     /** Where a place is, in px from the top left of the map. */
     project(lng: number, lat: number) { return map.project([lng, lat]); },
+    /** The spot in the middle of the map. */
+    center() { const c = map.getCenter(); return { lng: c.lng, lat: c.lat }; },
+    /** With this spot in the middle, close enough to see streets. */
+    go(lng: number, lat: number, zoom?: number) { map.easeTo({ center: [lng, lat], zoom: zoom ?? Math.max(map.getZoom(), 15), duration: still() ? 0 : 500 }); },
     destroy() { gone = true; dark.removeEventListener("change", recolour); map.remove(); },
   };
 }
