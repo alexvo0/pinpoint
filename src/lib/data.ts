@@ -336,6 +336,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const supabase = await createClient();
   const [base, user] = await Promise.all([getListBase(slug), getUser()]);
   if (!base) return null;
+  // Read at the end, so it goes out now, together with the rest.
+  void getTotalRules();
   const { rec: l, parts, byContinent } = base;
 
   const mine = !!user && l.owner_id === user.id, open = l.visibility !== "private";
@@ -450,7 +452,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const sameArgs = { p_list: l.id, p_part: part ? Number(part.id) : null };
   const same = (l.owner_id || !open ? rpc("list_same_place", sameArgs)
     : shared(() => sharedRpc("list_same_place", sameArgs), async () => (await supabase.rpc("list_same_place", sameArgs)).data as unknown)).catch(() => null) as Promise<SamePlace | null>;
-  const ticksPerType = user && base.factKeys.length ? supabase.rpc("my_type_ticks", { p_list: l.id }) : none;
+  // Only then() sends a question: without it this one would leave when everything else is back.
+  const ticksPerType = user && base.factKeys.length ? supabase.rpc("my_type_ticks", { p_list: l.id }).then((r) => r) : none;
 
   // The order and length follow from the list itself. Only a part can differ (no ranked things in it, say), or ratings you
   // never gave: then once more.
@@ -673,6 +676,8 @@ export async function getEntity(id: string) {
   const supabase = await createClient();
   const user = await getUser();
   // Everything that needs only the id goes out at once; asking one after the other is what made this page slow.
+  // Read at the end, so it goes out now, together with the rest.
+  void getTotalRules();
   const none = Promise.resolve({ data: null });
   const [e, { data: on }, { data: img }, { data: at }, { data: f }, { data: logRows }, { data: t }, { data: told }, { data: added }, { data: friendRows }, { data: usesRow }] = await Promise.all([
     getThing(id),
@@ -810,6 +815,8 @@ export type PartRow = { id: string; partId: string; slug: string; name: string; 
  * where the lists of the city you are in stand under Nearby only.
  */
 export async function getExplore(themeKey: string | null, tab: ExploreTab | null) {
+  // Read at the end, so it goes out now, together with the rest.
+  void getTotalRules();
   const [user, supabase] = [await getUser(), await createClient()];
   const [base, { data: f }, chosen, { data: reached }, { data: ownRecs }, { data: friendRows }, city] = await Promise.all([
     // Pinpoint's lists and lists people made for everyone.

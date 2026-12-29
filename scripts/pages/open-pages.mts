@@ -329,6 +329,30 @@ async function missing(page: Page) {
   await page.getByText(/Muntplein 9 is on/).waitFor({ timeout: 10_000 });
 }
 
+/** The second time a page opens, its last version is there first, and the real one takes its place (src/lib/last-page.ts). */
+async function lastVersions(browser: Browser, pages: string[]): Promise<string[]> {
+  const sam = PEOPLE[0]!, context = await browser.newContext({ viewport: { width: 390, height: 844 } }), bad: string[] = [];
+  await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
+  const session = { access_token: token("authenticated", sam.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(sam.id) };
+  await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
+  // Remembers whether a box was filled, because the real page can be there before this looks.
+  await context.addInitScript(`let fill;Object.defineProperty(window,"fillPage",{get:()=>fill,set:(f)=>{fill=(b,p)=>{f(b,p);if(b.hasAttribute("data-last"))window.sawLast=true}}})`);
+  const page = await context.newPage();
+  for (const at of pages) {
+    try {
+      await page.goto(`http://localhost:${APP}${at}`, { waitUntil: "networkidle" });
+      await page.waitForFunction(() => localStorage.getItem(`page:${location.pathname}`), null, { timeout: 10_000 });
+      await page.goto(`http://localhost:${APP}${at}`, { waitUntil: "networkidle" });
+      if (!(await page.evaluate("window.sawLast === true"))) bad.push(`${at}: its last version didn't show`);
+      await page.waitForFunction(() => !document.querySelector("[data-last]"), null, { timeout: 10_000 });
+    } catch (e) {
+      bad.push(`the last version of ${at}: ${(e as Error).message.split("\n")[0]}`);
+    }
+  }
+  await context.close();
+  return bad;
+}
+
 const running: ChildProcess[] = [];
 let api: http.Server | undefined, browser: Browser | undefined;
 try {
@@ -352,7 +376,8 @@ try {
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)),
-    ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "To review, Missing", "/admin", missing))];
+    ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {
     for (const [i, pages] of [[...signedIn, ...admin], signedIn, everybody].entries()) {

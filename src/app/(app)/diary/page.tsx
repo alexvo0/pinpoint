@@ -12,6 +12,7 @@ import { MORE } from "@/components/more-style";
 import { getUser } from "@/lib/data";
 import { category, headingOf } from "@/lib/categories";
 import { getDiary, getThisDay, type DiaryRow } from "@/lib/profile";
+import { KeptPage, LastPage } from "@/components/last-page";
 
 export const metadata: Metadata = { title: "Diary" };
 
@@ -21,8 +22,8 @@ export default function DiaryPage({ searchParams }: PageProps<"/diary">) {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
       <PageTop title="Diary" back="/me" label="Back to your profile" />
-      <Suspense fallback={<LoadingRows className="mt-4" />}>
-        <DiaryContent searchParams={searchParams} />
+      <Suspense fallback={<LastPage><LoadingRows className="mt-4" /></LastPage>}>
+        <KeptPage><DiaryContent searchParams={searchParams} /></KeptPage>
       </Suspense>
     </main>
   );

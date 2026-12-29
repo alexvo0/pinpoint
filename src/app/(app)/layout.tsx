@@ -10,6 +10,7 @@ import { getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
 import { Toaster } from "@/components/toast";
 import { WayQuestion } from "@/components/way-sheet";
 import { Waiting } from "@/components/waiting";
+import { PAGE_SCRIPT } from "@/lib/last-page";
 
 /** Straight to your own page. Through /me the browser loaded that page twice, the second time from scratch. */
 async function me() {
@@ -26,7 +27,7 @@ async function Unsent() {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <RatingScale outOf={getRatingOutOf()}>
-      <script dangerouslySetInnerHTML={{ __html: FILL_SCRIPT }} />
+      <script dangerouslySetInnerHTML={{ __html: FILL_SCRIPT + PAGE_SCRIPT }} />
       <Suspense fallback={<div className="hidden h-16 desk:block" />}>
         <Top />
       </Suspense>

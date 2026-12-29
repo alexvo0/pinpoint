@@ -27,6 +27,7 @@ import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
 import { OpenTicking, OursBar, OursCount, OursLine, SaveBar, type OpenInfo } from "@/components/open/open-ticking";
 import { Suspense } from "react";
+import { LastPage, Piece } from "@/components/last-page";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
 
@@ -96,7 +97,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       {showsTotal(count, list.rule) && <div className="mt-2">{ours ? <OursLine list={ours} /> : <Bar {...count} />}</div>}
       <TogetherLine />
       {!compact && (list.followed || list.mine) && count.done > 1 && (
-        <Suspense fallback={<div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" />}><Facts key={own?.part?.id} list={list} /></Suspense>
+        <Suspense fallback={<LastPage piece="facts"><div aria-hidden className="mt-3 h-[60px] animate-pulse rounded-card bg-card/60" /></LastPage>}><Piece name="facts"><Facts key={own?.part?.id} list={list} /></Piece></Suspense>
       )}
       {list.paid && !own && <p className="mt-2.5"><Sponsored /></p>}
       {/* Only where somebody chose what is on it, on one line: "Cities" needs no words. The rest is under "About this list". */}

@@ -195,7 +195,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   }, [big]);
 
   return (
-    <dialog ref={box} open role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
+    <dialog ref={box} open data-map role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
       onCancel={(e) => { if (e.target !== box.current) return; e.preventDefault(); if (hit) setHit(null); else grow(false); }}
       onKeyDown={(e) => { if (e.key === "Escape" && !big && hit) setHit(null); }}
       className={big

@@ -44,7 +44,7 @@ export function Notices({ items }: { items: Notice[] }) {
   }, [shown]);
   if (!shown.length) return null;
   return (
-    <ul ref={ref} aria-label="New about your lists" className="mt-6 mb-5 overflow-hidden rounded-card bg-tint">
+    <ul ref={ref} data-once aria-label="New about your lists" className="mt-6 mb-5 overflow-hidden rounded-card bg-tint">
       {shown.map((x) => {
         const { Icon, title, line, href } = show(x);
         return (
