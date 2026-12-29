@@ -7,6 +7,7 @@ import { CaretDown, CaretRight, Check, MagnifyingGlass, MapPin, NavigationArrow,
 import { wayDetails } from "@/app/actions";
 import { logForm, logInList, logOwn, logThings, logKnown, knownTitles, type LogFormData, type LogList, type KnownTitle, type LogThing, type LogThings } from "@/app/log-actions";
 import { addToOwnList, listsFor, makeList, removeFromOwnList } from "@/app/own-list-actions";
+import { chip } from "@/components/chip";
 import { Cities, type City } from "@/components/city-pick";
 import type { When } from "@/components/date-pick";
 import { branchOf, FitName } from "@/components/fit-name";
@@ -14,7 +15,7 @@ import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
 import { LogForm } from "@/components/log-form";
 import { Panel } from "@/components/panel";
-import { chip, LINE, QuickLog as QuickLogLine } from "@/components/quick-log";
+import { LINE, QuickLog as QuickLogLine } from "@/components/quick-log";
 import { PlaceSearch } from "@/components/make/place-search";
 import { LinkedBox } from "@/components/through";
 import { category } from "@/lib/categories";

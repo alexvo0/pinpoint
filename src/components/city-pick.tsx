@@ -5,7 +5,7 @@ import { MapPin, NavigationArrow } from "@phosphor-icons/react";
 import { logCities } from "@/app/log-actions";
 import { findPlaces } from "@/app/near-actions";
 import { Flag } from "@/components/flag";
-import { chip } from "@/components/quick-log";
+import { chip } from "@/components/chip";
 
 export type City = { id: string; name: string };
 const regions = new Intl.DisplayNames("en", { type: "region", fallback: "code" });
