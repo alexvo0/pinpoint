@@ -20,6 +20,8 @@ export function askSaw(fields: FieldDef[], uses: string[] | null | undefined): F
   if (!uses || uses.length < 2) return fields.filter((f) => f.key !== "saw" && f.key !== "acts");
   return fields.map((f) => (f.key === "saw" ? { ...f, choices: [...uses, SOMETHING_ELSE].map((name) => ({ name })) } : f));
 }
+/** Nobody has a seat at a run: whoever asks for a time, or knows that it is one, leaves that out. */
+export const askRun = (fields: FieldDef[], run = false): FieldDef[] => (run || fields.some((f) => f.key === "finish_time") ? fields.filter((f) => f.key !== "stand") : fields);
 /** Who they saw is asked once it was a concert, or when it is filled in. At a festival it always is. */
 export const isAsked = (f: FieldDef, all: FieldDef[], saw: string[], filled: boolean): boolean =>
   f.key !== "acts" || filled || saw.includes(CONCERT) || !all.some((x) => x.key === "saw");

@@ -16,7 +16,7 @@ import { addPhotos } from "@/lib/own-photos";
 import type { Details, QuickLog as Saver } from "@/lib/quick-log";
 
 /** Read while somebody types: these wait for a pause. */
-const TYPED = new Set<keyof LogValues>(["note", "best_dish", "price", "lap_time", "progressDone", "progressTotal", "companions"]);
+const TYPED = new Set<keyof LogValues>(["note", "best_dish", "price", "lap_time", "finish_time", "progressDone", "progressTotal", "companions"]);
 /** Their answers can belong to the thing itself (its stands), which the row doesn't know yet. */
 const PICKED = new Set(["series", "stand", "venue", "generation", "version"]);
 const ORDER = ["photos", "companions", "", "note", "visibility"];

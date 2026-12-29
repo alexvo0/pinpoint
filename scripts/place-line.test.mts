@@ -22,3 +22,8 @@ test("anything else keeps its city", () => {
   assert.equal(placeOf("artist", null, null), null);
   assert.equal(placeOnMap("museum", "Amsterdam, Netherlands"), "Amsterdam, Netherlands");
 });
+
+test("a run says its country, because its name has the city; other events keep their town", () => {
+  assert.equal(placeOf("run", "Amsterdam", "NL"), "Netherlands");
+  assert.equal(placeOf("event", "Paris", "FR"), "Paris");
+});

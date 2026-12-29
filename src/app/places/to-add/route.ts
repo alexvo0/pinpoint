@@ -7,9 +7,9 @@ import { FACT } from "@/lib/list-parts";
  * other: the answer to "bangkok" held up the one to "bangkok airport". The words come in the body, not in the address.
  */
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null) as { list?: unknown; q?: unknown; fact?: unknown } | null;
+  const body = await request.json().catch(() => null) as { list?: unknown; q?: unknown; fact?: unknown; runs?: unknown } | null;
   const { list, q, fact = null } = body ?? {};
   if (typeof list !== "string" || !/^\d{1,18}$/.test(list) || typeof q !== "string" || (fact !== null && (typeof fact !== "string" || !FACT.test(fact)))) return new NextResponse(null, { status: 400 });
-  const got = await getRowsToAdd(list, q.trim().slice(0, 80), fact).catch(() => null);
+  const got = await getRowsToAdd(list, q.trim().slice(0, 80), fact, null, body?.runs === true).catch(() => null);
   return got ? NextResponse.json(got, { headers: { "Cache-Control": "private, no-store" } }) : new NextResponse(null, { status: 503 });
 }
