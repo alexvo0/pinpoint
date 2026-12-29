@@ -547,7 +547,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     return all.grouped ? longMap(all.points, own, { mine, near }) : pointsMap(all.points, 2, mine);
   };
 
-  const counted = ((await facts) as FactParts | null) ?? null, factParts = counted && l.yours_first ? { ...counted, total: 0 } : counted;
+  // A type that everything on the list has narrows nothing: "Marathon" on the World Marathon Majors.
+  const answered = ((await facts) as FactParts | null) ?? null, counted = answered && { ...answered, facts: answered.facts.filter((f) => partId || !f.values.some((v) => v.all >= answered.total)) }, factParts = counted && l.yours_first ? { ...counted, total: 0 } : counted;
   const types = typeItems(factParts), type = types.find((t) => t.fact === fact) ?? null;
   const partsToFollow = base.followMode !== "whole" && (parts.length > 0 || types.some((t) => t.own));
   const kinds = base.followMode !== "whole" ? followKinds(l.follow_parts) : [];
@@ -1013,7 +1014,7 @@ export type SearchList = {
   key: string; id: string; slug: string; name: string; href: string; part: PartRef | null; /** Nothing on it has a spot on the map. */ flat: boolean;
   /** Where a whole list is, said when a part of it stands below. */
   scope?: Scope;
-  /** The whole of a catalogue. */ catalogue?: boolean;
+  /** The whole of a catalogue. */ catalogue?: boolean; /** The category it stands under. */ under?: string | null;
   categoryKey: string | null; look: ListLook; done: number; total: number; mark: Mark | null; word: string | null; way: Way | null; rule: TotalRule;
   /** You follow this list, or this part of it by itself. */ mine: boolean; /** It can be followed; a small part can’t. */ can: boolean;
 };
@@ -1046,7 +1047,7 @@ const wordyLists = cache(async () => {
   const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
   const theme = new Map(base.themes.map((t) => [t.id, t.name]));
   const lists = base.lists.filter((x) => x.total > 0).map(({ rec, words, total, flat, catalogue, parts }) => ({
-    id: s(rec.id), name: rec.name, words, flat, catalogue, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
+    id: s(rec.id), name: rec.name, words, flat, catalogue, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, under: rec.catalogues?.entity_types?.under?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
     keys: [rec.catalogues?.entity_types?.key, rec.catalogues?.entity_types?.under?.key].filter((k) => k != null),
     themes: (base.under[rec.id] ?? []).flatMap((t) => theme.get(t) ?? []), type: null as PartType | null,
   }));
@@ -1209,7 +1210,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const wholly = new Set(((follows ?? []) as { list_id: number; whole: boolean }[]).filter((f) => f.whole).map((f) => s(f.list_id)));
   const scopes = await scopesOf(supabase, whole.map((l) => ({ id: Number(l.id), total: l.total, parts: under(l).map((p) => Number(p.part!.id)) })));
   // Each list with its part near you right below it, and parts by type in between, by how well they fit.
-  const lines = new Map(whole.map((l): [string, SearchList[]] => [l.id, [{ ...l, key: l.id, flat: !!allowed.get(l.id)?.flat, href: listHref(l.slug), part: null, mine: wholly.has(l.id), can: true, scope: scopes.get(Number(l.id)) }, ...under(l)]]));
+  const lines = new Map(whole.map((l): [string, SearchList[]] => [l.id, [{ ...l, key: l.id, flat: !!allowed.get(l.id)?.flat, under: allowed.get(l.id)?.under, href: listHref(l.slug), part: null, mine: wholly.has(l.id), can: true, scope: scopes.get(Number(l.id)) }, ...under(l)]]));
   for (const p of typeParts) lines.set(s(p.part_id), partRow(p));
   const fitting = fits.map((x) => x.l.type?.id ?? x.l.id), first = whole.filter((l) => !inIndex.has(l.id)).map((l) => l.id);
   const inOrder = [...[...new Set([...first, ...fitting, ...lines.keys()])].flatMap((id) => lines.get(id) ?? []), ...found.flatMap(partRow)];

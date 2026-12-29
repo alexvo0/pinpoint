@@ -48,7 +48,7 @@ insert into public.log_field_defs (key, label, input_type, storage, column_name,
 select pg_temp.put_in('public.admin_draft_start(bigint,boolean)', $q$  if d.list_id is null then
     c :=$q$, $q$  -- The bigger list first, or the small one would stand by itself.
   if d.about ? 'part_of' and not exists (select 1 from public.lists b where b.slug = d.about ->> 'part_of' and b.is_official and b.visibility = 'public' and b.part_of_id is null) then
-    raise exception 'Put % live first: this list stands inside it',
+    raise exception 'Put % live first: this list is part of it',
       coalesce((select '"' || x.name || '"' from public.list_drafts x where public.slugify(x.name) = d.about ->> 'part_of' and x.status = 'waiting' limit 1), 'the bigger list'); end if;
   if d.list_id is null then
     c :=$q$);
