@@ -6,7 +6,7 @@ import { CaretDown, CaretRight, CheckCircle, Database, FloppyDisk, Gauge, Puzzle
 import { Card } from "@/components/admin/ui";
 import { When } from "@/components/admin/when";
 import { CategoryTile } from "@/components/icon";
-import { AREAS, gapText, ROOM, seconds, thingsOf, verdict, WHY, type Area, type Health, type HealthPart, type PartKey, type State } from "@/lib/health-text";
+import { AREAS, gapText, ROOM, SCREENS, seconds, thingsOf, under, verdict, WHY, type Area, type Health, type HealthPart, type Pace, type PartKey, type State } from "@/lib/health-text";
 
 const ICON = { errors: WarningOctagon, speed: Gauge, gaps: PuzzlePiece, storage: Database, copy: FloppyDisk };
 const HUE: Record<State, string> = { good: "nature", look: "cycling", bad: "motor" };
@@ -54,6 +54,24 @@ function Speed({ h }: { h: Health }) {
     </table>
   );
 }
+/** What people wait after a tap, measured on their own phone. */
+function Screens({ pace }: { pace: Pace[] }) {
+  const order = Object.keys(SCREENS) as Pace["area"][];
+  return (
+    <table className="mt-4 w-full border-t border-line text-left tabular-nums">
+      <thead className="text-sm text-mut"><tr>
+        <th className="px-4 pb-2 pt-3 font-normal">After a tap, 7 days</th><th className="pt-3 pb-2 text-right font-normal">Shows</th><th className="px-4 pb-2 pt-3 text-right font-normal">All there</th>
+        <th className="hidden pb-2 pr-4 pt-3 text-right font-normal sm:table-cell">9 of 10</th>
+      </tr></thead>
+      <tbody>{[...pace].sort((a, b) => order.indexOf(a.area) - order.indexOf(b.area)).map((r) => (
+        <tr key={r.area} className="border-t border-line">
+          <td className="px-4 py-2.5"><span className="font-medium">{SCREENS[r.area]}</span> <span className="text-sm text-mut">{num(r.n)}</span></td>
+          <td className="text-right">{under(r.shown)}</td><td className="px-4 text-right">{under(r.ready)}</td><td className="hidden pr-4 text-right text-mut sm:table-cell">{under(r.most)}</td>
+        </tr>))}
+      </tbody>
+    </table>
+  );
+}
 function Gaps({ h }: { h: Health }) {
   if (!h.gaps.length) return <Empty>Nothing is missing.</Empty>;
   return <ul>{h.gaps.map((g) => {
@@ -81,9 +99,9 @@ function Fact({ name, value, full }: { name: string; value: React.ReactNode; ful
     </li>
   );
 }
-function Detail({ h, part }: { h: Health; part: PartKey }) {
+function Detail({ h, pace, part }: { h: Health; pace: Pace[]; part: PartKey }) {
   if (part === "errors") return <Failures h={h} />;
-  if (part === "speed") return <Speed h={h} />;
+  if (part === "speed") return <><Speed h={h} />{pace.length > 0 && <Screens pace={pace} />}</>;
   if (part === "gaps") return <Gaps h={h} />;
   if (part === "storage") {
     return <ul><Fact name="Database" value={`${Math.round(h.db / 1e6)} of 500 MB`} full={h.db / ROOM.db} /><Fact name="Photos and copies" value={`${Math.round(h.files / 1e6)} MB of 1 GB`} full={h.files / ROOM.files} /></ul>;
@@ -92,7 +110,7 @@ function Detail({ h, part }: { h: Health; part: PartKey }) {
 }
 
 /** What needs somebody first; the rest folded below it. A tap on a row opens what is behind it. */
-export function HealthView({ h, parts }: { h: Health; parts: HealthPart[] }) {
+export function HealthView({ h, pace, parts }: { h: Health; pace: Pace[]; parts: HealthPart[] }) {
   const [open, setOpen] = useState<ReadonlySet<PartKey>>(new Set());
   const toggle = (k: PartKey) => setOpen((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n; });
   const v = verdict(parts), Sign = v.state === "good" ? CheckCircle : WarningCircle;
@@ -108,7 +126,7 @@ export function HealthView({ h, parts }: { h: Health; parts: HealthPart[] }) {
             <span className="shrink-0 text-right font-semibold tabular-nums desk:min-w-16">{p.value}</span>
             <CaretDown size={16} aria-hidden className={`shrink-0 text-mut ${on ? "rotate-180" : ""}`} />
           </button>
-          {on && <div className="border-t border-line bg-bg/50 py-3"><Detail h={h} part={p.key} /></div>}
+          {on && <div className="border-t border-line bg-bg/50 py-3"><Detail h={h} pace={pace} part={p.key} /></div>}
         </li>
       );
     })}</ul></Card>

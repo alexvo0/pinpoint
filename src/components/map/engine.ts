@@ -46,6 +46,23 @@ const unpack = (flat: number[]) => {
   return ring;
 };
 
+let made: { of: Shape[]; at: string } | null = null;
+/**
+ * The countries as a file in the browser, made once. Given as data, every change of the map (a dot, a heart, a tap) went
+ * through all their corners to see whether they had changed: a tenth of a second on a phone in which nothing moved.
+ */
+function landFile(land: Shape[]): string {
+  if (made?.of === land) return made.at;
+  const data: GeoJSON.FeatureCollection = {
+    type: "FeatureCollection",
+    features: land.map(([iso, , polys]) => ({
+      type: "Feature", properties: { iso }, geometry: { type: "MultiPolygon", coordinates: polys.map((rings) => rings.map(unpack)) },
+    })),
+  };
+  made = { of: land, at: URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" })) };
+  return made.at;
+}
+
 const NAME: ExpressionSpecification = ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name"]];
 const zoomed = (...stops: (number | ExpressionSpecification)[]): ExpressionSpecification =>
   ["interpolate", ["exponential", 1.5], ["zoom"], ...stops] as unknown as ExpressionSpecification;
@@ -156,16 +173,10 @@ export async function createMap(el: HTMLElement, o: {
     type: "FeatureCollection", features: list.map(([lng, lat, properties]) => ({ type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] }, properties })),
   });
   const collection = () => features(points.filter((p) => !o.shapes || !p[5] || !shaped.has(p[5]) || tiny.has(p[5])).map(([lng, lat, d, , id]) => [lng, lat, { d, id: id ?? "" }]));
-  const landData: GeoJSON.FeatureCollection = {
-    type: "FeatureCollection",
-    features: land.map(([iso, , polys]) => ({
-      type: "Feature", properties: { iso }, geometry: { type: "MultiPolygon", coordinates: polys.map((rings) => rings.map(unpack)) },
-    })),
-  };
   const style = (): StyleSpecification => ({
     version: 8,
     sources: {
-      land: { type: "geojson", data: landData, tolerance: 0.2 }, points: { type: "geojson", data: collection() }, hearts: { type: "geojson", data: saved() },
+      land: { type: "geojson", data: landFile(land), tolerance: 0.2 }, points: { type: "geojson", data: collection() }, hearts: { type: "geojson", data: saved() },
       ...(long && {
         own: { type: "geojson", data: features(long.own.map(([lng, lat, , , id]) => [lng, lat, { d: 1, id: id ?? "" }])), cluster: true, clusterRadius: 30, clusterMaxZoom: 7 },
         haze: { type: "geojson", data: features(long.haze.map(([lng, lat, n]) => [lng, lat, { n }])) },
@@ -178,13 +189,22 @@ export async function createMap(el: HTMLElement, o: {
   let [w, s, e, n] = o.bounds;
   const map = new maplibre.Map({
     container: el, style: style(), bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 0 },
-    attributionControl: false, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+    attributionControl: false, trackResize: false, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
     minZoom: -1, maxZoom: 18, fadeDuration: 0, cooperativeGestures: o.twoFingers,
     locale: {
       "Map.Title": `Map of ${o.label}`,
       "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map",
     },
   });
+  // Hidden with its page it has no size. Drawing itself for that, and again on coming back, would hold up both pages.
+  let size = `${el.clientWidth},${el.clientHeight}`;
+  const sized = new ResizeObserver(() => {
+    const now = `${el.clientWidth},${el.clientHeight}`;
+    if (now === size || !el.clientWidth || !el.clientHeight) return;
+    size = now;
+    map.resize();
+  });
+  sized.observe(el);
   map.on("styleimagemissing", (ev) => { if (ev.id === heartName() && !map.hasImage(ev.id)) map.addImage(ev.id, heart(), { pixelRatio: 2 }); });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
@@ -291,15 +311,17 @@ export async function createMap(el: HTMLElement, o: {
     /** With `l` a long list: then the points are only what is in view and not yours. */
     setPoints(p: MapPoint[], all: boolean, l: Long | null = null) {
       points = p; whole = all; long = l;
-      map.getSource<GeoJSONSource>("points")?.setData(collection());
-      map.getSource<GeoJSONSource>("hearts")?.setData(saved());
       redraw();
     },
     /** Another list on the same map: the next points belong to it. */
     setList(l: { bounds: [number, number, number, number]; shapes: boolean }) { [w, s, e, n] = l.bounds; o.shapes = l.shapes; },
     /** What is saved for later, by id. Of a long list with where they are, because its places aren't here from far. */
-    setHearts(ids: string[], where: MapPoint[] = []) { hearts = new Set(ids); far = where; addHeart(); map.getSource<GeoJSONSource>("hearts")?.setData(saved()); redraw(); },
-    setPicked(ids: string[]) { picked = ids; redraw(); },
+    setHearts(ids: string[], where: MapPoint[] = []) {
+      if ((where === far || (!where.length && !far.length)) && ids.length === hearts.size && ids.every((id) => hearts.has(id))) return;
+      hearts = new Set(ids); far = where;
+      redraw();
+    },
+    setPicked(ids: string[]) { if (ids.join() === picked.join()) return; picked = ids; redraw(); },
     setTwoFingers(on: boolean) { if (on) map.cooperativeGestures.enable(); else map.cooperativeGestures.disable(); },
     zoom(by: 1 | -1) { map.easeTo({ zoom: map.getZoom() + by, duration: still() ? 0 : 250 }); },
     /** Back to how it opened. */
@@ -313,7 +335,7 @@ export async function createMap(el: HTMLElement, o: {
     center() { const c = map.getCenter(); return { lng: c.lng, lat: c.lat }; },
     /** With this spot in the middle, close enough to see streets. */
     go(lng: number, lat: number, zoom?: number) { map.easeTo({ center: [lng, lat], zoom: zoom ?? Math.max(map.getZoom(), 15), duration: still() ? 0 : 500 }); },
-    destroy() { gone = true; dark.removeEventListener("change", recolour); map.remove(); },
+    destroy() { gone = true; sized.disconnect(); dark.removeEventListener("change", recolour); map.remove(); },
   };
 }
 export type Engine = Awaited<ReturnType<typeof createMap>>;

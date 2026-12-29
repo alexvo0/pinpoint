@@ -20,6 +20,24 @@ export type MapThing = {
 const BUTTON = "inline-flex size-11 items-center justify-center text-ink hover:bg-bg disabled:opacity-40";
 const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-card shadow-sm";
 
+const NONE: MapPoint[] = [];
+
+/**
+ * The map of the page that was left last. Such a page stays in the browser for a while, hidden, and building its map again
+ * takes a phone up to a second in which nothing moves; so that one map stays too, for five minutes.
+ */
+let parked: { engine: Engine; until: ReturnType<typeof setTimeout> } | null = null;
+function drop() { if (!parked) return; clearTimeout(parked.until); parked.engine.destroy(); parked = null; }
+function park(engine: Engine, box: Element) {
+  drop();
+  const mine = { engine, until: setTimeout(() => { if (parked === mine) drop(); }, 300_000) };
+  parked = mine;
+  // Not hidden but gone for good.
+  setTimeout(() => { if (parked === mine && !box.isConnected) drop(); });
+}
+/** Whether the map is still there. */
+function unpark(engine: Engine) { if (parked?.engine !== engine) return false; clearTimeout(parked.until); parked = null; return true; }
+
 /**
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
@@ -116,7 +134,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   const saved = useRef(new Set<string>(hearts)), told = hearts?.join();
   useEffect(() => {
     let on = true;
-    let far: MapPoint[] = [];
+    let far = NONE;
     const draw = () => engine.current?.setHearts([...saved.current], far);
     /** A long list holds no places from far, so there it asks where the saved ones are. */
     const find = async () => {
@@ -151,7 +169,27 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   useEffect(() => {
     const el = box.current;
     if (!el || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    let off = false, idle: number | undefined;
+    let off = false, idle: number | undefined, up = false;
+    const watch = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      watch.disconnect();
+      if ("requestIdleCallback" in window) idle = requestIdleCallback(() => void start(), { timeout: 1500 });
+      else setTimeout(() => void start(), 300);
+    });
+    const leave = () => {
+      off = true; watch.disconnect();
+      if (idle !== undefined) cancelIdleCallback(idle);
+      const e = engine.current;
+      if (!e) return;
+      if (up) park(e, el); else { e.destroy(); engine.current = null; }
+    };
+    if (engine.current) {
+      // Back on this page: its map is still there, as it was left.
+      if (unpark(engine.current)) { up = true; return leave; }
+      // It had to make room meanwhile: the drawing stands in for it until there is a new one.
+      engine.current = null; view.current = null; long.current = null; last.current = null; whole.current = false;
+      setReady(false); setHit(null); setMoved(false); setTiles(false);
+    }
     const start = async () => {
       try {
         const { createMap } = await import("@/components/map/engine");
@@ -177,6 +215,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
         await reader.current(view.current);
         if (off) return;
         if (whole.current || roam) e.fit(true);
+        up = true;
         setReady(true);
       } catch (err) {
         // The still drawing stays.
@@ -185,18 +224,8 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
         engine.current = null;
       }
     };
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((x) => x.isIntersecting)) return;
-      io.disconnect();
-      if ("requestIdleCallback" in window) idle = requestIdleCallback(() => void start(), { timeout: 1500 });
-      else setTimeout(() => void start(), 300);
-    });
-    io.observe(el);
-    return () => {
-      off = true; io.disconnect();
-      if (idle !== undefined) cancelIdleCallback(idle);
-      engine.current?.destroy(); engine.current = null;
-    };
+    watch.observe(el);
+    return leave;
     // The list and part are in this component's key; the rest describes the same list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

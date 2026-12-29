@@ -398,3 +398,25 @@ test("an entry that was wrong in the source is taken off the list and stays an e
   assert.equal(report.membersTotal, 1);
   assert.equal(await count("public.entities where natural_key = 'Q2'"), 1);
 });
+
+test("a long way to the database isn't taken for work: the steps grow all the same", options, async () => {
+  const many = bundleOf(...Array.from({ length: 1500 }, (_, i) => park(`Q${1000 + i}`, `Park ${i}`)));
+  await load(many);
+  const query = db.query;
+  const log = console.log;
+  let said = "";
+  // Every question takes 40 ms more, about forty questions a step.
+  db.query = (async (...args: Parameters<typeof query>) => {
+    await new Promise((done) => setTimeout(done, 40));
+    return query.apply(db, args);
+  }) as unknown as typeof query;
+  console.log = (...words: unknown[]) => void (said += `${words.join(" ")}\n`);
+  try {
+    await load(many);
+  } finally {
+    db.query = query;
+    console.log = log;
+  }
+  const steps = Number(/(\d+) steps/.exec(said)?.[1]);
+  assert.ok(steps <= 6, `${steps} steps`);
+});

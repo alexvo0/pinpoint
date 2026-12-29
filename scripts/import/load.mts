@@ -87,18 +87,30 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
   }
 }
 
-/** The work of a load in small parts. Each is a transaction, and after it the database is left alone for as long. */
+/**
+ * The work of a load in small parts. Each is a transaction, and after it the database is left alone for as long as it
+ * worked. The way to the database and back is not work: a load runs far away from it and asks some forty questions a step,
+ * which alone made every step look slow, so that 41,793 restaurants went by 25 at a time, for hours (29 Dec 2026).
+ */
 class Steps {
   private longest = 0;
   private count = 0;
+  /** How many questions were asked, and how long one takes that is no work at all. */
+  private asked = 0;
+  private distance = 0;
+  /** How long the database worked on the last step, in milliseconds. */
+  private worked = 0;
   readonly db: Client;
+  private readonly query: Client["query"];
   private readonly apply: boolean;
   constructor(db: Client, apply: boolean) {
     this.db = db;
+    this.query = db.query;
     this.apply = apply;
   }
 
   async start(): Promise<void> {
+    await this.measureDistance();
     if (!this.apply) return void (await this.db.query("begin"));
     // One load at a time. Asked again and again, because waiting inside the database can take longer than it allows.
     while (!(await this.db.query<{ yes: boolean }>("select pg_try_advisory_lock(hashtext('catalogue-load')) as yes")).rows[0].yes) {
@@ -106,7 +118,24 @@ class Steps {
     }
   }
 
+  private async measureDistance(): Promise<void> {
+    const times: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      const from = performance.now();
+      await this.db.query("select 1");
+      times.push(performance.now() - from);
+    }
+    // The shortest, so that a slow answer never hides work.
+    this.distance = Math.min(...times);
+    const query = this.query.bind(this.db) as (...args: unknown[]) => unknown;
+    this.db.query = ((...args: unknown[]) => {
+      this.asked++;
+      return query(...args);
+    }) as Client["query"];
+  }
+
   async end(): Promise<void> {
+    this.db.query = this.query;
     if (!this.apply) return void (await this.db.query("rollback"));
     await this.db.query("drop table if exists pg_temp.on_list, pg_temp.city_links; select pg_advisory_unlock(hashtext('catalogue-load'))");
     console.log(`${this.count} steps, the longest took ${this.longest} ms`);
@@ -115,6 +144,7 @@ class Steps {
   /** One step. What it notes in `touched` (another place, another list, or new) is worked out again in the same step. */
   async one<T>(work: () => Promise<T>): Promise<T> {
     const from = performance.now();
+    const asked = this.asked;
     if (this.apply) await this.db.query("begin");
     let result: T;
     try {
@@ -138,7 +168,8 @@ class Steps {
     const took = Math.round(performance.now() - from);
     this.longest = Math.max(this.longest, took);
     this.count++;
-    if (this.apply) await sleep(took);
+    this.worked = Math.max(0, took - (this.asked - asked) * this.distance);
+    if (this.apply) await sleep(this.worked);
     return result;
   }
 
@@ -146,13 +177,10 @@ class Steps {
   async each<T>(rows: T[], work: (part: T[]) => Promise<void>, size = 250): Promise<void> {
     for (let at = 0; at < rows.length; ) {
       const part = rows.slice(at, at + size);
-      const from = performance.now();
       await this.one(() => work(part));
-      const took = performance.now() - from;
       at += part.length;
-      // Twice the time of the step, because the pause is in it.
-      if (took > 2_000) size = Math.max(25, Math.floor(size / 2));
-      else if (took < 600) size = Math.min(1_000, size * 2);
+      if (this.worked > 1_000) size = Math.max(25, Math.floor(size / 2));
+      else if (this.worked < 300) size = Math.min(1_000, size * 2);
     }
   }
 }

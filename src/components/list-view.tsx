@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Sponsored } from "@/components/sponsored";
 import { InstagramLogo, LockSimple, PencilSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
-import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type getList } from "@/lib/data";
+import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type Pills, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
@@ -44,6 +44,18 @@ async function KnownNow({ id }: { id: string }) {
   return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
+const MAP_BOX = (compact?: boolean) => (compact ? "aspect-[16/5]" : "aspect-[2/1] desk:aspect-[1.1/1]");
+
+async function MapOf({ list, name, compact }: { list: List; name: string; compact?: boolean }) {
+  const map = list.map ?? await list.soon.map;
+  return map && <ListMap map={map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} way={list.way} saw={list.saw} label={name} className={MAP_BOX(compact)} />;
+}
+async function PillsOf({ list }: { list: List }) {
+  const p: Pills = (await list.soon.pills) ?? list;
+  return <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
+    places={p.partChoices} facts={list.factParts} fact={list.fact} top={p.topTypes} topLists={p.topLists} onHome={p.onHome} />;
+}
+
 export function ListView({ list, ours = null, compact }: { list: List; /** Its boxes tick on this device, because nobody is signed in. */ ours?: OpenInfo | null; compact?: boolean }) {
   const empty = list.failed ? "This list didn't load. Pull down or reload to try again."
     : list.q ? "Nothing on this list with that name"
@@ -57,7 +69,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
   if (mineOnly) forRows.own = true;
   // On a list you follow, adding goes before looking for something: that search finds what is ticked as well.
   const adds = mineOnly || (list.names > 0 && list.signedIn) || (list.signedIn && list.followed && !list.mine && !list.own && !list.part && !list.fact && list.long && !list.q);
-  const two = !compact && !!list.map;
+  const mapped = !!list.map || !!list.soon.map, two = !compact && mapped;
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
   const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
   const count = own ? { done: own.done, total: own.total } : { done: list.allDone, total: list.allTotal };
@@ -105,18 +117,18 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       {!own && list.description && (list.mark !== null || !list.about.line) && <p className={`mt-2.5 text-sm text-mut ${list.about.line ? "truncate" : ""}`}>{list.description}</p>}
     </div>
     {/* One map: under the title on a phone, the right column on a computer. */}
-    {list.map && (
+    {mapped && (
       <div className={`mt-2.5 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
         <div className={two ? "desk:sticky desk:top-24" : ""}>
-          <ListMap map={list.map} listId={list.id} part={list.part?.id ?? null} fact={list.fact} done={list.done} shapes={list.categoryKey === "country"} way={list.way} saw={list.saw} label={name} className={compact ? "aspect-[16/5]" : "aspect-[2/1] desk:aspect-[1.1/1]"} />
+          {/* The rows never wait for the map: it comes in where it will stand. */}
+          <Suspense fallback={<LastPage piece="map"><div aria-hidden className={`rounded-map border border-edge bg-[var(--sea)] ${MAP_BOX(compact)}`} /></LastPage>}><Piece name="map"><MapOf list={list} name={name} compact={compact} /></Piece></Suspense>
         </div>
       </div>
     )}
     <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
-      {!own && (list.partChoices || !!list.factParts?.facts.length) && (
-        <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
-          places={list.partChoices} facts={list.factParts} fact={list.fact} top={list.topTypes} topLists={list.topLists} onHome={list.onHome} />
+      {!own && list.hasPills && (
+        <Suspense fallback={<LastPage piece="pills"><div aria-hidden className="mt-3 h-10" /></LastPage>}><Piece name="pills"><PillsOf list={list} /></Piece></Suspense>
       )}
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
