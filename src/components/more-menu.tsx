@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { DotsThree } from "@phosphor-icons/react";
 
-export type MoreItem = { label: string; icon: ReactNode; onSelect: () => void };
+export type MoreItem = { label: string; icon: ReactNode; /** It takes something away: in red. */ ends?: boolean; onSelect: () => void };
 
 /** Three dots for things people rarely need. One per page: add an item here rather than a second button. */
 export function MoreMenu({ label, items }: { label: string; items: MoreItem[] }) {
@@ -45,8 +45,8 @@ export function MoreMenu({ label, items }: { label: string; items: MoreItem[] })
               <button type="button" role="menuitem" tabIndex={-1}
                 // The button gets focus back first, so a panel that opens returns to it when it closes.
                 onClick={() => { setOpen(false); button.current?.focus(); i.onSelect(); }}
-                className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] font-medium text-ink hover:bg-bg focus-visible:bg-bg focus-visible:-outline-offset-2">
-                <span aria-hidden className="text-mut">{i.icon}</span>{i.label}
+                className={`flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] font-medium hover:bg-bg focus-visible:bg-bg focus-visible:-outline-offset-2 ${i.ends ? "text-bad" : "text-ink"}`}>
+                <span aria-hidden className={i.ends ? "" : "text-mut"}>{i.icon}</span>{i.label}
               </button>
             </li>
           ))}

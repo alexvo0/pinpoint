@@ -11,7 +11,8 @@ import type { PartRef } from "@/lib/list-parts";
 import { isFinished } from "@/lib/total";
 import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
-const CARD = "card";
+/** The menu of a row on a computer may stand out below its card, so the first and last row have the round corners too. */
+const CARD = "card [&>li:first-child>div>[data-swipe]]:rounded-t-[17px] [&>li:last-child>div:last-child>[data-swipe]]:rounded-b-[17px] has-[[aria-haspopup=menu][aria-expanded=true]]:overflow-visible";
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
 /** From how many lists on Home is in themes. Fewer are one card: they fit on a screen, and the colour of the icons groups them. */
