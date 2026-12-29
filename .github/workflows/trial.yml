@@ -57,9 +57,10 @@ jobs:
         run: node scripts/db/catalogue-copy.mts take catalogue-copy
       # A pull request is checked out as merged into main: its first parent is main.
       - name: Make the throwaway database
-        # A database of its own, because the one that is there has the map functions in it already.
+        # A database of its own, because the one that is there has the map functions in it already, and with the language
+        # rules of the live one: without them "İstanbul Park" and "Istanbul Park" are the same name.
         run: |
-          psql postgres://postgres:postgres@localhost:5432/postgres -c "create database trial"
+          psql postgres://postgres:postgres@localhost:5432/postgres -c "create database trial template template0 locale_provider icu icu_locale 'en-US' locale 'en_US.UTF-8' encoding 'UTF8'"
           scripts/db/trial-database.sh catalogue-copy HEAD^1
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/trial
