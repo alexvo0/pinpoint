@@ -1,13 +1,10 @@
 name: Towns
 
-# The town of buildings that are linked to no city of ours (scripts/import/towns.mts), from Wikidata: on the 8th of each
-# month and when this changes on main.
+# The town of buildings that are linked to no city of ours (scripts/import/towns.mts), from Wikidata: at night on the 8th
+# of each month, or by hand. Never by itself on a merge: the first time it writes thousands of rows to the live database.
 on:
   schedule:
     - cron: "37 2 8 * *"
-  push:
-    branches: [main]
-    paths: ["scripts/import/towns.mts", "scripts/import/town-of.mts", ".github/workflows/towns.yml"]
   workflow_dispatch:
 
 permissions:
