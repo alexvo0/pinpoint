@@ -1,0 +1,80 @@
+name: Try on a copy
+
+# What a pull request changes in the database (migrations, catalogues, pictures) is tried on a throwaway Postgres with a copy
+# of the catalogue, exactly as it will go live. Never on the live database: a trial there made the app fail for everybody on
+# 28 December 2026. Merging does the real work: "Database migrations", "Load catalogues" and "Load pictures".
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "scripts/db/migrate.sh"
+      - "scripts/db/catalogue-copy.mts"
+      - "scripts/db/trial-database.sh"
+      - "scripts/import/built/**"
+      - "scripts/import/load.mts"
+      - "scripts/import/cli.mts"
+      - "scripts/import/pictures/**"
+      - ".github/workflows/trial.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trial-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Made each week by "Copy the catalogue". Without one it is read from the live database, a little at a time.
+      - uses: actions/cache/restore@v4
+        id: copy
+        with:
+          path: catalogue-copy
+          key: catalogue-copy-newest
+          restore-keys: catalogue-copy-
+      - if: "!steps.copy.outputs.cache-matched-key"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node scripts/db/catalogue-copy.mts take catalogue-copy
+      # A pull request is checked out as merged into main: its first parent is main.
+      - name: Make the throwaway database
+        run: scripts/db/trial-database.sh catalogue-copy HEAD^1
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - name: Migrations
+        run: scripts/db/migrate.sh --apply
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - name: Catalogues that changed
+        run: |
+          lists="$(git diff --name-only --diff-filter=d HEAD^1 HEAD -- scripts/import/built | xargs -r -n1 basename -s .json | xargs)"
+          # A change to the loader itself is tried with a list that touches everything.
+          if [ -z "$lists" ] && ! git diff --quiet HEAD^1 HEAD -- scripts/import/load.mts scripts/import/cli.mts; then lists=capitals; fi
+          echo "To load: ${lists:-nothing}"
+          if [ -n "$lists" ]; then npm run import -- load $lists --apply; fi
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - name: Pictures
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- scripts/import/pictures; then echo "Nothing changed"; else npm run pictures; fi
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
