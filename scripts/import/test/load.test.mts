@@ -287,7 +287,7 @@ test("when several things share a Wikidata id, the country wins, then the whole 
   assert.deepEqual(rows.map((r) => r.key).sort(), ["28", "50-001", "NL"]);
 });
 
-test("several lists load in order, and one failure undoes them all", options, async () => {
+test("several lists load in order, and nothing starts when one of them has no list", options, async () => {
   const tracks = bundleOf(park("Q1", "Track"));
   const event = park("Q5", "24 Hours", { importKey: "race/24-hours", trackQid: "Q1" });
   const events = { ...bundleOf(event), catalogueKey: "unesco" };
@@ -295,6 +295,31 @@ test("several lists load in order, and one failure undoes them all", options, as
   assert.equal(await count("public.entities where natural_key = 'Q1'"), 0);
   const reports = await loadBundles(db, [tracks, events], { apply: true, removeStale: false });
   assert.deepEqual(reports.map((r) => r.inserted), [1, 1]);
+});
+
+test("a load that stops halfway keeps what it did, and running it again does the rest", options, async () => {
+  const tracks = bundleOf(park("Q1", "Track"));
+  const events = { ...bundleOf(park("Q5", "24 Hours", { importKey: "race/24-hours", trackQid: "Q9" })), catalogueKey: "unesco" };
+  await assert.rejects(loadBundles(db, [tracks, events], { apply: true, removeStale: false }), /race tracks first/);
+  assert.equal(await count("public.entities where natural_key = 'Q1'"), 1);
+  assert.equal(await count("public.entities where natural_key = 'race/24-hours'"), 0);
+  const reports = await loadBundles(db, [bundleOf(park("Q1", "Track"), park("Q9", "Other")), events], { apply: true, removeStale: false });
+  assert.deepEqual(reports.map((r) => r.inserted), [1, 1]);
+});
+
+test("a long list goes in several steps, and rows of one thing stay together", options, async () => {
+  const many = Array.from({ length: 700 }, (_, i) => park(`Q${1000 + i}`, `Park ${i}`, { rank: i + 1, lat: 50 + i / 1000 }));
+  await load(bundleOf(...many));
+  // The last one turns out to be the first: its best rank counts, and the countries of both.
+  await db.query(`
+    insert into public.entity_merges (merged_id, surviving_id) select a.id, b.id from public.entities a, public.entities b where a.natural_key = 'Q1699' and b.natural_key = 'Q1000';
+    update public.entities set status = 'merged' where natural_key = 'Q1699';
+    delete from public.list_members where entity_id = (select id from public.entities where natural_key = 'Q1699');
+    select public.refresh_entities(array(select id from public.entities where natural_key in ('Q1000', 'Q1699')))`);
+  const report = await load(bundleOf(...many.reverse()), true, true);
+  assert.deepEqual([report.inserted, report.membersAdded, report.membersTotal, report.stale], [0, 0, 699, []]);
+  const { rows } = await db.query("select rank from public.list_members m join public.entities e on e.id = m.entity_id where e.natural_key = 'Q1000'");
+  assert.deepEqual(rows, [{ rank: 1 }]);
 });
 
 test("a log of a place in a city also counts for the city; wrong and stale links are not made", options, async () => {
