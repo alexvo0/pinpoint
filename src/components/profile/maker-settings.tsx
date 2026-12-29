@@ -22,7 +22,7 @@ export function MakerSettings({ maker }: { maker: MakerProfile }) {
     <div className="grid gap-3">
       <div className={card}>
         <button type="button" role="switch" aria-checked={on} disabled={pending || (!on && !ready)} onClick={() => run(() => changeMaker({ on: !on }), null, undefined, () => setOn(!on))} className="flex min-h-[68px] w-full items-center gap-3 px-4 py-2.5 text-left disabled:opacity-60">
-          <span className="min-w-0 flex-1"><span className="block font-medium">Show my lists with large covers</span><span className="block text-sm text-mut">For the link in your bio</span></span><Switch on={on} />
+          <span className="min-w-0 flex-1"><span className="block font-medium">Show my lists with large covers</span></span><Switch on={on} />
         </button>
         {on && ready && <Link href={`/u/${maker.username}?look=1`} className="flex min-h-12 items-center border-t border-line px-4 font-medium text-acc">Look at it</Link>}
       </div>

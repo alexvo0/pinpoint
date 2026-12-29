@@ -151,7 +151,7 @@ function Arrange({ path, who, pins, ...now }: Props) {
           {off.length > 0 && (
             <>
               <h3 className={`${HEAD} mt-4`}>Not on your profile</h3>
-              <p className="mb-2 mt-0.5 px-1 text-sm text-mut">You still follow these. Nobody else sees them, friends included.</p>
+              <p className="mb-2 mt-0.5 px-1 text-sm text-mut">Nobody else sees these</p>
               <OffRows place="your profile" lists={off} onOn={(l) => hide(l, false)} />
             </>
           )}

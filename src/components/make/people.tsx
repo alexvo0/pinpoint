@@ -24,7 +24,6 @@ const pill = "tap-tall relative min-h-10 rounded-full px-4 text-sm font-semibold
 export function EditPeople({ list, links, ideas, changes, friends, suggested }: { list: OwnList; links: ListLinks | null; ideas: ListIdea[]; changes: ListChange[]; friends: Friend[]; suggested: ListSuggestion[] }) {
   const { error, pending, run } = useChange();
   const sees = seesOf(list);
-  const checks = list.followers >= list.check_at ? `${APP_NAME} checks it soon.` : `${APP_NAME} checks it once ${list.check_at} people follow it, now ${list.followers}.`;
   return (
     <div className="mt-4 grid gap-5">
       <IdeasOfOthers items={ideas} />
@@ -33,10 +32,10 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
         <p className="mt-2 text-sm text-mut">
           {sees === "private" ? null
             : sees === "friends" ? "Friends find it on your profile."
-            : list.review === "approved" ? `${APP_NAME} approved this list. After a change it shows as not approved until it is checked again.`
-            : list.review === "declined" ? <>{APP_NAME} did not approve this list{list.reason ? <>: <b className="font-semibold text-ink">{list.reason}</b></> : null}. It is not in Explore, but its link still works. Change it first, then you can ask again.</>
+            : list.review === "approved" ? `Approved by ${APP_NAME}. We check again after a change.`
+            : list.review === "declined" ? <>Not approved{list.reason ? <>: <b className="font-semibold text-ink">{list.reason}</b></> : null}. Change it to ask again.</>
             : list.review === "waiting" ? `It shows in Explore. ${APP_NAME} is going to check it.`
-            : <>It shows in Explore. {checks}{" "}<button type="button" disabled={pending} className="tap-tall relative font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check now</button></>}
+            : <>It shows in Explore.{" "}<button type="button" disabled={pending} className="tap-tall relative font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check</button></>}
         </p>
         <Wrong text={error} />
       </div>}
@@ -103,7 +102,7 @@ function ChooseFriends({ list, friends, onClose }: { list: OwnList; friends: Fri
   const { error, pending, run } = useChange();
   const [on, setOn] = useState<string[]>([]);
   return (
-    <Sheet title="Choose friends" sub={list.together ? "They hear about it" : "They hear about it and start by suggesting"} onClose={onClose}>
+    <Sheet title="Choose friends" onClose={onClose}>
       <ul className={card}>
         {friends.map((f) => {
           const yes = on.includes(f.username);

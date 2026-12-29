@@ -23,7 +23,7 @@ export default function LoginPage() {
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col text-center desk:flex-none">
         <p className="font-display text-lg font-semibold tracking-[-0.03em]">{APP_NAME}</p>
         <h1 className="mt-5 text-balance font-display text-[33px] font-semibold leading-[1.06] tracking-[-0.03em]">Keep track of anything</h1>
-        <p className="mt-2.5 text-balance text-mut">Follow any list or make your own. Log something once and it counts on every list it’s on.</p>
+        <p className="mt-2.5 text-balance text-mut">Follow any list, or make your own.</p>
         <ul className="my-auto grid grid-cols-3 gap-x-2 gap-y-5 py-7 text-sm font-medium">
           {EXAMPLES.map(([name, icon, hue]) => (
             <li key={name} className="grid justify-items-center gap-2">
@@ -40,7 +40,7 @@ export default function LoginPage() {
           <LoginForm />
         </Suspense>
         <Link href="/explore" className="mt-1.5 inline-flex min-h-11 items-center self-center px-4 text-[15px] text-mut">Look around first</Link>
-        <p className="text-balance text-xs text-mut">You can keep any log, or your progress on a list, private. Your friends see the rest.</p>
+        <p className="text-balance text-xs text-mut">You choose what friends can see.</p>
       </div>
     </main>
   );

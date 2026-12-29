@@ -87,7 +87,7 @@ export function LoginForm() {
           >
             Email me a sign-in link
           </button>
-          {apart && <p className="text-center text-sm text-mut">The link opens in Safari, not in this app. Continue with Google signs you in here.</p>}
+          {apart && <p className="text-center text-sm text-mut">To sign in inside this app, use Google.</p>}
         </form>
       ) : (
         <button

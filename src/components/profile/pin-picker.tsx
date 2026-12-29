@@ -14,7 +14,6 @@ import { factPin, listPin, type Pinned } from "@/lib/profile-layout";
 const H3 = "mb-2 px-1 text-sm font-medium text-mut";
 /** How many lists and stats show before "Show all", and of how many lists the stats are asked at once. */
 const FEW = 8, AT_ONCE = 30;
-const WORDS = ["", "One is", "Two are", "Three are", "Four are", "Five are"];
 
 /** A pin to choose: grey with an empty box until it is ticked, then as on the profile. */
 function PinTick({ pin, who, on, off, onPick }: { pin: Pinned; who: Person; on: boolean; off: boolean; onPick: () => void }) {
@@ -54,7 +53,6 @@ export function PinPicker({ lists, facts, who, max, empty, ready = null }: { lis
   const full = chosen.length >= max;
   // A stat needs two ticks to say something.
   const withStats = lists.filter((l) => l.done > 1).map((l) => l.id), left = withStats.length > asked;
-  const [sub] = useState(`Others see these first. ${WORDS[chosen.length] ?? `${chosen.length} are`} ready, change what you like.`);
 
   const ask = (many: number) => load(async () => {
     const ids = withStats.slice(asked, asked + many);
@@ -106,7 +104,7 @@ export function PinPicker({ lists, facts, who, max, empty, ready = null }: { lis
         <button type="button" onClick={show} aria-label="Change what is pinned" className="-my-3 min-h-11 px-1 text-sm font-medium text-acc">Change</button>
       )}
       {open && (
-        <Sheet title={offer ? "Pin your best" : "Pinned"} sub={offer ? sub : `${chosen.length} of ${max}${full ? ". Take one off to pin another" : " for the row on your profile"}`} onClose={close}
+        <Sheet title={offer ? "Pin your best" : "Pinned"} sub={offer ? "What others see first" : `${chosen.length} of ${max}${full ? ". Take one off to pin another" : ""}`} onClose={close}
           foot={offer && ((end) => (
             <>
               <p role="status" className="flex-1 text-sm text-mut"><b className="text-base font-semibold text-ink">{chosen.length}</b> of {max}</p>

@@ -157,7 +157,7 @@ export function SaveBar({ list, look = "bar" }: { list: OpenInfo; /** small: in 
               <button type="button" onClick={() => void copyLink(back(list.path, readTicks(list.id)), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
             </>
           ) : <button type="button" disabled={state === "busy"} onClick={google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
-          <p className="mt-4 text-center text-sm text-mut">You can keep any log private. Your friends see the rest.</p>
+          <p className="mt-4 text-center text-sm text-mut">You choose what friends can see.</p>
           {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
         </div>
       </Panel>
