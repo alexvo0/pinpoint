@@ -26,6 +26,8 @@ export type WaitingThing = {
   score: number;
   /** Keys of the questions of kind `tag` that it falls under. */
   tags?: string[];
+  /** Hosts what the list is about now and then, without being its home: not on the list, but whoever saw it there can add it. */
+  hosts?: true;
   /** Key of the group it needs a look in. Without one it is on the list unless somebody takes it off. */
   group?: string;
 };
@@ -62,6 +64,7 @@ export type WaitingFile = {
   }>;
   /** The category of the list, when its things don't say it: "rugby" for rugby stadiums. */ under?: string;
   /** Nobody ticks this one off: it opens on what somebody logged, and the rest is found by searching. */ yoursFirst?: boolean;
+  /** Holds the homes of a sport. Any other venue is added by who saw it there, for themselves only. */ takesHosts?: boolean;
   questions: Question[];
   groups: Group[];
   cities: CityInput[];

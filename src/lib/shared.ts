@@ -71,7 +71,7 @@ export async function sharedListBase(slug: string): Promise<ListBase | null> {
   return base?.rec.owner_id ? null : base;
 }
 
-export type Basics = { total: number; ranked: boolean | null; years: boolean | null; placed?: boolean };
+export type Basics = { total: number; ranked: boolean | null; years: boolean | null; placed?: boolean; /** Our list of a sport: any other venue can be added too (`my_hosts_to_add()`). */ hosts?: boolean };
 /** How long a list is and how it is ordered, for a very long one: working that out takes longer than a search in it. Null for the others, which are quick and may be somebody's own. */
 export async function sharedLongBasics(listId: number, over: number): Promise<Basics | null> {
   "use cache: remote";

@@ -9,9 +9,9 @@ const num = (n: number) => n.toLocaleString("en");
 /** What a waiting list of ours is about, in one line. */
 function line(d: DraftRow): string {
   if (d.status === "going" || d.status === "leaving") return "Half way. Open it to go on";
-  if (d.kind === "update") return `An update from its source: ${[d.new && `${num(d.new)} new`, d.changed && `${num(d.changed)} changed`, d.gone && `${num(d.gone)} gone`].filter(Boolean).join(", ")}`;
+  if (d.kind === "update") return `An update from its source: ${[d.new && `${num(d.new)} new`, d.changed && `${num(d.changed)} changed`, d.gone && `${num(d.gone)} gone`, d.aside && `${num(d.aside)} only when added`].filter(Boolean).join(", ")}`;
   if (d.status === "live") return `${num(d.open)} left to decide`;
-  return `${d.yours_first && catalogueName(d.type, d.name) !== d.name ? `Followed as ${d.name}, ` : ""}${num(d.on)} ${d.yours_first ? "in it" : "on it"}${d.names ? `, ${num(d.names)} to search` : ""}, ${d.questions + 2} choices, ${d.open ? `${num(d.open)} to decide` : "nothing left to decide"}`;
+  return `${d.yours_first && catalogueName(d.type, d.name) !== d.name ? `Followed as ${d.name}, ` : ""}${num(d.on - d.aside)} ${d.yours_first ? "in it" : "on it"}${d.names ? `, ${num(d.names)} to search` : ""}, ${d.questions + 2} choices, ${d.open ? `${num(d.open)} to decide` : "nothing left to decide"}`;
 }
 
 /** Lists of our own that wait, each on a page of its own. */

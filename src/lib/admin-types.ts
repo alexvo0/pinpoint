@@ -76,7 +76,7 @@ export type Result = { ok: true; edit: string | null; /** Several at once; undon
 /** A list, or an update to one, that waits to be looked at (list_drafts). */
 export type DraftRow = {
   id: string; name: string; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; kind: "new" | "update"; status: DraftStatus; type: string | null; icon: string | null; hue: string | null;
-  questions: number; on: number; open: number; new: number; changed: number; gone: number;
+  questions: number; on: number; open: number; new: number; changed: number; gone: number; /** Only guests of the sport: off the list, or not on it from the start. */ aside: number;
 };
 export type DraftStatus = "waiting" | "going" | "live" | "leaving";
 export type DraftQuestion = { key: string; label: string } & (
@@ -92,7 +92,7 @@ export type Draft = {
   /** What the number of a thing counts: "Wikipedia pages". */
   score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
   on: number; open: number; /** Live for a month, so undoing it is over. */ fixed: boolean; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
-  changes: { new: number; changed: number; gone: number }; questions: DraftQuestion[]; groups: DraftGroup[]; pairs: DraftPair[];
+  changes: { new: number; changed: number; gone: number; aside: number }; /** Of those on a new list: only there when somebody adds them. */ hosts: number; questions: DraftQuestion[]; groups: DraftGroup[]; pairs: DraftPair[];
 };
 export type DraftThing = {
   id: string; name: string; place: string; what: string; score: number; qid: string | null; closed: boolean; state: "on" | "off" | "open"; answer: "on" | "off" | "closed" | null;

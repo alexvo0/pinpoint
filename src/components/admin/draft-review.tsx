@@ -16,7 +16,7 @@ type Answer = "on" | "off";
 type Tell = (run: () => Promise<DraftResult>) => Promise<boolean>;
 
 /** A new list of ours that nobody sees yet: choices for the whole list, what needs a look, and all the rest. */
-export function DraftReview({ first, rest, categories }: { first: Draft; rest: DraftShow; categories: Option[] }) {
+export function DraftReview({ first, rest, hosts, categories }: { first: Draft; rest: DraftShow; hosts: DraftShow; categories: Option[] }) {
   const [draft, setDraft] = useState(first), [seen, setSeen] = useState(first);
   // What the server sends after going live or being taken back wins.
   if (first !== seen) { setSeen(first); setDraft(first); }
@@ -65,13 +65,14 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
           </Part>
         )}
         {!live && <Rest draft={draft} first={rest} pages={pages} word={things(1)} tell={tell} />}
+        {!live && hosts.total > 0 && <Rest hosts draft={draft} first={hosts} pages={pages} word={things(1)} tell={tell} />}
       </fieldset>
       <Bar>
         {error && <p role="alert" className="mb-2 text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
         {going ? <Progress going={going} back={first.status === "leaving" || live} again={again} /> : (
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0" aria-live="polite">
-              <p className="font-semibold">{live && !draft.todo ? `${draft.name} is live` : `${num(live ? draft.todo : draft.on)} ${things(live ? draft.todo : draft.on)}`}{live && draft.todo ? " to add" : !live && <span className="hidden desk:inline"> {draft.yours_first ? "in the catalogue" : "on the list"}</span>}</p>
+              <p className="font-semibold">{live && !draft.todo ? `${draft.name} is live` : `${num(live ? draft.todo : draft.on - draft.hosts)} ${things(live ? draft.todo : draft.on - draft.hosts)}`}{live && draft.todo ? " to add" : !live && <span className="hidden desk:inline"> {draft.yours_first ? "in the catalogue" : "on the list"}</span>}</p>
               {first.names ? <p className="text-sm text-mut">{num(first.names)} to search by name</p> : null}
               <p className="text-sm text-mut">{draft.open ? <>{num(draft.open)} to decide. <span className="desk:hidden">Those stay off</span><span className="hidden desk:inline">What you leave open stays off</span></> : "Everything is decided"}</p>
             </div>
@@ -87,7 +88,7 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
           <div className="p-5 pt-2 desk:pt-5">
             <h2 id="live-q" className="mb-4 font-display text-[22px] font-semibold tracking-[-0.02em]">Put {title} live?</h2>
             <ul className="mb-5 grid gap-2.5">
-              <Point>{num(draft.on)} {things(draft.on)}{draft.countries > 0 && ` in ${num(draft.countries)} ${draft.countries === 1 ? "country" : "countries"}`}, for everybody to see</Point>
+              <Point>{num(draft.on - draft.hosts)} {things(draft.on - draft.hosts)}{draft.countries > 0 && ` in ${num(draft.countries)} ${draft.countries === 1 ? "country" : "countries"}`}, for everybody to see</Point>
               {draft.yours_first && <Point>A catalogue: people follow {draft.name}, which opens on what they logged. The rest shows when they search or make a list</Point>}
               {first.names ? <Point>{num(first.names)} {things(first.names)} can be found by name. Each joins the catalogue when somebody picks it</Point> : null}
               {look && <Point>A new category: {look.heading ?? look.name}</Point>}
@@ -215,15 +216,15 @@ function Things({ draft, show, q, first, pages, tell, inside }: { draft: Draft; 
   );
 }
 
-function Rest({ draft, first, pages, word, tell }: { draft: Draft; first: DraftShow; pages: (n: number) => string; word?: string; tell: Tell }) {
+function Rest({ draft, first, pages, word, tell, hosts = false }: { /** Those that are only there when somebody adds them. */ hosts?: boolean; draft: Draft; first: DraftShow; pages: (n: number) => string; word?: string; tell: Tell }) {
   const [text, setText] = useState(""), [q, setQ] = useState("");
   useEffect(() => { const t = setTimeout(() => setQ(text.trim()), 250); return () => clearTimeout(t); }, [text]);
   const choices = JSON.stringify(draft.questions.map((x) => x.answer));
   const [opened] = useState(choices);
   return (
-    <Part title="The rest of the list" note="Best known first">
+    <Part title={hosts ? "Only when somebody adds it" : "The rest of the list"} note={hosts ? "No home of this sport, so not on the list. Who saw it there can add it" : "Best known first"}>
       <div className="border-b border-line p-3"><input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={`Find a ${word ?? "thing"}, city or country`} aria-label="Find on this list" className={inputClass} /></div>
-      <Things key={q + choices} draft={draft} show="rest" q={q} first={!q && choices === opened ? first : undefined} pages={pages} tell={tell} />
+      <Things key={q + choices} draft={draft} show={hosts ? "hosts" : "rest"} q={q} first={!q && choices === opened ? first : undefined} pages={pages} tell={tell} />
     </Part>
   );
 }
