@@ -9,7 +9,7 @@ const PAGE = "page:", INDEX = "pages";
 const MOST = 150_000, MOST_ALL = 900_000, MOST_PAGES = 12;
 /** How many screens of a long page are kept. */
 const SCREENS = 3;
-type Kept = { user: string; day: string; html: string };
+type Kept = { user: string; day: string; html: string; /** The look of what is around it, for when it stands somewhere else (src/components/going.tsx). */ main?: string };
 type Entry = { path: string; size: number };
 
 const index = (): Entry[] => { try { return JSON.parse(localStorage.getItem(INDEX) ?? "[]") as Entry[]; } catch { return []; } };
@@ -33,7 +33,7 @@ export function keepPage(path: string, box: Element) {
     // What is shown once (data-once) has been seen by the next time.
     copy.querySelectorAll("script,dialog,template,option:nth-child(n+3),[data-once]").forEach((x) => x.remove());
     copy.querySelectorAll("input,textarea").forEach((x) => x.setAttribute("readonly", ""));
-    const kept: Kept = { user, day: new Date().toDateString(), html: copy.innerHTML }, text = JSON.stringify(kept);
+    const kept: Kept = { user, day: new Date().toDateString(), html: copy.innerHTML, main: box.closest("main")?.className }, text = JSON.stringify(kept);
     const rest = index().filter((e) => e.path !== path);
     drop(path);
     const next = text.length > MOST ? rest : [{ path, size: text.length }, ...rest];
@@ -58,14 +58,14 @@ export const nameOf = (b: Element) => b.getAttribute("aria-label") ?? b.textCont
  * Puts the kept page in a box, before the first paint, or only one piece of it (`data-piece`). Runs in the page itself, so
  * it stands on its own. It also hears a tap on a button that is only a picture, on the window for the reason in last-home.ts.
  */
-export const PAGE_SCRIPT = `window.fillPage=function(b,p){try{
-if(location.search||!/-auth-token(\\.\\d+)?=./.test(document.cookie))return;
-var k=JSON.parse(localStorage.getItem("${PAGE}"+location.pathname));if(!k||k.user!==localStorage.getItem("me"))return;
+export const PAGE_SCRIPT = `window.fillPage=function(b,p,a){try{
+if(!a&&location.search||!/-auth-token(\\.\\d+)?=./.test(document.cookie))return;
+var k=JSON.parse(localStorage.getItem("${PAGE}"+(a||location.pathname)));if(!k||k.user!==localStorage.getItem("me"))return;
 var t=document.createElement("template");t.innerHTML=k.html;
 var n=p?t.content.querySelector('[data-piece="'+p+'"]'):t.content;if(!n)return;
-b.replaceChildren.apply(b,Array.from(n.childNodes));b.setAttribute("data-last","");
+b.replaceChildren.apply(b,Array.from(n.childNodes));b.setAttribute("data-last","");if(k.main)b.setAttribute("data-main",k.main);
 if(k.day!==new Date().toDateString())b.querySelectorAll("[data-day-only]").forEach(function(x){x.remove()})
 }catch(e){}};
 window.addEventListener("click",function(e){var b=e.target.closest("[data-last] button");
 if(b&&location.pathname!=="/")window.wantTap={name:b.getAttribute("aria-label")||b.textContent,path:location.pathname,at:Date.now()}},true);`;
-declare global { interface Window { fillPage?: (box: Element, piece?: string) => void; /** A button was tapped before the page was in. */ wantTap?: { name: string; path: string; at: number } } }
+declare global { interface Window { fillPage?: (box: Element, piece?: string, /** The page it is about, when that isn't the one on screen. */ path?: string) => void; /** A button was tapped before the page was in. */ wantTap?: { name: string; path: string; at: number } } }

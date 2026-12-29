@@ -53,16 +53,16 @@ after(async () => {
   await withServer(`drop database if exists ${DB_NAME}`);
 });
 beforeEach(async () => {
-  if (serverUrl) await db.query("truncate health_slips, health_counts, health_days, missed_searches; delete from storage.objects; update health_gaps set stale = true");
+  if (serverUrl) await db.query("truncate health_slips, health_pace, health_counts, health_days, missed_searches; delete from storage.objects; update health_gaps set stale = true");
 });
 
 test("only the back-end sees it", options, async () => {
-  for (const f of ["admin_health()", "admin_health_off()", "admin_missed()", "admin_lacking('whs', 'year')"]) {
+  for (const f of ["admin_health()", "admin_health_off()", "admin_missed()", "admin_pace()", "admin_lacking('whs', 'year')"]) {
     await assert.rejects(as(SANNE, `select ${f}`), /Not allowed/);
     await assert.rejects(as(null, `select ${f}`), /permission denied/);
   }
   for (const f of ["health_now(true)", "health_round()", "health_calls()", "count_health_gaps()"]) await assert.rejects(as(SANNE, `select ${f}`), /permission denied/);
-  for (const t of ["health_slips", "health_counts", "health_days", "health_gaps", "missed_searches", "missed_secret"]) {
+  for (const t of ["health_slips", "health_pace", "health_counts", "health_days", "health_gaps", "missed_searches", "missed_secret"]) {
     await assert.rejects(as(SANNE, `select count(*) from ${t}`), /permission denied/);
   }
 });
@@ -138,4 +138,16 @@ test("a search that found nothing shows once two people typed it, without who", 
   assert.deepEqual([row.words, row.people], ["great wall", 2]);
   await db.query("delete from auth.users where id = $1", [NOOR]);
   assert.deepEqual(await as(ADMIN, "select admin_missed()"), [], "gone with the account");
+});
+
+test("times after a tap are kept as numbers per step, and nonsense isn't", options, async () => {
+  const taps = [["list", 90, 480], ["list", 95, 900], ["list", 120, 4200], ["thing", 150, null], ["secret", 1, 2], ["list", "x", 5], ["home", -4, 99999999], 7];
+  await as(null, `select note_pace('${JSON.stringify(taps)}')`);
+  await as(SANNE, `select note_pace('{"list": 3}')`);
+  const pace = await as<{ area: string }[]>(ADMIN, "select admin_pace()");
+  assert.deepEqual(pace.sort((a, b) => a.area.localeCompare(b.area)), [
+    { area: "list", n: 3, shown: 100, ready: 1000, most: 5000 }, { area: "thing", n: 1, shown: 200, ready: null, most: null }]);
+  await db.query("update health_pace set n = 20000");
+  await as(null, `select note_pace('[["home", 5, 5]]')`);
+  assert.equal((await as<unknown[]>(ADMIN, "select admin_pace()")).length, 2, "it stops for the day");
 });

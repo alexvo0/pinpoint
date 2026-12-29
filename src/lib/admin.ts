@@ -4,7 +4,7 @@ import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib
 import { createClient } from "@/lib/supabase/server";
 import { readNameCounts } from "@/lib/shared";
 import { branchName } from "@/lib/data";
-import type { Health } from "@/lib/health-text";
+import type { Health, Pace } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
 import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, MissingPlace, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
 
@@ -61,6 +61,7 @@ export const findThings = (q: string, type: string | null = null) => read<Ref[]>
 export const getHistory = (before: string | null) => read<Edit[]>("admin_history", { p_before: before ? Number(before) : null });
 
 export const getHealth = () => read<Health>("admin_health");
+export const getPace = () => read<Pace[]>("admin_pace");
 /** How many parts of Health need a look, for the menu. A failure here never keeps the rest of the back-end away. */
 export const getHealthOff = () => read<number>("admin_health_off").catch(() => 0);
 export const getLacking = (type: string, detail: string, page: number) =>
@@ -71,6 +72,9 @@ export const getPopular = async () => (await read<{ id: string; name: string; ty
 /** Words at least two people searched for and found nothing. */
 export const getMissed = () => read<{ words: string; people: number; at: string }[]>("admin_missed");
 
+/** How much waits for an answer: the number beside "To review". */
+export const waitingIn = (q: Queue, drafts: DraftRow[]) =>
+  q.counts.reduce((n, c) => n + c.n, q.lists.length + q.things.length + q.answers.length + q.doubles.length + q.missing.length + drafts.length);
 export const getDrafts = cache(async () => withNames(await read<DraftRow[]>("admin_drafts"), (d) => d.type));
 export async function getDraft(id: string) {
   const draft = await read<Draft | null>("admin_draft", { p_id: Number(id) });
