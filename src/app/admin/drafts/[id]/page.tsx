@@ -11,10 +11,10 @@ export default function DraftPage({ params }: PageProps<"/admin/drafts/[id]">) {
   return <AdminPage load={async () => {
     const { id } = await params;
     if (!/^\d{1,18}$/.test(id)) notFound();
-    const [draft, categories, rest] = await Promise.all([getDraft(id), getCategories(), getDraftThings(id, "rest", 8)]);
+    const [draft, categories, rest, hosts] = await Promise.all([getDraft(id), getCategories(), getDraftThings(id, "rest", 8), getDraftThings(id, "hosts", 8)]);
     if (!draft) notFound();
-    if (draft.kind === "new") return <DraftReview first={draft} rest={rest} categories={categories} />;
-    const [added, changed, gone] = await Promise.all((["new", "changed", "gone"] as const).map((show) => getDraftThings(id, show)));
-    return <DraftUpdate first={draft} added={added} changed={changed} gone={gone} />;
+    if (draft.kind === "new") return <DraftReview first={draft} rest={rest} hosts={hosts} categories={categories} />;
+    const [added, changed, gone, aside] = await Promise.all((["new", "changed", "gone", "aside"] as const).map((show) => getDraftThings(id, show)));
+    return <DraftUpdate first={draft} added={added} changed={changed} gone={gone} aside={aside} />;
   }} />;
 }

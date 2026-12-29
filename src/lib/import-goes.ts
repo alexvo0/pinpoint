@@ -83,7 +83,9 @@ export function bestRow(rows: NameRow[], year?: number): NameRow | null {
 /** What each name is, and which ones to ask about. `files`: what our name files have, by name. */
 export function sortOut(rows: NameMatch[], fit: Fit, files: Map<string, NameRow[]> = new Map(), years: Map<string, number> = new Map()): { sure: Map<string, Option>; near: Near[]; fresh: string[] } {
   const sure = new Map<string, Option>(), near: Near[] = [], fresh: string[] = [];
-  for (const m of rows) {
+  for (const r of rows) {
+    // Typed by themselves before, and ours by now: ours it is, and my_import() puts the two together.
+    const ours = (r.exact ?? []).filter((x) => !x.mine), m = candidates({ ...r, exact: ours, like: null }, fit).length ? { ...r, exact: ours } : r;
     const auto = autoPick(m, fit), all = [...(m.exact ?? []), ...(m.like ?? [])], hit = all.find((x) => x.id === auto);
     if (hit) { sure.set(m.name, hit); continue; }
     const known = files.get(m.name) ?? [], row = bestRow(known, years.get(m.name));

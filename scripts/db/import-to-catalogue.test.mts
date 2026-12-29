@@ -115,6 +115,61 @@ test("a log without a date gets that of the file and keeps the seat", options, a
   assert.deepEqual(await logs(SAM), [{ name: "Cabaret", status: "logged", on: "2026-11-08", rating: 7, fields: { stand: "Stalls", venue: { name: "Kit Kat Club" } }, note: "With the band" }]);
 });
 
+test("a year and a day in it are one visit, and two visits stay two", options, async () => {
+  const row = (on: string, precision = "day", more: object = {}) => ({ status: "logged", on, precision, ...more });
+  const days = async () => free<string[]>("select coalesce(jsonb_agg(occurred_on || ' ' || occurred_precision order by occurred_on, occurred_precision), '[]') as x from logs where user_id = $1", [SAM]);
+  const from = async (had: ReturnType<typeof row>[], file: ReturnType<typeof row>[]) => {
+    await db.query("reset role"); await db.query("delete from logs");
+    for (const h of had) await db.query("insert into logs (user_id, entity_id, status, occurred_on, occurred_precision, rating, fields) values ($1, 2, 'logged', $2, $3, 6, $4)", [SAM, h.on, h.precision, (h as { fields?: object }).fields ?? {}]);
+    await as(SAM); await bring(randomUUID(), MUSICALS, [{ id: "2", logs: file }]);
+    const once = await days();
+    await as(SAM); await bring(randomUUID(), MUSICALS, [{ id: "2", logs: file }]);
+    assert.deepEqual(await days(), once, "the same file again changes nothing");
+    return once;
+  };
+  const year = row("2013-01-01", "year"), month = row("2013-05-01", "month"), may = row("2013-05-12"), nov = row("2013-11-03");
+  assert.deepEqual(await from([year], [may]), ["2013-05-12 day"]);
+  assert.deepEqual(await from([may], [year]), ["2013-05-12 day"]);
+  assert.deepEqual(await from([may], [month]), ["2013-05-12 day"]);
+  assert.deepEqual(await from([year], [month]), ["2013-05-01 month"]);
+  assert.deepEqual(await from([nov], [month]), ["2013-05-01 month", "2013-11-03 day"]);
+  assert.deepEqual(await from([year], [row("2014-05-12")]), ["2013-01-01 year", "2014-05-12 day"]);
+  // Two in one year.
+  assert.deepEqual(await from([year], [may, nov]), ["2013-05-12 day", "2013-11-03 day"].sort());
+  assert.deepEqual(await from([may, nov], [year]), ["2013-05-12 day", "2013-11-03 day"]);
+  assert.deepEqual(await from([may], [nov]), ["2013-05-12 day", "2013-11-03 day"]);
+  assert.deepEqual(await from([], [may, year]), ["2013-01-01 year", "2013-05-12 day"]);
+  assert.deepEqual(await from([may], [may, year]), ["2013-01-01 year", "2013-05-12 day"]);
+  // Another theatre is another evening.
+  assert.deepEqual(await from([row("2013-01-01", "year", { fields: { venue: { name: "Carré" } } })], [row("2013-05-12", "day", { fields: { venue: { name: "Kit Kat Club" } } })]), ["2013-01-01 year", "2013-05-12 day"]);
+  assert.deepEqual(await from([row("2013-01-01", "year", { fields: { venue: { name: "Carré" } } })], [row("2013-05-12", "day", { fields: { venue: { name: "Carre" } } })]), ["2013-05-12 day"]);
+});
+
+test("typed on a list of their own before: it counts on ours, once, and Undo takes only that back", options, async () => {
+  await as(SAM);
+  await db.query("select my_new_list('Theatre', 'musical', $1::jsonb, false, '{}', '{}'::jsonb)", [JSON.stringify([{ name: "Waitress", logs: [seen] }, { name: "Six", logs: [seen] }])]);
+  const id = async (n: string) => free<string>("select id::text as x from entities where canonical_name = $1 and status <> 'merged'", [n]);
+  const waitress = await id("Waitress"), was = await logs(SAM), key = randomUUID();
+  await as(SAM);
+  assert.deepEqual(await bring(key, MUSICALS, [{ id: waitress, name: "Waitress", logs: [seen] }]), { n: 1, new: 1 });
+  assert.deepEqual(await logs(SAM), was);
+  assert.ok((await onList(SAM)).includes("Waitress"));
+  assert.ok(!(await onList(NOOR)).includes("Waitress"));
+  assert.deepEqual((await names()).map((n) => n.name), ["Waitress"]);
+  await as(SAM);
+  await db.query("select my_undo_import($1)", [key]);
+  assert.deepEqual(await logs(SAM), was);
+  assert.ok(!(await onList(SAM)).includes("Waitress"));
+  assert.equal(await free("select count(*)::int as x from list_members m join lists l on l.id = m.list_id where l.owner_id = $1 and not m.excluded", [SAM]), 2);
+  // Ours in the meantime: what they typed becomes that one, with its log.
+  await db.query("insert into entities (entity_type_id, canonical_name, slug, source, natural_key) values (1, 'Six', 'six', 'curated', 'six')");
+  const six = await free<string>("select id::text as x from entities where natural_key = 'six'");
+  await as(SAM);
+  await bring(randomUUID(), MUSICALS, [{ id: six, name: "SIX", logs: [seen] }]);
+  assert.deepEqual(await logs(SAM), was);
+  assert.equal(await free("select count(*)::int as x from logs where user_id = $1 and entity_id = $2", [SAM, six]), 1);
+});
+
 test("Undo puts everything back as it was", options, async () => {
   await db.query("insert into logs (user_id, entity_id, status, rating, fields, created_at, updated_at) values ($1, 2, 'logged', 6, '{\"stand\": \"Stalls\"}', '2026-01-01', '2026-01-01'), ($1, 3, 'wishlisted', null, '{}', '2026-01-01', '2026-01-01')", [SAM]);
   const was = await logs(SAM), key = randomUUID();

@@ -331,7 +331,7 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
 }
 
 /** What can be added to a list that shows only your own. near: the city it is measured from. more: there is more than this. */
-export type AddAnswer = { rows: ListRow[]; near: string | null; more: boolean; /** On a list where a missing place can be added: what we know of and isn't on it. */ missing?: Missing[] | null; /** Where a map to point on opens. */ around?: { lat: number; lng: number } | null };
+export type AddAnswer = { rows: ListRow[]; /** On a list with the homes of a sport: other venues with these words, for who saw it there. */ guests?: ListRow[]; near: string | null; more: boolean; /** On a list where a missing place can be added: what we know of and isn't on it. */ missing?: Missing[] | null; /** Where a map to point on opens. */ around?: { lat: number; lng: number } | null };
 const ADD_ROWS = 40;
 /** Before a search: what is around you, or else the list's own order, or from A to Z. Of all cities the best known come first, not the villages next door. With one: everything with that name, also what is on your list. */
 /** What to look for on a list. On a very long one a single letter finds thousands, so that waits for the next. */
@@ -348,13 +348,14 @@ export async function getRowsToAdd(listId: string, typed: string, fact: string |
   const q = searchFor(typed, null, about.total);
   const spot = about.placed && !(about.ranked && about.total > VERY_LONG) ? here : null;
   const missing = part ? null : missingFor(listId, q).catch(() => null);
+  const guests = about.hosts && !part && q.length > 2 ? db.rpc("my_hosts_to_add", { p_list: id, p_q: q }).then((r) => ((r.data ?? []) as ViewRow[]).map(rowOf)) : null;
   const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : about.ranked ? "rank" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
     ...(fact ? { p_fact: fact } : {}), ...(spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}) });
   // Never the slow one after the quick one: when that ran out of time, this would only make it wait longer.
   const { data } = await ask(about.total > VERY_LONG && !fact ? "my_long_list_page" : "my_list_page");
   if (!data) return null;
   const page = data as { matched: number; rows: ViewRow[] };
-  return { rows: page.rows.map((r) => ({ ...rowOf(r), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length, ...(await missing) };
+  return { rows: page.rows.map((r) => ({ ...rowOf(r), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length, guests: (await guests) ?? [], ...(await missing) };
 }
 
 /** The pills of a list and what they need. */

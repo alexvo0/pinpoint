@@ -93,6 +93,9 @@ async function fill(db: Client): Promise<void> {
     await db.query("update lists set category_id = (select id from entity_types where key = $2) where slug = $1", [slug, category]);
   }
   await db.query(`insert into list_members (list_id, entity_id) select l.id, e.id from lists l, entities e where l.slug = 'concert-venues' and e.natural_key = any($1)`, [["stadiums:1", "stadiums:2", "stadiums:3"]]);
+  // One of them holds only the homes of its sort: a guest is off the list until somebody adds it.
+  await db.query("update lists set takes_hosts = true where slug = 'concert-venues'");
+  await db.query(`insert into list_members (list_id, entity_id, hosts, excluded) select l.id, e.id, true, true from lists l, entities e where l.slug = 'concert-venues' and e.natural_key = 'stadiums:9'`);
 
   const [sam, noor] = PEOPLE.map((p) => p?.id);
   await db.query("update profiles set username = 'sam', role = 'admin', profile_public = true, show_lists = true where id = $1", [sam]);

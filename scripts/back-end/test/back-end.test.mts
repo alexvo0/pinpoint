@@ -740,6 +740,38 @@ test("a newer version keeps the answers; once live only what differs comes in", 
   await assertFresh();
 });
 
+test("an update sets guests aside, a new list starts without them, and undo puts them back", options, async () => {
+  const about = { key: "rugby", name: "Rugby venues", under: "rugby", category: { key: "stadium", primitive: "place" as const, name: "Venue", plural: "venues", icon: "MaskHappy", hue: "films", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, themes: ["culture"] }, questions: [], groups: [], takesHosts: true };
+  const home = stage("Q21", "Twickenham"), guest = stage("Q22", "Old Trafford", { lat: 45.9 }), later = stage("Q23", "San Siro", { lat: 45.6 });
+  await db.query("insert into public.entity_types (key, name, primitive) values ('rugby', 'Rugby', 'place') on conflict (key) do nothing");
+  assert.deepEqual(check(stages([{ ...guest, hosts: true }])), ["wikidata Q22: only on a list that takes hosts"]);
+  // Live with both, before there were homes and guests.
+  const first = (await handIn(db, stages([home, guest], about)))!;
+  await steps(first.draft, true);
+  const list = (await db.query("select id, takes_hosts from public.lists where slug = 'rugby-venues'")).rows[0];
+  assert.equal(list.takes_hosts, true);
+  assert.deepEqual(await members(list.id), ["Old Trafford", "Twickenham"]);
+  const { draft } = (await handIn(db, stages([home, { ...guest, hosts: true }, { ...later, hosts: true }], about)))!;
+  const rows = (await db.query("select name, change, answer, hosts from public.list_draft_things where draft_id = $1 order by change", [draft])).rows;
+  assert.deepEqual(rows.map((r) => [r.change, r.name, r.answer, r.hosts]), [["aside", "Old Trafford", "on", true], ["new", "San Siro", "on", true]]);
+  assert.equal(((await admin("admin_draft($1)", draft)) as { changes: { aside: number } }).changes.aside, 1);
+  assert.equal(((await admin("admin_draft_things($1, 'aside')", draft)) as { total: number }).total, 1);
+  await steps(draft, true);
+  assert.deepEqual(await members(list.id), ["Twickenham"]);
+  const hosts = async () => (await db.query("select e.canonical_name as n from public.list_members m join public.entities e on e.id = m.entity_id where m.list_id = $1 and m.hosts and m.excluded order by 1", [list.id])).rows.map((r) => r.n);
+  assert.deepEqual(await hosts(), ["Old Trafford", "San Siro"]);
+  assert.equal(await handIn(db, stages([home, { ...guest, hosts: true }, { ...later, hosts: true }], about)), null, "nothing changed, nothing to look at");
+  await steps(draft, false);
+  assert.deepEqual(await members(list.id), ["Old Trafford", "Twickenham"]);
+  assert.deepEqual(await hosts(), []);
+  // A guest gets a club of its own.
+  await steps(draft, true);
+  const next = (await handIn(db, stages([home, { ...guest, hosts: true }, later], about)))!;
+  await steps(next.draft, true);
+  assert.deepEqual(await members(list.id), ["San Siro", "Twickenham"]);
+  await assertFresh();
+});
+
 test("a load of another list leaves the cities of a reviewed list alone", options, async () => {
   const { draft } = (await handIn(db, stages(all)))!;
   await steps(draft, true);

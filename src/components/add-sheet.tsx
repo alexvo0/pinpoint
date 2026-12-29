@@ -7,7 +7,7 @@ import { CategoryTile } from "@/components/icon";
 import { Row, type RowList } from "@/components/list-row";
 import { AddYourself, LinkRow, MissingRows, useAdd, useMapSearch } from "@/components/missing";
 import { Panel } from "@/components/panel";
-import type { AddAnswer } from "@/lib/data";
+import type { AddAnswer, ListRow } from "@/lib/data";
 import type { PartItem } from "@/lib/list-parts";
 import { searchNames } from "@/lib/categories";
 import { wordsFor } from "@/lib/missing-words";
@@ -88,7 +88,14 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
   // Before a search, thousands of things from A to Z say little: then the makes or genres come first, unless we know what is near.
   const byType = !find && !chosen && types.length > 1 && !data?.near;
   // Ticked here: the row stays where it is, now with a check.
-  const ticked = (id: string) => (on: boolean) => { count(id, on); setGot((g) => g?.data ? { ...g, data: { ...g.data, rows: g.data.rows.map((r) => (r.entityId === id ? { ...r, done: on, logged: on, via: null } : r)) } } : g); };
+  const mark = (id: string, on: boolean) => (r: ListRow) => (r.entityId === id ? { ...r, done: on, logged: on, via: null } : r);
+  const ticked = (id: string) => (on: boolean) => { count(id, on); setGot((g) => g?.data ? { ...g, data: { ...g.data, rows: g.data.rows.map(mark(id, on)), guests: g.data.guests?.map(mark(id, on)) } } : g); };
+  const guests = find ? data?.guests ?? [] : [];
+  const rows = (all: ListRow[]) => (
+    <ul className="overflow-hidden rounded-card border border-edge bg-card">
+      {all.map((r, i) => <Row key={r.entityId} r={r} list={{ ...list, plus: true, own: false, few: null, ranked: false }} i={i} onTicked={ticked(r.entityId)} />)}
+    </ul>
+  );
   return (
     <Panel shown ref={box} aria-label={`Add ${word}`} onClose={onClose}>
       {self ? <div className="px-4 pb-4 pt-2 desk:pt-4"><AddYourself list={list} word={word} typed={find} around={data?.around ?? null} onAdded={isIn} onBack={() => setSelf(false)} /></div> : <div className="px-4 pb-4 pt-2 desk:pt-4">
@@ -117,17 +124,17 @@ function AddPanel({ list, word, name, total, names: known, types, onClose }: { n
                 ))}
               </ul>
             )
-            : !data.rows.length && more.length ? null
+            : !data.rows.length && (more.length || guests.length) ? null
             : !data.rows.length ? <p className="px-1 py-3 text-[15px] text-mut">{find ? <>Nothing here is called &ldquo;{find}&rdquo;.</> : "You have them all."}</p>
             : (
               <>
                 {data.near && <h3 className="px-1 pb-1.5 pt-1 text-sm font-medium text-mut">Around {data.near}</h3>}
-                <ul className="overflow-hidden rounded-card border border-edge bg-card">
-                  {data.rows.map((r, i) => <Row key={r.entityId} r={r} list={{ ...list, plus: true, own: false, few: null, ranked: false }} i={i} onTicked={ticked(r.entityId)} />)}
-                </ul>
+                {rows(data.rows)}
                 {data.more && <p className="px-1 pt-3 text-center text-sm text-mut">{find ? "Type more to find the rest" : "Search to find the rest"}</p>}
               </>
             )}
+          {/* No home of this sport, so not on the list. Who saw it there has it on theirs from now on. */}
+          {guests.length > 0 && <div className={data?.rows.length ? "mt-4" : ""}><h3 className="px-1 pb-1.5 text-sm font-medium text-mut">Other venues</h3>{rows(guests)}</div>}
           {data && more.length > 0 && (
             <ul className={`overflow-hidden rounded-card border border-edge bg-card ${data.rows.length ? "mt-3" : ""}`}>
               {more.map((n) => (
