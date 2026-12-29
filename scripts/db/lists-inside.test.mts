@@ -57,7 +57,7 @@ before(async () => {
     insert into public.list_members (list_id, entity_id, hosts, excluded) select l.id, e.id, e.natural_key = 't11', e.natural_key = 't11' from public.lists l, public.entities e where l.slug = 'cricket-venues' and e.natural_key in ('t10', 't11');
     insert into public.list_members (list_id, entity_id) select l.id, e.id from public.lists l, public.entities e where l.slug = 'test-cricket-grounds' and e.natural_key in ('t10', 't11', 't12');`);
   // What the migration does with what is there, on this small catalogue.
-  const sql = await readFile(path.join(migrations, "20270117100000_lists_inside_lists.sql"), "utf8");
+  const sql = await readFile(path.join(migrations, "20270117120000_lists_inside_lists.sql"), "utf8");
   await db.query(sql.slice(sql.indexOf("-- ── What we have")));
 });
 
