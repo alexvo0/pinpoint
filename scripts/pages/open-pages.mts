@@ -402,7 +402,7 @@ async function bringMany(page: Page) {
   await page.locator("[data-log]:visible").first().click();
   await page.getByRole("button", { name: /Bring in a lot at once/ }).click();
   await page.locator('dialog[open] input[type="file"]').setInputFiles({ name: "Theatre log.csv", mimeType: "text/csv", buffer: Buffer.from(SHOWS) });
-  await page.getByText("6 we have, 1 is new").waitFor({ timeout: 10_000 });
+  await page.getByText("6 we have, 1 is new").first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: "Change", exact: true }).click();
   await page.getByRole("radio", { name: /A new list of your own/ }).click();
   await page.getByRole("button", { name: "Done", exact: true }).last().click();
@@ -410,7 +410,7 @@ async function bringMany(page: Page) {
   await page.getByRole("button", { name: "Change", exact: true }).click();
   await page.getByRole("radio", { name: /^Musicals/ }).click();
   await page.getByRole("button", { name: "Done", exact: true }).last().click();
-  await page.getByText("6 we have, 1 is new").waitFor({ timeout: 10_000 });
+  await page.getByText("6 we have, 1 is new").first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: "Add 7" }).click();
   await page.getByRole("heading", { name: "Are these the same?" }).waitFor({ timeout: 10_000 });
   if ((await page.getByRole("checkbox", { name: /^Les Mis is/ }).getAttribute("aria-checked")) !== "true" || (await page.getByRole("checkbox", { name: /^Rocky is/ }).getAttribute("aria-checked")) !== "false") throw new Error("the wrong ones are ticked");
@@ -431,7 +431,7 @@ async function logThere(page: Page) {
 /** A name from a file: without Wikidata nothing is filled in, so it is answered by hand. */
 async function newNames(page: Page) {
   await page.getByRole("button", { name: /^Missing/ }).click();
-  await page.getByRole("button", { name: "Waitress: Choose" }).click();
+  await page.getByRole("button", { name: /^Waitress: / }).click();
   await page.getByRole("radio", { name: "Add to Musicals" }).click();
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: "Save 1" }).click();
