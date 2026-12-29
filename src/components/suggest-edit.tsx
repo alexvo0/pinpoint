@@ -87,7 +87,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
       <div className={`${body} justify-items-center text-center`} role="status">
         <span className="inline-flex size-12 items-center justify-center rounded-full bg-tint text-tk"><Check size={24} weight="bold" aria-hidden /></span>
         <h2 id="suggest-title" className="font-display text-2xl font-semibold tracking-[-0.03em]">Thank you</h2>
-        <p className="text-mut">See what happens with it under <Link href="/suggestions" className="underline">your suggestions</Link>.</p>
+        <p className="text-mut">Follow it under <Link href="/suggestions" className="underline">your suggestions</Link>.</p>
         <button type="button" onClick={close} className="min-h-11 rounded-tabs bg-segb px-6 font-medium">Close</button>
       </div>
     );
@@ -101,7 +101,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
       </div>
       {!signedIn ? (
         <>
-          <p className="text-mut">Sign in to {report ? "report this list" : "suggest an edit"}, so you can see what happens with it.</p>
+          <p className="text-mut">Sign in to {report ? "report this list" : "suggest an edit"}.</p>
           <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn inline-flex items-center justify-center">Sign in</Link>
         </>
       ) : !pick ? (

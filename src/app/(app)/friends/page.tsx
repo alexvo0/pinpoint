@@ -77,7 +77,7 @@ async function FriendsContent() {
       )}
       <section className="mt-6 rounded-card border border-edge bg-card px-5 py-6 text-center" aria-labelledby="invite">
         <h2 id="invite" className="font-medium">{friends.length ? "Add more friends" : "Add your first friend"}</h2>
-        <p className="mx-auto mb-4 mt-1 max-w-sm text-sm text-mut">Send them the link to your profile. When they tap Add friend, you say yes here.</p>
+        <p className="mx-auto mb-4 mt-1 max-w-sm text-sm text-mut">Send them the link to your profile.</p>
         <CopyProfileLink path={`/u/${me.username}`} />
       </section>
     </>

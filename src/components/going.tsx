@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { usePathname, useRouter } from "next/navigation";
 import { LoadingList, LoadingRows } from "@/components/loading";
 import { going, goingTo, onGoing } from "@/lib/going";
-import { opened, sendPace, tapped } from "@/lib/pace";
+import { opened, tapped } from "@/lib/pace";
 
 /** What is there this soon after the tap needs no help. */
 const SOON = 90;
@@ -30,12 +30,7 @@ export function Going() {
   const router = useRouter(), path = usePathname(), to = useGoing();
   const [late, setLate] = useState<string | null>(null);
   useEffect(() => { going(null); }, [path]);
-  useEffect(() => {
-    opened();
-    const away = () => { if (document.visibilityState === "hidden") setTimeout(sendPace, 60); };
-    document.addEventListener("visibilitychange", away);
-    return () => document.removeEventListener("visibilitychange", away);
-  }, []);
+  useEffect(opened, []);
   useEffect(() => {
     // On the window: the links of the app have done their part by then.
     const on = (e: MouseEvent) => {

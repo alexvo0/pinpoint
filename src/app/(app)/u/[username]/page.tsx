@@ -20,16 +20,18 @@ import { Round, type Person } from "@/components/profile/round";
 import { ShareProfile, ShareTheirs } from "@/components/profile/share-profile";
 import { Notices } from "@/components/profile/notices";
 import { MakerProfile } from "@/components/profile/maker-page";
-import { getUser } from "@/lib/data";
+import { getMyProfile, getUser } from "@/lib/data";
+import { photoUrl } from "@/lib/images";
 import { diaryDays } from "@/lib/diary-days";
 import { listMap } from "@/lib/geo";
 import { getMyPlace } from "@/lib/nearby";
 import { getListsToLook, getMakerPage, getNotices } from "@/lib/own-lists-data";
-import { badgeToOffer, getDiary, getDiaryTop, getPinnedFacts, getProfile, getShownProfile, getStatIdeas, MAX_PINS, type Profile } from "@/lib/profile";
+import { badgeToOffer, getDiaryTop, getLaterTop, getPinnedFacts, getProfile, getShownProfile, getStatIdeas, MAX_PINS, type Profile } from "@/lib/profile";
 import { pinned, readyPins, type Been, type Part, type Pinned } from "@/lib/profile-layout";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 import { todayHere } from "@/lib/today";
 import { KeptPage, LastPage } from "@/components/last-page";
+import { LoadingRows } from "@/components/loading";
 
 /** From so many things on, a ready choice of pins is offered, once. */
 const SOME = 10;
@@ -48,10 +50,35 @@ export default function ProfilePage({ params, searchParams }: PageProps<"/u/[use
     <main>
       <div className="mx-auto max-w-[1160px] px-4 pt-5 desk:px-6 desk:pt-8">
         <Suspense fallback={<LastPage><div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" /></LastPage>}>
-          <KeptPage><ProfileContent params={params} searchParams={searchParams} /></KeptPage>
+          <Soon params={params}><KeptPage><ProfileContent params={params} searchParams={searchParams} /></KeptPage></Soon>
         </Suspense>
       </div>
     </main>
+  );
+}
+
+/** Whose page it is, for your own: known as soon as your name is, long before your lists are counted. */
+async function mineOf(params: PageProps<"/u/[username]">["params"]) {
+  const [{ username }, me] = await Promise.all([params, getMyProfile()]);
+  return me && me.username.toLowerCase() === username.toLowerCase() ? me : null;
+}
+async function Soon({ params, children }: { params: PageProps<"/u/[username]">["params"]; children: ReactNode }) {
+  const me = await mineOf(params);
+  if (!me) return children;
+  // All of it at once, instead of the second half after the first.
+  void getProfile(me.username); void getPinnedFacts(me.username); void getNotices(); void getListsToLook(); void getLaterTop();
+  const name = me.display_name || me.username;
+  return (
+    <Suspense fallback={(
+      <LastPage>
+        <div className="flex flex-col items-center text-center desk:w-[320px]">
+          <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={name} username={me.username} photo={photoUrl(me.avatar_url)} mine /></span>
+          <p className="mt-3.5 font-display text-[30px] font-bold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{name}</p>
+          {me.bio && <p className="mx-auto mt-2 max-w-md text-[15px] text-mut [overflow-wrap:anywhere]">{me.bio}</p>}
+        </div>
+        <LoadingRows rows={5} className="mt-16" />
+      </LastPage>
+    )}>{children}</Suspense>
   );
 }
 
@@ -60,8 +87,8 @@ const num = (n: number) => n.toLocaleString("en");
 
 async function ProfileContent({ params, searchParams }: PageProps<"/u/[username]">) {
   const { username } = await params;
-  // Asked for now, so they are on their way while the profile itself is counted.
-  void getPinnedFacts(username); void getMakerPage(username);
+  // Asked for now, so they are on their way while the profile itself is counted. Your own has them already (Soon).
+  if (!await mineOf(params)) { void getPinnedFacts(username); void getMakerPage(username); }
   const [p, sp] = await Promise.all([getProfile(username), searchParams]);
   if (!p) notFound();
   // An older username of theirs.
@@ -169,7 +196,7 @@ async function Mine({ p }: { p: Profile }) {
   // Nothing pinned yet and something to choose from: five stand ready, once (Alex, 28 Dec 2026).
   const offer = !p.layout.pinsAsked && p.things >= SOME && p.layout.parts.includes("pins") && lists.every((l) => l.pin == null) ? readyPins(lists, 4) : [];
   const ideasOf = offer.length ? lists.filter((l) => l.done > 1 && l.open !== false).slice(0, 8).map((l) => l.id) : [];
-  const [facts, notices, look, diary, later, place, today, ideas] = await Promise.all([getPinnedFacts(p.username), getNotices(), getListsToLook(), getDiaryTop(), getDiary({ status: "wishlisted", limit: 0 }), getMyPlace(), todayHere(),
+  const [facts, notices, diary, later, place, today, ideas] = await Promise.all([getPinnedFacts(p.username), getNotices(), getDiaryTop(), getLaterTop(), getMyPlace(), todayHere(),
     ideasOf.length ? getStatIdeas(ideasOf, []).catch(() => []) : []]);
   const pins = pinned(p.lists, facts, p.layout.pins), any = pins.length > 0, some = p.things >= SOME;
   const ready: Ready | null = offer.length && !any ? { lists: offer.map((l) => l.id), stats: ideas, asked: ideasOf.length } : null;
@@ -188,9 +215,9 @@ async function Mine({ p }: { p: Profile }) {
     lists: (
       <section aria-labelledby="lists">
         <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>My lists</h2>
-        {lists.length ? <ListRows lists={lists} who={who} look={look} /> : (
+        {lists.length ? <ListRows lists={lists} who={who} look={getListsToLook()} /> : (
           <p className="rounded-card border border-edge bg-card px-4 py-4 text-sm text-mut">
-            {p.lists.length ? "Your lists are all off your profile." : <>Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.</>}
+            {p.lists.length ? "Your lists are all off your profile." : <Link href="/explore" className="font-medium text-acc">Find a list in Explore</Link>}
           </p>
         )}
       </section>
@@ -205,7 +232,7 @@ async function Mine({ p }: { p: Profile }) {
         </div>
         {days.length ? <DiaryDays days={days} last={diary.matched > diary.rows.length ? diary.rows.at(-1)!.id : null} /> : (
           <p className="rounded-card border border-edge bg-card px-4 py-4 text-sm text-mut">
-            {diary.failed ? "Your diary didn't load. Reload to try again." : "What you log stands here, newest first."}
+            {diary.failed ? "Your diary didn't load. Reload to try again." : "Nothing logged yet"}
           </p>
         )}
       </section>

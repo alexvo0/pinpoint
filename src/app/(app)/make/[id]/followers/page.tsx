@@ -48,7 +48,7 @@ async function Stats({ params }: Pick<PageProps<"/make/[id]/followers">, "params
           </ul>
           <p className="mt-3 text-sm text-mut">Private logs, and people who hide their progress on this list, don&rsquo;t count here.</p>
         </>
-      ) : <p className="rounded-card border border-edge bg-card px-4 py-4 text-mut">From 10 followers you see here what they did most. Before that you could tell who it was.</p>}
+      ) : <p className="rounded-card border border-edge bg-card px-4 py-4 text-mut">From 10 followers you see here what they did most.</p>}
     </>
   );
 }

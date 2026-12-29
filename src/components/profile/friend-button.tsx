@@ -27,8 +27,7 @@ export function FriendButton({ username, name, state }: { username: string; name
   const { busy, act } = useFriend(username);
   const [sheet, setSheet] = useState(false);
   const line = state === "asks_you" ? `${name} wants to be friends. You would see each other's lists.`
-    : state === "asked" ? `${name} hasn't answered yet.`
-    : state === "none" ? "After a yes, you see each other's lists." : null;
+    : state === "asked" ? `${name} hasn't answered yet.` : null;
   return (
     <div className="mt-5 flex flex-col items-center gap-2 text-center">
       <div className="flex gap-2">
@@ -42,7 +41,7 @@ export function FriendButton({ username, name, state }: { username: string; name
       </div>
       {line && <p className="max-w-[300px] text-sm text-mut">{line}</p>}
       {sheet && (
-        <Sheet title={`You and ${name}`} sub="You see each other's lists and can compare them" onClose={() => setSheet(false)}>
+        <Sheet title={`You and ${name}`} onClose={() => setSheet(false)}>
           <button type="button" onClick={() => { setSheet(false); act("remove"); }} className="min-h-12 w-full rounded-button border border-edge bg-card font-semibold">Stop being friends</button>
         </Sheet>
       )}

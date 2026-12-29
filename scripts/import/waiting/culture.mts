@@ -36,10 +36,19 @@ const MORE = ["photos", "companions", "note", "visibility"].map((key) => ({ key,
 const fresh = (key: string, primitive: "work", name: string, plural: string, icon: string, hue: string, logged: string, wishlisted: string, counted: string,
   more: Partial<WaitingFile["category"]>): WaitingFile["category"] => ({ key, primitive, name, plural, icon, hue, logged, wishlisted, counted, repeatable: true, details: [DATE, ...MORE], ...more });
 
-// A new kind only when logging it needs something really different, else one we have (Alex, 29 Dec 2026). A play is a
-// show like a musical, a building or a natural wonder is a landmark, a race an event. Only animals are new.
-const PLAY: WaitingFile["category"] = { key: "musical" }, LANDMARK: WaitingFile["category"] = { key: "wonder" },
+<<<<<<< HEAD
+// A new kind only when logging it needs something really different, else one we have (Alex, 29 Dec 2026). A
+// building or a natural wonder is a landmark, a race an event. New are animals, and plays: a play may not say Musical.
+=======
+// A new kind only when logging it needs something really different, else one we have (Alex, 29 Dec 2026). A building
+// or a natural wonder is a landmark, a race an event. Only animals are new. The kind Musical keeps its name (Alex, 29 Dec
+// 2026), so the two lists of plays, still under it here, are not handed in before a play has a kind that says so.
+>>>>>>> origin/main
+const LANDMARK: WaitingFile["category"] = { key: "wonder" },
   ARTIST: WaitingFile["category"] = { key: "artist" }, RACE: WaitingFile["category"] = { key: "event" };
+const PLAY = fresh("play", "work", "Play", "plays", "MaskHappy", "music", "Seen", "Want to see", "seen", {
+  shown_under: "musical", themes: ["culture"], words: "plays, theatre, theater, broadway, west end",
+  details: [{ key: "rating", place: "first" }, { key: "venue", place: "first", label: "Theatre" }, { key: "stand", place: "first", label: "Seat area" }, DATE, ...MORE] });
 const ANIMAL = fresh("animal", "work", "Animal", "animals", "PawPrint", "nature", "Seen", "Want to see", "seen", { heading: "Wildlife", themes: ["nature"], words: "animals, wildlife, safari, birds, birding, birdwatching" });
 
 type List = {

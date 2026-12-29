@@ -112,6 +112,9 @@ export async function getDiary(opts: { status?: "logged" | "wishlisted"; categor
 /** The top of your diary, on your own profile: more than shows, because a day with ten films is one line. Once per request: the number of things beside your name comes from it too. */
 export const getDiaryTop = cache((): Promise<Diary> => getDiary({ limit: 100 }));
 
+/** Only how much you keep for later. */
+export const getLaterTop = cache((): Promise<Diary> => getDiary({ status: "wishlisted", limit: 0 }));
+
 /** How you arranged your profile. */
 const getMyLayout = cache(async () => {
   const user = await getUser();

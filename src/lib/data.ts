@@ -281,10 +281,10 @@ const getListBase = cache(async (slug: string): Promise<ListBase | null> => {
   // Not in the shared cache: a list somebody made, or one only you can see.
   return (await shared(() => sharedListBase(slug), own)) ?? own();
 });
-/** What a list, or a part of it, looks like before anything else is known. Null: not there, or somebody's own, whose page differs. */
+/** What a list, or a part of it, looks like before anything else is known. Null: not there, or made by somebody else, whose page can differ. */
 export async function getListTop(slug: string, key?: string): Promise<{ name: string; categoryKey: string | null; look: ListLook } | null> {
   const l = (await getListBase(slug))?.rec;
-  return l && !l.owner_id ? { name: (await getListName(slug, key)) ?? l.name, categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue } } : null;
+  return l && (!l.owner_id || l.owner_id === (await getUser())?.id) ? { name: (await getListName(slug, key)) ?? l.name, categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue } } : null;
 }
 
 /** key: of a part of it, as listHref() writes it. */

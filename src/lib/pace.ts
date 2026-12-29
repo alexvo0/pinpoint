@@ -6,20 +6,24 @@ type Kind = "open" | "home" | "explore" | "list" | "thing" | "profile" | "rest";
 const kept: [Kind, number, number | null][] = [];
 /** After this long nobody is still waiting for it. */
 const GIVE_UP = 15_000, EVERY = 40;
-let turn = 0;
+let turn = 0, listens = false;
+/** Ends what is being measured now, with what is known of it. */
+let end: (() => void) | null = null;
 
 const kindOf = (path: string): Kind => (path === "/" ? "home" : path.startsWith("/explore") ? "explore" : /(^|\/)l\//.test(path) ? "list" : path.startsWith("/e/") ? "thing" : path.startsWith("/u/") ? "profile" : "rest");
 const seen = (x: Element) => x.getClientRects().length > 0;
 const some = (what: string) => [...document.querySelectorAll(what)].some((x) => seen(x) && !x.closest("dialog"));
 
 function follow(kind: Kind, from: number, there: () => boolean, first: number | null) {
+  end?.();
   const mine = ++turn;
   let shown = first;
-  const done = (ready: number | null) => { if (shown !== null) kept.push([kind, Math.round(shown), ready && Math.round(ready)]); if (kept.length >= 20) sendPace(); };
+  const done = (ready: number | null) => { if (mine !== turn) return; turn++; end = null; if (shown !== null) kept.push([kind, Math.round(shown), ready && Math.round(ready)]); if (kept.length >= 20) sendPace(); };
+  end = () => done(null);
   const look = () => {
+    if (mine !== turn) return;
     const now = performance.now() - from;
-    // On to the next page, or the app was put away: what was measured until then.
-    if (mine !== turn || document.visibilityState !== "visible" || now > GIVE_UP) return done(null);
+    if (now > GIVE_UP) return done(null);
     if (shown === null && (there() || some("[data-ahead]"))) shown = now;
     if (there() && !some("[data-ahead],main [data-last],main [aria-label=Loading]")) return done(now);
     setTimeout(look, EVERY);
@@ -31,12 +35,25 @@ function follow(kind: Kind, from: number, there: () => boolean, first: number | 
 export function tapped(path: string) {
   follow(kindOf(path), performance.now(), () => location.pathname === path, null);
 }
+/**
+ * An iPhone stops a page the moment it is put away: what still has to be done a little later is never done. So what is being
+ * measured ends there, and everything goes out at once. Heard for as long as the app is open, in the back-end too.
+ */
+function away() {
+  if (document.visibilityState === "visible") return;
+  end?.();
+  sendPace();
+}
 /** The app was opened: counted from the start of the page. */
 export function opened() {
+  if (listens) return;
+  listens = true;
+  document.addEventListener("visibilitychange", away);
+  addEventListener("pagehide", () => { end?.(); sendPace(); });
   const paint = performance.getEntriesByName("first-contentful-paint")[0]?.startTime;
   if (document.visibilityState === "visible" && performance.now() < GIVE_UP) follow("open", 0, () => true, paint ?? performance.now());
 }
-export function sendPace() {
+function sendPace() {
   if (!kept.length) return;
   try { navigator.sendBeacon("/pace", new Blob([JSON.stringify(kept.splice(0, 40))], { type: "application/json" })); } catch { /* then without */ }
 }
