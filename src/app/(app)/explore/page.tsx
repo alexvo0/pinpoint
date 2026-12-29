@@ -284,7 +284,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
         {tab === "nearby" && !city && (
           <div className="mt-1.5 rounded-card border border-edge bg-card px-4 py-4">
             <p className="font-medium">See lists for where you are</p>
-            <p className="mt-1 text-sm text-mut">Your location is only used to find the city. It isn&rsquo;t kept.</p>
+            <p className="mt-1 text-sm text-mut">Only used to find your city, never kept</p>
             <div className="mt-3"><LocateButton known={false} className="btn inline-flex items-center gap-2 px-5 disabled:opacity-60">Use my location</LocateButton></div>
           </div>
         )}
@@ -299,7 +299,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
         {tab === "friends" && <FriendsNews news={news} />}
         {(tab === "popular" || tab === "friends") && (whole.length > 0 ? <ul className={`${CARD} mt-1.5`}>{whole.map(either)}</ul> : (
           <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>
-            {tab === "friends" ? "Lists that friends follow and you don't will stand here." : "Nothing new to follow here."}
+            {tab === "friends" ? "Nothing new from friends" : "Nothing new to follow here."}
           </p>
         ))}
       </section>

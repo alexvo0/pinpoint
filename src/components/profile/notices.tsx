@@ -16,13 +16,13 @@ function show({ kind, n, reason, thing, list }: Notice) {
     case "approved": return { Icon: SealCheck, title: `${APP_NAME} approved ${list.name}`, line: null, href: `/l/${list.slug}` };
     case "declined": return { Icon: Prohibit, title: `${APP_NAME} did not approve ${list.name}`, line: reason ?? "It left Explore. Its link still works", href: edit };
     case "taken_down": return { Icon: EyeSlash, title: `We took ${list.name} out of sight`, line: "Somebody reported it. Only you can see it now", href: edit };
-    case "followers": return { Icon: UsersThree, title: `${n.toLocaleString("en")} people follow ${list.name}`, line: "See what they did", href: `${edit}/followers` };
-    case "joined": return { Icon: UserPlus, title: n === 1 ? `Somebody joined ${list.name}` : `${n} people joined ${list.name}`, line: "They can suggest things", href: `${edit}?tab=people` };
+    case "followers": return { Icon: UsersThree, title: `${n.toLocaleString("en")} people follow ${list.name}`, line: null, href: `${edit}/followers` };
+    case "joined": return { Icon: UserPlus, title: n === 1 ? `Somebody joined ${list.name}` : `${n} people joined ${list.name}`, line: null, href: `${edit}?tab=people` };
     case "suggested": return { Icon: ChatText, title: n === 1 ? `Somebody suggested something for ${list.name}` : `${n} ideas for ${list.name}`, line: null, href: `${edit}?tab=people` };
     case "left_off": return { Icon: Prohibit, title: `${short(thing, list.name)} is not on ${list.name}`, line: `${reason ?? "It doesn\u2019t belong there"}. It stays in your diary`, href: `/l/${list.slug}` };
     case "visual": return { Icon: ImageSquare, title: `${list.name} misses something for its large photos`, line: "After a week it shows as a checklist", href: edit };
-    case "given": return { Icon: UserPlus, title: `${list.name} is yours now`, line: "Its maker gave it to you", href: edit };
-    case "invited": return { Icon: UserPlus, title: `A friend asks you to help with ${list.name}`, line: "Look, and suggest what is missing", href: `/l/${list.slug}` };
+    case "given": return { Icon: UserPlus, title: `${list.name} is yours now`, line: null, href: edit };
+    case "invited": return { Icon: UserPlus, title: `A friend asks you to help with ${list.name}`, line: null, href: `/l/${list.slug}` };
     case "used": return { Icon: Lightbulb, title: n === 1 ? `Your idea for ${list.name} was used` : `${n} of your ideas for ${list.name} were used`, line: null, href: `/l/${list.slug}` };
     case "not_used": return { Icon: Lightbulb, title: n === 1 ? `Your idea for ${list.name} was not used` : `${n} ideas for ${list.name} were not used`, line: null, href: `/l/${list.slug}` };
   }

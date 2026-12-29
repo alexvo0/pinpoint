@@ -38,7 +38,7 @@ export function WhoSees({ open, lists }: { open: boolean; lists: Promise<Profile
         className="flex min-h-[68px] w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left">
         <span className="min-w-0 flex-1">
           <span className="block font-medium">Everyone sees all my lists</span>
-          <span className="block text-sm text-mut">{on ? "Your pins, counts and every list you follow" : "Now only your pins and counts. Friends always see your lists"}</span>
+          {!on && <span className="block text-sm text-mut">Now only friends do</span>}
         </span>
         <Switch on={on} />
       </button>
@@ -58,7 +58,7 @@ function HiddenLists({ lists: coming }: { lists: Promise<ProfileList[]> }) {
         <CaretRight size={16} className="text-mut" aria-hidden />
       </button>
       {sheet && (
-        <Sheet title="Your lists" sub="Turn a list off and nobody else sees it, friends included" onClose={() => setSheet(false)}>
+        <Sheet title="Your lists" sub="Nobody else sees a list that is off" onClose={() => setSheet(false)}>
           {lists.length
             ? <ul className="overflow-hidden rounded-card border border-edge bg-card">{lists.map((l) => <HideRow key={l.id} list={l} />)}</ul>
             : <p className="px-1 pb-4 text-mut">You don&rsquo;t follow a list yet.</p>}
@@ -96,7 +96,7 @@ export function AboutYou({ name, username, bio, onSaved }: { name: string; usern
       <label className="block text-sm text-mut">Username
         <input className={`${field} text-ink`} value={v.username} maxLength={30} required autoCapitalize="none" autoComplete="off" spellCheck={false}
           onChange={(e) => setV({ ...v, username: e.target.value.toLowerCase() })} />
-        <span className="mt-1 block">Old links to your profile keep working</span>
+        {v.username !== username && <span className="mt-1 block">Old links to your profile keep working</span>}
       </label>
       <label className="block text-sm text-mut">A line about you
         <input className={`${field} text-ink`} value={v.bio} maxLength={160} onChange={(e) => setV({ ...v, bio: e.target.value })} />

@@ -130,7 +130,7 @@ function Themes({ themes, lists, onOwn }: { themes: StartTheme[]; lists: StartLi
       {wide.length > 0 && (
         <section aria-labelledby="narrow" className="mt-7">
           <h2 id="narrow" className="px-1 text-lg font-semibold">Only a part of it?</h2>
-          <p className="px-1 text-[15px] text-mut">Tap what you want. Tap nothing and you see everything.</p>
+          <p className="px-1 text-[15px] text-mut">Tap nothing to see everything</p>
           {wide.map(({ t, kinds }) => (
             <div key={t.id} role="group" aria-label={t.name} className="mt-4">
               <h3 className="mb-2 text-sm font-medium text-mut">{t.name}</h3>
@@ -160,7 +160,7 @@ function Lists({ themes, lists }: { themes: StartTheme[]; lists: StartList[] }) 
   }, []).filter((g) => g.some.length > 0);
   return (
     <>
-      <Title sub="Follow what you like. You can change this at any time.">Lists for you</Title>
+      <Title>Lists for you</Title>
       {groups.map(({ t, some }) => {
         const all = open.includes(t.id) || some.length <= FEW_LISTS + 1;
         return (
@@ -208,7 +208,7 @@ function Ticks({ lists }: { lists: StartList[] }) {
   const list = lists.find((l) => l.id === pick) ?? lists[0];
   return (
     <>
-      <Title sub="Tick what you remember, the rest can wait.">What did you do before?</Title>
+      <Title>What did you do before?</Title>
       {lists.length > 1 && (
         <div role="group" aria-label="Your lists" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]">
           {lists.map((l) => {
@@ -262,7 +262,7 @@ function Things({ list }: { list: StartList }) {
           aria-label={`Search in ${list.name}`} className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-mut" />
       </label>
       {mine.length > 0 && <Titles rows={mine} on={d.ticks} tick={tickTitle} />}
-      {idle ? <p className="px-1 py-5 text-[15px] text-mut">{names ? "Type a name and tick what you know." : "This is a long list. Type a name or a city and tick what you know."}</p>
+      {idle ? <p className="px-1 py-5 text-[15px] text-mut">{names ? "Type a name and tick what you know." : "Type a name or a city"}</p>
         : data === undefined ? <div className="mt-3 h-64 animate-pulse rounded-card bg-card/60" role="status" aria-label="Loading" />
         : data === null ? <p className={`${CARD} mt-3 flex items-center justify-between gap-3 px-4 py-2 text-[15px] text-mut`}>This list didn&rsquo;t load.<button type="button" onClick={() => { setGot(null); setAgain(again + 1); }} className="min-h-11 font-medium text-acc">Try again</button></p>
         : !rows.length ? (more.busy || others.length ? null : <p className="px-1 py-5 text-[15px] text-mut">Nothing found with that name.</p>) : (

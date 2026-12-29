@@ -182,10 +182,7 @@ function WriteDown({ name }: { name: string }) {
   if (state !== "ask") return <p role="status" className="px-1 pb-2 text-[15px]">{state === "done" ? <>&ldquo;{name}&rdquo; is written down. Pick the right one on Home once you&rsquo;re online.</> : "This device has no room left to keep it."}</p>;
   return (
     <button type="button" onClick={() => setState(writeDown(name) ? "done" : "full")} className="flex min-h-[58px] w-full items-center gap-3 border-t border-line px-1 py-2 text-left">
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium [overflow-wrap:anywhere]">Write down &ldquo;{name}&rdquo;</span>
-        <span className="block text-[13px] text-mut">Pick the right one once you&rsquo;re online</span>
-      </span>
+      <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">Write down &ldquo;{name}&rdquo;</span>
       <NotePencil size={22} className="mr-1.5 shrink-0 text-mut" aria-hidden />
     </button>
   );

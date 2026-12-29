@@ -92,7 +92,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       </div>
       {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut">{list.forFriends ? <UsersThree size={15} aria-hidden /> : <LockSimple size={15} aria-hidden />}{list.takenDown ? "We took this list out of sight. Only you see it" : list.forFriends ? "Your friends see this list" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
-      {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. It stays here for you as it was.</p>}
+      {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. You keep a copy.</p>}
       {!compact && !own && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} path={list.path} show={list.showShare} />}
       {!compact && !own && list.mine && <Suspense><KnownNow id={list.id} /></Suspense>}
       {!own && list.mine && !list.onlyMe && list.followers > 0 && (

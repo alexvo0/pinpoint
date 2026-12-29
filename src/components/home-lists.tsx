@@ -73,7 +73,6 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
       {!all.length && !chip ? (
         <div className={`${CARD} mt-4 px-4 pb-4 pt-5`}>
           <p className="text-lg font-semibold">What do you like to keep track of?</p>
-          <p className="mt-1 text-[15px] text-mut">Choose your themes and lists, and tick what you did already.</p>
           <Link href="/start" className="btn mt-4 flex min-h-12 items-center justify-center px-5">Start</Link>
         </div>
       ) : !seen.length ? (

@@ -81,7 +81,7 @@ export function SuggestDouble({ entityId, type, onSent }: { entityId: string; ty
                 {found.map((o) => (
                   <button key={o.id} type="button" onClick={() => add(o)} className="flex min-h-[52px] w-full items-center gap-3.5 border-t border-line px-3.5 text-left"><Plus size={24} aria-hidden className="shrink-0 text-mut" /><span className="min-w-0"><span className="block break-words">{o.name}</span>{o.line && <span className="block text-sm text-mut">{o.line}</span>}</span></button>
                 ))}
-                {term.length >= 2 && hits?.q === term && !found.length && <p role="status" className="border-t border-line px-3.5 py-3 text-sm text-mut">We don&rsquo;t find it under that name. Send it anyway and we look for it.</p>}
+                {term.length >= 2 && hits?.q === term && !found.length && <p role="status" className="border-t border-line px-3.5 py-3 text-sm text-mut">Not found. Send it and we look for it.</p>}
               </>
             )}
           </div>
@@ -91,7 +91,7 @@ export function SuggestDouble({ entityId, type, onSent }: { entityId: string; ty
         <textarea rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={input} /></label>
       {error && <p role="alert" className="text-sm text-[var(--motor-deep)]">{error}</p>}
       <button type="submit" disabled={pending || (!picked.length && !byName)} className="btn disabled:opacity-50">{pending ? "Sending" : "Send"}</button>
-      <p className="text-sm text-mut">Nothing changes until we have looked. You see the answer under your suggestions.</p>
+      <p className="text-sm text-mut">We check it first.</p>
     </form>
   );
 }

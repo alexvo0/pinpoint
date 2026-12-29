@@ -190,7 +190,7 @@ async function Mine({ p }: { p: Profile }) {
         <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>My lists</h2>
         {lists.length ? <ListRows lists={lists} who={who} look={look} /> : (
           <p className="rounded-card border border-edge bg-card px-4 py-4 text-sm text-mut">
-            {p.lists.length ? "Your lists are all off your profile." : <>Lists you follow stand here. <Link href="/explore" className="font-medium text-acc">Find one in Explore</Link>.</>}
+            {p.lists.length ? "Your lists are all off your profile." : <Link href="/explore" className="font-medium text-acc">Find a list in Explore</Link>}
           </p>
         )}
       </section>
@@ -205,7 +205,7 @@ async function Mine({ p }: { p: Profile }) {
         </div>
         {days.length ? <DiaryDays days={days} last={diary.matched > diary.rows.length ? diary.rows.at(-1)!.id : null} /> : (
           <p className="rounded-card border border-edge bg-card px-4 py-4 text-sm text-mut">
-            {diary.failed ? "Your diary didn't load. Reload to try again." : "What you log stands here, newest first."}
+            {diary.failed ? "Your diary didn't load. Reload to try again." : "Nothing logged yet"}
           </p>
         )}
       </section>
