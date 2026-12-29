@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CaretDown, NotePencil } from "@phosphor-icons/react";
 import { logForm, logPeople, type LogThing } from "@/app/log-actions";
+import { chip } from "@/components/chip";
 import { DatePick, sameWhen, today, type When } from "@/components/date-pick";
 import { askedNow, FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
 import { RatingInput } from "@/components/rating";
@@ -20,8 +21,6 @@ const TYPED = new Set<keyof LogValues>(["note", "best_dish", "price", "lap_time"
 const PICKED = new Set(["series", "stand", "venue", "generation", "version"]);
 const ORDER = ["photos", "companions", "", "note", "visibility"];
 const place = (key: string) => { const i = ORDER.indexOf(key); return i < 0 ? 2 : i; };
-const CHIP = "tap-tall inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium";
-export const chip = (on: boolean) => `${CHIP} ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink"}`;
 /** One line of buttons that slides sideways, to the edge of the panel. */
 export const LINE = "-mr-5 flex gap-2 overflow-x-auto py-1 pr-5 [scrollbar-width:none]";
 

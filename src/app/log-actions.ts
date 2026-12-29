@@ -168,10 +168,12 @@ export async function logCities(): Promise<{ id: string; name: string }[]> {
   const supabase = await createClient(), { data: claims } = await supabase.auth.getClaims();
   const me = claims?.claims?.sub;
   if (!me) return [];
-  const { data } = await supabase.from("logs").select("entity_id,entities!logs_entity_id_fkey!inner(canonical_name,entity_types!inner(key))")
-    .eq("user_id", me).eq("status", "logged").eq("entities.entity_types.key", "city").order("created_at", { ascending: false }).limit(12);
-  const all = ((data ?? []) as unknown as { entity_id: number; entities: { canonical_name: string } }[]).map((r) => ({ id: String(r.entity_id), name: r.entities.canonical_name }));
-  return all.filter((c, i) => all.findIndex((x) => x.id === c.id) === i).slice(0, 5);
+  // From their own newest logs to the cities among them: asked in one go, the database goes through every city we have.
+  const { data: logs } = await supabase.from("logs").select("entity_id").eq("user_id", me).eq("status", "logged").order("created_at", { ascending: false }).limit(200);
+  const ids = [...new Set((logs ?? []).map((l) => l.entity_id))];
+  if (!ids.length) return [];
+  const { data } = await supabase.from("entities").select("id,canonical_name,entity_types!inner(key)").in("id", ids).eq("entity_types.key", "city");
+  return (data ?? []).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)).slice(0, 5).map((c) => ({ id: String(c.id), name: c.canonical_name }));
 }
 
 /** What the log form of one thing asks, with your latest log of it. */

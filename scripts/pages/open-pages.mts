@@ -362,6 +362,8 @@ async function firstTicks(page: Page) {
   await known.waitFor({ timeout: 10_000 });
   await page.getByRole("checkbox", { name: /^mcdonalds 7\b/i }).first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: /another city|^Choose a city/ }).click();
+  // Before typing: the cities they ticked last.
+  await page.getByRole("button", { name: /^cities [12]$/ }).first().waitFor({ timeout: 10_000 });
   await page.getByLabel("Another city").fill("cities 3");
   await page.getByRole("button", { name: "cities 3", exact: true }).click();
   await page.getByRole("heading", { name: /^In cities 3/ }).waitFor({ timeout: 10_000 });
