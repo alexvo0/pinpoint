@@ -8,6 +8,7 @@ import { plain } from "@/lib/list-words";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { getNearSpot } from "@/lib/nearby";
+import { getHeld } from "@/lib/own-lists-data";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
@@ -220,6 +221,13 @@ export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   if (r.ok && paths.length) await dropFiles(paths);
   return r;
 }
+/** Deletes your list after a swipe, only while nobody else has it. `held`: somebody follows it by now, so it stayed. */
+export async function removeUnheld(id: string): Promise<{ ok: boolean; held?: boolean }> {
+  if (!idOk(id)) return { ok: false };
+  const held = await getHeld(id);
+  if (!held) return { ok: false };
+  return held.followers || held.helpers ? { ok: false, held: true } : { ok: (await removeOwnList(id)).ok };
+}
 export async function saveOwnThing(id: string, fields: { name: string; countries: string[]; place?: Place }): Promise<OwnResult<null>> {
   if (!idOk(id)) return { ok: false, error: ERR };
   const at = fields.place && where(fields.place);
@@ -268,10 +276,10 @@ async function countryIn(list: string): Promise<string | null> {
   return city && countryAt(city.lat, city.lng);
 }
 /** Looks pasted names up, a hundred at a time. `list`: the name of the list they are for. */
-export async function matchNames(names: string[], list = ""): Promise<OwnResult<{ rows: NameMatch[]; country: string | null }>> {
+export async function matchNames(names: string[], list = "", /** What they typed themselves before doesn't count. */ ours = false): Promise<OwnResult<{ rows: NameMatch[]; country: string | null }>> {
   const all = names.slice(0, MAX_NAMES).map(String);
   const parts = Array.from({ length: Math.ceil(all.length / 100) }, (_, i) => all.slice(i * 100, i * 100 + 100));
-  const [country, ...got] = await Promise.all([countryIn(String(list).slice(0, 120)), ...parts.map((p) => call<NameMatch[]>("my_match", { p_names: p }, false))]);
+  const [country, ...got] = await Promise.all([countryIn(String(list).slice(0, 120)), ...parts.map((p) => call<NameMatch[]>(ours === true ? "my_match_ours" : "my_match", { p_names: p }, false))]);
   const bad = got.find((g) => !g.ok);
   return bad && !bad.ok ? bad : { ok: true, data: { rows: got.flatMap((g) => (g.ok ? g.data : [])), country } };
 }

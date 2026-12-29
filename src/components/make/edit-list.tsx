@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
-import { BookOpen, CalendarBlank, CaretRight, Check, CheckSquare, LinkSimple, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, X } from "@phosphor-icons/react";
+import { ArrowsMerge, BookOpen, CalendarBlank, CaretRight, Check, CheckSquare, LinkSimple, DotsSixVertical, ListNumbers, MinusCircle, Palette, PencilSimple, SlidersHorizontal, Trophy, X } from "@phosphor-icons/react";
 import { moveOnOwnList, removeFromOwnList, saveOwnList, settleSuggestion } from "@/app/own-list-actions";
 import { category } from "@/lib/categories";
 import { askWords, canHaveAddress, kindLook, kindOf, KINDS, listPhoto, seesOf, type CategoryOption, type Heading, type ListCare, type ListSuggestion, type OwnList, type OwnResult, type OwnRow, type Person, type Unplaced, type Visual } from "@/lib/own-lists";
@@ -13,6 +13,7 @@ import { AddTo } from "@/components/make/add-panel";
 import { LookAfter } from "@/components/make/look-after";
 import { EditThing } from "@/components/make/edit-thing";
 import { Advanced, CategorySelect, Choice, LookButton, LookSheet, ThemeChoice, TickWord, TotalChoice, UnderSelect, WhatIsIt } from "@/components/make/parts";
+import { MergeSheet } from "@/components/make/merge-sheet";
 import { RemoveList } from "@/components/make/remove-list";
 import { ORDERS, SetUp, upper, type Setup } from "@/components/make/set-up";
 import { ThingSheet } from "@/components/make/thing-sheet";
@@ -95,7 +96,7 @@ export function EditSettings({ list, people, options, headings, themes, address,
   const { error, run } = useChange();
   const [v, set] = useOptimistic(list, (old: OwnList, change: Partial<OwnList>) => ({ ...old, ...change }));
   const [open, setOpen] = useState<"about" | "look" | "asks" | "address" | null>(null), [about, setAbout] = useState(list.description ?? "");
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(0), [merging, setMerging] = useState(false);
   type Fields = Parameters<typeof saveOwnList>[1];
   const save = (fields: Fields, look: Partial<OwnList>) => run(() => saveOwnList(list.id, fields), null, undefined, () => set(look));
   const option = options.find((o) => o.key === v.category), stands = headings.find((h) => h.key === v.under), standard = (stands ?? option)?.themes ?? [];
@@ -147,6 +148,8 @@ export function EditSettings({ list, people, options, headings, themes, address,
         <CategorySelect value={v.category} options={options} onChange={(k) => save({ category: k }, { category: k })} />
         <UnderSelect value={v.under} kind={option} headings={headings} onChange={(k) => save({ under: k }, { under: k })} />
       </Advanced>
+      {v.things > 0 && !v.taken_down && <div className={card}><Line icon={<ArrowsMerge size={20} />} name="Merge with another list" value="" onClick={() => setMerging(true)} /></div>}
+      {merging && <MergeSheet id={list.id} name={list.name} onClose={() => setMerging(false)} />}
       <Wrong text={error} />
       <button type="button" onClick={() => setStep(1)} className="mx-auto flex min-h-11 items-center gap-1.5 px-3 font-medium text-tk"><SlidersHorizontal size={18} aria-hidden />Set up step by step</button>
       <RemoveList list={list} people={people} />

@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { withFlags } from "@/lib/countries";
-import type { FollowChoices } from "@/lib/list-parts";
+import type { Followed, FollowChoices } from "@/lib/list-parts";
 import { createClient } from "@/lib/supabase/server";
 import { readSaw } from "@/lib/venues";
 import { isWay, type Way } from "@/lib/ways";
@@ -72,6 +72,29 @@ export async function setFollow(listId: string, whole: boolean, parts: string[],
   const { supabase } = await requireUser(from);
   const { error } = await supabase.rpc("my_follow", { p_list: Number(listId), p_whole: whole === true, p_parts: parts.map(Number) });
   const set = !error && way !== undefined && (whole || parts.length) ? await supabase.rpc("my_set_way", { p_list: Number(listId), p_way: way }) : null;
+  refresh();
+  return { ok: !error && !set?.error };
+}
+
+/** Stops following a list from Home. What comes back puts all of it back: the place, the parts and what they track. */
+export async function unfollow(listId: string): Promise<{ ok: boolean; was?: Followed }> {
+  if (!idOk(listId)) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const [{ data: f }, { data: parts, error: noParts }] = await Promise.all([
+    supabase.from("list_follows").select("whole, position, way").eq("user_id", user.id).eq("list_id", Number(listId)).maybeSingle(),
+    supabase.from("list_part_choices").select("part_id").eq("user_id", user.id).eq("list_id", Number(listId)).eq("shown", true),
+  ]);
+  if (!f || noParts) return { ok: false };
+  const { error } = await supabase.rpc("my_follow", { p_list: Number(listId), p_whole: false, p_parts: [] });
+  refresh();
+  return error ? { ok: false } : { ok: true, was: { ...(f as Pick<Followed, "whole" | "position" | "way">), parts: parts.map((p) => String(p.part_id)) } };
+}
+/** Undo of that. */
+export async function followAgain(listId: string, was: Followed): Promise<{ ok: boolean }> {
+  if (!idOk(listId) || !wayOk(was?.way) || !Number.isInteger(was.position) || !Array.isArray(was.parts) || was.parts.length > 1000 || !was.parts.every((p) => typeof p === "string" && idOk(p))) return { ok: false };
+  const { supabase } = await requireUser("/");
+  const { error } = await supabase.rpc("my_follow", { p_list: Number(listId), p_whole: was.whole === true, p_parts: was.whole === true ? [] : was.parts.map(Number), p_position: was.position });
+  const set = !error && was.way ? await supabase.rpc("my_set_way", { p_list: Number(listId), p_way: was.way }) : null;
   refresh();
   return { ok: !error && !set?.error };
 }

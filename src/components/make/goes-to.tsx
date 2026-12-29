@@ -12,7 +12,8 @@ import { asCategory, category, categoryNames, type ListLook } from "@/lib/catego
 import { goesTo, groupOf, recognise, sortOut, type FileSays, type Near, type Option, type OurList } from "@/lib/import-goes";
 import { plain } from "@/lib/list-words";
 import { NAME_KINDS } from "@/lib/name-files";
-import { autoPick, fitOf, guessDetails, guessLook, guessWord, MAX_NAMES, NO_PLACE, type NameMatch, type Pick, type Place } from "@/lib/own-lists";
+import { guessDetails, guessLook, guessWord, MAX_NAMES, NO_PLACE, type NameMatch, type Pick, type Place } from "@/lib/own-lists";
+import { sortNames } from "@/lib/sort-names";
 import type { Way } from "@/lib/ways";
 
 const NO = "No connection. Try again.", TITLE = new Set<string>(NAME_KINDS);
@@ -21,15 +22,11 @@ const look = (l: { icon?: string | null; hue?: string | null }): ListLook => ({ 
 export type Target = { to: "ours"; list: OurList; also: OurList[] } | { to: "new" } | { to: "mine"; list: OwnOne };
 type Found = { rows: NameMatch[]; country: string | null };
 type Sorted = ReturnType<typeof sortOut>;
-type Plan = { target: Target; sorted: Sorted | null };
+export type Plan = { target: Target; sorted: Sorted | null };
 
 /** What each name is on a list of these kinds, and how many of them stand on each of our lists. */
-async function sortFor(types: string[], { rows, country }: Found, years: Map<string, number>): Promise<{ sorted: Sorted; ids: string[] }> {
-  const fit = fitOf(rows, types, country), files = types.filter((t) => TITLE.has(t)), out = new Map<string, Awaited<ReturnType<typeof namesInFiles>>[string]>();
-  // Films, books and artists: what is no thing of ours yet stands in our name files.
-  const open = files.length ? rows.filter((m) => { const a = autoPick(m, fit); return !a || a === "new"; }).map((m) => m.name) : [];
-  for (let i = 0; i < open.length; i += MAX_NAMES) for (const [name, hit] of Object.entries(await namesInFiles(open.slice(i, i + MAX_NAMES), files))) out.set(name, hit);
-  const sorted = sortOut(rows, fit, out, years);
+async function sortFor(types: string[], found: Found, years: Map<string, number>): Promise<{ sorted: Sorted; ids: string[] }> {
+  const sorted = await sortNames(types, found, years, namesInFiles);
   return { sorted, ids: [...sorted.sure.values()].filter((x) => !x.row).map((x) => x.id) };
 }
 
@@ -113,10 +110,10 @@ export function GoesCard({ plan, name, count, looking, onChange }: { plan: Plan 
 
 const Dot = ({ on }: { on: boolean }) => <span aria-hidden className={`grid size-[22px] shrink-0 place-items-center rounded-full border-2 ${on ? "border-acc after:size-2.5 after:rounded-full after:bg-acc" : "border-ring"}`} />;
 /** "Where do they go?" */
-export function ChangeSheet({ plan, first, onGo, onClose }: { plan: Plan; first: Plan | null; onGo: (t: Target) => void; onClose: () => void }) {
+export function ChangeSheet({ plan, first, without, onGo, onClose }: { plan: Plan; /** The list that is merged: it can't go into itself, and a new one makes no sense. */ without?: string; first: Plan | null; onGo: (t: Target) => void; onClose: () => void }) {
   const [pick, setPick] = useState<Target>(plan.target), [more, setMore] = useState(false);
   const [mine, setMine] = useState<OwnOne[]>([]), [all, setAll] = useState<OurList[] | null>(null);
-  useEffect(() => { void listsYouMade().then(setMine, () => {}); }, []);
+  useEffect(() => { void listsYouMade().then((all) => setMine(all.filter((l) => l.id !== without)), () => {}); }, [without]);
   const ours = [first, plan].flatMap((p) => (p?.target.to === "ours" ? [p] : [])).filter((p, i, a) => a.findIndex((x) => x.target.to === "ours" && p.target.to === "ours" && x.target.list.id === p.target.list.id) === i);
   const same = (t: Target) => t.to === pick.to && (t.to === "new" || (pick.to !== "new" && t.list.id === pick.list.id));
   const line = (t: Target, title: string, sub: string | null, tile: React.ReactNode, id: string) => (
@@ -131,7 +128,7 @@ export function ChangeSheet({ plan, first, onGo, onClose }: { plan: Plan; first:
   const chosen = pick.to === "ours" && !ours.some((p) => p.target.to === "ours" && p.target.list.id === pick.list.id) ? pick : null;
   const ourTile = (l: OurList) => <CategoryTile categoryKey={l.under ?? l.type} look={look(l)} size={32} />;
   return (
-    <Sheet title={more ? "Another category" : "Where do they go?"} onClose={onClose} foot={more ? null : (end) => <button type="button" onClick={(e) => { onGo(pick); end(e); }} className="btn min-h-12 flex-1 px-5">Done</button>}>
+    <Sheet title={more ? "Another category" : without ? "Merge with" : "Where do they go?"} onClose={onClose} foot={more ? null : (end) => <button type="button" disabled={!!without && pick.to === "new"} onClick={(e) => { onGo(pick); end(e); }} className="btn min-h-12 flex-1 px-5 disabled:opacity-50">Done</button>}>
       {more ? (
         <div className="grid gap-3 pb-2">
           <button type="button" onClick={() => setMore(false)} className="-my-1 inline-flex min-h-11 items-center gap-1 justify-self-start font-medium text-mut"><CaretLeft size={16} aria-hidden />Back</button>
@@ -144,10 +141,10 @@ export function ChangeSheet({ plan, first, onGo, onClose }: { plan: Plan; first:
         </div>
       ) : (
         <div className="grid gap-4 pb-2">
-          <ul role="radiogroup" aria-label="Where do they go?" className={card}>
-            {ours.map((p) => p.target.to === "ours" && line(p.target, listName(p.target), countsOf(p), ourTile(p.target.list), p.target.list.id))}
+          <ul role="radiogroup" aria-label="Where do they go?" className={`${card} empty:hidden`}>
+            {ours.map((p) => p.target.to === "ours" && line(p.target, listName(p.target), countsOf(p) || null, ourTile(p.target.list), p.target.list.id))}
             {chosen && line(chosen, chosen.list.name, null, ourTile(chosen.list), chosen.list.id)}
-            {line({ to: "new" }, "A new list of your own", "Only you see it", <CategoryTile categoryKey="other" size={32} />, "new")}
+            {!without && line({ to: "new" }, "A new list of your own", "Only you see it", <CategoryTile categoryKey="other" size={32} />, "new")}
           </ul>
           {mine.length > 0 && (
             <section><h3 className={head}>On a list you made</h3>
@@ -167,10 +164,10 @@ export type Answers = Record<string, Option | null>;
 export const answersFor = (near: Near[]): Answers => Object.fromEntries(near.map((n) => [n.name, n.on ? n.options[0] : null]));
 const about = (o: Option) => o.line ?? category(o.type).label;
 /** One screen for all names that may be one of ours. Unticked comes in as new. */
-export function SameSheet({ near, count, busy, error, onAdd, onClose }: { near: Near[]; count: number; busy: string | null; error: string | null; onAdd: (a: Answers) => void; onClose: () => void }) {
+export function SameSheet({ near, count, verb, busy, error, onAdd, onClose }: { near: Near[]; count: number; /** Instead of "Add 26". */ verb?: string; busy: string | null; error: string | null; onAdd: (a: Answers) => void; onClose: () => void }) {
   const [said, setSaid] = useState<Answers>(() => answersFor(near)), [shown, setShown] = useState<Record<string, Option>>({}), [asking, setAsking] = useState<Near | null>(null);
   return (
-    <Sheet title="Are these the same?" onClose={onClose} foot={() => <button type="button" disabled={!!busy} onClick={() => onAdd(said)} className="btn min-h-12 flex-1 px-5 disabled:opacity-50">{busy ?? `Add ${count.toLocaleString("en")}`}</button>}>
+    <Sheet title="Are these the same?" onClose={onClose} foot={() => <button type="button" disabled={!!busy} onClick={() => onAdd(said)} className="btn min-h-12 flex-1 px-5 disabled:opacity-50">{busy ?? verb ?? `Add ${count.toLocaleString("en")}`}</button>}>
       <ul className={`${card} mb-2`}>
         {near.map((n) => {
           const o = said[n.name] ?? shown[n.name] ?? n.options[0], on = !!said[n.name], several = n.options.length > 1;

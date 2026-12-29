@@ -30,14 +30,14 @@ export async function namesInFiles(names: string[], kinds: string[]): Promise<Re
   if (!Array.isArray(names) || !Array.isArray(kinds) || !(await getUser())) return {};
   return rowsNamed(names.slice(0, MAX_NAMES).map((n) => String(n).slice(0, 200)), kinds.filter((k) => (NAME_KINDS as readonly string[]).includes(k))).catch((e) => { console.error(e); return {}; });
 }
-export type OwnOne = { id: string; name: string; slug: string; icon: string | null; hue: string | null; things: number };
+export type OwnOne = { id: string; name: string; slug: string; icon: string | null; hue: string | null; things: number; /** Others can see it. */ open: boolean };
 /** The lists somebody made, the last one first. */
 export async function listsYouMade(): Promise<OwnOne[]> {
   const user = await getUser();
   if (!user) return [];
-  const { data } = await (await createClient()).from("lists").select("id,name,slug,icon,hue,list_sizes(members)").eq("owner_id", user.id).is("left_at", null).order("created_at", { ascending: false }).limit(50);
-  type Row = Omit<OwnOne, "things"> & { list_sizes: { members: number } | { members: number }[] | null };
-  return ((data ?? []) as unknown as Row[]).map(({ list_sizes: s, ...l }) => ({ ...l, id: String(l.id), things: (Array.isArray(s) ? s[0]?.members : s?.members) ?? 0 }));
+  const { data } = await (await createClient()).from("lists").select("id,name,slug,icon,hue,visibility,for_friends,list_sizes(members)").eq("owner_id", user.id).is("left_at", null).order("created_at", { ascending: false }).limit(50);
+  type Row = Omit<OwnOne, "things" | "open"> & { visibility: string; for_friends: boolean; list_sizes: { members: number } | { members: number }[] | null };
+  return ((data ?? []) as unknown as Row[]).map(({ list_sizes: s, visibility, for_friends, ...l }) => ({ ...l, id: String(l.id), open: visibility !== "private" || for_friends, things: (Array.isArray(s) ? s[0]?.members : s?.members) ?? 0 }));
 }
 
 /** row: out of our name files, with its mark, so the database knows that it is ours. logs empty: for later. */

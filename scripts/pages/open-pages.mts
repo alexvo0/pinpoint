@@ -93,6 +93,9 @@ async function fill(db: Client): Promise<void> {
     await db.query("update lists set category_id = (select id from entity_types where key = $2) where slug = $1", [slug, category]);
   }
   await db.query(`insert into list_members (list_id, entity_id) select l.id, e.id from lists l, entities e where l.slug = 'concert-venues' and e.natural_key = any($1)`, [["stadiums:1", "stadiums:2", "stadiums:3"]]);
+  // One of them holds only the homes of its sort: a guest is off the list until somebody adds it.
+  await db.query("update lists set takes_hosts = true where slug = 'concert-venues'");
+  await db.query(`insert into list_members (list_id, entity_id, hosts, excluded) select l.id, e.id, true, true from lists l, entities e where l.slug = 'concert-venues' and e.natural_key = 'stadiums:9'`);
 
   const [sam, noor] = PEOPLE.map((p) => p?.id);
   await db.query("update profiles set username = 'sam', role = 'admin', profile_public = true, show_lists = true where id = $1", [sam]);
@@ -151,6 +154,12 @@ async function fill(db: Client): Promise<void> {
   await db.query("update entities e set canonical_name = n.name from unnest($1::text[]) with ordinality n(name, i) where e.natural_key = 'musicals:' || n.i", [["Hamilton", "Wicked", "Hadestown", "Les Misérables", "The Phantom of the Opera", "The Rocky Horror Show", "Six", "Cabaret"]]);
   await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: noor, role: "authenticated" })]);
   await db.query(`select my_import(gen_random_uuid(), id, '[{"name": "Waitress", "logs": [{"status": "logged", "on": "2026-03-03", "precision": "day"}]}]') from lists where slug = 'musicals'`);
+  await db.query("select set_config('request.jwt.claims', '', false)");
+  // Shows sam put on a list before: three of ours and one we don't have, to merge into Musicals.
+  await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: sam, role: "authenticated" })]);
+  await db.query(`select my_new_list(p_name => 'Theatre nights', p_category => 'musical', p_public => false, p_details => '{}', p_ranked => false, p_fields => '{}', p_items =>
+    (select jsonb_agg(jsonb_build_object('id', id::text, 'note', 'Front row', 'logs', '[{"status": "logged", "on": "2026-11-08", "precision": "day", "rating": 8}]'::jsonb)) from entities where natural_key in ('musicals:5', 'musicals:7', 'musicals:8'))
+      || '[{"name": "Our Village Show", "logs": [{"status": "logged", "on": "2025-06-01", "precision": "month"}]}, {"name": "Les Mis", "logs": [{"status": "logged", "on": "2025-01-01", "precision": "year"}]}]')`);
   await db.query("select set_config('request.jwt.claims', '', false)");
   await db.query("select refresh_list_member_places()");
   await db.query("insert into list_follows (user_id, list_id, position, whole) select $1, id, 0, false from lists where slug = 'cars'", [noor]);
@@ -352,6 +361,27 @@ async function pullAside(page: Page) {
   await page.locator("main").getByText(name, { exact: true }).first().waitFor({ timeout: 10_000 });
 }
 
+/** On Home: a list to the left is unfollowed and comes back with Undo, and your own list that somebody helps with stays. */
+async function swipeAway(page: Page) {
+  const phone = await page.context().newCDPSession(page);
+  const row = (slug: string) => page.locator(`main li:has(a[href="/l/${slug}"]) [data-swipe]:visible`).first();
+  const left = async (slug: string) => {
+    await row(slug).scrollIntoViewIfNeeded();
+    const at = (await row(slug).boundingBox())!, y = at.y + at.height / 2, from = at.x + at.width - 60;
+    const touch = (type: string, x?: number) => phone.send("Input.dispatchTouchEvent" as never, { type, touchPoints: x === undefined ? [] : [{ x, y }] } as never);
+    await touch("touchStart", from);
+    for (let dx = 10; dx <= 150; dx += 10) await touch("touchMove", from - dx);
+    await touch("touchEnd");
+  };
+  await left("books");
+  await page.getByText("Unfollowed").waitFor({ timeout: 10_000 });
+  await row("books").waitFor({ state: "detached", timeout: 10_000 });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await row("books").waitFor({ timeout: 10_000 });
+  await left("own-public");
+  await page.getByRole("heading", { name: "This list stays" }).waitFor({ timeout: 10_000 });
+}
+
 /** Things to tick on a long list before anything is typed, there and in another city. */
 async function firstTicks(page: Page) {
   const [list, theme] = await page.evaluate(async (api) => {
@@ -369,7 +399,8 @@ async function firstTicks(page: Page) {
   await page.getByRole("checkbox", { name: /^mcdonalds 7\b/i }).first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: /another city|^Choose a city/ }).click();
   // Before typing: the cities they ticked last.
-  await page.getByRole("button", { name: /^cities [12]$/ }).first().waitFor({ timeout: 10_000 });
+  // Everything sam ticked has the same moment here, so any of those cities can be the last.
+  await page.getByRole("button", { name: /^(cities|own)\S* \d+$/ }).first().waitFor({ timeout: 10_000 });
   await page.getByLabel("Another city").fill("cities 3");
   await page.getByRole("button", { name: "cities 3", exact: true }).click();
   await page.getByRole("heading", { name: /^In cities 3/ }).waitFor({ timeout: 10_000 });
@@ -429,6 +460,23 @@ async function logThere(page: Page) {
   await page.waitForURL(/\/l\/musicals$/, { timeout: 15_000 });
 }
 /** A name from a file: without Wikidata nothing is filled in, so it is answered by hand. */
+async function mergeShows(page: Page) {
+  await page.getByText("Merge with Musicals").waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Look", exact: true }).click();
+  const box = page.locator("dialog[open]").last();
+  await box.getByText(/we have, 1 is new/).waitFor({ timeout: 10_000 });
+  await box.getByRole("button", { name: "Merge", exact: true }).click();
+  // "Les Mis" is asked first.
+  await page.getByText("Are these the same?").waitFor({ timeout: 10_000 });
+  await page.locator("dialog[open]").last().getByRole("button", { name: "Merge", exact: true }).click();
+  await page.waitForURL(/\/l\/musicals/, { timeout: 15_000 });
+  await page.locator("main:visible").getByText("Our Village Show").first().waitFor({ timeout: 10_000 });
+  // An old link leads on, and all of it comes back.
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await page.waitForURL(/theatre-nights/, { timeout: 15_000 });
+  await page.getByRole("link", { name: /^Les Mis\b(?!é)/ }).first().waitFor({ timeout: 10_000 });
+}
+
 async function newNames(page: Page) {
   await page.getByRole("button", { name: /^Missing/ }).click();
   await page.getByRole("button", { name: /^Waitress: / }).click();
@@ -492,8 +540,8 @@ try {
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
-    ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
-    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)),
+    ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {

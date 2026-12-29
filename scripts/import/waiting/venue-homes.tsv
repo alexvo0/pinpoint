@@ -1,0 +1,699 @@
+# Wikidata id, category, home or guest, name. Read by venues.mts. Home: a club or national team plays there, or did for about three seasons (Alex, 29 Dec 2026), missing in what the sources say of the ground.
+# Guest: only a match or concert now and then, so it is on nobody's list to scroll through and is added by who saw it there. Made on 29 Dec 2026 from the clubs of each ground (Wikidata P115, P466), the rest by hand.
+Q133566	football	home	Giuseppe Meazza Stadium
+Q193431	football	home	Parc des Princes
+Q48159	football	home	Etihad Stadium
+Q861000	football	home	Stade Geoffroy-Guichard
+Q1410402	football	home	Pierre Mauroy Stadium
+Q252481	football	home	Stade Atlantique
+Q338602	football	home	National Arena
+Q10626	football	home	Vicarage Road
+Q494860	football	home	Sapporo Dome
+Q494832	football	home	Yanmar Stadium Nagai
+Q4961609	football	home	Brentford Community Stadium
+Q917998	football	home	Docklands Stadium
+Q1348677	football	home	Wellington Regional Stadium
+Q494766	football	home	Wing Stadium Kobe
+Q739528	football	home	Shanghai Stadium
+Q482591	football	home	Shizuoka Stadium
+Q1032882	football	home	Canberra Stadium
+Q1535913	football	home	Mikheil Meskhi Stadium
+Q167831	football	home	Zayed Sports City Stadium
+Q4201688	football	home	National Stadium
+Q508612	football	home	North Harbour Stadium
+Q1188325	football	home	Newcastle International Sports Centre
+Q210710	football	home	Rizal Memorial Stadium
+Q978904	football	home	Perth Rectangular Stadium
+Q1426996	football	home	Mount Smart Stadium
+Q28003839	football	home	Western Sydney Stadium
+Q670499	football	home	Stade Jean-Bouin
+Q998980	football	home	HFC Bank Stadium
+Q541391	football	home	Stade Charléty
+Q3271680	football	home	Sugathadasa Stadium
+Q1366106	football	home	Hakatanomori Football Stadium
+Q2343802	football	home	Rodney Parade
+Q6347500	football	home	Kai Tak Sports Park
+Q7129742	football	home	Panaad Stadium
+Q3177636	football	home	Trafalgar Park
+Q2080735	football	home	Bootham Crescent
+Q2313620	football	home	Churchill Park
+Q2618400	football	home	Parramatta Stadium
+Q5028227	football	home	Campbelltown Stadium
+Q27420	football	home	Gateshead International Stadium
+Q3267286	football	home	Yuanshen Sports Centre Stadium
+Q3495838	football	home	Stade Robert Bobin
+Q598736	football	home	Johannesburg Stadium
+Q2858293	football	home	Apia Park
+Q5894605	football	home	Hong Kong Football Club Stadium
+Q610481	football	home	BrewDog Stadium
+Q6803308	football	home	Meadowbank Stadium
+Q2422623	football	home	Danie Craven Stadium
+Q3568832	football	home	Uhuru Stadium
+Q5400133	football	home	Estadio Charrúa
+Q3496024	football	home	Stade Raoul-Barrière
+Q548439	football	home	Leeds Road
+Q8030374	football	home	Wollongong Showground
+Q3364299	football	home	Stade de Sauclières
+Q3543956	football	home	Dinamo Stadium
+Q4352276	football	home	Aberdeen Sports Ground
+Q11836158	football	home	Dozbud Arena
+Q1770382	football	home	Saltergate
+Q2036094	football	home	Spartak Stadium
+Q6482483	football	home	Lamport Stadium
+Q3361750	football	home	PAM Brink Stadium
+Q3495758	football	home	Stade Maurice Trélut
+Q4884452	football	home	Belmore Sports Ground
+Q6100669	football	home	Ratu Cakobau Park
+Q619114	football	home	North Street
+Q3495821	football	home	Stade Pierre Rajon
+Q4744348	football	home	American Legion Memorial Stadium
+Q8032453	football	home	Woodburn Stadium
+Q3347193	football	home	Valerie Park
+Q3495860	football	home	Saint-Michel stadium
+Q3496007	football	home	Stade de l'Huveaune
+Q56417738	football	home	Stade Saint-Jean
+Q8055556	football	home	Alumni Field
+Q283849	football	home	Mohammed Bin Zayed Stadium
+Q806456	football	home	National Stadium, Dhaka
+Q1937335	football	home	Sir Vivian Richards Stadium
+Q1640640	football	home	Warner Park Sporting Complex
+Q2448476	football	home	North Road
+Q6165990	football	home	Jawaharlal Nehru Stadium Chennai
+Q697149	football	home	Arnos Vale Stadium
+Q1354676	football	home	Windsor Park
+Q813440	football	home	Daren Sammy Cricket Ground
+Q5359559	football	home	Sydney Showground Stadium
+Q6936216	football	home	EMS Stadium
+Q7688613	football	home	Tau Devi Lal Stadium
+Q2325975	football	home	Tissot Arena
+Q675214	football	home	Yankee Stadium
+Q15711510	football	home	New El Paso Ballpark
+Q373355	football	home	Gillette Stadium
+Q612736	football	home	Lumen Field
+Q1867553	football	home	Lockhart Stadium
+Q2165358	football	home	CEFCU Stadium
+Q1388701	football	home	Pitbull Stadium
+Q4444527	football	home	Studenternas IP
+Q1545870	football	home	Veterans Stadium
+Q83506289	football	home	Protective Stadium
+Q1354838	football	home	Lionel Roberts Park
+Q4001819	football	home	UCD Bowl
+Q6744417	football	home	Malmö IP
+Q1735173	football	home	Paul E. Joseph Stadium
+Q29352088	football	home	Estadio Olímpico Francisco I. Madero
+Q876286	football	guest	White City Stadium
+Q1368280	football	guest	Newlands Stadium
+Q11696547	football	guest	Olympia Park
+Q2645332	football	guest	Estádio Universitário de Lisboa
+Q1131495	football	guest	Stade Amédée-Domenech
+Q3967746	football	guest	Arcoveggio Stadium
+Q864339	football	guest	Hard Rock Stadium
+Q7419343	football	guest	Levi's Stadium
+Q76318	football	guest	Rogers Centre
+Q692470	football	guest	Stanford Stadium
+Q1635932	football	guest	Palacio Vistalegre
+Q1787930	football	guest	Olympic Stadium  in Wrocław
+Q1849318	football	guest	Mountain America Stadium
+Q945223	football	guest	Kyle Field
+Q1604554	football	guest	Helsinki Velodrome
+Q3362725	football	guest	L&N Federal Credit Union Stadium
+Q11888759	football	guest	Porvoo Central Field
+Q134250652	football	guest	New Stadium at RFK Campus
+Q1375003	football	guest	Dantestadion
+Q12333955	football	guest	Rundforbi Stadion
+Q7308002	football	guest	Regency Furniture Stadium
+Q867902	rugby	home	Cardiff City Stadium
+Q945298	rugby	home	Stade Josy Barthel
+Q18125598	rugby	home	Estadi Nacional
+Q999781	rugby	home	SeatGeek Stadium
+Q1192396	rugby	home	Meadow Lane
+Q909374	rugby	home	Stadionul Steaua
+Q1777875	rugby	home	Kobe Universiade Memorial Stadium
+Q1370811	rugby	home	Estádio do Restelo
+Q508121	rugby	home	Memorial Stadium
+Q1672134	rugby	home	Kassam Stadium
+Q1847793	rugby	home	Olympic Park Stadium
+Q2331353	rugby	home	Latvijas Universitātes stadions
+Q3512763	rugby	home	Stadion Stari plac
+Q762012	rugby	home	Stadio Mirabello
+Q1468979	rugby	home	Stade Jules Ladoumègue
+Q5402114	rugby	home	Estádio Municipal Sérgio Conceição
+Q4001819	rugby	home	UCD Bowl
+Q83457	rugby	guest	Old Trafford
+Q133566	rugby	guest	Giuseppe Meazza Stadium
+Q128468	rugby	guest	Wembley Stadium
+Q172190	rugby	guest	London Stadium
+Q48159	rugby	guest	Etihad Stadium
+Q175339	rugby	guest	Villa Park
+Q163521	rugby	guest	FNB Stadium
+Q191774	rugby	guest	St James’ Park
+Q193651	rugby	guest	Hampden Park
+Q202150	rugby	guest	Stade Vélodrome
+Q620031	rugby	guest	Leicester City Stadium
+Q175289	rugby	guest	Moses Mabhida Stadium
+Q612227	rugby	guest	BC Place
+Q187042	rugby	guest	Peter Mokaba Stadium
+Q8507	rugby	guest	Parc Olympique Lyonnais
+Q861000	rugby	guest	Stade Geoffroy-Guichard
+Q189337	rugby	guest	Royal Bafokeng Stadium
+Q216037	rugby	guest	Celtic Park
+Q330136	rugby	guest	Melbourne Cricket Ground
+Q1410402	rugby	guest	Pierre Mauroy Stadium
+Q55074091	rugby	guest	Tottenham Hotspur Stadium
+Q796351	rugby	guest	BMO Field
+Q252481	rugby	guest	Stade Atlantique
+Q338602	rugby	guest	National Arena
+Q854122	rugby	guest	Stade Bollaert-Delelis
+Q127372	rugby	guest	Allianz Riviera
+Q276354	rugby	guest	Monumental Stadium, Buenos Aires
+Q270474	rugby	guest	Stadio Artemio Franchi
+Q738044	rugby	guest	Stadium Municipal
+Q619409	rugby	guest	Brighton Community Stadium
+Q642557	rugby	guest	Hillsborough Stadium
+Q897533	rugby	guest	Bramall Lane
+Q1053455	rugby	guest	Stade de la Beaujoire
+Q1132413	rugby	guest	Soldier Field
+Q757182	rugby	guest	Stadio Renato Dall'Ara
+Q640031	rugby	guest	Stadio Friuli
+Q494860	rugby	guest	Sapporo Dome
+Q815833	rugby	guest	Stade de la Mosson
+Q610546	rugby	guest	Stadio Ennio Tardini
+Q737093	rugby	guest	Stadio Marcantonio Bentegodi
+Q876286	rugby	guest	White City Stadium
+Q917998	rugby	guest	Docklands Stadium
+Q1062157	rugby	guest	Mario Alberto Kempes Stadium
+Q1144973	rugby	guest	Stadium MK
+Q339572	rugby	guest	Millerntor-Stadion
+Q739528	rugby	guest	Shanghai Stadium
+Q200684	rugby	guest	Dignity Health Sports Park
+Q482591	rugby	guest	Shizuoka Stadium
+Q1072265	rugby	guest	Malvinas Argentinas Stadium
+Q482581	rugby	guest	Ōita Stadium
+Q870859	rugby	guest	Bloomfield Road
+Q138554	rugby	guest	Incheon Munhak Sports Complex
+Q167831	rugby	guest	Zayed Sports City Stadium
+Q1887221	rugby	guest	Mapei Stadium - Città del Tricolore
+Q4201688	rugby	guest	National Stadium
+Q655175	rugby	guest	Estádio do Pacaembu
+Q2462430	rugby	guest	Adelaide Oval
+Q1326446	rugby	guest	Tynecastle Park
+Q1369163	rugby	guest	Unique Diego Armando Maradona Stadium
+Q1138270	rugby	guest	Oakwell
+Q1851616	rugby	guest	Stadio Brianteo
+Q1558939	rugby	guest	Kuban Stadium
+Q1369111	rugby	guest	Brigadier General Estanislao López Stadium
+Q1369691	rugby	guest	Estadio San Juan del Bicentenario
+Q946549	rugby	guest	Father Ernesto Martearena Stadium
+Q5595115	rugby	guest	Nelson Mandela Stadium
+Q1366106	rugby	guest	Hakatanomori Football Stadium
+Q6347500	rugby	guest	Kai Tak Sports Park
+Q7129742	rugby	guest	Panaad Stadium
+Q475446	rugby	guest	Roots Hall
+Q619071	rugby	guest	Field Mill
+Q619615	rugby	guest	Sixfields Stadium
+Q1369432	rugby	guest	Estadio Monumental José Fierro
+Q3267286	rugby	guest	Yuanshen Sports Centre Stadium
+Q3495838	rugby	guest	Stade Robert Bobin
+Q598736	rugby	guest	Johannesburg Stadium
+Q903498	rugby	guest	Stadio di Corso Marsiglia
+Q11696547	rugby	guest	Olympia Park
+Q6803308	rugby	guest	Meadowbank Stadium
+Q125290	rugby	guest	Stadio dei Marmi
+Q17210872	rugby	guest	Mikuni World Stadium Kitakyūshū
+Q1766116	rugby	guest	Páirc Uí Chaoimh
+Q2312740	rugby	guest	Sportpark Höhenberg
+Q3568832	rugby	guest	Uhuru Stadium
+Q3967747	rugby	guest	Stadio Arturo Collana
+Q3654634	rugby	guest	Campo Testaccio
+Q3967831	rugby	guest	Stadio Lungobisenzio
+Q11595308	rugby	guest	Akigin Stadium
+Q3543956	rugby	guest	Dinamo Stadium
+Q4352276	rugby	guest	Aberdeen Sports Ground
+Q11836158	rugby	guest	Dozbud Arena
+Q5644019	rugby	guest	Hamamatsu Stadium
+Q7799103	rugby	guest	Thunderbird Stadium
+Q16605615	rugby	guest	stade Montbauron
+Q17347225	rugby	guest	Stade Pierre-Delort
+Q3967810	rugby	guest	Stadio Giovanni Mari
+Q3967860	rugby	guest	Stadio Primo Nebiolo
+Q7034374	rugby	guest	Niigata City Athletic Stadium
+Q142884244	rugby	guest	Dâmbovița Arena
+Q16605607	rugby	guest	Léo Lagrange stadium
+Q2990540	rugby	guest	Sports Complex of Vila Real de Santo António
+Q3967834	rugby	guest	Stadio Marco Tomaselli
+Q4781136	rugby	guest	Apple Bowl
+Q48473670	rugby	guest	stade des Baumes
+Q295886	cricket	home	Accor Stadium
+Q917998	cricket	home	Docklands Stadium
+Q432321	cricket	home	Cardiff Arms Park
+Q182081	cricket	guest	Ellis Park Stadium
+Q2056065	cricket	guest	The Sevens
+Q864849	cricket	guest	Jawaharlal Nehru Stadium
+Q1398213	cricket	guest	Fatorda Stadium
+Q612227	american_football	home	BC Place
+Q796351	american_football	home	BMO Field
+Q1024926	american_football	home	Murrayfield Stadium
+Q200684	american_football	home	Dignity Health Sports Park
+Q204484	american_football	home	Tivoli Stadion Tirol
+Q375365	american_football	home	Giants Stadium
+Q130381	american_football	home	Commonwealth Stadium
+Q211662	american_football	home	Pontiac Silverdome
+Q1810204	american_football	home	McMahon Stadium
+Q1671788	american_football	home	Princess Auto Stadium
+Q7008048	american_football	home	Hamilton Stadium
+Q1787930	american_football	home	Olympic Stadium  in Wrocław
+Q319774	american_football	home	Stadion am Bornheimer Hang
+Q732147	american_football	home	Percival Molson Memorial Stadium
+Q1415967	american_football	home	Metropolitan Stadium
+Q2381493	american_football	home	Südstadion
+Q548113	american_football	home	Generali Sportpark
+Q317837	american_football	home	Gazi-Stadion auf der Waldau
+Q783813	american_football	home	Stade Joseph-Moynat
+Q11888759	american_football	home	Porvoo Central Field
+Q1375003	american_football	home	Dantestadion
+Q1114772	american_football	home	Comiskey Park
+Q1189339	american_football	home	Three Rivers Stadium
+Q153824	american_football	home	Riverfront Stadium
+Q125290	american_football	guest	Stadio dei Marmi
+Q120069200	american_football	guest	CPKC Stadium
+Q4647215	american_football	guest	A.J. Simeon Stadium
+Q780111	american_football	guest	Hankyu Nishinomiya Stadium
+Q302869	american_football	guest	Bridgestone Arena
+Q2877349	american_football	guest	BOK Center
+Q4444527	american_football	guest	Studenternas IP
+Q686525	american_football	guest	Thomas & Mack Center
+Q3356467	american_football	guest	Orleans Arena
+Q1354838	american_football	guest	Lionel Roberts Park
+Q7196282	american_football	guest	Pinnacle Bank Arena
+Q3684032	american_football	guest	Angel of the Winds Arena
+Q6744417	american_football	guest	Malmö IP
+Q3540624	american_football	guest	Tropical Park Stadium
+Q1735173	american_football	guest	Paul E. Joseph Stadium
+Q3485145	american_football	guest	Sioux Falls Arena
+Q5518821	american_football	guest	Gallagher-Iba Arena
+Q8020979	american_football	guest	Williams Arena
+Q5142988	american_football	guest	Coleman Coliseum
+Q7674228	american_football	guest	Tad Gormley Stadium
+Q29352088	american_football	guest	Estadio Olímpico Francisco I. Madero
+Q2860827	basketball	home	Arena Manawatu
+Q1635932	basketball	home	Palacio Vistalegre
+Q863096	basketball	home	Minsk-Arena
+Q795470	basketball	home	Ball Arena
+Q1255881	basketball	home	Megasport Arena
+Q32966	basketball	home	Palace of Sports
+Q1048921	basketball	home	Nassau Veterans Memorial Coliseum
+Q953885	basketball	home	Yubileyny Sports Palace
+Q1131541	basketball	home	TD Coliseum
+Q115391	basketball	home	Dom Sportova
+Q1647917	basketball	home	Utilita Arena
+Q1143666	basketball	home	TD Place Arena
+Q3294309	basketball	home	Market Square Arena
+Q1139421	basketball	home	SaskTel Centre
+Q1146447	basketball	home	Culture and Entertainment Complex Nagorny
+Q367556	basketball	home	Centre 200
+Q1067458	basketball	home	Eastlink Centre
+Q2870805	basketball	home	Verdun Auditorium
+Q2877349	basketball	home	BOK Center
+Q5047562	basketball	home	Carver–Hawkeye Arena
+Q3442380	basketball	home	Rose Hill Gymnasium
+Q3485145	basketball	home	Sioux Falls Arena
+Q5142988	basketball	home	Coleman Coliseum
+Q1051683	basketball	guest	Spodek
+Q21019690	basketball	guest	Keio Arena Tokyo
+Q731520	basketball	guest	AFAS Dome
+Q1815329	basketball	guest	T-Mobile Center
+Q114756505	basketball	guest	Mittelhessen-Arena
+Q2732849	basketball	guest	Hala Olivia
+Q3394274	basketball	guest	Municipal Sports Hall of Pontevedra
+Q8039079	basketball	guest	Wuhan Sports Center Gymnasium
+Q6107459	basketball	guest	Navarra Arena
+Q316575	basketball	guest	Arena Leipzig
+Q13419585	basketball	guest	Gopass Arena
+Q721973	basketball	guest	Budapest Sportcsarnok
+Q3469922	basketball	guest	salle du 3 mars
+Q113453211	basketball	guest	William Hall Walker Gymnasium
+Q139720816	basketball	guest	PalaTedeschi
+Q17622406	basketball	guest	Estadio Cubierto Malvinas Argentinas
+Q5150022	basketball	guest	Columbus Civic Center
+Q5445710	basketball	guest	Festival Hall
+Q1415967	baseball	home	Metropolitan Stadium
+Q3058800	baseball	home	Estadio Ignacio Zaragoza
+Q5401094	baseball	home	Parque Deportivo Veracruzano
+Q1545870	baseball	home	Veterans Stadium
+Q3314569	baseball	home	Milwaukee County Stadium
+Q172190	baseball	guest	London Stadium
+Q5226785	baseball	guest	Daskalakis Athletic Center
+Q639975	ice_hockey	home	United Center
+Q1123297	ice_hockey	home	State Farm Arena
+Q641234	ice_hockey	home	Xiaomi Arena
+Q1321458	ice_hockey	home	Cadillac Arena
+Q1051683	ice_hockey	home	Spodek
+Q481795	ice_hockey	home	Kia Center
+Q39177	ice_hockey	home	Lenovo Center
+Q1336027	ice_hockey	home	Allstate Arena
+Q1911946	ice_hockey	home	Maverik Center
+Q2081796	ice_hockey	home	McNichols Sports Arena
+Q3495282	ice_hockey	home	St. Louis Arena
+Q3656844	ice_hockey	home	Capital Centre
+Q2435324	ice_hockey	home	Lakewood Church Central Campus
+Q1261394	ice_hockey	home	Druzhba Arena
+Q1968734	ice_hockey	home	Payne Arena
+Q7949225	ice_hockey	home	WFCU Centre
+Q302869	ice_hockey	home	Bridgestone Arena
+Q1579292	ice_hockey	home	VyStar Veterans Memorial Arena
+Q224703	ice_hockey	home	Gas South Arena
+Q2877349	ice_hockey	home	BOK Center
+Q3684032	ice_hockey	home	Angel of the Winds Arena
+Q1782828	ice_hockey	guest	Vikingskipet
+Q721973	ice_hockey	guest	Budapest Sportcsarnok
+Q1280280	ice_hockey	guest	Jyske Bank Boxen
+Q1305305	ice_hockey	guest	Håkons Hall
+Q1339395	ice_hockey	guest	Omnisport Apeldoorn
+Q644431	ice_hockey	guest	Palais des Sports Pierre Mendès France
+Q4780397	ice_hockey	guest	Apollonio Stadium
+Q2739429	ice_hockey	guest	Sørmarka Arena
+Q155174	artist	guest	Maracanã Stadium
+Q159848	artist	guest	Camp Nou
+Q164027	artist	guest	Bernabéu
+Q127429	artist	guest	Allianz Arena
+Q128468	artist	guest	Wembley Stadium
+Q45671	artist	guest	Anfield
+Q159884	artist	guest	Stadio Olimpico
+Q13205	artist	guest	Stade de France
+Q172190	artist	guest	London Stadium
+Q202163	artist	guest	Luzhniki Stadium
+Q133525	artist	guest	Beijing National Stadium
+Q175339	artist	guest	Villa Park
+Q163521	artist	guest	FNB Stadium
+Q150961	artist	guest	Arena AufSchalke
+Q193651	artist	guest	Hampden Park
+Q910370	artist	guest	Mineirão
+Q131610	artist	guest	Munich Olympic Stadium
+Q202150	artist	guest	Stade Vélodrome
+Q150933	artist	guest	Volksparkstadion
+Q152349	artist	guest	MHPArena
+Q157273	artist	guest	Waldstadion
+Q173559	artist	guest	Cape Town Stadium
+Q207109	artist	guest	Johan Cruyff Arena
+Q1327235	artist	guest	Estádio Couto Pereira
+Q151893	artist	guest	RheinEnergie Stadion
+Q179693	artist	guest	Kazimierz Górski National Stadium
+Q33003	artist	guest	Parken Stadium
+Q336088	artist	guest	Estádio Nacional de Brasília
+Q612227	artist	guest	BC Place
+Q10862290	artist	guest	MetLife Stadium
+Q182081	artist	guest	Ellis Park Stadium
+Q185741	artist	guest	Ernst-Happel-Stadion
+Q19520501	artist	guest	SoFi Stadium
+Q204496	artist	guest	Millennium Stadium
+Q182385	artist	guest	Gdańsk Arena
+Q567339	artist	guest	St Mary's Stadium
+Q190010	artist	guest	St. Jakob-Park
+Q210466	artist	guest	Red Bull Arena
+Q7875112	artist	guest	Estádio da Luz
+Q838284	artist	guest	AT&T Stadium
+Q8507	artist	guest	Parc Olympique Lyonnais
+Q330136	artist	guest	Melbourne Cricket Ground
+Q373355	artist	guest	Gillette Stadium
+Q208811	artist	guest	Panathenaic Stadium
+Q55074091	artist	guest	Tottenham Hotspur Stadium
+Q194479	artist	guest	Stadion Wankdorf
+Q244402	artist	guest	Aviva Stadium
+Q330298	artist	guest	De Kuip
+Q478000	artist	guest	Rajko Mitić Stadium
+Q498245	artist	guest	Estadio Centenario
+Q612736	artist	guest	Lumen Field
+Q864339	artist	guest	Hard Rock Stadium
+Q1052370	artist	guest	Lincoln Financial Field
+Q1058864	artist	guest	Reliant Stadium
+Q7007552	artist	guest	Mercedes-Benz Stadium
+Q867902	artist	guest	Cardiff City Stadium
+Q127372	artist	guest	Allianz Riviera
+Q152633	artist	guest	Niedersachsenstadion
+Q207623	artist	guest	Letzigrund
+Q619505	artist	guest	Elland Road
+Q116601	artist	guest	International Stadium Yokohama
+Q152599	artist	guest	Max-Morlock-Stadion
+Q7419343	artist	guest	Levi's Stadium
+Q123017	artist	guest	Carrow Road
+Q182864	artist	guest	San Mamés Stadium
+Q368737	artist	guest	Estadio de La Cartuja
+Q208709	artist	guest	Ibrox Stadium
+Q593446	artist	guest	City Ground
+Q622671	artist	guest	King Baudouin Stadium
+Q727078	artist	guest	Stockholm Olympic Stadium
+Q209725	artist	guest	Twickenham Stadium
+Q639975	artist	guest	United Center
+Q1053455	artist	guest	Stade de la Beaujoire
+Q1132413	artist	guest	Soldier Field
+Q287359	artist	guest	Estádio José Alvalade
+Q39069592	artist	guest	Puskás Aréna
+Q753529	artist	guest	Yankee Stadium
+Q242772	artist	guest	Toughsheet Community Stadium
+Q478225	artist	guest	Croke Park
+Q500972	artist	guest	Philips Stadion
+Q5364202	artist	guest	The O2 Arena
+Q683493	artist	guest	Hrazdan Stadium
+Q17489	artist	guest	Estádio Nilton Santos
+Q503319	artist	guest	Olympic Stadium
+Q594994	artist	guest	Julio Martínez Prádanos National Stadium
+Q842077	artist	guest	Coventry Building Society Arena
+Q849784	artist	guest	Los Angeles Memorial Coliseum
+Q244592	artist	guest	San Mamés Stadium
+Q824352	artist	guest	Ullevi
+Q375365	artist	guest	Giants Stadium
+Q821761	artist	guest	Estádio do Morumbi
+Q903860	artist	guest	Asim Ferhatović Hase Stadium
+Q1327903	artist	guest	Vasil Levski National Stadium
+Q64858	artist	guest	Fortuna Arena
+Q1062157	artist	guest	Mario Alberto Kempes Stadium
+Q1067235	artist	guest	GelreDome
+Q1068044	artist	guest	Gelora Bung Karno Stadium
+Q1144973	artist	guest	Stadium MK
+Q733748	artist	guest	Tokyo Dome
+Q1321458	artist	guest	Cadillac Arena
+Q27768421	artist	guest	Allegiant Stadium
+Q32960	artist	guest	Olympiysky Sports Complex
+Q635363	artist	guest	National Stadium, Bukit Jalil
+Q756433	artist	guest	State Farm Stadium
+Q1024926	artist	guest	Murrayfield Stadium
+Q1046135	artist	guest	Empower Field at Mile High
+Q1052807	artist	guest	Wrigley Field
+Q1142586	artist	guest	Ford Field
+Q247420	artist	guest	Dodger Stadium
+Q2701834	artist	guest	3Arena
+Q49136	artist	guest	Fenway Park
+Q583085	artist	guest	Northwest Stadium
+Q643328	artist	guest	Lang Park
+Q864849	artist	guest	Jawaharlal Nehru Stadium
+Q1142992	artist	guest	Nissan Stadium
+Q1327324	artist	guest	Estádio Nacional
+Q153312	artist	guest	Robert F. Kennedy Memorial Stadium
+Q175960	artist	guest	Malmö stadion
+Q594230	artist	guest	Ferenc Puskás Stadium
+Q680291	artist	guest	Ullevaal Stadion
+Q756621	artist	guest	Las Ventas
+Q795526	artist	guest	Amerant Bank Arena
+Q806673	artist	guest	Bank of America Stadium
+Q1067148	artist	guest	Acrisure Stadium
+Q1072265	artist	guest	Malvinas Argentinas Stadium
+Q1072882	artist	guest	Citi Field
+Q1141343	artist	guest	Raymond James Stadium
+Q199359	artist	guest	Camping World Stadium
+Q298585	artist	guest	Oracle Park
+Q599592	artist	guest	Silesian Stadium
+Q868482	artist	guest	Comerica Park
+Q1141336	artist	guest	M&T Bank Stadium
+Q1196603	artist	guest	José Amalfitani Stadium
+Q1475645	artist	guest	Ralph Wilson Stadium
+Q179656	artist	guest	Amphitheater of Nîmes
+Q4201688	artist	guest	National Stadium
+Q751820	artist	guest	BJK İnönü Stadium
+Q1053447	artist	guest	Sydney Football Stadium
+Q1140457	artist	guest	Toyota Stadium
+Q1193117	artist	guest	T-Mobile Park
+Q1353687	artist	guest	Great Strahov Stadium
+Q1369495	artist	guest	National Stadium of Peru
+Q179027	artist	guest	Estadio El Campín
+Q635117	artist	guest	EverBank Field
+Q726370	artist	guest	Ashton Gate Stadium
+Q912770	artist	guest	Citizens Bank Park
+Q1100756	artist	guest	Huntington Bank Field
+Q1112858	artist	guest	Historic Crew Stadium
+Q1129916	artist	guest	Coors Field
+Q1136764	artist	guest	Cotton Bowl
+Q130381	artist	guest	Commonwealth Stadium
+Q1348100	artist	guest	Stadio Flaminio
+Q1810119	artist	guest	Tropicana Field
+Q531897	artist	guest	Angel Stadium of Anaheim
+Q641212	artist	guest	FedExForum
+Q692470	artist	guest	Stanford Stadium
+Q867160	artist	guest	Lucas Oil Stadium
+Q1141174	artist	guest	Oriole Park at Camden Yards
+Q1148681	artist	guest	Yokohama Stadium
+Q1150956	artist	guest	My Dinh National Stadium
+Q1632294	artist	guest	Paycor Stadium
+Q1737017	artist	guest	Kauffman Stadium
+Q253546	artist	guest	Busch Stadium
+Q856393	artist	guest	Sydney Cricket Ground
+Q956072	artist	guest	San Diego Stadium
+Q999781	artist	guest	SeatGeek Stadium
+Q1068011	artist	guest	Chase Field
+Q1154053	artist	guest	Progressive Field
+Q1193671	artist	guest	Daikin Park
+Q1194586	artist	guest	Petco Park
+Q211662	artist	guest	Pontiac Silverdome
+Q22096111	artist	guest	BMO Stadium
+Q4788902	artist	guest	Allianz Parque
+Q517545	artist	guest	Nationals Park
+Q922761	artist	guest	Rice–Eccles Stadium
+Q992697	artist	guest	Hong Kong Stadium
+Q1033076	artist	guest	Candlestick Park
+Q1156635	artist	guest	Target Field
+Q1369186	artist	guest	Diego Armando Maradona Stadium
+Q1369435	artist	guest	Estadio Monumental (Chile)
+Q1514798	artist	guest	America First Field
+Q1583616	artist	guest	Darius and Girėnas Stadium
+Q2414557	artist	guest	Stadium Merdeka
+Q262291	artist	guest	Providence Park
+Q339850	artist	guest	Foxboro Stadium
+Q713442	artist	guest	National Stadium
+Q979975	artist	guest	Great American Ball Park
+Q1210268	artist	guest	Dick's Sporting Goods Park
+Q128836	artist	guest	Kyocera Dome Osaka
+Q1419146	artist	guest	Tampere Stadium
+Q1851216	artist	guest	Sydney SuperDome
+Q210710	artist	guest	Rizal Memorial Stadium
+Q633613	artist	guest	Rate Field
+Q675214	artist	guest	Yankee Stadium
+Q713597	artist	guest	Gigante de Arroyito Stadium
+Q7170896	artist	guest	Perth Stadium
+Q978904	artist	guest	Perth Rectangular Stadium
+Q983916	artist	guest	Stade El Menzah
+Q1025406	artist	guest	Astrodome
+Q1237181	artist	guest	Civic Arena
+Q1365961	artist	guest	Fukuoka Dome
+Q1426996	artist	guest	Mount Smart Stadium
+Q1961383	artist	guest	Ceres Park & Arena
+Q7929512	artist	guest	U.S. Bank Stadium
+Q1618347	artist	guest	Alamodome
+Q2113897	artist	guest	Forsyth Barr Stadium
+Q295182	artist	guest	Lancaster Park
+Q484713	artist	guest	Goyang Stadium
+Q6124453	artist	guest	Jakarta International Stadium
+Q662597	artist	guest	Eintracht-Stadion
+Q1072186	artist	guest	Hubert H. Humphrey Metrodome
+Q1292739	artist	guest	The Dome at America's Center
+Q1671788	artist	guest	Princess Auto Stadium
+Q24284037	artist	guest	Globe Life Field
+Q280141	artist	guest	Estadio Tomás Adolfo Ducó
+Q579997	artist	guest	Estadio Tres de Marzo
+Q6156079	artist	guest	Estadio Atanasio Girardot
+Q1661072	artist	guest	Independence Park
+Q618988	artist	guest	Singapore Indoor Stadium
+Q631237	artist	guest	Chichibunomiya Rugby Stadium
+Q3236019	artist	guest	National Stadium
+Q47528203	artist	guest	Geodis Park
+Q100272042	artist	guest	Snapdragon Stadium
+Q10855359	artist	guest	Gocheok Sky Dome
+Q2033759	artist	guest	Plaza de Toros de Pamplona
+Q601596	artist	guest	Texas Stadium
+Q2035401	artist	guest	Perth Arena
+Q2390739	artist	guest	John F. Kennedy Stadium
+Q1022855	artist	guest	CASA Arena Horsens
+Q1572672	artist	guest	Lokomotiv Stadium
+Q1632955	artist	guest	Robertson Stadium
+Q1766418	artist	guest	RDS Arena
+Q29726	artist	guest	Sydney Entertainment Centre
+Q3512039	artist	guest	Huntington Bank Stadium
+Q486192	artist	guest	ZOZO Marine Stadium
+Q774694	artist	guest	Ohio Stadium
+Q929524	artist	guest	Nagoya Dome
+Q944559	artist	guest	Meiji Jingu Stadium
+Q1594708	artist	guest	Tiger Stadium
+Q1934586	artist	guest	Mile High Stadium
+Q2770718	artist	guest	Quan khu 7 Stadium
+Q536202	artist	guest	Porsche-Arena
+Q990430	artist	guest	Kingdome
+Q1114772	artist	guest	Comiskey Park
+Q2113078	artist	guest	Cleveland Stadium
+Q3094568	artist	guest	Galen Center
+Q3113144	artist	guest	Pratt & Whitney Stadium
+Q3272710	artist	guest	Shanghai Indoor Stadium
+Q5566834	artist	guest	Glasgow Green
+Q641243	artist	guest	Atlanta-Fulton County Stadium
+Q683245	artist	guest	Estadio Bicentenario de La Florida
+Q764585	artist	guest	Ferro Carril Oeste Stadium
+Q1545870	artist	guest	Veterans Stadium
+Q2095984	artist	guest	Tampa Stadium
+Q4263361	artist	guest	Kezar Stadium
+Q5359559	artist	guest	Sydney Showground Stadium
+Q77118	artist	guest	Don Valley Stadium
+Q1415967	artist	guest	Metropolitan Stadium
+Q197911	artist	guest	Zhongshan Soccer Stadium
+Q2739617	artist	guest	JMA Wireless Dome
+Q2748739	artist	guest	Memorial Stadium
+Q6803308	artist	guest	Meadowbank Stadium
+Q940522	artist	guest	Williams-Brice Stadium
+Q14935428	artist	guest	Gold Coast Convention and Exhibition Centre
+Q1767749	artist	guest	Stade Charles-Ehrmann
+Q2838923	artist	guest	Estadio Universidad San Marcos
+Q373282	artist	guest	Estadio de Béisbol Monterrey
+Q65047236	artist	guest	New Clark City Athletics Stadium
+Q816516	artist	guest	Ben Hill Griffin Stadium
+Q945172	artist	guest	Carter–Finley Stadium
+Q1054456	artist	guest	CenturyLink Center
+Q225108	artist	guest	Meadowlands Sports Complex
+Q2873102	artist	guest	Autzen Stadium
+Q2981192	artist	guest	Sahlen Field
+Q3058826	artist	guest	Víctor Jara Stadium
+Q3277892	artist	guest	Thai Army Sports Stadium
+Q3378622	artist	guest	Winnipeg Stadium
+Q3474506	artist	guest	Save Mart Center
+Q4155956	artist	guest	Rostov-on-Don Palace of Sports
+Q473519	artist	guest	Korakuen Stadium
+Q755618	artist	guest	Athletic Park
+Q9283783	artist	guest	Hersheypark Stadium
+Q1798175	artist	guest	Vallhall Arena
+Q3075131	artist	guest	Folsom Field
+Q3314569	artist	guest	Milwaukee County Stadium
+Q3503735	artist	guest	Sun Bowl Stadium
+Q6537369	artist	guest	Lewisohn Stadium
+Q6588210	artist	guest	Memorial Stadium
+Q12709636	artist	guest	Stadium Malawati
+Q3541988	artist	guest	Arvest Convention Center
+Q5017709	artist	guest	Cairns Convention Centre
+Q5276946	artist	guest	Trinity Health Stadium
+Q5303202	artist	guest	Downing Stadium
+Q5435127	artist	guest	Fargodome
+Q638797	artist	guest	Argentine Polo Ground
+Q7366501	artist	guest	Roosevelt Stadium
+Q7813837	artist	guest	Tokyo Bay NK Hall
+Q816071	artist	guest	Techtonic Velodrome
+Q865715	artist	guest	Birmingham–Jefferson Convention Complex
+Q2457627	artist	guest	Roberto Clemente Coliseum
+Q3113504	artist	guest	Grand Arena Bordeaux
+Q3565475	artist	guest	Wallace Wade Stadium
+Q4692211	artist	guest	Aggie Memorial Stadium
+Q4716244	artist	guest	Alerus Center
+Q573848	artist	guest	Colorado Convention Center
+Q6430893	artist	guest	Kooyong Stadium
+Q6478771	artist	guest	RP Funding Center
+Q686757	artist	guest	Eulachhallen
+Q7660159	artist	guest	Sydney Stadium
+Q7950813	artist	guest	WIN Entertainment Centre
+Q821045	artist	guest	Radrennbahn Weissensee
+Q134593792	artist	guest	Kai Tak Stadium
+Q4700079	artist	guest	Akademik Stadium
+Q5068914	artist	guest	Perth High Performance Centre
+Q5503172	artist	guest	Fresno Convention Center
+Q6488887	artist	guest	Laredo Energy Arena
+Q7017412	artist	guest	Newcastle Entertainment Centre
+Q7638405	artist	guest	Sun Marine Stadium
+Q7674228	artist	guest	Tad Gormley Stadium
+Q7865270	artist	guest	UNI-Dome
+Q7972603	artist	guest	Washington–Grizzly Stadium
+Q124352959	artist	guest	SunBet Arena
+Q4976113	artist	guest	Brown County Veterans Memorial Arena
+Q5013981	artist	guest	CR & FC Grounds
+Q5881204	artist	guest	Holleder Memorial Stadium

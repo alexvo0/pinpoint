@@ -69,3 +69,6 @@ export const partItems = (rows: unknown, kind?: PartKind): PartItem[] =>
     id: String(r.entity_id), name: r.name, members: r.members, inside: r.inside ?? null,
     kind: kind ?? (r.part_type === "territory" ? "country" : r.part_type as PartKind),
   }));
+
+/** How somebody followed a list, to put it back after Undo. */
+export type Followed = { whole: boolean; position: number; way: Way | null; parts: string[] };

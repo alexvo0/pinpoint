@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Sponsored } from "@/components/sponsored";
 import { InstagramLogo, LockSimple, PencilSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
-import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getListFacts, type Pills, type getList } from "@/lib/data";
+import { FEW, FILTER_LABEL, SORT_LABEL, getKnown, getMergeOffer, getListFacts, type Pills, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
@@ -24,6 +24,8 @@ import { ListThroughLine, ShareLine } from "@/components/through";
 import { TogetherHead, TogetherHost, TogetherLine } from "@/components/together";
 import { ListMap } from "@/components/list-map";
 import { ListFacts } from "@/components/list-facts";
+import { MergeLine } from "@/components/merge-line";
+import { isPick } from "@/lib/import-goes";
 import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
 import { OpenTicking, OursBar, OursCount, OursLine, SaveBar, type OpenInfo } from "@/components/open/open-ticking";
@@ -39,8 +41,10 @@ async function Facts({ list }: { list: List }) {
   return facts.length > 1 ? <ListFacts listId={list.id} facts={facts} pinned={pinned} canPin={list.followed && !own} title={own?.name ?? list.name} /> : null;
 }
 
-async function KnownNow({ id }: { id: string }) {
-  const known = await getKnown(id);
+/** One line at most on your own list: that nearly all of it fits one of ours, else what we know of it by now. */
+async function KnownNow({ id, name }: { id: string; name: string }) {
+  const [known, offer] = await Promise.all([getKnown(id), isPick(name) ? null : getMergeOffer(id)]);
+  if (offer) return <MergeLine listId={id} name={name} offer={offer} />;
   return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
@@ -94,7 +98,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
       {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. You keep a copy.</p>}
       {!compact && !own && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} path={list.path} show={list.showShare} />}
-      {!compact && !own && list.mine && <Suspense><KnownNow id={list.id} /></Suspense>}
+      {!compact && !own && list.mine && <Suspense><KnownNow id={list.id} name={list.name} /></Suspense>}
       {!own && list.mine && !list.onlyMe && list.followers > 0 && (
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
       )}

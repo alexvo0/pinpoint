@@ -98,4 +98,6 @@ test("typed by themselves before and ours by now: ours, without a question", () 
   const sorted = (exact: (typeof typed | typeof ours)[]) => { const r = sortOut([{ name: "Waitress", exact, like: null }], { sort: ["musical"], country: null, mostly: null }); return [r.sure.get("Waitress")?.id, r.near.length]; };
   assert.deepEqual(sorted([typed, ours]), ["9", 0]);
   assert.deepEqual(sorted([typed]), ["70", 0]);
+  const mis = sortOut([{ name: "Les Mis", exact: [{ ...typed, name: "Les Mis" }], like: [{ ...ours, name: "Les Misérables" }] }], { sort: ["musical"], country: null, mostly: null });
+  assert.deepEqual([mis.sure.size, mis.near[0]?.on], [0, true], "one of ours that comes close is asked, also when they typed it before");
 });

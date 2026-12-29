@@ -40,6 +40,7 @@ export function check(file: WaitingFile): string[] {
     if (seen.has(id)) problems.push(`${id}: twice`);
     seen.add(id);
     if ((t.lat === null) !== (t.lng === null) || Math.abs(t.lat ?? 0) > 90 || Math.abs(t.lng ?? 0) > 180) problems.push(`${id}: not on the map`);
+    if (t.hosts && !file.takesHosts) problems.push(`${id}: only on a list that takes hosts`);
     if (t.group && !groups.has(t.group)) problems.push(`${id}: unknown group ${t.group}`);
     for (const tag of t.tags ?? []) if (!tags.has(tag)) problems.push(`${id}: unknown tag ${tag}`);
   }
@@ -62,18 +63,18 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   const kind = list ? "update" : "new";
 
   await db.query(`create temp table incoming (source text, key text, qid text, name text, place text, what text, lat float8, lng float8, countries text[], city text,
-    aliases text[], attributes jsonb, rank int, score int, tags text[], grp text, entity_id bigint, primary key (source, key)) on commit drop`);
+    aliases text[], attributes jsonb, rank int, score int, tags text[], grp text, hosts boolean, entity_id bigint, primary key (source, key)) on commit drop`);
   await db.query(
     `insert into incoming
      select x.source, x.key, x.qid, trim(x.name), coalesce(x.place, ''), coalesce(x.what, ''), x.lat, x.lng, array(select jsonb_array_elements_text(x.countries)), x.city,
-       array(select jsonb_array_elements_text(x.aliases)), x.attributes, x.rank, x.score, array(select jsonb_array_elements_text(coalesce(x.tags, '[]'))), x."group"
+       array(select jsonb_array_elements_text(x.aliases)), x.attributes, x.rank, x.score, array(select jsonb_array_elements_text(coalesce(x.tags, '[]'))), x."group", coalesce(x.hosts, false)
      from jsonb_to_recordset($1::jsonb) as x(source text, key text, qid text, name text, place text, what text, lat float8, lng float8, countries jsonb, city text,
-       aliases jsonb, attributes jsonb, rank int, score int, tags jsonb, "group" text)`,
+       aliases jsonb, attributes jsonb, rank int, score int, tags jsonb, "group" text, hosts boolean)`,
     [JSON.stringify(file.things)],
   );
 
   // A newer version takes the place of the one that waits, with the answers given so far.
-  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
+  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
   const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))) };
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;
@@ -90,8 +91,8 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   // Something that somebody logged and that stayed when this list was taken back is still there.
   await db.query("delete from public.list_draft_things where draft_id = $1 and not done", [id]);
 
-  const columns = "draft_id, source, key, qid, name, place, what, lat, lng, countries, city, aliases, attributes, rank, score";
-  const values = "$1, i.source, i.key, i.qid, i.name, i.place, i.what, i.lat, i.lng, i.countries, i.city, i.aliases, i.attributes, i.rank, i.score";
+  const columns = "draft_id, source, key, qid, name, place, what, lat, lng, countries, city, aliases, attributes, rank, score, hosts";
+  const values = "$1, i.source, i.key, i.qid, i.name, i.place, i.what, i.lat, i.lng, i.countries, i.city, i.aliases, i.attributes, i.rank, i.score, i.hosts";
   if (kind === "new") {
     await db.query(`insert into public.list_draft_things (${columns}, tags, grp) select ${values}, i.tags, i.grp from incoming i on conflict do nothing`, [id]);
     await db.query(
@@ -125,9 +126,11 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
     `insert into public.list_draft_things (${columns}, change, answer)
      select ${values}, 'new', case when i.grp is null then 'on' else 'off' end from incoming i
      where i.score >= $3 and not i.tags && $4::text[] and (i.grp is null or not i.grp = any($5::text[]))
-       and not exists (select 1 from public.list_members m where m.list_id = $2 and m.entity_id = i.entity_id)
+       and not exists (select 1 from public.list_members m where m.list_id = $2 and m.entity_id = i.entity_id and (i.hosts or not m.hosts))
        and not exists (select 1 from public.list_draft_things t join public.list_drafts d on d.id = t.draft_id
-         where (d.key = $6 or d.list_id = $2) and d.id <> $1 and t.source = i.source and t.key = i.key and not (t.answer is null and t.grp is null and not t.done and t.score < $3))
+         where (d.key = $6 or d.list_id = $2) and d.id <> $1 and t.source = i.source and t.key = i.key and not (t.answer is null and t.grp is null and not t.done and t.score < $3)
+           -- A guest that is a home now.
+           and not exists (select 1 from public.list_members m where m.list_id = $2 and m.entity_id = i.entity_id and m.hosts and not i.hosts))
      on conflict do nothing`,
     [id, list, least, without, never, file.key]);
   // Changed: the source says something else than it did. What it said is under overrides where somebody changed it by hand.
@@ -135,7 +138,7 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
     `insert into public.list_draft_things (${columns}, change, fields, own, answer, entity_id)
      select ${values}, 'changed', f.fields, f.own, case when f.own then 'off' else 'on' end, i.entity_id
      from incoming i
-     join public.list_members m on m.list_id = $2 and m.entity_id = i.entity_id and not m.excluded
+     join public.list_members m on m.list_id = $2 and m.entity_id = i.entity_id and not m.excluded and not i.hosts
      join public.entities e on e.id = i.entity_id and e.source = i.source and e.natural_key = i.key
      cross join lateral (select public.entity_fields(e.id) as ours) o
      -- A country that is not on here can't be told apart from none.
@@ -154,6 +157,13 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
          and not (n.k = 'place' and s.said ->> 0 is not null and extensions.st_dwithin(extensions.st_makepoint(i.lng, i.lat)::extensions.geography,
            extensions.st_makepoint((s.said ->> 1)::float8, (s.said ->> 0)::float8)::extensions.geography, 300))) f
      where f.fields is not null on conflict do nothing`, [id, list]);
+  // On the list, and only a guest there: off it, for whoever logs it there to add. Not what was looked at before.
+  await db.query(
+    `insert into public.list_draft_things (${columns}, change, answer, entity_id)
+     select ${values}, 'aside', 'on', i.entity_id from incoming i
+     join public.list_members m on m.list_id = $2 and m.entity_id = i.entity_id and not m.excluded and not m.hosts and not m.pinned
+     where i.hosts and not exists (select 1 from public.list_waiting w where w.list_id = m.list_id and w.entity_id = m.entity_id)
+     on conflict do nothing`, [id, list]);
   // Gone: only things that come from this source, and not those looked at before.
   await db.query(
     `insert into public.list_draft_things (draft_id, source, key, qid, name, place, attributes, change, answer, entity_id)
