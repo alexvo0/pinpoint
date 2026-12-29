@@ -35,7 +35,7 @@ const MAP: Record<string, Look> = {
   mcdonalds: { hue: "burger", icon: "Hamburger", label: "Chain restaurant" },
   car: { hue: "cars", icon: "Car", label: "Car model" },
   lego_set: { hue: "lego", icon: "Cube", label: "LEGO set" },
-  musical: { hue: "music", icon: "MaskHappy", label: "Musical" },
+  musical: { hue: "music", icon: "MaskHappy", label: "Show" },
   festival: { hue: "music", icon: "MusicNotes", label: "Festival" },
   artist: { hue: "music", icon: "MicrophoneStage", label: "Artist" },
   film: { hue: "film", icon: "FilmSlate", label: "Film" },
@@ -91,7 +91,7 @@ export const hueVars = (hue: Hue) => ({
 const PLURAL: Record<string, string> = {
   country: "countries", territory: "territories", state: "states", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
   wonder: "landmarks", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "venues",
-  restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
+  restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "shows",
   festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
 };
 export const plural = (key: string | null | undefined, n: number) =>

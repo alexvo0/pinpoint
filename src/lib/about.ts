@@ -18,11 +18,11 @@ const generations = (v: unknown): string | null => (Array.isArray(v) ? v : [])
 /** What tells you which one it is, beside the country: the line below the name. */
 export function lineFor(key: string | null, a: Attrs, name: string): string[] {
   const out =
-    key === "climb" || key === "museum" || key === "wonder" ? [text(a.area)]
+    key === "climb" || key === "museum" ? [text(a.area)]
+    : key === "wonder" ? [text(a.architect), text(a.area)]
     : key === "stadium" ? [Array.isArray(a.clubs) ? text(a.clubs[0]) : null]
     : key === "book" ? [text(a.author)]
-    : key === "play" ? [text(a.writer)]
-    : key === "building" ? [text(a.architect)]
+    : key === "musical" ? [text(a.writer)]
     : key === "film" ? [text(a.released ?? a.year)]
     : key === "series" ? [text(a.year)]
     : key === "video_game" ? [text(a.make)]
@@ -50,11 +50,10 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
     : key === "festival" ? [["Music", text(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
     : key === "event" ? [["What", text(a.event_type)], ["Level", text(a.level)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
     : key === "rail_journey" ? [["Length", km], ["Kind of journey", text(a.journey_type)]]
-    : key === "musical" ? [["First year", text(a.first_year)]]
+    : key === "musical" ? [["First year", text(a.first_year)], ["Prizes", list(a.awards)]]
     : key === "museum" ? [["Kind of museum", text(a.museum_type)], ["Prizes", list(a.awards)]]
     : key === "wonder" ? [["What it is", text(a.landmark_type)], ["What happens here", uses], ["Today", text(a.today)], ["Prizes", list(a.awards)]]
-    : key === "play" || key === "building" || key === "visual_artist" ? [["Prizes", list(a.awards)]]
-    : key === "artist" ? [["Genres", list(a.genres)]]
+    : key === "artist" ? [["Genres", list(a.genres)], ["Prizes", list(a.awards)]]
     : key === "film" ? [["Director", text(a.director)], ["Length", a.length_min != null ? `${num(a.length_min)} min` : null], ["Cast", list(a.cast)], ["Prizes", list(a.awards)]]
     : key === "series" ? [["Creator", text(a.creator)], ["Seasons", num(a.seasons)], ["Cast", list(a.cast)]]
     : key === "video_game" ? [["Year", text(a.year)], ["Platforms", list(a.platforms)]]

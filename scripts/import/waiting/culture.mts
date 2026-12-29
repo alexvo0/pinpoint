@@ -33,18 +33,14 @@ const isoOf = (item: wd.Item) => {
 
 const DATE = { key: "date", place: "first" as const };
 const MORE = ["photos", "companions", "note", "visibility"].map((key) => ({ key, place: "button" as const }));
-const fresh = (key: string, primitive: "place" | "work" | "event" | "person", name: string, plural: string, icon: string, hue: string, logged: string, wishlisted: string, counted: string,
+const fresh = (key: string, primitive: "work", name: string, plural: string, icon: string, hue: string, logged: string, wishlisted: string, counted: string,
   more: Partial<WaitingFile["category"]>): WaitingFile["category"] => ({ key, primitive, name, plural, icon, hue, logged, wishlisted, counted, repeatable: true, details: [DATE, ...MORE], ...more });
 
-const PLAY = fresh("play", "work", "Play", "plays", "MaskHappy", "music", "Seen", "Want to see", "seen", {
-  shown_under: "musical", themes: ["culture"], words: "plays, theatre, theater, broadway, west end",
-  details: [{ key: "rating", place: "first" }, { key: "venue", place: "first", label: "Theatre" }, { key: "stand", place: "first", label: "Seat area" }, DATE, ...MORE] });
-const BUILDING = fresh("building", "place", "Building", "buildings", "Buildings", "art", "Been here", "Want to go", "visited", { shown_under: "cathedral", themes: ["culture"], words: "architecture, buildings" });
-const ARTIST = fresh("visual_artist", "person", "Visual artist", "visual artists", "PaintBrush", "art", "Seen", "Want to see", "seen", { heading: "Art", themes: ["culture"], words: "art, artists, turner prize" });
-const RACE = fresh("running_event", "event", "Running event", "running events", "PersonSimpleRun", "cycling", "Ran it", "Want to run", "run", { heading: "Running", themes: ["sports"], words: "running, marathon, marathons, half marathon" });
-const ANIMAL = fresh("animal", "work", "Animal", "animals", "PawPrint", "nature", "Seen", "Want to see", "seen", { heading: "Wildlife", themes: ["nature"], words: "animals, wildlife, safari" });
-const BIRD = fresh("bird", "work", "Bird", "birds", "Bird", "nature", "Seen", "Want to see", "seen", { heading: "Birds", themes: ["nature"], words: "birds, birding, birdwatching" });
-const NATURAL = fresh("natural_site", "place", "Natural wonder", "natural wonders", "Mountains", "nature", "Been here", "Want to go", "visited", { heading: "Landscapes", themes: ["nature", "travel"], words: "nature, natural wonders" });
+// A new kind only when logging it needs something really different, else one we have (Alex, 29 Dec 2026). A play is a
+// show like a musical, a building or a natural wonder is a landmark, a race an event. Only animals are new.
+const PLAY: WaitingFile["category"] = { key: "musical" }, LANDMARK: WaitingFile["category"] = { key: "wonder" },
+  ARTIST: WaitingFile["category"] = { key: "artist" }, RACE: WaitingFile["category"] = { key: "event" };
+const ANIMAL = fresh("animal", "work", "Animal", "animals", "PawPrint", "nature", "Seen", "Want to see", "seen", { heading: "Wildlife", themes: ["nature"], words: "animals, wildlife, safari, birds, birding, birdwatching" });
 
 type List = {
   list: string; file: string; key: string; name: string; description: string; category: WaitingFile["category"];
@@ -60,13 +56,13 @@ const LISTS: List[] = [
     credit: hand("Visitor figures from The Art Newspaper's survey of 2025. Places from Wikidata", "https://www.theartnewspaper.com/2026/03/31/exclusive-the-worlds-100-most-visited-museums-in-2025-new-museums-a-big-hit-with-visitors") },
   { list: "ecoc", file: "capitals-of-culture", key: "capitals_of_culture", name: "European Capitals of Culture", category: { key: "city" }, under: "city",
     description: "Cities that were European Capital of Culture, from 1985 to 2026." },
-  { list: "tony", file: "tony-best-play", key: "tony_best_play", name: "Tony Best Play winners", category: PLAY, under: "play", own: "play", prize: "Tony Best Play", writer: "writer", order: "newest",
+  { list: "tony", file: "tony-best-play", key: "tony_best_play", name: "Tony Best Play winners", category: PLAY, under: "musical", own: "play", prize: "Tony Best Play", writer: "writer", order: "newest",
     description: "Winners of the Tony Award for Best Play." },
-  { list: "olivier", file: "olivier-best-new-play", key: "olivier_best_new_play", name: "Olivier Best New Play winners", category: PLAY, under: "play", own: "play", prize: "Olivier Best New Play", writer: "writer", order: "newest",
+  { list: "olivier", file: "olivier-best-new-play", key: "olivier_best_new_play", name: "Olivier Best New Play winners", category: PLAY, under: "musical", own: "play", prize: "Olivier Best New Play", writer: "writer", order: "newest",
     description: "Winners of the Olivier Award for Best New Play." },
-  { list: "stirling", file: "stirling-prize", key: "stirling_prize", name: "Stirling Prize buildings", category: BUILDING, under: "building", prize: "Stirling Prize", writer: "architect",
+  { list: "stirling", file: "stirling-prize", key: "stirling_prize", name: "Stirling Prize buildings", category: LANDMARK, under: "cathedral", prize: "Stirling Prize", writer: "architect",
     description: "Winners of the Royal Institute of British Architects' Stirling Prize." },
-  { list: "mies", file: "eu-architecture-prize", key: "eu_architecture_prize", name: "EU architecture prize winners", category: BUILDING, under: "building", prize: "EU Prize for Contemporary Architecture", writer: "architect",
+  { list: "mies", file: "eu-architecture-prize", key: "eu_architecture_prize", name: "EU architecture prize winners", category: LANDMARK, under: "cathedral", prize: "EU Prize for Contemporary Architecture", writer: "architect",
     description: "Winners of the EU Prize for Contemporary Architecture, the EUmies Awards." },
   { list: "emya", file: "european-museum-of-the-year", key: "european_museum_of_the_year", name: "European Museum of the Year winners", category: { key: "museum" }, under: "museum", prize: "European Museum of the Year",
     description: "Winners of the European Museum of the Year Award since 1977." },
@@ -75,23 +71,23 @@ const LISTS: List[] = [
   { list: "ehl", file: "european-heritage-label", key: "european_heritage_label", name: "European Heritage Label sites", category: { key: "wonder" }, under: "wonder", prize: "European Heritage Label",
     description: "Places that carry the European Union's Heritage Label.", source: "The European Commission's list of sites",
     credit: hand("European Commission. Places from Wikidata", "https://culture.ec.europa.eu/node/237", "CC BY 4.0") },
-  { list: "turner", file: "turner-prize", key: "turner_prize", name: "Turner Prize winners", category: ARTIST, under: "visual_artist", prize: "Turner Prize",
+  { list: "turner", file: "turner-prize", key: "turner_prize", name: "Turner Prize winners", category: ARTIST, under: "art", prize: "Turner Prize",
     description: "Artists who won the Turner Prize." },
-  { list: "superhalfs", file: "superhalfs", key: "superhalfs", name: "SuperHalfs", category: RACE, under: "running_event", own: "race",
+  { list: "superhalfs", file: "superhalfs", key: "superhalfs", name: "SuperHalfs", category: RACE, under: "running", own: "race",
     description: "The six half marathons of the SuperHalfs.", source: "superhalfs.com", credit: hand("SuperHalfs. Cities from Wikidata", "https://superhalfs.com/") },
-  { list: "europa", file: "superhalfs-europa", key: "superhalfs_europa", name: "SuperHalfs Europa", category: RACE, under: "running_event", own: "race",
+  { list: "europa", file: "superhalfs-europa", key: "superhalfs_europa", name: "SuperHalfs Europa", category: RACE, under: "running", own: "race",
     description: "The six half marathons of the second series, from 2027.", source: "superhalfs.com", credit: hand("SuperHalfs. Cities from Wikidata", "https://superhalfs.com/") },
-  { list: "majors", file: "marathon-majors", key: "marathon_majors", name: "World Marathon Majors", category: RACE, under: "running_event", own: "race",
+  { list: "majors", file: "marathon-majors", key: "marathon_majors", name: "World Marathon Majors", category: RACE, under: "running", own: "race",
     description: "The eight marathons of the World Marathon Majors.", source: "Wikipedia, with Wikidata" },
   { list: "bigfive", file: "big-five", key: "big_five", name: "The Big Five", category: ANIMAL, under: "animal",
     description: "Lion, leopard, elephant, rhino and buffalo." },
-  { list: "birds", file: "uk-garden-birds", key: "uk_garden_birds", name: "UK garden birds", category: BIRD, under: "bird",
+  { list: "birds", file: "uk-garden-birds", key: "uk_garden_birds", name: "UK garden birds", category: ANIMAL, under: "animal",
     description: "The ten birds counted most in the RSPB Big Garden Birdwatch of 2026.", source: "RSPB Big Garden Birdwatch 2026",
     credit: hand("RSPB Big Garden Birdwatch 2026", "https://www.rspb.org.uk/whats-happening/big-garden-birdwatch/results") },
-  { list: "n7w", file: "natural-wonders", key: "new7wonders_of_nature", name: "New 7 Wonders of Nature", category: NATURAL, under: "natural_site",
+  { list: "n7w", file: "natural-wonders", key: "new7wonders_of_nature", name: "New 7 Wonders of Nature", category: LANDMARK, under: "wonder",
     description: "The seven natural places picked by public vote in 2011.", source: "New7Wonders, with Wikidata" },
 ];
-const ON_THE_MAP = (l: List) => !["play", "visual_artist", "animal", "bird"].includes(l.category.key);
+const ON_THE_MAP = (l: List) => !["tony", "olivier", "turner", "bigfive", "birds"].includes(l.list);
 
 const builtAt = new Date().toISOString();
 for (const l of LISTS) {
