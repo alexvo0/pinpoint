@@ -223,3 +223,9 @@ test("somebody without an account can't ask for ticks", options, async () => {
   await assert.rejects(db.query("select public.my_ticked_points(1)"), /permission denied/);
   await assert.rejects(db.query("insert into public.list_types values (1, 1)"), /permission denied/);
 });
+
+test("the end of a range of names is worked out beforehand, or the index is no use to people in the app", options, async () => {
+  await db.query("reset role");
+  assert.deepEqual((await db.query(`select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and not p.prosecdef
+    and p.prosrc ~ 'name_key ~<~ *\\('`)).rows, []);
+});
