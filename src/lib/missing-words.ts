@@ -11,6 +11,13 @@ export type Close = { id: string; name: string; line: string | null; metres: num
 /** A list with the branches of one chain: its name goes before what somebody types, and a branch is called by its street. */
 const CHAINS: Record<string, { name: string; words: RegExp }> = { mcdonalds: { name: "McDonald's", words: /\bmc ?donald.?s?\b|\bmacdonald.?s?\b|\bmacca.?s\b/giu } };
 export const chainOf = (type: string | null) => (type && CHAINS[type]) || null;
+/** The name of the chain, also half typed: "mcd", "mc donal". Every row has it, so it finds nothing and only costs time. */
+const HALF: Record<string, RegExp> = { mcdonalds: /\bmc(?: ?d(?:o(?:n(?:a(?:l(?:d.?s?)?)?)?)?)?)?(?![\p{L}\p{N}])/giu };
+/** What to look for on a list out of what somebody typed: "mcdonalds amsterdam" is "amsterdam" there. */
+export function wordsFor(type: string | null, q: string): string {
+  const chain = chainOf(type);
+  return (chain ? q.replace(chain.words, " ").replace(HALF[type!], " ") : q).replace(/\s+/g, " ").trim();
+}
 
 /** What to ask the map: "muntplein" on McDonald's is "McDonald's muntplein". */
 export function askMap(type: string | null, q: string): string {
