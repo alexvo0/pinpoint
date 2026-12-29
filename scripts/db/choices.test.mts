@@ -212,6 +212,8 @@ test("a theatre is found by the words it was typed with", options, async () => {
   assert.deepEqual(failed, []);
   const [hit] = await as<{ name: string; was?: string }[]>(ANNA, "select public.search_venues('carree') as r");
   assert.deepEqual([hit.name, hit.was], ["Carré Theatre", "Carree"]);
+  const [found] = await as<{ name: string; was?: string }[]>(ANNA, "select public.find_log_choices($1, 'venue', 'CARREE') as r", [CABARET]);
+  assert.deepEqual([found.name, found.was], ["Carré Theatre", "Carree"]);
 });
 
 test("only an admin decides, and nobody else reads what was typed", options, async () => {

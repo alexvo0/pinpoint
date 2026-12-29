@@ -19,7 +19,7 @@ import {
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldBase, type FieldSwitch, type Basics, type ListBase, NO_LISTS,
 } from "@/lib/shared";
 import { close as comesClose, plain as plainWords, findLists, indexLists } from "@/lib/list-words";
-import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
+import { readChoices, uniqueChoices, withAlso, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, listHref, partItems, typeItems, type FactParts, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
 import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
@@ -673,13 +673,13 @@ export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
   options: unknown[]; position: number;
   /** Answers to pick from: those of this thing first, then of its category. */ choices: Choice[];
-  /** People may type another answer. */ own: boolean; /** More can be found among other things. */ shared: boolean;
+  /** People may type another answer. */ own: boolean; /** We look at those, so others can pick them too. */ checked: boolean; /** More can be found among other things. */ shared: boolean;
 };
 
 /** What is asked about something people added themselves, which has no category of its own to say it. */
 export const OWN_ASKS = ["photos", "companions", "note"].map((k, i) => ({ field_key: k, placement: "button", position: 90 + i, label_override: null, options_override: null }));
 
-const NO_CHOICES = { choices: [] as Choice[], own: false, shared: false };
+const NO_CHOICES = { choices: [] as Choice[], own: false, checked: false, shared: false };
 
 /** The questions of a log form: the first switch for a field counts. `attributes` and `added` hold the answers of one thing. */
 export function formFields(switches: FieldSwitch[], defs: FieldBase["defs"], attributes: Record<string, unknown> = {}, added: AddedChoice[] = []): FieldDef[] {
@@ -688,15 +688,15 @@ export function formFields(switches: FieldSwitch[], defs: FieldBase["defs"], att
   for (const f of switches) {
     const d = defMap.get(f.field_key);
     if (!d || fields.has(f.field_key)) continue;
-    const options = f.options_override ?? d.options ?? [];
+    const options = f.options_override ?? d.options ?? [], here = added.filter((c) => c.field === f.field_key);
     fields.set(f.field_key, {
       key: f.field_key, label: f.label_override ?? d.label, input: d.input_type,
       placement: f.placement === "first" ? "first" : "button",
-      options, position: f.position, own: !!d.own_answer, shared: !!d.shared_choices,
-      choices: uniqueChoices([
+      options, position: f.position, own: !!d.own_answer, checked: d.checked !== false, shared: !!d.shared_choices,
+      choices: withAlso(uniqueChoices([
         ...readChoices(d.choices_from ? attributes[d.choices_from] : null),
-        ...readChoices(added.filter((c) => c.field === f.field_key)), ...readChoices(options),
-      ]),
+        ...readChoices(here.filter((c) => !c.typed)), ...readChoices(options),
+      ]), here),
     });
   }
   if (!fields.has("status")) fields.set("status", { key: "status", label: "Status", input: "select", placement: "first", options: [], ...NO_CHOICES, position: 0 });
@@ -797,7 +797,7 @@ export const getEntity = cache(async (id: string) => {
     user && listIds.length
       ? supabase.from("list_log_fields").select("list_id,field_key,placement,position,label_override,options_override").in("list_id", listIds)
       : Promise.resolve({ data: [] }),
-    shared(() => sharedFields(e.entity_type_id as number), () => readFields(supabase, e.entity_type_id as number)).catch(() => ({ type: [], defs: [] })),
+    shared(() => sharedFields(e.entity_type_id as number), () => readFields(supabase, e.entity_type_id as number)).catch((): FieldBase => ({ type: [], defs: [] })),
     getTotalRules(),
   ]);
   const recs = (listRecs ?? []) as unknown as ListRec[];
@@ -817,7 +817,7 @@ export const getEntity = cache(async (id: string) => {
   const { type: typeFields, defs } = fieldBase;
   const byYou = !!user && e.created_by === user.id && e.status !== "active";
   const ofLists = ((listFields ?? []) as (FieldSwitch & { list_id: number })[]).filter((x) => formLists.has(x.list_id));
-  const fields = askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]), uses);
+  const fields = askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? fieldBase.added ?? []) as AddedChoice[]), uses);
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];

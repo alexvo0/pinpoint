@@ -79,6 +79,9 @@ select pg_temp.put_in('public.log_answer_known(bigint, text, text)', '-- What an
     -- What another musical has can be found as well.');
 select pg_temp.put_in('public.find_log_choices(bigint, text, text)', 'kinds as (select t.id from public.entities e join public.entity_types t on e.entity_type_id in (t.id, t.merged_into_id) where e.id = p_entity)',
   'kinds as (select public.choice_kinds(e.entity_type_id, p_field) as id from public.entities e where e.id = p_entity)');
+select pg_temp.put_in('public.find_log_choices(bigint, text, text)', 'select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(''name'', h.name',
+  'select coalesce((select jsonb_agg(n.means || jsonb_build_object(''was'', n.typed) order by n.typed) from public.log_choice_names n, q, d where n.field_key = p_field and n.entity_type_id in (select id from kinds) and n.plain = q.q), ''[]'')
+    || coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(''name'', h.name');
 -- A theatre is found by such words too.
 select pg_temp.put_in('public.search_venues(text)', 'select coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(''id'', p.id::text',
   'select coalesce((select jsonb_agg(n.means || jsonb_build_object(''was'', n.typed) order by n.typed) from (select x.* from public.log_choice_names x, w where x.field_key = ''venue'' and x.entity_id is null and x.plain = w.s limit 3) n), ''[]'')

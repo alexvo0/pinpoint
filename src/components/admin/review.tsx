@@ -4,12 +4,10 @@ import { SpotField } from "@/components/admin/spot-pick";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
-import { addChoice, decide, declineAnswer, mergeThings, reviewList, settleThing } from "@/app/admin/actions";
-import type { ChoiceScope, DraftRow, Item, NewThing, Op, Option, Queue, Ref, Suggestion, TypedAnswer, WaitingList } from "@/lib/admin-types";
+import { decide, mergeThings, reviewList, settleThing } from "@/app/admin/actions";
+import type { DraftRow, Item, NewThing, Op, Option, Queue, Ref, Suggestion, WaitingList } from "@/lib/admin-types";
 import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText } from "@/lib/facts";
 import { category } from "@/lib/categories";
-import { ChoicePick } from "@/components/choice-pick";
-import { ScopePick } from "@/components/admin/choices";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
 import { doubtText, ListChanges } from "@/components/admin/list-changes";
@@ -19,6 +17,7 @@ import { When } from "@/components/admin/when";
 import { Card, Choose, Field, inputClass, primary, secondary } from "@/components/admin/ui";
 import { DraftRows } from "@/components/admin/draft-inbox";
 import { MissingReview } from "@/components/admin/missing-review";
+import { AnswersReview } from "@/components/admin/answers-review";
 import { NamesReview } from "@/components/admin/names-review";
 import { DoublesTable } from "@/components/admin/doubles-table";
 
@@ -27,12 +26,12 @@ const KIND: Record<Suggestion["kind"], string> = {
   not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else", report: "Reported",
 };
 const label = (s: Suggestion) => (s.kind === "fact" && s.field ? detailLabel(s.field, s.entity?.type ?? null) : KIND[s.kind]);
-type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again" | "answer";
-const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", again: "Changed by its maker", answer: "New answer when logging" };
+type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again";
+const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", again: "Changed by its maker" };
 /** Country, photo and so on are types of their own in the filter; all other facts are one. */
 const changeOf = (kind: Suggestion["kind"], field: string | null): Change =>
   kind === "fact" && field && !field.startsWith("a.") ? (field as Change) : kind;
-type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { l: WaitingList } | { a: TypedAnswer } | { t: NewThing });
+type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { l: WaitingList } | { t: NewThing });
 type About = "lists" | "things";
 type Group = "new" | "changes";
 
@@ -48,29 +47,27 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
     ...queue.things.map((t): Row => ({ key: `t${t.id}`, about: "things", group: "new", change: "missing", t })),
     ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: changeOf(s.kind, s.field), s })),
-    ...queue.answers.map((a): Row => ({ key: `a${a.entity}-${a.field}-${a.key}`, about: "things", group: "changes", change: "answer", a })),
   ];
   const tally = [
     ...queue.lists.map((l) => ({ about: "lists" as About, group: (l.again ? "changes" : "new") as Group, change: "again" as Change, n: 1 })),
     ...queue.counts.map((c) => ({ ...where(c.thing, c.kind), change: changeOf(c.kind, c.field), n: c.n })),
     { about: "things" as About, group: "new" as Group, change: "missing" as Change, n: queue.things.length },
-    { about: "things" as About, group: "changes" as Group, change: "answer" as Change, n: queue.answers.length },
   ].filter((t) => t.n > 0);
   const waits = (about: About, group?: Group, change?: Change) => tally
     .filter((t) => t.about === about && (!group || t.group === group) && (!change || t.change === change)).reduce((n, t) => n + t.n, 0);
   const count = (about: About, group?: Group) => waits(about, group) + (about === "lists" ? drafts.filter((d) => !group || groupOf(d) === group).length : 0);
 
-  const missing = queue.missing.length + queue.names.length;
+  const missing = queue.missing.length + queue.names.length, answers = queue.answers.length;
   // Until you choose, it opens where something waits.
-  const [tabPick, setTab] = useState<About | "doubles" | "missing" | null>(null);
+  const [tabPick, setTab] = useState<About | "answers" | "doubles" | "missing" | null>(null);
   const [groupPick, setGroup] = useState<Group | null>(null);
   const [changePick, setChange] = useState<Change | "all">("all");
   const [sel, setSel] = useState<string | null>(null);
   // Its place in the row, so the next one comes after an answer, not the first again.
   const [at, setAt] = useState(0);
   const go = (i: number) => { setSel(shown[i].key); setAt(i); };
-  const tab = tabPick ?? (count("lists") ? "lists" : count("things") ? "things" : missing ? "missing" : queue.doubles.length ? "doubles" : "lists");
-  const about: About = tab === "doubles" || tab === "missing" ? "things" : tab, apart = tab === "doubles" || tab === "missing";
+  const tab = tabPick ?? (count("lists") ? "lists" : answers ? "answers" : count("things") ? "things" : missing ? "missing" : queue.doubles.length ? "doubles" : "lists");
+  const about: About = tab === "lists" ? "lists" : "things", apart = tab !== "lists" && tab !== "things";
   const group = groupPick ?? (count(about, "new") || !count(about, "changes") ? "new" : "changes");
   const changes = group === "changes" ? (Object.keys(CHANGE) as Change[]).filter((c) => waits(about, group, c)) : [];
   const change = changePick !== "all" && changes.includes(changePick) ? changePick : "all";
@@ -87,8 +84,8 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
     <>
       <h1 className="mb-4 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">To review</h1>
       <div className={`mb-4 grid gap-1 ${open && !apart ? "hidden desk:grid" : ""}`}>
-        <Choose big label="Lists, things, what is missing or doubles" on={tab} pick={(k) => { setTab(k); setGroup(null); setChange("all"); setSel(null); setAt(0); }}
-          items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "things", label: "Things", n: count("things") }, { key: "missing", label: "Missing", n: missing }, { key: "doubles", label: "Doubles", n: queue.doubles.length }]} />
+        <Choose big label="Lists, answers, things, what is missing or doubles" on={tab} pick={(k) => { setTab(k); setGroup(null); setChange("all"); setSel(null); setAt(0); }}
+          items={[{ key: "lists", label: "Lists", n: count("lists") }, { key: "answers", label: "Answers", n: answers }, { key: "things", label: "Things", n: count("things") }, { key: "missing", label: "Missing", n: missing }, { key: "doubles", label: "Doubles", n: queue.doubles.length }]} />
         {!apart && <Choose label="New or changes" on={group} pick={(k) => { setTab(about); setGroup(k); setChange("all"); setSel(null); setAt(0); }}
           items={[{ key: "new", label: "New", n: count(about, "new") }, { key: "changes", label: "Changes", n: count(about, "changes") }]} />}
         {!apart && changes.length > 1 && (
@@ -100,16 +97,15 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
         )}
       </div>
       {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows drafts={ours} /></div>}
-      {tab === "missing" ? <>{queue.names.length > 0 && <NamesReview start={queue.names} lists={queue.nameLists} />}{(queue.missing.length > 0 || !queue.names.length) && <MissingReview places={queue.missing} />}</> : tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? ours.length === 0 && (
+      {tab === "answers" ? <AnswersReview answers={queue.answers} /> : tab === "missing" ? <>{queue.names.length > 0 && <NamesReview start={queue.names} lists={queue.nameLists} />}{(queue.missing.length > 0 || !queue.names.length) && <MissingReview places={queue.missing} />}</> : tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? ours.length === 0 && (
         <Card className="px-4 py-14 text-center text-mut">
-          {tally.length + drafts.length + missing === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
+          {tally.length + drafts.length + missing + answers === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
         </Card>
       ) : (
       <div className="grid items-start gap-5 desk:grid-cols-[320px_minmax(0,1fr)]">
         <Card className={`overflow-hidden ${open ? "hidden desk:block" : ""}`}>
           <ul>
             {shown.map((r) => {
-              if ("a" in r) return <QueueRow key={r.key} on={r.key === cur.key} type={r.a.type} name={r.a.name} line={`${r.a.label}: ${r.a.answer}`} open={() => { go(shown.indexOf(r)); setListed(false); }} />;
               if ("t" in r) return <QueueRow key={r.key} on={r.key === cur.key} type={r.t.type} name={r.t.name} line={`On ${r.t.list}, ${r.t.who ?? "someone"}`} open={() => { go(shown.indexOf(r)); setListed(false); }} />;
               const who = ("l" in r ? r.l.who : r.s.who) ?? "someone";
               const isNew = "s" in r && r.s.kind === "missing";
@@ -132,7 +128,7 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
               {shown.length > 1 && <button type="button" aria-label="Skip to the next one" onClick={() => go((nr + 1) % shown.length)} className="inline-flex size-11 items-center justify-center text-ink"><CaretRight size={18} aria-hidden /></button>}
             </span>
           </div>
-          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : "a" in cur ? <AnswerAsk key={cur.key} a={cur.a} /> : "t" in cur ? <ThingAsk key={cur.key} t={cur.t} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} />}
+          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : "t" in cur ? <ThingAsk key={cur.key} t={cur.t} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} />}
         </div>
       </div>
       )}
@@ -168,40 +164,6 @@ function useKeys(yes: (() => void) | null, no: () => void) {
 /** The answers stay above your thumb on a phone, however long the suggestion is. */
 const ANSWER = "sticky bottom-2 z-10 flex flex-wrap gap-2.5 rounded-tabs bg-card/90 py-2 backdrop-blur [&>button]:min-h-12 [&>button]:flex-1 desk:static desk:p-0 desk:[&>button]:min-h-11 desk:[&>button]:flex-none";
 const Kbd = ({ k }: { k: string }) => <kbd className="hidden rounded-md border border-current px-1.5 font-sans text-xs desk:inline">{k}</kbd>;
-
-/** Something people typed when they logged, such as a theatre that nobody could pick yet. */
-function AnswerAsk({ a }: { a: TypedAnswer }) {
-  const { act, pending } = useAct();
-  const [name, setName] = useState(a.answer), [city, setCity] = useState(""), [scope, setScope] = useState<ChoiceScope>("thing");
-  const said = name.trim(), what = a.label.toLowerCase();
-  const yes = useCallback(() => act(() => addChoice(a.entity, a.field, said, city, scope, a.key), `Added: ${said}`), [act, a, said, city, scope]);
-  const no = useCallback(() => act(() => declineAnswer(a.entity, a.field, a.key), `Not used: ${a.answer}`), [act, a]);
-  useKeys(pending || !said ? null : yes, () => { if (!pending) no(); });
-  return (
-    <Card className="grid gap-4 p-4 desk:p-5">
-      <div className="flex items-center gap-3.5">
-        <CategoryTile categoryKey={a.type} size={52} />
-        <div className="min-w-0"><h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]"><Link href={`/admin/things/${a.entity}`} className="hover:underline">{a.name}</Link></h2>
-          <p className="text-mut">{a.label}, typed by {a.people === 1 ? "1 person" : `${a.people} people`}, <When at={a.at} /></p></div>
-      </div>
-      <p className="break-words rounded-tabs bg-bg px-3.5 py-3">{a.answer}</p>
-      {a.shared && (
-        <ChoicePick label="Do we have it under another name?" field={a.field} entityId={a.entity} choices={[]} shared own={false} value={null}
-          onChange={(c) => { if (c) { setName(c.name); setCity(c.city ?? ""); } }} />
-      )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Add it as"><input value={name} maxLength={120} onChange={(x) => setName(x.target.value)} className={inputClass} /></Field>
-        {a.field === "venue" && <Field label="City"><input value={city} maxLength={80} onChange={(x) => setCity(x.target.value)} className={inputClass} /></Field>}
-        <Field label="Where people can pick it"><ScopePick value={scope} onChange={setScope} name={a.name} type={a.type} shared={a.shared} /></Field>
-      </div>
-      <p className="text-sm text-mut">The logs keep what people typed. If you decline, this {what} stays in their logs only.</p>
-      <div className={ANSWER}>
-        <button type="button" disabled={pending || !said} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />Add <Kbd k="A" /></button>
-        <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline <Kbd k="D" /></button>
-      </div>
-    </Card>
-  );
-}
 
 /** A new thing on a list we approved: checked, the same as one of ours, or left out of search. */
 function ThingAsk({ t }: { t: NewThing }) {
