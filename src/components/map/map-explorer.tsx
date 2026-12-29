@@ -23,12 +23,13 @@ const GROUP = "flex flex-col overflow-hidden rounded-tabs border border-cl bg-ca
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
  */
-export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, label, className, way = null, saw = null, given = null, roam = false, children }: {
+export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, label, className, way = null, saw = null, given = null, hearts = null, roam = false, children }: {
   /** Empty when the things are given. */ listId: string; part: string | null; fact: string | null;
   /** Changes when a tick changes, so the dots are read again. */
   rev: number;
   shapes: boolean; bounds: [number, number, number, number]; /** Everything on it, when it opens on what you logged. */ all?: [number, number, number, number]; label: string; className: string; /** What somebody tracks on this list, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick says they saw. */ saw?: string | null;
   /** Things that are on no single list, such as what a search found. */ given?: { points: MapPoint[]; things: MapThing[] } | null;
+  /** Saved for later, when the page knows it. Otherwise the map asks for yours. */ hearts?: string[] | null;
   /** The map in Explore: it goes from one list to the next, as close as its places allow. */
   roam?: boolean;
   children: ReactNode;
@@ -71,6 +72,29 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   // What the map asks for while it moves is about the list of now.
   const reader = useRef(read);
   useEffect(() => { reader.current = read; }, [read]);
+
+  // What you saved for later has a heart. Only your own, and never more than the first thousand.
+  const saved = useRef(new Set<string>(hearts)), told = hearts?.join();
+  useEffect(() => {
+    let on = true;
+    const draw = () => engine.current?.setHearts([...saved.current]);
+    const change = (e: Event) => {
+      const { id, on: now } = (e as CustomEvent<{ id: string; on: boolean }>).detail;
+      if (now) saved.current.add(id); else saved.current.delete(id);
+      draw();
+    };
+    window.addEventListener("pp-later", change);
+    if (told !== undefined) { saved.current = new Set(told ? told.split(",") : []); draw(); }
+    else if (ready) void (async () => {
+      const db = createClient(), me = (await db.auth.getSession()).data.session?.user.id;
+      if (!me) return;
+      const { data } = await db.from("logs").select("entity_id").eq("user_id", me).eq("status", "wishlisted").limit(1000);
+      if (!on || !data) return;
+      saved.current = new Set(data.map((l) => String(l.entity_id)));
+      draw();
+    })();
+    return () => { on = false; window.removeEventListener("pp-later", change); };
+  }, [ready, told, rev]);
 
   // Loads the map once it is on screen and the page itself has settled.
   useEffect(() => {
@@ -214,7 +238,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
           </div>
           {(moved || (big && all)) && (
             <div className={`absolute left-2.5 ${big ? "top-[max(10px,env(safe-area-inset-top))]" : "top-2.5"} ${GROUP}`}>
-              <button type="button" className={BUTTON} onClick={() => { setHit(null); setWide(toWide); if (toWide) engine.current?.show(all); else engine.current?.fit(); }} aria-label={!all || toWide ? "Show the whole list on the map" : "Back to what you logged"}>
+              <button type="button" className={BUTTON} onClick={() => { setHit(null); setWide(toWide); if (toWide) engine.current?.show(all); else engine.current?.fit(); }} aria-label={!all || toWide ? "Show the whole list on the map" : "Back to how it opened"}>
                 <CornersOut size={20} aria-hidden />
               </button>
             </div>

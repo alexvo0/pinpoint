@@ -38,3 +38,9 @@ export function findSpotQuietly() {
 /** "350 m", "1.2 km", "2,310 km". */
 export const distance = (m: number) => (m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m`
   : `${(m / 1000).toLocaleString("en", { maximumFractionDigits: m < 9500 ? 1 : 0 })} km`);
+
+/** Kilometres between two spots, close enough to say what is near. */
+export function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const r = Math.PI / 180, h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}

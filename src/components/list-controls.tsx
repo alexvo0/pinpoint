@@ -11,7 +11,7 @@ import { showToast } from "@/components/toast";
 import { MORE } from "@/components/more-style";
 import { CaretDown, Check, FunnelSimple, MagnifyingGlass, NavigationArrow, X } from "@phosphor-icons/react";
 
-type Sort = { key: string; label: string };
+type Sort = { key: string; label: string; /** Before the words. */ icon?: React.ReactNode; /** How many. */ n?: number };
 
 /** Address of this page with some list settings changed; keeps the rest (such as ?l= on Home). */
 export function useHref() {
@@ -69,7 +69,8 @@ export function ListSearch({ q, total }: { q: string; /** How many things there 
   );
 }
 
-function Menu({ label, icon, items, current, param, align = "right", short, usual = "all" }: {
+export function Menu({ label, icon, items, current, param, align = "right", short, usual = "all", pill }: {
+  /** With a ground, where it stands by itself. */ pill?: boolean;
   /** What it is without anything in the address. */ usual?: string;
   /** Only the icon on a phone. */ short?: boolean;
   label: string; icon?: React.ReactNode; items: Sort[]; current: string; param: string; align?: "left" | "right";
@@ -78,17 +79,17 @@ function Menu({ label, icon, items, current, param, align = "right", short, usua
   const ref = useRef<HTMLDetailsElement>(null);
   return (
     <details ref={ref} className="relative">
-      <summary className={`relative flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full px-1.5 text-sm font-medium text-ink after:absolute after:-inset-y-0.5 ${short ? "after:-inset-x-1.5" : "after:inset-x-0"} [&::-webkit-details-marker]:hidden`}>
+      <summary className={`relative flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full text-sm font-medium text-ink ${pill ? "min-h-11 border border-edge bg-pill px-4" : "px-1.5"} after:absolute after:-inset-y-0.5 ${short ? "after:-inset-x-1.5" : "after:inset-x-0"} [&::-webkit-details-marker]:hidden`}>
         {icon}<span className={short ? "sr-only desk:not-sr-only" : "whitespace-nowrap"}>{label}</span><CaretDown size={13} weight="bold" className={short ? "hidden desk:block" : ""} aria-hidden />
       </summary>
-      <ul role="menu" className={`glass absolute ${align === "left" ? "left-0" : "right-0"} z-30 mt-1 w-max min-w-48 max-w-[calc(100vw-32px)] overflow-hidden rounded-tabs border border-cl py-1`}>
+      <ul role="menu" className={`glass absolute ${align === "left" ? "left-0" : "right-0"} z-30 mt-1 w-max min-w-48 max-w-[calc(100vw-32px)] ${pill ? "max-h-[60svh] overflow-y-auto" : "overflow-hidden"} rounded-tabs border border-cl py-1`}>
         {items.map((i) => (
           <li key={i.key} role="none">
             <Link role="menuitemradio" aria-checked={i.key === current} replace scroll={false}
               href={href({ [param]: i.key === usual ? null : i.key, all: null })}
               onClick={() => { ref.current?.removeAttribute("open"); if (param === "sort" && i.key === "near") findSpot(); }}
               className={`flex min-h-11 items-center justify-between gap-6 px-4 text-sm font-medium hover:bg-bg ${i.key === current ? "text-acc" : "text-ink"}`}>
-              {i.label}<Check size={16} weight="bold" aria-hidden className={i.key === current ? "" : "invisible"} />
+              <span className="flex min-w-0 items-center gap-2">{i.icon}<span className="truncate">{i.label}</span>{i.n !== undefined && <span className="tabular-nums text-mut">{i.n}</span>}</span><Check size={16} weight="bold" aria-hidden className={i.key === current ? "" : "invisible"} />
             </Link>
           </li>
         ))}
