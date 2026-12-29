@@ -311,6 +311,22 @@ async function pencil(page: Page) {
   await box.locator('[aria-pressed="true"]').nth(1).waitFor({ timeout: 10_000 });
 }
 
+/** A row pulled aside is saved for later, and stands on that page. A phone has no other way on a list. */
+async function pullAside(page: Page) {
+  const row = page.locator("main li[data-id]:has([data-pull]):visible").first();
+  await row.scrollIntoViewIfNeeded();
+  const name = (await row.locator("a[title]").first().getAttribute("title"))!, id = await row.getAttribute("data-id"), at = (await row.boundingBox())!;
+  const phone = await page.context().newCDPSession(page), y = at.y + at.height / 2;
+  const touch = (type: string, x?: number) => phone.send("Input.dispatchTouchEvent" as never, { type, touchPoints: x === undefined ? [] : [{ x, y }] } as never);
+  await touch("touchStart", at.x + 60);
+  for (let dx = 10; dx <= 100; dx += 10) await touch("touchMove", at.x + 60 + dx);
+  await touch("touchEnd");
+  await page.locator(`li[data-id="${id}"] button[aria-pressed="true"][aria-label$="saved for later"]`).waitFor({ timeout: 10_000 });
+  await page.waitForLoadState("networkidle");
+  await page.goto(`http://localhost:${APP}/later`, { waitUntil: "networkidle" });
+  await page.locator("main").getByText(name, { exact: true }).first().waitFor({ timeout: 10_000 });
+}
+
 /** A search without an answer offers the map and three ways to add it by hand. */
 async function addMissing(page: Page) {
   await page.getByRole("button", { name: /^Add a/ }).first().click();
@@ -372,10 +388,10 @@ try {
     ...lists.filter((l) => !l.startsWith("own")).map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
     `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
-    "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
+    "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
-  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)),
+  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
