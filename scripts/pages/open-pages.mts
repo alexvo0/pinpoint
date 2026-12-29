@@ -234,7 +234,7 @@ async function until(url: string): Promise<void> {
 }
 
 // ── The pages ────────────────────────────────────────────────────────────────────────────────
-async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: boolean, pages: string[], /** Explore with the map first. */ map = false): Promise<string[]> {
+async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: boolean, pages: string[]): Promise<string[]> {
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1360, height: 860 } });
   // Map tiles and the like come from elsewhere: not part of this test.
   await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
@@ -242,8 +242,7 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
     const session = { access_token: token("authenticated", person.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(person.id) };
     await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
   }
-  if (map) await context.addCookies([{ name: "map", value: "1", url: `http://localhost:${APP}` }]);
-  const who = `${map ? "map, " : ""}${person?.name ?? "signed out"}, ${phone ? "phone" : "computer"}`, bad: string[] = [], queue = [...pages];
+  const who = `${person?.name ?? "signed out"}, ${phone ? "phone" : "computer"}`, bad: string[] = [], queue = [...pages];
   await Promise.all([1, 2, 3, 4].map(async () => {
     const page = await context.newPage();
     let at = "";
@@ -374,7 +373,7 @@ try {
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
-    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed"];
+    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)),
     ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
@@ -382,11 +381,11 @@ try {
   for (const phone of [true, false]) {
     for (const [i, pages] of [[...signedIn, ...admin], signedIn, everybody].entries()) {
       // The new person can't open somebody's private list, and its maker goes from the secret link to the list itself.
-      const mine = pages.filter((p) => p !== (i === 0 ? `/s/${SECRET_LINK}` : "/?l=own"));
+      const lists = pages.filter((p) => p !== (i === 0 ? `/s/${SECRET_LINK}` : "/?l=own"));
+      // Explore with the map on as well.
+      const mine = [...lists, ...lists.filter((p) => p.startsWith("/explore")).map((p) => `${p}${p.includes("?") ? "&" : "?"}map=1`)];
       bad.push(...(await open(browser, PEOPLE[i], phone, mine)));
-      const onMap = mine.filter((p) => p.startsWith("/explore"));
-      bad.push(...(await open(browser, PEOPLE[i], phone, onMap, true)));
-      opened += mine.length + onMap.length;
+      opened += mine.length;
     }
   }
   for (const line of new Set(bad)) console.error(`BROKEN  ${line}`);

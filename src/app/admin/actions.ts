@@ -73,6 +73,10 @@ export async function newList(name: string, type: string, items: Item[]) {
 export async function saveList(id: string, fields: Fields) {
   return idOk(id) ? edit("admin_save_list", { p_id: Number(id), p_fields: fields }) : BAD;
 }
+/** The lists under Popular in Explore, in order. */
+export async function savePopular(ids: string[]) {
+  return Array.isArray(ids) && ids.every(idOk) ? edit("admin_save_popular", { p_ids: ids.map(Number) }) : BAD;
+}
 export async function setLive(id: string, live: boolean) {
   return idOk(id) ? edit("admin_set_live", { p_id: Number(id), p_live: live }) : BAD;
 }

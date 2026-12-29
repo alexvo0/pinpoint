@@ -26,6 +26,7 @@ import { askSaw, usesText, venueLook } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
+import { popularOrder } from "@/lib/popular";
 import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby";
 import type { HomeTheme } from "@/lib/home-themes";
 import { wayOptions, type Way } from "@/lib/ways";
@@ -806,9 +807,10 @@ function withCountry(facts: string[], countries: string[]): string[] {
 }
 
 export type ExploreTab = "nearby" | "popular" | "friends";
-export type ExploreList = ListSummary & { followers: number; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** The category it shows under. */ under: string | null };
+export type ExploreList = ListSummary & { followers: number; featured: number | null; /** Its first theme. */ theme: number | null; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** The category it shows under. */ under: string | null };
 /** A part of one of our lists as a row of its own: what a big list has near you, or a part that people follow ("Ferrari cars"). */
 export type PartRow = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about; null for a type, whose name says it. */ place: string | null; /** It can be followed by itself, and you don’t yet. */ open: boolean; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; way: Way | null; done: number; total: number };
+export type PopularPart = PartRow & { followers: number; featured: null; theme: number | null };
 
 /**
  * Explore: lists you don't follow yet, optionally inside one theme. One tab whole, or without a tab all three for the overview,
@@ -843,7 +845,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   const all = [
     ...others.map((x) => ({ ...x, mine: false, under: base.under[x.rec.id] ?? [] })),
     ...own.map((rec) => ({
-      rec, total: size.get(rec.id) ?? 0, followers: base.lists.find((x) => x.rec.id === rec.id)?.followers ?? 0, mine: true, flat: !!base.lists.find((x) => x.rec.id === rec.id)?.flat, catalogue: false,
+      rec, total: size.get(rec.id) ?? 0, followers: base.lists.find((x) => x.rec.id === rec.id)?.followers ?? 0, mine: true, flat: !!base.lists.find((x) => x.rec.id === rec.id)?.flat, catalogue: false, featured: null,
       under: (ownUnder ?? []).filter((r) => r.list_id === rec.id).map((r) => r.theme_id as number),
     })),
   ];
@@ -862,7 +864,7 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   for (const { rec, total } of shown) if (!prog.has(s(rec.id))) prog.set(s(rec.id), { done: 0, total });
   const by = new Map(shown.map((x) => [s(x.rec.id), x]));
   const lists: ExploreList[] = summarise(shown.map((x) => x.rec), prog, followed, await getTotalRules(), waysOf(f))
-    .map((l) => { const x = by.get(l.id), t = x?.rec.catalogues?.entity_types; return { ...l, followers: x?.followers ?? 0, mine: !!x?.mine, flat: !!x?.flat, under: t?.under?.key ?? t?.key ?? null }; });
+    .map((l) => { const x = by.get(l.id), t = x?.rec.catalogues?.entity_types; return { ...l, followers: x?.followers ?? 0, featured: x?.featured ?? null, theme: x?.under[0] ?? null, mine: !!x?.mine, flat: !!x?.flat, under: t?.under?.key ?? t?.key ?? null }; });
   const rec = (l: ExploreList) => by.get(l.id)?.rec;
   lists.sort((a, b) =>
     // Lists about one city come after the others: they are for people who are there.
@@ -871,19 +873,21 @@ export async function getExplore(themeKey: string | null, tab: ExploreTab | null
   const here = open.filter((l) => !!city && s(rec(l)?.city_id) === city.id);
   const near = new Set(here.map((l) => l.id));
   const ownLists = new Set(all.filter((x) => city && s(x.rec.city_id) === city.id && x.total > 0).map((x) => x.rec.catalogues?.entity_types?.key));
+  const popular = open.filter((l) => !near.has(l.id));
+  // A part that people follow by itself, and you don't, stands among the lists. With as many followers the whole list goes first.
+  const popularParts: PopularPart[] = tab && tab !== "popular" ? [] : base.followed.flatMap((p) => {
+    const x = all.find((y) => s(y.rec.id) === p.listId);
+    return x && !chosen.has(`${p.listId}-${p.id}`) && p.members >= PART_MIN && (!theme || x.under.includes(theme.id)) ? [{ ...partOf(x.rec, p, p.members, 0, true), followers: p.followers, featured: null, theme: x.under[0] ?? null }] : [];
+  });
   return {
     themes, theme, city, here,
     parts: city ? await cityParts(city.id, map, chosen, waysOf(f), all.filter((x) => (!theme || x.under.includes(theme.id))
       // An unchecked list makes way for the city's own list in that category, which was picked by hand.
       && !(x.rec.review_state === "unchecked" && ownLists.has(x.rec.catalogues?.entity_types?.key)))) : [],
-    /** Parts that people follow by themselves, and you don’t: they stand among the popular lists. */
-    popularParts: tab && tab !== "popular" ? [] : base.followed.flatMap((p) => {
-      const x = all.find((y) => s(y.rec.id) === p.listId);
-      return x && !chosen.has(`${p.listId}-${p.id}`) && p.members >= PART_MIN && (!theme || x.under.includes(theme.id)) ? [{ ...partOf(x.rec, p, p.members, 0, true), followers: p.followers }] : [];
-    }),
     /** The parts you follow, as list-part. */ chosen,
     /** The lists of the theme you follow already. */ yours: theme ? mineNow : [],
-    popular: tab && tab !== "popular" ? [] : open.filter((l) => !near.has(l.id)).slice(0, 200),
+    /** Lists, and parts that people follow by themselves. */
+    popular: tab && tab !== "popular" ? [] : popularOrder<ExploreList | PopularPart>([...popular, ...popularParts].sort((a, b) => b.followers - a.followers)).slice(0, 200),
     friends: open.filter((l) => byFriends.has(l.id)).sort((a, b) => byFriends.get(b.id)! - byFriends.get(a.id)!),
   };
 }
