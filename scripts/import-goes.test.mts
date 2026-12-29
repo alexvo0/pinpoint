@@ -92,3 +92,10 @@ test("a film out of the name files: by its year, else far the best known, else w
 test("a name that says no more than what somebody saw", () => {
   for (const [name, topic] of [["Musicals I\u2019ve seen", "musicals"], ["my musicals", "musicals"], ["Museums visited", "museums"], ["Concerts", "concerts"], ["All the films I have watched", "films"], ["My top 10 musicals", null], ["Best museums", null]] as const) assert.equal(plainTopic(name), topic, name);
 });
+
+test("typed by themselves before and ours by now: ours, without a question", () => {
+  const ours = { id: "9", name: "Waitress", type: "musical", country: null }, typed = { ...ours, id: "70", mine: true };
+  const sorted = (exact: (typeof typed | typeof ours)[]) => { const r = sortOut([{ name: "Waitress", exact, like: null }], { sort: ["musical"], country: null, mostly: null }); return [r.sure.get("Waitress")?.id, r.near.length]; };
+  assert.deepEqual(sorted([typed, ours]), ["9", 0]);
+  assert.deepEqual(sorted([typed]), ["70", 0]);
+});
