@@ -1131,3 +1131,29 @@ test("a list two friends only follow says nothing about the other", options, asy
   assert.deepEqual((await call<Shown>(SANNE, "my_together($1, $2)", l.id, [3]))!.people.map((p) => p.id), [SANNE]);
   assert.equal(await call(TOM, "my_together($1, $2)", l.id, [3]), null);
 });
+test("a spreadsheet brings the theatre and who came along; a second time it only fills what is empty", options, async () => {
+  await db.query(`insert into public.entity_types (key, name, primitive, repeatable) values ('city', 'City', 'place', true), ('stadium', 'Venue', 'place', true);
+    update public.entity_types set repeatable = true where key = 'other';
+    insert into public.entities (id, entity_type_id, canonical_name, slug, source, natural_key) overriding system value
+      select v.id, t.id, v.name, 'v' || v.id, 'x', 'v' || v.id from (values (91, 'city', 'London'), (92, 'city', 'New York'), (93, 'stadium', 'Victoria Palace Theatre'), (94, 'stadium', 'Lyric Theatre'), (95, 'stadium', 'Lyric Theatre'), (96, 'stadium', 'Sondheim Theatre')) v(id, kind, name) join public.entity_types t on t.key = v.kind;
+    insert into public.containment_edges values (93, 91, 'geographic'), (94, 91, 'geographic'), (95, 92, 'geographic'), (96, 91, 'geographic');
+    insert into public.entity_aliases (entity_id, alias) values (96, 'Queen''s Theatre');
+    select public.rebuild_containment_closure();`);
+  type Row = { name: string; found?: { id: string; city: string | null; also: string[] | null }[] };
+  const found = async (rows: object[]) => (await call<Row[]>(SANNE, "my_match_venues($1)", json(rows))).map((r) => r.found?.map((f) => f.id) ?? []);
+  assert.deepEqual(await found([{ name: "Victoria Palace Theathre", city: "London" }, { name: "Lyric Theatre", city: "London" }, { name: "Queens Theatre", city: "London" }, { name: "Lyric Theatre", city: "Paris" }, { name: "TheaterHangaar", city: "London" }]), [["93"], ["94"], ["96"], [], []]);
+  assert.deepEqual((await found([{ name: "Lyric Theater" }]))[0].sort(), ["94", "95"]);
+  await assert.rejects(call(null, "my_match_venues($1)", "[]"), /permission denied/);
+
+  const l = await make("Shows", [], false, "other"), venue = { name: "Victoria Palace Theatre", city: "London", id: "93" };
+  const on = (o: string, fields = {}, people: string[] = []) => ({ status: "logged", on: o, precision: "day", rating: null, note: null, mode: "default", visibility: "friends", fields, with: people, price: null });
+  const bring = (logs: object[]) => call(SANNE, "my_bring_in($1, $2)", l.id, json([{ name: "Hamilton", logs }]));
+  const logs = async () => (await db.query(`select l.occurred_on::text as d, l.fields -> 'venue' ->> 'name' as v, (select string_agg(c.companion_name, ' ' order by c.id) from public.log_companions c where c.log_id = l.id) as w
+    from public.logs l where l.user_id = $1 order by 1`, [SANNE])).rows.map((r) => [r.d, r.v, r.w]);
+  await bring([on("2021-10-13"), on("2023-07-07", { venue }, ["Bram", "Lena"])]);
+  assert.deepEqual(await logs(), [["2021-10-13", null, null], ["2023-07-07", "Victoria Palace Theatre", "Bram Lena"]]);
+  await bring([on("2021-10-13", { venue: { name: "TheaterHangaar" } }, ["Bram"]), on("2023-07-07", { venue: { name: "Else" } }, ["Tom"])]);
+  assert.deepEqual(await logs(), [["2021-10-13", "TheaterHangaar", "Bram"], ["2023-07-07", "Victoria Palace Theatre", "Bram Lena"]]);
+  assert.equal((await db.query("select 1 from public.log_links k join public.logs l on l.id = k.log_id where l.user_id = $1 and k.entity_id = 93", [SANNE])).rowCount, 1);
+  assert.deepEqual((await db.query("select field_key from public.list_log_fields where list_id = $1 order by 1", [l.id])).rows.map((r) => r.field_key), ["companions", "venue"]);
+});

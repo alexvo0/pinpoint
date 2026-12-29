@@ -131,8 +131,10 @@ test("a wish becomes the visit, and a visit never becomes a wish", options, asyn
   await save(NOU, { status: "wishlisted" });
   await save(NOU, { status: "wishlisted", note: "Soon" });
   assert.deepEqual((await logs(NOU)).map((l) => [l.status, l.note]), [["wishlisted", "Soon"]]);
-  await save(NOU, { rating: 10 });
-  assert.deepEqual((await logs(NOU)).map((l) => [l.status, l.rating]), [["logged", 10]]);
+  // A half point stays; nothing finer than that is kept.
+  await assert.rejects(save(NOU, { rating: 8.3 }));
+  await save(NOU, { rating: 8.5 });
+  assert.deepEqual((await logs(NOU)).map((l) => [l.status, l.rating]), [["logged", 8.5]]);
   assert.deepEqual(await save(NOU, { status: "wishlisted" }), { error: "logged" });
   assert.equal(await tick(PAOLO, true, BEN), "ok");
   await db.query("insert into public.logs (user_id, entity_id, status) values ($1, $2, 'wishlisted')", [BEN, PAOLO]);

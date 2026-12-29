@@ -292,6 +292,12 @@ async function addSearch(page: Page) {
   await wait(300);
   await field.fill("1077 mcdonalds");
   await box.getByText(/^mcdonalds 1077$/i).first().waitFor({ timeout: 10_000 });
+  // A tap on the name adds it, and the next one asks for its details there: adding never leads to the page of the thing.
+  const name = box.locator('li button[title="mcdonalds 1077" i]').first();
+  await name.click();
+  await box.getByRole("button", { name: /^mcdonalds 1077, done$/i }).first().waitFor({ timeout: 10_000 });
+  await name.click();
+  await box.getByRole("button", { name: "Today", exact: true }).waitFor({ timeout: 10_000 });
 }
 
 /** The pop-up behind the pencil: two answers right after each other are both kept, and opening it again shows them. */

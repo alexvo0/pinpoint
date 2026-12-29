@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { DetailsLink } from "@/components/details-link";
 import { useDetailsCode } from "@/lib/details-code";
@@ -13,6 +13,7 @@ type Kept = Details & { filled: true };
 type Shown = {
   fresh: boolean; setFresh: (on: boolean) => void;
   /** While adding: folds the details below the row out and in. Elsewhere they open in a pop-up. */ toggle?: () => void; unfolded: boolean; kept: Kept | null;
+  /** While adding: what a tap on the row does, set by its tick. Adds it, or folds out the details of what is yours. */ tap: () => void; onTap: (run: () => void) => void;
 };
 const Fresh = createContext<Shown | null>(null);
 /** Was this row ticked a moment ago? Null outside a row of a list. */
@@ -20,8 +21,9 @@ export const useFresh = () => useContext(Fresh);
 /** One row is unfolded at a time. */
 let foldLast: (() => void) | null = null;
 export function FreshRow({ below, children }: { /** The thing in it, when its details unfold here. */ below?: { id: string; name: string }; children: ReactNode }) {
-  const [fresh, setFresh] = useState(false), [unfolded, setUnfolded] = useState(false), [kept, setKept] = useState<Kept | null>(null);
+  const [fresh, setFresh] = useState(false), [unfolded, setUnfolded] = useState(false), [kept, setKept] = useState<Kept | null>(null), act = useRef<(() => void) | null>(null);
   const code = useDetailsCode(!!below && unfolded);
+  const tap = useCallback(() => act.current?.(), []), onTap = useCallback((run: () => void) => { act.current = run; }, []);
   const fold = useCallback(() => setUnfolded(false), []);
   useEffect(() => () => { if (foldLast === fold) foldLast = null; }, [fold]);
   const toggle = () => {
@@ -31,7 +33,7 @@ export function FreshRow({ below, children }: { /** The thing in it, when its de
   // Not ticked any more: what was filled in went with it.
   const now = (on: boolean) => { setFresh(on); if (!on) { setUnfolded(false); setKept(null); } };
   return (
-    <Fresh.Provider value={{ fresh, setFresh: now, unfolded, kept, ...(below && { toggle }) }}>
+    <Fresh.Provider value={{ fresh, setFresh: now, unfolded, kept, tap, onTap, ...(below && { toggle }) }}>
       {children}
       {below && unfolded && code && <code.DetailsBelow {...below} onFilled={(more, last) => setKept((had) => ({ ...(had ?? { year: last?.year, month: last?.month, day: last?.day }), ...more, filled: true }))} />}
     </Fresh.Provider>
@@ -43,11 +45,21 @@ export function RowText({ href, entityId, name, title, line, note, below, large 
   const row = useFresh(), ask = !!row?.fresh, kept = row?.kept, open = useOpen();
   // Somebody without an account came here to tick: the whole name does that, and nothing leads them away.
   if (open) return <div className="min-w-0 flex-1 [container-type:inline-size]"><button type="button" tabIndex={-1} title={name} onClick={() => open.flip(entityId)} className={`block w-full text-left ${large ? "px-1 pt-3" : "py-3"}`}>{title}{line}{note}</button>{below}</div>;
+  const asks = kept?.year ? logDate({ year: kept.year, month: kept.month ?? null, day: kept.day ?? null }) : kept ? "Change details" : "Add date or photo";
+  // While adding the name leads nowhere either (Alex, 29 Dec 2026): right above "Add date or photo" it opened the whole page by mistake.
+  if (row?.toggle) return (
+    <div className="min-w-0 flex-1 [container-type:inline-size]">
+      <button type="button" title={name} aria-expanded={ask ? row.unfolded : undefined} onClick={row.tap} className="block w-full py-3 text-left">
+        {title}{ask ? <span className="block pt-0.5 text-sm font-medium text-acc">{asks}</span> : <>{line}{note}</>}
+      </button>
+      {!ask && below}
+    </div>
+  );
   return (
     <div className="min-w-0 flex-1 [container-type:inline-size]">
       <Link href={href} title={name} className={`block pt-3 ${large ? "px-1" : ""} ${ask || large ? "" : "pb-3"}`}>{title}{!ask && <>{line}{note}</>}</Link>
       {!ask && below}
-      {ask && <DetailsLink entityId={entityId} name={name} aria-label={`Add date or photo of ${name}`} className={`${large ? "ml-1" : ""} block w-fit pb-3 pr-3 pt-0.5 text-sm font-medium text-acc`}>{kept?.year ? logDate({ year: kept.year, month: kept.month ?? null, day: kept.day ?? null }) : kept ? "Change details" : "Add date or photo"}</DetailsLink>}
+      {ask && <DetailsLink entityId={entityId} name={name} aria-label={`Add date or photo of ${name}`} className={`${large ? "ml-1" : ""} block w-fit pb-3 pr-3 pt-0.5 text-sm font-medium text-acc`}>{asks}</DetailsLink>}
     </div>
   );
 }
