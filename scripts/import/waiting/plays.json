@@ -65,7 +65,7 @@
  "questions": [],
  "groups": [],
  "cities": [],
- "builtAt": "2026-12-29T18:16:11.000Z",
+ "builtAt": "2026-12-29T18:24:29.000Z",
  "things": [
   {
    "source": "curated",
@@ -81,8 +81,9 @@
    "attributes": {
     "writer": "Simon McBurney",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2008"
+    ],
+    "year": 2008
    },
    "score": 0
   },
@@ -181,8 +182,9 @@
    "attributes": {
     "writer": "Julian Mitchell",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1982"
+    ],
+    "year": 1982
    },
    "score": 0
   },
@@ -200,8 +202,9 @@
    "attributes": {
     "writer": "Tom Stoppard",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1994"
+    ],
+    "year": 1994
    },
    "score": 0
   },
@@ -279,8 +282,9 @@
    "attributes": {
     "writer": "Michael Frayn",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1984"
+    ],
+    "year": 1984
    },
    "score": 0
   },
@@ -298,8 +302,9 @@
    "attributes": {
     "writer": "Harold Pinter",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1979"
+    ],
+    "year": 1979
    },
    "score": 0
   },
@@ -337,8 +342,9 @@
    "attributes": {
     "writer": "Gregory Burke",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2009"
+    ],
+    "year": 2009
    },
    "score": 0
   },
@@ -356,8 +362,9 @@
    "attributes": {
     "writer": "David Harrower",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2007"
+    ],
+    "year": 2007
    },
    "score": 0
   },
@@ -375,8 +382,9 @@
    "attributes": {
     "writer": "Joe Penhall",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2001"
+    ],
+    "year": 2001
    },
    "score": 0
   },
@@ -414,8 +422,9 @@
    "attributes": {
     "writer": "Arthur Miller",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1995"
+    ],
+    "year": 1995
    },
    "score": 0
   },
@@ -435,7 +444,7 @@
     "year": 1980,
     "awards": [
      "Tony Best Play 1980",
-     "Olivier Best New Play"
+     "Olivier Best New Play 1981"
     ]
    },
    "score": 0
@@ -454,8 +463,9 @@
    "attributes": {
     "writer": "Lucy Kirkwood",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2014"
+    ],
+    "year": 2014
    },
    "score": 0
   },
@@ -473,8 +483,9 @@
    "attributes": {
     "writer": "Patrick Marber",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1998"
+    ],
+    "year": 1998
    },
    "score": 0
   },
@@ -491,10 +502,10 @@
    "aliases": [],
    "attributes": {
     "writer": "Bruce Norris",
-    "year": 2012,
+    "year": 2011,
     "awards": [
      "Tony Best Play 2012",
-     "Olivier Best New Play"
+     "Olivier Best New Play 2011"
     ]
    },
    "score": 0
@@ -513,8 +524,9 @@
    "attributes": {
     "writer": "John Hodge",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2012"
+    ],
+    "year": 2012
    },
    "score": 0
   },
@@ -571,10 +583,10 @@
    "aliases": [],
    "attributes": {
     "writer": "Brian Friel",
-    "year": 1992,
+    "year": 1991,
     "awards": [
      "Tony Best Play 1992",
-     "Olivier Best New Play"
+     "Olivier Best New Play 1991"
     ]
    },
    "score": 0
@@ -593,8 +605,9 @@
    "attributes": {
     "writer": "Denis Cannan",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1976"
+    ],
+    "year": 1976
    },
    "score": 0
   },
@@ -612,8 +625,9 @@
    "attributes": {
     "writer": "James Graham",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2024"
+    ],
+    "year": 2024
    },
    "score": 0
   },
@@ -631,8 +645,9 @@
    "attributes": {
     "writer": "Ariel Dorfman",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1992"
+    ],
+    "year": 1992
    },
    "score": 0
   },
@@ -730,8 +745,9 @@
    "attributes": {
     "writer": "Mark Rosenblatt",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2025"
+    ],
+    "year": 2025
    },
    "score": 0
   },
@@ -749,8 +765,9 @@
    "attributes": {
     "writer": "David Mamet",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1983"
+    ],
+    "year": 1983
    },
    "score": 0
   },
@@ -788,8 +805,9 @@
    "attributes": {
     "writer": "Richard Nelson",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2000"
+    ],
+    "year": 2000
    },
    "score": 0
   },
@@ -807,8 +825,9 @@
    "attributes": {
     "writer": "Martin McDonagh",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2016"
+    ],
+    "year": 2016
    },
    "score": 0
   },
@@ -825,10 +844,10 @@
    "aliases": [],
    "attributes": {
     "writer": "Jack Thorne",
-    "year": 2018,
+    "year": 2017,
     "awards": [
      "Tony Best Play 2018",
-     "Olivier Best New Play"
+     "Olivier Best New Play 2017"
     ]
    },
    "score": 0
@@ -907,8 +926,9 @@
    "attributes": {
     "writer": "August Wilson",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2002"
+    ],
+    "year": 2002
    },
    "score": 0
   },
@@ -926,8 +946,9 @@
    "attributes": {
     "writer": "Mike Bartlett",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2015"
+    ],
+    "year": 2015
    },
    "score": 0
   },
@@ -944,10 +965,10 @@
    "aliases": [],
    "attributes": {
     "writer": "Tom Stoppard",
-    "year": 2023,
+    "year": 2020,
     "awards": [
      "Tony Best Play 2023",
-     "Olivier Best New Play"
+     "Olivier Best New Play 2020"
     ]
    },
    "score": 0
@@ -966,8 +987,9 @@
    "attributes": {
     "writer": "Christopher Hampton",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1986"
+    ],
+    "year": 1986
    },
    "score": 0
   },
@@ -1005,8 +1027,9 @@
    "attributes": {
     "writer": "Lolita Chakrabarti",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2022"
+    ],
+    "year": 2022
    },
    "score": 0
   },
@@ -1184,8 +1207,9 @@
    "attributes": {
     "writer": "Simon Stephens",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2006"
+    ],
+    "year": 2006
    },
    "score": 0
   },
@@ -1223,8 +1247,9 @@
    "attributes": {
     "writer": "Timberlake Wertenbaker",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1988"
+    ],
+    "year": 1988
    },
    "score": 0
   },
@@ -1266,8 +1291,9 @@
    "attributes": {
     "writer": "Suzie Miller",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2023"
+    ],
+    "year": 2023
    },
    "score": 0
   },
@@ -1305,8 +1331,9 @@
    "attributes": {
     "writer": "James Graham",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2026"
+    ],
+    "year": 2026
    },
    "score": 0
   },
@@ -1344,8 +1371,9 @@
    "attributes": {
     "writer": "David Hare",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1990"
+    ],
+    "year": 1990
    },
    "score": 0
   },
@@ -1383,8 +1411,9 @@
    "attributes": {
     "writer": "Peter Barnes",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1985"
+    ],
+    "year": 1985
    },
    "score": 0
   },
@@ -1422,8 +1451,9 @@
    "attributes": {
     "writer": "Caryl Churchill",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1987"
+    ],
+    "year": 1987
    },
    "score": 0
   },
@@ -1461,8 +1491,9 @@
    "attributes": {
     "writer": "John Guare",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1993"
+    ],
+    "year": 1993
    },
    "score": 0
   },
@@ -1480,8 +1511,9 @@
    "attributes": {
     "writer": "David Hare",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1996"
+    ],
+    "year": 1996
    },
    "score": 0
   },
@@ -1519,8 +1551,9 @@
    "attributes": {
     "writer": "Pam Gems",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1997"
+    ],
+    "year": 1997
    },
    "score": 0
   },
@@ -1697,10 +1730,10 @@
    "aliases": [],
    "attributes": {
     "writer": "Simon Stephens",
-    "year": 2015,
+    "year": 2013,
     "awards": [
      "Tony Best Play 2015",
-     "Olivier Best New Play"
+     "Olivier Best New Play 2013"
     ]
    },
    "score": 0
@@ -1778,10 +1811,10 @@
    "aliases": [],
    "attributes": {
     "writer": "Jez Butterworth",
-    "year": 2019,
+    "year": 2018,
     "awards": [
      "Tony Best Play 2019",
-     "Olivier Best New Play"
+     "Olivier Best New Play 2018"
     ]
    },
    "score": 0
@@ -1800,8 +1833,9 @@
    "attributes": {
     "writer": "Henry de Montherlant, Vivian Cox and Bernard Miles",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1977"
+    ],
+    "year": 1977
    },
    "score": 0
   },
@@ -1918,10 +1952,10 @@
    "aliases": [],
    "attributes": {
     "writer": "Alan Bennett",
-    "year": 2006,
+    "year": 2005,
     "awards": [
      "Tony Best Play 2006",
-     "Olivier Best New Play"
+     "Olivier Best New Play 2005"
     ]
    },
    "score": 0
@@ -1979,10 +2013,10 @@
    "aliases": [],
    "attributes": {
     "writer": "Matthew Lopez",
-    "year": 2020,
+    "year": 2019,
     "awards": [
      "Tony Best Play 2020",
-     "Olivier Best New Play"
+     "Olivier Best New Play 2019"
     ]
    },
    "score": 0
@@ -2040,10 +2074,10 @@
    "aliases": [],
    "attributes": {
     "writer": "David Edgar",
-    "year": 1982,
+    "year": 1980,
     "awards": [
      "Tony Best Play 1982",
-     "Olivier Best New Play"
+     "Olivier Best New Play 1980"
     ]
    },
    "score": 0
@@ -2082,8 +2116,9 @@
    "attributes": {
     "writer": "Katori Hall",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2010"
+    ],
+    "year": 2010
    },
    "score": 0
   },
@@ -2130,8 +2165,9 @@
    "attributes": {
     "writer": "Martin McDonagh",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2004"
+    ],
+    "year": 2004
    },
    "score": 0
   },
@@ -2269,8 +2305,9 @@
    "attributes": {
     "writer": "Conor McPherson",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1999"
+    ],
+    "year": 1999
    },
    "score": 0
   },
@@ -2379,8 +2416,9 @@
    "attributes": {
     "writer": "Nicholas Wright",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 2003"
+    ],
+    "year": 2003
    },
    "score": 0
   },
@@ -2438,8 +2476,9 @@
    "attributes": {
     "writer": "Brian Clark",
     "awards": [
-     "Olivier Best New Play"
-    ]
+     "Olivier Best New Play 1978"
+    ],
+    "year": 1978
    },
    "score": 0
   },
