@@ -55,7 +55,7 @@ export function ListFacts({ listId, facts, title, pinned, canPin }: { listId: st
               );
               return (
                 <li key={f.key} className="flex items-center gap-1 border-b border-line last:border-b-0">
-                  {f.thing ? <Link href={`/e/${f.thing.id}/${f.thing.slug}`} className={`${row} hover:text-acc`}>{body}</Link> : <div className={row}>{body}</div>}
+                  {f.thing || f.href ? <Link href={f.thing ? `/e/${f.thing.id}/${f.thing.slug}` : f.href!} className={`${row} hover:text-acc`}>{body}</Link> : <div className={row}>{body}</div>}
                   {/* What says where you live or what you paid stays here. */}
                   {canPin && (f.own ? <span className="-mr-3 w-11 shrink-0" /> : (
                     <button type="button" aria-pressed={on} aria-label={`Pin ${f.label} to your profile`} onClick={() => pin(f.key, !on)}

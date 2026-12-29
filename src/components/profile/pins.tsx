@@ -1,11 +1,12 @@
 import { Fragment } from "react";
 import Link from "next/link";
+import { PieceBadge } from "@/components/badge";
 import { CategoryIcon } from "@/components/icon";
 import { countWord, hueVars, listLook, type ListLook } from "@/lib/categories";
 import { MadeBy, type Person } from "@/components/profile/round";
 import type { PinnedFact } from "@/lib/list-facts";
 import type { ProfileList } from "@/lib/profile";
-import { showsTotal } from "@/lib/total";
+import { isShort, showsTotal } from "@/lib/total";
 import type { Pinned } from "@/lib/profile-layout";
 
 const n = (v: number) => v.toLocaleString("en");
@@ -59,7 +60,7 @@ function PinPlain({ list }: { list: ProfileList }) {
 function ListFace({ list, done, who }: { list: ProfileList; done: boolean; who: Person }) {
   return (
     <>
-      <span className="relative grid h-[72px] w-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : showsTotal(list, list.rule) ? <PinRing list={list} /> : <PinPlain list={list} />}{list.rule.made && <MadeBy who={who} size={24} className="-right-0.5 bottom-0" />}</span>
+      <span className="relative grid h-[72px] w-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : isShort(list, list.rule) ? <PieceBadge done={list.done} total={list.total} categoryKey={list.categoryKey} look={list.look} size={76} /> : showsTotal(list, list.rule) ? <PinRing list={list} /> : <PinPlain list={list} />}{list.rule.made && <MadeBy who={who} size={24} className="-right-0.5 bottom-0" />}</span>
       <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
       <span className="mt-0.5 text-mut">
         {done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : showsTotal(list, list.rule) ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey, list.word)}`}

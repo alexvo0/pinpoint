@@ -34,4 +34,4 @@ b.innerHTML=k.html[p];b.setAttribute("data-last","");
 if(k.day!==new Date().toDateString())b.querySelectorAll("[data-day-only]").forEach(function(x){x.remove()})
 }catch(e){}};
 window.addEventListener("click",function(e){if(e.target.closest("[data-log]"))window.wantLog=true},true);`;
-declare global { interface Window { fillHome?: (box: Element, piece: Piece, /** For another page than the one on screen. */ ahead?: boolean) => void; /** The plus was tapped before the page was in. */ wantLog?: boolean } }
+declare global { interface Window { fillHome?: (box: Element, piece: Piece, /** For another page than the one on screen. */ ahead?: boolean) => void; /** The plus was tapped before the page was in. */ wantLog?: boolean | string } }

@@ -33,7 +33,7 @@ export function FirstStepsCard({ steps }: { steps: FirstSteps }) {
         <button type="button" aria-label="Close" onClick={() => { setClosed(true); void closeSteps().catch(() => {}); }} className="grid size-11 place-items-center text-mut"><X size={18} aria-hidden /></button></div>
       <ul>
         <Step done title="Save your first list" />
-        <Step done={steps.logged} icon={<Plus size={18} weight="bold" aria-hidden />} title="Add a place you’ve been"><button type="button" onClick={openLog} className={GO}>Add</button></Step>
+        <Step done={steps.logged} icon={<Plus size={18} weight="bold" aria-hidden />} title="Add a place you’ve been"><button type="button" onClick={() => openLog()} className={GO}>Add</button></Step>
         {list && <Step done={steps.follows} icon={<ListPlus size={19} aria-hidden />} title={steps.follows ? "Follow a second list" : `Follow ${list.name}`} line={list.done > 0 ? `You have ${list.done.toLocaleString("en")} already` : undefined}><button type="button" disabled={pending} onClick={follow} className={GO}>Follow</button></Step>}
       </ul>
     </section>

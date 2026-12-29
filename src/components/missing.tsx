@@ -10,7 +10,7 @@ import { CategoryTile } from "@/components/icon";
 import type { RowList } from "@/components/list-row";
 import { PinMap } from "@/components/map/pin-map";
 import type { LogInput } from "@/lib/log-input";
-import { chainOf, type Close, type How, type Missing } from "@/lib/missing-words";
+import { chainOf, noStreet, type Close, type How, type Missing } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
 import { keepAndSend, newKey, tickNow } from "@/lib/waiting";
 
@@ -128,7 +128,7 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
   };
   const add = async (how: How) => {
     if (!spot || busy) return;
-    const place: Place = { ...spot, country: here?.country ?? undefined, city: here?.city ?? (city.trim() || undefined), address: (list.categoryKey !== "ski_resort" && street.trim()) || undefined };
+    const place: Place = { ...spot, country: here?.country ?? undefined, city: here?.city ?? (city.trim() || undefined), address: (!noStreet(list.categoryKey) && street.trim()) || undefined };
     setBusy(true); setError(null);
     const near = await closeBy(list.id, spot.lat, spot.lng).catch(() => null);
     setBusy(false);
@@ -165,8 +165,7 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
             <button type="button" disabled={wait} onClick={() => locate((s) => { setStep({ ...step, spot: s, wide: false }); atSpot(s); })} aria-label="Go to where I am" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-card shadow"><Crosshair size={20} aria-hidden /></button>
           </PinMap>
           {!chain && field("Name", name, setName, 200)}
-          {/* A resort is a village, not an address. */}
-          {list.categoryKey !== "ski_resort" && field("Street", street, (v) => { setStreet(v); setMine(true); }, 200)}
+          {!noStreet(list.categoryKey) && field("Street", street, (v) => { setStreet(v); setMine(true); }, 200)}
           <p className="min-h-7 px-1 pt-2 text-sm text-mut">{[here?.city, here?.land].filter(Boolean).join(", ")}</p>
           <button type="button" disabled={wait || !ready} onClick={() => void add(step.how)} className="btn mt-2 w-full rounded-full! disabled:opacity-50">Add this {one}</button>
         </>
