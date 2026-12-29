@@ -367,7 +367,7 @@ async function lastVersions(browser: Browser, pages: string[]): Promise<string[]
   const session = { access_token: token("authenticated", sam.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(sam.id) };
   await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
   // Remembers whether a box was filled, because the real page can be there before this looks.
-  await context.addInitScript(`let fill;Object.defineProperty(window,"fillPage",{get:()=>fill,set:(f)=>{fill=(b,p)=>{f(b,p);if(b.hasAttribute("data-last"))window.sawLast=true}}})`);
+  await context.addInitScript(`let fill;Object.defineProperty(window,"fillPage",{get:()=>fill,set:(f)=>{fill=(b,p,a)=>{f(b,p,a);if(b.hasAttribute("data-last"))window.sawLast=true}}})`);
   const page = await context.newPage();
   for (const at of pages) {
     try {

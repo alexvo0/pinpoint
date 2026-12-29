@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Going } from "@/components/going";
 import { DetailsHost } from "@/components/details-link";
 import { LogHost } from "@/components/log-host";
 import { TabBar, TopBar } from "@/components/nav";
@@ -40,6 +41,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense>
         <Unsent />
       </Suspense>
+      <Suspense><Going /></Suspense>
       <Toaster />
       <WayQuestion />
     </RatingScale>

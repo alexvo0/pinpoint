@@ -27,11 +27,11 @@ export function forgetHome() { try { localStorage.removeItem(LAST_HOME); } catch
  * Home (no part or theme in the address) and with a session, and never what was only true on another day. A tap on the plus
  * of the bar is heard here too, on the window: React stops a tap on what it hasn't taken over yet, and log-host.tsx opens it then.
  */
-export const FILL_SCRIPT = `window.fillHome=function(b,p){try{
-if(location.pathname!=="/"||location.search||!/-auth-token(\\.\\d+)?=./.test(document.cookie))return;
+export const FILL_SCRIPT = `window.fillHome=function(b,p,a){try{
+if(!a&&(location.pathname!=="/"||location.search)||!/-auth-token(\\.\\d+)?=./.test(document.cookie))return;
 var k=JSON.parse(localStorage.getItem("${LAST_HOME}"));if(!k||k.user!==localStorage.getItem("me"))return;
 b.innerHTML=k.html[p];b.setAttribute("data-last","");
 if(k.day!==new Date().toDateString())b.querySelectorAll("[data-day-only]").forEach(function(x){x.remove()})
 }catch(e){}};
 window.addEventListener("click",function(e){if(e.target.closest("[data-log]"))window.wantLog=true},true);`;
-declare global { interface Window { fillHome?: (box: Element, piece: Piece) => void; /** The plus was tapped before the page was in. */ wantLog?: boolean } }
+declare global { interface Window { fillHome?: (box: Element, piece: Piece, /** For another page than the one on screen. */ ahead?: boolean) => void; /** The plus was tapped before the page was in. */ wantLog?: boolean } }
