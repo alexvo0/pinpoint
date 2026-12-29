@@ -13,11 +13,11 @@ type SP = Record<string, string | string[] | undefined>;
 const ASIDE = new Set(["t", "save"]);
 
 /** The page of one list. What somebody made looks different to who doesn't follow it yet: a checklist with its maker on top. */
-export async function ListPage({ slug, sp, at }: { slug: string; sp: SP; /** The address on screen. */ at: string }) {
+export async function ListPage({ slug, sp, at }: { slug: string; sp: SP; /** The address on screen, when a list somebody made has another one. */ at?: string }) {
   const user = await getUser(), plain = !Object.keys(sp).some((k) => !ASIDE.has(k));
   if (!user) {
     const open = await getOpen(slug);
-    if (open && at !== open.path) {
+    if (open && at && at !== open.path) {
       const kept = new URLSearchParams([...ASIDE].flatMap((k) => (typeof sp[k] === "string" ? [[k, sp[k] as string]] : []))).toString();
       redirect(`${open.path}${kept ? `?${kept}` : ""}`);
     }
