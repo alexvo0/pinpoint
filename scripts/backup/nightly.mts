@@ -7,8 +7,9 @@ import { writeCopy } from "./copy.mts";
 import { BUCKET, type Store } from "./store.mts";
 
 export const KEEP_DAYS = 30;
-/** People's own photos. Pictures of things come from the repository. */
-const PHOTOS = ["log-photos", "list-photos", "avatars"];
+/** People's own photos, and those of things that were uploaded in the back-end. Other pictures of things come from the repository. */
+const PHOTOS = ["log-photos", "list-photos", "avatars", "entity-images"];
+const uploaded = (bucket: string, path: string) => bucket !== "entity-images" || path.split("/").length === 3;
 
 export type Night = { rows: number; photosCopied: number; photosGone: number; removed: number; megabytes: number };
 
@@ -32,7 +33,7 @@ export async function nightly(db: Client, store: Store, now = new Date()): Promi
   const day = now.toISOString().slice(0, 10);
   const night: Night = { rows: [...saved.rows.values()].reduce((n, r) => n + r.length, 0), photosCopied: 0, photosGone: 0, removed: 0, megabytes: 0 };
   for (const bucket of PHOTOS) {
-    const live = new Set(await files(db, bucket));
+    const live = new Set((await files(db, bucket)).filter((f) => uploaded(bucket, f)));
     const folder = `photos/${bucket}/`;
     const copied = new Set((await files(db, BUCKET, folder)).map((f) => f.slice(folder.length)));
     for (const path of live) if (!copied.has(path)) {
@@ -80,6 +81,7 @@ export async function bringPhotosBack(db: Client, store: Store, apply: boolean):
       union select 'log-photos', storage_path from public.way_photos
       union select 'list-photos', storage_path from public.list_photos
       union select 'list-photos', regexp_replace(storage_path, '/([0-9a-f-]{36})\\.', '/small-\\1.') from public.list_photos
+      union select 'entity-images', storage_path || '/' || sizes[1] || '.' || format from public.entity_images where by_hand and storage_path like '%/%'
       union select 'avatars', avatar_url from public.profiles where avatar_url is not null and avatar_url not like '%://%') p
     where not exists (select 1 from storage.objects o where o.bucket_id = p.bucket and o.name = p.path)`);
   if (!rows.length) return { back: 0, lost: 0 };

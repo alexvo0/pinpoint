@@ -186,6 +186,16 @@ test("the pop-up and the page without a connection know the way", options, async
   assert.deepEqual(o.things.filter((t) => t[0] === "2" || t[0] === "3").map((t) => [t[0], t[3], t[7]]), [["2", 2, "spotted"], ["3", 0, "spotted"]]);
 });
 
+test("spotted things go by the day they were seen", options, async () => {
+  await follow(CARS, "spotted");
+  for (const [car, on] of [[2, "2020-01-01"], [3, "2024-01-01"], [4, null]] as const) {
+    await tick(car, "spotted");
+    if (on) await as(ANNA, "select my_way_details($1, 'spotted', $2)", [car, { on, precision: "day" }]);
+  }
+  const [{ r }] = await as<{ r: { dated: boolean; rows: { id: string }[] } }[]>(ANNA, "select my_list_page(1, p_sort => 'visited') r");
+  assert.deepEqual([r.dated, r.rows.slice(0, 3).map((x) => x.id)], [true, ["3", "2", "4"]]);
+});
+
 test("something spotted has a date, a note and photos, for its owner only", options, async () => {
   await follow(CARS, "spotted");
   type Tick = { thing: string; occurred_on: string | null; occurred_precision: string; note: string | null; photos: { path: string }[] } | null;

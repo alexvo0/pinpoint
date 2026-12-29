@@ -11,6 +11,7 @@ import { Tick } from "@/components/tick";
 import { getUser } from "@/lib/data";
 import { category, headingOf } from "@/lib/categories";
 import { getDiary } from "@/lib/profile";
+import { KeptPage, LastPage } from "@/components/last-page";
 
 export const metadata: Metadata = { title: "For later" };
 
@@ -21,8 +22,8 @@ export default function LaterPage({ searchParams }: PageProps<"/later">) {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
       <PageTop title="For later" back="/me" label="Back to your profile" />
-      <Suspense fallback={<LoadingRows rows={4} className="mt-4" />}>
-        <LaterContent searchParams={searchParams} />
+      <Suspense fallback={<LastPage><LoadingRows rows={4} className="mt-4" /></LastPage>}>
+        <KeptPage><LaterContent searchParams={searchParams} /></KeptPage>
       </Suspense>
     </main>
   );
