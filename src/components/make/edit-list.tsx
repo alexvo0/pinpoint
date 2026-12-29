@@ -180,7 +180,7 @@ export function EditThings({ list, unplaced, look, visual, filtered, tools }: { 
         <LookAfter listId={list.id} look={look} />
         <AddTo list={{ id: list.id, name: list.name, category: list.category, on: list.rows.map((r) => r.id), empty: maker && !list.things }} className="bg-card text-tk" />
       </div>
-      {maker && list.rows.length > 0 && !list.rows.some((r) => r.note || r.photos.length) && <p className="-mt-2 mb-3 text-sm text-acc">Tap a line to add a tip or photo</p>}
+      {maker && list.rows.length > 0 && !list.rows.some((r) => r.note || r.photos.length) && <p className="-mt-2 mb-3 text-sm text-acc">Tap a line to add a note or photo</p>}
       <Wrong text={error} />
       {visual && <VisualShort list={list} visual={visual} />}
       {!filtered && !!unplaced?.things.length && (unplaced.placed > 0 || canHaveAddress(list.name, list.category)) && <AddAddresses key={unplaced.things.map((t) => t.id).join()} list={list} things={unplaced.things} />}
@@ -231,7 +231,7 @@ function Row({ r, at, list, pending, numbered, open, move, off, handle, shift, h
           className="mr-2.5 min-h-11 w-14 shrink-0 rounded-tile border border-cl bg-card px-2 text-center text-base tabular-nums" />
       )}
       <div className="min-w-0 flex-1">
-        <button type="button" onClick={open} aria-label={`${maker ? "Tip, photos and more" : "Tip"} for ${r.name}`} className={`w-full ${middle}`}>{inside}</button>
+        <button type="button" onClick={open} aria-label={`${maker ? "Note, photos and more" : "Note"} for ${r.name}`} className={`w-full ${middle}`}>{inside}</button>
         {r.which && maker && <div className={`ml-[54px] ${r.note ? "" : "-mt-5"}`}><WhichOne listId={list.id} id={r.id} name={r.name} /></div>}
       </div>
       {handle && move && (

@@ -49,7 +49,7 @@ export function WhyButton({ name, via, onClick }: { name: string; via: Via | nul
 }
 
 /** "Why is Amsterdam ticked?": the logs behind it, then untick it on this list or add your own log. */
-export function ThroughSheet({ entityId, name, listId, drove = false, onClose }: { entityId: string; name: string; listId?: string; /** Spotted, because they drove it. */ drove?: boolean; onClose: () => void }) {
+export function ThroughSheet({ entityId, name, listId, drove = false, onOwn, onClose }: { /** While adding: ticks it here instead of on its page. */ onOwn?: () => void; entityId: string; name: string; listId?: string; /** Spotted, because they drove it. */ drove?: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const path = usePathname();
@@ -103,7 +103,7 @@ export function ThroughSheet({ entityId, name, listId, drove = false, onClose }:
           {listId && (
             <button type="button" onClick={untick} disabled={pending} className="min-h-12 flex-1 rounded-button bg-rg font-semibold disabled:opacity-60">Untick</button>
           )}
-          <button type="button" onClick={() => { ref.current?.close(); router.push(`/e/${entityId}?log=1`); }} className="btn min-h-12 flex-1">{drove ? "See my log" : "Add my own log"}</button>
+          <button type="button" onClick={() => { ref.current?.close(); if (onOwn && !drove) onOwn(); else router.push(`/e/${entityId}?log=1`); }} className="btn min-h-12 flex-1">{drove ? "See my log" : "Add my own log"}</button>
         </div>
       </div>
     </Panel>

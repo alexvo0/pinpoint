@@ -88,7 +88,7 @@ function PersonSheet({ list, person: p, onClose }: { list: OwnList; person: Pers
   return (
     <Sheet title={`What may ${p.name} do?`} onClose={onClose}>
       <ul role="radiogroup" aria-label={`What may ${p.name} do?`} className={card}>
-        {([[false, "Suggest", "You say yes or no"], [true, "Change things", "Add, take off, tips and the order. You can put it back"]] as const).map(([v, t, l]) => (
+        {([[false, "Suggest", "You say yes or no"], [true, "Change things", "Add, take off, notes and the order. You can put it back"]] as const).map(([v, t, l]) => (
           <li key={t} className="border-b border-line last:border-b-0"><button type="button" role="radio" aria-checked={may === v} disabled={pending} onClick={() => pick(v)} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 py-2 text-left hover:bg-bg focus-visible:-outline-offset-2">
             <span className="flex-1"><span className="block font-medium">{t}</span><span className="block text-sm text-mut">{l}</span></span>{may === v && <Check size={20} weight="bold" className="shrink-0 text-tk" aria-hidden />}</button></li>
         ))}
@@ -120,7 +120,7 @@ function ChooseFriends({ list, friends, onClose }: { list: OwnList; friends: Fri
   );
 }
 
-const SAYS = { add: ["Add", "Put it on"], off: ["Take off", "Take it off"], tip: ["A tip for", "Use this tip"] } as const;
+const SAYS = { add: ["Add", "Put it on"], off: ["Take off", "Take it off"], tip: ["A note for", "Use this note"] } as const;
 
 /** What people who see the list came up with. Yes does it at once. */
 function IdeasOfOthers({ items }: { items: ListIdea[] }) {
@@ -139,7 +139,7 @@ function IdeasOfOthers({ items }: { items: ListIdea[] }) {
             </div>
             {i.note && <p className="mt-2 rounded-tabs bg-segb px-3 py-2 text-[15px] [overflow-wrap:anywhere]">{i.note}</p>}
             <div className="mt-2.5 flex gap-2">
-              <button type="button" disabled={pending} onClick={() => run(() => settleIdea(i.id, true), i.kind === "off" ? `${i.name} is off your list` : i.kind === "add" ? `${i.name} is on your list` : "The tip is on your list")} className={`${pill} bg-tint text-tk`}>{SAYS[i.kind][1]}</button>
+              <button type="button" disabled={pending} onClick={() => run(() => settleIdea(i.id, true), i.kind === "off" ? `${i.name} is off your list` : i.kind === "add" ? `${i.name} is on your list` : "The note is on your list")} className={`${pill} bg-tint text-tk`}>{SAYS[i.kind][1]}</button>
               <button type="button" disabled={pending} aria-label={`No thanks: ${i.name}`} onClick={() => run(() => settleIdea(i.id, false), "Put away")} className={`${pill} border border-cl`}>No thanks</button>
             </div>
           </li>
@@ -152,7 +152,7 @@ function IdeasOfOthers({ items }: { items: ListIdea[] }) {
 
 const said = (c: ListChange) => {
   const what = c.n > 1 ? `${c.n} things` : c.name ?? "something";
-  return `${c.who} ${{ add: `added ${what}`, off: `took off ${what}`, move: "changed the order", note: `wrote a tip for ${what}` }[c.action]}`;
+  return `${c.who} ${{ add: `added ${what}`, off: `took off ${what}`, move: "changed the order", note: `wrote a note for ${what}` }[c.action]}`;
 };
 
 function Changes({ items }: { items: ListChange[] }) {

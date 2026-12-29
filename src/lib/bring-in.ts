@@ -1,9 +1,10 @@
 // Reads names out of a file somebody has: a spreadsheet, or the places they saved in Google Maps. Runs in the browser,
 // so the file itself never leaves the phone or computer; only the rows somebody adds do.
+import { toHalf } from "./rating.ts";
 
 export type Day = { year: number; month?: number; day?: number };
-/** One line of a file. `place` when the file says where it is, `address` when it only has the words of it. `done` with the day and the rating (1 to 10), when it says those. */
-export type FileRow = { name: string; note?: string; address?: string; place?: { lat: number; lng: number; address?: string; country?: string }; done?: Day | true; rating?: number };
+/** One line of a file. `place` when the file says where it is, `address` when it only has the words of it. `done` with the day and the rating (1 to 10, half points too), when it says those. */
+export type FileRow = { name: string; note?: string; address?: string; place?: { lat: number; lng: number; address?: string; country?: string }; done?: Day | true; rating?: number; /** Where they saw it, in the words of the file. */ venue?: { name: string; city?: string }; /** Who came along. */ with?: string[] };
 /** `name`: what to call it when a file holds more than one. */
 export type FileTable = { name: string; cells: string[][] };
 export type FileRead = { rows: FileRow[]; tables: FileTable[] };
@@ -12,7 +13,8 @@ export type Columns = {
   name: number; note: number; lat: number; lng: number; address: number; url: number; heading: boolean;
   date: number; /** What 3/4/2026 is. Null: the column can't say, so somebody has to. */ order: "dmy" | "mdy" | null;
   stars: number; outOf: number;
-  /** Which lines are done: a column that says `is` ("" is anything at all), every line, or only those with a date or stars. */ done: { at: number; is: string } | "all" | null;
+  /** Which lines are done: a column that says `is` ("" is anything at all), every line, no line, or (null) only those with a date or stars. */ done: { at: number; is: string } | "all" | "none" | null;
+  /** Where they saw it (a theatre), its city when that has a column of its own, and who came along. */ where: number; city: number; with: number;
 };
 type Plain = "name" | "note" | "lat" | "lng" | "address" | "url";
 
@@ -23,12 +25,22 @@ const HEADS: Record<Plain, RegExp> = {
   lat: /^(lat(itude)?|breedtegraad)$/i, lng: /^(lng|lon|long(itude)?|lengtegraad)$/i,
   address: /^(address|adres|location|locatie)$/i, url: /^(url|link)$/i,
 };
+/** "Musical, Colour": words that only stand on top of a column of names. Says that there is a heading, not which column has the names. */
+const THING_HEAD = /^(musicals?|shows?|films?|movies?|books?|boek(en)?|artists?|artiest(en)?|bands?|restaurants?|caf[eé]s?|bars?|museums?|musea|games?|series|cars?|auto'?s?|beach(es)?|strand(en)?|countr(y|ies)|land(en)?|birds?|vogels?|whisk(e)?y|wines?|wijn(en)?|beers?|bier(en)?)$/i;
 /** Headings of what somebody did and gave, in English and Dutch. A file often has more dates and scores than those. */
 const DATE_HEAD = /\b(date|datum|when|wanneer|day|dag|on|op|read|seen|watched|visited|tried|tasted|played|done|finished|gelezen|gezien|bezocht|geproefd|gespeeld)\b/i;
 const OTHER_DATE = /\b(added|created|modified|updated|changed|bought|purchased|ordered|published|publication|released?|born|birth|started|due|toegevoegd|gewijzigd|gekocht|uitgave|verschenen)\b/i;
 const STARS_HEAD = /\b(ratings?|scores?|stars?|sterren|cijfer|beoordeling|waardering|grade|points|punten)\b/i, OTHER_STARS = /\b(average|avg|gemiddelde?|imdb|critics?|tomatoes|metacritic|community|number|count|aantal)\b/i;
 const DONE_HEAD = /\b(status|done|shelf|state|read|seen|watched|visited|tried|tasted|played|finished|completed|been|gedaan|klaar|gelezen|gezien|bezocht|geproefd|gespeeld)\b/i;
 const YES = /^(x|v|✓|✔|✅|☑|yes|y|ja|j|true|waar|1|done|did it|read|seen|watched|visited|tried|tasted|drunk|played|finished|completed?|been|been there|gedaan|klaar|af|gelezen|gezien|bezocht|geproefd|gespeeld)$/i;
+/** A theatre or a stadium, never "Location": that is where the thing itself stands. */
+const WHERE_HEAD = /^(theat\w*|venues?|stadi(um|on)s?|arenas?|(concert)? ?halls?|(concert)?za(al|len)|podi(um|a)|cinemas?|biosco(op|pen)|where|waar)$/i;
+const CITY_HEAD = /^(city|cities|town|stad|steden)$/i;
+const WITH_HEAD = /^(with|(with )?who(m)?( with)?|together with|met|(met )?wie|companions?|company|gezelschap|friends|vrienden|people)\??$/i;
+/** "Alone" is nobody. */
+const NOBODY = /^(alone|solo|by myself|myself|just me|me|nobody|no ?one|none|alleen|niemand|ikzelf|-|\/|n\/?a)$/i;
+/** "Mama, Caro & Jen" */
+export const peopleIn = (text: string): string[] => [...new Set(text.split(/\s*(?:[,;&+]|\band\b|\ben\b)\s*/i).map((p) => p.trim().slice(0, 80)).filter((p) => p && !NOBODY.test(p)))].slice(0, 20);
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 const spot = (lat: unknown, lng: unknown) => {
   const a = Number(String(lat).replace(",", ".")), o = Number(String(lng).replace(",", "."));
@@ -115,16 +127,28 @@ export function answersOf(cells: string[][], heading: boolean, at: number): stri
   return marks || (all.length > 0 && all.length <= 6 && values.length > all.length && all.every((v) => v.length <= 30 && /\p{L}/u.test(v) && !readDay(v))) ? all : [];
 }
 
+/** A column without a heading that holds who came along: short names, and the same ones come back. */
+function isPeople(values: string[]): boolean {
+  const all = values.flatMap(peopleIn), times = new Map<string, number>();
+  for (const p of all) times.set(p, (times.get(p) ?? 0) + 1);
+  return values.length >= 4 && all.length > 0 && all.every((p) => /^\p{Lu}[\p{L}'’.-]*( \p{L}[\p{L}'’.-]*)?$/u.test(p) && p.length <= 30)
+    && all.filter((p) => times.get(p)! > 1).length >= all.length / 2 && values.some((v) => peopleIn(v).length > 1);
+}
+
 /** A first idea of which column is what, from the headings, or from what stands in them. */
 export function guessColumns(cells: string[][]): Columns {
   const head = cells[0] ?? [], width = Math.max(0, ...cells.slice(0, 200).map((r) => r.length)), all = Array.from({ length: width }, (_, i) => i);
   const at = (k: Plain) => head.findIndex((h) => HEADS[k].test(h));
-  const c: Columns = { name: at("name"), note: at("note"), lat: at("lat"), lng: at("lng"), address: at("address"), url: at("url"), heading: false, date: -1, order: "dmy", stars: -1, outOf: 5, done: null };
+  const c: Columns = { name: at("name"), note: at("note"), lat: at("lat"), lng: at("lng"), address: at("address"), url: at("url"), heading: false, date: -1, order: "dmy", stars: -1, outOf: 5, done: null, where: -1, city: -1, with: -1 };
   const named = (re: RegExp, not?: RegExp) => (i: number) => re.test(head[i] ?? "") && !not?.test(head[i]);
-  c.heading = [c.name, c.note, c.lat, c.lng, c.address, c.url].some((i) => i >= 0)
+  c.heading = [c.name, c.note, c.lat, c.lng, c.address, c.url].some((i) => i >= 0) || head.some((h) => THING_HEAD.test(h))
     // "Whisky, Tasted on, Score": words on top of a column of dates or scores.
     || all.some((i) => /\p{L}/u.test(head[i] ?? "") && !readDay(head[i]) && ((isDates(column(cells.slice(1), i), true) && named(DATE_HEAD)(i)) || (scalesOf([[], ...cells.slice(1)], true, i).length > 0 && named(STARS_HEAD)(i))));
-  const free = () => all.filter((i) => ![c.name, c.note, c.lat, c.lng, c.address, c.url, c.date, c.stars].includes(i)), rows = body(cells, c);
+  const free = () => all.filter((i) => ![c.name, c.note, c.lat, c.lng, c.address, c.url, c.date, c.stars, c.where, c.city, c.with].includes(i)), rows = body(cells, c);
+  if (c.heading) {
+    c.where = free().find(named(WHERE_HEAD)) ?? -1; c.city = free().find(named(CITY_HEAD)) ?? -1;
+    c.with = free().find(named(WITH_HEAD)) ?? free().find((i) => !head[i] && isPeople(column(rows, i))) ?? -1;
+  }
   // A year by itself is often that of the book or the car, so its heading has to say more than "Year".
   const dates = free().filter((i) => !(c.heading && named(OTHER_DATE)(i)) && isDates(column(rows, i), c.heading && named(DATE_HEAD)(i)));
   c.date = dates.find(named(DATE_HEAD)) ?? dates[0] ?? -1;
@@ -139,7 +163,11 @@ export function guessColumns(cells: string[][]): Columns {
   if (c.name < 0) {
     // The column with the most different words in it; a column of numbers or links is no name.
     const score = (i: number) => new Set(rows.slice(0, 200).map((r) => r[i] ?? "").filter((v) => /\p{L}/u.test(v) && !/^https?:/.test(v))).size;
-    c.name = free().filter((i) => typeof c.done !== "object" || c.done?.at !== i).reduce((best, i) => (score(i) > (best < 0 ? 0 : score(best)) ? i : best), -1);
+    const pick = (from: number[]) => from.filter((i) => typeof c.done !== "object" || c.done?.at !== i).reduce((best, i) => (score(i) > (best < 0 ? 0 : score(best)) ? i : best), -1);
+    c.name = pick(free());
+    // "Theatre, City, Date" is a list of theatres, "Show, Theatre" one of shows.
+    if (c.where >= 0 && (c.name < 0 || score(c.name) < score(c.where) * 0.8)) { c.name = c.where; c.where = -1; }
+    if (c.name < 0 && c.city >= 0) { c.name = c.city; c.city = -1; }
   }
   return c;
 }
@@ -153,22 +181,22 @@ export function rowsOf(cells: string[][], c: Columns, today = new Date()): FileR
   const get = (r: string[], i: number) => (i >= 0 ? r[i] ?? "" : ""), now = [today.getFullYear(), today.getMonth() + 1, today.getDate()];
   const later = (d: Day) => d.year > now[0] || (d.year === now[0] && ((d.month ?? 1) > now[1] || (d.month === now[1] && (d.day ?? 1) > now[2])));
   return body(cells, c).flatMap((r): FileRow[] => {
-    const name = get(r, c.name).slice(0, 200), note = get(r, c.note).slice(0, 200), address = get(r, c.address).slice(0, 200);
+    const name = get(r, c.name).slice(0, 200), note = get(r, c.note).slice(0, 200), address = get(r, c.address).slice(0, 200), venue = get(r, c.where).slice(0, 120), city = c.where >= 0 ? get(r, c.city).split(",")[0].trim().slice(0, 80) : "", people = peopleIn(get(r, c.with));
     if (!name) return [];
     const at = (get(r, c.lat) && get(r, c.lng) ? spot(get(r, c.lat), get(r, c.lng)) : null) ?? spotInLink(get(r, c.url));
     const read = readDay(get(r, c.date), c.order), day = read && !later(read) ? read : null, score = scoreOf(get(r, c.stars));
     // 0 is how most files say that there is no score.
-    const rating = score && score.n > 0 && score.n <= (score.of ?? c.outOf) ? Math.max(1, Math.round((score.n / (score.of ?? c.outOf)) * 10)) : 0;
-    const done = c.done === "all" || (c.done ? (c.done.is ? get(r, c.done.at).toLowerCase() === c.done.is.toLowerCase() : !!get(r, c.done.at)) : !!day || rating > 0);
-    return [{ name, ...(note && { note }), ...(at ? { place: { ...at, ...(address && { address }) } } : address && { address }), ...(done && { done: day ?? true, ...(rating && { rating }) }) }];
+    const rating = score && score.n > 0 && score.n <= (score.of ?? c.outOf) ? toHalf((score.n / (score.of ?? c.outOf)) * 10) : 0;
+    const done = c.done === "none" ? false : c.done === "all" || (c.done ? (c.done.is ? get(r, c.done.at).toLowerCase() === c.done.is.toLowerCase() : !!get(r, c.done.at)) : !!day || rating > 0);
+    return [{ name, ...(note && { note }), ...(at ? { place: { ...at, ...(address && { address }) } } : address && { address }), ...(done && { done: day ?? true, ...(rating && { rating }), ...(venue && { venue: { name: venue, ...(city && { city }) } }), ...(people.length && { with: people }) }) }];
   });
 }
 /** Lines with the same name are one thing, done several times. */
-export function togetherByName(rows: FileRow[]): (Omit<FileRow, "done" | "rating"> & { done: { day: Day | null; rating: number | null }[] })[] {
+export function togetherByName(rows: FileRow[]): (Omit<FileRow, "done" | "rating" | "venue" | "with"> & { done: { day: Day | null; rating: number | null; venue: FileRow["venue"] | null; with: string[] }[] })[] {
   const out = new Map<string, ReturnType<typeof togetherByName>[number]>();
-  for (const { done, rating, ...r } of rows) {
+  for (const { done, rating, venue, with: people, ...r } of rows) {
     const had = out.get(r.name) ?? { ...r, done: [] };
-    if (done) had.done.push({ day: done === true ? null : done, rating: rating ?? null });
+    if (done) had.done.push({ day: done === true ? null : done, rating: rating ?? null, venue: venue ?? null, with: people ?? [] });
     out.set(r.name, { ...r, ...had });
   }
   return [...out.values()];
@@ -217,8 +245,9 @@ function sheetOf(files: Record<string, string>): string[][] {
   return [...xml(sheet).getElementsByTagName("row")].map((r) => {
     const out: string[] = [];
     for (const c of r.getElementsByTagName("c")) {
-      const col = [...(c.getAttribute("r") ?? "").replace(/\d/g, "")].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1;
-      const v = c.getElementsByTagName("v")[0]?.textContent ?? "", type = c.getAttribute("t");
+      const col = [...(c.getAttribute("r") ?? "").replace(/\d/g, "")].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1, type = c.getAttribute("t");
+      // Numbers and Google Sheets write the year 2013 as 2013.0.
+      const v = (c.getElementsByTagName("v")[0]?.textContent ?? "").replace(!type || type === "n" ? /^(-?\d+)\.0+$/ : /(?!)/, "$1");
       out[col < 0 ? out.length : Math.min(col, 200)] = clean((!type || type === "n") && v && dated[Number(c.getAttribute("s") ?? -1)] ? dayOfNumber(Number(v), old) : type === "b" ? (v === "1" ? "yes" : "no") : type === "s" ? shared[Number(v)] ?? "" : type === "inlineStr" ? texts(c) : v);
     }
     return Array.from(out, (x) => x ?? "");

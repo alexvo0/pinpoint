@@ -40,7 +40,7 @@ test("Letterboxd: half stars; the year is that of the film", () => {
 });
 test("Dutch: a semicolon, a comma in the score, a cross for done", () => {
   const { rows } = all("Vogel;Gezien;Datum;Cijfer\nIjsvogel;x;3-2-2026;8,5\nWielewaal;;;\nBuizerd;x;14-5-2025;\n");
-  assert.deepEqual(rows, [{ name: "Ijsvogel", done: { year: 2026, month: 2, day: 3 }, rating: 9 }, { name: "Wielewaal" }, { name: "Buizerd", done: { year: 2025, month: 5, day: 14 } }]);
+  assert.deepEqual(rows, [{ name: "Ijsvogel", done: { year: 2026, month: 2, day: 3 }, rating: 8.5 }, { name: "Wielewaal" }, { name: "Buizerd", done: { year: 2025, month: 5, day: 14 } }]);
 });
 test("3/4/2026 is asked, unless another line says it", () => {
   assert.equal(all("Name,Date\nA,3/4/2026\nB,5/6/2026\n").c.order, null);
@@ -66,5 +66,30 @@ test("what a column of numbers can be out of, and what can say done", () => {
 test("an address without a spot comes along, and one name on several lines is one thing", () => {
   assert.deepEqual(all("Name,Address\nKiosk,Dam 1\n").rows, [{ name: "Kiosk", address: "Dam 1" }]);
   assert.deepEqual(togetherByName(all("Name,Date\nA,2024\nB,\nA,2025-03-01\n").rows), [
-    { name: "A", done: [{ day: { year: 2024 }, rating: null }, { day: { year: 2025, month: 3, day: 1 }, rating: null }] }, { name: "B", done: [] }]);
+    { name: "A", done: [{ day: { year: 2024 }, rating: null, venue: null, with: [] }, { day: { year: 2025, month: 3, day: 1 }, rating: null, venue: null, with: [] }] }, { name: "B", done: [] }]);
 });
+test("musicals: the theatre with its city, who came along under no heading, a year alone, twice the same", () => {
+  const { c, rows } = all("Name,Date,City,Theathre,Rating (/10),\nBook of Mormon,2022-01-31,London,Prince of Wales Theatre,8,\"Noor, Bram\"\nHamilton,2021-10-13,London,Victoria Palace Theathre,9,Lena\nDear Evan Hansen,2022-05-17,London,Noël Coward Theatre,7,Alone\nSoldaat van Oranje,,\"Katwijk, NL\",TheaterHangaar,8,\nBilly Elliot,2013,London,Victoria Palace Theatre,,\nHamilton,2023-07-07,London,Victoria Palace Theathre,9,Lena\nWicked,2023-12-18,London,Apollo Victoria Theatre,7,\"Lena, Noor\"\n");
+  assert.deepEqual([c.name, c.date, c.city, c.where, c.stars, c.outOf, c.with], [0, 1, 2, 3, 4, 10, 5]);
+  assert.deepEqual(rows[0], { name: "Book of Mormon", done: { year: 2022, month: 1, day: 31 }, rating: 8, venue: { name: "Prince of Wales Theatre", city: "London" }, with: ["Noor", "Bram"] });
+  assert.deepEqual([rows[2].with, rows[3].venue, rows[3].done, rows[4].done], [undefined, { name: "TheaterHangaar", city: "Katwijk" }, true, { year: 2013 }]);
+  assert.deepEqual(togetherByName(rows).find((t) => t.name === "Hamilton")?.done.map((d) => [d.day?.year, d.with, d.venue?.name]), [[2021, ["Lena"], "Victoria Palace Theathre"], [2023, ["Lena"], "Victoria Palace Theathre"]]);
+});
+test("a list of theatres keeps them as the names", () => {
+  const { c } = all("Theatre,City,Date\nLyric Theatre,London,2024-01-02\nCarré,Amsterdam,2024-02-02\nKiln Theatre,London,2024-03-02\n");
+  assert.deepEqual([c.name, c.where], [0, -1]);
+  assert.deepEqual([all("Show,Theatre,Date\nSix,Lyric Theatre,2024-01-02\nCats,Lyric Theatre,2024-02-02\n").c].map((x) => [x.name, x.where]), [[0, 1]]);
+});
+test("a last column with remarks or countries is not who came along", () => {
+  assert.equal(all("Name,Date,\nA,2024-01-02,Great night out\nB,2024-01-03,Bit long\nC,2024-01-04,Lovely\nD,2024-01-05,Great night out\n").c.with, -1);
+  assert.equal(all("Name,Date,\nA,2024-01-02,France\nB,2024-01-03,France\nC,2024-01-04,Italy\nD,2024-01-05,Italy\n").c.with, -1);
+});
+test("half points stay, out of five or a hundred they go to the nearest half", () => {
+  const rates = (scores: string) => all(`Name,Score\n${scores.split(" ").map((s, i) => `${"ABCD"[i]},${s}`).join("\n")}\n`).rows.map((r) => r.rating);
+  assert.deepEqual([rates("8.5/10 9,5/10 7/10".replace(",", ".")), rates("4.5/5 4.25/5 0.2/5"), rates("87/100 84/100")], [[8.5, 9.5, 7], [9, 8.5, 1], [8.5, 8.5]]);
+});
+test("none yet: dates and stars stay out, and the names come in open", () => {
+  const cells = parseTable("Musical,Date,Score\nHamilton,2021-10-13,9.5\nWicked,2023-12-18,7.5\n"), c = guessColumns(cells);
+  assert.deepEqual(rowsOf(cells, { ...c, done: "none" }, NOW), [{ name: "Hamilton" }, { name: "Wicked" }]);
+});
+test("a heading that only says what the names are", () => assert.deepEqual(read("Musical,Colour\nHamilton,red\nWicked,green\n"), [{ name: "Hamilton" }, { name: "Wicked" }]));

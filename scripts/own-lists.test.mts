@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoPick, fitOf, guessCategory, sortOf, splitNames, type CategoryOption, type Found, type NameMatch } from "../src/lib/own-lists.ts";
+import { autoPick, fitOf, guessCategory, pickVenue, sameWords, sortOf, splitNames, type CategoryOption, type Found, type NameMatch } from "../src/lib/own-lists.ts";
 
 const opt = (key: string, under: string | null = null): CategoryOption => ({ key, name: key, under, asks: [], themes: [] });
 const options = [opt("country"), opt("city"), opt("restaurant"), opt("mcdonalds", "restaurant"), opt("other")];
@@ -44,7 +44,7 @@ test("the best known city of a name, and only names that are nearly the same", (
   assert.deepEqual(picks([row("Paris", c("1", "FR", 1), c("2", "US", 2403), c("3", "US", null)), row("Cambridge", c("4", "GB", 312), c("5", "US", 732))], "Cities"), ["1", null]);
   const like = (name: string, found: string, type: string): NameMatch => ({ name, exact: null, like: [{ ...at("9", type), name: found }] });
   assert.deepEqual(picks([like("White Label", "McDonald's White Lake", "mcdonalds")], "Coffee to try"), ["new"]);
-  assert.deepEqual(picks([like("NEMO", "NEMO Science Museum", "museum"), like("Rijksmusem", "Rijksmuseum", "museum")], "Museums"), [null, null]);
+  assert.deepEqual(picks([like("NEMO", "NEMO Science Museum", "museum"), like("Rijksmusem", "Rijksmuseum", "museum")], "Museums"), [null, "9"]);
 });
 test("what the name of a list says is on it", () => {
   assert.deepEqual(sortOf("Pizza places in Rome", null), ["restaurant", "mcdonalds"]);
@@ -52,4 +52,29 @@ test("what the name of a list says is on it", () => {
   assert.equal(sortOf("Whiskies", null), null);
   assert.deepEqual(sortOf("Castles of Wales", null, [["castle", ["Castle", "castles"]]]), ["castle"]);
   assert.deepEqual(sortOf("Been", "country"), ["country", "territory"]);
+});
+
+test("clearly the same needs no question, two that can be it do (Alex, 29 Dec 2026)", () => {
+  for (const [a, b] of [["Book of Mornon", "The Book of Mormon"], ["Lion King", "The Lion King"], ["Phantom of the Opera", "The Phantom of the Opera"], ["Guys & Dolls", "Guys and Dolls"], ["Rijksmusem", "Rijksmuseum"]]) assert.ok(sameWords(a, b), a);
+  for (const [a, b] of [["Austrian Grand Prix", "Australian Grand Prix"], ["Slaughterhouse 5", "Slaughterhouse 6"], ["Alien", "Aliens"], ["NEMO", "NEMO Science Museum"], ["Opera", "The Phantom of the Opera"], ["White Label", "White Lake"]]) assert.ok(!sameWords(a, b), a);
+  const m = (id: string, name: string, type = "musical", country: string | null = null): Found => ({ id, name, type, country });
+  const like = (name: string, ...all: Found[]): NameMatch => ({ name, exact: null, like: all });
+  assert.deepEqual(picks([like("Book of Mormon", m("1", "The Book of Mormon"), m("2", "The Book of Mormon", "book"))], "Musicals"), ["1"]);
+  assert.deepEqual(picks([like("Lion King", m("1", "The Lion King"), m("2", "Lion King, The"))], "Musicals"), ["1"]);
+  assert.deepEqual(picks([like("Lion King", m("1", "The Lion King"), m("2", "A Lion King"))], "Musicals"), [null]);
+  assert.deepEqual(picks([like("Phantom", m("1", "The Phantom of the Opera"))], "Musicals"), [null]);
+});
+test("a theatre is the one in that city, however it was typed", () => {
+  const f = (id: string, name: string) => ({ id, name, city: "London", type: "stadium" });
+  const at = (name: string, ...found: ReturnType<typeof f>[]) => pickVenue({ name, city: "London", found })?.id ?? null;
+  assert.equal(at("Victoria Palace Theathre", f("1", "Victoria Palace Theatre"), f("2", "Apollo Victoria Theatre")), "1");
+  assert.equal(at("The Bridge Theathre", f("1", "Bridge Theatre")), "1");
+  assert.equal(at("Circustheather", f("1", "Circustheater")), "1");
+  assert.equal(at("Carré", f("1", "Carré Theatre")), "1");
+  assert.equal(at("Adelphi Theatre", f("1", "Little Theatre in the Adelphi"), f("2", "Adelphi Theatre"), f("3", "Theatre Royal Adelphi")), "2");
+  assert.equal(at("Lyric Theatre", f("1", "Lyric Theatre"), f("2", "Lyric Theatre")), null);
+  assert.equal(at("Lyric Theatre", { ...f("1", "Lyric Theatre"), shows: true } as never, f("2", "Lyric Theatre")), "1");
+  assert.equal(at("Queens Theatre", { ...f("1", "Sondheim Theatre"), also: ["Queen's Theatre"] } as never), "1");
+  assert.equal(pickVenue({ name: "Theatre", city: "London", found: [f("1", "Bridge Theatre")] }), null);
+  assert.equal(pickVenue({ name: "Carré", found: [f("1", "Carré Theatre")] }), null);
 });

@@ -92,6 +92,24 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 /* The box around rows. */
 @utility card { overflow: hidden; border: 1px solid var(--edge); border-radius: 18px; background: var(--card); }
 
+/* Rows in cards of three to swipe through on a phone, with the edge of the next card in sight. A computer shows the first four as one card. */
+@media (max-width: 999.98px) {
+  .cards-of-three {
+    display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: 100%; column-gap: 10px;
+    margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .cards-of-three:has(> :nth-child(4)) { grid-auto-columns: calc(100% - 6px); }
+  .cards-of-three > * { min-width: 0; min-height: 56px; background: var(--card); }
+  .cards-of-three > :nth-child(3n + 1) { scroll-snap-align: start; border-radius: 18px 18px 0 0; }
+  .cards-of-three > :nth-child(3n) { border-bottom: 0; border-radius: 0 0 18px 18px; }
+  .cards-of-three > :last-child { border-bottom: 0; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+}
+@media (min-width: 1000px) {
+  .cards-of-three { margin-top: 6px; overflow: hidden; border: 1px solid var(--edge); border-radius: 18px; background: var(--card); }
+  .cards-of-three > :nth-child(4) { border-bottom: 0; }
+  .cards-of-three > :nth-child(n + 5) { display: none; }
+}
+
 /* The heading of a part of a page. On Home, and in a panel, headings are small and grey: text-sm font-medium text-mut. */
 @utility heading { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.2; letter-spacing: -0.02em; }
 
@@ -185,7 +203,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @keyframes row-lit { 0%, 40% { background: color-mix(in srgb, var(--acc) 14%, transparent); } }
 
 /* The message stands above the pill of src/components/noted.tsx, not over it. */
-@media (max-width: 999px) { body:has([data-waiting]) .toast { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px); } }
+@media (max-width: 999px) { body:has([data-waiting]) .toast:not(dialog .toast) { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px); } }
 
 /* Your last Home while the new one loads: says so only when it takes a moment. */
 [data-last]::after {

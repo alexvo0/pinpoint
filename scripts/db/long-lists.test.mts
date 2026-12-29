@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
-import { tickPoints, type Points } from "../../src/lib/points.ts";
+import { tickPoints, type OwnPoint, type Points } from "../../src/lib/points.ts";
 
 // Very long lists: the quick first page, the ticks on the shared map, and rebuilds that write only what changed.
 // Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
@@ -174,18 +174,17 @@ test("a thing that moves to another category stays on the quick page", options, 
 });
 
 test("own ticks on the shared points give the same map as asking for your own", options, async () => {
-  // As groups too: with room for only a few points the database puts them together.
-  for (const max of [4000, 5]) {
-    await as("");
-    const shared = await one<Points>("select public.my_list_points(1, null, $1) v", [max]);
-    await as(SAM);
-    const ticked = await one<[number, number][]>("select public.my_ticked_points(1) v");
-    const own = await one<Points>("select public.my_list_points(1, null, $1) v", [max]);
-    const order = (p: Points) => p.points.map(String).sort();
-    assert.equal(ticked.length, 2);
-    assert.equal(shared.grouped, max === 5);
-    assert.deepEqual(order(tickPoints(shared, ticked, max)), order(own));
-  }
+  await as("");
+  const shared = await one<Points>("select public.my_list_points(1) v");
+  // With room for only a few points the database puts them together.
+  assert.equal((await one<Points>("select public.my_list_points(1, null, 5) v")).grouped, true);
+  await as(SAM);
+  const ticked = await one<OwnPoint[]>("select public.my_ticked_points(1) v");
+  const own = await one<Points>("select public.my_list_points(1) v");
+  const order = (p: Points) => p.points.map(String).sort();
+  assert.equal(ticked.length, 2);
+  assert.ok(ticked.every(([x, y, lng, lat, id]) => Math.abs((lng + 180) / 0.36 - x) < 0.02 && y > 0 && lat > 0 && /^\d+$/.test(id)));
+  assert.deepEqual(order(tickPoints(shared, ticked)), order(own));
 });
 
 test("a rebuild writes only what changed, and repairs what is wrong", options, async () => {

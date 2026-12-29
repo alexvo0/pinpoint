@@ -65,6 +65,9 @@ export const getHealth = () => read<Health>("admin_health");
 export const getHealthOff = () => read<number>("admin_health_off").catch(() => 0);
 export const getLacking = (type: string, detail: string, page: number) =>
   read<{ total: number; rows: Ref[] } | null>("admin_lacking", { p_type: type, p_detail: detail, p_limit: PAGE, p_offset: page * PAGE });
+/** Lists of ours for Popular in Explore, the chosen ones first and in order. */
+export const getPopular = async () => (await read<{ id: string; name: string; type: string | null; icon: string | null; hue: string | null; on: boolean; themes: string[] }[]>("admin_popular"))
+  .map(({ type, icon, hue, themes, ...l }) => ({ ...l, /** The small line below the name. */ parts: themes.map((name) => ({ name })), categoryKey: type, look: { icon, hue } }));
 /** Words at least two people searched for and found nothing. */
 export const getMissed = () => read<{ words: string; people: number; at: string }[]>("admin_missed");
 
@@ -88,6 +91,11 @@ export async function getThemes(): Promise<Option[]> {
   const supabase = await createClient();
   const { data } = await supabase.from("themes").select("key,name").order("position");
   return (data ?? []) as Option[];
+}
+/** What happens at a venue; nothing for any other thing. */
+export async function getVenueUses(id: string): Promise<string[]> {
+  const { data } = await (await createClient()).rpc("venue_uses", { p_ids: [Number(id)] });
+  return ((data ?? []) as { uses: string[] }[])[0]?.uses ?? [];
 }
 /** The details of a log that people can answer in their own words, with what the back-end added for one thing. */
 export async function getThingChoices(id: string, type: string): Promise<ThingChoices[]> {
