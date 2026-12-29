@@ -19,7 +19,7 @@ export const COPIED: Record<string, string> = {
   lists: OURS, list_themes: OUR_LIST, list_types: OUR_LIST, list_log_fields: OUR_LIST, list_sizes: OUR_LIST,
   entities: SEEN, entity_aliases: `entity_id in (select id from public.entities where ${SEEN})`, entity_merges: "true", entity_images: "true", entity_locations: "true",
   containment_edges: "true", list_members: OUR_LIST, category_facts: "true", category_types: "true",
-  log_field_defs: "true", known_things: `entity_id in (select id from public.entities where ${SEEN})`, list_well_known: `${OUR_LIST} and entity_id in (select id from public.entities where ${SEEN})`, entity_type_log_fields: "true", log_choices: "true", log_choice_things: "true", currency_rates: "true",
+  log_field_defs: "true", entity_type_log_fields: "true", log_choices: "true", log_choice_things: "true", currency_rates: "true",
 };
 /** Which things came in through the back-end, because a load leaves their city alone. Only that, of things that are live. */
 const DRAFT_THINGS = "list_draft_things";

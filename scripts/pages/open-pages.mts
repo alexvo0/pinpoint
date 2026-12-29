@@ -136,10 +136,6 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into list_people (list_id, user_id, can_add) select id, $1, true from lists where slug = 'own-public'", [noor]);
   await db.query("insert into user_list_settings (user_id, list_id, ticks_shown) select u, id, true from lists, unnest($1::uuid[]) u where slug = 'own-public' on conflict (user_id, list_id) do update set ticks_shown = true", [[sam, noor]]);
   await db.query("update lists set guide = true where slug = 'circuits'");
-  // In the first minutes a long list shows what is in somebody's city, and what everybody knows.
-  await db.query("insert into themes (key, name) values ('travel', 'Travel') on conflict (key) do nothing");
-  await db.query("insert into entity_type_themes (entity_type_id, theme_id) select t.id, h.id from entity_types t, themes h where t.key = 'mcdonalds' and h.key = 'travel' on conflict do nothing");
-  await db.query("insert into list_well_known (list_id, position, entity_id) select l.id, 1, e.id from lists l, entities e where l.slug = 'mcdonalds' and e.natural_key = 'mcdonalds:7'");
   // A list with types, of which one is followed on its own by noor and stands below the list for sam.
   await db.query(`insert into category_facts (entity_type_id, key, own_name) select id, 'make', '{} cars' from entity_types where key = 'car' on conflict do nothing`);
   await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
@@ -336,29 +332,6 @@ async function pullAside(page: Page) {
   await page.locator("main").getByText(name, { exact: true }).first().waitFor({ timeout: 10_000 });
 }
 
-/** Things to tick on a long list before anything is typed, there and in another city. */
-async function firstTicks(page: Page) {
-  const [list, theme] = await page.evaluate(async (api) => {
-    const get = async (q: string) => (await (await fetch(`${api}/rest/v1/${q}`, { headers: { apikey: "anon" } })).json())[0].id as number;
-    return [await get("lists?slug=eq.mcdonalds&select=id"), await get("themes?key=eq.travel&select=id")];
-  }, `http://localhost:${API}`);
-  await page.evaluate((d) => localStorage.setItem("start", d), JSON.stringify({ themes: [theme], lists: [String(list)] }));
-  // What everybody shares can still be empty right after a build without a database.
-  const known = page.getByRole("heading", { name: /^Well known/ });
-  for (let i = 0; i < 5 && !(await known.isVisible()); i++) {
-    if (i) await wait(1000);
-    await page.goto(`http://localhost:${APP}/start?step=ticks`, { waitUntil: "networkidle" });
-  }
-  await known.waitFor({ timeout: 10_000 });
-  await page.getByRole("checkbox", { name: /^mcdonalds 7\b/i }).first().waitFor({ timeout: 10_000 });
-  await page.getByRole("button", { name: /another city|^Choose a city/ }).click();
-  await page.getByLabel("Another city").fill("cities 3");
-  await page.getByRole("button", { name: "cities 3", exact: true }).click();
-  await page.getByRole("heading", { name: /^In cities 3/ }).waitFor({ timeout: 10_000 });
-  await page.getByRole("checkbox", { name: /^mcdonalds \d+/i }).first().click();
-  await page.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem("start") ?? "{}").ticks ?? {}).length === 1, null, { timeout: 10_000 });
-}
-
 /** A search without an answer offers the map and three ways to add it by hand. */
 async function addMissing(page: Page) {
   await page.getByRole("button", { name: /^Add a/ }).first().click();
@@ -424,7 +397,7 @@ try {
   const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
-    ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {
