@@ -425,8 +425,8 @@ async function addResort(page: Page) {
   await page.getByRole("button", { name: /^Add a/ }).first().click();
   const box = page.locator("dialog[open]");
   await box.getByRole("button", { name: "Add Kirchberg in Tirol" }).click();
-  await box.getByRole("button", { name: "Done, 1 added" }).click();
-  await page.getByText("Kirchberg in Tirol").first().waitFor({ timeout: 10_000 });
+  // It is on the page then, and the pop-up is gone.
+  await page.locator("main:visible").getByRole("link", { name: /^Kirchberg in Tirol/ }).first().waitFor({ timeout: 10_000 });
 }
 
 const SHOWS = `Musical,Date,Stars,Theatre
