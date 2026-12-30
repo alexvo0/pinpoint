@@ -11,7 +11,7 @@ import { setOf, type NameSet } from "@/lib/name-files";
 import { getNearSpot, spotOf } from "@/lib/nearby";
 import { wordsFor } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
-import { readFields, shared, sharedFields } from "@/lib/shared";
+import { readFields, shared, sharedFields, type FieldBase } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
 import { askRun, askSaw } from "@/lib/venues";
@@ -42,11 +42,11 @@ type Switches = Parameters<typeof formFields>[0];
 type Db = Awaited<ReturnType<typeof createClient>>;
 /** What a form of these categories asks; with `asks`, what the lists of one thing ask on top of that. */
 async function fieldsOf(db: Db, kinds: number[]): Promise<(kind: number, asks?: Switches | null) => FieldDef[]> {
-  const base = new Map(await Promise.all([...new Set(kinds)].map(async (k) => [k, await shared(() => sharedFields(k), () => readFields(db, k)).catch(() => ({ type: [], defs: [] }))] as const)));
-  const plain = new Map([...base].map(([k, b]) => [k, formFields(b.type, b.defs)]));
+  const base = new Map(await Promise.all([...new Set(kinds)].map(async (k) => [k, await shared(() => sharedFields(k), () => readFields(db, k)).catch((): FieldBase => ({ type: [], defs: [] }))] as const)));
+  const plain = new Map([...base].map(([k, b]) => [k, formFields(b.type, b.defs, {}, b.added)]));
   return (kind, asks) => {
     const b = base.get(kind);
-    return asks?.length && b ? formFields([...b.type, ...asks], b.defs) : plain.get(kind) ?? [];
+    return asks?.length && b ? formFields([...b.type, ...asks], b.defs, {}, b.added) : plain.get(kind) ?? [];
   };
 }
 /** Kinds that can be on our lists of venues (the Royal Albert Hall was a landmark already), and events, where people take part or watch. */
@@ -197,7 +197,7 @@ export type LogFormData = NonNullable<Awaited<ReturnType<typeof logForm>>>;
 export async function findChoices(entityId: string, field: string, q: string): Promise<Choice[] | null> {
   if (!/^\d{1,18}$/.test(entityId) || typeof field !== "string" || typeof q !== "string") return null;
   const { data, error } = await (await createClient()).rpc("find_log_choices", { p_entity: Number(entityId), p_field: field, p_q: q.slice(0, 80) });
-  return error ? null : readChoices(data);
+  return error ? null : ((data ?? []) as { was?: string }[]).flatMap((h) => readChoices([h]).map((c) => (h.was ? { ...c, also: [h.was] } : c)));
 }
 
 /**
@@ -211,7 +211,7 @@ export async function visitForm(entityId: string | null, type: string, details: 
   if ((entityId && !e) || !t) return null;
   const base = await sharedFields(t.id as number).catch(() => readFields(supabase, t.id as number));
   const first = new Set(["venue", "rating"]);
-  const own = formFields([...(e ? [] : base.type), ...details.map(String).map((k, i) => ({ field_key: k, placement: first.has(k) ? "first" : "button", position: k === "venue" ? 0 : 20 + i, label_override: null, options_override: null }))], base.defs);
+  const own = formFields([...(e ? [] : base.type), ...details.map(String).map((k, i) => ({ field_key: k, placement: first.has(k) ? "first" : "button", position: k === "venue" ? 0 : 20 + i, label_override: null, options_override: null }))], base.defs, {}, base.added);
   const fields = e ? [...e.fields, ...own.filter((f) => !e.fields.some((x) => x.key === f.key))].sort((a, b) => a.position - b.position) : askSaw(own, null);
   return { fields, currency: e?.currency ?? "EUR", logs: e?.logs.filter((l) => l.status === "logged") ?? [] };
 }

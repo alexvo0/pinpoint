@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicClient } from "@/lib/supabase/public";
+import type { AddedChoice } from "@/lib/choices";
 import type { ListLook } from "@/lib/categories";
 import { MARK_COLS, type MakerFacts } from "@/lib/list-mark";
 
@@ -209,16 +210,19 @@ async function sharedRows(): Promise<ExploreRows> {
 export const sharedExplore = async (): Promise<ExploreBase> => unpack(await sharedRows());
 
 export type FieldSwitch = { field_key: string; placement: string; position: number; label_override: string | null; options_override: unknown[] | null };
-export type FieldBase = { type: FieldSwitch[]; defs: { key: string; label: string; input_type: string; options: unknown[] | null; own_answer: boolean; shared_choices: boolean; choices_from: string | null }[] };
+export type FieldBase = { type: FieldSwitch[]; defs: { key: string; label: string; input_type: string; options: unknown[] | null; own_answer: boolean; shared_choices: boolean; choices_from: string | null; /** We look at what people type themselves. */ checked?: boolean }[]; /** Answers for the whole category. */ added?: AddedChoice[] };
 /** The log fields of one category, with the register of all fields. */
 export async function readFields(db: Client, typeId: number): Promise<FieldBase> {
-  const [type, defs] = await Promise.all([
-    db.from("entity_type_log_fields").select("field_key,placement,position,label_override,options_override").eq("entity_type_id", typeId),
-    db.from("log_field_defs").select("key,label,input_type,options,own_answer,shared_choices,choices_from"),
+  const [type, defs, added] = await Promise.all([
+    db.from("entity_type_log_fields").select("field_key,placement,position,label_override,options_override,entity_types(key)").eq("entity_type_id", typeId),
+    db.from("log_field_defs").select("key,label,input_type,options,own_answer,shared_choices,choices_from,unchecked"),
+    db.rpc("choices_everywhere", { p_type: typeId }),
   ]);
   const err = type.error ?? defs.error;
   if (err) throw new Error(err.message);
-  return { type: (type.data ?? []) as FieldSwitch[], defs: (defs.data ?? []) as FieldBase["defs"] };
+  const rows = (type.data ?? []) as unknown as (FieldSwitch & { entity_types: { key: string } | null })[], kind = rows[0]?.entity_types?.key ?? "";
+  return { type: rows, added: (added.data ?? []) as AddedChoice[],
+    defs: ((defs.data ?? []) as (FieldBase["defs"][number] & { unchecked: string[] | null })[]).map(({ unchecked, ...d }) => ({ ...d, checked: !unchecked?.includes(kind) })) };
 }
 /** The largest types of each of our lists that has them, by list id: for the first minutes. */
 export async function readTypes(db: Client): Promise<Record<string, { id: string; name: string }[]>> {

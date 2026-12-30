@@ -104,7 +104,7 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
       );
     case "series": case "stand": case "venue": case "generation": case "version": {
       const key = f.key as "series" | "stand" | "venue" | "generation" | "version";
-      return <ChoicePick label={f.label} field={f.key} entityId={entityId} choices={f.choices} shared={f.shared} own={f.own} isPrivate={v.private} start={start && !isFilled(v, f.key)} value={v[key]} onChange={(c) => set(key, c)} />;
+      return <ChoicePick label={f.label} field={f.key} entityId={entityId} choices={f.choices} shared={f.shared} own={f.own} checked={f.checked} isPrivate={v.private} start={start && !isFilled(v, f.key)} value={v[key]} onChange={(c) => set(key, c)} />;
     }
     case "saw":
       return (

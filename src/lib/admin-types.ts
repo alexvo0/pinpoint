@@ -1,3 +1,4 @@
+import type { Choice } from "@/lib/choices";
 import type { DoubleCase } from "@/lib/doubles";
 import type { Fields, FieldValue } from "@/lib/facts";
 
@@ -13,7 +14,11 @@ export type Suggestion = {
   list: { id: string; name: string; description: string | null; type: string | null } | null;
 };
 /** What people typed at a detail of a log and nobody can pick yet, without who. `key` is the same answer however it was written. */
-export type TypedAnswer = { entity: string; name: string; type: string; field: string; label: string; key: string; answer: string; people: number; at: string; /** Another thing in the category can have it too. */ shared: boolean };
+export type TypedAnswer = { entity: string; name: string; type: string; field: string; label: string; key: string; answer: string; people: number; at: string; /** Another thing in the category can have it too. */ shared: boolean;
+  /** The same answers everywhere (seat areas, theatres), so this is one row for all things where it was typed. */ wide: boolean; things: number;
+  /** What the category shares its answers with: groups the rows. */ root: number; /** The theatre, when it is one of ours. */ where: string | null;
+  /** What people can pick there now. */ choices: unknown[] };
+export type AnswerRow = { entity: string; field: string; key: string; typed: string } & ({ answer: "same"; into: Choice } | { answer: "add"; name: string; city: string; scope: ChoiceScope } | { answer: "decline" });
 /** Where a new answer shows: at this thing, at everything in its category, or only in the search. */
 export type ChoiceScope = "thing" | "all" | "search";
 export type WaitingList = { id: string; name: string; description: string | null; type: string | null; who: string | null; things: number; /** Checked before, and changed since. */ again: boolean; followers: number };

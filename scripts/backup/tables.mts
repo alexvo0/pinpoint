@@ -76,6 +76,7 @@ export const COPIED: Table[] = [
   { name: "public.entity_merges" },
   { name: "public.double_pairs" },
   { name: "public.log_answers_settled" },
+  { name: "public.log_choice_names" },
   { name: "public.suggestions", owner: "t.user_id" },
 ];
 
