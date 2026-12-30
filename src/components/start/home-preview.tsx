@@ -46,7 +46,7 @@ export function HomePreview({ lists, d, shown }: { lists: StartList[]; d: Draft;
           </li>
         ))}
       </ul>
-      <SavePanel ref={box} title={rows.length > 1 ? `Save my ${rows.length} lists` : "Save my list"} line={n ? `And the ${n.toLocaleString("en")} you ticked` : `${rows.length > 1 ? "They stand" : "It stands"} on your Home from now on`} faces={faces} next={next} />
+      <SavePanel ref={box} title={rows.length > 1 ? `Save my ${rows.length} lists` : "Save my list"} line={n ? `And the ${n === 1 ? "one" : n.toLocaleString("en")} you ticked` : `${rows.length > 1 ? "They stand" : "It stands"} on your Home from now on`} faces={faces} next={next} />
     </>
   );
 }
