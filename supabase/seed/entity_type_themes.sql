@@ -9,6 +9,7 @@ with s(type_key, theme_key) as (values
   ('whs',           'travel'),
   ('wonder',        'travel'),
   ('national_park', 'travel'),
+  ('national_park', 'nature'),
   ('rail_journey',  'transport'),
   ('station',       'transport'),
   ('restaurant',    'food'),
