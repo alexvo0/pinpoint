@@ -48,7 +48,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
     : key === "stadium" ? [["What happens here", uses], ["Seats", num(a.capacity)], ["Clubs", clubs]]
     : key === "race_track" ? [["Length", km], ["Formula 1", span(a.f1_first_year, a.f1_last_year)]]
     : key === "festival" ? [["Music", text(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
-    : key === "event" ? [["What", text(a.event_type)], ["Level", text(a.level)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
+    : key === "event" ? [["What", text(a.event_type)], ["Level", text(a.level)], ["Distance", a.km != null ? `${num(a.km)} km` : text(a.distance)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
     : key === "rail_journey" ? [["Length", km], ["Kind of journey", text(a.journey_type)]]
     : key === "musical" ? [["First year", text(a.first_year)], ["Prizes", list(a.awards)]]
     : key === "museum" ? [["Kind of museum", text(a.museum_type)], ["Prizes", list(a.awards)]]
@@ -87,7 +87,7 @@ function siteOf(v: unknown): AboutRow | null {
 const DID: Record<string, [one: string, more: string]> = {
   "Been here": ["was here", "were here"], "Eaten here": ["ate here", "ate here"], Been: ["was there", "were there"], Seen: ["saw this", "saw this"],
   Read: ["read this", "read this"], Driven: ["drove this", "drove this"], Climbed: ["climbed this", "climbed this"], Own: ["has this", "have this"],
-  "Been in": ["was in one", "were in one"], Done: ["did this", "did this"],
+  "Been in": ["was in one", "were in one"], Done: ["did this", "did this"], Finished: ["finished this", "finished this"],
 };
 export const didThis = (label: string | undefined, n: number): string => (DID[label ?? ""] ?? ["logged this", "logged this"])[n === 1 ? 0 : 1];
 

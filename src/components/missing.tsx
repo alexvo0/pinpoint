@@ -12,6 +12,7 @@ import { PinMap } from "@/components/map/pin-map";
 import type { LogInput } from "@/lib/log-input";
 import { chainOf, noStreet, type Close, type How, type Missing } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
+import { DISTANCES, runDistance } from "@/lib/runs";
 import { keepAndSend, newKey, tickNow } from "@/lib/waiting";
 
 const OFFLINE = "That didn\u2019t work. Check your connection and try again.";
@@ -43,7 +44,7 @@ export function useAdd(list: RowList, onAdded: (id: string, name: string) => voi
     /** What was added just now: no longer offered. */
     gone,
     /** One key per place, so a second try after a lost answer adds it once. */
-    add: (of: string, how: How, place: Place, name: string | null) => run(of, () => addMissing((keys.current[of] ??= newKey()), list.id, how, place, name)),
+    add: (of: string, how: How, place: Place, name: string | null, distance?: string | null) => run(of, () => addMissing((keys.current[of] ??= newKey()), list.id, how, place, name, distance)),
     /** We have it after all. */
     have: (id: string, name: string) => run(id, async () => ({ ok: true, id, name })),
   };
@@ -92,6 +93,8 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
   const chain = chainOf(list.categoryKey), one = word.replace(/^an? /, "");
   const [step, setStep] = useState<Step>({ at: "how" }), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(chain ? "" : typed), [street, setStreet] = useState(chain ? typed : ""), [city, setCity] = useState("");
+  /** Of a run: what the name says, until they choose. */
+  const [far, setFar] = useState<string | null>(null), distance = list.runs ? far ?? runDistance(name) : null;
   /** Typed by hand, or found by its address: moving the map doesn't change it then. */
   const [mine, setMine] = useState(false);
   const [spot, setSpot] = useState<{ lat: number; lng: number } | null>(null), [here, setHere] = useState<{ city: string | null; country: string | null; land: string | null } | null>(null), asked = useRef(0);
@@ -134,11 +137,11 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
     setBusy(false);
     if (!near) return setError(OFFLINE);
     if (near.length) return setStep({ at: "close", how, place, near });
-    void adding.add(`${spot.lat} ${spot.lng}`, how, place, name.trim() || null);
+    void adding.add(`${spot.lat} ${spot.lng}`, how, place, name.trim() || null, distance);
   };
   const back = () => { setError(null); if (step.at === "how") onBack(); else setStep({ at: "how" }); };
   const title = step.at === "pin" ? "Where is it?" : step.at === "close" ? "Is it one of these?" : `Add ${word}`;
-  const wait = busy || !!adding.busy, bad = error ?? adding.error, ready = !!spot && (chain ? !!street.trim() : !!name.trim());
+  const wait = busy || !!adding.busy, bad = error ?? adding.error, ready = !!spot && (chain ? !!street.trim() : !!name.trim()) && (!list.runs || !!distance);
   const field = (label: string, value: string, set: (v: string) => void, max: number, more?: { auto?: boolean }) => (
     <label className="mt-3 block"><span className="mb-1.5 block text-sm font-medium text-mut">{label}</span><input value={value} maxLength={max} autoFocus={more?.auto} onChange={(e) => set(e.target.value)} className={inputClass} /></label>
   );
@@ -165,6 +168,13 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
             <button type="button" disabled={wait} onClick={() => locate((s) => { setStep({ ...step, spot: s, wide: false }); atSpot(s); })} aria-label="Go to where I am" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-card shadow"><Crosshair size={20} aria-hidden /></button>
           </PinMap>
           {!chain && field("Name", name, setName, 200)}
+          {list.runs && (
+            <div role="group" aria-label="Distance" className="mt-3"><span className="mb-1.5 block text-sm font-medium text-mut">Distance</span>
+              <div className="flex flex-wrap gap-2">{DISTANCES.map((d) => (
+                <button key={d} type="button" aria-pressed={d === distance} onClick={() => setFar(d)} className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3.5 text-[15px] font-medium ${d === distance ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{d}</button>
+              ))}</div>
+            </div>
+          )}
           {!noStreet(list.categoryKey) && field("Street", street, (v) => { setStreet(v); setMine(true); }, 200)}
           <p className="min-h-7 px-1 pt-2 text-sm text-mut">{[here?.city, here?.land].filter(Boolean).join(", ")}</p>
           <button type="button" disabled={wait || !ready} onClick={() => void add(step.how)} className="btn mt-2 w-full rounded-full! disabled:opacity-50">Add this {one}</button>
@@ -178,7 +188,7 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
                 <CategoryTile categoryKey={list.categoryKey ?? "other"} size={32} /><span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{n.name}</span><span className="block truncate text-sm text-mut">{[n.line, `${n.metres} m from there`].filter(Boolean).join(" \u00b7 ")}</span></span></button></li>
             ))}
           </ul>
-          <button type="button" disabled={wait} onClick={() => void adding.add(`${step.place.lat} ${step.place.lng}`, step.how, step.place, name.trim() || null)} className="btn mt-4 w-full rounded-full! disabled:opacity-50">No, it&rsquo;s another one</button>
+          <button type="button" disabled={wait} onClick={() => void adding.add(`${step.place.lat} ${step.place.lng}`, step.how, step.place, name.trim() || null, distance)} className="btn mt-4 w-full rounded-full! disabled:opacity-50">No, it&rsquo;s another one</button>
         </>
       )}
       {bad && <p role="alert" className="px-1 pt-3 text-sm">{bad}</p>}

@@ -16,8 +16,8 @@ import { TITLES } from "@/lib/own-lists";
 import { newKey } from "@/lib/waiting";
 
 /** Null when it didn't load. */
-const rowsToAdd = (list: string, q: string, fact: string | null): Promise<AddAnswer | null> =>
-  fetch("/places/to-add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ list, q, fact }) })
+const rowsToAdd = (list: string, q: string, fact: string | null, runs: boolean): Promise<AddAnswer | null> =>
+  fetch("/places/to-add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ list, q, fact, runs }) })
     .then((r) => (r.ok ? r.json() as Promise<AddAnswer> : null), () => null).catch(() => null);
 
 /** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
@@ -49,11 +49,11 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
     const t = setTimeout(async () => {
       await Promise.race([turn.current, new Promise((r) => setTimeout(r, 4000))]);
       if (gone) return;
-      const asked = turn.current = rowsToAdd(list.id, find, fact), data = await asked;
+      const asked = turn.current = rowsToAdd(list.id, find, fact, !!list.runs), data = await asked;
       if (!gone) setGot({ key, data });
     }, find ? 220 : 0);
     return () => { gone = true; clearTimeout(t); };
-  }, [key, list.id, find, fact]);
+  }, [key, list.id, find, fact, list.runs]);
   // Artists, films and so on that we only know by name: they become a thing, on this list, with the first tap.
   const kind = list.categoryKey ?? "", byName = kind === "artist" || TITLES.includes(kind);
   const [names, setNames] = useState<{ find: string; rows: KnownTitle[] }>({ find: "", rows: [] });
@@ -159,7 +159,8 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
               )}
               {adding.error && <p role="alert" className="px-1 pt-2 text-sm">{adding.error}</p>}
               <div className="mt-2">
-                {!onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
+                {/* The map knows streets and buildings, no runs. */}
+                {list.runs ? null : !onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
                   : <p className="px-1 py-1.5 text-sm text-mut">{ours.length || onMap.rows.some((m) => !m.have) ? <>From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a></> : onMap.rows.length ? "The map has no others." : "Not on the map either."}</p>}
                 {onMap?.error && <p role="alert" className="px-1 pb-1 text-sm">{onMap.error}</p>}
                 {/* A city only by its name on the map: other things are counted in it, so nobody draws one by hand. */}
