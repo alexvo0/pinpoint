@@ -1,13 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CaretDown, Trophy } from "@phosphor-icons/react";
 import { HomeRow } from "@/components/home-row";
 import { MORE } from "@/components/more-style";
 import { asCategory, headingOf } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
-import type { PartRef } from "@/lib/list-parts";
+import { followedName, listHref, type PartRef } from "@/lib/list-parts";
+import { SettleFinished } from "@/components/finished";
+import { Badge } from "@/components/profile/pins";
 import { isFinished } from "@/lib/total";
 import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
 
@@ -22,7 +24,7 @@ type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeL
 
 /**
  * Your lists on Home. In several themes: a row of themes, and everything together under a heading per theme. In only one
- * theme the row shows its categories instead. Finished lists are folded away at the end: Home is for what you still do.
+ * theme the row shows its categories instead. Finished lists stand at the end as badges (Alex, 30 Dec 2026): Home is for what you still do.
  * Without `numbers` yet, the names stand there already.
  */
 export function HomeLists({ lists: all, themes, numbers, pick, part }: {
@@ -58,6 +60,8 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
     <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} scope={r.list.parts ? undefined : numbers?.scopes.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
   ));
   const theme = chip?.theme ?? only;
+  // Full, and nobody said so yet. Several parts together have no badge of their own.
+  const unsaid = numbers ? all.filter((l) => { const c = numbers.counts.get(l.id); return !!c && !c.settled && c.done >= c.total && (l.parts?.length ?? 1) === 1 && isFinished(c, l.rule); }).map((l) => l.id) : [];
 
   return (
     <>
@@ -91,19 +95,30 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
           );
         })
       ) : going.length > 0 && <ul className={`${CARD} mt-4`}>{rows(going)}</ul>}
-      {finished.length > 0 && (
-        <details key={chip?.key} className={`group ${CARD} ${going.length ? "mt-3" : "mt-4"}`} open={!going.length || finished.some((r) => r.list.slug === pick)}>
-          <summary className="flex min-h-[58px] cursor-pointer list-none items-center gap-3.5 px-4 [&::-webkit-details-marker]:hidden">
-            <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk"><Trophy size={22} weight="duotone" /></span>
-            <span className="flex-1 text-base font-medium">Finished</span>
-            <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{finished.length}</span>
-            <CaretDown size={16} weight="bold" className="text-mut transition-transform group-open:rotate-180" aria-hidden />
-          </summary>
-          <ul className="border-t border-line">{rows(finished)}</ul>
-        </details>
-      )}
+      {finished.length > 0 && <FinishedCard key={chip?.key} rows={finished.map((r) => ({ key: r.key, href: r.part ? listHref(r.list.slug, r.part) : `/l/${r.list.slug}`, name: followedName(r.list.name, r.list.parts), list: r.list, year: numbers?.counts.get(r.list.id)?.year }))} first={!going.length} />}
+      {unsaid.length > 0 && <SettleFinished ids={unsaid} />}
       {/* One way to the next lists. Making one stands at the top of the page. */}
       {all.length > 0 && <Link href={theme ? `/explore?theme=${theme.key}` : "/explore"} className={MORE}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</Link>}
     </>
+  );
+}
+
+/** So many badges stand on Home before "See all". */
+const BADGES = 6;
+function FinishedCard({ rows, first }: { rows: { key: string; href: string; name: string; list: HomeList; year?: number | null }[]; /** Nothing above it. */ first: boolean }) {
+  const [all, setAll] = useState(false);
+  return (
+    <section aria-label="Finished" className={`card ${first ? "mt-4" : "mt-3"} px-4 pb-4 pt-3.5`}>
+      <p className="flex items-center justify-between font-medium">Finished<span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{rows.length}</span></p>
+      <ul className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-4">
+        {(all ? rows : rows.slice(0, BADGES)).map((r) => (
+          <li key={r.key}><Link href={r.href} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight">
+            <Badge categoryKey={r.list.categoryKey} look={r.list.look} size={58} year={r.year} />
+            <span className="mt-2 line-clamp-2 max-w-full font-medium break-words">{r.name}</span>
+          </Link></li>
+        ))}
+      </ul>
+      {rows.length > BADGES && !all && <button type="button" onClick={() => setAll(true)} className="-mb-2 mt-2 min-h-11 w-full text-[15px] font-medium text-acc">See all</button>}
+    </section>
   );
 }

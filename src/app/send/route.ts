@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
+import { asFollowed, type Progress } from "@/lib/moved";
 import { isWay } from "@/lib/ways";
 import { createClient } from "@/lib/supabase/server";
 
 /** later: try again. refused: sending it again won't help. kept: it could not be taken back any more. */
 export type SendAnswer =
-  | { state: "saved"; /** Not for a tick that is no log. */ id?: string; moved: Progress[]; finished: string | null }
+  | { state: "saved"; /** Not for a tick that is no log. */ id?: string; moved: Progress[] }
   | { state: "taken_back" | "kept" | "signin" | "later" }
   | { state: "refused"; why: string };
 
@@ -52,5 +52,5 @@ export async function POST(request: NextRequest) {
   if (saved.state === "taken_back") return say({ state: "taken_back" });
   // Its names are only for the message; the log is in, whatever happens here.
   const moved = await asFollowed(supabase, me, saved.moved ?? []).catch(() => saved.moved ?? []);
-  return say({ state: "saved", id: saved.id, moved, finished: finishedBy(moved) });
+  return say({ state: "saved", id: saved.id, moved });
 }

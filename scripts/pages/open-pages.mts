@@ -44,7 +44,7 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["ski-resorts", "ski_resort", 60, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
 async function fill(db: Client): Promise<void> {
@@ -376,6 +376,20 @@ async function pullAside(page: Page) {
   await page.locator("main").getByText(name, { exact: true }).first().waitFor({ timeout: 10_000 });
 }
 
+/** The last tick of a list gives its badge, once, and the page says so from then on. */
+async function finishList(page: Page) {
+  const open = page.locator("main li[data-id]").getByRole("button", { name: /^Tick / });
+  for (let left = await open.count(); left > 0; left--) {
+    await open.first().click();
+    await page.waitForFunction((n) => document.querySelectorAll('main li[data-id] button[aria-label^="Tick "]').length < n, left, { timeout: 10_000 });
+  }
+  const badge = page.getByRole("dialog").getByText("Finished", { exact: true });
+  await badge.waitFor({ timeout: 10_000 });
+  await page.goto(`http://localhost:${APP}/l/finish`, { waitUntil: "networkidle" });
+  await page.locator("main").getByText(/^Finished/).first().waitFor({ timeout: 10_000 });
+  if (await badge.isVisible()) throw new Error("the badge came up twice");
+}
+
 /** On Home: a list to the left is unfollowed and comes back with Undo, and your own list that somebody helps with stays. */
 async function swipeAway(page: Page) {
   const phone = await page.context().newCDPSession(page);
@@ -589,9 +603,9 @@ try {
     `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
-  const admin = ["/l/own", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
+  const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=alone", "/admin/drafts/1"];
-  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
+  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
