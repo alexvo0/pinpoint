@@ -44,12 +44,14 @@ const MAP: Record<string, Look> = {
   film: { hue: "film", icon: "FilmSlate", label: "Film" },
   book: { hue: "book", icon: "BookOpen", label: "Book" },
   museum: { hue: "art", icon: "Bank", label: "Museum" },
-  rail_journey: { hue: "travel", icon: "Train", label: "Rail journey" },
+  rail_journey: { hue: "cycling", icon: "Train", label: "Railway" },
+  station: { hue: "cycling", icon: "Train", label: "Station" },
   event: { hue: "any", icon: "Trophy", label: "Event" },
-  transport: { hue: "travel", icon: "AirplaneTilt", label: "Transport" },
-  airport: { hue: "travel", icon: "AirplaneTilt", label: "Airport" },
-  airline: { hue: "travel", icon: "AirplaneTilt", label: "Airline" },
-  plane_type: { hue: "travel", icon: "AirplaneTilt", label: "Plane type" },
+  transport: { hue: "cycling", icon: "Train", label: "Trains" },
+  flying: { hue: "cycling", icon: "AirplaneTilt", label: "Flying" },
+  airport: { hue: "cycling", icon: "AirplaneTilt", label: "Airport" },
+  airline: { hue: "cycling", icon: "AirplaneTilt", label: "Airline" },
+  plane_type: { hue: "cycling", icon: "AirplaneTilt", label: "Plane type" },
   karting_track: { hue: "motor", icon: "FlagCheckered", label: "Karting track" },
 };
 
@@ -95,7 +97,7 @@ const PLURAL: Record<string, string> = {
   country: "countries", territory: "territories", state: "states", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
   wonder: "landmarks", national_park: "national parks", climb: "climbs", ski_resort: "ski resorts", race_track: "race tracks", stadium: "venues",
   restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
-  festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
+  festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "railways", station: "stations", event: "events",
 };
 export const plural = (key: string | null | undefined, n: number) =>
   n === 1 ? category(key).label.toLowerCase() : (key && (live.get(key)?.plural || PLURAL[key])) || "things";
@@ -126,7 +128,7 @@ export const onlyLists = (key: string | null | undefined): boolean => !!key && l
 // What a tick means, as the word beside a count: "7 of 1,132 visited". Not in here: a place is visited, the rest is done.
 const COUNTED: Record<string, string> = {
   climb: "climbed", car: "driven", lego_set: "owned", musical: "seen", artist: "seen", film: "seen", book: "read",
-  rail_journey: "done", other: "done", airline: "flown", plane_type: "flown", karting_track: "driven",
+  rail_journey: "ridden", other: "done", airline: "flown", plane_type: "flown", karting_track: "driven",
 };
 /** `own`: the word of the list itself, or what somebody tracks on it. Without one the category says it. */
 export const countWord = (key: string | null | undefined, own?: string | null) =>
