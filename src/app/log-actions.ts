@@ -185,7 +185,7 @@ export async function logForm(entityId: string) {
   const newest = [...e.logs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), latest = newest[0] ?? null;
   const visits = newest.filter((l) => l.status === "logged"), last = visits[0] ?? null;
   return {
-    fields: e.fields, currency: e.currency,
+    fields: e.fields, currency: e.currency, type: e.categoryKey,
     // Things you do once keep their one log; on the others the form is for a new visit.
     edit: e.repeatable ? null : latest,
     /** Behind the pencil on a list: the visit logged last, its photos, and how many visits there are. */
