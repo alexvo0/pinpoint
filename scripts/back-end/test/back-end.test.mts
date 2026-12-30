@@ -952,6 +952,13 @@ test("a new list says what it was checked on, and going live fills that in", opt
   const lone = async () => (await admin("admin_no_catalogue()")) as Lone;
   // Countries has a list in it and Theatres is in one, so only Climbs is left.
   assert.deepEqual((await lone()).map((l) => [l.name, l.bigger]), [["Climbs", null]]);
+  // Only a catalogue of the same category is offered, not just any with the same kind of things on it.
+  type Match = { match: { name: string } | null }[];
+  const match = async () => ((await admin("admin_no_catalogue()")) as Match)[0].match?.name ?? null;
+  const other = (await db.query<{ id: string }>("insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility, yours_first, category_id) select catalogue_id, 'All climbs', 'all-climbs', 'manual', true, 'public', true, (select id from public.entity_types where key = 'country') from public.lists where id = $1 returning id", [climbs])).rows[0].id;
+  assert.equal(await match(), null);
+  await db.query("update public.lists set category_id = null where id = $1", [other]);
+  assert.equal(await match(), "All climbs");
   await admin("admin_save_list($1, $2)", climbs, JSON.stringify({ bigger: "Mountains" }));
   assert.equal((await lone())[0].bigger, "Mountains");
   await admin("admin_save_list($1, $2)", climbs, JSON.stringify({ part_of_id: Number(countries), bigger: null }));

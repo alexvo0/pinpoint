@@ -2,18 +2,18 @@ import type { Draft, LoneList } from "@/lib/admin-types";
 import { SHORT_UP_TO } from "./total.ts";
 
 /** The rules for content that can be read from a waiting list, one line each. `open`: nobody said yet, or it goes against a rule. */
-export type CheckLine = { key: "part" | "short" | "picked" | "source" | "size" | "changes" | "missing"; label: string; text: string; open?: string; href?: string };
+export type CheckLine = { key: "part" | "badge" | "picked" | "source" | "size" | "changes" | "missing"; label: string; text: string; open?: string; href?: string };
 
 /** About how much one thing takes in the database, with its lists and places. */
 const BYTES = 3_500;
 
 export function checkLines(d: Pick<Draft, "check" | "credit" | "source" | "on" | "hosts" | "could_be_in">, things: (n: number) => string): CheckLine[] {
   const c = d.check ?? {}, n = d.on - d.hosts, part = c.part_of ? d.could_be_in.find((l) => l.id === c.part_of)?.name : null;
-  const badge = n >= 2 && n <= SHORT_UP_TO, always = !!part && !!c.famous;
+  const badge = n >= 2 && n <= SHORT_UP_TO;
   const mb = (n * BYTES) / 1e6;
   return [
     { key: "part", label: "Part of", text: part ?? (c.bigger === "none" ? "Nothing, it stands by itself" : c.bigger ? `Nothing yet. ${c.bigger} is still to make` : "Not decided"), ...(!part && !c.bigger && { open: "Choose where it belongs" }) },
-    { key: "short", label: "Short or famous", text: [badge && "A badge when finished", always && "always in Explore"].filter(Boolean).join(", ").replace(/^a/, "A") || "No" },
+    { key: "badge", label: "Badge", text: badge ? "For who finishes it" : `None, over ${SHORT_UP_TO} things` },
     { key: "picked", label: "Picked by", text: c.picked_by ?? (c.picked_by === null ? "Nobody, only facts" : "Not filled in"), ...(c.picked_url && { href: c.picked_url }),
       ...(c.picked_by === undefined ? { open: "Say who chose what is on it" } : c.picked_by && !c.picked_url ? { open: "A link to their list is missing" } : {}) },
     { key: "source", label: "Source", text: [d.source, d.credit?.licence].filter(Boolean).join(", "), ...(d.credit?.url && { href: d.credit.url }), ...(/\b(NC|ND|SA)\b|ODbL/.test(d.credit?.licence ?? "") && { open: "We can\u2019t use this licence" }) },

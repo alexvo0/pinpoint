@@ -14,12 +14,12 @@ export function LoneLists({ lists }: { lists: LoneList[] }) {
   const { ready, make, open, alone } = loneGroups(lists);
   const row = (l: LoneList) => (
     <li key={l.id} className="flex flex-wrap items-center gap-x-3 border-b border-line pr-3.5 last:border-b-0">
-      <Link href={`/admin/lists/${l.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 hover:underline">
+      <Link href={`/admin/lists/${l.id}`} className="flex min-h-16 min-w-0 flex-1 items-center max-sm:basis-full gap-3 py-2.5 pl-4 hover:underline">
         <CategoryTile categoryKey={l.type} look={{ icon: l.icon, hue: l.hue }} />
         <span className="min-w-0"><span className="block truncate font-medium">{l.name}</span><span className="block text-sm text-mut">{l.things.toLocaleString("en")} things</span></span>
       </Link>
       {ready.includes(l) && l.match && (
-        <button type="button" disabled={pending} className={`${secondary} my-2 max-sm:ml-[68px]`} onClick={() => act(() => saveList(l.id, { part_of_id: Number(l.match!.id), bigger: null }), `${l.name} is part of ${l.match!.name}`)}>Make part of {l.match.name}</button>
+        <button type="button" disabled={pending} className={`${secondary} my-2 max-sm:mb-3 max-sm:ml-[68px] max-sm:mt-0`} onClick={() => act(() => saveList(l.id, { part_of_id: Number(l.match!.id), bigger: null }), `${l.name} is part of ${l.match!.name}`)}>Make part of {l.match.name}</button>
       )}
     </li>
   );

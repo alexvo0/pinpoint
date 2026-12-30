@@ -62,7 +62,7 @@ select pg_temp.put_in('public.admin_draft_step(bigint,integer)', $q$      -- Pai
       -- Pairs nobody decided on go to the table with doubles$q$);
 
 -- ── Lists without a catalogue ────────────────────────────────────────────
--- Ours that are live and part of nothing, with nothing standing in them. `match`: a catalogue we have of the same kind.
+-- Ours that are live and part of nothing, with nothing standing in them. `match`: a catalogue we have of the same kind and category (a list of football grounds goes in Football venues, never in Theatres).
 create function public.admin_no_catalogue() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -71,7 +71,7 @@ begin
       'match', x.match) order by lower(x.name)), '[]')
     from (select l.id, l.name, l.icon, l.hue, l.bigger, l.city_id, t.key as type_key, coalesce(z.members, 0) as things,
         (select jsonb_build_object('id', b.id::text, 'name', b.name) from public.lists b join public.catalogues k on k.id = b.catalogue_id
-          where k.entity_type_id = c.entity_type_id and b.yours_first and b.is_official and b.visibility = 'public' and b.part_of_id is null and b.id <> l.id order by b.id limit 1) as match
+          where k.entity_type_id = c.entity_type_id and coalesce(b.category_id, k.entity_type_id) = coalesce(l.category_id, c.entity_type_id) and b.yours_first and b.is_official and b.visibility = 'public' and b.part_of_id is null and b.id <> l.id order by b.id limit 1) as match
       from public.lists l join public.catalogues c on c.id = l.catalogue_id join public.entity_types t on t.id = c.entity_type_id
       left join public.list_sizes z on z.list_id = l.id
       where l.is_official and l.visibility = 'public' and l.owner_id is null and l.derived_from_entity_id is null and l.part_of_id is null and not l.yours_first
