@@ -106,12 +106,13 @@ async function progressFor(ids: number[]) {
 type Ways = Map<number, Way>;
 const waysOf = (follows: unknown): Ways => new Map(((follows ?? []) as { list_id: number; way: Way | null }[]).flatMap((f) => (f.way ? [[f.list_id, f.way] as const] : [])));
 
-/** What somebody chose per list: a total or not, and that they don't want to be asked to follow it. One question per request for both. */
+/** What somebody chose per list: a total or not, that they don't want to be asked to follow it, and that nobody else sees it. One question per request for all. */
 const getChoices = cache(async () => {
   const user = await getUser();
-  const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total,no_follow_ask").eq("user_id", user.id).or("show_total.not.is.null,no_follow_ask.is.true") : { data: null };
-  return (data ?? []) as { list_id: number; show_total: boolean | null; no_follow_ask: boolean | null }[];
+  const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total,no_follow_ask,progress_hidden").eq("user_id", user.id).or("show_total.not.is.null,no_follow_ask.is.true,progress_hidden.is.true") : { data: null };
+  return (data ?? []) as { list_id: number; show_total: boolean | null; no_follow_ask: boolean | null; progress_hidden: boolean }[];
 });
+const isHidden = async (id: number) => (await getChoices()).some((r) => r.list_id === id && r.progress_hidden);
 const getSaidNo = async () => new Set((await getChoices()).flatMap((r) => (r.no_follow_ask ? [r.list_id] : [])));
 
 /** Says of a list when its counts show a total, with what the person who looks chose for it. Once per request. */
@@ -651,7 +652,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** On our lists of venues a tick says what they saw there: the category of the list. On those of events, whether they took part or watched. */ saw: l.owner_id || l.left_at ? null : catKey === "stadium" ? l.own?.key ?? null : catKey === "event" ? (runs ? TOOK_PART : WATCHED) : null,
     /** Of ours, with races people take part in: of which sport. */ sport: runs ? l.own?.key ?? "any" : null, /** Races of a sport that people go and watch. */ races: catKey === "event" && !runs && !l.owner_id && !!manyOf(l.own?.key),
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
-    followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, /** After a tick it asks to follow it. */ offersFollow: !!user && !follow && !mine && !l.left_at && !l.taken_down_at && !(await getSaidNo()).has(l.id), /** A catalogue shows all of it only because nothing is logged yet: once they tick, it stays like that until the next visit. */ staysWhole: yoursFirst && filter === "all" && !opts.filter && !q, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
+    followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, /** After a tick it asks to follow it. */ offersFollow: !!user && !follow && !mine && !l.left_at && !l.taken_down_at && !(await getSaidNo()).has(l.id), /** A catalogue shows all of it only because nothing is logged yet: once they tick, it stays like that until the next visit. */ staysWhole: yoursFirst && filter === "all" && !opts.filter && !q, signedIn: !!user, mine, onlyMe: !open, /** Others can see what you did on it; you may turn that off. */ showsOthers: !!user && open && !l.left_at && !l.taken_down_at, /** You turned that off. */ hidden: !!user && await isHidden(l.id), look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
     /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, together, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),

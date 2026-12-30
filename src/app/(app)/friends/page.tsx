@@ -8,10 +8,9 @@ import { LoadingRows } from "@/components/loading";
 import { AnswerButtons } from "@/components/profile/friend-button";
 import { FriendsSee } from "@/components/profile/friends-see";
 import { Round } from "@/components/profile/round";
-import { FriendsNews } from "@/components/friends-news";
 import { FindFriends, InviteRow, KnownRow } from "@/components/friends-find";
 import { getMyProfile } from "@/lib/data";
-import { getFriendsNews, getMayKnow, getMyFriends, getMyInvite, type Friend } from "@/lib/profile";
+import { getFriendsGet, getMayKnow, getMyFriends, getMyInvite, type Friend } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Friends" };
 
@@ -42,7 +41,7 @@ function Person({ f }: { f: Friend }) {
 }
 
 async function FriendsContent() {
-  const [me, { asks, friends, failed }, news, maybe, code] = await Promise.all([getMyProfile(), getMyFriends(), getFriendsNews(), getMayKnow(), getMyInvite()]);
+  const [me, { asks, friends, failed }, see, maybe, code] = await Promise.all([getMyProfile(), getMyFriends(), getFriendsGet(), getMayKnow(), getMyInvite()]);
   if (!me) redirect("/login?next=/friends");
   if (failed) return <p className="px-5 py-8 text-center text-sm text-mut">This didn&rsquo;t load. Reload to try again.</p>;
   const row = "flex min-h-[64px] min-w-0 flex-1 items-center gap-3.5 px-4 py-2";
@@ -60,10 +59,9 @@ async function FriendsContent() {
               </li>
             ))}
           </ul>
-          <FriendsSee className="mt-2 px-1" />
+          <FriendsSee see={see} className="mt-2 px-1" />
         </section>
       )}
-      <FriendsNews news={news} />
       {maybe.length > 0 && (
         <section className="mt-5" aria-labelledby="maybe">
           <h2 id="maybe" className={H2}>You may know</h2>

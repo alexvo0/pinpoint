@@ -123,7 +123,7 @@ test("opening your lists shows them, without hidden and private ones", options, 
   const p = (await profile())!;
   assert.deepEqual(p.rows.map((r) => [r.id, r.yours]), [[String(CITIES), true], [String(COUNTRIES), false]]);
   assert.equal(p.lists, 2);
-  assert.equal(await n(`public.logs where user_id = '${ALEX}'`), 1, "only the public log");
+  assert.equal(await n(`public.logs where user_id = '${ALEX}'`), 0, "lists and counts, never which: also not a log that says public");
 });
 
 test("private logs and unticked things don't count for others", options, async () => {
@@ -356,6 +356,61 @@ test("what friends did leaves out private logs, drafts, hidden lists and wishes"
   await as(null);
   await assert.rejects(db.query("select public.thing_friends(1)"), /permission denied/);
   await assert.rejects(db.query("select public.friends_newest()"), /permission denied/);
+});
+
+const see = (what: string) => admin(`insert into public.profile_layouts (user_id, friends_see) values ('${ALEX}', $1) on conflict (user_id) do update set friends_see = $1`, [what]);
+const friendsLists = async () => (await db.query<{ list_id: string }>("select * from public.my_friends_lists() order by 1")).rows.map((r) => Number(r.list_id));
+
+test("friends see lists and ticks, lists and how many, or only pins", options, async () => {
+  await friends();
+  await log(ARENA); await log(PARIS);
+  await as(ALEX); await pins(CITIES);
+  const now = async () => { await as(NOOR); const p = (await profile()) as Page & { ticks: boolean }; return { open: p.open, ticks: p.ticks, rows: p.rows.map((r) => [Number(r.id), r.done]) }; };
+  const all = [[CITIES, 2], [COUNTRIES, 1], [STADIUMS, 1]];
+  assert.deepEqual(await now(), { open: true, ticks: true, rows: all }, "as it was for everybody who chose nothing");
+  assert.ok(await compare());
+  await see("counts");
+  assert.deepEqual(await now(), { open: true, ticks: false, rows: all }, "how many, not which");
+  assert.deepEqual([await compare(), await friendsOf(ARENA), await newest(), await friendsLists()], [null, [], [], [CITIES, COUNTRIES, STADIUMS]]);
+  await see("pins");
+  assert.deepEqual(await now(), { open: false, ticks: false, rows: [[CITIES, 2]] });
+  assert.deepEqual([await compare(), await friendsOf(ARENA), await friendsLists()], [null, [], []]);
+  await as(ALEX);
+  const own = (await db.query<{ p: Page }>("select public.profile_page('alex', 'friends') as p")).rows[0].p;
+  assert.deepEqual([own.open, own.rows.length], [false, 1], "your own page as a friend sees it");
+  assert.deepEqual(await friendsOf(ARENA), [], "Noor did nothing");
+  await as(NOOR);
+  await assert.rejects(db.query("select public.friends_see($1)", [ALEX]), /permission denied/);
+  await assert.rejects(db.query("select public.shown_things($1)", [ALEX]), /permission denied/);
+  assert.equal(await n("public.profile_layouts"), 0, "nobody reads what somebody chose");
+  // Everyone at least: friends get what is open to all.
+  await admin(`update public.profiles set show_lists = true where id = '${ALEX}'`);
+  assert.equal((await now()).open, true);
+});
+
+test("the map of a friend says which countries, so it goes along with the ticks", options, async () => {
+  await friends(); await log(ARENA);
+  await admin(`insert into public.profile_layouts (user_id, parts) values ('${ALEX}', '{pins,lists,map}')`);
+  const been = async () => { await as(NOOR); return ((await profile()) as unknown as { been: { codes: string[] } | null }).been; };
+  assert.ok(await been());
+  await see("counts");
+  assert.equal(await been(), null);
+  await admin("update public.profile_layouts set map_for = 'public'");
+  assert.ok(await been(), "somebody who shows it to everyone shows it to friends");
+});
+
+test("hidden wins: a tick on a hidden list shows and counts nowhere", options, async () => {
+  await friends(); await log(ARENA); await log(PARIS);
+  await admin(`insert into public.list_members (list_id, entity_id) values (${CITIES}, ${ARENA})`);
+  await as(NOOR);
+  assert.deepEqual([(await compare())!.them, (await profile())!.things], [3, 2]);
+  await admin(`insert into public.user_list_settings (user_id, list_id, progress_hidden) values ('${ALEX}', ${STADIUMS}, true)`);
+  await as(NOOR);
+  const p = (await profile())!;
+  assert.deepEqual((await compare())!.rows.map((r) => Number(r.id)), [PARIS], "not the Arena, and not Amsterdam because of it");
+  assert.deepEqual([p.things, p.rows.map((r) => [Number(r.id), r.done])], [1, [[CITIES, 1], [COUNTRIES, 0]]]);
+  await as(ALEX);
+  assert.deepEqual((await db.query<{ done: number }>("select done from public.my_lists_progress_in_parts($1)", [[CITIES]])).rows.map((r) => r.done), [3], "for yourself nothing changes");
 });
 
 test("on this day: your own logs of earlier years, only with a whole date", options, async () => {

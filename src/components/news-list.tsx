@@ -8,6 +8,7 @@ import { AnswerButtons, inCommon } from "@/components/profile/friend-button";
 import { FriendsSee } from "@/components/profile/friends-see";
 import { Round } from "@/components/profile/round";
 import type { Asks, News, Notice } from "@/lib/news";
+import type { FriendsGet } from "@/lib/who-sees";
 import { APP_NAME } from "@/lib/site";
 
 /** "McDonald's Zaandam, Ankersmidplein 17" on McDonald's is "Ankersmidplein 17". */
@@ -36,7 +37,7 @@ const Group = ({ title, below, children }: { title: string; below?: ReactNode; c
 const ROW = "flex min-h-[64px] items-center gap-3 px-4 py-2";
 
 /** Behind the bell: requests on top, because they need an answer, then the news of a month. Light violet is what you hadn't seen, until you leave the page. */
-export function NewsList({ at, asks, news }: { at: string; asks: Asks[]; news: News[] }) {
+export function NewsList({ at, asks, news, see }: { at: string; asks: Asks[]; news: News[]; /** What your friends see. */ see: FriendsGet }) {
   const keys = [...asks.map((a) => `ask ${a.username}`), ...news.map((n) => n.id)], now = [...asks.filter((a) => a.fresh).map((a) => `ask ${a.username}`), ...news.filter((n) => n.fresh).map((n) => n.id)];
   // Seen now, so the page soon comes again without this: what was new here stays marked.
   const [fresh, setFresh] = useState(now);
@@ -64,7 +65,7 @@ export function NewsList({ at, asks, news }: { at: string; asks: Asks[]; news: N
   const week = news.filter((n) => n.week), before = news.filter((n) => !n.week);
   return (
     <>
-      {asks.length > 0 && <Group title="Friend requests" below={<FriendsSee className="mt-2 px-1" />}>{asks.map((a) => {
+      {asks.length > 0 && <Group title="Friend requests" below={<FriendsSee see={see} className="mt-2 px-1" />}>{asks.map((a) => {
         const who = <><Round name={a.name} username={a.username} photo={a.photo} size={42} /><span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{a.name}</span><span className="block truncate text-sm text-mut">{inCommon(a.common) ?? "Wants to be friends"}</span></span></>;
         return (
           <li key={a.username} className={`flex items-center border-b border-line pr-3 last:border-b-0 ${tint(`ask ${a.username}`)}`}>

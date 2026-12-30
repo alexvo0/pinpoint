@@ -26,7 +26,7 @@ import { diaryDays } from "@/lib/diary-days";
 import { listMap } from "@/lib/geo";
 import { getMyPlace } from "@/lib/nearby";
 import { getListsToLook, getMakerPage } from "@/lib/own-lists-data";
-import { badgeToOffer, getDiaryTop, getLaterTop, getPinnedFacts, getProfile, getShownProfile, getStatIdeas, listsToFollow, MAX_PINS, type Profile } from "@/lib/profile";
+import { badgeToOffer, getDiaryTop, getFriendsGet, getLaterTop, getPinnedFacts, getProfile, getShownProfile, getStatIdeas, listsToFollow, MAX_PINS, type Profile } from "@/lib/profile";
 import { pinned, readyPins, type Been, type Part, type Pinned } from "@/lib/profile-layout";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 import { todayHere } from "@/lib/today";
@@ -247,20 +247,20 @@ async function Mine({ p }: { p: Profile }) {
       <NotWhileArranging>
         <Columns top={<>{top}{badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>}</>} side={p.layout.parts.includes("later") && laterRow} parts={parts} order={p.layout.parts} />
       </NotWhileArranging>
-      <ArrangeProfile path={path} who={who} lists={p.lists} facts={facts} layout={p.layout} open={p.open} pins={picker} />
+      <ArrangeProfile path={path} who={who} lists={p.lists} facts={facts} layout={p.layout} sees={p.sees!} pins={picker} />
     </>
   );
 }
 
 /** Somebody else's profile, or your own the way they see it (`mine`). */
 async function Theirs({ p, mine = false }: { p: Profile; mine?: boolean }) {
-  const [facts, maker, user] = await Promise.all([mine ? getPinnedFacts(p.username, true) : getPinnedFacts(p.username), getMakerPage(p.username), getUser()]);
-  const signedIn = !!user, friends = p.state === "friends", first = p.name.split(" ")[0], who = whoIs(p), pins = pinned(p.lists, facts, p.layout.pins);
-  const friend = <FriendButton username={p.username} name={p.name} photo={p.photo} state={p.state} signedIn={signedIn || mine} lists={listsToFollow(p)} />;
+  const [facts, maker, user, see] = await Promise.all([mine ? getPinnedFacts(p.username, true) : getPinnedFacts(p.username), getMakerPage(p.username), getUser(), getFriendsGet()]);
+  const signedIn = !!user, first = p.name.split(" ")[0], who = whoIs(p), pins = pinned(p.lists, facts, p.layout.pins);
+  const friend = <FriendButton username={p.username} name={p.name} photo={p.photo} state={p.state} signedIn={signedIn || mine} see={see} lists={listsToFollow(p)} />;
   const lists = p.open && p.lists.length > 0 && (
     <section aria-labelledby="lists">
-      <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>{friends ? "Lists, tap one to compare" : "Follows"}</h2>
-      <ListRows lists={p.lists} who={who} others compareWith={friends ? p.username : undefined} />
+      <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>{p.ticks ? "Lists, tap one to compare" : "Follows"}</h2>
+      <ListRows lists={p.lists} who={who} others compareWith={p.ticks ? p.username : undefined} />
     </section>
   );
   // Whoever makes lists for others: their covers first.
@@ -268,7 +268,7 @@ async function Theirs({ p, mine = false }: { p: Profile; mine?: boolean }) {
   const parts: Partial<Record<Part, ReactNode>> = {
     pins: pins.length > 0 && <PinsPart pins={pins} line={!p.layout.pins.length} who={who} />,
     lists,
-    map: p.been && p.been.codes.length > 0 && <MapPart been={p.been} title={`Where ${first} has been`} href={p.been.slug && (friends && p.lists.some((l) => l.slug === p.been!.slug) ? `/u/${p.username}/l/${p.been.slug}` : `/l/${p.been.slug}`)} />,
+    map: p.been && p.been.codes.length > 0 && <MapPart been={p.been} title={`Where ${first} has been`} href={p.been.slug && (p.ticks && p.lists.some((l) => l.slug === p.been!.slug) ? `/u/${p.username}/l/${p.been.slug}` : `/l/${p.been.slug}`)} />,
   };
   const top = (
     <Top p={p} friend={friend} right={<ShareTheirs path={`/u/${p.username}`} name={p.name} />}

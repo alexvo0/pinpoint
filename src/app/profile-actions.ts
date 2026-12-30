@@ -4,10 +4,12 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PinnedFact } from "@/lib/list-facts";
 import type { Audience } from "@/lib/nearby";
-import { getCommonFriends, getMyBeen, getStatIdeas, type Friend } from "@/lib/profile";
+import { getMyProfile } from "@/lib/data";
+import { getCommonFriends, getFriendsGet, getMyBeen, getStatIdeas, type Friend } from "@/lib/profile";
 import { PARTS, type Part } from "@/lib/profile-layout";
 import type { OutOf } from "@/lib/rating";
 import { createClient } from "@/lib/supabase/server";
+import { afterChoice, FRIENDS_SEE, OTHERS_SEE, othersGet, type FriendsGet, type OthersGet } from "@/lib/who-sees";
 
 type Result = { ok: boolean; error?: string };
 
@@ -86,12 +88,22 @@ export async function setFactPin(listId: string, fact: string, on: boolean): Pro
   return { ok: true };
 }
 
-/** What people who are not you may see: only counts and pins, or all your lists too. */
-export async function setShowLists(show: boolean): Promise<Result> {
+/** What friends and everybody else see of you. Friends never see less than everybody, so one can take the other along: what is closed goes first. */
+export async function setWhoSees(chosen: { friends?: FriendsGet; others?: OthersGet }): Promise<Result> {
+  const { friends, others } = chosen ?? {};
+  if ((friends !== undefined && !FRIENDS_SEE.includes(friends)) || (others !== undefined && !OTHERS_SEE.includes(others))) return { ok: false };
   const { supabase, user } = await requireUser("/settings");
-  const { data, error } = await supabase.from("profiles")
-    .update({ show_lists: show === true, updated_at: new Date().toISOString() }).eq("id", user.id).select("id");
-  if (error || !data?.length) return { ok: false };
+  const [me, mine] = await Promise.all([getMyProfile(), getFriendsGet()]);
+  if (!me) return { ok: false };
+  const now = { friends: mine, others: othersGet(me) }, next = afterChoice(now, { ...(friends && { friends }), ...(others && { others }) }), at = new Date().toISOString();
+  if (next.others !== now.others) {
+    const { data, error } = await supabase.from("profiles").update({ profile_public: next.others !== "nothing", show_lists: next.others === "counts", updated_at: at }).eq("id", user.id).select("id");
+    if (error || !data?.length) return { ok: false };
+  }
+  if (friends || next.friends !== now.friends) {
+    const { error } = await supabase.from("profile_layouts").upsert({ user_id: user.id, friends_see: next.friends, updated_at: at }, { onConflict: "user_id" });
+    if (error) return { ok: false };
+  }
   refresh();
   return { ok: true };
 }
@@ -199,15 +211,6 @@ export async function commonFriends(username: string): Promise<Friend[] | null> 
   if (typeof username !== "string" || username.length > 40) return null;
   await requireUser(`/u/${username}`);
   return getCommonFriends(username);
-}
-
-/** With a closed profile only friends open your page, and nobody finds you by name. */
-export async function setProfileOpen(open: boolean): Promise<Result> {
-  const { supabase, user } = await requireUser("/settings");
-  const { data, error } = await supabase.from("profiles").update({ profile_public: open === true, updated_at: new Date().toISOString() }).eq("id", user.id).select("id");
-  if (error || !data?.length) return { ok: false };
-  refresh();
-  return { ok: true };
 }
 
 /** Ask someone, say yes ("add" does both), say no, or stop being friends. */
