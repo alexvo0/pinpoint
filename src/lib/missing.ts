@@ -20,7 +20,7 @@ const skiing = () => (resorts ??= import("@/lib/left-out/ski-resorts.json").then
 /** Which of the places in our own files belong on a list, by its kind. */
 const KIND: Record<string, RegExp> = {
   museum: /museum|gallery/, castle: /castle|palace|fort/, cathedral: /cathedral|church/, zoo: /zoo|aquarium/, theme_park: /theme park|amusement/, karting_track: /kart/, race_track: /race|motorsport|speedway/,
-  stadium: /stadium|arena|venue|theat|music|concert|opera|hall|club/, national_park: /park/, airport: /airport/,
+  stadium: /stadium|arena|venue|theat|music|concert|opera|hall|club/, national_park: /park/, airport: /airport/, station: /station/,
 };
 /** A ground for a sport is no theatre, and a racecourse no arena. */
 const fitsIn = (kind: string, under: string | null) => (kind !== "stadium" || !under || ["artist", "theatre", "musical"].includes(under) ? KIND[kind] : under === "horse_racing" ? /race|hippodrome/ : /stadium|arena|sport/);

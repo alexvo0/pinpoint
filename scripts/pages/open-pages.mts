@@ -317,11 +317,13 @@ async function waiting(page: Page): Promise<void> {
   if (!Number(there) || (await number.textContent()) !== there) throw new Error(`${there} waiting, but To review says ${await number.textContent()}`);
 }
 
-async function act(browser: Browser, what: string, path: string, run: (page: Page) => Promise<void>): Promise<string[]> {
-  const sam = PEOPLE[0]!, context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+async function act(browser: Browser, what: string, path: string, run: (page: Page) => Promise<void>, person: (typeof PEOPLE)[number] = PEOPLE[0]): Promise<string[]> {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
-  const session = { access_token: token("authenticated", sam.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(sam.id) };
-  await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
+  if (person) {
+    const session = { access_token: token("authenticated", person.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(person.id) };
+    await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
+  }
   try {
     const page = await context.newPage();
     await page.goto(`http://localhost:${APP}${path}`, { waitUntil: "networkidle" });
@@ -333,6 +335,29 @@ async function act(browser: Browser, what: string, path: string, run: (page: Pag
     await context.close();
   }
 }
+
+/** Without an account a tick stays on the device, on any list of ours, and the button that keeps it comes up. */
+async function openTick(page: Page) {
+  const at = page.url(), bar = page.locator(".glass").filter({ has: page.getByRole("button", { name: "Save my list" }) });
+  await page.locator('main li button[aria-label^="Tick "]:visible').first().click();
+  await bar.getByText(/^1 /).waitFor({ timeout: 10_000 });
+  await page.locator('main li button[aria-label^="Tick "]:visible').first().click();
+  await bar.getByText(/^2 /).waitFor({ timeout: 10_000 });
+  await page.goto(at, { waitUntil: "networkidle" });
+  await bar.getByText(/^2 /).waitFor({ timeout: 10_000 });
+  await bar.getByRole("button", { name: "Save my list" }).click();
+  await page.getByRole("dialog").getByText(/your 2 ticks/).waitFor({ timeout: 10_000 });
+}
+
+/** On the page of a part only the ticks in it count, also when it is too long to know by heart. */
+const partTick = (inPart: string) => async (page: Page) => {
+  await openTick(page);
+  await page.goto(`http://localhost:${APP}${inPart}`, { waitUntil: "networkidle" });
+  const count = page.locator(".glass").getByRole("status"), from = Number((await count.textContent({ timeout: 10_000 }).catch(() => "0"))!.replace(/\D.*/, ""));
+  if (from > 2) throw new Error(`${from} of 2 ticks in a part`);
+  await page.locator('main li button[aria-label^="Tick "]:visible').first().click();
+  await page.locator(".glass").getByText(new RegExp(`^${from + 1} `)).waitFor({ timeout: 10_000 });
+};
 
 /** A tick leaves every row where it is, also on a list with what was logged last on top. */
 async function staysPut(page: Page) {
@@ -658,7 +683,9 @@ try {
     "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=alone", "/admin/drafts/1"];
-  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
+  const outside = ["films", "stadiums", "festivals", "cars", "countries", `stadiums/${place}`];
+  const bad: string[] = [...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
+    ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
