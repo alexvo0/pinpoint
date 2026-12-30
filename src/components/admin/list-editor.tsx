@@ -124,7 +124,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
   const [v, setV] = useState({
     name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first, picked: list.picked,
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
-    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total), famous: list.famous,
+    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total), famous: list.famous, quiet: list.quiet,
   });
   const [kinds, setKinds] = useState(list.follow_parts ?? PARTS.map(([k]) => k));
   // World Heritage shares its category with the lists of its parts, so it stays.
@@ -139,7 +139,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
     name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null, tick_word: v.tick_word || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
-    part_of_id: id(place.part_of ?? ""), bigger: place.part_of ? null : place.bigger?.trim() || null, famous: !!place.part_of && v.famous, under: v.under || null, yours_first: v.yours_first, picked: v.picked, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
+    part_of_id: id(place.part_of ?? ""), bigger: place.part_of ? null : place.bigger?.trim() || null, famous: !!place.part_of && v.famous, quiet: v.quiet, under: v.under || null, yours_first: v.yours_first, picked: v.picked, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
     themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
@@ -168,6 +168,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
               {place.part_of && <label className="mt-1 flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.famous} onChange={(e) => setV((o) => ({ ...o, famous: e.target.checked }))} />Always show in Explore</label>}
             </div>
           )}
+          <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.quiet} onChange={(e) => setV((o) => ({ ...o, quiet: e.target.checked }))} />Only a badge, not in Explore</label>
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium text-mut">Theme</legend>
             <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={picked === null} onChange={(e) => setPicked(e.target.checked ? null : [])} />The same as its category</label>

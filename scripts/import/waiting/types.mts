@@ -79,8 +79,11 @@ export type WaitingFile = {
   /** The word beside its count, one of TICK_WORDS, when its kind says another. */ tickWord?: string;
   /** What a log on it asks on top of its category, keys of log_field_defs. */ asks?: string[];
   /** Its own icon, when that of its category says something else: a bicycle for sportives, where Cycling has mountains. */ icon?: string;
+  /** Its own colour, when no category gives it one. */ hue?: string;
   /** Slug of the bigger list of ours that this one stands inside. */ partOf?: string;
   /** Keys of its themes, when it has no category that says them. */ themes?: string[];
+  /** What else people type to find it, with commas: "gran fondo". */ words?: string;
+  /** Only a badge, for a small set across sports: not in Explore, and it grows without anybody following it. */ quiet?: boolean;
   /** Always shown in Explore. Only says something for a list inside another. */ famous?: boolean;
   /** Needed for every new list, never for a catalogue. */ check?: ContentCheck;
   questions: Question[];

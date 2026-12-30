@@ -122,8 +122,20 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
       );
     case "acts":
       return <ActsPick label={f.label} value={v.acts} onChange={(all) => set("acts", all)} />;
-    case "flight": case "cabin": case "division": {
-      const key = f.key as "flight" | "cabin" | "division";
+    // A few short answers: all in sight (Alex, 30 Dec 2026).
+    case "division":
+      return (
+        <div role="group" aria-label={f.label}>{label}
+          <div className="flex flex-wrap gap-2">
+            {(f.options as string[]).map((o) => (
+              <button key={o} type="button" aria-pressed={v.division === o} onClick={() => set("division", v.division === o ? "" : o)}
+                className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3 text-[15px] font-medium ${v.division === o ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{o}</button>
+            ))}
+          </div>
+        </div>
+      );
+    case "flight": case "cabin": {
+      const key = f.key as "flight" | "cabin";
       return (
         <div>{label}
           <select className={input} value={v[key]} onChange={(e) => set(key, e.target.value)}>

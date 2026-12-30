@@ -66,3 +66,18 @@ select pg_temp.put_in('public.my_import(uuid,bigint,jsonb,text,bigint[])', $q$  
 select pg_temp.put_in('public.admin_draft_start(bigint,boolean)', $q$    insert into public.list_log_fields (list_id, field_key, placement, position)$q$, $q$    insert into public.list_themes (list_id, theme_id) select v_list, h.id from public.themes h where d.about -> 'themes' ? h.key;
     insert into public.list_log_fields (list_id, field_key, placement, position)$q$);
 select pg_temp.put_in('public.admin_draft_start(bigint,boolean)', $q$d.about ->> 'order', g.id, g.icon,$q$, $q$d.about ->> 'order', g.id, coalesce(d.about ->> 'icon', g.icon),$q$);
+
+-- ── Small sets across sports (London Classics, Swedish Classic) stay in the background (Alex, 30 Dec 2026: "Should something so small
+-- even need its own list? Maybe in background?"). Nobody has to follow one: its badge grows with what somebody logs anywhere.
+alter table public.lists add column quiet boolean not null default false;
+comment on column public.lists.quiet is 'Only a badge: not in Explore or the first minutes. Found by its name, on the page of its things, and by itself from the second one somebody did.';
+select pg_temp.put_in('public.explore_lists()', $q$'famous', nullif(l.famous, false),$q$, $q$'famous', nullif(l.famous, false), 'quiet', nullif(l.quiet, false),$q$);
+select pg_temp.put_in('public.admin_list(bigint,text,text,integer,integer)', $q$'bigger', l.bigger,$q$, $q$'bigger', l.bigger, 'quiet', l.quiet,$q$);
+select pg_temp.put_in('public.admin_save_list(bigint,jsonb)', $q$'bigger')) then$q$, $q$'bigger', 'quiet')) then$q$);
+select pg_temp.put_in('public.admin_save_list(bigint,jsonb)', $q$    picked = case when$q$, $q$    quiet = case when v_changed ? 'quiet' then coalesce((v_changed ->> 'quiet')::boolean, false) else quiet end,
+    picked = case when$q$);
+-- One thing done is the start of many sets, and its larger list says more then: a first London Marathon is about the Majors.
+select pg_temp.put_in('public.my_badge_of(bigint)', $q$  where p.done > 0$q$, $q$  where p.done > case when (select l.quiet from public.lists l where l.id = m.id) then 1 else 0 end$q$);
+-- A draft says so itself, and which words find it ("gran fondo" for sportives).
+select pg_temp.put_in('public.admin_draft_start(bigint,boolean)', $q$    insert into public.list_themes (list_id, theme_id) select v_list,$q$, $q$    update public.lists set quiet = coalesce((d.about ->> 'quiet')::boolean, false), words = coalesce(words, left(d.about ->> 'words', 300)), hue = coalesce(d.about ->> 'hue', hue) where id = v_list;
+    insert into public.list_themes (list_id, theme_id) select v_list,$q$);
