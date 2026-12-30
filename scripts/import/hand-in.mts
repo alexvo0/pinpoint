@@ -60,11 +60,12 @@ export function openRules(c: WaitingFile["check"]): string[] {
 }
 
 /** What people tick is a golf course, what they are into is Golf. A new list says both, or it would stand under "Golf course". */
-async function withoutCategory(db: Client, { category: c, under }: WaitingFile): Promise<string | null> {
+async function withoutCategory(db: Client, { category: c, under, themes }: WaitingFile): Promise<string | null> {
   const known = (await db.query<{ used_for: string }>("select used_for from public.entity_types where key = $1 and merged_into_id is null", [c.key])).rows[0];
   const own = under === c.key && !known;
   if (!known && !c.heading?.trim() && !c.shown_under && (!under || own)) return `"${c.name ?? c.key}" is a new kind without a category. Say what somebody is into under "heading" ("Golf" for golf courses), or an existing one under "shown_under"`;
-  if (known?.used_for === "things" && !under) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
+  // A set across several sports (Swedish Classic) is in no single category: it names its theme instead.
+  if (known?.used_for === "things" && !under && !themes?.length) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
   for (const key of [c.shown_under, own ? undefined : under]) {
     if (key && !(await db.query("select 1 from public.entity_types where key = $1 and merged_into_id is null and shown_under_id is null and used_for <> 'things'", [key])).rowCount) return `"${key}" is no category`;
   }
