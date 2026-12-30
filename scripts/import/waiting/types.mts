@@ -78,7 +78,9 @@ export type WaitingFile = {
   /** Anybody can add what is missing here ("Add a run"). */ takesMissing?: boolean;
   /** The word beside its count, one of TICK_WORDS, when its kind says another. */ tickWord?: string;
   /** What a log on it asks on top of its category, keys of log_field_defs. */ asks?: string[];
+  /** Its own icon, when that of its category says something else: a bicycle for sportives, where Cycling has mountains. */ icon?: string;
   /** Slug of the bigger list of ours that this one stands inside. */ partOf?: string;
+  /** Keys of its themes, when it has no category that says them. */ themes?: string[];
   /** Always shown in Explore. Only says something for a list inside another. */ famous?: boolean;
   /** Needed for every new list, never for a catalogue. */ check?: ContentCheck;
   questions: Question[];

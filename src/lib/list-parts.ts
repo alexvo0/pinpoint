@@ -1,4 +1,4 @@
-import { DISTANCES } from "./runs.ts";
+import { ALL_DISTANCES } from "./runs.ts";
 import type { ListLook } from "@/lib/categories";
 import type { TotalRule } from "@/lib/total";
 import type { Way } from "@/lib/ways";
@@ -65,7 +65,7 @@ const TITLE: Record<string, string> = { make: "Make", group: "Series", distance:
 export const factTitle = (key: string) => TITLE[key] ?? "Type";
 /** The longest list first; distances from short to long. */
 const inOrder = <V extends { name: string }>(key: string, values: V[]): V[] => (key !== "distance" ? values : [...values].sort((a, b) => far(a.name) - far(b.name)));
-const far = (name: string) => (DISTANCES as readonly string[]).indexOf(name);
+const far = (name: string) => ALL_DISTANCES.indexOf(name);
 export const typeItems = (facts: FactParts | null): PartItem[] => (facts?.facts ?? []).flatMap((f) =>
   inOrder(f.key, f.values).filter((v) => !v.list).map((v) => ({ id: v.id, name: v.name, kind: "type" as const, members: v.members, fact: `${f.key}:${v.value}`, own: v.own, called: v.called ?? v.own })));
 /** What a page of a list is narrowed to: one part, or a type in a place. It stands there as a list of its own. name: of that list.

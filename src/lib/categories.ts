@@ -1,3 +1,5 @@
+import { sportOf } from "./runs.ts";
+
 // Category (entity_types.key) to its colour family and icon. Colours come from the guidelines' tokens.
 export type Hue =
   | "cycling" | "lego" | "burger" | "cars" | "travel" | "nature" | "motor"
@@ -10,7 +12,7 @@ export type IconName =
   | "Shapes" | "Wine" | "Coffee" | "Bed" | "PersonSimpleHike" | "PersonSimpleRun" | "Bird" | "PersonSimpleTaiChi" | "Waves" | "GameController" | "Television"
   | "MicrophoneStage" | "PaintBrush" | "AirplaneTilt" | "Boat" | "Bicycle" | "Barbell" | "Flower" | "PawPrint" | "Guitar" | "Medal"
   | "BeerStein" | "Martini" | "IceCream" | "Pizza" | "Tent" | "Lighthouse" | "Bridge" | "CastleTurret" | "Church" | "Footprints" | "Camera" | "DiceFive" | "Dog" | "Fish" | "Star" | "Heart"
-  | "Golf" | "PersonSimpleSki" | "TennisBall" | "Horse" | "Cricket" | "Football" | "Basketball" | "Baseball" | "Hockey" | "SteeringWheel" | "PersonSimpleBike" | "Stadium";
+  | "Golf" | "PersonSimpleSki" | "TennisBall" | "Horse" | "Cricket" | "Football" | "Basketball" | "Baseball" | "Hockey" | "SteeringWheel" | "PersonSimpleBike" | "PersonSimpleSwim" | "Stadium";
 
 /** Name, plural, icon, colour and the word beside a count of a category as set in the back-end (/admin/categories). Empty ones fall back to MAP. */
 export type CategoryRow = { key: string; name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null;
@@ -54,7 +56,7 @@ const MAP: Record<string, Look> = {
 export const HUES: Hue[] = ["travel", "nature", "cycling", "lego", "burger", "food", "motor", "film", "music", "book", "football", "cars", "art", "any"];
 export const ICON_NAMES: IconName[] = [
   "Globe", "Buildings", "Bank", "MapPin", "Mountains", "Tree", "Flower", "Waves", "PawPrint", "PersonSimpleHike", "PersonSimpleRun", "Bird", "PersonSimpleTaiChi", "Bicycle", "Barbell",
-  "Golf", "PersonSimpleSki", "TennisBall", "Horse", "Cricket", "Football", "Basketball", "Baseball", "Hockey", "SteeringWheel", "PersonSimpleBike",
+  "Golf", "PersonSimpleSki", "TennisBall", "Horse", "Cricket", "Football", "Basketball", "Baseball", "Hockey", "SteeringWheel", "PersonSimpleBike", "PersonSimpleSwim",
   "FlagCheckered", "Stadium", "SoccerBall", "Trophy", "Medal", "Car", "Train", "AirplaneTilt", "Boat", "Bed", "ForkKnife", "Hamburger", "Wine", "Coffee",
   "FilmSlate", "Television", "BookOpen", "MusicNotes", "MicrophoneStage", "Guitar", "MaskHappy", "PaintBrush", "GameController", "Cube", "Shapes",
   "BeerStein", "Martini", "IceCream", "Pizza", "Tent", "Lighthouse", "Bridge", "CastleTurret", "Church", "Footprints", "Camera", "DiceFive", "Dog", "Fish", "Star", "Heart",
@@ -131,8 +133,8 @@ export const countWord = (key: string | null | undefined, own?: string | null) =
   own || (key && (live.get(key)?.counted || COUNTED[key] || (MAP[key] || key === "continent" ? "visited" : null))) || "done";
 
 /** What the button on a list of your own adds: "a car", "an airport". You add a concert, not an artist. */
-export function addWord(key: string | null, /** A list of runs, whose things are events. */ runs = false): string {
-  if (runs) return "a run";
+export function addWord(key: string | null, /** A list of races, whose things are events: of which sport. */ sport?: string | null): string {
+  if (sport) return sportOf(sport).one;
   const own: Record<string, string> = { artist: "a concert", car: "a car", mcdonalds: "a McDonald\u2019s" };
   const label = category(key).label.toLowerCase();
   return own[key ?? ""] ?? `${/^[aeiou]/.test(label) ? "an" : "a"} ${label}`;

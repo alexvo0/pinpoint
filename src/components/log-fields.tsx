@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  AirplaneTilt, Armchair, CalendarBlank, Camera, Car, Coffee, Hash, Lock, MicrophoneStage, NotePencil, Receipt, Star, Ticket, Timer, Trophy, Users,
+  AirplaneTilt, Armchair, Barbell, CalendarBlank, Camera, Car, Coffee, Hash, Lock, MicrophoneStage, NotePencil, Receipt, Star, Ticket, Timer, Trophy, Users,
 } from "@phosphor-icons/react";
 import { DateField } from "@/components/date-field";
 import { ActsPick } from "@/components/acts-pick";
@@ -18,7 +18,7 @@ import { MODE_LABEL } from "@/lib/log-lines";
 export const FIELD_ICON: Record<string, typeof Star> = {
   rating: Star, note: NotePencil, companions: Users, visibility: Lock, photos: Camera, date: CalendarBlank,
   stand: Armchair, series: Trophy, venue: Ticket, acts: MicrophoneStage, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
-  flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer, finish_time: Timer, price: Receipt,
+  flight: AirplaneTilt, cabin: Armchair, division: Barbell, version: AirplaneTilt, lap_time: Timer, finish_time: Timer, price: Receipt,
 };
 
 
@@ -38,7 +38,7 @@ export function valuesOf(edit: EntityLog | null | undefined, fields: FieldDef[],
     rating: edit?.rating ?? 0, note: edit?.note ?? "", private: edit?.private ?? false, mode: edit?.mode ?? "",
     companions: (edit?.companions ?? []).join(", "), best_dish: str("best_dish"),
     series: picked("series"), stand: picked("stand"), venue: picked("venue"), acts: readChoices(ef.acts), generation: picked("generation"), version: picked("version"),
-    flight: str("flight"), cabin: str("cabin"), lap_time: str("lap_time"), finish_time: str("finish_time"), saw: readSaw(ef.saw),
+    flight: str("flight"), cabin: str("cabin"), division: str("division"), lap_time: str("lap_time"), finish_time: str("finish_time"), saw: readSaw(ef.saw),
     price: edit?.price ? String(edit.price.amount) : "", currency: edit?.price?.currency ?? currency,
     progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
   };
@@ -58,7 +58,7 @@ export function toInput(entityId: string, v: LogValues): LogInput | null {
   if (v.saw.length) fieldsOut.saw = v.saw;
   if (v.acts.length) fieldsOut.acts = actsValue(v.acts);
   if (v.best_dish) fieldsOut.best_dish = v.best_dish;
-  for (const k of ["flight", "cabin", "lap_time", "finish_time"] as const) if (v[k]) fieldsOut[k] = v[k];
+  for (const k of ["flight", "cabin", "division", "lap_time", "finish_time"] as const) if (v[k]) fieldsOut[k] = v[k];
   if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
   const paid = readPrice(v.price);
   if (v.price.trim() && !paid) return null;
@@ -122,8 +122,8 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
       );
     case "acts":
       return <ActsPick label={f.label} value={v.acts} onChange={(all) => set("acts", all)} />;
-    case "flight": case "cabin": {
-      const key = f.key as "flight" | "cabin";
+    case "flight": case "cabin": case "division": {
+      const key = f.key as "flight" | "cabin" | "division";
       return (
         <div>{label}
           <select className={input} value={v[key]} onChange={(e) => set(key, e.target.value)}>

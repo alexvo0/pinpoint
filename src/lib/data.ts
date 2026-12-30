@@ -23,6 +23,7 @@ import { readChoices, uniqueChoices, withAlso, type AddedChoice, type Choice } f
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, insideName, listHref, partItems, typeItems, type FactParts, type InsideList, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
 import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
+import { sportIn, sportOf } from "@/lib/runs";
 import { askRun, askSaw, readSaw, TOOK_PART, usesText, venueLook, WATCHED } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
@@ -595,13 +596,13 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const { partChoices, topLists, inside, topTypes, onHome: pillsOnHome } = pillsSoon ? { partChoices: null, topLists: [], inside: [], topTypes: [], onHome } : await readPills();
 
   // From the middle of a city a distance per thing would say nothing: that needs the phone.
-  const runs = l.own?.key === "running" && !l.owner_id;
+  const runs = catKey === "event" && !l.owner_id && l.list_log_fields.some((f) => f.field_key === "finish_time");
   const list: ListRow[] = rowsIn.map((r) => ({ ...rowOf(r, runs), metres: null }));
   return {
     id: s(l.id), name: l.name, slug: l.slug, /** Where others find it: its own address when somebody made it. */ path: l.address && owner?.username ? `/${owner.username}/l/${l.address}` : `/l/${l.slug}`, makerPhoto: photoUrl(owner?.avatar_url), description: l.description, categoryKey: catKey,
     /** Beside the count, when it isn’t the word of the category. */ word: follow?.way ?? l.tick_word, way: follow?.way ?? null,
     /** On our lists of venues a tick says what they saw there: the category of the list. On those of events, whether they took part or watched. */ saw: l.owner_id || l.left_at ? null : catKey === "stadium" ? l.own?.key ?? null : catKey === "event" ? (runs ? TOOK_PART : WATCHED) : null,
-    /** Of ours, about running. */ runs,
+    /** Of ours, with races people take part in: of which sport. */ sport: runs ? l.own?.key ?? "any" : null,
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
@@ -824,10 +825,12 @@ export const getEntity = cache(async (id: string) => {
   // Form = core fields + this category's switches + those of the lists you follow or made. Anyone can make a list,
   // so somebody else's never adds a question to your form.
   const formLists = new Set(recs.filter((l) => user && (l.owner_id === user.id || followed.has(s(l.id)))).map((l) => l.id));
-  const { type: typeFields, defs } = fieldBase;
+  const { type: typeFields, defs } = fieldBase, sport = sportIn(attrs);
+  /** Our lists of races, where a tick says they took part. */
+  const asksTime = new Set(((listFields ?? []) as { list_id: number; field_key: string }[]).filter((x) => x.field_key === "finish_time").map((x) => x.list_id));
   const byYou = !!user && e.created_by === user.id && e.status !== "active";
   const ofLists = ((listFields ?? []) as (FieldSwitch & { list_id: number })[]).filter((x) => formLists.has(x.list_id));
-  const fields = askRun(askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? fieldBase.added ?? []) as AddedChoice[]), uses), !!attrs.distance);
+  const fields = askRun(askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? fieldBase.added ?? []) as AddedChoice[]), uses), !!sport);
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
@@ -865,15 +868,15 @@ export const getEntity = cache(async (id: string) => {
 
   const spot = pointOf(e.geog), ran = logs.filter((l) => l.status === "logged");
   // Watched the London Marathon: that is nothing for Runs. Ran it: nothing for a list of events to watch.
-  const didRun = attrs.distance && ran.length ? { took: ran.some((l) => !readSaw(l.fields.saw).includes(WATCHED)), watched: ran.some((l) => readSaw(l.fields.saw).includes(WATCHED)) } : null;
+  const didRun = sport && ran.length ? { took: ran.some((l) => !readSaw(l.fields.saw).includes(WATCHED)), watched: ran.some((l) => readSaw(l.fields.saw).includes(WATCHED)) } : null;
   const counts = (l: { id: string }) => {
     const r = didRun && recs.find((x) => s(x.id) === l.id);
-    return !r || !!r.owner_id || r.catalogues?.entity_types?.key !== "event" || (r.own?.key === "running" ? didRun.took : didRun.watched);
+    return !r || !!r.owner_id || r.catalogues?.entity_types?.key !== "event" || (asksTime.has(r.id) ? didRun.took : didRun.watched);
   };
   return {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
     categoryKey: type?.key ?? null, categoryName: type?.name ?? null, repeatable: !!type?.repeatable,
-    statusLabels: attrs.distance ? { logged: didRun && !didRun.took ? "Watched" : "Finished", wishlisted: "Want to run it" } : type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
+    statusLabels: sport ? { logged: didRun && !didRun.took ? "Watched" : "Finished", wishlisted: sportOf(sport).want } : type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     currency: currencyOf(at[0]?.code),
     closed: head.closed,
     facts: head.facts,
@@ -885,7 +888,7 @@ export const getEntity = cache(async (id: string) => {
     fields,
     /** What it counts for, in order: the lists you follow and a few you could. */
     counts: inOrder([...lists.map((l) => ({ ...l, follows: true })), ...pick(more).map((l) => ({ ...l, follows: false }))].filter(counts)
-      .map((l) => ({ ...l, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
+      .map((l) => ({ ...l, under: recs.find((r) => s(r.id) === l.id)?.own?.key ?? null, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
     /** To offer right after logging. */
     ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
     logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn, log: wayTick?.log ?? null } : null,
@@ -904,7 +907,7 @@ function withCountry(facts: string[], countries: string[]): string[] {
 export type ExploreTab = "nearby" | "popular" | "friends";
 export type ExploreList = ListSummary & { followers: number; featured: number | null; /** The bigger list it stands in, by id. */ partOf: string | null; /** Always shown, also inside another list. */ famous: boolean; /** Its first theme. */ theme: number | null; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** The category it shows under. */ under: string | null };
 /** A part of one of our lists as a row of its own: what a big list has near you, or a part that people follow ("Ferrari cars"). */
-export type PartRow = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about; null for a type, whose name says it. */ place: string | null; /** It can be followed by itself, and you don’t yet. */ open: boolean; href: string; categoryKey: string | null; look: ListLook; mark: Mark | null; way: Way | null; done: number; total: number };
+export type PartRow = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about; null for a type, whose name says it. */ place: string | null; /** It can be followed by itself, and you don’t yet. */ open: boolean; href: string; categoryKey: string | null; /** Of a smaller list of ours: the category it stands under. */ under?: string | null; look: ListLook; mark: Mark | null; way: Way | null; done: number; total: number };
 export type PopularPart = PartRow & { followers: number; featured: null; theme: number | null };
 
 /**

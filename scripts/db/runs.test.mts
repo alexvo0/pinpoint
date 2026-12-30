@@ -144,3 +144,21 @@ test("a tick on Runs is taking part, one on a list of events is watching, and ea
   assert.deepEqual((await db.query("select fields from logs where entity_id = $1", [ascot])).rows.map((r) => r.fields), [{}], "nobody has to say that they watched");
   assert.deepEqual(await counts(), [1, 1, 1]);
 });
+
+test("a list that asks a finish time is taking part, whatever its category, and knows the sport of what is added", options, async () => {
+  const race = (name: string, sport: string, extra = {}) => ({ ...run(name, ""), attributes: { sport, ...extra } });
+  const open = { yoursFirst: true, takesMissing: true };
+  await live((await handIn(db, file("triathlons", "Triathlons", [race("Ironman Kalmar", "triathlon", { distance: "Full distance" })], { ...open, under: "triathlon" })))!.draft);
+  await live((await handIn(db, file("classic", "Swedish Classic", [race("Vasaloppet", "ski_resort"), race("Swim", "swimming")], { under: undefined, icon: "Trophy", themes: ["sports"],
+    check: { part_of: null, bigger: "none", famous: false, picked_by: null, picked_url: null, changes: "Never", missing: false } })))!.draft);
+  const tri = await list("triathlons"), classic = await list("swedish-classic");
+  const about = (await db.query("select category from venue_lists() where list_id = any($1)", [[tri.id, classic.id]])).rows.map((r) => r.category);
+  assert.deepEqual(about, ["took_part", "took_part"]);
+  assert.equal(classic.icon, "Trophy");
+  assert.equal((await db.query("select h.key from list_browse_themes b join themes h on h.id = b.theme_id where b.list_id = $1", [classic.id])).rows[0]?.key, "sports");
+  const id = await answer(SANNE, "my_add_missing($1, $2, $3, 'pin', false)", "00000000-0000-4000-8000-000000000011", tri.id, JSON.stringify({ name: "Ironman 70.3 Zwolle", lat: 52.5, lng: 6.1 }));
+  assert.deepEqual((await db.query("select attributes ->> 'sport' as s, attributes ->> 'distance' as d from entities where id = $1", [id])).rows[0], { s: "triathlon", d: "Middle distance" });
+  const vasa = (await db.query("select id from entities where canonical_name = 'Vasaloppet'")).rows[0].id;
+  await db.query("insert into logs (user_id, entity_id, status) values ($1, $2, 'logged')", [SANNE, vasa]);
+  assert.deepEqual((await db.query("select fields -> 'saw' as saw from logs where entity_id = $1", [vasa])).rows[0].saw, ["took_part"]);
+});

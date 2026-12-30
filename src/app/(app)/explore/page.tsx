@@ -144,7 +144,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
 
   // The heading already names the city, so "Top museums in Amsterdam" is "Top museums" below it.
   const short = (l: ExploreList) => (city && here.includes(l) && l.name.endsWith(` in ${city.name}`) ? l.name.slice(0, -` in ${city.name}`.length) : l.name);
-  const size = (l: PartRow) => countText(l.total, l.categoryKey, l.place);
+  const size = (l: PartRow) => l.under ? sizeText({ ...l, catalogue: false }) : countText(l.total, l.categoryKey, l.place);
   if (map) {
     const ofList = (l: ExploreList): MapRow => ({
       key: l.id, listId: l.id, part: null, name: short(l), sub: sizeText(l), code: null, href: `/l/${l.slug}`,
@@ -214,7 +214,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
   const insideOf = (l: ExploreList) => {
     const inside = nested.get(l.id) ?? [], shown = inside.filter((x) => x.famous || x.followers >= REAL_FOLLOWERS).slice(0, 3), more = inside.length - shown.length;
     return [
-      ...shown.map((x) => part({ id: x.id, partId: "", slug: x.slug, name: x.name, place: null, open: true, href: `/l/${x.slug}`, categoryKey: x.categoryKey, look: x.look, mark: null, way: null, done: 0, total: x.total }, true)),
+      ...shown.map((x) => part({ id: x.id, partId: "", slug: x.slug, name: x.name, place: null, open: true, href: `/l/${x.slug}`, categoryKey: x.categoryKey, under: x.under, look: x.look, mark: null, way: null, done: 0, total: x.total }, true)),
       ...typesOf(l.id).slice(0, 3 - shown.length),
       ...(more ? [<li key={`${l.id}-more`} className="border-b border-line last:border-b-0"><Link href={`/l/${l.slug}`} className="flex min-h-11 items-center gap-1 pl-[82px] pr-4 text-sm font-medium text-acc hover:bg-bg">{more} {shown.length ? "more" : more === 1 ? "list" : "lists"} in {l.name}<CaretRight size={13} weight="bold" aria-hidden /></Link></li>] : []),
     ];
