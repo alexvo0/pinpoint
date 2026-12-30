@@ -1,0 +1,2879 @@
+# list	Wikidata id	name	other names, or scientific name	lat	lng	height in metres	rank	regular or rare. From Wikipedia, 30 Dec 2026: the lists of birds of Great Britain (BOU), Belgium, the Netherlands (CDNA) and South Africa (BirdLife South Africa), of Wainwrights and of the 88 constellations of the IAU
+birds-gb	Q27050	Brent goose	Branta bernicla				1	regular
+birds-gb	Q187852	Red-breasted goose	Branta ruficollis				2	rare
+birds-gb	Q26733	Canada goose	Branta canadensis				3	regular
+birds-gb	Q26680	Barnacle goose	Branta leucopsis				4	regular
+birds-gb	Q244189	Cackling goose	Branta hutchinsii				5	rare
+birds-gb	Q244320	Ross's goose	Anser rossii				6	rare
+birds-gb	Q27074540	Snow goose	Anser caerulescens				7	rare
+birds-gb	Q25882	Greylag goose	Anser anser				8	regular
+birds-gb	Q26452	Taiga bean goose	Anser fabalis				9	regular
+birds-gb	Q209419	Pink-footed goose	Anser brachyrhynchus				10	regular
+birds-gb	Q673280	Tundra bean goose	Anser serrirostris				11	regular
+birds-gb	Q172093	White-fronted goose	Anser albifrons				12	regular
+birds-gb	Q191628	Lesser white-fronted goose	Anser erythropus				13	rare
+birds-gb	Q25402	Mute swan	Cygnus olor				14	regular
+birds-gb	Q26603	Bewick's swan	Cygnus columbianus				15	regular
+birds-gb	Q25612	Whooper swan	Cygnus cygnus				16	regular
+birds-gb	Q274179	Egyptian goose	Alopochen aegyptiaca				17	regular
+birds-gb	Q25761	Common shelduck	Tadorna tadorna				18	regular
+birds-gb	Q170723	Ruddy shelduck	Tadorna ferruginea				19	regular
+birds-gb	Q200339	Mandarin duck	Aix galericulata				20	regular
+birds-gb	Q27461190	Baikal teal	Sibirionetta formosa				21	rare
+birds-gb	Q28106902	Garganey	Spatula querquedula				22	regular
+birds-gb	Q28106778	Blue-winged teal	Spatula discors				23	rare
+birds-gb	Q28106731	Northern shoveler	Spatula clypeata				24	regular
+birds-gb	Q28106966	Gadwall	Mareca strepera				25	regular
+birds-gb	Q28106789	Falcated duck	Mareca falcata				26	rare
+birds-gb	Q28106837	Eurasian wigeon	Mareca penelope				27	regular
+birds-gb	Q28106685	American wigeon	Mareca americana				28	regular
+birds-gb	Q25348	Mallard	Anas platyrhynchos				29	regular
+birds-gb	Q845292	American black duck	Anas rubripes				30	rare
+birds-gb	Q25450	Northern pintail	Anas acuta				31	regular
+birds-gb	Q25700	Eurasian teal	Anas crecca				32	regular
+birds-gb	Q704074	Green-winged teal	Anas carolinensis				33	regular
+birds-gb	Q244350	Red-crested pochard	Netta rufina				34	regular
+birds-gb	Q378533	Canvasback	Aythya valisineria				35	rare
+birds-gb	Q692192	Redhead	Aythya americana				36	rare
+birds-gb	Q26742	Common pochard	Aythya ferina				37	regular
+birds-gb	Q191723	Ferruginous duck	Aythya nyroca				38	regular
+birds-gb	Q601055	Ring-necked duck	Aythya collaris				39	regular
+birds-gb	Q26444	Tufted duck	Aythya fuligula				40	regular
+birds-gb	Q26635	Greater scaup	Aythya marila				41	regular
+birds-gb	Q833243	Lesser scaup	Aythya affinis				42	rare
+birds-gb	Q210954	Steller's eider	Polysticta stelleri				43	rare
+birds-gb	Q207846	King eider	Somateria spectabilis				44	rare
+birds-gb	Q26696	Common eider	Somateria mollissima				45	regular
+birds-gb	Q331179	Harlequin duck	Histrionicus histrionicus				46	rare
+birds-gb	Q742468	Surf scoter	Melanitta perspicillata				47	regular
+birds-gb	Q201300	Velvet scoter	Melanitta fusca				48	regular
+birds-gb	Q2020137	White-winged scoter	Melanitta deglandi				49	rare
+birds-gb	Q55111784	Stejneger's scoter	Melanitta stejnegeri				50	rare
+birds-gb	Q27434	Common scoter	Melanitta nigra				51	regular
+birds-gb	Q529048	Black scoter	Melanitta americana				52	rare
+birds-gb	Q26597	Long-tailed duck	Clangula hyemalis				53	regular
+birds-gb	Q576762	Bufflehead	Bucephala albeola				54	rare
+birds-gb	Q29865	Common goldeneye	Bucephala clangula				55	regular
+birds-gb	Q369767	Barrow's goldeneye	Bucephala islandica				56	rare
+birds-gb	Q200646	Smew	Mergellus albellus				57	regular
+birds-gb	Q241349	Hooded merganser	Lophodytes cucullatus				58	rare
+birds-gb	Q180991	Common merganser	Mergus merganser				59	regular
+birds-gb	Q189609	Red-breasted merganser	Mergus serrator				60	regular
+birds-gb	Q647461	Ruddy duck	Oxyura jamaicensis				61	regular
+birds-gb	Q40655821	Red grouse	Lagopus scotica				62	regular
+birds-gb	Q205930	Rock ptarmigan	Lagopus muta				63	regular
+birds-gb	Q129059	Western capercaillie	Tetrao urogallus				64	regular
+birds-gb	Q155878	Black grouse	Lyrurus tetrix				65	regular
+birds-gb	Q26106	Grey partridge	Perdix perdix				66	regular
+birds-gb	Q335113	Golden pheasant	Chrysolophus pictus				67	regular
+birds-gb	Q385750	Lady Amherst's pheasant	Chrysolophus amherstiae				68	regular
+birds-gb	Q25432	Ring-necked pheasant	Phasianus colchicus				69	regular
+birds-gb	Q28358	Common quail	Coturnix coturnix				70	regular
+birds-gb	Q754863	Red-legged partridge	Alectoris rufa				71	regular
+birds-gb	Q943329	Common nighthawk	Chordeiles minor				72	rare
+birds-gb	Q1137192	Red-necked nightjar	Caprimulgus ruficollis				73	rare
+birds-gb	Q26717	European nightjar	Caprimulgus europaeus				74	regular
+birds-gb	Q615437	Egyptian nightjar	Caprimulgus aegyptius				75	rare
+birds-gb	Q31769	White-throated needletail	Hirundapus caudacutus				76	rare
+birds-gb	Q912863	Chimney swift	Chaetura pelagica				77	rare
+birds-gb	Q321267	Alpine swift	Tachymarptis melba				78	regular
+birds-gb	Q25377	Common swift	Apus apus				79	regular
+birds-gb	Q165923	Pallid swift	Apus pallidus				80	rare
+birds-gb	Q31866	Pacific swift	Apus pacificus				81	rare
+birds-gb	Q611324	Little swift	Apus affinis				82	rare
+birds-gb	Q179356	White-rumped swift	Apus caffer				83	rare
+birds-gb	Q171655	Great bustard	Otis tarda				84	regular
+birds-gb	Q1262382	MacQueen's bustard	Chlamydotis macqueenii				85	rare
+birds-gb	Q188601	Little bustard	Tetrax tetrax				86	rare
+birds-gb	Q665363	Great spotted cuckoo	Clamator glandarius				87	rare
+birds-gb	Q852265	Yellow-billed cuckoo	Coccyzus americanus				88	rare
+birds-gb	Q19027	Black-billed cuckoo	Coccyzus erythropthalmus				89	rare
+birds-gb	Q18845	Common cuckoo	Cuculus canorus				90	regular
+birds-gb	Q128002	Pallas's sandgrouse	Syrrhaptes paradoxus				91	rare
+birds-gb	Q42326	Rock dove or feral pigeon	Columba livia				92	regular
+birds-gb	Q26140	Stock dove	Columba oenas				93	regular
+birds-gb	Q26026	Common wood pigeon	Columba palumbus				94	regular
+birds-gb	Q168514	European turtle dove	Streptopelia turtur				95	regular
+birds-gb	Q704987	Oriental turtle dove	Streptopelia orientalis				96	rare
+birds-gb	Q54696	Eurasian collared dove	Streptopelia decaocto				97	regular
+birds-gb	Q750027	Mourning dove	Zenaida macroura				98	rare
+birds-gb	Q185099	Water rail	Rallus aquaticus				99	regular
+birds-gb	Q26017	Corn crake	Crex crex				100	regular
+birds-gb	Q936740	Sora rail	Porzana carolina				101	rare
+birds-gb	Q194024	Spotted crake	Porzana porzana				102	regular
+birds-gb	Q18847	Common moorhen	Gallinula chloropus				103	regular
+birds-gb	Q25376	Eurasian coot	Fulica atra				104	regular
+birds-gb	Q470016	American coot	Fulica americana				105	rare
+birds-gb	Q746632	Allen's gallinule	Porphyrio alleni				106	rare
+birds-gb	Q27074644	American purple gallinule	Porphyrio martinicus				107	rare
+birds-gb	Q187902	Western swamphen	Porphyrio porphyrio				108	rare
+birds-gb	Q237670	Baillon's crake	Zapornia pusilla				109	rare
+birds-gb	Q270680	Little crake	Zapornia parva				110	rare
+birds-gb	Q503804	Sandhill crane	Antigone canadensis				111	rare
+birds-gb	Q4764	Common crane	Grus grus				112	regular
+birds-gb	Q25421	Little grebe	Tachybaptus ruficollis				113	regular
+birds-gb	Q579718	Pied-billed grebe	Podilymbus podiceps				114	rare
+birds-gb	Q179919	Red-necked grebe	Podiceps grisegena				115	regular
+birds-gb	Q25422	Great crested grebe	Podiceps cristatus				116	regular
+birds-gb	Q192058	Horned grebe	Podiceps auritus				117	regular
+birds-gb	Q185183	Black-necked grebe	Podiceps nigricollis				118	regular
+birds-gb	Q184834	Eurasian stone-curlew	Burhinus oedicnemus				119	regular
+birds-gb	Q25928	Eurasian oystercatcher	Haematopus ostralegus				120	regular
+birds-gb	Q178821	Black-winged stilt	Himantopus himantopus				121	regular
+birds-gb	Q26147	Pied avocet	Recurvirostra avosetta				122	regular
+birds-gb	Q18835	Grey plover	Pluvialis squatarola				123	regular
+birds-gb	Q21148	European golden plover	Pluvialis apricaria				124	regular
+birds-gb	Q18865	Pacific golden plover	Pluvialis fulva				125	rare
+birds-gb	Q216836	American golden plover	Pluvialis dominica				126	regular
+birds-gb	Q202504	Eurasian dotterel	Eudromias morinellus				127	regular
+birds-gb	Q755737	Killdeer	Charadrius vociferus				128	rare
+birds-gb	Q26816	Common ringed plover	Charadrius hiaticula				129	regular
+birds-gb	Q468009	Semipalmated plover	Charadrius semipalmatus				130	rare
+birds-gb	Q18851	Little ringed plover	Thinornis dubius				131	regular
+birds-gb	Q25392	Northern lapwing	Vanellus vanellus				132	regular
+birds-gb	Q1047787	Grey-headed lapwing	Vanellus cinereus				133	rare
+birds-gb	Q279307	Sociable lapwing	Vanellus gregarius				134	rare
+birds-gb	Q827245	White-tailed lapwing	Vanellus leucurus				135	rare
+birds-gb	Q752485	Caspian plover	Anarhynchus asiaticus				136	rare
+birds-gb	Q114843683	Tibetan sand plover	Anarhynchus atrifrons				137	rare
+birds-gb	Q137161769	Siberian sand plover	Anarhynchus mongolus				138	rare
+birds-gb	Q137159050	Greater sand plover	Anarhynchus leschenaultii				139	rare
+birds-gb	Q18855	Kentish plover	Anarhynchus alexandrinus				140	regular
+birds-gb	Q530194	Upland sandpiper	Bartramia longicauda				141	rare
+birds-gb	Q18858	Eurasian whimbrel	Numenius phaeopus				142	regular
+birds-gb	Q50407544	Hudsonian whimbrel	Numenius hudsonicus				143	rare
+birds-gb	Q76569	Little whimbrel	Numenius minutus				144	rare
+birds-gb	Q61857	Eskimo curlew	Numenius borealis				145	regular
+birds-gb	Q18854	Eurasian curlew	Numenius arquata				146	regular
+birds-gb	Q18864	Bar-tailed godwit	Limosa lapponica				147	regular
+birds-gb	Q18841	Black-tailed godwit	Limosa limosa				148	regular
+birds-gb	Q283458	Hudsonian godwit	Limosa haemastica				149	rare
+birds-gb	Q26892	Ruddy turnstone	Arenaria interpres				150	regular
+birds-gb	Q18876	Great knot	Calidris tenuirostris				151	rare
+birds-gb	Q27124	Red knot	Calidris canutus				152	regular
+birds-gb	Q28122714	Ruff	Calidris pugnax				153	regular
+birds-gb	Q28114227	Broad-billed sandpiper	Calidris falcinellus				154	rare
+birds-gb	Q753760	Sharp-tailed sandpiper	Calidris acuminata				155	rare
+birds-gb	Q839820	Stilt sandpiper	Calidris himantopus				156	rare
+birds-gb	Q62345	Curlew sandpiper	Calidris ferruginea				157	regular
+birds-gb	Q58921	Temminck's stint	Calidris temminckii				158	regular
+birds-gb	Q845969	Long-toed stint	Calidris subminuta				159	rare
+birds-gb	Q18860	Red-necked stint	Calidris ruficollis				160	rare
+birds-gb	Q58958	Sanderling	Calidris alba				161	regular
+birds-gb	Q26650	Dunlin	Calidris alpina				162	regular
+birds-gb	Q62359	Purple sandpiper	Calidris maritima				163	regular
+birds-gb	Q788649	Baird's sandpiper	Calidris bairdii				164	rare
+birds-gb	Q27232	Little stint	Calidris minuta				165	regular
+birds-gb	Q913052	Least sandpiper	Calidris minutilla				166	rare
+birds-gb	Q599749	White-rumped sandpiper	Calidris fuscicollis				167	regular
+birds-gb	Q27452709	Buff-breasted sandpiper	Calidris subruficollis				168	regular
+birds-gb	Q260716	Pectoral sandpiper	Calidris melanotos				169	regular
+birds-gb	Q735092	Semipalmated sandpiper	Calidris pusilla				170	rare
+birds-gb	Q488341	Western sandpiper	Calidris mauri				171	rare
+birds-gb	Q476350	Long-billed dowitcher	Limnodromus scolopaceus				172	rare
+birds-gb	Q371633	Short-billed dowitcher	Limnodromus griseus				173	rare
+birds-gb	Q26114	Eurasian woodcock	Scolopax rusticola				174	regular
+birds-gb	Q26711	Jack snipe	Lymnocryptes minimus				175	regular
+birds-gb	Q27171	Great snipe	Gallinago media				176	rare
+birds-gb	Q25692	Common snipe	Gallinago gallinago				177	regular
+birds-gb	Q64927	Wilson's snipe	Gallinago delicata				178	rare
+birds-gb	Q18856	Terek sandpiper	Xenus cinereus				179	rare
+birds-gb	Q45696	Wilson's phalarope	Phalaropus tricolor				180	rare
+birds-gb	Q206840	Red-necked phalarope	Phalaropus lobatus				181	regular
+birds-gb	Q208335	Grey phalarope	Phalaropus fulicaria				182	regular
+birds-gb	Q18850	Common sandpiper	Actitis hypoleucos				183	regular
+birds-gb	Q389691	Spotted sandpiper	Actitis macularius				184	rare
+birds-gb	Q28450	Green sandpiper	Tringa ochropus				185	regular
+birds-gb	Q836304	Solitary sandpiper	Tringa solitaria				186	rare
+birds-gb	Q11848755	Grey-tailed tattler	Tringa brevipes				187	rare
+birds-gb	Q28000	Lesser yellowlegs	Tringa flavipes				188	regular
+birds-gb	Q18859	Common redshank	Tringa totanus				189	regular
+birds-gb	Q28355	Marsh sandpiper	Tringa stagnatilis				190	rare
+birds-gb	Q18837	Wood sandpiper	Tringa glareola				191	regular
+birds-gb	Q28103	Spotted redshank	Tringa erythropus				192	regular
+birds-gb	Q18840	Common greenshank	Tringa nebularia				193	regular
+birds-gb	Q570379	Greater yellowlegs	Tringa melanoleuca				194	rare
+birds-gb	Q219199	Cream-coloured courser	Cursorius cursor				195	rare
+birds-gb	Q330310	Collared pratincole	Glareola pratincola				196	rare
+birds-gb	Q116708	Oriental pratincole	Glareola maldivarum				197	rare
+birds-gb	Q695729	Black-winged pratincole	Glareola nordmanni				198	rare
+birds-gb	Q26612	Black-legged kittiwake	Rissa tridactyla				199	regular
+birds-gb	Q723064	Ivory gull	Pagophila eburnea				200	rare
+birds-gb	Q212047	Sabine's gull	Xema sabini				201	regular
+birds-gb	Q391421	Slender-billed gull	Chroicocephalus genei				202	rare
+birds-gb	Q629525	Bonaparte's gull	Chroicocephalus philadelphia				203	rare
+birds-gb	Q25634	Black-headed gull	Chroicocephalus ridibundus				204	regular
+birds-gb	Q164467	Little gull	Hydrocoloeus minutus				205	regular
+birds-gb	Q747817	Ross's gull	Rhodostethia rosea				206	rare
+birds-gb	Q528764	Laughing gull	Leucophaeus atricilla				207	rare
+birds-gb	Q756795	Franklin's gull	Leucophaeus pipixcan				208	rare
+birds-gb	Q519583	Audouin's gull	Ichthyaetus audouinii				209	rare
+birds-gb	Q276189	Mediterranean gull	Ichthyaetus melanocephalus				210	regular
+birds-gb	Q476356	Great black-headed gull	Ichthyaetus ichthyaetus				211	rare
+birds-gb	Q26427	Common gull	Larus canus				212	regular
+birds-gb	Q754885	Ring-billed gull	Larus delawarensis				213	regular
+birds-gb	Q26629	Great black-backed gull	Larus marinus				214	regular
+birds-gb	Q1127687	Kelp gull	Larus dominicanus				215	rare
+birds-gb	Q768140	Glaucous-winged gull	Larus glaucescens				216	rare
+birds-gb	Q27375	Glaucous gull	Larus hyperboreus				217	regular
+birds-gb	Q174232	Iceland gull	Larus glaucoides				218	regular
+birds-gb	Q28236	European herring gull	Larus argentatus				219	regular
+birds-gb	Q469297	American herring gull	Larus smithsonianus				220	rare
+birds-gb	Q389505	Caspian gull	Larus cachinnans				221	regular
+birds-gb	Q704982	Yellow-legged gull	Larus michahellis				222	regular
+birds-gb	Q1272080	Slaty-backed gull	Larus schistisagus				223	rare
+birds-gb	Q27160	Lesser black-backed gull	Larus fuscus				224	regular
+birds-gb	Q18834	Gull-billed tern	Gelochelidon nilotica				225	rare
+birds-gb	Q27129	Caspian tern	Hydroprogne caspia				226	rare
+birds-gb	Q28423	Royal tern	Thalasseus maximus				227	rare
+birds-gb	Q18839	Lesser crested tern	Thalasseus bengalensis				228	rare
+birds-gb	Q27547	Sandwich tern	Thalasseus sandvicensis				229	regular
+birds-gb	Q3498794	Cabot's tern	Thalasseus acuflavida				230	rare
+birds-gb	Q524893	Elegant tern	Thalasseus elegans				231	rare
+birds-gb	Q12267692	Little tern	Sternula albifrons				232	regular
+birds-gb	Q28168	Least tern	Sternula antillarum				233	rare
+birds-gb	Q793494	Aleutian tern	Onychoprion aleutica				234	rare
+birds-gb	Q28490	Bridled tern	Onychoprion anaethetus				235	rare
+birds-gb	Q28482	Sooty tern	Onychoprion fuscata				236	rare
+birds-gb	Q321293	Roseate tern	Sterna dougallii				237	regular
+birds-gb	Q18875	Common tern	Sterna hirundo				238	regular
+birds-gb	Q26800	Arctic tern	Sterna paradisaea				239	regular
+birds-gb	Q430529	Forster's tern	Sterna forsteri				240	rare
+birds-gb	Q233616	Whiskered tern	Chlidonias hybridus				241	rare
+birds-gb	Q241753	White-winged black tern	Chlidonias leucopterus				242	regular
+birds-gb	Q27215	Black tern	Chlidonias niger				243	regular
+birds-gb	Q571268	South polar skua	Stercorarius maccormicki				244	rare
+birds-gb	Q207760	Great skua	Stercorarius skua				245	regular
+birds-gb	Q212767	Pomarine skua	Stercorarius pomarinus				246	regular
+birds-gb	Q203053	Arctic skua	Stercorarius parasiticus				247	regular
+birds-gb	Q216921	Long-tailed skua	Stercorarius longicaudus				248	regular
+birds-gb	Q26470	Little auk	Alle alle				249	regular
+birds-gb	Q728682	Thick-billed murre	Uria lomvia				250	rare
+birds-gb	Q21062	Common murre	Uria aalge				251	regular
+birds-gb	Q27102	Razorbill	Alca torda				252	regular
+birds-gb	Q189193	Great auk	Pinguinus impennis				253	regular
+birds-gb	Q212055	Black guillemot	Cepphus grylle				254	regular
+birds-gb	Q1268226	Long-billed murrelet	Brachyramphus perdix				255	rare
+birds-gb	Q1260205	Ancient murrelet	Synthliboramphus antiquus				256	rare
+birds-gb	Q26685	Atlantic puffin	Fratercula arctica				257	regular
+birds-gb	Q838607	Tufted puffin	Fratercula cirrhata				258	rare
+birds-gb	Q686600	Red-billed tropicbird	Phaethon aethereus				259	rare
+birds-gb	Q26691	Red-throated diver	Gavia stellata				260	regular
+birds-gb	Q184432	Black-throated diver	Gavia arctica				261	regular
+birds-gb	Q558990	Pacific diver	Gavia pacifica				262	rare
+birds-gb	Q190342	Great northern diver	Gavia immer				263	regular
+birds-gb	Q208328	White-billed diver	Gavia adamsii				264	rare
+birds-gb	Q607024	Wilson's storm petrel	Oceanites oceanicus				265	rare
+birds-gb	Q845982	White-faced storm petrel	Pelagodroma marina				266	rare
+birds-gb	Q602598	Black-browed albatross	Thalassarche melanophris				267	rare
+birds-gb	Q1146629	Atlantic yellow-nosed albatross	Thalassarche chlororhynchos				268	rare
+birds-gb	Q27461	European storm petrel	Hydrobates pelagicus				269	regular
+birds-gb	Q1658724	Swinhoe's petrel	Hydrobates monorhis				270	rare
+birds-gb	Q211986	Leach's petrel	Hydrobates leucorhous				271	regular
+birds-gb	Q1062575	Madeiran petrel	Hydrobates castro				272	regular
+birds-gb	Q26896	Northern fulmar	Fulmarus glacialis				273	regular
+birds-gb	Q1268631	Soft-plumaged petrel	Pterodroma mollis				274	rare
+birds-gb	Q1272830	Zino's petrel	Pterodroma madeira				275	rare
+birds-gb	Q1264430	Black-capped petrel	Pterodroma hasitata				276	rare
+birds-gb	Q276206	White-chinned petrel	Procellaria aequinoctialis				277	rare
+birds-gb	Q216850	Scopoli's shearwater	Calonectris diomedea				278	rare
+birds-gb	Q3410599	Cory's shearwater	Calonectris borealis				279	regular
+birds-gb	Q27074603	Sooty shearwater	Ardenna grisea				280	regular
+birds-gb	Q27074609	Great shearwater	Ardenna gravis				281	regular
+birds-gb	Q208405	Manx shearwater	Puffinus puffinus				282	regular
+birds-gb	Q511566	Yelkouan shearwater	Puffinus yelkouan				283	rare
+birds-gb	Q704081	Balearic shearwater	Puffinus mauretanicus				284	regular
+birds-gb	Q1272271	Barolo shearwater	Puffinus baroli				285	rare
+birds-gb	Q25398	Black stork	Ciconia nigra				286	rare
+birds-gb	Q25352	White stork	Ciconia ciconia				287	regular
+birds-gb	Q358351	Ascension frigatebird	Fregata aquila				288	rare
+birds-gb	Q647512	Magnificent frigatebird	Fregata magnificens				289	rare
+birds-gb	Q26675	Northern gannet	Morus bassanus				290	regular
+birds-gb	Q217122	Red-footed booby	Sula sula				291	rare
+birds-gb	Q320193	Brown booby	Sula leucogaster				292	rare
+birds-gb	Q25440	Great cormorant	Phalacrocorax carbo				293	regular
+birds-gb	Q83020448	European shag	Gulosus aristotelis				294	regular
+birds-gb	Q117254648	Double-crested cormorant	Nannopterum auritum				295	rare
+birds-gb	Q178811	Glossy ibis	Plegadis falcinellus				296	regular
+birds-gb	Q171360	Eurasian spoonbill	Platalea leucorodia				297	regular
+birds-gb	Q25709	Eurasian bittern	Botaurus stellaris				298	regular
+birds-gb	Q743017	American bittern	Botaurus lentiginosus				299	rare
+birds-gb	Q469586	Least bittern	Botaurus exilis				300	rare
+birds-gb	Q25587867	Little bittern	Botaurus minutus				301	regular
+birds-gb	Q126216	Black-crowned night-heron	Nycticorax nycticorax				302	regular
+birds-gb	Q498228	Green heron	Butorides virescens				303	rare
+birds-gb	Q191394	Squacco heron	Ardeola ralloides				304	rare
+birds-gb	Q498102	Chinese pond heron	Ardeola bacchus				305	rare
+birds-gb	Q106447604	Western cattle egret	Ardea ibis				306	regular
+birds-gb	Q25273	Grey heron	Ardea cinerea				307	regular
+birds-gb	Q333796	Great blue heron	Ardea herodias				308	rare
+birds-gb	Q160488	Purple heron	Ardea purpurea				309	regular
+birds-gb	Q130730	Great white egret	Ardea alba				310	regular
+birds-gb	Q59785	Snowy egret	Egretta thula				311	rare
+birds-gb	Q131709	Little egret	Egretta garzetta				312	regular
+birds-gb	Q184751	Dalmatian pelican	Pelecanus crispus				313	regular
+birds-gb	Q25332	Osprey	Pandion haliaetus				314	regular
+birds-gb	Q27227	Black-winged Kite	Elanus caeruleus				315	rare
+birds-gb	Q33504	Egyptian vulture	Neophron percnopterus				316	rare
+birds-gb	Q170466	European honey-buzzard	Pernis apivorus				317	regular
+birds-gb	Q170251	Short-toed eagle	Circaetus gallicus				318	rare
+birds-gb	Q21090684	Greater spotted eagle	Clanga clanga				319	rare
+birds-gb	Q182971	Booted eagle	Hieraaetus pennatus				320	rare
+birds-gb	Q41181	Golden eagle	Aquila chrysaetos				321	regular
+birds-gb	Q25380	Eurasian sparrowhawk	Accipiter nisus				322	regular
+birds-gb	Q137474876	Eurasian goshawk	Accipiter gentilis				323	regular
+birds-gb	Q26431	Western marsh harrier	Circus aeruginosus				324	regular
+birds-gb	Q25572	Hen harrier	Circus cyaneus				325	regular
+birds-gb	Q2603050	Northern harrier	Circus hudsonius				326	rare
+birds-gb	Q230837	Pallid harrier	Circus macrourus				327	rare
+birds-gb	Q26574	Montagu's harrier	Circus pygargus				328	regular
+birds-gb	Q156250	Red kite	Milvus milvus				329	regular
+birds-gb	Q80362	Black kite	Milvus migrans				330	regular
+birds-gb	Q25438	White-tailed eagle	Haliaeetus albicilla				331	regular
+birds-gb	Q26407	Rough-legged buzzard	Buteo lagopus				332	regular
+birds-gb	Q25385	Common buzzard	Buteo buteo				333	regular
+birds-gb	Q233684	Long-legged Buzzard	Buteo rufinus				334	rare
+birds-gb	Q25317	Western barn owl	Tyto alba				335	regular
+birds-gb	Q174466	Tengmalm's owl	Aegolius funereus				336	rare
+birds-gb	Q129958	Little owl	Athene noctua				337	regular
+birds-gb	Q193192	Northern hawk owl	Surnia ulula				338	rare
+birds-gb	Q171563	Eurasian scops owl	Otus scops				339	rare
+birds-gb	Q25384	Long-eared owl	Asio otus				340	regular
+birds-gb	Q25769	Short-eared owl	Asio flammeus				341	regular
+birds-gb	Q170177	Snowy owl	Bubo scandiacus				342	rare
+birds-gb	Q25756	Tawny owl	Strix aluco				343	regular
+birds-gb	Q25247	Eurasian hoopoe	Upupa epops				344	regular
+birds-gb	Q179367	European roller	Coracias garrulus				345	rare
+birds-gb	Q79915	Common kingfisher	Alcedo atthis				346	regular
+birds-gb	Q736052	Belted kingfisher	Megaceryle alcyon				347	rare
+birds-gb	Q1951359	Blue-cheeked bee-eater	Merops persicus				348	rare
+birds-gb	Q170718	European bee-eater	Merops apiaster				349	regular
+birds-gb	Q25678	Eurasian wryneck	Jynx torquilla				350	regular
+birds-gb	Q934735	Yellow-bellied sapsucker	Sphyrapicus varius				351	rare
+birds-gb	Q184518	Lesser spotted woodpecker	Dryobates minor				352	regular
+birds-gb	Q26209	Great spotted woodpecker	Dendrocopos major				353	regular
+birds-gb	Q166171	European green woodpecker	Picus viridis				354	regular
+birds-gb	Q229408	Lesser kestrel	Falco naumanni				355	rare
+birds-gb	Q26490	Common kestrel	Falco tinnunculus				356	regular
+birds-gb	Q651545	American kestrel	Falco sparverius				357	rare
+birds-gb	Q179625	Red-footed falcon	Falco vespertinus				358	regular
+birds-gb	Q481742	Amur falcon	Falco amurensis				359	rare
+birds-gb	Q212243	Eleonora's falcon	Falco eleonorae				360	rare
+birds-gb	Q131918	Merlin	Falco columbarius				361	regular
+birds-gb	Q25876	Eurasian hobby	Falco subbuteo				362	regular
+birds-gb	Q177688	Gyrfalcon	Falco rusticolus				363	rare
+birds-gb	Q30535	Peregrine falcon	Falco peregrinus				364	regular
+birds-gb	Q208060	Ring-necked parakeet	Psittacula krameri				365	regular
+birds-gb	Q748192	Eastern phoebe	Sayornis phoebe				366	rare
+birds-gb	Q1062634	Yellow-bellied flycatcher	Empidonax flaviventris				367	rare
+birds-gb	Q252175	Acadian flycatcher	Empidonax virescens				368	rare
+birds-gb	Q681933	Alder flycatcher	Empidonax alnorum				369	rare
+birds-gb	Q1071571	Eastern kingbird	Tyrannus tyrannus				370	rare
+birds-gb	Q790616	Brown shrike	Lanius cristatus				371	rare
+birds-gb	Q26671	Red-backed shrike	Lanius collurio				372	regular
+birds-gb	Q752678	Daurian shrike	Lanius isabellinus				373	rare
+birds-gb	Q15055407	Turkestan shrike	Lanius phoenicuroides				374	rare
+birds-gb	Q795567	Long-tailed shrike	Lanius schach				375	rare
+birds-gb	Q239393	Lesser grey shrike	Lanius minor				376	rare
+birds-gb	Q184508	Great grey shrike	Lanius excubitor				377	regular
+birds-gb	Q235052	Woodchat shrike	Lanius senator				378	regular
+birds-gb	Q731085	Masked shrike	Lanius nubicus				379	rare
+birds-gb	Q596518	Yellow-throated vireo	Vireo flavifrons				380	rare
+birds-gb	Q596275	Philadelphia vireo	Vireo philadelphicus				381	rare
+birds-gb	Q582976	Red-eyed vireo	Vireo olivaceus				382	rare
+birds-gb	Q25388	Eurasian golden oriole	Oriolus oriolus				383	regular
+birds-gb	Q25354	Eurasian jay	Garrulus glandarius				384	regular
+birds-gb	Q25307	Eurasian magpie	Pica pica				385	regular
+birds-gb	Q184820	Northern nutcracker	Nucifraga caryocatactes				386	rare
+birds-gb	Q643836	Red-billed chough	Pyrrhocorax pyrrhocorax				387	regular
+birds-gb	Q25345384	Western jackdaw	Coloeus monedula				388	regular
+birds-gb	Q25386	Rook	Corvus frugilegus				389	regular
+birds-gb	Q26198	Carrion crow	Corvus corone				390	regular
+birds-gb	Q25405	Hooded crow	Corvus cornix				391	regular
+birds-gb	Q25357	Common raven	Corvus corax				392	regular
+birds-gb	Q26135	Bohemian waxwing	Bombycilla garrulus				393	regular
+birds-gb	Q184314	Cedar waxwing	Bombycilla cedrorum				394	rare
+birds-gb	Q191096	Coal tit	Periparus ater				395	regular
+birds-gb	Q207831	Crested tit	Lophophanes cristatus				396	regular
+birds-gb	Q207838	Marsh tit	Poecile palustris				397	regular
+birds-gb	Q215211	Willow tit	Poecile montana				398	regular
+birds-gb	Q25404	Eurasian blue tit	Cyanistes caeruleus				399	regular
+birds-gb	Q25485	Great tit	Parus major				400	regular
+birds-gb	Q273067	Eurasian penduline tit	Remiz pendulinus				401	rare
+birds-gb	Q192817	Bearded reedling	Panurus biarmicus				402	regular
+birds-gb	Q26969	Woodlark	Lullula arborea				403	regular
+birds-gb	Q1137284	White-winged lark	Alauda leucoptera				404	rare
+birds-gb	Q25961	Eurasian skylark	Alauda arvensis				405	regular
+birds-gb	Q26982	Crested lark	Galerida cristata				406	rare
+birds-gb	Q207249	Horned lark	Eremophila alpestris				407	regular
+birds-gb	Q24843	Greater short-toed lark	Calandrella brachydactyla				408	regular
+birds-gb	Q819885	Bimaculated lark	Melanocorypha bimaculata				409	rare
+birds-gb	Q470853	Calandra lark	Melanocorypha calandra				410	rare
+birds-gb	Q318893	Black lark	Melanocorypha yeltoniensis				411	rare
+birds-gb	Q25909	Sand martin	Riparia riparia				412	regular
+birds-gb	Q922192	Tree swallow	Tachycineta bicolor				413	rare
+birds-gb	Q1062485	Purple martin	Progne subis				414	rare
+birds-gb	Q213216	Crag martin	Ptyonoprogne rupestris				415	rare
+birds-gb	Q25429	Barn swallow	Hirundo rustica				416	regular
+birds-gb	Q26055	Common house martin	Delichon urbicum				417	regular
+birds-gb	Q27075446	Red-rumped swallow	Cecropis daurica				418	regular
+birds-gb	Q1591775	American cliff swallow	Petrochelidon pyrrhonota				419	rare
+birds-gb	Q650114	Cetti's warbler	Cettia cetti				420	regular
+birds-gb	Q170831	Long-tailed tit	Aegithalos caudatus				421	regular
+birds-gb	Q27075477	Wood warbler	Phylloscopus sibilatrix				422	regular
+birds-gb	Q752489	Western Bonelli's warbler	Phylloscopus bonelli				423	rare
+birds-gb	Q805062	Eastern Bonelli's warbler	Phylloscopus orientalis				424	rare
+birds-gb	Q608313	Hume's warbler	Phylloscopus humei				425	rare
+birds-gb	Q330318	Yellow-browed warbler	Phylloscopus inornatus				426	regular
+birds-gb	Q752513	Pallas's warbler	Phylloscopus proregulus				427	regular
+birds-gb	Q809446	Radde's warbler	Phylloscopus schwarzi				428	regular
+birds-gb	Q3239209	Sulphur-bellied warbler	Phylloscopus griseolus				429	rare
+birds-gb	Q368505	Dusky warbler	Phylloscopus fuscatus				430	regular
+birds-gb	Q27239	Willow warbler	Phylloscopus trochilus				431	regular
+birds-gb	Q185784	Common chiffchaff	Phylloscopus collybita				432	regular
+birds-gb	Q976787	Iberian chiffchaff	Phylloscopus ibericus				433	regular
+birds-gb	Q2869566	Eastern crowned warbler	Phylloscopus coronatus				434	rare
+birds-gb	Q2672900	Green warbler	Phylloscopus nitidus				435	rare
+birds-gb	Q10912038	Two-barred greenish warbler	Phylloscopus plumbeitarsus				436	rare
+birds-gb	Q460229	Greenish warbler	Phylloscopus trochiloides				437	regular
+birds-gb	Q1589105	Pale-legged leaf warbler	Phylloscopus tenellipes				438	rare
+birds-gb	Q720497	Arctic warbler	Phylloscopus borealis				439	regular
+birds-gb	Q180835	Great reed warbler	Acrocephalus arundinaceus				440	rare
+birds-gb	Q242599	Aquatic warbler	Acrocephalus paludicola				441	regular
+birds-gb	Q27236	Sedge warbler	Acrocephalus schoenobaenus				442	regular
+birds-gb	Q827657	Paddyfield warbler	Acrocephalus agricola				443	rare
+birds-gb	Q312779	Blyth's reed warbler	Acrocephalus dumetorum				444	regular
+birds-gb	Q159080	Eurasian reed warbler	Acrocephalus scirpaceus				445	regular
+birds-gb	Q210422	Marsh warbler	Acrocephalus palustris				446	regular
+birds-gb	Q28778418	Thick-billed warbler	Arundinax aedon				447	rare
+birds-gb	Q757116	Booted warbler	Iduna caligata				448	rare
+birds-gb	Q370354	Sykes's warbler	Iduna rama				449	rare
+birds-gb	Q14753772	Eastern olivaceous warbler	Iduna pallida				450	rare
+birds-gb	Q10772716	Western olivaceous warbler	Iduna opaca				451	rare
+birds-gb	Q63835	Olive-tree warbler	Hippolais olivetorum				452	rare
+birds-gb	Q752539	Melodious warbler	Hippolais polyglotta				453	regular
+birds-gb	Q27674	Icterine warbler	Hippolais icterina				454	regular
+birds-gb	Q62168711	Pallas's grasshopper warbler	Helopsaltes certhiola				455	rare
+birds-gb	Q837761	Lanceolated warbler	Locustella lanceolata				456	rare
+birds-gb	Q747787	River warbler	Locustella fluviatilis				457	rare
+birds-gb	Q321272	Savi's warbler	Locustella luscinioides				458	regular
+birds-gb	Q208710	Grasshopper warbler	Locustella naevia				459	regular
+birds-gb	Q210791	Zitting cisticola	Cisticola juncidis				460	rare
+birds-gb	Q188446	Eurasian blackcap	Sylvia atricapilla				461	regular
+birds-gb	Q202478	Garden warbler	Sylvia borin				462	regular
+birds-gb	Q104867606	Barred warbler	Curruca nisoria				463	regular
+birds-gb	Q110257504	Lesser whitethroat	Curruca curruca				464	regular
+birds-gb	Q110257498	Western Orphean warbler	Curucca hortensis				465	rare
+birds-gb	Q110257499	Eastern Orphean warbler	Curucca crassirostris				466	rare
+birds-gb	Q110257494	Asian desert warbler	Curruca nana				467	rare
+birds-gb	Q110257515	Rüppell's warbler	Curruca ruppeli				468	rare
+birds-gb	Q110257507	Sardinian warbler	Curruca melanocephala				469	rare
+birds-gb	Q99573734	Western subalpine warbler	Curruca iberiae				470	rare
+birds-gb	Q110257513	Moltoni's subalpine warbler	Curruca subalpina				471	rare
+birds-gb	Q110257508	Eastern subalpine warbler	Curruca cantillans				472	rare
+birds-gb	Q110257516	Common whitethroat	Curruca communis				473	regular
+birds-gb	Q110257518	Spectacled warbler	Curruca conspicillata				474	rare
+birds-gb	Q110257519	Marmora's warbler	Curruca sarda				475	rare
+birds-gb	Q110257524	Dartford warbler	Curruca undata				476	regular
+birds-gb	Q117266977	Ruby-crowned kinglet	Corthylio calendula				477	rare
+birds-gb	Q26657	Goldcrest	Regulus regulus				478	regular
+birds-gb	Q27471	Common firecrest	Regulus ignicapillus				479	regular
+birds-gb	Q25740	Eurasian wren	Troglodytes troglodytes				480	regular
+birds-gb	Q597684	Red-breasted nuthatch	Sitta canadensis				481	rare
+birds-gb	Q156767	Eurasian nuthatch	Sitta europaea				482	regular
+birds-gb	Q167230	Wallcreeper	Tichodroma muraria				483	rare
+birds-gb	Q193593	Eurasian treecreeper	Certhia familiaris				484	regular
+birds-gb	Q125895	Short-toed treecreeper	Certhia brachydactyla				485	rare
+birds-gb	Q831597	Grey catbird	Dumetella carolinensis				486	rare
+birds-gb	Q829683	Northern mockingbird	Mimus polyglottos				487	rare
+birds-gb	Q928134	Brown thrasher	Toxostoma rufum				488	rare
+birds-gb	Q20823352	Rose-coloured starling	Pastor roseus				489	rare
+birds-gb	Q25469	Common starling	Sturnus vulgaris				490	regular
+birds-gb	Q26656	Varied thrush	Ixoreus naevius				491	rare
+birds-gb	Q599921	Wood thrush	Hylocichla mustelina				492	rare
+birds-gb	Q545006	Swainson's thrush	Catharus ustulatus				493	rare
+birds-gb	Q846350	Hermit thrush	Catharus guttatus				494	rare
+birds-gb	Q1367569	Grey-cheeked thrush	Catharus minimus				495	rare
+birds-gb	Q1047971	Veery	Catharus fuscescens				496	rare
+birds-gb	Q949662	White's thrush	Zoothera aurea				497	rare
+birds-gb	Q258964	Siberian thrush	Geokichla sibirica				498	rare
+birds-gb	Q26349	Song thrush	Turdus philomelos				499	regular
+birds-gb	Q178942	Mistle thrush	Turdus viscivorus				500	regular
+birds-gb	Q184825	Redwing	Turdus iliacus				501	regular
+birds-gb	Q25234	Common blackbird	Turdus merula				502	regular
+birds-gb	Q1591663	Eyebrowed thrush	Turdus obscurus				503	rare
+birds-gb	Q25777	Fieldfare	Turdus pilaris				504	regular
+birds-gb	Q26641	Ring ouzel	Turdus torquatus				505	regular
+birds-gb	Q80780	Black-throated thrush	Turdus atrogularis				506	rare
+birds-gb	Q220985	Red-throated thrush	Turdus ruficollis				507	rare
+birds-gb	Q1591651	Dusky thrush	Turdus eunomus				508	rare
+birds-gb	Q843175	Naumann's thrush	Turdus naumanni				509	rare
+birds-gb	Q460967	American robin	Turdus migratorius				510	rare
+birds-gb	Q607027	Rufous-tailed scrub robin	Cercotrichas galactotes				511	rare
+birds-gb	Q26607	Spotted flycatcher	Muscicapa striata				512	regular
+birds-gb	Q27075642	Asian brown flycatcher	Muscicapa dauurica				513	rare
+birds-gb	Q25334	European robin	Erithacus rubecula				514	regular
+birds-gb	Q27075670	Siberian blue robin	Larvivora cyanea				515	rare
+birds-gb	Q1192214	Rufous-tailed robin	Larvivora sibilans				516	rare
+birds-gb	Q26578	Bluethroat	Luscinia svecica				517	regular
+birds-gb	Q206130	Thrush nightingale	Luscinia luscinia				518	rare
+birds-gb	Q25393	Common nightingale	Luscinia megarhynchos				519	regular
+birds-gb	Q557745	White-throated robin	Irania gutturalis				520	rare
+birds-gb	Q27075678	Siberian rubythroat	Calliope calliope				521	rare
+birds-gb	Q129219	Red-flanked bluetail	Tarsiger cyanurus				522	regular
+birds-gb	Q2784761	Taiga flycatcher	Ficedula albicilla				523	rare
+birds-gb	Q241499	Red-breasted flycatcher	Ficedula parva				524	regular
+birds-gb	Q27442	European pied flycatcher	Ficedula hypoleuca				525	regular
+birds-gb	Q690826	Collared flycatcher	Ficedula albicollis				526	rare
+birds-gb	Q26755	Black redstart	Phoenicurus ochruros				527	regular
+birds-gb	Q26620	Common redstart	Phoenicurus phoenicurus				528	regular
+birds-gb	Q774012	Moussier's redstart	Phoenicurus moussieri				529	rare
+birds-gb	Q235057	Common rock thrush	Monticola saxatilis				530	rare
+birds-gb	Q152144	Blue rock thrush	Monticola solitarius				531	rare
+birds-gb	Q155869	Whinchat	Saxicola rubetra				532	regular
+birds-gb	Q838665	European stonechat	Saxicola rubicola				533	regular
+birds-gb	Q1589281	Siberian stonechat	Saxicola maurus				534	rare
+birds-gb	Q6739527	Stejneger's stonechat	Saxicola stejnegeri				535	rare
+birds-gb	Q26420	Northern wheatear	Oenanthe oenanthe				536	regular
+birds-gb	Q747686	Isabelline wheatear	Oenanthe isabellina				537	rare
+birds-gb	Q769934	Desert wheatear	Oenanthe deserti				538	rare
+birds-gb	Q385723	Western black-eared wheatear	Oenanthe hispanica				539	rare
+birds-gb	Q85758401	Eastern black-eared wheatear	Oenanthe melanoleuca				540	rare
+birds-gb	Q763538	Pied wheatear	Oenanthe pleschanka				541	rare
+birds-gb	Q912081	White-crowned black wheatear	Oenanthe leucopyga				542	rare
+birds-gb	Q201831	White-throated dipper	Cinclus cinclus				543	regular
+birds-gb	Q736313	Rock sparrow	Petronia petronia				544	rare
+birds-gb	Q25968	Eurasian tree sparrow	Passer montanus				545	regular
+birds-gb	Q466200	Spanish sparrow	Passer hispaniolensis				546	rare
+birds-gb	Q14683	House sparrow	Passer domesticus				547	regular
+birds-gb	Q208334	Alpine accentor	Prunella collaris				548	rare
+birds-gb	Q163049	Siberian accentor	Prunella montanella				549	rare
+birds-gb	Q26698	Dunnock	Prunella modularis				550	regular
+birds-gb	Q25984	Western yellow wagtail	Motacilla flava				551	regular
+birds-gb	Q4810698	Eastern yellow wagtail	Motacilla tschutschensis				552	rare
+birds-gb	Q206540	Citrine wagtail	Motacilla citreola				553	regular
+birds-gb	Q201316	Grey wagtail	Motacilla cinerea				554	regular
+birds-gb	Q25399	White wagtail	Motacilla alba				555	regular
+birds-gb	Q904790	Richard's pipit	Anthus richardi				556	regular
+birds-gb	Q973164	Blyth's pipit	Anthus godlewskii				557	rare
+birds-gb	Q27226	Tawny pipit	Anthus campestris				558	regular
+birds-gb	Q26956	Meadow pipit	Anthus pratensis				559	regular
+birds-gb	Q143313	Tree pipit	Anthus trivialis				560	regular
+birds-gb	Q726873	Olive-backed pipit	Anthus hodgsoni				561	rare
+birds-gb	Q837757	Pechora pipit	Anthus gustavi				562	rare
+birds-gb	Q241347	Red-throated pipit	Anthus cervinus				563	regular
+birds-gb	Q871527	Buff-bellied pipit	Anthus rubescens				564	rare
+birds-gb	Q208707	Water pipit	Anthus spinoletta				565	regular
+birds-gb	Q642685	Eurasian rock pipit	Anthus petrosus				566	regular
+birds-gb	Q25383	Common chaffinch	Fringilla coelebs				567	regular
+birds-gb	Q188877	Brambling	Fringilla montifringilla				568	regular
+birds-gb	Q25167830	Evening grosbeak	Hesperiphona vespertina				569	rare
+birds-gb	Q174088	Hawfinch	Coccothraustes coccothraustes				570	regular
+birds-gb	Q214571	Pine grosbeak	Pinicola enucleator				571	rare
+birds-gb	Q25382	Eurasian bullfinch	Pyrrhula pyrrhula				572	regular
+birds-gb	Q559883	Trumpeter finch	Bucanetes githagineus				573	rare
+birds-gb	Q46143	Common rosefinch	Carpodacus erythrinus				574	regular
+birds-gb	Q27075785	European greenfinch	Chloris chloris				575	regular
+birds-gb	Q10965357	Twite	Linaria flavirostris				576	regular
+birds-gb	Q27075852	Eurasian linnet	Linaria cannabina				577	regular
+birds-gb	Q20754771	Common redpoll	Acanthis flammea				578	regular
+birds-gb	Q11380593	Lesser redpoll	Acanthis cabaret				579	regular
+birds-gb	Q27075856	Arctic redpoll	Acanthis hornemanni				580	rare
+birds-gb	Q645055	Parrot crossbill	Loxia pytyopsittacus				581	regular
+birds-gb	Q1143180	Scottish crossbill	Loxia scotica				582	regular
+birds-gb	Q26552	Common crossbill	Loxia curvirostra				583	regular
+birds-gb	Q331190	Two-barred crossbill	Loxia leucoptera				584	rare
+birds-gb	Q25418	European goldfinch	Carduelis carduelis				585	regular
+birds-gb	Q206550	Citril finch	Carduelis citrinella				586	rare
+birds-gb	Q271807	European serin	Serinus serinus				587	regular
+birds-gb	Q27075864	Eurasian siskin	Spinus spinus				588	regular
+birds-gb	Q208703	Lapland bunting	Calcarius lapponicus				589	regular
+birds-gb	Q26416	Snow bunting	Plectrophenax nivalis				590	regular
+birds-gb	Q27220	Corn bunting	Emberiza calandra				591	regular
+birds-gb	Q26205	Yellowhammer	Emberiza citrinella				592	regular
+birds-gb	Q221423	Pine bunting	Emberiza leucocephalos				593	rare
+birds-gb	Q205491	Rock bunting	Emberiza cia				594	rare
+birds-gb	Q206630	Ortolan bunting	Emberiza hortulana				595	regular
+birds-gb	Q837753	Cretzschmar's bunting	Emberiza caesia				596	rare
+birds-gb	Q148583	Cirl bunting	Emberiza cirlus				597	regular
+birds-gb	Q1586230	Chestnut-eared bunting	Emberiza fucata				598	rare
+birds-gb	Q216855	Little bunting	Emberiza pusilla				599	regular
+birds-gb	Q589548	Yellow-browed bunting	Emberiza chrysophrys				600	rare
+birds-gb	Q286809	Rustic bunting	Emberiza rustica				601	regular
+birds-gb	Q335535	Yellow-breasted bunting	Emberiza aureola				602	rare
+birds-gb	Q427182	Chestnut bunting	Emberiza rutila				603	rare
+birds-gb	Q334183	Black-headed bunting	Emberiza melanocephala				604	rare
+birds-gb	Q547159	Red-headed bunting	Emberiza bruniceps				605	rare
+birds-gb	Q1190674	Black-faced bunting	Emberiza spodocephala				606	rare
+birds-gb	Q1314178	Pallas's reed bunting	Emberiza pallasi				607	rare
+birds-gb	Q26961	Reed bunting	Emberiza schoeniclus				608	regular
+birds-gb	Q1528805	Lark sparrow	Chondestes grammacus				609	rare
+birds-gb	Q525818	Dark-eyed junco	Junco hyemalis				610	rare
+birds-gb	Q686673	White-crowned sparrow	Zonotrichia leucophrys				611	rare
+birds-gb	Q754880	White-throated sparrow	Zonotrichia albicollis				612	rare
+birds-gb	Q287893	Savannah sparrow	Passerculus sandwichensis				613	rare
+birds-gb	Q842599	Song sparrow	Melospiza melodia				614	rare
+birds-gb	Q1541137	Eastern towhee	Pipilo erythrophthalmus				615	rare
+birds-gb	Q591831	Bobolink	Dolichonyx oryzivorus				616	rare
+birds-gb	Q805774	Baltimore oriole	Icterus galbula				617	rare
+birds-gb	Q754043	Red-winged blackbird	Agelaius phoeniceus				618	rare
+birds-gb	Q901568	Brown-headed cowbird	Molothrus ater				619	rare
+birds-gb	Q796672	Ovenbird	Seiurus aurocapilla				620	rare
+birds-gb	Q27075884	Northern waterthrush	Parkesia noveboracensis				621	rare
+birds-gb	Q775985	Golden-winged warbler	Vermivora chrysoptera				622	rare
+birds-gb	Q669888	Black-and-white warbler	Mniotilta varia				623	rare
+birds-gb	Q126925	Tennessee warbler	Leiothlypis peregrina				624	rare
+birds-gb	Q281555	Common yellowthroat	Geothlypis trichas				625	rare
+birds-gb	Q27075904	Hooded warbler	Setophaga citrina				626	rare
+birds-gb	Q922772	American redstart	Setophaga ruticilla				627	rare
+birds-gb	Q27075908	Cape May warbler	Setophaga tigrina				628	rare
+birds-gb	Q27075910	Northern parula	Setophaga americana				629	rare
+birds-gb	Q27075915	Magnolia warbler	Setophaga magnolia				630	rare
+birds-gb	Q27075917	Bay-breasted warbler	Setophaga castanea				631	rare
+birds-gb	Q27075919	Blackburnian warbler	Setophaga fusca				632	rare
+birds-gb	Q21962227	Yellow warbler	Setophaga petechia				633	rare
+birds-gb	Q27075922	Chestnut-sided warbler	Setophaga pensylvanica				634	rare
+birds-gb	Q27075924	Blackpoll warbler	Setophaga striata				635	rare
+birds-gb	Q18390024	Yellow-rumped warbler	Setophaga coronata				636	rare
+birds-gb	Q27076004	Canada warbler	Cardellina canadensis				637	rare
+birds-gb	Q27076007	Wilson's warbler	Cardellina pusilla				638	rare
+birds-gb	Q1078246	Summer tanager	Piranga rubra				639	rare
+birds-gb	Q1193366	Scarlet tanager	Piranga olivacea				640	rare
+birds-gb	Q839834	Rose-breasted grosbeak	Pheucticus ludovicianus				641	rare
+birds-gb	Q1049642	Indigo bunting	Passerina cyanea				642	rare
+birds-gb	Q1261612	Fea's petrel	Pterodroma feae				643	rare
+birds-be	Q191125	Bar-headed goose	Anser indicus				1	rare
+birds-be	Q27074540	Snow goose	Anser caerulescens				2	rare
+birds-be	Q25882	Graylag goose	Anser anser				3	regular
+birds-be	Q172093	Greater white-fronted goose	Anser albifrons				4	regular
+birds-be	Q191628	Lesser white-fronted goose	Anser erythropus				5	rare
+birds-be	Q26452	Taiga bean-goose	Anser fabalis				6	rare
+birds-be	Q673280	Tundra bean-goose	Anser serrirostris				7	regular
+birds-be	Q209419	Pink-footed goose	Anser brachyrhynchus				8	regular
+birds-be	Q27050	Brant	Branta bernicla				9	regular
+birds-be	Q26680	Barnacle goose	Branta leucopsis				10	regular
+birds-be	Q26733	Canada goose	Branta canadensis				11	regular
+birds-be	Q187852	Red-breasted goose	Branta ruficollis				12	rare
+birds-be	Q25402	Mute swan	Cygnus olor				13	regular
+birds-be	Q26603	Tundra swan	Cygnus columbianus				14	regular
+birds-be	Q25612	Whooper swan	Cygnus cygnus				15	regular
+birds-be	Q274179	Egyptian goose	Alopochen aegyptiacus				16	regular
+birds-be	Q170723	Ruddy shelduck	Tadorna ferruginea				17	rare
+birds-be	Q25761	Common shelduck	Tadorna tadorna				18	regular
+birds-be	Q200339	Mandarin duck	Aix galericulata				19	regular
+birds-be	Q27461190	Baikal teal	Sibirionetta formosa				20	rare
+birds-be	Q28106902	Garganey	Spatula querquedula				21	regular
+birds-be	Q28106778	Blue-winged teal	Spatula discors				22	rare
+birds-be	Q28106731	Northern shoveler	Spatula clypeata				23	regular
+birds-be	Q28106966	Gadwall	Mareca strepera				24	regular
+birds-be	Q28106789	Falcated duck	Mareca falcata				25	rare
+birds-be	Q28106837	Eurasian wigeon	Mareca penelope				26	regular
+birds-be	Q28106685	American wigeon	Mareca americana				27	rare
+birds-be	Q25348	Mallard	Anas platyrhynchos				28	regular
+birds-be	Q25450	Northern pintail	Anas acuta				29	regular
+birds-be	Q25700	Green-winged teal	Anas crecca				30	regular
+birds-be	Q244350	Red-crested pochard	Netta rufina				31	regular
+birds-be	Q26742	Common pochard	Aythya ferina				32	regular
+birds-be	Q601055	Ring-necked duck	Aythya collaris				33	rare
+birds-be	Q191723	Ferruginous duck	Aythya nyroca				34	rare
+birds-be	Q26444	Tufted duck	Aythya fuligula				35	regular
+birds-be	Q26635	Greater scaup	Aythya marila				36	regular
+birds-be	Q833243	Lesser scaup	Aythya affinis				37	rare
+birds-be	Q207846	King eider	Somateria spectabilis				38	rare
+birds-be	Q26696	Common eider	Somateria mollissima				39	regular
+birds-be	Q742468	Surf scoter	Melanitta perspicillata				40	rare
+birds-be	Q201300	Velvet scoter	Melanitta fusca				41	regular
+birds-be	Q27434	Common scoter	Melanitta nigra				42	regular
+birds-be	Q26597	Long-tailed duck	Clangula hyemalis				43	rare
+birds-be	Q29865	Common goldeneye	Bucephala clangula				44	regular
+birds-be	Q200646	Smew	Mergellus albellus				45	regular
+birds-be	Q180991	Common merganser	Mergus merganser				46	regular
+birds-be	Q189609	Red-breasted merganser	Mergus serrator				47	regular
+birds-be	Q647461	Ruddy duck	Oxyura jamaicensis				48	regular
+birds-be	Q241399	White-headed duck	Oxyura leucocephala				49	rare
+birds-be	Q28358	Common quail	Coturnix coturnix				50	regular
+birds-be	Q25432	Ring-necked pheasant	Phasianus colchicus				51	regular
+birds-be	Q26106	Gray partridge	Perdix perdix				52	regular
+birds-be	Q129059	Western capercaillie	Tetrao urogallus				53	rare
+birds-be	Q155878	Black grouse	Lyrurus tetrix				54	regular
+birds-be	Q182761	Hazel grouse	Tetrastes bonasia				55	regular
+birds-be	Q25421	Little grebe	Tachybaptus ruficollis				56	regular
+birds-be	Q579718	Pied-billed grebe	Podilymbus podiceps				57	rare
+birds-be	Q192058	Horned grebe	Podiceps auritus				58	rare
+birds-be	Q179919	Red-necked grebe	Podiceps grisegena				59	regular
+birds-be	Q25422	Great crested grebe	Podiceps cristatus				60	regular
+birds-be	Q185183	Eared grebe	Podiceps nigricollis				61	regular
+birds-be	Q42326	Rock pigeon	Columba livia				62	regular
+birds-be	Q26140	Stock dove	Columba oenas				63	regular
+birds-be	Q26026	Common wood-pigeon	Columba palumbus				64	regular
+birds-be	Q168514	European turtle-dove	Streptopelia turtur				65	regular
+birds-be	Q704987	Oriental turtle-dove	Streptopelia orientalis				66	rare
+birds-be	Q54696	Eurasian collared-dove	Streptopelia decaocto				67	regular
+birds-be	Q128002	Pallas's sandgrouse	Syrrhaptes paradoxus				68	rare
+birds-be	Q383182	Black-bellied sandgrouse	Pterocles orientalis				69	rare
+birds-be	Q171655	Great bustard	Otis tarda				70	rare
+birds-be	Q1262382	MacQueen's bustard	Chlamydotis macqueenii				71	rare
+birds-be	Q188601	Little bustard	Tetrax tetrax				72	rare
+birds-be	Q665363	Great spotted cuckoo	Clamator glandarius				73	rare
+birds-be	Q852265	Yellow-billed cuckoo	Coccyzus americanus				74	rare
+birds-be	Q18845	Common cuckoo	Cuculus canorus				75	regular
+birds-be	Q26717	Eurasian nightjar	Caprimulgus europaeus				76	regular
+birds-be	Q321267	Alpine swift	Tachymarptis melba				77	rare
+birds-be	Q25377	Common swift	Apus apus				78	regular
+birds-be	Q165923	Pallid swift	Apus pallidus				79	rare
+birds-be	Q611324	Little swift	Apus affinis				80	rare
+birds-be	Q185099	Water rail	Rallus aquaticus				81	regular
+birds-be	Q26017	Corn crake	Crex crex				82	regular
+birds-be	Q194024	Spotted crake	Porzana porzana				83	regular
+birds-be	Q18847	Eurasian moorhen	Gallinula chloropus				84	regular
+birds-be	Q25376	Eurasian coot	Fulica atra				85	regular
+birds-be	Q187902	Western swamphen	Porphyrio porphyrio				86	rare
+birds-be	Q270680	Little crake	Zapornia parva				87	rare
+birds-be	Q237670	Baillon's crake	Zapornia pusilla				88	rare
+birds-be	Q4764	Common crane	Grus grus				89	regular
+birds-be	Q184834	Eurasian thick-knee	Burhinus oedicnemus				90	rare
+birds-be	Q178821	Black-winged stilt	Himantopus himantopus				91	regular
+birds-be	Q26147	Pied avocet	Recurvirostra avosetta				92	regular
+birds-be	Q25928	Eurasian oystercatcher	Haematopus ostralegus				93	regular
+birds-be	Q18835	Black-bellied plover	Pluvialis squatarola				94	regular
+birds-be	Q21148	European golden-plover	Pluvialis apricaria				95	regular
+birds-be	Q216836	American golden-plover	Pluvialis dominica				96	rare
+birds-be	Q25392	Northern lapwing	Vanellus vanellus				97	regular
+birds-be	Q279307	Sociable lapwing	Vanellus gregarius				98	rare
+birds-be	Q827245	White-tailed lapwing	Vanellus leucurus				99	rare
+birds-be	Q305255	Lesser sand-plover	Charadrius mongolus				100	rare
+birds-be	Q18857	Greater sand-plover	Charadrius leschenaultii				101	rare
+birds-be	Q18855	Kentish plover	Charadrius alexandrinus				102	regular
+birds-be	Q26816	Common ringed plover	Charadrius hiaticula				103	regular
+birds-be	Q18851	Little ringed plover	Charadrius dubius				104	regular
+birds-be	Q202504	Eurasian dotterel	Charadrius morinellus				105	regular
+birds-be	Q530194	Upland sandpiper	Bartramia longicauda				106	rare
+birds-be	Q18858	Whimbrel	Numenius phaeopus				107	regular
+birds-be	Q76569	Little curlew	Numenius minutus				108	rare
+birds-be	Q76411	Slender-billed curlew	Numenius tenuirostris				109	rare
+birds-be	Q18854	Eurasian curlew	Numenius arquata				110	regular
+birds-be	Q18864	Bar-tailed godwit	Limosa lapponica				111	regular
+birds-be	Q18841	Black-tailed godwit	Limosa limosa				112	regular
+birds-be	Q26892	Ruddy turnstone	Arenaria interpres				113	regular
+birds-be	Q27124	Red knot	Calidris canutus				114	regular
+birds-be	Q28122714	Ruff	Calidris pugnax				115	regular
+birds-be	Q28114227	Broad-billed sandpiper	Calidris falcinellus				116	rare
+birds-be	Q753760	Sharp-tailed sandpiper	Calidris acuminata				117	rare
+birds-be	Q62345	Curlew sandpiper	Calidris ferruginea				118	regular
+birds-be	Q58921	Temminck's stint	Calidris temminckii				119	regular
+birds-be	Q18860	Red-necked stint	Calidris ruficollis				120	rare
+birds-be	Q58958	Sanderling	Calidris alba				121	regular
+birds-be	Q26650	Dunlin	Calidris alpina				122	regular
+birds-be	Q62359	Purple sandpiper	Calidris maritima				123	regular
+birds-be	Q788649	Baird's sandpiper	Calidris bairdii				124	rare
+birds-be	Q27232	Little stint	Calidris minuta				125	regular
+birds-be	Q913052	Least sandpiper	Calidris minutilla				126	rare
+birds-be	Q599749	White-rumped sandpiper	Calidris fuscicollis				127	rare
+birds-be	Q27452709	Buff-breasted sandpiper	Calidris subruficollis				128	rare
+birds-be	Q260716	Pectoral sandpiper	Calidris melanotos				129	rare
+birds-be	Q476350	Long-billed dowitcher	Limnodromus scolopaceus				130	rare
+birds-be	Q26711	Jack snipe	Lymnocryptes minimus				131	regular
+birds-be	Q26114	Eurasian woodcock	Scolopax rusticola				132	regular
+birds-be	Q27171	Great snipe	Gallinago media				133	rare
+birds-be	Q25692	Common snipe	Gallinago gallinago				134	regular
+birds-be	Q18856	Terek sandpiper	Xenus cinereus				135	rare
+birds-be	Q45696	Wilson's phalarope	Phalaropus tricolor				136	rare
+birds-be	Q206840	Red-necked phalarope	Phalaropus lobatus				137	rare
+birds-be	Q208335	Red phalarope	Phalaropus fulicarius				138	rare
+birds-be	Q18850	Common sandpiper	Actitis hypoleucos				139	regular
+birds-be	Q389691	Spotted sandpiper	Actitis macularia				140	rare
+birds-be	Q28450	Green sandpiper	Tringa ochropus				141	regular
+birds-be	Q28103	Spotted redshank	Tringa erythropus				142	regular
+birds-be	Q570379	Greater yellowlegs	Tringa melanoleuca				143	rare
+birds-be	Q18840	Common greenshank	Tringa nebularia				144	regular
+birds-be	Q28000	Lesser yellowlegs	Tringa flavipes				145	rare
+birds-be	Q28355	Marsh sandpiper	Tringa stagnatilis				146	rare
+birds-be	Q18837	Wood sandpiper	Tringa glareola				147	regular
+birds-be	Q18859	Common redshank	Tringa totanus				148	regular
+birds-be	Q219199	Cream-colored courser	Cursorius cursor				149	rare
+birds-be	Q330310	Collared pratincole	Glareola pratincola				150	rare
+birds-be	Q695729	Black-winged pratincole	Glareola nordmanni				151	rare
+birds-be	Q207760	Great skua	Stercorarius skua				152	regular
+birds-be	Q212767	Pomarine jaeger	Stercorarius pomarinus				153	regular
+birds-be	Q203053	Parasitic jaeger	Stercorarius parasiticus				154	regular
+birds-be	Q216921	Long-tailed jaeger	Stercorarius longicaudus				155	regular
+birds-be	Q26470	Dovekie	Alle alle				156	rare
+birds-be	Q21062	Common murre	Uria aalge				157	regular
+birds-be	Q728682	Thick-billed murre	Uria lomvia				158	rare
+birds-be	Q27102	Razorbill	Alca torda				159	regular
+birds-be	Q212055	Black guillemot	Cepphus grylle				160	rare
+birds-be	Q26685	Atlantic puffin	Fratercula arctica				161	rare
+birds-be	Q26612	Black-legged kittiwake	Rissa tridactyla				162	regular
+birds-be	Q212047	Sabine's gull	Xema sabini				163	rare
+birds-be	Q391421	Slender-billed gull	Chroicocephalus genei				164	rare
+birds-be	Q629525	Bonaparte's gull	Chroicocephalus philadelphia				165	rare
+birds-be	Q25634	Black-headed gull	Chroicocephalus ridibundus				166	regular
+birds-be	Q164467	Little gull	Hydrocoloeus minutus				167	regular
+birds-be	Q747817	Ross's gull	Rhodostethia rosea				168	rare
+birds-be	Q528764	Laughing gull	Leucophaeus atricilla				169	rare
+birds-be	Q756795	Franklin's gull	Leucophaeus pipixcan				170	rare
+birds-be	Q276189	Mediterranean gull	Ichthyaetus melanocephalus				171	regular
+birds-be	Q476356	Pallas's gull	Ichthyaetus ichthyaetus				172	rare
+birds-be	Q519583	Audouin's gull	Ichthyaetus audouini				173	rare
+birds-be	Q26427	Common gull	Larus canus				174	regular
+birds-be	Q754885	Ring-billed gull	Larus delawarensis				175	rare
+birds-be	Q28236	Herring gull	Larus argentatus				176	regular
+birds-be	Q704982	Yellow-legged gull	Larus michahellis				177	regular
+birds-be	Q389505	Caspian gull	Larus cachinnans				178	regular
+birds-be	Q174232	Iceland gull	Larus glaucoides				179	rare
+birds-be	Q27160	Lesser black-backed gull	Larus fuscus				180	regular
+birds-be	Q27375	Glaucous gull	Larus hyperboreus				181	rare
+birds-be	Q26629	Great black-backed gull	Larus marinus				182	regular
+birds-be	Q28490	Bridled tern	Onychoprion anaethetus				183	rare
+birds-be	Q12267692	Little tern	Sternula albifrons				184	regular
+birds-be	Q18834	Gull-billed tern	Gelochelidon nilotica				185	rare
+birds-be	Q27129	Caspian tern	Hydroprogne caspia				186	rare
+birds-be	Q27215	Black tern	Chlidonias niger				187	regular
+birds-be	Q241753	White-winged tern	Chlidonias leucopterus				188	rare
+birds-be	Q233616	Whiskered tern	Chlidonias hybrida				189	rare
+birds-be	Q321293	Roseate tern	Sterna dougallii				190	rare
+birds-be	Q18875	Common tern	Sterna hirundo				191	regular
+birds-be	Q26800	Arctic tern	Sterna paradisaea				192	regular
+birds-be	Q430529	Forster's tern	Sterna forsteri				193	rare
+birds-be	Q27547	Sandwich tern	Thalasseus sandvicensis				194	regular
+birds-be	Q524893	Elegant tern	Thalasseus elegans				195	rare
+birds-be	Q26691	Red-throated loon	Gavia stellata				196	regular
+birds-be	Q184432	Arctic loon	Gavia arctica				197	regular
+birds-be	Q190342	Common loon	Gavia immer				198	rare
+birds-be	Q208328	Yellow-billed loon	Gavia adamsii				199	rare
+birds-be	Q602598	Black-browed albatross	Thalassarche melanophrys				200	rare
+birds-be	Q27461	European storm-petrel	Hydrobates pelagicus				201	rare
+birds-be	Q211986	Leach's storm-petrel	Hydrobates leucorhous				202	rare
+birds-be	Q26896	Northern fulmar	Fulmarus glacialis				203	regular
+birds-be	Q216850	Cory's shearwater	Calonectris diomedea				204	rare
+birds-be	Q27074609	Great shearwater	Ardenna gravis				205	rare
+birds-be	Q27074603	Sooty shearwater	Ardenna griseus				206	rare
+birds-be	Q208405	Manx shearwater	Puffinus puffinus				207	rare
+birds-be	Q704081	Balearic shearwater	Puffinus mauretanicus				208	rare
+birds-be	Q1272271	Barolo shearwater	Puffinus baroli				209	rare
+birds-be	Q25398	Black stork	Ciconia nigra				210	regular
+birds-be	Q25352	White stork	Ciconia ciconia				211	regular
+birds-be	Q26675	Northern gannet	Morus bassanus				212	rare
+birds-be	Q244319	Pygmy cormorant	Microcarbo pygmeus				213	rare
+birds-be	Q25440	Great cormorant	Phalacrocorax carbo				214	regular
+birds-be	Q83020448	European shag	Gulosus aristotelis				215	rare
+birds-be	Q25709	Great bittern	Botaurus stellaris				216	regular
+birds-be	Q25587867	Little bittern	Ixobrychus minutus				217	regular
+birds-be	Q25273	Gray heron	Ardea cinerea				218	regular
+birds-be	Q160488	Purple heron	Ardea purpurea				219	regular
+birds-be	Q130730	Great egret	Ardea alba				220	regular
+birds-be	Q131709	Little egret	Egretta garzetta				221	regular
+birds-be	Q106447604	Cattle egret	Bubulcus ibis				222	rare
+birds-be	Q191394	Squacco heron	Ardeola ralloides				223	rare
+birds-be	Q126216	Black-crowned night-heron	Nycticorax nycticorax				224	regular
+birds-be	Q178811	Glossy ibis	Plegadis falcinellus				225	rare
+birds-be	Q171360	Eurasian spoonbill	Platalea leucorodia				226	regular
+birds-be	Q25332	Osprey	Pandion haliaetus				227	regular
+birds-be	Q27227	Black-winged kite	Elanus caeruleus				228	rare
+birds-be	Q33504	Egyptian vulture	Neophron percnopterus				229	rare
+birds-be	Q170466	European honey-buzzard	Pernis apivorus				230	regular
+birds-be	Q168677	Cinereous vulture	Aegypius monachus				231	rare
+birds-be	Q177856	Eurasian griffon	Gyps fulvus				232	rare
+birds-be	Q170251	Short-toed snake-eagle	Circaetus gallicus				233	rare
+birds-be	Q232523	Lesser spotted eagle	Clanga pomarina				234	rare
+birds-be	Q21090684	Greater spotted eagle	Clanga clanga				235	rare
+birds-be	Q182971	Booted eagle	Hieraaetus pennatus				236	rare
+birds-be	Q179359	Steppe eagle	Aquila nipalensis				237	rare
+birds-be	Q41181	Golden eagle	Aquila chrysaetos				238	rare
+birds-be	Q234722	Bonelli's eagle	Aquila fasciata				239	rare
+birds-be	Q26431	Eurasian marsh-harrier	Circus aeruginosus				240	regular
+birds-be	Q25572	Hen harrier	Circus cyaneus				241	regular
+birds-be	Q230837	Pallid harrier	Circus macrourus				242	rare
+birds-be	Q26574	Montagu's harrier	Circus pygargus				243	regular
+birds-be	Q25380	Eurasian sparrowhawk	Accipiter nisus				244	regular
+birds-be	Q137474876	Northern goshawk	Accipiter gentilis				245	regular
+birds-be	Q156250	Red kite	Milvus milvus				246	regular
+birds-be	Q80362	Black kite	Milvus migrans				247	regular
+birds-be	Q25438	White-tailed eagle	Haliaeetus albicilla				248	rare
+birds-be	Q26407	Rough-legged hawk	Buteo lagopus				249	rare
+birds-be	Q25385	Common buzzard	Buteo buteo				250	regular
+birds-be	Q233684	Long-legged buzzard	Buteo rufinus				251	rare
+birds-be	Q25317	Western barn owl	Tyto alba				252	regular
+birds-be	Q171563	Eurasian scops-owl	Otus scops				253	rare
+birds-be	Q130933	Eurasian eagle-owl	Bubo bubo				254	regular
+birds-be	Q170177	Snowy owl	Bubo scandiacus				255	rare
+birds-be	Q25756	Tawny owl	Strix aluco				256	regular
+birds-be	Q193192	Northern hawk owl	Surnia ulula				257	rare
+birds-be	Q191155	Eurasian pygmy-owl	Glaucidium passerinum				258	rare
+birds-be	Q129958	Little owl	Athene noctua				259	regular
+birds-be	Q25384	Long-eared owl	Asio otus				260	regular
+birds-be	Q25769	Short-eared owl	Asio flammeus				261	regular
+birds-be	Q174466	Boreal owl	Aegolius funereus				262	regular
+birds-be	Q25247	Eurasian hoopoe	Upupa epops				263	rare
+birds-be	Q79915	Common kingfisher	Alcedo atthis				264	regular
+birds-be	Q1951359	Blue-cheeked bee-eater	Merops persicus				265	rare
+birds-be	Q170718	European bee-eater	Merops apiaster				266	regular
+birds-be	Q179367	European roller	Coracias garrulus				267	rare
+birds-be	Q25678	Eurasian wryneck	Jynx torquilla				268	regular
+birds-be	Q275591	Middle spotted woodpecker	Dendrocoptes medius				269	regular
+birds-be	Q207290	White-backed woodpecker	Dendrocopos leucotos				270	rare
+birds-be	Q26209	Great spotted woodpecker	Dendrocopos major				271	regular
+birds-be	Q184518	Lesser spotted woodpecker	Dryobates minor				272	regular
+birds-be	Q201106	Gray-headed woodpecker	Picus canus				273	regular
+birds-be	Q166171	Eurasian green woodpecker	Picus viridis				274	regular
+birds-be	Q143284	Black woodpecker	Dryocopus martius				275	regular
+birds-be	Q229408	Lesser kestrel	Falco naumanni				276	rare
+birds-be	Q26490	Eurasian kestrel	Falco tinnunculus				277	regular
+birds-be	Q179625	Red-footed falcon	Falco vespertinus				278	rare
+birds-be	Q131918	Merlin	Falco columbarius				279	regular
+birds-be	Q25876	Eurasian hobby	Falco subbuteo				280	regular
+birds-be	Q177688	Gyrfalcon	Falco rusticolus				281	rare
+birds-be	Q30535	Peregrine falcon	Falco peregrinus				282	regular
+birds-be	Q208060	Rose-ringed parakeet	Psittacula krameri				283	regular
+birds-be	Q724987	Monk parakeet	Myiopsitta monachus				284	regular
+birds-be	Q582976	Red-eyed vireo	Vireo olivaceus				285	rare
+birds-be	Q25388	Eurasian golden oriole	Oriolus oriolus				286	regular
+birds-be	Q26671	Red-backed shrike	Lanius collurio				287	regular
+birds-be	Q752678	Isabelline shrike	Lanius isabellinus				288	rare
+birds-be	Q790616	Brown shrike	Lanius cristatus				289	rare
+birds-be	Q795567	Long-tailed shrike	Lanius schach				290	rare
+birds-be	Q184508	Great gray shrike	Lanius excubitor				291	regular
+birds-be	Q239393	Lesser gray shrike	Lanius minor				292	rare
+birds-be	Q235052	Woodchat shrike	Lanius senator				293	rare
+birds-be	Q25354	Eurasian jay	Garrulus glandarius				294	regular
+birds-be	Q25307	Eurasian magpie	Pica pica				295	regular
+birds-be	Q184820	Eurasian nutcracker	Nucifraga caryocatactes				296	regular
+birds-be	Q25345384	Eurasian jackdaw	Corvus monedula				297	regular
+birds-be	Q25386	Rook	Corvus frugilegus				298	regular
+birds-be	Q26198	Carrion crow	Corvus corone				299	regular
+birds-be	Q25405	Hooded crow	Corvus cornix				300	regular
+birds-be	Q25357	Common raven	Corvus corax				301	regular
+birds-be	Q191096	Coal tit	Periparus ater				302	regular
+birds-be	Q207831	Crested tit	Lophophanes cristatus				303	regular
+birds-be	Q207838	Marsh tit	Poecile palustris				304	regular
+birds-be	Q215211	Willow tit	Poecile montana				305	regular
+birds-be	Q25404	Eurasian blue tit	Cyanistes caeruleus				306	regular
+birds-be	Q25485	Great tit	Parus major				307	regular
+birds-be	Q273067	Eurasian penduline-tit	Remiz pendulinus				308	regular
+birds-be	Q207249	Horned lark	Eremophila alpestris				309	regular
+birds-be	Q24843	Greater short-toed lark	Calandrella brachydactyla				310	rare
+birds-be	Q470853	Calandra lark	Melanocorypha calandra				311	rare
+birds-be	Q27075424	Mediterranean short-toed lark	Alaudala rufescens				312	rare
+birds-be	Q110812143	Turkestan short-toed lark	Alaudala heinei				313	rare
+birds-be	Q26969	Wood lark	Lullula arborea				314	regular
+birds-be	Q25961	Eurasian skylark	Alauda arvensis				315	regular
+birds-be	Q26982	Crested lark	Galerida cristata				316	regular
+birds-be	Q192817	Bearded reedling	Panurus biarmicus				317	regular
+birds-be	Q210791	Zitting cisticola	Cisticola juncidis				318	rare
+birds-be	Q757116	Booted warbler	Iduna caligata				319	rare
+birds-be	Q370354	Sykes's warbler	Iduna rama				320	rare
+birds-be	Q14753772	Eastern olivaceous warbler	Iduna pallida				321	rare
+birds-be	Q752539	Melodious warbler	Hippolais polyglotta				322	regular
+birds-be	Q27674	Icterine warbler	Hippolais icterina				323	regular
+birds-be	Q242599	Aquatic warbler	Acrocephalus paludicola				324	rare
+birds-be	Q385273	Moustached warbler	Acrocephalus melanopogon				325	rare
+birds-be	Q27236	Sedge warbler	Acrocephalus schoenobaenus				326	regular
+birds-be	Q827657	Paddyfield warbler	Acrocephalus agricola				327	rare
+birds-be	Q312779	Blyth's reed warbler	Acrocephalus dumetorum				328	rare
+birds-be	Q210422	Marsh warbler	Acrocephalus palustris				329	regular
+birds-be	Q159080	Eurasian reed warbler	Acrocephalus scirpaceus				330	regular
+birds-be	Q180835	Great reed warbler	Acrocephalus arundinaceus				331	regular
+birds-be	Q62168711	Pallas's grasshopper warbler	Helopsaltes certhiola				332	rare
+birds-be	Q837761	Lanceolated warbler	Locustella lanceolata				333	rare
+birds-be	Q747787	River warbler	Locustella fluviatilis				334	rare
+birds-be	Q321272	Savi's warbler	Locustella luscinioides				335	regular
+birds-be	Q208710	Common grasshopper-warbler	Locustella naevia				336	regular
+birds-be	Q25909	Bank swallow	Riparia riparia				337	regular
+birds-be	Q213216	Eurasian crag-martin	Ptyonoprogne rupestris				338	rare
+birds-be	Q25429	Barn swallow	Hirundo rustica				339	regular
+birds-be	Q27075446	Red-rumped swallow	Cecropis daurica				340	rare
+birds-be	Q26055	Common house-martin	Delichon urbica				341	regular
+birds-be	Q27075477	Wood warbler	Phylloscopus sibilatrix				342	regular
+birds-be	Q752489	Western Bonelli's warbler	Phylloscopus bonelli				343	rare
+birds-be	Q330318	Yellow-browed warbler	Phylloscopus inornatus				344	regular
+birds-be	Q608313	Hume's warbler	Phylloscopus humei				345	rare
+birds-be	Q752513	Pallas's leaf warbler	Phylloscopus proregulus				346	rare
+birds-be	Q809446	Radde's warbler	Phylloscopus schwarzi				347	rare
+birds-be	Q368505	Dusky warbler	Phylloscopus fuscatus				348	rare
+birds-be	Q27239	Willow warbler	Phylloscopus trochilus				349	regular
+birds-be	Q185784	Common chiffchaff	Phylloscopus collybita				350	regular
+birds-be	Q976787	Iberian chiffchaff	Phylloscopus ibericus				351	rare
+birds-be	Q2869566	Eastern crowned warbler	Phylloscopus coronatus				352	rare
+birds-be	Q460229	Greenish warbler	Phylloscopus trochiloides				353	rare
+birds-be	Q720497	Arctic warbler	Phylloscopus borealis				354	rare
+birds-be	Q650114	Cetti's warbler	Cettia cetti				355	regular
+birds-be	Q170831	Long-tailed tit	Aegithalos caudatus				356	regular
+birds-be	Q188446	Eurasian blackcap	Sylvia atricapilla				357	regular
+birds-be	Q202478	Garden warbler	Sylvia borin				358	regular
+birds-be	Q104867606	Barred warbler	Curruca nisoria				359	rare
+birds-be	Q110257504	Lesser whitethroat	Curruca curruca				360	regular
+birds-be	Q110257498	Western Orphean warbler	Curruca hortensis				361	rare
+birds-be	Q99573734	Western subalpine warbler	Curruca iberiae				362	rare
+birds-be	Q110257508	Eastern subalpine warbler	Curruca cantillans				363	rare
+birds-be	Q110257513	Moltoni's warbler	Curruca subalpina				364	rare
+birds-be	Q110257507	Sardinian warbler	Curruca melanocephala				365	rare
+birds-be	Q110257516	Greater whitethroat	Curruca communis				366	regular
+birds-be	Q110257518	Spectacled warbler	Curruca conspicillata				367	rare
+birds-be	Q110257519	Marmora's warbler	Curruca sarda				368	rare
+birds-be	Q110257524	Dartford warbler	Curruca undata				369	rare
+birds-be	Q26657	Goldcrest	Regulus regulus				370	regular
+birds-be	Q27471	Common firecrest	Regulus ignicapillus				371	regular
+birds-be	Q167230	Wallcreeper	Tichodroma muraria				372	rare
+birds-be	Q156767	Eurasian nuthatch	Sitta europaea				373	regular
+birds-be	Q193593	Eurasian treecreeper	Certhia familiaris				374	regular
+birds-be	Q125895	Short-toed treecreeper	Certhia brachydactyla				375	regular
+birds-be	Q25740	Eurasian wren	Troglodytes troglodytes				376	regular
+birds-be	Q201831	White-throated dipper	Cinclus cinclus				377	regular
+birds-be	Q25469	European starling	Sturnus vulgaris				378	regular
+birds-be	Q20823352	Rosy starling	Pastor roseus				379	rare
+birds-be	Q831597	Gray catbird	Dumetella carolinensis				380	rare
+birds-be	Q949662	White's thrush	Zoothera aurea				381	rare
+birds-be	Q545006	Swainson's thrush	Catharus ustulatus				382	rare
+birds-be	Q258964	Siberian thrush	Geokichla sibirica				383	rare
+birds-be	Q178942	Mistle thrush	Turdus viscivorus				384	regular
+birds-be	Q26349	Song thrush	Turdus philomelos				385	regular
+birds-be	Q184825	Redwing	Turdus iliacus				386	regular
+birds-be	Q25234	Eurasian blackbird	Turdus merula				387	regular
+birds-be	Q460967	American robin	Turdus migratorius				388	rare
+birds-be	Q1591663	Eyebrowed thrush	Turdus obscurus				389	rare
+birds-be	Q25777	Fieldfare	Turdus pilaris				390	regular
+birds-be	Q26641	Ring ouzel	Turdus torquatus				391	regular
+birds-be	Q80780	Black-throated thrush	Turdus atrogularis				392	rare
+birds-be	Q1591651	Dusky thrush	Turdus eunomus				393	rare
+birds-be	Q843175	Naumann's thrush	Turdus naumanni				394	rare
+birds-be	Q26607	Spotted flycatcher	Muscicapa striata				395	regular
+birds-be	Q25334	European robin	Erithacus rubecula				396	regular
+birds-be	Q557745	White-throated robin	Irania gutturalis				397	rare
+birds-be	Q27075678	Siberian rubythroat	Calliope calliope				398	rare
+birds-be	Q206130	Thrush nightingale	Luscinia luscinia				399	rare
+birds-be	Q25393	Common nightingale	Luscinia megarhynchos				400	regular
+birds-be	Q26578	Bluethroat	Luscinia svecica				401	regular
+birds-be	Q129219	Red-flanked bluetail	Tarsiger cyanurus				402	rare
+birds-be	Q241499	Red-breasted flycatcher	Ficedula parva				403	rare
+birds-be	Q27442	European pied flycatcher	Ficedula hypoleuca				404	regular
+birds-be	Q690826	Collared flycatcher	Ficedula albicollis				405	rare
+birds-be	Q26620	Common redstart	Phoenicurus phoenicurus				406	regular
+birds-be	Q26755	Black redstart	Phoenicurus ochruros				407	regular
+birds-be	Q235057	Rufous-tailed rock-thrush	Monticola saxatilis				408	rare
+birds-be	Q152144	Blue rock-thrush	Monticola solitarius				409	rare
+birds-be	Q155869	Whinchat	Saxicola rubetra				410	regular
+birds-be	Q838665	European stonechat	Saxicola rubicola				411	regular
+birds-be	Q1589281	Siberian stonechat	Saxicola maurus				412	rare
+birds-be	Q26420	Northern wheatear	Oenanthe oenanthe				413	regular
+birds-be	Q747686	Isabelline wheatear	Oenanthe isabellina				414	rare
+birds-be	Q769934	Desert wheatear	Oenanthe deserti				415	rare
+birds-be	Q763538	Pied wheatear	Oenanthe pleschanka				416	rare
+birds-be	Q385723	Western black-eared wheatear	Oenanthe hispanica				417	rare
+birds-be	Q85758401	Eastern black-eared wheatear	Oenanthe melanoleuca				418	rare
+birds-be	Q26135	Bohemian waxwing	Bombycilla garrulus				419	regular
+birds-be	Q208334	Alpine accentor	Prunella collaris				420	rare
+birds-be	Q26698	Dunnock	Prunella modularis				421	regular
+birds-be	Q14683	House sparrow	Passer domesticus				422	regular
+birds-be	Q25968	Eurasian tree sparrow	Passer montanus				423	regular
+birds-be	Q736313	Rock sparrow	Petronia petronia				424	rare
+birds-be	Q201316	Gray wagtail	Motacilla cinerea				425	regular
+birds-be	Q25984	Western yellow wagtail	Motacilla flava				426	regular
+birds-be	Q206540	Citrine wagtail	Motacilla citreola				427	rare
+birds-be	Q25399	White wagtail	Motacilla alba				428	regular
+birds-be	Q904790	Richard's pipit	Anthus richardi				429	rare
+birds-be	Q973164	Blyth's pipit	Anthus godlewskii				430	rare
+birds-be	Q27226	Tawny pipit	Anthus campestris				431	regular
+birds-be	Q26956	Meadow pipit	Anthus pratensis				432	regular
+birds-be	Q143313	Tree pipit	Anthus trivialis				433	regular
+birds-be	Q726873	Olive-backed pipit	Anthus hodgsoni				434	rare
+birds-be	Q241347	Red-throated pipit	Anthus cervinus				435	regular
+birds-be	Q208707	Water pipit	Anthus spinoletta				436	regular
+birds-be	Q642685	Rock pipit	Anthus petrosus				437	rare
+birds-be	Q25383	Common chaffinch	Fringilla coelebs				438	regular
+birds-be	Q188877	Brambling	Fringilla montifringilla				439	regular
+birds-be	Q174088	Hawfinch	Coccothraustes coccothraustes				440	regular
+birds-be	Q46143	Common rosefinch	Carpodacus erythrinus				441	rare
+birds-be	Q25382	Eurasian bullfinch	Pyrrhula pyrrhula				442	regular
+birds-be	Q27075785	European greenfinch	Chloris chloris				443	regular
+birds-be	Q10965357	Twite	Linaria flavirostris				444	regular
+birds-be	Q27075852	Eurasian linnet	Linaria cannabina				445	regular
+birds-be	Q20754771	Common redpoll	Acanthis flammea				446	regular
+birds-be	Q11380593	Lesser redpoll	Acanthis cabaret				447	regular
+birds-be	Q27075856	Hoary redpoll	Acanthis hornemanni				448	rare
+birds-be	Q645055	Parrot crossbill	Loxia pytyopsittacus				449	rare
+birds-be	Q26552	Red crossbill	Loxia curvirostra				450	regular
+birds-be	Q331190	White-winged crossbill	Loxia leucoptera				451	rare
+birds-be	Q25418	European goldfinch	Carduelis carduelis				452	regular
+birds-be	Q206550	Citril finch	Serinus citrinella				453	rare
+birds-be	Q271807	European serin	Serinus serinus				454	regular
+birds-be	Q27075864	Eurasian siskin	Spinus spinus				455	regular
+birds-be	Q208703	Lapland longspur	Calcarius lapponicus				456	rare
+birds-be	Q26416	Snow bunting	Plectrophenax nivalis				457	regular
+birds-be	Q27220	Corn bunting	Emberiza calandra				458	regular
+birds-be	Q205491	Rock bunting	Emberiza cia				459	rare
+birds-be	Q148583	Cirl bunting	Emberiza cirlus				460	rare
+birds-be	Q26205	Yellowhammer	Emberiza citrinella				461	regular
+birds-be	Q221423	Pine bunting	Emberiza leucocephalos				462	rare
+birds-be	Q206630	Ortolan bunting	Emberiza hortulana				463	regular
+birds-be	Q26961	Reed bunting	Emberiza schoeniclus				464	regular
+birds-be	Q335535	Yellow-breasted bunting	Emberiza aureola				465	rare
+birds-be	Q216855	Little bunting	Emberiza pusilla				466	rare
+birds-be	Q286809	Rustic bunting	Emberiza rustica				467	rare
+birds-be	Q589548	Yellow-browed bunting	Emberiza chrysophrys				468	rare
+birds-be	Q525818	Dark-eyed junco	Junco hyemalis				469	rare
+birds-be	Q754880	White-throated sparrow	Zonotrichia albicollis				470	rare
+birds-be	Q842599	Song sparrow	Melospiza melodia				471	rare
+birds-nl	Q191125	Bar-headed goose	Anser indicus				1	regular
+birds-nl	Q27074540	Snow goose	Anser caerulescens				2	regular
+birds-nl	Q244320	Ross's goose	Anser rossii				3	rare
+birds-nl	Q25882	Graylag goose	Anser anser				4	regular
+birds-nl	Q172093	Greater white-fronted goose	Anser albifrons				5	regular
+birds-nl	Q191628	Lesser white-fronted goose	Anser erythropus				6	regular
+birds-nl	Q26452	Taiga bean-goose	Anser fabalis				7	regular
+birds-nl	Q673280	Tundra bean-goose	Anser serrirostris				8	regular
+birds-nl	Q209419	Pink-footed goose	Anser brachyrhynchus				9	regular
+birds-nl	Q27050	Brant	Branta bernicla				10	regular
+birds-nl	Q26680	Barnacle goose	Branta leucopsis				11	regular
+birds-nl	Q244189	Cackling goose	Branta hutchinsii				12	rare
+birds-nl	Q26733	Canada goose	Branta canadensis				13	regular
+birds-nl	Q187852	Red-breasted goose	Branta ruficollis				14	rare
+birds-nl	Q25402	Mute swan	Cygnus olor				15	regular
+birds-nl	Q131044	Black swan	Cygnus atratus				16	regular
+birds-nl	Q26603	Tundra swan	Cygnus columbianus				17	rare
+birds-nl	Q25612	Whooper swan	Cygnus cygnus				18	regular
+birds-nl	Q274179	Egyptian goose	Alopochen aegyptiaca				19	regular
+birds-nl	Q170723	Ruddy shelduck	Tadorna ferruginea				20	regular
+birds-nl	Q25761	Common shelduck	Tadorna tadorna				21	regular
+birds-nl	Q200339	Mandarin duck	Aix galericulata				22	regular
+birds-nl	Q27461190	Baikal teal	Sibirionetta formosa				23	rare
+birds-nl	Q28106902	Garganey	Spatula querquedula				24	regular
+birds-nl	Q28106778	Blue-winged teal	Spatula discors				25	rare
+birds-nl	Q28106731	Northern shoveler	Spatula clypeata				26	regular
+birds-nl	Q28106966	Gadwall	Mareca strepera				27	regular
+birds-nl	Q28106789	Falcated duck	Mareca falcata				28	rare
+birds-nl	Q28106837	Eurasian wigeon	Mareca penelope				29	regular
+birds-nl	Q28106685	American wigeon	Mareca americana				30	rare
+birds-nl	Q25348	Mallard	Anas platyrhynchos				31	regular
+birds-nl	Q25450	Northern pintail	Anas acuta				32	regular
+birds-nl	Q25700	Green-winged teal	Anas crecca				33	regular
+birds-nl	Q331447	Marbled teal	Marmaronetta angustirostris				34	rare
+birds-nl	Q244350	Red-crested pochard	Netta rufina				35	regular
+birds-nl	Q378533	Canvasback	Aythya valisineria				36	rare
+birds-nl	Q692192	Redhead	Aythya americana				37	rare
+birds-nl	Q26742	Common pochard	Aythya ferina				38	regular
+birds-nl	Q601055	Ring-necked duck	Aythya collaris				39	rare
+birds-nl	Q191723	Ferruginous duck	Aythya nyroca				40	regular
+birds-nl	Q26444	Tufted duck	Aythya fuligula				41	regular
+birds-nl	Q26635	Greater scaup	Aythya marila				42	regular
+birds-nl	Q833243	Lesser scaup	Aythya affinis				43	rare
+birds-nl	Q210954	Steller's eider	Polysticta stelleri				44	rare
+birds-nl	Q207846	King eider	Somateria spectabilis				45	rare
+birds-nl	Q26696	Common eider	Somateria mollissima				46	regular
+birds-nl	Q331179	Harlequin duck	Histrionicus histrionicus				47	rare
+birds-nl	Q742468	Surf scoter	Melanitta perspicillata				48	rare
+birds-nl	Q201300	Velvet scoter	Melanitta fusca				49	regular
+birds-nl	Q2020137	White-winged scoter	Melanitta deglandi				50	rare
+birds-nl	Q55111784	Stejneger's scoter	Melanitta stejnegeri				51	rare
+birds-nl	Q27434	Common scoter	Melanitta nigra				52	regular
+birds-nl	Q529048	Black scoter	Melanitta americana				53	rare
+birds-nl	Q26597	Long-tailed duck	Clangula hyemalis				54	regular
+birds-nl	Q576762	Bufflehead	Bucephala albeola				55	rare
+birds-nl	Q29865	Common goldeneye	Bucephala clangula				56	regular
+birds-nl	Q200646	Smew	Mergellus albellus				57	regular
+birds-nl	Q241349	Hooded merganser	Lophodytes cucullatus				58	rare
+birds-nl	Q180991	Common merganser	Mergus merganser				59	regular
+birds-nl	Q189609	Red-breasted merganser	Mergus serrator				60	regular
+birds-nl	Q647461	Ruddy duck	Oxyura jamaicensis				61	regular
+birds-nl	Q241399	White-headed duck	Oxyura leucocephala				62	rare
+birds-nl	Q155878	Black grouse	Lyrurus tetrix				63	regular
+birds-nl	Q26106	Gray partridge	Perdix perdix				64	regular
+birds-nl	Q25432	Ring-necked pheasant	Phasianus colchicus				65	regular
+birds-nl	Q28358	Common quail	Coturnix coturnix				66	regular
+birds-nl	Q317220	Chilean flamingo	Phoenicopterus chilensis				67	regular
+birds-nl	Q208004	American flamingo	Phoenicopterus ruber				68	rare
+birds-nl	Q179863	Greater flamingo	Phoenicopterus roseus				69	rare
+birds-nl	Q25421	Little grebe	Tachybaptus ruficollis				70	regular
+birds-nl	Q579718	Pied-billed grebe	Podilymbus podiceps				71	rare
+birds-nl	Q192058	Horned grebe	Podiceps auritus				72	regular
+birds-nl	Q179919	Red-necked grebe	Podiceps grisegena				73	regular
+birds-nl	Q25422	Great crested grebe	Podiceps cristatus				74	regular
+birds-nl	Q185183	Eared grebe	Podiceps nigricollis				75	regular
+birds-nl	Q42326	Rock pigeon	Columba livia				76	regular
+birds-nl	Q26140	Stock dove	Columba oenas				77	regular
+birds-nl	Q26026	Common wood-pigeon	Columba palumbus				78	regular
+birds-nl	Q168514	European turtle-dove	Streptopelia turtur				79	regular
+birds-nl	Q704987	Oriental turtle-dove	Streptopelia orientalis				80	rare
+birds-nl	Q54696	Eurasian collared-dove	Streptopelia decaocto				81	regular
+birds-nl	Q128002	Pallas's sandgrouse	Syrrhaptes paradoxus				82	rare
+birds-nl	Q171655	Great bustard	Otis tarda				83	rare
+birds-nl	Q1262382	MacQueen's bustard	Chlamydotis macqueenii				84	rare
+birds-nl	Q188601	Little bustard	Tetrax tetrax				85	rare
+birds-nl	Q665363	Great spotted cuckoo	Clamator glandarius				86	rare
+birds-nl	Q852265	Yellow-billed cuckoo	Coccyzus americanus				87	rare
+birds-nl	Q18845	Common cuckoo	Cuculus canorus				88	regular
+birds-nl	Q26717	Eurasian nightjar	Caprimulgus europaeus				89	regular
+birds-nl	Q912863	Chimney swift	Chaetura pelagica				90	rare
+birds-nl	Q31769	White-throated needletail	Hirundapus caudacutus				91	rare
+birds-nl	Q321267	Alpine swift	Tachymarptis melba				92	rare
+birds-nl	Q25377	Common swift	Apus apus				93	regular
+birds-nl	Q165923	Pallid swift	Apus pallidus				94	rare
+birds-nl	Q31866	Pacific swift	Apus pacificus				95	rare
+birds-nl	Q611324	Little swift	Apus affinis				96	rare
+birds-nl	Q1270680	Horus swift	Apus horus				97	rare
+birds-nl	Q185099	Water rail	Rallus aquaticus				98	regular
+birds-nl	Q26017	Corn crake	Crex crex				99	regular
+birds-nl	Q194024	Spotted crake	Porzana porzana				100	rare
+birds-nl	Q18847	Eurasian moorhen	Gallinula chloropus				101	regular
+birds-nl	Q25376	Eurasian coot	Fulica atra				102	regular
+birds-nl	Q746632	Allen's gallinule	Porphyrio alleni				103	rare
+birds-nl	Q187902	Western swamphen	Porphyrio porphyrio				104	rare
+birds-nl	Q270680	Little crake	Zapornia parva				105	rare
+birds-nl	Q237670	Baillon's crake	Zapornia pusilla				106	regular
+birds-nl	Q191683	Demoiselle crane	Anthropoides virgo				107	rare
+birds-nl	Q503804	Sandhill crane	Antigone canadensis				108	rare
+birds-nl	Q4764	Common crane	Grus grus				109	regular
+birds-nl	Q184834	Eurasian thick-knee	Burhinus oedicnemus				110	regular
+birds-nl	Q178821	Black-winged stilt	Himantopus himantopus				111	regular
+birds-nl	Q26147	Pied avocet	Recurvirostra avosetta				112	regular
+birds-nl	Q25928	Eurasian oystercatcher	Haematopus ostralegus				113	regular
+birds-nl	Q18835	Black-bellied plover	Pluvialis squatarola				114	regular
+birds-nl	Q21148	European golden-plover	Pluvialis apricaria				115	regular
+birds-nl	Q216836	American golden-plover	Pluvialis dominica				116	rare
+birds-nl	Q18865	Pacific golden-plover	Pluvialis fulva				117	rare
+birds-nl	Q25392	Northern lapwing	Vanellus vanellus				118	regular
+birds-nl	Q1047787	Gray-headed lapwing	Vanellus cinereus				119	rare
+birds-nl	Q752398	Red-wattled lapwing	Vanellus indicus				120	rare
+birds-nl	Q279307	Sociable lapwing	Vanellus gregarius				121	rare
+birds-nl	Q827245	White-tailed lapwing	Vanellus leucurus				122	rare
+birds-nl	Q18857	Greater sand-plover	Charadrius leschenaultii				123	rare
+birds-nl	Q752485	Caspian plover	Charadrius asiaticus				124	rare
+birds-nl	Q18855	Kentish plover	Charadrius alexandrinus				125	regular
+birds-nl	Q1263624	Snowy plover	Charadrius nivosus				126	rare
+birds-nl	Q26816	Common ringed plover	Charadrius hiaticula				127	regular
+birds-nl	Q18851	Little ringed plover	Charadrius dubius				128	regular
+birds-nl	Q755737	Killdeer	Charadrius vociferus				129	rare
+birds-nl	Q1259404	Oriental plover	Charadrius veredus				130	rare
+birds-nl	Q202504	Eurasian dotterel	Charadrius morinellus				131	regular
+birds-nl	Q530194	Upland sandpiper	Bartramia longicauda				132	rare
+birds-nl	Q18858	Whimbrel	Numenius phaeopus				133	regular
+birds-nl	Q76569	Little curlew	Numenius minutus				134	rare
+birds-nl	Q76411	Slender-billed curlew	Numenius tenuirostris				135	rare
+birds-nl	Q18854	Eurasian curlew	Numenius arquata				136	regular
+birds-nl	Q18864	Bar-tailed godwit	Limosa lapponica				137	regular
+birds-nl	Q18841	Black-tailed godwit	Limosa limosa				138	regular
+birds-nl	Q26892	Ruddy turnstone	Arenaria interpres				139	regular
+birds-nl	Q18876	Great knot	Calidris tenuirostris				140	rare
+birds-nl	Q27124	Red knot	Calidris canutus				141	regular
+birds-nl	Q28122714	Ruff	Calidris pugnax				142	regular
+birds-nl	Q28114227	Broad-billed sandpiper	Calidris falcinellus				143	rare
+birds-nl	Q753760	Sharp-tailed sandpiper	Calidris acuminata				144	rare
+birds-nl	Q839820	Stilt sandpiper	Calidris himantopus				145	rare
+birds-nl	Q62345	Curlew sandpiper	Calidris ferruginea				146	regular
+birds-nl	Q58921	Temminck's stint	Calidris temminckii				147	regular
+birds-nl	Q845969	Long-toed stint	Calidris subminuta				148	rare
+birds-nl	Q18860	Red-necked stint	Calidris ruficollis				149	rare
+birds-nl	Q58958	Sanderling	Calidris alba				150	regular
+birds-nl	Q26650	Dunlin	Calidris alpina				151	regular
+birds-nl	Q62359	Purple sandpiper	Calidris maritima				152	regular
+birds-nl	Q788649	Baird's sandpiper	Calidris bairdii				153	rare
+birds-nl	Q27232	Little stint	Calidris minuta				154	regular
+birds-nl	Q913052	Least sandpiper	Calidris minutilla				155	rare
+birds-nl	Q599749	White-rumped sandpiper	Calidris fuscicollis				156	rare
+birds-nl	Q27452709	Buff-breasted sandpiper	Calidris subruficollis				157	rare
+birds-nl	Q260716	Pectoral sandpiper	Calidris melanotos				158	rare
+birds-nl	Q735092	Semipalmated sandpiper	Calidris pusilla				159	rare
+birds-nl	Q488341	Western sandpiper	Calidris mauri				160	rare
+birds-nl	Q476350	Long-billed dowitcher	Limnodromus scolopaceus				161	rare
+birds-nl	Q26711	Jack snipe	Lymnocryptes minimus				162	regular
+birds-nl	Q26114	Eurasian woodcock	Scolopax rusticola				163	regular
+birds-nl	Q27171	Great snipe	Gallinago media				164	rare
+birds-nl	Q25692	Common snipe	Gallinago gallinago				165	regular
+birds-nl	Q64927	Wilson's snipe	Gallinago delicata				166	rare
+birds-nl	Q18856	Terek sandpiper	Xenus cinereus				167	rare
+birds-nl	Q45696	Wilson's phalarope	Phalaropus tricolor				168	rare
+birds-nl	Q206840	Red-necked phalarope	Phalaropus lobatus				169	regular
+birds-nl	Q208335	Red phalarope	Phalaropus fulicarius				170	regular
+birds-nl	Q18850	Common sandpiper	Actitis hypoleucos				171	regular
+birds-nl	Q389691	Spotted sandpiper	Actitis macularius				172	rare
+birds-nl	Q28450	Green sandpiper	Tringa ochropus				173	regular
+birds-nl	Q836304	Solitary sandpiper	Tringa solitaria				174	rare
+birds-nl	Q11848755	Gray-tailed tattler	Tringa brevipes				175	rare
+birds-nl	Q28103	Spotted redshank	Tringa erythropus				176	regular
+birds-nl	Q570379	Greater yellowlegs	Tringa melanoleuca				177	rare
+birds-nl	Q18840	Common greenshank	Tringa nebularia				178	regular
+birds-nl	Q28000	Lesser yellowlegs	Tringa flavipes				179	rare
+birds-nl	Q28355	Marsh sandpiper	Tringa stagnatilis				180	rare
+birds-nl	Q18837	Wood sandpiper	Tringa glareola				181	regular
+birds-nl	Q18859	Common redshank	Tringa totanus				182	regular
+birds-nl	Q219199	Cream-colored courser	Cursorius cursor				183	rare
+birds-nl	Q330310	Collared pratincole	Glareola pratincola				184	rare
+birds-nl	Q116708	Oriental pratincole	Glareola maldivarum				185	rare
+birds-nl	Q695729	Black-winged pratincole	Glareola nordmanni				186	rare
+birds-nl	Q207760	Great skua	Stercorarius skua				187	regular
+birds-nl	Q212767	Pomarine jaeger	Stercorarius pomarinus				188	regular
+birds-nl	Q203053	Parasitic jaeger	Stercorarius parasiticus				189	regular
+birds-nl	Q216921	Long-tailed jaeger	Stercorarius longicaudus				190	rare
+birds-nl	Q26470	Dovekie	Alle alle				191	regular
+birds-nl	Q21062	Common murre	Uria aalge				192	regular
+birds-nl	Q728682	Thick-billed murre	Uria lomvia				193	rare
+birds-nl	Q27102	Razorbill	Alca torda				194	regular
+birds-nl	Q189193	Great auk	Pinguinus impennis				195	rare
+birds-nl	Q212055	Black guillemot	Cepphus grylle				196	rare
+birds-nl	Q26685	Atlantic puffin	Fratercula arctica				197	regular
+birds-nl	Q26612	Black-legged kittiwake	Rissa tridactyla				198	regular
+birds-nl	Q723064	Ivory gull	Pagophila eburnea				199	rare
+birds-nl	Q212047	Sabine's gull	Xema sabini				200	regular
+birds-nl	Q391421	Slender-billed gull	Chroicocephalus genei				201	rare
+birds-nl	Q629525	Bonaparte's gull	Chroicocephalus philadelphia				202	rare
+birds-nl	Q25634	Black-headed gull	Chroicocephalus ridibundus				203	regular
+birds-nl	Q164467	Little gull	Hydrocoloeus minutus				204	regular
+birds-nl	Q747817	Ross's gull	Rhodostethia rosea				205	rare
+birds-nl	Q528764	Laughing gull	Leucophaeus atricilla				206	rare
+birds-nl	Q756795	Franklin's gull	Leucophaeus pipixcan				207	rare
+birds-nl	Q276189	Mediterranean gull	Ichthyaetus melanocephalus				208	regular
+birds-nl	Q476356	Pallas's gull	Ichthyaetus ichthyaetus				209	rare
+birds-nl	Q519583	Audouin's gull	Ichthyaetus audouinii				210	rare
+birds-nl	Q26427	Common gull	Larus canus				211	regular
+birds-nl	Q754885	Ring-billed gull	Larus delawarensis				212	rare
+birds-nl	Q28236	Herring gull	Larus argentatus				213	regular
+birds-nl	Q704982	Yellow-legged gull	Larus michahellis				214	regular
+birds-nl	Q389505	Caspian gull	Larus cachinnans				215	regular
+birds-nl	Q174232	Iceland gull	Larus glaucoides				216	regular
+birds-nl	Q27160	Lesser black-backed gull	Larus fuscus				217	regular
+birds-nl	Q27375	Glaucous gull	Larus hyperboreus				218	regular
+birds-nl	Q26629	Great black-backed gull	Larus marinus				219	regular
+birds-nl	Q28482	Sooty tern	Onychoprion fuscatus				220	rare
+birds-nl	Q28490	Bridled tern	Onychoprion anaethetus				221	rare
+birds-nl	Q12267692	Little tern	Sternula albifrons				222	regular
+birds-nl	Q18834	Gull-billed tern	Gelochelidon nilotica				223	regular
+birds-nl	Q27129	Caspian tern	Hydroprogne caspia				224	regular
+birds-nl	Q27215	Black tern	Chlidonias niger				225	regular
+birds-nl	Q241753	White-winged tern	Chlidonias leucopterus				226	regular
+birds-nl	Q233616	Whiskered tern	Chlidonias hybrida				227	regular
+birds-nl	Q321293	Roseate tern	Sterna dougallii				228	rare
+birds-nl	Q18875	Common tern	Sterna hirundo				229	regular
+birds-nl	Q26800	Arctic tern	Sterna paradisaea				230	regular
+birds-nl	Q430529	Forster's tern	Sterna forsteri				231	rare
+birds-nl	Q27547	Sandwich tern	Thalasseus sandvicensis				232	regular
+birds-nl	Q524893	Elegant tern	Thalasseus elegans				233	rare
+birds-nl	Q686600	Red-billed tropicbird	Phaethon aethereus				234	rare
+birds-nl	Q26691	Red-throated loon	Gavia stellata				235	regular
+birds-nl	Q184432	Arctic loon	Gavia arctica				236	regular
+birds-nl	Q190342	Common loon	Gavia immer				237	regular
+birds-nl	Q208328	Yellow-billed loon	Gavia adamsii				238	rare
+birds-nl	Q607024	Wilson's storm-petrel	Oceanites oceanicus				239	rare
+birds-nl	Q845982	White-faced storm-petrel	Pelagodroma marina				240	rare
+birds-nl	Q27461	European storm-petrel	Hydrobates pelagicus				241	rare
+birds-nl	Q211986	Leach's storm-petrel	Hydrobates leucorhous				242	regular
+birds-nl	Q26896	Northern fulmar	Fulmarus glacialis				243	regular
+birds-nl	Q1261612	Fea's petrel	Pterodroma feae				244	rare
+birds-nl	Q3410599	Cory's shearwater	Calonectris borealis				245	rare
+birds-nl	Q27074609	Great shearwater	Ardenna gravis				246	rare
+birds-nl	Q27074603	Sooty shearwater	Ardenna griseus				247	regular
+birds-nl	Q208405	Manx shearwater	Puffinus puffinus				248	regular
+birds-nl	Q704081	Balearic shearwater	Puffinus mauretanicus				249	rare
+birds-nl	Q25398	Black stork	Ciconia nigra				250	regular
+birds-nl	Q25352	White stork	Ciconia ciconia				251	regular
+birds-nl	Q320193	Brown booby	Sula leucogaster				252	rare
+birds-nl	Q26675	Northern gannet	Morus bassanus				253	regular
+birds-nl	Q244319	Pygmy cormorant	Microcarbo pygmeus				254	rare
+birds-nl	Q25440	Great cormorant	Phalacrocorax carbo				255	regular
+birds-nl	Q83020448	European shag	Gulosus aristotelis				256	regular
+birds-nl	Q199427	Great white pelican	Pelecanus onocrotalus				257	rare
+birds-nl	Q184751	Dalmatian pelican	Pelecanus crispus				258	rare
+birds-nl	Q25709	Great bittern	Botaurus stellaris				259	regular
+birds-nl	Q25587867	Little bittern	Ixobrychus minutus				260	regular
+birds-nl	Q25273	Gray heron	Ardea cinerea				261	regular
+birds-nl	Q160488	Purple heron	Ardea purpurea				262	regular
+birds-nl	Q130730	Great egret	Ardea alba				263	regular
+birds-nl	Q131709	Little egret	Egretta garzetta				264	regular
+birds-nl	Q106447604	Cattle egret	Bubulcus ibis				265	regular
+birds-nl	Q191394	Squacco heron	Ardeola ralloides				266	rare
+birds-nl	Q498228	Green heron	Butorides virescens				267	rare
+birds-nl	Q270722	Striated heron	Butorides striata				268	rare
+birds-nl	Q126216	Black-crowned night-heron	Nycticorax nycticorax				269	regular
+birds-nl	Q764282	Yellow-crowned night-heron	Nyctanassa violacea				270	rare
+birds-nl	Q178811	Glossy ibis	Plegadis falcinellus				271	regular
+birds-nl	Q208763	African sacred ibis	Threskiornis aethiopicus				272	regular
+birds-nl	Q171360	Eurasian spoonbill	Platalea leucorodia				273	regular
+birds-nl	Q25332	Osprey	Pandion haliaetus				274	regular
+birds-nl	Q27227	Black-winged kite	Elanus caeruleus				275	rare
+birds-nl	Q126167	Bearded vulture	Gypaetus barbatus				276	rare
+birds-nl	Q33504	Egyptian vulture	Neophron percnopterus				277	rare
+birds-nl	Q170466	European honey-buzzard	Pernis apivorus				278	regular
+birds-nl	Q168677	Cinereous vulture	Aegypius monachus				279	rare
+birds-nl	Q55111925	Rüppell's griffon	Gyps rueppelli				280	rare
+birds-nl	Q177856	Eurasian griffon	Gyps fulvus				281	rare
+birds-nl	Q170251	Short-toed snake-eagle	Circaetus gallicus				282	rare
+birds-nl	Q232523	Lesser spotted eagle	Clanga pomarina				283	rare
+birds-nl	Q21090684	Greater spotted eagle	Clanga clanga				284	rare
+birds-nl	Q182971	Booted eagle	Hieraaetus pennatus				285	rare
+birds-nl	Q179359	Steppe eagle	Aquila nipalensis				286	rare
+birds-nl	Q499568	Spanish eagle	Aquila adalberti				287	rare
+birds-nl	Q168976	Imperial eagle	Aquila heliaca				288	rare
+birds-nl	Q41181	Golden eagle	Aquila chrysaetos				289	rare
+birds-nl	Q234722	Bonelli's eagle	Aquila fasciata				290	rare
+birds-nl	Q26431	Eurasian marsh-harrier	Circus aeruginosus				291	regular
+birds-nl	Q25572	Hen harrier	Circus cyaneus				292	regular
+birds-nl	Q2603050	Northern harrier	Circus hudsonius				293	rare
+birds-nl	Q230837	Pallid harrier	Circus macrourus				294	rare
+birds-nl	Q26574	Montagu's harrier	Circus pygargus				295	regular
+birds-nl	Q25380	Eurasian sparrowhawk	Accipiter nisus				296	regular
+birds-nl	Q137474876	Northern goshawk	Accipiter gentilis				297	regular
+birds-nl	Q156250	Red kite	Milvus milvus				298	regular
+birds-nl	Q80362	Black kite	Milvus migrans				299	regular
+birds-nl	Q25438	White-tailed eagle	Haliaeetus albicilla				300	regular
+birds-nl	Q26407	Rough-legged hawk	Buteo lagopus				301	regular
+birds-nl	Q25385	Common buzzard	Buteo buteo				302	regular
+birds-nl	Q233684	Long-legged buzzard	Buteo rufinus				303	rare
+birds-nl	Q25317	Barn owl	Tyto alba				304	regular
+birds-nl	Q171563	Eurasian scops-owl	Otus scops				305	regular
+birds-nl	Q130933	Eurasian eagle-owl	Bubo bubo				306	regular
+birds-nl	Q170177	Snowy owl	Bubo scandiacus				307	rare
+birds-nl	Q193192	Northern hawk owl	Surnia ulula				308	rare
+birds-nl	Q191155	Eurasian pygmy-owl	Glaucidium passerinum				309	rare
+birds-nl	Q129958	Little owl	Athene noctua				310	regular
+birds-nl	Q25756	Tawny owl	Strix aluco				311	regular
+birds-nl	Q25384	Long-eared owl	Asio otus				312	regular
+birds-nl	Q25769	Short-eared owl	Asio flammeus				313	regular
+birds-nl	Q174466	Boreal owl	Aegolius funereus				314	rare
+birds-nl	Q25247	Eurasian hoopoe	Upupa epops				315	regular
+birds-nl	Q79915	Common kingfisher	Alcedo atthis				316	regular
+birds-nl	Q736052	Belted kingfisher	Ceryle alcyon				317	rare
+birds-nl	Q1951359	Blue-cheeked bee-eater	Merops persicus				318	rare
+birds-nl	Q170718	European bee-eater	Merops apiaster				319	regular
+birds-nl	Q179367	European roller	Coracias garrulus				320	rare
+birds-nl	Q25678	Eurasian wryneck	Jynx torquilla				321	regular
+birds-nl	Q275591	Middle spotted woodpecker	Dendrocoptes medius				322	regular
+birds-nl	Q26209	Great spotted woodpecker	Dendrocopos major				323	regular
+birds-nl	Q184518	Lesser spotted woodpecker	Dryobates minor				324	regular
+birds-nl	Q201106	Gray-headed woodpecker	Picus canus				325	rare
+birds-nl	Q166171	Eurasian green woodpecker	Picus viridis				326	regular
+birds-nl	Q143284	Black woodpecker	Dryocopus martius				327	regular
+birds-nl	Q229408	Lesser kestrel	Falco naumanni				328	rare
+birds-nl	Q26490	Eurasian kestrel	Falco tinnunculus				329	regular
+birds-nl	Q651545	American kestrel	Falco sparverius				330	rare
+birds-nl	Q179625	Red-footed falcon	Falco vespertinus				331	regular
+birds-nl	Q212243	Eleonora's falcon	Falco eleonorae				332	rare
+birds-nl	Q131918	Merlin	Falco columbarius				333	regular
+birds-nl	Q25876	Eurasian hobby	Falco subbuteo				334	regular
+birds-nl	Q177688	Gyrfalcon	Falco rusticolus				335	rare
+birds-nl	Q30535	Peregrine falcon	Falco peregrinus				336	regular
+birds-nl	Q753746	Alexandrine parakeet	Psittacula eupatria				337	regular
+birds-nl	Q208060	Rose-ringed parakeet	Psittacula krameri				338	regular
+birds-nl	Q582976	Red-eyed vireo	Vireo olivaceus				339	rare
+birds-nl	Q25388	Eurasian golden oriole	Oriolus oriolus				340	regular
+birds-nl	Q26671	Red-backed shrike	Lanius collurio				341	regular
+birds-nl	Q15055407	Red-tailed shrike	Lanius phoenicuroides				342	rare
+birds-nl	Q752678	Isabelline shrike	Lanius isabellinus				343	rare
+birds-nl	Q790616	Brown shrike	Lanius cristatus				344	rare
+birds-nl	Q795567	Long-tailed shrike	Lanius schach				345	rare
+birds-nl	Q31874734	Northern shrike	Lanius borealis				346	rare
+birds-nl	Q184508	Great gray shrike	Lanius excubitor				347	regular
+birds-nl	Q239393	Lesser gray shrike	Lanius minor				348	rare
+birds-nl	Q731085	Masked shrike	Lanius nubicus				349	rare
+birds-nl	Q235052	Woodchat shrike	Lanius senator				350	regular
+birds-nl	Q25354	Eurasian jay	Garrulus glandarius				351	regular
+birds-nl	Q25307	Eurasian magpie	Pica pica				352	regular
+birds-nl	Q184820	Eurasian nutcracker	Nucifraga caryocatactes				353	rare
+birds-nl	Q191386	Yellow-billed chough	Pyrrhocorax graculus				354	rare
+birds-nl	Q25345384	Eurasian jackdaw	Corvus monedula				355	regular
+birds-nl	Q201461	Daurian jackdaw	Corvus dauuricus				356	rare
+birds-nl	Q507383	House crow	Corvus splendens				357	regular
+birds-nl	Q25386	Rook	Corvus frugilegus				358	regular
+birds-nl	Q26198	Carrion crow	Corvus corone				359	regular
+birds-nl	Q25405	Hooded crow	Corvus cornix				360	regular
+birds-nl	Q25357	Common raven	Corvus corax				361	regular
+birds-nl	Q191096	Coal tit	Periparus ater				362	regular
+birds-nl	Q207831	Crested tit	Lophophanes cristatus				363	regular
+birds-nl	Q207838	Marsh tit	Poecile palustris				364	regular
+birds-nl	Q215211	Willow tit	Poecile montana				365	regular
+birds-nl	Q25404	Eurasian blue tit	Cyanistes caeruleus				366	regular
+birds-nl	Q25485	Great tit	Parus major				367	regular
+birds-nl	Q273067	Eurasian penduline-tit	Remiz pendulinus				368	regular
+birds-nl	Q207249	Horned lark	Eremophila alpestris				369	regular
+birds-nl	Q24843	Greater short-toed lark	Calandrella brachydactyla				370	rare
+birds-nl	Q470853	Calandra lark	Melanocorypha calandra				371	rare
+birds-nl	Q26969	Wood lark	Lullula arborea				372	regular
+birds-nl	Q25961	Eurasian skylark	Alauda arvensis				373	regular
+birds-nl	Q26982	Crested lark	Galerida cristata				374	rare
+birds-nl	Q192817	Bearded reedling	Panurus biarmicus				375	regular
+birds-nl	Q210791	Zitting cisticola	Cisticola juncidis				376	regular
+birds-nl	Q757116	Booted warbler	Iduna caligata				377	rare
+birds-nl	Q370354	Sykes's warbler	Iduna rama				378	rare
+birds-nl	Q14753772	Eastern olivaceous warbler	Iduna pallida				379	rare
+birds-nl	Q1590574	Upcher's warbler	Hippolais languida				380	rare
+birds-nl	Q752539	Melodious warbler	Hippolais polyglotta				381	regular
+birds-nl	Q27674	Icterine warbler	Hippolais icterina				382	regular
+birds-nl	Q242599	Aquatic warbler	Acrocephalus paludicola				383	regular
+birds-nl	Q385273	Moustached warbler	Acrocephalus melanopogon				384	rare
+birds-nl	Q27236	Sedge warbler	Acrocephalus schoenobaenus				385	regular
+birds-nl	Q827657	Paddyfield warbler	Acrocephalus agricola				386	rare
+birds-nl	Q312779	Blyth's reed warbler	Acrocephalus dumetorum				387	rare
+birds-nl	Q210422	Marsh warbler	Acrocephalus palustris				388	regular
+birds-nl	Q159080	Eurasian reed warbler	Acrocephalus scirpaceus				389	regular
+birds-nl	Q180835	Great reed warbler	Acrocephalus arundinaceus				390	regular
+birds-nl	Q62168711	Pallas's grasshopper warbler	Helopsaltes certhiola				391	rare
+birds-nl	Q837761	Lanceolated warbler	Locustella lanceolata				392	rare
+birds-nl	Q747787	River warbler	Locustella fluviatilis				393	regular
+birds-nl	Q321272	Savi's warbler	Locustella luscinioides				394	regular
+birds-nl	Q208710	Common grasshopper-warbler	Locustella naevia				395	regular
+birds-nl	Q1062485	Purple martin	Progne subis				396	rare
+birds-nl	Q25909	Bank swallow	Riparia riparia				397	regular
+birds-nl	Q213216	Eurasian crag-martin	Ptyonoprogne rupestris				398	rare
+birds-nl	Q25429	Barn swallow	Hirundo rustica				399	regular
+birds-nl	Q137261195	Red-rumped swallow	Hirundo daurica				400	regular
+birds-nl	Q26055	Common house-martin	Delichon urbicum				401	regular
+birds-nl	Q27075477	Wood warbler	Phylloscopus sibilatrix				402	regular
+birds-nl	Q752489	Western Bonelli's warbler	Phylloscopus bonelli				403	rare
+birds-nl	Q805062	Eastern Bonelli's warbler	Phylloscopus orientalis				404	rare
+birds-nl	Q330318	Yellow-browed warbler	Phylloscopus inornatus				405	regular
+birds-nl	Q608313	Hume's warbler	Phylloscopus humei				406	rare
+birds-nl	Q752513	Pallas's leaf warbler	Phylloscopus proregulus				407	rare
+birds-nl	Q809446	Radde's warbler	Phylloscopus schwarzi				408	rare
+birds-nl	Q368505	Dusky warbler	Phylloscopus fuscatus				409	rare
+birds-nl	Q27239	Willow warbler	Phylloscopus trochilus				410	regular
+birds-nl	Q185784	Common chiffchaff	Phylloscopus collybita				411	regular
+birds-nl	Q976787	Iberian chiffchaff	Phylloscopus ibericus				412	rare
+birds-nl	Q2869566	Eastern crowned warbler	Phylloscopus coronatus				413	rare
+birds-nl	Q2672900	Green warbler	Phylloscopus nitidus				414	rare
+birds-nl	Q460229	Greenish warbler	Phylloscopus trochiloides				415	rare
+birds-nl	Q10912038	Two-barred warbler	Phylloscopus plumbeitarsus				416	rare
+birds-nl	Q720497	Arctic warbler	Phylloscopus borealis				417	rare
+birds-nl	Q650114	Cetti's warbler	Cettia cetti				418	regular
+birds-nl	Q170831	Long-tailed tit	Aegithalos caudatus				419	regular
+birds-nl	Q188446	Eurasian blackcap	Sylvia atricapilla				420	regular
+birds-nl	Q202478	Garden warbler	Sylvia borin				421	regular
+birds-nl	Q104867606	Barred warbler	Curruca nisoria				422	regular
+birds-nl	Q110257504	Lesser whitethroat	Curruca curruca				423	regular
+birds-nl	Q110257498	Western Orphean warbler	Curruca hortensis				424	rare
+birds-nl	Q110257499	Eastern Orphean warbler	Curruca crassirostris				425	rare
+birds-nl	Q110257493	African desert warbler	Curruca deserti				426	rare
+birds-nl	Q110257494	Asian desert warbler	Curruca nana				427	rare
+birds-nl	Q110257507	Sardinian warbler	Curruca melanocephala				428	rare
+birds-nl	Q110257513	Moltoni's warbler	Curruca subalpina				429	rare
+birds-nl	Q99573734	Western subalpine warbler	Curruca iberiae				430	rare
+birds-nl	Q110257508	Eastern subalpine warbler	Curruca cantillans				431	rare
+birds-nl	Q110257516	Greater whitethroat	Curruca communis				432	regular
+birds-nl	Q110257518	Spectacled warbler	Curruca conspicillata				433	rare
+birds-nl	Q110257519	Marmora's warbler	Curruca sarda				434	rare
+birds-nl	Q110257524	Dartford warbler	Curruca undata				435	rare
+birds-nl	Q28646473	Vinous-throated parrotbill	Sinosuthora webbiana				436	regular
+birds-nl	Q26657	Goldcrest	Regulus regulus				437	regular
+birds-nl	Q27471	Common firecrest	Regulus ignicapilla				438	regular
+birds-nl	Q167230	Wallcreeper	Tichodroma muraria				439	rare
+birds-nl	Q156767	Eurasian nuthatch	Sitta europaea				440	regular
+birds-nl	Q193593	Eurasian treecreeper	Certhia familiaris				441	regular
+birds-nl	Q125895	Short-toed treecreeper	Certhia brachydactyla				442	regular
+birds-nl	Q25740	Eurasian wren	Troglodytes troglodytes				443	regular
+birds-nl	Q201831	White-throated dipper	Cinclus cinclus				444	regular
+birds-nl	Q25469	European starling	Sturnus vulgaris				445	regular
+birds-nl	Q20823352	Rosy starling	Pastor roseus				446	rare
+birds-nl	Q890912	Daurian starling	Agropsar sturninus				447	rare
+birds-nl	Q829683	Northern mockingbird	Mimus polyglottos				448	rare
+birds-nl	Q949662	White's thrush	Zoothera aurea				449	rare
+birds-nl	Q1367569	Gray-cheeked thrush	Catharus minimus				450	rare
+birds-nl	Q846350	Hermit thrush	Catharus guttatus				451	rare
+birds-nl	Q258964	Siberian thrush	Geokichla sibirica				452	rare
+birds-nl	Q178942	Mistle thrush	Turdus viscivorus				453	regular
+birds-nl	Q26349	Song thrush	Turdus philomelos				454	regular
+birds-nl	Q184825	Redwing	Turdus iliacus				455	regular
+birds-nl	Q25234	Eurasian blackbird	Turdus merula				456	regular
+birds-nl	Q460967	American robin	Turdus migratorius				457	rare
+birds-nl	Q1591663	Eyebrowed thrush	Turdus obscurus				458	rare
+birds-nl	Q25777	Fieldfare	Turdus pilaris				459	regular
+birds-nl	Q26641	Ring ouzel	Turdus torquatus				460	regular
+birds-nl	Q80780	Black-throated thrush	Turdus atrogularis				461	rare
+birds-nl	Q843175	Dusky thrush	Turdus naumanni				462	rare
+birds-nl	Q26607	Spotted flycatcher	Muscicapa striata				463	regular
+birds-nl	Q607027	Rufous-tailed scrub-robin	Cercotrichas galactotes				464	rare
+birds-nl	Q25334	European robin	Erithacus rubecula				465	regular
+birds-nl	Q557745	White-throated robin	Irania gutturalis				466	rare
+birds-nl	Q206130	Thrush nightingale	Luscinia luscinia				467	regular
+birds-nl	Q25393	Common nightingale	Luscinia megarhynchos				468	regular
+birds-nl	Q26578	Bluethroat	Luscinia svecica				469	regular
+birds-nl	Q27075678	Siberian rubythroat	Calliope calliope				470	rare
+birds-nl	Q129219	Red-flanked bluetail	Tarsiger cyanurus				471	rare
+birds-nl	Q241499	Red-breasted flycatcher	Ficedula parva				472	regular
+birds-nl	Q1591580	Semicollared flycatcher	Ficedula semitorquata				473	rare
+birds-nl	Q27442	European pied flycatcher	Ficedula hypoleuca				474	regular
+birds-nl	Q690826	Collared flycatcher	Ficedula albicollis				475	rare
+birds-nl	Q26620	Common redstart	Phoenicurus phoenicurus				476	regular
+birds-nl	Q26755	Black redstart	Phoenicurus ochruros				477	regular
+birds-nl	Q235057	Rufous-tailed rock thrush	Monticola saxatilis				478	rare
+birds-nl	Q152144	Blue rock-thrush	Monticola solitarius				479	rare
+birds-nl	Q155869	Whinchat	Saxicola rubetra				480	regular
+birds-nl	Q838665	European stonechat	Saxicola rubicola				481	regular
+birds-nl	Q1589281	Siberian stonechat	Saxicola maurus				482	rare
+birds-nl	Q6739527	Amur stonechat	Saxicola stejnegeri				483	rare
+birds-nl	Q26420	Northern wheatear	Oenanthe oenanthe				484	regular
+birds-nl	Q747686	Isabelline wheatear	Oenanthe isabellina				485	rare
+birds-nl	Q769934	Desert wheatear	Oenanthe deserti				486	rare
+birds-nl	Q385723	Western black-eared wheatear	Oenanthe hispanica				487	rare
+birds-nl	Q85758401	Eastern black-eared wheatear	Oenanthe melanoleuca				488	rare
+birds-nl	Q763538	Pied wheatear	Oenanthe pleschanka				489	rare
+birds-nl	Q912081	White-crowned wheatear	Oenanthe leucopyga				490	rare
+birds-nl	Q26135	Bohemian waxwing	Bombycilla garrulus				491	regular
+birds-nl	Q208334	Alpine accentor	Prunella collaris				492	rare
+birds-nl	Q163049	Siberian accentor	Prunella montanella				493	rare
+birds-nl	Q26698	Dunnock	Prunella modularis				494	regular
+birds-nl	Q14683	House sparrow	Passer domesticus				495	regular
+birds-nl	Q937933	Italian sparrow	Passer italiae				496	rare
+birds-nl	Q466200	Spanish sparrow	Passer hispaniolensis				497	rare
+birds-nl	Q25968	Eurasian tree sparrow	Passer montanus				498	regular
+birds-nl	Q736313	Rock sparrow	Petronia petronia				499	rare
+birds-nl	Q201316	Gray wagtail	Motacilla cinerea				500	regular
+birds-nl	Q25984	Western yellow wagtail	Motacilla flava				501	regular
+birds-nl	Q4810698	Eastern yellow wagtail	Motacilla tschutschensis				502	rare
+birds-nl	Q206540	Citrine wagtail	Motacilla citreola				503	rare
+birds-nl	Q25399	White wagtail	Motacilla alba				504	regular
+birds-nl	Q904790	Richard's pipit	Anthus richardi				505	regular
+birds-nl	Q973164	Blyth's pipit	Anthus godlewskii				506	rare
+birds-nl	Q27226	Tawny pipit	Anthus campestris				507	regular
+birds-nl	Q26956	Meadow pipit	Anthus pratensis				508	regular
+birds-nl	Q143313	Tree pipit	Anthus trivialis				509	regular
+birds-nl	Q726873	Olive-backed pipit	Anthus hodgsoni				510	rare
+birds-nl	Q241347	Red-throated pipit	Anthus cervinus				511	rare
+birds-nl	Q208707	Water pipit	Anthus spinoletta				512	regular
+birds-nl	Q642685	Rock pipit	Anthus petrosus				513	regular
+birds-nl	Q871527	American pipit	Anthus rubescens				514	rare
+birds-nl	Q25383	Common chaffinch	Fringilla coelebs				515	regular
+birds-nl	Q188877	Brambling	Fringilla montifringilla				516	regular
+birds-nl	Q174088	Hawfinch	Coccothraustes coccothraustes				517	regular
+birds-nl	Q46143	Common rosefinch	Carpodacus erythrinus				518	regular
+birds-nl	Q214571	Pine grosbeak	Pinicola enucleator				519	rare
+birds-nl	Q25382	Eurasian bullfinch	Pyrrhula pyrrhula				520	regular
+birds-nl	Q559883	Trumpeter finch	Bucanetes githagineus				521	rare
+birds-nl	Q27075785	European greenfinch	Chloris chloris				522	regular
+birds-nl	Q10965357	Twite	Linaria flavirostris				523	regular
+birds-nl	Q27075852	Eurasian linnet	Linaria cannabina				524	regular
+birds-nl	Q20754771	Common redpoll	Acanthis flammea				525	regular
+birds-nl	Q11380593	Lesser redpoll	Acanthis cabaret				526	regular
+birds-nl	Q27075856	Hoary redpoll	Acanthis hornemanni				527	rare
+birds-nl	Q645055	Parrot crossbill	Loxia pytyopsittacus				528	regular
+birds-nl	Q26552	Red crossbill	Loxia curvirostra				529	regular
+birds-nl	Q331190	White-winged crossbill	Loxia leucoptera				530	rare
+birds-nl	Q25418	European goldfinch	Carduelis carduelis				531	regular
+birds-nl	Q206550	Citril finch	Carduelis citrinella				532	rare
+birds-nl	Q271807	European serin	Serinus serinus				533	regular
+birds-nl	Q27075864	Eurasian siskin	Spinus spinus				534	regular
+birds-nl	Q208703	Lapland longspur	Calcarius lapponicus				535	regular
+birds-nl	Q26416	Snow bunting	Plectrophenax nivalis				536	regular
+birds-nl	Q334183	Black-headed bunting	Emberiza melanocephala				537	rare
+birds-nl	Q547159	Red-headed bunting	Emberiza bruniceps				538	rare
+birds-nl	Q27220	Corn bunting	Emberiza calandra				539	regular
+birds-nl	Q205491	Rock bunting	Emberiza cia				540	rare
+birds-nl	Q148583	Cirl bunting	Emberiza cirlus				541	rare
+birds-nl	Q26205	Yellowhammer	Emberiza citrinella				542	regular
+birds-nl	Q221423	Pine bunting	Emberiza leucocephalos				543	rare
+birds-nl	Q648313	Gray-necked bunting	Emberiza buchanani				544	rare
+birds-nl	Q206630	Ortolan bunting	Emberiza hortulana				545	regular
+birds-nl	Q837753	Cretzschmar's bunting	Emberiza caesia				546	rare
+birds-nl	Q26961	Reed bunting	Emberiza schoeniclus				547	regular
+birds-nl	Q335535	Yellow-breasted bunting	Emberiza aureola				548	rare
+birds-nl	Q216855	Little bunting	Emberiza pusilla				549	regular
+birds-nl	Q286809	Rustic bunting	Emberiza rustica				550	regular
+birds-nl	Q1190674	Black-faced bunting	Emberiza spodocephala				551	rare
+birds-nl	Q427182	Chestnut bunting	Emberiza rutila				552	rare
+birds-nl	Q589548	Yellow-browed bunting	Emberiza chrysophrys				553	rare
+birds-nl	Q525818	Dark-eyed junco	Junco hyemalis				554	rare
+birds-nl	Q686673	White-crowned sparrow	Zonotrichia leucophrys				555	rare
+birds-nl	Q754880	White-throated sparrow	Zonotrichia albicollis				556	rare
+birds-nl	Q842599	Song sparrow	Melospiza melodia				557	rare
+birds-nl	Q527750	Yellow-headed blackbird	Xanthocephalus xanthocephalus				558	rare
+birds-nl	Q591831	Bobolink	Dolichonyx oryzivorus				559	rare
+birds-nl	Q805774	Baltimore oriole	Icterus galbula				560	rare
+birds-nl	Q1424486	Common grackle	Quiscalus quiscula				561	rare
+birds-nl	Q27075884	Northern waterthrush	Parkesia noveboracensis				562	rare
+birds-nl	Q27075924	Blackpoll warbler	Setophaga striata				563	rare
+birds-nl	Q18390024	Yellow-rumped warbler	Setophaga coronata				564	rare
+birds-nl	Q1049642	Indigo bunting	Passerina cyanea				565	rare
+birds-za	Q17592	Common ostrich	Struthio camelus				1	regular
+birds-za	Q742574	White-faced whistling-duck	Dendrocygna viduata				2	regular
+birds-za	Q740741	Fulvous whistling-duck	Dendrocygna bicolor				3	regular
+birds-za	Q529857	White-backed duck	Thalassornis leuconotus				4	regular
+birds-za	Q25402	Mute swan	Cygnus olor				5	regular
+birds-za	Q426968	Knob-billed duck	Sarkidiornis melanotos				6	regular
+birds-za	Q274179	Egyptian goose	Alopochen aegyptiaca				7	regular
+birds-za	Q1065465	South African shelduck	Tadorna cana				8	regular
+birds-za	Q247412	Spur-winged goose	Plectropterus gambensis				9	regular
+birds-za	Q386949	African pygmy-goose	Nettapus auritus				10	regular
+birds-za	Q28106902	Garganey	Spatula querquedula				11	rare
+birds-za	Q28106807	Blue-billed teal	Spatula hottentota				12	regular
+birds-za	Q28106937	Cape shoveler	Spatula smithii				13	regular
+birds-za	Q28106731	Northern shoveler	Spatula clypeata				14	rare
+birds-za	Q511979	African black duck	Anas sparsa				15	regular
+birds-za	Q535206	Yellow-billed duck	Anas undulata				16	regular
+birds-za	Q25348	Mallard	Anas platyrhynchos				17	regular
+birds-za	Q194317	Cape teal	Anas capensis				18	regular
+birds-za	Q387404	Red-billed duck	Anas erythrorhyncha				19	regular
+birds-za	Q25450	Northern pintail	Anas acuta				20	rare
+birds-za	Q269082	Southern pochard	Netta erythrophthalma				21	regular
+birds-za	Q279939	Maccoa duck	Oxyura maccoa				22	regular
+birds-za	Q251842	Helmeted guineafowl	Numida meleagris				23	regular
+birds-za	Q31873667	Southern crested guineafowl	Guttera edouardi				24	regular
+birds-za	Q61865	Indian peafowl	Pavo cristatus				25	regular
+birds-za	Q27074564	Crested francolin	Ortygornis sephaena				26	regular
+birds-za	Q117253141	Coqui francolin	Campocolinus coqui				27	regular
+birds-za	Q1260750	Red-winged francolin	Scleroptila levaillantii				28	regular
+birds-za	Q1273779	Grey-winged francolin	Scleroptila africanus				29	regular
+birds-za	Q1272411	Orange River francolin	Scleroptila gutturalis				30	regular
+birds-za	Q1274605	Shelley's francolin	Scleroptila shelleyi				31	regular
+birds-za	Q55111781	Blue quail	Synoicus adansonii				32	rare
+birds-za	Q28358	Common quail	Coturnix coturnix				33	regular
+birds-za	Q606076	Harlequin quail	Coturnix delegorguei				34	regular
+birds-za	Q194043	Chukar	Alectoris chukar				35	regular
+birds-za	Q1093526	Red-billed francolin	Pternistis adspersus				36	regular
+birds-za	Q27074579	Cape francolin	Pternistis capensis				37	regular
+birds-za	Q1266045	Natal francolin	Pternistis natalensis				38	regular
+birds-za	Q1275114	Swainson's francolin	Pternistis swainsonii				39	regular
+birds-za	Q27074582	Red-necked francolin	Pternistis afer				40	regular
+birds-za	Q179863	Greater flamingo	Phoenicopterus roseus				41	regular
+birds-za	Q242369	Lesser flamingo	Phoeniconaias minor				42	regular
+birds-za	Q25421	Little grebe	Tachybaptus ruficollis				43	regular
+birds-za	Q25422	Great crested grebe	Podiceps cristatus				44	regular
+birds-za	Q185183	Eared grebe	Podiceps nigricollis				45	regular
+birds-za	Q42326	Rock pigeon	Columba livia				46	regular
+birds-za	Q855618	Speckled pigeon	Columba guinea				47	regular
+birds-za	Q512840	Rameron pigeon	Columba arquatrix				48	regular
+birds-za	Q1106412	Delegorgue's pigeon	Columba delegorguei				49	regular
+birds-za	Q55111786	Lemon dove	Columba larvata				50	regular
+birds-za	Q168514	European turtle-dove	Streptopelia turtur				51	rare
+birds-za	Q113218	Mourning collared-dove	Streptopelia decipiens				52	regular
+birds-za	Q1072609	Red-eyed dove	Streptopelia semitorquata				53	regular
+birds-za	Q1270179	Ring-necked dove	Streptopelia capicola				54	regular
+birds-za	Q391198	Laughing dove	Streptopelia senegalensis				55	regular
+birds-za	Q849991	Emerald-spotted wood-dove	Turtur chalcospilos				56	regular
+birds-za	Q482088	Blue-spotted wood-dove	Turtur afer				57	regular
+birds-za	Q1272497	Tambourine dove	Turtur tympanistria				58	regular
+birds-za	Q151851	Namaqua dove	Oena capensis				59	regular
+birds-za	Q512566	African green-pigeon	Treron calvus				60	regular
+birds-za	Q127964	Namaqua sandgrouse	Pterocles namaqua				61	regular
+birds-za	Q128042	Yellow-throated sandgrouse	Pterocles gutturalis				62	regular
+birds-za	Q127881	Double-banded sandgrouse	Pterocles bicinctus				63	regular
+birds-za	Q127894	Burchell's sandgrouse	Pterocles burchelli				64	regular
+birds-za	Q686287	Kori bustard	Ardeotis kori				65	regular
+birds-za	Q890352	Ludwig's bustard	Neotis ludwigii				66	regular
+birds-za	Q773787	Denham's bustard	Neotis denhami				67	regular
+birds-za	Q795984	White-bellied bustard	Eupodotis senegalensis				68	regular
+birds-za	Q864374	Blue bustard	Eupodotis caerulescens				69	regular
+birds-za	Q1274363	Karoo bustard	Eupodotis vigorsii				70	regular
+birds-za	Q1275843	Red-crested bustard	Eupodotis ruficrista				71	regular
+birds-za	Q864381	Black bustard	Eupodoti afra				72	regular
+birds-za	Q594687	White-quilled bustard	Eupodoti afraoides				73	regular
+birds-za	Q429477	Black-bellied bustard	Lissotis melanogaster				74	regular
+birds-za	Q1088566	Livingstone's turaco	Tauraco livingstonii				75	regular
+birds-za	Q937505	Knysna turaco	Tauraco corythaix				76	regular
+birds-za	Q1063701	Purple-crested turaco	Tauraco porphyreolophus				77	regular
+birds-za	Q790622	Grey go-away-bird	Corythaixoides concolor				78	regular
+birds-za	Q749711	Senegal coucal	Centropus senegalensis				79	rare
+birds-za	Q386116	White-browed coucal	Centropus superciliosus				80	regular
+birds-za	Q864806	Black coucal	Centropus grillii				81	regular
+birds-za	Q3281645	Green malkoha	Ceuthmochares australis				82	regular
+birds-za	Q665363	Great spotted cuckoo	Clamator glandarius				83	regular
+birds-za	Q855316	Levaillant's cuckoo	Clamator levaillantii				84	regular
+birds-za	Q839535	Pied cuckoo	Clamator jacobinus				85	regular
+birds-za	Q18922	Thick-billed cuckoo	Pachycoccyx audeberti				86	regular
+birds-za	Q519634	Dideric cuckoo	Chrysococcyx caprius				87	regular
+birds-za	Q1189720	Klaas's cuckoo	Chrysococcyx klaas				88	regular
+birds-za	Q18956	African emerald cuckoo	Chrysococcyx cupreus				89	regular
+birds-za	Q891067	Barred long-tailed cuckoo	Cercococcyx montanus				90	rare
+birds-za	Q998279	Black cuckoo	Cuculus clamosus				91	regular
+birds-za	Q639053	Red-chested cuckoo	Cuculus solitarius				92	regular
+birds-za	Q495144	Lesser cuckoo	Cuculus poliocephalus				93	rare
+birds-za	Q1272649	African cuckoo	Cuculus gularis				94	regular
+birds-za	Q631863	Madagascar cuckoo	Cuculus rochii				95	rare
+birds-za	Q18845	Common cuckoo	Cuculus canorus				96	regular
+birds-za	Q27074770	Pennant-winged nightjar	Caprimulgus vexillarius				97	regular
+birds-za	Q26717	Eurasian nightjar	Caprimulgus europaeus				98	regular
+birds-za	Q1271379	Rufous-cheeked nightjar	Caprimulgus rufigena				99	regular
+birds-za	Q1272657	Fiery-necked nightjar	Caprimulgus pectoralis				100	regular
+birds-za	Q1266857	Swamp nightjar	Caprimulgus natalensis				101	regular
+birds-za	Q1268116	Freckled nightjar	Caprimulgus tristigma				102	regular
+birds-za	Q305090	Square-tailed nightjar	Caprimulgus fossii				103	regular
+birds-za	Q1258895	Mottled spinetail	Telacanthura ussheri				104	regular
+birds-za	Q1258885	Bat-like spinetail	Neafrapus boehmi				105	regular
+birds-za	Q321267	Alpine swift	Apus melba				106	regular
+birds-za	Q25377	Common swift	Apus apus				107	regular
+birds-za	Q1272743	African swift	Apus barbatus				108	regular
+birds-za	Q1158219	Bradfield's swift	Apus bradfieldi				109	regular
+birds-za	Q611324	Little swift	Apus affinis				110	regular
+birds-za	Q1270680	Horus swift	Apus horus				111	regular
+birds-za	Q179356	White-rumped swift	Apus caffer				112	regular
+birds-za	Q772286	African palm-swift	Cypsiurus parvus				113	regular
+birds-za	Q1030296	Buff-spotted flufftail	Sarothrura elegans				114	regular
+birds-za	Q1269327	Red-chested flufftail	Sarothrura rufa				115	regular
+birds-za	Q1273589	Streaky-breasted flufftail	Sarothrura boehmi				116	rare
+birds-za	Q388494	Striped flufftail	Sarothrura affinis				117	regular
+birds-za	Q278132	White-winged flufftail	Sarothrura ayresi				118	regular
+birds-za	Q1082137	African rail	Rallus caerulescens				119	regular
+birds-za	Q26017	Corn crake	Crex crex				120	regular
+birds-za	Q1267654	African crake	Crex egregia				121	regular
+birds-za	Q194024	Spotted crake	Porzana porzana				122	regular
+birds-za	Q27074647	Lesser moorhen	Paragallinula angulata				123	regular
+birds-za	Q18847	Eurasian moorhen	Gallinula chloropus				124	regular
+birds-za	Q748033	Red-knobbed coot	Fulica cristata				125	regular
+birds-za	Q746632	Allen's gallinule	Porphyrio alleni				126	regular
+birds-za	Q27074644	Purple gallinule	Porphyrio martinica				127	rare
+birds-za	Q4862280	African swamphen	Porphyrio madagascariensis				128	regular
+birds-za	Q1272697	Striped crake	Amaurornis marginalis				129	rare
+birds-za	Q28106640	Black crake	Zapornia flavirostra				130	regular
+birds-za	Q270680	Little crake	Zapornia parva				131	rare
+birds-za	Q237670	Baillon's crake	Zapornia pusilla				132	regular
+birds-za	Q261286	African finfoot	Podica senegalensis				133	regular
+birds-za	Q335992	Grey crowned-crane	Balearica regulorum				134	regular
+birds-za	Q756674	Blue crane	Anthropoides paradiseus				135	regular
+birds-za	Q1141135	Wattled crane	Bugeranus carunculatus				136	regular
+birds-za	Q844766	Snowy sheathbill	Chionis alba				137	rare
+birds-za	Q263426	Water thick-knee	Burhinus vermiculatus				138	regular
+birds-za	Q1002588	Spotted thick-knee	Burhinus capensis				139	regular
+birds-za	Q178821	Black-winged stilt	Himantopus himantopus				140	regular
+birds-za	Q26147	Pied avocet	Recurvirostra avosetta				141	regular
+birds-za	Q25928	Eurasian oystercatcher	Haematopus ostralegus				142	rare
+birds-za	Q855552	African oystercatcher	Haematopus moquini				143	regular
+birds-za	Q18835	Black-bellied plover	Pluvialis squatarola				144	regular
+birds-za	Q216836	American golden-plover	Pluvialis dominica				145	rare
+birds-za	Q18865	Pacific golden-plover	Pluvialis fulva				146	rare
+birds-za	Q686769	Long-toed lapwing	Vanellus crassirostris				147	rare
+birds-za	Q931114	Blacksmith lapwing	Vanellus armatus				148	regular
+birds-za	Q749126	Spur-winged lapwing	Vanellus spinosus				149	rare
+birds-za	Q367317	White-headed lapwing	Vanellus albiceps				150	regular
+birds-za	Q972384	Senegal lapwing	Vanellus lugubris				151	regular
+birds-za	Q372606	Black-winged lapwing	Vanellus melanopterus				152	regular
+birds-za	Q369800	Crowned lapwing	Vanellus coronatus				153	regular
+birds-za	Q875949	Wattled lapwing	Vanellus senegallus				154	regular
+birds-za	Q305255	Lesser sand-plover	Charadrius mongolus				155	regular
+birds-za	Q18857	Greater sand-plover	Charadrius leschenaultii				156	regular
+birds-za	Q752485	Caspian plover	Charadrius asiaticus				157	regular
+birds-za	Q774208	Kittlitz's plover	Charadrius pecuarius				158	regular
+birds-za	Q26816	Common ringed plover	Charadrius hiaticula				159	regular
+birds-za	Q18851	Little ringed plover	Charadrius dubius				160	rare
+birds-za	Q121596	Three-banded plover	Charadrius tricollaris				161	regular
+birds-za	Q429339	White-fronted plover	Charadrius marginatus				162	regular
+birds-za	Q1260573	Chestnut-banded plover	Charadrius pallidus				163	regular
+birds-za	Q31617	Greater painted-snipe	Rostratula benghalensis				164	regular
+birds-za	Q1265532	Lesser jacana	Microparra capensis				165	regular
+birds-za	Q132201	African jacana	Actophilornis africanus				166	regular
+birds-za	Q18858	Whimbrel	Numenius phaeopus				167	regular
+birds-za	Q18854	Eurasian curlew	Numenius arquata				168	regular
+birds-za	Q18864	Bar-tailed godwit	Limosa lapponica				169	regular
+birds-za	Q18841	Black-tailed godwit	Limosa limosa				170	rare
+birds-za	Q283458	Hudsonian godwit	Limosa haemastica				171	rare
+birds-za	Q26892	Ruddy turnstone	Arenaria interpres				172	regular
+birds-za	Q18876	Great knot	Calidris tenuirostris				173	rare
+birds-za	Q27124	Red knot	Calidris canutus				174	regular
+birds-za	Q28122714	Ruff	Calidris pugnax				175	regular
+birds-za	Q28114227	Broad-billed sandpiper	Calidris falcinellus				176	rare
+birds-za	Q62345	Curlew sandpiper	Calidris ferruginea				177	regular
+birds-za	Q58921	Temminck's stint	Calidris temminckii				178	rare
+birds-za	Q845969	Long-toed stint	Calidris subminuta				179	rare
+birds-za	Q18860	Red-necked stint	Calidris ruficollis				180	rare
+birds-za	Q58958	Sanderling	Calidris alba				181	regular
+birds-za	Q26650	Dunlin	Calidris alpina				182	rare
+birds-za	Q788649	Baird's sandpiper	Calidris bairdii				183	rare
+birds-za	Q27232	Little stint	Calidris minuta				184	regular
+birds-za	Q599749	White-rumped sandpiper	Calidris fuscicollis				185	rare
+birds-za	Q27452709	Buff-breasted sandpiper	Calidris subruficollis				186	rare
+birds-za	Q260716	Pectoral sandpiper	Calidris melanotos				187	rare
+birds-za	Q1273690	Asian dowitcher	Limnodromus semipalmatus				188	rare
+birds-za	Q27171	Great snipe	Gallinago media				189	rare
+birds-za	Q1260623	African snipe	Gallinago nigripennis				190	regular
+birds-za	Q18856	Terek sandpiper	Xenus cinereus				191	regular
+birds-za	Q45696	Wilson's phalarope	Phalaropus tricolor				192	rare
+birds-za	Q206840	Red-necked phalarope	Phalaropus lobatus				193	rare
+birds-za	Q208335	Red phalarope	Phalaropus fulicarius				194	regular
+birds-za	Q18850	Common sandpiper	Actitis hypoleucos				195	regular
+birds-za	Q28450	Green sandpiper	Tringa ochropus				196	regular
+birds-za	Q28103	Spotted redshank	Tringa erythropus				197	rare
+birds-za	Q18840	Common greenshank	Tringa nebularia				198	regular
+birds-za	Q28000	Lesser yellowlegs	Tringa flavipes				199	rare
+birds-za	Q28355	Marsh sandpiper	Tringa stagnatilis				200	regular
+birds-za	Q18837	Wood sandpiper	Tringa glareola				201	regular
+birds-za	Q18859	Common redshank	Tringa totanus				202	regular
+birds-za	Q18836	Small buttonquail	Turnix sylvaticus				203	regular
+birds-za	Q3542358	Black-rumped buttonquail	Turnix nanus				204	regular
+birds-za	Q1264696	Fynbos buttonquail	Turnix hottentottus				205	regular
+birds-za	Q213836	Crab-plover	Dromas ardeola				206	rare
+birds-za	Q263815	Burchell's courser	Cursorius rufus				207	regular
+birds-za	Q1063704	Temminck's courser	Cursorius temminckii				208	regular
+birds-za	Q1273751	Double-banded courser	Smutsornis africanus				209	regular
+birds-za	Q1266895	Three-banded courser	Rhinoptilus cinctus				210	regular
+birds-za	Q1271872	Bronze-winged courser	Rhinoptilus chalcopterus				211	regular
+birds-za	Q330310	Collared pratincole	Glareola pratincola				212	regular
+birds-za	Q695729	Black-winged pratincole	Glareola nordmanni				213	regular
+birds-za	Q1303318	Rock pratincole	Glareola nuchalis				214	rare
+birds-za	Q571268	South polar skua	Stercorarius maccormicki				215	rare
+birds-za	Q18987	Brown skua	Stercorarius antarcticus				216	regular
+birds-za	Q212767	Pomarine jaeger	Stercorarius pomarinus				217	regular
+birds-za	Q203053	Parasitic jaeger	Stercorarius parasiticus				218	regular
+birds-za	Q216921	Long-tailed jaeger	Stercorarius longicaudus				219	regular
+birds-za	Q26612	Black-legged kittiwake	Rissa tridactyla				220	rare
+birds-za	Q212047	Sabine's gull	Xema sabini				221	regular
+birds-za	Q391421	Slender-billed gull	Chroicocephalus genei				222	rare
+birds-za	Q652348	Grey-hooded gull	Chroicocephalus cirrocephalus				223	regular
+birds-za	Q1274356	Hartlaub's gull	Chroicocephalus hartlaubii				224	regular
+birds-za	Q25634	Black-headed gull	Chroicocephalus ridibundus				225	rare
+birds-za	Q528764	Laughing gull	Leucophaeus atricilla				226	rare
+birds-za	Q756795	Franklin's gull	Leucophaeus pipixcan				227	rare
+birds-za	Q589869	Sooty gull	Ichthyaetus hemprichii				228	rare
+birds-za	Q754885	Ring-billed gull	Larus delawarensis				229	regular
+birds-za	Q27160	Lesser black-backed gull	Larus fuscus				230	rare
+birds-za	Q1127687	Kelp gull	Larus dominicanus				231	regular
+birds-za	Q525717	Brown noddy	Anous stolidus				232	rare
+birds-za	Q941644	Lesser noddy	Anous tenuirostris				233	rare
+birds-za	Q28482	Sooty tern	Onychoprion fuscatus				234	regular
+birds-za	Q28490	Bridled tern	Onychoprion anaethetus				235	rare
+birds-za	Q12267692	Little tern	Sternula albifrons				236	regular
+birds-za	Q1158217	Damara tern	Sternula balaenarum				237	regular
+birds-za	Q18834	Gull-billed tern	Gelochelidon nilotica				238	rare
+birds-za	Q27129	Caspian tern	Hydroprogne caspia				239	regular
+birds-za	Q27215	Black tern	Chlidonias niger				240	rare
+birds-za	Q241753	White-winged tern	Chlidonias leucopterus				241	regular
+birds-za	Q233616	Whiskered tern	Chlidonias hybrida				242	regular
+birds-za	Q321293	Roseate tern	Sterna dougallii				243	regular
+birds-za	Q28505	Black-naped tern	Sterna sumatrana				244	rare
+birds-za	Q18875	Common tern	Sterna hirundo				245	regular
+birds-za	Q26800	Arctic tern	Sterna paradisaea				246	regular
+birds-za	Q509423	Antarctic tern	Sterna vittata				247	regular
+birds-za	Q921533	White-cheeked tern	Sterna repressa				248	rare
+birds-za	Q18866	Great crested tern	Thalasseus bergii				249	regular
+birds-za	Q27547	Sandwich tern	Thalasseus sandvicensis				250	regular
+birds-za	Q524893	Elegant tern	Thalasseus elegans				251	rare
+birds-za	Q18839	Lesser crested tern	Thalasseus bengalensis				252	regular
+birds-za	Q516662	Black skimmer	Rynchops niger				253	rare
+birds-za	Q18766	African skimmer	Rynchops flavirostris				254	rare
+birds-za	Q528117	White-tailed tropicbird	Phaethon lepturus				255	rare
+birds-za	Q686600	Red-billed tropicbird	Phaethon aethereus				256	rare
+birds-za	Q756640	Red-tailed tropicbird	Phaethon rubricauda				257	rare
+birds-za	Q182209	King penguin	Aptenodytes patagonicus				258	rare
+birds-za	Q244813	African penguin	Spheniscus demersus				259	regular
+birds-za	Q217494	Macaroni penguin	Eudyptes chrysolophus				260	rare
+birds-za	Q688641	Southern rockhopper penguin	Eudyptes chrysocome				261	rare
+birds-za	Q1274339	Moseley's rockhopper penguin	Eudyptes moseleyi				262	rare
+birds-za	Q1146629	Yellow-nosed albatross	Thalassarche chlororhynchos				263	regular
+birds-za	Q786350	Gray-headed albatross	Thalassarche chrysostoma				264	rare
+birds-za	Q1004361	Buller's albatross	Thalassarche bulleri				265	rare
+birds-za	Q1262700	White-capped albatross	Thalassarche cauta				266	regular
+birds-za	Q1261360	Salvin's albatross	Thalassarche salvini				267	rare
+birds-za	Q1068196	Chatham albatross	Thalassarche eremita				268	rare
+birds-za	Q602598	Black-browed albatross	Thalassarche melanophrys				269	regular
+birds-za	Q1265896	Sooty albatross	Phoebetria fusca				270	rare
+birds-za	Q844776	Light-mantled albatross	Phoebetria palpebrata				271	rare
+birds-za	Q748236	Royal albatross	Diomedea epomophora				272	rare
+birds-za	Q208682	Wandering albatross	Diomedea exulans				273	regular
+birds-za	Q934841	Laysan albatross	Phoebastria immutabilis				274	rare
+birds-za	Q607024	Wilson's storm-petrel	Oceanites oceanicus				275	regular
+birds-za	Q1261174	Gray-backed storm-petrel	Garrodia nereis				276	rare
+birds-za	Q845982	White-faced storm-petrel	Pelagodroma marina				277	rare
+birds-za	Q1270284	White-bellied storm-petrel	Fregetta grallaria				278	rare
+birds-za	Q1273787	Black-bellied storm-petrel	Fregetta tropica				279	regular
+birds-za	Q27461	European storm-petrel	Hydrobates pelagicus				280	regular
+birds-za	Q211986	Leach's storm-petrel	Hydrobates leucorhous				281	regular
+birds-za	Q1658724	Swinhoe's storm-petrel	Hydrobates monorhis				282	rare
+birds-za	Q28122588	Matsudaira's storm-petrel	Hydrobates matsudairae				283	rare
+birds-za	Q276185	Southern giant-petrel	Macronectes giganteus				284	regular
+birds-za	Q276212	Northern giant-petrel	Macronectes halli				285	regular
+birds-za	Q181326	Southern fulmar	Fulmarus glacialoides				286	regular
+birds-za	Q771949	Antarctic petrel	Thalassoica antarctica				287	rare
+birds-za	Q524740	Cape petrel	Daption capense				288	regular
+birds-za	Q166442	Snow petrel	Pagodroma nivea				289	rare
+birds-za	Q27074597	Kerguelen petrel	Aphrodroma brevirostris				290	rare
+birds-za	Q313391	Great-winged petrel	Pterodroma macroptera				291	regular
+birds-za	Q24189345	Gray-faced petrel	Pterodroma gouldi				292	rare
+birds-za	Q1092784	Trindade petrel	Pterodroma arminjoniana				293	rare
+birds-za	Q1268631	Soft-plumaged petrel	Pterodroma mollis				294	regular
+birds-za	Q790267	Barau's petrel	Pterodroma baraui				295	rare
+birds-za	Q952306	White-headed petrel	Pterodroma lessonii				296	rare
+birds-za	Q780365	Atlantic petrel	Pterodroma incerta				297	rare
+birds-za	Q883092	Blue petrel	Halobaena caerulea				298	rare
+birds-za	Q601988	Fairy prion	Pachyptila turtur				299	rare
+birds-za	Q276242	Broad-billed prion	Pachyptila vittata				300	rare
+birds-za	Q276199	Salvin's prion	Pachyptila salvini				301	rare
+birds-za	Q276219	Antarctic prion	Pachyptila desolata				302	regular
+birds-za	Q276187	Slender-billed prion	Pachyptila belcheri				303	rare
+birds-za	Q129550	Jouanin's petrel	Bulweria fallax				304	rare
+birds-za	Q276202	Tahiti petrel	Pseudobulweria rostrata				305	rare
+birds-za	Q276070	Gray petrel	Procellaria cinerea				306	rare
+birds-za	Q276206	White-chinned petrel	Procellaria aequinoctialis				307	regular
+birds-za	Q276221	Spectacled petrel	Procellaria conspicillata				308	regular
+birds-za	Q181320	Streaked shearwater	Calonectris leucomelas				309	rare
+birds-za	Q216850	Cory's shearwater	Calonectris diomedea				310	regular
+birds-za	Q27074607	Flesh-footed shearwater	Ardenna carneipes				311	regular
+birds-za	Q27074609	Great shearwater	Ardenna gravis				312	regular
+birds-za	Q27074601	Wedge-tailed shearwater	Ardenna pacifica				313	rare
+birds-za	Q27074603	Sooty shearwater	Ardenna grisea				314	regular
+birds-za	Q208405	Manx shearwater	Puffinus puffinus				315	regular
+birds-za	Q704081	Balearic shearwater	Puffinus mauretanicus				316	rare
+birds-za	Q21962207	Subantarctic shearwater	Puffinus elegans				317	rare
+birds-za	Q10809607	Tropical shearwater	Puffinus bailloni				318	rare
+birds-za	Q26902	African openbill	Anastomus lamelligerus				319	regular
+birds-za	Q25398	Black stork	Ciconia nigra				320	regular
+birds-za	Q308199	Abdim's stork	Ciconia abdimii				321	regular
+birds-za	Q31873389	African woolly-necked stork	Ciconia microscelis				322	regular
+birds-za	Q25352	White stork	Ciconia ciconia				323	regular
+birds-za	Q1219291	Saddle-billed stork	Ephippiorhynchus senegalensis				324	regular
+birds-za	Q512737	Marabou stork	Leptoptilos crumenifer				325	regular
+birds-za	Q655510	Yellow-billed stork	Mycteria ibis				326	regular
+birds-za	Q870775	Lesser frigatebird	Fregata ariel				327	rare
+birds-za	Q648494	Great frigatebird	Fregata minor				328	rare
+birds-za	Q602084	Masked booby	Sula dactylatra				329	rare
+birds-za	Q320193	Brown booby	Sula leucogaster				330	rare
+birds-za	Q217122	Red-footed booby	Sula sula				331	rare
+birds-za	Q923985	Cape gannet	Morus capensis				332	regular
+birds-za	Q782094	Australasian gannet	Morus serrator				333	rare
+birds-za	Q387379	African darter	Anhinga rufa				334	regular
+birds-za	Q59492	Long-tailed cormorant	Microcarbo africanus				335	regular
+birds-za	Q59472	Crowned cormorant	Microcarbo coronatus				336	regular
+birds-za	Q1266380	Bank cormorant	Phalacrocorax neglectus				337	regular
+birds-za	Q1002574	Cape cormorant	Phalacrocorax capensis				338	regular
+birds-za	Q25440	Great cormorant	Phalacrocorax carbo				339	regular
+birds-za	Q199427	Great white pelican	Pelecanus onocrotalus				340	regular
+birds-za	Q527830	Pink-backed pelican	Pelecanus rufescens				341	regular
+birds-za	Q652151	Hamerkop	Scopus umbretta				342	regular
+birds-za	Q25709	Great bittern	Botaurus stellaris				343	rare
+birds-za	Q25587867	Little bittern	Ixobrychus minutus				344	regular
+birds-za	Q888654	Dwarf bittern	Ixobrychus sturmii				345	regular
+birds-za	Q25273	Gray heron	Ardea cinerea				346	regular
+birds-za	Q220578	Black-headed heron	Ardea melanocephala				347	regular
+birds-za	Q118608	Goliath heron	Ardea goliath				348	regular
+birds-za	Q160488	Purple heron	Ardea purpurea				349	regular
+birds-za	Q130730	Great egret	Ardea alba				350	regular
+birds-za	Q27074615	Intermediate egret	Ardea intermedia				351	regular
+birds-za	Q131709	Little egret	Egretta garzetta				352	regular
+birds-za	Q59785	Snowy egret	Egretta thula				353	rare
+birds-za	Q371028	Little blue heron	Egretta caerulea				354	rare
+birds-za	Q392184	Slaty egret	Egretta vinaceigula				355	rare
+birds-za	Q392175	Black heron	Egretta ardesiaca				356	regular
+birds-za	Q106447604	Cattle egret	Bubulcus ibis				357	regular
+birds-za	Q191394	Squacco heron	Ardeola ralloides				358	regular
+birds-za	Q498169	Malagasy pond-heron	Ardeola idae				359	rare
+birds-za	Q498158	Rufous-bellied heron	Ardeola rufiventris				360	rare
+birds-za	Q270722	Striated heron	Butorides striata				361	regular
+birds-za	Q126216	Black-crowned night-heron	Nycticorax nycticorax				362	regular
+birds-za	Q763338	White-backed night-heron	Gorsachius leuconotus				363	regular
+birds-za	Q178811	Glossy ibis	Plegadis falcinellus				364	regular
+birds-za	Q208763	African sacred ibis	Threskiornis aethiopicus				365	regular
+birds-za	Q268635	Southern bald ibis	Geronticus calvus				366	regular
+birds-za	Q301777	Hadada ibis	Bostrychia hagedash				367	regular
+birds-za	Q512348	African spoonbill	Platalea alba				368	regular
+birds-za	Q168748	Secretarybird	Sagittarius serpentarius				369	regular
+birds-za	Q25332	Osprey	Pandion haliaetus				370	regular
+birds-za	Q27227	Black-winged kite	Elanus caeruleus				371	regular
+birds-za	Q512792	African harrier-hawk	Polyboroides typus				372	regular
+birds-za	Q732523	Palm-nut vulture	Gypohierax angolensis				373	regular
+birds-za	Q126167	Bearded vulture	Gypaetus barbatus				374	regular
+birds-za	Q33504	Egyptian vulture	Neophron percnopterus				375	rare
+birds-za	Q170466	European honey-buzzard	Pernis apivorus				376	regular
+birds-za	Q605431	Oriental honey-buzzard	Pernis ptilorhynchus				377	rare
+birds-za	Q512295	African cuckoo-hawk	Aviceda cuculoides				378	regular
+birds-za	Q755006	White-headed vulture	Trigonoceps occipitalis				379	regular
+birds-za	Q838162	Lappet-faced vulture	Torgos tracheliotos				380	regular
+birds-za	Q177386	Hooded vulture	Necrosyrtes monachus				381	regular
+birds-za	Q281874	White-backed vulture	Gyps africanus				382	regular
+birds-za	Q55111925	Rüppell's griffon	Gyps rueppelli				383	rare
+birds-za	Q826525	Cape griffon	Gyps coprotheres				384	regular
+birds-za	Q726387	Bateleur	Terathopius ecaudatus				385	regular
+birds-za	Q264142	Black-chested snake-eagle	Circaetus pectoralis				386	regular
+birds-za	Q549126	Brown snake-eagle	Circaetus cinereus				387	regular
+birds-za	Q1193286	Fasciated snake-eagle	Circaetus fasciolatus				388	regular
+birds-za	Q937849	Banded snake-eagle	Circaetus cinerascens				389	rare
+birds-za	Q48431	Bat hawk	Macheiramphus alcinus				390	regular
+birds-za	Q591640	Crowned eagle	Stephanoaetus coronatus				391	regular
+birds-za	Q501733	Martial eagle	Polemaetus bellicosus				392	regular
+birds-za	Q285522	Long-crested eagle	Lophaetus occipitalis				393	regular
+birds-za	Q232523	Lesser spotted eagle	Clanga pomarina				394	regular
+birds-za	Q10767087	Wahlberg's eagle	Hieraaetus wahlbergi				395	regular
+birds-za	Q182971	Booted eagle	Hieraaetus pennatus				396	regular
+birds-za	Q1260400	Ayres's hawk-eagle	Hieraaetus ayresii				397	regular
+birds-za	Q374141	Tawny eagle	Aquila rapax				398	regular
+birds-za	Q179359	Steppe eagle	Aquila nipalensis				399	regular
+birds-za	Q747827	Verreaux's eagle	Aquila verreauxii				400	regular
+birds-za	Q387221	African hawk-eagle	Aquila spilogaster				401	regular
+birds-za	Q1261504	Lizard buzzard	Kaupifalco monogrammicus				402	regular
+birds-za	Q843278	Dark chanting-goshawk	Melierax metabates				403	regular
+birds-za	Q995756	Pale chanting-goshawk	Melierax canorus				404	regular
+birds-za	Q390328	Gabar goshawk	Micronisus gabar				405	regular
+birds-za	Q26431	Eurasian marsh-harrier	Circus aeruginosus				406	regular
+birds-za	Q17556	African marsh-harrier	Circus ranivorus				407	regular
+birds-za	Q1077281	Black harrier	Circus maurus				408	regular
+birds-za	Q230837	Pallid harrier	Circus macrourus				409	regular
+birds-za	Q26574	Montagu's harrier	Circus pygargus				410	regular
+birds-za	Q128037	African goshawk	Accipiter tachiro				411	regular
+birds-za	Q715710	Shikra	Accipiter badius				412	regular
+birds-za	Q127966	Little sparrowhawk	Accipiter minullus				413	regular
+birds-za	Q127969	Ovambo sparrowhawk	Accipiter ovampensis				414	regular
+birds-za	Q127822	Rufous-breasted sparrowhawk	Accipiter rufiventris				415	regular
+birds-za	Q1264152	Black goshawk	Accipiter melanoleucus				416	regular
+birds-za	Q80362	Black kite	Milvus migrans				417	regular
+birds-za	Q32840	Yellow-billed kite	Milvus aegyptius				418	regular
+birds-za	Q217497	African fish-eagle	Haliaeetus vocifer				419	regular
+birds-za	Q25385	Common buzzard	Buteo buteo				420	regular
+birds-za	Q7885209	Forest buzzard	Buteo trizonatus				421	regular
+birds-za	Q233684	Long-legged buzzard	Buteo rufinus				422	rare
+birds-za	Q1078626	Red-necked buzzard	Buteo auguralis				423	rare
+birds-za	Q760623	Augur buzzard	Buteo augur				424	rare
+birds-za	Q1266370	Jackal buzzard	Buteo rufofuscus				425	regular
+birds-za	Q385076	African grass-owl	Tyto capensis				426	regular
+birds-za	Q25317	Barn owl	Tyto alba				427	regular
+birds-za	Q1270188	African scops-owl	Otus senegalensis				428	regular
+birds-za	Q1271082	Southern white-faced owl	Ptilopsis granti				429	regular
+birds-za	Q936671	Cape eagle-owl	Bubo capensis				430	regular
+birds-za	Q513224	Spotted eagle-owl	Bubo africanus				431	regular
+birds-za	Q675783	Verreaux's eagle-owl	Bubo lacteus				432	regular
+birds-za	Q512097	Pel's fishing-owl	Scotopelia peli				433	regular
+birds-za	Q955973	Pearl-spotted owlet	Glaucidium perlatum				434	regular
+birds-za	Q1274348	African barred owlet	Glaucidium capense				435	regular
+birds-za	Q385170	African wood-owl	Strix woodfordii				436	regular
+birds-za	Q535374	Marsh owl	Asio capensis				437	regular
+birds-za	Q875885	Speckled mousebird	Colius striatus				438	regular
+birds-za	Q520277	White-backed mousebird	Colius colius				439	regular
+birds-za	Q260240	Red-faced mousebird	Urocolius indicus				440	regular
+birds-za	Q370629	Narina trogon	Apaloderma narina				441	regular
+birds-za	Q3143386	Hoopoe	Upupa africana				442	regular
+birds-za	Q811583	Green woodhoopoe	Phoeniculus purpureus				443	regular
+birds-za	Q1079941	Common scimitarbill	Rhinopomastus cyanomelas				444	regular
+birds-za	Q685074	Southern ground-hornbill	Bucorvus leadbeateri				445	regular
+birds-za	Q27074811	Crowned hornbill	Lophoceros alboterminatus				446	regular
+birds-za	Q27074817	African grey hornbill	Lophoceros nasutus				447	regular
+birds-za	Q754511	Southern yellow-billed hornbill	Tockus leucomelas				448	regular
+birds-za	Q2933618	Southern red-billed hornbill	Tockus rufirostris				449	regular
+birds-za	Q1262205	Trumpeter hornbill	Bycanistes bucinator				450	regular
+birds-za	Q1058311	Half-collared kingfisher	Alcedo semitorquata				451	regular
+birds-za	Q1072218	Malachite kingfisher	Corythornis cristatus				452	regular
+birds-za	Q244227	African pygmy kingfisher	Ispidina picta				453	regular
+birds-za	Q1270808	Gray-headed kingfisher	Halcyon leucocephala				454	regular
+birds-za	Q838793	Woodland kingfisher	Halcyon senegalensis				455	regular
+birds-za	Q1637687	Mangrove kingfisher	Halcyon senegaloides				456	regular
+birds-za	Q790658	Brown-hooded kingfisher	Halcyon albiventris				457	regular
+birds-za	Q1269164	Striped kingfisher	Halcyon chelicuti				458	regular
+birds-za	Q731910	Giant kingfisher	Megaceryle maxima				459	regular
+birds-za	Q320043	Pied kingfisher	Ceryle rudis				460	regular
+birds-za	Q649024	White-fronted bee-eater	Merops bullockoides				461	regular
+birds-za	Q244368	Little bee-eater	Merops pusillus				462	regular
+birds-za	Q576802	Swallow-tailed bee-eater	Merops hirundineus				463	regular
+birds-za	Q746422	White-throated bee-eater	Merops albicollis				464	rare
+birds-za	Q1951359	Blue-cheeked bee-eater	Merops persicus				465	regular
+birds-za	Q738736	Madagascar bee-eater	Merops superciliosus				466	rare
+birds-za	Q170718	European bee-eater	Merops apiaster				467	regular
+birds-za	Q973061	Southern carmine bee-eater	Merops nubicoides				468	regular
+birds-za	Q179367	European roller	Coracias garrulus				469	regular
+birds-za	Q44023	Lilac-breasted roller	Coracias caudatus				470	regular
+birds-za	Q786566	Racket-tailed roller	Coracias spatulatus				471	rare
+birds-za	Q628149	Rufous-crowned roller	Coracias naevius				472	regular
+birds-za	Q204154	Broad-billed roller	Eurystomus glaucurus				473	regular
+birds-za	Q1264584	Crested barbet	Trachyphonus vaillantii				474	regular
+birds-za	Q969399	White-eared barbet	Stactolaema leucotis				475	regular
+birds-za	Q1267298	Green barbet	Stactolaema olivacea				476	regular
+birds-za	Q1305169	Yellow-rumped tinkerbird	Pogoniulus bilineatus				477	regular
+birds-za	Q1273443	Red-fronted tinkerbird	Pogoniulus pusillus				478	regular
+birds-za	Q592146	Yellow-fronted tinkerbird	Pogoniulus chrysoconus				479	regular
+birds-za	Q1266727	Pied barbet	Tricholaema leucomelas				480	regular
+birds-za	Q402531	Black-collared barbet	Lybius torquatus				481	regular
+birds-za	Q1272965	Wahlberg's honeyguide	Prodotiscus regulus				482	regular
+birds-za	Q1260894	Lesser honeyguide	Indicator minor				483	regular
+birds-za	Q1265078	Scaly-throated honeyguide	Indicator variegatus				484	regular
+birds-za	Q593582	Greater honeyguide	Indicator indicator				485	regular
+birds-za	Q1073606	Rufous-necked wryneck	Jynx ruficollis				486	regular
+birds-za	Q606886	Cardinal woodpecker	Chloropicus fuscescens				487	regular
+birds-za	Q890900	Bearded woodpecker	Chloropicus namaquus				488	regular
+birds-za	Q1263488	Olive woodpecker	Chloropicus griseocephalus				489	regular
+birds-za	Q1265228	Ground woodpecker	Geocolaptes olivaceus				490	regular
+birds-za	Q817868	Bennett's woodpecker	Campethera bennettii				491	regular
+birds-za	Q1264665	Knysna woodpecker	Campethera notata				492	regular
+birds-za	Q1273813	Golden-tailed woodpecker	Campethera abingoni				493	regular
+birds-za	Q513174	Pygmy falcon	Polihierax semitorquatus				494	regular
+birds-za	Q229408	Lesser kestrel	Falco naumanni				495	regular
+birds-za	Q3006153	Rock kestrel	Falco rupicolus				496	regular
+birds-za	Q748362	Greater kestrel	Falco rupicoloides				497	regular
+birds-za	Q590498	Dickinson's kestrel	Falco dickinsoni				498	regular
+birds-za	Q738666	Red-necked falcon	Falco chicquera				499	regular
+birds-za	Q179625	Red-footed falcon	Falco vespertinus				500	regular
+birds-za	Q481742	Amur falcon	Falco amurensis				501	regular
+birds-za	Q212243	Eleonora's falcon	Falco eleonorae				502	rare
+birds-za	Q747785	Sooty falcon	Falco concolor				503	regular
+birds-za	Q25876	Eurasian hobby	Falco subbuteo				504	regular
+birds-za	Q266813	African hobby	Falco cuvierii				505	rare
+birds-za	Q33554	Lanner falcon	Falco biarmicus				506	regular
+birds-za	Q30535	Peregrine falcon	Falco peregrinus				507	regular
+birds-za	Q1067829	Taita falcon	Falco fasciinucha				508	regular
+birds-za	Q208060	Rose-ringed parakeet	Psittacula krameri				509	regular
+birds-za	Q632213	Rosy-faced lovebird	Agapornis roseicollis				510	regular
+birds-za	Q1543843	Brown-necked parrot	Poicephalus fuscicollis				511	regular
+birds-za	Q569157	Cape parrot	Poicephalus robustus				512	regular
+birds-za	Q1048800	Meyer's parrot	Poicephalus meyeri				513	regular
+birds-za	Q790664	Brown-headed parrot	Poicephalus cryptoxanthus				514	regular
+birds-za	Q1061425	African broadbill	Smithornis capensis				515	regular
+birds-za	Q512976	African pitta	Pitta angolensis				516	rare
+birds-za	Q869051	Gray cuckooshrike	Coracina caesia				517	regular
+birds-za	Q2667610	White-breasted cuckooshrike	Coracina pectoralis				518	regular
+birds-za	Q1306580	Black cuckooshrike	Campephaga flava				519	regular
+birds-za	Q25388	Eurasian golden oriole	Oriolus oriolus				520	regular
+birds-za	Q923010	African golden oriole	Oriolus auratus				521	regular
+birds-za	Q1589193	African black-headed oriole	Oriolus larvatus				522	regular
+birds-za	Q582561	Black-throated wattle-eye	Platysteira peltata				523	regular
+birds-za	Q1317375	Cape batis	Batis capensis				524	regular
+birds-za	Q1317309	Woodward's batis	Batis fratrum				525	regular
+birds-za	Q1317349	Chinspot batis	Batis molitor				526	regular
+birds-za	Q1317327	Pririt batis	Batis pririt				527	regular
+birds-za	Q1316943	White helmetshrike	Prionops plumatus				528	regular
+birds-za	Q1304910	Retz's helmetshrike	Prionops retzii				529	regular
+birds-za	Q1310768	Chestnut-fronted helmetshrike	Prionops scopifrons				530	rare
+birds-za	Q3575048	Black-and-white shrike-flycatcher	Bias musicus				531	rare
+birds-za	Q850113	Brubru	Nilaus afer				532	regular
+birds-za	Q1317282	Black-backed puffback	Dryoscopus cubla				533	regular
+birds-za	Q27075303	Black-crowned tchagra	Tchagra senegalus				534	regular
+birds-za	Q1317356	Brown-crowned tchagra	Tchagra australis				535	regular
+birds-za	Q1316805	Southern tchagra	Tchagra tchagra				536	regular
+birds-za	Q16069857	Tropical boubou	Laniarius major				537	regular
+birds-za	Q1304963	Southern boubou	Laniarius ferrugineus				538	regular
+birds-za	Q1000262	Crimson-breasted gonolek	Laniarius atrococcineus				539	regular
+birds-za	Q891225	Bokmakierie	Telophorus zeylonus				540	regular
+birds-za	Q27075295	Sulphur-breasted bushshrike	Telophorus sulfureopectus				541	regular
+birds-za	Q27075293	Olive bushshrike	Telophorus olivaceus				542	regular
+birds-za	Q27075292	Black-fronted bushshrike	Telophorus nigrifrons				543	regular
+birds-za	Q3729690	Four-coloured bushshrike	Telophorus viridis				544	regular
+birds-za	Q570351	Gray-headed bushshrike	Malaconotus blanchoti				545	regular
+birds-za	Q427204	Common square-tailed drongo	Dicrurus ludwigii				546	regular
+birds-za	Q742259	Fork-tailed drongo	Dicrurus adsimilis				547	regular
+birds-za	Q2224525	African crested-flycatcher	Trochocercus cyanomelas				548	regular
+birds-za	Q541440	African paradise-flycatcher	Terpsiphone viridis				549	regular
+birds-za	Q26671	Red-backed shrike	Lanius collurio				550	regular
+birds-za	Q15055407	Red-tailed shrike	Lanius phoenicuroides				551	rare
+birds-za	Q752678	Isabelline shrike	Lanius isabellinus				552	rare
+birds-za	Q239393	Lesser grey shrike	Lanius minor				553	regular
+birds-za	Q1086560	Magpie shrike	Lanius melanoleucus				554	regular
+birds-za	Q1083497	Southern fiscal	Lanius collaris				555	regular
+birds-za	Q235052	Woodchat shrike	Lanius senator				556	rare
+birds-za	Q1193857	White-crowned shrike	Eurocephalus anguitimens				557	regular
+birds-za	Q507383	House crow	Corvus splendens				558	regular
+birds-za	Q1002590	Cape crow	Corvus capensis				559	regular
+birds-za	Q949603	Pied crow	Corvus albus				560	regular
+birds-za	Q907903	White-necked raven	Corvus albicollis				561	regular
+birds-za	Q942132	Cape rockjumper	Chaetops frenatus				562	regular
+birds-za	Q840179	Drakensberg rockjumper	Chaetops aurantius				563	regular
+birds-za	Q1315318	Southern hyliota	Hyliota australis				564	rare
+birds-za	Q2270816	Fairy flycatcher	Stenostira scita				565	regular
+birds-za	Q27075372	Southern black-tit	Melaniparus niger				566	regular
+birds-za	Q27075394	Ashy tit	Melaniparus cinerascens				567	regular
+birds-za	Q27075396	Gray tit	Melaniparus afer				568	regular
+birds-za	Q1591099	African penduline-tit	Anthoscopus caroli				569	regular
+birds-za	Q1591110	Southern penduline-tit	Anthoscopus minutus				570	regular
+birds-za	Q63671	Spike-heeled lark	Chersomanes albofasciata				571	regular
+birds-za	Q2667812	Short-clawed lark	Certhilauda chuana				572	regular
+birds-za	Q1588345	Karoo long-billed lark	Certhilauda subcoronata				573	regular
+birds-za	Q3235837	Eastern long-billed lark	Certhilauda semitorquata				574	regular
+birds-za	Q2667815	Cape lark	Certhilauda curvirostris				575	regular
+birds-za	Q512594	Dusky lark	Pinarocorys nigricans				576	regular
+birds-za	Q3235826	Black-eared sparrow-lark	Eremopterix australis				577	regular
+birds-za	Q3233116	Chestnut-backed sparrow-lark	Eremopterix leucotis				578	regular
+birds-za	Q774291	Gray-backed sparrow-lark	Eremopterix verticalis				579	regular
+birds-za	Q27075404	Sabota lark	Calendulauda sabota				580	regular
+birds-za	Q27075408	Fawn-coloured lark	Calendulauda africanoides				581	regular
+birds-za	Q27075410	Karoo lark	Calendulauda albescens				582	regular
+birds-za	Q27075412	Red lark	Calendulauda burra				583	regular
+birds-za	Q27075417	Barlow's lark	Calendulauda barlowi				584	regular
+birds-za	Q1588359	Rudd's lark	Heteromirafra ruddi				585	regular
+birds-za	Q3231569	Cape clapper lark	Mirafra apiata				586	regular
+birds-za	Q10794078	Eastern clapper lark	Mirafra fasciolata				587	regular
+birds-za	Q1060851	Rufous-naped lark	Mirafra africana				588	regular
+birds-za	Q1591286	Flappet lark	Mirafra rufocinnamomea				589	regular
+birds-za	Q2670351	Monotonous lark	Mirafra passerina				590	regular
+birds-za	Q1586026	Latakoo lark	Mirafra cheniana				591	regular
+birds-za	Q1591642	Red-capped lark	Calandrella cinerea				592	regular
+birds-za	Q27075419	Stark's lark	Spizocorys starki				593	regular
+birds-za	Q2667859	Sclater's lark	Spizocorys sclateri				594	regular
+birds-za	Q1586566	Pink-billed lark	Spizocorys conirostris				595	regular
+birds-za	Q1586590	Botha's lark	Spizocorys fringillaris				596	regular
+birds-za	Q1587607	Large-billed lark	Galerida magnirostris				597	regular
+birds-za	Q3314804	Eastern nicator	Nicator gularis				598	regular
+birds-za	Q2225465	Cape crombec	Sylvietta rufescens				599	regular
+birds-za	Q1305519	Cape grassbird	Sphenoeacus afer				600	regular
+birds-za	Q2225310	Victorin's warbler	Cryptillas victorini				601	regular
+birds-za	Q3726354	Yellow-bellied eremomela	Eremomela icteropygialis				602	regular
+birds-za	Q3726251	Greencap eremomela	Eremomela scotops				603	regular
+birds-za	Q2667922	Yellow-rumped eremomela	Eremomela gregalis				604	regular
+birds-za	Q1315507	Burnt-neck eremomela	Eremomela usticollis				605	regular
+birds-za	Q1924540	Namaqua warbler	Phragmacia substriata				606	regular
+birds-za	Q7616388	Stierling's wren-warbler	Calamonastes stierlingi				607	regular
+birds-za	Q1306353	Barred wren-warbler	Calamonastes fasciolatus				608	regular
+birds-za	Q4865244	Green-backed camaroptera	Camaroptera brachyura				609	regular
+birds-za	Q2858123	Bar-throated apalis	Apalis thoracica				610	regular
+birds-za	Q2225511	Yellow-breasted apalis	Apalis flavida				611	regular
+birds-za	Q3315232	Rudd's apalis	Apalis ruddi				612	regular
+birds-za	Q3726284	Tawny-flanked prinia	Prinia subflava				613	regular
+birds-za	Q2226794	Black-chested prinia	Prinia flavicans				614	regular
+birds-za	Q2226388	Karoo prinia	Prinia maculosa				615	regular
+birds-za	Q1923468	Drakensberg prinia	Prinia hypoxantha				616	regular
+birds-za	Q1836423	Kopje warbler	Euryptila subcinnamomea				617	regular
+birds-za	Q1587450	Rufous-eared warbler	Malcorus pectoralis				618	regular
+birds-za	Q1590193	Red-faced cisticola	Cisticola erythrops				619	regular
+birds-za	Q1305572	Rock-loving cisticola	Cisticola aberrans				620	regular
+birds-za	Q2225630	Rattling cisticola	Cisticola chiniana				621	regular
+birds-za	Q2225744	Tinkling cisticola	Cisticola rufilatus				622	regular
+birds-za	Q1314566	Red-headed cisticola	Cisticola subruficapilla				623	regular
+birds-za	Q2225735	Wailing cisticola	Cisticola lais				624	regular
+birds-za	Q3315557	Rufous-winged cisticola	Cisticola galactotes				625	regular
+birds-za	Q2225928	Levaillant's cisticola	Cisticola tinniens				626	regular
+birds-za	Q3726434	Croaking cisticola	Cisticola natalensis				627	regular
+birds-za	Q2225936	Piping cisticola	Cisticola fulvicapilla				628	regular
+birds-za	Q210791	Zitting cisticola	Cisticola juncidis				629	regular
+birds-za	Q2226510	Desert cisticola	Cisticola aridulus				630	regular
+birds-za	Q3315833	Cloud cisticola	Cisticola textrix				631	regular
+birds-za	Q10748929	Pale-crowned cisticola	Cisticola cinnamomeus				632	regular
+birds-za	Q1305597	Wing-snapping cisticola	Cisticola ayresii				633	regular
+birds-za	Q2667934	African yellow-warbler	Iduna natalensis				634	regular
+birds-za	Q1590574	Upcher's warbler	Hippolais languida				635	rare
+birds-za	Q63835	Olive-tree warbler	Hippolais olivetorum				636	regular
+birds-za	Q27674	Icterine warbler	Hippolais icterina				637	regular
+birds-za	Q27236	Sedge warbler	Acrocephalus schoenobaenus				638	regular
+birds-za	Q210422	Marsh warbler	Acrocephalus palustris				639	regular
+birds-za	Q159080	Common reed warbler	Acrocephalus scirpaceus				640	regular
+birds-za	Q891376	Basra reed warbler	Acrocephalus griseldis				641	rare
+birds-za	Q3727635	Lesser swamp warbler	Acrocephalus gracilirostris				642	regular
+birds-za	Q180835	Great reed warbler	Acrocephalus arundinaceus				643	regular
+birds-za	Q747787	River warbler	Locustella fluviatilis				644	regular
+birds-za	Q62131914	Fan-tailed grassbird	Catriscus brevirostris				645	regular
+birds-za	Q539050	Knysna warbler	Bradypterus sylvaticus				646	regular
+birds-za	Q1588972	Barratt's warbler	Bradypterus barratti				647	regular
+birds-za	Q1587032	Little rush warbler	Bradypterus baboecala				648	regular
+birds-za	Q675850	Plain martin	Riparia paludicola				649	regular
+birds-za	Q25909	Bank swallow	Riparia riparia				650	regular
+birds-za	Q28881582	Banded martin	Neophedina cincta				651	regular
+birds-za	Q1041651	Mascarene martin	Phedina borbonica				652	rare
+birds-za	Q25252247	Rock martin	Ptyonoprogne fuligula				653	regular
+birds-za	Q25429	Barn swallow	Hirundo rustica				654	regular
+birds-za	Q374600	White-throated swallow	Hirundo albigularis				655	regular
+birds-za	Q375793	Wire-tailed swallow	Hirundo smithii				656	regular
+birds-za	Q767065	Pearl-breasted swallow	Hirundo dimidiata				657	regular
+birds-za	Q1042068	Montane blue swallow	Hirundo atrocaerulea				658	regular
+birds-za	Q1318015	Greater striped swallow	Cecropis cucullata				659	regular
+birds-za	Q27075446	Red-rumped swallow	Cecropis daurica				660	rare
+birds-za	Q1589215	Lesser striped swallow	Cecropis abyssinica				661	regular
+birds-za	Q781535	Rufous-chested swallow	Cecropis semirufa				662	regular
+birds-za	Q3136315	Mosque swallow	Cecropis senegalensis				663	regular
+birds-za	Q2667786	South African swallow	Petrochelidon spilodera				664	regular
+birds-za	Q26055	Common house-martin	Delichon urbicum				665	regular
+birds-za	Q1589225	Black sawwing	Psalidoprocne pristoptera				666	regular
+birds-za	Q1589166	Gray-rumped swallow	Pseudhirundo griseopyga				667	regular
+birds-za	Q941386	Sombre greenbul	Andropadus importunus				668	regular
+birds-za	Q1064000	Yellow-bellied greenbul	Chlorocichla flaviventris				669	regular
+birds-za	Q909198	Terrestrial brownbul	Phyllastrephus terrestris				670	regular
+birds-za	Q1589185	Yellow-streaked greenbul	Phyllastrephus flavostriatus				671	regular
+birds-za	Q790596	Common bulbul	Pycnonotus barbatus				672	regular
+birds-za	Q513295	Black-fronted bulbul	Pycnonotus nigricans				673	regular
+birds-za	Q525707	Cape bulbul	Pycnonotus capensis				674	regular
+birds-za	Q27075477	Wood warbler	Phylloscopus sibilatrix				675	rare
+birds-za	Q27239	Willow warbler	Phylloscopus trochilus				676	regular
+birds-za	Q3726260	Yellow-throated woodland-warbler	Phylloscopus ruficapillus				677	regular
+birds-za	Q2672900	Green warbler	Phylloscopus nitidus				678	rare
+birds-za	Q188446	Eurasian blackcap	Sylvia atricapilla				679	rare
+birds-za	Q202478	Garden warbler	Sylvia borin				680	regular
+birds-za	Q28846424	Bush blackcap	Sylvia nigricapillus				681	regular
+birds-za	Q104867606	Barred warbler	Curruca nisoria				682	rare
+birds-za	Q25243062	Layard's warbler	Curruca layardi				683	regular
+birds-za	Q28360931	Chestnut-vented warbler	Curruca subcoerulea				684	regular
+birds-za	Q110257504	Lesser whitethroat	Curruca curruca				685	rare
+birds-za	Q110257516	Greater whitethroat	Curruca communis				686	regular
+birds-za	Q1589575	Orange River white-eye	Zosterops pallidus				687	regular
+birds-za	Q12269418	Cape white-eye	Zosterops virens				688	regular
+birds-za	Q41027724	Southern yellow white-eye	Zosterops anderssoni				689	regular
+birds-za	Q900701	Arrow-marked babbler	Turdoides jardineii				690	regular
+birds-za	Q1304486	Southern pied-babbler	Turdoides bicolor				691	regular
+birds-za	Q15707860	African spotted creeper	Salpornis salvadori				692	rare
+birds-za	Q1081513	Red-billed oxpecker	Buphagus erythrorynchus				693	regular
+birds-za	Q1466229	Yellow-billed oxpecker	Buphagus africanus				694	regular
+birds-za	Q25469	European starling	Sturnus vulgaris				695	regular
+birds-za	Q301731	Wattled starling	Creatophora cinerea				696	regular
+birds-za	Q20823352	Rosy starling	Pastor roseus				697	rare
+birds-za	Q116667	Common myna	Acridotheres tristis				698	regular
+birds-za	Q694756	Violet-backed starling	Cinnyricinclus leucogaster				699	regular
+birds-za	Q1588846	Pale-winged starling	Onychognathus nabouroup				700	regular
+birds-za	Q1588297	Red-winged starling	Onychognathus morio				701	regular
+birds-za	Q27075600	Black-bellied starling	Notopholia corusca				702	regular
+birds-za	Q673768	Burchell's starling	Lamprotornis australis				703	regular
+birds-za	Q908219	Meves's starling	Lamprotornis mevesii				704	regular
+birds-za	Q3180337	African pied starling	Lamprotornis bicolor				705	regular
+birds-za	Q948103	Lesser blue-eared starling	Lamprotornis chloropterus				706	rare
+birds-za	Q240445	Greater blue-eared starling	Lamprotornis chalybaeus				707	regular
+birds-za	Q2733541	Cape starling	Lamprotornis nitens				708	regular
+birds-za	Q3115221	Spotted ground-thrush	Geokichla guttata				709	regular
+birds-za	Q27075625	Orange ground-thrush	Geokichla gurneyi				710	regular
+birds-za	Q557656	Groundscraper thrush	Turdus litsitsirupa				711	regular
+birds-za	Q904010	Kurrichane thrush	Turdus libonyana				712	regular
+birds-za	Q1002576	Olive thrush	Turdus olivaceus				713	regular
+birds-za	Q27075630	Karoo thrush	Turdus smithi				714	regular
+birds-za	Q841997	African dusky flycatcher	Muscicapa adusta				715	regular
+birds-za	Q26607	Spotted flycatcher	Muscicapa striata				716	regular
+birds-za	Q728894	Mariqua flycatcher	Bradornis mariquensis				717	regular
+birds-za	Q1318056	Pale flycatcher	Agricola pallidus				718	regular
+birds-za	Q28819603	Chat flycatcher	Agricola infuscatus				719	regular
+birds-za	Q28861848	Gray tit-flycatcher	Fraseria plumbea				720	regular
+birds-za	Q28860133	Ashy flycatcher	Fraseria caerulescens				721	regular
+birds-za	Q27075641	Fiscal flycatcher	Melaenornis silens				722	regular
+birds-za	Q1306280	Southern black-flycatcher	Melaenornis pammelaina				723	regular
+birds-za	Q2229851	Karoo scrub-robin	Cercotrichas coryphoeus				724	regular
+birds-za	Q2827230	Brown scrub-robin	Cercotrichas signata				725	regular
+birds-za	Q2827234	Bearded scrub-robin	Cercotrichas quadrivirgata				726	regular
+birds-za	Q607027	Rufous-tailed scrub-robin	Cercotrichas galactotes				727	rare
+birds-za	Q2827231	Kalahari scrub-robin	Cercotrichas paena				728	regular
+birds-za	Q2225549	Red-backed scrub-robin	Cercotrichas leucophrys				729	regular
+birds-za	Q28837056	Cape robin-chat	Cossypha caffra				730	regular
+birds-za	Q28837085	White-throated robin-chat	Cossypha humeralis				731	regular
+birds-za	Q222081	White-browed robin-chat	Cossypha heuglini				732	regular
+birds-za	Q1589176	Red-capped robin-chat	Cossypha natalensis				733	regular
+birds-za	Q2673582	Chorister robin-chat	Cossypha dichroa				734	regular
+birds-za	Q2225698	Collared palm-thrush	Cichladusa arquata				735	rare
+birds-za	Q1585695	White-starred robin	Pogonocichla stellata				736	regular
+birds-za	Q557745	White-throated robin	Irania gutturalis				737	rare
+birds-za	Q206130	Thrush nightingale	Luscinia luscinia				738	rare
+birds-za	Q27442	European pied flycatcher	Ficedula hypoleuca				739	rare
+birds-za	Q690826	Collared flycatcher	Ficedula albicollis				740	rare
+birds-za	Q26620	Common redstart	Phoenicurus phoenicurus				741	rare
+birds-za	Q285855	Short-toed rock-thrush	Monticola brevipes				742	regular
+birds-za	Q1588774	Sentinel rock-thrush	Monticola explorator				743	regular
+birds-za	Q1589149	Cape rock-thrush	Monticola rupestris				744	regular
+birds-za	Q155869	Whinchat	Saxicola rubetra				745	rare
+birds-za	Q1315689	African stonechat	Saxicola torquatus				746	regular
+birds-za	Q668807	Buff-streaked chat	Campicoloides bifasciatus				747	regular
+birds-za	Q27075690	Sickle-winged chat	Emarginata sinuata				748	regular
+birds-za	Q27075692	Karoo chat	Emarginata schlegelii				749	regular
+birds-za	Q27075693	Tractrac chat	Emarginata tractrac				750	regular
+birds-za	Q1589235	Mocking cliff-chat	Thamnolaea cinnamomeiventris				751	regular
+birds-za	Q3315428	Southern anteater-chat	Myrmecocichla formicivora				752	regular
+birds-za	Q27075698	Mountain wheatear	Myrmecocichla monticola				753	regular
+birds-za	Q2226177	Arnot's chat	Myrmecocichla arnotti				754	regular
+birds-za	Q26420	Northern wheatear	Oenanthe oenanthe				755	rare
+birds-za	Q3727643	Capped wheatear	Oenanthe pileata				756	regular
+birds-za	Q763538	Pied wheatear	Oenanthe pleschanka				757	rare
+birds-za	Q12265001	Familiar chat	Oenanthe familiaris				758	regular
+birds-za	Q1587731	Boulder chat	Pinarornis plumosus				759	rare
+birds-za	Q945676	Gurney's sugarbird	Promerops gurneyi				760	regular
+birds-za	Q1002569	Cape sugarbird	Promerops cafer				761	regular
+birds-za	Q542925	Plain-backed sunbird	Anthreptes reichenowi				762	rare
+birds-za	Q839914	Collared sunbird	Hedydipna collaris				763	regular
+birds-za	Q908190	Orange-breasted sunbird	Anthobaphes violacea				764	regular
+birds-za	Q1083204	Olive sunbird	Cyanomitra olivacea				765	regular
+birds-za	Q2606563	Mouse-colored sunbird	Cyanomitra veroxii				766	regular
+birds-za	Q1923701	Amethyst sunbird	Chalcomitra amethystina				767	regular
+birds-za	Q854678	Scarlet-chested sunbird	Chalcomitra senegalensis				768	regular
+birds-za	Q1300638	Malachite sunbird	Nectarinia famosa				769	regular
+birds-za	Q283677	Southern double-collared sunbird	Cinnyris chalybeus				770	regular
+birds-za	Q2226102	Neergaard's sunbird	Cinnyris neergaardi				771	regular
+birds-za	Q25187709	Greater double-collared sunbird	Cinnyris afer				772	regular
+birds-za	Q1302897	Mariqua sunbird	Cinnyris mariquensis				773	regular
+birds-za	Q2669185	Purple-banded sunbird	Cinnyris bifasciatus				774	regular
+birds-za	Q3181869	White-breasted sunbird	Cinnyris talatala				775	regular
+birds-za	Q2209523	Variable sunbird	Cinnyris venustus				776	rare
+birds-za	Q1923283	Dusky sunbird	Cinnyris fuscus				777	regular
+birds-za	Q610212	Red-billed buffalo-weaver	Bubalornis niger				778	regular
+birds-za	Q280665	Scaly weaver	Sporopipes squamifrons				779	regular
+birds-za	Q687079	White-browed sparrow-weaver	Plocepasser mahali				780	regular
+birds-za	Q738345	Sociable weaver	Philetairus socius				781	regular
+birds-za	Q727989	Red-headed weaver	Anaplectes rubriceps				782	regular
+birds-za	Q769979	Spectacled weaver	Ploceus ocularis				783	regular
+birds-za	Q938163	Cape weaver	Ploceus capensis				784	regular
+birds-za	Q775228	African golden-weaver	Ploceus subaureus				785	regular
+birds-za	Q906551	Holub's golden-weaver	Ploceus xanthops				786	regular
+birds-za	Q678632	Southern brown-throated weaver	Ploceus xanthopterus				787	regular
+birds-za	Q842532	Lesser masked-weaver	Ploceus intermedius				788	regular
+birds-za	Q787215	Southern masked-weaver	Ploceus velatus				789	regular
+birds-za	Q1070285	Village weaver	Ploceus cucullatus				790	regular
+birds-za	Q944413	Chestnut weaver	Ploceus rubiginosus				791	rare
+birds-za	Q1317295	Forest weaver	Ploceus bicolor				792	regular
+birds-za	Q1301039	Red-headed quelea	Quelea erythrops				793	regular
+birds-za	Q367327	Red-billed quelea	Quelea quelea				794	regular
+birds-za	Q183396	Southern red bishop	Euplectes orix				795	regular
+birds-za	Q1300963	Yellow-crowned bishop	Euplectes afer				796	regular
+birds-za	Q1305603	Yellow bishop	Euplectes capensis				797	regular
+birds-za	Q603593	White-winged widowbird	Euplectes albonotatus				798	regular
+birds-za	Q1304745	Red-collared widowbird	Euplectes ardens				799	regular
+birds-za	Q1304712	Fan-tailed widowbird	Euplectes axillaris				800	regular
+birds-za	Q577664	Long-tailed widowbird	Euplectes progne				801	regular
+birds-za	Q426384	Grosbeak weaver	Amblyospiza albifrons				802	regular
+birds-za	Q28847333	Bronze mannikin	Spermestes cucullata				803	regular
+birds-za	Q28847457	Magpie mannikin	Spermestes fringilloides				804	regular
+birds-za	Q40659696	Black-and-white mannikin	Spermestes bicolor				805	regular
+birds-za	Q27075727	Swee waxbill	Coccopygia melanotis				806	regular
+birds-za	Q578352	Green-backed twinspot	Mandingoa nitidula				807	regular
+birds-za	Q117258832	Black-faced waxbill	Brunhilda erythronotos				808	regular
+birds-za	Q117258837	Black-tailed waxbill	Glaucestrilda perreini				809	regular
+birds-za	Q583220	Common waxbill	Estrilda astrild				810	regular
+birds-za	Q1300537	Quailfinch	Ortygospiza atricollis				811	regular
+birds-za	Q806262	Cut-throat	Amadina fasciata				812	regular
+birds-za	Q641416	Red-headed finch	Amadina erythrocephala				813	regular
+birds-za	Q775649	Zebra waxbill	Amandava subflava				814	regular
+birds-za	Q28920220	Violet-eared waxbill	Uraeginthus granatina				815	regular
+birds-za	Q541793	Southern cordonbleu	Uraeginthus angolensis				816	regular
+birds-za	Q603124	Green-winged pytilia	Pytilia melba				817	regular
+birds-za	Q220191	Orange-winged pytilia	Pytilia afra				818	regular
+birds-za	Q1049484	Peters's twinspot	Hypargos niveoguttatus				819	regular
+birds-za	Q367677	Pink-throated twinspot	Hypargos margaritatus				820	regular
+birds-za	Q560326	Red-billed firefinch	Lagonosticta senegala				821	regular
+birds-za	Q1077355	African firefinch	Lagonosticta rubricata				822	regular
+birds-za	Q1077362	Jameson's firefinch	Lagonosticta rhodopareia				823	regular
+birds-za	Q908340	Pin-tailed whydah	Vidua macroura				824	regular
+birds-za	Q1924773	Broad-tailed paradise-whydah	Vidua obtusa				825	rare
+birds-za	Q956176	Eastern paradise-whydah	Vidua paradisaea				826	regular
+birds-za	Q539855	Shaft-tailed whydah	Vidua regia				827	regular
+birds-za	Q941573	Village indigobird	Vidua chalybeata				828	regular
+birds-za	Q1930579	Wilson's indigobird	Vidua wilsoni				829	regular
+birds-za	Q1924814	Variable indigobird	Vidua funerea				830	regular
+birds-za	Q1930623	Purple indigobird	Vidua purpurascens				831	regular
+birds-za	Q1300762	Parasitic weaver	Anomalospiza imberbis				832	regular
+birds-za	Q14683	House sparrow	Passer domesticus				833	regular
+birds-za	Q1317241	Great rufous sparrow	Passer motitensis				834	regular
+birds-za	Q663335	Cape sparrow	Passer melanurus				835	regular
+birds-za	Q1158221	Southern gray-headed sparrow	Passer diffusus				836	regular
+birds-za	Q27075714	Yellow-throated bush sparrow	Gymnoris superciliaris				837	regular
+birds-za	Q386467	Cape wagtail	Motacilla capensis				838	regular
+birds-za	Q1055827	Mountain wagtail	Motacilla clara				839	regular
+birds-za	Q201316	Gray wagtail	Motacilla cinerea				840	rare
+birds-za	Q25984	Western yellow wagtail	Motacilla flava				841	regular
+birds-za	Q206540	Citrine wagtail	Motacilla citreola				842	rare
+birds-za	Q530069	African pied wagtail	Motacilla aguimp				843	regular
+birds-za	Q25399	White wagtail	Motacilla alba				844	rare
+birds-za	Q995602	African pipit	Anthus cinnamomeus				845	regular
+birds-za	Q2669780	Mountain pipit	Anthus hoeschi				846	regular
+birds-za	Q40651464	Nicholson's pipit	Anthus nicholsoni				847	regular
+birds-za	Q3726273	Plain-backed pipit	Anthus leucophrys				848	regular
+birds-za	Q2669742	Buffy pipit	Anthus vaalensis				849	regular
+birds-za	Q875922	Striped pipit	Anthus lineiventris				850	regular
+birds-za	Q907476	Yellow-tufted pipit	Anthus crenatus				851	regular
+birds-za	Q143313	Tree pipit	Anthus trivialis				852	rare
+birds-za	Q241347	Red-throated pipit	Anthus cervinus				853	rare
+birds-za	Q3315267	Short-tailed pipit	Anthus brachyurus				854	regular
+birds-za	Q3314842	Bush pipit	Anthus caffer				855	regular
+birds-za	Q775942	Golden pipit	Tmetothylacus tenellus				856	rare
+birds-za	Q28812779	Yellow-breasted pipit	Hemimacronyx chloris				857	regular
+birds-za	Q283406	Orange-throated longclaw	Macronyx capensis				858	regular
+birds-za	Q902416	Yellow-throated longclaw	Macronyx croceus				859	regular
+birds-za	Q942868	Rosy-throated longclaw	Macronyx ameliae				860	regular
+birds-za	Q25383	Common chaffinch	Fringilla coelebs				861	regular
+birds-za	Q18472128	Yellow-fronted canary	Crithagra mozambica				862	regular
+birds-za	Q27075806	Forest canary	Crithagra scotops				863	regular
+birds-za	Q27075809	Black-throated canary	Crithagra atrogularis				864	regular
+birds-za	Q27075820	Lemon-breasted seedeater	Crithagra citrinipectus				865	regular
+birds-za	Q27075838	Brimstone canary	Crithagra sulphurata				866	regular
+birds-za	Q27075837	Yellow canary	Crithagra flaviventris				867	regular
+birds-za	Q27075843	White-throated canary	Crithagra albogularis				868	regular
+birds-za	Q27075848	Protea canary	Crithagra leucoptera				869	regular
+birds-za	Q27075841	Black-eared seedeater	Crithagra mennelli				870	regular
+birds-za	Q27075840	Streaky-headed seedeater	Crithagra gularis				871	regular
+birds-za	Q27075830	Cape siskin	Crithagra totta				872	regular
+birds-za	Q27075832	Drakensberg siskin	Crithagra symonsi				873	regular
+birds-za	Q1061889	Cape canary	Serinus canicollis				874	regular
+birds-za	Q1302446	Black-headed canary	Serinus alario				875	regular
+birds-za	Q206630	Ortolan bunting	Emberiza hortulana				876	rare
+birds-za	Q901933	Golden-breasted bunting	Emberiza flaviventris				877	regular
+birds-za	Q3726265	Cape bunting	Emberiza capensis				878	regular
+birds-za	Q259826	Lark-like bunting	Emberiza impetuani				879	regular
+birds-za	Q1034950	Cinnamon-breasted bunting	Emberiza tahapisi				880	regular
+wainwrights	Q1146222	Scafell Pike		54.45456	-3.21153	978	1	
+wainwrights	Q463145	Scafell		54.44723	-3.22519	964	2	
+wainwrights	Q427283	Helvellyn		54.52735	-3.01744	950	3	
+wainwrights	Q2292191	Skiddaw		54.6511	-3.14762	931	4	
+wainwrights	Q1544269	Great End		54.46461	-3.19485	910	5	
+wainwrights	Q599892	Bowfell		54.44781	-3.1666	903	6	
+wainwrights	Q1502223	Great Gable		54.48235	-3.21852	899	7	
+wainwrights	Q1578792	Pillar		54.49788	-3.28075	892	8	
+wainwrights	Q1710017	Nethermost Pike		54.51927	-3.0157	891	9	
+wainwrights	Q1051296	Catstye Cam		54.53371	-3.00833	890	10	
+wainwrights	Q571662	Esk Pike		54.45757	-3.17922	885	11	
+wainwrights	Q7285083	Raise		54.54801	-3.01796	883	12	
+wainwrights	Q1393223	Fairfield		54.497	-2.99198	873	13	
+wainwrights	Q4925984	Blencathra	Hallsfell Top	54.64031	-3.0497	868	14	
+wainwrights	Q7535057	Skiddaw Little Man		54.63951	-3.138	865	15	
+wainwrights	Q7995391	White Side		54.54076	-3.0255	863	16	
+wainwrights	Q8519475	Crinkle Crags	Long Top	54.43349	-3.16003	859	17	
+wainwrights	Q5289375	Dollywaggon Pike		54.50853	-3.0108	858	18	
+wainwrights	Q5599075	Great Dodd		54.57587	-3.01865	857	19	
+wainwrights	Q5597404	Grasmoor		54.5716	-3.27842	852	20	
+wainwrights	Q7629297	Stybarrow Dodd		54.5615	-3.01675	843	21	
+wainwrights	Q7434211	Scoat Fell		54.4905	-3.29905	841	22	
+wainwrights	Q7595497	St Sunday Crag		54.51152	-2.97534	841	23	
+wainwrights	Q5180593	Crag Hill	Eel Crag	54.57189	-3.25059	839	24	
+wainwrights	Q1617866	High Street		54.49168	-2.86526	828	25	
+wainwrights	Q7304724	Red Pike	Wasdale	54.48431	-3.28959	826	26	
+wainwrights	Q8523556	Hart Crag		54.49265	-2.97489	822	27	
+wainwrights	Q7605918	Steeple		54.49316	-3.30222	819	28	
+wainwrights	Q6553899	Lingmell		54.46255	-3.22102	807	29	
+wainwrights	Q5757152	High Stile		54.52118	-3.28766	806	30	
+wainwrights	Q3881521	The Old Man of Coniston		54.37094	-3.12132	802	31	
+wainwrights	Q7658811	Swirl How		54.3952	-3.12198	802	32	
+wainwrights	Q6415426	Kirk Fell		54.48298	-3.24478	802	33	
+wainwrights	Q8523085	High Raise	High Street	54.51334	-2.85336	802	34	
+wainwrights	Q5602567	Green Gable		54.48599	-3.214	801	35	
+wainwrights	Q5686220	Haycock		54.48485	-3.32202	797	36	
+wainwrights	Q4968084	Brim Fell		54.3772	-3.12457	796	37	
+wainwrights	Q7290050	Rampsgill Head		54.50789	-2.86097	792	38	
+wainwrights	Q5302396	Dove Crag		54.48552	-2.96701	792	39	
+wainwrights	Q5609620	Grisedale Pike		54.59176	-3.24191	791	40	
+wainwrights	Q7974780	Watson's Dodd		54.56679	-3.02925	789	41	
+wainwrights	Q4731605	Allen Crags		54.46656	-3.17948	785	42	
+wainwrights	Q5598935	Great Carrs		54.39877	-3.12516	785	43	
+wainwrights	Q7796479	Thornthwaite Crag		54.4826	-2.87896	784	44	
+wainwrights	Q5566677	Glaramara		54.48376	-3.16608	783	45	
+wainwrights	Q1630654	Kidsty Pike		54.50524	-2.85474	780	46	
+wainwrights	Q1587106	Harter Fell	Mardale	54.47661	-2.83562	779	47	
+wainwrights	Q5302606	Dow Crag		54.3699	-3.13669	778	48	
+wainwrights	Q7304998	Red Screes		54.47051	-2.93271	776	49	
+wainwrights	Q7400126	Sail		54.57109	-3.24128	773	50	
+wainwrights	Q5608158	Grey Friar		54.39323	-3.14041	773	51	
+wainwrights	Q7967285	Wandope		54.56644	-3.2566	772	52	
+wainwrights	Q5899843	Hopegill Head		54.58795	-3.26191	770	53	
+wainwrights	Q5599865	Great Rigg		54.48528	-2.99633	766	54	
+wainwrights	Q2351670	Stony Cove Pike		54.48244	-2.90056	763	55	
+wainwrights	Q7990103	Wetherlam		54.40082	-3.09749	763	56	
+wainwrights	Q3785531	High Raise	Langdale	54.47618	-3.11185	762	57	
+wainwrights	Q7540465	Slight Side		54.4347	-3.22019	762	58	
+wainwrights	Q6758612	Mardale Ill Bell		54.48367	-2.85429	760	59	
+wainwrights	Q8523286	Ill Bell		54.46199	-2.8708	757	60	
+wainwrights	Q5674240	Hart Side		54.5689	-2.99218	756	61	
+wainwrights	Q7304725	Red Pike	Buttermere	54.52735	-3.29867	755	62	
+wainwrights	Q5210476	Dale Head		54.52744	-3.20287	753	63	
+wainwrights	Q5040809	Carl Side		54.64203	-3.15666	746	64	
+wainwrights	Q5755259	High Crag	Buttermere	54.5142	-3.26736	744	65	
+wainwrights	Q7744884	The Knott	High Street	54.50603	-2.8702	739	66	
+wainwrights	Q7352976	Robinson		54.54059	-3.23572	737	67	
+wainwrights	Q7441966	Seat Sandal		54.49502	-3.01355	737	68	
+wainwrights	Q5665875	Harrison Stickle		54.45733	-3.1098	736	69	
+wainwrights	Q7453396	Sergeant Man		54.46998	-3.10243	736	70	
+wainwrights	Q6673242	Long Side		54.64554	-3.16606	734	71	
+wainwrights	Q6392054	Kentmere Pike		54.4623	-2.82607	730	72	
+wainwrights	Q5766230	Hindscarth		54.53811	-3.214	727	73	
+wainwrights	Q7879207	Ullscarf		54.4997	-3.09551	726	74	
+wainwrights	Q5135800	Clough Head		54.59372	-3.03302	726	75	
+wainwrights	Q7798871	Thunacar Knott		54.46179	-3.11301	723	76	
+wainwrights	Q5506236	Froswick		54.46916	-2.8725	720	77	
+wainwrights	Q4916487	Birkhouse Moor		54.5348	-2.98517	718	78	
+wainwrights	Q6674817	Lonscale Fell		54.63439	-3.10842	715	79	
+wainwrights	Q4957164	Brandreth		54.49677	-3.21432	715	80	
+wainwrights	Q898852	Branstree		54.4822	-2.80641	713	81	
+wainwrights	Q6423088	Knott		54.68666	-3.09278	710	82	
+wainwrights	Q7193630	Pike of Stickle		54.45632	-3.12211	709	83	
+wainwrights	Q7996253	Whiteside	West Top	54.58591	-3.28506	707	84	
+wainwrights	Q8054541	Yoke		54.45301	-2.86907	706	85	
+wainwrights	Q7193627	Pike of Blisco		54.42843	-3.12443	705	86	
+wainwrights	Q4951412	Bowscale Fell		54.6656	-3.03485	702	87	
+wainwrights	Q5142312	Cold Pike		54.42291	-3.13815	701	88	
+wainwrights	Q7155851	Pavey Ark		54.46187	-3.10529	700	89	
+wainwrights	Q5598167	Gray Crag		54.49783	-2.88546	699	90	
+wainwrights	Q5608186	Grey Knotts		54.50221	-3.20985	697	91	
+wainwrights	Q5055207	Caw Fell		54.48645	-3.3406	697	92	
+wainwrights	Q7316036	Rest Dodd		54.51496	-2.87811	696	93	
+wainwrights	Q7441981	Seatallan		54.46412	-3.32752	692	94	
+wainwrights	Q8523259	Ullock Pike		54.64817	-3.17234	690	95	
+wainwrights	Q5598918	Great Calva		54.6704	-3.10165	690	96	
+wainwrights	Q4856943	Bannerdale Crags		54.65215	-3.03141	683	97	
+wainwrights	Q6666672	Loft Crag		54.45458	-3.11589	680	98	
+wainwrights	Q7492731	Sheffield Pike		54.55465	-2.97637	675	99	
+wainwrights	Q4849338	Bakestall		54.66737	-3.13878	673	100	
+wainwrights	Q7430216	Scar Crags		54.57484	-3.22592	672	101	
+wainwrights	Q6663387	Loadpot Hill		54.55476	-2.84185	672	102	
+wainwrights	Q7990068	Wether Hill		54.54307	-2.84316	671	103	
+wainwrights	Q7686371	Tarn Crag	Sleddale	54.46344	-2.79061	664	104	
+wainwrights	Q5046490	Carrock Fell		54.69356	-3.02315	663	105	
+wainwrights	Q8522424	Whiteless Pike		54.55912	-3.26875	660	106	
+wainwrights	Q8523008	High Pike	Caldbeck	54.70583	-3.05915	658	107	
+wainwrights	Q7200218	Place Fell		54.5443	-2.92048	657	108	
+wainwrights	Q5756116	High Pike	Scandale	54.47114	-2.96667	656	109	
+wainwrights	Q7448811	Selside Pike		54.49311	-2.7881	655	110	
+wainwrights	Q6841306	Middle Dodd		54.47771	-2.93133	654	111	
+wainwrights	Q1554359	Harter Fell	Eskdale	54.38721	-3.20492	654	112	
+wainwrights	Q5757096	High Spy		54.53571	-3.18457	653	113	
+wainwrights	Q5599926	Great Sca Fell		54.69558	-3.10078	651	114	
+wainwrights	Q7369808	Rossett Pike		54.45777	-3.15917	651	115	
+wainwrights	Q5458482	Fleetwith Pike		54.5164	-3.22881	649	116	
+wainwrights	Q4866362	Base Brown		54.49245	-3.19721	646	117	
+wainwrights	Q5608142	Grey Crag	Sleddale	54.45813	-2.77663	638	118	
+wainwrights	Q5054664	Causey Pike		54.5768	-3.21051	637	119	
+wainwrights	Q6650264	Little Hart Crag		54.48208	-2.94686	637	120	
+wainwrights	Q7602094	Starling Dodd		54.52974	-3.32656	633	121	
+wainwrights	Q8521449	Mungrisdale Common		54.65361	-3.07019	633	122	
+wainwrights	Q8053335	Yewbarrow		54.46467	-3.27663	627	123	
+wainwrights	Q4916505	Birks		54.52064	-2.95857	622	124	
+wainwrights	Q5675307	Hartsop Dodd		54.49854	-2.91018	618	125	
+wainwrights	Q5598794	Great Borne		54.53481	-3.35609	616	126	
+wainwrights	Q5743511	Heron Pike		54.46641	-2.99587	612	127	
+wainwrights	Q5999112	Illgill Head		54.43314	-3.28335	609	128	
+wainwrights	Q8520428	High Seat		54.55266	-3.10311	608	129	
+wainwrights	Q7441993	Seathwaite Fell		54.48083	-3.1907	601	130	
+wainwrights	Q5687267	Haystacks	Buttermere	54.50722	-3.24706	597	131	
+wainwrights	Q4925709	Bleaberry Fell		54.56611	-3.10657	590	132	
+wainwrights	Q7498035	Shipman Knotts		54.44889	-2.81501	587	133	
+wainwrights	Q4955293	Brae Fell		54.70632	-3.10572	586	134	
+wainwrights	Q8524368	Middle Fell		54.45351	-3.31176	582	135	
+wainwrights	Q4787758	Ard Crags		54.56673	-3.22877	581	136	
+wainwrights	Q5675312	Hartsop Above How		54.50001	-2.95345	581	137	
+wainwrights	Q7752998	The Nab		54.52846	-2.87531	576	138	
+wainwrights	Q6735387	Maiden Moor		54.55281	-3.18197	575	139	
+wainwrights	Q4924383	Blake Fell		54.56423	-3.37717	573	140	
+wainwrights	Q7453372	Sergeant's Crag		54.49226	-3.1231	571	141	
+wainwrights	Q7112053	Outerside		54.58208	-3.2215	568	142	
+wainwrights	Q4763401	Angletarn Pikes		54.52552	-2.90769	567	143	
+wainwrights	Q4972705	Brock Crags		54.51478	-2.90282	561	144	
+wainwrights	Q6423107	Knott Rigg		54.5585	-3.24244	556	145	
+wainwrights	Q7605671	Steel Fell	Dead Pike	54.4911	-3.05205	553	146	
+wainwrights	Q6678860	Lord's Seat		54.62779	-3.23371	552	147	
+wainwrights	Q7370012	Rosthwaite Fell		54.50192	-3.14653	551	148	
+wainwrights	Q6803508	Meal Fell		54.69367	-3.11314	550	149	
+wainwrights	Q7686370	Tarn Crag	Easedale	54.47471	-3.07632	549	150	
+wainwrights	Q20667830	Hard Knott		54.41077	-3.18558	549	151	
+wainwrights	Q3640895	Blea Rigg		54.4612	-3.07905	541	152	
+wainwrights	Q6487143	Lank Rigg		54.49471	-3.40417	541	153	
+wainwrights	Q5019563	Calf Crag		54.48457	-3.07967	537	154	
+wainwrights	Q7993664	Whin Rigg		54.42028	-3.30915	537	155	
+wainwrights	Q5599559	Great Mell Fell		54.61967	-2.93612	537	156	
+wainwrights	Q4797719	Arthur's Pike		54.57816	-2.83615	533	157	
+wainwrights	Q5598977	Great Cockup		54.68993	-3.12855	526	158	
+wainwrights	Q5528033	Gavel Fell		54.55265	-3.36751	526	159	
+wainwrights	Q5325053	Eagle Crag		54.49948	-3.12021	525	160	
+wainwrights	Q4942583	Bonscale Pike		54.5727	-2.84687	524	161	
+wainwrights	Q5180590	Crag Fell		54.51638	-3.39565	523	162	
+wainwrights	Q7569554	Souther Fell		54.6533	-3.00199	522	163	
+wainwrights	Q5755591	High Hartsop Dodd		54.48845	-2.93774	519	164	
+wainwrights	Q7993675	Whinlatter	Brown How	54.615	-3.25346	517	165	
+wainwrights	Q7405013	Sallows		54.42784	-2.87008	516	166	
+wainwrights	Q5757320	High Tove		54.53921	-3.09966	515	167	
+wainwrights	Q6813053	Mellbreak		54.5559	-3.31813	512	168	
+wainwrights	Q4975251	Broom Fell		54.63302	-3.24936	511	169	
+wainwrights	Q8524249	Hen Comb		54.55113	-3.34272	509	170	
+wainwrights	Q4878972	Beda Fell	Beda Head	54.54636	-2.88497	509	171	
+wainwrights	Q8522795	Low Pike		54.46214	-2.968	508	172	
+wainwrights	Q6650900	Little Mell Fell		54.60831	-2.89405	505	173	
+wainwrights	Q7618864	Stone Arthur		54.4744	-3.00841	504	174	
+wainwrights	Q5287724	Dodd	Skiddaw	54.63559	-3.17197	502	175	
+wainwrights	Q5602450	Green Crag		54.37346	-3.23223	489	176	
+wainwrights	Q5609151	Grike		54.51345	-3.41563	488	177	
+wainwrights	Q24662423	Baystones	Wansfell	54.43824	-2.92118	487	178	
+wainwrights	Q6674053	Longlands Fell		54.70883	-3.12597	483	179	
+wainwrights	Q7565073	Sour Howes		54.42145	-2.88381	483	180	
+wainwrights	Q5590005	Gowbarrow Fell		54.58835	-2.91837	481	181	
+wainwrights	Q4999614	Burnbank Fell		54.57591	-3.37757	475	182	
+wainwrights	Q4792916	Armboth Fell		54.5321	-3.09019	475	183	
+wainwrights	Q6553901	Lingmoor Fell		54.43246	-3.07675	470	184	
+wainwrights	Q4860483	Barf		54.62974	-3.21828	469	185	
+wainwrights	Q7296398	Raven Crag		54.55917	-3.07854	461	186	
+wainwrights	Q4863859	Barrow		54.58592	-3.19685	455	187	
+wainwrights	Q5598437	Graystones		54.62824	-3.2771	452	188	
+wainwrights	Q5051616	Catbells		54.56821	-3.17004	451	189	
+wainwrights	Q6956689	Nab Scar		54.45653	-2.99563	450	190	
+wainwrights	Q5599015	Great Crag		54.52187	-3.12854	449	191	
+wainwrights	Q4914510	Binsey		54.70898	-3.20358	447	192	
+wainwrights	Q5569278	Glenridding Dodd		54.54939	-2.95924	442	193	
+wainwrights	Q4794845	Arnison Crag		54.52619	-2.93861	433	194	
+wainwrights	Q7605685	Steel Knotts		54.55548	-2.86661	432	195	
+wainwrights	Q6692862	Low Fell		54.59165	-3.33631	423	196	
+wainwrights	Q4982997	Buckbarrow		54.44337	-3.33456	423	197	
+wainwrights	Q5559361	Gibson Knott		54.48118	-3.05642	420	198	
+wainwrights	Q5442444	Fellbarrow	Mosser Fell	54.60594	-3.34452	416	199	
+wainwrights	Q5595648	Grange Fell	Brund Fell	54.53616	-3.13821	416	200	
+wainwrights	Q3784701	Helm Crag		54.47502	-3.04083	405	201	
+wainwrights	Q3960688	Silver How		54.45073	-3.0433	395	202	
+wainwrights	Q5642994	Hallin Fell		54.57068	-2.87776	388	203	
+wainwrights	Q4476111	Walla Crag		54.58125	-3.1209	379	204	
+wainwrights	Q6553690	Ling Fell		54.64536	-3.27299	373	205	
+wainwrights	Q6496961	Latrigg		54.61274	-3.11712	368	206	
+wainwrights	Q7846638	Troutbeck Tongue		54.45015	-2.89214	364	207	
+wainwrights	Q7403796	Sale Fell		54.65548	-3.25005	359	208	
+wainwrights	Q5756296	High Rigg	Naddle Fell	54.58799	-3.07157	357	209	
+wainwrights	Q7293388	Rannerdale Knotts		54.55262	-3.28865	355	210	
+wainwrights	Q6686237	Loughrigg Fell		54.43754	-3.00905	335	211	
+wainwrights	Q4920755	Black Fell		54.40512	-3.01749	323	212	
+wainwrights	Q5883369	Holme Fell		54.3967	-3.05579	317	213	
+wainwrights	Q5050033	Castle Crag		54.53324	-3.16131	290	214	
+constellations	Q9256	Andromeda					1	
+constellations	Q10481	Antlia	Air pump				2	
+constellations	Q10506	Apus	Bird-of-paradise				3	
+constellations	Q10576	Aquarius	Water-bearer				4	
+constellations	Q10586	Aquila	Eagle				5	
+constellations	Q9253	Ara	Altar				6	
+constellations	Q10584	Aries	Ram				7	
+constellations	Q10476	Auriga	Charioteer				8	
+constellations	Q8667	Boötes	Herdsman				9	
+constellations	Q10488	Caelum	Chisel				10	
+constellations	Q8832	Camelopardalis	Giraffe				11	
+constellations	Q8849	Cancer	Crab				12	
+constellations	Q10452	Canes Venatici	Hunting dogs				13	
+constellations	Q10538	Canis Major	Greater dog				14	
+constellations	Q9305	Canis Minor	Lesser dog				15	
+constellations	Q10535	Capricornus	Sea goat				16	
+constellations	Q10470	Carina	Keel				17	
+constellations	Q10464	Cassiopeia					18	
+constellations	Q8844	Centaurus	Centaur				19	
+constellations	Q10468	Cepheus					20	
+constellations	Q8839	Cetus	Whale|Sea monster				21	
+constellations	Q10457	Chamaeleon	Chameleon				22	
+constellations	Q10508	Circinus	Compasses				23	
+constellations	Q10425	Columba	Dove				24	
+constellations	Q9285	Coma Berenices	Berenice's Hair				25	
+constellations	Q10413	Corona Australis	Southern crown				26	
+constellations	Q10406	Corona Borealis	Northern crown				27	
+constellations	Q10517	Corvus	Crow				28	
+constellations	Q9282	Crater	Cup				29	
+constellations	Q10542	Crux	Southern Cross				30	
+constellations	Q8921	Cygnus	Swan				31	
+constellations	Q9302	Delphinus	Dolphin				32	
+constellations	Q8837	Dorado	Dolphinfish				33	
+constellations	Q8675	Draco	Dragon				34	
+constellations	Q10438	Equuleus	Pony				35	
+constellations	Q10433	Eridanus	River				36	
+constellations	Q8913	Fornax	Chemical furnace				37	
+constellations	Q8923	Gemini	Twins				38	
+constellations	Q10563	Grus	Crane				39	
+constellations	Q10448	Hercules					40	
+constellations	Q10574	Horologium	Pendulum clock				41	
+constellations	Q10578	Hydra	Water snake				42	
+constellations	Q10416	Hydrus	Lesser water snake				43	
+constellations	Q10450	Indus	Indian				44	
+constellations	Q10430	Lacerta	Lizard				45	
+constellations	Q8853	Leo	Lion				46	
+constellations	Q10403	Leo Minor	Lesser lion				47	
+constellations	Q10446	Lepus	Hare				48	
+constellations	Q10580	Libra	Balance				49	
+constellations	Q10571	Lupus	Wolf				50	
+constellations	Q10443	Lynx					51	
+constellations	Q10484	Lyra	Lyre|Harp				52	
+constellations	Q9289	Mensa	Table Mountain				53	
+constellations	Q10492	Microscopium	Microscope				54	
+constellations	Q10428	Monoceros	Unicorn				55	
+constellations	Q10435	Musca	Fly				56	
+constellations	Q10582	Norma	Carpenter's level				57	
+constellations	Q10503	Octans	Octant				58	
+constellations	Q8906	Ophiuchus	Serpent-bearer				59	
+constellations	Q8860	Orion	Hunter				60	
+constellations	Q10515	Pavo	Peacock				61	
+constellations	Q8864	Pegasus	Winged horse				62	
+constellations	Q10511	Perseus					63	
+constellations	Q10441	Phoenix					64	
+constellations	Q10486	Pictor	Painter's easel				65	
+constellations	Q8679	Pisces	Fish				66	
+constellations	Q10409	Piscis Austrinus	Southern fish				67	
+constellations	Q9251	Puppis	Stern				68	
+constellations	Q10473	Pyxis	Mariner's compass				69	
+constellations	Q10498	Reticulum	Reticle				70	
+constellations	Q10513	Sagitta	Arrow				71	
+constellations	Q8866	Sagittarius	Archer				72	
+constellations	Q8865	Scorpius	Scorpion				73	
+constellations	Q9286	Sculptor	Sculptor's studio				74	
+constellations	Q10529	Scutum	Shield				75	
+constellations	Q8910	Serpens	Snake				76	
+constellations	Q10525	Sextans	Sextant				77	
+constellations	Q10570	Taurus	Bull				78	
+constellations	Q10546	Telescopium	Telescope				79	
+constellations	Q10565	Triangulum	Triangle				80	
+constellations	Q10422	Triangulum Australe	Southern triangle				81	
+constellations	Q10567	Tucana	Toucan				82	
+constellations	Q8918	Ursa Major	Great Bear|Plough|Big Dipper				83	
+constellations	Q10478	Ursa Minor	Little Bear|Little Dipper				84	
+constellations	Q10521	Vela	Sails				85	
+constellations	Q8842	Virgo	Maiden				86	
+constellations	Q10437	Volans	Flying fish				87	
+constellations	Q10519	Vulpecula	Little fox				88	
+seven-summits	Q513	Mount Everest		27.98806	86.92528	8849	1	
+seven-summits	Q39739	Aconcagua		-32.65333	-70.01083	6961	2	
+seven-summits	Q130018	Denali	Mount McKinley	63.06917	-151.00639	6190	3	
+seven-summits	Q7296	Mount Kilimanjaro	Kilimanjaro	-3.07583	37.35333	5895	4	
+seven-summits	Q43105	Mount Elbrus	Elbrus	43.35528	42.43917	5642	5	
+seven-summits	Q163758	Vinson Massif	Mount Vinson	-78.52528	-85.61722	4892	6	
+seven-summits	Q1045888	Puncak Jaya	Carstensz Pyramid|Carstensz	-4.07889	137.15833	4884	7	
+little-five	Q9324400	Elephant shrew	Sengi				1	
+little-five	Q610212	Red-billed buffalo weaver	Buffalo weaver				2	
+little-five	Q640955	Leopard tortoise					3	
+little-five	Q231439	Antlion	Ant lion				4	
+little-five	Q641142	Rhinoceros beetle	Rhino beetle				5	
+dutch-big-five	Q79794	Red deer	Edelhert				1	
+dutch-big-five	Q122069	Roe deer	Ree				2	
+dutch-big-five	Q58697	Wild boar	Wild zwijn				3	
+dutch-big-five	Q181191	Beaver	Bever|Eurasian beaver				4	
+dutch-big-five	Q25587	Seal	Zeehond				5	
