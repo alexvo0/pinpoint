@@ -12,7 +12,7 @@ import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
 import { readWay, type EntityLog } from "@/lib/data";
 import { isBare } from "@/lib/log-lines";
-import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
+import { asFollowed, type Progress } from "@/lib/moved";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
 // `revalidatePath`: that also empties the cache everybody shares (src/lib/shared.ts), so each tick would slow the app down.
@@ -239,7 +239,7 @@ export async function explained(subject: "list" | "entity" | "share", id: string
   );
 }
 
-export type SaveResult = { ok: boolean; /** The log it is in now. */ id?: string; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
+export type SaveResult = { ok: boolean; /** The log it is in now. */ id?: string; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[] };
 
 /** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. `key`: see `setTick()`. */
 export async function saveLog(input: LogInput, key?: string): Promise<SaveResult> {
@@ -256,7 +256,7 @@ export async function saveLog(input: LogInput, key?: string): Promise<SaveResult
   if (saved.error) return { ok: false, refused: true, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
   refresh();
   const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
-  return { ok: true, id: saved.id, moved, finished: finishedBy(moved) };
+  return { ok: true, id: saved.id, moved };
 }
 
 /** Whether your counts of a list and its parts show a total. Null: what the list does by itself. */
