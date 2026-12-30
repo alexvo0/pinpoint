@@ -21,3 +21,9 @@ export function canGoBack(path: string): boolean {
   const t = read(), before = t.at(-2);
   return t.at(-1) === path && !!before && !PASSING.test(before) && history.length > 1;
 }
+
+/** Back on this page from a thing that was opened on it. Only while the page draws: after that this page is the newest itself. */
+export function fromThing(path: string): boolean {
+  const t = read();
+  return t.at(-2) === path && !!t.at(-1)?.startsWith("/e/");
+}

@@ -26,7 +26,8 @@ import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
 import { ListMenu } from "@/components/list-menu";
 import { PullOnce } from "@/components/later";
-import { Row, rowsClass, rowsStyle, type RowList } from "@/components/list-row";
+import type { RowList } from "@/components/list-row";
+import { Rows, type Stay } from "@/components/list-rows";
 import { NearRows } from "@/components/near-rows";
 import { ListThroughLine, ShareLine } from "@/components/through";
 import { TogetherHead, TogetherHost, TogetherLine } from "@/components/together";
@@ -94,8 +95,10 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
   const count = own ? { done: own.done, total: own.total } : { done: list.allDone, total: list.allTotal };
   // A short list shows how far you are in its badge, so it needs no line for that.
   const short = !ours && list.signedIn && isShort(count, list.rule) && (!list.mark || list.mark === "pinpoint");
-  const fin = list.finished && !ours, closedRows = list.rows.filter((r) => r.shut), rows = closedRows.length ? list.rows.filter((r) => !r.shut) : list.rows;
+  const fin = list.finished && !ours;
   if (fin && list.toGo <= 0 && !list.guide) forRows.glow = hueOf(list);
+  // A tick never moves a row while the list is open; these orders would.
+  const stay: Stay = { key: [list.id, list.sort, list.filter, list.q, own?.part?.id ?? list.part?.id, list.fact, list.near?.ask.from ?? list.from].join("|"), moves: ["logged", "stars", "visited"].includes(list.sort), start: !list.from };
   // How you follow a finished list is behind the three dots, so its card stands alone (Alex, 30 Dec 2026). Not where leaving asks first, or for a part.
   const inMenu = fin && !own && !list.mine && list.followsWhole && !list.canAdd && !list.guest && !list.left;
   // What is open is what Follow is about: a part that can be followed, else the list.
@@ -185,16 +188,9 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       <div className="mt-1.5">
         {forRows.later && !forRows.own && !list.guide && list.rows.length > 0 && <PullOnce />}
         {list.rows.length && list.near ? (
-          <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} />
+          <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} stay={stay} />
         ) : list.rows.length ? (
-          <>
-            {rows.length > 0 && <ul className={rowsClass(list.guide)} style={rowsStyle(forRows.glow)}>
-              {rows.map((r, i) => <Row key={r.entityId} r={r} list={forRows} i={i} />)}
-            </ul>}
-            {closedRows.length > 0 && <><ClosedHead /><ul className={rowsClass(list.guide)}>
-              {closedRows.map((r, i) => <Row key={r.entityId} r={r} list={{ ...forRows, glow: undefined }} i={rows.length + i} />)}
-            </ul></>}
-          </>
+          <Rows rows={list.rows} list={forRows} stay={stay} closed={<ClosedHead />} />
         ) : (
           <p className="rounded-card border border-edge bg-card px-4 py-6 text-center text-sm text-mut">{empty}{list.q && why && <span className="mt-1 block">{why}</span>}</p>
         )}
