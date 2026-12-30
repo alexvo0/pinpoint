@@ -24,7 +24,9 @@ test("your own list of things you did has no total, until something is open or y
 });
 test("finished: everything done, but not a list of things you did", () => {
   assert.equal(isFinished(c(25, 25), rule()), true);
-  assert.equal(isFinished(c(590, 590), rule()), true);
+  // Over a hundred only when the back-end says "Always a total" (Alex, 30 Dec 2026).
+  assert.equal(isFinished(c(590, 590), rule()), false);
+  assert.equal(isFinished(c(590, 590), rule({ list: true })), true);
   assert.equal(isFinished(c(24, 25), rule()), false);
   assert.equal(isFinished(c(0, 0), rule()), false);
   assert.equal(isFinished(c(12, 12), rule({ made: true })), false);

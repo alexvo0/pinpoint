@@ -194,7 +194,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
                 <option value="false">Only the number, &ldquo;9&rdquo;</option>
               </select>
             </Field>
-            <p className="mt-1.5 text-sm text-mut">Its parts do the same. People can switch it for themselves under Following.</p>
+            <p className="mt-1.5 text-sm text-mut">Only with a total can somebody finish it and get a badge. Its parts do the same. People can switch it for themselves under Following.</p>
           </div>
           <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.yours_first} onChange={(e) => setV((o) => ({ ...o, yours_first: e.target.checked }))} />A catalogue: opens on what you logged, the rest is found by searching</label>
           {!v.yours_first && <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.yearly} onChange={(e) => setV((o) => ({ ...o, yearly: e.target.checked }))} />New ones every year: a finished one says up to which year</label>}

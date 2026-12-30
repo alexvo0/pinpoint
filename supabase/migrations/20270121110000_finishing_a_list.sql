@@ -237,7 +237,7 @@ select pg_temp.put_in('public.my_list_page(bigint, bigint, text, text, text, int
     select lm.entity_id, lm.entity_id in (select c.entity_id from closed c) and not (r.entity_id is not null and off.entity_id is null) as shut,');
 select pg_temp.put_in('public.my_list_page(bigint, bigint, text, text, text, integer, integer, text, bigint[], double precision, double precision)', 'select count(*)::int as total, count(*) filter (where done)::int as done,',
   'select count(*) filter (where not shut)::int as total, count(*) filter (where shut)::int as shut, count(*) filter (where done)::int as done,
-           p_sort <> ''near'' and nullif(trim(coalesce(p_q, '''')), '''') is null and (select not l.yours_first and l.show_total is not false from public.lists l where l.id = p_list_id)
+           p_sort <> ''near'' and nullif(trim(coalesce(p_q, '''')), '''') is null and (select coalesce(l.show_total, not l.yours_first) from public.lists l where l.id = p_list_id)
              and (count(*) <= 100 or (select l.show_total is true from public.lists l where l.id = p_list_id)) as apart,');
 select pg_temp.put_in('public.my_list_page(bigint, bigint, text, text, text, integer, integer, text, bigint[], double precision, double precision)', '  shut as (
     select e.id from public.entities e
@@ -311,11 +311,11 @@ begin
     )
     select l.id, l.name, l.slug, l.icon, l.hue, l.yearly, n.part_id, n.total, l.visibility = 'public' and s.pin_position is null and not coalesce(s.progress_hidden, false) as pin, coalesce(w.way, l.tick_word) as word, public.list_category(l.id) as category,
       case when n.part_id > 0 then (select jsonb_build_object('name', q.name, 'fact', q.fact, 'own', q.own) from public.part_names q where q.id = n.part_id) end as part
-    from counted n join public.lists l on l.id = n.list_id and not l.yours_first
+    from counted n join public.lists l on l.id = n.list_id
     left join public.user_list_settings s on s.user_id = me and s.list_id = l.id
     left join public.list_follows w on w.user_id = me and w.list_id = l.id
-    -- The same rule as isFinished(): a list you made with everything ticked is a list of things you did.
-    where n.total > 0 and n.done >= n.total and (l.owner_id is distinct from me or coalesce(s.show_total, l.show_total, false))
+    -- The same rule as isFinished(): only what shows a total can be finished, so not a catalogue or a part of one, and not a list you made with everything ticked.
+    where n.total > 0 and n.done >= n.total and coalesce(s.show_total, l.show_total, not l.yours_first and l.owner_id is distinct from me and n.total <= 100)
   loop
     select array_agg(k.id) filter (where k.done or not k.shut), array_agg(k.id) filter (where k.shut and not k.done), max(k.year_num) into v_things, v_closed, v_year from (
       select m.entity_id as id, m.year_num, x.entity_id is not null as shut, r.entity_id is not null and t.entity_id is null as done
@@ -350,6 +350,7 @@ select pg_temp.put_in('public.profile_page(text, text)', 'and x.entity_id = lm.e
     left join public.finished_lists b on b.user_id = (select id from who) and b.list_id = sh.id
       and b.part_id = case when sh.whole then 0 when cardinality(sh.parts) = 1 then sh.parts[1] else -1 end
     group by sh.id');
+select pg_temp.put_in('public.profile_page(text, text)', 'coalesce(s.show_total, l.show_total) as show_total', 'coalesce(s.show_total, l.show_total, case when l.yours_first then false end) as show_total');
 set local check_function_bodies = on;
 select pg_temp.put_in('public.profile_page(text, text)', '''total'', coalesce(c.total, 0),', '''total'', coalesce(c.total, 0), ''holds'', coalesce(c.holds, false), ''year'', c.year,');
 
