@@ -352,6 +352,11 @@ async function openTick(page: Page) {
   await bar.getByText(/^2 /).waitFor({ timeout: 10_000 });
   await bar.getByRole("button", { name: "Save my list" }).click();
   await page.getByRole("dialog").getByText(/your 2 ticks/).waitFor({ timeout: 10_000 });
+  // Explore first, and the ticks are still there afterwards.
+  await page.getByRole("dialog").getByRole("link", { name: "Look around first" }).click();
+  await page.waitForURL(/\/explore$/, { timeout: 15_000 });
+  await page.goto(at, { waitUntil: "networkidle" });
+  await bar.getByText(/^2 /).waitFor({ timeout: 10_000 });
 }
 
 /** Inside Instagram the Google button opens Safari; when that doesn't happen the steps by hand come. In Safari signing in goes on by itself. */
@@ -511,6 +516,39 @@ async function pullAside(page: Page) {
   await page.locator("main").getByText(name, { exact: true }).first().waitFor({ timeout: 10_000 });
 }
 
+/** What is ticked goes to the left: a bare tick at once, a log with more only after a pop-up. Undo brings both back. */
+async function slideOff(page: Page) {
+  const phone = await page.context().newCDPSession(page), box = page.getByRole("dialog", { name: "Remove your log?" });
+  const row = page.locator('main li[data-id]:has(button[aria-label$=", done"]):not(:has-text("Closed")):visible').last();
+  const id = await row.getAttribute("data-id"), it = page.locator(`main li[data-id="${id}"]:visible`).first(), on = it.locator('button[aria-label$=", done"]'), off = it.locator('button[aria-label^="Tick "]');
+  const left = async () => {
+    await it.scrollIntoViewIfNeeded();
+    const at = (await it.boundingBox())!, y = at.y + at.height / 2, from = at.x + at.width - 40;
+    const touch = (type: string, x?: number) => phone.send("Input.dispatchTouchEvent" as never, { type, touchPoints: x === undefined ? [] : [{ x, y }] } as never);
+    await touch("touchStart", from);
+    for (let dx = 10; dx <= 140; dx += 10) await touch("touchMove", from - dx);
+    await touch("touchEnd");
+  };
+  const undo = async () => {
+    await off.waitFor({ timeout: 10_000 });
+    await page.getByRole("button", { name: "Undo" }).click({ timeout: 10_000 });
+    await on.waitFor({ timeout: 10_000 });
+    await page.waitForLoadState("networkidle");
+  };
+  await left();
+  await undo();
+  await it.locator('a[aria-label*=" details of "]').first().click();
+  const pencil = page.locator("dialog.panel[open]");
+  await pencil.getByRole("button", { name: "Today", exact: true }).click();
+  await page.waitForLoadState("networkidle");
+  await wait(1500);
+  await pencil.getByRole("button", { name: "Done" }).click();
+  await pencil.waitFor({ state: "detached" });
+  await left();
+  await box.getByRole("button", { name: "Remove" }).click({ timeout: 10_000 });
+  await undo();
+}
+
 /** The last tick of a list gives its badge, once, and the page says so from then on. */
 async function finishList(page: Page) {
   const open = page.locator("main li[data-id]").getByRole("button", { name: /^Tick / });
@@ -544,6 +582,42 @@ async function swipeAway(page: Page) {
   await row("books").waitFor({ timeout: 10_000 });
   await left("own-public");
   await page.getByRole("heading", { name: "This list stays" }).waitFor({ timeout: 10_000 });
+}
+
+/** Somebody new: Home leads to the themes, and at the end the pop-up stands over their lists; with only one list over that list. */
+async function signingUp(page: Page) {
+  await page.waitForURL(/\/start$/, { timeout: 10_000 });
+  const next = () => page.getByRole("button", { name: /^Next/ }), pop = page.getByRole("dialog");
+  for (const theme of ["Travel", "Sports", "Music"]) await page.getByRole("group", { name: "Themes" }).getByRole("button", { name: theme }).click();
+  await next().click();
+  await page.getByRole("heading", { name: "Lists for you" }).waitFor({ timeout: 10_000 });
+  const lists = page.locator("main section li button[aria-pressed]:visible");
+  await lists.nth(0).click();
+  await lists.nth(1).click();
+  await next().click();
+  await page.getByRole("heading", { name: "What did you do before?" }).waitFor({ timeout: 10_000 });
+  await next().click();
+  await pop.getByRole("heading", { name: "Save my 2 lists" }).waitFor({ timeout: 10_000 });
+  await pop.getByRole("button", { name: "Use my email" }).click();
+  await pop.getByLabel("Email").waitFor({ timeout: 10_000 });
+  // Only one: that list itself, with what they ticked.
+  const only = await page.evaluate(async (api) => (await (await fetch(`${api}/rest/v1/lists?slug=eq.stadiums&select=id`, { headers: { apikey: "anon" } })).json())[0].id as number, `http://localhost:${API}`);
+  await page.evaluate((id) => { const d = JSON.parse(localStorage.getItem("start")!); localStorage.setItem("start", JSON.stringify({ ...d, lists: [String(id)], ticks: {} })); }, only);
+  await page.goto(`http://localhost:${APP}/start?step=ticks`, { waitUntil: "networkidle" });
+  await page.getByRole("checkbox").first().click();
+  await next().click();
+  await page.waitForURL(/\/l\/stadiums\?save=1/, { timeout: 15_000 });
+  await pop.getByText(/your tick/).waitFor({ timeout: 10_000 });
+}
+
+/** The order of the first minutes in the back-end: one step down with the keys, saved and still there afterwards. */
+async function orderStart(page: Page) {
+  const rows = page.locator("main ol li:visible"), name = (i: number) => rows.nth(i).locator(".line-clamp-2").textContent();
+  const [a, b] = [await name(0), await name(1)];
+  await rows.nth(1).getByRole("button", { name: /^Move / }).press("ArrowUp");
+  await page.getByText("Order saved").waitFor({ timeout: 10_000 });
+  await page.reload({ waitUntil: "networkidle" });
+  if (await name(0) !== b || await name(1) !== a) throw new Error("the order wasn't kept");
 }
 
 /** Things to tick on a long list before anything is typed, there and in another city. */
@@ -761,9 +835,9 @@ try {
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
-    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=alone", "/admin/drafts/1"];
+    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=start", "/admin/lists?f=alone", "/admin/drafts/1"];
   const outside = ["films", "stadiums", "festivals", "cars", "countries", `stadiums/${place}`];
-  const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
+  const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await act(browser, "sliding a log off", "/l/festivals", slideOff)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding an animal", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addNamed("a car", "Spyker C8"))),
@@ -771,8 +845,8 @@ try {
   let opened = 0;
   for (const phone of [true, false]) {
     for (const [i, pages] of [[...signedIn, ...admin], signedIn, everybody].entries()) {
-      // The new person can't open somebody's private list, and its maker goes from the secret link to the list itself.
-      const lists = pages.filter((p) => p !== (i === 0 ? `/s/${SECRET_LINK}` : "/?l=own"));
+      // The new person can't open somebody's private list, and its maker goes from the secret link to the list itself. Without an account Home leads to /start.
+      const lists = pages.filter((p) => p !== (i === 0 ? `/s/${SECRET_LINK}` : "/?l=own") && !(p === "/" && !PEOPLE[i]));
       // Explore with the map on as well.
       const mine = [...lists, ...lists.filter((p) => p.startsWith("/explore")).map((p) => `${p}${p.includes("?") ? "&" : "?"}map=1`)];
       bad.push(...(await open(browser, PEOPLE[i], phone, mine)));

@@ -1,7 +1,9 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { BEEN } from "@/lib/been";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,5 +48,6 @@ export async function deleteAccount(typed: string): Promise<{ ok: false; message
   updateTag(EXPLORE);
   // Only this device: the server no longer knows the account.
   await supabase.auth.signOut({ scope: "local" });
+  (await cookies()).delete(BEEN);
   redirect("/login?bye=1");
 }

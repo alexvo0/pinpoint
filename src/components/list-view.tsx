@@ -81,7 +81,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Nothing saved for later on this list"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
-  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, sport: list.sport, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, later: list.signedIn && !ours };
+  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, sport: list.sport, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, pull: list.signedIn, later: list.signedIn && !ours };
   // A catalogue that shows what you logged: your list, that you add to.
   const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
@@ -109,7 +109,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival /></Suspense>}
       {list.signedIn && !ours && !list.failed && (
-        <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.sport, word: list.word, catalogue: part ? part.large : list.catalogue }), follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
+        <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.sport, word: list.word, catalogue: part ? part.large : list.catalogue }) ?? "", follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
       )}
       {fin && !list.settled && (own ? own.part?.on : list.followsWhole) && <SettleFinished ids={[own?.part ? `${list.id}:${own.part.id}` : list.id]} />}
       <div className="flex items-start gap-3">

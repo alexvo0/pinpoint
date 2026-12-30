@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "@phosphor-icons/react/dist/ssr";
-import { getLists, getLone, getMissed, getPopular, PAGE } from "@/lib/admin";
+import { getLists, getLone, getMissed, getPopular, getStartLists, PAGE } from "@/lib/admin";
 import { AdminPage } from "@/components/admin/wait";
 import { LoneLists } from "@/components/admin/lone-lists";
 import { PopularEdit } from "@/components/admin/popular-edit";
+import { StartEdit } from "@/components/admin/start-edit";
 import { QuerySearch } from "@/components/admin/query-search";
 import { Card, ListState, Pill, primary } from "@/components/admin/ui";
 import { Chips, Pager } from "@/components/admin/paging";
@@ -14,7 +15,7 @@ import { catalogueName } from "@/lib/categories";
 import { APP_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Lists" };
-const FILTERS = [["all", "All"], ["catalogues", "Catalogues"], ["live", "Live"], ["offline", "Drafts"], ["waiting", "Waiting for you"], ["people", "Made by people"], ["popular", "Popular in Explore"], ["alone", "Without a catalogue"], ["missed", "Searched, not found"]] as const;
+const FILTERS = [["all", "All"], ["catalogues", "Catalogues"], ["live", "Live"], ["offline", "Drafts"], ["waiting", "Waiting for you"], ["people", "Made by people"], ["popular", "Popular in Explore"], ["start", "When signing up"], ["alone", "Without a catalogue"], ["missed", "Searched, not found"]] as const;
 
 export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
   return <AdminPage load={async () => {
@@ -24,8 +25,9 @@ export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
     const page = Math.max(0, Number(sp.p) || 0);
     const missed = filter === "missed" ? await getMissed() : null;
     const popular = filter === "popular" ? await getPopular() : null;
+    const start = filter === "start" ? await getStartLists() : null;
     const alone = filter === "alone" ? await getLone() : null;
-    const { total, rows } = missed || popular || alone ? { total: 0, rows: [] } : await getLists(q, filter, page);
+    const { total, rows } = missed || popular || start || alone ? { total: 0, rows: [] } : await getLists(q, filter, page);
     const keep = { q, f: filter === "all" ? null : filter };
     return (
       <>
@@ -33,9 +35,9 @@ export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
           <h1 className="font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">Lists</h1>
           <Link href="/admin/lists/new" className={primary}><Plus size={18} weight="bold" aria-hidden />New list</Link>
         </div>
-        {!missed && !popular && !alone && <QuerySearch label="Find a list" />}
+        {!missed && !popular && !start && !alone && <QuerySearch label="Find a list" />}
         <Chips base="/admin/lists" keep={{ q }} name="f" items={FILTERS} on={filter} />
-        {missed ? <Missed rows={missed} /> : popular ? <PopularEdit lists={popular} /> : alone ? <LoneLists lists={alone} /> : <Card className="overflow-hidden">
+        {missed ? <Missed rows={missed} /> : popular ? <PopularEdit lists={popular} /> : start ? <StartEdit themes={start} on={typeof sp.t === "string" ? sp.t : null} /> : alone ? <LoneLists lists={alone} /> : <Card className="overflow-hidden">
           <ul>
             {rows.map((l) => (
               <li key={l.id} className="border-b border-line last:border-b-0">

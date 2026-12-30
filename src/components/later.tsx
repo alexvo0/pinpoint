@@ -2,11 +2,13 @@
 
 import { createContext, useContext, useEffect, useOptimistic, useRef, useTransition, type PointerEvent, type ReactNode } from "react";
 import { unstable_rethrow } from "next/navigation";
-import { Heart } from "@phosphor-icons/react";
+import { Heart, Trash } from "@phosphor-icons/react";
 import { putBack, saveLog, unlog, type TakenOff, type Unlogged } from "@/app/actions";
+import { useFresh } from "@/components/row-text";
 import { showToast } from "@/components/toast";
 import { keepAndSend, takeBack, tickNow, useWaiting } from "@/lib/waiting";
 import type { LogInput } from "@/lib/log-input";
+import type { Way } from "@/lib/ways";
 
 /** Tells the maps on this page that a thing got a heart or lost it. */
 const tellMaps = (id: string, on: boolean) => window.dispatchEvent(new CustomEvent("pp-later", { detail: { id, on } }));
@@ -48,56 +50,80 @@ function useLater(id: string, name: string, wished: boolean) {
 const Pull = createContext<{ saved: boolean; flip: () => void; name: string; quiet: boolean } | null>(null);
 /** How far a row has to be pulled before letting go saves it, and how far it goes at most. */
 const ENOUGH = 64, MOST = 92;
-/** From here a finger on the left edge goes back a page. */
+/** To take a log off somebody pulls further, as on Home, and the word fits a little before that. */
+const FAR = 104, WORD = 96;
+/** A finger that starts at the edge of the screen goes back or on a page. */
 const EDGE = 24;
 
-/** A row that can be pulled aside to save it for later, or to take that off again (Alex, 29 Dec 2026: a heart on every row is too busy). */
-export function PullRow({ id, name, wished, done, quiet = false, className, children }: {
-  id: string; name: string; wished: boolean; /** Ticked: nothing to save any more. */ done: boolean;
+/**
+ * A row that can be pulled aside (Alex, 29 and 30 Dec 2026). What isn't ticked goes to the right, to save it for later or to take that
+ * off again, because a heart on every row is too busy. What is ticked goes to the left, to take the log off, as a list on Home.
+ */
+export function PullRow({ on = true, save = true, id, name, wished, done, through = false, way = null, quiet = false, className, children }: {
+  /** Off: a plain row. */ on?: boolean; /** Off: nothing to save for later, as on what is only yours. */ save?: boolean; id: string; name: string; wished: boolean; /** Ticked: nothing to save any more. */ done: boolean;
+  /** Ticked by another log: there is none to take off, so it says why. */ through?: boolean; way?: Way | null;
   /** On For later everything has a heart, so it isn't shown on each row. */ quiet?: boolean; className: string; children: ReactNode;
 }) {
-  const { saved, flip } = useLater(id, name, wished), row = useRef<HTMLDivElement>(null), behind = useRef<HTMLDivElement>(null);
+  const { saved, flip } = useLater(id, name, wished), row = useRef<HTMLDivElement>(null), behind = useRef<HTMLDivElement>(null), fresh = useFresh();
+  // Ticked a moment ago, and the page still has to follow.
+  const ticked = useWaiting(id, way ?? "logged").length > 0 || done;
   const from = useRef<{ x: number; y: number; on: boolean; dx: number } | null>(null), pulled = useRef(false);
+  /** To which side it goes: 1 is right. */
+  const side = ticked ? -1 : 1;
   const move = (dx: number, smooth = false) => {
     for (const [el, css] of [[row.current, "transform"], [behind.current, "width"]] as const) {
       if (!el) continue;
       el.style.transition = smooth ? `${css} .2s ease-out` : "";
-      el.style[css] = css === "width" ? `${dx}px` : dx ? `translateX(${dx}px)` : "";
+      el.style[css] = css === "width" ? `${Math.abs(dx)}px` : dx ? `translateX(${dx}px)` : "";
     }
-    if (behind.current) behind.current.dataset.enough = String(dx >= ENOUGH);
+    const far = Math.abs(dx);
+    if (behind.current) Object.assign(behind.current.dataset, { enough: String(far >= (side < 0 ? FAR : ENOUGH)), word: String(far >= WORD) });
   };
   const down = (e: PointerEvent<HTMLElement>) => {
     pulled.current = false;
-    from.current = done || e.pointerType === "mouse" || !e.isPrimary || e.clientX < EDGE || (e.target as Element).closest("button") ? null : { x: e.clientX, y: e.clientY, on: false, dx: 0 };
+    // A thumb that goes to the left starts on the box.
+    const no = e.pointerType === "mouse" || !e.isPrimary || (side > 0 && !save) || (side < 0 ? !fresh || e.clientX > window.innerWidth - EDGE : e.clientX < EDGE || (e.target as Element).closest("button"));
+    from.current = no ? null : { x: e.clientX, y: e.clientY, on: false, dx: 0 };
   };
   const drag = (e: PointerEvent<HTMLElement>) => {
     const f = from.current;
     if (!f) return;
-    const dx = e.clientX - f.x, dy = Math.abs(e.clientY - f.y);
+    const dx = (e.clientX - f.x) * side, dy = Math.abs(e.clientY - f.y);
     if (!f.on) {
       if (dx < -8 || dy > 10) { from.current = null; return; }
       if (dx < 10 || dx < dy * 1.5) return;
       f.on = pulled.current = true;
       e.currentTarget.setPointerCapture(e.pointerId);
+      // Holding still halfway doesn't open the details.
+      e.currentTarget.dataset.pulling = "";
     }
-    f.dx = Math.max(0, dx > MOST ? MOST + (dx - MOST) * 0.15 : dx);
-    move(f.dx);
+    f.dx = Math.max(0, side > 0 && dx > MOST ? MOST + (dx - MOST) * 0.15 : dx);
+    move(f.dx * side);
   };
-  const up = (go: boolean) => {
+  const up = (e: PointerEvent<HTMLElement>, go: boolean) => {
     const f = from.current;
     from.current = null;
+    delete e.currentTarget.dataset.pulling;
     if (!f?.on) return;
     move(0, true);
-    if (go && f.dx >= ENOUGH) flip();
+    if (!go) return;
+    if (side < 0) { if (f.dx >= FAR) fresh?.off(); } else if (f.dx >= ENOUGH) flip();
   };
+  if (!on) return <div className={className}>{children}</div>;
   return (
     <Pull.Provider value={{ saved: saved && !done, flip, name, quiet }}>
-      <div data-pull={done || saved ? undefined : ""} className="group/row relative touch-pan-y [-webkit-touch-callout:none]" onPointerDown={down} onPointerMove={drag} onPointerUp={() => up(true)} onPointerCancel={() => up(false)}
+      <div data-pull={ticked || saved || !save ? undefined : ""} className="group/row relative touch-pan-y [-webkit-touch-callout:none]" onPointerDown={down} onPointerMove={drag} onPointerUp={(e) => up(e, true)} onPointerCancel={(e) => up(e, false)}
         // Letting go after a pull is not a tap on the name.
         onClickCapture={(e) => { if (pulled.current) { pulled.current = false; e.preventDefault(); e.stopPropagation(); } }}>
-        <div ref={behind} aria-hidden data-behind className="group/behind absolute inset-y-0 left-0 flex w-0 items-center justify-center overflow-hidden bg-acc text-card">
-          <Heart size={26} weight={saved ? "regular" : "fill"} className="shrink-0 scale-75 transition-transform group-data-[enough=true]/behind:scale-100" />
-        </div>
+        {ticked ? (
+          <div ref={behind} aria-hidden data-behind className="group/behind absolute inset-y-0 right-0 flex w-0 items-center justify-end overflow-hidden bg-[color-mix(in_srgb,var(--bad)_16%,var(--card))] text-[15px] font-semibold text-bad data-[enough=true]:bg-bad data-[enough=true]:text-card">
+            <span className="flex shrink-0 items-center gap-2 px-5"><span className="hidden group-data-[word=true]/behind:block">{through ? "Untick" : "Remove"}</span><Trash size={20} weight="bold" /></span>
+          </div>
+        ) : (
+          <div ref={behind} aria-hidden data-behind className="group/behind absolute inset-y-0 left-0 flex w-0 items-center justify-center overflow-hidden bg-acc text-card">
+            <Heart size={26} weight={saved ? "regular" : "fill"} className="shrink-0 scale-75 transition-transform group-data-[enough=true]/behind:scale-100" />
+          </div>
+        )}
         <div ref={row} data-front className={className}>{children}</div>
       </div>
     </Pull.Provider>

@@ -97,6 +97,30 @@ test("only lists of ours that are live, once each, and only an admin", options, 
   assert.deepEqual(await order(), [1, 3]);
 });
 
+test("the lists of the first minutes: an order per theme, live at once, with undo", options, async () => {
+  const saveStart = (theme: number, ids: (number | null)[], who = BEN) => as<string | null>(who, "select public.admin_save_start_lists($1, $2)::text as r", [theme, ids]);
+  const start = async (theme: number) => (await db.query("select start_lists::int[] as s from public.themes where id = $1", [theme])).rows[0].s as number[];
+  const [{ id: films }, { id: books }] = (await db.query("select id from public.themes where key in ('films', 'books') order by key desc")).rows as { id: number }[];
+  await db.query("insert into public.entity_type_themes (entity_type_id, theme_id) values (1, $1) on conflict do nothing", [films]);
+  await db.query("update public.lists set visibility = 'public' where id = 3");
+  const first = await saveStart(films, [3, 1]), other = await saveStart(books, [2]);
+  assert.equal(await saveStart(films, [3, 1]), null);
+  const themes = await as<{ id: number; lists: { name: string; placed: boolean; category: string }[] }[]>(BEN, "select public.admin_start_lists() as r");
+  assert.deepEqual(themes.find((t) => t.id === films)!.lists.map((l) => [l.name, l.placed, l.category]), [["Three", true, "film"], ["One", true, "film"], ["Two", false, "film"]]);
+  const cached = (await db.query("select public.explore_lists() -> 'themes' as t")).rows[0].t as { id: number; start: number[] }[];
+  assert.deepEqual(cached.find((t) => t.id === films)!.start, [3, 1]);
+  const second = await saveStart(films, [2, 3, 1]);
+  await assert.rejects(undo(first!), /newer/);
+  // Another theme doesn't stand in the way.
+  await undo(other!);
+  await undo(second!);
+  assert.deepEqual([await start(films), await start(books)], [[3, 1], []]);
+  for (const ids of [[1, 1], [5], [99], [null]]) await assert.rejects(saveStart(films, ids), /lists of ours/);
+  await assert.rejects(saveStart(0, [1]), /theme/);
+  await assert.rejects(saveStart(films, [1], ANNA));
+  await assert.rejects(as(ANNA, "select public.admin_start_lists() as r"));
+});
+
 test("ten followers go first, then the chosen ones, then one per theme in turn", () => {
   const row = (name: string, followers: number, featured: number | null, theme: number) => ({ name, followers, featured, theme });
   const rows = [row("many", 30, null, 1), row("ten", 10, 2, 1), row("nine", 9, null, 1), row("travel 2", 1, null, 1), row("second", 0, 2, 2), row("first", 0, 1, 1), row("food 1", 0, null, 2), row("food 2", 0, null, 2)];
