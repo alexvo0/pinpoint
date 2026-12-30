@@ -333,6 +333,18 @@ async function act(browser: Browser, what: string, path: string, run: (page: Pag
   }
 }
 
+/** A tick leaves every row where it is, also on a list with what was logged last on top. */
+async function staysPut(page: Page) {
+  const rows = page.locator("main [data-rows] li[data-id]:visible"), names = () => rows.evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.id).join());
+  await rows.nth(9).waitFor({ timeout: 10_000 });
+  const before = await names();
+  await page.locator('main [data-rows] li button[aria-label^="Tick "]:visible').nth(5).click();
+  // The page is drawn again a moment later.
+  await page.waitForResponse((r) => r.url().includes("_rsc"), { timeout: 10_000 });
+  await wait(1500);
+  if (await names() !== before) throw new Error("a ticked row moved");
+}
+
 /** A tick on a list nobody follows brings the bar at once; following from there takes it away. The plus never asks on Home. */
 async function followAfter(page: Page) {
   await page.getByRole("button", { name: /^Following / }).first().click();
@@ -623,7 +635,7 @@ try {
     "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=alone", "/admin/drafts/1"];
-  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
+  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];

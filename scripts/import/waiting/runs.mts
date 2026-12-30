@@ -5,14 +5,15 @@ import { raceThings, type Race } from "./race-things.mts";
 import type { WaitingFile, WaitingThing } from "./types.mts";
 
 /**
- * The catalogue Runs, and its parts: World Marathon Majors, SuperHalfs (Alex, 29 Dec 2026) and World Trail Majors (30 Dec). Each distance
- * is a run of its own, so nobody is asked which one they did and a half never counts for the Majors. Which runs there are is in
+ * The catalogue Runs, and its parts: World Marathon Majors, SuperHalfs (Alex, 29 Dec 2026), World Trail Majors and
+ * European Marathon Classics (30 Dec). Each distance is a run of its own, so nobody is asked which one they did and a half never counts for the Majors. Which runs there are is in
  * runs.tsv; the city says where it is on the map. Writes one file per list for hand-in.mts.
  *   node scripts/import/waiting/runs.mts <file with the Wikidata ids of the cities that are live, one a line>
  */
 const here = import.meta.dirname;
 const MAJORS = ["Boston", "London", "New York City", "Berlin", "Chicago", "Tokyo", "Sydney", "Cape Town"].map((c) => `${c} Marathon`);
 const HALFS = ["Lisbon", "Prague", "Berlin", "Copenhagen", "Cardiff", "Valencia"].map((c) => `${c} Half Marathon`);
+const CLASSICS = ["Rome", "Vienna", "Madrid", "London", "Copenhagen", "Warsaw", "Lisbon", "Frankfurt"].map((c) => `${c} Marathon`);
 /** The calendar of 2027. */
 const TRAILS = ["Hong Kong 100", "Black Canyon Ultras", "Transgrancanaria", "Ultra-Trail Mount Fuji", "Madeira Island Ultra Trail", "Innsbruck Alpine Trailrun Festival", "South Downs Way 100", "Quebec Mega Trail", "Ultra-Trail Chongli", "Vietnam Mountain Marathon", "Grampians Peaks Trail", "Ultra-Trail Cape Town"];
 const KM: Record<string, number> = { Marathon: 42.2, "Half marathon": 21.1, "10 km": 10, "10 miles": 16.1 };
@@ -40,6 +41,8 @@ const LISTS: List[] = [
       check: { part_of: "runs", bigger: null, famous: true, picked_by: "Abbott World Marathon Majors", picked_url: "https://www.worldmarathonmajors.com/", changes: "When a marathon joins", missing: false } } },
   { file: "superhalfs", key: "superhalfs", name: "SuperHalfs", description: "The six half marathons of the SuperHalfs.", source: "superhalfs.com", credit: superhalfs, things: pick(HALFS),
     more: { partOf: "runs", check: { part_of: "runs", bigger: null, famous: false, picked_by: "SuperHalfs", picked_url: "https://superhalfs.com/", changes: "When a half marathon joins", missing: false } } },
+  { file: "marathon-classics", key: "european_marathon_classics", name: "European Marathon Classics", description: "The eight marathons of the European Marathon Classics.", source: "europeanmarathonclassics.eu", credit: { attribution: "European Marathon Classics. Cities from Wikidata", licence: null, sourceUrl: "https://europeanmarathonclassics.eu/" }, things: pick(CLASSICS),
+    more: { partOf: "runs", words: "emc, marathon", check: { part_of: "runs", bigger: null, famous: false, picked_by: "European Marathon Classics", picked_url: "https://europeanmarathonclassics.eu/", changes: "When a marathon joins", missing: false } } },
   { file: "trail-majors", key: "trail_majors", name: "World Trail Majors", description: "The twelve ultra trails of the World Trail Majors.", source: "worldtrailmajors.com", credit: { attribution: "World Trail Majors. Cities from Wikidata", licence: null, sourceUrl: "https://worldtrailmajors.com/all-races/" }, things: pick(TRAILS),
     more: { partOf: "runs", words: "trail running, ultra, utmb", check: { part_of: "runs", bigger: null, famous: false, picked_by: "World Trail Majors", picked_url: "https://worldtrailmajors.com/all-races/", changes: "Every autumn, with the new calendar", missing: false } } },
 ];
