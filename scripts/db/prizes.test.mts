@@ -87,9 +87,10 @@ test("a second prize list adds its prize and leaves what is there", options, asy
   const cannes = file("cannes", "Cannes winners", [film("Anora", { year: 2024, director: "Sean Baker" }, [palme])]);
   await live((await handIn(db, oscars))!.draft);
   await live((await handIn(db, cannes))!.draft);
-  const again = (await handIn(db, cannes))!.draft, fields = await offered(again, "Anora");
-  assert.deepEqual(Object.keys(fields).sort(), ["a.awards", "a.director"]);
-  assert.deepEqual(fields["a.awards"].now, [oscar, palme]);
+  assert.deepEqual((await facts("Anora")).awards, [oscar, palme]);
+  const again = (await handIn(db, cannes))!.draft;
+  // The year it has stays.
+  assert.deepEqual(Object.keys(await offered(again, "Anora")), ["a.director"]);
   await live(again);
   assert.deepEqual(await facts("Anora"), { year: 2025, director: "Sean Baker", awards: [oscar, palme] });
   assert.equal(await handIn(db, oscars), null);
@@ -102,6 +103,17 @@ test("a second prize list adds its prize and leaves what is there", options, asy
 test("prizes written as words add up too", options, async () => {
   await live((await handIn(db, file("olivier", "Olivier winners", [film("Art", {}, ["Olivier Best New Play 1997"])])))!.draft);
   await live((await handIn(db, file("tony", "Tony winners", [film("Art", {}, ["Tony Best Play 1998"])])))!.draft);
-  const again = (await handIn(db, file("tony", "Tony winners", [film("Art", {}, ["Tony Best Play 1998"])])))!.draft;
-  assert.deepEqual((await offered(again, "Art"))["a.awards"].now, ["Olivier Best New Play 1997", "Tony Best Play 1998"]);
+  assert.deepEqual((await facts("Art")).awards, ["Olivier Best New Play 1997", "Tony Best Play 1998"]);
+  assert.equal(await handIn(db, file("tony", "Tony winners", [film("Art", {}, ["Tony Best Play 1998"])])), null);
+});
+
+test("going live adds the prize to what we had, and undo takes off only that", options, async () => {
+  const hugo = { name: "Hugo", year: 2001 }, nebula = { name: "Nebula", year: 2002 };
+  await live((await handIn(db, file("hugo", "Hugo winners", [film("Dune", { year: 2000 }, [hugo])])))!.draft);
+  const second = (await handIn(db, file("nebula", "Nebula winners", [film("Dune", { year: 2000 }, [nebula])])))!.draft;
+  await live(second);
+  assert.deepEqual((await facts("Dune")).awards, [hugo, nebula]);
+  await answer(ALEX, "admin_draft_start($1, false)", second);
+  for (let i = 0; i < 20; i++) if ((await answer(ALEX, "admin_draft_step($1)", second) as { ready: boolean }).ready) break;
+  assert.deepEqual((await facts("Dune")).awards, [hugo]);
 });

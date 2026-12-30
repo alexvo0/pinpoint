@@ -3,6 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { CityLinks } from "./city-links.mts";
 import type { CityInput } from "./mcdonalds-cities.mts";
 import { CURATED, F1DB, OURAIRPORTS, OVERTURE, REBRICKABLE, WIKIDATA, WIKIDATA_CREDIT, type Bundle, type EntityInput } from "./types.mts";
+import { addPrizes } from "./prizes.mts";
 
 /** Sources that these imports own, so they may change the geography of such entities. */
 const IMPORTED_SOURCES = [WIKIDATA, CURATED, F1DB, REBRICKABLE, OVERTURE, OURAIRPORTS];
@@ -433,7 +434,10 @@ async function loadPart(db: Client, bundle: Bundle, { listId, typeId }: Targets)
              case when o.overrides ? 'place' then o.lat else i.lat end as lat,
              case when o.overrides ? 'place' then o.lng else i.lng end as lng,
              o.attributes || (i.attributes - array(
-               select substr(k, 3) from jsonb_object_keys(o.overrides) k where k like 'a.%')) as attributes,
+               select substr(k, 3) from jsonb_object_keys(o.overrides) k where k like 'a.%'))
+               -- Another list may have given it a prize this one doesn't know.
+               || case when i.attributes ? 'awards' and not o.overrides ? 'a.awards'
+                    then jsonb_build_object('awards', ${addPrizes("o.attributes -> 'awards'", "i.attributes -> 'awards'")}) else '{}' end as attributes,
              (select coalesce(jsonb_object_agg(k, case
                 when k = 'name' then to_jsonb(i.name)
                 when k = 'place' then jsonb_build_array(i.lat, i.lng)

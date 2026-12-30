@@ -3,6 +3,7 @@ import path from "node:path";
 import { Client } from "pg";
 import { connection } from "./connection.mts";
 import type { WaitingFile } from "./waiting/types.mts";
+import { addPrizes, anotherPrizeList } from "./prizes.mts";
 
 /**
  * Puts a list (scripts/import/waiting/<name>.json) in the back-end, where it waits to be looked at. It changes nothing
@@ -147,10 +148,6 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   return { draft: id, kind, ...n, ...(open?.status === "removed" && open.kind === "new" && { removed: true as const }) };
 }
 
-/** The name of a prize, without its year: written as {name, year}, or as "Tony Best Play 1948". */
-const prize = (x: string) => `regexp_replace(coalesce(${x} ->> 'name', ${x} #>> '{}'), ' \\d{4}$', '')`;
-const array = (x: string) => `(case when jsonb_typeof(${x}) = 'array' then ${x} else '[]' end)`;
-
 /** Only what differs from the list as it is now. */
 async function update(db: Client, id: string, list: string, last: Draft | undefined, file: WaitingFile, columns: string, values: string): Promise<void> {
   await db.query("update incoming i set entity_id = public.resolve_entity(e.id) from public.entities e where e.source = i.source and e.natural_key = i.key");
@@ -183,9 +180,7 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
      -- A country that is not on here can't be told apart from none.
      cross join lateral (select jsonb_agg(c.natural_key order by c.natural_key) as codes from public.entities c where c.source = 'iso3166' and c.natural_key = any(i.countries)) known
      -- Another list vouches for this thing too: it has a prize this file doesn't know, or gets its first one from it.
-     cross join lateral (select (coalesce(e.attributes -> 'awards', i.attributes -> 'awards') is not null) and not coalesce((
-       select bool_and(${prize("had")} in (select ${prize("x")} from jsonb_array_elements(${array("i.attributes -> 'awards'")}) x))
-       from jsonb_array_elements(${array("e.attributes -> 'awards'")}) had), false) as second) other
+     cross join lateral (select ${anotherPrizeList("e.attributes -> 'awards'", "i.attributes -> 'awards'")} as second) other
      cross join lateral (
        select jsonb_object_agg(n.k, jsonb_build_object('was', coalesce(o.ours -> n.k, 'null'), 'now', m.v)) as fields, bool_or(e.overrides ? n.k) as own
        from (select 'name' as k, to_jsonb(i.name) as v
@@ -195,13 +190,8 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
          union all select 'a.' || key, value from jsonb_each(i.attributes)
          union all select 'a.' || k, 'null'::jsonb from unnest(array['closed', 'reopens']) k where not i.attributes ? k and e.attributes ? k) n
        cross join lateral (select coalesce(e.overrides -> n.k, o.ours -> n.k, 'null') as said) s
-       -- Prizes add up. Of a prize the file does know, what it says now counts.
-       cross join lateral (select case when n.k <> 'a.awards' then n.v else (
-         select coalesce(jsonb_agg(p.x order by p.at), '[]') from (
-           select a.x, a.at from jsonb_array_elements(${array("s.said")}) with ordinality a(x, at)
-             where ${array("n.v")} @> jsonb_build_array(a.x) or ${prize("a.x")} not in (select ${prize("b")} from jsonb_array_elements(${array("n.v")}) b)
-           union all select b.x, 1000 + b.at from jsonb_array_elements(${array("n.v")}) with ordinality b(x, at)
-             where not ${array("s.said")} @> jsonb_build_array(b.x)) p) end as v) m
+       -- Prizes add up.
+       cross join lateral (select case when n.k = 'a.awards' then ${addPrizes("s.said", "n.v")} else n.v end as v) m
        where m.v is distinct from s.said
          -- A second list fills in what is empty and never changes what is there, or two files would undo each other for ever.
          and not (other.second and n.k not in ('a.awards', 'a.closed', 'a.reopens') and s.said not in ('null', '[null, null]', '[]', '""'))
