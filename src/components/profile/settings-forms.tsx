@@ -3,7 +3,7 @@
 import { Suspense, use, useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CaretRight } from "@phosphor-icons/react";
-import { saveProfile, setListHidden, setShowLists } from "@/app/profile-actions";
+import { saveProfile, setListHidden, setProfileOpen, setShowLists } from "@/app/profile-actions";
 import { CategoryTile } from "@/components/icon";
 import { Sheet } from "@/components/profile/sheet";
 import { Switch } from "@/components/switch";
@@ -28,12 +28,21 @@ function HideRow({ list }: { list: ProfileList }) {
   );
 }
 
-export function WhoSees({ open, lists }: { open: boolean; lists: Promise<ProfileList[]> }) {
-  const [on, setOn] = useOptimistic(open);
+export function WhoSees({ page, open, lists }: { /** Everybody opens their profile, not only friends. */ page: boolean; open: boolean; lists: Promise<ProfileList[]> }) {
+  const [on, setOn] = useOptimistic(open), [all, setAll] = useOptimistic(page);
   const [, start] = useTransition();
   return (
     <div className="overflow-hidden rounded-card border border-edge bg-card">
-      <button type="button" role="switch" aria-checked={on}
+      <button type="button" role="switch" aria-checked={all}
+        onClick={() => start(async () => { setAll(!all); const r = await setProfileOpen(!all).catch(() => ({ ok: false })); if (!r.ok) failed(); })}
+        className="flex min-h-[68px] w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left">
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">Everyone can find my profile</span>
+          {!all && <span className="block text-sm text-mut">Now only friends open it</span>}
+        </span>
+        <Switch on={all} />
+      </button>
+      {all && <button type="button" role="switch" aria-checked={on}
         onClick={() => start(async () => { setOn(!on); const r = await setShowLists(!on).catch(() => ({ ok: false })); if (!r.ok) failed(); })}
         className="flex min-h-[68px] w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left">
         <span className="min-w-0 flex-1">
@@ -41,7 +50,7 @@ export function WhoSees({ open, lists }: { open: boolean; lists: Promise<Profile
           {!on && <span className="block text-sm text-mut">Now only friends do</span>}
         </span>
         <Switch on={on} />
-      </button>
+      </button>}
       <Suspense fallback={<div className="min-h-14" role="status" aria-label="Loading" />}><HiddenLists lists={lists} /></Suspense>
     </div>
   );

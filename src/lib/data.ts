@@ -31,7 +31,7 @@ import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-f
 import { placeOf } from "@/lib/place-line";
 import { REAL_FOLLOWERS, popularOrder } from "@/lib/popular";
 import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby";
-import type { HomeTheme } from "@/lib/home-themes";
+import type { HomeLayout, HomeTheme } from "@/lib/home-themes";
 import type { MergeOffer } from "@/lib/merge-plan";
 import { wayOptions, type Way } from "@/lib/ways";
 import { TOTAL_UP_TO, doneText, isFinished, isNearly, showsTotal, type TotalRule } from "@/lib/total";
@@ -80,14 +80,14 @@ export const getUser = cache(async (): Promise<{ id: string } | null> => {
   return typeof sub === "string" ? { id: sub } : null;
 });
 
-export type MyProfile = { username: string; display_name: string; bio: string | null; show_lists: boolean; avatar_url: string | null; rating_out_of: number };
+export type MyProfile = { username: string; display_name: string; bio: string | null; show_lists: boolean; /** Off: only friends open their page, and nobody finds them by name. */ profile_public: boolean; avatar_url: string | null; rating_out_of: number };
 
 /** Your own profile row, once per request, or null when signed out. Every page needs something from it. */
 export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const user = await getUser();
   if (!user) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("username,display_name,bio,show_lists,avatar_url,rating_out_of").eq("id", user.id).maybeSingle();
+  const { data } = await supabase.from("profiles").select("username,display_name,bio,show_lists,profile_public,avatar_url,rating_out_of").eq("id", user.id).maybeSingle();
   return data as MyProfile | null;
 });
 
@@ -155,10 +155,10 @@ export type Leaves = "gone" | "link" | "help";
 export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]>; /** What a list with lines below it says of itself. */ scopes: Map<string, Scope> };
 /** The lists you follow, also those that are not on Home, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted.
  *  countsOnly: for the profile, without what only Home shows (the lines below a list, themes, what is folded). */
-export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeList[]; themes: HomeTheme[]; numbers: Promise<HomeNumbers> }> {
+export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeList[]; themes: HomeTheme[]; layout: HomeLayout; numbers: Promise<HomeNumbers> }> {
   const supabase = await createClient();
   const user = await getUser();
-  if (!user) return { lists: [], themes: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map(), scopes: new Map() }) };
+  if (!user) return { lists: [], themes: [], layout: { themes: null, open: [] }, numbers: Promise.resolve({ counts: new Map(), lines: new Map(), scopes: new Map() }) };
   type Numbers = { counts: (Count & { list_id: number })[]; lines: LineRow[] };
   const asked = countsOnly ? supabase.rpc("my_followed_progress").then(({ data }) => ({ counts: data ?? [], lines: [] }) as Numbers) : supabase.rpc("my_home_numbers").then(({ data }) => (data ?? { counts: [], lines: [] }) as Numbers);
   const numbers = Promise.resolve(asked).then(async (n) => {
@@ -175,7 +175,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
     supabase.rpc("my_chosen_parts"),
     getTotalRules(),
   ]);
-  const { themes = [], lists: themesOf = {} } = (byTheme ?? {}) as { themes?: HomeTheme[]; lists?: Record<string, number[]> };
+  const { themes = [], lists: themesOf = {}, layout } = (byTheme ?? {}) as { themes?: HomeTheme[]; lists?: Record<string, number[]>; layout?: HomeLayout | null };
   const folded = new Set((foldedRows ?? []).map((r) => s(r.list_id)));
   const rows = ((data ?? []) as unknown as { on_home: boolean; whole: boolean; lists: (ListRec & { left_at: string | null; for_friends: boolean; /** Only your own place on it. */ list_people: { can_add: boolean }[]; /** The category of the list itself, where its things don’t say it. */ own: { key: string } | null; catalogues: { entity_types: { under: { key: string } | null } | null } | null }) | null }[])
     .flatMap((r) => (r.lists ? [{ onHome: r.on_home, whole: r.whole, rec: r.lists }] : []));
@@ -191,7 +191,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
     ...l, open: recs[i].visibility === "public", away: awayOf(recs[i], user.id), folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
     category: recs[i].own?.key ?? recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
   }));
-  return { lists, themes, numbers };
+  return { lists, themes, layout: layout ?? { themes: null, open: [] }, numbers };
 }
 
 /** The same rules as list_unfollowed() in the database: what goes with following it can't be put back by Undo. */

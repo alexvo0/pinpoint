@@ -23,7 +23,7 @@ if (!["localhost", "127.0.0.1"].includes(new URL(SERVER).hostname)) throw new Er
 const DB = "open_pages_test", APP = 3100, API = 3900, REST = 3901;
 const SECRET = "only-for-this-test-and-at-least-32-characters";
 /** Of the secret link to the private list. */
-const SECRET_LINK = "0123456789abcdef0123456789abcdef";
+const SECRET_LINK = "0123456789abcdef0123456789abcdef", /** The invitation of sam. */ INVITE = "fedcba9876543210fedcba9876543210";
 /** A private list of the first person: everybody else has to read that it isn't here. */
 const PRIVATE = "/l/theatre-nights";
 const root = path.join(import.meta.dirname, "../..");
@@ -33,6 +33,8 @@ const PEOPLE = [
   { id: "22222222-2222-2222-2222-222222222222", name: "noor" },
   null,
 ];
+
+const MIA = { id: "33333333-3333-3333-3333-333333333333", name: "mia" }, BO = { id: "44444444-4444-4444-4444-444444444444", name: "bo" };
 
 // ── The database ─────────────────────────────────────────────────────────────────────────────
 async function onServer(...sql: string[]): Promise<void> {
@@ -104,6 +106,12 @@ async function fill(db: Client): Promise<void> {
   await db.query("update profiles set username = 'sam', role = 'admin', profile_public = true, show_lists = true where id = $1", [sam]);
   await db.query("update profiles set username = 'noor' where id = $1", [noor]);
   await db.query(`insert into friendships (asker, asked, status) values ($1, $2, 'friends')`, [sam, noor]);
+  // Two who are no friends yet: mia asked sam, bo gets the invitation.
+  for (const p of [MIA, BO]) {
+    await db.query("insert into auth.users (id, email) values ($1, $2) on conflict do nothing", [p.id, `${p.name}@example.com`]);
+    await db.query("update profiles set username = $2, display_name = $2 where id = $1", [p.id, p.name]);
+  }
+  await db.query("insert into friendships (asker, asked, status) values ($1, $2, 'asked')", [MIA.id, sam]);
   // Three things on every list, with and without a date (one of them a year ago today), a rating and a wish.
   await db.query(`insert into logs (user_id, entity_id, status, visibility, occurred_on, occurred_precision, rating)
     select $1, entity_id, case when n = 4 then 'wishlisted' else 'logged' end::log_status, 'friends',
@@ -131,6 +139,7 @@ async function fill(db: Client): Promise<void> {
   await db.query("update profiles set bio = 'Cities by train', creator = true, instagram = 'sam', website = 'https://example.com' where id = $1", [sam]);
   await db.query("insert into first_steps (user_id) values ($1)", [noor]);
   await db.query("insert into list_links (list_id, code, kind) select id, $1, 'look' from lists where slug = 'own'", [SECRET_LINK]);
+  await db.query("insert into friend_links (user_id, code) values ($1, $2)", [PEOPLE[0]!.id, INVITE]);
   // Noor added a place that wasn't on a list, which waits for the back-end.
   await db.query("update lists set takes_missing = true where slug in ('mcdonalds', 'ski-resorts')");
   // Birds go by their name: the two we have are not offered again.
@@ -523,6 +532,31 @@ async function finishList(page: Page) {
   if (await badge.isVisible()) throw new Error("the badge came up twice");
 }
 
+/** Without an account "Add friend" asks to sign in, and afterwards the request is there without a second tap. An address alone asks nobody. */
+async function invited(page: Page) {
+  const at = page.url();
+  await page.getByRole("button", { name: "Add friend" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Continue with Google" }).waitFor({ timeout: 10_000 });
+  const kept = await page.evaluate(() => { const v = localStorage.getItem("ask-later")!; localStorage.removeItem("ask-later"); return v; });
+  await signIn(page.context(), BO);
+  await page.goto(`${at}?add=1`, { waitUntil: "networkidle" });
+  if (!(await page.getByRole("button", { name: "Add friend" }).isVisible())) throw new Error("the address alone sent a request");
+  await page.evaluate((v) => localStorage.setItem("ask-later", v), kept);
+  await page.goto(`${at}?add=1`, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: /^You asked / }).waitFor({ timeout: 10_000 });
+}
+
+/** The number on the bell goes once the page behind it was open, the request stays there until it is answered. */
+async function theBell(page: Page) {
+  await page.getByRole("link", { name: /^Notifications, \d+ new$/ }).click();
+  await page.getByRole("button", { name: /^Yes, be friends with / }).waitFor({ timeout: 10_000 });
+  await page.getByRole("link", { name: "Back to Home" }).click();
+  await page.getByRole("link", { name: "Notifications", exact: true }).waitFor({ timeout: 10_000 });
+  await page.goto(new URL("/notifications", page.url()).toString(), { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /^Yes, be friends with / }).click();
+  await page.getByText(/^You and .* are friends$/).waitFor({ timeout: 10_000 });
+}
+
 /** On Home: a list to the left is unfollowed and comes back with Undo, and your own list that somebody helps with stays. */
 async function swipeAway(page: Page) {
   const phone = await page.context().newCDPSession(page);
@@ -755,15 +789,15 @@ try {
 
   const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login",
     ...lists.filter((l) => !l.startsWith("own")).map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
-    `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
+    `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, `/i/${INVITE}`, "/i/nothing", "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
-    "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
+    "/diary", "/later", "/later?c=stadium", "/friends", "/notifications", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=alone", "/admin/drafts/1"];
   const outside = ["films", "stadiums", "festivals", "cars", "countries", `stadiums/${place}`];
   const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
-    ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
+    ...(await act(browser, "an invitation", `/i/${INVITE}`, invited, null)), ...(await act(browser, "the bell", "/", theBell)), ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding a bird", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addNamed("a car", "Spyker C8"))),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;

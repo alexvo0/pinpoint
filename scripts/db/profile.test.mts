@@ -43,7 +43,7 @@ before(async () => {
     grant select, insert, update, delete on public.logs, public.list_follows, public.user_list_settings to authenticated;
     grant select on public.logs, public.list_follows, public.user_list_settings to anon, authenticated;
     grant select on public.entity_merges, public.containment_closure, public.entities, public.entity_types,
-      public.lists, public.list_members, public.list_member_places, public.profiles, public.list_tick_exceptions to anon, authenticated;`);
+      public.lists, public.list_members, public.list_member_places, public.profiles, public.list_tick_exceptions, public.list_browse_themes, public.themes, public.list_themes, public.entity_type_themes, public.entity_types, public.catalogues to anon, authenticated;`);
 });
 
 after(async () => {
@@ -489,4 +489,115 @@ test("a profile shows a total as its owner chose, else as the list does", option
     insert into public.user_list_settings (user_id, list_id, show_total) values ('${ALEX}', ${CITIES}, true);`);
   const rows = ((await profile()) as unknown as { rows: { name: string; show_total: boolean | null; made: boolean }[] }).rows;
   assert.deepEqual(rows.filter((r) => ["Cities", "Stadiums"].includes(r.name)).map((r) => [r.name, r.show_total, r.made]), [["Cities", true, false], ["Stadiums", false, false]]);
+});
+
+const KIM = "00000000-0000-0000-0000-00000000000a", LOU = "00000000-0000-0000-0000-00000000000b";
+/** Two more people, both a friend of Noor, who is a friend of Alex. */
+const crowd = () => admin(`insert into auth.users (id, email) values ('${KIM}', 'kim@example.com'), ('${LOU}', 'lou@example.com');
+  update public.profiles set username = 'kimm', display_name = 'Kim de Boer' where id = '${KIM}';
+  update public.profiles set username = 'lou', display_name = 'Lóu Baker', profile_public = false where id = '${LOU}';
+  update public.profiles set display_name = 'Noor' where id = '${NOOR}';
+  insert into public.friendships (asker, asked, status, answered_at, asker_seen_at) values ('${ALEX}', '${NOOR}', 'friends', now(), now()), ('${NOOR}', '${KIM}', 'friends', now(), now()), ('${LOU}', '${NOOR}', 'friends', now(), now());`);
+const one = async <T,>(sql: string, args: unknown[] = []) => (await db.query<{ v: T }>(`select ${sql} as v`, args)).rows[0].v;
+type Found = { username: string; state: string; common: number };
+
+test("the bell: a request, a yes and what happened to a list, until they were seen", options, async () => {
+  const count = async (who: string) => { await as(who); return one<number>("public.my_news_count()"); };
+  type News = { at: string; asks: { username: string; fresh: boolean }[]; news: { kind: string; fresh: boolean; username?: string }[] };
+  const news = async (who: string) => { await as(who); return one<News>("public.my_news()"); };
+  assert.equal(await count(ALEX), 0);
+  await friend(NOOR, "alex");
+  assert.deepEqual([await count(ALEX), await count(NOOR)], [1, 0]);
+  const first = await news(ALEX);
+  assert.deepEqual(first.asks.map((a) => [a.username, a.fresh]), [["noor", true]]);
+  await db.query("select public.my_news_seen($1)", [first.at]);
+  assert.equal(await count(ALEX), 0);
+  assert.deepEqual((await news(ALEX)).asks.map((a) => a.fresh), [false], "it stays there until it has an answer");
+  await friend(ALEX, "noor");
+  assert.equal(await count(NOOR), 1, "a yes is news for who asked");
+  assert.deepEqual((await news(NOOR)).news.map((n) => [n.kind, n.username, n.fresh]), [["yes", "alex", true]]);
+  // Something that came in after the page was read stays new.
+  await admin(`insert into public.notices (user_id, list_id, kind, created_at) values ('${NOOR}', ${CITIES}, 'given', now() + interval '1 second'), ('${NOOR}', ${CITIES}, 'given', now() - interval '3 months')`);
+  await admin("update public.notices set seen_at = now() where created_at < now() - interval '1 month'");
+  const at = (await news(NOOR)).at;
+  await db.query("select public.my_news_seen($1)", [at]);
+  assert.equal(await count(NOOR), 1);
+  assert.deepEqual((await news(NOOR)).news.map((n) => n.kind), ["given", "yes"], "older than a month is gone once seen");
+});
+
+test("the bell: a no stays quiet", options, async () => {
+  await friend(NOOR, "alex"); await friend(ALEX, "noor", "decline");
+  await as(NOOR);
+  assert.equal(await one("public.my_news_count()"), 0);
+  assert.deepEqual((await one<{ news: unknown[] }>("public.my_news()")).news, []);
+});
+
+test("finding people by name, only with an open profile", options, async () => {
+  await crowd();
+  await as(ALEX);
+  const find = async (q: string) => (await one<Found[]>("public.my_find_people($1)", [q])).map((f) => [f.username, f.state, f.common]);
+  assert.deepEqual(await find("kim"), [["kimm", "none", 1]]);
+  assert.deepEqual(await find("BOER"), [["kimm", "none", 1]], "any word of the name");
+  assert.deepEqual(await find("@kimm"), [["kimm", "none", 1]]);
+  assert.deepEqual(await find("noor"), [["noor", "friends", 0]]);
+  for (const q of ["k", "lou", "baker", "alex", "%%", "im", "__"]) assert.deepEqual(await find(q), [], q);
+});
+
+test("friends of friends: how many you share, and who only on a profile", options, async () => {
+  await crowd();
+  await as(ALEX);
+  assert.deepEqual((await one<Found[]>("public.my_may_know()")).map((f) => [f.username, f.common]), [["kimm", 1]], "not the one with a closed profile");
+  assert.equal((await one<{ common: number }>("public.profile_page('kimm')")).common, 1);
+  assert.deepEqual((await one<Found[]>("public.my_common_friends('kimm')")).map((f) => f.username), ["noor"]);
+  assert.deepEqual(await one("public.my_common_friends('lou')"), [], "closed to you");
+  await friend(ALEX, "kimm");
+  assert.deepEqual(await one("public.my_may_know()"), [], "asked already");
+  await admin(`update public.profiles set profile_public = false where id = '${NOOR}'`);
+  await as(ALEX);
+  assert.equal((await one<{ common: number }>("public.profile_page('kimm')")).common, 0, "Noor closed their profile");
+  assert.deepEqual(await one("public.my_common_friends('kimm')"), []);
+});
+
+test("an invitation: a request, also with a closed profile", options, async () => {
+  await crowd();
+  await as(LOU);
+  const code = await one<string>("public.my_invite()");
+  assert.equal(await one("public.my_invite()"), code, "one link per person");
+  assert.equal((await one<{ mine: boolean }>("public.invited_by($1)", [code])).mine, true);
+  await assert.rejects(one("public.my_take_invite($1)", [code]), /Nobody/, "not yourself");
+  await as(null);
+  const seen = await one<{ username: string; open: boolean; state: string }>("public.invited_by($1)", [code]);
+  assert.deepEqual([seen.username, seen.open, seen.state], ["lou", false, "none"]);
+  assert.equal(await one("public.invited_by('nothing')"), null);
+  await as(ALEX);
+  await assert.rejects(friend(ALEX, "lou"), /Nobody/);
+  assert.equal(await one("public.my_take_invite($1)", [code]), "asked");
+  assert.equal(await one("public.my_take_invite($1)", [code]), "asked", "twice is once");
+  assert.equal(await friend(LOU, "alex"), "friends");
+  // Both took the link of the other: that is a yes.
+  await as(ALEX);
+  const mine = await one<string>("public.my_invite()");
+  await as(KIM);
+  assert.equal(await one("public.my_take_invite($1)", [mine]), "asked");
+  const kims = await one<string>("public.my_invite()");
+  await as(ALEX);
+  assert.equal(await one("public.my_take_invite($1)", [kims]), "friends");
+});
+
+test("the new functions are not for who is signed out, and nobody reads the links", options, async () => {
+  await as(null);
+  for (const f of ["my_news_count()", "my_news()", "my_news_seen(now())", "my_find_people('kim')", "my_may_know()", "my_common_friends('noor')", "my_invite()", "my_take_invite('x')", `friends_in_common('${ALEX}', '${NOOR}')`, `ask_friend('${ALEX}', '${NOOR}')`])
+    await assert.rejects(db.query(`select public.${f}`), /permission denied/, f);
+  await as(ALEX);
+  await assert.rejects(db.query("select * from public.friend_links"), /permission denied/);
+  for (const f of [`friends_in_common('${ALEX}', '${NOOR}')`, `ask_friend('${ALEX}', '${NOOR}')`]) await assert.rejects(db.query(`select public.${f}`), /permission denied/, f);
+});
+
+test("how themes show on Home", options, async () => {
+  await as(ALEX);
+  assert.equal((await one<{ layout: unknown }>("public.my_home_themes()")).layout, null);
+  await db.query(`insert into public.home_layouts (user_id, themes, open) values ('${ALEX}', 'folded', '{travel}')`);
+  assert.deepEqual((await one<{ layout: unknown }>("public.my_home_themes()")).layout, { themes: "folded", open: ["travel"] });
+  await as(NOOR);
+  assert.equal((await one<{ layout: unknown }>("public.my_home_themes()")).layout, null);
 });

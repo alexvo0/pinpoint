@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { withFlags } from "@/lib/countries";
 import type { Followed, FollowChoices } from "@/lib/list-parts";
+import type { ThemesAs } from "@/lib/home-themes";
 import { createClient } from "@/lib/supabase/server";
 import { readSaw } from "@/lib/venues";
 import { isWay, type Way } from "@/lib/ways";
@@ -147,6 +148,16 @@ export async function setHomeTheme(themeId: number, shown: boolean, byLists: boo
   const { error } = byLists
     ? await supabase.from("user_themes").delete().eq("user_id", user.id).eq("theme_id", themeId)
     : await supabase.from("user_themes").upsert({ user_id: user.id, theme_id: themeId, shown, chosen_at: new Date().toISOString() }, { onConflict: "user_id,theme_id" });
+  refresh();
+  return { ok: !error };
+}
+
+/** How themes show on Home, or which folded ones are open. Only what you give changes. */
+export async function setHomeLayout(input: { themes?: ThemesAs; open?: string[] }): Promise<{ ok: boolean }> {
+  const { themes, open } = input ?? {};
+  if ((themes !== undefined && !["headings", "folded", "none"].includes(themes)) || (open !== undefined && !(Array.isArray(open) && open.length <= 50 && open.every((k) => typeof k === "string" && /^[a-z0-9_-]{0,40}$/.test(k))))) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const { error } = await supabase.from("home_layouts").upsert({ user_id: user.id, ...(themes && { themes }), ...(open && { open: [...new Set(open)] }), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   refresh();
   return { ok: !error };
 }

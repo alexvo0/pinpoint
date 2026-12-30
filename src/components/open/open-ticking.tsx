@@ -176,7 +176,7 @@ function Among({ faces }: { faces: Face[] }) {
  * The one pop-up that asks to sign in to keep something: what they have among other icons, a title, one line and Google.
  * `next` is where they come back to, which then saves by itself. `?go=1` in the address starts Google at once, for who tapped it inside another app.
  */
-export function SavePanel({ ref: box, title, line, faces, next }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string }) {
+export function SavePanel({ ref: box, title, line, faces, next, kept = "Your ticks come along." }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string; /** What comes along when they have to open another browser by hand. */ kept?: string }) {
   const app = useInApp(), [state, setState] = useState<"idle" | "busy" | "failed" | /** This app keeps them in: how to get out by hand. */ "steps">("idle");
   const google = async () => {
     setState("busy");
@@ -215,7 +215,7 @@ export function SavePanel({ ref: box, title, line, faces, next }: { ref: RefObje
         <p className="mt-1.5 text-center text-mut">{line}</p>
         {state === "steps" ? (
           <>
-            <p className="mt-4 font-medium">Open it in {browser} first. Your ticks come along.</p>
+            <p className="mt-4 font-medium">Open it in {browser} first. {kept}</p>
             <ol className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
               {steps.map((s, i) => <li key={i} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0"><span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-semibold text-tk">{i + 1}</span><span>{s}</span></li>)}
             </ol>

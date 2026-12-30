@@ -83,12 +83,3 @@ function Share({ path, title }: { path: string; title: string }) {
     </>
   );
 }
-
-/** Only the link, for asking friends to add you. */
-export function CopyProfileLink({ path }: { path: string }) {
-  return (
-    <button type="button" onClick={() => copyLink(path)} className="btn inline-flex items-center justify-center gap-2 px-6">
-      <LinkSimple size={20} weight="bold" aria-hidden />Copy your link
-    </button>
-  );
-}

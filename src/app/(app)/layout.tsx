@@ -5,7 +5,7 @@ import { LogHost } from "@/components/log-host";
 import { TabBar, TopBar } from "@/components/nav";
 import { APP_NAME } from "@/lib/site";
 import { FILL_SCRIPT } from "@/lib/last-home";
-import { hasNotices } from "@/lib/own-lists-data";
+import { getNewsCount } from "@/lib/news";
 import { RatingScale } from "@/components/rating";
 import { getMyProfile, getRatingOutOf, getUser } from "@/lib/data";
 import { Toaster } from "@/components/toast";
@@ -15,8 +15,8 @@ import { PAGE_SCRIPT } from "@/lib/last-page";
 
 /** Straight to your own page. Through /me the browser loaded that page twice, the second time from scratch. */
 async function me() {
-  const [news, p] = await Promise.all([hasNotices(), getMyProfile()]);
-  return { news, me: p?.username ? `/u/${p.username}` : "/me" };
+  const [news, p] = await Promise.all([getNewsCount(), getMyProfile()]);
+  return { news: news > 0, me: p?.username ? `/u/${p.username}` : "/me" };
 }
 async function Top() { return <TopBar appName={APP_NAME} {...await me()} />; }
 async function Tabs() { return <TabBar {...await me()} />; }
