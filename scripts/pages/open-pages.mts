@@ -5,7 +5,7 @@ import http from "node:http";
 import path from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { Client } from "pg";
-import { chromium, type Browser, type Page } from "playwright-core";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { handIn } from "../import/hand-in.mts";
 import { category as lookOf } from "../../src/lib/categories.ts";
 
@@ -276,10 +276,7 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1360, height: 860 } });
   // Map tiles and the like come from elsewhere: not part of this test.
   await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
-  if (person) {
-    const session = { access_token: token("authenticated", person.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(person.id) };
-    await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
-  }
+  if (person) await signIn(context, person);
   const who = `${person?.name ?? "signed out"}, ${phone ? "phone" : "computer"}`, bad: string[] = [], queue = [...pages];
   await Promise.all([1, 2, 3, 4].map(async () => {
     const page = await context.newPage();
@@ -318,13 +315,15 @@ async function waiting(page: Page): Promise<void> {
   if (!Number(there) || (await number.textContent()) !== there) throw new Error(`${there} waiting, but To review says ${await number.textContent()}`);
 }
 
+async function signIn(context: BrowserContext, person: NonNullable<(typeof PEOPLE)[number]>) {
+  const session = { access_token: token("authenticated", person.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(person.id) };
+  await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
+}
+
 async function act(browser: Browser, what: string, path: string, run: (page: Page) => Promise<void>, person: (typeof PEOPLE)[number] = PEOPLE[0]): Promise<string[]> {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.route((u) => u.hostname !== "localhost", (r) => r.abort());
-  if (person) {
-    const session = { access_token: token("authenticated", person.id), refresh_token: "r", token_type: "bearer", expires_in: 3e6, expires_at: 2e9, user: userOf(person.id) };
-    await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${b64(session)}`, url: `http://localhost:${APP}` }]);
-  }
+  if (person) await signIn(context, person);
   try {
     const page = await context.newPage();
     await page.goto(`http://localhost:${APP}${path}`, { waitUntil: "networkidle" });
@@ -348,6 +347,30 @@ async function openTick(page: Page) {
   await bar.getByText(/^2 /).waitFor({ timeout: 10_000 });
   await bar.getByRole("button", { name: "Save my list" }).click();
   await page.getByRole("dialog").getByText(/your 2 ticks/).waitFor({ timeout: 10_000 });
+}
+
+/** Inside Instagram the Google button opens Safari; when that doesn't happen the steps by hand come. In Safari signing in goes on by itself. */
+async function insideInstagram(page: Page) {
+  const at = page.url();
+  await page.addInitScript("if (!location.search.includes('go=1')) Object.defineProperty(navigator, 'userAgent', { get: () => 'iPhone AppleWebKit Mobile Instagram 400' })");
+  await page.goto(at, { waitUntil: "networkidle" });
+  await page.locator('main li button[aria-label^="Tick "]:visible').first().click();
+  await page.locator(".glass").getByRole("button", { name: "Save my list" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Continue with Google" }).click();
+  await page.getByRole("dialog").getByText("Open in external browser").waitFor({ timeout: 10_000 });
+  const asked = page.waitForRequest((r) => r.url().includes("/auth/v1/authorize") && r.url().includes("google"), { timeout: 10_000 });
+  await page.goto(`${at}?save=1&go=1`, { waitUntil: "commit" });
+  await asked;
+}
+
+/** Ticked without an account and then signed in through another door: saved, and Home without the first questions. */
+async function ticksSkipStart(page: Page) {
+  await page.locator('main li button[aria-label^="Tick "]:visible').first().click();
+  await page.locator(".glass").getByRole("button", { name: "Save my list" }).waitFor({ timeout: 10_000 });
+  await signIn(page.context(), PEOPLE[1]!);
+  await page.goto(`http://localhost:${APP}/start`, { waitUntil: "commit" });
+  await page.waitForURL(`http://localhost:${APP}/`, { timeout: 15_000 });
+  if (await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("open:")))) throw new Error("the ticks are still on the device");
 }
 
 /** On the page of a part only the ticks in it count, also when it is too long to know by heart. */
@@ -702,7 +725,7 @@ try {
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=alone", "/admin/drafts/1"];
   const outside = ["films", "stadiums", "festivals", "cars", "countries", `stadiums/${place}`];
-  const bad: string[] = [...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
+  const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
