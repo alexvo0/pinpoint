@@ -25,6 +25,8 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   artist: [["genres", "Genres", "list"], ["awards", "Prizes", "hand"]],
   film: [["released", "Released", "text"], ["director", "Director", "text"], ["length_min", "Length in minutes", "number"], ["cast", "Cast", "list"], ["awards", "Prizes", "hand"]],
   book: [["author", "Author", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
+  album: [["artist", "Artist", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
+  board_game: [["designer", "Designer", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
   car: [["make", "Make", "text"], ["generations", "Generations", "hand"]],
   lego_set: [["set_number", "Set number", "text"], ["group", "Series", "text"], ["year", "Year", "number"], ["pieces", "Pieces", "number"]],
   whs: [["category", "Cultural or natural", "text"], ["dateInscribed", "World Heritage since", "number"]],
