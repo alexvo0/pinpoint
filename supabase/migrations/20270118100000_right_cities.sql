@@ -3,9 +3,33 @@
 -- consistent"). They came from the addresses of McDonald's, where Wikidata has several things of one name.
 -- Each is merged into the city that people mean, which is made first when we don't have it. What is in it moves along, and
 -- so do logs, lists and other names, through the merge. The next load finds them through that merge as well.
+--
+-- They are written down like every merge in the back-end (catalogue_edits), one by one, and undoing one there also gives it
+-- back what is in it.
+create function public.give_back_inside(p_from bigint, p_into bigint, p_inside jsonb) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.containment_edges e using jsonb_array_elements(p_inside -> 'edges') x
+    where (x ->> 'new')::boolean and e.child_id = (x ->> 'id')::bigint and e.parent_id = p_into and e.kind = (x ->> 'kind')::public.containment_kind;
+  insert into public.containment_edges (child_id, parent_id, kind)
+    select (x ->> 'id')::bigint, p_from, (x ->> 'kind')::public.containment_kind from jsonb_array_elements(p_inside -> 'edges') x
+    where exists (select 1 from public.entities where id = (x ->> 'id')::bigint) on conflict do nothing;
+  delete from public.entity_locations l using jsonb_array_elements(p_inside -> 'spots') x
+    where (x ->> 'new')::boolean and l.entity_id = (x ->> 'id')::bigint and l.place_id = p_into;
+  insert into public.entity_locations (entity_id, place_id) select (x ->> 'id')::bigint, p_from from jsonb_array_elements(p_inside -> 'spots') x
+    where exists (select 1 from public.entities where id = (x ->> 'id')::bigint) on conflict do nothing;
+$$;
+revoke execute on function public.give_back_inside(bigint, bigint, jsonb) from public, anon, authenticated;
+do $$
+declare d text := pg_get_functiondef('public.admin_undo(bigint)'::regprocedure); a text := 'perform public.undo_merge_rest(v_from, h.entity_id, b);';
+begin
+  if strpos(d, a) = 0 then raise exception 'admin_undo has changed, look at this step again'; end if;
+  execute replace(d, a, a || '
+    if b ? ''inside'' then perform public.give_back_inside(v_from, h.entity_id, b -> ''inside''); end if;');
+end $$;
+
 discard plans;
 do $$
-declare r record; v_from bigint; v_to bigint; v_type int := (select id from public.entity_types where key = 'city'); v_moved bigint[]; q text;
+declare r record; v_from bigint; v_to bigint; v_type int := (select id from public.entity_types where key = 'city'); v_moved bigint[]; v_inside jsonb; v_edit bigint; q text;
 begin
   -- An empty database, as in the tests, has nothing to put right.
   if not exists (select 1 from public.entities where source = 'wikidata' and natural_key = 'Q100422615') then return; end if;
@@ -115,13 +139,19 @@ begin
       select array_agg(distinct x.id) into v_moved from (
         select child_id as id from public.containment_edges where parent_id = v_from
         union all select entity_id from public.entity_locations where place_id = v_from) x;
+      v_inside := jsonb_build_object(
+        'edges', (select coalesce(jsonb_agg(jsonb_build_object('id', e.child_id, 'kind', e.kind, 'new', not exists (select 1 from public.containment_edges o
+          where o.child_id = e.child_id and o.parent_id = v_to and o.kind = e.kind))), '[]') from public.containment_edges e where e.parent_id = v_from),
+        'spots', (select coalesce(jsonb_agg(jsonb_build_object('id', l.entity_id, 'new', not exists (select 1 from public.entity_locations o
+          where o.entity_id = l.entity_id and o.place_id = v_to))), '[]') from public.entity_locations l where l.place_id = v_from));
       insert into public.containment_edges (child_id, parent_id, kind)
         select child_id, v_to, kind from public.containment_edges where parent_id = v_from and child_id <> v_to on conflict do nothing;
       delete from public.containment_edges where parent_id = v_from;
       insert into public.entity_locations (entity_id, place_id)
         select entity_id, v_to from public.entity_locations where place_id = v_from on conflict do nothing;
       delete from public.entity_locations where place_id = v_from;
-      perform public.merge_into(v_from, v_to);
+      v_edit := public.merge_into(v_from, v_to);
+      update public.catalogue_edits set before = before || jsonb_build_object('inside', v_inside) where id = v_edit;
       perform public.refresh_entities(v_moved || v_from);
     end loop;
   end loop;
@@ -130,6 +160,8 @@ begin
   for r in select * from (values
     ('Q109010', 'Solna'), ('Q483906', 'Råde'), ('Q485253', 'Stord'), ('Q488948', 'Sola'), ('Q932699', 'San Miguelito'), ('Q858120', 'Caaguazú'), ('Q845307', 'Tlalnepantla de Baz'), ('Q986398', 'Darıca'), ('Q5328550', 'East Hants'), ('Q3247140', 'Liverpool')
   ) x(qid, name) loop
+    perform public.note_edit('edit_entity', e.id, null, r.name, 'Name', jsonb_build_object('fields', jsonb_build_object('name', e.canonical_name), 'overrides', e.overrides))
+      from public.entities e where e.source = 'wikidata' and e.natural_key = r.qid and e.entity_type_id = v_type and e.canonical_name <> r.name;
     insert into public.entity_aliases (entity_id, alias, source)
       select id, canonical_name, 'pinpoint' from public.entities where source = 'wikidata' and natural_key = r.qid on conflict do nothing;
     update public.entities e set canonical_name = r.name, slug = public.slugify(r.name), overrides = e.overrides || jsonb_build_object('name', e.canonical_name)
