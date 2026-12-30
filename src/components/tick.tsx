@@ -64,7 +64,7 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, listId, 
     const el = e.currentTarget;
     held.current = false;
     if (bare || row?.toggle) return;
-    timer.current = setTimeout(() => { held.current = true; if (!(state && own && details(el))) router.push(`/e/${entityId}?log=1`); }, 450);
+    timer.current = setTimeout(() => { if (el.closest("[data-pulling]")) return; held.current = true; if (!(state && own && details(el))) router.push(`/e/${entityId}?log=1`); }, 450);
   };
   const up = () => { if (timer.current) clearTimeout(timer.current); };
   // The list asks to be followed, and says how many there are by now. In the pop-up to add things that comes after it.

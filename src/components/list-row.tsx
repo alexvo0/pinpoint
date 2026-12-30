@@ -111,7 +111,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   return (
     <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
       {list.later && !list.plus && !list.own ? (
-        <PullRow id={r.entityId} name={r.name} wished={r.wished} done={r.done} className={`flex ${row}`}>{inside}<RowPeople id={r.entityId} /><MyColumn><RowHeart id={r.entityId} done={r.done} />{box}</MyColumn></PullRow>
+        <PullRow id={r.entityId} name={r.name} wished={r.wished} done={r.done} className={`relative bg-card flex ${row}`}>{inside}<RowPeople id={r.entityId} /><MyColumn><RowHeart id={r.entityId} done={r.done} />{box}</MyColumn></PullRow>
       ) : <div className={`flex ${row}`}>{inside}<RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></div>}
     </li></FreshRow>
   );

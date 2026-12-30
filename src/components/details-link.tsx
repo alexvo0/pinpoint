@@ -3,6 +3,7 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UnlogHost } from "@/components/unlog-ask";
 import { useFresh } from "@/components/row-text";
 import { loadDetails, useDetailsCode } from "@/lib/details-code";
 
@@ -46,5 +47,5 @@ export function DetailsHost() {
   useEffect(() => { const soon = setTimeout(() => void loadDetails().catch(() => {}), 1500); return () => clearTimeout(soon); }, []);
   // Another page: gone, also after the back button of a phone.
   if (at && at.path !== path) setAt(null);
-  return at && code && <code.DetailsSheet key={at.id} {...at} onClose={(filled) => { setAt(null); if (filled) at.onFilled?.(); }} />;
+  return <><UnlogHost />{at && code && <code.DetailsSheet key={at.id} {...at} onClose={(filled) => { setAt(null); if (filled) at.onFilled?.(); }} />}</>;
 }

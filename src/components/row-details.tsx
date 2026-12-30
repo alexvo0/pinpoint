@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { CaretRight } from "@phosphor-icons/react";
+import { CaretRight, Trash } from "@phosphor-icons/react";
 import type { LogFormData } from "@/app/log-actions";
+import { askUnlog, design } from "@/components/unlog-ask";
 import { Panel } from "@/components/panel";
 import { formOf, QuickLog as Line } from "@/components/quick-log";
 import { QuickLog, type Details } from "@/lib/quick-log";
@@ -45,7 +46,8 @@ export function DetailsBelow(props: Props) {
 
 /** From a list: a small pop-up over it. With several visits it is about the last one, and the others are one tap away. */
 export function DetailsSheet({ id, name, where, onClose }: { id: string; name: string; where: string | null; onClose: (filled: boolean) => void }) {
-  const box = useRef<HTMLDialogElement>(null), filled = useRef(false), [visits, setVisits] = useState(0);
+  const box = useRef<HTMLDialogElement>(null), filled = useRef(false), [visits, setVisits] = useState(0), [last, setLast] = useState<string>(), how = design("pencil");
+  const off = () => { close(); askUnlog({ id, name, log: visits > 1 ? last : undefined }); };
   const close = () => box.current?.close();
   return (
     <Panel shown ref={box} aria-label={`Details of ${name}`} onClose={(e) => { if (e.target === box.current) onClose(filled.current); }}>
@@ -54,10 +56,17 @@ export function DetailsSheet({ id, name, where, onClose }: { id: string; name: s
           <h2 className="truncate font-display text-xl font-semibold tracking-[-0.02em]">{name}</h2>
           {where && <p className="truncate text-sm text-mut">{where}</p>}
         </div>
+        {how === "b" && <button type="button" onClick={off} aria-label="Remove log" className="inline-flex size-11 shrink-0 items-center justify-center text-mut"><Trash size={20} /></button>}
         <button type="button" onClick={close} className="min-h-11 shrink-0 px-2 text-[15px] font-semibold text-acc">Done</button>
       </div>
-      <Ask id={id} name={name} flat onFilled={() => { filled.current = true; }} onForm={(f) => setVisits(f.visits)} />
-      <Link href={`/e/${id}`} onClick={close} className="flex min-h-12 items-center justify-between border-t border-line px-4 text-[15px] text-mut">{visits > 1 ? `All ${visits} visits` : "Open its page"}<CaretRight size={14} aria-hidden /></Link>
+      <Ask id={id} name={name} flat onFilled={() => { filled.current = true; }} onForm={(f) => { setVisits(f.visits); setLast(f.last?.id); }} />
+      {how === "c" && <button type="button" onClick={off} className="flex min-h-12 w-full items-center gap-2.5 border-t border-line px-4 text-[15px] font-medium text-bad"><Trash size={18} />Remove log</button>}
+      {how === "a" ? (
+        <div className="flex min-h-12 items-center justify-between border-t border-line px-4 text-[15px]">
+          <button type="button" onClick={off} className="inline-flex min-h-12 items-center gap-2 font-medium text-bad"><Trash size={18} aria-hidden />Remove</button>
+          <Link href={`/e/${id}`} onClick={close} className="inline-flex min-h-12 items-center gap-1.5 text-mut">{visits > 1 ? `All ${visits} visits` : "Open its page"}<CaretRight size={14} aria-hidden /></Link>
+        </div>
+      ) : <Link href={`/e/${id}`} onClick={close} className="flex min-h-12 items-center justify-between border-t border-line px-4 text-[15px] text-mut">{visits > 1 ? `All ${visits} visits` : "Open its page"}<CaretRight size={14} aria-hidden /></Link>}
     </Panel>
   );
 }
