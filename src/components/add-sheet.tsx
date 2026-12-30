@@ -80,11 +80,14 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
 
   // A place that isn't on the list: out of our own source, from the map after a tap, or added by hand.
   const [self, setSelf] = useState(false), map = useMapSearch(list.id), onMap = map.state?.q === find ? map.state : null;
-  const isIn = (id: string, called: string) => { count(id, true); setSelf(false); if (called !== find) setQ(called); setAgain((a) => a + 1); };
+  const isIn = (id: string, called: string) => { count(id, true); setSelf(false); setFact(null); if (called !== find) setQ(called); setAgain((a) => a + 1); };
   const adding = useAdd(list, isIn);
   // What the map found and we have after all stands above already, or comes without the heading.
   const listed = new Set([...(got?.data?.rows.map((r) => r.entityId) ?? []), ...adding.gone]), ours = (onMap?.rows ?? []).filter((m) => m.have && !listed.has(m.have.id));
-  const news = (onMap?.rows?.some((m) => !m.have) ? onMap.rows.filter((m) => !m.have) : got?.data?.missing ?? []).filter((m) => !adding.gone.includes(m.key));
+  const news = (onMap?.rows?.some((m) => !m.have) ? onMap.rows.filter((m) => !m.have) : got?.data?.missing ?? []).filter((m) => !adding.gone.includes(m.key) && !(m.place === null && got?.data?.rows.some((r) => r.name === m.name)));
+  // A bird or a car has no spot, so what somebody typed is enough. Not when it stands above already, or while names are still looked up.
+  const named = !!got?.data?.named, called = find === find.toLowerCase() ? find.charAt(0).toUpperCase() + find.slice(1) : find, same = (s: string) => s.toLowerCase() === find.toLowerCase();
+  const byHand = named && !(byName && names.find !== find) && !more.some((n) => same(n.name)) && !got?.data?.rows.some((r) => same(r.name)) && !news.some((m) => same(m.name));
   const data = got?.data, stale = got?.key !== key, chosen = types.find((t) => t.fact === fact);
   // Before a search, thousands of things from A to Z say little: then the makes or genres come first, unless we know what is near.
   const byType = !find && !chosen && types.length > 1 && !data?.near;
@@ -149,7 +152,7 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
               ))}
             </ul>
           )}
-          {closed && data && find && !stale && !data.rows.length && !more.length && !guests.length && <div className="mt-2"><LogAnyway name={find} onOpen={() => box.current?.close()} /></div>}
+          {closed && data && !data.missing && find && !stale && !data.rows.length && !more.length && !guests.length && <div className="mt-2"><LogAnyway name={find} onOpen={() => box.current?.close()} /></div>}
           {data?.missing && find && !stale && (
             <>
               {ours.length > 0 && <div className="mt-3"><MissingRows rows={ours} list={list} adding={adding} /></div>}
@@ -160,11 +163,12 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
               {adding.error && <p role="alert" className="px-1 pt-2 text-sm">{adding.error}</p>}
               <div className="mt-2">
                 {/* The map knows streets and buildings, no runs. */}
-                {list.sport ? null : !onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
+                {list.sport || named ? null : !onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
                   : <p className="px-1 py-1.5 text-sm text-mut">{ours.length || onMap.rows.some((m) => !m.have) ? <>From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a></> : onMap.rows.length ? "The map has no others." : "Not on the map either."}</p>}
                 {onMap?.error && <p role="alert" className="px-1 pb-1 text-sm">{onMap.error}</p>}
                 {/* A city only by its name on the map: other things are counted in it, so nobody draws one by hand. */}
-                {list.categoryKey !== "city" && <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} onClick={() => setSelf(true)}>Add it yourself</LinkRow>}
+                {byHand && <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} disabled={!!adding.busy} onClick={() => void adding.add(`name ${find}`, "name", null, called)}>Add &ldquo;{called}&rdquo;</LinkRow>}
+                {list.categoryKey !== "city" && !named && <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} onClick={() => setSelf(true)}>Add it yourself</LinkRow>}
               </div>
             </>
           )}
