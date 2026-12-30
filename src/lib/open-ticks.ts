@@ -36,6 +36,14 @@ export const flipTick = (list: string, id: string) => { const now = read(list); 
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 export const useOpenTicks = (list: string) => useSyncExternalStore(subscribe, () => read(list), () => NONE);
 
+/** Which ticks are in a part of a list that is too long to know by heart, by part. What was ticked on its page is in it. */
+const inside = new Map<string, ReadonlyMap<string, boolean>>(), NO_PART: ReadonlyMap<string, boolean> = new Map();
+export function sayInPart(part: string, ids: string[], yes: Set<string>) {
+  inside.set(part, new Map([...(inside.get(part) ?? NO_PART), ...ids.map((id) => [id, yes.has(id)] as const)]));
+  listeners.forEach((f) => f());
+}
+export const useInPart = (part: string | null) => useSyncExternalStore(subscribe, () => (part && inside.get(part)) || NO_PART, () => NO_PART);
+
 /** Around a list that somebody without an account looks at: its boxes tick here and not in the database. */
 export const OpenTicks = createContext<{ on: string[]; flip: (id: string) => void } | null>(null);
 export const useOpen = () => useContext(OpenTicks);

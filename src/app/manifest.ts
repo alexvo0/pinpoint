@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/", start_url: "/", scope: "/", display: "standalone",
     name: APP_NAME, short_name: APP_NAME, description: TAGLINE,
-    // The dark page: phones start dark (src/lib/look.ts). This is the screen while the app opens.
+    // The dark page. This is the screen while the app opens, and it can only have one colour.
     background_color: "#120E26", theme_color: "#120E26",
     icons: [
       { src: "/icons/192.png", sizes: "192x192", type: "image/png" },
