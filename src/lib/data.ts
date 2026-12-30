@@ -872,7 +872,7 @@ export const getEntity = cache(async (id: string) => {
   return {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
     categoryKey: type?.key ?? null, categoryName: type?.name ?? null, repeatable: !!type?.repeatable,
-    statusLabels: attrs.distance ? { logged: didRun && !didRun.took ? "Watched it" : "Finished it", wishlisted: "Want to run it" } : type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
+    statusLabels: attrs.distance ? { logged: didRun && !didRun.took ? "Watched" : "Finished", wishlisted: "Want to run it" } : type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     currency: currencyOf(at[0]?.code),
     closed: head.closed,
     facts: head.facts,

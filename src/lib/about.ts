@@ -87,7 +87,7 @@ function siteOf(v: unknown): AboutRow | null {
 const DID: Record<string, [one: string, more: string]> = {
   "Been here": ["was here", "were here"], "Eaten here": ["ate here", "ate here"], Been: ["was there", "were there"], Seen: ["saw this", "saw this"],
   Read: ["read this", "read this"], Driven: ["drove this", "drove this"], Climbed: ["climbed this", "climbed this"], Own: ["has this", "have this"],
-  "Been in": ["was in one", "were in one"], Done: ["did this", "did this"], "Finished it": ["finished this", "finished this"],
+  "Been in": ["was in one", "were in one"], Done: ["did this", "did this"], Finished: ["finished this", "finished this"],
 };
 export const didThis = (label: string | undefined, n: number): string => (DID[label ?? ""] ?? ["logged this", "logged this"])[n === 1 ? 0 : 1];
 
