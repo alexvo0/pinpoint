@@ -28,3 +28,8 @@ test("the last few, and a badge that stays", () => {
   assert.ok(isFinished(all, none) && isFinished(more, none) && !isFinished({ done: 25, total: 26 }, none));
   assert.ok(!isFinished(all, { ...none, made: true }));
 });
+test("only a list that shows a total can be finished", () => {
+  assert.ok(!isFinished(all, { ...none, list: false }) && !isFinished(more, { ...none, list: false }));
+  assert.ok(!isFinished({ done: 197, total: 197 }, none) && isFinished({ done: 197, total: 197 }, { ...none, list: true }));
+  assert.ok(isFinished(all, { ...none, list: false, mine: true }));
+});

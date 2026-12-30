@@ -168,6 +168,13 @@ test("a catalogue and a list of things you did are never finished, a part you fo
     select public.refresh_list_member_places()`);
   assert.deepEqual((await finish(BEN)).map((f) => [f.slug, f.partId, f.total]), [["top", "41", 11]]);
   assert.deepEqual(await followed(BEN, 1), [11, 11, true, false]);
+  // Only the number beside the count: nothing to finish there, nor on its parts. A part of a catalogue goes the same way.
+  await db.query(`delete from public.finished_lists where user_id = '${BEN}'; update public.lists set show_total = false where id = 1`);
+  assert.deepEqual(await finish(BEN), []);
+  await db.query("update public.lists set show_total = null, yours_first = true where id = 1");
+  assert.deepEqual(await finish(BEN), []);
+  await db.query("update public.lists set show_total = true where id = 1");
+  assert.deepEqual((await finish(BEN)).map((f) => [f.slug, f.partId]), [["top", "41"]]);
   await db.query(`update public.lists set yours_first = false, owner_id = '${BEN}', is_official = false where id = 3`);
   assert.deepEqual(await finish(BEN), []);
   await db.query("update public.lists set show_total = true where id = 3");
