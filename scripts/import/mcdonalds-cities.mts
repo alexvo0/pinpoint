@@ -91,7 +91,8 @@ export async function buildRestaurantCities(restaurants: Bundle, capitals: Bundl
   const classes = {
     settlements: await subclassesOf("Q486972"),
     municipalities: await subclassesOf("Q15284"),
-    districts: await subclassesOf("Q123705"),
+    // Neighbourhoods, ancient cities, archaeological sites and metropolitan areas: never the city of an address ("Hispalis" for Seville).
+    districts: new Set((await Promise.all(["Q123705", "Q15661340", "Q839954", "Q1907114"].map(subclassesOf))).flatMap((x) => [...x])),
   };
   const { restaurants: links, cities, review } = matchCities(restaurants, candidates, classes);
 
