@@ -11,7 +11,7 @@ import { onPhone } from "@/lib/phone";
 import { asCategory, category, headingOf, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
-import { listHref, partKey, partQuery } from "@/lib/list-parts";
+import { partKey, partQuery } from "@/lib/list-parts";
 import { FollowRow } from "@/components/follow-plus";
 import { LocateButton, LocateQuietly } from "@/components/locate-button";
 import { ListView } from "@/components/list-view";
@@ -20,9 +20,7 @@ import { ExploreShell } from "@/components/explore/shell";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
 import { FitName } from "@/components/fit-name";
-import { REAL_FOLLOWERS } from "@/lib/popular";
 import { countText, sizeText, inPlace } from "@/lib/explore";
-import { partNames } from "@/lib/names-line";
 import { KeptPage, LastPage, Piece } from "@/components/last-page";
 
 export const metadata = { title: "Explore" };
@@ -128,11 +126,9 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
 async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked: boolean }) {
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
-  const [{ themes, theme, city, here, parts, popular, chosen, friends, yours }, phone, user, news, quick] = await Promise.all([getExplore(themeKey, tab, map), onPhone(), getUser(),
+  const [{ themes, theme, city, here, parts, popular, friends, yours }, phone, user, news, quick] = await Promise.all([getExplore(themeKey, tab, map), onPhone(), getUser(),
     !map && !themeKey && (!tab || tab === "friends") ? getFriendsNews() : [], getQuickLists()]);
-  const followers = new Map(popular.flatMap((p) => ("partId" in p ? [[p.partId, p.followers]] : [])));
   const isList = (l: (typeof popular)[number]): l is ExploreList => !("partId" in l);
-  const types = quick.lists.filter((l) => l.type).sort((a, b) => (followers.get(b.type!.id) ?? 0) - (followers.get(a.type!.id) ?? 0));
   const tk = theme?.key ?? null;
   const chips = themes.length > 0 && (
     <nav aria-label="Themes" className={`-mx-4 flex gap-0.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0 ${map ? "" : "-mt-1 desk:flex-col"}`}>
@@ -191,11 +187,11 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
       </Link>
     </FollowRow>
   );
-  // A part of a big list: what it has near you, or "Ferrari cars". `below`: it stands under its list in a theme.
-  const part = (l: PartRow, below = false) => {
+  // A part of a big list: what it has near you, or "Ferrari cars".
+  const part = (l: PartRow) => {
     const link = (pads: string) => (
       <Link href={l.href} className={`flex min-w-0 flex-1 items-center gap-3.5 ${pads}`}>
-        <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={below ? null : l.mark} size={below ? 32 : undefined} />
+        <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
         <span className="min-w-0 flex-1">
           {over ? <FitName name={l.name} /> : <span className={`${tab ? "line-clamp-2" : "line-clamp-1 desk:line-clamp-2"} text-base font-medium leading-snug`}>{l.name}</span>}
           <span className={`text-sm text-mut ${over ? "block truncate" : ""}`}>{size(l)}</span>
@@ -203,22 +199,10 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
         {!l.open && <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />}
       </Link>
     );
-    const key = `${l.id}-${l.partId}`, left = below ? "pl-9" : "";
+    const key = `${l.id}-${l.partId}`;
     return l.open
-      ? <FollowRow key={key} listId={l.id} part={l.partId || undefined} name={l.place ? `${l.name} in ${inPlace(l.place)}` : l.name} className={left}>{link(pad)}</FollowRow>
-      : <li key={key} className="border-b border-line last:border-b-0">{link(`${tab ? "min-h-[62px]" : "min-h-14 desk:min-h-[62px]"} px-4 ${pad} ${left} hover:bg-bg`)}</li>;
-  };
-  // Up to three of its parts by type stand below a list in its theme ("Ferrari cars" below Cars): what most people follow, then the largest. The page of the list has them all.
-  const typesOf = (id: string) => types.filter((t) => t.type!.listId === id && !chosen.has(`${id}-${t.type!.id}`)).slice(0, 3).map((t) => part({
-    id, partId: t.type!.id, slug: t.slug, name: t.name, place: null, open: true, href: listHref(t.slug, t.type), categoryKey: t.categoryKey, look: t.look, mark: t.mark, way: null, done: 0, total: t.total }, true));
-  // Smaller lists stand below the one they are inside: the famous ones, with types up to three together, and the rest by name in one line (Alex, 30 Dec 2026).
-  const insideOf = (l: ExploreList) => {
-    const inside = nested.get(l.id) ?? [], shown = inside.filter((x) => x.famous || x.followers >= REAL_FOLLOWERS).slice(0, 3), more = inside.length - shown.length;
-    return [
-      ...shown.map((x) => part({ id: x.id, partId: "", slug: x.slug, name: x.name, place: null, open: true, href: `/l/${x.slug}`, categoryKey: x.categoryKey, under: x.under, look: x.look, mark: null, way: null, done: 0, total: x.total }, true)),
-      ...typesOf(l.id).slice(0, 3 - shown.length),
-      ...(more ? [<li key={`${l.id}-more`} className="border-b border-line last:border-b-0"><Link href={`/l/${l.slug}`} className="flex min-h-11 items-center gap-1 pl-[82px] pr-4 text-sm font-medium text-acc hover:bg-bg">{partNames(inside.filter((x) => !shown.includes(x)).sort((a, b) => b.followers - a.followers || b.total - a.total).map((x) => x.name))}<CaretRight size={13} weight="bold" aria-hidden /></Link></li>] : []),
-    ];
+      ? <FollowRow key={key} listId={l.id} part={l.partId || undefined} name={l.place ? `${l.name} in ${inPlace(l.place)}` : l.name}>{link(pad)}</FollowRow>
+      : <li key={key} className="border-b border-line last:border-b-0">{link(`${tab ? "min-h-[62px]" : "min-h-14 desk:min-h-[62px]"} px-4 ${pad} hover:bg-bg`)}</li>;
   };
   // The overview shows a list once: near you first, then popular, then among friends.
   const either = (l: ExploreList | PartRow) => ("partId" in l ? part(l) : row(l));
@@ -229,11 +213,12 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
   const whole = tab === "friends" ? friends : popular;
   // A theme shows all its lists by category, what is near you first in each.
   const groups = new Map<string, ExploreList[]>();
-  const nested = new Map<string, ExploreList[]>();
+  // A part of a bigger list is found by search and on that list. Those we flagged ("Always show in Explore") stand on top, by themselves (Alex, 30 Dec 2026).
+  const wellKnown = theme && !tab ? [...here, ...popular.filter(isList)].filter((l) => l.partOf && l.famous) : [];
   if (theme && !tab) for (const l of [...here, ...popular.filter(isList)]) {
-    // Following the bigger list, or without it here, the smaller one stands by itself.
-    if (l.partOf && popular.some((x) => isList(x) && x.id === l.partOf)) { nested.set(l.partOf, [...(nested.get(l.partOf) ?? []), l]); continue; }
-     const k = asCategory(l.under) ?? ""; groups.set(k, [...(groups.get(k) ?? []), l]); }
+    if (l.partOf) continue;
+    const k = asCategory(l.under) ?? ""; groups.set(k, [...(groups.get(k) ?? []), l]);
+  }
   const all = [...groups], apart = all.filter(([k, lists]) => k && (lists.length > 1 || groups.size === 1)), rest = all.filter((g) => !apart.includes(g)).flatMap((g) => g[1]);
   const nothing = <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>;
 
@@ -255,20 +240,21 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
         )}
         {theme && !tab && (
           <>
+            {wellKnown.length > 0 && <Few title="Well known">{wellKnown.map((l) => row(l, true))}</Few>}
             {/* A heading for a category with several lists; those with one stand together. With one category the theme says it already: "Films" under Films. */}
             {apart.map(([k, lists]) => (
               <section key={k} aria-label={headingOf(k)} className={groups.size > 1 ? "" : "mt-4"}>
                 {groups.size > 1 && <h2 className="mb-2 mt-4 heading">{headingOf(k)}</h2>}
-                <ul className={CARD}>{lists.flatMap((l) => [row(l), ...insideOf(l)])}</ul>
+                <ul className={CARD}>{lists.map((l) => row(l))}</ul>
               </section>
             ))}
             {rest.length > 0 && (
-              <section aria-label="More lists" className={apart.length ? "" : "mt-4"}>
-                {apart.length > 0 && <h2 className="mb-2 mt-4 heading">More in {theme.name}</h2>}
-                <ul className={CARD}>{rest.flatMap((l) => [row(l, true), ...insideOf(l)])}</ul>
+              <section aria-label="More lists" className={apart.length || wellKnown.length ? "" : "mt-4"}>
+                {(apart.length > 0 || wellKnown.length > 0) && <h2 className="mb-2 mt-4 heading">More in {theme.name}</h2>}
+                <ul className={CARD}>{rest.map((l) => row(l, true))}</ul>
               </section>
             )}
-            {!groups.size && nothing}
+            {!groups.size && !wellKnown.length && nothing}
             {yours.length > 0 && (
               <details className={`${CARD} group mt-4`} open={!groups.size}>
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium [&::-webkit-details-marker]:hidden">
@@ -283,7 +269,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
                         <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
                       </Link>
                     </li>
-                  )).flatMap((x, i) => [x, ...typesOf(yours[i].id)])}
+                  ))}
                 </ul>
               </details>
             )}
@@ -329,13 +315,13 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
  * One part of the overview, and a heading that opens it whole. A computer shows the first rows as one card. On a phone every
  * three rows are a card, and the edge of the next one says that there is more to swipe to (Alex, 29 Dec 2026).
  */
-function Few({ title, all, children }: { title: string; all: string; children: React.ReactNode }) {
+function Few({ title, all, children }: { title: string; /** Without it these are all there are. */ all?: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="mt-1.5 desk:mt-4">
-      <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3">
+      {!all ? <h2 className="mb-2 mt-4 heading">{title}</h2> : <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3">
         <h2 className="min-w-0 truncate heading desk:text-[22px]">{title}</h2>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
-      </Link>
+      </Link>}
       <ul className="cards-of-three">{children}</ul>
     </section>
   );
