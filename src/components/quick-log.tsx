@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CaretDown, NotePencil } from "@phosphor-icons/react";
-import { logForm, logPeople, type LogThing } from "@/app/log-actions";
+import { logForm, logPeople, type LogFormData, type LogThing } from "@/app/log-actions";
 import { chip } from "@/components/chip";
 import { DatePick, sameWhen, today, type When } from "@/components/date-pick";
 import { askedNow, FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
@@ -24,6 +24,12 @@ const place = (key: string) => { const i = ORDER.indexOf(key); return i < 0 ? 2 
 /** One line of buttons that slides sideways, to the edge of the panel. */
 export const LINE = "-mr-5 flex gap-2 overflow-x-auto py-1 pr-5 [scrollbar-width:none]";
 
+/** What the details of one thing ask, from a plain address: an action would wait until the page is drawn again. */
+export const formOf = (id: string): Promise<LogFormData | null> =>
+  fetch("/details", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).then((r) => (r.ok ? r.json() as Promise<LogFormData> : null));
+/** Where the venue is what people come to fill in: a concert, a musical and a play. Of a show we often know the theatres. */
+const VENUE_FIRST = new Set(["artist", "musical", "play"]);
+
 /** What changed between two forms, as the server takes it. A field that was emptied is null. */
 function difference(was: LogInput, now: LogInput): Details {
   const out: Record<string, unknown> = {}, { fields: a = {}, ...x } = was, { fields: b = {}, ...y } = now;
@@ -40,18 +46,26 @@ function difference(was: LogInput, now: LogInput): Details {
  * icons for everything else, of which one is open at a time. All of it saves by itself.
  */
 export function QuickLog({ t, saver, had, last = null, fresh = false, flat = false, onDate, onFilled, onPhotos }: {
-  t: Pick<LogThing, "id" | "fields"> & { type?: string | null }; saver: Saver; /** What was filled in before. */ had?: { log: EntityLog; photos: number }; /** The date picked for the thing before this one. */ last?: When | null;
+  t: Pick<LogThing, "id" | "fields"> & { type?: string | null; /** Its answers to pick from are in there already. */ whole?: boolean }; saver: Saver; /** What was filled in before. */ had?: { log: EntityLog; photos: number }; /** The date picked for the thing before this one. */ last?: When | null;
   /** Another visit: nothing is logged before there is a date. */ fresh?: boolean; /** Not below a row with an icon. */ flat?: boolean;
   onDate?: (w: When) => void; /** What was filled in just now; nothing in it for a photo. */ onFilled?: (more: Details) => void; onPhotos?: (n: number) => void;
 }) {
   const router = useRouter();
   const [fields, setFields] = useState(t.fields), [currency, setCurrency] = useState("EUR");
   const [v, setV] = useState(() => valuesOf(had?.log, t.fields, "EUR"));
-  // The time of a run and the venue of a concert are what people come to fill in, so that question is there at once (Alex, 30 Dec 2026).
-  const [open, setOpen] = useState<string | null>(() => askedNow(fields, v).find((f) => f.key === "finish_time" || (t.type === "artist" && f.key === "venue" && !isFilled(v, f.key)))?.key ?? null), [picking, setPicking] = useState(false);
+  // The time of a run and the venue of a concert or show are what people come to fill in, so that question is there at once (Alex, 30 Dec 2026).
+  const [open, setOpen] = useState<string | null>(() => askedNow(fields, v).find((f) => f.key === "finish_time" || (VENUE_FIRST.has(t.type ?? "") && f.key === "venue" && !isFilled(v, f.key)))?.key ?? null), [picking, setPicking] = useState(false);
   const [state, setState] = useState<"" | "failed" | "price">("");
   const [people, setPeople] = useState<string[] | null>(null), [photos, setPhotos] = useState(had?.photos ?? 0), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
-  const files = useRef<HTMLInputElement>(null);
+  const files = useRef<HTMLInputElement>(null), [asks, setAsks] = useState(0);
+  // Open by itself: the theatres of a show follow a moment later, while somebody may be typing already.
+  const [late] = useState(() => open === "venue" && t.type !== "artist" && !t.whole);
+  useEffect(() => {
+    if (!late) return;
+    let gone = false;
+    void formOf(t.id).then((x) => { if (!gone && x) setFields(x.fields); }).catch(() => {});
+    return () => { gone = true; };
+  }, [late, t.id]);
 
   // What is filled in goes at once; words after a pause, or when this goes away.
   const seen = useRef(v), sent = useRef(v), timer = useRef<ReturnType<typeof setTimeout>>(undefined), closed = useRef(false);
@@ -111,7 +125,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
     if (open !== f.key && (PICKED.has(f.key) || f.key === "price") && fields === t.fields) {
       void logForm(t.id).then((x) => {
         if (!x) return;
-        setFields(x.fields); setCurrency(x.currency);
+        setFields(x.fields); setCurrency(x.currency); setAsks((n) => n + 1);
         if (!seen.current.price) { seen.current = { ...seen.current, currency: x.currency }; sent.current = { ...sent.current, currency: x.currency }; setV(seen.current); }
       }).catch(() => {});
     }
@@ -165,7 +179,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
           {asked && (
             <div ref={answer} className="mt-1.5">
               {asked.key === "companions" ? <People known={people} value={v.companions} onChange={(names) => set("companions", names)} />
-                : <LogField key={`${asked.key}${currency}${PICKED.has(asked.key) && fields !== t.fields}`} f={asked} v={v} set={set} entityId={t.id} start={search} />}
+                : <LogField key={`${asked.key}${currency}${PICKED.has(asked.key) ? asks : ""}`} f={asked} v={v} set={set} entityId={t.id} start={search} />}
             </div>
           )}
         </>
