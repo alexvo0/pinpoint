@@ -78,7 +78,7 @@ const birdList = (iso: string, name: string, where: string, by: string, url: str
   words: `birds, birding, birdwatching, ${where}`, check: rules({ part_of: "birds", picked_by: by, picked_url: url, changes: "Once a year, after the committee's report" }), things: birdsOf(`birds-${iso}`) });
 
 const LISTS: List[] = [
-  // No takesMissing: that asks where it is, and a bird is nowhere.
+  // No takesMissing, which is for places: a species is added by its name (`byItsName()` in src/lib/missing-words.ts).
   { key: "birds", name: "Birds", description: "Birds from all over the world.", category: ANIMAL, under: "animal", icon: "Bird", yoursFirst: true, score: "Wikipedia pages", source: "Wikidata", words: "birds, birding, birdwatching, ornithology, vogels",
     questions: [{ key: "pages", kind: "score", label: "Wikipedia pages, at least", options: [30, 40, 60], start: 30 }], groups: [{ key: "launch", label: "Less known, but seen in the UK, Belgium, South Africa or the Netherlands", on: "Keep all", start: "on" }],
     things: [...birds.values()].sort((a, b) => b.score - a.score || a.key.localeCompare(b.key)) },

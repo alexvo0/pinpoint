@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { DotsThree, Export, MapTrifold } from "@phosphor-icons/react";
@@ -177,7 +178,7 @@ function Among({ faces }: { faces: Face[] }) {
  * The one pop-up that asks to sign in to keep something: what they have among other icons, a title, one line and Google.
  * `next` is where they come back to, which then saves by itself. `?go=1` in the address starts Google at once, for who tapped it inside another app.
  */
-export function SavePanel({ ref: box, title, line, faces, next }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string }) {
+export function SavePanel({ ref: box, title, line, faces, next, around = false }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string; /** Offer Explore without an account. What they ticked stays on this device. */ around?: boolean }) {
   const app = useInApp(), [state, setState] = useState<"idle" | "busy" | "failed" | /** This app keeps them in: how to get out by hand. */ "steps">("idle");
   const google = async () => {
     setState("busy");
@@ -225,7 +226,8 @@ export function SavePanel({ ref: box, title, line, faces, next }: { ref: RefObje
         ) : <button type="button" disabled={state === "busy"} onClick={app ? out : google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
         {/* The link in the email opens in another browser than the one inside an app, and signing in has to end where it began. */}
         {!app && <EmailLink next={next} />}
-        <p className="mt-3 text-center text-sm text-mut">You choose what friends can see.</p>
+        {around && <Link href="/explore" className="flex min-h-11 items-center justify-center font-medium text-acc">Look around first</Link>}
+        <p className={`${around ? "mt-1" : "mt-3"} text-center text-sm text-mut`}>You choose what friends can see.</p>
         {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
       </div>
     </Panel>
@@ -249,7 +251,7 @@ export function SaveBar({ list, look = "bar" }: { list: OpenInfo; /** small: in 
   return (
     <>
       <div className={look === "join" ? "mt-5" : small ? "shrink-0" : `${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className={look === "follow" ? "tap-tall relative inline-flex min-h-10 items-center rounded-full bg-tint px-5 text-sm font-semibold text-tk" : `btn rounded-full! px-6 ${small ? "" : look === "join" ? "w-full" : "w-full shadow-xl desk:shadow-none"}`}>{says}</button></div>
-      <SavePanel ref={box} title={list.together ? `Join ${list.name}` : "Save my list"} line={`${list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep ${kept}`} faces={[{ face: list.face, n: on.length }]} next={next} />
+      <SavePanel ref={box} title={list.together ? `Join ${list.name}` : "Save my list"} line={`${list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep ${kept}`} faces={[{ face: list.face, n: on.length }]} next={next} around />
     </>
   );
 }

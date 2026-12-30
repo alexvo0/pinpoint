@@ -3,8 +3,10 @@ import type { Place } from "@/lib/own-lists";
 // Adding a place that is missing from a list of ours with everything of a kind (`lists.takes_missing`).
 
 /** A place we found that is not on the list. `how` it was found, as `my_add_missing()` wants it. */
-export type Missing = { key: string; name: string; line: string; place: Place; how: "source" | "map"; /** We have it after all: only the tick is missing. */ have?: { id: string; name: string } | null };
-export type How = Missing["how"] | "here" | "pin" | "address";
+export type Missing = { key: string; name: string; line: string; /** Null for what is nowhere in particular: a bird. */ place: Place | null; how: "source" | "map"; /** We have it after all: only the tick is missing. */ have?: { id: string; name: string } | null };
+export type How = Missing["how"] | "name" | "here" | "pin" | "address";
+/** Added by its name alone, without a map: whatever is no place and no event, by the `primitive` of its kind: a bird, a car, a musical (Alex, 30 Dec 2026). */
+export const byItsName = (primitive: string | null | undefined) => ["work", "product", "person"].includes(primitive ?? "");
 /** Something of ours close to a spot. */
 export type Close = { id: string; name: string; line: string | null; metres: number };
 

@@ -4,7 +4,7 @@ import { ALL_DISTANCES } from "@/lib/runs";
 import { refresh } from "next/cache";
 import { findPlaces } from "@/app/place-actions";
 import { branchName, getUser } from "@/lib/data";
-import { kindOf, askWithin, sameWithin, sourceHas } from "@/lib/missing";
+import { birdOf, kindOf, listOf, askWithin, sameWithin, sourceHas } from "@/lib/missing";
 import { askMap, branchTitle, chainOf, type Close, type How, type Missing } from "@/lib/missing-words";
 import type { OwnResult, Place } from "@/lib/own-lists";
 import { plainWords } from "@/lib/place-files";
@@ -59,11 +59,24 @@ export async function addressAt(lat: number, lng: number): Promise<{ street: str
   } catch { return { street: null, city: null, country: code, land }; }
 }
 
+/** A bird, a car or a musical is nowhere in particular: only its name, or a species out of our own file. */
+async function addByName(key: string, list: string, name: string | null, qid: string | null): Promise<{ ok: true; id: string; name: string } | { ok: false; error: string }> {
+  const known = typeof qid === "string" ? await birdOf(qid) : null, title = known?.[1] ?? (typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, 200) : "");
+  if (!title || (qid && !known)) return FAILED;
+  const { data, error } = await (await createClient()).rpc("my_add_missing", { p_key: key, p_list: Number(list), p_item: { name: title, ...(known && { qid: known[0], latin: known[2] }) }, p_how: known ? "source" : "name", p_ours: !!known });
+  if (error || !data) return error?.code === "P0001" ? { ok: false, error: `${error.message}.` } : FAILED;
+  refresh();
+  return { ok: true, id: String(data), name: title };
+}
+
 /** Puts a missing place on the list. For who adds it at once, for everybody once it is approved in the back-end. The tick comes after it. */
-export async function addMissing(key: string, list: string, how: How, at: Place, name: string | null, /** Of a run. */ distance: string | null = null): Promise<{ ok: true; id: string; name: string } | { ok: false; error: string }> {
-  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(String(key)) || !isId(list) || !["source", "map", "here", "pin", "address"].includes(how) || !spot(at?.lat, at?.lng)) return FAILED;
-  const kind = await kindOf(list), chain = chainOf(kind), place = placeFields(at);
-  if (!kind) return FAILED;
+export async function addMissing(key: string, list: string, how: How, at: Place | null, name: string | null, /** Of a run. */ distance: string | null = null, /** Of a bird in our own file. */ qid: string | null = null): Promise<{ ok: true; id: string; name: string } | { ok: false; error: string }> {
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(String(key)) || !isId(list) || !["source", "map", "name", "here", "pin", "address"].includes(how)) return FAILED;
+  const of = await listOf(list), kind = of?.kind, chain = chainOf(kind ?? null);
+  if (!of || !kind) return FAILED;
+  if (of.named) return addByName(key, list, name, qid);
+  if (how === "name" || !at || !spot(at.lat, at.lng)) return FAILED;
+  const place = placeFields(at);
   // Only by its name, never with a pin: other things are counted in a city. And it is in no other one.
   if (kind === "city") { if (how !== "map") return FAILED; delete place.city; delete place.address; }
   const title = chain ? place.address && branchTitle(chain.name, place.city, place.address) : name?.trim();

@@ -46,7 +46,7 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["artists", "artist", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["birds", "animal", 12, false], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["artists", "artist", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
 async function fill(db: Client): Promise<void> {
@@ -133,6 +133,9 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into list_links (list_id, code, kind) select id, $1, 'look' from lists where slug = 'own'", [SECRET_LINK]);
   // Noor added a place that wasn't on a list, which waits for the back-end.
   await db.query("update lists set takes_missing = true where slug in ('mcdonalds', 'ski-resorts')");
+  // Birds go by their name: the two we have are not offered again.
+  await db.query(`update lists set name = 'Birds', yours_first = true where slug = 'birds';
+    update entities e set canonical_name = x.name, source = 'wikidata', natural_key = x.key from (values ('birds:1', 'Common kingfisher', 'Q79915'), ('birds:3', 'House sparrow', 'Q14683')) x(old, name, key) where e.source = 'test' and e.natural_key = x.old`);
   await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: noor, role: "authenticated" })]);
   const added = (await db.query<{ id: string }>(`select my_add_missing(gen_random_uuid(), id, '{"name": "Muntplein 9", "address": "Muntplein 9", "city": "Amsterdam", "country": "NL", "lat": 42.5, "lng": 1.5}', 'map') id from lists where slug = 'mcdonalds'`)).rows[0].id;
   await db.query("select set_config('request.jwt.claims', '', false)");
@@ -151,7 +154,7 @@ async function fill(db: Client): Promise<void> {
   await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
   await db.query("update lists set follow_mode = 'both' where slug = 'cars'");
   // A catalogue: it opens on what they logged, with a button to add.
-  await db.query("update lists set yours_first = true where slug = 'films'");
+  await db.query("update lists set yours_first = true where slug in ('films', 'cars')");
   // One of shows, with names that a file writes a little differently. Noor brought one we don't have, which waits for the back-end.
   await db.query("update lists set yours_first = true, name = 'Musicals' where slug = 'musicals'");
   await db.query("update entities e set canonical_name = n.name from unnest($1::text[]) with ordinality n(name, i) where e.natural_key = 'musicals:' || n.i", [["Hamilton", "Wicked", "Hadestown", "Les Misérables", "The Phantom of the Opera", "The Rocky Horror Show", "Six", "Cabaret"]]);
@@ -347,6 +350,11 @@ async function openTick(page: Page) {
   await bar.getByText(/^2 /).waitFor({ timeout: 10_000 });
   await bar.getByRole("button", { name: "Save my list" }).click();
   await page.getByRole("dialog").getByText(/your 2 ticks/).waitFor({ timeout: 10_000 });
+  // Explore first, and the ticks are still there afterwards.
+  await page.getByRole("dialog").getByRole("link", { name: "Look around first" }).click();
+  await page.waitForURL(/\/explore$/, { timeout: 15_000 });
+  await page.goto(at, { waitUntil: "networkidle" });
+  await bar.getByText(/^2 /).waitFor({ timeout: 10_000 });
 }
 
 /** Inside Instagram the Google button opens Safari; when that doesn't happen the steps by hand come. In Safari signing in goes on by itself. */
@@ -361,6 +369,17 @@ async function insideInstagram(page: Page) {
   const asked = page.waitForRequest((r) => r.url().includes("/auth/v1/authorize") && r.url().includes("google"), { timeout: 10_000 });
   await page.goto(`${at}?save=1&go=1`, { waitUntil: "commit" });
   await asked;
+}
+
+/** Safari opened from inside Instagram where they were signed in already: the ticks out of the address are theirs, on the list they now follow. */
+async function arrivesSignedIn(page: Page) {
+  const at = page.url(), row = page.locator("main li[data-id]:visible").filter({ has: page.locator('button[aria-label^="Tick "]') }).first();
+  const id = (await row.getAttribute("data-id"))!;
+  await page.goto(`${at}?save=1&t=${Number(id).toString(36)}&go=1`, { waitUntil: "commit" });
+  await page.waitForURL(`http://localhost:${APP}/`, { timeout: 15_000 });
+  await page.goto(at, { waitUntil: "networkidle" });
+  await page.locator(`main li[data-id="${id}"] button[aria-label$=", done"]`).first().waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: /^Following/ }).first().waitFor({ timeout: 10_000 });
 }
 
 /** Ticked without an account and then signed in through another door: saved, and Home without the first questions. */
@@ -613,6 +632,28 @@ async function addResort(page: Page) {
   await page.locator("main:visible").getByRole("link", { name: /^Kirchberg in Tirol/ }).first().waitFor({ timeout: 10_000 });
 }
 
+/** A bird has no spot: one out of our own file with a tap, and any other by the name somebody typed. No map. */
+async function addBird(page: Page) {
+  await page.getByRole("button", { name: "Add a bird" }).first().click();
+  const box = page.locator("dialog[open]"), field = box.locator("input[type=search]");
+  await field.fill("pied kingfisher");
+  await box.getByRole("button", { name: "Add Pied kingfisher" }).click();
+  await box.getByRole("button", { name: "Done, 1 added" }).waitFor({ timeout: 10_000 });
+  await field.fill("blue swan");
+  await box.getByRole("button", { name: "Add \u201cBlue swan\u201d" }).click();
+  await box.getByRole("button", { name: "Done, 2 added" }).waitFor({ timeout: 10_000 });
+  if (await box.getByText(/map|Add it yourself/).count()) throw new Error("a map is asked for");
+}
+
+/** So has a musical, a film or a car: whatever our names don't have goes on as typed. */
+const addNamed = (word: string, typed: string) => async (page: Page) => {
+  await page.getByRole("button", { name: `Add ${word}` }).first().click();
+  const box = page.locator("dialog[open]");
+  await box.locator("input[type=search]").fill(typed);
+  await box.getByRole("button", { name: `Add \u201c${typed}\u201d` }).click();
+  await box.getByRole("button", { name: "Done, 1 added" }).waitFor({ timeout: 10_000 });
+};
+
 /** A list that takes nothing says why, and brings what was typed to the pop-up behind the plus: from the page, and from its own pop-up. */
 const logAnyway = (why: string | null) => async (page: Page) => {
   if (!why) {
@@ -753,18 +794,18 @@ try {
   await until(`http://localhost:${APP}/login`);
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 
-  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login", "/login?next=/l/festivals",
+  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login",
     ...lists.filter((l) => !l.startsWith("own")).map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
     `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
-  const signedIn = [...everybody.filter((p) => !p.startsWith("/login")), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
+  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=start", "/admin/lists?f=alone", "/admin/drafts/1"];
   const outside = ["films", "stadiums", "festivals", "cars", "countries", `stadiums/${place}`];
-  const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
+  const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
-    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
+    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding a bird", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addNamed("a car", "Spyker C8"))),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {
