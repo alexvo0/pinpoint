@@ -107,7 +107,7 @@ export type Draft = {
   check: DraftCheck | null; credit: { attribution: string; licence: string | null; url: string | null } | null; could_be_in: { id: string; name: string }[];
   id: string; kind: "new" | "update"; status: DraftStatus; name: string; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
   /** What the number of a thing counts: "Wikipedia pages". */
-  score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
+  score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; /** A category somebody chose here that we don't have yet. */ new_under?: { name: string; theme: string } | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
   on: number; open: number; /** Live for a month, so undoing it is over. */ fixed: boolean; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
   changes: { new: number; changed: number; gone: number; aside: number }; /** Of those on a new list: only there when somebody adds them. */ hosts: number; questions: DraftQuestion[]; groups: DraftGroup[]; pairs: DraftPair[];
 };

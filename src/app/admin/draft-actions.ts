@@ -23,7 +23,7 @@ async function answered(id: string, fn: string, args: Record<string, unknown>): 
   return now.data ? { ok: true, draft: now.data as Draft } : { ok: false, error: now.error ?? ERR };
 }
 
-export async function saveDraft(id: string, fields: { name?: string; category?: string | null; questions?: Record<string, string | number>; groups?: Record<string, string>; check?: Pick<DraftCheck, "part_of" | "bigger" | "famous"> }): Promise<DraftResult> {
+export async function saveDraft(id: string, fields: { name?: string; category?: string | null; under?: { key: string } | { name: string; theme: string } | null; questions?: Record<string, string | number>; groups?: Record<string, string>; check?: Pick<DraftCheck, "part_of" | "bigger" | "famous"> }): Promise<DraftResult> {
   return idOk(id) ? answered(id, "admin_draft_save", { p_id: Number(id), p_fields: fields }) : { ok: false, error: ERR };
 }
 export async function answerDraft(id: string, thing: string, answer: "on" | "off" | "closed"): Promise<DraftResult> {
