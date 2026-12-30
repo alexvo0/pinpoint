@@ -56,7 +56,7 @@ export function NamesReview({ start, lists }: { start: NewName[]; lists: NameLis
           <section key={id} className="mb-6">
             <h2 className="heading mb-2 flex items-center gap-2"><CategoryTile categoryKey={type} size={28} />{list} <span className="text-base font-normal text-mut">{of.length} new</span></h2>
             <div className="overflow-hidden rounded-card border border-cl bg-card">
-              <div aria-hidden className={`hidden border-b border-line px-5 py-3 text-sm text-mut desk:grid ${COLS}`}><span>In the file</span><span>What we found</span><span>Added by</span><span>Answer</span></div>
+              <div aria-hidden className={`hidden border-b border-line px-5 py-3 text-sm text-mut desk:grid ${COLS}`}><span>Name</span><span>What we found</span><span>Added by</span><span>Answer</span></div>
               <ul>
                 {of.map(({ n, said }) => (
                   <li key={keyOf(n)} className={`flex min-h-16 items-center gap-3 border-b border-line px-4 py-2 last:border-b-0 desk:grid desk:min-h-14 desk:gap-0 desk:px-5 ${COLS}`}>

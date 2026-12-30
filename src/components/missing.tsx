@@ -44,7 +44,7 @@ export function useAdd(list: RowList, onAdded: (id: string, name: string) => voi
     /** What was added just now: no longer offered. */
     gone,
     /** One key per place, so a second try after a lost answer adds it once. */
-    add: (of: string, how: How, place: Place, name: string | null, distance?: string | null) => run(of, () => addMissing((keys.current[of] ??= newKey()), list.id, how, place, name, distance)),
+    add: (of: string, how: How, place: Place | null, name: string | null, distance?: string | null, qid?: string) => run(of, () => addMissing((keys.current[of] ??= newKey()), list.id, how, place, name, distance, qid)),
     /** We have it after all. */
     have: (id: string, name: string) => run(id, async () => ({ ok: true, id, name })),
   };
@@ -57,9 +57,9 @@ export function MissingRows({ rows, list, adding }: { rows: Missing[]; list: Row
     <ul className={card}>
       {rows.map((m) => (
         <li key={m.key} className="border-b border-line last:border-b-0">
-          <button type="button" disabled={!!adding.busy} onClick={() => void (m.have ? adding.have(m.have.id, m.have.name) : adding.add(m.key, m.how, m.place, m.name))} aria-label={`Add ${m.have?.name ?? m.name}`}
+          <button type="button" disabled={!!adding.busy} onClick={() => void (m.have ? adding.have(m.have.id, m.have.name) : adding.add(m.key, m.how, m.place, m.name, null, m.place ? undefined : m.key))} aria-label={`Add ${m.have?.name ?? m.name}`}
             className={`${row} ${adding.busy === m.key || adding.busy === m.have?.id ? "animate-pulse" : ""}`}>
-            <CategoryTile categoryKey={list.categoryKey ?? "other"} size={32} />
+            {m.place && <CategoryTile categoryKey={list.categoryKey ?? "other"} size={32} />}
             <span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{m.have?.name ?? m.name}</span>{m.line && <span className="block truncate text-sm text-mut">{m.line}</span>}</span>
             <span aria-hidden className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full bg-tint text-tk"><Plus size={16} weight="bold" /></span>
           </button>

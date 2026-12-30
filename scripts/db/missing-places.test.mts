@@ -202,3 +202,53 @@ test("which spots the list has something at, in one question", options, async ()
   await as(SAM);
   assert.deepEqual(await one("select public.list_has_close(1, array[999], array[4.9]) v"), []);
 });
+
+test("a bird, a car or an artist is added by its name: no spot, no country, and it waits among the names", options, async () => {
+  await db.query(`reset role;
+    insert into public.entity_types (key, name, primitive) values ('animal', 'Animal', 'work');
+    insert into public.catalogues (key, name, entity_type_id, size_class) select 'birds', 'Birds', id, 'large' from public.entity_types where key = 'animal';
+    insert into public.lists (name, slug, kind, is_official, catalogue_id, yours_first) select 'Birds', 'birds', 'manual', true, id, true from public.catalogues where key = 'birds';
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) select id, 'House sparrow', 'house-sparrow', 'wikidata', 'Q14683' from public.entity_types where key = 'animal';
+    insert into public.list_members (list_id, entity_id) select l.id, e.id from public.lists l, public.entities e where l.slug = 'birds' and e.slug = 'house-sparrow';
+    select public.count_list_sizes(array(select id from public.lists));`);
+  const list = await one<number>("select id::int v from public.lists where slug = 'birds'");
+  const bird = async (user: string, item: object, how = "source") => {
+    await as(user);
+    const id = await one<string>("select public.my_add_missing($1, $2, $3, $4, true) v", [randomUUID(), list, JSON.stringify(item), how]);
+    await db.query("select public.my_send_log($1, $2)", [randomUUID(), id]);
+    return Number(id);
+  };
+  const on = async (user: string) => { await as(user); return (await one<Page>("select public.my_list_page($1, p_filter => 'all', p_limit => 50) v", [list])).rows.length; };
+  const finch = { name: "Ringed warbling finch", qid: "Q54819520", latin: "Microspingus torquatus", country: "NL", lat: 52, lng: 5 };
+  const id = await bird(SAM, finch);
+  assert.equal(await bird(SAM, finch), id, "the second time it is the same one");
+  assert.deepEqual([await on(SAM), await on(NOOR)], [2, 1]);
+  await db.query("reset role");
+  assert.deepEqual((await db.query("select lat, status::text, attributes from public.entities where id = $1", [id])).rows[0], { lat: null, status: "draft", attributes: { wikidata: "Q54819520", latin_name: "Microspingus torquatus" } });
+  assert.equal(await one("select count(*)::int v from public.containment_edges where child_id = $1", [id]), 0);
+  // One we have is that one, and a name by hand has nothing beside it.
+  assert.equal(await bird(NOOR, { name: "Sparrow", qid: "Q14683" }), await one("select id::int v from public.entities where slug = 'house-sparrow'"));
+  const typed = await bird(NOOR, { name: "Blue swan" }, "name");
+  await as(BOSS);
+  assert.equal((await waiting()).length, 0);
+  type Name = { list_id: string; name: string; things: string[]; looked: boolean; found: { qid: string; type: string } | null };
+  const names = await one<Name[]>("select public.admin_new_names() v");
+  assert.deepEqual(names.map((n) => [n.name, n.looked, n.found?.qid ?? null]).sort(), [["Blue swan", false, null], ["Ringed warbling finch", true, "Q54819520"]]);
+  const known = names.find((n) => n.found)!;
+  const said = await one<{ failed: unknown[] }>("select public.admin_settle_names($1) v", [JSON.stringify([
+    { list: known.list_id, things: known.things, answer: "add", found: known.found }, { list: String(list), things: [String(typed)], answer: "leave" }])]);
+  assert.deepEqual(said.failed, []);
+  assert.deepEqual([await on(SAM), await on(NOOR), await on("")], [2, 2, 2]);
+  await db.query("reset role");
+  assert.deepEqual((await db.query("select source, natural_key from public.entities where id = $1", [id])).rows[0], { source: "wikidata", natural_key: "Q54819520" });
+  // A car goes the same way. An event is somewhere, so it still needs its spot.
+  for (const [sort, fine] of [["product", true], ["person", true], ["event", false]] as const) {
+    await db.query("reset role"); await db.query(`update public.entity_types set primitive = '${sort}' where key = 'animal'`);
+    if (fine) assert.ok(await bird(SAM, { name: `A new ${sort}` }, "name")); else await assert.rejects(bird(SAM, { name: "A race" }, "name"), /Nothing can be added/);
+  }
+  await db.query("reset role; update public.entity_types set primitive = 'work' where key = 'animal'; update public.lists set takes_missing = true, yours_first = false where slug = 'birds'");
+  assert.ok(await bird(SAM, { name: "Owned" }, "name"), "a list that is no catalogue, when we say so");
+  await db.query("reset role; update public.lists set takes_missing = false where slug = 'birds'");
+  // Never on a list that somebody chose.
+  await assert.rejects(bird(SAM, { name: "Another" }, "name"), /Nothing can be added/);
+});
