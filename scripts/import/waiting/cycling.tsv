@@ -1,0 +1,385 @@
+# Professional cycling races, for cycling.mts. Tab-separated: list, name, Wikidata id of its city (one of ours), country, ended, Wikidata id of
+# the race, the smaller lists it is on, other names, and for a place that is no city of ours: latitude,longitude,town. A stage race or a race that
+# moves has only a country. Men and women on one day at one place are one race, on different days two.
+# From the calendars of 2026-27 and 2027 (UCI, Flanders Classics, IDL Pro Cycling, Belgian Cycling, British Cycling); every spot is the middle of the town.
+cross	Cyclocross Ostrava	Q8385	CZ			world-cup		
+cross	Cyclocross Tábor	Q193721	CZ		Q906583	world-cup	Cyklokros Tábor	
+cross	Cyclocross Glasgow	Q4093	GB			world-cup		
+cross	Scheldecross	Q12892	BE		Q2629558	world-cup	Cyclocross Antwerp, Cyclocross Antwerpen	
+cross	Vlaamse Duinencross	Q465545	BE		Q908028	world-cup	Duinencross, Cyclocross Koksijde	
+cross	Cyclocross Gavere		BE			world-cup	Asper-Gavere	50.9283,3.6611,Gavere
+cross	Citadelcross	Q134121	BE		Q1147494	world-cup	Cyclocross Namur, Cyclocross Namen	
+cross	Cyclocross Besançon	Q37776	FR		Q131581156	world-cup		
+cross	Cyclocross Zonhoven		BE		Q63535	world-cup	De Kuil, Zonhoven	50.9853,5.3647,Zonhoven
+cross	Cyclocross Benidorm		ES		Q131824097	world-cup		38.5342,-0.1314,Benidorm
+cross	Cyclocross Hamme		BE			world-cup	Flandriencross	51.0919,4.1356,Hamme
+cross	GP Adrie van der Poel		NL		Q907690	world-cup	Cyclocross Hoogerheide	51.4239,4.3239,Hoogerheide
+cross	Cyclocross Ruddervoorde		BE		Q63944	superprestige		51.0956,3.2056,Ruddervoorde
+cross	Druivencross		BE		Q167351	superprestige	Cyclocross Overijse, Flemish Grape Cross	50.7833,4.5333,Overijse
+cross	Noordzeecross		BE		Q1533382	superprestige	Cyclocross Middelkerke	51.1847,2.8192,Middelkerke
+cross	Jaarmarktcross		BE			superprestige	Cyclocross Niel	51.1100,4.3303,Niel
+cross	Aardbeiencross		BE			superprestige	Cyclocross Merksplas	51.3581,4.8628,Merksplas
+cross	Cyclocross Heusden-Zolder	Q319792	BE			superprestige	Cyclocross Zolder	
+cross	Cyclocross Diegem		BE		Q74146	superprestige		50.8942,4.4356,Diegem
+cross	Cyclocross Gullegem		BE		Q61679492	superprestige		50.8422,3.2056,Gullegem
+cross	Koppenbergcross		BE		Q1537823	x2o-trofee	Cyclocross Oudenaarde, Koppenberg	50.8500,3.6000,Oudenaarde
+cross	Bollekescross		BE		Q891431	x2o-trofee	Cyclocross Hamme-Zogge	51.0919,4.1356,Hamme
+cross	Be-Mine Cross	Q242407	BE		Q115801295	x2o-trofee	Cyclocross Beringen	
+cross	Plage Cross		BE		Q1739714	x2o-trofee	Cyclocross Hofstade	50.9914,4.4928,Hofstade
+cross	Azencross		BE		Q793670	x2o-trofee	Cyclocross Loenhout	51.3992,4.6442,Loenhout
+cross	GP Sven Nys		BE		Q751001	x2o-trofee	Cyclocross Baal	50.9956,4.7528,Baal
+cross	Krawatencross		BE		Q1349596	x2o-trofee	Cyclocross Lille	51.2383,4.8242,Lille
+cross	Brussels Universities Cyclocross	Q239	BE		Q85749296	x2o-trofee		
+cross	Mosselcross	Q13122	BE		Q106018416	hg-cross	Ambiancecross, Cyclocross Dendermonde	
+cross	Berencross		BE		Q85845501	hg-cross	Cyclocross Meulebeke	50.9497,3.2869,Meulebeke
+cross	Heerderstrandcross		NL			hg-cross	Cyclocross Heerde, Heerderstrand	52.4000,6.0667,Heerde
+cross	Rapencross	Q12910	BE			hg-cross	Cyclocross Lokeren	
+cross	Zilvermeercross		BE		Q22936582	hg-cross	Cyclocross Mol	51.1842,5.1156,Mol
+cross	Parkcross		BE		Q2052630	hg-cross	Cyclocross Maldegem	51.2089,3.4464,Maldegem
+cross	Waaslandcross	Q13127	BE		Q2170342	hg-cross	Cyclocross Sint-Niklaas	
+cross	Kermiscross		BE		Q2129516		Cyclocross Ardooie	50.9667,3.1833,Ardooie
+cross	Sylvain Lust Cross		BE				Cyclocross Otegem, Nationale Cyclo-cross Otegem	50.8072,3.4194,Otegem
+cross	Sluitingsprijs		BE				Cyclocross Oostmalle	51.3025,4.7331,Oostmalle
+cross	Kleeberg Cross	Q162022	BE				Cyclocross Mechelen	
+cross	Cyclocross Essen		BE		Q611623		Robotland Cyclocross, Grand Prix Rouwmoer	51.4678,4.4700,Essen
+cross	Leiecross	Q12995	BE	2025			Urban Cross, Cyclocross Kortrijk	
+cross	Cyclocross Maasmechelen	Q329633	BE		Q123649253			
+cross	Cyclocross Boom		BE	2023	Q21387412		Niels Albert CX	51.0875,4.3667,Boom
+cross	Vestingcross		NL		Q74122691		Cyclocross Hulst	51.3158,4.0539,Hulst
+cross	Cyclocross Gieten		NL	2021	Q82171		Superprestige Gieten	53.0053,6.7631,Gieten
+cross	Caubergcross		NL		Q2607596		Cyclocross Valkenburg	50.8650,5.8320,Valkenburg
+cross	Nacht van Woerden		NL		Q3234078		Night of Woerden, Cyclocross Woerden	52.0858,4.8833,Woerden
+cross	VAM-Berg Cross		NL				Col du VAM cross, Cyclocross Wijster	52.8161,6.5167,Wijster
+cross	Veldrit Norg		NL				Nationale Veldrit Norg	53.0661,6.4594,Norg
+cross	Veldrit Rhenen		NL				Nationale Veldrit van Rhenen	51.9597,5.5689,Rhenen
+cross	Rolande GP		NL				GP Oisterwijk	51.5833,5.2000,Oisterwijk
+cross	Veldrit Almelo		NL				Nationale Veldrit Almelo	52.3575,6.6667,Almelo
+cross	Janet Memorial Veldrit	Q9934	NL				Veldrit van Hilversum	
+cross	Bultcross	Q43631	NL				De bultcross Leiden	
+cross	Veldrit Amersfoort	Q992	NL				Nationale Veldrit van Amersfoort	
+cross	Veldrit Enter		NL				Nationale veldrit Gerrit Pluimers sr.	52.2942,6.5775,Enter
+cross	Nationale Cross Nijverdal	Q1850290	NL					
+cross	Kasteelcross		NL				Kasteelcross Vorden	52.1000,6.3167,Vorden
+cross	Muur van Emmen Veldrit		NL					52.7833,6.9000,Emmen
+cross	National Trophy Derby	Q43475	GB				Cyclocross Derby	
+cross	National Trophy Pontypool	Q1021164	GB				Cyclocross Pontypool	
+cross	National Trophy Gravesend	Q676689	GB				Cyclocross Gravesend, Cyclopark	
+cross	National Trophy Shrewsbury	Q201970	GB				Cyclocross Shrewsbury	
+cross	National Trophy Irvine	Q1774629	GB				National Trophy North Ayrshire	
+cross	National Trophy Falkirk	Q623687	GB				Cyclocross Falkirk	
+cross	National Trophy Clanfield		GB				Cyclocross Clanfield	51.7160,-1.5980,Clanfield
+cross	National Trophy West Bromwich	Q212826	GB				Cyclocross West Bromwich	
+cross	National Trophy Bradford	Q22905	GB				Cyclocross Bradford	
+cross	Belgian Cyclocross Championships		BE		Q2954800		BK veldrijden, BK cyclocross	
+cross	Dutch Cyclocross Championships		NL				NK veldrijden, NK cyclocross	
+cross	British Cyclocross Championships		GB					
+cross	Cyclocross Dublin	Q1761	IE		Q131317858			
+cross	Cyclocross Flamanville		FR		Q136995223			49.5330,-1.8660,Flamanville
+cross	Cyclocross Troyes	Q5489	FR					
+cross	Grand Prix Nommay		FR		Q1486606			47.5381,6.8472,Nommay
+cross	Brumath Bike Festival	Q22637	FR					
+cross	Cyclocross Quimper	Q342	FR				Breizh CX Tour	
+cross	Cyclocross Val di Sole		IT					46.3000,10.6833,Vermiglio
+cross	Cyclocross Terralba		IT				Cyclocross Sardinia	39.7197,8.6363,Terralba
+cross	Cyclocross Cagliari	Q1897	IT					
+cross	Trofeo Guerciotti		IT				Gran Premio Mamma e Papà Guerciotti	45.6038,9.5555,Brembate
+cross	Cyclocross Pilsen	Q43453	CZ		Q1147734		Grand Prix Pilsen, Cyklokros Plzeň	
+cross	Velopark Grand Prix	Q79880	HU					
+cross	Cyclocross Illnau		CH		Q18415144		Radcross Illnau	47.4158,8.7197,Illnau-Effretikon
+cross	Radquer Steinmaur		CH		Q15881113		Swiss Cyclocross Cup Steinmaur	47.4942,8.4478,Steinmaur
+cross	Cyclocross Bad Salzdetfurth		DE					52.0578,10.0058,Bad Salzdetfurth
+cross	Bauhaus Perlcross		DE					49.4736,6.3850,Perl
+cross	Munich Super Cross	Q1726	DE					
+cross	Copenhagen Cyclo Cross Clash	Q1748	DK					
+cross	Stockholm Cyclocross Weekend	Q1754	SE					
+cross	Trek CX Cup		US				Cyclocross Waterloo	43.1840,-88.9880,Waterloo
+cross	Jingle Cross	Q487977	US		Q72598952			
+cross	Cyclocross Fayetteville	Q219526	US					
+cross	CrossVegas	Q23768	US	2017	Q15874115			
+cross	Rochester Cyclocross	Q49218	US		Q136305700			
+cross	Go Cross Roanoke	Q501796	US				Virginia's Blue Ridge Go Cross	
+cross	Charm City Cross	Q5092	US		Q21093794			
+cross	Boulder Cup	Q192517	US					
+cross	Kings CX	Q986779	US					
+cross	DCCX	Q61	US					
+cross	Cyclocross de Lévis	Q139208	CA					
+cross	2027 Cyclocross World Championships	Q12996	BE		Q124424376		WK veldrijden 2027, UCI Cyclo-cross World Championships	
+cross	2026 Cyclocross World Championships		NL		Q124424344		WK veldrijden 2026, UCI Cyclo-cross World Championships	51.3158,4.0539,Hulst
+cross	2025 Cyclocross World Championships	Q217841	FR		Q104630537		WK veldrijden 2025, UCI Cyclo-cross World Championships	
+cross	2024 Cyclocross World Championships	Q193721	CZ		Q104630507		WK veldrijden 2024, UCI Cyclo-cross World Championships	
+cross	2023 Cyclocross World Championships		NL		Q104626694		WK veldrijden 2023, UCI Cyclo-cross World Championships	51.4239,4.3239,Hoogerheide
+cross	2022 Cyclocross World Championships	Q219526	US		Q104626552		WK veldrijden 2022, UCI Cyclo-cross World Championships	
+cross	2021 Cyclocross World Championships	Q12996	BE		Q101370972		WK veldrijden 2021, UCI Cyclo-cross World Championships	
+cross	2020 Cyclocross World Championships		CH		Q79600027		WK veldrijden 2020, UCI Cyclo-cross World Championships	47.3981,8.6194,Dübendorf
+cross	2019 Cyclocross World Championships		DK		Q54093911		WK veldrijden 2019, UCI Cyclo-cross World Championships	55.5642,10.0894,Bogense
+cross	2018 Cyclocross World Championships		NL		Q41554089		WK veldrijden 2018, UCI Cyclo-cross World Championships	50.8650,5.8320,Valkenburg
+cross	2017 Cyclocross World Championships		LU		Q18214361		WK veldrijden 2017, UCI Cyclo-cross World Championships	49.5050,5.9150,Bieles
+cross	2016 Cyclocross World Championships	Q319792	BE		Q18202623		WK veldrijden 2016, UCI Cyclo-cross World Championships	
+cross	2015 Cyclocross World Championships	Q193721	CZ		Q17624480		WK veldrijden 2015, UCI Cyclo-cross World Championships	
+cross	2014 Cyclocross World Championships		NL		Q4657751		WK veldrijden 2014, UCI Cyclo-cross World Championships	51.4239,4.3239,Hoogerheide
+cross	2013 Cyclocross World Championships	Q43668	US		Q2955317		WK veldrijden 2013, UCI Cyclo-cross World Championships	
+cross	2012 Cyclocross World Championships	Q465545	BE		Q1837930		WK veldrijden 2012, UCI Cyclo-cross World Championships	
+cross	2026 European Cyclocross Championships		NL		Q136827684		EK veldrijden 2026	51.9025,6.2583,Zeddam
+cross	2025 European Cyclocross Championships		BE		Q131005051		EK veldrijden 2025	51.1847,2.8192,Middelkerke
+cross	2024 European Cyclocross Championships	Q12411	ES		Q115415575		EK veldrijden 2024	
+cross	2023 European Cyclocross Championships	Q818116	FR		Q115415574		EK veldrijden 2023	
+cross	2022 European Cyclocross Championships	Q134121	BE		Q110259461		EK veldrijden 2022	
+cross	2021 European Cyclocross Championships		NL		Q108396614		EK veldrijden 2021	52.8161,6.5167,Wijster
+cross	2020 European Cyclocross Championships	Q2766547	NL				EK veldrijden 2020	
+road	Milan–San Remo	Q33962	IT		Q33951	monuments,spring-classics,worldtour,womens-worldtour	Milano-Sanremo, La Primavera	
+road	Tour of Flanders		BE		Q33970	monuments,spring-classics,worldtour,womens-worldtour	Ronde van Vlaanderen, De Ronde	50.8500,3.6000,Oudenaarde
+road	Paris–Roubaix		FR		Q33992	monuments,spring-classics,worldtour,womens-worldtour	Paris-Roubaix Femmes, Parijs-Roubaix, Hell of the North	50.6900,3.1817,Roubaix
+road	Liège–Bastogne–Liège	Q3992	BE		Q34009	monuments,spring-classics,worldtour,womens-worldtour	Luik-Bastenaken-Luik, La Doyenne	
+road	Il Lombardia		IT		Q34032	monuments,worldtour	Giro di Lombardia, Tour of Lombardy	
+road	Tour de France		FR		Q33881	grand-tours,worldtour	Tour	
+road	Giro d’Italia		IT		Q33861	grand-tours,worldtour	Tour of Italy	
+road	Vuelta a España		ES		Q33937	grand-tours,worldtour	La Vuelta, Tour of Spain	
+road	Tour de France Femmes		FR		Q1542952	womens-worldtour		
+road	Giro d’Italia Women		IT		Q1526999	womens-worldtour	Giro Donne	
+road	Vuelta Femenina		ES		Q21030967	womens-worldtour	Vuelta España Femenina, La Vuelta Femenina	
+road	Omloop Nieuwsblad	Q385026	BE		Q506447	spring-classics,worldtour,womens-worldtour	Omloop Het Nieuwsblad, Omloop Het Volk	
+road	Kuurne–Brussels–Kuurne		BE		Q510628	spring-classics	Kuurne-Brussel-Kuurne	50.8519,3.2861,Kuurne
+road	Omloop van het Hageland	Q984892	BE		Q3882248	spring-classics		
+road	Ename Samyn Classic		BE		Q1638287	spring-classics	Le Samyn	50.3979,3.7807,Dour
+road	Samyn Ladies		BE		Q13060354		Le Samyn des Dames, Beobank Samyn Ladies	50.3979,3.7807,Dour
+road	Strade Bianche	Q2751	IT		Q1359051	spring-classics,worldtour,womens-worldtour	Strade Bianche Donne	
+road	Trofeo Alfredo Binda		IT		Q641769	spring-classics,womens-worldtour		45.8964,8.6649,Cittiglio
+road	Nokere Koerse		BE		Q129010	spring-classics		50.8847,3.5106,Nokere
+road	Milano–Torino		IT		Q956161	spring-classics	Milan-Turin	
+road	Grand Prix de Denain	Q212959	FR		Q583208	spring-classics		
+road	Tour of Bruges	Q12994	BE		Q1257167	spring-classics,worldtour	Ronde van Brugge, Classic Brugge-De Panne, Three Days of De Panne	
+road	Tour of Bruges Women	Q12994	BE		Q42052559	womens-worldtour	Ronde van Brugge	
+road	E3 Saxo Classic	Q478797	BE		Q599219	spring-classics,worldtour	E3 Harelbeke	
+road	In Flanders Fields		BE		Q498661	spring-classics,worldtour,womens-worldtour	Gent-Wevelgem, Ghent-Wevelgem	50.8081,3.1839,Wevelgem
+road	Dwars door Vlaanderen	Q204547	BE		Q1368083	spring-classics,worldtour,womens-worldtour		
+road	Scheldeprijs		BE		Q971252	spring-classics		51.2500,4.5000,Schoten
+road	Brabantse Pijl		BE		Q914019	spring-classics	La Flèche Brabançonne	50.7833,4.5333,Overijse
+road	Amstel Gold Race		NL		Q478174	spring-classics,worldtour,womens-worldtour	Amstel Gold Race Ladies Edition	50.8650,5.8320,Valkenburg
+road	La Flèche Wallonne		BE		Q499192	spring-classics,worldtour,womens-worldtour	Waalse Pijl	50.5167,5.2333,Huy
+road	Santos Tour Down Under	Q5112	AU		Q756827	worldtour,womens-worldtour		
+road	Cadel Evans Great Ocean Road Race	Q231765	AU		Q18708418	worldtour		
+road	Cadel Evans Great Ocean Road Race Women	Q231765	AU		Q28536664	womens-worldtour		
+road	UAE Tour		AE		Q57775410	worldtour		
+road	UAE Tour Women		AE		Q116282971	womens-worldtour		
+road	Paris–Nice		FR		Q487654	worldtour		
+road	Tirreno–Adriatico		IT		Q488036	worldtour		
+road	Volta a Catalunya		ES		Q755125	worldtour	Volta Ciclista a Catalunya	
+road	Itzulia Basque Country		ES		Q181266	worldtour	Tour of the Basque Country, Vuelta al País Vasco	
+road	Itzulia Women		ES		Q110381925	womens-worldtour		
+road	Tour de Romandie		CH		Q487973	worldtour		
+road	Tour de Romandie Féminin		CH		Q110765449	womens-worldtour		
+road	Eschborn–Frankfurt	Q1794	DE		Q570529	worldtour	Rund um den Henninger-Turm	
+road	Vuelta a Burgos Feminas		ES		Q60963675	womens-worldtour		
+road	Tour Auvergne-Rhône-Alpes		FR		Q655150	worldtour	Critérium du Dauphiné, Dauphiné	
+road	Copenhagen Sprint	Q1748	DK		Q123813138	worldtour		
+road	Copenhagen Sprint Women	Q1748	DK			womens-worldtour		
+road	Tour de Suisse		CH		Q83261	worldtour,womens-worldtour	Tour of Switzerland, Tour de Suisse Women	
+road	Donostia San Sebastián Klasikoa	Q10313	ES		Q740787	worldtour	Clásica de San Sebastián	
+road	Tour de Pologne		PL		Q549121	worldtour	Tour of Poland	
+road	ADAC Cyclassics	Q1055	DE		Q160683	worldtour	Hamburg Cyclassics	
+road	Renewi Tour		BE		Q670258	worldtour	BinckBank Tour, Benelux Tour	
+road	Bretagne Classic		FR		Q287950	worldtour	GP Ouest-France	47.9147,-3.3353,Plouay
+road	Classic Lorient Agglomération		FR		Q1110856	womens-worldtour	GP de Plouay	47.9147,-3.3353,Plouay
+road	Tour of Britain Women		GB		Q16679864	womens-worldtour	Women's Tour, Lloyds Tour of Britain Women	
+road	Grand Prix Cycliste de Québec	Q2145	CA		Q392369	worldtour		
+road	Grand Prix Cycliste de Montréal	Q340	CA		Q392389	worldtour		
+road	Tour of Guangxi		CN		Q27997365	worldtour	Gree-Tour of Guangxi	
+road	Tour of Guangxi Women		CN		Q42394196			
+road	Tour of Chongming Island		CN		Q615994	womens-worldtour		
+road	Tour of Britain		GB		Q918091		Tour of Britain Men, Lloyds Tour of Britain Men	
+road	Tour of Belgium		BE		Q510578		Baloise Belgium Tour, Ronde van België	
+road	Baloise Ladies Tour		BE		Q16911866			
+road	Tour de Wallonie		BE		Q1307625		Ethias-Tour de Wallonie	
+road	Bredene Koksijde Classic	Q465545	BE		Q129180			
+road	Brussels Cycling Classic	Q239	BE		Q510854		Paris-Brussels	
+road	Circuit Franco-Belge		BE		Q1092832			
+road	Grand Prix de Wallonie	Q134121	BE		Q499201		GP de Wallonie Dames	
+road	Flandrien 0.0 Classic		BE		Q3113739		Super 8 Classic, Primus Classic, Grote Prijs Impanis-Van Petegem	
+road	GP Jean-Pierre Monseré	Q211037	BE					
+road	Midwest Cycling Classic		BE		Q132196687			
+road	Zuidkempense Pijl		BE		Q48749185		Grote Prijs Wilfried Peeters	
+road	Ronde van Limburg		BE		Q557951			50.7794,5.4631,Tongeren
+road	Ronde de Mouscron	Q220145	BE		Q77558798			
+road	Omloop van het Waasland		BE		Q2283121			
+road	GP Schellebelle		BE		Q79034830			51.0136,3.9278,Schellebelle
+road	Famenne Ardenne Classic	Q269908	BE		Q41799857			
+road	La Vesdrienne		BE		Q137844471			
+road	Flèche Ardennaise		BE		Q3074669			
+road	Circuit de Wallonie	Q81046	BE		Q2974011			
+road	GP Criquielion		BE		Q15629989		Grand Prix Criquielion	50.7117,3.8300,Lessines
+road	GP Mazda Schelkens		BE		Q110764947			51.1928,4.4889,Borsbeek
+road	Antwerp Port Epic	Q12892	BE		Q56436581		Sels Trophy, Schaal Sels	
+road	Antwerp Port Epic Ladies	Q12892	BE		Q116299176			
+road	Heistse Pijl		BE		Q2347221			51.0758,4.7286,Heist-op-den-Berg
+road	Dwars door de Westhoek		BE		Q3716807			50.8953,2.8575,Boezinge
+road	Dwars door het Hageland	Q743236	BE		Q2049320			
+road	Elfstedenronde	Q12994	BE		Q30337178			
+road	Argenta Classic		BE		Q77559070			
+road	Egmont Cycling Race	Q226941	BE		Q2553644			
+road	GP Lucien Van Impe		BE		Q15875465			50.9333,3.9667,Erpe-Mere
+road	Konvert Kortrijk Koerse	Q12995	BE		Q113574406			
+road	GP Yvonne Reynders		BE		Q110765321			
+road	Muur Classic Geraardsbergen	Q499532	BE		Q122166617			
+road	Ixina Classic	Q210003	BE		Q130549203		GP Stad Halle	
+road	GP Rik Van Looy		BE		Q110622537			
+road	Kampioenschap van Vlaanderen		BE		Q1519966			51.0019,3.2100,Koolskamp
+road	Gooikse Pijl		BE		Q5883492			50.8000,4.1167,Gooik
+road	Omloop van het Houtland		BE		Q1813278			51.0333,3.1333,Lichtervelde
+road	Grand Prix Cerami		BE		Q1542711		Grand Prix Pino Cerami	
+road	Binche–Chimay–Binche	Q95121	BE		Q517614			
+road	Liège–Bastogne–Liège U23		BE		Q2380805			
+road	Aalst Criterium	Q13121	BE				Natourcriterium Aalst	
+road	Roeselare Criterium	Q211037	BE		Q1857841		Dovy Natourcriterium, Natourcriterium Roeselare	
+road	Herentals Fietst Feest	Q383723	BE				Natourcriterium Herentals	
+road	Eneco Tour		NL		Q1401142		Tour of Holland	
+road	ZLM Tour		NL		Q1541036		Ster ZLM Toer	
+road	Veenendaal–Veenendaal	Q1840	NL		Q130903		Arnhem-Veenendaal Classic	
+road	Veenendaal–Veenendaal Women	Q1840	NL					
+road	Ster van Zwolle	Q793	NL		Q1886744			
+road	Dorpenomloop Rucphen		NL		Q1817107			51.5319,4.5597,Rucphen
+road	Dwars door Drenthe		NL		Q973301			52.7167,6.4667,Hoogeveen
+road	Olympia’s Tour		NL		Q2004950			
+road	NXT Classic		NL		Q2037237		Volta Limburg Classic	50.7778,5.7108,Eijsden
+road	Omloop van de Braakman		NL		Q56305576			51.2828,3.7586,Philippine
+road	Ronde van Overijssel		NL		Q1587013			52.3000,6.5167,Rijssen
+road	Slag om Woensdrecht		NL		Q124288851			51.4239,4.3239,Hoogerheide
+road	Omloop der Kempen		NL		Q968264		Simac Omloop der Kempen	51.4200,5.4050,Veldhoven
+road	Midden-Brabant Poort Omloop		NL		Q46879592			51.5428,4.9392,Gilze
+road	Slag om Norg		NL		Q21170395			53.0661,6.4594,Norg
+road	Ronde van de Achterhoek		NL		Q1542716			
+road	Arno Wallaard Memorial		NL		Q2287083			51.9200,4.9942,Meerkerk
+road	Daags na de Tour		NL		Q13583782		Boxmeer criterium	51.6483,5.9444,Boxmeer
+road	Profronde van Surhuisterveen		NL		Q3281050			53.1814,6.1683,Surhuisterveen
+road	Acht van Chaam		NL		Q340854			51.5044,4.8614,Chaam
+road	Profronde Westland		NL					52.0242,4.2750,Wateringen
+road	Franssen Franken Ronde		NL				Heerlen criterium	50.8833,5.9833,Heerlen
+road	Gouden Pijl		NL		Q2525277			52.7833,6.9000,Emmen
+road	Draai van de Kaai	Q6903267	NL		Q2264643			
+road	Spektakel van Steenwijk	Q81175	NL					
+road	Profwielerronde Oostvoorne		NL					51.9119,4.1008,Oostvoorne
+road	Profronde Zevenbergen		NL					51.6453,4.5997,Zevenbergen
+road	Profwielerronde Etten-Leur	Q9833	NL					
+road	Wielerspektakel Naaldwijk		NL					51.9936,4.2133,Naaldwijk
+road	Profronde van Almelo		NL		Q2528499			52.3575,6.6667,Almelo
+road	CiCLE Classic	Q1018423	GB				Rutland-Melton CiCLE Classic	
+road	Women’s CiCLE Classic	Q1018423	GB				CAMS Women's CiCLE Classic	
+road	Richmondshire GP		GB					54.4036,-1.7372,Richmond
+road	Lincoln GP	Q180057	GB		Q30751139		Lincoln Grand Prix	
+road	Lancaster GP	Q205905	GB		Q131639734		Lancaster Grand Prix	
+road	Beaumont Trophy		GB		Q17278600			55.0420,-1.8770,Stamfordham
+road	Curlew Cup		GB					55.0420,-1.8770,Stamfordham
+road	North Yorkshire GP		GB		Q131446400		Ryedale Grand Prix	54.2010,-1.1070,Ampleforth
+road	East Cleveland Classic		GB					54.5828,-0.9732,Saltburn-by-the-Sea
+road	Tour of the Reservoir		GB		Q21006856			54.8460,-1.9760,Edmundbyers
+road	South Molton GP		GB					51.0200,-3.8300,South Molton
+road	Darlington GP	Q213181	GB					
+road	Colne GP	Q2374484	GB				Fort Vale Colne Grand Prix	
+road	Otley Cycle Races		GB					53.9050,-1.6870,Otley
+road	Guildford Town Centre Races	Q213465	GB					
+road	Sheffield GP	Q42448	GB		Q131564026		Sheffield Grand Prix	
+road	Ilkley Cycle Races	Q1020951	GB					
+road	Dawlish GP		GB					50.5810,-3.4660,Dawlish
+road	RideLondon Classique	Q84	GB	2024	Q26143122		Ford RideLondon Classique	
+road	Tour de Yorkshire		GB	2019	Q18683480			
+road	South African Road Championships		ZA				SA National Road Championships	
+road	Giro del Capo		ZA	2010	Q616656			
+road	Tour of South Africa		ZA	2011	Q3533239			
+road	Belgian Road Championships		BE				BK wielrennen	
+road	Dutch Road Championships		NL		Q2726103		NK wielrennen	
+road	British Road Championships		GB				National Road Championships	
+road	AlUla Tour		SA		Q84318914		Saudi Tour	
+road	Surf Coast Classic		AU		Q80011656		Cadel Evans Race Torquay	
+road	Volta a la Comunitat Valenciana		ES		Q2120129		Tour of Valencia	
+road	Setmana Ciclista Valenciana		ES		Q28752781			
+road	Muscat Classic	Q3826	OM		Q116754754			
+road	Tour of Oman		OM		Q1578389			
+road	Figueira Champions Classic		PT		Q116765934			40.1508,-8.8618,Figueira da Foz
+road	Clásica de Almería		ES		Q1103825			36.7814,-2.6147,Roquetas de Mar
+road	Vuelta a Andalucía		ES		Q532166		Ruta del Sol	
+road	Volta ao Algarve		PT		Q1431283		Tour of the Algarve	
+road	Volta a Portugal		PT		Q327365		Tour of Portugal	
+road	Ardèche Classic	Q274292	FR		Q576727		Faun-Ardèche Classic	
+road	Drôme Classic		FR		Q3040273		Faun Drôme Classic	44.8369,4.8939,Étoile-sur-Rhône
+road	Trofeo Laigueglia		IT		Q1415208			43.9745,8.1583,Laigueglia
+road	GP Miguel Induráin		ES					42.6667,-2.0167,Estella-Lizarra
+road	Région Pays de la Loire Tour		FR		Q955021		Circuit de la Sarthe	
+road	Tour of Hainan		CN		Q1813287			
+road	Tour of the Alps		IT		Q1401183		Giro del Trentino	
+road	Tour of Türkiye		TR		Q930866		Presidential Cycling Tour of Turkey	
+road	GP du Morbihan		FR					47.8378,-2.6408,Plumelec
+road	Tro-Bro Léon		FR		Q508867			48.5697,-4.5194,Lannilis
+road	Tour de Hongrie		HU		Q935429		Tour of Hungary	
+road	Classique Dunkerque	Q45797	FR		Q130478373			
+road	Four Days of Dunkirk		FR		Q513691		4 Jours de Dunkerque	
+road	Tour of Norway		NO		Q2091354			
+road	Boucles de la Mayenne		FR		Q894986			
+road	Tour of Slovenia		SI		Q1235413			
+road	Tour of Magnificent Qinghai		CN		Q1264773		Tour of Qinghai Lake	
+road	Tour of Denmark		DK				PostNord Danmark Rundt	
+road	Vuelta a Burgos		ES		Q1015163			
+road	Arctic Race of Norway		NO		Q128961			
+road	Czech Tour		CZ		Q3009575			
+road	Deutschland Tour		DE		Q160696		Tour of Germany	
+road	Tour of Austria		AT		Q298553			
+road	Maryland Cycling Classic	Q5092	US		Q80580812			
+road	Philadelphia Cycling Classic	Q1345	US		Q601746			
+road	GP Industria & Artigianato		IT					43.8279,10.8579,Larciano
+road	Coppa Sabatini		IT		Q1131379			43.5500,10.7167,Peccioli
+road	Grand Prix de Fourmies	Q305007	FR		Q1359104			
+road	Tour de Luxembourg		LU		Q505810			
+road	Festival Elsy Jacobs		LU					
+road	CRO Race		HR		Q1519109		Tour of Croatia	
+road	Tour de Langkawi		MY		Q775110			
+road	Giro dell’Emilia	Q1891	IT		Q505804			
+road	Münsterland Giro	Q2742	DE		Q697738			
+road	Coppa Bernocchi		IT		Q2099270			45.5958,8.9060,Legnano
+road	Coppa Agostoni		IT		Q2125551			45.6167,9.2500,Lissone
+road	Tre Valli Varesine	Q6285	IT		Q2305567			
+road	Gran Piemonte		IT		Q971932		Giro del Piemonte	
+road	Paris–Tours	Q288	FR		Q499337			
+road	Giro del Veneto		IT		Q1526855			
+road	Veneto Classic		IT		Q108888467			
+road	Japan Cup	Q200589	JP		Q1536607			
+road	Tour de Pologne Women		PL		Q3049639			
+road	Tour Féminin des Pyrénées		FR					
+road	Navarra Elite Classics		ES					
+road	Étoile de Bessèges		FR		Q290588			
+road	Tour de la Provence		FR		Q22677272			
+road	Grand Prix La Marseillaise	Q23482	FR		Q1541041			
+road	Paris–Camembert		FR		Q1400788			
+road	Rund um Köln	Q365	DE		Q153652			
+road	Vuelta Asturias		ES		Q786110			
+road	Challenge Mallorca		ES		Q1804506		Trofeo Mallorca	
+road	Tour of Hellas		GR					
+road	Tour de Taiwan		TW		Q604500			
+road	Tour du Rwanda		RW		Q1859219			
+road	Tour de l’Ain		FR		Q1638281			
+road	Route d’Occitanie		FR		Q1572415		Route du Sud	
+road	Settimana Coppi e Bartali		IT					
+road	Giro della Toscana		IT		Q1526871			
+road	Trofeo Matteotti	Q2704	IT		Q1855128			
+road	Bocholter Nacht	Q3917	DE					
+road	2027 Road World Championships	Q845855	FR		Q109424007		WK wielrennen 2027, UCI Road World Championships	
+road	2026 Road World Championships	Q340	CA		Q109424008		WK wielrennen 2026, UCI Road World Championships	
+road	2025 Road World Championships	Q3859	RW		Q60967592		WK wielrennen 2025, UCI Road World Championships	
+road	2024 Road World Championships	Q72	CH		Q60967395		WK wielrennen 2024, UCI Road World Championships	
+road	2023 Road World Championships	Q4093	GB		Q60967591		WK wielrennen 2023, UCI Road World Championships	
+road	2022 Road World Championships	Q187861	AU		Q56884632		WK wielrennen 2022, UCI Road World Championships	
+road	2021 Road World Championships	Q118958	BE		Q56759846		WK wielrennen 2021, UCI Road World Championships	
+road	2020 Road World Championships	Q50195	IT		Q40071449		WK wielrennen 2020, UCI Road World Championships	
+road	2019 Road World Championships	Q215829	GB		Q27230869		WK wielrennen 2019, UCI Road World Championships	
+road	2018 Road World Championships	Q1735	AT		Q23689683		WK wielrennen 2018, UCI Road World Championships	
+road	2017 Road World Championships	Q26793	NO		Q16958968		WK wielrennen 2017, UCI Road World Championships	
+road	2016 Road World Championships	Q3861	QA		Q14949671		WK wielrennen 2016, UCI Road World Championships	
+road	2015 Road World Championships	Q43421	US		Q4630313		WK wielrennen 2015, UCI Road World Championships	
+road	2014 Road World Championships		ES		Q2390797		WK wielrennen 2014, UCI Road World Championships	42.5461,-6.5908,Ponferrada
+road	2013 Road World Championships	Q2044	IT		Q30602		WK wielrennen 2013, UCI Road World Championships	
+road	2012 Road World Championships		NL		Q1165767		WK wielrennen 2012, UCI Road World Championships	50.8650,5.8320,Valkenburg
+road	2025 European Road Championships	Q274292	FR		Q119819701		EK wielrennen 2025	
+road	2024 European Road Championships	Q58780	BE		Q112965610		EK wielrennen 2024	
+road	2023 European Road Championships		NL		Q112225662		EK wielrennen 2023	52.8161,6.5167,Wijster
+road	2022 European Road Championships	Q1726	DE		Q86837754		EK wielrennen 2022	
+road	2021 European Road Championships		IT		Q98608830		EK wielrennen 2021	46.0667,11.1167,Trento
+road	2020 European Road Championships		FR		Q60969777		EK wielrennen 2020	47.9147,-3.3353,Plouay
+road	2019 European Road Championships	Q972	NL		Q60551921		EK wielrennen 2019	
+road	2018 European Road Championships	Q4093	GB		Q19952271		EK wielrennen 2018	
