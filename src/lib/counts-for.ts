@@ -24,6 +24,7 @@ export function countsFor(all: Reach[], followed: Set<string>, category: string 
   const close = open.filter((r) => r.reach < 2);
   // Signed out, a city or a country is better than an empty page.
   const others = (close.length || signedIn ? close : open).slice(0, signedIn ? 3 : 5).sort(nearFirst);
-  const asks = !signedIn || mine.some((r) => r.reach === 0) ? [] : open.filter((r) => r.reach === 0).sort(nearFirst).slice(0, 3);
+  // A few more than show: who shows them leaves out what is only a badge or was turned down.
+  const asks = !signedIn || mine.some((r) => r.reach === 0) ? [] : open.filter((r) => r.reach === 0).sort(nearFirst).slice(0, 6);
   return { mine, others, asks };
 }

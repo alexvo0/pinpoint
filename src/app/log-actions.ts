@@ -14,6 +14,7 @@ import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields, type FieldBase } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
+import { sportIn } from "@/lib/runs";
 import { askRun, askSaw } from "@/lib/venues";
 import { countryAt, placeFields } from "@/lib/where";
 
@@ -133,7 +134,7 @@ async function justLogged(supabase: Db, made: { entity: string; id?: string }, c
   return { ok: true, log: made.id ?? null, thing: {
     id: String(e.id), name: e.canonical_name, slug: e.slug, type: e.entity_types.key, country, closed: closedText(e.attributes.closed, e.attributes.reopens), repeatable: e.entity_types.repeatable,
     own, what: text("kind"), city: text("city"), metres: null, done: !made.id, logged: !made.id, way: null, list: null,
-    uses, fields: askRun(askSaw((await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null), uses), !!e.attributes.distance),
+    uses, fields: askRun(askSaw((await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null), uses), !!sportIn(e.attributes)),
   } };
 }
 

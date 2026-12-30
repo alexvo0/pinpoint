@@ -9,10 +9,10 @@ export function NearYou({ list, done }: { list: RowList; /** Asked again when th
   const [rows, setRows] = useState<ListRow[]>([]);
   useEffect(() => {
     const stop = new AbortController();
-    fetch(`/places/near-you?l=${list.id}${list.runs ? "&runs=1" : ""}`, { cache: "no-store", signal: stop.signal })
+    fetch(`/places/near-you?l=${list.id}${list.sport ? "&runs=1" : ""}`, { cache: "no-store", signal: stop.signal })
       .then((r) => (r.ok ? r.json() as Promise<ListRow[]> : null)).then((r) => { if (r) setRows(r); }).catch(() => { /* then without */ });
     return () => stop.abort();
-  }, [list.id, list.runs, done]);
+  }, [list.id, list.sport, done]);
   return rows.length > 0 && (
     <section aria-labelledby="near-you" className="mt-5">
       <h2 id="near-you" className="mb-2 px-1 text-sm font-medium text-mut">Near you</h2>

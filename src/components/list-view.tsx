@@ -80,7 +80,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Nothing saved for later on this list"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
-  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, runs: list.runs, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, later: list.signedIn && !ours };
+  const forRows: RowList = { id: list.id, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, sport: list.sport, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, later: list.signedIn && !ours };
   // A catalogue that shows what you logged: your list, that you add to.
   const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
@@ -106,7 +106,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival /></Suspense>}
       {list.signedIn && !ours && !list.failed && (
-        <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.runs ? "running" : null, catalogue: part ? part.large : list.catalogue }), follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
+        <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.sport, catalogue: part ? part.large : list.catalogue }), follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
       )}
       {fin && !list.settled && (own ? own.part?.on : list.followsWhole) && <SettleFinished ids={[own?.part ? `${list.id}:${own.part.id}` : list.id]} />}
       <div className="flex items-start gap-3">
@@ -170,7 +170,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       {!own && list.onScreen && <PartCard list={list} at={list.onScreen} href={compact ? `/?${new URLSearchParams({ l: list.slug, ...(list.onScreen.part && partQuery(partKey(list.onScreen.part))), own: "1" })}` : listHref(list.slug, list.onScreen.part)} />}
       {list.total > 1 && (
         <StayOnTop back={!compact}>
-          {adds ? <AddButton names={list.names} list={forRows} word={addWord(list.categoryKey, list.runs)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} closed={closed ? { why } : null} />
+          {adds ? <AddButton names={list.names} list={forRows} word={addWord(list.categoryKey, list.sport)} name={list.name} total={list.total} types={typeItems(list.factParts).sort((a, b) => b.members - a.members)} closed={closed ? { why } : null} />
             : (list.long || list.q) && <ListSearch q={list.q} total={list.catalogue ? 0 : list.total} />}
           <SortFilter locate={!!list.near && !list.near.city} row={list.long || !!list.q || adds} only={mineOnly}
             sorts={list.sorts.map((k) => ({ key: k, label: k === "rank" && list.unchecked ? "Best known first" : k === "rank" && list.ownOrder ? (list.mine ? "Your own order" : "The maker’s order") : k === "visited" ? `Date ${countWord(list.categoryKey, list.word)}` : SORT_LABEL[k] }))} sort={list.sort}
@@ -199,7 +199,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
           <p className="rounded-card border border-edge bg-card px-4 py-6 text-center text-sm text-mut">{empty}{list.q && why && <span className="mt-1 block">{why}</span>}</p>
         )}
         {!list.rows.length && list.q && !list.failed && closed && list.signedIn && !ours && <div className="mt-3"><LogAnyway name={list.q} /></div>}
-        {!list.rows.length && list.q && list.takesMissing && list.signedIn && !adds && <div className="mt-3 flex"><AddButton centre typed={list.q} names={list.names} list={forRows} word={addWord(list.categoryKey, list.runs)} name={list.name} total={list.total} types={[]} /></div>}
+        {!list.rows.length && list.q && list.takesMissing && list.signedIn && !adds && <div className="mt-3 flex"><AddButton centre typed={list.q} names={list.names} list={forRows} word={addWord(list.categoryKey, list.sport)} name={list.name} total={list.total} types={[]} /></div>}
         {list.yoursFirst && list.filter === "logged" && !list.q && !list.cut && list.more == null && list.total > list.matched && !list.names && <SeeWhole />}
         {mineOnly && list.matched > 0 && list.matched < FEW_OF_YOURS && list.sorts.includes("near") && <NearYou list={forRows} done={list.allDone} />}
         {list.cut && <ShowAll count={list.catalogue && !list.q ? null : list.matched} />}

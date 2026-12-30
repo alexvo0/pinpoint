@@ -27,7 +27,7 @@ export function askSaw(fields: FieldDef[], uses: string[] | null | undefined): F
 export const askRun = (fields: FieldDef[], run = false): FieldDef[] => (run || fields.some((f) => f.key === "finish_time") ? fields.filter((f) => f.key !== "stand") : fields);
 /** Who watched has no time. Who they saw is asked once it was a concert, or when it is filled in. At a festival it always is. */
 export const isAsked = (f: FieldDef, all: FieldDef[], saw: string[], filled: boolean): boolean =>
-  f.key === "finish_time" ? filled || !saw.includes(WATCHED) : f.key !== "acts" || filled || saw.includes(CONCERT) || !all.some((x) => x.key === "saw");
+  f.key === "finish_time" || f.key === "division" ? filled || !saw.includes(WATCHED) : f.key !== "acts" || filled || saw.includes(CONCERT) || !all.some((x) => x.key === "saw");
 
 /** No clubs play at a concert hall or theatre. A venue we know nothing about may still have some. */
 export const withoutSports = (uses: string[] | null | undefined): boolean => !!uses?.length && uses.every((k) => k === CONCERT || k === "musical");

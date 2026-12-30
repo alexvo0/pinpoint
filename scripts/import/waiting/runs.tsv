@@ -1,6 +1,6 @@
 # The runs of the catalogue Runs, read by runs.mts: name, distance, kilometres where the distance doesn't say it, Wikidata id of
 # the city it is run in, country, Wikidata id of the run itself, and when it ended. Each distance is a run of its own.
-# From Wikidata, tidied by hand, with well-known runs it doesn't have.
+# A place that is no city says where it is itself: latitude, longitude, name. From Wikidata, tidied by hand, with well-known runs it doesn't have.
 100 km del Passatore	Ultramarathon	100	Q2044	IT	Q3596817	
 20 km of Brussels	Other	20	Q239	BE	Q1830720	
 20 km of Paris	Other	20	Q90	FR		
@@ -21,6 +21,10 @@ Angkor Empire Marathon	Marathon		Q11711	KH
 Angkor Wat Half Marathon	Half marathon		Q11711	KH		
 Annecy Lake Maxi-Race	Ultramarathon	86	Q50189	FR	Q56310187	
 Annecy Marathon	Marathon		Q50189	FR		
+Black Canyon Ultras	Ultramarathon	100	Q880153	US		
+Grampians Peaks Trail	Ultramarathon	162	Q844442	AU		
+Innsbruck Alpine Trailrun Festival	Ultramarathon	112.6	Q1735	AT		
+Quebec Mega Trail	Ultramarathon	135	Q139027	CA		
 Runtalya Marathon	Marathon		Q6487	TR	Q570843	
 Antarctica Marathon	Marathon				Q4771031	
 Antwerp 10 Miles	10 miles		Q12892	BE	Q2668163	
@@ -230,7 +234,7 @@ Helsinki City Marathon	Marathon		Q1757	FI	Q1604568
 Ho Chi Minh City Marathon	Marathon		Q1854	VN		
 Hobart Marathon	Marathon		Q40191	AU		
 Hokkaido Marathon	Marathon		Q37951	JP	Q1337155	
-Hong Kong 100	Ultramarathon	103	Q8646	HK		
+Hong Kong 100	Ultramarathon	100	Q8646	HK		
 Hong Kong Four Trails Ultra Challenge	Ultramarathon	298	Q8646	HK	Q132125242	
 Hong Kong Half Marathon	Half marathon		Q8646	HK		
 Hong Kong Marathon	Marathon		Q8646	HK	Q842293	
@@ -320,7 +324,7 @@ Lucerne Marathon	Marathon		Q4191	CH	Q681759
 Luxembourg Marathon	Marathon		Q1842	LU	Q13488853	
 Lyon Marathon	Marathon		Q456	FR		
 Macau Marathon	Marathon		Q14773	MO	Q6722706	
-Madeira Island Ultra Trail	Ultramarathon	115	Q25444	PT		
+Madeira Island Ultra Trail	Ultramarathon	118	Q25444	PT		
 Madeira Marathon	Marathon		Q25444	PT		
 Madrid Half Marathon	Half marathon		Q2807	ES	Q16898022	
 Madrid Marathon	Marathon		Q2807	ES	Q679106	
@@ -495,6 +499,7 @@ Skopje Marathon	Marathon		Q384	MK	Q7536292
 Slachtemarathon	Marathon		Q41974	NL	Q2006189	
 Snowdonia Marathon	Marathon		Q1638504	GB	Q7548598	
 Sofia Marathon	Marathon		Q472	BG	Q12294219	
+South Downs Way 100	Ultramarathon	161	Q172157	GB		
 Soweto Marathon	Marathon		Q217426	ZA	Q134006820	
 Spartathlon	Ultramarathon	246	Q1524	GR	Q277358	
 Speedgoat	Ultramarathon	50	Q23337	US	Q21154511	
@@ -546,9 +551,10 @@ Two Oceans Marathon	Ultramarathon	56	Q5465	ZA	Q355450
 Udine Half Marathon	Half marathon		Q2790	IT	Q15127284	
 Uganda Marathon	Marathon		Q956659	UG	Q48989165	
 Ultra-Trail Australia	Ultramarathon	100	Q1530148	AU		
-Ultra-Trail Cape Town	Ultramarathon	100	Q5465	ZA		
+Ultra-Trail Cape Town	Ultramarathon	98	Q5465	ZA		
+Ultra-Trail Chongli	Ultramarathon	170		CN			40.9711,115.2744,Chongli
 Ultra-Trail du Mont-Blanc	Ultramarathon	170	Q83236	FR	Q588586	
-Ultra-Trail Mount Fuji	Ultramarathon	165	Q1004231	JP		
+Ultra-Trail Mount Fuji	Ultramarathon	167	Q1004231	JP		
 Utrecht Half Marathon	Half marathon		Q803	NL		
 Utrecht Marathon	Marathon		Q803	NL	Q1052426	
 Valencia 10K	10 km		Q8818	ES		
@@ -567,7 +573,7 @@ Viborg City Marathon	Marathon		Q21176	DK	Q12343891
 Victoria Falls Marathon	Marathon		Q1393804	ZW		
 Vienna Half Marathon	Half marathon		Q1741	AT		
 Vienna Marathon	Marathon		Q1741	AT	Q696031	
-Vietnam Mountain Marathon	Marathon		Q7395483	VN		
+Vietnam Mountain Marathon	Ultramarathon	100	Q7395483	VN		
 Vilnius Marathon	Marathon		Q216	LT	Q1136968	
 Volta Internacional da Pampulha	Other	18	Q42800	BR		
 Vondelparkloop	10 km		Q727	NL	Q104845726	

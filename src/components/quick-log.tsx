@@ -98,7 +98,8 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
   const rating = fields.find((f) => f.key === "rating");
   // Photo and people first and private last, for every category; what only some ask stands in between.
   const venue = fields.some((f) => f.key === "saw");
-  const row = askedNow(fields, v).filter((f) => !["date", "status", "rating", "saw"].includes(f.key) && !(venue && f.key === "acts")).sort((a, b) => place(a.key) - place(b.key));
+  const row = askedNow(fields, v).filter((f) => !["date", "status", "rating", "saw", "division"].includes(f.key) && !(venue && f.key === "acts")).sort((a, b) => place(a.key) - place(b.key));
+  const division = askedNow(fields, v).find((f) => f.key === "division");
   const asked = row.find((f) => f.key === open);
   const tap = (f: FieldDef) => {
     if (f.key === "photos") { setSaid(null); files.current?.click(); return; }
@@ -158,6 +159,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
             })}
           </div>
           <input ref={files} type="file" accept="image/*" multiple hidden onChange={(e) => { void addFiles([...e.target.files ?? []]); e.target.value = ""; }} />
+          {division && <div className="mt-1.5"><LogField f={division} v={v} set={set} entityId={t.id} start={false} /></div>}
           {asked && (
             <div ref={answer} className="mt-1.5">
               {asked.key === "companions" ? <People known={people} value={v.companions} onChange={(names) => set("companions", names)} />

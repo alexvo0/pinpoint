@@ -12,7 +12,7 @@ import { PinMap } from "@/components/map/pin-map";
 import type { LogInput } from "@/lib/log-input";
 import { chainOf, noStreet, type Close, type How, type Missing } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
-import { DISTANCES, runDistance } from "@/lib/runs";
+import { distanceIn, sportOf } from "@/lib/runs";
 import { keepAndSend, newKey, tickNow } from "@/lib/waiting";
 
 const OFFLINE = "That didn\u2019t work. Check your connection and try again.";
@@ -93,8 +93,9 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
   const chain = chainOf(list.categoryKey), one = word.replace(/^an? /, "");
   const [step, setStep] = useState<Step>({ at: "how" }), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(chain ? "" : typed), [street, setStreet] = useState(chain ? typed : ""), [city, setCity] = useState("");
-  /** Of a run: what the name says, until they choose. */
-  const [far, setFar] = useState<string | null>(null), distance = list.runs ? far ?? runDistance(name) : null;
+  /** Of a run or triathlon: what the name says, until they choose. */
+  const [far, setFar] = useState<string | null>(null);
+  const distances = list.sport ? sportOf(list.sport).distances : null, distance = distances ? far ?? distanceIn(list.sport!, name) : null;
   /** Typed by hand, or found by its address: moving the map doesn't change it then. */
   const [mine, setMine] = useState(false);
   const [spot, setSpot] = useState<{ lat: number; lng: number } | null>(null), [here, setHere] = useState<{ city: string | null; country: string | null; land: string | null } | null>(null), asked = useRef(0);
@@ -141,7 +142,7 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
   };
   const back = () => { setError(null); if (step.at === "how") onBack(); else setStep({ at: "how" }); };
   const title = step.at === "pin" ? "Where is it?" : step.at === "close" ? "Is it one of these?" : `Add ${word}`;
-  const wait = busy || !!adding.busy, bad = error ?? adding.error, ready = !!spot && (chain ? !!street.trim() : !!name.trim()) && (!list.runs || !!distance);
+  const wait = busy || !!adding.busy, bad = error ?? adding.error, ready = !!spot && (chain ? !!street.trim() : !!name.trim()) && (!distances || !!distance);
   const field = (label: string, value: string, set: (v: string) => void, max: number, more?: { auto?: boolean }) => (
     <label className="mt-3 block"><span className="mb-1.5 block text-sm font-medium text-mut">{label}</span><input value={value} maxLength={max} autoFocus={more?.auto} onChange={(e) => set(e.target.value)} className={inputClass} /></label>
   );
@@ -168,9 +169,9 @@ export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
             <button type="button" disabled={wait} onClick={() => locate((s) => { setStep({ ...step, spot: s, wide: false }); atSpot(s); })} aria-label="Go to where I am" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-card shadow"><Crosshair size={20} aria-hidden /></button>
           </PinMap>
           {!chain && field("Name", name, setName, 200)}
-          {list.runs && (
+          {distances && (
             <div role="group" aria-label="Distance" className="mt-3"><span className="mb-1.5 block text-sm font-medium text-mut">Distance</span>
-              <div className="flex flex-wrap gap-2">{DISTANCES.map((d) => (
+              <div className="flex flex-wrap gap-2">{distances.map((d) => (
                 <button key={d} type="button" aria-pressed={d === distance} onClick={() => setFar(d)} className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3.5 text-[15px] font-medium ${d === distance ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{d}</button>
               ))}</div>
             </div>
