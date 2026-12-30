@@ -17,9 +17,9 @@ export const showsTotal = (count: Counted, rule: TotalRule) => rule.mine ?? usua
 export const SHORT_UP_TO = 12;
 export const isShort = (count: Counted, rule: TotalRule) => count.total > 1 && count.total <= SHORT_UP_TO && showsTotal(count, rule);
 
-/** Everything done, and that says something: a list of things you did is always full. */
+/** Everything done, on a list that shows a total: "Total beside the count" in the back-end says which can be finished, and only those have a badge (Alex, 30 Dec 2026). */
 export const isFinished = (count: Counted, rule: TotalRule) =>
-  count.total > 0 && (count.done >= count.total || !!count.holds) && (!rule.made || showsTotal(count, rule));
+  count.total > 0 && (count.done >= count.total || !!count.holds) && showsTotal(count, rule);
 
 /** The last few of a list you nearly have stand on top: when a tenth or less is left, and always the last one (Alex, 30 Dec 2026). */
 export const isNearly = ({ done, total }: Counted) => total > 4 && done > 0 && done < total && total - done <= Math.max(1, Math.floor(total / 10));

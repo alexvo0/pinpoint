@@ -591,9 +591,9 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   // Finished, or nearly: what is left stands apart, on top.
   const badge = await badgeAsked, count: Count = { done: ownPage ? done : allDone, total: ownPage ? total : allTotal, holds: !!badge?.holds, year: badge?.year ?? null };
-  const rule = (await getTotalRules())(l), finished = !!user && !failed && !l.yours_first && !large && isFinished(count, rule), left = count.total - count.done;
+  const rule = (await getTotalRules())(l), finished = !!user && !failed && !large && isFinished(count, rule), left = count.total - count.done;
   const looking = !!user && !failed && !q && filter === "all" && !opts.from && (ownPage || (!partId && !fact));
-  const nearly = looking && !l.yours_first && count.total <= 1000 && (finished ? left > 0 : showsTotal(count, rule) && isNearly(count));
+  const nearly = looking && count.total <= 1000 && (finished ? left > 0 : showsTotal(count, rule) && isNearly(count));
   const readFew = async (): Promise<ListRow[]> => {
     const all = pg.rows.length >= matched;
     const some = all ? pg.rows : ((await supabase.rpc("my_list_page", { p_list_id: l.id, p_part: ownPage ? partId : null, p_filter: "notyet", p_sort: sort === "near" ? "az" : sort, p_q: null, p_limit: 30, p_offset: 0, ...byFact })).data as Page | null)?.rows ?? [];
