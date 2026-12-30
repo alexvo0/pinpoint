@@ -50,6 +50,8 @@ export type ContentCheck = {
   /** Who chose what is on it, with a link. Null: nobody, it is all there is of something. */ picked_by: string | null; picked_url: string | null;
   /** How often it changes and when we look again: "Every August, after the promotions". */ changes: string;
   /** Whether people can add what is missing. */ missing: boolean;
+  /** A series that things belong to: what they say of it ("Monument"). */ said_as?: string;
+  /** Its name on the page of the bigger list, when that can be shorter ("Monuments"). */ short_name?: string;
 };
 
 export type WaitingFile = {

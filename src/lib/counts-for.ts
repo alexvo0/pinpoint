@@ -14,7 +14,7 @@ export function inOrder<T extends { id: string; reach: number; follows: boolean;
 
 /**
  * Which lists stand under "Counts for" on the page of a thing, in the order of inOrder(). A continent only stands on the page of a country; on a bar it says nothing, though it counts.
- * `mine`: the lists you follow. `others`: the few largest you don't. `asks`: those to offer right after logging, the shortest
+ * `mine`: the lists you follow. `others`: every list it is on itself, and of what it is part of the few largest. `asks`: those to offer right after logging, the shortest
  * first, when no list you follow has this thing on it.
  */
 export function countsFor(all: Reach[], followed: Set<string>, category: string | null, signedIn: boolean): { mine: Reach[]; others: Reach[]; asks: Reach[] } {
@@ -23,7 +23,9 @@ export function countsFor(all: Reach[], followed: Set<string>, category: string 
   const open = near.filter((r) => r.offered && !mine.includes(r)).sort((a, b) => b.total - a.total);
   const close = open.filter((r) => r.reach < 2);
   // Signed out, a city or a country is better than an empty page.
-  const others = (close.length || signedIn ? close : open).slice(0, signedIn ? 3 : 5).sort(nearFirst);
+  // Every list the thing itself is on shows: the shortest is often the one it is known for (Cycling monuments, for Paris–Roubaix).
+  const itself = close.filter((r) => r.reach === 0), rest = (close.length || signedIn ? close : open).filter((r) => r.reach > 0);
+  const others = [...itself, ...rest.slice(0, Math.max(0, (signedIn ? 3 : 5) - itself.length))].sort(nearFirst);
   // A few more than show: who shows them leaves out what is only a badge or was turned down.
   const asks = !signedIn || mine.some((r) => r.reach === 0) ? [] : open.filter((r) => r.reach === 0).sort(nearFirst).slice(0, 6);
   return { mine, others, asks };

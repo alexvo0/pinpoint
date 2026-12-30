@@ -117,6 +117,24 @@ test("the back-end puts a list inside another, one level deep", options, async (
   assert.deepEqual(row, { p: 1, famous: true });
 });
 
+test("a thing says which series it is in, in words from the back-end", options, async () => {
+  type Said = { lists: [number, string, number][]; things: Record<string, number[]> };
+  const said = () => as<Said>(ANNA, "select public.said_on_things() r");
+  const slams = Number((await db.query("select id from public.lists where slug = 'grand-slams'")).rows[0].id);
+  const save = (fields: object) => as(BEN, "select public.admin_save_list($1, $2) r", [slams, JSON.stringify(fields)]);
+  await save({ said_as: null });
+  assert.deepEqual(await said(), { lists: [], things: {} });
+  await save({ said_as: " Grand Slam ", short_name: "Slams" });
+  const now = await said();
+  assert.deepEqual(now.lists, [[slams, "Grand Slam", 4]]);
+  assert.deepEqual([Object.keys(now.things).length, ...new Set(Object.values(now.things).flat())], [4, slams]);
+  type Explore = { lists: { slug: string; said?: string; short?: string }[] };
+  assert.deepEqual((await as<Explore>(ANNA, "select public.explore_lists() r")).lists.filter((l) => l.said).map((l) => [l.slug, l.said, l.short]), [["grand-slams", "Grand Slam", "Slams"]]);
+  const { rows: [out] } = await db.query("update public.list_members set excluded = true where ctid = (select ctid from public.list_members where list_id = $1 limit 1) returning entity_id", [slams]);
+  assert.equal((await said()).things[out.entity_id], undefined, "taken off the list");
+  await db.query("update public.list_members set excluded = false where list_id = $1 and entity_id = $2", [slams, out.entity_id]);
+});
+
 test("what stands on a small list is on the bigger one, and a guest stays a guest", options, async () => {
   const { rows } = await db.query(`select e.natural_key k, m.excluded x from public.list_members m join public.lists l on l.id = m.list_id join public.entities e on e.id = m.entity_id where l.slug = 'cricket-venues' order by 1`);
   assert.deepEqual(rows, [{ k: "t10", x: false }, { k: "t11", x: true }, { k: "t12", x: false }]);
