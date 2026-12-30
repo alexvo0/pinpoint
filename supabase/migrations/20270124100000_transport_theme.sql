@@ -36,3 +36,6 @@ insert into public.list_themes (list_id, theme_id)
 alter table public.lists drop constraint lists_tick_word_check, add constraint lists_tick_word_check
   check (tick_word in ('visited', 'seen', 'done', 'finished', 'read', 'tried', 'climbed', 'driven', 'spotted', 'flown', 'owned', 'played', 'ridden')) not valid;
 alter table public.lists validate constraint lists_tick_word_check;
+
+-- A newer hand-in keeps the name of a waiting list, so the name Alex chose is set here, unless it was changed by hand.
+update public.list_drafts set name = 'London Tube stations' where status = 'waiting' and key = 'london_underground_stations' and name = 'London Underground stations';
