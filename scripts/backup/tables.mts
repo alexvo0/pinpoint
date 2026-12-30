@@ -62,6 +62,7 @@ export const COPIED: Table[] = [
     name: "public.list_part_choices", owner: "t.user_id",
     needs: "exists (select 1 from public.entities e where e.id = t.part_id) or exists (select 1 from public.category_types c where c.id = t.part_id)",
   },
+  { name: "public.finished_lists", owner: "t.user_id", quiet: true },
   { name: "public.list_fact_pins", owner: "t.user_id" },
   { name: "public.user_list_settings", owner: "t.user_id" },
   { name: "public.user_themes", owner: "t.user_id" },
@@ -95,6 +96,6 @@ export const LEFT_OUT: Record<string, string[]> = {
   "what Undo needs right after an import, gone after a day, and what Wikidata said about a name": ["imports", "new_name_looks"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
   "worked out from the rest": [
-    "containment_closure", "list_member_places", "list_place_counts", "list_sizes", "list_types", "log_links",
+    "containment_closure", "list_member_places", "list_closed", "list_place_counts", "list_sizes", "list_types", "log_links",
   ],
 };
