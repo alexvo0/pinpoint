@@ -52,7 +52,7 @@ const LISTS: List[] = [
   { file: "metro-systems", size: 239, key: "metro_systems", name: "Metro systems", description: "Every metro system in the world.", category: { key: "rail_journey" }, under: "transport", icon: "Train",
     words: "metro, subway, underground, tube, u-bahn, rapid transit", source: "Wikipedia's list of metro systems, with Wikidata", credit: WIKIDATA_CREDIT, score: "Wikipedia pages", things: metros,
     check: { part_of: null, bigger: "none", famous: false, picked_by: null, picked_url: null, changes: "Every January, for the systems that opened", missing: false } },
-  { file: "london-underground-stations", size: 272, key: "london_underground_stations", name: "London Underground stations", description: "All 272 stations of the Tube.", category: STATION, under: "transport", icon: "Train", order: "az",
+  { file: "london-underground-stations", size: 272, key: "london_underground_stations", name: "London Tube stations", description: "All 272 stations of the London Underground.", category: STATION, under: "transport", icon: "Train", order: "az",
     words: "tube, underground, metro, tube stations", source: "Wikipedia's list of London Underground stations, with Wikidata", credit: WIKIDATA_CREDIT, score: "Wikipedia pages", things: stations,
     check: { part_of: null, bigger: "none", famous: false, picked_by: null, picked_url: null, changes: "When a station opens or closes, last in 2021", missing: false } },
   { file: "heritage-railways", size: 596, key: "heritage_railways", name: "Heritage railways", description: "Steam trains, old trams and museum lines.", category: { key: "rail_journey" }, under: "transport", icon: "Train",

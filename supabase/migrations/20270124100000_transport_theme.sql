@@ -29,9 +29,9 @@ insert into public.category_facts (entity_type_id, key, own_name, many) select i
 delete from public.entity_type_themes where entity_type_id in (select id from public.entity_types where key in ('transport', 'flying', 'rail_journey', 'airport', 'airline', 'plane_type', 'station'));
 insert into public.entity_type_themes (entity_type_id, theme_id)
   select t.id, h.id from public.entity_types t, public.themes h where h.key = 'transport' and t.key in ('transport', 'flying', 'rail_journey', 'airport', 'airline', 'plane_type', 'station');
--- Travellers look for these two as well, so they stand in both.
+-- Travellers look for this one as well, so it stands in both (Alex).
 insert into public.list_themes (list_id, theme_id)
-  select l.id, h.id from public.lists l, public.themes h where l.slug in ('airports', 'great-rail-journeys') and l.owner_id is null and h.key in ('travel', 'transport') on conflict do nothing;
+  select l.id, h.id from public.lists l, public.themes h where l.slug = 'great-rail-journeys' and l.owner_id is null and h.key in ('travel', 'transport') on conflict do nothing;
 
 alter table public.lists drop constraint lists_tick_word_check, add constraint lists_tick_word_check
   check (tick_word in ('visited', 'seen', 'done', 'finished', 'read', 'tried', 'climbed', 'driven', 'spotted', 'flown', 'owned', 'played', 'ridden')) not valid;
