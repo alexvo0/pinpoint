@@ -179,8 +179,7 @@ export async function keepAndSend<R extends { ok: boolean; refused?: boolean }>(
       busy.delete(key);
       // Taken back while it was on its way: then the server hears that next.
       if (all().some((w) => w.key === key && w.back)) void flush(); else drop(key);
-      // A finished list opens by itself.
-      if (r.ok && !way && (log?.status ?? "logged") === "logged" && !("finished" in r && r.finished)) onTick(entity);
+      if (r.ok && log?.status !== "wishlisted") onTick(entity);
       return r;
     }
   } catch (e) {
@@ -219,7 +218,7 @@ export function tickNow({ entity, name, log, way }: { entity: string; name: stri
       drop(key);
       if (answer.state === "refused") return "refused";
       onNews({ sent: [], signIn: false, ticked: true });
-      if (statusOf(w) === "logged") onTick(entity);
+      if (statusOf(w) !== "wishlisted") onTick(entity);
       return "saved";
     }
     failed.add(key);
@@ -248,8 +247,12 @@ let onNews: (n: News) => void = () => {};
 export const setOnNews = (f: (n: News) => void) => { onNews = f; };
 
 /** Something was just ticked and saved: a short list may have moved. */
-let onTick: (entity: string) => void = () => {};
-export const setOnTick = (f: (entity: string) => void) => { onTick = f; };
+let onTick: (entity: string | null) => void = () => {};
+export const setOnTick = (f: (entity: string | null) => void) => { onTick = f; };
+/** For a log that was there already, such as one that was saved for later. */
+export const ticked = (entity: string) => onTick(entity);
+/** Asks whether a list was finished in another way than by one tick. */
+export const settleFinished = () => onTick(null);
 
 let soon: ReturnType<typeof setTimeout> | undefined;
 /** Something was changed outside a server action: the page is drawn again in a moment, once for several changes in a row. */

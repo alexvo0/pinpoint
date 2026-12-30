@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { PieceBadge } from "@/components/badge";
 import type { ListLook } from "@/lib/categories";
 
-export type ToastMsg = { title: string; line?: string; done?: number; total?: number; /** A short list that moved, as its badge. */ badge?: { done: number; total: number; categoryKey: string | null; look: ListLook }; action?: { label: string; run: () => void }; /** Longer on screen than usual, in ms: Undo of something large. */ stay?: number };
+export type ToastMsg = { title: string; /** Small, above the title. */ above?: string; line?: string; done?: number; total?: number; /** A short list that moved, as its badge. */ badge?: { done: number; total: number; categoryKey: string | null; look: ListLook; year?: number | null }; action?: { label: string; run: () => void }; /** Longer on screen than usual, in ms: Undo of something large. */ stay?: number };
 
 /** Shows the light glass message for 2.4 s, or 5 s when there is something to tap. Call from any client component. */
 export function showToast(msg: ToastMsg) {
@@ -41,6 +41,7 @@ export function Toaster() {
         </span>
       )}
       <span className="min-w-0">
+        {msg.above && <span className="m block text-sm">{msg.above}</span>}
         <span className="block font-medium">{msg.title}</span>
         {msg.line && <span className="m block truncate text-sm">{msg.line}</span>}
       </span>

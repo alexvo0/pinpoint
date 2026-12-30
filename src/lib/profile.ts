@@ -39,7 +39,7 @@ export async function getStatIdeas(listIds: string[], pinned: string[]): Promise
 export type FriendState = "none" | "asked" | "asks_you" | "friends";
 
 export type ProfileList = {
-  id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; /** Beside the count, see ListSummary. */ word: string | null; done: number; total: number; /** When it shows a total. */ rule: TotalRule;
+  id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; /** Beside the count, see ListSummary. */ word: string | null; done: number; total: number; /** Finished once, see Counted. */ holds?: boolean; /** On a list with new ones every year: finished up to this one. */ year?: number | null; /** When it shows a total. */ rule: TotalRule;
   pin: number | null; hidden: boolean;
   /** Only on someone else's page: you follow this list as well. */
   yours: boolean;
@@ -144,7 +144,7 @@ export async function getMyLists(): Promise<ProfileList[]> {
   return lists.sort((a, b) => at(a) - at(b)).map((l) => {
     const s = settings.get(l.id);
     return {
-      id: l.id, name: followedName(l.name, l.parts), slug: l.slug, categoryKey: l.categoryKey, look: l.look, word: l.word, done: l.done, total: l.total, rule: l.rule,
+      id: l.id, name: followedName(l.name, l.parts), slug: l.slug, categoryKey: l.categoryKey, look: l.look, word: l.word, done: l.done, total: l.total, holds: l.holds, year: l.year, rule: l.rule,
       pin: s?.progress_hidden ? null : s?.pin_position ?? null,
       hidden: !!s?.progress_hidden, yours: false, open: l.open, badgeAsked: !!s?.badge_asked,
     };
@@ -176,13 +176,13 @@ export async function getShownProfile(username: string, as?: "public" | "friends
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number; pin_order: string[] | null; parts: string[]; been: Been | null;
     avatar: string | null; friends: number; state: FriendState; place: Profile["place"];
-    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; word: string | null; pin: number | null; done: number; total: number; yours: boolean; /** As its owner chose. */ show_total: boolean | null; /** They made this list. */ made: boolean; /** Only these parts are followed. */ parts?: string[] | null; /** The name of a type that is all they follow ("Ferrari cars"). */ own?: string | null }[];
+    rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; word: string | null; pin: number | null; done: number; total: number; holds: boolean; year: number | null; yours: boolean; /** As its owner chose. */ show_total: boolean | null; /** They made this list. */ made: boolean; /** Only these parts are followed. */ parts?: string[] | null; /** The name of a type that is all they follow ("Ferrari cars"). */ own?: string | null }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: partsOf(p.parts), pins: p.pin_order ?? [], mapFor: "friends", pinsAsked: true }, been: p.been, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
-      id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name, _, all) => ({ name, /* Several come without saying which are types, so they stand behind a comma. */ fact: all.length > 1 ? "?" : null }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, word: r.word, done: r.done, total: r.total,
+      id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name, _, all) => ({ name, /* Several come without saying which are types, so they stand behind a comma. */ fact: all.length > 1 ? "?" : null }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, word: r.word, done: r.done, total: r.total, holds: r.holds, year: r.year,
       rule: { list: r.show_total, mine: null, made: r.made },
       pin: r.pin, hidden: false, yours: r.yours,
     })),

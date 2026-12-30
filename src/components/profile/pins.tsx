@@ -12,9 +12,9 @@ import type { Pinned } from "@/lib/profile-layout";
 const n = (v: number) => v.toLocaleString("en");
 
 /** A finished list: a filled diamond in the category's colour. */
-export function Badge({ categoryKey, look, size = 66 }: { categoryKey: string | null; look?: ListLook | null; size?: number }) {
+export function Badge({ categoryKey, look, size = 66, year }: { categoryKey: string | null; look?: ListLook | null; size?: number; /** Up to which year, on a list with new ones every year. */ year?: number | null }) {
   const v = hueVars(listLook(categoryKey, look).hue);
-  return (
+  const badge = (
     <span aria-hidden className="inline-grid shrink-0 rotate-45 scale-[.8] place-items-center rounded-[33%] text-white"
       style={{
         width: size, height: size,
@@ -24,6 +24,7 @@ export function Badge({ categoryKey, look, size = 66 }: { categoryKey: string | 
       <span className="-rotate-45"><CategoryIcon name={listLook(categoryKey, look).icon} size={Math.round(size * 0.45)} weight="fill" /></span>
     </span>
   );
+  return year ? <span className="relative inline-flex shrink-0">{badge}<span aria-hidden className="absolute left-1/2 -translate-x-1/2 rounded-full bg-ink font-semibold leading-none text-bg" style={{ bottom: -size * 0.06, padding: `${size * 0.045}px ${size * 0.1}px`, fontSize: Math.max(10, Math.round(size * 0.17)) }}>{year}</span></span> : badge;
 }
 
 /** A list on its way: the category icon in a ring that fades in towards a dot at where you are. */
@@ -60,10 +61,10 @@ function PinPlain({ list }: { list: ProfileList }) {
 function ListFace({ list, done, who }: { list: ProfileList; done: boolean; who: Person }) {
   return (
     <>
-      <span className="relative grid h-[72px] w-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} /> : isShort(list, list.rule) ? <PieceBadge done={list.done} total={list.total} categoryKey={list.categoryKey} look={list.look} size={76} /> : showsTotal(list, list.rule) ? <PinRing list={list} /> : <PinPlain list={list} />}{list.rule.made && <MadeBy who={who} size={24} className="-right-0.5 bottom-0" />}</span>
+      <span className="relative grid h-[72px] w-[72px] place-items-center">{done ? <Badge categoryKey={list.categoryKey} look={list.look} year={list.year} /> : isShort(list, list.rule) ? <PieceBadge done={list.done} total={list.total} categoryKey={list.categoryKey} look={list.look} size={76} /> : showsTotal(list, list.rule) ? <PinRing list={list} /> : <PinPlain list={list} />}{list.rule.made && <MadeBy who={who} size={24} className="-right-0.5 bottom-0" />}</span>
       <span className="mt-1.5 line-clamp-2 max-w-full font-medium break-words">{list.name}</span>
       <span className="mt-0.5 text-mut">
-        {done ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : showsTotal(list, list.rule) ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey, list.word)}`}
+        {done && list.done >= list.total ? `All ${n(list.total)}` : !list.total ? `${n(list.done)} so far` : showsTotal(list, list.rule) ? `${n(list.done)} of ${n(list.total)}` : `${n(list.done)} ${countWord(list.categoryKey, list.word)}`}
       </span>
     </>
   );

@@ -102,7 +102,7 @@ test("what is closed doesn't count, and stands at the bottom", options, async ()
 });
 
 const add = (list: number, things: string) => db.query(`insert into public.list_members (list_id, entity_id) select $1, id from public.entities where ${things}`, [list]);
-const badge = (uid: string, list: number) => by<{ holds: boolean; year: number | null; closed: string[]; from: number; to: number } | null>(uid, "select public.my_list_badge($1) as r", [list]);
+const badge = (uid: string, list: number) => by<{ holds: boolean; had: number; year: number | null; again: string[]; from: number; to: number } | null>(uid, "select public.my_list_badge($1) as r", [list]);
 
 test("finishing is told once, with the years", options, async () => {
   await log(ANNA, "id between 5 and 20");
@@ -126,21 +126,22 @@ test("the badge goes with an untick, comes back with the tick, and nobody is tol
 
 test("something new keeps the badge, and doing that too makes it complete again", options, async () => {
   await add(2, "id = 15");
-  assert.deepEqual(await followed(ANNA, 2), [6, 6, true, false]);
+  assert.deepEqual(await followed(ANNA, 2), [6, 6, false, false]);
   assert.deepEqual((await finish(ANNA)).map((f) => [f.slug, f.again, f.year]), [["winners", true, 2021]]);
   await add(2, "id = 21");
-  assert.deepEqual(await followed(ANNA, 2), [6, 7, true, true]);
+  assert.deepEqual(await followed(ANNA, 2), [6, 7, false, true]);
   assert.equal((await badge(ANNA, 2))?.holds, true);
   // Not when something they had is unticked as well.
   await db.query("delete from public.logs where entity_id = 11");
-  assert.deepEqual(await followed(ANNA, 2), [5, 7, true, false]);
+  assert.deepEqual(await followed(ANNA, 2), [5, 7, false, false]);
   await log(ANNA, "id = 11");
 });
 
 test("one that opens again is known as that", options, async () => {
-  assert.deepEqual((await badge(ANNA, 1))?.closed, ["4"]);
+  assert.deepEqual((await badge(ANNA, 1))?.again, []);
   await db.query("update public.entities set attributes = attributes || '{\"reopens\": \"2021-01-01\"}' where id = 4");
-  assert.deepEqual(await followed(ANNA, 1), [19, 20, true, true]);
+  assert.deepEqual(await followed(ANNA, 1), [19, 20, false, true]);
+  assert.deepEqual((await badge(ANNA, 1))?.again, ["4"]);
   // A closing date still to come changes nothing yet, and what goes off the list is off here too.
   await db.query("update public.entities set attributes = attributes || '{\"closed\": \"2999-01\"}' where id = 1");
   assert.equal((await page(ANNA)).shut, 0);

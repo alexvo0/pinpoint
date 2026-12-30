@@ -148,7 +148,7 @@ language sql stable set search_path = '' as $$
   where z.list_id = any (p_list_ids) and z.members > 0
 $$;
 
-/* settled: it was finished once, and that is written down. holds: something came after, and they still have all they had then.
+/* settled: it was finished with as many things, and that is written down. holds: something came after, and they still have all they had then.
    year: up to which year. */
 drop function public.my_followed_progress();
 create function public.my_followed_progress() returns table (list_id bigint, done int, total int, settled boolean, holds boolean, year int)
@@ -194,7 +194,7 @@ language sql stable set search_path = '' as $$
     union all
     select s.list_id, s.only_part, coalesce(h.n, 0), s.members - coalesce(x.n, 0) from size s left join hit h on h.list_id = s.list_id left join shut x on x.list_id = s.list_id where s.members > 0
   )
-  select c.list_id, c.done, c.total, b.list_id is not null, case when b.list_id is not null and c.done < c.total then public.my_badge_holds(c.list_id, c.part_id) else false end, b.year
+  select c.list_id, c.done, c.total, b.list_id is not null and cardinality(b.things) >= c.total, case when b.list_id is not null and c.done < c.total then public.my_badge_holds(c.list_id, c.part_id) else false end, b.year
   from counted c left join public.finished_lists b on b.user_id = (select auth.uid()) and b.list_id = c.list_id and b.part_id = c.part_id
 $$;
 
@@ -266,11 +266,15 @@ select pg_temp.put_in('public.my_long_list_page(bigint, bigint, text, integer, i
     and (p_part is null or exists (select 1 from public.list_member_places pc where pc.list_id = p_list_id and pc.place_id = p_part and pc.entity_id = c.entity_id offset 0));');
 select pg_temp.put_in('public.my_long_list_page(bigint, bigint, text, integer, integer, text, text, double precision, double precision)', '''total'', coalesce(v_total, 0),', '''total'', coalesce(v_total, 0) - v_shut,');
 
-/* The badge you have for a list: whether you still have all of it, up to which year, the years of your logs and what was
-   closed when you finished it. Null: never finished. */
+/* The badge you have for a list: whether you still have all of it, up to which year, the years of your logs and what was closed
+   when you finished it and is open again now. Null: never finished. */
 create function public.my_list_badge(p_list bigint, p_part bigint default null) returns jsonb
 language sql stable set search_path = '' as $$
-  select jsonb_build_object('holds', public.my_badge_holds(p_list, coalesce(p_part, 0)), 'year', b.year, 'closed', (select coalesce(jsonb_agg(x::text), '[]') from unnest(b.closed) x), 'from', d.a, 'to', d.b)
+  select jsonb_build_object('holds', public.my_badge_holds(p_list, coalesce(p_part, 0)), 'had', cardinality(b.things), 'year', b.year, 'from', d.a, 'to', d.b,
+    'again', (select coalesce(jsonb_agg(x.id::text), '[]') from unnest(b.closed) x(id)
+      where exists (select 1 from public.list_members m where m.list_id = p_list and m.entity_id = x.id and not m.excluded offset 0)
+        and not exists (select 1 from public.list_closed c where c.list_id = p_list and c.entity_id = x.id and (c.always or public.is_closed(c.says)) offset 0)
+        and not exists (select 1 from public.my_reached_for(p_list) r where r.entity_id = x.id)))
   from public.finished_lists b
   cross join lateral (
     select extract(year from min(r.occurred_on))::int as a, extract(year from max(r.occurred_on))::int as b from public.log_reach r
@@ -305,7 +309,7 @@ begin
       union all
       select p.list_id, p.part_id, p.done, p.total from public.my_parts_progress(array(select m.list_id from mine m where m.part_id > 0 order by m.list_id), array(select m.part_id from mine m where m.part_id > 0 order by m.list_id)) p
     )
-    select l.id, l.name, l.slug, l.icon, l.hue, l.yearly, n.part_id, n.total, coalesce(w.way, l.tick_word) as word, public.list_category(l.id) as category,
+    select l.id, l.name, l.slug, l.icon, l.hue, l.yearly, n.part_id, n.total, l.visibility = 'public' and s.pin_position is null and not coalesce(s.progress_hidden, false) as pin, coalesce(w.way, l.tick_word) as word, public.list_category(l.id) as category,
       case when n.part_id > 0 then (select jsonb_build_object('name', q.name, 'fact', q.fact, 'own', q.own) from public.part_names q where q.id = n.part_id) end as part
     from counted n join public.lists l on l.id = n.list_id and not l.yours_first
     left join public.user_list_settings s on s.user_id = me and s.list_id = l.id
@@ -328,7 +332,7 @@ begin
     insert into public.finished_lists (user_id, list_id, part_id, things, closed, year) values (me, c.id, c.part_id, v_things, coalesce(v_closed, '{}'), v_year)
       on conflict (user_id, list_id, part_id) do update set at = now(), things = excluded.things, closed = excluded.closed, year = excluded.year;
     v_out := v_out || jsonb_build_array(jsonb_build_object('id', c.id::text, 'name', c.name, 'slug', c.slug, 'icon', c.icon, 'hue', c.hue, 'category', c.category, 'word', c.word,
-      'total', c.total, 'again', not v_new, 'year', v_year, 'part', c.part, 'partId', nullif(c.part_id, 0)::text) || coalesce((select jsonb_build_object('from', q -> 'from', 'to', q -> 'to') from public.my_list_badge(c.id, c.part_id) q), '{}'));
+      'total', c.total, 'again', not v_new, 'year', v_year, 'part', c.part, 'partId', nullif(c.part_id, 0)::text, 'pin', c.pin) || coalesce((select jsonb_build_object('from', q -> 'from', 'to', q -> 'to') from public.my_list_badge(c.id, c.part_id) q), '{}'));
   end loop;
   return v_out;
 end $$;
@@ -353,6 +357,7 @@ select pg_temp.put_in('public.profile_page(text, text)', '''total'', coalesce(c.
 select pg_temp.put_in('public.admin_save_list(bigint, jsonb)', '''part_of_id'', ''famous'')', '''part_of_id'', ''famous'', ''yearly'')');
 select pg_temp.put_in('public.admin_save_list(bigint, jsonb)', '    picked = case when', '    yearly = case when v_changed ? ''yearly'' then coalesce((v_changed ->> ''yearly'')::boolean, false) else yearly end,
     picked = case when');
+select pg_temp.put_in('public.admin_list(bigint,text,text,integer,integer)', '''famous'', l.famous', '''yearly'', l.yearly, ''famous'', l.famous');
 select pg_temp.put_in('public.health_area(text)', '''my_together'',', '''my_together'', ''my_finish'', ''my_badge_of'',');
 
 revoke all on function public.keep_list_closed(bigint[], bigint[]), public.closed_members_changed(), public.closed_thing_changed(), public.my_badge_holds(bigint, bigint), public.my_followed_progress(),

@@ -7,7 +7,9 @@ import { saveOpen } from "@/app/start-actions";
 import { AT_BOTTOM, BAR, OVER_TABS } from "@/components/open/bar";
 import { Panel } from "@/components/panel";
 import { Bar, Count } from "@/components/progress";
+import { FinishedPanel } from "@/components/finished";
 import { SuggestEdit } from "@/components/suggest-edit";
+import type { ListLook } from "@/lib/categories";
 import { device } from "@/lib/install";
 import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, useOpenTicks } from "@/lib/open-ticks";
 import { copyLink, sharePath } from "@/lib/share";
@@ -15,7 +17,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { TotalRule } from "@/lib/total";
 
 /** What the page needs to know of the list, for somebody without an account. */
-export type OpenInfo = { id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The total shows. */ goal: boolean } };
+export type OpenInfo = { /** Closed, so only in the total once it is ticked. */ shut: string[]; /** Of its badge. */ face: { categoryKey: string | null; look: ListLook }; id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The total shows. */ goal: boolean } };
 
 const MapOpen = createContext<{ open: boolean; flip: () => void }>({ open: false, flip: () => {} });
 const never = () => () => {};
@@ -34,7 +36,7 @@ export function OpenTicking({ list, children }: { list: OpenInfo | null; childre
     window.history.replaceState(null, "", url);
   }, [list, app, on]);
   const page = <MapOpen.Provider value={{ open, flip: () => setOpen(!open) }}>{children}</MapOpen.Provider>;
-  return list ? <OpenTicks.Provider value={{ on, flip: (id) => flipTick(list.id, id) }}>{page}</OpenTicks.Provider> : page;
+  return list ? <OpenTicks.Provider value={{ on, flip: (id) => flipTick(list.id, id) }}>{page}<OpenFinished list={list} on={on} /></OpenTicks.Provider> : page;
 }
 
 /** Counts for its maker that somebody opened the list, and that they ticked something: once a day per device, only numbers. */
@@ -70,6 +72,18 @@ export function ReportLink({ id }: { id: string }) {
 }
 
 const doneOf = (list: OpenInfo, on: string[]) => list.done.length + on.filter((id) => list.things.includes(id) && !list.done.includes(id)).length;
+/** What is closed is only in the total for who has been there. */
+const totalOf = (list: OpenInfo, on: string[]) => list.total + list.shut.filter((id) => (on.includes(id) || list.done.includes(id)) && (!list.ours?.only || list.ours.only.includes(id))).length;
+/** The last tick, without an account: the badge, and the button that keeps it (Alex, 30 Dec 2026). */
+function OpenFinished({ list, on }: { list: OpenInfo; on: string[] }) {
+  const n = list.ours ? oursOn(list, on) : doneOf(list, on), total = totalOf(list, on), was = useRef(n), [open, setOpen] = useState(false);
+  useEffect(() => {
+    // One more than a moment ago: not when the page opens with all of them ticked before.
+    if (n === was.current + 1 && n >= total && total > 1 && (!list.ours || list.ours.goal) && !list.id.startsWith("preview-")) setOpen(true);
+    was.current = n;
+  }, [n, total, list]);
+  return open ? <FinishedPanel name={list.name} line={`All ${total.toLocaleString("en")}`} badge={{ ...list.face, pieces: total }} onClose={() => setOpen(false)}><SaveBar list={list} look="join" /></FinishedPanel> : null;
+}
 /** How far they are: a large number and a bar. */
 export function CountLine({ done, total, word, children }: { done: number; total: number; word: string; children?: ReactNode }) {
   return (
@@ -83,14 +97,14 @@ export function CountLine({ done, total, word, children }: { done: number; total
 }
 export function OpenCount({ list, children }: { list: OpenInfo; children?: ReactNode }) {
   const on = useOpenTicks(list.id);
-  return <CountLine done={doneOf(list, on)} total={list.total} word={list.word}>{children}</CountLine>;
+  return <CountLine done={doneOf(list, on)} total={totalOf(list, on)} word={list.word}>{children}</CountLine>;
 }
 
 /** "2 of 6 visited", beside the button of a visual list. */
 export const SmallCount = ({ done, total, word }: { done: number; total: number; word: string }) => <p role="status" className="min-w-0 flex-1 truncate text-[15px] text-mut"><b className="font-display text-xl font-semibold text-ink">{done.toLocaleString("en")}</b> of {total.toLocaleString("en")} {word}</p>;
 export function OpenSmall({ list }: { list: OpenInfo }) {
   const on = useOpenTicks(list.id);
-  return <SmallCount done={doneOf(list, on)} total={list.total} word={list.word} />;
+  return <SmallCount done={doneOf(list, on)} total={totalOf(list, on)} word={list.word} />;
 }
 /** Stays at the bottom of a visual list: how far you are, and the one button. */
 export const GlassBar = ({ count, tabs, children }: { count: ReactNode; /** The tabs of the app stand below it. */ tabs: boolean; children: ReactNode }) => (
@@ -100,15 +114,16 @@ export const GlassBar = ({ count, tabs, children }: { count: ReactNode; /** The 
 const oursOn = (list: OpenInfo, on: string[]) => (list.ours?.only ? on.filter((id) => list.ours!.only!.includes(id)) : on).length;
 /** The count of one of our lists, which moves with what somebody ticks without an account. */
 export function OursCount({ list, rule, categoryKey, word }: { list: OpenInfo; rule: TotalRule; categoryKey: string | null; word: string | null }) {
-  return <Count done={oursOn(list, useOpenTicks(list.id))} total={list.total} rule={rule} categoryKey={categoryKey} word={word} />;
+  const on = useOpenTicks(list.id);
+  return <Count done={oursOn(list, on)} total={totalOf(list, on)} rule={rule} categoryKey={categoryKey} word={word} />;
 }
-export function OursLine({ list }: { list: OpenInfo }) { return <Bar done={oursOn(list, useOpenTicks(list.id))} total={list.total} />; }
+export function OursLine({ list }: { list: OpenInfo }) { const on = useOpenTicks(list.id); return <Bar done={oursOn(list, on)} total={totalOf(list, on)} />; }
 /** After the first tick on one of our lists: how many, and the one button that keeps them. */
 export function OursBar({ list }: { list: OpenInfo }) {
-  const n = oursOn(list, useOpenTicks(list.id));
+  const on = useOpenTicks(list.id), n = oursOn(list, on);
   if (!n) return null;
   return (
-    <GlassBar tabs count={list.ours?.goal ? <SmallCount done={n} total={list.total} word={list.word} />
+    <GlassBar tabs count={list.ours?.goal ? <SmallCount done={n} total={totalOf(list, on)} word={list.word} />
       : <p role="status" className="min-w-0 flex-1 truncate text-[15px] text-mut"><b className="font-display text-xl font-semibold text-ink">{n.toLocaleString("en")}</b> {list.word}</p>}>
       <SaveBar list={list} look="small" />
     </GlassBar>

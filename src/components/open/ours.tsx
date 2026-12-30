@@ -1,3 +1,4 @@
+import { isClosed } from "@/lib/closed";
 import { countWord } from "@/lib/categories";
 import type { getList } from "@/lib/data";
 import { listHref } from "@/lib/list-parts";
@@ -15,13 +16,14 @@ export async function oursInfo(list: NonNullable<Awaited<ReturnType<typeof getLi
   if (list.signedIn || list.failed || list.about.by.kind === "person" || list.left || list.catalogue || !total || total > MOST) return null;
   // A part that nobody can follow by itself saves the whole list, when that is short enough to want.
   if (own && !part && list.allTotal > MOST) return null;
-  let only: string[] | null = null;
-  if (own) {
+  let only: string[] | null = null, shut: string[] = [];
+  if (own || list.shut) {
     const args = { p_list_id: Number(list.id), p_part: list.part?.id ? Number(list.part.id) : list.typeId ? Number(list.typeId) : null, p_filter: "all", p_sort: "az", p_q: null, p_limit: MOST, p_offset: 0, ...(list.fact && (list.part || !list.typeId) && { p_fact: list.fact }) };
-    const page = (await sharedRpc("my_list_page", args).catch(() => null)) as { rows: { id: string | number }[] } | null;
+    const page = (await sharedRpc("my_list_page", args).catch(() => null)) as { rows: { id: string | number; closed?: string | null; reopens?: string | null }[] } | null;
     if (!page) return null;
-    only = page.rows.map((r) => String(r.id));
+    if (own) only = page.rows.map((r) => String(r.id));
+    shut = page.rows.filter((r) => isClosed(r.closed, r.reopens)).map((r) => String(r.id));
   }
-  return { id: list.id, name: own?.name ?? list.name, path: own ? listHref(list.slug, own.part) : list.path, code: null, total, things: [], done: [], signedIn: false,
+  return { shut, face: { categoryKey: list.categoryKey, look: list.look }, id: list.id, name: own?.name ?? list.name, path: own ? listHref(list.slug, own.part) : list.path, code: null, total, things: [], done: [], signedIn: false,
     word: countWord(list.categoryKey, list.word), track: trackWord(list.categoryKey, list.word), ours: { part, only, goal: showsTotal({ done: 1, total }, list.rule) } };
 }

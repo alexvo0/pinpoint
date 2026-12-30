@@ -70,7 +70,7 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
       <MoreMenu label="More about this list" onOpen={look} items={[
         ...(onlyMe ? (mine ? [{ label: "Share", icon: <Export size={21} />, onSelect: () => router.push(`/make/${listId}?tab=people`) }] : []) : left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => (mine && share.whole ? setShareOwn(true) : void sharePath(share.path, share.name)) }]),
         ...(signedIn && parts ? [{ label: "Choose what you follow", icon: <ListChecks size={21} />, onSelect: choose }] : []),
-        ...(settings ? [settings.followed ? { label: "On your Home", icon: <House size={21} />, onSelect: () => setHome(true) } : { label: "Follow it, for on Home", icon: <House size={21} />, onSelect: follow }] : []),
+        ...(settings ? [settings.followed ? { label: settings.yours ? "On your Home" : "Following", icon: <House size={21} />, onSelect: () => setHome(true) } : { label: "Follow it, for on Home", icon: <House size={21} />, onSelect: follow }] : []),
         ...(mine ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }]
           : [...(adds ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }] : []), { label: "Make your own version", icon: <CopySimple size={21} />, onSelect: () => setVersions(true) }]),
         ...merged.map((m) => ({ label: `Bring back ${m.name}`, line: `Until ${dayMonth(m.until)}`, icon: <ArrowsMerge size={21} />, onSelect: () => back(m) })),

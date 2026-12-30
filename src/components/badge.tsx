@@ -9,7 +9,7 @@ const DIAMOND = { x: 17, y: 17, width: 66, height: 66, rx: 21, transform: "rotat
  * The badge of a short list on its way: the diamond in as many pieces as there are things, one filled per thing
  * (Alex, 29 Dec 2026). Complete, it is the diamond of a finished list (`Badge`, profile/pins.tsx). Rows, such as on Home, keep the ring.
  */
-export function PieceBadge({ done, total, categoryKey, look, size = 46 }: { done: number; total: number; categoryKey: string | null; look?: ListLook | null; size?: number }) {
+export function PieceBadge({ done, total, categoryKey, look, size = 46, year }: { done: number; total: number; categoryKey: string | null; look?: ListLook | null; size?: number; /** On a finished one, see `Badge`. */ year?: number | null }) {
   const id = useId(), l = listLook(categoryKey, look), v = hueVars(l.hue), full = done >= total;
   return (
     <span aria-hidden data-badge className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size, color: full ? "#fff" : v.deep }}>
@@ -35,6 +35,7 @@ export function PieceBadge({ done, total, categoryKey, look, size = 46 }: { done
           </>
         )}
       </svg>
+      {full && year && <span className="absolute -bottom-0.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-ink px-1.5 py-0.5 text-[10px] font-semibold leading-none text-bg">{year}</span>}
       <span className="relative"><CategoryIcon name={l.icon} size={Math.round(size * (full ? 0.38 : 0.28))} weight={full ? "fill" : "duotone"} /></span>
     </span>
   );
