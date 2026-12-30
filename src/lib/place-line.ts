@@ -2,7 +2,7 @@
 
 /** A run is of kind event; a list of runs says "run" for it, because its name has the city already. */
 /** Kinds that mostly lie outside a town: always the country. We know a town for few of them, and it is often only the nearest one ("Visp" for Saas-Fee). Buildings say their town. */
-const ITSELF = new Set(["ski_resort", "race_track", "whs", "whs_component", "national_park", "festival", "rail_journey", "climb", "walk", "run"]);
+const ITSELF = new Set(["ski_resort", "race_track", "whs", "whs_component", "national_park", "festival", "rail_journey", "climb", "walk", "run", "mountain"]);
 
 const names = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
 /** Where our own name of a country is another one than that of the browser. */

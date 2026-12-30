@@ -83,7 +83,8 @@ test("the catalogue of runs filters by distance, and the short lists stand insid
   await db.query("insert into auth.users (id, email) values ($1, 'a@example.com'), ($2, 's@example.com')", [ALEX, SANNE]);
   await db.query("update profiles set role = 'admin' where id = $1", [ALEX]);
   const big = (await handIn(db, file("runs", "Runs", all, { yoursFirst: true, takesMissing: true })))!.draft;
-  const small = (await handIn(db, file("majors", "World Marathon Majors", majors, { partOf: "runs", famous: true })))!.draft;
+  const small = (await handIn(db, file("majors", "World Marathon Majors", majors, { partOf: "runs", famous: true,
+    check: { part_of: "runs", bigger: null, famous: true, picked_by: "Abbott World Marathon Majors", picked_url: "https://www.worldmarathonmajors.com/", changes: "When a marathon joins", missing: false } })))!.draft;
 
   await assert.rejects(answer(ALEX, "admin_draft_start($1, true)", small), /Put "Runs" live first/);
   assert.equal(await list("world-marathon-majors"), undefined);

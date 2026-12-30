@@ -10,6 +10,7 @@ import { asCategory, catalogueName, category, headingOf, plural } from "@/lib/ca
 import { Answers, Bar, button, Line, LookUp, Name, num, Part, Progress, Small, useSteps } from "@/components/admin/draft-parts";
 import { inputClass } from "@/components/admin/ui";
 import { Panel } from "@/components/panel";
+import { ContentCheck } from "@/components/admin/content-check";
 import { BackToReview, DraftHead } from "@/components/admin/draft-head";
 
 type Answer = "on" | "off";
@@ -51,6 +52,7 @@ export function DraftReview({ first, rest, hosts, categories }: { first: Draft; 
           : <Link href={`/admin/drafts/${draft.id}/preview`} className={button.secondary}><Eye size={20} aria-hidden />See it in the app</Link>}
       </DraftHead>
       <fieldset disabled={!!going} className="min-w-0">
+        {!live && !draft.yours_first && <ContentCheck draft={draft} things={(n) => things(n) ?? "things"} save={(check) => save({ check })} />}
         {!live && (
           <Part title="Your choices">
             {draft.questions.map((q) => <Ask key={q.key} q={q} things={things} pick={(v) => save({ questions: { [q.key]: v } })} />)}

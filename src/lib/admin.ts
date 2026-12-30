@@ -6,7 +6,7 @@ import { readNameCounts } from "@/lib/shared";
 import { branchName } from "@/lib/data";
 import type { Health, Pace } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
-import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, MissingPlace, NameList, NewName, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, LoneList, MissingPlace, NameList, NewName, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -67,6 +67,8 @@ export const getPace = () => read<Pace[]>("admin_pace");
 export const getHealthOff = () => read<number>("admin_health_off").catch(() => 0);
 export const getLacking = (type: string, detail: string, page: number) =>
   read<{ total: number; rows: Ref[] } | null>("admin_lacking", { p_type: type, p_detail: detail, p_limit: PAGE, p_offset: page * PAGE });
+/** Lists of ours that are part of nothing. */
+export const getLone = () => read<LoneList[]>("admin_no_catalogue");
 /** Lists of ours for Popular in Explore, the chosen ones first and in order. */
 export const getPopular = async () => (await read<{ id: string; name: string; type: string | null; icon: string | null; hue: string | null; on: boolean; themes: string[] }[]>("admin_popular"))
   .map(({ type, icon, hue, themes, ...l }) => ({ ...l, /** The small line below the name. */ parts: themes.map((name) => ({ name })), categoryKey: type, look: { icon, hue } }));

@@ -42,6 +42,16 @@ export type Question =
 /** A reason to look. `on` is what keeping all of them is called, "Keep all" if left out. */
 export type Group = { key: string; label: string; on?: string; start?: "on" | "off" };
 
+/** What a list was checked on before it came in: the rules for content, at the top of "How Pinpoint's content is structured". */
+export type ContentCheck = {
+  /** Slug of the catalogue or list of ours it is part of. */ part_of: string | null;
+  /** When it is part of nothing: "none" (nobody would log a bigger set), or the catalogue we would have to make ("Landmarks"). */ bigger: string | null;
+  /** Known by its own name, so a part that always shows in Explore. */ famous: boolean;
+  /** Who chose what is on it, with a link. Null: nobody, it is all there is of something. */ picked_by: string | null; picked_url: string | null;
+  /** How often it changes and when we look again: "Every August, after the promotions". */ changes: string;
+  /** Whether people can add what is missing. */ missing: boolean;
+};
+
 export type WaitingFile = {
   /** The same in every later version of this list. */
   key: string;
@@ -70,6 +80,7 @@ export type WaitingFile = {
   /** What a log on it asks on top of its category, keys of log_field_defs. */ asks?: string[];
   /** Slug of the bigger list of ours that this one stands inside. */ partOf?: string;
   /** Always shown in Explore. Only says something for a list inside another. */ famous?: boolean;
+  /** Needed for every new list, never for a catalogue. */ check?: ContentCheck;
   questions: Question[];
   groups: Group[];
   cities: CityInput[];

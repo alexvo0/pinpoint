@@ -67,8 +67,10 @@ const LISTS: List[] = [
   { file: "runs", key: "runs", name: "Runs", description: "Marathons, half marathons and other well-known runs.", source: "Wikidata, with well-known runs added by hand", credit: WIKIDATA_CREDIT, things,
     more: { yoursFirst: true, takesMissing: true } },
   { file: "marathon-majors", key: "marathon_majors", name: "World Marathon Majors", description: "The eight marathons of the World Marathon Majors.", source: "Wikipedia, with Wikidata", credit: WIKIDATA_CREDIT,
-    things: pick(MAJORS), more: { partOf: "runs", famous: true } },
-  { file: "superhalfs", key: "superhalfs", name: "SuperHalfs", description: "The six half marathons of the SuperHalfs.", source: "superhalfs.com", credit: superhalfs, things: pick(HALFS), more: { partOf: "runs" } },
+    things: pick(MAJORS), more: { partOf: "runs", famous: true,
+      check: { part_of: "runs", bigger: null, famous: true, picked_by: "Abbott World Marathon Majors", picked_url: "https://www.worldmarathonmajors.com/", changes: "When a marathon joins", missing: false } } },
+  { file: "superhalfs", key: "superhalfs", name: "SuperHalfs", description: "The six half marathons of the SuperHalfs.", source: "superhalfs.com", credit: superhalfs, things: pick(HALFS),
+    more: { partOf: "runs", check: { part_of: "runs", bigger: null, famous: false, picked_by: "SuperHalfs", picked_url: "https://superhalfs.com/", changes: "When a half marathon joins", missing: false } } },
 ];
 const builtAt = new Date().toISOString();
 for (const { file, more, ...l } of LISTS) {
