@@ -1,0 +1,33 @@
+name: Right cities
+
+# Counties, districts and ancient cities go into the city people mean (scripts/import/right-cities.mts). Only by hand, in a
+# quiet hour, first with a few steps. It can stop at any moment and goes on where it was.
+on:
+  workflow_dispatch:
+    inputs:
+      most:
+        description: "At most this many steps (111 in all). Start with 5"
+        default: "5"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: right-cities
+
+jobs:
+  merge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      MOST: ${{ inputs.most }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/import/right-cities.mts --apply --most "$MOST" --minutes 45
