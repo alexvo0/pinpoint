@@ -1,86 +1,70 @@
 "use client";
 
 import { useState } from "react";
-import type { Draft, Option } from "@/lib/admin-types";
+import type { Draft, NewUnder, Option } from "@/lib/admin-types";
 import type { Heading } from "@/lib/own-lists";
+import { listLook } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
+import { LookPicks } from "@/components/look-picks";
 import { button, Line, Name, Small } from "@/components/admin/draft-parts";
 import { inputClass } from "@/components/admin/ui";
 import { Panel } from "@/components/panel";
 
-type Under = { key: string } | { name: string; theme: string };
-type Choose = (u: Under | null) => void;
+type Fresh = { name: string; theme: string | null; icon: string | null; hue: string | null };
 
 /** The category a waiting list would make on going live, or null when it stands under one we have. */
-export function newCategory(d: Pick<Draft, "new_under" | "new_category" | "under">): { name: string; theme: string | null } | null {
+export function newCategory(d: Pick<Draft, "new_under" | "new_category" | "under">): Fresh | null {
   if (d.new_under) return d.new_under;
   const c = d.new_category;
   // A new kind can come with its own key as the category, which we don't have either.
-  return c && (!d.under || d.under === c.key) && !c.shown_under ? { name: c.heading ?? c.name ?? c.key, theme: c.themes?.[0] ?? null } : null;
+  return c && (!d.under || d.under === c.key) && !c.shown_under ? { name: c.heading ?? c.name ?? c.key, theme: c.themes?.[0] ?? null, icon: c.icon ?? null, hue: c.hue ?? null } : null;
 }
+
+const row = (on: boolean) => `flex min-h-12 w-full items-center gap-3 rounded-tabs px-2 text-left font-medium ${on ? "bg-segb" : ""}`;
 
 /** What somebody is into: Golf. The categories we have, by theme, and a new one behind an extra tap. */
-export function CategoryLine({ draft, headings, themes, pick }: { draft: Draft; headings: Heading[]; themes: Option[]; pick: Choose }) {
-  const look = typeof location === "undefined" ? "a" : new URLSearchParams(location.search).get("look") ?? "a";
+export function CategoryLine({ draft, headings, themes, pick }: { draft: Draft; headings: Heading[]; themes: Option[]; pick: (under: { key: string } | NewUnder) => void }) {
+  const [open, setOpen] = useState(false), [making, setMaking] = useState<Fresh | null>(null);
   const fresh = newCategory(draft), key = fresh ? null : draft.under ?? draft.new_category?.shown_under ?? null;
-  const [making, setMaking] = useState(false), [open, setOpen] = useState(false);
   // A category can be in two themes; it is offered once.
-  const groups = themes.map((t) => ({ ...t, of: headings.filter((h) => (h.themes.find((x) => themes.some((y) => y.key === x)) ?? null) === t.key) })).filter((g) => g.of.length);
-  const theme = fresh?.theme ?? headings.find((h) => h.key === key)?.themes[0] ?? themes[0]?.key ?? "", called = (k: string) => themes.find((t) => t.key === k)?.name ?? "";
-  const [shown, setShown] = useState(theme);
-  const form = <NewCategory start={fresh ?? { name: "", theme }} themes={themes} save={(u) => { pick(u); setMaking(false); setOpen(false); }} />;
-  const now = fresh ? `${fresh.name}, a new one${fresh.theme ? ` in ${called(fresh.theme)}` : ""}` : key ? headings.find((h) => h.key === key)?.name ?? key : null;
-
-  if (look === "b") return (<>
-    <Line side={<button type="button" onClick={() => setOpen(true)} className={button.secondary}>Change</button>}><Name>Category</Name><Small>{now ?? "None yet"}</Small></Line>
-    {open && <Panel shown onClose={() => { setOpen(false); setMaking(false); }} aria-labelledby="cat-q">
-      <div className="p-5 pt-2 desk:pt-5">
-        <h2 id="cat-q" className="mb-3 font-display text-[22px] font-semibold tracking-[-0.02em]">Category</h2>
-        {making ? form : <><button type="button" onClick={() => setMaking(true)} className={`${button.secondary} mb-3 w-full`}>New category</button>
-        {groups.map((g) => <div key={g.key} className="mb-3"><h3 className="mb-1 text-sm font-medium text-mut">{g.name}</h3>
-          {g.of.map((h) => <button key={h.key} type="button" aria-pressed={h.key === key} onClick={() => { pick({ key: h.key }); setOpen(false); }} className={`flex min-h-12 w-full items-center gap-3 rounded-tabs px-2 text-left font-medium ${h.key === key ? "bg-segb" : ""}`}><CategoryTile categoryKey={h.key} size={32} />{h.name}</button>)}</div>)}</>}
-      </div></Panel>}
-  </>);
-
-  if (look === "c") return (
-    <Line><Name>Category</Name>
-      <div role="group" aria-label="Theme" className="mt-1 flex flex-wrap gap-1">{groups.map((g) => <button key={g.key} type="button" aria-pressed={g.key === shown} onClick={() => setShown(g.key)} className={`min-h-11 rounded-tabs px-3 text-sm font-medium ${g.key === shown ? "bg-segb" : "text-mut"}`}>{g.name}</button>)}</div>
-      <div role="group" aria-label="Category" className="mt-2 flex flex-wrap gap-2">
-        {fresh?.theme === shown && <span className="inline-flex min-h-11 items-center rounded-tabs border border-[var(--acc)] bg-sel px-3 font-semibold">{fresh.name}, new</span>}
-        {groups.find((g) => g.key === shown)?.of.map((h) => <button key={h.key} type="button" aria-pressed={h.key === key} onClick={() => pick({ key: h.key })} className={`min-h-11 rounded-tabs border px-3 ${h.key === key ? "border-[var(--acc)] bg-sel font-semibold" : "border-cl"}`}>{h.name}</button>)}
-        <button type="button" onClick={() => setMaking(!making)} className="min-h-11 px-3 text-mut underline underline-offset-2">New category</button></div>
-      {making && <div className="mt-2">{form}</div>}
-    </Line>
-  );
-
-  return (
-    <Line side={
-      <div className="grid w-full gap-2 desk:max-w-[320px]">
-        <select aria-label="Category" value={making ? "new" : fresh ? "now" : key ?? ""} className={inputClass} onChange={(e) => {
-          const v = e.target.value;
-          setMaking(v === "new");
-          if (v !== "new" && v !== "now") pick(v ? { key: v } : null);
-        }}>
-          {!fresh && !key && <option value="">None yet</option>}
-          {fresh && <option value="now">{fresh.name}, a new one</option>}
-          {groups.map((g) => <optgroup key={g.key} label={g.name}>{g.of.map((h) => <option key={h.key} value={h.key}>{h.name}</option>)}</optgroup>)}
-          <option value="new">A new category</option>
-        </select>
-        {making && form}
-      </div>}>
+  const groups = themes.map((t) => ({ ...t, of: headings.filter((h) => h.themes.find((x) => themes.some((y) => y.key === x)) === t.key) })).filter((g) => g.of.length);
+  const inTheme = fresh?.theme ? themes.find((t) => t.key === fresh.theme)?.name : null;
+  const done = () => { setOpen(false); setMaking(null); };
+  // A new one starts with the look of what people tick.
+  const kind = listLook(draft.category, { icon: draft.new_category?.icon ?? null, hue: draft.new_category?.hue ?? null });
+  const empty: Fresh = { name: "", theme: fresh?.theme ?? headings.find((h) => h.key === key)?.themes[0] ?? null, icon: kind.icon, hue: kind.hue };
+  return (<>
+    <Line side={<button type="button" onClick={() => setOpen(true)} aria-label="Change the category" className={button.secondary}>Change</button>}>
       <Name>Category</Name>
-      {fresh?.theme && !making && <Small>In {called(fresh.theme)}</Small>}
+      <Small>{fresh ? `${fresh.name}, a new one${inTheme ? ` in ${inTheme}` : ""}` : key ? headings.find((h) => h.key === key)?.name ?? key : "None yet"}</Small>
     </Line>
-  );
+    {open && <Panel shown onClose={done} aria-labelledby="category-title">
+      <div className="p-5 pt-2 desk:pt-5">
+        <h2 id="category-title" className="mb-3 font-display text-[22px] font-semibold tracking-[-0.02em]">{making ? "New category" : "Category"}</h2>
+        {making ? <NewCategory start={making} themes={themes} save={(u) => { pick(u); done(); }} /> : (<>
+          <button type="button" onClick={() => setMaking(empty)} className={`${button.secondary} mb-3 w-full`}>New category</button>
+          {fresh && <button type="button" onClick={() => setMaking(fresh)} className={`${row(true)} mb-3`}><CategoryTile categoryKey={null} look={fresh} size={32} />{fresh.name}, a new one</button>}
+          {groups.map((g) => (
+            <div key={g.key} className="mb-3"><h3 className="mb-1 text-sm font-medium text-mut">{g.name}</h3>
+              {g.of.map((h) => <button key={h.key} type="button" aria-pressed={h.key === key} onClick={() => { pick({ key: h.key }); done(); }} className={row(h.key === key)}><CategoryTile categoryKey={h.key} size={32} />{h.name}</button>)}</div>
+          ))}
+        </>)}
+      </div>
+    </Panel>}
+  </>);
 }
 
-function NewCategory({ start, themes, save }: { start: { name: string; theme: string | null }; themes: Option[]; save: (u: Under) => void }) {
-  const [name, setName] = useState(start.name), [theme, setTheme] = useState(start.theme ?? themes[0]?.key ?? "");
+function NewCategory({ start, themes, save }: { start: Fresh; themes: Option[]; save: (u: NewUnder) => void }) {
+  const first = listLook(null, start);
+  const [v, setV] = useState({ name: start.name, theme: start.theme ?? themes[0]?.key ?? "", icon: first.icon as string, hue: first.hue as string });
   return (
-    <div className="grid gap-2">
-      <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="What people are into, such as Golf" aria-label="Name of the new category" className={inputClass} />
-      <select aria-label="Theme" value={theme} onChange={(e) => setTheme(e.target.value)} className={inputClass}>{themes.map((t) => <option key={t.key} value={t.key}>In {t.name}</option>)}</select>
-      <button type="button" disabled={!name.trim()} onClick={() => save({ name: name.trim(), theme })} className={button.secondary}>Use this category</button>
+    <div className="grid gap-4">
+      <div className="flex items-center gap-3"><CategoryTile categoryKey={null} look={v} size={44} />
+        <input autoFocus value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} maxLength={60} placeholder="Such as Golf" aria-label="Name of the new category" className={inputClass} /></div>
+      <select aria-label="Theme" value={v.theme} onChange={(e) => setV({ ...v, theme: e.target.value })} className={inputClass}>{themes.map((t) => <option key={t.key} value={t.key}>In {t.name}</option>)}</select>
+      <LookPicks icon={v.icon} hue={v.hue} onChange={(l) => setV({ ...v, ...l })} />
+      <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-cl bg-bg px-5 py-3">
+        <button type="button" disabled={!v.name.trim()} onClick={() => save({ ...v, name: v.name.trim() })} className={`${button.primary} w-full`}>Use this category</button></div>
     </div>
   );
 }

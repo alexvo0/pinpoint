@@ -48,7 +48,7 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
   return (
     <div className="pb-24 desk:pb-0">
       <BackToReview />
-      <DraftHead icon={look?.icon ?? null} hue={look?.hue ?? null} type={key} name={title} at={draft.prepared} line={live ? "Live since you checked it. From " : draft.yours_first ? "New catalogue, prepared from " : "New list, prepared from "} source={draft.source}>
+      <DraftHead icon={draft.new_under?.icon ?? look?.icon ?? null} hue={draft.new_under?.hue ?? look?.hue ?? null} type={key} name={title} at={draft.prepared} line={live ? "Live since you checked it. From " : draft.yours_first ? "New catalogue, prepared from " : "New list, prepared from "} source={draft.source}>
         {live ? draft.slug && <Link href={`/l/${draft.slug}`} className={button.secondary}><Eye size={20} aria-hidden />Open the list</Link>
           : <Link href={`/admin/drafts/${draft.id}/preview`} className={button.secondary}><Eye size={20} aria-hidden />See it in the app</Link>}
       </DraftHead>
