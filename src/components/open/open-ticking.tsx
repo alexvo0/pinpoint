@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { DotsThree, Export, MapTrifold } from "@phosphor-icons/react";
 import { saveOpen } from "@/app/start-actions";
@@ -9,9 +9,10 @@ import { Panel } from "@/components/panel";
 import { Bar, Count } from "@/components/progress";
 import { FinishedPanel } from "@/components/finished";
 import { SuggestEdit } from "@/components/suggest-edit";
-import type { ListLook } from "@/lib/categories";
+import { CategoryIcon } from "@/components/icon";
+import { hueVars, listLook, type Hue, type IconName, type ListLook } from "@/lib/categories";
 import { device } from "@/lib/install";
-import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, sayInPart, useInPart, useOpenTicks } from "@/lib/open-ticks";
+import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, sayInPart, useInPart, useOpenTicks, wayOut } from "@/lib/open-ticks";
 import { copyLink, sharePath } from "@/lib/share";
 import { createClient } from "@/lib/supabase/client";
 import type { TotalRule } from "@/lib/total";
@@ -148,50 +149,114 @@ const H2 = "font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.0
 /** Where they come back to: the same page, which then saves by itself. */
 const back = (path: string, ids: string[]) => `${path}?${new URLSearchParams({ save: "1", ...(ids.length && { t: packTicks(ids.slice(0, 500)) }) })}`;
 
+/** A few other sorts of lists, as on the page to sign in. */
+const OTHERS: [IconName, Hue][] = [["ForkKnife", "food"], ["MicrophoneStage", "film"], ["Globe", "travel"], ["Tree", "nature"], ["SoccerBall", "football"], ["Mountains", "cycling"]];
+/** One of their lists in the pop-up: its icon, and how much they ticked on its corner. */
+export type Face = { face: OpenInfo["face"]; n: number };
+/** Their list (or lists) with what they ticked, among others that fade away: there is more than this one (Alex, 30 Dec 2026). Without a word. */
+function Among({ faces }: { faces: Face[] }) {
+  const mine = faces.slice(0, 5).map((f) => ({ ...listLook(f.face.categoryKey, f.face.look), n: f.n }));
+  const others = OTHERS.filter(([icon, hue]) => !mine.some((m) => m.icon === icon || m.hue === hue)).map(([icon, hue]) => ({ icon, hue, n: 0 }));
+  // The first of theirs in the middle, the next beside it, others on what is left.
+  const [middle, left, right, farLeft, farRight] = [...mine, ...others];
+  const round = (l: typeof middle | undefined, size: number, big = false) => l && (
+    <span className="relative inline-flex shrink-0 items-center justify-center rounded-full" style={{ width: size, height: size, background: hueVars(l.hue).tint, color: hueVars(l.hue).deep }}>
+      <CategoryIcon name={l.icon} size={Math.round(size * 0.48)} />
+      {l.n > 0 && <span className={`absolute flex items-center justify-center rounded-full bg-done font-semibold text-white ring-card ${big ? "-bottom-1 -right-1 h-7 min-w-7 px-1.5 text-sm ring-[3px]" : "-bottom-0.5 -right-0.5 h-5.5 min-w-5.5 px-1 text-xs ring-2"}`}>{l.n.toLocaleString("en")}</span>}
+    </span>
+  );
+  return (
+    <div aria-hidden className="-mx-5 mb-4 flex items-center justify-center gap-4 overflow-hidden pb-2 pt-3" style={{ maskImage: "linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent)" }}>
+      {round(farLeft, 50)}{round(left, 60)}{round(middle, 86, true)}{round(right, 60)}{round(farRight, 50)}
+    </div>
+  );
+}
+
+/**
+ * The one pop-up that asks to sign in to keep something: what they have among other icons, a title, one line and Google.
+ * `next` is where they come back to, which then saves by itself. `?go=1` in the address starts Google at once, for who tapped it inside another app.
+ */
+export function SavePanel({ ref: box, title, line, faces, next }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string }) {
+  const app = useInApp(), [state, setState] = useState<"idle" | "busy" | "failed" | /** This app keeps them in: how to get out by hand. */ "steps">("idle");
+  const google = async () => {
+    setState("busy");
+    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next())}` } });
+    if (error) setState("failed");
+  };
+  // Google refuses to sign anybody in inside another app, so the button first opens Safari, where signing in goes on by itself.
+  const out = () => {
+    const url = new URL(next(), location.origin);
+    url.searchParams.set("go", "1");
+    const to = wayOut(navigator.userAgent, url.toString());
+    if (!to) return setState("steps");
+    setState("busy");
+    const still = setTimeout(() => setState("steps"), 2500);
+    document.addEventListener("visibilitychange", () => { clearTimeout(still); setState("idle"); }, { once: true });
+    location.assign(to);
+  };
+  const start = useRef(google);
+  useEffect(() => { start.current = google; });
+  useEffect(() => {
+    const url = new URL(location.href);
+    // They tapped the Google button there already. Once only, so coming back from Google doesn't send them there again.
+    if (inApp(navigator.userAgent) || url.searchParams.get("go") !== "1") return;
+    url.searchParams.delete("go");
+    window.history.replaceState(null, "", url);
+    if (!box.current?.open) box.current?.showModal();
+    void start.current();
+  }, [box]);
+  const iphone = app && device() === "iphone", browser = iphone ? "Safari" : "your browser";
+  const steps: ReactNode[] = [<>Tap <DotsThree size={24} weight="bold" className="inline" aria-label="the three dots" /> at the top</>, <b key="b" className="font-semibold">{iphone ? "Open in external browser" : "Open in browser"}</b>, "Sign in with Google there"];
+  return (
+    <Panel ref={box} aria-label={title} onClose={() => setState("idle")}>
+      <div className="px-5 pb-6 pt-4">
+        <Among faces={faces} />
+        <h2 className={`${H2} text-center`}>{title}</h2>
+        <p className="mt-1.5 text-center text-mut">{line}</p>
+        {state === "steps" ? (
+          <>
+            <p className="mt-4 font-medium">Open it in {browser} first. Your ticks come along.</p>
+            <ol className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
+              {steps.map((s, i) => <li key={i} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0"><span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-semibold text-tk">{i + 1}</span><span>{s}</span></li>)}
+            </ol>
+            <button type="button" onClick={() => void copyLink(next(), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
+          </>
+        ) : <button type="button" disabled={state === "busy"} onClick={app ? out : google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
+        <p className="mt-4 text-center text-sm text-mut">You choose what friends can see.</p>
+        {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
+      </div>
+    </Panel>
+  );
+}
+
 /** One button at the bottom, on a computer beside the list. It makes the account and follows the list at once. */
 export function SaveBar({ list, look = "bar" }: { list: OpenInfo; /** small: in a bar with the count. follow: the button on top of one of our lists. */ look?: "bar" | "small" | "follow" | "join" }) {
   const on = useOpenTicks(list.id), small = look === "small" || look === "follow", second = look === "small" && !!list.ours;
-  const box = useRef<HTMLDialogElement>(null), app = useInApp();
-  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
-  const google = async () => {
-    setState("busy");
-    const next = back(list.path, readTicks(list.id));
-    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
-    if (error) setState("failed");
-  };
+  const box = useRef<HTMLDialogElement>(null), next = () => back(list.path, readTicks(list.id));
   const open = () => {
-    if (list.signedIn) return location.assign(back(list.path, readTicks(list.id)));
+    if (list.signedIn) return location.assign(next());
     // Opened in Safari from here, the page asks at once to save.
-    if (app) { const url = new URL(location.href); url.searchParams.set("save", "1"); window.history.replaceState(null, "", url); }
+    if (inApp(navigator.userAgent)) { const url = new URL(location.href); url.searchParams.set("save", "1"); window.history.replaceState(null, "", url); }
     box.current?.showModal();
   };
   // Came from the browser of another app with "save" in the address: go on where they were.
   useEffect(() => { if (!second && !inApp(navigator.userAgent) && new URLSearchParams(location.search).get("save") === "1" && !box.current?.open) box.current?.showModal(); }, [second]);
-  const iphone = app && device() === "iphone", browser = iphone ? "Safari" : "your browser";
-  const says = look === "follow" ? "Follow" : list.together ? "Join" : list.signedIn ? "Follow" : "Save my list", title = list.together ? `Join ${list.name}` : "Save my list";
-  const steps: ReactNode[] = [<>Tap <DotsThree size={24} weight="bold" className="inline" aria-label="the three dots" /> at the top</>, <b key="b" className="font-semibold">{iphone ? "Open in external browser" : "Open in browser"}</b>, "Sign in with Google there"];
+  const says = look === "follow" ? "Follow" : list.together ? "Join" : list.signedIn ? "Follow" : "Save my list";
+  const kept = on.length ? `your ${on.length === 1 ? "tick" : `${on.length.toLocaleString("en")} ticks`}` : `track of your ${list.track}`;
   return (
     <>
       <div className={look === "join" ? "mt-5" : small ? "shrink-0" : `${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className={look === "follow" ? "tap-tall relative inline-flex min-h-10 items-center rounded-full bg-tint px-5 text-sm font-semibold text-tk" : `btn rounded-full! px-6 ${small ? "" : look === "join" ? "w-full" : "w-full shadow-xl desk:shadow-none"}`}>{says}</button></div>
-      <Panel ref={box} aria-label={title} onClose={() => setState("idle")}>
-        <div className="px-5 pb-6 pt-4">
-          <h2 className={H2}>{title}</h2>
-          <p className="mt-1.5 text-mut">{list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep {on.length ? `your ${on.length === 1 ? "tick" : `${on.length.toLocaleString("en")} ticks`}` : `track of your ${list.track}`}</p>
-          {app ? (
-            <>
-              <p className="mt-4 font-medium">Open it in {browser} first. Your ticks come along.</p>
-              <ol className="mt-3 overflow-hidden rounded-card border border-edge bg-card">
-                {steps.map((s, i) => <li key={i} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0"><span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-semibold text-tk">{i + 1}</span><span>{s}</span></li>)}
-              </ol>
-              <button type="button" onClick={() => void copyLink(back(list.path, readTicks(list.id)), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
-            </>
-          ) : <button type="button" disabled={state === "busy"} onClick={google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
-          <p className="mt-4 text-center text-sm text-mut">You choose what friends can see.</p>
-          {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
-        </div>
-      </Panel>
+      <SavePanel ref={box} title={list.together ? `Join ${list.name}` : "Save my list"} line={`${list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep ${kept}`} faces={[{ face: list.face, n: on.length }]} next={next} />
     </>
   );
+}
+
+/** Follows the list with what they ticked on it on this device, and forgets that here once it is saved. */
+export async function keepTicks(list: string, code: string | null, part: string | null = null): Promise<boolean> {
+  const all = readTicks(list);
+  for (let i = 0; i === 0 || i < all.length; i += 500) if (!(await saveOpen({ list, code, things: all.slice(i, i + 500), part })).ok) return false;
+  clearTicks(list);
+  return true;
 }
 
 /** Back from signing in: follows the list with what they ticked, and goes Home. */
@@ -200,12 +265,7 @@ export function SaveNow({ list }: { list: { id: string; name: string; code: stri
   const save = async () => {
     setFailed(false);
     try {
-      const all = readTicks(list.id);
-      for (let i = 0; i === 0 || i < all.length; i += 500) {
-        const r = await saveOpen({ list: list.id, code: list.code, things: all.slice(i, i + 500), part: list.part ?? null });
-        if (!r.ok) return setFailed(true);
-      }
-      clearTicks(list.id);
+      if (!(await keepTicks(list.id, list.code, list.part))) return setFailed(true);
       // Not through the router: Home reads everything afresh, and this page is gone from the way back.
       location.replace("/");
     } catch (e) { unstable_rethrow(e); setFailed(true); }
