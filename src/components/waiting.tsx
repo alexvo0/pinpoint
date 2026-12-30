@@ -11,7 +11,7 @@ import { isInstalled } from "@/lib/install";
 import { forgetHome } from "@/lib/last-home";
 import { keepDraft } from "@/lib/list-draft";
 import { logDate } from "@/lib/log-lines";
-import { settleFinished, flush, setMe, setOnNews, setOnTick, settle, takeBack, tryAgain, useAllWaiting, type Sent, type Waiting as Log } from "@/lib/waiting";
+import { drawSoon, settleFinished, flush, setMe, setOnNews, setOnTick, settle, takeBack, tryAgain, useAllWaiting, type Sent, type Waiting as Log } from "@/lib/waiting";
 import type { BadgeNews } from "@/app/details/badge/route";
 import { finishedHref, finishedName, FinishedNow } from "@/components/finished";
 import type { Finished } from "@/lib/finished";
@@ -90,7 +90,8 @@ export function Waiting({ me }: { me: string | null }) {
     setOnTick(async (entity) => {
       const mine = ++last;
       const r = await fetch(`/details/badge${entity ? `?e=${entity}` : ""}`, { method: "POST", cache: "no-store" }).then((r) => (r.ok ? r.json() as Promise<BadgeNews> : null), () => null);
-      if (r?.finished.length) return tell(r.finished, entity);
+      // The page was drawn before this was written down: once more, for the years on its badge.
+      if (r?.finished.length) { drawSoon(); return tell(r.finished, entity); }
       const b = r?.moved;
       // Full and not new: they took the last one off and put it back.
       if (!b || mine !== last || b.done >= b.total || path === `/l/${b.slug}`) return;
