@@ -1,6 +1,6 @@
 import "server-only";
 import { knownPlaces } from "@/lib/known-places";
-import { chainOf, noStreet, type Missing } from "@/lib/missing-words";
+import { byItsName, chainOf, noStreet, type Missing } from "@/lib/missing-words";
 import { getNearSpot } from "@/lib/nearby";
 import { plainWords } from "@/lib/place-files";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +17,12 @@ type Resort = [id: string, name: string, country: string, lat: number, lng: numb
 let resorts: Promise<{ row: Resort; words: string }[]> | null = null;
 const skiing = () => (resorts ??= import("@/lib/left-out/ski-resorts.json").then((m) => (m.default as unknown as Resort[]).map((row) => ({ row, words: ` ${plainWords(row[1])} ` }))));
 
+type Bird = [qid: string, name: string, latin: string, dutch: string];
+/** Every living species with an English name (Wikidata, `birds-left.mts` in scripts/import/waiting), best known first. What the list has is taken out per search. */
+let birds: Promise<{ row: Bird; words: string }[]> | null = null;
+const species = () => (birds ??= import("@/lib/left-out/birds.json").then((m) => (m.default as unknown as Bird[]).map((row) => ({ row, words: ` ${row.slice(1).map(plainWords).join(" ")} ` }))));
+export const birdOf = async (qid: string) => (await species()).find((b) => b.row[0] === qid)?.row ?? null;
+
 /** Which of the places in our own files belong on a list, by its kind. */
 const KIND: Record<string, RegExp> = {
   museum: /museum|gallery/, castle: /castle|palace|fort/, cathedral: /cathedral|church/, zoo: /zoo|aquarium/, theme_park: /theme park|amusement/, karting_track: /kart/, race_track: /race|motorsport|speedway/,
@@ -28,9 +34,9 @@ const apart = (a: { lat: number; lng: number }, b: { lat: number; lng: number })
 
 /** What it is a list of, and its own category when it has one: a stadium for horse racing. */
 async function listOf(list: string): Promise<{ kind: string; under: string | null } | null> {
-  const { data } = await (await createClient()).from("lists").select("takes_missing,own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key))").eq("id", list).maybeSingle();
-  const l = data as unknown as { takes_missing: boolean; own: { key: string } | null; catalogues: { entity_types: { key: string } | null } | null } | null;
-  const kind = l?.takes_missing && l.catalogues?.entity_types?.key;
+  const { data } = await (await createClient()).from("lists").select("takes_missing,yours_first,is_official,own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key))").eq("id", list).maybeSingle();
+  const l = data as unknown as { takes_missing: boolean; yours_first: boolean; is_official: boolean; own: { key: string } | null; catalogues: { entity_types: { key: string } | null } | null } | null;
+  const key = l?.catalogues?.entity_types?.key, kind = l && key && (byItsName(key) ? l.yours_first && l.is_official : l.takes_missing) && key;
   return kind ? { kind, under: l.own?.key ?? null } : null;
 }
 /** The kind of a list where missing places can be added, or null. */
@@ -44,6 +50,19 @@ export const askWithin = (kind: string) => (noStreet(kind) ? 1500 : NEAR_ENOUGH)
 /** Whether our own source has a branch at this spot too, though we left it out. */
 export async function sourceHas(kind: string, at: { lat: number; lng: number }): Promise<boolean> {
   return kind === "mcdonalds" && (await leftOut()).some(({ row }) => apart({ lat: row[4], lng: row[5] }, at) < NEAR_ENOUGH);
+}
+
+const FEW = 5;
+/** Species with these words that the list doesn't have. */
+async function speciesFor(db: Awaited<ReturnType<typeof createClient>>, list: string, q: string): Promise<Missing[]> {
+  const words = plainWords(q).split(" ").filter(Boolean);
+  // The best known come first and are on the list already, so more are asked about than are shown.
+  const hits = (await species()).filter((b) => words.every((w) => b.words.includes(` ${w}`))).slice(0, 60).map((b) => b.row);
+  if (!hits.length) return [];
+  const { data, error } = await db.from("entities").select("natural_key,list_members!inner(list_id)").eq("source", "wikidata").in("natural_key", hits.map((h) => h[0])).eq("list_members.list_id", Number(list)).eq("list_members.excluded", false);
+  if (error) return [];
+  const there = new Set(data.map((e) => e.natural_key as string));
+  return hits.filter((h) => !there.has(h[0])).slice(0, FEW).map(([qid, name, latin]) => ({ key: qid, name, line: latin, place: null, how: "source" }));
 }
 
 async function found(kind: string, under: string | null, q: string, near: { name: string; lat: number; lng: number } | null): Promise<Missing[]> {
@@ -71,10 +90,11 @@ export async function missingFor(list: string, q: string): Promise<{ missing: Mi
   const db = await createClient();
   const [of, { data: claims }] = await Promise.all([listOf(list), db.auth.getClaims()]), kind = of?.kind;
   if (!of || !kind || !claims?.claims?.sub) return null;
+  if (byItsName(kind)) return { missing: await speciesFor(db, list, q).catch(() => []), around: null };
   const near = await getNearSpot().catch(() => null), all = await found(kind, of.under, q, near).catch(() => []);
   // The list may have it by now, from somebody or from a later import.
   // One question for all of them: this goes with every search.
-  const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place.lat), p_lngs: all.map((m) => m.place.lng), p_metres: sameWithin(kind) }) : { data: [], error: null };
+  const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place!.lat), p_lngs: all.map((m) => m.place!.lng), p_metres: sameWithin(kind) }) : { data: [], error: null };
   // Without an answer nothing is offered, or it could come in twice.
   const there = new Set((data ?? []) as number[]);
   return { missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };
