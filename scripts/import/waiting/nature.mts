@@ -139,7 +139,7 @@ const seen = new Set<string>(), things = rows.map((r) => r.thing).filter((t) => 
 const needed = new Set(things.map((t) => t.city)), closed = things.some((t) => t.tags?.length);
 const file: WaitingFile = {
   key: which, name: c.name, description: c.description, source: "Wikidata", credit: WIKIDATA_CREDIT, builtAt: new Date().toISOString(), score: "Wikipedia pages", order: "near", category: c.category, under: c.under,
-  icon: c.icon, hue: c.hue, themes: ["nature"], words: c.words, yoursFirst: true, takesMissing: true,
+  icon: c.icon, hue: c.hue, themes: which === "mountains" ? ["nature", "travel", "sports"] : ["nature", "travel"], words: c.words, yoursFirst: true, takesMissing: true,
   questions: [{ key: "pages", kind: "score", label: "Wikipedia pages, at least", options: c.pages, start: least },
     ...(closed ? [{ key: "closed", kind: "tag" as const, label: "Gone", on: "Keep, marked closed", off: "Leave off", start: "on" as const, things: "things that are gone", such: c.such }] : [])],
   groups: [{ key: "launch", label: "Smaller ones in the UK, Belgium, South Africa and the Netherlands", on: "Keep all", start: "on" as const }, { key: "local", label: "No name in English", on: "Use local name", start: "on" as const }].filter((g) => things.some((t) => t.group === g.key)),
