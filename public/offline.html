@@ -51,7 +51,7 @@
   // The same choice as src/lib/look.ts.
   (function () {
     var t; try { t = localStorage.getItem("theme"); } catch (e) {}
-    if (t !== "light" && t !== "dark" && t !== "system") t = /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent) ? "dark" : "system";
+    if (t !== "light" && t !== "dark" && t !== "system") t = "system";
     if (t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
   })();
 </script>
