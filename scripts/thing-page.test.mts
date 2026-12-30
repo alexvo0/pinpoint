@@ -13,9 +13,12 @@ test("near to far, and never a continent on a bar", () => {
   assert.deepEqual(ids(countsFor([r(1, 4, 7), r(2, 0, 195)], new Set(["1", "2"]), "country", true).mine), [2, 1]);
 });
 
-test("the largest few you don't follow, without its city and country", () => {
+test("every list it is on that you don't follow, without its city and country", () => {
   const c = countsFor([...BAR, r(7, 0, 300), r(8, 0, 5000, false)], new Set(["2"]), "restaurant", true);
-  assert.deepEqual([ids(c.mine), ids(c.others)], [[2], [3, 7, 4]]);
+  assert.deepEqual([ids(c.mine), ids(c.others)], [[2], [6, 3, 7, 4]]);
+  const race = [r(464, 0, 257), r(479, 0, 36), r(478, 0, 21), r(465, 0, 5), r(1, 1, 90), r(9, 1, 30)];
+  assert.deepEqual(ids(countsFor(race, new Set(), "event", true).others), [465, 478, 479, 464], "the shortest is what it is known for");
+  assert.deepEqual(ids(countsFor([r(464, 0, 257), r(1, 1, 90), r(9, 1, 30), r(8, 1, 7)], new Set(), "event", true).others), [464, 9, 1]);
   assert.deepEqual(ids(countsFor([r(2, 3, 195)], new Set(), "stadium", false).others), [2]);
   assert.deepEqual(ids(countsFor([r(2, 3, 195)], new Set(), "stadium", true).others), []);
 });

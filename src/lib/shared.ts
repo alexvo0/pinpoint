@@ -6,6 +6,7 @@ import { publicClient } from "@/lib/supabase/public";
 import type { AddedChoice } from "@/lib/choices";
 import type { ListLook } from "@/lib/categories";
 import { MARK_COLS, type MakerFacts } from "@/lib/list-mark";
+import { NOTHING_SAID, type SaidRows } from "@/lib/said";
 
 /**
  * What is the same for everybody (lists, their parts, the map somebody without ticks sees), kept in the cache that all
@@ -134,7 +135,7 @@ export type ExploreBase = {
   start: Record<number, string[]>;
   /** Theme ids per list id. */
   under: Record<string, number[]>;
-  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Its place under Popular, set in the back-end. */ featured: number | null; /** Only a badge: not in Explore. */ quiet?: boolean; /** The bigger list it stands in, by id. */ partOf: string | null; /** Known by its own name, so it always shows. */ famous: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
+  lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Its place under Popular, set in the back-end. */ featured: number | null; /** Only a badge: not in Explore. */ quiet?: boolean; /** The bigger list it stands in, by id. */ partOf: string | null; /** Known by its own name, so it always shows. */ famous: boolean; /** What is on it says so ("WorldTour"): a series. */ said?: boolean; /** Its name on the page of the bigger list ("Monuments"). */ short?: string | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
   /** Parts of lists by type ("Ferrari cars"), the largest first. can: they may be followed. */
   types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean }[];
   /** The parts most people follow by themselves, of any kind. */
@@ -174,7 +175,7 @@ export async function sharedNames(q: string, artists: boolean): Promise<NameHit[
 /** A list as explore_lists() gives it: what is ordinary (public, nothing filled in, no followers) is left out, so thousands of them fit in the cache. */
 type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
-  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; featured?: number; part_of?: number; famous?: true; quiet?: true; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
+  show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; featured?: number; part_of?: number; famous?: true; said?: string; short?: string; quiet?: true; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
 };
 type ExploreRows = { themes: (ExploreBase["themes"][number] & { start?: number[] })[]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
   followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
@@ -196,7 +197,7 @@ function unpack({ themes, lists, words, types, followed }: ExploreRows): Explore
         review_state: l.review ?? "none", org_approved_at: l.approved ?? null, yours_first: !!l.yours_first, picked: !l.facts,
         catalogues: l.type ? { entity_types: { key: l.type, under: l.under ? { key: l.under } : null } } : null,
       },
-      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, featured: l.featured ?? null, partOf: l.part_of ? String(l.part_of) : null, famous: !!l.famous, quiet: !!l.quiet, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
+      total: l.total ?? 0, followers: l.followers ?? 0, words: l.words ?? null, featured: l.featured ?? null, partOf: l.part_of ? String(l.part_of) : null, famous: !!l.famous, said: !!l.said, short: l.short ?? null, quiet: !!l.quiet, flat: !!l.flat, catalogue: !!l.yours_first, parts: l.parts ?? null,
     })),
   };
 }
@@ -210,6 +211,20 @@ async function sharedRows(): Promise<ExploreRows> {
   return readRows(publicClient());
 }
 export const sharedExplore = async (): Promise<ExploreBase> => unpack(await sharedRows());
+
+/** Which races say "Monument" or "WorldTour". Never a reason for a page to fail. */
+export async function readSaid(db: Client): Promise<SaidRows> {
+  const { data } = await db.rpc("said_on_things");
+  return (data as SaidRows | null) ?? NOTHING_SAID;
+}
+export async function sharedSaid(): Promise<SaidRows> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  const { data, error } = await publicClient().rpc("said_on_things");
+  if (error) throw new Error(error.message);
+  return data as SaidRows;
+}
 
 export type FieldSwitch = { field_key: string; placement: string; position: number; label_override: string | null; options_override: unknown[] | null };
 export type FieldBase = { type: FieldSwitch[]; defs: { key: string; label: string; input_type: string; options: unknown[] | null; own_answer: boolean; shared_choices: boolean; choices_from: string | null; /** We look at what people type themselves. */ checked?: boolean }[]; /** Answers for the whole category. */ added?: AddedChoice[] };

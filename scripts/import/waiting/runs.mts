@@ -38,13 +38,13 @@ const LISTS: List[] = [
     more: { yoursFirst: true, takesMissing: true } },
   { file: "marathon-majors", key: "marathon_majors", name: "World Marathon Majors", description: "The eight marathons of the World Marathon Majors.", source: "Wikipedia, with Wikidata", credit: WIKIDATA_CREDIT,
     things: pick(MAJORS), more: { partOf: "runs", famous: true,
-      check: { part_of: "runs", bigger: null, famous: true, picked_by: "Abbott World Marathon Majors", picked_url: "https://www.worldmarathonmajors.com/", changes: "When a marathon joins", missing: false } } },
+      check: { part_of: "runs", bigger: null, famous: true, picked_by: "Abbott World Marathon Majors", picked_url: "https://www.worldmarathonmajors.com/", changes: "When a marathon joins", missing: false, said_as: "World Marathon Major", short_name: "Marathon Majors" } } },
   { file: "superhalfs", key: "superhalfs", name: "SuperHalfs", description: "The six half marathons of the SuperHalfs.", source: "superhalfs.com", credit: superhalfs, things: pick(HALFS),
-    more: { partOf: "runs", check: { part_of: "runs", bigger: null, famous: false, picked_by: "SuperHalfs", picked_url: "https://superhalfs.com/", changes: "When a half marathon joins", missing: false } } },
+    more: { partOf: "runs", check: { part_of: "runs", bigger: null, famous: false, picked_by: "SuperHalfs", picked_url: "https://superhalfs.com/", changes: "When a half marathon joins", missing: false, said_as: "SuperHalf" } } },
   { file: "marathon-classics", key: "european_marathon_classics", name: "European Marathon Classics", description: "The eight marathons of the European Marathon Classics.", source: "europeanmarathonclassics.eu", credit: { attribution: "European Marathon Classics. Cities from Wikidata", licence: null, sourceUrl: "https://europeanmarathonclassics.eu/" }, things: pick(CLASSICS),
-    more: { partOf: "runs", words: "emc, marathon", check: { part_of: "runs", bigger: null, famous: false, picked_by: "European Marathon Classics", picked_url: "https://europeanmarathonclassics.eu/", changes: "When a marathon joins", missing: false } } },
+    more: { partOf: "runs", words: "emc, marathon", check: { part_of: "runs", bigger: null, famous: false, picked_by: "European Marathon Classics", picked_url: "https://europeanmarathonclassics.eu/", changes: "When a marathon joins", missing: false, said_as: "Marathon Classic", short_name: "Marathon Classics" } } },
   { file: "trail-majors", key: "trail_majors", name: "World Trail Majors", description: "The twelve ultra trails of the World Trail Majors.", source: "worldtrailmajors.com", credit: { attribution: "World Trail Majors. Cities from Wikidata", licence: null, sourceUrl: "https://worldtrailmajors.com/all-races/" }, things: pick(TRAILS),
-    more: { partOf: "runs", words: "trail running, ultra, utmb", check: { part_of: "runs", bigger: null, famous: false, picked_by: "World Trail Majors", picked_url: "https://worldtrailmajors.com/all-races/", changes: "Every autumn, with the new calendar", missing: false } } },
+    more: { partOf: "runs", words: "trail running, ultra, utmb", check: { part_of: "runs", bigger: null, famous: false, picked_by: "World Trail Majors", picked_url: "https://worldtrailmajors.com/all-races/", changes: "Every autumn, with the new calendar", missing: false, said_as: "Trail Major", short_name: "Trail Majors" } } },
 ];
 const builtAt = new Date().toISOString();
 for (const { file, more, ...l } of LISTS) {

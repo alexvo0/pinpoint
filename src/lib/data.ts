@@ -5,6 +5,7 @@ import { around, listMap, longMap, placeMap, pointOf, pointsMap, type MapData } 
 import { tickPoints, type OwnPoint, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
 import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
+import { NOTHING_SAID, sayer, type SaidRows } from "@/lib/said";
 import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
@@ -15,7 +16,7 @@ import { photoUrl } from "@/lib/images";
 import type { ListIdea, Together } from "@/lib/own-lists";
 import { readMoments, type Moment } from "@/lib/log-lines";
 import {
-  EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase, sharedLongBasics, sharedNameCounts, readNameCounts,
+  EXPLORE_COLS, readExplore, readFields, readListBase, readPart, shared, sharedExplore, sharedFields, sharedListBase, sharedLongBasics, sharedNameCounts, readNameCounts, readSaid, sharedSaid,
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldBase, type FieldSwitch, type Basics, type ListBase, NO_LISTS,
 } from "@/lib/shared";
 import { close as comesClose, plain as plainWords, findLists, indexLists } from "@/lib/list-words";
@@ -53,6 +54,7 @@ export type ListRow = {
   entityId: string; name: string; slug: string; rank: number | null; ordinal: number | null;
   categoryKey: string; done: boolean; logged: boolean; wished: boolean;
   rating: number | null; year: number | null; country: string | null; via: Via | null;
+  /** What it says of the short lists it is on, in place of where it is: "Monument, WorldTour". */ said?: string;
   /** City, else country; and the year you logged it. */
   place: string | null; loggedYear: number | null;
   /** What the sign says, when the name is the one people from elsewhere know: "Arlanda Flygplats". */ local?: string | null;
@@ -245,6 +247,13 @@ export const rowOf = (r: ViewRow, /** On a list of runs. */ runs = false): ListR
   done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: placeOf(runs ? "run" : r.type, r.place, r.country), local: r.local?.normalize("NFKC") ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: r.shut ? closedText(r.closed, r.reopens)?.replace(/^Closed, r/, "R") : closedText(r.closed, r.reopens), ...(r.shut && { shut: true }), metres: r.metres ?? null, moments: readMoments(r.moments),
 });
 
+/** The rows with the series they are in, for races and the like. `ask` goes out together with the question for the rows. */
+const askSaid = (db: Awaited<ReturnType<typeof createClient>>) => shared(sharedSaid, () => readSaid(db)).catch(() => NOTHING_SAID);
+function withSaid(rows: ListRow[], all: SaidRows, listId: string): ListRow[] {
+  const say = sayer(all, listId);
+  return rows.map((r) => { const said = say(r.entityId, r.name); return said.length ? { ...r, said: said.join(", ") } : r; });
+}
+
 /** Lists longer than this open with a few names and "Show all". */
 const LONG = 30;
 /** So many of what is left stand on top. */
@@ -349,11 +358,12 @@ const followKinds = (set: string[] | null) => (!set ? ["continent", "country", "
 export type NearAsk = { listId: string; part: string | null; filter: ListFilter; q: string; fact: string | null; limit: number; from: number; long: boolean; runs?: boolean };
 /** The same rows as the page itself has, measured from the spot of the phone. Null when it didn't load. */
 export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }): Promise<ListRow[] | null> {
-  const { data, error } = await (await createClient()).rpc(a.long ? "my_long_list_page" : "my_list_page", {
+  const db = await createClient(), says = askSaid(db);
+  const { data, error } = await db.rpc(a.long ? "my_long_list_page" : "my_list_page", {
     p_list_id: Number(a.listId), p_part: a.part ? Number(a.part) : null, p_filter: a.filter, p_sort: "near", p_q: a.q || null,
     p_limit: a.limit, p_offset: a.from, ...(a.fact ? { p_fact: a.fact } : {}), p_lat: at.lat, p_lng: at.lng,
   });
-  return error || !data ? null : (data as { rows: ViewRow[] }).rows.map((r) => rowOf(r, a.runs === true));
+  return error || !data ? null : withSaid((data as { rows: ViewRow[] }).rows.map((r) => rowOf(r, a.runs === true)), await says, a.listId);
 }
 
 /** What can be added to a list that shows only your own. near: the city it is measured from. more: there is more than this. */
@@ -367,7 +377,7 @@ function searchFor(typed: string, type: string | null, total: number) {
 }
 
 export async function getRowsToAdd(listId: string, typed: string, fact: string | null, part: string | null = null, runs = false): Promise<AddAnswer | null> {
-  const db = await createClient(), id = Number(listId);
+  const db = await createClient(), id = Number(listId), says = askSaid(db);
   const own = async () => (await db.rpc("list_basics", { p_list: id })).data as Basics | null;
   const [about, here] = await Promise.all([shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then((b) => b ?? own()), typed.length > 1 || fact ? null : getNearSpot().catch(() => null)]);
   if (!about) return null;
@@ -381,19 +391,19 @@ export async function getRowsToAdd(listId: string, typed: string, fact: string |
   const { data } = await ask(about.total > VERY_LONG && !fact ? "my_long_list_page" : "my_list_page");
   if (!data) return null;
   const page = data as { matched: number; rows: ViewRow[] };
-  return { rows: page.rows.map((r) => ({ ...rowOf(r, runs), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length, guests: (await guests) ?? [], ...(await missing) };
+  return { rows: withSaid(page.rows.map((r) => ({ ...rowOf(r, runs), metres: null })), await says, listId), near: spot?.name ?? null, more: page.matched > page.rows.length, guests: (await guests) ?? [], ...(await missing) };
 }
 
 /** Close enough to be "near you", from the middle of the city somebody is in. */
 const NEAR_YOU = 50_000;
 /** The nearest three of a catalogue that somebody doesn't have yet. */
 export async function getNearYou(listId: string, runs: boolean): Promise<ListRow[]> {
-  const db = await createClient(), id = Number(listId);
+  const db = await createClient(), id = Number(listId), says = askSaid(db);
   const [user, about, spot] = await Promise.all([getUser(), shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then(async (b) => b ?? (await db.rpc("list_basics", { p_list: id })).data as Basics | null), getNearSpot().catch(() => null)]);
   if (!user || !about?.placed || !spot) return [];
   const { data } = await db.rpc(about.total > VERY_LONG ? "my_long_list_page" : "my_list_page", { p_list_id: id, p_part: null, p_filter: "notyet", p_sort: "near", p_q: null, p_limit: 3, p_offset: 0, p_lat: spot.lat, p_lng: spot.lng });
   // From the middle of a city a distance per thing would say nothing, so it only decides what is near.
-  return ((data as { rows: ViewRow[] } | null)?.rows ?? []).map((r) => rowOf(r, runs)).filter((r) => r.metres != null && r.metres <= NEAR_YOU).map((r) => ({ ...r, metres: null }));
+  return withSaid(((data as { rows: ViewRow[] } | null)?.rows ?? []).map((r) => rowOf(r, runs)).filter((r) => r.metres != null && r.metres <= NEAR_YOU).map((r) => ({ ...r, metres: null })), await says, listId);
 }
 
 /** The pills of a list and what they need. */
@@ -406,6 +416,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // Read at the end, so it goes out now, together with the rest.
   void getTotalRules();
   const { rec: l, parts, byContinent } = base;
+  const says = askSaid(supabase);
 
   const mine = !!user && l.owner_id === user.id, open = l.visibility !== "private";
   const wanted = opts.part && /^\d{1,18}$/.test(opts.part) ? opts.part : null;
@@ -585,7 +596,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     const [mineInside, ruleOf] = await Promise.all([user && insideRecs.length ? progressFor(insideRecs.map((x) => x.rec.id)) : null, getTotalRules()]);
     const ticks = new Map(((perType ?? []) as { part_id: number; n: number }[]).map((r) => [s(r.part_id), r.n]));
     return {
-      topLists, onHome, inside: insideRecs.map(({ rec, total }) => ({ id: s(rec.id), name: insideName(rec.name), slug: rec.slug, total, done: mineInside?.get(s(rec.id))?.done ?? 0, categoryKey: rec.catalogues?.entity_types?.key ?? null, look: { icon: rec.icon, hue: rec.hue }, rule: ruleOf(rec) })),
+      topLists, onHome, inside: insideRecs.map(({ rec, total, said, short }) => ({ id: s(rec.id), name: short || insideName(rec.name), series: !!said, slug: rec.slug, total, done: mineInside?.get(s(rec.id))?.done ?? 0, categoryKey: rec.catalogues?.entity_types?.key ?? null, look: { icon: rec.icon, hue: rec.hue }, rule: ruleOf(rec) })),
       partChoices: parts.length ? {
         pills: partItems(places), top: parts.map((p) => ({ ...p, kind: byContinent ? "continent" : "country" })),
         kinds, total: l.yours_first ? 0 : base.total, chosen: at && partItems([at])[0],
@@ -618,7 +629,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     const all = pg.rows.length >= matched;
     const some = all ? pg.rows : ((await supabase.rpc("my_list_page", { p_list_id: l.id, p_part: ownPage ? partId : null, p_filter: "notyet", p_sort: sort === "near" ? "az" : sort, p_q: null, p_limit: 30, p_offset: 0, ...byFact })).data as Page | null)?.rows ?? [];
     const open = some.filter((r) => !r.done && !r.closed), again = (r: ViewRow) => Number(!!badge?.again.includes(s(r.id)));
-    return (open.length ? open : some.filter((r) => !r.done && !r.shut)).sort((a, b) => again(b) - again(a)).slice(0, FEW_LEFT).map((r) => ({ ...rowOf(r, runs), metres: null }));
+    return withSaid((open.length ? open : some.filter((r) => !r.done && !r.shut)).sort((a, b) => again(b) - again(a)).slice(0, FEW_LEFT).map((r) => ({ ...rowOf(r, runs), metres: null })), await says, s(l.id));
   };
   // After one that is finished: a list like it that they are part of the way on. Never a new one to start.
   const readNext = async () => {
@@ -644,7 +655,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   // From the middle of a city a distance per thing would say nothing: that needs the phone.
   const runs = catKey === "event" && !l.owner_id && l.list_log_fields.some((f) => f.field_key === "finish_time");
-  const list: ListRow[] = rowsIn.map((r) => ({ ...rowOf(r, runs), metres: null }));
+  const list = withSaid(rowsIn.map((r) => ({ ...rowOf(r, runs), metres: null })), await says, s(l.id));
   return {
     id: s(l.id), name: l.name, slug: l.slug, /** Where others find it: its own address when somebody made it. */ path: l.address && owner?.username ? `/${owner.username}/l/${l.address}` : `/l/${l.slug}`, makerPhoto: photoUrl(owner?.avatar_url), description: l.description, categoryKey: catKey,
     /** Beside the count, when it isn’t the word of the category. */ word: follow?.way ?? l.tick_word, way: follow?.way ?? null,
@@ -797,7 +808,7 @@ async function followedParts(supabase: Awaited<ReturnType<typeof createClient>>,
 /** What a thing is, for the top of its page: asked for first, so its name and photo stand there while your own logs and counts are on their way. */
 export const getThingHead = cache(async (id: string) => {
   const supabase = await createClient();
-  const [e, { data: img }, { data: at }, { data: usesRow }] = await Promise.all([
+  const [e, { data: img }, { data: at }, { data: usesRow }, says] = await Promise.all([
     getThing(id),
     // The picture is read here only: one row by entity id, never in list or search queries.
     supabase.from("entity_images")
@@ -807,6 +818,7 @@ export const getThingHead = cache(async (id: string) => {
     supabase.rpc("thing_countries", { p_id: Number(id) }),
     // Only for venues; empty for anything else.
     supabase.rpc("venue_uses", { p_ids: [Number(id)] }),
+    askSaid(supabase),
   ]);
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
@@ -815,7 +827,7 @@ export const getThingHead = cache(async (id: string) => {
     e, type, attrs, uses, at: (at ?? []) as { name: string; code?: string }[],
     name: e.canonical_name as string, summary: (e.summary as string | null) ?? null, categoryKey: type?.key ?? null, categoryName: type?.name ?? null,
     closed: closedText(attrs.closed, attrs.reopens), look: type?.key === "stadium" ? venueLook(uses) : null, image: (img as EntityImage | null) ?? null,
-    facts: withCountry(lineFor(type?.key ?? null, attrs, e.canonical_name as string), ((at ?? []) as { name: string }[]).map((c) => c.name)),
+    facts: [...withCountry(lineFor(type?.key ?? null, attrs, e.canonical_name as string), ((at ?? []) as { name: string }[]).map((c) => c.name)), ...sayer(says)(id, e.canonical_name as string)],
   };
 });
 export type ThingHead = Omit<NonNullable<Awaited<ReturnType<typeof getThingHead>>>, "e" | "type" | "attrs" | "uses" | "at">;
