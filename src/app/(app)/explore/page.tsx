@@ -22,6 +22,7 @@ import { SearchResults } from "@/components/explore/search-results";
 import { FitName } from "@/components/fit-name";
 import { REAL_FOLLOWERS } from "@/lib/popular";
 import { countText, sizeText, inPlace } from "@/lib/explore";
+import { partNames } from "@/lib/names-line";
 import { KeptPage, LastPage, Piece } from "@/components/last-page";
 
 export const metadata = { title: "Explore" };
@@ -210,13 +211,13 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
   // Up to three of its parts by type stand below a list in its theme ("Ferrari cars" below Cars): what most people follow, then the largest. The page of the list has them all.
   const typesOf = (id: string) => types.filter((t) => t.type!.listId === id && !chosen.has(`${id}-${t.type!.id}`)).slice(0, 3).map((t) => part({
     id, partId: t.type!.id, slug: t.slug, name: t.name, place: null, open: true, href: listHref(t.slug, t.type), categoryKey: t.categoryKey, look: t.look, mark: t.mark, way: null, done: 0, total: t.total }, true));
-  // Smaller lists stand below the one they are inside: the famous ones, with types up to three together, and the rest behind one line.
+  // Smaller lists stand below the one they are inside: the famous ones, with types up to three together, and the rest by name in one line (Alex, 30 Dec 2026).
   const insideOf = (l: ExploreList) => {
     const inside = nested.get(l.id) ?? [], shown = inside.filter((x) => x.famous || x.followers >= REAL_FOLLOWERS).slice(0, 3), more = inside.length - shown.length;
     return [
       ...shown.map((x) => part({ id: x.id, partId: "", slug: x.slug, name: x.name, place: null, open: true, href: `/l/${x.slug}`, categoryKey: x.categoryKey, under: x.under, look: x.look, mark: null, way: null, done: 0, total: x.total }, true)),
       ...typesOf(l.id).slice(0, 3 - shown.length),
-      ...(more ? [<li key={`${l.id}-more`} className="border-b border-line last:border-b-0"><Link href={`/l/${l.slug}`} className="flex min-h-11 items-center gap-1 pl-[82px] pr-4 text-sm font-medium text-acc hover:bg-bg">{more} {shown.length ? "more" : more === 1 ? "list" : "lists"} in {l.name}<CaretRight size={13} weight="bold" aria-hidden /></Link></li>] : []),
+      ...(more ? [<li key={`${l.id}-more`} className="border-b border-line last:border-b-0"><Link href={`/l/${l.slug}`} className="flex min-h-11 items-center gap-1 pl-[82px] pr-4 text-sm font-medium text-acc hover:bg-bg">{partNames(inside.filter((x) => !shown.includes(x)).sort((a, b) => b.followers - a.followers || b.total - a.total).map((x) => x.name))}<CaretRight size={13} weight="bold" aria-hidden /></Link></li>] : []),
     ];
   };
   // The overview shows a list once: near you first, then popular, then among friends.
