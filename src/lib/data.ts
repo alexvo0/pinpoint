@@ -34,7 +34,7 @@ import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby
 import type { HomeTheme } from "@/lib/home-themes";
 import type { MergeOffer } from "@/lib/merge-plan";
 import { wayOptions, type Way } from "@/lib/ways";
-import { TOTAL_UP_TO, doneText, isFinished, isNearly, showsTotal, type TotalRule } from "@/lib/total";
+import { SHORT_UP_TO, TOTAL_UP_TO, doneText, isFinished, isNearly, showsTotal, type TotalRule } from "@/lib/total";
 import type { KeptBadge } from "@/lib/finished";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
@@ -574,8 +574,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     return all.grouped ? longMap(all.points, own, { mine, near }) : pointsMap(all.points, 2, mine);
   };
 
-  // A type that everything on the list has narrows nothing: "Marathon" on the World Marathon Majors.
-  const answered = ((await facts) as FactParts | null) ?? null, counted = answered && { ...answered, facts: answered.facts.filter((f) => partId || !f.values.some((v) => v.all >= answered.total)) }, factParts = counted && l.yours_first ? { ...counted, total: 0 } : counted;
+  // A type that everything on the list has narrows nothing: "Marathon" on the World Marathon Majors. And a list that fits on one screen needs no types: "Mammals" on The Little Five.
+  const answered = ((await facts) as FactParts | null) ?? null, counted = answered && { ...answered, facts: answered.facts.filter((f) => partId || ((fact || answered.total > SHORT_UP_TO) && !f.values.some((v) => v.all >= answered.total))) }, factParts = counted && l.yours_first ? { ...counted, total: 0 } : counted;
   const types = typeItems(factParts), type = types.find((t) => t.fact === fact) ?? null;
   const partsToFollow = base.followMode !== "whole" && (parts.length > 0 || types.some((t) => t.own));
   const kinds = base.followMode !== "whole" ? followKinds(l.follow_parts) : [];
