@@ -151,9 +151,11 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   const supabase = await createClient();
   const user = await getUser();
   if (!user) return { lists: [], themes: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map(), scopes: new Map() }) };
-  const numbers = Promise.all([supabase.rpc("my_followed_progress"), countsOnly ? { data: [] } : supabase.rpc("my_followed_lines")]).then(async ([c, l]) => {
-    const counts = new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total, holds: r.holds, year: r.year, settled: r.settled }]));
-    const lines = linesOf(await withFlags(supabase, ((l.data ?? []) as LineRow[]).map((r) => ({ ...r, id: r.part_id }))));
+  type Numbers = { counts: (Count & { list_id: number })[]; lines: LineRow[] };
+  const asked = countsOnly ? supabase.rpc("my_followed_progress").then(({ data }) => ({ counts: data ?? [], lines: [] }) as Numbers) : supabase.rpc("my_home_numbers").then(({ data }) => (data ?? { counts: [], lines: [] }) as Numbers);
+  const numbers = Promise.resolve(asked).then(async (n) => {
+    const counts = new Map(n.counts.map((r) => [s(r.list_id), { done: r.done, total: r.total, holds: r.holds, year: r.year, settled: r.settled }]));
+    const lines = linesOf(await withFlags(supabase, n.lines.map((r) => ({ ...r, id: r.part_id }))));
     const scopes = await scopesOf(supabase, [...lines].map(([id, some]) => ({ id: Number(id), total: counts.get(id)?.total ?? 0, parts: some.filter((p) => !p.fact).map((p) => Number(p.id)) })));
     return { counts, lines, scopes: new Map([...scopes].map(([id, x]) => [s(id), x])) };
   });

@@ -30,7 +30,7 @@ export function Going() {
   const router = useRouter(), path = usePathname(), to = useGoing();
   const [late, setLate] = useState<string | null>(null);
   useEffect(() => { going(null); }, [path]);
-  useEffect(opened, []);
+  useEffect(() => opened(), []);
   useEffect(() => {
     // On the window: the links of the app have done their part by then.
     const on = (e: MouseEvent) => {
@@ -53,6 +53,17 @@ export function Going() {
     return () => { clearTimeout(t); setLate(null); };
   }, [to]);
   return late && late === to && late !== path ? <Ahead key={late} path={late} /> : null;
+}
+
+/** The back-end only times its taps (src/lib/pace.ts); it puts nothing over the page. */
+export function TimeTaps() {
+  useEffect(() => {
+    opened(false);
+    const on = (e: MouseEvent) => { const page = pageOf(e); if (page && e.defaultPrevented) tapped(page.url.pathname); };
+    window.addEventListener("click", on);
+    return () => window.removeEventListener("click", on);
+  }, []);
+  return null;
 }
 
 function Ahead({ path }: { path: string }) {

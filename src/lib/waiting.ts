@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { forgetPages } from "@/lib/last-page";
+import { tickTook } from "@/lib/pace";
 import type { LogInput } from "@/lib/log-input";
 import type { Way } from "@/lib/ways";
 import type { SendAnswer } from "@/app/send/route";
@@ -172,8 +173,10 @@ export async function keepAndSend<R extends { ok: boolean; refused?: boolean }>(
     busy.set(key, Date.now());
     setTimeout(() => { if (all().some((w) => w.key === key)) tell(); }, PATIENCE + 50);
   }
+  const from = performance.now();
   try {
     const r = await send(key);
+    if (r.ok && !log) tickTook(performance.now() - from);
     if (!kept) return r;
     if (r.ok || r.refused) {
       busy.delete(key);
@@ -208,7 +211,9 @@ export function tickNow({ entity, name, log, way }: { entity: string; name: stri
   if (!write(w)) return null;
   if (later) { if (navigator.onLine) void flush(); return Promise.resolve("waiting"); }
   busy.set(key, w.at);
+  const from = performance.now();
   const sent = post(w).then((answer) => {
+    if (answer?.state === "saved") tickTook(performance.now() - from);
     busy.delete(key); onWay.delete(key);
     // Taken back while it was on its way: then the server hears that next.
     const back = all().some((x) => x.key === key && x.back);

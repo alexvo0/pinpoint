@@ -14,8 +14,8 @@ export type Health = {
   days: { day: string; part: PartKey; state: State }[];
 };
 /** How long a tap took on the phones of people, over seven days: half was quicker than this, and nine in ten than `most`. */
-export type Pace = { area: "open" | "home" | "explore" | "list" | "thing" | "profile" | "rest"; n: number; shown: number; ready: number | null; most: number | null };
-export const SCREENS: Record<Pace["area"], string> = { open: "Opening the app", home: "Home", explore: "Explore", list: "A list", thing: "A thing", profile: "A profile", rest: "Other pages" };
+export type Pace = { area: "open" | "home" | "explore" | "list" | "thing" | "profile" | "rest" | "tick" | "admin"; n: number; shown: number; ready: number | null; most: number | null };
+export const SCREENS: Record<Pace["area"], string> = { open: "Opening the app", home: "Home", explore: "Explore", list: "A list", thing: "A thing", profile: "A profile", rest: "Other pages", tick: "Saving a tick", admin: "The back-end" };
 /** Times are kept in steps, so "under". */
 export const under = (ms: number | null) => (ms === null ? "" : ms >= 60000 ? "over 10 s" : `< ${ms / 1000} s`);
 export type HealthPart = { key: PartKey; state: State; name: string; value: string; line: string; days: (State | null)[] };
