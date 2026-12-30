@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
 import { decide, mergeThings, reviewList, settleThing } from "@/app/admin/actions";
-import type { DraftRow, Item, NewThing, Op, Option, Queue, Ref, Suggestion, WaitingList } from "@/lib/admin-types";
+import type { DraftRow, RemovedDraft, Item, NewThing, Op, Option, Queue, Ref, Suggestion, WaitingList } from "@/lib/admin-types";
 import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { CountryPick } from "@/components/country-pick";
@@ -15,7 +15,7 @@ import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { When } from "@/components/admin/when";
 import { Card, Choose, Field, inputClass, primary, secondary } from "@/components/admin/ui";
-import { DraftRows } from "@/components/admin/draft-inbox";
+import { DraftRows, RemovedDrafts } from "@/components/admin/draft-inbox";
 import { MissingReview } from "@/components/admin/missing-review";
 import { AnswersReview } from "@/components/admin/answers-review";
 import { NamesReview } from "@/components/admin/names-review";
@@ -40,9 +40,9 @@ const where = (thing: boolean, kind: Suggestion["kind"]): { about: About; group:
   kind === "missing" ? { about: "things", group: "new" } : { about: thing ? "things" : "lists", group: "changes" };
 
 /** Lists of our own that wait: each opens on its own page, above what people made. */
-const groupOf = (d: DraftRow): Group => (d.kind === "update" ? "changes" : "new");
+const groupOf = (d: Pick<DraftRow, "kind">): Group => (d.kind === "update" ? "changes" : "new");
 
-export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Queue; drafts: DraftRow[]; categories: Option[]; countries: Option[] }) {
+export function ReviewQueue({ queue, drafts, removed, categories, countries }: { queue: Queue; drafts: DraftRow[]; removed: RemovedDraft[]; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
     ...queue.things.map((t): Row => ({ key: `t${t.id}`, about: "things", group: "new", change: "missing", t })),
@@ -75,6 +75,7 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
   const shown = rows.filter((r) => r.about === about && r.group === group && (change === "all" || r.change === change));
   const total = waits(about, group, change === "all" ? undefined : change);
   const ours = tab === "lists" ? drafts.filter((d) => groupOf(d) === group) : [];
+  const gone = removed.filter((d) => groupOf(d) === group);
   const cur = shown.find((r) => r.key === sel) ?? shown[Math.min(at, shown.length - 1)];
   // On a phone they come one at a time, the next after each answer; "All" shows them in a list.
   const [listed, setListed] = useState<boolean | null>(null);
@@ -132,6 +133,7 @@ export function ReviewQueue({ queue, drafts, categories, countries }: { queue: Q
         </div>
       </div>
       )}
+      {tab === "lists" && gone.length > 0 && <div className={open ? "hidden desk:block" : ""}><RemovedDrafts drafts={gone} /></div>}
     </>
   );
 }

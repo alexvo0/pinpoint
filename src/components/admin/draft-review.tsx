@@ -10,6 +10,7 @@ import type { Heading } from "@/lib/own-lists";
 import { Answers, Bar, button, Line, LookUp, Name, num, Part, Progress, Small, useSteps } from "@/components/admin/draft-parts";
 import { inputClass } from "@/components/admin/ui";
 import { Panel } from "@/components/panel";
+import { RemoveDraft, RemovedBar } from "@/components/admin/remove-draft";
 import { CategoryLine, newCategory } from "@/components/admin/category-pick";
 import { ContentCheck } from "@/components/admin/content-check";
 import { BackToReview, DraftHead } from "@/components/admin/draft-head";
@@ -39,7 +40,7 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
 
   const look = draft.new_category, key = draft.category;
   const things = (n: number) => (look ? (n === 1 ? look.name?.toLowerCase() : look.plural) : plural(key, n)) ?? "things";
-  const live = draft.status === "live";
+  const live = draft.status === "live", away = first.status === "removed";
   const flagged = draft.groups.reduce((n, g) => n + g.n, 0), groups = draft.groups.filter((g) => g.n > 0 || !live);
   const pages = (n: number) => `${num(n)} ${(draft.score ?? "").replace(/^Wikipedia /, "") || "points"}`;
   const title = draft.yours_first ? (look?.plural ? look.plural[0].toUpperCase() + look.plural.slice(1) : catalogueName(key, draft.name)) : draft.name;
@@ -52,7 +53,7 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
         {live ? draft.slug && <Link href={`/l/${draft.slug}`} className={button.secondary}><Eye size={20} aria-hidden />Open the list</Link>
           : <Link href={`/admin/drafts/${draft.id}/preview`} className={button.secondary}><Eye size={20} aria-hidden />See it in the app</Link>}
       </DraftHead>
-      <fieldset disabled={!!going} className="min-w-0">
+      <fieldset disabled={!!going || away} className="min-w-0">
         {!live && !draft.yours_first && <ContentCheck draft={draft} things={(n) => things(n) ?? "things"} save={(check) => save({ check })} />}
         {!live && (
           <Part title="Your choices">
@@ -73,7 +74,7 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
       </fieldset>
       <Bar>
         {error && <p role="alert" className="mb-2 text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
-        {going ? <Progress going={going} back={first.status === "leaving" || live} again={again} /> : (
+        {going ? <Progress going={going} back={first.status === "leaving" || live} again={again} /> : away ? <RemovedBar draft={first} /> : (
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0" aria-live="polite">
               <p className="font-semibold">{live && !draft.todo ? `${draft.name} is live` : `${num(live ? draft.todo : draft.on - draft.hosts)} ${things(live ? draft.todo : draft.on - draft.hosts)}`}{live && draft.todo ? " to add" : !live && <span className="hidden desk:inline"> {draft.yours_first ? "in the catalogue" : "on the list"}</span>}</p>
@@ -82,6 +83,7 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
             </div>
             <span className="flex shrink-0 gap-2">
               {live && !draft.fixed && <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>}
+              {first.status === "waiting" && <RemoveDraft draft={draft} />}
               {(!live || draft.todo > 0) && <button type="button" onClick={() => (live ? go(true) : setAsking(true))} disabled={!draft.todo} className={button.primary}>{live ? "Add them" : "Put live"}</button>}
             </span>
           </div>

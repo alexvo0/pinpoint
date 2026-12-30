@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { refresh, revalidatePath, updateTag } from "next/cache";
 import { CATALOGUE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import type { Draft, DraftCheck, DraftResult, DraftShow, DraftStep, NewUnder } from "@/lib/admin-types";
@@ -36,6 +36,13 @@ export async function draftThings(id: string, show: string, q: string, offset: n
   if (!idOk(id) || !Number.isInteger(offset)) return null;
   const { data } = await call("admin_draft_things", { p_id: Number(id), p_show: show, p_q: q.slice(0, 100), p_offset: offset, p_limit: 20 });
   return data as DraftShow | null;
+}
+/** Off To review, or back on it. */
+export async function removeDraft(id: string, away: boolean): Promise<{ error: string | null }> {
+  if (!idOk(id)) return { error: ERR };
+  const { error } = await call("admin_draft_remove", { p_id: Number(id), p_away: away });
+  if (!error) refresh();
+  return { error };
 }
 /** Puts it live, or takes it back. The work itself is done by draftStep(), again and again until that says it is ready. */
 export async function startDraft(id: string, go: boolean): Promise<{ error: string | null }> {
