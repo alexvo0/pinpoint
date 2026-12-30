@@ -16,7 +16,7 @@ export function CountsFor({ entityId, signedIn, lists }: { entityId: string; sig
       <span className="min-w-0 flex-1 py-2">
         <FitName name={l.name} />
         {l.follows ? <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} />
-          : <span className="block text-sm text-mut">{sizeText(l)}</span>}
+          : sizeText(l) && <span className="block text-sm text-mut">{sizeText(l)}</span>}
       </span>
       {l.follows && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
     </Link>

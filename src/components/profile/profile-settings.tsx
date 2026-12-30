@@ -26,7 +26,7 @@ export async function ProfileSettings({ me }: { me: MyProfile }) {
       <Row icon={<HouseLine size={22} weight="duotone" />} label="Where you live" now={place?.city ?? place?.country ?? "Not shown"}>
         <PlaceForm place={place} />
       </Row>
-      <Row icon={<Eye size={22} weight="duotone" />} label="Who sees my profile" now={!me.profile_public ? "Friends" : me.show_lists ? "Everyone, all lists" : "Everyone, only pins"}>
+      <Row icon={<Eye size={22} weight="duotone" />} at="friends" label="Who sees my profile" now={!me.profile_public ? "Friends" : "Everyone"}>
         <WhoSees page={me.profile_public} open={me.show_lists} lists={lists} />
       </Row>
       {maker && <Row icon={<Star size={22} weight="duotone" />} label="Profile for makers" now={maker.on ? "On" : "Off"}>

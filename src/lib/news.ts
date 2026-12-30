@@ -20,9 +20,10 @@ export const getNewsCount = cache(async (): Promise<number> => {
 
 /** Behind the bell: who waits for your answer, and the news of a month, newest first. `at` says until when, for newsSeen(). */
 export async function getNews(): Promise<{ at: string; asks: Asks[]; news: News[] } | null> {
-  const [supabase, today] = await Promise.all([createClient(), todayHere()]);
-  const { data, error } = await supabase.rpc("my_news");
+  const { data, error } = await (await createClient()).rpc("my_news");
   if (error || !data) return null;
+  // Only now: the time is not to be read while the page is still prepared.
+  const today = await todayHere();
   type Raw = { at: string; asks: (Omit<Asks, "photo"> & { avatar: string | null })[]; news: (News & { at: string; avatar?: string | null })[] };
   const { at, asks, news } = data as Raw;
   return {

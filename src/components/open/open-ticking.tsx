@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { DotsThree, Export, MapTrifold } from "@phosphor-icons/react";
 import { saveOpen } from "@/app/start-actions";
 import { AT_BOTTOM, BAR, OVER_TABS } from "@/components/open/bar";
+import { EmailLink } from "@/components/open/email-link";
 import { Panel } from "@/components/panel";
 import { Bar, Count } from "@/components/progress";
 import { FinishedPanel } from "@/components/finished";
@@ -176,7 +178,7 @@ function Among({ faces }: { faces: Face[] }) {
  * The one pop-up that asks to sign in to keep something: what they have among other icons, a title, one line and Google.
  * `next` is where they come back to, which then saves by itself. `?go=1` in the address starts Google at once, for who tapped it inside another app.
  */
-export function SavePanel({ ref: box, title, line, faces, next, kept = "Your ticks come along." }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string; /** What comes along when they have to open another browser by hand. */ kept?: string }) {
+export function SavePanel({ ref: box, title, line, faces, next, kept = "Your ticks come along.", around = false }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string; /** What comes along when they have to open another browser by hand. */ kept?: string; /** Offer Explore without an account. What they ticked stays on this device. */ around?: boolean }) {
   const app = useInApp(), [state, setState] = useState<"idle" | "busy" | "failed" | /** This app keeps them in: how to get out by hand. */ "steps">("idle");
   const google = async () => {
     setState("busy");
@@ -222,7 +224,10 @@ export function SavePanel({ ref: box, title, line, faces, next, kept = "Your tic
             <button type="button" onClick={() => void copyLink(next(), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
           </>
         ) : <button type="button" disabled={state === "busy"} onClick={app ? out : google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
-        <p className="mt-4 text-center text-sm text-mut">You choose what friends can see.</p>
+        {/* The link in the email opens in another browser than the one inside an app, and signing in has to end where it began. */}
+        {!app && <EmailLink next={next} />}
+        {around && <Link href="/explore" className="flex min-h-11 items-center justify-center font-medium text-acc">Look around first</Link>}
+        <p className={`${around ? "mt-1" : "mt-3"} text-center text-sm text-mut`}>You choose what friends can see.</p>
         {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
       </div>
     </Panel>
@@ -246,7 +251,7 @@ export function SaveBar({ list, look = "bar" }: { list: OpenInfo; /** small: in 
   return (
     <>
       <div className={look === "join" ? "mt-5" : small ? "shrink-0" : `${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className={look === "follow" ? "tap-tall relative inline-flex min-h-10 items-center rounded-full bg-tint px-5 text-sm font-semibold text-tk" : `btn rounded-full! px-6 ${small ? "" : look === "join" ? "w-full" : "w-full shadow-xl desk:shadow-none"}`}>{says}</button></div>
-      <SavePanel ref={box} title={list.together ? `Join ${list.name}` : "Save my list"} line={`${list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep ${kept}`} faces={[{ face: list.face, n: on.length }]} next={next} />
+      <SavePanel ref={box} title={list.together ? `Join ${list.name}` : "Save my list"} line={`${list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep ${kept}`} faces={[{ face: list.face, n: on.length }]} next={next} around />
     </>
   );
 }

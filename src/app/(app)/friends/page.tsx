@@ -6,6 +6,7 @@ import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { PageTop } from "@/components/page-top";
 import { LoadingRows } from "@/components/loading";
 import { AnswerButtons } from "@/components/profile/friend-button";
+import { FriendsSee } from "@/components/profile/friends-see";
 import { Round } from "@/components/profile/round";
 import { FriendsNews } from "@/components/friends-news";
 import { FindFriends, InviteRow, KnownRow } from "@/components/friends-find";
@@ -59,6 +60,7 @@ async function FriendsContent() {
               </li>
             ))}
           </ul>
+          <FriendsSee className="mt-2 px-1" />
         </section>
       )}
       <FriendsNews news={news} />

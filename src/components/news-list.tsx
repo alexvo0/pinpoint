@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowBendUpRight, Bell, CaretRight, ChatText, EyeSlash, ImageSquare, Lightbulb, Prohibit, SealCheck, UserPlus, UsersThree } from "@phosphor-icons/react";
 import { newsSeen } from "@/app/profile-actions";
 import { AnswerButtons, inCommon } from "@/components/profile/friend-button";
+import { FriendsSee } from "@/components/profile/friends-see";
 import { Round } from "@/components/profile/round";
 import type { Asks, News, Notice } from "@/lib/news";
 import { APP_NAME } from "@/lib/site";
@@ -31,7 +32,7 @@ function show({ kind, n, reason, thing, list }: Notice) {
   }
 }
 
-const Group = ({ title, children }: { title: string; children: ReactNode }) => <section aria-label={title} className="mt-5"><h2 className="mb-2.5 heading">{title}</h2><ul className="card">{children}</ul></section>;
+const Group = ({ title, below, children }: { title: string; below?: ReactNode; children: ReactNode }) => <section aria-label={title} className="mt-5"><h2 className="mb-2.5 heading">{title}</h2><ul className="card">{children}</ul>{below}</section>;
 const ROW = "flex min-h-[64px] items-center gap-3 px-4 py-2";
 
 /** Behind the bell: requests on top, because they need an answer, then the news of a month. Light violet is what you hadn't seen, until you leave the page. */
@@ -63,7 +64,7 @@ export function NewsList({ at, asks, news }: { at: string; asks: Asks[]; news: N
   const week = news.filter((n) => n.week), before = news.filter((n) => !n.week);
   return (
     <>
-      {asks.length > 0 && <Group title="Friend requests">{asks.map((a) => {
+      {asks.length > 0 && <Group title="Friend requests" below={<FriendsSee className="mt-2 px-1" />}>{asks.map((a) => {
         const who = <><Round name={a.name} username={a.username} photo={a.photo} size={42} /><span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{a.name}</span><span className="block truncate text-sm text-mut">{inCommon(a.common) ?? "Wants to be friends"}</span></span></>;
         return (
           <li key={a.username} className={`flex items-center border-b border-line pr-3 last:border-b-0 ${tint(`ask ${a.username}`)}`}>

@@ -45,9 +45,9 @@ language sql stable security definer set search_path = '' as $$
       from me join public.friendships f on f.asked = me.id and f.status = 'asked' join public.profiles p on p.id = f.asker), '[]'::jsonb),
     'news', coalesce((select jsonb_agg(x.j order by x.at desc) from (
       select y.j || jsonb_build_object('at', y.at) as j, y.at from (
-        select f.answered_at as at, jsonb_build_object('id', 'yes ' || p.username, 'kind', 'yes', 'fresh', f.asker_seen_at is null, 'username', p.username, 'name', p.display_name, 'avatar', p.avatar_url) as j
+        select coalesce(f.answered_at, f.created_at) as at, jsonb_build_object('id', 'yes ' || p.username, 'kind', 'yes', 'fresh', f.asker_seen_at is null, 'username', p.username, 'name', p.display_name, 'avatar', p.avatar_url) as j
         from me join public.friendships f on f.asker = me.id and f.status = 'friends' join public.profiles p on p.id = f.asked
-        where f.answered_at > now() - interval '1 month' or f.asker_seen_at is null and f.answered_at is not null
+        where coalesce(f.answered_at, f.created_at) > now() - interval '1 month' or f.asker_seen_at is null
         union all
         select n.created_at, jsonb_build_object('id', n.id::text, 'kind', n.kind, 'fresh', n.seen_at is null, 'n', n.n, 'reason', n.reason, 'thing', n.thing,
           'list', jsonb_build_object('id', l.id::text, 'name', l.name, 'slug', l.slug))
@@ -65,7 +65,7 @@ declare me uuid := (select auth.uid()); v_at timestamptz := least(p_at, now());
 begin
   update public.notices set seen_at = now() where user_id = me and seen_at is null and created_at <= v_at;
   update public.friendships set asked_seen_at = now() where asked = me and asked_seen_at is null and created_at <= v_at;
-  update public.friendships set asker_seen_at = now() where asker = me and status = 'friends' and asker_seen_at is null and answered_at <= v_at;
+  update public.friendships set asker_seen_at = now() where asker = me and status = 'friends' and asker_seen_at is null and coalesce(answered_at, created_at) <= v_at;
 end $$;
 create index notices_user_all_idx on public.notices (user_id, created_at desc);
 

@@ -8,6 +8,7 @@ import { AskRow } from "@/components/follow-ask";
 import { CategoryTile } from "@/components/icon";
 import { SavePanel } from "@/components/open/open-ticking";
 import { Panel } from "@/components/panel";
+import { FriendsSee } from "@/components/profile/friends-see";
 import { Round } from "@/components/profile/round";
 import { showToast } from "@/components/toast";
 import type { AskList } from "@/lib/data";
@@ -41,7 +42,7 @@ function useAsk({ who, code, signedIn, at }: { who: Who; code?: string; signedIn
     askLater(at);
     box.current?.showModal();
   };
-  const panel = !signedIn && <SavePanel ref={box} title={`Be friends with ${who.name}`} line="You see each other&rsquo;s lists." kept="" faces={[]} next={() => `${at}?add=1`} />;
+  const panel = !signedIn && <SavePanel ref={box} title={`Be friends with ${who.name}`} line="You see each other&rsquo;s lists and ticks." kept="" faces={[]} next={() => `${at}?add=1`} />;
   return { busy, asked, setAsked, tap, panel };
 }
 
@@ -57,7 +58,7 @@ function AfterAsk({ who, asked, lists, onDone }: { who: Who; asked: Asked; lists
         {lists.length > 0 && <p className="mt-2 text-mut">Follow one of their lists too?</p>}
       </div>
       {lists.length > 0 && <ul className="card mt-6 px-4">{lists.map((l) => <AskRow key={l.id} list={l} on={on.includes(l.id)} onDone={() => setOn((o) => [...o, l.id])} />)}</ul>}
-      <button type="button" onClick={() => onDone(on.length > 0)} className="btn mt-auto w-full">Done</button>
+      <div className="mt-auto pt-6"><FriendsSee className="mb-3 text-center" /><button type="button" onClick={() => onDone(on.length > 0)} className="btn w-full">Done</button></div>
     </>
   );
 }
@@ -73,7 +74,7 @@ export function AddFriend({ who, signedIn, state, lists, className, children }: 
     <>
       {state === "none" && <button type="button" disabled={busy} onClick={() => tap(() => {})} className={className}>{children}</button>}
       {panel}
-      {asked && <Panel shown aria-label={`You asked ${who.name}`} onClose={() => setAsked(null)}><div className="flex flex-col gap-6 px-5 pb-6 pt-6"><AfterAsk who={who} asked={asked} lists={lists} onDone={done(asked)} /></div></Panel>}
+      {asked && <Panel shown aria-label={`You asked ${who.name}`} onClose={() => setAsked(null)}><div className="flex flex-col px-5 pb-6 pt-6"><AfterAsk who={who} asked={asked} lists={lists} onDone={done(asked)} /></div></Panel>}
     </>
   );
 }
@@ -90,7 +91,7 @@ export function Invitation({ who, code, signedIn, state, lists }: { who: Who; co
             <span className="flex justify-center"><span className="z-1 flex rounded-full ring-4 ring-bg"><Round {...who} size={92} /></span>
               <span aria-hidden className="-ml-5 grid size-[92px] place-items-center rounded-full border-2 border-dashed border-ring text-mut"><UserPlus size={32} /></span></span>
             <h1 className="mt-5 font-display text-[32px] font-bold leading-[1.06] tracking-[-0.03em] [overflow-wrap:anywhere]">Be friends with {who.name}</h1>
-            <p className="mt-2 text-mut">You see each other&rsquo;s lists.</p>
+            <p className="mt-2 text-mut">You see each other&rsquo;s lists and ticks.</p>
           </div>
           {lists.length > 0 && <ul className="card mt-8" aria-label={`Lists of ${who.name}`}>{lists.map((l) => (
             <li key={l.id} className="flex min-h-[64px] items-center gap-3 border-b border-line px-4 py-2 last:border-b-0">

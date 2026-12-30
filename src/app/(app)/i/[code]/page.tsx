@@ -11,7 +11,7 @@ import { APP_NAME, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/i/[code]">): Promise<Metadata> {
   const who = await getInviter((await params).code);
-  const title = who ? `Be friends with ${who.name}` : "Invitation", description = "You see each other\u2019s lists.";
+  const title = who ? `Be friends with ${who.name}` : "Invitation", description = "You see each other\u2019s lists and ticks.";
   const images = who?.open ? [{ url: new URL(`/u/${who.username}/card`, SITE_URL).toString(), width: 1200, height: 630, alt: who.name }] : undefined;
   // Somebody's own link: search engines stay out, and other sites don't hear where somebody came from.
   return { title, description, openGraph: { title, description, siteName: APP_NAME, type: "website", images }, robots: { index: false, follow: false }, referrer: "no-referrer" };
