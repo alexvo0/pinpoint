@@ -354,7 +354,7 @@ set local check_function_bodies = on;
 select pg_temp.put_in('public.profile_page(text, text)', '''total'', coalesce(c.total, 0),', '''total'', coalesce(c.total, 0), ''holds'', coalesce(c.holds, false), ''year'', c.year,');
 
 -- ── The back-end, and who may do what ───────────────────────────────────────────────────────
-select pg_temp.put_in('public.admin_save_list(bigint, jsonb)', '''part_of_id'', ''famous'')', '''part_of_id'', ''famous'', ''yearly'')');
+select pg_temp.put_in('public.admin_save_list(bigint, jsonb)', '''part_of_id'', ''famous''', '''yearly'', ''part_of_id'', ''famous''');
 select pg_temp.put_in('public.admin_save_list(bigint, jsonb)', '    picked = case when', '    yearly = case when v_changed ? ''yearly'' then coalesce((v_changed ->> ''yearly'')::boolean, false) else yearly end,
     picked = case when');
 select pg_temp.put_in('public.admin_list(bigint,text,text,integer,integer)', '''famous'', l.famous', '''yearly'', l.yearly, ''famous'', l.famous');

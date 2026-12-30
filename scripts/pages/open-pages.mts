@@ -6,6 +6,7 @@ import path from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { Client } from "pg";
 import { chromium, type Browser, type Page } from "playwright-core";
+import { handIn } from "../import/hand-in.mts";
 import { category as lookOf } from "../../src/lib/categories.ts";
 
 // Opens the pages of the app in a browser, signed in and signed out, on a phone and a computer, with a small made-up
@@ -179,6 +180,10 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into way_ticks (user_id, entity_id, way, occurred_on, occurred_precision, note) select $1, min(m.entity_id), f.way, date '2026-05-01', 'month', 'Red one' from list_follows f join list_members m using (list_id) where f.user_id = $1 and f.way is not null group by f.way", [sam]);
   await db.query(`insert into list_part_choices (user_id, list_id, part_id, shown) select u, c.list_id, c.place_id, true
     from unnest($1::uuid[]) u, list_place_counts c join category_types t on t.id = c.place_id where t.value = 'citroën'`, [[sam, noor]]);
+  // A short list that waits in the back-end, with what it was checked on.
+  await handIn(db, { key: "runs", name: "World Marathon Majors", description: "The eight great marathons.", source: "Wikidata", credit: { attribution: "Wikidata", licence: "CC0 1.0", sourceUrl: "https://www.wikidata.org" }, builtAt: "2026-12-30", category: { key: "stadium" },
+    check: { part_of: null, bigger: "Runs", famous: true, picked_by: "Abbott World Marathon Majors", picked_url: "https://www.worldmarathonmajors.com", changes: "Every year", missing: true },
+    questions: [], groups: [], cities: [], things: [{ source: "test", key: "run:1", qid: null, name: "Berlin Marathon", place: "Berlin", score: 3, countries: ["DE"], lat: 52.5, lng: 13.4, city: null, aliases: [], attributes: {} }] });
   await db.query("analyze");
 }
 
@@ -599,7 +604,7 @@ try {
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
-    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
+    `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=alone", "/admin/drafts/1"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),

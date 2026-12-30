@@ -1,5 +1,6 @@
 "use server";
 
+import { DISTANCES } from "@/lib/runs";
 import { refresh } from "next/cache";
 import { findPlaces } from "@/app/place-actions";
 import { branchName, getUser } from "@/lib/data";
@@ -59,7 +60,7 @@ export async function addressAt(lat: number, lng: number): Promise<{ street: str
 }
 
 /** Puts a missing place on the list. For who adds it at once, for everybody once it is approved in the back-end. The tick comes after it. */
-export async function addMissing(key: string, list: string, how: How, at: Place, name: string | null): Promise<{ ok: true; id: string; name: string } | { ok: false; error: string }> {
+export async function addMissing(key: string, list: string, how: How, at: Place, name: string | null, /** Of a run. */ distance: string | null = null): Promise<{ ok: true; id: string; name: string } | { ok: false; error: string }> {
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(String(key)) || !isId(list) || !["source", "map", "here", "pin", "address"].includes(how) || !spot(at?.lat, at?.lng)) return FAILED;
   const kind = await kindOf(list), chain = chainOf(kind), place = placeFields(at);
   if (!kind) return FAILED;
@@ -68,7 +69,7 @@ export async function addMissing(key: string, list: string, how: How, at: Place,
   const title = chain ? place.address && branchTitle(chain.name, place.city, place.address) : name?.trim();
   if (!title) return { ok: false, error: chain ? "Say which street it is on." : "Give it a name." };
   const ours = how === "source" || (await sourceHas(kind, place).catch(() => false));
-  const { data, error } = await (await createClient()).rpc("my_add_missing", { p_key: key, p_list: Number(list), p_item: { ...place, kind: undefined, name: title.slice(0, 200) }, p_how: how, p_ours: ours });
+  const { data, error } = await (await createClient()).rpc("my_add_missing", { p_key: key, p_list: Number(list), p_item: { ...place, kind: undefined, name: title.slice(0, 200), ...(DISTANCES.some((d) => d === distance) && { distance }) }, p_how: how, p_ours: ours });
   // P0001 is a message written for people.
   if (error || !data) return error?.code === "P0001" ? { ok: false, error: `${error.message}.` } : FAILED;
   refresh();

@@ -17,6 +17,7 @@ import { CategoryTile } from "@/components/icon";
 import { NameMatch } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { ThemePicks } from "@/components/admin/category-editor";
+import { PlacePick, type Place } from "@/components/admin/content-check";
 import { Card, Field, inputClass, ListState, Pill, primary, secondary } from "@/components/admin/ui";
 
 export function ListHead({ list }: { list: AdminList }) {
@@ -123,11 +124,12 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
   const [v, setV] = useState({
     name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first, picked: list.picked,
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
-    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total), part_of_id: list.part_of_id ?? "", famous: list.famous, yearly: list.yearly,
+    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total), famous: list.famous, yearly: list.yearly,
   });
   const [kinds, setKinds] = useState(list.follow_parts ?? PARTS.map(([k]) => k));
   // World Heritage shares its category with the lists of its parts, so it stays.
   const fixed = list.type === "whs";
+  const [place, setPlace] = useState<Place>({ part_of: list.part_of_id, bigger: list.bigger });
   const [picked, setPicked] = useState<string[] | null>(ownThemes);
   const [org, setOrg] = useState({ name: "", website: "" });
   const [note, setNote] = useState("");
@@ -137,7 +139,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
     name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null, tick_word: v.tick_word || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
-    part_of_id: id(v.part_of_id), famous: !!v.part_of_id && v.famous, under: v.under || null, yours_first: v.yours_first, picked: v.picked, yearly: v.yearly, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
+    part_of_id: id(place.part_of ?? ""), bigger: place.part_of ? null : place.bigger?.trim() || null, famous: !!place.part_of && v.famous, under: v.under || null, yours_first: v.yours_first, picked: v.picked, yearly: v.yearly, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
     themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
@@ -161,13 +163,9 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
           </Field>
           {!!list.could_be_in?.length && (
             <div>
-              <Field label="Part of">
-                <select value={v.part_of_id} onChange={set("part_of_id")} className={inputClass}>
-                  <option value="">No other list</option>
-                  {list.could_be_in.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-                </select>
-              </Field>
-              {v.part_of_id && <label className="mt-1 flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.famous} onChange={(e) => setV((o) => ({ ...o, famous: e.target.checked }))} />Always show in Explore</label>}
+              <p className="mb-1.5 text-sm font-medium text-mut">Part of</p>
+              <PlacePick place={place} lists={list.could_be_in} pick={setPlace} />
+              {place.part_of && <label className="mt-1 flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.famous} onChange={(e) => setV((o) => ({ ...o, famous: e.target.checked }))} />Always show in Explore</label>}
             </div>
           )}
           <fieldset>
