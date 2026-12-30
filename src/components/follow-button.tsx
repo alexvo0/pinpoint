@@ -15,7 +15,7 @@ import { wayOptions, type Way } from "@/lib/ways";
 /** What somebody can track on this list, and what they do. Null: nothing to choose. */
 export type Tracks = { ways: string[]; way: Way | null } | null;
 
-const failed = () => showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+export const failed = () => showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
 
 /**
  * Follow a list. Once you do, the button opens a small menu: keep the list off Home, show a total or only your number, or stop following it.

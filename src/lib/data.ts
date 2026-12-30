@@ -22,7 +22,7 @@ import { close as comesClose, plain as plainWords, findLists, indexLists } from 
 import { readChoices, uniqueChoices, withAlso, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, insideName, listHref, partItems, typeItems, type FactParts, type InsideList, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
-import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
+import { asCategory, countWord, onlyLists, type ListLook } from "@/lib/categories";
 import { askRun, askSaw, readSaw, TOOK_PART, usesText, venueLook, WATCHED } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
@@ -33,7 +33,7 @@ import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby
 import type { HomeTheme } from "@/lib/home-themes";
 import type { MergeOffer } from "@/lib/merge-plan";
 import { wayOptions, type Way } from "@/lib/ways";
-import { TOTAL_UP_TO, isFinished, isNearly, showsTotal, type TotalRule } from "@/lib/total";
+import { TOTAL_UP_TO, doneText, isFinished, isNearly, showsTotal, type TotalRule } from "@/lib/total";
 import type { KeptBadge } from "@/lib/finished";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
@@ -105,11 +105,18 @@ async function progressFor(ids: number[]) {
 type Ways = Map<number, Way>;
 const waysOf = (follows: unknown): Ways => new Map(((follows ?? []) as { list_id: number; way: Way | null }[]).flatMap((f) => (f.way ? [[f.list_id, f.way] as const] : [])));
 
+/** What somebody chose per list: a total or not, and that they don't want to be asked to follow it. One question per request for both. */
+const getChoices = cache(async () => {
+  const user = await getUser();
+  const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total,no_follow_ask").eq("user_id", user.id).or("show_total.not.is.null,no_follow_ask.is.true") : { data: null };
+  return (data ?? []) as { list_id: number; show_total: boolean | null; no_follow_ask: boolean | null }[];
+});
+const getSaidNo = async () => new Set((await getChoices()).flatMap((r) => (r.no_follow_ask ? [r.list_id] : [])));
+
 /** Says of a list when its counts show a total, with what the person who looks chose for it. Once per request. */
 export const getTotalRules = cache(async (): Promise<(l: { id: number; show_total: boolean | null; owner_id: string | null; yours_first?: boolean }) => TotalRule> => {
-  const user = await getUser();
-  const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total").eq("user_id", user.id).not("show_total", "is", null) : { data: null };
-  const mine = new Map(((data ?? []) as { list_id: number; show_total: boolean }[]).map((r) => [r.list_id, r.show_total]));
+  const [user, choices] = await Promise.all([getUser(), getChoices()]);
+  const mine = new Map(choices.map((r) => [r.list_id, r.show_total]));
   // A catalogue is what you did, and never something to finish.
   return (l) => ({ list: l.show_total ?? (l.yours_first ? false : null), mine: mine.get(l.id) ?? null, made: !!user && l.owner_id === user.id });
 });
@@ -376,6 +383,18 @@ export async function getRowsToAdd(listId: string, typed: string, fact: string |
   return { rows: page.rows.map((r) => ({ ...rowOf(r, runs), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length, guests: (await guests) ?? [], ...(await missing) };
 }
 
+/** Close enough to be "near you", from the middle of the city somebody is in. */
+const NEAR_YOU = 50_000;
+/** The nearest three of a catalogue that somebody doesn't have yet. */
+export async function getNearYou(listId: string, runs: boolean): Promise<ListRow[]> {
+  const db = await createClient(), id = Number(listId);
+  const [user, about, spot] = await Promise.all([getUser(), shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then(async (b) => b ?? (await db.rpc("list_basics", { p_list: id })).data as Basics | null), getNearSpot().catch(() => null)]);
+  if (!user || !about?.placed || !spot) return [];
+  const { data } = await db.rpc(about.total > VERY_LONG ? "my_long_list_page" : "my_list_page", { p_list_id: id, p_part: null, p_filter: "notyet", p_sort: "near", p_q: null, p_limit: 3, p_offset: 0, p_lat: spot.lat, p_lng: spot.lng });
+  // From the middle of a city a distance per thing would say nothing, so it only decides what is near.
+  return ((data as { rows: ViewRow[] } | null)?.rows ?? []).map((r) => rowOf(r, runs)).filter((r) => r.metres != null && r.metres <= NEAR_YOU).map((r) => ({ ...r, metres: null }));
+}
+
 /** The pills of a list and what they need. */
 export type Pills = { partChoices: PartChoices | null; topLists: TopList[]; inside: InsideList[]; topTypes: string[]; onHome: string[] };
 
@@ -631,7 +650,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** On our lists of venues a tick says what they saw there: the category of the list. On those of events, whether they took part or watched. */ saw: l.owner_id || l.left_at ? null : catKey === "stadium" ? l.own?.key ?? null : catKey === "event" ? (runs ? TOOK_PART : WATCHED) : null,
     /** Of ours, about running. */ runs,
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
-    followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
+    followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, /** After a tick it asks to follow it. */ offersFollow: !!user && !follow && !mine && !l.left_at && !l.taken_down_at && !(await getSaidNo()).has(l.id), /** A catalogue shows all of it only because nothing is logged yet: once they tick, it stays like that until the next visit. */ staysWhole: yoursFirst && filter === "all" && !opts.filter && !q, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
     /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, together, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
@@ -826,8 +845,8 @@ export const getEntity = cache(async (id: string) => {
 
   const reach = (on ?? []) as Reach[], listIds = reach.map((r) => r.list_id);
   const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
-  const { mine: own, others: more, ask } = countsFor(reach, followed, type?.key ?? null, !!user);
-  const shownIds = [...own, ...more].map((r) => r.list_id);
+  const { mine: own, others: more, asks } = countsFor(reach, followed, type?.key ?? null, !!user);
+  const shownIds = [...new Set([...own, ...more, ...asks].map((r) => r.list_id))];
   const inParts = ((f ?? []) as { list_id: number; whole: boolean }[]).flatMap((r) => (!r.whole && listIds.includes(r.list_id) ? [r.list_id] : []));
   const [{ data: listRecs }, prog, { data: listFields }, fieldBase, ruleOf] = await Promise.all([
     listIds.length ? supabase.from("lists").select(`${LIST_COLS},own:entity_types!lists_category_id_fkey(key)`).in("id", listIds) : Promise.resolve({ data: [] }),
@@ -847,7 +866,7 @@ export const getEntity = cache(async (id: string) => {
     const part = ofParts.get(l.id);
     return part ? [{ ...l, name: followedName(l.name, part.parts), done: part.done, total: part.total }] : [];
   });
-  const askFor = ask && recs.find((l) => l.id === ask.list_id);
+  const saidNo = asks.length ? await getSaidNo() : null;
 
   // Form = core fields + this category's switches + those of the lists you follow or made. Anyone can make a list,
   // so somebody else's never adds a question to your form.
@@ -915,12 +934,33 @@ export const getEntity = cache(async (id: string) => {
     counts: inOrder([...lists.map((l) => ({ ...l, follows: true })), ...pick(more).map((l) => ({ ...l, follows: false }))].filter(counts)
       .map((l) => ({ ...l, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
     /** To offer right after logging. */
-    ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
+    asks: pick(asks.filter((r) => !saidNo?.has(r.list_id))).filter(counts).map(askOf),
     logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn, log: wayTick?.log ?? null } : null,
     /** Where it is, with a still map around it. */
     spot, map: spot && placeMap(spot, logs.some((l) => l.status === "logged")),
   };
 });
+
+/** Lists to offer after logging something, with how many of each somebody has. */
+export type AskList = { id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; /** "1 of 8 finished". */ count: string };
+const askOf = (l: ListSummary): AskList => ({ id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, look: l.look, count: doneText(l, l.rule, countWord(l.categoryKey, l.word)) });
+
+/** After closing the plus: one list to offer for what was logged there, the shortest with most of it. Null when it all counts on a list they follow. */
+export async function getAskAfter(things: string[]): Promise<AskList | null> {
+  const supabase = await createClient(), user = await getUser();
+  if (!user || !things.length) return null;
+  const [{ data: f }, saidNo, ...on] = await Promise.all([supabase.from("list_follows").select("list_id").eq("user_id", user.id), getSaidNo(), ...things.map((id) => supabase.rpc("thing_list_reach", { p_id: Number(id) }))]);
+  const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
+  const asks = on.flatMap(({ data }) => countsFor((data ?? []) as Reach[], followed, null, true).asks).filter((r) => !saidNo.has(r.list_id));
+  const times = (id: number) => asks.filter((r) => r.list_id === id).length;
+  const ids = [...new Set([...asks].sort((a, b) => times(b.list_id) - times(a.list_id) || a.total - b.total).map((r) => r.list_id))].slice(0, 5);
+  if (!ids.length) return null;
+  const [{ data: recs }, prog, ruleOf] = await Promise.all([supabase.from("lists").select(LIST_COLS).in("id", ids), progressFor(ids), getTotalRules()]);
+  const all = summarise((recs ?? []) as unknown as ListRec[], prog, followed, ruleOf);
+  // Watched the London Marathon, or saw a concert in a stadium: that counts for one of the lists it is on, and only that one is offered.
+  const best = ids.map((id) => all.find((l) => l.id === s(id))).find((l) => l && l.done > 0);
+  return best ? askOf(best) : null;
+}
 
 /** The country closes the line of facts, unless one of them names it already. */
 function withCountry(facts: string[], countries: string[]): string[] {

@@ -270,6 +270,16 @@ export async function setShowTotal(listId: string, on: boolean | null, from: str
   return { ok: !error };
 }
 
+/** Said no to following these lists after a tick: never asked again. Nothing on the page changes, so it isn't drawn again. */
+export async function noFollowAsk(listIds: string[]): Promise<{ ok: boolean }> {
+  if (!Array.isArray(listIds) || !listIds.length || listIds.length > 5 || !listIds.every(idOk)) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const { error } = await supabase.from("user_list_settings").upsert(
+    listIds.map((id) => ({ user_id: user.id, list_id: Number(id), no_follow_ask: true, updated_at: new Date().toISOString() })), { onConflict: "user_id,list_id" },
+  );
+  return { ok: !error };
+}
+
 /** Folds the parts below a list on Home away, or opens them again. */
 export async function setPartsFolded(listId: string, folded: boolean): Promise<{ ok: boolean }> {
   if (!idOk(listId)) return { ok: false };
