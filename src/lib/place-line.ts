@@ -1,7 +1,7 @@
 // What stands below a name as the place it is in: the city, else the country. One kind of thing always says the same on a list.
 
 /** Kinds that mostly lie outside a town: always the country. We know a town for few of them, and it is often only the nearest one ("Visp" for Saas-Fee). Buildings say their town. */
-const ITSELF = new Set(["ski_resort", "race_track", "whs", "whs_component", "national_park", "festival", "rail_journey", "climb", "walk"]);
+const ITSELF = new Set(["ski_resort", "race_track", "whs", "whs_component", "national_park", "festival", "rail_journey", "climb", "walk", "mountain"]);
 
 const names = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
 /** Where our own name of a country is another one than that of the browser. */

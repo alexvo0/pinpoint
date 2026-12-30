@@ -9,6 +9,7 @@ export type Fact = { key: string; label: string; kind: FactKind };
 /** Facts a category usually has, so an empty one can be filled in. Others show once a thing carries them. */
 const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   climb: [["height_m", "Height in metres", "number"], ["area", "Area", "text"], ["known_for", "Known for", "text"]],
+  mountain: [["height_m", "Height in metres", "number"], ["area", "Area", "text"]],
   stadium: [["city", "Town", "text"], ["clubs", "Clubs that play here", "list"], ["capacity", "Seats", "number"]],
   race_track: [["town", "Town", "text"], ["length_km", "Length in km", "number"]],
   restaurant: [["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],

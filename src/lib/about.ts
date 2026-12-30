@@ -18,7 +18,7 @@ const generations = (v: unknown): string | null => (Array.isArray(v) ? v : [])
 /** What tells you which one it is, beside the country: the line below the name. */
 export function lineFor(key: string | null, a: Attrs, name: string): string[] {
   const out =
-    key === "climb" || key === "museum" ? [text(a.area)]
+    key === "climb" || key === "mountain" || key === "museum" ? [text(a.area)]
     : key === "wonder" ? [text(a.architect), text(a.area)]
     : key === "stadium" ? [Array.isArray(a.clubs) ? text(a.clubs[0]) : null]
     : key === "book" ? [text(a.author)]
@@ -45,6 +45,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
   const clubs = Array.isArray(a.clubs) && a.clubs.length > 1 ? list(a.clubs.slice(0, 4)) : null;
   const rows: [label: string, value: string | null][] =
     key === "climb" ? [["Height", a.height_m != null ? `${num(a.height_m)} m` : null], ["Known for", text(a.known_for)]]
+    : key === "mountain" ? [["Height", a.height_m != null ? `${num(a.height_m)} m` : null]]
     : key === "stadium" ? [["What happens here", uses], ["Seats", num(a.capacity)], ["Clubs", clubs]]
     : key === "race_track" ? [["Length", km], ["Formula 1", span(a.f1_first_year, a.f1_last_year)]]
     : key === "festival" ? [["Music", text(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
