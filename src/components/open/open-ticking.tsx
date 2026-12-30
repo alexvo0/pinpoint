@@ -11,13 +11,13 @@ import { FinishedPanel } from "@/components/finished";
 import { SuggestEdit } from "@/components/suggest-edit";
 import type { ListLook } from "@/lib/categories";
 import { device } from "@/lib/install";
-import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, useOpenTicks } from "@/lib/open-ticks";
+import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, sayInPart, useInPart, useOpenTicks } from "@/lib/open-ticks";
 import { copyLink, sharePath } from "@/lib/share";
 import { createClient } from "@/lib/supabase/client";
 import type { TotalRule } from "@/lib/total";
 
 /** What the page needs to know of the list, for somebody without an account. */
-export type OpenInfo = { /** Closed, so only in the total once it is ticked. */ shut: string[]; /** Of its badge. */ face: { categoryKey: string | null; look: ListLook }; id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The total shows. */ goal: boolean } };
+export type OpenInfo = { /** Closed, so only in the total once it is ticked. */ shut: string[]; /** Of its badge. */ face: { categoryKey: string | null; look: ListLook }; id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The page of a part too long to send along: the database says which ticks are in it. */ ask: { part: number | null; fact: string | null } | null; /** The total shows. */ goal: boolean } };
 
 const MapOpen = createContext<{ open: boolean; flip: () => void }>({ open: false, flip: () => {} });
 const never = () => () => {};
@@ -27,6 +27,15 @@ const useInApp = () => useSyncExternalStore(never, () => inApp(navigator.userAge
 /** Around the page of a list somebody came to see. Without an account (`list`) its boxes tick on this device. */
 export function OpenTicking({ list, children }: { list: OpenInfo | null; children: ReactNode }) {
   const on = useOpenTicks(list?.id ?? ""), app = useInApp(), [open, setOpen] = useState(false);
+  const ask = list?.ours?.ask, key = list && partKeyOf(list), inPart = useInPart(key ?? null);
+  useEffect(() => {
+    const open = ask && list ? on.filter((id) => !inPart.has(id)).slice(0, 500) : [];
+    if (!ask || !list || !key || !open.length) return;
+    let gone = false;
+    void createClient().rpc("my_list_page", { p_list_id: Number(list.id), p_part: ask.part, p_filter: "all", p_sort: "az", p_limit: 500, p_offset: 0, p_only: open.map(Number), ...(ask.fact && { p_fact: ask.fact }) })
+      .then(({ data }) => { if (data && !gone) sayInPart(key, open, new Set((data as { rows: { id: string | number }[] }).rows.map((r) => String(r.id)))); }, () => {});
+    return () => { gone = true; };
+  }, [ask, list, key, on, inPart]);
   // Only the address comes along when they open the page in Safari.
   useEffect(() => {
     if (!list || !app) return;
@@ -36,7 +45,7 @@ export function OpenTicking({ list, children }: { list: OpenInfo | null; childre
     window.history.replaceState(null, "", url);
   }, [list, app, on]);
   const page = <MapOpen.Provider value={{ open, flip: () => setOpen(!open) }}>{children}</MapOpen.Provider>;
-  return list ? <OpenTicks.Provider value={{ on, flip: (id) => flipTick(list.id, id) }}>{page}<OpenFinished list={list} on={on} /></OpenTicks.Provider> : page;
+  return list ? <OpenTicks.Provider value={{ on, flip: (id) => { if (key) sayInPart(key, [id], new Set([id])); flipTick(list.id, id); } }}>{page}<OpenFinished list={list} on={on} /></OpenTicks.Provider> : page;
 }
 
 /** Counts for its maker that somebody opened the list, and that they ticked something: once a day per device, only numbers. */
@@ -76,7 +85,7 @@ const doneOf = (list: OpenInfo, on: string[]) => list.done.length + on.filter((i
 const totalOf = (list: OpenInfo, on: string[]) => list.total + list.shut.filter((id) => (on.includes(id) || list.done.includes(id)) && (!list.ours?.only || list.ours.only.includes(id))).length;
 /** The last tick, without an account: the badge, and the button that keeps it (Alex, 30 Dec 2026). */
 function OpenFinished({ list, on }: { list: OpenInfo; on: string[] }) {
-  const n = list.ours ? oursOn(list, on) : doneOf(list, on), total = totalOf(list, on), was = useRef(n), [open, setOpen] = useState(false);
+  const ours = useOurs(list), n = list.ours ? ours : doneOf(list, on), total = totalOf(list, on), was = useRef(n), [open, setOpen] = useState(false);
   useEffect(() => {
     // One more than a moment ago: not when the page opens with all of them ticked before.
     if (n === was.current + 1 && n >= total && total > 1 && (!list.ours || list.ours.goal) && !list.id.startsWith("preview-")) setOpen(true);
@@ -111,16 +120,21 @@ export const GlassBar = ({ count, tabs, children }: { count: ReactNode; /** The 
   <div className={`glass fixed inset-x-3 z-30 mx-auto flex min-h-15 max-w-md items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 ${tabs ? `${OVER_TABS} desk:bottom-6` : AT_BOTTOM}`}>{count}{children}</div>
 );
 
-const oursOn = (list: OpenInfo, on: string[]) => (list.ours?.only ? on.filter((id) => list.ours!.only!.includes(id)) : on).length;
+const partKeyOf = (list: OpenInfo) => (list.ours?.ask ? [list.id, list.ours.ask.part, list.ours.ask.fact].join("|") : null);
+/** How many they ticked on one of our lists, or on the part of it that is open. */
+function useOurs(list: OpenInfo): number {
+  const on = useOpenTicks(list.id), inPart = useInPart(partKeyOf(list)), only = list.ours?.only;
+  return (list.ours?.ask ? on.filter((id) => inPart.get(id)) : only ? on.filter((id) => only.includes(id)) : on).length;
+}
 /** The count of one of our lists, which moves with what somebody ticks without an account. */
 export function OursCount({ list, rule, categoryKey, word }: { list: OpenInfo; rule: TotalRule; categoryKey: string | null; word: string | null }) {
-  const on = useOpenTicks(list.id);
-  return <Count done={oursOn(list, on)} total={totalOf(list, on)} rule={rule} categoryKey={categoryKey} word={word} />;
+  const on = useOpenTicks(list.id), n = useOurs(list);
+  return <Count done={n} total={totalOf(list, on)} rule={rule} categoryKey={categoryKey} word={word} />;
 }
-export function OursLine({ list }: { list: OpenInfo }) { const on = useOpenTicks(list.id); return <Bar done={oursOn(list, on)} total={totalOf(list, on)} />; }
+export function OursLine({ list }: { list: OpenInfo }) { const on = useOpenTicks(list.id), n = useOurs(list); return <Bar done={n} total={totalOf(list, on)} />; }
 /** After the first tick on one of our lists: how many, and the one button that keeps them. */
 export function OursBar({ list }: { list: OpenInfo }) {
-  const on = useOpenTicks(list.id), n = oursOn(list, on);
+  const on = useOpenTicks(list.id), n = useOurs(list);
   if (!n) return null;
   return (
     <GlassBar tabs count={list.ours?.goal ? <SmallCount done={n} total={totalOf(list, on)} word={list.word} />
@@ -132,7 +146,7 @@ export function OursBar({ list }: { list: OpenInfo }) {
 
 const H2 = "font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.03em]";
 /** Where they come back to: the same page, which then saves by itself. */
-const back = (path: string, ids: string[]) => `${path}?${new URLSearchParams({ save: "1", ...(ids.length && { t: packTicks(ids) }) })}`;
+const back = (path: string, ids: string[]) => `${path}?${new URLSearchParams({ save: "1", ...(ids.length && { t: packTicks(ids.slice(0, 500)) }) })}`;
 
 /** One button at the bottom, on a computer beside the list. It makes the account and follows the list at once. */
 export function SaveBar({ list, look = "bar" }: { list: OpenInfo; /** small: in a bar with the count. follow: the button on top of one of our lists. */ look?: "bar" | "small" | "follow" | "join" }) {
@@ -186,8 +200,11 @@ export function SaveNow({ list }: { list: { id: string; name: string; code: stri
   const save = async () => {
     setFailed(false);
     try {
-      const r = await saveOpen({ list: list.id, code: list.code, things: readTicks(list.id), part: list.part ?? null });
-      if (!r.ok) return setFailed(true);
+      const all = readTicks(list.id);
+      for (let i = 0; i === 0 || i < all.length; i += 500) {
+        const r = await saveOpen({ list: list.id, code: list.code, things: all.slice(i, i + 500), part: list.part ?? null });
+        if (!r.ok) return setFailed(true);
+      }
       clearTicks(list.id);
       // Not through the router: Home reads everything afresh, and this page is gone from the way back.
       location.replace("/");

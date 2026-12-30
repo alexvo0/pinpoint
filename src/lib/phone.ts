@@ -1,5 +1,7 @@
 import { headers } from "next/headers";
-import { PHONE } from "@/lib/look";
+
+/** User agents that are surely a phone. A tablet or a narrow window on a computer is not. */
+const PHONE = /iPhone|iPod|Android.+Mobile/;
 
 /**
  * True when the request surely comes from a phone, which never shows the computer half of a page. Those halves load a

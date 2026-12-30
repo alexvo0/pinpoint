@@ -1,16 +1,13 @@
-/** User agents that are surely a phone. A tablet or a narrow window on a computer is not. */
-export const PHONE = /iPhone|iPod|Android.+Mobile/;
-
 export type Look = "system" | "light" | "dark";
 export const LOOK_KEY = "theme";
 
-/** Nothing chosen yet: phones start dark, anything else follows the device. "system" is stored when somebody picks it. */
+/** Nothing chosen yet: it follows the device, a phone as well (Alex, 30 Dec 2026). "system" is stored when somebody picks it. */
 export function currentLook(): Look {
   try {
     const t = localStorage.getItem(LOOK_KEY);
     if (t === "light" || t === "dark" || t === "system") return t;
   } catch { /* private mode */ }
-  return PHONE.test(navigator.userAgent) ? "dark" : "system";
+  return "system";
 }
 
 declare global { interface Window { applyLook?: (look?: Look) => void } }
@@ -20,7 +17,7 @@ declare global { interface Window { applyLook?: (look?: Look) => void } }
  * bar of the browser the colour of the page. Settings calls it again after a choice.
  */
 export const LOOK_SCRIPT = `(function(){var q=matchMedia("(prefers-color-scheme: dark)"),now;
-window.applyLook=function(t){if(!t){try{t=localStorage.getItem("${LOOK_KEY}")}catch(e){}if(t!=="light"&&t!=="dark"&&t!=="system")t=${PHONE}.test(navigator.userAgent)?"dark":"system"}
+window.applyLook=function(t){if(!t){try{t=localStorage.getItem("${LOOK_KEY}")}catch(e){}if(t!=="light"&&t!=="dark"&&t!=="system")t="system"}
 now=t;var c=document.documentElement.classList;c.remove("light","dark");if(t!=="system")c.add(t);
 var m=document.getElementById("bar-colour");if(!m){m=document.createElement("meta");m.id="bar-colour";m.name="theme-color";document.head.appendChild(m)}
 m.content=t==="dark"||(t==="system"&&q.matches)?"#120E26":"#F4F4F6"};
