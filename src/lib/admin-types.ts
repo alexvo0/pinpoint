@@ -44,7 +44,7 @@ export type AdminListRow = {
   imported: boolean; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;
 };
 export type AdminList = {
-  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; /** Somebody chose what is on it; off for everything of a kind, which carries no mark. */ picked: boolean; follow_mode: string | null; /** Its own category; null when it follows from its things. */ under: string | null; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** Opens on what somebody logged. */ yours_first: boolean; show_total: boolean | null; /** New ones every year, such as the winners of a prize. */ yearly: boolean; /** Always shown in Explore, also inside another list. */ famous: boolean; /** The bigger list it stands in. */ part_of_id: string | null; /** When it stands in none: "none", the catalogue we would have to make for it, or not decided. */ bigger: string | null; /** Ours that it can stand in; null when lists stand in this one. */ could_be_in: { id: string; name: string }[] | null; follow_parts: string[] | null; live: boolean; review: string;
+  id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; /** Somebody chose what is on it; off for everything of a kind, which carries no mark. */ picked: boolean; follow_mode: string | null; /** Its own category; null when it follows from its things. */ under: string | null; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** Opens on what somebody logged. */ yours_first: boolean; show_total: boolean | null; /** Always shown in Explore, also inside another list. */ famous: boolean; /** The bigger list it stands in. */ part_of_id: string | null; /** When it stands in none: "none", the catalogue we would have to make for it, or not decided. */ bigger: string | null; /** New ones every year, such as the winners of a prize. */ yearly: boolean; /** Only a badge: not in Explore. */ quiet: boolean; /** Ours that it can stand in; null when lists stand in this one. */ could_be_in: { id: string; name: string }[] | null; follow_parts: string[] | null; live: boolean; review: string;
   type: string | null; imported: string | null; credit: string | null; owner: string | null;
   maker_org_id: string | null; based_on_org_id: string | null; based_on_note: string | null; based_on_url: string | null; org_approved_at: string | null;
   ranked: boolean; things: number; off: number; new: number; no_place: number; found: number;
@@ -90,7 +90,9 @@ export type DraftRow = {
   id: string; name: string; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; kind: "new" | "update"; status: DraftStatus; type: string | null; icon: string | null; hue: string | null;
   questions: number; on: number; open: number; new: number; changed: number; gone: number; /** Only guests of the sport: off the list, or not on it from the start. */ aside: number;
 };
-export type DraftStatus = "waiting" | "going" | "live" | "leaving";
+export type DraftStatus = "waiting" | "going" | "live" | "leaving" | "removed";
+/** A waiting list or update that was removed from To review. */
+export type RemovedDraft = Pick<DraftRow, "id" | "name" | "kind" | "type" | "icon" | "hue"> & { at: string };
 export type DraftQuestion = { key: string; label: string } & (
   | { kind: "score"; options: number[]; answer: number; /** For every option, how many things without remarks stay. */ counts: Record<string, number> }
   | { kind: "tag"; on: string; off: string; offShort?: string; answer: "on" | "off"; things: string; such: string; n: number });
@@ -103,11 +105,13 @@ export type DraftPair = {
 export type DraftCheck = Partial<{ /** Id of a list of ours. */ part_of: string | null; /** "none", or the catalogue we would have to make. */ bigger: string | null; famous: boolean; picked_by: string | null; picked_url: string | null; changes: string; missing: boolean }>;
 /** One of ours that is part of nothing. */
 export type LoneList = { id: string; name: string; type: string; icon: string | null; hue: string | null; things: number; bigger: string | null; /** A catalogue we have of the same kind. */ match: { id: string; name: string } | null };
+/** A category that is made when the list goes live. */
+export type NewUnder = { name: string; theme: string; icon: string; hue: string };
 export type Draft = {
   check: DraftCheck | null; credit: { attribution: string; licence: string | null; url: string | null } | null; could_be_in: { id: string; name: string }[];
-  id: string; kind: "new" | "update"; status: DraftStatus; name: string; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
+  id: string; kind: "new" | "update"; status: DraftStatus; /** When it was removed from To review. */ removed_at?: string | null; name: string; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
   /** What the number of a thing counts: "Wikipedia pages". */
-  score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
+  score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; /** A category somebody chose here that we don't have yet. */ new_under?: NewUnder | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
   on: number; open: number; /** Live for a month, so undoing it is over. */ fixed: boolean; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
   changes: { new: number; changed: number; gone: number; aside: number }; /** Of those on a new list: only there when somebody adds them. */ hosts: number; questions: DraftQuestion[]; groups: DraftGroup[]; pairs: DraftPair[];
 };

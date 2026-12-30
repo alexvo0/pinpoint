@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { forgetPages } from "@/lib/last-page";
+import { tickTook } from "@/lib/pace";
 import type { LogInput } from "@/lib/log-input";
 import type { Way } from "@/lib/ways";
 import type { SendAnswer } from "@/app/send/route";
@@ -85,20 +86,31 @@ let arrived: Waiting[] = [];
 export function settle() { if (arrived.length) { arrived = []; tell(); } }
 
 const statusOf = (w: Waiting) => w.way ?? w.log?.status ?? "logged";
-let perThing: { of: Waiting[]; by: Map<string, Waiting[]> } | null = null;
-/** What waits for one thing. What was refused is no tick: the server doesn't have it and won't. */
-export function useWaiting(entity: string, status: "logged" | "wishlisted" | Way) {
-  return useSyncExternalStore(subscribe, () => {
-    const of = visible();
-    if (!of.length && !arrived.length && !onWay.size) return NONE;
-    if (perThing?.of !== of) {
-      const by = new Map<string, Waiting[]>();
-      for (const w of new Set([...of, ...arrived, ...all().filter((x) => onWay.has(x.key) && !x.back)])) if (!w.refused) by.set(`${w.entity} ${statusOf(w)}`, [...(by.get(`${w.entity} ${statusOf(w)}`) ?? []), w]);
-      perThing = { of, by };
-    }
-    return perThing.by.get(`${entity} ${status}`) ?? NONE;
-  }, () => NONE);
+/** What was logged on this page since it opened, in order: after the plus closes, the app may offer a list with it. */
+let loggedHere: string[] = [];
+const noteLogged = (entity: string) => { loggedHere = [...loggedHere.filter((x) => x !== entity), entity]; };
+export const forgetLogged = () => { loggedHere = []; };
+/** Once what is on its way has arrived, or after four seconds. */
+export async function loggedSince(): Promise<string[]> {
+  for (let i = 0; i < 20 && (busy.size || onWay.size); i++) await new Promise((r) => setTimeout(r, 200));
+  return loggedHere;
 }
+
+let perThing: { of: Waiting[]; by: Map<string, Waiting[]> } | null = null;
+function waitsFor(entity: string, status: "logged" | "wishlisted" | Way) {
+  const of = visible();
+  if (!of.length && !arrived.length && !onWay.size) return NONE;
+  if (perThing?.of !== of) {
+    const by = new Map<string, Waiting[]>();
+    for (const w of new Set([...of, ...arrived, ...all().filter((x) => onWay.has(x.key) && !x.back)])) if (!w.refused) by.set(`${w.entity} ${statusOf(w)}`, [...(by.get(`${w.entity} ${statusOf(w)}`) ?? []), w]);
+    perThing = { of, by };
+  }
+  return perThing.by.get(`${entity} ${status}`) ?? NONE;
+}
+/** What waits for one thing. What was refused is no tick: the server doesn't have it and won't. */
+export const useWaiting = (entity: string, status: "logged" | "wishlisted" | Way) => useSyncExternalStore(subscribe, () => waitsFor(entity, status), () => NONE);
+/** How many of these the page doesn't count yet. */
+export const useHowMany = (entities: string[], status: "logged" | Way) => useSyncExternalStore(subscribe, () => entities.filter((e) => waitsFor(e, status).length).length, () => 0);
 /** The logs that waited on this page and arrived, by their key: for who goes on filling them in. */
 const became = new Map<string, string>();
 export const logOf = (key: string) => became.get(key) ?? null;
@@ -172,14 +184,16 @@ export async function keepAndSend<R extends { ok: boolean; refused?: boolean }>(
     busy.set(key, Date.now());
     setTimeout(() => { if (all().some((w) => w.key === key)) tell(); }, PATIENCE + 50);
   }
+  const from = performance.now();
   try {
     const r = await send(key);
+    if (r.ok && !log) tickTook(performance.now() - from);
     if (!kept) return r;
     if (r.ok || r.refused) {
       busy.delete(key);
       // Taken back while it was on its way: then the server hears that next.
       if (all().some((w) => w.key === key && w.back)) void flush(); else drop(key);
-      if (r.ok && log?.status !== "wishlisted") onTick(entity);
+      if (r.ok && log?.status !== "wishlisted") { noteLogged(entity); onTick(entity); }
       return r;
     }
   } catch (e) {
@@ -208,7 +222,9 @@ export function tickNow({ entity, name, log, way }: { entity: string; name: stri
   if (!write(w)) return null;
   if (later) { if (navigator.onLine) void flush(); return Promise.resolve("waiting"); }
   busy.set(key, w.at);
+  const from = performance.now();
   const sent = post(w).then((answer) => {
+    if (answer?.state === "saved") tickTook(performance.now() - from);
     busy.delete(key); onWay.delete(key);
     // Taken back while it was on its way: then the server hears that next.
     const back = all().some((x) => x.key === key && x.back);
@@ -218,7 +234,7 @@ export function tickNow({ entity, name, log, way }: { entity: string; name: stri
       drop(key);
       if (answer.state === "refused") return "refused";
       onNews({ sent: [], signIn: false, ticked: true });
-      if (statusOf(w) !== "wishlisted") onTick(entity);
+      if (statusOf(w) !== "wishlisted") { noteLogged(entity); onTick(entity); }
       return "saved";
     }
     failed.add(key);

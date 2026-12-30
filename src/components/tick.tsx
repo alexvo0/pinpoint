@@ -10,6 +10,7 @@ import { Rating } from "@/components/rating";
 import { useFresh } from "@/components/row-text";
 import { LinkedBox, ThroughSheet, WhyButton } from "@/components/through";
 import { showToast } from "@/components/toast";
+import { tellTicked } from "@/lib/after-tick";
 import { useOpen } from "@/lib/open-ticks";
 import type { LogInput } from "@/lib/log-input";
 import type { Via } from "@/lib/data";
@@ -66,8 +67,11 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, listId, 
     timer.current = setTimeout(() => { held.current = true; if (!(state && own && details(el))) router.push(`/e/${entityId}?log=1`); }, 450);
   };
   const up = () => { if (timer.current) clearTimeout(timer.current); };
+  // The list asks to be followed, and says how many there are by now. In the pop-up to add things that comes after it.
+  const told = (on: boolean) => { if (listId) tellTicked({ listId, entityId, on, counted: through, adding: !!row?.toggle }); };
   // The box falls back by itself; without a word it looks as if the tap was missed.
   const missed = (on: boolean) => {
+    if (on) told(false);
     setFresh(false);
     showToast({ title: on ? "Couldn't tick it" : "Couldn't untick it", line: "Check your connection and try again" });
   };
@@ -87,11 +91,12 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, listId, 
   };
   const click = () => {
     if (held.current) return;
-    if (kept.length) { kept.forEach(takeBack); setFresh(false); onTicked?.(false); return; }
+    if (kept.length) { kept.forEach(takeBack); told(false); setFresh(false); onTicked?.(false); return; }
     const next = through || !state;
     const log: LogInput | null = saw && !way ? { entityId, status: "logged", another: logged, fields: { saw: [saw] } } : null;
     // At once, not together with the answer: the pencil and "Add date or photo" are there with the tick.
     setFresh(next && !bare);
+    told(next);
     const sent = next ? tickNow({ entity: entityId, name, log, way }) : null;
     if (sent) {
       void sent.then((r) => {

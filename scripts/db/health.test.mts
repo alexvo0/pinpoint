@@ -152,13 +152,13 @@ test("a search that found nothing shows once two people typed it, without who", 
 });
 
 test("times after a tap are kept as numbers per step, and nonsense isn't", options, async () => {
-  const taps = [["list", 90, 480], ["list", 95, 900], ["list", 120, 4200], ["thing", 150, null], ["secret", 1, 2], ["list", "x", 5], ["home", -4, 99999999], 7];
+  const taps = [["list", 90, 480], ["list", 95, 900], ["list", 120, 4200], ["thing", 150, null], ["secret", 1, 2], ["list", "x", 5], ["home", -4, 99999999], ["tick", 240, 240], ["admin", 90, 700], 7];
   await as(null, `select note_pace('${JSON.stringify(taps)}')`);
   await as(SANNE, `select note_pace('{"list": 3}')`);
   const pace = await as<{ area: string }[]>(ADMIN, "select admin_pace()");
   assert.deepEqual(pace.sort((a, b) => a.area.localeCompare(b.area)), [
-    { area: "list", n: 3, shown: 100, ready: 1000, most: 5000 }, { area: "thing", n: 1, shown: 200, ready: null, most: null }]);
+    { area: "admin", n: 1, shown: 100, ready: 750, most: 750 }, { area: "list", n: 3, shown: 100, ready: 1000, most: 5000 }, { area: "thing", n: 1, shown: 200, ready: null, most: null }, { area: "tick", n: 1, shown: 300, ready: 300, most: 300 }]);
   await db.query("update health_pace set n = 20000");
   await as(null, `select note_pace('[["home", 5, 5]]')`);
-  assert.equal((await as<unknown[]>(ADMIN, "select admin_pace()")).length, 2, "it stops for the day");
+  assert.equal((await as<unknown[]>(ADMIN, "select admin_pace()")).length, 4, "it stops for the day");
 });

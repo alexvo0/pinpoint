@@ -345,6 +345,19 @@ test("holding a chip follows that part, and undoing puts it back in its place", 
   assert.deepEqual([await homeLists(), await lines()], [[[SMALL, 0, true], [CHAIN, 5, true]], []]);
 });
 
+test("Home gets the counts and the lines in one answer, the same as asked apart", options, async () => {
+  await as(ALEX);
+  await log(BRANCH); await log(BRANCH + 13); await log(FRENCH);
+  await follow(true);
+  await db.query("insert into public.list_follows (user_id, list_id, position) values ($1, $2, 0)", [ALEX, SMALL]);
+  const [{ h }] = (await db.query("select public.my_home_numbers() h")).rows;
+  const apart = async (sql: string) => (await db.query(`select coalesce(jsonb_agg(to_jsonb(x)), '[]') a from (${sql}) x`)).rows[0].a;
+  const sorted = (rows: { list_id: number; part_id?: number }[]) => [...rows].sort((a, b) => a.list_id - b.list_id || (a.part_id ?? 0) - (b.part_id ?? 0));
+  assert.ok(h.counts.length === 2 && h.lines.length > 0);
+  assert.deepEqual(sorted(h.counts), sorted(await apart("select * from public.my_followed_progress()")));
+  assert.deepEqual(sorted(h.lines), sorted(await apart("select * from public.my_followed_lines()")));
+});
+
 test("a setting that changes takes away nothing somebody follows already", options, async () => {
   await as(ALEX);
   await follow(false, AMS);

@@ -6,7 +6,7 @@ import { readNameCounts } from "@/lib/shared";
 import { branchName } from "@/lib/data";
 import type { Health, Pace } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
-import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, LoneList, MissingPlace, NameList, NewName, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, LoneList, MissingPlace, NameList, NewName, Option, Queue, Ref, RemovedDraft, TypedAnswer } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -79,6 +79,7 @@ export const getMissed = () => read<{ words: string; people: number; at: string 
 export const waitingIn = (q: Queue, drafts: DraftRow[]) =>
   q.counts.reduce((n, c) => n + c.n, q.lists.length + q.things.length + q.answers.length + q.doubles.length + q.missing.length + q.names.length + drafts.length);
 export const getDrafts = cache(async () => withNames(await read<DraftRow[]>("admin_drafts"), (d) => d.type));
+export const getRemovedDrafts = () => read<RemovedDraft[]>("admin_removed_drafts");
 export async function getDraft(id: string) {
   const draft = await read<Draft | null>("admin_draft", { p_id: Number(id) });
   return draft && (await withNames([draft], (d) => d.category))[0];

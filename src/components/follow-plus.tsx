@@ -9,11 +9,11 @@ import type { FollowChoices } from "@/lib/list-parts";
 
 /** Follows the list from its row. The plus stands for logging only. The word turns into a tick, and a second later the row leaves. A very long list asks which part first. `long`: it probably will, so no tick yet.
  *  `part`: only that part of the list. `stay`: the row stays, as in a search, where the page then shows your count in its place. */
-export function FollowRow({ listId, name, long = false, part = null, stay = false, className = "", children }: { listId: string; name: string; long?: boolean; part?: string | null; stay?: boolean; className?: string; children: React.ReactNode }) {
+export function FollowRow({ listId, name, long = false, part = null, stay = false, onDone, className = "", children }: { listId: string; name: string; long?: boolean; part?: string | null; stay?: boolean; onDone?: () => void; className?: string; children: React.ReactNode }) {
   const [state, setState] = useState<"idle" | "done" | "gone">("idle");
   const [ask, setAsk] = useState<FollowChoices | null>(null);
   const [pending, start] = useTransition();
-  const done = () => { setState("done"); if (!stay) setTimeout(() => setState("gone"), 1000); };
+  const done = () => { setState("done"); onDone?.(); if (!stay) setTimeout(() => setState("gone"), 1000); };
   if (state === "gone") return null;
   return (
     <li className={`flex min-h-[62px] items-center gap-3 border-b border-line px-4 transition-opacity duration-300 last:border-b-0 ${state === "done" && !stay ? "opacity-60" : ""} ${className}`}>

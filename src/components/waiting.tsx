@@ -16,12 +16,13 @@ import type { BadgeNews } from "@/app/details/badge/route";
 import { finishedHref, finishedName, FinishedNow } from "@/components/finished";
 import type { Finished } from "@/lib/finished";
 import { forgetPages } from "@/lib/last-page";
+import { forgetOpened } from "@/lib/opened";
 
 const KEPT = "kept", BOX = "mine-1", HOUR = 3_600_000;
 
 /** Fetches what public/offline.html offers to log, a few times a day or after new logs. Signed out: everything goes. */
 async function keepThings(me: string | null, changed: boolean) {
-  if (!me) { forgetHome(); forgetPages(); keepDraft(null); }
+  if (!me) { forgetHome(); forgetPages(); forgetOpened(); keepDraft(null); }
   if (!("caches" in window)) return;
   try {
     if (!me) { localStorage.removeItem(KEPT); await caches.delete(BOX); return; }
@@ -94,7 +95,8 @@ export function Waiting({ me }: { me: string | null }) {
       if (r?.finished.length) { drawSoon(); return tell(r.finished, entity); }
       const b = r?.moved;
       // Full and not new: they took the last one off and put it back.
-      if (!b || mine !== last || b.done >= b.total || path === `/l/${b.slug}`) return;
+      // Nor while a list asks to be followed: one thing at a time.
+      if (!b || mine !== last || b.done >= b.total || path === `/l/${b.slug}` || document.querySelector("[data-follow-ask]")) return;
       showToast({ title: b.name, line: `${b.done} of ${b.total}`, badge: { done: b.done, total: b.total, categoryKey: b.category, look: { icon: b.icon, hue: b.hue } }, action: { label: "Show", run: () => router.push(`/l/${b.slug}`) } });
     });
     return () => setOnTick(() => {});

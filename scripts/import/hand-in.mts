@@ -9,7 +9,7 @@ import type { WaitingFile } from "./waiting/types.mts";
  * that people can see. A list that is live already comes in as an update with only what differs.
  *   node scripts/import/hand-in.mts <file>
  */
-export type HandedIn = { draft: string; kind: "new" | "update"; things: number; pairs: number };
+export type HandedIn = { draft: string; kind: "new" | "update"; things: number; pairs: number; /** Somebody removed this list before, so it stays away. */ removed?: true };
 
 /** Nothing to say about an update that brings nothing new. */
 export async function handIn(db: Client, file: WaitingFile): Promise<HandedIn | null> {
@@ -59,6 +59,19 @@ export function openRules(c: WaitingFile["check"]): string[] {
   return open;
 }
 
+/** What people tick is a golf course, what they are into is Golf. A new list says both, or it would stand under "Golf course". */
+async function withoutCategory(db: Client, { category: c, under, themes }: WaitingFile): Promise<string | null> {
+  const known = (await db.query<{ used_for: string }>("select used_for from public.entity_types where key = $1 and merged_into_id is null", [c.key])).rows[0];
+  const own = under === c.key && !known;
+  if (!known && !c.heading?.trim() && !c.shown_under && (!under || own)) return `"${c.name ?? c.key}" is a new kind without a category. Say what somebody is into under "heading" ("Golf" for golf courses), or an existing one under "shown_under"`;
+  // A set across several sports (Swedish Classic) is in no single category: it names its theme instead.
+  if (known?.used_for === "things" && !under && !themes?.length) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
+  for (const key of [c.shown_under, own ? undefined : under]) {
+    if (key && !(await db.query("select 1 from public.entity_types where key = $1 and merged_into_id is null and shown_under_id is null and used_for <> 'things'", [key])).rowCount) return `"${key}" is no category`;
+  }
+  return null;
+}
+
 type Draft = { id: string; status: string; kind: string; list_id: string | null; answers: object };
 
 async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | null> {
@@ -67,7 +80,10 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   await db.query("select public.shorten_drafts()");
   const drafts = (await db.query<Draft>("select id, status, kind, list_id, answers from public.list_drafts where key = $1 order by id for update", [file.key])).rows;
   const open = drafts.find((d) => d.status !== "live");
-  if (open && open.status !== "waiting") throw new Error("This list is on its way in or out. Try again when that is ready");
+  // Removed in the back-end: a list stays away, whatever a new file brings. An update that was removed says nothing about the next one.
+  const twin = (await db.query<{ name: string }>("select name from public.list_drafts where status = 'removed' and kind = 'new' and key <> $1 and lower(name) = lower($2)", [file.key, file.name])).rows[0];
+  if (twin) throw new Error(`${twin.name} was removed in the back-end. Ask before you hand it in again`);
+  if (open && open.status !== "waiting" && open.status !== "removed") throw new Error("This list is on its way in or out. Try again when that is ready");
   const live = drafts.findLast((d) => d.status === "live" && d.list_id);
   const listed = file.list ? (await db.query<{ id: string }>("select id from public.lists where slug = $1", [file.list])).rows[0]?.id : undefined;
   if (file.list && !listed) throw new Error(`There is no list ${file.list}`);
@@ -76,6 +92,9 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
 
   const unchecked = kind === "new" && !file.yoursFirst ? openRules(file.check) : [];
   if (unchecked.length) throw new Error(`${file.name}: not checked against the rules for content yet. Fill in under "check": ${unchecked.join(", ")}`);
+
+  const homeless = kind === "new" ? await withoutCategory(db, file) : null;
+  if (homeless) throw new Error(`${file.name}: ${homeless}`);
 
   await db.query(`create temp table incoming (source text, key text, qid text, name text, place text, what text, lat float8, lng float8, countries text[], city text,
     aliases text[], attributes jsonb, rank int, score int, tags text[], grp text, hosts boolean, entity_id bigint, primary key (source, key)) on commit drop`);
@@ -89,10 +108,11 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   );
 
   // A newer version takes the place of the one that waits, with the answers given so far.
-  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
+  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
   const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))) };
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;
+  if (open?.status === "removed" && open.kind === "update") await db.query("update public.list_drafts set status = 'waiting', removed_at = null where id = $1", [id]);
   if (id) await db.query("update public.list_drafts set kind = $2, source = $3, prepared_at = $4, about = $5, questions = $6, groups = $7, cities = $8 where id = $1", [id, ...row]);
   else {
     id = (await db.query<{ id: string }>(
@@ -124,7 +144,7 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   const n = (await db.query<{ things: number; pairs: number }>(
     "select (select count(*)::int from public.list_draft_things where draft_id = $1) as things, (select count(*)::int from public.list_draft_pairs where draft_id = $1) as pairs", [id])).rows[0];
   if (!n.things) return null;
-  return { draft: id, kind, ...n };
+  return { draft: id, kind, ...n, ...(open?.status === "removed" && open.kind === "new" && { removed: true as const }) };
 }
 
 /** Only what differs from the list as it is now. */
@@ -201,7 +221,7 @@ if (process.argv[1] === import.meta.filename) {
     for (const name of names) {
       const file = JSON.parse(await readFile(path.resolve(name), "utf8")) as WaitingFile;
       const done = await handIn(db, file);
-      console.log(done ? `${file.name}: ${done.things} things wait in the back-end (${done.kind}), ${done.pairs} may be there twice` : `${file.name}: nothing changed`);
+      console.log(done?.removed ? `${file.name}: removed in the back-end before, so it stays under Removed` : done ? `${file.name}: ${done.things} things wait in the back-end (${done.kind}), ${done.pairs} may be there twice` : `${file.name}: nothing changed`);
     }
   } finally {
     await db.end();

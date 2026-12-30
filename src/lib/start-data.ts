@@ -23,7 +23,7 @@ export async function getStart(): Promise<{ themes: StartTheme[]; lists: StartLi
   ]);
   const rank = (id: number | null) => (!id ? 1 : String(id) === city?.id ? 0 : 2);
   const seen = new Map<string, number>();
-  const offered = base.lists.filter((l) => l.rec.is_official && l.total > 0).sort((a, b) => b.followers - a.followers).filter(({ rec }) => {
+  const offered = base.lists.filter((l) => l.rec.is_official && l.total > 0 && !l.quiet).sort((a, b) => b.followers - a.followers).filter(({ rec }) => {
     const key = rec.catalogues?.entity_types?.key ?? "", n = (seen.get(key) ?? 0) + 1;
     seen.set(key, n);
     return n <= PER_CATEGORY || rank(rec.city_id) === 0;

@@ -1,6 +1,6 @@
 "use server";
 
-import { DISTANCES } from "@/lib/runs";
+import { ALL_DISTANCES } from "@/lib/runs";
 import { refresh } from "next/cache";
 import { findPlaces } from "@/app/place-actions";
 import { branchName, getUser } from "@/lib/data";
@@ -69,7 +69,7 @@ export async function addMissing(key: string, list: string, how: How, at: Place,
   const title = chain ? place.address && branchTitle(chain.name, place.city, place.address) : name?.trim();
   if (!title) return { ok: false, error: chain ? "Say which street it is on." : "Give it a name." };
   const ours = how === "source" || (await sourceHas(kind, place).catch(() => false));
-  const { data, error } = await (await createClient()).rpc("my_add_missing", { p_key: key, p_list: Number(list), p_item: { ...place, kind: undefined, name: title.slice(0, 200), ...(DISTANCES.some((d) => d === distance) && { distance }) }, p_how: how, p_ours: ours });
+  const { data, error } = await (await createClient()).rpc("my_add_missing", { p_key: key, p_list: Number(list), p_item: { ...place, kind: undefined, name: title.slice(0, 200), ...(ALL_DISTANCES.some((d) => d === distance) && { distance }) }, p_how: how, p_ours: ours });
   // P0001 is a message written for people.
   if (error || !data) return error?.code === "P0001" ? { ok: false, error: `${error.message}.` } : FAILED;
   refresh();

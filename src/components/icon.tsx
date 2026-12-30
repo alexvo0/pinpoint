@@ -3,7 +3,7 @@ import {
   GameController, Globe, Guitar, Hamburger, MapPin, MaskHappy, Medal, MicrophoneStage, Mountains, MusicNotes, PaintBrush, PawPrint,
   PersonSimpleHike, PersonSimpleRun, PersonSimpleTaiChi, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
   BeerStein, Martini, IceCream, Pizza, Tent, Lighthouse, Bridge, CastleTurret, Church, Footprints, Camera, DiceFive, Dog, Fish, Star, Heart,
-  Golf, PersonSimpleSki, TennisBall, Horse, Cricket, Football, Basketball, Baseball, Hockey, SteeringWheel, PersonSimpleBike,
+  Golf, PersonSimpleSki, TennisBall, Horse, Cricket, Football, Basketball, Baseball, Hockey, SteeringWheel, PersonSimpleBike, PersonSimpleSwim,
 } from "@phosphor-icons/react/dist/ssr";
 import { StadiumIcon } from "@/components/stadium-icon";
 import { ListMark } from "@/components/list-mark";
@@ -15,7 +15,7 @@ const ICONS: Record<IconName, typeof Globe> = {
   GameController, Globe, Guitar, Hamburger, MapPin, MaskHappy, Medal, MicrophoneStage, Mountains, MusicNotes, PaintBrush, PawPrint,
   PersonSimpleHike, PersonSimpleRun, PersonSimpleTaiChi, Shapes, SoccerBall, Television, Train, Tree, Trophy, Waves, Wine,
   BeerStein, Martini, IceCream, Pizza, Tent, Lighthouse, Bridge, CastleTurret, Church, Footprints, Camera, DiceFive, Dog, Fish, Star, Heart,
-  Golf, PersonSimpleSki, TennisBall, Horse, Cricket, Football, Basketball, Baseball, Hockey, SteeringWheel, PersonSimpleBike, Stadium: StadiumIcon,
+  Golf, PersonSimpleSki, TennisBall, Horse, Cricket, Football, Basketball, Baseball, Hockey, SteeringWheel, PersonSimpleBike, PersonSimpleSwim, Stadium: StadiumIcon,
 };
 
 /** One bare icon by its name, in the colour around it. */

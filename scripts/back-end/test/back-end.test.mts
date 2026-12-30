@@ -595,7 +595,7 @@ const stages = (things: WaitingThing[], extra: Partial<WaitingFile> = {}): Waiti
   key: "theatres", name: "Theatres", source: "Wikidata", credit: { attribution: "Wikidata", licence: "CC0", sourceUrl: "https://www.wikidata.org" }, builtAt: "2026-12-24",
   score: "Wikipedia pages",
   check: { part_of: null, bigger: "none", famous: false, picked_by: null, picked_url: null, changes: "Every year", missing: false },
-  category: { key: "theatre", primitive: "place", name: "Theatre", plural: "theatres", icon: "MaskHappy", hue: "films", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, themes: ["culture"] },
+  category: { key: "theatre", primitive: "place", name: "Theatre", plural: "theatres", heading: "Theatre", icon: "MaskHappy", hue: "films", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, themes: ["culture"] },
   questions: [
     { key: "pages", kind: "score", label: "Wikipedia pages, at least", options: [2, 5], start: 2 },
     { key: "music", kind: "tag", label: "Which places", on: "Music venues too", off: "Theatres", start: "off", things: "music venues", such: "the Concertgebouw" },
@@ -996,4 +996,88 @@ test("a list of countries doesn't work out again what lies inside them", options
   await steps(draft, false);
   assert.deepEqual(await inside(), before);
   await assertFresh();
+});
+
+test("a new list says what it is a category of", options, async () => {
+  const c = stages(all).category, golf = { ...c, key: "golf_course", name: "Golf course", heading: undefined };
+  await assert.rejects(handIn(db, stages(all, { category: golf })), /"Golf course" is a new kind without a category/);
+  await assert.rejects(handIn(db, stages(all, { category: golf, under: "golf_course" })), /without a category/);
+  await assert.rejects(handIn(db, stages(all, { category: { ...golf, shown_under: "golf" } })), /"golf" is no category/);
+  await db.query("update public.entity_types set used_for = 'things' where key = 'climb'");
+  await assert.rejects(handIn(db, stages(all, { category: { key: "climb" } })), /only what people tick/);
+  await handIn(db, stages(all, { category: { ...golf, heading: "Golf" } }));
+});
+
+test("the category of a new list can be chosen while it waits", options, async () => {
+  await db.query("insert into public.themes (key, name) values ('sports', 'Sports') on conflict do nothing");
+  await db.query("update public.entity_types set heading = 'Cycling' where key = 'climb'");
+  const c = stages(all).category, golf = { ...c, key: "golf_course", name: "Golf course", heading: "Golf courses" };
+  type Now = { under: string | null; new_under: { name: string; theme: string; icon: string; hue: string } | null; new_category: object | null };
+  const now = async (d: string) => (await admin("admin_draft($1)", d)) as Now;
+  const save = (d: string, under: unknown) => admin("admin_draft_save($1, $2)", d, JSON.stringify({ under }));
+  const type = async (key: string) => (await db.query("select heading, used_for, icon, hue, (select key from public.entity_types u where u.id = t.shown_under_id) as under, (select array_agg(h.key::text) from public.entity_type_themes x join public.themes h on h.id = x.theme_id where x.entity_type_id = t.id) as themes from public.entity_types t where key = $1", [key])).rows[0];
+  const lists = async (d: string) => (await db.query("select g.key from public.list_drafts x join public.lists l on l.id = x.list_id left join public.entity_types g on g.id = l.category_id where x.id = $1", [d])).rows[0].key;
+
+  // A new kind takes the new category itself.
+  const { draft } = (await handIn(db, stages(all, { category: golf })))!;
+  await assert.rejects(save(draft, { name: "", theme: "sports" }), /Give the category a name/);
+  await assert.rejects(save(draft, { name: "Golf", theme: "nope" }), /Pick a theme/);
+  await assert.rejects(save(draft, { name: "Golf", theme: "sports" }), /Pick an icon and a colour/);
+  const look = { icon: "Golf", hue: "nature" };
+  await assert.rejects(save(draft, { key: "nope" }), /Pick a category/);
+  await assert.rejects(save(draft, { name: "country", theme: "sports", ...look }).then(() => save(draft, { key: "golf_course" })), /Pick a category/);
+  await save(draft, { name: "cycling", theme: "sports" });
+  assert.deepEqual([(await now(draft)).under, (await now(draft)).new_under], ["climb", null], "one we have already is that one");
+  await save(draft, { name: "Golf", theme: "sports", ...look });
+  assert.deepEqual((await now(draft)).new_under, { name: "Golf", theme: "sports", ...look });
+  await steps(draft, true);
+  assert.deepEqual(await type("golf_course"), { heading: "Golf", used_for: "both", ...look, under: null, themes: ["sports"] });
+  assert.equal(await lists(draft), null);
+
+  // A new kind under one we have.
+  const second = (await handIn(db, stages([stage("Q11", "Hall")], { key: "halls", name: "Halls", category: { ...golf, key: "hall", name: "Hall" } })))!.draft;
+  await save(second, { key: "climb" });
+  await steps(second, true);
+  assert.deepEqual([(await type("hall")).under, (await type("hall")).heading, await lists(second)], ["climb", null, null]);
+
+  // A kind we have: only this list gets another category, also a new one.
+  const third = (await handIn(db, stages([stage("Q12", "Peak")], { key: "peaks", name: "Peaks", category: { key: "climb" } })))!.draft;
+  assert.equal((await now(third)).under, "climb");
+  await save(third, { name: "Sailing", theme: "sports", icon: "Boat", hue: "travel" });
+  await steps(third, true);
+  assert.equal(await lists(third), "sailing");
+  assert.deepEqual(await type("sailing"), { heading: "Sailing", used_for: "lists", icon: "Boat", hue: "travel", under: null, themes: ["sports"] });
+  assert.equal((await type("climb")).heading, "Cycling");
+});
+
+test("a waiting list can be removed and put back, and stays away when it comes in again", options, async () => {
+  const file = () => stages([stage("Q21", "Pier")], { key: "piers", name: "Piers", category: { key: "climb" } });
+  const { draft } = (await handIn(db, file()))!;
+  const waits = async () => ((await admin("admin_drafts()")) as { id: string }[]).some((d) => d.id === String(draft));
+  const removed = async () => ((await admin("admin_removed_drafts()")) as { id: string; name: string }[]).filter((d) => d.id === String(draft)).map((d) => d.name);
+  assert.ok(await waits());
+  await admin("admin_draft_remove($1, true)", draft);
+  assert.deepEqual([await waits(), await removed()], [false, ["Piers"]]);
+  await assert.rejects(admin("admin_draft_start($1, true)", draft), /Put it back first/);
+  await assert.rejects(admin("admin_draft_save($1, $2)", draft, JSON.stringify({ name: "Jetties" })), /Put it back first/);
+
+  const again = await handIn(db, file());
+  assert.deepEqual([again?.draft, again?.removed, await waits()], [draft, true, false]);
+  await assert.rejects(handIn(db, { ...file(), key: "piers_two" }), /was removed in the back-end/);
+
+  await admin("admin_draft_remove($1, false)", draft);
+  assert.deepEqual([await waits(), await removed()], [true, []]);
+  await steps(draft, true);
+  await assert.rejects(admin("admin_draft_remove($1, true)", draft), /Only a list that waits/);
+
+  // An update that was removed says nothing about the next one.
+  const update = (await handIn(db, stages([stage("Q21", "Pier"), stage("Q22", "Quay")], { key: "piers", name: "Piers", category: { key: "climb" } })))!;
+  assert.equal(update.kind, "update");
+  await admin("admin_draft_remove($1, true)", update.draft);
+  const next = (await handIn(db, stages([stage("Q21", "Pier"), stage("Q22", "Quay")], { key: "piers", name: "Piers", category: { key: "climb" } })))!;
+  assert.deepEqual([next.draft, next.things, next.removed], [update.draft, 1, undefined]);
+  await admin("admin_draft_remove($1, true)", update.draft);
+  // Undoing the list itself isn't held up by it.
+  await steps(draft, false);
+  assert.ok(await waits());
 });

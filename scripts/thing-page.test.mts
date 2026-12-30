@@ -28,12 +28,13 @@ test("the list it is on stands above its country, followed or not; in one step y
   assert.deepEqual(order([l("9", 1, true, 1275), l("8", 0, false, 3425)]), ["8", "9"]);
 });
 
-test("asks for the largest list it is on, unless you follow one with it", () => {
-  assert.equal(countsFor(BAR, new Set(["2"]), "restaurant", true).ask?.list_id, 3);
-  assert.equal(countsFor(BAR, new Set(["6"]), "restaurant", true).ask, null);
-  assert.equal(countsFor([r(4, 0, 9000)], new Set(), "restaurant", true).ask?.list_id, 4);
-  assert.equal(countsFor([r(2, 3, 195)], new Set(), "stadium", true).ask, null);
-  assert.equal(countsFor(BAR, new Set(), "restaurant", false).ask, null);
+test("offers up to three lists it is on, the shortest first, unless you follow one with it", () => {
+  assert.equal(countsFor(BAR, new Set(["2"]), "restaurant", true).asks[0].list_id, 6);
+  assert.equal(countsFor(BAR, new Set(["6"]), "restaurant", true).asks.length, 0);
+  assert.equal(countsFor([r(4, 0, 9000)], new Set(), "restaurant", true).asks[0].list_id, 4);
+  assert.deepEqual(ids(countsFor([...BAR, r(7, 0, 8), r(8, 0, 5, false)], new Set(), "restaurant", true).asks).slice(0, 3), [7, 6, 3]);
+  assert.equal(countsFor([r(2, 3, 195)], new Set(), "stadium", true).asks.length, 0);
+  assert.equal(countsFor(BAR, new Set(), "restaurant", false).asks.length, 0);
 });
 
 test("a log in a few words", () => {
