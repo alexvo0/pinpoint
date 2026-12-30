@@ -33,13 +33,13 @@ const fitsIn = (kind: string, under: string | null) => (kind !== "stadium" || !u
 const apart = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.hypot((a.lat - b.lat) * 111_000, (a.lng - b.lng) * 111_000 * Math.cos((a.lat * Math.PI) / 180));
 
 /** What it is a list of, and its own category when it has one: a stadium for horse racing. */
-async function listOf(list: string): Promise<{ kind: string; under: string | null } | null> {
-  const { data } = await (await createClient()).from("lists").select("takes_missing,yours_first,is_official,own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key))").eq("id", list).maybeSingle();
-  const l = data as unknown as { takes_missing: boolean; yours_first: boolean; is_official: boolean; own: { key: string } | null; catalogues: { entity_types: { key: string } | null } | null } | null;
-  const key = l?.catalogues?.entity_types?.key, kind = l && key && (byItsName(key) ? l.yours_first && l.is_official : l.takes_missing) && key;
-  return kind ? { kind, under: l.own?.key ?? null } : null;
+export async function listOf(list: string): Promise<{ kind: string; under: string | null; named: boolean } | null> {
+  const { data } = await (await createClient()).from("lists").select("takes_missing,yours_first,is_official,own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key,primitive))").eq("id", list).maybeSingle();
+  const l = data as unknown as { takes_missing: boolean; yours_first: boolean; is_official: boolean; own: { key: string } | null; catalogues: { entity_types: { key: string; primitive: string } | null } | null } | null;
+  const type = l?.catalogues?.entity_types, named = byItsName(type?.primitive), kind = l && type && l.is_official && (l.takes_missing || (named && l.yours_first)) && type.key;
+  return kind ? { kind, under: l.own?.key ?? null, named } : null;
 }
-/** The kind of a list where missing places can be added, or null. */
+/** The kind of a list where missing things can be added, or null. */
 export const kindOf = async (list: string): Promise<string | null> => (await listOf(list))?.kind ?? null;
 
 export const NEAR_ENOUGH = 150;
@@ -85,12 +85,12 @@ async function found(kind: string, under: string | null, q: string, near: { name
 }
 
 /** What we know of with these words that is not on the list. Null where nothing can be added, or signed out. */
-export async function missingFor(list: string, q: string): Promise<{ missing: Missing[]; around: { lat: number; lng: number } | null } | null> {
+export async function missingFor(list: string, q: string): Promise<{ missing: Missing[]; named?: boolean; around: { lat: number; lng: number } | null } | null> {
   if (q.length < 3) return null;
   const db = await createClient();
   const [of, { data: claims }] = await Promise.all([listOf(list), db.auth.getClaims()]), kind = of?.kind;
   if (!of || !kind || !claims?.claims?.sub) return null;
-  if (byItsName(kind)) return { missing: await speciesFor(db, list, q).catch(() => []), around: null };
+  if (of.named) return { missing: kind === "animal" ? await speciesFor(db, list, q).catch(() => []) : [], named: true, around: null };
   const near = await getNearSpot().catch(() => null), all = await found(kind, of.under, q, near).catch(() => []);
   // The list may have it by now, from somebody or from a later import.
   // One question for all of them: this goes with every search.

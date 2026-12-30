@@ -11,7 +11,7 @@ import { Panel } from "@/components/panel";
 import type { AddAnswer, ListRow } from "@/lib/data";
 import type { PartItem } from "@/lib/list-parts";
 import { searchNames } from "@/lib/categories";
-import { byItsName, wordsFor } from "@/lib/missing-words";
+import { wordsFor } from "@/lib/missing-words";
 import { TITLES } from "@/lib/own-lists";
 import { newKey } from "@/lib/waiting";
 
@@ -80,14 +80,14 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
 
   // A place that isn't on the list: out of our own source, from the map after a tap, or added by hand.
   const [self, setSelf] = useState(false), map = useMapSearch(list.id), onMap = map.state?.q === find ? map.state : null;
-  const isIn = (id: string, called: string) => { count(id, true); setSelf(false); if (called !== find) setQ(called); setAgain((a) => a + 1); };
+  const isIn = (id: string, called: string) => { count(id, true); setSelf(false); setFact(null); if (called !== find) setQ(called); setAgain((a) => a + 1); };
   const adding = useAdd(list, isIn);
   // What the map found and we have after all stands above already, or comes without the heading.
   const listed = new Set([...(got?.data?.rows.map((r) => r.entityId) ?? []), ...adding.gone]), ours = (onMap?.rows ?? []).filter((m) => m.have && !listed.has(m.have.id));
   const news = (onMap?.rows?.some((m) => !m.have) ? onMap.rows.filter((m) => !m.have) : got?.data?.missing ?? []).filter((m) => !adding.gone.includes(m.key) && !(m.place === null && got?.data?.rows.some((r) => r.name === m.name)));
-  // A bird has no spot, so what somebody typed is enough. Not when it stands above already.
-  const named = byItsName(list.categoryKey), called = find.charAt(0).toUpperCase() + find.slice(1), same = (s: string) => s.toLowerCase() === find.toLowerCase();
-  const byHand = named && !got?.data?.rows.some((r) => same(r.name)) && !news.some((m) => same(m.name));
+  // A bird or a car has no spot, so what somebody typed is enough. Not when it stands above already, or while names are still looked up.
+  const named = !!got?.data?.named, called = find === find.toLowerCase() ? find.charAt(0).toUpperCase() + find.slice(1) : find, same = (s: string) => s.toLowerCase() === find.toLowerCase();
+  const byHand = named && !(byName && names.find !== find) && !more.some((n) => same(n.name)) && !got?.data?.rows.some((r) => same(r.name)) && !news.some((m) => same(m.name));
   const data = got?.data, stale = got?.key !== key, chosen = types.find((t) => t.fact === fact);
   // Before a search, thousands of things from A to Z say little: then the makes or genres come first, unless we know what is near.
   const byType = !find && !chosen && types.length > 1 && !data?.near;

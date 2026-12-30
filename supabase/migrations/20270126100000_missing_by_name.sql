@@ -1,5 +1,5 @@
--- Adding a bird that is missing (Alex, 30 Dec 2026: "For birds can we not add a new one without map?"). A catalogue of works, animals
--- included, takes one by its name: no spot, no country. It counts at once for who adds it and waits with the other names in To review.
+-- Adding a bird that is missing (Alex, 30 Dec 2026: "For birds can we not add a new one without map?", and "Also holds for other
+-- lists that are not geo-based"). A catalogue of works, products or people takes one by its name: no spot, no country. It counts at once for who adds it and waits with the other names in To review.
 set lock_timeout = '8s';
 
 create or replace function pg_temp.put_in(p_fn regprocedure, p_old text, p_new text) returns void language plpgsql as $$
@@ -36,12 +36,15 @@ revoke all on function public.named_thing(bigint, jsonb, int) from public, anon,
 select pg_temp.put_in('public.my_add_missing(uuid,bigint,jsonb,text,boolean)', 'v_live boolean := public.is_admin();', 'v_live boolean := public.is_admin(); v_named boolean;');
 select pg_temp.put_in('public.my_add_missing(uuid,bigint,jsonb,text,boolean)', 'x.id = p_list and x.takes_missing and x.owner_id is null', 'x.id = p_list and (x.takes_missing or public.takes_new(x.id)) and x.owner_id is null');
 select pg_temp.put_in('public.my_add_missing(uuid,bigint,jsonb,text,boolean)', $a$if (p_item ->> 'lat') is null or$a$,
-  $a$select y.primitive = 'work' into v_named from public.catalogues c join public.entity_types y on y.id = c.entity_type_id where c.id = l.catalogue_id;
+  $a$select y.primitive in ('work', 'product', 'person') into v_named from public.catalogues c join public.entity_types y on y.id = c.entity_type_id where c.id = l.catalogue_id;
   if not l.takes_missing and not coalesce(v_named, false) then raise exception 'Nothing can be added to that list'; end if;
   if v_named then null; elsif (p_item ->> 'lat') is null or$a$);
 select pg_temp.put_in('public.my_add_missing(uuid,bigint,jsonb,text,boolean)', $a$t := public.own_thing(p_item - 'kind', v_type);$a$,
   $a$if v_named then t := public.named_thing(l.id, p_item, v_type); else t := public.own_thing(p_item - 'kind', v_type); end if;$a$);
 select pg_temp.put_in('public.my_add_missing(uuid,bigint,jsonb,text,boolean)', 'if t.made then', 'if t.made and not v_named then');
+
+-- No catalogues, but lists of a kind that people own or fly more of than we have.
+update public.lists set takes_missing = true where slug in ('lego-sets', 'plane-types') and is_official and owner_id is null;
 
 -- Picked out of our file: then we know what it is, and nobody has to look it up.
 select pg_temp.put_in('public.admin_new_names()', 'e.entity_type_id, public.f_unaccent', $a$e.entity_type_id, e.attributes ->> 'wikidata' as qid, public.f_unaccent$a$);

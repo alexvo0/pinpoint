@@ -203,7 +203,7 @@ test("which spots the list has something at, in one question", options, async ()
   assert.deepEqual(await one("select public.list_has_close(1, array[999], array[4.9]) v"), []);
 });
 
-test("a bird is added by its name: no spot, no country, and it waits among the names", options, async () => {
+test("a bird, a car or an artist is added by its name: no spot, no country, and it waits among the names", options, async () => {
   await db.query(`reset role;
     insert into public.entity_types (key, name, primitive) values ('animal', 'Animal', 'work');
     insert into public.catalogues (key, name, entity_type_id, size_class) select 'birds', 'Birds', id, 'large' from public.entity_types where key = 'animal';
@@ -241,7 +241,14 @@ test("a bird is added by its name: no spot, no country, and it waits among the n
   assert.deepEqual([await on(SAM), await on(NOOR), await on("")], [2, 2, 2]);
   await db.query("reset role");
   assert.deepEqual((await db.query("select source, natural_key from public.entities where id = $1", [id])).rows[0], { source: "wikidata", natural_key: "Q54819520" });
-  // Nothing of the kind on a list of cars or on one that somebody chose.
-  await db.query("update public.lists set yours_first = false where slug = 'birds'");
+  // A car goes the same way. An event is somewhere, so it still needs its spot.
+  for (const [sort, fine] of [["product", true], ["person", true], ["event", false]] as const) {
+    await db.query("reset role"); await db.query(`update public.entity_types set primitive = '${sort}' where key = 'animal'`);
+    if (fine) assert.ok(await bird(SAM, { name: `A new ${sort}` }, "name")); else await assert.rejects(bird(SAM, { name: "A race" }, "name"), /Nothing can be added/);
+  }
+  await db.query("reset role; update public.entity_types set primitive = 'work' where key = 'animal'; update public.lists set takes_missing = true, yours_first = false where slug = 'birds'");
+  assert.ok(await bird(SAM, { name: "Owned" }, "name"), "a list that is no catalogue, when we say so");
+  await db.query("reset role; update public.lists set takes_missing = false where slug = 'birds'");
+  // Never on a list that somebody chose.
   await assert.rejects(bird(SAM, { name: "Another" }, "name"), /Nothing can be added/);
 });
