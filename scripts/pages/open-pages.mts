@@ -162,7 +162,8 @@ async function fill(db: Client): Promise<void> {
   await db.query(`insert into entity_type_log_fields (entity_type_id, field_key, placement, position, label_override, options_override) select t.id, 'stand', 'first', 2, x.label, x.options from (values
       ('musical', 'Seat area', '["Stalls", "Dress circle", "Royal circle", "Grand circle", "Upper circle", "Balcony", "Box"]'::jsonb), ('race_track', null, null)) x(key, label, options) join entity_types t on t.key = x.key
     on conflict (entity_type_id, field_key) do update set label_override = excluded.label_override, options_override = excluded.options_override`);
-  await db.query(`insert into entity_type_log_fields (entity_type_id, field_key, placement, position, label_override) select id, 'venue', 'first', 1, 'Venue' from entity_types where key = 'artist' on conflict (entity_type_id, field_key) do update set label_override = 'Venue'`);
+  await db.query(`insert into entity_type_log_fields (entity_type_id, field_key, placement, position, label_override) select id, 'venue', 'first', 1, case key when 'artist' then 'Venue' else 'Theatre' end from entity_types where key in ('artist', 'musical') on conflict (entity_type_id, field_key) do update set label_override = excluded.label_override`);
+  await db.query(`update entities set attributes = attributes || '{"venues": ["Lyric Theatre", "Walter Kerr Theatre"]}' where natural_key = 'musicals:3'`);
   await db.query(`insert into log_choices (field_key, entity_type_id, name, weight, everywhere) select 'stand', id, 'General Admission', 0, true from entity_types where key = 'race_track' on conflict do nothing`);
   await db.query(`insert into logs (user_id, entity_id, status, visibility, fields) select $1, e.id, 'logged', 'public', jsonb_build_object('stand', x.said) from (values ('musicals:3', 'Circle'), ('musicals:4', 'Dress circel'), ('circuits:3', 'GA')) x(key, said)
     join entities e on e.natural_key = x.key`, [noor]);
@@ -413,6 +414,23 @@ async function venueAtOnce(page: Page) {
   if ((await venue.getAttribute("aria-expanded")) !== "false") throw new Error("a venue that is filled in was asked again");
 }
 
+/** Behind the plus a musical asks for its theatre at once, with those it plays in to pick from. */
+async function theatreAtOnce(page: Page) {
+  await page.locator("[data-log]:visible").first().click();
+  const box = page.getByRole("dialog", { name: "Log something" });
+  await box.getByRole("searchbox").fill("Hadestown");
+  await box.getByRole("button", { name: /Hadestown/ }).first().click();
+  const today = box.getByRole("button", { name: "Today", exact: true });
+  // It was logged before, so another visit starts with its date.
+  await today.click({ timeout: 10_000 });
+  await box.getByText("Theatre", { exact: true }).waitFor({ timeout: 10_000 });
+  const field = box.getByRole("combobox"), closed = box.locator("button:visible", { hasText: /Search a place|Pick one/ });
+  await field.or(closed).waitFor({ timeout: 10_000 });
+  if (await closed.isVisible()) await closed.click();
+  await box.getByRole("option", { name: /^Lyric Theatre/ }).click({ timeout: 10_000 });
+  await box.getByText("Lyric Theatre").waitFor({ timeout: 10_000 });
+}
+
 /** A row pulled aside is saved for later, and stands on that page. A phone has no other way on a list. */
 async function pullAside(page: Page) {
   const row = page.locator("main li[data-id]:has([data-pull]):visible").first();
@@ -658,7 +676,7 @@ try {
     "/diary", "/later", "/later?c=stadium", "/friends", "/settings", "/suggestions", "/make"];
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=alone", "/admin/drafts/1"];
-  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
+  const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
