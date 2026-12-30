@@ -12,7 +12,7 @@ export type Close = { id: string; name: string; line: string | null; metres: num
 const CHAINS: Record<string, { name: string; words: RegExp }> = { mcdonalds: { name: "McDonald's", words: /\bmc ?donald.?s?\b|\bmacdonald.?s?\b|\bmacca.?s\b/giu } };
 export const chainOf = (type: string | null) => (type && CHAINS[type]) || null;
 /** Things that lie in the open or are held somewhere: no street is asked. */
-export const noStreet = (type: string | null) => ["ski_resort", "climb", "walk", "rail_journey", "festival", "event"].includes(type ?? "");
+export const noStreet = (type: string | null, /** "volcano", as the button says. */ one = "") => ["ski_resort", "climb", "walk", "mountain", "rail_journey", "festival", "event"].includes(type ?? "") || ["volcano", "waterfall", "lighthouse"].includes(one);
 /** The name of the chain, also half typed: "mcd", "mc donal". Every row has it, so it finds nothing and only costs time. */
 const HALF: Record<string, RegExp> = { mcdonalds: /\bmc(?: ?d(?:o(?:n(?:a(?:l(?:d.?s?)?)?)?)?)?)?(?![\p{L}\p{N}])/giu };
 /** What to look for on a list out of what somebody typed: "mcdonalds amsterdam" is "amsterdam" there. */
