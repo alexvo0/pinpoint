@@ -1194,7 +1194,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const partRow = (p: (typeof allParts)[number]): SearchList[] => {
     const l = byId.get(p.list_id), key = `${p.list_id}-${p.part_id}`, c = partCounts.get(key);
     return l && c ? [{
-      key, id: s(l.id), slug: l.slug, flat: !!p.flat, name: p.own ?? l.name, href: listHref(l.slug, { id: s(p.part_id), fact: p.fact }),
+      key, id: s(l.id), slug: l.slug, flat: !!p.flat, under: allowed.get(s(l.id))?.under, name: p.own ?? l.name, href: listHref(l.slug, { id: s(p.part_id), fact: p.fact }),
       part: { id: s(p.part_id), name: p.name, code: p.code, fact: p.fact, own: p.own },
       mine: chosen.has(key), can: p.can ?? canFollowPart(allowed.get(s(p.list_id))?.parts, p.kind, c.total, allowed.get(s(p.list_id))?.total ?? 0),
       categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue }, done: c.done, total: c.total, mark: markOf(l), way: ways.get(l.id) ?? null, word: ways.get(l.id) ?? l.tick_word, rule: ruleOf(l),

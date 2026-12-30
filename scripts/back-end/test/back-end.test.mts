@@ -931,6 +931,9 @@ test("the city of a thing changes by hand, with undo, and links from a file leav
 test("a new list says what it was checked on, and going live fills that in", options, async () => {
   const add = async (slug: string, name: string) => (await db.query<{ id: string }>("update public.lists set name = $2, visibility = 'public', is_official = true where slug = $1 returning id", [slug, name])).rows[0].id;
   const climbs = await add("climbs", "Climbs"), countries = await add("countries", "Countries");
+  // Everything there is, nobody chose it. A pick of ours can't have parts.
+  await db.query("update public.lists set picked = false where id = any($1::bigint[])", [[climbs, countries]]);
+  const top = (await db.query<{ id: string }>("insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility) select catalogue_id, 'Top climbs', 'top-climbs', 'manual', true, 'public' from public.lists where id = $1 returning id", [climbs])).rows[0].id;
   const good = stages(all).check!;
   await assert.rejects(handIn(db, stages(all, { check: undefined })), /not checked against the rules.*part_of or bigger, famous, picked_by, changes, missing/);
   await assert.rejects(handIn(db, stages(all, { check: { ...good, picked_by: "Somebody" } })), /picked_url/);
@@ -939,7 +942,16 @@ test("a new list says what it was checked on, and going live fills that in", opt
   type Check = { check: Record<string, unknown>; could_be_in: { id: string; name: string }[] };
   const now = async () => (await admin("admin_draft($1)", draft)) as Check;
   assert.deepEqual([(await now()).check.part_of, (await now()).could_be_in.map((l) => l.name)], [climbs, ["Climbs", "Countries"]]);
-  await assert.rejects(admin("admin_draft_save($1, $2)", draft, JSON.stringify({ check: { part_of: "99999" } })), /Pick another list/);
+  await assert.rejects(admin("admin_draft_save($1, $2)", draft, JSON.stringify({ check: { part_of: "99999" } })), /only be part of a catalogue/);
+  await assert.rejects(admin("admin_draft_save($1, $2)", draft, JSON.stringify({ check: { part_of: top } })), /only be part of a catalogue/);
+  await assert.rejects(admin("admin_save_list($1, $2)", climbs, JSON.stringify({ part_of_id: Number(top) })), /only be part of a catalogue/);
+  const choices = async () => ((await admin("admin_list($1)", climbs)) as Check).could_be_in.map((l) => l.name);
+  assert.deepEqual(await choices(), ["Countries"]);
+  // A list that is part of such a pick from before still says so.
+  await db.query("update public.lists set part_of_id = $1 where id = $2", [top, climbs]);
+  assert.deepEqual(await choices(), ["Countries", "Top climbs"]);
+  await db.query("update public.lists set part_of_id = null where id = $1", [climbs]);
+  await db.query("delete from public.lists where id = $1", [top]);
   await assert.rejects(admin("admin_draft_save($1, $2)", draft, JSON.stringify({ check: { picked_by: "x" } })), /Unknown answer/);
   await admin("admin_draft_save($1, $2)", draft, JSON.stringify({ check: { part_of: countries, bigger: null } }));
   // A newer version of the file keeps the answer.
@@ -964,4 +976,24 @@ test("a new list says what it was checked on, and going live fills that in", opt
   await admin("admin_save_list($1, $2)", climbs, JSON.stringify({ part_of_id: Number(countries), bigger: null }));
   assert.deepEqual(await lone(), []);
   await assert.rejects(as(SANNE, "select public.admin_no_catalogue()"));
+});
+
+test("a list of countries doesn't work out again what lies inside them", options, async () => {
+  const country = (iso: string, name: string) => stage(null as never, name, { source: "iso3166", key: iso, countries: [], lat: null as never, lng: null as never, qid: null, city: null, attributes: {} } as never);
+  const { draft } = (await handIn(db, stages([country("FR", "France"), country("IT", "Italy"), stage("Q1", "Opera")])))!;
+  const inside = async () => (await db.query("select c.xmin::text, c.ctid::text, c.descendant_id from public.containment_closure c join public.entities e on e.id = c.descendant_id where e.natural_key like 'climb/%' order by 3, 2")).rows;
+  const before = await inside();
+  assert.ok(before.length);
+  await steps(draft, true);
+  assert.deepEqual(await inside(), before);
+  const { rows: [{ id }] } = await db.query<{ id: string }>("select list_id as id from public.list_drafts where id = $1", [draft]);
+  assert.equal((await members(id)).length, 3);
+  await assertFresh();
+  await admin("admin_list_remove($1, 1)", id);
+  await admin("admin_list_add($1, $2)", id, JSON.stringify([{ id: "1" }]));
+  assert.deepEqual(await inside(), before);
+  await assertFresh();
+  await steps(draft, false);
+  assert.deepEqual(await inside(), before);
+  await assertFresh();
 });
