@@ -68,7 +68,7 @@ const run = (name: string, distance: string, extra: Partial<WaitingThing> = {}):
 });
 const file = (key: string, name: string, things: WaitingThing[], extra: Partial<WaitingFile>): WaitingFile => ({
   key, name, source: "Wikidata", credit: { attribution: "Wikidata", licence: "CC0", sourceUrl: "https://www.wikidata.org" }, builtAt: "2026-12-29",
-  category: { key: "event" }, under: "running", asks: ["finish_time"], tickWord: "done", questions: [], groups: [], cities: [], things, ...extra,
+  category: { key: "event" }, under: "running", asks: ["finish_time"], tickWord: "finished", questions: [], groups: [], cities: [], things, ...extra,
 });
 const majors = [run("Boston Marathon", "Marathon"), run("London Marathon", "Marathon", { key: "event/london-marathon" })];
 const all = [...majors, ...Array.from({ length: 12 }, (_, i) => run(`Town ${i} Half Marathon`, "Half marathon")), run("Long Way", "Ultramarathon")];
@@ -92,7 +92,7 @@ test("the catalogue of runs filters by distance, and the short lists stand insid
   const runs = await list("runs"), short = await list("world-marathon-majors");
   assert.deepEqual([runs.yours_first, runs.takes_missing, runs.part_of_id, runs.famous], [true, true, null, false]);
   assert.deepEqual([short.yours_first, short.takes_missing, short.part_of_id, short.famous], [false, false, runs.id, true]);
-  assert.deepEqual([runs.tick_word, short.tick_word], ["done", "done"]);
+  assert.deepEqual([runs.tick_word, short.tick_word], ["finished", "finished"]);
   assert.equal((await db.query("select 1 from entities where canonical_name = 'London Marathon'")).rowCount, 1, "the one we had is used");
   assert.deepEqual((await db.query("select list_id from list_log_fields where field_key = 'finish_time' order by 1")).rows.map((r) => r.list_id), [runs.id, short.id]);
 
@@ -108,7 +108,38 @@ test("a run that is missing gets the distance its name says, and nothing can be 
   const add = (to: string, name: string, key: string) => answer(SANNE, "my_add_missing($1, $2, $3, 'pin', false)", key, to, JSON.stringify({ name, lat: 52.5, lng: 6.1 }));
   const id = await add(runs.id, "Zwolle Half Marathon", "00000000-0000-4000-8000-000000000001");
   assert.equal((await db.query("select attributes ->> 'distance' as d from entities where id = $1", [id])).rows[0].d, "Half marathon");
+  const said = await answer(SANNE, "my_add_missing($1, $2, $3, 'pin', false)", "00000000-0000-4000-8000-000000000003", runs.id, JSON.stringify({ name: "Night Run", lat: 53.2, lng: 6.5, distance: "10 km" }));
+  assert.equal((await db.query("select attributes ->> 'distance' as d from entities where id = $1", [said])).rows[0].d, "10 km", "what they said");
   await assert.rejects(add(short.id, "Zwolle Marathon", "00000000-0000-4000-8000-000000000002"), /Nothing can be added/);
   const says = async (n: string) => (await db.query("select run_distance($1) as d", [n])).rows[0].d;
   for (const [name, d] of [["Halve van Haarlem", "Half marathon"], ["Semi-marathon de Lyon", "Half marathon"], ["Royal Parks 10K", "10 km"], ["Dam tot Dam 10 miles", "10 miles"], ["Marat\u00f3n de Lima", "Marathon"], ["Trail 50 km", "Ultramarathon"], ["Night Run", null]]) assert.equal(await says(name!), d, name!);
+});
+
+test("a tick on Runs is taking part, one on a list of events is watching, and each counts on its own list", options, async () => {
+  const runs = await list("runs"), short = await list("world-marathon-majors");
+  const london = (await db.query("select id from entities where canonical_name = 'London Marathon'")).rows[0].id, boston = (await db.query("select id from entities where canonical_name = 'Boston Marathon'")).rows[0].id;
+  const season = (await db.query("insert into lists (catalogue_id, name, slug, kind, visibility) values ($1, 'The Season', 'the-season', 'manual', 'public') returning id", [runs.catalogue_id])).rows[0].id;
+  const ascot = (await db.query("insert into entities (entity_type_id, canonical_name, slug, source, natural_key, status) select entity_type_id, 'Royal Ascot', 'royal-ascot', 'curated', 'event/ascot', 'active' from entities where id = $1 returning id", [london])).rows[0].id;
+  await db.query("insert into list_members (list_id, entity_id) values ($1, $2), ($1, $3)", [season, london, ascot]);
+  await db.query("select refresh_entities(array[$1::bigint, $2::bigint])", [london, ascot]);
+  const done = async () => ((await answer(SANNE, "(select coalesce(jsonb_object_agg(p.list_id, p.done), '{}') from my_lists_progress_in_parts($1) p)", [season, runs.id, short.id])) as Record<string, number>);
+  const counts = async () => { const d = await done(); return [season, runs.id, short.id].map((id) => Number(d[id] ?? 0)); };
+  assert.deepEqual(await counts(), [0, 0, 0]);
+  const uses = async (id: string) => (await as(SANNE, "select uses from venue_uses(array[$1::bigint])", [id]))[0]?.uses as string[];
+  assert.deepEqual((await uses(london)).sort(), ["took_part", "watched"]);
+  assert.deepEqual([await uses(boston), await uses(ascot)], [["took_part"], ["watched"]], "nothing to ask");
+
+  const send = (key: number, id: string, log: object) => answer(SANNE, "my_send_log($1, $2, $3)", `00000000-0000-4000-8000-0000000001${key}`, id, JSON.stringify({ status: "logged", visibility: "friends", ...log }));
+  await send(10, london, { fields: { saw: ["watched"] } });
+  assert.deepEqual(await counts(), [1, 0, 0], "watched");
+  await send(11, london, { another: true, fields: { saw: ["took_part"] } });
+  assert.deepEqual(await counts(), [1, 1, 1], "and ran it another year");
+  await answer(SANNE, "my_tick($1, false, 'watched')", london);
+  assert.deepEqual(await counts(), [0, 1, 1], "only the watching goes");
+  await answer(SANNE, "my_tick($1, false)", london);
+  await answer(SANNE, "my_tick($1, true)", london);
+  assert.deepEqual(await counts(), [0, 1, 1], "a tick from nowhere: took part");
+  await send(12, ascot, { fields: { saw: ["watched"] } });
+  assert.deepEqual((await db.query("select fields from logs where entity_id = $1", [ascot])).rows.map((r) => r.fields), [{}], "nobody has to say that they watched");
+  assert.deepEqual(await counts(), [1, 1, 1]);
 });

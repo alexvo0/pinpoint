@@ -23,7 +23,7 @@ import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, insideName, listHref, partItems, typeItems, type FactParts, type InsideList, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
 import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
-import { askRun, askSaw, usesText, venueLook } from "@/lib/venues";
+import { askRun, askSaw, readSaw, TOOK_PART, usesText, venueLook, WATCHED } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
@@ -599,7 +599,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   return {
     id: s(l.id), name: l.name, slug: l.slug, /** Where others find it: its own address when somebody made it. */ path: l.address && owner?.username ? `/${owner.username}/l/${l.address}` : `/l/${l.slug}`, makerPhoto: photoUrl(owner?.avatar_url), description: l.description, categoryKey: catKey,
     /** Beside the count, when it isn’t the word of the category. */ word: follow?.way ?? l.tick_word, way: follow?.way ?? null,
-    /** On our lists of venues a tick says what they saw there: the category of the list. */ saw: !l.owner_id && !l.left_at && catKey === "stadium" ? l.own?.key ?? null : null,
+    /** On our lists of venues a tick says what they saw there: the category of the list. On those of events, whether they took part or watched. */ saw: l.owner_id || l.left_at ? null : catKey === "stadium" ? l.own?.key ?? null : catKey === "event" ? (runs ? TOOK_PART : WATCHED) : null,
     /** Of ours, about running. */ runs,
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
@@ -801,7 +801,7 @@ export const getEntity = cache(async (id: string) => {
   const shownIds = [...own, ...more].map((r) => r.list_id);
   const inParts = ((f ?? []) as { list_id: number; whole: boolean }[]).flatMap((r) => (!r.whole && listIds.includes(r.list_id) ? [r.list_id] : []));
   const [{ data: listRecs }, prog, { data: listFields }, fieldBase, ruleOf] = await Promise.all([
-    listIds.length ? supabase.from("lists").select(LIST_COLS).in("id", listIds) : Promise.resolve({ data: [] }),
+    listIds.length ? supabase.from("lists").select(`${LIST_COLS},own:entity_types!lists_category_id_fkey(key)`).in("id", listIds) : Promise.resolve({ data: [] }),
     progressFor(shownIds),
     user && listIds.length
       ? supabase.from("list_log_fields").select("list_id,field_key,placement,position,label_override,options_override").in("list_id", listIds)
@@ -809,7 +809,7 @@ export const getEntity = cache(async (id: string) => {
     shared(() => sharedFields(e.entity_type_id as number), () => readFields(supabase, e.entity_type_id as number)).catch(() => ({ type: [], defs: [] })),
     getTotalRules(),
   ]);
-  const recs = (listRecs ?? []) as unknown as ListRec[];
+  const recs = (listRecs ?? []) as unknown as (ListRec & { /** The category of the list, when it has one of its own. */ own: { key: string } | null })[];
   const ofParts = user && inParts.length ? await followedParts(supabase, user.id, id, inParts) : null;
   // Of a list you follow only parts: the parts this thing is in, or nothing.
   const pick = (some: Reach[]) => summarise(some.flatMap((r) => recs.find((l) => l.id === r.list_id) ?? []), prog, followed, ruleOf, waysOf(f));
@@ -862,11 +862,17 @@ export const getEntity = cache(async (id: string) => {
     if (r?.n && !told) via = { name: r.items[0].name, n: r.n };
   }
 
-  const spot = pointOf(e.geog);
+  const spot = pointOf(e.geog), ran = logs.filter((l) => l.status === "logged");
+  // Watched the London Marathon: that is nothing for Runs. Ran it: nothing for a list of events to watch.
+  const didRun = attrs.distance && ran.length ? { took: ran.some((l) => !readSaw(l.fields.saw).includes(WATCHED)), watched: ran.some((l) => readSaw(l.fields.saw).includes(WATCHED)) } : null;
+  const counts = (l: { id: string }) => {
+    const r = didRun && recs.find((x) => s(x.id) === l.id);
+    return !r || !!r.owner_id || r.catalogues?.entity_types?.key !== "event" || (r.own?.key === "running" ? didRun.took : didRun.watched);
+  };
   return {
     id: s(e.id), name: e.canonical_name as string, slug: e.slug as string, summary: (e.summary as string | null) ?? null,
     categoryKey: type?.key ?? null, categoryName: type?.name ?? null, repeatable: !!type?.repeatable,
-    statusLabels: attrs.distance ? { logged: "Ran it", wishlisted: "Want to run it" } : type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
+    statusLabels: attrs.distance ? { logged: didRun && !didRun.took ? "Watched it" : "Finished it", wishlisted: "Want to run it" } : type?.status_labels ?? { logged: "Done", wishlisted: "For later" },
     currency: currencyOf(at[0]?.code),
     closed: head.closed,
     facts: head.facts,
@@ -877,7 +883,7 @@ export const getEntity = cache(async (id: string) => {
     image: head.image,
     fields,
     /** What it counts for, in order: the lists you follow and a few you could. */
-    counts: inOrder([...lists.map((l) => ({ ...l, follows: true })), ...pick(more).map((l) => ({ ...l, follows: false }))]
+    counts: inOrder([...lists.map((l) => ({ ...l, follows: true })), ...pick(more).map((l) => ({ ...l, follows: false }))].filter(counts)
       .map((l) => ({ ...l, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
     /** To offer right after logging. */
     ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,

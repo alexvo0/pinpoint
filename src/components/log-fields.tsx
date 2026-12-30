@@ -10,7 +10,7 @@ import { actsValue, choiceValue, readChoice, readChoices, type Choice } from "@/
 import { CURRENCIES, readPrice } from "@/lib/currency";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
-import { isAsked, readSaw, sawText } from "@/lib/venues";
+import { isAsked, readSaw, sawText, WATCHED } from "@/lib/venues";
 import { MODE_LABEL } from "@/lib/log-lines";
 
 // The questions of a log, one by one: for the form (log-form.tsx) and for the row of icons right after a tick (quick-log.tsx).
@@ -113,7 +113,7 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
             {f.choices.map(({ name }) => {
               const on = v.saw.includes(name);
               return (
-                <button key={name} type="button" aria-pressed={on} onClick={() => set("saw", on ? v.saw.filter((x) => x !== name) : [...v.saw, name])}
+                <button key={name} type="button" aria-pressed={on} onClick={() => set("saw", f.choices.some((c) => c.name === WATCHED) ? [name] : on ? v.saw.filter((x) => x !== name) : [...v.saw, name])}
                   className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3.5 text-[15px] font-medium ${on ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{sawText(name)}</button>
               );
             })}

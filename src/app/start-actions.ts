@@ -1,5 +1,6 @@
 "use server";
 
+import { TOOK_PART, WATCHED } from "@/lib/venues";
 import { refresh } from "next/cache";
 import { branchName } from "@/lib/data";
 import { matchNames } from "@/app/own-list-actions";
@@ -117,6 +118,16 @@ async function keepOwn(own: StartList): Promise<{ slug: string; ticked: string[]
 const ids = (v: unknown, most: number): v is string[] => Array.isArray(v) && v.length <= most && v.every((x) => typeof x === "string" && /^\d{1,18}$/.test(x));
 const some = <T,>(all: T[], n: number) => Array.from({ length: Math.ceil(all.length / n) }, (_, i) => all.slice(i * n, (i + 1) * n));
 
+/** What is on our runs too, but was ticked on a list about watching (the London Marathon on The Modern Season). */
+async function watchedFrom(db: Awaited<ReturnType<typeof createClient>>, lists: string[], things: string[]): Promise<Set<string>> {
+  if (!lists.length || !things.length) return new Set();
+  const { data: about } = await db.rpc("venue_lists");
+  const chosen = new Set(((about ?? []) as { list_id: number; category: string }[]).filter((l) => lists.includes(String(l.list_id))).map((l) => l.category));
+  if (!chosen.has(WATCHED) || chosen.has(TOOK_PART)) return new Set();
+  const { data: uses } = await db.rpc("venue_uses", { p_ids: things.map(Number) });
+  return new Set(((uses ?? []) as { entity_id: number; uses: string[] }[]).filter((u) => u.uses.includes(WATCHED) && u.uses.includes(TOOK_PART)).map((u) => String(u.entity_id)));
+}
+
 /** Keeps what somebody chose and ticked in the first minutes. Can run again: what is there already stays as it is. */
 export async function finishStart(input: { themes: number[]; lists: string[]; /** Only these types of a list, by list id. */ types?: Record<string, string[]>; things: string[]; /** What those we only know by name are called, by the id in `things`. */ names?: Record<string, string>; /** A list they made there. */ own?: StartList | null }): Promise<{ ok: boolean; signIn?: boolean; /** That list. */ slug?: string }> {
   const { themes, lists, types = {}, own = null } = input ?? {};
@@ -160,7 +171,8 @@ export async function finishStart(input: { themes: number[]; lists: string[]; /*
     const { data: have, error } = await supabase.from("logs").select("entity_id").eq("user_id", me).eq("status", "logged").in("entity_id", part.map(Number));
     if (error) return { ok: false };
     const known = new Set((have ?? []).map((r) => String(r.entity_id)));
-    const fresh = part.filter((id) => !known.has(id)).map((id) => ({ user_id: me, entity_id: Number(id), status: "logged", visibility: "friends" }));
+    const logs = part.filter((id) => !known.has(id)), watched = await watchedFrom(supabase, lists, logs);
+    const fresh = logs.map((id) => ({ user_id: me, entity_id: Number(id), status: "logged", visibility: "friends", fields: watched.has(id) ? { saw: [WATCHED] } : {} }));
     if (fresh.length && (await supabase.from("logs").insert(fresh)).error) return { ok: false };
   }
   refresh();

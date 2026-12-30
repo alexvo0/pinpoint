@@ -49,8 +49,8 @@ async function fieldsOf(db: Db, kinds: number[]): Promise<(kind: number, asks?: 
     return asks?.length && b ? formFields([...b.type, ...asks], b.defs) : plain.get(kind) ?? [];
   };
 }
-/** Kinds that can be on our lists of venues: the Royal Albert Hall was a landmark already. */
-const VENUES = new Set(["stadium", "wonder"]);
+/** Kinds that can be on our lists of venues (the Royal Albert Hall was a landmark already), and events, where people take part or watch. */
+const VENUES = new Set(["stadium", "wonder", "event"]);
 async function usesOf(db: Db, ids: string[]): Promise<Map<string, string[]>> {
   if (!ids.length) return new Map();
   const { data } = await db.rpc("venue_uses", { p_ids: ids.map(Number) });

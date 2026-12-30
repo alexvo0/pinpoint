@@ -47,7 +47,8 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
   const router = useRouter();
   const [fields, setFields] = useState(t.fields), [currency, setCurrency] = useState("EUR");
   const [v, setV] = useState(() => valuesOf(had?.log, t.fields, "EUR"));
-  const [open, setOpen] = useState<string | null>(null), [picking, setPicking] = useState(false);
+  // The time of a run is what people come to fill in, so that question is there at once (Alex, 30 Dec 2026).
+  const [open, setOpen] = useState<string | null>(() => (askedNow(fields, v).some((f) => f.key === "finish_time") ? "finish_time" : null)), [picking, setPicking] = useState(false);
   const [state, setState] = useState<"" | "failed" | "price">("");
   const [people, setPeople] = useState<string[] | null>(null), [photos, setPhotos] = useState(had?.photos ?? 0), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
   const files = useRef<HTMLInputElement>(null);
@@ -91,12 +92,13 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
 
   // The cursor goes to what was just asked for.
   const answer = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (open && !PICKED.has(open)) answer.current?.querySelector("input")?.focus(); }, [open]);
+  const tapped = useRef(false);
+  useEffect(() => { if (open && tapped.current && !PICKED.has(open)) answer.current?.querySelector("input")?.focus(); }, [open]);
 
   const rating = fields.find((f) => f.key === "rating");
   // Photo and people first and private last, for every category; what only some ask stands in between.
   const venue = fields.some((f) => f.key === "saw");
-  const row = fields.filter((f) => !["date", "status", "rating", "saw"].includes(f.key) && !(venue && f.key === "acts")).sort((a, b) => place(a.key) - place(b.key));
+  const row = askedNow(fields, v).filter((f) => !["date", "status", "rating", "saw"].includes(f.key) && !(venue && f.key === "acts")).sort((a, b) => place(a.key) - place(b.key));
   const asked = row.find((f) => f.key === open);
   const tap = (f: FieldDef) => {
     if (f.key === "photos") { setSaid(null); files.current?.click(); return; }
@@ -110,6 +112,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
         if (!seen.current.price) { seen.current = { ...seen.current, currency: x.currency }; sent.current = { ...sent.current, currency: x.currency }; setV(seen.current); }
       }).catch(() => {});
     }
+    tapped.current = true;
     setOpen(open === f.key ? null : f.key);
   };
   const addFiles = async (some: File[]) => {
