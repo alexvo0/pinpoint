@@ -509,6 +509,39 @@ async function pullAside(page: Page) {
   await page.locator("main").getByText(name, { exact: true }).first().waitFor({ timeout: 10_000 });
 }
 
+/** What is ticked goes to the left: a bare tick at once, a log with more only after a pop-up. Undo brings both back. */
+async function slideOff(page: Page) {
+  const phone = await page.context().newCDPSession(page), box = page.getByRole("dialog", { name: "Remove your log?" });
+  const row = page.locator('main li[data-id]:has(button[aria-label$=", done"]):not(:has-text("Closed")):visible').last();
+  const id = await row.getAttribute("data-id"), it = page.locator(`main li[data-id="${id}"]:visible`).first(), on = it.locator('button[aria-label$=", done"]'), off = it.locator('button[aria-label^="Tick "]');
+  const left = async () => {
+    await it.scrollIntoViewIfNeeded();
+    const at = (await it.boundingBox())!, y = at.y + at.height / 2, from = at.x + at.width - 40;
+    const touch = (type: string, x?: number) => phone.send("Input.dispatchTouchEvent" as never, { type, touchPoints: x === undefined ? [] : [{ x, y }] } as never);
+    await touch("touchStart", from);
+    for (let dx = 10; dx <= 140; dx += 10) await touch("touchMove", from - dx);
+    await touch("touchEnd");
+  };
+  const undo = async () => {
+    await off.waitFor({ timeout: 10_000 });
+    await page.getByRole("button", { name: "Undo" }).click({ timeout: 10_000 });
+    await on.waitFor({ timeout: 10_000 });
+    await page.waitForLoadState("networkidle");
+  };
+  await left();
+  await undo();
+  await it.locator('a[aria-label*=" details of "]').first().click();
+  const pencil = page.locator("dialog.panel[open]");
+  await pencil.getByRole("button", { name: "Today", exact: true }).click();
+  await page.waitForLoadState("networkidle");
+  await wait(1500);
+  await pencil.getByRole("button", { name: "Done" }).click();
+  await pencil.waitFor({ state: "detached" });
+  await left();
+  await box.getByRole("button", { name: "Remove" }).click({ timeout: 10_000 });
+  await undo();
+}
+
 /** The last tick of a list gives its badge, once, and the page says so from then on. */
 async function finishList(page: Page) {
   const open = page.locator("main li[data-id]").getByRole("button", { name: /^Tick / });
@@ -797,7 +830,7 @@ try {
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists/1", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=start", "/admin/lists?f=alone", "/admin/drafts/1"];
   const outside = ["films", "stadiums", "festivals", "cars", "countries", `stadiums/${place}`];
-  const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
+  const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await act(browser, "sliding a log off", "/l/festivals", slideOff)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding a bird", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addNamed("a car", "Spyker C8"))),
