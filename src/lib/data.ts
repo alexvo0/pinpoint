@@ -23,7 +23,7 @@ import { readChoices, uniqueChoices, withAlso, type AddedChoice, type Choice } f
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, insideName, listHref, partItems, typeItems, type FactParts, type InsideList, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
 import { asCategory, countWord, onlyLists, type ListLook } from "@/lib/categories";
-import { sportIn, sportOf } from "@/lib/runs";
+import { manyOf, sportIn, sportOf } from "@/lib/runs";
 import { askRun, askSaw, readSaw, TOOK_PART, usesText, venueLook, WATCHED } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
@@ -649,7 +649,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     id: s(l.id), name: l.name, slug: l.slug, /** Where others find it: its own address when somebody made it. */ path: l.address && owner?.username ? `/${owner.username}/l/${l.address}` : `/l/${l.slug}`, makerPhoto: photoUrl(owner?.avatar_url), description: l.description, categoryKey: catKey,
     /** Beside the count, when it isn’t the word of the category. */ word: follow?.way ?? l.tick_word, way: follow?.way ?? null,
     /** On our lists of venues a tick says what they saw there: the category of the list. On those of events, whether they took part or watched. */ saw: l.owner_id || l.left_at ? null : catKey === "stadium" ? l.own?.key ?? null : catKey === "event" ? (runs ? TOOK_PART : WATCHED) : null,
-    /** Of ours, with races people take part in: of which sport. */ sport: runs ? l.own?.key ?? "any" : null,
+    /** Of ours, with races people take part in: of which sport. */ sport: runs ? l.own?.key ?? "any" : null, /** Races of a sport that people go and watch. */ races: catKey === "event" && !runs && !l.owner_id && !!manyOf(l.own?.key),
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
     followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, /** After a tick it asks to follow it. */ offersFollow: !!user && !follow && !mine && !l.left_at && !l.taken_down_at && !(await getSaidNo()).has(l.id), /** A catalogue shows all of it only because nothing is logged yet: once they tick, it stays like that until the next visit. */ staysWhole: yoursFirst && filter === "all" && !opts.filter && !q, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
@@ -975,7 +975,7 @@ function withCountry(facts: string[], countries: string[]): string[] {
 export type ExploreTab = "nearby" | "popular" | "friends";
 export type ExploreList = ListSummary & { followers: number; featured: number | null; /** The bigger list it stands in, by id. */ partOf: string | null; /** Always shown, also inside another list. */ famous: boolean; /** Its first theme. */ theme: number | null; mine: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** The category it shows under. */ under: string | null };
 /** A part of one of our lists as a row of its own: what a big list has near you, or a part that people follow ("Ferrari cars"). */
-export type PartRow = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about; null for a type, whose name says it. */ place: string | null; /** It can be followed by itself, and you don’t yet. */ open: boolean; href: string; categoryKey: string | null; /** Of a smaller list of ours: the category it stands under. */ under?: string | null; look: ListLook; mark: Mark | null; way: Way | null; done: number; total: number };
+export type PartRow = { id: string; partId: string; slug: string; name: string; /** The city, state or country the numbers are about; null for a type, whose name says it. */ place: string | null; /** It can be followed by itself, and you don’t yet. */ open: boolean; href: string; categoryKey: string | null; /** Of a smaller list of ours: the category it stands under. */ under?: string | null; /** Its own word beside a count. */ word?: string | null; look: ListLook; mark: Mark | null; way: Way | null; done: number; total: number };
 export type PopularPart = PartRow & { followers: number; featured: null; theme: number | null };
 
 /**
@@ -1076,7 +1076,7 @@ async function cityParts(cityId: string, counts: boolean, chosen: Set<string>, w
 }
 const partOf = (l: ExploreRec, p: Pick<PartRef, "id" | "name" | "fact" | "own">, total: number, done: number, open: boolean, way: Way | null = null): PartRow => ({
   id: s(l.id), partId: p.id, slug: l.slug, name: p.own ?? l.name, place: p.own ? null : p.name, open, href: listHref(l.slug, p), categoryKey: l.catalogues?.entity_types?.key ?? null,
-  look: { icon: l.icon, hue: l.hue }, mark: markOf(l), way, done, total,
+  look: { icon: l.icon, hue: l.hue }, mark: markOf(l), word: l.tick_word, way, done, total,
 });
 
 /** The parts of lists you follow, as "list-part". */
@@ -1126,7 +1126,7 @@ const wordyLists = cache(async () => {
   const base = await shared(sharedExplore, async () => readExplore(await createClient())).catch(() => NO_LISTS);
   const theme = new Map(base.themes.map((t) => [t.id, t.name]));
   const lists = base.lists.filter((x) => x.total > 0).map(({ rec, words, total, flat, catalogue, parts }) => ({
-    id: s(rec.id), name: rec.name, words, flat, catalogue, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), categoryKey: rec.catalogues?.entity_types?.key ?? null, under: rec.catalogues?.entity_types?.under?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
+    id: s(rec.id), name: rec.name, words, flat, catalogue, parts, slug: rec.slug, total, look: { icon: rec.icon, hue: rec.hue }, mark: markOf(rec), word: rec.tick_word, categoryKey: rec.catalogues?.entity_types?.key ?? null, under: rec.catalogues?.entity_types?.under?.key ?? null, cityId: rec.city_id ? s(rec.city_id) : null,
     keys: [rec.catalogues?.entity_types?.key, rec.catalogues?.entity_types?.under?.key].filter((k) => k != null),
     themes: (base.under[rec.id] ?? []).flatMap((t) => theme.get(t) ?? []), type: null as PartType | null,
   }));
