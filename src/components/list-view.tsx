@@ -9,7 +9,7 @@ import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
 import { ClosedHead, FewLeft, FewSoon, FinishedCard, hueOf, NextList } from "@/components/list-finished";
 import { SettleFinished } from "@/components/finished";
-import { isShort, showsTotal, usualTotal } from "@/lib/total";
+import { doneText, isShort, showsTotal, usualTotal } from "@/lib/total";
 import { BackButton } from "@/components/back-button";
 import { FollowButton } from "@/components/follow-button";
 import { FollowPart, PartCard } from "@/components/part-card";
@@ -18,6 +18,9 @@ import { PartPills } from "@/components/part-pills";
 import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { AddButton } from "@/components/add-sheet";
 import { LogAnyway } from "@/components/log-anyway";
+import { AfterTick, NoteOpened } from "@/components/after-tick";
+import { NearYou } from "@/components/near-you";
+import { sizeText } from "@/lib/explore";
 import { addWord, countWord } from "@/lib/categories";
 import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
@@ -56,6 +59,8 @@ async function KnownNow({ id, name }: { id: string; name: string }) {
   return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
+/** With fewer of your own than this on a catalogue, a few close by stand below them. */
+const FEW_OF_YOURS = 5;
 const MAP_BOX = (compact?: boolean) => (compact ? "aspect-[16/5]" : "aspect-[2/1] desk:aspect-[1.1/1]");
 
 async function MapOf({ list, name, compact }: { list: List; name: string; compact?: boolean }) {
@@ -93,10 +98,16 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
   if (fin && list.toGo <= 0 && !list.guide) forRows.glow = hueOf(list);
   // How you follow a finished list is behind the three dots, so its card stands alone (Alex, 30 Dec 2026). Not where leaving asks first, or for a part.
   const inMenu = fin && !own && !list.mine && list.followsWhole && !list.canAdd && !list.guest && !list.left;
+  // What is open is what Follow is about: a part that can be followed, else the list.
+  const at = own ?? list.onScreen, part = at?.part?.can ? at : null, open = part ? { name: part.name, done: part.done, total: part.total } : { name: list.name, done: list.allDone, total: list.allTotal };
+  const place = part ? listHref(list.slug, part.part) : list.path;
   const page = (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : compact ? "" : "mx-auto max-w-3xl"}>
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival /></Suspense>}
+      {list.signedIn && !ours && !list.failed && (
+        <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.runs ? "running" : null, catalogue: part ? part.large : list.catalogue }), follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
+      )}
       {fin && !list.settled && (own ? own.part?.on : list.followsWhole) && <SettleFinished ids={[own?.part ? `${list.id}:${own.part.id}` : list.id]} />}
       <div className="flex items-start gap-3">
         {!compact && <BackButton />}
@@ -190,8 +201,10 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
         {!list.rows.length && list.q && !list.failed && closed && list.signedIn && !ours && <div className="mt-3"><LogAnyway name={list.q} /></div>}
         {!list.rows.length && list.q && list.takesMissing && list.signedIn && !adds && <div className="mt-3 flex"><AddButton centre typed={list.q} names={list.names} list={forRows} word={addWord(list.categoryKey, list.runs)} name={list.name} total={list.total} types={[]} /></div>}
         {list.yoursFirst && list.filter === "logged" && !list.q && !list.cut && list.more == null && list.total > list.matched && !list.names && <SeeWhole />}
+        {mineOnly && list.matched > 0 && list.matched < FEW_OF_YOURS && list.sorts.includes("near") && <NearYou list={forRows} done={list.allDone} />}
         {list.cut && <ShowAll count={list.catalogue && !list.q ? null : list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}
+        {list.signedIn && !ours && !list.failed && <AfterTick key={place} offers={list.offersFollow} stays={list.staysWhole} list={{ ...open, id: list.id, part: part?.part?.id ?? null, rule: list.rule, categoryKey: list.categoryKey, word: list.word, way: list.way }} />}
       </div>
     </div>
     </div>

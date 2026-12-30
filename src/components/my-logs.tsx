@@ -3,19 +3,19 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarBlank, Lock, PencilSimple, Plus } from "@phosphor-icons/react";
-import { FollowAsk, type AskList } from "@/components/follow-ask";
+import { FollowAsk } from "@/components/follow-ask";
 import { sayMoved } from "@/components/log-button";
 import { LogForm } from "@/components/log-form";
 import { RatingStars } from "@/components/rating";
 import { showToast } from "@/components/toast";
-import type { EntityLog, FieldDef } from "@/lib/data";
+import type { AskList, EntityLog, FieldDef } from "@/lib/data";
 import type { Progress } from "@/lib/moved";
 import { isBare, logDate, logLines } from "@/lib/log-lines";
 
 type Props = {
   entityId: string; name: string; fields: FieldDef[]; statusLabels: Record<string, string>; repeatable: boolean; logs: EntityLog[];
   currency: string;
-  /** A list to offer once it is logged. */ ask: AskList | null;
+  /** Lists to offer once it is logged. */ asks: AskList[];
 };
 /** What makes sense before you went. */
 const WISH = new Set(["note", "companions", "visibility"]);
@@ -27,7 +27,7 @@ export const CARD = "overflow-hidden rounded-card border border-edge bg-card";
  * It opens by itself right after the first tap on "Log it". `?log=1` (the (i) on a list) opens your latest log, `?log=<id>`
  * that one. Without a log yet, `?log=1` shows an empty form: nothing is logged until it is saved.
  */
-export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs, currency, ask }: Props) {
+export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs, currency, asks }: Props) {
   const q = useSearchParams().get("log");
   const router = useRouter(), path = usePathname();
   const box = useRef<HTMLElement>(null);
@@ -36,15 +36,15 @@ export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs,
   const asked = q === "1" ? latest?.id ?? "new" : q && visits.some((l) => l.id === q) ? q : null;
   const [open, setOpen] = useState<string | null>(asked);
   const [changed, setChanged] = useState(false);
-  const [offer, setOffer] = useState<AskList | null>(null);
+  const [offer, setOffer] = useState<AskList[]>([]);
   const [seen, setSeen] = useState(q);
   if (q !== seen) { setSeen(q); if (asked) setOpen(asked); }
   const [had, setHad] = useState(visits.length);
   if (visits.length !== had) {
     setHad(visits.length);
-    if (!visits.length) { setOffer(null); setOpen(null); }
+    if (!visits.length) { setOffer([]); setOpen(null); }
     // Logged just now, or put back by Undo: then it has its details already.
-    if (!had) { setOffer(ask); if (visits.length === 1 && isBare(latest)) setOpen(latest.id); }
+    if (!had) { setOffer(asks); if (visits.length === 1 && isBare(latest)) setOpen(latest.id); }
   }
   useEffect(() => { if (asked) box.current?.scrollIntoView({ block: "center" }); }, [asked]);
 
@@ -87,7 +87,7 @@ export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs,
   }
   return (
     <>
-      {offer && <FollowAsk entityId={entityId} list={offer} unsaved={!!open && changed} onClose={() => setOffer(null)} />}
+      {offer.length > 0 && <FollowAsk lists={offer} onClose={() => setOffer([])} />}
       {section(visits.length > 1 ? `Your ${visits.length} visits` : "Your log", (
         <>
           {/* The button at the top takes a single log off. */}
