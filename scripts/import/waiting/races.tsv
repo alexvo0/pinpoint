@@ -199,7 +199,7 @@ triathlons	Alpe d'Huez Triathlon Long	Other		Q1388437	FR
 triathlons	Escape from Alcatraz Triathlon	Other		Q62	US			
 triathlons	Wildflower Triathlon	Other		Q3306130	US			
 triathlons	Helvellyn Triathlon	Other		Q5569282	GB			
-triathlons	The Slateman	Other		Q1638504	GB			
+triathlons	The Slateman	Olympic distance		Q1638504	GB			
 triathlons	Triathlon de Gérardmer	Other		Q461219	FR			
 triathlons	Ultraman Hawaii	Other		Q627970	US			
 triathlons	Noosa Triathlon	Olympic distance		Q2767159	AU			
@@ -210,7 +210,7 @@ triathlons	London T100 Sprint	Sprint distance		Q84	GB
 triathlons	Chicago Triathlon Olympic	Olympic distance		Q1297	US			
 triathlons	Chicago Triathlon Sprint	Sprint distance		Q1297	US			
 triathlons	Royal Windsor Triathlon	Olympic distance		Q464955	GB			
-triathlons	Hever Castle Triathlon	Other		Q947442	GB			
+triathlons	Hever Castle Triathlon	Olympic distance		Q947442	GB			
 hyrox	Hyrox Karlsruhe			Q1040	DE			
 hyrox	Hyrox Hamburg			Q1055	DE			
 hyrox	Hyrox Düsseldorf			Q1718	DE			
@@ -533,3 +533,543 @@ ski-marathons	Marathon de Bessans			Q735306	FR
 ski-marathons	La Savoyarde			Q389882	FR			
 ski-marathons	Skadi Loppet			Q513654	DE			
 ski-marathons	Engelbrektsloppet		60	Q2551945	SE			
+triathlons	East Leake Triathlon	Sprint distance		Q1807493	GB			
+triathlons	Fleetwood Spring Triathlon	Sprint distance		Q1012507	GB			
+triathlons	Ribby Hall Triathlon	Sprint distance		Q1743513	GB			
+triathlons	Stratford Triathlon	Sprint distance		Q189288	GB			
+triathlons	Warwickshire Triathlon	Sprint distance		Q189288	GB			
+triathlons	Wilmslow Spring Triathlon	Sprint distance		Q2011497	GB			
+triathlons	Wilmslow Autumn Triathlon	Sprint distance		Q2011497	GB			
+triathlons	Early Brigg Triathlon	Sprint distance		Q2058702	GB			
+triathlons	Bishopbriggs Triathlon	Sprint distance		Q866347	GB			
+triathlons	Dorney Triathlon Olympic	Olympic distance		Q617407	GB			
+triathlons	Dorney Triathlon Sprint	Sprint distance		Q617407	GB			
+triathlons	St Neots Triathlon Olympic	Olympic distance		Q1018225	GB			
+triathlons	St Neots Triathlon Sprint	Sprint distance		Q1018225	GB			
+triathlons	Oldbury White Horse Triathlon	Sprint distance		Q1235307	GB			
+triathlons	Tonbridge Triathlon Olympic	Olympic distance		Q936183	GB			
+triathlons	Tonbridge Triathlon Sprint	Sprint distance		Q936183	GB			
+triathlons	Tadcaster Triathlon	Sprint distance		Q784467	GB			
+triathlons	Hatfield Triathlon	Sprint distance		Q19788	GB			
+triathlons	Cheshire Triathlon	Sprint distance		Q1077003	GB			
+triathlons	North West Triathlon	Sprint distance		Q1077003	GB			
+triathlons	Hanningfield Triathlon Olympic	Olympic distance		Q2780135	GB			
+triathlons	Hanningfield Triathlon Sprint	Sprint distance		Q2780135	GB			
+triathlons	51Fiver Cotswold Triathlon	Olympic distance		Q1791976	GB			
+triathlons	Cotswold 113	Middle distance		Q2539726	GB			
+triathlons	Cotswold Classic	Middle distance		Q2539726	GB			
+triathlons	7Oaks Triathlon	Sprint distance		Q939838	GB			
+triathlons	Roadford Lake Triathlon Middle	Middle distance		Q1887949	GB			
+triathlons	Roadford Lake Triathlon Olympic	Olympic distance		Q1887949	GB			
+triathlons	Roadford Lake Triathlon Sprint	Sprint distance		Q1887949	GB			
+triathlons	TriCheddar	Sprint distance		Q1019479	GB			
+triathlons	Southport Triathlon Olympic	Olympic distance		Q868647	GB			
+triathlons	Southport Triathlon Sprint	Sprint distance		Q868647	GB			
+triathlons	Outlaw Half Nottingham	Middle distance		Q41262	GB			
+triathlons	Outlaw Nottingham Sprint	Sprint distance		Q41262	GB			
+triathlons	The Outlaw Middle	Middle distance		Q41262	GB			
+triathlons	The Outlaw Sprint	Sprint distance		Q41262	GB			
+triathlons	Outlaw Half Holkham	Middle distance		Q930204	GB			
+triathlons	Birmingham Triathlon	Sprint distance		Q2256	GB			
+triathlons	Skipton Triathlon	Sprint distance		Q516131	GB			
+triathlons	Swansea Triathlon	Sprint distance		Q23051	GB			
+triathlons	Mumbles Triathlon	Sprint distance		Q24182091	GB			
+triathlons	Box End Triathlon Olympic	Olympic distance		Q165486	GB			
+triathlons	Box End Triathlon Sprint	Sprint distance		Q165486	GB			
+triathlons	Bedford Triathlon Olympic	Olympic distance		Q208257	GB			
+triathlons	Bedford Triathlon Sprint	Sprint distance		Q208257	GB			
+triathlons	The Kernowman Middle	Middle distance		Q1892416	GB			
+triathlons	The Kernowman Olympic	Olympic distance		Q1892416	GB			
+triathlons	Marlow Triathlon Middle	Middle distance		Q508998	GB			
+triathlons	Marlow Triathlon Olympic	Olympic distance		Q508998	GB			
+triathlons	Marlow Triathlon Sprint	Sprint distance		Q508998	GB			
+triathlons	Blenheim Palace Triathlon	Sprint distance		Q752111	GB			
+triathlons	Crooked Lake Triathlon	Sprint distance		Q1249329	GB			
+triathlons	Culford Triathlon	Sprint distance		Q5192920	GB			
+triathlons	Henley Triathlon	Sprint distance		Q990253	GB			
+triathlons	Herefordshire Triathlon	Sprint distance		Q550424	GB			
+triathlons	The Grafman	Middle distance		Q685640	GB			
+triathlons	Grafham Triathlon Olympic	Olympic distance		Q685640	GB			
+triathlons	Grafham Triathlon Sprint	Sprint distance		Q685640	GB			
+triathlons	Coventry Triathlon	Sprint distance		Q6225	GB			
+triathlons	Northumberland Triathlon Olympic	Olympic distance		Q736785	GB			
+triathlons	Northumberland Triathlon Sprint	Sprint distance		Q736785	GB			
+triathlons	The Geordieman Full	Full distance		Q736785	GB			
+triathlons	The Geordieman Middle	Middle distance		Q736785	GB			
+triathlons	Titan Brecon	Middle distance		Q1529978	GB			
+triathlons	Quarry Triathlon	Sprint distance		Q1854188	GB			
+triathlons	Beyond the Wall Triathlon Middle	Middle distance		Q149532	GB			
+triathlons	Beyond the Wall Triathlon Olympic	Olympic distance		Q149532	GB			
+triathlons	Beyond the Wall Triathlon Sprint	Sprint distance		Q149532	GB			
+triathlons	Dartmouth Triathlon Olympic	Olympic distance		Q1007083	GB			
+triathlons	Dartmouth Triathlon Sprint	Sprint distance		Q1007083	GB			
+triathlons	The Slateman Sprint	Sprint distance		Q1638504	GB			
+triathlons	The Slateman Legend	Middle distance		Q1638504	GB			
+triathlons	Royal Windsor Triathlon Sprint	Sprint distance		Q464955	GB			
+triathlons	Hever Castle Triathlon Sprint	Sprint distance		Q947442	GB			
+triathlons	The Gauntlet Hever Castle	Middle distance		Q947442	GB			
+triathlons	Cholmondeley Castle Triathlon Olympic	Olympic distance		Q2034500	GB			
+triathlons	Cholmondeley Castle Triathlon Sprint	Sprint distance		Q2034500	GB			
+triathlons	The Gauntlet Cholmondeley Castle	Middle distance		Q2034500	GB			
+triathlons	Belvoir Castle Triathlon Olympic	Olympic distance		Q846683	GB			
+triathlons	Belvoir Castle Triathlon Sprint	Sprint distance		Q846683	GB			
+triathlons	The Gauntlet Belvoir Castle	Middle distance		Q846683	GB			
+triathlons	London T100	Other	100	Q84	GB			
+triathlons	Tri the Orchard	Sprint distance		Q12061381	GB			
+triathlons	Abersoch Triathlon Olympic	Olympic distance		Q319710	GB			
+triathlons	Abersoch Triathlon Sprint	Sprint distance		Q319710	GB			
+triathlons	Shropshire Triathlon Olympic	Olympic distance		Q988970	GB			
+triathlons	Shropshire Triathlon Sprint	Sprint distance		Q988970	GB			
+triathlons	Ellesmere Triathlon Middle	Middle distance		Q988970	GB			
+triathlons	Ellesmere Triathlon Olympic	Olympic distance		Q988970	GB			
+triathlons	Ellesmere Triathlon Sprint	Sprint distance		Q988970	GB			
+triathlons	Dambuster Triathlon Olympic	Olympic distance		Q1001942	GB			
+triathlons	Dambuster Triathlon Sprint	Sprint distance		Q1001942	GB			
+triathlons	The Vitruvian	Middle distance		Q1001942	GB			
+triathlons	Stewartby Lake Triathlon Olympic	Olympic distance		Q1522913	GB			
+triathlons	Stewartby Lake Triathlon Sprint	Sprint distance		Q1522913	GB			
+triathlons	Pembrokeshire Coast Triathlon	Olympic distance		Q4971889	GB			
+triathlons	Saundersfoot Triathlon	Sprint distance		Q3405190	GB			
+triathlons	Lakesman Half	Middle distance		Q1025076	GB			
+triathlons	Harwich Triathlon Olympic	Olympic distance		Q990616	GB			
+triathlons	Harwich Triathlon Sprint	Sprint distance		Q990616	GB			
+triathlons	Swanage Triathlon Olympic	Olympic distance		Q1009298	GB			
+triathlons	Swanage Triathlon Sprint	Sprint distance		Q1009298	GB			
+triathlons	Llandudno Triathlon Olympic	Olympic distance		Q996492	GB			
+triathlons	Llandudno Triathlon Sprint	Sprint distance		Q996492	GB			
+triathlons	The Northumbrian	Middle distance		Q2064240	GB			
+triathlons	Epic Man			Q2024923	GB			
+triathlons	Maldon Triathlon Middle	Middle distance		Q1011062	GB			
+triathlons	Maldon Triathlon Olympic	Olympic distance		Q1011062	GB			
+triathlons	Maldon Triathlon Sprint	Sprint distance		Q1011062	GB			
+triathlons	Derwent Reservoir Triathlon Olympic	Olympic distance		Q2080364	GB			
+triathlons	Derwent Reservoir Triathlon Sprint	Sprint distance		Q2080364	GB			
+triathlons	Ripon Triathlon Olympic	Olympic distance		Q661529	GB			
+triathlons	Ripon Triathlon Sprint	Sprint distance		Q661529	GB			
+triathlons	Upton Triathlon Olympic	Olympic distance		Q24203666	GB			
+triathlons	Upton Triathlon Sprint	Sprint distance		Q24203666	GB			
+triathlons	Southend Triathlon Olympic	Olympic distance		Q203995	GB			
+triathlons	Southend Triathlon Sprint	Sprint distance		Q203995	GB			
+triathlons	Tri Tyrone	Middle distance		Q1025602	GB			
+triathlons	Deva Divas Triathlon	Sprint distance		Q170263	GB			
+triathlons	Chester Triathlon	Olympic distance		Q170263	GB			
+triathlons	Glasgow Triathlon	Sprint distance		Q4093	GB			
+triathlons	Kimbolton Triathlon	Sprint distance		Q522398	GB			
+triathlons	Bristol Triathlon Olympic	Olympic distance		Q23154	GB			
+triathlons	Bristol Triathlon Sprint	Sprint distance		Q23154	GB			
+triathlons	Tri the Lough	Sprint distance		Q1871359	GB			
+triathlons	West Midlands Triathlon	Sprint distance		Q2256	GB			
+triathlons	Big Lime Triathlon Olympic	Olympic distance		Q215752	GB			
+triathlons	Big Lime Triathlon Sprint	Sprint distance		Q215752	GB			
+triathlons	Oundle Triathlon	Sprint distance		Q263497	GB			
+triathlons	Bishopton Triathlon Olympic	Olympic distance		Q989418	GB			
+triathlons	Bishopton Triathlon Sprint	Sprint distance		Q989418	GB			
+triathlons	York Triathlon	Sprint distance		Q42462	GB			
+triathlons	Peninsula Sea Sprint	Sprint distance		Q2421009	GB			
+triathlons	New Forest Triathlon Middle	Middle distance		Q1248943	GB			
+triathlons	New Forest Triathlon Olympic	Olympic distance		Q1248943	GB			
+triathlons	New Forest Triathlon Sprint	Sprint distance		Q1248943	GB			
+triathlons	Sundowner Triathlon Middle	Middle distance		Q2001413	GB			
+triathlons	Sundowner Triathlon Olympic	Olympic distance		Q2001413	GB			
+triathlons	Sundowner Triathlon Sprint	Sprint distance		Q2001413	GB			
+triathlons	Milton Keynes Triathlon Olympic	Olympic distance		Q204234	GB			
+triathlons	Milton Keynes Triathlon Sprint	Sprint distance		Q204234	GB			
+triathlons	Triathlon y Bala Middle	Middle distance		Q171923	GB			
+triathlons	Triathlon y Bala Olympic	Olympic distance		Q171923	GB			
+triathlons	Triathlon y Bala Sprint	Sprint distance		Q171923	GB			
+triathlons	Reading Triathlon Olympic	Olympic distance		Q161491	GB			
+triathlons	Reading Triathlon Sprint	Sprint distance		Q161491	GB			
+triathlons	Bournemouth Triathlon Olympic	Olympic distance		Q170478	GB			
+triathlons	Bournemouth Triathlon Sprint	Sprint distance		Q170478	GB			
+triathlons	The Brutal	Other		Q1638504	GB			
+triathlons	The Sandman Middle	Middle distance		Q914316	GB			
+triathlons	The Sandman Olympic	Olympic distance		Q914316	GB			
+triathlons	The Sandman Sprint	Sprint distance		Q914316	GB			
+triathlons	Osprey Triathlon	Sprint distance		Q29168518	GB			
+triathlons	Dartford Bridge Triathlon	Sprint distance		Q858775	GB			
+triathlons	Eastbourne Triathlon Middle	Middle distance		Q208262	GB			
+triathlons	Eastbourne Triathlon Olympic	Olympic distance		Q208262	GB			
+triathlons	Eastbourne Triathlon Sprint	Sprint distance		Q208262	GB			
+triathlons	Croyde Ocean Triathlon	Olympic distance		Q682592	GB			
+triathlons	The Snowman	Olympic distance		Q3400769	GB			
+triathlons	Cardiff Triathlon Middle	Middle distance		Q10690	GB			
+triathlons	Cardiff Triathlon Olympic	Olympic distance		Q10690	GB			
+triathlons	Cardiff Triathlon Sprint	Sprint distance		Q10690	GB			
+triathlons	Supertri Brighton	Sprint distance		Q131491	GB			
+triathlons	Dorchester Triathlon	Sprint distance		Q503331	GB			
+triathlons	East Dereham Triathlon	Sprint distance		Q302893	GB			
+triathlons	Aberfeldy Middle Distance Triathlon	Middle distance		Q319566	GB			
+triathlons	Galashiels Triathlon	Sprint distance		Q1016925	GB			
+triathlons	Nairn Triathlon	Sprint distance		Q980084	GB			
+triathlons	Irvine Triathlon	Sprint distance		Q1774629	GB			
+triathlons	Knockburn Triathlon	Olympic distance		Q806177	GB			
+triathlons	Aviemore Triathlon	Other		Q790938	GB			
+triathlons	Staffin Triathlon	Sprint distance		Q2195255	GB			
+triathlons	Race the Sun Jurassic Coast	Other		Q1009298	GB			
+triathlons	Arch to Arc	Other	462	Q84	GB			
+triathlons	Winter Triathlon Leeuwarden	Other		Q25390	NL			
+triathlons	Wintertriathlon Twente	Other		Q10006	NL			
+triathlons	Cross Triathlon Lichtenvoorde	Other		Q684984	NL			
+triathlons	Crosstriathlon Vorden	Other		Q1615554	NL			
+triathlons	Wezenberg Triathlon	Sprint distance		Q1007168	NL			
+triathlons	GO Triathlon Brouwersdam Middle	Middle distance		Q21060	NL			
+triathlons	GO Triathlon Brouwersdam 1/4	Olympic distance		Q21060	NL			
+triathlons	Westland Triathlon 1/4	Olympic distance		Q2012788	NL			
+triathlons	Westland Triathlon 1/8	Sprint distance		Q2012788	NL			
+triathlons	TRI Almere	Other	100	Q83178	NL			
+triathlons	TRI Almere Olympic	Olympic distance		Q83178	NL			
+triathlons	TRI Amsterdam Middle	Middle distance		Q727	NL			
+triathlons	TRI Amsterdam Olympic	Olympic distance		Q727	NL			
+triathlons	TRI Rotterdam Olympic	Olympic distance		Q34370	NL			
+triathlons	TRI Rotterdam 1/8	Sprint distance		Q34370	NL			
+triathlons	Triathlon Ter Aar 1/4	Olympic distance		Q1616258	NL			
+triathlons	Triathlon Ter Aar 1/8	Sprint distance		Q1616258	NL			
+triathlons	Thêta Triathlon Eindhoven 1/4	Olympic distance		Q9832	NL			
+triathlons	Thêta Triathlon Eindhoven 1/8	Sprint distance		Q9832	NL			
+triathlons	Triathlon Woerden 1/4	Olympic distance		Q5128	NL			
+triathlons	Triathlon Woerden 1/8	Sprint distance		Q5128	NL			
+triathlons	Fit Forward Triathlon 1/4	Olympic distance		Q2764979	NL			
+triathlons	Fit Forward Triathlon 1/8	Sprint distance		Q2764979	NL			
+triathlons	Triathlon Nieuwkoop	Middle distance		Q948866	NL			
+triathlons	Triathlon Delft 1/4	Olympic distance		Q690	NL			
+triathlons	Triathlon Delft 1/8	Sprint distance		Q690	NL			
+triathlons	Stad van de Zon Triathlon			Q9930	NL			
+triathlons	Triathlon Zandvoort Olympic	Olympic distance		Q9980	NL			
+triathlons	Triathlon Zandvoort Sprint	Sprint distance		Q9980	NL			
+triathlons	Triathlon Haarlemmermeer Middle	Middle distance		Q995911	NL			
+triathlons	Triathlon Haarlemmermeer Olympic	Olympic distance		Q995911	NL			
+triathlons	Triathlon Haarlemmermeer Sprint	Sprint distance		Q995911	NL			
+triathlons	Triathlon Ouderkerk Olympic	Olympic distance		Q282729	NL			
+triathlons	Triathlon Ouderkerk Sprint	Sprint distance		Q282729	NL			
+triathlons	Triathlon Oud Gastel 1/4	Olympic distance		Q3303627	NL			
+triathlons	Triathlon Oud Gastel 1/8	Sprint distance		Q3303627	NL			
+triathlons	Triathlon Noordwijkerhout 1/4	Olympic distance		Q848988	NL			
+triathlons	Triathlon Noordwijkerhout 1/8	Sprint distance		Q848988	NL			
+triathlons	Triathlon Rosmalen 1/4	Olympic distance		Q2001490	NL			
+triathlons	Triathlon Rosmalen 1/8	Sprint distance		Q2001490	NL			
+triathlons	Triathlon Terheijden	Olympic distance		Q2488235	NL			
+triathlons	A&S Sprint Triathlon	Sprint distance		Q1615344	NL			
+triathlons	Ironman 5150 Westfriesland	Olympic distance		Q9938	NL			
+triathlons	Fun Fast Triathlon Middle	Middle distance		Q184454	NL			
+triathlons	Fun Fast Triathlon Olympic	Olympic distance		Q184454	NL			
+triathlons	Fun Fast Triathlon Sprint	Sprint distance		Q184454	NL			
+triathlons	Voorster Triathlon	Sprint distance		Q384772	NL			
+triathlons	The Gelreman Full	Full distance		Q130580	NL			
+triathlons	The Gelreman Middle	Middle distance		Q130580	NL			
+triathlons	GO Triathlon Herkingen 1/4	Olympic distance		Q2108965	NL			
+triathlons	GO Triathlon Herkingen 1/8	Sprint distance		Q2108965	NL			
+triathlons	GO Triathlon Zierikzee 1/4	Olympic distance		Q81076	NL			
+triathlons	GO Triathlon Zierikzee 1/8	Sprint distance		Q81076	NL			
+triathlons	Triathlon Zwolle 1/4	Olympic distance		Q793	NL			
+triathlons	Triathlon Zwolle 1/8	Sprint distance		Q793	NL			
+triathlons	Heuvelrug Triathlon 1/4	Olympic distance		Q10055	NL			
+triathlons	Heuvelrug Triathlon 1/8	Sprint distance		Q10055	NL			
+triathlons	Triathlon de Langstraat 1/4	Olympic distance		Q745038	NL			
+triathlons	Triathlon de Langstraat 1/8	Sprint distance		Q745038	NL			
+triathlons	Lauwers Triathlon Olympic	Olympic distance		Q1007150	NL			
+triathlons	Lauwers Triathlon Sprint	Sprint distance		Q1007150	NL			
+triathlons	Runforestrun Cross Triathlon	Other		Q2015118	NL			
+triathlons	Triathlon Poperinge	Sprint distance		Q499588	BE			
+triathlons	Triathlon Meulebeke	Sprint distance		Q822783	BE			
+triathlons	Triathlon Izegem	Olympic distance		Q392337	BE			
+triathlons	Triathlon Lievegem	Middle distance		Q46865167	BE			
+triathlons	Triathlon Veurne 1/4	Olympic distance		Q506707	BE			
+triathlons	Triathlon Veurne 1/8	Sprint distance		Q506707	BE			
+triathlons	Leuven City Triathlon	Sprint distance		Q118958	BE			
+triathlons	Triathlon Turnhout	Olympic distance		Q271783	BE			
+triathlons	Ilumen111	Other	111	Q241898	BE			
+triathlons	Sas Triathlon Humbeek	Other		Q633063	BE			
+triathlons	Triathlon Damme	Olympic distance		Q323408	BE			
+triathlons	Triathlon Meer 1/4	Olympic distance		Q724638	BE			
+triathlons	Triathlon Meer 1/8	Sprint distance		Q724638	BE			
+triathlons	Roesel Triathlon	Sprint distance		Q211037	BE			
+triathlons	Decospan Triathlon Kortrijk	Olympic distance		Q12995	BE			
+triathlons	Triathlon Vilvoorde	Sprint distance		Q318418	BE			
+triathlons	Triathlon Eeklo	Olympic distance		Q12440	BE			
+triathlons	Triathlon Hasselt	Olympic distance		Q58780	BE			
+triathlons	Hazentriathlon			Q12910	BE			
+triathlons	Trifest Ghent	Olympic distance		Q1296	BE			
+triathlons	Crosstriathlon Oudenaarde	Other		Q12992	BE			
+triathlons	Triathlon Haute Meuse Long	Other		Q545889	BE			
+triathlons	Triathlon Haute Meuse 1/8	Sprint distance		Q545889	BE			
+triathlons	Belgian Double Triathlon 1/4	Olympic distance		Q950129	BE			
+triathlons	Belgian Double Triathlon 1/8	Sprint distance		Q950129	BE			
+triathlons	Triathlon Kapelle-op-den-Bos	Olympic distance		Q911995	BE			
+triathlons	The Cave Triathlon Middle	Middle distance		Q736097	BE			
+triathlons	The Cave Triathlon Sprint	Sprint distance		Q736097	BE			
+triathlons	Triathlon De Bres	Sprint distance		Q929459	BE			
+triathlons	XTERRA Belgium	Other		Q134121	BE			
+triathlons	La Gileppe Trophy Olympic	Olympic distance		Q683634	BE			
+triathlons	La Gileppe Trophy Sprint	Sprint distance		Q683634	BE			
+triathlons	Deinze City Triathlon	Other	111	Q499313	BE			
+triathlons	Deinze City Triathlon Sprint	Sprint distance		Q499313	BE			
+triathlons	Mr. T Triathlon	Sprint distance		Q1296	BE			
+triathlons	Triathlon Boekhoute	Sprint distance		Q12901	BE			
+triathlons	Triathlon Oostduinkerke	Olympic distance		Q465545	BE			
+triathlons	Triathlon Hofstade	Olympic distance		Q179249	BE			
+triathlons	OpenLakes Belgium Middle	Middle distance		Q666853	BE			
+triathlons	OpenLakes Belgium Olympic	Olympic distance		Q666853	BE			
+triathlons	Triathlon Lacs de l'Eau d'Heure	Olympic distance		Q666853	BE			
+triathlons	Triathlon Brasschaat 1/4	Olympic distance		Q693513	BE			
+triathlons	Triathlon Brasschaat 1/8	Sprint distance		Q693513	BE			
+triathlons	Triathlon Geel 1/4	Olympic distance		Q464454	BE			
+triathlons	Triathlon Geel 1/8	Sprint distance		Q464454	BE			
+triathlons	Ros Beiaard City Triathlon 1/4	Olympic distance		Q13122	BE			
+triathlons	Ros Beiaard City Triathlon 1/8	Sprint distance		Q13122	BE			
+triathlons	Triathlon du Moulin de Boiron Middle	Middle distance		Q241069	BE			
+triathlons	Triathlon du Moulin de Boiron Olympic	Olympic distance		Q241069	BE			
+triathlons	Triathlon Latem	Olympic distance		Q737538	BE			
+triathlons	Triathlon Jabbeke 1/4	Olympic distance		Q465973	BE			
+triathlons	Triathlon Jabbeke 1/8	Sprint distance		Q465973	BE			
+triathlons	Triathlon des Sharks	Olympic distance		Q326771	BE			
+triathlons	Triathlon de la Salm	Olympic distance		Q650172	BE			
+triathlons	Triathlon de Chièvres	Olympic distance		Q95318	BE			
+triathlons	Ironman 70.3 Mossel Bay	Middle distance	113	Q995615	ZA		ironman-70-3	
+triathlons	Ironman 5150 Nelson Mandela Bay	Olympic distance		Q125434	ZA			
+triathlons	Cape Point Triathlon Ultra	Other		Q1013370	ZA			
+triathlons	Cape Point Triathlon Olympic	Olympic distance		Q1013370	ZA			
+triathlons	Cape Point Triathlon Sprint	Sprint distance		Q1013370	ZA			
+triathlons	Blue Lagoon Triathlon Ultra	Other		Q2568514	ZA			
+triathlons	Blue Lagoon Triathlon Olympic	Olympic distance		Q2568514	ZA			
+triathlons	Blue Lagoon Triathlon Sprint	Sprint distance		Q2568514	ZA			
+triathlons	Cape Town Triathlon Olympic	Olympic distance		Q5465	ZA			
+triathlons	Cape Town Triathlon Sprint	Sprint distance		Q5465	ZA			
+triathlons	Race2Hermanus Triathlon Ultra	Other		Q1613480	ZA			
+triathlons	Race2Hermanus Triathlon Olympic	Olympic distance		Q1613480	ZA			
+triathlons	Race2Hermanus Triathlon Sprint	Sprint distance		Q1613480	ZA			
+triathlons	Garden Route Triathlon Ultra	Other		Q370456	ZA			
+triathlons	Garden Route Triathlon Olympic	Olympic distance		Q370456	ZA			
+triathlons	Garden Route Triathlon Sprint	Sprint distance		Q370456	ZA			
+triathlons	Midlands Ultra Triathlon Ultra	Other	100	Q1503458	ZA			
+triathlons	Midlands Ultra Triathlon Olympic	Olympic distance		Q1503458	ZA			
+triathlons	Midlands Ultra Triathlon Sprint	Sprint distance		Q1503458	ZA			
+triathlons	Joburg Ultra Triathlon Ultra	Other	100	Q34647	ZA			
+triathlons	Joburg Ultra Triathlon Olympic	Olympic distance		Q34647	ZA			
+triathlons	Joburg Ultra Triathlon Sprint	Sprint distance		Q34647	ZA			
+triathlons	Durban Ultra Triathlon Ultra	Other	100	Q5468	ZA			
+triathlons	Durban Ultra Triathlon Olympic	Olympic distance		Q5468	ZA			
+triathlons	Durban Ultra Triathlon Sprint	Sprint distance		Q5468	ZA			
+triathlons	Sun City Ultra Triathlon Ultra	Other	100	Q985798	ZA			
+triathlons	Sun City Ultra Triathlon Olympic	Olympic distance		Q985798	ZA			
+triathlons	Sun City Ultra Triathlon Sprint	Sprint distance		Q985798	ZA			
+triathlons	Knysna Extreme Triathlon	Other		Q251137	ZA			
+triathlons	Woolworths X-Triathlon Paul Cluver	Other		Q1540958	ZA			
+triathlons	Breëland Triathlon			Q2319575	ZA			
+triathlons	Rosendal XTri Olympic	Olympic distance		Q7368551	ZA			
+triathlons	Rosendal XTri Sprint	Sprint distance		Q7368551	ZA			
+triathlons	Freestate Triathlon			Q37701	ZA			
+triathlons	Midvaal Ultra Triathlon	Other		Q2082061	ZA			
+triathlons	Benoni Ebotse Triathlon	Sprint distance		Q818106	ZA			
+triathlons	Tinman Joburg	Sprint distance		Q639518	ZA			
+triathlons	Tinman Durban	Sprint distance		Q5468	ZA			
+triathlons	Orkney Triathlon			Q1788096	ZA			
+triathlons	Upington Extreme			Q575780	ZA			
+triathlons	Peoples Triathlon			Q585092	ZA			
+triathlons	Steyn City Cross Triathlon	Other		Q34647	ZA			
+triathlons	Weymouth Triathlon	Sprint distance		Q661619	GB			
+triathlons	The Weymouth Classic	Middle distance		Q661619	GB			
+triathlons	Triathlon Leiderdorp			Q1000817	NL			
+triathlons	Triathlon Leeuwarden			Q25390	NL			
+triathlons	Triathlon Friesland			Q1915794	NL			
+triathlons	Triathlon Utrecht			Q803	NL			
+triathlons	Triathlon Weert			Q9774	NL			
+triathlons	Triathlon Geldrop			Q2636411	NL			
+triathlons	Triathlon Wijchen			Q72981	NL			
+triathlons	Speedman Triathlon Groningen			Q749	NL			
+triathlons	Triathlon Holten			Q3112138	NL			
+triathlons	Triathlon Alphen			Q213246	NL			
+triathlons	Triathlon Apeldoorn			Q101918	NL			
+triathlons	Tri Ambla			Q208259	NL			
+triathlons	Triathlon Langedijk			Q9944	NL			
+triathlons	Triathlon Schagen			Q9955	NL			
+triathlons	Triathlon Castricum			Q9910	NL			
+triathlons	UT Triathlon			Q10002	NL			
+triathlons	Triathlon Het Groene Woud			Q9856	NL			
+triathlons	Triathlon Anna Paulowna			Q562876	NL			
+triathlons	Triathlon Vroomshoop			Q2544104	NL			
+triathlons	Triathlon Dirkshorn			Q2594101	NL			
+triathlons	Midzomer Triathlon Leidschendam			Q1616233	NL			
+triathlons	Ironman 5150 Knokke-Heist	Olympic distance		Q12988	BE	2026		
+triathlons	Ironman 70.3 Knokke-Heist	Middle distance	113	Q12988	BE	2026	ironman-70-3	
+triathlons	Ironman 70.3 Edinburgh	Middle distance	113	Q23436	GB	2018	ironman-70-3	
+triathlons	Ironman 70.3 Exmoor	Middle distance	113	Q749338	GB	2017	ironman-70-3	
+triathlons	Ironman Maastricht-Limburg	Full distance	226	Q1309	NL	2022	ironman	
+triathlons	Ironman 70.3 Buffalo City	Middle distance	113	Q209537	ZA	yes	ironman-70-3	
+sportives	Cheshire Cat		164	Q134902	GB			
+sportives	Lincoln Grand Prix Sportive		161	Q180057	GB			
+sportives	Carten 100		161	Q10690	GB			
+sportives	Tour of Pembrokeshire		169	Q648732	GB			
+sportives	New Forest 100		163	Q2749703	GB			
+sportives	London to Brighton Bike Ride		87	Q84	GB			
+sportives	Dartmoor Classic		172	Q660484	GB			
+sportives	Dunwich Dynamo		182	Q84	GB			
+sportives	Exmoor Beast		161	Q749338	GB			
+sportives	Great North Bike Ride		97	Q681908	GB			
+sportives	Manchester to Blackpool Bike Ride		97	Q18125	GB			
+sportives	Cambridgeshire Classic		127	Q685640	GB			
+sportives	Wiltshire Classic		117	Q160642	GB			
+sportives	New Forest Classic		127	Q79848	GB			
+sportives	Surrey Hills Classic		123	Q2681944	GB			
+sportives	Chichester 100		163	Q207639	GB			
+sportives	Cotswolds 100		166	Q852772	GB			
+sportives	White Horse Challenge		145	Q2088790	GB			
+sportives	Tour de Manc			Q2560244	GB			
+sportives	Black Rat Cyclo-Sportive		160	Q771986	GB			
+sportives	White Rose Classic			Q1020951	GB			
+sportives	Ayrshire Alps Sportive			Q1011787	GB			
+sportives	Bike Oxford		129	Q34217	GB			
+sportives	Bike Chester		129	Q170263	GB			
+sportives	Tour of the Kingdom			Q211950	GB			
+sportives	Hampshire Hilly Hundred			Q172157	GB			
+sportives	Hell of the Ashdown			Q736186	GB			
+sportives	Kentish Killer			Q2353204	GB			
+sportives	Chase the Sun North		322	Q2575441	GB			
+sportives	Chase the Sun South		330	Q609390	GB			
+sportives	Etape Wales			Q1024911	GB			
+sportives	Cambrian Devil		213	Q1024885	GB			
+sportives	Brecon Beacons Devil		204	Q174734	GB			
+sportives	The Canterbury Bike Ride		129	Q29303	GB			
+sportives	Tour O The Borders			Q1011507	GB			
+sportives	Land's End 100			Q1892416	GB			
+sportives	Dirty Reiver		280	Q2064240	GB			
+sportives	The Gralloch		320	Q996643	GB			
+sportives	Joop Zoetemelk Classic		150	Q43631	NL			
+sportives	NXT Classic		150	Q1007134	NL			
+sportives	Ronde van Noord-Holland		250	Q972	NL			
+sportives	Holterbergtoer		150	Q3112138	NL			
+sportives	Veenendaal-Veenendaal		140	Q1840	NL			
+sportives	Stelling van Amsterdam		184	Q9974	NL			
+sportives	Ronde van de Stelling van Amsterdam		170	Q9969	NL			
+sportives	Bollenstreek Classic		130	Q332730	NL			
+sportives	Tulpen Classic		125	Q273746	NL			
+sportives	Reichswald Classic		160	Q197050	NL			
+sportives	Veluwe Krachttoer		150	Q2460099	NL			
+sportives	Freedom Ride		150	Q1310	NL			
+sportives	Elfmerentocht		150	Q23070	NL			
+sportives	Fietselfstedentocht		235	Q3291153	NL			
+sportives	Winterfiets Elfstedentocht		210	Q25390	NL			
+sportives	Giro d'Utrecht		150	Q803	NL			
+sportives	Tour d'Utrecht		150	Q803	NL			
+sportives	Vuelta a Utrecht		150	Q803	NL			
+sportives	Gelderse Elfdorpentocht		225	Q73221	NL			
+sportives	Abdijentocht La Trappe		125	Q2682795	NL			
+sportives	Giro di Schouwen-Duiveland		160	Q81076	NL			
+sportives	Hel van Twente		200	Q988	NL			
+sportives	Eroica Limburg		125	Q100076	NL			
+sportives	Theo de Rooij Classic		150	Q494359	NL			
+sportives	Koos Moerenhout Classic		175	Q9870	NL			
+sportives	Acht van Chaam Classic		125	Q2369076	NL			
+sportives	De Hanzekoers		210	Q10001	NL			
+sportives	Ronde van Nijmegen		170	Q47887	NL			
+sportives	Omloop der Zevenheuvelen		140	Q18088965	NL			
+sportives	Sallands Mooiste		140	Q2218851	NL			
+sportives	Ronde van de Westfriese Omringdijk		135	Q972	NL			
+sportives	Bauke Mollema Tocht		150	Q749	NL			
+sportives	Tocht van Groningen		160	Q749	NL			
+sportives	Pieter Weening Classic		150	Q2662899	NL			
+sportives	Hel van de Heuvelrug		180	Q1899314	NL			
+sportives	Veluwes Mooiste		150	Q615491	NL			
+sportives	Veluwe Heuvelentocht		175	Q2840627	NL			
+sportives	Hunebed Highway Classic		155	Q2784673	NL			
+sportives	Brabants Mooiste		120	Q9857	NL			
+sportives	Philippe Gilbert Classic		225	Q100076	NL			
+sportives	Mergelheuvelland 2-daagse		160	Q100022	NL			
+sportives	Gran Rondo Veluwe		160	Q3020264	NL			
+sportives	Gran Rondo Achterhoek		165	Q184256	NL			
+sportives	Dam tot Dam FietsClassic		160	Q727	NL			
+sportives	Harbour Tour		140	Q34370	NL			
+sportives	Ride for the Roses		100	Q9897	NL			
+sportives	Omloop van Zandvoort		120	Q9980	NL			
+sportives	Ename Classic		150	Q12992	BE			
+sportives	Hageland Classic		185	Q465710	BE			
+sportives	Hel van het Hageland		151	Q280182	BE			
+sportives	La Chouffe Classic		160	Q650274	BE			
+sportives	Tour des Collines		170	Q173219	BE			
+sportives	Memorial VDB		105	Q2351222	BE			
+sportives	Vélomédiane Claudy Criquielion		172	Q159974	BE			
+sportives	Klassieker Goede Doel		160	Q228863	BE			
+sportives	Delirium Vélo Tour		150	Q580315	BE			
+sportives	Fietsdodentocht		100	Q724025	BE			
+sportives	Ride Leuven			Q118958	BE			
+sportives	Flandrien Cyclo			Q950129	BE			
+sportives	947 Ride Joburg		97	Q34647	ZA			
+sportives	Amashova National Classic		106	Q185591	ZA			
+sportives	99er Cycle Tour		95	Q3041548	ZA			
+sportives	Coronation Double Century		202	Q1023257	ZA			
+sportives	The Herald Cycle Tour			Q125434	ZA			
+sportives	Dis-Chem Ride for Sight			Q891229	ZA			
+sportives	Winelands Cycle Race			Q1534385	ZA			
+sportives	Swartland Grand Prix			Q3113320	ZA			
+sportives	Tour Durban			Q5468	ZA			
+sportives	Mpumalanga Panorama Classic		140	Q2046203	ZA			
+sportives	Tour de Worcester			Q1025649	ZA			
+sportives	Build It Cycle Tour			Q370456	ZA			
+sportives	Cape Epic		650	Q5465	ZA			
+sportives	sani2c		263	Q933028	ZA			
+sportives	Trans Baviaans		230	Q827319	ZA			
+sportives	36ONE MTB Challenge		361	Q951049	ZA			
+sportives	Tankwa Trek			Q2038408	ZA			
+swims	Chillswim Coniston		8.4	Q338140	GB			
+swims	Chillswim Ullswater		12.1	Q2024923	GB			
+swims	Chillswim Windermere		17.7	Q391805	GB			
+swims	Epic Lakes Swim Ullswater			Q5569282	GB			
+swims	Epic Lakes Swim Windermere			Q390370	GB			
+swims	Henley Classic		2.1	Q990253	GB			
+swims	Henley Mile		1.6	Q990253	GB			
+swims	Thames Marathon		14	Q990253	GB			
+swims	Club to Pub		1.5	Q990253	GB			
+swims	Dart 10K		10	Q1007106	GB			
+swims	English Riviera Sea Swim			Q209055	GB			
+swims	Brighton Pier to Pier		1	Q131491	GB			
+swims	Brixham Breakwater Swim			Q921326	GB			
+swims	Thurlestone Arch Race			Q3526951	GB			
+swims	Swim London			Q84	GB			
+swims	Dock2Dock			Q84	GB			
+swims	Cotswolds Lake 62 Swim Festival		10	Q2539726	GB			
+swims	Zwemtocht Den Helder-Texel		4	Q9911	NL			
+swims	Swim-in Leiden		3	Q43631	NL			
+swims	Damster City Swim		3	Q995	NL			
+swims	Rondje Pampus		2.7	Q9948	NL			
+swims	Braakmankreekrace		5	Q2873143	NL			
+swims	Lange Afstand Sluis		10	Q10080	NL			
+swims	Lektocht Beusichem-Culemborg		6	Q816699	NL			
+swims	Open Water Het IJ		7	Q727	NL			
+swims	Renkumse Rijntocht		5	Q691725	NL			
+swims	Zeemijl van Bloemendaal		1.9	Q9908	NL			
+swims	Ter Rede van Hoorn		10	Q9938	NL			
+swims	Poeloversteek		6	Q1019099	NL			
+swims	Zeezwemtocht Vlissingen-Zoutelande		8	Q10084	NL			
+swims	Havenwedstrijd Breskens		2	Q641390	NL			
+swims	Open Water De Binnenmaas		5	Q922981	NL			
+swims	Zwemtocht Kattendijke-Wemeldinge			Q2735922	NL			
+swims	1001 Nachtzwem			Q208764	NL			
+swims	Swim to Fight Cancer Eindhoven			Q9832	NL			
+swims	Swim to Fight Cancer Breda			Q40844	NL			
+swims	Swim to Fight Cancer Nijmegen			Q47887	NL			
+swims	Swim to Fight Cancer The Hague			Q36600	NL			
+swims	Swim to Fight Cancer Tilburg			Q26430	NL			
+swims	Brugse Zwemdoortocht		5	Q12994	BE			
+swims	De Ster Open Water		5	Q13127	BE			
+swims	Flanders Open Water Cup Hazewinkel		5	Q695278	BE			
+swims	Lokeren Open Water		5	Q12910	BE			
+swims	Menen Open Water		5	Q213224	BE			
+swims	Namur en Nage			Q134121	BE			
+swims	Robben Island Crossing		7.4	Q5465	ZA			
+swims	Strandloper Swim		3.8	Q2568514	ZA			
+swims	Langebaan Around the Island Swim		3.2	Q2568514	ZA			
+swims	Great Shark Bait Swim		3.5	Q2568514	ZA			
+swims	Franschhoek Mile		1.6	Q1025086	ZA			
+swims	Devonbosch Mile		3.2	Q5460	ZA			
+swims	Môreson Mile		3	Q2038395	ZA			
+swims	Marina Mile		3.2	Q585092	ZA			
+swims	Harbour2Harbour		2.3	Q1025682	ZA			
+swims	Kromme Descent		13	Q1025682	ZA			
+swims	Aweh Let's Swim Kenton		14	Q5179475	ZA			
+swims	Bell Buoy Challenge		5	Q125434	ZA			
+swims	Walker Bay Swim		5	Q1613480	ZA			
+swims	Around the Rocks		2.4	Q2907090	ZA			
+swims	Roman Rock Swim			Q1013370	ZA			
+swims	Platinum Mile		1.6	Q6933861	ZA			
+swims	Gariep Open		5	Q1494266	ZA			
+swims	Sterkfontein Swim		3	Q1586262	ZA			
+swims	Oceans 8 Charity Swim		25.7	Q5468	ZA			
