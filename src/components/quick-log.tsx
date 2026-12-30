@@ -40,15 +40,15 @@ function difference(was: LogInput, now: LogInput): Details {
  * icons for everything else, of which one is open at a time. All of it saves by itself.
  */
 export function QuickLog({ t, saver, had, last = null, fresh = false, flat = false, onDate, onFilled, onPhotos }: {
-  t: Pick<LogThing, "id" | "fields">; saver: Saver; /** What was filled in before. */ had?: { log: EntityLog; photos: number }; /** The date picked for the thing before this one. */ last?: When | null;
+  t: Pick<LogThing, "id" | "fields"> & { type?: string | null }; saver: Saver; /** What was filled in before. */ had?: { log: EntityLog; photos: number }; /** The date picked for the thing before this one. */ last?: When | null;
   /** Another visit: nothing is logged before there is a date. */ fresh?: boolean; /** Not below a row with an icon. */ flat?: boolean;
   onDate?: (w: When) => void; /** What was filled in just now; nothing in it for a photo. */ onFilled?: (more: Details) => void; onPhotos?: (n: number) => void;
 }) {
   const router = useRouter();
   const [fields, setFields] = useState(t.fields), [currency, setCurrency] = useState("EUR");
   const [v, setV] = useState(() => valuesOf(had?.log, t.fields, "EUR"));
-  // The time of a run is what people come to fill in, so that question is there at once (Alex, 30 Dec 2026).
-  const [open, setOpen] = useState<string | null>(() => (askedNow(fields, v).some((f) => f.key === "finish_time") ? "finish_time" : null)), [picking, setPicking] = useState(false);
+  // The time of a run and the venue of a concert are what people come to fill in, so that question is there at once (Alex, 30 Dec 2026).
+  const [open, setOpen] = useState<string | null>(() => askedNow(fields, v).find((f) => f.key === "finish_time" || (t.type === "artist" && f.key === "venue" && !isFilled(v, f.key)))?.key ?? null), [picking, setPicking] = useState(false);
   const [state, setState] = useState<"" | "failed" | "price">("");
   const [people, setPeople] = useState<string[] | null>(null), [photos, setPhotos] = useState(had?.photos ?? 0), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
   const files = useRef<HTMLInputElement>(null);
@@ -93,6 +93,8 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
   // The cursor goes to what was just asked for.
   const answer = useRef<HTMLDivElement>(null);
   const tapped = useRef(false);
+  // By itself a search opens only with a keyboard at hand: on a phone its field stands there, and one tap brings the keyboard.
+  const [search, setSearch] = useState(() => !!open && matchMedia("(pointer: fine)").matches);
   useEffect(() => { if (open && tapped.current && !PICKED.has(open)) answer.current?.querySelector("input")?.focus(); }, [open]);
 
   const rating = fields.find((f) => f.key === "rating");
@@ -113,7 +115,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
         if (!seen.current.price) { seen.current = { ...seen.current, currency: x.currency }; sent.current = { ...sent.current, currency: x.currency }; setV(seen.current); }
       }).catch(() => {});
     }
-    tapped.current = true;
+    tapped.current = true; setSearch(true);
     setOpen(open === f.key ? null : f.key);
   };
   const addFiles = async (some: File[]) => {
@@ -163,7 +165,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
           {asked && (
             <div ref={answer} className="mt-1.5">
               {asked.key === "companions" ? <People known={people} value={v.companions} onChange={(names) => set("companions", names)} />
-                : <LogField key={`${asked.key}${currency}${PICKED.has(asked.key) && fields !== t.fields}`} f={asked} v={v} set={set} entityId={t.id} start />}
+                : <LogField key={`${asked.key}${currency}${PICKED.has(asked.key) && fields !== t.fields}`} f={asked} v={v} set={set} entityId={t.id} start={search} />}
             </div>
           )}
         </>
