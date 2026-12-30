@@ -28,7 +28,7 @@ async function read<T>(fn: string, args: Record<string, unknown> = {}): Promise<
 }
 
 /** fixed: from the source or for the whole category, so not to take off here. */
-export type ThingChoices = { field: string; label: string; shared: boolean; fixed: Choice[]; added: AddedChoice[] };
+export type ThingChoices = { field: string; label: string; shared: boolean; /** The same everywhere, such as seat areas. */ wide: boolean; fixed: Choice[]; added: AddedChoice[] };
 
 export const PAGE = 100;
 const getNames = cache(async () => readNameCounts(await createClient()));
@@ -107,7 +107,7 @@ export async function getThingChoices(id: string, type: string): Promise<ThingCh
   const supabase = await createClient();
   const [{ data: on }, { data: defs }, { data: added }, { data: thing }] = await Promise.all([
     supabase.from("entity_type_log_fields").select("field_key,label_override,options_override,entity_types!inner(key)").eq("entity_types.key", type).order("position"),
-    supabase.from("log_field_defs").select("key,label,options,choices_from,shared_choices").eq("own_answer", true),
+    supabase.from("log_field_defs").select("key,label,options,choices_from,shared_choices,together").eq("own_answer", true),
     supabase.rpc("log_choices_of", { p_entity: Number(id) }),
     supabase.from("entities").select("attributes").eq("id", Number(id)).maybeSingle(),
   ]);
@@ -115,9 +115,9 @@ export async function getThingChoices(id: string, type: string): Promise<ThingCh
     const d = (defs ?? []).find((x) => x.key === f.field_key);
     if (!d) return [];
     const attributes = (thing?.attributes ?? {}) as Record<string, unknown>;
-    return [{ field: d.key as string, label: f.label_override ?? (d.label as string), shared: d.shared_choices as boolean,
+    return [{ field: d.key as string, label: f.label_override ?? (d.label as string), shared: d.shared_choices as boolean, wide: ((d.together ?? []) as string[]).includes(type),
       fixed: uniqueChoices([...readChoices(d.choices_from ? attributes[d.choices_from as string] : null), ...readChoices(f.options_override ?? d.options)]),
-      added: ((added ?? []) as AddedChoice[]).filter((c) => c.field === d.key) }];
+      added: ((added ?? []) as AddedChoice[]).filter((c) => c.field === d.key && !c.typed) }];
   });
 }
 /** Every log detail there is. A new one goes into the register first, never through the back-end. */

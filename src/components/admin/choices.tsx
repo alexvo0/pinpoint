@@ -9,7 +9,7 @@ import { category } from "@/lib/categories";
 import { useAct } from "@/components/admin/shell";
 import { Card, Field, inputClass, secondary } from "@/components/admin/ui";
 
-export function ScopePick({ value, onChange, name, type, shared }: { value: ChoiceScope; onChange: (s: ChoiceScope) => void; name: string; type: string; shared: boolean }) {
+function ScopePick({ value, onChange, name, type, shared }: { value: ChoiceScope; onChange: (s: ChoiceScope) => void; name: string; type: string; shared: boolean }) {
   return (
     <select value={value} onChange={(e) => onChange(e.target.value as ChoiceScope)} className={inputClass}>
       <option value="thing">{shared ? `At ${name}, and in the search` : `At ${name}`}</option>
@@ -31,7 +31,7 @@ export function ThingAnswers({ id, name, type, details }: { id: string; name: st
 }
 
 function One({ id, name, type, d }: { id: string; name: string; type: string; d: ThingChoices }) {
-  const { act, pending } = useAct();
+  const { act, pending } = useAct(), always = d.wide && !d.shared;
   const [text, setText] = useState(""), [city, setCity] = useState(""), [scope, setScope] = useState<ChoiceScope>("thing"), [open, setOpen] = useState(false);
   return (
     <div className="mt-3 border-t border-line pt-3">
@@ -48,10 +48,10 @@ function One({ id, name, type, d }: { id: string; name: string; type: string; d:
         </ul>
       )}
       {!open ? <button type="button" onClick={() => setOpen(true)} className="min-h-11 text-sm font-medium text-acc">Add one</button> : (
-        <form className="mt-2 grid gap-3" onSubmit={(e) => { e.preventDefault(); act(() => addChoice(id, d.field, text, city, scope, null), "Added", { then: () => { setText(""); setCity(""); setOpen(false); } }); }}>
+        <form className="mt-2 grid gap-3" onSubmit={(e) => { e.preventDefault(); act(() => addChoice(id, d.field, text, city, always ? "all" : scope, null), "Added", { then: () => { setText(""); setCity(""); setOpen(false); } }); }}>
           <Field label="Name"><input required maxLength={120} value={text} onChange={(e) => setText(e.target.value)} className={inputClass} /></Field>
           {d.field === "venue" && <Field label="City"><input maxLength={80} value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} /></Field>}
-          <Field label="Where people can pick it"><ScopePick value={scope} onChange={setScope} name={name} type={type} shared={d.shared} /></Field>
+          {!always && <Field label="Where people can pick it"><ScopePick value={scope} onChange={setScope} name={name} type={type} shared={d.shared} /></Field>}
           <button type="submit" disabled={pending || !text.trim()} className={secondary}>Add</button>
         </form>
       )}

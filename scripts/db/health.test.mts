@@ -81,6 +81,17 @@ test("slow and failed answers are written down, quick ones and nonsense aren't",
   assert.equal(await as<number>(ADMIN, "select admin_health_off()"), 2, "errors, and no copy");
 });
 
+test("several notes come in together, and nonsense among them does no harm", options, async () => {
+  const slow = async () => Number((await db.query("select count(*) n from health_slips")).rows[0].n), before = await slow();
+  const send = (notes: unknown) => as(null, `select note_slips('${JSON.stringify(notes)}')`);
+  await send([{ what: "search_things", ms: 1500, why: null }, { what: "my_list_page", ms: 2000, why: null }, { what: "lists", ms: 20, why: null }, { what: "lists", ms: "long" }, { ms: 4000 }, 7]);
+  assert.equal(await slow(), before + 2);
+  await send({ what: "search_things", ms: 1500 });
+  await send(Array.from({ length: 80 }, () => ({ what: "lists", ms: 1200, why: null })));
+  assert.equal(await slow(), before + 52, "at most fifty at once");
+  await db.query("delete from health_slips where ms = 1200 or ms = 2000");
+});
+
 test("nobody can fill the table", options, async () => {
   await db.query("insert into health_slips (area, ms) select 'rest', 1200 from generate_series(1, 300)");
   await as(null, "select note_slip('search_things', 1500)");

@@ -6,15 +6,16 @@ import { CaretDown, Check, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-ic
 import { findChoices, findVenues, venueOnMap } from "@/app/log-actions";
 import { CategoryTile } from "@/components/icon";
 import { PlaceSearch } from "@/components/make/place-search";
-import { isNamed, matchesChoice, sameChoice, uniqueChoices, type Choice } from "@/lib/choices";
+import { alsoSaid, isNamed, matchesChoice, sameChoice, uniqueChoices, type Choice } from "@/lib/choices";
 
 /**
  * One answer out of the known ones. It opens in place with those of this thing; typing narrows them, finds more
  * (`shared`: a theatre another musical played in) and, with `own`, lets somebody keep what they typed. Where something was
  * (field `venue`) is looked up among all our places, and on the map after a tap; without either it is only words.
  */
-export function ChoicePick({ label, field, entityId, choices, shared, own, isPrivate = false, start = false, value, onChange }: {
+export function ChoicePick({ label, field, entityId, choices, shared, own, checked = true, onlyOurs = false, isPrivate = false, start = false, value, onChange }: {
   label: string; field: string; entityId: string; choices: Choice[]; shared: boolean; own: boolean;
+  /** We look at typed answers. */ checked?: boolean; /** For the back-end: nothing from the map. */ onlyOurs?: boolean;
   /** Typed answers of a private log never reach the back-end. */ isPrivate?: boolean;
   /** Opens at once, when somebody just asked for this detail. */ start?: boolean;
   value: Choice | null; onChange: (c: Choice | null) => void;
@@ -40,9 +41,11 @@ export function ChoicePick({ label, field, entityId, choices, shared, own, isPri
   const mine = word ? choices.filter((c) => matchesChoice(c, word)) : choices;
   // The answer to the words before stays until the new one is there, as far as it still fits.
   const more = asks ? (found?.items ?? []).filter((c) => (found?.q === word || matchesChoice(c, word)) && !choices.some((m) => sameChoice(m, c))) : [];
-  const items: { c: Choice; typed?: boolean; map?: boolean }[] = uniqueChoices([...mine, ...more]).map((c) => ({ c }));
+  const known = uniqueChoices([...mine, ...more]);
+  // What has exactly these words, also as other words for it, goes first.
+  const items: { c: Choice; typed?: boolean; map?: boolean }[] = (word ? [...known.filter((c) => isNamed(c, word)), ...known.filter((c) => !isNamed(c, word))] : known).map((c) => ({ c }));
   const waiting = asks && found?.q !== word;
-  if (venue && word.length >= 2 && !waiting) items.push({ c: { name: word }, map: true });
+  if (venue && !onlyOurs && word.length >= 2 && !waiting) items.push({ c: { name: word }, map: true });
   if (own && word && !waiting && !items.some((i) => !i.map && isNamed(i.c, word))) items.push({ c: { name: word }, typed: true });
 
   const close = () => { setOpen(false); setFar(false); setQ(""); setAt(-1); setFound(null); };
@@ -61,7 +64,7 @@ export function ChoicePick({ label, field, entityId, choices, shared, own, isPri
   });
   const go = (n: number) => { setAt(n); rows.current?.children[n]?.scrollIntoView({ block: "nearest" }); };
   const look = "min-h-11 w-full rounded-tabs border border-cl bg-card text-base";
-  const hint = venue ? "Only as words, without a place" : isPrivate ? "Stays in your private log" : "New here. We check it, so others can pick it too";
+  const hint = venue ? "Only as words, without a place" : isPrivate ? "Stays in your private log" : !checked ? "" : "New here. We check it, so others can pick it too";
 
   return (
     <div ref={box}>
@@ -110,8 +113,8 @@ export function ChoicePick({ label, field, entityId, choices, shared, own, isPri
                     : typed && venue ? <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-tile border border-dashed border-ring text-mut"><Plus size={16} weight="bold" aria-hidden /></span>
                     : typed && <Plus size={18} weight="bold" className="shrink-0 text-acc" aria-hidden />}
                   <span className="min-w-0 flex-1">
-                    <span className={`block break-words leading-snug ${typed && !venue ? "font-medium text-acc" : ""}`}>{map ? `Find “${c.name}” on the map` : typed ? `Use “${c.name}”` : c.name}</span>
-                    {(typed || map || c.line || c.city) && <span className="block text-[13px] text-mut">{map ? "Any place or address in the world" : typed ? hint : c.line ?? c.city}</span>}
+                    <span className={`block break-words leading-snug ${typed && !venue ? "font-medium text-acc" : ""}`}>{map ? `Find “${c.name}” on the map` : typed ? `Use “${c.name}”` : c.name}{!map && !typed && !c.type && word && (c.was || alsoSaid(c, word)) && <span className="ml-2 text-[13px] text-mut">also {c.was ?? alsoSaid(c, word)}</span>}</span>
+                    {((typed && hint) || map || c.line || c.city) && <span className="block text-[13px] text-mut">{map ? "Any place or address in the world" : typed ? hint : c.line ?? c.city}</span>}
                   </span>
                   {on && <Check size={18} weight="bold" className="shrink-0 text-acc" aria-hidden />}
                 </li>

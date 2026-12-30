@@ -19,7 +19,7 @@ import {
   sharedPart, sharedRpc, type SharedFn, type ExploreBase, type ExploreRec, type FieldBase, type FieldSwitch, type Basics, type ListBase, NO_LISTS,
 } from "@/lib/shared";
 import { close as comesClose, plain as plainWords, findLists, indexLists } from "@/lib/list-words";
-import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
+import { readChoices, uniqueChoices, withAlso, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, insideName, listHref, partItems, typeItems, type FactParts, type InsideList, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
 import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
@@ -551,8 +551,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const types = typeItems(factParts), type = types.find((t) => t.fact === fact) ?? null;
   const partsToFollow = base.followMode !== "whole" && (parts.length > 0 || types.some((t) => t.own));
   const kinds = base.followMode !== "whole" ? followKinds(l.follow_parts) : [];
-  const insideRecs = await insideNow;
   const readPills = async (): Promise<Pills> => {
+    const insideRecs = await insideNow;
     const [topLists, places, { data: perType }, onHome] = await Promise.all([tops, pills, ticksPerType, linesOnHome()]);
     const [mineInside, ruleOf] = await Promise.all([user && insideRecs.length ? progressFor(insideRecs.map((x) => x.rec.id)) : null, getTotalRules()]);
     const ticks = new Map(((perType ?? []) as { part_id: number; n: number }[]).map((r) => [s(r.part_id), r.n]));
@@ -589,7 +589,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // The map and the pills take longest and stand apart on the page, so the page of a list shows without them and they follow.
   const mapSoon = opts.soon && !!user && (!!wholeMap || (!!points && base.placed));
   const map = mapSoon ? null : await readMap();
-  const hasPills = parts.length > 0 || types.length > 0 || insideRecs.length > 0, pillsSoon = opts.soon && !!user && hasPills && !ownPage;
+  // The lists inside it only decide this when there is nothing else, so the rows don't wait for them.
+  const hasPills = parts.length > 0 || types.length > 0 || (await insideNow).length > 0, pillsSoon = opts.soon && !!user && hasPills && !ownPage;
   const { partChoices, topLists, inside, topTypes, onHome: pillsOnHome } = pillsSoon ? { partChoices: null, topLists: [], inside: [], topTypes: [], onHome } : await readPills();
 
   // From the middle of a city a distance per thing would say nothing: that needs the phone.
@@ -679,13 +680,13 @@ export type FieldDef = {
   key: string; label: string; input: string; placement: "first" | "button";
   options: unknown[]; position: number;
   /** Answers to pick from: those of this thing first, then of its category. */ choices: Choice[];
-  /** People may type another answer. */ own: boolean; /** More can be found among other things. */ shared: boolean;
+  /** People may type another answer. */ own: boolean; /** We look at those, so others can pick them too. */ checked: boolean; /** More can be found among other things. */ shared: boolean;
 };
 
 /** What is asked about something people added themselves, which has no category of its own to say it. */
 export const OWN_ASKS = ["photos", "companions", "note"].map((k, i) => ({ field_key: k, placement: "button", position: 90 + i, label_override: null, options_override: null }));
 
-const NO_CHOICES = { choices: [] as Choice[], own: false, shared: false };
+const NO_CHOICES = { choices: [] as Choice[], own: false, checked: false, shared: false };
 
 /** The questions of a log form: the first switch for a field counts. `attributes` and `added` hold the answers of one thing. */
 export function formFields(switches: FieldSwitch[], defs: FieldBase["defs"], attributes: Record<string, unknown> = {}, added: AddedChoice[] = []): FieldDef[] {
@@ -694,15 +695,15 @@ export function formFields(switches: FieldSwitch[], defs: FieldBase["defs"], att
   for (const f of switches) {
     const d = defMap.get(f.field_key);
     if (!d || fields.has(f.field_key)) continue;
-    const options = f.options_override ?? d.options ?? [];
+    const options = f.options_override ?? d.options ?? [], here = added.filter((c) => c.field === f.field_key);
     fields.set(f.field_key, {
       key: f.field_key, label: f.label_override ?? d.label, input: d.input_type,
       placement: f.placement === "first" ? "first" : "button",
-      options, position: f.position, own: !!d.own_answer, shared: !!d.shared_choices,
-      choices: uniqueChoices([
+      options, position: f.position, own: !!d.own_answer, checked: d.checked !== false, shared: !!d.shared_choices,
+      choices: withAlso(uniqueChoices([
         ...readChoices(d.choices_from ? attributes[d.choices_from] : null),
-        ...readChoices(added.filter((c) => c.field === f.field_key)), ...readChoices(options),
-      ]),
+        ...readChoices(here.filter((c) => !c.typed)), ...readChoices(options),
+      ]), here),
     });
   }
   if (!fields.has("status")) fields.set("status", { key: "status", label: "Status", input: "select", placement: "first", options: [], ...NO_CHOICES, position: 0 });
@@ -803,7 +804,7 @@ export const getEntity = cache(async (id: string) => {
     user && listIds.length
       ? supabase.from("list_log_fields").select("list_id,field_key,placement,position,label_override,options_override").in("list_id", listIds)
       : Promise.resolve({ data: [] }),
-    shared(() => sharedFields(e.entity_type_id as number), () => readFields(supabase, e.entity_type_id as number)).catch(() => ({ type: [], defs: [] })),
+    shared(() => sharedFields(e.entity_type_id as number), () => readFields(supabase, e.entity_type_id as number)).catch((): FieldBase => ({ type: [], defs: [] })),
     getTotalRules(),
   ]);
   const recs = (listRecs ?? []) as unknown as ListRec[];
@@ -823,7 +824,7 @@ export const getEntity = cache(async (id: string) => {
   const { type: typeFields, defs } = fieldBase;
   const byYou = !!user && e.created_by === user.id && e.status !== "active";
   const ofLists = ((listFields ?? []) as (FieldSwitch & { list_id: number })[]).filter((x) => formLists.has(x.list_id));
-  const fields = askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? []) as AddedChoice[]), uses);
+  const fields = askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? fieldBase.added ?? []) as AddedChoice[]), uses);
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
