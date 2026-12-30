@@ -6,7 +6,7 @@ import { LinkBreak } from "@phosphor-icons/react/dist/ssr";
 import { LoadingRows } from "@/components/loading";
 import { Invitation } from "@/components/profile/ask-friend";
 import { getUser } from "@/lib/data";
-import { getInviter, getShownProfile, listsToFollow } from "@/lib/profile";
+import { getFriendsGet, getInviter, getShownProfile, listsToFollow } from "@/lib/profile";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/i/[code]">): Promise<Metadata> {
@@ -38,6 +38,6 @@ async function Invited({ params }: Pick<PageProps<"/i/[code]">, "params">) {
   );
   if (who.mine) redirect("/friends");
   if (who.state === "friends") redirect(`/u/${who.username}`);
-  const p = who.open ? await getShownProfile(who.username).catch(() => null) : null;
-  return <Invitation who={{ username: who.username, name: who.name, photo: who.photo }} code={code} signedIn={!!user} state={who.state} lists={p ? listsToFollow(p) : []} />;
+  const [p, see] = await Promise.all([who.open ? getShownProfile(who.username).catch(() => null) : null, getFriendsGet()]);
+  return <Invitation who={{ username: who.username, name: who.name, photo: who.photo }} code={code} signedIn={!!user} state={who.state} lists={p ? listsToFollow(p) : []} see={see} />;
 }

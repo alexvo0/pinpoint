@@ -5,8 +5,6 @@ import { LoadingList, LoadingRows } from "@/components/loading";
 import { Peek } from "@/components/peek";
 import { fitName } from "@/lib/name-width";
 import { getExplore, getList, getQuickLists, getUser, listOpts, search, type ExploreList, type ExploreTab, type PartRow, type SearchList } from "@/lib/data";
-import { FriendsNews } from "@/components/friends-news";
-import { getFriendsNews } from "@/lib/profile";
 import { onPhone } from "@/lib/phone";
 import { asCategory, category, headingOf, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
@@ -126,8 +124,7 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
 async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked: boolean }) {
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
-  const [{ themes, theme, city, here, parts, popular, friends, yours }, phone, user, news, quick] = await Promise.all([getExplore(themeKey, tab, map), onPhone(), getUser(),
-    !map && !themeKey && (!tab || tab === "friends") ? getFriendsNews() : [], getQuickLists()]);
+  const [{ themes, theme, city, here, parts, popular, friends, yours }, phone, user, quick] = await Promise.all([getExplore(themeKey, tab, map), onPhone(), getUser(), getQuickLists()]);
   const isList = (l: (typeof popular)[number]): l is ExploreList => !("partId" in l);
   const tk = theme?.key ?? null;
   const chips = themes.length > 0 && (
@@ -233,7 +230,6 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
             {!city && <p className="mt-3"><LocateButton known={false}>See what&rsquo;s near you</LocateButton></p>}
             {popularNow.length > 0 && <Few title="Popular" all={href(null, "popular")}>{popularNow.map(either)}</Few>}
             {amongFriends.length > 0 && <Few title="Friends" all={href(null, "friends")}>{amongFriends.map((l) => row(l))}</Few>}
-            <FriendsNews news={news} />
             <LocateQuietly known={city?.from === "phone"} />
             {here.length + parts.length + popular.length + friends.length === 0 && nothing}
           </>
@@ -297,7 +293,6 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
             {!here.length && !parts.length && <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>{theme ? `Nothing in ${theme.name} here yet.` : "No lists here yet."}</p>}
           </>
         )}
-        {tab === "friends" && <FriendsNews news={news} />}
         {(tab === "popular" || tab === "friends") && (whole.length > 0 ? <ul className={`${CARD} mt-1.5`}>{whole.map(either)}</ul> : (
           <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>
             {tab === "friends" ? "Nothing new from friends" : "Nothing new to follow here."}

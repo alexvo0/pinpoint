@@ -10,6 +10,7 @@ import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
 import type { AskList } from "@/lib/data";
 import type { FriendState } from "@/lib/profile";
+import type { FriendsGet } from "@/lib/who-sees";
 
 /** "2 friends in common" */
 export const inCommon = (n: number) => (n > 0 ? `${n} ${n === 1 ? "friend" : "friends"} in common` : null);
@@ -29,7 +30,7 @@ export function useFriend(username: string) {
 }
 
 /** On someone's profile: ask them, answer them, or stop. */
-export function FriendButton({ username, name, photo, state, signedIn, lists = [] }: { username: string; name: string; photo: string | null; state: FriendState; signedIn: boolean; /** Theirs, to follow as well after signing in. */ lists?: AskList[] }) {
+export function FriendButton({ username, name, photo, state, signedIn, see, lists = [] }: { username: string; name: string; photo: string | null; state: FriendState; signedIn: boolean; /** What your own friends see. */ see: FriendsGet; /** Theirs, to follow as well after signing in. */ lists?: AskList[] }) {
   const { busy, act } = useFriend(username);
   const [sheet, setSheet] = useState(false);
   const line = state === "asks_you" ? `${name} wants to be friends.`
@@ -37,7 +38,7 @@ export function FriendButton({ username, name, photo, state, signedIn, lists = [
   return (
     <div className="mt-5 flex flex-col items-center gap-2 text-center">
       <div className="flex gap-2">
-        {(state === "none" || state === "asked") && <AddFriend who={{ username, name, photo }} signedIn={signedIn} state={state} lists={lists} className={FILLED}><UserPlus size={19} weight="bold" aria-hidden />Add friend</AddFriend>}
+        {(state === "none" || state === "asked") && <AddFriend who={{ username, name, photo }} signedIn={signedIn} state={state} see={see} lists={lists} className={FILLED}><UserPlus size={19} weight="bold" aria-hidden />Add friend</AddFriend>}
         {state === "asks_you" && <>
           <button type="button" disabled={busy} onClick={() => act("add", `You and ${name} are friends`)} className={FILLED}>Yes</button>
           <button type="button" disabled={busy} onClick={() => act("decline")} className={SOFT}>No</button>
@@ -46,7 +47,7 @@ export function FriendButton({ username, name, photo, state, signedIn, lists = [
         {state === "friends" && <button type="button" disabled={busy} onClick={() => setSheet(true)} className={SOFT}>Friends</button>}
       </div>
       {line && <p className="max-w-[300px] text-sm text-mut">{line}</p>}
-      {state === "asks_you" && <FriendsSee className="-mt-2" />}
+      {state === "asks_you" && <FriendsSee see={see} className="-mt-2" />}
       {sheet && (
         <Sheet title={`You and ${name}`} onClose={() => setSheet(false)}>
           <button type="button" onClick={() => { setSheet(false); act("remove"); }} className="min-h-12 w-full rounded-button border border-edge bg-card font-semibold">Stop being friends</button>

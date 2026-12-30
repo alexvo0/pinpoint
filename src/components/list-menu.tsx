@@ -2,12 +2,13 @@
 
 import { useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowsMerge, CopySimple, Export, Flag, House, Lightbulb, ListChecks, NotePencil, PencilSimple, SealCheck } from "@phosphor-icons/react";
+import { ArrowsMerge, CopySimple, Export, Eye, EyeSlash, Flag, House, Lightbulb, ListChecks, NotePencil, PencilSimple, SealCheck } from "@phosphor-icons/react";
 import { followChoices } from "@/app/actions";
+import { setListHidden } from "@/app/profile-actions";
 import { mergedInto, undoMerge, type MergedInto } from "@/app/merge-actions";
 import { copyList } from "@/app/own-list-actions";
 import { FollowSheet } from "@/components/follow-sheet";
-import { OwnSettings, type Settings } from "@/components/follow-button";
+import { OwnSettings, type Hidden, type Settings } from "@/components/follow-button";
 import { followList } from "@/components/way-sheet";
 import { ListAbout, type About } from "@/components/list-about";
 import { SuggestPanel } from "@/components/make/suggest-to";
@@ -23,9 +24,9 @@ import { sharePath } from "@/lib/share";
 
 const dayMonth = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 /** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
-export function ListMenu({ listId, name, category, mark, about, mine, adds, settings, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable, share }: {
+export function ListMenu({ listId, name, category, mark, about, mine, adds, settings, hides = null, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable, share }: {
   listId: string; name: string; /** What it is a list of. */ category: string | null; /** What Share sends: this list, or the part that stands here as one. */ share: { path: string; name: string; /** Not a part of it. */ whole?: boolean }; mark: Mark | null; about: About; mine: boolean; /** Somebody else’s, and you may put things on it. */ adds: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
-  /** Your own list: how you follow it. */ settings: Settings | null; /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The type on screen: its number, and how the address says it ("setting:indoor"). */ typeId: string | null; fact: string | null; copyable: boolean;
+  /** Your own list: how you follow it. */ settings: Settings | null; /** You did something on it without following it whole: whether you hid that. Null: nothing to choose here. */ hides?: Hidden; /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The type on screen: its number, and how the address says it ("setting:indoor"). */ typeId: string | null; fact: string | null; copyable: boolean;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -53,6 +54,10 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
     const r = await followList(listId, null, path).catch(() => ({ ok: false }));
     showToast(r.ok ? { title: `${name} is on Home` } : { title: "That didn\u2019t work", line: "Try again in a moment" });
   });
+  const hide = () => start(async () => {
+    const r = await setListHidden(listId, !hides).catch(() => ({ ok: false }));
+    showToast(r.ok ? { title: hides ? "Others see it again" : "Only you see it now" } : { title: "That didn\u2019t work", line: "Try again in a moment" });
+  });
   const copy = () => {
     if (!signedIn) return router.push(`/login?next=${encodeURIComponent(path)}`);
     start(async () => {
@@ -71,6 +76,7 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
         ...(onlyMe ? (mine ? [{ label: "Share", icon: <Export size={21} />, onSelect: () => router.push(`/make/${listId}?tab=people`) }] : []) : left ? [] : [{ label: "Share", icon: <Export size={21} />, onSelect: () => (mine && share.whole ? setShareOwn(true) : void sharePath(share.path, share.name)) }]),
         ...(signedIn && parts ? [{ label: "Choose what you follow", icon: <ListChecks size={21} />, onSelect: choose }] : []),
         ...(settings ? [settings.followed ? { label: settings.yours ? "On your Home" : "Following", icon: <House size={21} />, onSelect: () => setHome(true) } : { label: "Follow it, for on Home", icon: <House size={21} />, onSelect: follow }] : []),
+        ...(hides !== null ? [hides ? { label: "Let others see it", icon: <Eye size={21} />, onSelect: hide } : { label: "Hide from others", icon: <EyeSlash size={21} />, onSelect: hide }] : []),
         ...(mine ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }]
           : [...(adds ? [{ label: "Edit list", icon: <PencilSimple size={21} />, onSelect: () => router.push(`/make/${listId}`) }] : []), { label: "Make your own version", icon: <CopySimple size={21} />, onSelect: () => setVersions(true) }]),
         ...merged.map((m) => ({ label: `Bring back ${m.name}`, line: `Until ${dayMonth(m.until)}`, icon: <ArrowsMerge size={21} />, onSelect: () => back(m) })),

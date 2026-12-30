@@ -7,6 +7,7 @@ import { NewsList } from "@/components/news-list";
 import { PageTop } from "@/components/page-top";
 import { getUser } from "@/lib/data";
 import { getNews } from "@/lib/news";
+import { getFriendsGet } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -20,8 +21,8 @@ export default function NotificationsPage() {
 }
 
 async function Content() {
-  const [user, news] = await Promise.all([getUser(), getNews()]);
+  const [user, news, see] = await Promise.all([getUser(), getNews(), getFriendsGet()]);
   if (!user) redirect("/login?next=/notifications");
   if (!news) return <p className="px-5 py-8 text-center text-sm text-mut">This didn&rsquo;t load. Reload to try again.</p>;
-  return <NewsList {...news} />;
+  return <NewsList {...news} see={see} />;
 }

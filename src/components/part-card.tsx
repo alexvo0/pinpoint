@@ -6,13 +6,13 @@ import { plural, type ListLook } from "@/lib/categories";
 import type { OnScreen } from "@/lib/list-parts";
 import { showsTotal, usualTotal, type TotalRule } from "@/lib/total";
 
-type Of = { id: string; name: string; categoryKey: string | null; look: ListLook; signedIn: boolean; followed: boolean; followsWhole: boolean; listOnHome: boolean; tracks: Tracks; rule: TotalRule };
+type Of = { id: string; name: string; categoryKey: string | null; look: ListLook; signedIn: boolean; followed: boolean; followsWhole: boolean; listOnHome: boolean; tracks: Tracks; rule: TotalRule; /** You hid the list. */ showsOthers: boolean; hidden: boolean };
 
 /** Follow, for a part that can be followed. */
 export function FollowPart({ list, at }: { list: Of; at: OnScreen }) {
   if (!at.part || !(at.part.can || at.part.on)) return null;
   return <FollowPartButton key={at.part.id} listId={list.id} name={list.name} part={at.part} called={at.name} followed={list.followed} whole={list.followsWhole} onHome={list.listOnHome}
-    total={{ now: showsTotal(at, list.rule), usual: usualTotal(at, list.rule) }} tracks={list.tracks} />;
+    total={{ now: showsTotal(at, list.rule), usual: usualTotal(at, list.rule) }} tracks={list.tracks} hidden={list.showsOthers ? list.hidden : null} />;
 }
 
 /** The part you look at, as the list it is, below the pills. A tap opens it as a list of its own (Alex, 25 Dec 2026).

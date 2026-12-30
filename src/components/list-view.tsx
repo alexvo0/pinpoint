@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { whyClosed } from "@/lib/closed-list";
 import { Sponsored } from "@/components/sponsored";
-import { InstagramLogo, LockSimple, PencilSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
+import { EyeSlash, InstagramLogo, LockSimple, PencilSimple, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { FEW, FEW_LEFT, FILTER_LABEL, SORT_LABEL, getKnown, getMergeOffer, getListFacts, type Pills, type getList } from "@/lib/data";
 import { onInstagram } from "@/lib/list-mark";
 import { PieceBadge } from "@/components/badge";
@@ -103,6 +103,8 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
   const inMenu = fin && !own && !list.mine && list.followsWhole && !list.canAdd && !list.guest && !list.left;
   // What is open is what Follow is about: a part that can be followed, else the list.
   const at = own ?? list.onScreen, part = at?.part?.can ? at : null, open = part ? { name: part.name, done: part.done, total: part.total } : { name: list.name, done: list.allDone, total: list.allTotal };
+  // Nobody else sees what you did here: a small reminder beside how you follow it.
+  const hidden = list.showsOthers && !ours ? list.hidden : null, eye = hidden && <span role="img" aria-label="Only you see this" title="Only you see this" className="grid size-9 place-items-center rounded-full bg-segb text-mut"><EyeSlash size={18} aria-hidden /></span>;
   const place = part ? listHref(list.slug, part.part) : list.path;
   const page = (
     <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : compact ? "" : "mx-auto max-w-3xl"}>
@@ -125,7 +127,8 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
           {!own && list.mark !== null && list.about.source?.org && <p className="mt-1 flex items-center gap-1 text-sm text-mut"><span className="truncate">Source: {list.about.source.org}</span>
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="shrink-0" />}</p>}
         </div>
-        <span className="mt-1"><ListMenu listId={list.id} name={list.name} category={list.categoryKey} share={{ path: own ? listHref(list.slug, own.part) : list.path, name, whole: !own }} mark={list.mark} about={list.about} settings={(list.mine || inMenu) && !own ? { yours: list.mine, followed: list.followsWhole || list.followed, onHome: list.listOnHome, total: { now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }, tracks: list.tracks } : null} adds={list.canAdd} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} typeId={list.typeId} fact={list.fact} copyable={list.copyable} /></span>
+        {(inMenu || list.mine) && eye && <span className="mt-1 flex min-h-11 items-center">{eye}</span>}
+        <span className="mt-1"><ListMenu listId={list.id} name={list.name} category={list.categoryKey} share={{ path: own ? listHref(list.slug, own.part) : list.path, name, whole: !own }} mark={list.mark} about={list.about} settings={(list.mine || inMenu) && !own ? { yours: list.mine, followed: list.followsWhole || list.followed, onHome: list.listOnHome, total: { now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }, tracks: list.tracks, hidden } : null} hides={!inMenu && !list.mine && !list.followsWhole && !(own && own.part?.on) && (count.done > 0 || !!hidden) ? hidden : null} adds={list.canAdd} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} typeId={list.typeId} fact={list.fact} copyable={list.copyable} /></span>
       </div>
       {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut">{list.forFriends ? <UsersThree size={15} aria-hidden /> : <LockSimple size={15} aria-hidden />}{list.takenDown ? "We took this list out of sight. Only you see it" : list.forFriends ? "Your friends see this list" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
@@ -143,7 +146,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
           <Link href={`/make/${list.id}`} className="tap-tall relative flex min-h-10 items-center gap-1.5 rounded-full border border-edge bg-pill px-4 text-sm font-semibold"><PencilSimple size={16} aria-hidden />Edit</Link>
         </span>}
         {list.guest && !list.canAdd && !own && <span className="ml-auto"><SuggestTo list={{ id: list.id, name: list.name, category: list.categoryKey, by: list.about.by.name, on: list.rows.map((r) => r.entityId), open: false }} /></span>}
-        {ours ? <SaveBar list={ours} look="follow" /> : own ? <FollowPart list={list} at={own} /> : !(list.mine && !list.left) && <FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} />}
+        {ours ? <SaveBar list={ours} look="follow" /> : own ? <span className="ml-auto flex shrink-0 items-center gap-2">{!list.mine && eye}<FollowPart list={list} at={own} /></span> : !(list.mine && !list.left) && <span className="ml-auto flex shrink-0 items-center gap-2">{eye}<FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} hidden={hidden} /></span>}
       </div>}
       {showsTotal(count, list.rule) && !short && !fin && <div className="mt-2">{ours ? <OursLine list={ours} /> : <Bar {...count} />}</div>}
       {list.soon.next && !compact && <Suspense fallback={<LastPage piece="next">{null}</LastPage>}><Piece name="next"><NextList list={list} /></Piece></Suspense>}

@@ -7,10 +7,10 @@ import { followedName } from "@/lib/list-parts";
 import { branchName, factsOf, getFollowedLists, getMyProfile, getTotalRules, getRatingOutOf, getUser, type AskList } from "@/lib/data";
 import { photoUrl } from "@/lib/images";
 import { todayHere } from "@/lib/today";
-import { daysAgo } from "@/lib/about";
 import type { Fact, PinnedFact, RawFacts } from "@/lib/list-facts";
 import { doneText, isFinished, type TotalRule } from "@/lib/total";
 import { partsOf, type Been, type Layout } from "@/lib/profile-layout";
+import { friendsGet, othersGet, type FriendsGet, type OthersGet } from "@/lib/who-sees";
 
 export const MAX_PINS = 8;
 
@@ -48,6 +48,8 @@ export type ProfileList = {
   /** Only on your own: the badge of this list was offered and the message closed. */
   badgeAsked?: boolean;
 };
+/** A list with its switch "Others see it". */
+export type HideList = Pick<ProfileList, "id" | "name" | "categoryKey" | "look" | "hidden">;
 export type Diary = {
   /** Different things, before any filter. */
   things: number; matched: number;
@@ -64,6 +66,10 @@ export type Profile = {
   username: string; name: string; bio: string | null; mine: boolean;
   /** Others may see all lists. Your own page always shows them to you. */
   open: boolean;
+  /** A friend who shows which things: a list of theirs can be compared. */
+  ticks: boolean;
+  /** Only on your own page: what you let friends and everybody else see. */
+  sees: { friends: FriendsGet; others: OthersGet } | null;
   things: number; listCount: number; lists: ProfileList[];
   layout: Layout;
   /** Where they have been, when the map is on their profile and you may see it. */
@@ -121,9 +127,12 @@ export const getLaterTop = cache((): Promise<Diary> => getDiary({ status: "wishl
 const getMyLayout = cache(async () => {
   const user = await getUser();
   if (!user) return null;
-  const { data } = await (await createClient()).from("profile_layouts").select("parts,lists,pins,map_for,pins_asked").eq("user_id", user.id).maybeSingle();
-  return data as { parts: string[] | null; lists: number[] | null; pins: string[] | null; map_for: Audience; pins_asked: boolean } | null;
+  const { data } = await (await createClient()).from("profile_layouts").select("parts,lists,pins,map_for,pins_asked,friends_see").eq("user_id", user.id).maybeSingle();
+  return data as { parts: string[] | null; lists: number[] | null; pins: string[] | null; map_for: Audience; pins_asked: boolean; friends_see: string } | null;
 });
+
+/** What your friends see of you. When it can’t be read it says the most they could. */
+export const getFriendsGet = async (): Promise<FriendsGet> => friendsGet((await getMyLayout())?.friends_see);
 
 /** Every country you ticked and how many cities, for your own map. */
 export async function getMyBeen(): Promise<Been | null> {
@@ -153,6 +162,18 @@ export async function getMyLists(): Promise<ProfileList[]> {
   });
 }
 
+/** What you hide, or could hide, of yourself: the lists you follow, then the ones you hid without following them. */
+export async function getListsToHide(): Promise<HideList[]> {
+  const user = await getUser();
+  if (!user) return [];
+  const [mine, { data }] = await Promise.all([getMyLists(), (await createClient()).from("user_list_settings")
+    .select("lists(id,name,icon,hue,catalogues(entity_types(key)))").eq("user_id", user.id).eq("progress_hidden", true)]);
+  type Hid = { lists: { id: number; name: string; icon: string | null; hue: string | null; catalogues: { entity_types: { key: string } | null } | null } | null };
+  const rest = ((data ?? []) as unknown as Hid[]).flatMap(({ lists: l }) => (l && !mine.some((m) => m.id === String(l.id)) ? [{ id: String(l.id), name: l.name, categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue }, hidden: true }] : []));
+  // Of your own private lists others see nothing anyway.
+  return [...mine.filter((l) => l.open !== false).map(({ id, name, categoryKey, look, hidden }) => ({ id, name, categoryKey, look, hidden })), ...rest];
+}
+
 /** A profile by username. Someone else's holds only what they show: counts and pins, and their lists when they opened them. */
 export const getProfile = cache(async (username: string): Promise<Profile | null> => {
   const me = await getMyProfile();
@@ -160,8 +181,8 @@ export const getProfile = cache(async (username: string): Promise<Profile | null
     const [lists, diary, friends, place, layout, been] = await Promise.all([getMyLists(), getDiaryTop(), getMyFriends(), getMyPlace(), getMyLayout(),
       getMyLayout().then((l) => (l?.parts?.includes("map") ? getMyBeen() : null))]);
     return {
-      username: me.username, name: me.display_name || me.username, bio: me.bio, mine: true, open: me.show_lists,
-      layout: { parts: partsOf(layout?.parts), pins: layout?.pins ?? [], mapFor: layout?.map_for ?? "friends", pinsAsked: !!layout?.pins_asked }, been, things: diary.things, listCount: lists.filter((l) => !l.hidden).length, lists,
+      username: me.username, name: me.display_name || me.username, bio: me.bio, mine: true, open: me.show_lists, ticks: false,
+      layout: { parts: partsOf(layout?.parts), pins: layout?.pins ?? [], mapFor: layout?.map_for ?? "friends", pinsAsked: !!layout?.pins_asked }, sees: { friends: friendsGet(layout?.friends_see), others: othersGet(me) }, been, things: diary.things, listCount: lists.filter((l) => !l.hidden).length, lists,
       photo: photoUrl(me.avatar_url), friends: friends.friends.length, common: 0, state: "none", asks: friends.asks.length,
       place: place?.countryId || place?.cityId ? place : null,
     };
@@ -176,12 +197,12 @@ export async function getShownProfile(username: string, as?: "public" | "friends
   if (error) throw new Error("The profile did not load.");
   if (!data) return null;
   const p = data as {
-    username: string; name: string; bio: string | null; open: boolean; things: number; lists: number; pin_order: string[] | null; parts: string[]; been: Been | null;
+    username: string; name: string; bio: string | null; open: boolean; ticks?: boolean; things: number; lists: number; pin_order: string[] | null; parts: string[]; been: Been | null;
     avatar: string | null; friends: number; common: number; state: FriendState; place: Profile["place"];
     rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; word: string | null; pin: number | null; done: number; total: number; holds: boolean; year: number | null; yours: boolean; /** As its owner chose. */ show_total: boolean | null; /** They made this list. */ made: boolean; /** Only these parts are followed. */ parts?: string[] | null; /** The name of a type that is all they follow ("Ferrari cars"). */ own?: string | null }[];
   };
   return {
-    username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: partsOf(p.parts), pins: p.pin_order ?? [], mapFor: "friends", pinsAsked: true }, been: p.been, things: p.things, listCount: p.lists,
+    username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, ticks: !!p.ticks, sees: null, layout: { parts: partsOf(p.parts), pins: p.pin_order ?? [], mapFor: "friends", pinsAsked: true }, been: p.been, things: p.things, listCount: p.lists,
     photo: photoUrl(p.avatar), friends: p.friends, common: p.common, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
       id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name, _, all) => ({ name, /* Several come without saying which are types, so they stand behind a comma. */ fact: all.length > 1 ? "?" : null }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, word: r.word, done: r.done, total: r.total, holds: r.holds, year: r.year,
@@ -281,20 +302,3 @@ export const getThisDay = cache(async (): Promise<ThisDay[]> => {
   type Row = Omit<ThisDay, "entityId"> & { entity: string; street: string | null };
   return ((data ?? []) as Row[]).map(({ entity, street, ...r }) => ({ ...r, entityId: entity, name: branchName(r.type, r.name, street) }));
 });
-
-export type FriendNews = {
-  username: string; name: string; photo: string | null; /** "Yesterday" */ when: string; /** How many more things that day. */ more: number;
-  entityId: string; thing: string; slug: string; type: string; rating: number | null;
-};
-
-/** The newest logs of your friends, one entry per friend per day. Never private logs or what stands on a list they hide. */
-export async function getFriendsNews(limit = 12): Promise<FriendNews[]> {
-  if (!await getUser()) return [];
-  const [supabase, today] = await Promise.all([createClient(), todayHere()]);
-  const { data } = await supabase.rpc("friends_newest", { p_limit: limit });
-  type Row = { username: string; name: string; avatar: string | null; at: string; more: number; rating: number | null; id: string; thing: string; slug: string; type: string; street: string | null };
-  return ((data ?? []) as Row[]).map((r) => ({
-    username: r.username, name: r.name || r.username, photo: photoUrl(r.avatar), when: daysAgo(r.at.slice(0, 10), today), more: r.more,
-    entityId: r.id, thing: branchName(r.type, r.thing, r.street), slug: r.slug, type: r.type, rating: r.rating,
-  }));
-}
