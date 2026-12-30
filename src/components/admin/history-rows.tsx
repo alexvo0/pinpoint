@@ -15,7 +15,7 @@ const ACTION: Record<string, string> = {
   missing_yes: "Missing thing added", missing_no: "Missing thing left off", missing_moved: "Put on another list",
   org_approve: "Gold mark given", org_unapprove: "Gold mark taken away", delete_draft: "Draft deleted",
   draft_live: "Put live", draft_update: "Updated",
-  add_choice: "New answer", decline_answer: "Answer not used", remove_choice: "Answer taken off",
+  add_choice: "New answer", decline_answer: "Answer not used", same_choice: "Same answer", remove_choice: "Answer taken off",
   edit_category: "Category", new_category: "New category", merge_category: "Category",
 };
 

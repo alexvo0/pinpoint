@@ -155,6 +155,13 @@ async function fill(db: Client): Promise<void> {
   await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: noor, role: "authenticated" })]);
   await db.query(`select my_import(gen_random_uuid(), id, '[{"name": "Waitress", "logs": [{"status": "logged", "on": "2026-03-03", "precision": "day"}]}]') from lists where slug = 'musicals'`);
   await db.query("select set_config('request.jwt.claims', '', false)");
+  // Seats and a stand noor typed: one can be several, one is clear, and one is written down short.
+  await db.query(`insert into entity_type_log_fields (entity_type_id, field_key, placement, position, label_override, options_override) select t.id, 'stand', 'first', 2, x.label, x.options from (values
+      ('musical', 'Seat area', '["Stalls", "Dress circle", "Royal circle", "Grand circle", "Upper circle", "Balcony", "Box"]'::jsonb), ('race_track', null, null)) x(key, label, options) join entity_types t on t.key = x.key
+    on conflict (entity_type_id, field_key) do update set label_override = excluded.label_override, options_override = excluded.options_override`);
+  await db.query(`insert into log_choices (field_key, entity_type_id, name, weight, everywhere) select 'stand', id, 'General Admission', 0, true from entity_types where key = 'race_track' on conflict do nothing`);
+  await db.query(`insert into logs (user_id, entity_id, status, visibility, fields) select $1, e.id, 'logged', 'public', jsonb_build_object('stand', x.said) from (values ('musicals:3', 'Circle'), ('musicals:4', 'Dress circel'), ('circuits:3', 'GA')) x(key, said)
+    join entities e on e.natural_key = x.key`, [noor]);
   // Shows sam put on a list before: three of ours and one we don't have, to merge into Musicals.
   await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: sam, role: "authenticated" })]);
   await db.query(`select my_new_list(p_name => 'Theatre nights', p_category => 'musical', p_public => false, p_details => '{}', p_ranked => false, p_fields => '{}', p_items =>
@@ -512,6 +519,20 @@ async function newNames(page: Page) {
   await page.getByText("Saved", { exact: true }).waitFor({ timeout: 10_000 });
 }
 
+/** What people typed when they logged: the clear ones are filled in, the other is chosen from what is there. */
+async function typedAnswers(page: Page) {
+  await page.getByRole("button", { name: /^Answers/ }).click();
+  await page.getByRole("button", { name: "GA: same as General Admission" }).waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Dress circel: same as Dress circle" }).waitFor();
+  await page.getByRole("button", { name: "Circle: Choose" }).click();
+  const box = page.locator("dialog[open]");
+  await box.getByRole("radiogroup", { name: "Comes close" }).getByRole("radio", { name: "Upper circle" }).click();
+  await box.getByRole("button", { name: "Same as Upper circle" }).click();
+  await page.getByRole("button", { name: "Save 3" }).click();
+  await page.getByText("3 saved").waitFor({ timeout: 10_000 });
+  await page.getByText("No new answers.").waitFor({ timeout: 10_000 });
+}
+
 /** What somebody added goes on the list for everybody. */
 async function missing(page: Page) {
   await page.getByRole("button", { name: /^Missing/ }).click();
@@ -567,7 +588,7 @@ try {
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular"];
   const bad: string[] = [...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
-    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
+    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {
