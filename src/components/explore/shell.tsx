@@ -53,7 +53,7 @@ function OpenedLast() {
           const row = (
             <Link href={l.href} className="flex min-w-0 flex-1 items-center gap-3.5 py-2">
               <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-              <span className="min-w-0 flex-1 leading-snug"><b className="block truncate font-medium">{l.name}</b><span className="block truncate text-sm text-mut">{l.line}</span></span>
+              <span className="min-w-0 flex-1 leading-snug"><b className="block truncate font-medium">{l.name}</b>{l.line && <span className="block truncate text-sm text-mut">{l.line}</span>}</span>
             </Link>
           );
           return l.follow ? <FollowRow key={l.href} listId={l.follow.list} name={l.name} part={l.follow.part} long stay onDone={() => followedOpened(l.href)}>{row}</FollowRow>

@@ -5,6 +5,9 @@
   @media (prefers-color-scheme: dark) { &:where(:root:not(.light), :root:not(.light) *) { @slot; } }
 }
 
+/* The height of a small iPhone in its browser. */
+@custom-variant short (@media (max-height: 600px));
+
 /* Pinpoint tokens, from the design system "Pinpoint guidelines" (tokens.json). */
 :root {
   --bg: #F4F4F6; --card: #fff; --ink: #1C1638; --mut: #625D78; --cl: #DEDFE5; --line: #ECECEF;
@@ -198,6 +201,9 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-transparency: reduce) { .toast { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+/* The round icons on the page to sign in float a little, each at its own pace (src/app/login/floating.tsx). */
+.drift { animation: drift 7s ease-in-out infinite; }
+@keyframes drift { 50% { transform: translateY(-10px); } }
 /* A row just finished from the item page lights up when its list opens. */
 .row-lit { animation: row-lit 2.4s ease-out; }
 @keyframes row-lit { 0%, 40% { background: color-mix(in srgb, var(--acc) 14%, transparent); } }

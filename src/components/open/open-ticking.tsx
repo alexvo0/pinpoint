@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { DotsThree, Export, MapTrifold } from "@phosphor-icons/react";
 import { saveOpen } from "@/app/start-actions";
 import { AT_BOTTOM, BAR, OVER_TABS } from "@/components/open/bar";
+import { EmailLink } from "@/components/open/email-link";
 import { Panel } from "@/components/panel";
 import { Bar, Count } from "@/components/progress";
 import { FinishedPanel } from "@/components/finished";
@@ -222,7 +223,9 @@ export function SavePanel({ ref: box, title, line, faces, next }: { ref: RefObje
             <button type="button" onClick={() => void copyLink(next(), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
           </>
         ) : <button type="button" disabled={state === "busy"} onClick={app ? out : google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
-        <p className="mt-4 text-center text-sm text-mut">You choose what friends can see.</p>
+        {/* The link in the email opens in another browser than the one inside an app, and signing in has to end where it began. */}
+        {!app && <EmailLink next={next} />}
+        <p className="mt-3 text-center text-sm text-mut">You choose what friends can see.</p>
         {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
       </div>
     </Panel>

@@ -1,4 +1,5 @@
 import "server-only";
+import type { ListLook } from "@/lib/categories";
 import { cache } from "react";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { createClient } from "@/lib/supabase/server";
@@ -72,6 +73,10 @@ export const getLone = () => read<LoneList[]>("admin_no_catalogue");
 /** Lists of ours for Popular in Explore, the chosen ones first and in order. */
 export const getPopular = async () => (await read<{ id: string; name: string; type: string | null; icon: string | null; hue: string | null; on: boolean; themes: string[] }[]>("admin_popular"))
   .map(({ type, icon, hue, themes, ...l }) => ({ ...l, /** The small line below the name. */ parts: themes.map((name) => ({ name })), categoryKey: type, look: { icon, hue } }));
+export type StartRow = { id: string; name: string; categoryKey: string | null; category: string | null; look: ListLook; followers: number; /** It has a place in the order. */ placed: boolean };
+/** Per theme the lists somebody can pick from in the first minutes, in their order. */
+export const getStartLists = async () => (await read<{ id: number; key: string; name: string; lists: (Omit<StartRow, "look" | "categoryKey"> & { type: string | null; icon: string | null; hue: string | null })[] }[]>("admin_start_lists"))
+  .map((t) => ({ ...t, lists: t.lists.map(({ type, icon, hue, ...l }): StartRow => ({ ...l, categoryKey: type, look: { icon, hue } })) }));
 /** Words at least two people searched for and found nothing. */
 export const getMissed = () => read<{ words: string; people: number; at: string }[]>("admin_missed");
 

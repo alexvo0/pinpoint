@@ -130,6 +130,8 @@ export type ExploreRec = MakerFacts & ListLook & {
 };
 export type ExploreBase = {
   themes: { id: number; key: string; name: string }[];
+  /** Per theme the order of its lists in the first minutes, set in the back-end. */
+  start: Record<number, string[]>;
   /** Theme ids per list id. */
   under: Record<string, number[]>;
   lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Its place under Popular, set in the back-end. */ featured: number | null; /** Only a badge: not in Explore. */ quiet?: boolean; /** The bigger list it stands in, by id. */ partOf: string | null; /** Known by its own name, so it always shows. */ famous: boolean; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
@@ -174,7 +176,7 @@ type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
   show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; featured?: number; part_of?: number; famous?: true; quiet?: true; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
 };
-type ExploreRows = { themes: ExploreBase["themes"]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
+type ExploreRows = { themes: (ExploreBase["themes"][number] & { start?: number[] })[]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
   followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
 async function readRows(db: Client): Promise<ExploreRows> {
   const { data, error } = await db.rpc("explore_lists");
@@ -183,7 +185,7 @@ async function readRows(db: Client): Promise<ExploreRows> {
 }
 function unpack({ themes, lists, words, types, followed }: ExploreRows): ExploreBase {
   return {
-    themes, words: words ?? {},
+    themes: themes.map(({ id, key, name }) => ({ id, key, name })), start: Object.fromEntries(themes.map((t) => [t.id, (t.start ?? []).map(String)])), words: words ?? {},
     types: (types ?? []).map(([list, id, name, own, fact, members, can]) => ({ listId: String(list), id: String(id), name, own, fact, members, can })),
     followed: (followed ?? []).map(([list, id, name, code, fact, own, members, followers]) => ({ listId: String(list), id: String(id), name, code, fact, own, members, followers })),
     under: Object.fromEntries(lists.flatMap((l) => (l.themes ? [[l.id, l.themes]] : []))),
@@ -198,7 +200,7 @@ function unpack({ themes, lists, words, types, followed }: ExploreRows): Explore
     })),
   };
 }
-export const NO_LISTS: ExploreBase = { themes: [], under: {}, lists: [], words: {}, types: [], followed: [] };
+export const NO_LISTS: ExploreBase = { themes: [], start: {}, under: {}, lists: [], words: {}, types: [], followed: [] };
 /** Explore without anything personal: themes, lists, how many things they have and how many people follow them. */
 export const readExplore = async (db: Client): Promise<ExploreBase> => unpack(await readRows(db));
 async function sharedRows(): Promise<ExploreRows> {
