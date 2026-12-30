@@ -92,7 +92,7 @@ export async function loadBundles(db: Client, bundles: Bundle[], options: LoadOp
  * worked. The way to the database and back is not work: a load runs far away from it and asks some forty questions a step,
  * which alone made every step look slow, so that 41,793 restaurants went by 25 at a time, for hours (29 Dec 2026).
  */
-class Steps {
+export class Steps {
   private longest = 0;
   private count = 0;
   /** How many questions were asked, and how long one takes that is no work at all. */

@@ -131,7 +131,8 @@ export const countWord = (key: string | null | undefined, own?: string | null) =
   own || (key && (live.get(key)?.counted || COUNTED[key] || (MAP[key] || key === "continent" ? "visited" : null))) || "done";
 
 /** What the button on a list of your own adds: "a car", "an airport". You add a concert, not an artist. */
-export function addWord(key: string | null): string {
+export function addWord(key: string | null, /** A list of runs, whose things are events. */ runs = false): string {
+  if (runs) return "a run";
   const own: Record<string, string> = { artist: "a concert", car: "a car", mcdonalds: "a McDonald\u2019s" };
   const label = category(key).label.toLowerCase();
   return own[key ?? ""] ?? `${/^[aeiou]/.test(label) ? "an" : "a"} ${label}`;

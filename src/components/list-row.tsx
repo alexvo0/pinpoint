@@ -16,7 +16,7 @@ import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
 
 /** What every row of one list needs to know about it. */
-export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** A visual list: large photos. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** What a tick means on this list, "visited", when its category doesn’t say it. */ word?: string | null; /** Signed in, so a row can be pulled aside to save it for later. */ later?: boolean; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
+export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** A list of runs. */ runs?: boolean; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** A visual list: large photos. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** What a tick means on this list, "visited", when its category doesn’t say it. */ word?: string | null; /** Signed in, so a row can be pulled aside to save it for later. */ later?: boolean; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
 
 /** On a list about one city: what the thing is and its area. A thing outside the city says its own place. */
 function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
@@ -46,7 +46,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   // Below the name: how far, where it is (city, else country), plus the year you logged it; things without a place show their own year when sorted by it.
   const same = list.same;
   const where = isCountry ? null : same?.city ? hereLine(r, list, same) : r.place === same?.country ? null : r.place;
-  const place = [where === r.name && r.local ? null : where ?? (list.byYear && r.year ? String(r.year) : null), r.local, r.logged && r.loggedYear ? String(r.loggedYear) : null]
+  const place = [where === r.name && r.local ? null : where ?? (list.byYear && r.year ? String(r.year) : null), r.local, r.done && r.logged && r.loggedYear ? String(r.loggedYear) : null]
     .filter(Boolean).join(" · ");
   // An artist or festival: where and when you saw them says more. Several times fold open below the name.
   const seen = r.moments ?? [], when = momentsLine(seen);

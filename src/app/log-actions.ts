@@ -14,7 +14,7 @@ import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields, type FieldBase } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
-import { askSaw } from "@/lib/venues";
+import { askRun, askSaw } from "@/lib/venues";
 import { countryAt, placeFields } from "@/lib/where";
 
 export type LogThing = {
@@ -49,8 +49,8 @@ async function fieldsOf(db: Db, kinds: number[]): Promise<(kind: number, asks?: 
     return asks?.length && b ? formFields([...b.type, ...asks], b.defs, {}, b.added) : plain.get(kind) ?? [];
   };
 }
-/** Kinds that can be on our lists of venues: the Royal Albert Hall was a landmark already. */
-const VENUES = new Set(["stadium", "wonder"]);
+/** Kinds that can be on our lists of venues (the Royal Albert Hall was a landmark already), and events, where people take part or watch. */
+const VENUES = new Set(["stadium", "wonder", "event"]);
 async function usesOf(db: Db, ids: string[]): Promise<Map<string, string[]>> {
   if (!ids.length) return new Map();
   const { data } = await db.rpc("venue_uses", { p_ids: ids.map(Number) });
@@ -79,7 +79,7 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
     q.trim().length < 2 && !d.mine.length && !here ? supabase.rpc("my_log_lists") : null,
   ]);
   const thing = ({ street, closed, reopens, kind, asks, ...r }: Row): LogThing =>
-    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: askSaw(fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks), r.uses) });
+    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: askRun(askSaw(fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks), r.uses)) });
   type Own = Omit<LogList, "look" | "part"> & ListLook & { parts: Pick<PartRef, "id" | "name" | "own" | "fact">[] | null };
   return {
     here: here && thing(here), mine: d.mine.map(thing), others: d.others.map(thing), lists: d.lists.map(({ icon, hue, ...l }) => ({ ...l, look: { icon, hue } })),
@@ -104,7 +104,7 @@ export async function logInList(list: Pick<LogList, "id" | "part" | "way" | "typ
   return got.rows.map((r) => ({
     id: r.entityId, name: r.name, slug: r.slug, type: r.categoryKey, country: r.country, closed: r.closed ?? null, repeatable: !!kind.get(r.categoryKey)?.repeatable,
     own: false, what: null, city: null,
-    metres: null, done: r.done, logged: r.logged, way: list.way, list: null, uses: uses.get(r.entityId), fields: askSaw(fields(kind.get(r.categoryKey)?.id ?? 0, asks as Switches | null), uses.get(r.entityId)),
+    metres: null, done: r.done, logged: r.logged, way: list.way, list: null, uses: uses.get(r.entityId), fields: askRun(askSaw(fields(kind.get(r.categoryKey)?.id ?? 0, asks as Switches | null), uses.get(r.entityId))),
   }));
 }
 
@@ -133,7 +133,7 @@ async function justLogged(supabase: Db, made: { entity: string; id?: string }, c
   return { ok: true, log: made.id ?? null, thing: {
     id: String(e.id), name: e.canonical_name, slug: e.slug, type: e.entity_types.key, country, closed: closedText(e.attributes.closed, e.attributes.reopens), repeatable: e.entity_types.repeatable,
     own, what: text("kind"), city: text("city"), metres: null, done: !made.id, logged: !made.id, way: null, list: null,
-    uses, fields: askSaw((await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null), uses),
+    uses, fields: askRun(askSaw((await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null), uses), !!e.attributes.distance),
   } };
 }
 

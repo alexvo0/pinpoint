@@ -1,0 +1,99 @@
+# The city people mean, where it is, and what stood in for it until 30 December 2026 (scripts/import/right-cities.mts).
+# Without anything in the last two columns only the name changes.
+qid	name	lat	lng	instead of	called
+Q8717	Seville	37.38861	-5.99500	Q100422615	Hispalis
+Q8818	Valencia	39.47000	-0.37639	Q9092331	Valentia Edetanorum
+Q2807	Madrid	40.41694	-3.70333	Q116232341	Maŷrīṭ
+Q15095	Albacete	38.99556	-1.85583	Q20012809	Al-Basit
+Q15090	Lleida	41.61667	0.63333	Q108842690	Iltrida
+Q14323	Mérida	38.91583	-6.33333	Q1583842	Augusta Emerita
+Q5836	Toledo	39.86667	-4.03333	Q29574695	Toletum
+Q11967	Huesca	42.14010	-0.40890	Q3571446	Bolskan
+Q7038	Girona	41.98333	2.81667	Q4897589	Gerunda
+Q12273	Gijón	43.52931	-5.67732	Q80349557	Xixón City
+Q11125	Lugo	43.01167	-7.55722	Q21095150	Lucus Augusti
+Q10305	Zaragoza	41.65000	-0.88333	Q3469665	Salduie
+Q15696	Zamora	41.50333	-5.75556	Q107658630	Zamora city
+Q10400	Almería	36.84167	-2.46389	Q112795541	Almería city
+Q15088	Tarragona	41.11750	1.25278	Q116423012	Tarragona City
+Q15695	Salamanca	40.96500	-5.66417	Q116442617	Salamanca City
+Q11953	Guadalajara	40.63333	-3.16667	Q12833394	Guadalajara City
+Q14317	Oviedo	43.36250	-5.85028	Q21414421	Oviedo City
+Q12246	Huelva	37.25000	-6.95000	Q23984786	Huelva city
+Q12233	Santander	43.46667	-3.80000	Q23992498	Santander City
+Q14318	Vitoria-Gasteiz	42.84667	-2.67306	Q24008392	Vitoria-Gasteiz City
+Q15098	Cuenca	40.07167	-2.13444	Q24011583	Cuenca city
+Q741765	San Fernando	36.46661	-6.20097	Q24011931	San Fernando City
+Q10282	Pamplona	42.81667	-1.65000	Q24012386	Pamplona city
+Q12225	Murcia	37.98333	-1.13028	Q24019772	Murcia City
+Q162615	Cartagena	37.60194	-0.98417	Q29430296	Cartagena Casco
+Q8810	Granada	37.17500	-3.60000	Q3178642	Granada metropolitan area
+Q8692	Bilbao	43.26306	-2.93500	Q31913753	Bilbao City
+Q15678	Cáceres	39.47306	-6.37111	Q31915927	Cáceres city
+Q15682	Cádiz	36.53500	-6.29750	Q31915930	Cádiz City
+Q49581	Jaca	42.55000	-0.55000	Q31917158	Jaca City
+Q8356	Valladolid	41.65198	-4.72856	Q31925679	Valladolid city
+Q9580	Burgos	42.34083	-3.69972	Q43167665	Burgos city
+Q14336	Teruel	40.34361	-1.10722	Q55868696	Teruel City
+Q15093	Ciudad Real	38.98333	-3.91667	Q56241563	Ciudad Real City
+Q190827	Autun	46.95111	4.29861	Q2871714	Augustodunum
+Q241717	Anzio	41.44722	12.62833	Q16010710	Antium
+Q58477	Capua	41.10556	14.21389	Q3136685	ancient Capua
+Q13687	Enna	37.56667	14.26667	Q60181681	Henna
+Q7342	Oświęcim	50.03806	19.22139	Q7341	Auschwitz
+Q54757	Visby	57.62900	18.30711	Q1779992	Hanseatic town of Visby
+Q1754	Stockholm	59.32944	18.06861	Q10436033 Q1245744 Q1781781 Q1782644 Q4413487	Bromma city district, Kista, Sköndal, Årsta, Hägersten
+Q26772254	Kristiansand	58.14671	7.99560	Q2415	Kristiansand Municipality
+Q25804	Trondheim	63.44000	10.40000	Q4559189	Leinstrand Municipality
+Q1019481	Nykøbing Mors	56.79810	8.86220	Q502770	Morsø Municipality
+Q663353	Oropos	38.30278	23.75444	Q11799323	Oropos Municipality
+Q8686	Shanghai	31.23250	121.46917	Q125378	Pudong New Area
+Q11736	Tianjin	39.14667	117.20556	Q708605	Binhai New Area
+Q239	Brussels	50.84667	4.35167	Q240	Brussels-Capital Region
+Q8684	Seoul	37.56000	126.99000	Q50382	Dongdaemun District
+Q1020277	Junín	-34.58333	-60.95000	Q1038802	Junín Partido
+Q1085	Prague	50.08750	14.42139	Q2750534	Prague 9
+Q8969	Cancún	21.16142	-86.82481	Q2279198	Benito Juárez Municipality
+Q1020776	Cabo San Lucas	22.89472	-109.91528	Q659516	Los Cabos Municipality
+Q3926	Pretoria	-25.74639	28.18806	Q1094207	City of Tshwane Metropolitan Municipality
+Q536114	Carletonville	-26.35806	27.39806	Q1921092	Merafong City Local Municipality
+Q1017486	Bushbuckridge	-24.83333	31.06667	Q670226	Bushbuckridge Local Municipality
+Q65	Los Angeles	34.05223	-118.24368	Q104994 Q1015874 Q1020942 Q1190590 Q1319697 Q1337818 Q14684044 Q2050326 Q2457268 Q2708222 Q290356 Q3113415 Q3503914 Q3506894 Q384807 Q4994419 Q7055628 Q7131498 Q7231645 Q7315195 Q769446 Q773853 Q7985390 Q8022724	Los Angeles County, Sherman Oaks, Chatsworth, Encino, North Hollywood, Woodland Hills, Sun Valley, Northridge, Canoga Park, Tarzana, San Pedro, Granada Hills, Sunland-Tujunga, Sylmar, Mission Hills, Pacoima, North Hills, Panorama City, Porter Ranch, Reseda, Van Nuys, Venice, West Hills, Wilmington
+Q2714334	Wagoner	35.95556	-95.37806	Q489457	Wagoner County
+Q1994656	McAlester	34.93306	-95.76639	Q495479	Pittsburg County
+Q126624	Fort McMurray	56.72639	-111.38028	Q1263195	Regional Municipality of Wood Buffalo
+Q3476253	Sherwood Park	53.52333	-113.30889	Q1768240	Strathcona County
+Q1207513	Leduc	53.25940	-113.54900	Q6512776	Leduc County
+Q23025	Red Deer	52.26806	-113.81111	Q7303993	Red Deer County
+Q3054408	Simcoe	42.83333	-80.30000	Q385229	Norfolk County
+Q1982775	New Minas	45.06860	-64.46890	Q671105	Kings County
+Q1224586	Digby	44.62083	-65.75833	Q507413	Municipality of the District of Digby
+Q474178	Bridgewater	44.37750	-64.51861	Q2367165	Municipality of the District of Lunenburg
+Q1973829	Windsor	44.98028	-64.12917	Q3567422	West Hants Regional Municipality
+Q984088	Lac La Biche	54.77030	-111.97900	Q2991293	Lac La Biche County
+Q36312	Calgary	51.04750	-114.06250	Q7356039	Rocky View County
+Q1744046	Pincher Creek	49.48564	-113.94822	Q7194925	Municipal District of Pincher Creek No. 9
+Q1861	Bangkok	13.75000	100.51667	Q1019417 Q1019428 Q1019590 Q1025838 Q1267640 Q806453 Q999170	Watthana, Wang Thonglang, Phasi Charoen, Pathum Wan, Dusit, Bang Phlat, Ratchathewi
+Q93338	Gaziantep	37.06278	37.37917	Q2195037 Q388703	Şahinbey district, Şehitkâmil district
+Q48338	Kayseri	38.72250	35.48750	Q2670975	Melikgazi district
+Q38545	Adana	36.98636	35.32529	Q272948 Q765123 Q524349	Çukurova district, Yüreğir district, Seyhan
+Q35997	İzmir	38.41273	27.13838	Q2670720 Q2636596 Q894012 Q2672826 Q812591 Q1908058 Q1496685	Karşıyaka district, Balçova district, Bornova district, Buca district, Bayraklı district, Çiğli district, Gaziemir district
+Q3640	Ankara	39.93576	32.83869	Q1021220 Q1029159 Q2055274	Keçiören district, Etimesgut district, Mamak district
+Q168866	Eskişehir	39.77667	30.52056	Q3906371	Tepebaşı district
+Q175323	Adapazarı	40.77625	30.40256	Q3906617 Q6044732	Serdivan district, Erenler district
+Q170967	Denizli	37.78333	29.09639	Q420157 Q16895027	Pamukkale district, Merkezefendi
+Q216912	Muğla	37.21806	28.36444	Q6817536	Menteşe district
+Q134291	Mersin	36.80000	34.61667	Q1367930	Mezitli
+Q6487	Antalya	36.90812	30.69556	Q727065	Kepez
+Q406	Istanbul	41.01000	28.96028	Q197095 Q268983 Q284489 Q334924 Q340148 Q390637 Q459495 Q639014 Q639240 Q732923 Q739547 Q752528 Q753882 Q788634 Q791567 Q791607 Q794351 Q840258 Q857056 Q857107 Q932166 Q932886 Q938548	Zeytinburnu, Esenyurt, Kağıthane, Ümraniye, Avcılar, Şişli, Beşiktaş, Kartal, Küçükçekmece, Fatih, Maltepe, Bakırköy, Ataşehir, Bahçelievler, Bayrampaşa, Başakşehir, Beykoz, Büyükçekmece, Pendik, Sarıyer, Güngören, Kadıköy, Tuzla
+Q84	London	51.50722	-0.12750	Q122607 Q124230 Q146732 Q146858 Q149651 Q2344963 Q2453259 Q2545812 Q2679243 Q3634315 Q677762	Bow, Paddington, Bexleyheath, Wembley, Edgware, Harlington, Surbiton, Feltham, Woodford Green, Barkingside, Colliers Wood
+Q109010	Solna				
+Q483906	Råde				
+Q485253	Stord				
+Q488948	Sola				
+Q932699	San Miguelito				
+Q858120	Caaguazú				
+Q845307	Tlalnepantla de Baz				
+Q986398	Darıca				
+Q5328550	East Hants				
+Q3247140	Liverpool				

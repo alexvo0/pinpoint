@@ -47,6 +47,18 @@ export function check(file: WaitingFile): string[] {
   return problems;
 }
 
+/** The parts of the check a new list came without. */
+export function openRules(c: WaitingFile["check"]): string[] {
+  const open: string[] = [];
+  if (!c?.part_of && !c?.bigger?.trim()) open.push("part_of or bigger");
+  if (typeof c?.famous !== "boolean") open.push("famous");
+  if (c?.picked_by === undefined) open.push("picked_by");
+  if (c?.picked_by && !c.picked_url) open.push("picked_url");
+  if (!c?.changes?.trim()) open.push("changes");
+  if (typeof c?.missing !== "boolean") open.push("missing");
+  return open;
+}
+
 type Draft = { id: string; status: string; kind: string; list_id: string | null; answers: object };
 
 async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | null> {
@@ -62,6 +74,9 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   const list = live?.list_id ?? listed ?? null;
   const kind = list ? "update" : "new";
 
+  const unchecked = kind === "new" && !file.yoursFirst ? openRules(file.check) : [];
+  if (unchecked.length) throw new Error(`${file.name}: not checked against the rules for content yet. Fill in under "check": ${unchecked.join(", ")}`);
+
   await db.query(`create temp table incoming (source text, key text, qid text, name text, place text, what text, lat float8, lng float8, countries text[], city text,
     aliases text[], attributes jsonb, rank int, score int, tags text[], grp text, hosts boolean, entity_id bigint, primary key (source, key)) on commit drop`);
   await db.query(
@@ -74,7 +89,7 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   );
 
   // A newer version takes the place of the one that waits, with the answers given so far.
-  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
+  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
   const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))) };
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;

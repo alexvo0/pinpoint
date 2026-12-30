@@ -594,6 +594,7 @@ const stage = (key: string, name: string, extra: Partial<WaitingThing> = {}): Wa
 const stages = (things: WaitingThing[], extra: Partial<WaitingFile> = {}): WaitingFile => ({
   key: "theatres", name: "Theatres", source: "Wikidata", credit: { attribution: "Wikidata", licence: "CC0", sourceUrl: "https://www.wikidata.org" }, builtAt: "2026-12-24",
   score: "Wikipedia pages",
+  check: { part_of: null, bigger: "none", famous: false, picked_by: null, picked_url: null, changes: "Every year", missing: false },
   category: { key: "theatre", primitive: "place", name: "Theatre", plural: "theatres", icon: "MaskHappy", hue: "films", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, themes: ["culture"] },
   questions: [
     { key: "pages", kind: "score", label: "Wikipedia pages, at least", options: [2, 5], start: 2 },
@@ -925,4 +926,42 @@ test("the city of a thing changes by hand, with undo, and links from a file leav
   await link();
   assert.deepEqual(await cities(), []);
   await assertFresh();
+});
+
+test("a new list says what it was checked on, and going live fills that in", options, async () => {
+  const add = async (slug: string, name: string) => (await db.query<{ id: string }>("update public.lists set name = $2, visibility = 'public', is_official = true where slug = $1 returning id", [slug, name])).rows[0].id;
+  const climbs = await add("climbs", "Climbs"), countries = await add("countries", "Countries");
+  const good = stages(all).check!;
+  await assert.rejects(handIn(db, stages(all, { check: undefined })), /not checked against the rules.*part_of or bigger, famous, picked_by, changes, missing/);
+  await assert.rejects(handIn(db, stages(all, { check: { ...good, picked_by: "Somebody" } })), /picked_url/);
+
+  const { draft } = (await handIn(db, stages(all, { check: { ...good, bigger: null, part_of: "climbs", famous: true, missing: true } })))!;
+  type Check = { check: Record<string, unknown>; could_be_in: { id: string; name: string }[] };
+  const now = async () => (await admin("admin_draft($1)", draft)) as Check;
+  assert.deepEqual([(await now()).check.part_of, (await now()).could_be_in.map((l) => l.name)], [climbs, ["Climbs", "Countries"]]);
+  await assert.rejects(admin("admin_draft_save($1, $2)", draft, JSON.stringify({ check: { part_of: "99999" } })), /Pick another list/);
+  await assert.rejects(admin("admin_draft_save($1, $2)", draft, JSON.stringify({ check: { picked_by: "x" } })), /Unknown answer/);
+  await admin("admin_draft_save($1, $2)", draft, JSON.stringify({ check: { part_of: countries, bigger: null } }));
+  // A newer version of the file keeps the answer.
+  assert.equal((await handIn(db, stages(all, { check: { ...good, bigger: null, part_of: "climbs", famous: true, missing: true } })))!.draft, draft);
+  await steps(draft, true);
+  const list = await theatres();
+  assert.deepEqual([list.part_of_id, list.famous, list.picked, list.takes_missing, list.bigger], [countries, true, false, true, null]);
+
+  type Lone = { id: string; name: string; bigger: string | null }[];
+  const lone = async () => (await admin("admin_no_catalogue()")) as Lone;
+  // Countries has a list in it and Theatres is in one, so only Climbs is left.
+  assert.deepEqual((await lone()).map((l) => [l.name, l.bigger]), [["Climbs", null]]);
+  // Only a catalogue of the same category is offered, not just any with the same kind of things on it.
+  type Match = { match: { name: string } | null }[];
+  const match = async () => ((await admin("admin_no_catalogue()")) as Match)[0].match?.name ?? null;
+  const other = (await db.query<{ id: string }>("insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility, yours_first, category_id) select catalogue_id, 'All climbs', 'all-climbs', 'manual', true, 'public', true, (select id from public.entity_types where key = 'country') from public.lists where id = $1 returning id", [climbs])).rows[0].id;
+  assert.equal(await match(), null);
+  await db.query("update public.lists set category_id = null where id = $1", [other]);
+  assert.equal(await match(), "All climbs");
+  await admin("admin_save_list($1, $2)", climbs, JSON.stringify({ bigger: "Mountains" }));
+  assert.equal((await lone())[0].bigger, "Mountains");
+  await admin("admin_save_list($1, $2)", climbs, JSON.stringify({ part_of_id: Number(countries), bigger: null }));
+  assert.deepEqual(await lone(), []);
+  await assert.rejects(as(SANNE, "select public.admin_no_catalogue()"));
 });
