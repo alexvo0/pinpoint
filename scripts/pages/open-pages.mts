@@ -280,7 +280,7 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
   await Promise.all([1, 2, 3, 4].map(async () => {
     const page = await context.newPage();
     let at = "";
-    page.on("pageerror", (e) => bad.push(`${at} (${who}): ${e.message.slice(0, 200)}`));
+    page.on("pageerror", (e) => bad.push(`${at} (${who}): ${e.message.slice(0, 200)} [while on ${page.url()}]`));
     for (let next = queue.shift(); next; next = queue.shift()) {
       at = next;
       try {
