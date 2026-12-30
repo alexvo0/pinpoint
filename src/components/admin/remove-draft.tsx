@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { X } from "@phosphor-icons/react";
 import { removeDraft } from "@/app/admin/draft-actions";
 import { button } from "@/components/admin/draft-parts";
 import { When } from "@/components/admin/when";
@@ -11,7 +10,7 @@ import { Panel } from "@/components/panel";
 type Which = { id: string; name: string; kind: "new" | "update" };
 
 /** Takes a waiting list, or an update, off To review. It asks first, because it stands beside "Put live". */
-export function RemoveDraft({ draft: d, small }: { draft: Which; small?: boolean }) {
+export function RemoveDraft({ draft: d }: { draft: Which }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false), [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -19,11 +18,10 @@ export function RemoveDraft({ draft: d, small }: { draft: Which; small?: boolean
     const r = await removeDraft(d.id, true).catch(() => ({ error: "No connection. Try again." }));
     if (r.error) return setError(r.error);
     setAsking(false);
-    if (!small) router.push("/admin");
+    router.push("/admin");
   });
   return (<>
-    {small ? <button type="button" aria-label={`Remove ${d.name}`} onClick={() => setAsking(true)} className="inline-flex size-12 shrink-0 items-center justify-center text-mut hover:text-ink"><X size={18} aria-hidden /></button>
-      : <button type="button" onClick={() => setAsking(true)} className={button.secondary}>Remove</button>}
+    <button type="button" onClick={() => setAsking(true)} className={button.secondary}>Remove</button>
     {asking && (
       <Panel shown onClose={() => setAsking(false)} aria-labelledby="remove-q">
         <div className="p-5 pt-2 desk:pt-5">

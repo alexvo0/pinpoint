@@ -41,7 +41,6 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
   const look = draft.new_category, key = draft.category;
   const things = (n: number) => (look ? (n === 1 ? look.name?.toLowerCase() : look.plural) : plural(key, n)) ?? "things";
   const live = draft.status === "live", away = first.status === "removed";
-  const place = typeof location === "undefined" ? "a" : new URLSearchParams(location.search).get("look") ?? "a";
   const flagged = draft.groups.reduce((n, g) => n + g.n, 0), groups = draft.groups.filter((g) => g.n > 0 || !live);
   const pages = (n: number) => `${num(n)} ${(draft.score ?? "").replace(/^Wikipedia /, "") || "points"}`;
   const title = draft.yours_first ? (look?.plural ? look.plural[0].toUpperCase() + look.plural.slice(1) : catalogueName(key, draft.name)) : draft.name;
@@ -53,7 +52,6 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
       <DraftHead icon={draft.new_under?.icon ?? look?.icon ?? null} hue={draft.new_under?.hue ?? look?.hue ?? null} type={key} name={title} at={draft.prepared} line={live ? "Live since you checked it. From " : draft.yours_first ? "New catalogue, prepared from " : "New list, prepared from "} source={draft.source}>
         {live ? draft.slug && <Link href={`/l/${draft.slug}`} className={button.secondary}><Eye size={20} aria-hidden />Open the list</Link>
           : <Link href={`/admin/drafts/${draft.id}/preview`} className={button.secondary}><Eye size={20} aria-hidden />See it in the app</Link>}
-        {place === "b" && first.status === "waiting" && <RemoveDraft draft={draft} />}
       </DraftHead>
       <fieldset disabled={!!going || away} className="min-w-0">
         {!live && !draft.yours_first && <ContentCheck draft={draft} things={(n) => things(n) ?? "things"} save={(check) => save({ check })} />}
@@ -85,7 +83,7 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
             </div>
             <span className="flex shrink-0 gap-2">
               {live && !draft.fixed && <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>}
-              {place === "a" && first.status === "waiting" && <RemoveDraft draft={draft} />}
+              {first.status === "waiting" && <RemoveDraft draft={draft} />}
               {(!live || draft.todo > 0) && <button type="button" onClick={() => (live ? go(true) : setAsking(true))} disabled={!draft.todo} className={button.primary}>{live ? "Add them" : "Put live"}</button>}
             </span>
           </div>

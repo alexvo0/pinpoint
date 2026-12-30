@@ -7,7 +7,7 @@ import type { DraftRow, RemovedDraft } from "@/lib/admin-types";
 import { CategoryTile } from "@/components/icon";
 import { catalogueName } from "@/lib/categories";
 import { Card, Pill } from "@/components/admin/ui";
-import { PutBack, RemoveDraft } from "@/components/admin/remove-draft";
+import { PutBack } from "@/components/admin/remove-draft";
 import { When } from "@/components/admin/when";
 
 const num = (n: number) => n.toLocaleString("en");
@@ -21,12 +21,11 @@ function line(d: DraftRow): string {
 
 /** Lists of our own that wait, each on a page of its own. */
 export function DraftRows({ drafts }: { drafts: DraftRow[] }) {
-  const look = typeof location === "undefined" ? "a" : new URLSearchParams(location.search).get("look");
   return (
     <Card className="mb-5 overflow-hidden">
       <ul>{drafts.map((d) => (
-        <li key={d.id} className="flex items-center border-b border-line last:border-b-0">
-          <Link href={`/admin/drafts/${d.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-4 py-2.5 hover:bg-bg">
+        <li key={d.id} className="border-b border-line last:border-b-0">
+          <Link href={`/admin/drafts/${d.id}`} className="flex min-h-16 items-center gap-3 px-4 py-2.5 hover:bg-bg">
             <CategoryTile categoryKey={d.type} look={{ icon: d.icon, hue: d.hue }} />
             <span className="min-w-0 flex-1 desk:flex desk:items-center desk:justify-between desk:gap-4">
               <span className="block min-w-0"><span className="block font-medium">{d.yours_first ? catalogueName(d.type, d.name) : d.name}</span><span className="block text-sm text-mut">{line(d)}</span></span>
@@ -34,7 +33,6 @@ export function DraftRows({ drafts }: { drafts: DraftRow[] }) {
             </span>
             <CaretRight size={18} aria-hidden className="shrink-0 text-mut" />
           </Link>
-          {look === "c" && d.status === "waiting" && <RemoveDraft draft={d} small />}
         </li>
       ))}</ul>
     </Card>
