@@ -214,7 +214,7 @@ const SAYS: [RegExp, string[]][] = [
   [/\b(festivals?)\b/, ["festival"]], [/\b(concert(s|en)?|gigs?|live music|bands?|artists?|artiesten|optredens?|singers?|djs?)\b/, ["artist", "festival"]],
   [/\b(musicals?|voorstellingen|plays|(?<!tv )shows?|theatre|theater|west end|broadway)\b/, ["musical", "play"]], [/\b(films?|movies?|cinema)\b/, ["film"]], [/\b(books?|boeken|novels?|comics?|manga)\b/, ["book"]], [/\b(series|tv shows?)\b/, ["series"]], [/\bvideo ?games?\b/, ["video_game"]],
   [/\b(stadi(on|ums?|a)|arenas?|venues?|theat(re|er)s?|concert halls?|football grounds?)\b/, ["stadium"]], [/\b(cars?|auto'?s)\b/, ["car"]], [/\blego\b/, ["lego_set"]], [/\b(race ?tracks?|circuits?)\b/, ["race_track"]],
-  [/\b(world heritage|unesco)\b/, ["whs", "wonder"]], [/\b(national parks?|nationale parken)\b/, ["national_park"]], [/\b(climbs?|cols?|mountain passes)\b/, ["climb"]], [/\bairports?\b/, ["airport"]], [/\bairlines?\b/, ["airline"]],
+  [/\b(world heritage|unesco)\b/, ["whs", "wonder"]], [/\b(national parks?|nationale parken)\b/, ["national_park"]], [/\b(climbs?|cols?|mountain passes)\b/, ["climb"]], [/\bairports?\b/, ["airport"]], [/\b(stations?|tube stops?)\b/, ["station"]], [/\b(railways?|railroads?|metros?|metro systems?|subways?|steam trains?|train (rides?|journeys?))\b/, ["rail_journey"]], [/\bairlines?\b/, ["airline"]],
 ];
 export const ANYWHERE = /\b(places|plekken|travels?|reizen|trips?|holidays?|vakanties?|bucket ?list|destinations?)\b/;
 /** Where somebody saw something, as the words of a file. */
