@@ -1049,3 +1049,35 @@ test("the category of a new list can be chosen while it waits", options, async (
   assert.deepEqual(await type("sailing"), { heading: "Sailing", used_for: "lists", icon: "Boat", hue: "travel", under: null, themes: ["sports"] });
   assert.equal((await type("climb")).heading, "Cycling");
 });
+
+test("a waiting list can be removed and put back, and stays away when it comes in again", options, async () => {
+  const file = () => stages([stage("Q21", "Pier")], { key: "piers", name: "Piers", category: { key: "climb" } });
+  const { draft } = (await handIn(db, file()))!;
+  const waits = async () => ((await admin("admin_drafts()")) as { id: string }[]).some((d) => d.id === String(draft));
+  const removed = async () => ((await admin("admin_removed_drafts()")) as { id: string; name: string }[]).filter((d) => d.id === String(draft)).map((d) => d.name);
+  assert.ok(await waits());
+  await admin("admin_draft_remove($1, true)", draft);
+  assert.deepEqual([await waits(), await removed()], [false, ["Piers"]]);
+  await assert.rejects(admin("admin_draft_start($1, true)", draft), /Put it back first/);
+  await assert.rejects(admin("admin_draft_save($1, $2)", draft, JSON.stringify({ name: "Jetties" })), /Put it back first/);
+
+  const again = await handIn(db, file());
+  assert.deepEqual([again?.draft, again?.removed, await waits()], [draft, true, false]);
+  await assert.rejects(handIn(db, { ...file(), key: "piers_two" }), /was removed in the back-end/);
+
+  await admin("admin_draft_remove($1, false)", draft);
+  assert.deepEqual([await waits(), await removed()], [true, []]);
+  await steps(draft, true);
+  await assert.rejects(admin("admin_draft_remove($1, true)", draft), /Only a list that waits/);
+
+  // An update that was removed says nothing about the next one.
+  const update = (await handIn(db, stages([stage("Q21", "Pier"), stage("Q22", "Quay")], { key: "piers", name: "Piers", category: { key: "climb" } })))!;
+  assert.equal(update.kind, "update");
+  await admin("admin_draft_remove($1, true)", update.draft);
+  const next = (await handIn(db, stages([stage("Q21", "Pier"), stage("Q22", "Quay")], { key: "piers", name: "Piers", category: { key: "climb" } })))!;
+  assert.deepEqual([next.draft, next.things, next.removed], [update.draft, 1, undefined]);
+  await admin("admin_draft_remove($1, true)", update.draft);
+  // Undoing the list itself isn't held up by it.
+  await steps(draft, false);
+  assert.ok(await waits());
+});

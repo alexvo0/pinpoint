@@ -90,7 +90,9 @@ export type DraftRow = {
   id: string; name: string; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; kind: "new" | "update"; status: DraftStatus; type: string | null; icon: string | null; hue: string | null;
   questions: number; on: number; open: number; new: number; changed: number; gone: number; /** Only guests of the sport: off the list, or not on it from the start. */ aside: number;
 };
-export type DraftStatus = "waiting" | "going" | "live" | "leaving";
+export type DraftStatus = "waiting" | "going" | "live" | "leaving" | "removed";
+/** A waiting list or update that was removed from To review. */
+export type RemovedDraft = Pick<DraftRow, "id" | "name" | "kind" | "type" | "icon" | "hue"> & { at: string };
 export type DraftQuestion = { key: string; label: string } & (
   | { kind: "score"; options: number[]; answer: number; /** For every option, how many things without remarks stay. */ counts: Record<string, number> }
   | { kind: "tag"; on: string; off: string; offShort?: string; answer: "on" | "off"; things: string; such: string; n: number });
@@ -107,7 +109,7 @@ export type LoneList = { id: string; name: string; type: string; icon: string | 
 export type NewUnder = { name: string; theme: string; icon: string; hue: string };
 export type Draft = {
   check: DraftCheck | null; credit: { attribution: string; licence: string | null; url: string | null } | null; could_be_in: { id: string; name: string }[];
-  id: string; kind: "new" | "update"; status: DraftStatus; name: string; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
+  id: string; kind: "new" | "update"; status: DraftStatus; /** When it was removed from To review. */ removed_at?: string | null; name: string; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; source: string; prepared: string; list: string | null; slug: string | null;
   /** What the number of a thing counts: "Wikipedia pages". */
   score: string | null; /** What is on it: the kind. */ category: string | null; /** The category it comes under, when its things don't say it. */ under?: string | null; /** A category somebody chose here that we don't have yet. */ new_under?: NewUnder | null; new_category: (Partial<CategoryFields> & { key: string }) | null;
   on: number; open: number; /** Live for a month, so undoing it is over. */ fixed: boolean; /** Would go live now. */ todo: number; done: number; countries: number; rest: number;
