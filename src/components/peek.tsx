@@ -16,7 +16,7 @@ type Look = Awaited<ReturnType<typeof peekList>>;
 
 /** A row of Explore on a phone: a tap opens a panel with the map and a few names, so you keep your place in Explore. */
 export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedIn, className, children }: {
-  listId: string; slug: string; name: string; sub: string; categoryKey: string | null; look: ListLook; tile: ReactNode; signedIn: boolean; className: string; children: ReactNode;
+  listId: string; slug: string; name: string; sub: string | null; categoryKey: string | null; look: ListLook; tile: ReactNode; signedIn: boolean; className: string; children: ReactNode;
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -52,7 +52,7 @@ export function Peek({ listId, slug, name, sub, categoryKey, look, tile, signedI
               {tile}
               <div className="min-w-0 flex-1 pt-0.5">
                 <h2 className="font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] text-balance [overflow-wrap:anywhere]">{name}</h2>
-                <p className="mt-0.5 text-sm text-mut">{sub}</p>
+                {sub && <p className="mt-0.5 text-sm text-mut">{sub}</p>}
               </div>
               <button type="button" aria-label="Close" onClick={(e) => e.currentTarget.closest("dialog")?.close()}
                 className="-mr-2 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut"><X size={20} aria-hidden /></button>

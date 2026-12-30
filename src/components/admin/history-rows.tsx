@@ -12,6 +12,7 @@ const ACTION: Record<string, string> = {
   edit_entity: "Edited", edit_photo: "Photo", edit_list: "Edited", merge: "Merged", keep_both: "Kept apart", remove_thing: "Removed", new_list: "New list", list_add: "Added", list_remove: "Taken off",
   list_order: "Order", list_note: "Line", take_down: "Taken out of sight", live: "Put live", offline: "Taken offline", approve: "Approved", decline: "Not approved",
   popular: "Order",
+  start_lists: "Order",
   missing_yes: "Missing thing added", missing_no: "Missing thing left off", missing_moved: "Put on another list",
   org_approve: "Gold mark given", org_unapprove: "Gold mark taken away", delete_draft: "Draft deleted",
   draft_live: "Put live", draft_update: "Updated",

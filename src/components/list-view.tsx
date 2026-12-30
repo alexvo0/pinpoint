@@ -109,7 +109,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
       {!compact && <Suspense><ListArrival /></Suspense>}
       {list.signedIn && !ours && !list.failed && (
-        <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.sport, word: list.word, catalogue: part ? part.large : list.catalogue }), follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
+        <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.sport, word: list.word, catalogue: part ? part.large : list.catalogue }) ?? "", follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
       )}
       {fin && !list.settled && (own ? own.part?.on : list.followsWhole) && <SettleFinished ids={[own?.part ? `${list.id}:${own.part.id}` : list.id]} />}
       <div className="flex items-start gap-3">

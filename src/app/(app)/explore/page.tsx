@@ -20,7 +20,7 @@ import { ExploreShell } from "@/components/explore/shell";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
 import { FitName } from "@/components/fit-name";
-import { countText, sizeText, inPlace } from "@/lib/explore";
+import { sizeText, inPlace } from "@/lib/explore";
 import { KeptPage, LastPage, Piece } from "@/components/last-page";
 
 export const metadata = { title: "Explore" };
@@ -141,7 +141,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
 
   // The heading already names the city, so "Top museums in Amsterdam" is "Top museums" below it.
   const short = (l: ExploreList) => (city && here.includes(l) && l.name.endsWith(` in ${city.name}`) ? l.name.slice(0, -` in ${city.name}`.length) : l.name);
-  const size = (l: PartRow) => l.under ? sizeText({ ...l, catalogue: false }) : countText(l.total, l.categoryKey, l.place);
+  const size = (l: PartRow) => sizeText({ ...l, catalogue: false }, l.under ? null : l.place);
   if (map) {
     const ofList = (l: ExploreList): MapRow => ({
       key: l.id, listId: l.id, part: null, name: short(l), sub: sizeText(l), code: null, href: `/l/${l.slug}`,
@@ -169,7 +169,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
   // A category with one list has no heading of its own: the small line names it, unless the list or its count does already.
   const small = (l: ExploreList, alone: boolean) => {
     const about = alone && asCategory(l.under) ? headingOf(l.under!) : null, count = sizeText(l);
-    return `${l.mine ? "Your own list, " : ""}${about && !`${l.name} ${count}`.toLowerCase().includes(about.toLowerCase()) ? `${about}, ` : ""}${count}`;
+    return [l.mine ? "Your own list" : null, about && !`${l.name} ${count}`.toLowerCase().includes(about.toLowerCase()) ? about : null, count].filter(Boolean).join(", ");
   };
   const row = (l: ExploreList, alone = false) => (
     <FollowRow key={l.id} listId={l.id} name={l.name} long={!l.catalogue && l.total > 4000}>

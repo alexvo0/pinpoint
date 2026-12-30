@@ -14,7 +14,7 @@ import type { Mark } from "@/lib/list-mark";
 
 /** One list, or part of it, that the map can show; or what a search found (`given`). */
 export type MapRow = {
-  /** The heading it stands under. */ group?: string; key: string; listId: string; part: string | null; name: string; sub: string; code: string | null; href: string | null;
+  /** The heading it stands under. */ group?: string; key: string; listId: string; part: string | null; name: string; sub: string | null; code: string | null; href: string | null;
   categoryKey: string | null; look: ListLook | null; mark: Mark | null; shapes: boolean; done: number; /** What you track on it. */ way?: Way | null;
   given: { points: MapPoint[]; things: MapThing[] } | null;
 };
@@ -25,7 +25,7 @@ const Row = ({ r }: { r: MapRow }) => (
     <CategoryTile categoryKey={r.categoryKey} look={r.look} mark={r.mark} />
     <span className="min-w-0 flex-1 text-left">
       <FitName name={r.name} />
-      <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">{r.code && <Flag code={r.code} size={16} />}<span className="truncate">{r.sub}</span></span>
+      {(r.code || r.sub) && <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">{r.code && <Flag code={r.code} size={16} />}<span className="truncate">{r.sub}</span></span>}
     </span>
   </>
 );
