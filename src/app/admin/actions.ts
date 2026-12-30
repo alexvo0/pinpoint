@@ -105,6 +105,10 @@ export async function saveList(id: string, fields: Fields) {
 export async function savePopular(ids: string[]) {
   return Array.isArray(ids) && ids.every(idOk) ? edit("admin_save_popular", { p_ids: ids.map(Number) }) : BAD;
 }
+/** The lists of a theme in the first minutes, in order. */
+export async function saveStartLists(theme: number, ids: string[]) {
+  return Number.isInteger(theme) && Array.isArray(ids) && ids.every(idOk) ? edit("admin_save_start_lists", { p_theme: theme, p_ids: ids.map(Number) }) : BAD;
+}
 export async function setLive(id: string, live: boolean) {
   return idOk(id) ? edit("admin_set_live", { p_id: Number(id), p_live: live }) : BAD;
 }

@@ -36,6 +36,8 @@ export function tickedLists(): string[] {
   try { return Object.keys(localStorage).flatMap((k) => (k.startsWith("open:") && ID.test(k.slice(5)) && read(k.slice(5)).length ? [k.slice(5)] : [])); } catch { return []; }
 }
 export const clearTicks = (list: string) => write(list, NONE);
+/** Puts these on it, beside what was ticked before. */
+export const addTicks = (list: string, ids: string[]) => write(list, [...new Set([...read(list), ...ids])]);
 export const flipTick = (list: string, id: string) => { const now = read(list); write(list, now.includes(id) ? now.filter((x) => x !== id) : [...now, id]); };
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 export const useOpenTicks = (list: string) => useSyncExternalStore(subscribe, () => read(list), () => NONE);

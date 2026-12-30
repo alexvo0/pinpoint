@@ -1,47 +1,28 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
-import { Plus } from "@phosphor-icons/react/dist/ssr";
-import { CategoryIcon } from "@/components/icon";
-import { hueVars, type Hue, type IconName } from "@/lib/categories";
-import { APP_NAME } from "@/lib/site";
+import { BEEN } from "@/lib/been";
+import { Floating } from "./floating";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-/** A taste of what people keep track of, in short words that fit three beside each other. */
-const EXAMPLES: [string, IconName, Hue][] = [
-  ["Countries", "Globe", "travel"], ["Restaurants", "ForkKnife", "food"], ["Cars", "Car", "cars"],
-  ["Race tracks", "FlagCheckered", "motor"], ["Stadiums", "SoccerBall", "football"], ["Parks", "Tree", "nature"],
-  ["Climbs", "Mountains", "cycling"], ["Films", "FilmSlate", "film"],
-];
-const ROUND = "inline-flex size-[58px] items-center justify-center rounded-full";
-
+/** For who has an account, or comes to keep one thing. Somebody new starts at /start, so nobody sees both on the way in (Alex, 30 Dec 2026). */
 export default function LoginPage() {
   return (
-    <main className="hue-top flex min-h-dvh flex-col px-5 pb-6 pt-8 desk:justify-center">
-      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col text-center desk:flex-none">
-        <p className="font-display text-lg font-semibold tracking-[-0.03em]">{APP_NAME}</p>
-        <h1 className="mt-5 text-balance font-display text-[33px] font-semibold leading-[1.06] tracking-[-0.03em]">Keep track of anything</h1>
-        <p className="mt-2.5 text-balance text-mut">Follow any list, or make your own.</p>
-        <ul className="my-auto grid grid-cols-3 gap-x-2 gap-y-5 py-7 text-sm font-medium">
-          {EXAMPLES.map(([name, icon, hue]) => (
-            <li key={name} className="grid justify-items-center gap-2">
-              <span className={ROUND} style={{ background: hueVars(hue).tint, color: hueVars(hue).deep }}><CategoryIcon name={icon} size={28} /></span>
-              {name}
-            </li>
-          ))}
-          <li className="grid justify-items-center gap-2">
-            <span className={`${ROUND} border border-dashed border-ring text-mut`}><Plus size={24} weight="bold" aria-hidden /></span>
-            Your own list
-          </li>
-        </ul>
+    <main className="hue-top relative flex min-h-dvh flex-col overflow-hidden px-5 pb-3.5 desk:items-center desk:justify-center">
+      <Floating />
+      <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-end pt-[330px] text-center short:pt-[250px] desk:flex-none desk:rounded-[28px] desk:bg-card desk:px-7 desk:pb-4 desk:pt-8 desk:shadow-2xl">
+        <h1 className="mb-5 font-display text-[33px] font-semibold leading-[1.06] tracking-[-0.03em]"><Suspense fallback={<span className="invisible">Sign in</span>}><Hello /></Suspense></h1>
         <Suspense>
           <LoginForm />
         </Suspense>
-        <Link href="/explore" className="mt-1.5 inline-flex min-h-11 items-center self-center px-4 text-[15px] text-mut">Look around first</Link>
-        <p className="text-balance text-xs text-mut">You choose what friends can see.</p>
+        <p className="mt-1.5 flex min-h-11 items-center justify-center text-[15px] text-mut">New here?<Link href="/start" className="inline-flex min-h-11 items-center px-1.5 font-semibold text-acc">Get started</Link></p>
       </div>
     </main>
   );
 }
+
+/** Only this browser knows that somebody signed in on it before, not who. */
+async function Hello() { return (await cookies()).has(BEEN) ? "Welcome back" : "Sign in"; }

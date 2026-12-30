@@ -1,7 +1,7 @@
 import type { ListLook } from "@/lib/categories";
 
 /** The lists somebody opened last, only on this device, for "Opened last" in search (Alex, 30 Dec 2026). Gone when they sign out. */
-export type Opened = { /** Its address. */ href: string; name: string; categoryKey: string | null; look: ListLook; /** "1 of 8 finished", or "All museums" with nothing yet. */ line: string; /** What Follow there follows. Null: they follow it, or made it. */ follow: { list: string; part: string | null } | null };
+export type Opened = { /** Its address. */ href: string; name: string; categoryKey: string | null; look: ListLook; /** "1 of 8 finished", or how long a short one is, or nothing. */ line: string; /** What Follow there follows. Null: they follow it, or made it. */ follow: { list: string; part: string | null } | null };
 const KEY = "opened", MOST = 3;
 const ok = (x: unknown): x is Opened => { const o = x as Opened | null; return !!o && typeof o.name === "string" && typeof o.line === "string" && /^\/[^/\\]/.test(o.href) && !!o.look; };
 
