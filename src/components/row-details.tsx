@@ -5,12 +5,9 @@ import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react";
 import type { LogFormData } from "@/app/log-actions";
 import { Panel } from "@/components/panel";
-import { QuickLog as Line } from "@/components/quick-log";
+import { formOf, QuickLog as Line } from "@/components/quick-log";
 import { QuickLog, type Details } from "@/lib/quick-log";
 import { onItsWay, waitingFor } from "@/lib/waiting";
-
-const formOf = (id: string): Promise<LogFormData | null> =>
-  fetch("/details", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).then((r) => (r.ok ? r.json() as Promise<LogFormData> : null));
 
 type Props = { id: string; name: string; flat?: boolean; /** What was filled in, each time something is. */ onFilled: (more: Details, last: LogFormData["last"]) => void; onForm?: (form: LogFormData) => void };
 
@@ -35,7 +32,7 @@ function Ask({ id, name, flat, onFilled, onForm }: Props) {
   }, [form, id, name]);
   if (form === "failed") return <p className="flex min-h-14 items-center justify-between gap-3 px-4 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => { setForm(null); setAgain(again + 1); }} className="min-h-11 font-medium text-acc">Try again</button></p>;
   if (!form || !saver) return <div role="status" aria-label="Loading" className="mx-4 mb-4 mt-1 h-[132px] animate-pulse rounded-card bg-segb/60" />;
-  return <Line flat={flat} t={{ id, fields: form.fields, type: form.type }} saver={saver} had={form.last ? { log: form.last, photos: form.photos } : undefined} onFilled={(more) => onFilled(more, form.last)} />;
+  return <Line flat={flat} t={{ id, fields: form.fields, type: form.type, whole: true }} saver={saver} had={form.last ? { log: form.last, photos: form.photos } : undefined} onFilled={(more) => onFilled(more, form.last)} />;
 }
 
 /** While adding: below the row itself, because a pop-up is open already. */
