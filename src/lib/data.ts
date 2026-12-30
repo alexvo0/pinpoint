@@ -22,7 +22,7 @@ import { close as comesClose, plain as plainWords, findLists, indexLists } from 
 import { readChoices, uniqueChoices, withAlso, type AddedChoice, type Choice } from "@/lib/choices";
 import { scopesOf, withFlags, type Scope } from "@/lib/countries";
 import { FACT, PART_MIN, canFollowPart, followedName, insideName, listHref, partItems, typeItems, type FactParts, type InsideList, type OnScreen, type PartChoices, type PartCount, type PartRef, type TopList } from "@/lib/list-parts";
-import { asCategory, onlyLists, type ListLook } from "@/lib/categories";
+import { asCategory, countWord, onlyLists, type ListLook } from "@/lib/categories";
 import { sportIn, sportOf } from "@/lib/runs";
 import { askRun, askSaw, readSaw, TOOK_PART, usesText, venueLook, WATCHED } from "@/lib/venues";
 import type { OutOf } from "@/lib/rating";
@@ -34,7 +34,8 @@ import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby
 import type { HomeTheme } from "@/lib/home-themes";
 import type { MergeOffer } from "@/lib/merge-plan";
 import { wayOptions, type Way } from "@/lib/ways";
-import { TOTAL_UP_TO, type TotalRule } from "@/lib/total";
+import { TOTAL_UP_TO, doneText, isFinished, isNearly, showsTotal, type TotalRule } from "@/lib/total";
+import type { KeptBadge } from "@/lib/finished";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
@@ -55,7 +56,7 @@ export type ListRow = {
   /** City, else country; and the year you logged it. */
   place: string | null; loggedYear: number | null;
   /** What the sign says, when the name is the one people from elsewhere know: "Arlanda Flygplats". */ local?: string | null;
-  /** "Closed November 2026", when it is. */ closed?: string | null;
+  /** "Closed November 2026", when it is. */ closed?: string | null; /** It stands at the bottom, under "Closed, doesn't count". */ shut?: boolean;
   /** How far it is, when the phone said where it is and the nearest come first. */ metres?: number | null;
   /** Why it is on the list, by its maker. */ note: string | null;
   /** Your logs of it, when they say where or who: the concerts of an artist. Newest first. */ moments?: Moment[];
@@ -65,8 +66,8 @@ export type SamePlace = { city: string | null; country: string | null; things: R
 /** Why a thing without its own log is ticked: your newest log inside it, and how many there are. */
 export type Via = { name: string; n: number };
 
-type ListRec = MakerFacts & ListLook & { tick_word: string | null; id: number; name: string; slug: string; show_total: boolean | null; catalogues: { entity_types: { key: string } | null } | null };
-const LIST_COLS = `id,name,slug,icon,hue,tick_word,show_total,${MARK_COLS},catalogues(entity_types(key))` as const;
+type ListRec = MakerFacts & ListLook & { tick_word: string | null; id: number; name: string; slug: string; show_total: boolean | null; /** Only a badge: never offered to follow. */ quiet?: boolean; catalogues: { entity_types: { key: string } | null } | null };
+const LIST_COLS = `id,name,slug,icon,hue,tick_word,show_total,quiet,${MARK_COLS},catalogues(entity_types(key))` as const;
 
 /**
  * The signed-in person, once per request. getClaims checks the session token locally
@@ -105,11 +106,18 @@ async function progressFor(ids: number[]) {
 type Ways = Map<number, Way>;
 const waysOf = (follows: unknown): Ways => new Map(((follows ?? []) as { list_id: number; way: Way | null }[]).flatMap((f) => (f.way ? [[f.list_id, f.way] as const] : [])));
 
+/** What somebody chose per list: a total or not, and that they don't want to be asked to follow it. One question per request for both. */
+const getChoices = cache(async () => {
+  const user = await getUser();
+  const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total,no_follow_ask").eq("user_id", user.id).or("show_total.not.is.null,no_follow_ask.is.true") : { data: null };
+  return (data ?? []) as { list_id: number; show_total: boolean | null; no_follow_ask: boolean | null }[];
+});
+const getSaidNo = async () => new Set((await getChoices()).flatMap((r) => (r.no_follow_ask ? [r.list_id] : [])));
+
 /** Says of a list when its counts show a total, with what the person who looks chose for it. Once per request. */
 export const getTotalRules = cache(async (): Promise<(l: { id: number; show_total: boolean | null; owner_id: string | null; yours_first?: boolean }) => TotalRule> => {
-  const user = await getUser();
-  const { data } = user ? await (await createClient()).from("user_list_settings").select("list_id,show_total").eq("user_id", user.id).not("show_total", "is", null) : { data: null };
-  const mine = new Map(((data ?? []) as { list_id: number; show_total: boolean }[]).map((r) => [r.list_id, r.show_total]));
+  const [user, choices] = await Promise.all([getUser(), getChoices()]);
+  const mine = new Map(choices.map((r) => [r.list_id, r.show_total]));
   // A catalogue is what you did, and never something to finish.
   return (l) => ({ list: l.show_total ?? (l.yours_first ? false : null), mine: mine.get(l.id) ?? null, made: !!user && l.owner_id === user.id });
 });
@@ -137,7 +145,7 @@ function linesOf(rows: LineRow[] | null): Map<string, PartCount[]> {
 
 /** A part somebody chose to follow, or to see below a list. */
 type ChosenRow = Omit<LineRow, "done" | "total">;
-export type Count = { done: number; total: number };
+export type Count = { done: number; total: number; /** Finished once, see Counted. */ holds?: boolean; year?: number | null; /** That it is finished was written down: its pop-up has been. */ settled?: boolean };
 export type Counts = Map<string, Count>;
 /** folded: the parts below it are hidden on Home. onHome: off means you follow it, but Home leaves it out. themes: ids. */
 export type HomeList = Omit<FollowedList, "done" | "total" | "lines" | "parts"> & { folded: boolean; onHome: boolean; themes: number[]; /** What swiping it away on Home does: it is yours, or somebody else's that you wouldn't get back as it was. */ away: "unfollow" | "delete" | Leaves; /** Only these parts of it are followed; null when it is the whole list. */ parts: PartRef[] | null; /** Its own category (Rugby), or the one its things show under (McDonald's under Restaurants). */ category: string | null };
@@ -152,7 +160,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   const user = await getUser();
   if (!user) return { lists: [], themes: [], numbers: Promise.resolve({ counts: new Map(), lines: new Map(), scopes: new Map() }) };
   const numbers = Promise.all([supabase.rpc("my_followed_progress"), countsOnly ? { data: [] } : supabase.rpc("my_followed_lines")]).then(async ([c, l]) => {
-    const counts = new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total }]));
+    const counts = new Map(((c.data ?? []) as (Count & { list_id: number })[]).map((r) => [s(r.list_id), { done: r.done, total: r.total, holds: r.holds, year: r.year, settled: r.settled }]));
     const lines = linesOf(await withFlags(supabase, ((l.data ?? []) as LineRow[]).map((r) => ({ ...r, id: r.part_id }))));
     const scopes = await scopesOf(supabase, [...lines].map(([id, some]) => ({ id: Number(id), total: counts.get(id)?.total ?? 0, parts: some.filter((p) => !p.fact).map((p) => Number(p.id)) })));
     return { counts, lines, scopes: new Map([...scopes].map(([id, x]) => [s(id), x])) };
@@ -199,10 +207,10 @@ export async function usedThemes(): Promise<Set<number>> {
 }
 
 /** The lists you follow with their numbers, for the profile. */
-export async function getFollowedLists(): Promise<Omit<FollowedList, "lines">[]> {
+export async function getFollowedLists(): Promise<(Omit<FollowedList, "lines"> & Count)[]> {
   const { lists, numbers } = await getHomeLists(true);
   const { counts } = await numbers;
-  return lists.map((l) => ({ ...l, done: counts.get(l.id)?.done ?? 0, total: counts.get(l.id)?.total ?? 0 }));
+  return lists.map((l) => ({ ...l, done: 0, total: 0, ...counts.get(l.id) }));
 }
 
 export type ListSort = "rank" | "newest" | "oldest" | "az" | "visited" | "logged" | "stars" | "near";
@@ -228,15 +236,17 @@ export function listOpts(sp: SP): ListOpts {
 export type ViewRow = {
   id: string; name: string; slug: string; rank: number | null; type: string;
   done: boolean; logged: boolean; wished: boolean; rating: number | null; year: number | null; country: string | null; via?: Via | null;
-  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; local?: string | null; closed?: string | null; reopens?: string | null; metres?: number | null; moments?: unknown;
+  place?: string | null; logged_year?: number | null; note?: string | null; street?: string | null; local?: string | null; closed?: string | null; reopens?: string | null; /** Closed and not done: at the bottom, and not in the total. */ shut?: boolean | null; metres?: number | null; moments?: unknown;
 };
 export const rowOf = (r: ViewRow, /** On a list of runs. */ runs = false): ListRow => ({
   entityId: r.id, name: branchName(r.type, r.name, r.street), slug: r.slug, rank: r.rank, ordinal: null, categoryKey: r.type,
-  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: placeOf(runs ? "run" : r.type, r.place, r.country), local: r.local?.normalize("NFKC") ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: closedText(r.closed, r.reopens), metres: r.metres ?? null, moments: readMoments(r.moments),
+  done: r.done, logged: r.logged, wished: r.wished, rating: r.rating, year: r.year, country: r.country, via: r.via ?? null, place: placeOf(runs ? "run" : r.type, r.place, r.country), local: r.local?.normalize("NFKC") ?? null, loggedYear: r.logged_year ?? null, note: r.note ?? null, closed: r.shut ? closedText(r.closed, r.reopens)?.replace(/^Closed, r/, "R") : closedText(r.closed, r.reopens), ...(r.shut && { shut: true }), metres: r.metres ?? null, moments: readMoments(r.moments),
 });
 
 /** Lists longer than this open with a few names and "Show all". */
 const LONG = 30;
+/** So many of what is left stand on top. */
+export const FEW_LEFT = 3;
 /** Names shown before "Show all": 8 on a phone, 16 on a computer (the extra 8 are hidden by CSS below 1000 px). */
 export const FEW = 8, FEW_DESK = 16;
 /** Rows per page once "Show all" is on. */
@@ -372,6 +382,18 @@ export async function getRowsToAdd(listId: string, typed: string, fact: string |
   return { rows: page.rows.map((r) => ({ ...rowOf(r, runs), metres: null })), near: spot?.name ?? null, more: page.matched > page.rows.length, guests: (await guests) ?? [], ...(await missing) };
 }
 
+/** Close enough to be "near you", from the middle of the city somebody is in. */
+const NEAR_YOU = 50_000;
+/** The nearest three of a catalogue that somebody doesn't have yet. */
+export async function getNearYou(listId: string, runs: boolean): Promise<ListRow[]> {
+  const db = await createClient(), id = Number(listId);
+  const [user, about, spot] = await Promise.all([getUser(), shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then(async (b) => b ?? (await db.rpc("list_basics", { p_list: id })).data as Basics | null), getNearSpot().catch(() => null)]);
+  if (!user || !about?.placed || !spot) return [];
+  const { data } = await db.rpc(about.total > VERY_LONG ? "my_long_list_page" : "my_list_page", { p_list_id: id, p_part: null, p_filter: "notyet", p_sort: "near", p_q: null, p_limit: 3, p_offset: 0, p_lat: spot.lat, p_lng: spot.lng });
+  // From the middle of a city a distance per thing would say nothing, so it only decides what is near.
+  return ((data as { rows: ViewRow[] } | null)?.rows ?? []).map((r) => rowOf(r, runs)).filter((r) => r.metres != null && r.metres <= NEAR_YOU).map((r) => ({ ...r, metres: null }));
+}
+
 /** The pills of a list and what they need. */
 export type Pills = { partChoices: PartChoices | null; topLists: TopList[]; inside: InsideList[]; topTypes: string[]; onHome: string[] };
 
@@ -423,7 +445,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const fact = opts.fact && FACT.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
 
   // The database sorts, filters and pages; only the rows on screen come back.
-  type Page = { total: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; dated: boolean; visits?: number | null; rows: ViewRow[] };
+  type Page = { total: number; /** Closed and not done, so not in the total. */ shut?: number; done: number; through?: number; matched: number; ranked: boolean; years: boolean; rated: boolean; dated: boolean; visits?: number | null; rows: ViewRow[] };
   // Signed out, everybody sees the same, so it comes from the shared cache (somebody's own list never does).
   const rpc = async (fn: SharedFn, args: Record<string, string | number | null>, keep = true): Promise<unknown> => {
     const direct = async () => (await supabase.rpc(fn, args)).data as unknown;
@@ -517,6 +539,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const maybe = sortsFor({ ...known, rated: true, dated: true });
   const guess = maybe.find((x) => x === opts.sort) ?? startFor(known, maybe);
   const guessLimit = limitFor(known.total);
+  // The badge of a list they finished before, also when something came after.
+  const badgeAsked = user && !l.yours_first ? supabase.rpc("my_list_badge", { p_list: l.id, p_part: ownPage ? partId : null }).then((r) => r.data as KeptBadge | null, () => null) : null;
   let pg = await page(guess, guessLimit);
   // A catalogue opens on what you logged. With nothing yet there is only the rest to show.
   if (filter === "logged" && !opts.filter && !failed && pg.matched === 0) { filter = "all"; pg = await page(guess, limitFor(known.total)); }
@@ -583,6 +607,27 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   } : null;
   const allDone = partId || byFact.p_fact ? all?.done ?? 0 : done, allTotal = partId || byFact.p_fact ? base.total : total;
 
+  // Finished, or nearly: what is left stands apart, on top.
+  const badge = await badgeAsked, count: Count = { done: ownPage ? done : allDone, total: ownPage ? total : allTotal, holds: !!badge?.holds, year: badge?.year ?? null };
+  const rule = (await getTotalRules())(l), finished = !!user && !failed && !l.yours_first && !large && isFinished(count, rule), left = count.total - count.done;
+  const looking = !!user && !failed && !q && filter === "all" && !opts.from && (ownPage || (!partId && !fact));
+  const nearly = looking && !l.yours_first && count.total <= 1000 && (finished ? left > 0 : showsTotal(count, rule) && isNearly(count));
+  const readFew = async (): Promise<ListRow[]> => {
+    const all = pg.rows.length >= matched;
+    const some = all ? pg.rows : ((await supabase.rpc("my_list_page", { p_list_id: l.id, p_part: ownPage ? partId : null, p_filter: "notyet", p_sort: sort === "near" ? "az" : sort, p_q: null, p_limit: 30, p_offset: 0, ...byFact })).data as Page | null)?.rows ?? [];
+    const open = some.filter((r) => !r.done && !r.closed), again = (r: ViewRow) => Number(!!badge?.again.includes(s(r.id)));
+    return (open.length ? open : some.filter((r) => !r.done && !r.shut)).sort((a, b) => again(b) - again(a)).slice(0, FEW_LEFT).map((r) => ({ ...rowOf(r, runs), metres: null }));
+  };
+  // After one that is finished: a list like it that they are part of the way on. Never a new one to start.
+  const readNext = async () => {
+    const [x, { data }] = await Promise.all([shared(sharedExplore, () => readExplore(supabase)).catch(() => NO_LISTS), supabase.rpc("my_lists_reached")]);
+    const mine = new Map(((data ?? []) as (Count & { list_id: number })[]).map((r) => [r.list_id, r])), ruleOf = await getTotalRules();
+    return x.lists.flatMap(({ rec }) => {
+      const c = mine.get(rec.id), city = !!l.city_id && rec.city_id === l.city_id, same = city || rec.catalogues?.entity_types?.key === catKey;
+      return c && same && rec.id !== l.id && rec.is_official && c.done < c.total && showsTotal(c, ruleOf(rec)) ? [{ name: rec.name, slug: rec.slug, categoryKey: rec.catalogues?.entity_types?.key ?? null, look: { icon: rec.icon, hue: rec.hue } as ListLook, word: rec.tick_word, done: c.done, total: c.total, city }] : [];
+    }).sort((a, b) => Number(b.city) - Number(a.city) || b.done / b.total - a.done / a.total)[0] ?? null;
+  };
+
   // On a list you do together: who else is on it, and who ticked these.
   const joint = l.together_at && !l.taken_down_at && (mine || joined) && !failed
     ? (await supabase.rpc("my_together", { p_list: l.id, p_things: rowsIn.map((r) => Number(r.id)) })).data as (Omit<Together, "people"> & { people: (Omit<Together["people"][number], "photo"> & { avatar: string | null })[] }) | null : null;
@@ -604,7 +649,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     /** On our lists of venues a tick says what they saw there: the category of the list. On those of events, whether they took part or watched. */ saw: l.owner_id || l.left_at ? null : catKey === "stadium" ? l.own?.key ?? null : catKey === "event" ? (runs ? TOOK_PART : WATCHED) : null,
     /** Of ours, with races people take part in: of which sport. */ sport: runs ? l.own?.key ?? "any" : null,
     /** What somebody can track here. */ tracks: !l.owner_id && !l.left_at && wayOptions(l.catalogues?.entity_types?.ways) ? { ways: l.catalogues!.entity_types!.ways!, way: follow?.way ?? null } : null,
-    followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
+    followed: !!follow, /** Off: only parts of it. */ followsWhole: follow?.whole ?? false, /** Parts of it can be followed: places of a kind it allows, or types, with at least ten things. */ partsToFollow, /** Follow asks which part first. */ asksPart: partsToFollow && base.followMode === "part", /** Off: you follow it, but Home leaves it out. */ listOnHome: follow?.on_home ?? true, /** After a tick it asks to follow it. */ offersFollow: !!user && !follow && !mine && !l.left_at && !l.taken_down_at && !(await getSaidNo()).has(l.id), /** A catalogue shows all of it only because nothing is logged yet: once they tick, it stays like that until the next visit. */ staysWhole: yoursFirst && filter === "all" && !opts.filter && !q, signedIn: !!user, mine, onlyMe: !open, look: { icon: l.icon, hue: l.hue },
     /** Its maker took it back; only those who followed it still see it. */ left: !!l.left_at, takenDown: !!l.taken_down_at,
     /** Private, and its maker shows it to you: you joined, or it is for friends. */ guest: !open && !mine && !l.left_at, /** Its friends see it, so you find it again on their profile. */ forFriends: l.for_friends, together, ideas: (ideasRes.data ?? []) as ListIdea[], canAdd: !!joined?.can_add,
     shared: !!links && (!!links.look || !!links.add || links.people.length > 0),
@@ -619,8 +664,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
       city: spot?.name ?? null,
       ask: { listId: s(l.id), part: part?.id ?? alone?.id ?? null, filter, q, fact: byFact.p_fact ?? null, limit, from: opts.from ?? 0, long: base.total > VERY_LONG && !byFact.p_fact, ...(runs && { runs }) } satisfies NearAsk,
     } : null,
-    same: await same, sort, sorts, filter, q: opts.q ?? "", part, partChoices, topLists, inside, /** The bigger list it stands in. */ partOf: l.part_of, /** The type asked for is a list by itself: its address. */ leadsTo: counted?.facts.flatMap((f) => f.values.map((v) => (`${f.key}:${v.value}` === fact ? v.list : null))).find(Boolean) ?? null, onHome: pillsOnHome, hasPills, /** Still on their way, when asked for with `soon`. */ soon: { map: mapSoon ? readMap() : null, pills: pillsSoon ? readPills() : null }, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen, /** The part on screen stands here as a list of its own. */ own: ownPage ? onScreen : null, /** Of the whole list, also when you look at a part. */ allDone, allTotal,
-    mark: markOf(l), rule: (await getTotalRules())(l),
+    same: await same, sort, sorts, filter, q: opts.q ?? "", part, partChoices, topLists, inside, /** The bigger list it stands in. */ partOf: l.part_of, /** The type asked for is a list by itself: its address. */ leadsTo: counted?.facts.flatMap((f) => f.values.map((v) => (`${f.key}:${v.value}` === fact ? v.list : null))).find(Boolean) ?? null, onHome: pillsOnHome, hasPills, /** Still on their way, when asked for with `soon`. */ soon: { map: mapSoon ? readMap() : null, pills: pillsSoon ? readPills() : null, /** The ones that are left, when that is few. */ few: nearly ? readFew() : null, /** What to go on with. */ next: finished && left <= 0 && looking ? readNext() : null }, /** Everything on it done, now or before something came after. */ finished, badge, /** Written down already, so its pop-up has been. */ settled: !!badge && badge.had >= count.total, count, toGo: left, /** How many are closed and not done. */ shut: pg.shut ?? 0, fact, factParts, typeName: type?.name ?? null, typeId: type?.id ?? null, topTypes, onScreen, /** The part on screen stands here as a list of its own. */ own: ownPage ? onScreen : null, /** Of the whole list, also when you look at a part. */ allDone, allTotal,
+    mark: markOf(l), rule,
     about: {
       line: l.owner_id || !l.description ? null : l.description, unchecked: l.review_state === "unchecked",
       by: l.left_at ? { kind: "person" as const, name: "Somebody", url: null } : l.owner_id
@@ -799,8 +844,8 @@ export const getEntity = cache(async (id: string) => {
 
   const reach = (on ?? []) as Reach[], listIds = reach.map((r) => r.list_id);
   const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
-  const { mine: own, others: more, ask } = countsFor(reach, followed, type?.key ?? null, !!user);
-  const shownIds = [...own, ...more].map((r) => r.list_id);
+  const { mine: own, others: more, asks } = countsFor(reach, followed, type?.key ?? null, !!user);
+  const shownIds = [...new Set([...own, ...more, ...asks].map((r) => r.list_id))];
   const inParts = ((f ?? []) as { list_id: number; whole: boolean }[]).flatMap((r) => (!r.whole && listIds.includes(r.list_id) ? [r.list_id] : []));
   const [{ data: listRecs }, prog, { data: listFields }, fieldBase, ruleOf] = await Promise.all([
     listIds.length ? supabase.from("lists").select(`${LIST_COLS},own:entity_types!lists_category_id_fkey(key)`).in("id", listIds) : Promise.resolve({ data: [] }),
@@ -820,7 +865,7 @@ export const getEntity = cache(async (id: string) => {
     const part = ofParts.get(l.id);
     return part ? [{ ...l, name: followedName(l.name, part.parts), done: part.done, total: part.total }] : [];
   });
-  const askFor = ask && recs.find((l) => l.id === ask.list_id);
+  const saidNo = asks.length ? await getSaidNo() : null;
 
   // Form = core fields + this category's switches + those of the lists you follow or made. Anyone can make a list,
   // so somebody else's never adds a question to your form.
@@ -890,12 +935,33 @@ export const getEntity = cache(async (id: string) => {
     counts: inOrder([...lists.map((l) => ({ ...l, follows: true })), ...pick(more).map((l) => ({ ...l, follows: false }))].filter(counts)
       .map((l) => ({ ...l, under: recs.find((r) => s(r.id) === l.id)?.own?.key ?? null, reach: reach.find((r) => s(r.list_id) === l.id)?.reach ?? 0 }))),
     /** To offer right after logging. */
-    ask: ask && askFor ? { id: s(askFor.id), name: askFor.name, slug: askFor.slug, total: ask.total, categoryKey: askFor.catalogues?.entity_types?.key ?? null, look: { icon: askFor.icon, hue: askFor.hue } } : null,
+    asks: pick(asks.filter((r) => !saidNo?.has(r.list_id) && !recs.find((l) => l.id === r.list_id)?.quiet)).filter(counts).slice(0, 3).map(askOf),
     logs, photos, via, through, mine, signedIn: !!user, way: way && (wayOn || way !== "spotted" || !logs.some((l) => l.status === "logged")) ? { key: way, on: wayOn, log: wayTick?.log ?? null } : null,
     /** Where it is, with a still map around it. */
     spot, map: spot && placeMap(spot, logs.some((l) => l.status === "logged")),
   };
 });
+
+/** Lists to offer after logging something, with how many of each somebody has. */
+export type AskList = { id: string; name: string; slug: string; categoryKey: string | null; look: ListLook; /** "1 of 8 finished". */ count: string };
+const askOf = (l: ListSummary): AskList => ({ id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, look: l.look, count: doneText(l, l.rule, countWord(l.categoryKey, l.word)) });
+
+/** After closing the plus: one list to offer for what was logged there, the shortest with most of it. Null when it all counts on a list they follow. */
+export async function getAskAfter(things: string[]): Promise<AskList | null> {
+  const supabase = await createClient(), user = await getUser();
+  if (!user || !things.length) return null;
+  const [{ data: f }, saidNo, ...on] = await Promise.all([supabase.from("list_follows").select("list_id").eq("user_id", user.id), getSaidNo(), ...things.map((id) => supabase.rpc("thing_list_reach", { p_id: Number(id) }))]);
+  const followed = new Set(((f ?? []) as { list_id: number }[]).map((r) => s(r.list_id)));
+  const asks = on.flatMap(({ data }) => countsFor((data ?? []) as Reach[], followed, null, true).asks).filter((r) => !saidNo.has(r.list_id));
+  const times = (id: number) => asks.filter((r) => r.list_id === id).length;
+  const ids = [...new Set([...asks].sort((a, b) => times(b.list_id) - times(a.list_id) || a.total - b.total).map((r) => r.list_id))].slice(0, 5);
+  if (!ids.length) return null;
+  const [{ data: recs }, prog, ruleOf] = await Promise.all([supabase.from("lists").select(LIST_COLS).in("id", ids), progressFor(ids), getTotalRules()]);
+  const all = summarise(((recs ?? []) as unknown as ListRec[]).filter((l) => !l.quiet), prog, followed, ruleOf);
+  // Watched the London Marathon, or saw a concert in a stadium: that counts for one of the lists it is on, and only that one is offered.
+  const best = ids.map((id) => all.find((l) => l.id === s(id))).find((l) => l && l.done > 0);
+  return best ? askOf(best) : null;
+}
 
 /** The country closes the line of facts, unless one of them names it already. */
 function withCountry(facts: string[], countries: string[]): string[] {
@@ -1198,7 +1264,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const partRow = (p: (typeof allParts)[number]): SearchList[] => {
     const l = byId.get(p.list_id), key = `${p.list_id}-${p.part_id}`, c = partCounts.get(key);
     return l && c ? [{
-      key, id: s(l.id), slug: l.slug, flat: !!p.flat, name: p.own ?? l.name, href: listHref(l.slug, { id: s(p.part_id), fact: p.fact }),
+      key, id: s(l.id), slug: l.slug, flat: !!p.flat, under: allowed.get(s(l.id))?.under, name: p.own ?? l.name, href: listHref(l.slug, { id: s(p.part_id), fact: p.fact }),
       part: { id: s(p.part_id), name: p.name, code: p.code, fact: p.fact, own: p.own },
       mine: chosen.has(key), can: p.can ?? canFollowPart(allowed.get(s(p.list_id))?.parts, p.kind, c.total, allowed.get(s(p.list_id))?.total ?? 0),
       categoryKey: l.catalogues?.entity_types?.key ?? null, look: { icon: l.icon, hue: l.hue }, done: c.done, total: c.total, mark: markOf(l), way: ways.get(l.id) ?? null, word: ways.get(l.id) ?? l.tick_word, rule: ruleOf(l),

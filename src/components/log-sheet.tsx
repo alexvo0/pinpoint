@@ -321,7 +321,7 @@ function Row({ t, here = false, made = null, last, onDate, onLeave }: { t: LogTh
         <div className="mx-1 mb-3 mt-1 rounded-card border border-edge bg-card/70 p-3.5 text-ink">
           {form === "loading" ? <div role="status" aria-label="Loading" className="h-24 animate-pulse rounded-tabs bg-segb/60" />
             : form === "failed" ? <p className="flex items-center justify-between gap-3 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={() => void load()} className="min-h-11 font-medium text-acc">Try again</button></p>
-            : <LogForm {...form} entityId={t.id} name={t.name} onLeave={onLeave} onSaved={(removed) => { setForm(null); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
+            : <LogForm {...form} entityId={t.id} name={t.name} onSaved={(removed) => { setForm(null); if (removed) setOn(false); setSaid(removed ? "Your log is gone." : "Saved."); }} />}
         </div>
       )}
     </li>

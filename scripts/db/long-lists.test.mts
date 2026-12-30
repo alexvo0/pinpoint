@@ -164,7 +164,8 @@ test("what is closed is not among the nearest, but is found by its name", option
   for (const fn of ["my_list_page", "my_long_list_page"]) for (const spot of [", p_lat => 52, p_lng => 5", ""]) {
     const page = await one<Page>(`select public.${fn}(1, p_sort => 'near', p_limit => 500${spot}) v`);
     const ids = page.rows.map((r) => r.id);
-    assert.deepEqual([page.total, page.matched, ids.length], [60, 57, 57]);
+    // What is closed is out of the total too.
+    assert.deepEqual([page.total, page.matched, ids.length], [57, 57, 57]);
     assert.ok(!["21", "22", "23"].some((id) => ids.includes(id)) && ids.includes("24") && ids.includes("25"));
     const found = await one<Page>(`select public.${fn}(1, p_sort => 'near', p_q => '${name.replaceAll("'", "''")}'${spot}) v`);
     assert.ok(found.rows.some((r) => r.id === "21"));

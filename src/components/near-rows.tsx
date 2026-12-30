@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { nearRows } from "@/app/near-actions";
-import { Row, rowsClass, type RowList } from "@/components/list-row";
+import { Row, rowsClass, rowsStyle, type RowList } from "@/components/list-row";
 import { findSpotQuietly, noSpotState, onSpot, spotState } from "@/lib/spot";
 import type { ListRow, NearAsk } from "@/lib/data";
 
@@ -36,7 +36,7 @@ export function NearRows({ rows, list, ask }: { rows: ListRow[]; list: RowList; 
   return (
     <>
       <p role="status" className="sr-only">{waiting ? "Looking where you are" : ""}</p>
-      <ul aria-busy={waiting} className={`${rowsClass(list.guide)} transition-opacity ${waiting ? "opacity-60" : ""}`}>
+      <ul aria-busy={waiting} className={`${rowsClass(list.guide)} transition-opacity ${waiting ? "opacity-60" : ""}`} style={rowsStyle(list.glow)}>
         {show.map((r, i) => <Row key={r.entityId} r={r} list={list} i={i} onTicked={mine ? ticked(r.entityId) : undefined} />)}
       </ul>
     </>

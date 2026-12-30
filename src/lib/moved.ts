@@ -1,13 +1,10 @@
 import "server-only";
 import { getTotalRules } from "@/lib/data";
 import { followedName } from "@/lib/list-parts";
-import { isFinished, type TotalRule } from "@/lib/total";
+import type { TotalRule } from "@/lib/total";
 import type { createClient } from "@/lib/supabase/server";
 
 export type Progress = { listId: string; slug: string; name: string; done: number; total: number; /** When it shows a total; missing when that could not be read. */ rule?: TotalRule; /** For the word beside a number on its own. */ categoryKey?: string | null };
-
-/** The list this log finished, if any. */
-export const finishedBy = (moved: Progress[]): string | null => moved.find((l) => isFinished(l, l.rule ?? { list: null, mine: null, made: false }))?.slug ?? null;
 
 /** Calls a list by what you follow of it, "McDonald's, Amsterdam" or "Ferrari cars" when that is all, and says when it shows a total. */
 export async function asFollowed(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, moved: Progress[]): Promise<Progress[]> {

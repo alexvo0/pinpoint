@@ -54,8 +54,6 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
     const r = await keepAndSend({ entity: entityId, name, log: input }, (key) => saveLog(input, key));
     if (r === "waiting") return sayMoved(kind === "logged" ? "Logged" : "Saved for later", []);
     if (!r.ok) return failed(kind === "logged" ? "Couldn't log it" : "Couldn't save it");
-    // Finishing a list you follow opens it, with its badge and this row lit; no message.
-    if (r.finished) return router.push(`/l/${r.finished}?finished=1&lit=${entityId}`);
     sayMoved(kind === "logged" ? "Logged" : "Saved for later", r.moved ?? []);
   });
   const takeOff = (kind: Kind, sure = false) => start(async () => {

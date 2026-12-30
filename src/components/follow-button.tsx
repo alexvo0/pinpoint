@@ -15,7 +15,7 @@ import { wayOptions, type Way } from "@/lib/ways";
 /** What somebody can track on this list, and what they do. Null: nothing to choose. */
 export type Tracks = { ways: string[]; way: Way | null } | null;
 
-const failed = () => showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+export const failed = () => showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
 
 /**
  * Follow a list. Once you do, the button opens a small menu: keep the list off Home, show a total or only your number, or stop following it.
@@ -101,14 +101,14 @@ function TracksWhat({ listId, tracks }: { listId: string; tracks: Tracks }) {
     </li>
   );
 }
-export type Settings = { followed: boolean; onHome: boolean; total: Total; tracks: Tracks };
+export type Settings = { /** You made it. */ yours: boolean; followed: boolean; onHome: boolean; total: Total; tracks: Tracks };
 /** On a list of your own Add and Edit stand where others have Follow, so this is behind the three dots. */
-export function OwnSettings({ listId, onHome, total, tracks, onClose }: { listId: string; onClose: () => void } & Settings) {
+export function OwnSettings({ listId, yours, onHome, total, tracks, onClose }: { listId: string; onClose: () => void } & Settings) {
   const path = usePathname();
   const [pending, start] = useTransition();
-  const stop = () => start(async () => { const r = await setFollow(listId, false, [], path).catch(() => ({ ok: false })); if (r.ok) { showToast({ title: "You don\u2019t follow it any more", line: "It is still yours, on your profile" }); onClose(); } else failed(); });
+  const stop = () => start(async () => { const r = await setFollow(listId, false, [], path).catch(() => ({ ok: false })); if (r.ok) { showToast({ title: "You don\u2019t follow it any more", line: yours ? "It is still yours, on your profile" : "What you ticked stays" }); onClose(); } else failed(); });
   return (
-    <Sheet title="On your Home" onClose={onClose}>
+    <Sheet title={yours ? "On your Home" : "Following"} onClose={onClose}>
       <ul className="overflow-hidden rounded-card border border-edge bg-card">
         <TracksWhat listId={listId} tracks={tracks} /><OnHome plain listId={listId} now={onHome} /><ShowTotal plain listId={listId} {...total} />
       </ul>

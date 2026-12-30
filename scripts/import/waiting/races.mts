@@ -30,9 +30,9 @@ const credit = (who: string, url: string): Credit => ({ attribution: `${who}. Ci
 type List = { file: string; name: string; description: string; source: string; credit: Credit; things: WaitingThing[]; under?: string; more: Partial<WaitingFile> };
 const catalogue = (file: string, name: string, description: string): List => ({
   file, name, description, source: "The calendars of the organisers, with Wikidata", credit: WIKIDATA_CREDIT, things: of(file), under: SPORT[file], more: { yoursFirst: true, takesMissing: true } });
-const part = (list: string, partOf: string, file: string, name: string, description: string, by: [who: string, url: string], changes: string): List => ({
+const part = (list: string, partOf: string, file: string, name: string, description: string, by: [who: string, url: string], changes: string, famous = false): List => ({
   file, name, description, source: by[0], credit: credit(...by), things: of(list, file), under: SPORT[list],
-  more: { partOf, check: { part_of: partOf, bigger: null, famous: false, picked_by: by[0], picked_url: by[1], changes, missing: false } satisfies ContentCheck } });
+  more: { partOf, famous, check: { part_of: partOf, bigger: null, famous, picked_by: by[0], picked_url: by[1], changes, missing: false } satisfies ContentCheck } });
 const named = (n: string) => things.find((t) => t.name === n)!;
 const badge = (file: string, name: string, description: string, by: [who: string, url: string], icon: string, hue: string, on: WaitingThing[]): List => ({
   file, name, description, source: by[0], credit: credit(...by), things: on,
@@ -41,7 +41,7 @@ const badge = (file: string, name: string, description: string, by: [who: string
 const WORDS: Record<string, string> = { sportives: "gran fondo, granfondo, cyclosportive, cyclosportif, amateur cycling, bike rides", monuments: "gran fondo, sportives", triathlons: "ironman, 70.3, challenge", hyrox: "gym race, fitness", "ski-marathons": "cross-country skiing, langlauf, loppet", "london-classics": "london marathon, ridelondon, swim serpentine" };
 const LISTS: List[] = [
   catalogue("triathlons", "Triathlons", "Ironman, Challenge and other well-known triathlons."),
-  part("triathlons", "triathlons", "ironman", "Ironman", "Every full-distance Ironman.", ["Ironman", "https://www.ironman.com/races"], "Every winter, with the new calendar"),
+  part("triathlons", "triathlons", "ironman", "Ironman", "Every full-distance Ironman.", ["Ironman", "https://www.ironman.com/races"], "Every winter, with the new calendar", true),
   part("triathlons", "triathlons", "ironman-70-3", "Ironman 70.3", "Every Ironman 70.3.", ["Ironman", "https://www.ironman.com/races"], "Every winter, with the new calendar"),
   part("triathlons", "triathlons", "challenge-family", "Challenge Family", "The triathlons of Challenge Family.", ["Challenge Family", "https://www.challenge-family.com/"], "Every winter, with the new calendar"),
   catalogue("hyrox", "Hyrox", "Every city with a Hyrox."),

@@ -14,7 +14,7 @@ async function call(fn: string, args: Record<string, unknown>): Promise<{ data: 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(fn, args);
   if (!error) return { data, error: null };
-  return { data: null, error: error.code === "P0001" ? `${error.message}.` : error.code === "42501" ? "Sign in again." : ERR };
+  return { data: null, error: error.code === "P0001" ? `${error.message}.` : error.code === "42501" ? "Sign in again." : error.code === "57014" ? "The database took too long, so this step was undone. Nothing is lost." : `${ERR.slice(0, -1)}: ${error.message}` };
 }
 async function answered(id: string, fn: string, args: Record<string, unknown>): Promise<DraftResult> {
   const { error } = await call(fn, args);

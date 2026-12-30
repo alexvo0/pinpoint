@@ -44,7 +44,7 @@ before(async () => {
     insert into public.entity_types (key, name, primitive, repeatable) values ('event', 'Event', 'event', true);
     insert into public.category_facts (entity_type_id, key, own_name) values (1, 'level', 'Tennis {}');
     insert into public.catalogues (key, name, entity_type_id, size_class) values ('tennis', 'Tennis', 1, 'large');
-    insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility, follow_mode) values (1, 'Tennis tournaments', 'tennis-tournaments', 'manual', true, 'public', 'both');
+    insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility, follow_mode, picked) values (1, 'Tennis tournaments', 'tennis-tournaments', 'manual', true, 'public', 'both', false);
     insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, attributes)
       select 1, 'T' || i, 't' || i, 'test', 't' || i, jsonb_build_object('level', case when i <= 4 then 'Grand Slam' else '250' end) from generate_series(1, 20) i;
     insert into public.list_members (list_id, entity_id) select 1, id from public.entities;
@@ -109,8 +109,8 @@ test("the badge moves only for the first log of something on a short list", opti
 test("the back-end puts a list inside another, one level deep", options, async () => {
   const save = (list: number, fields: object) => as(BEN, "select public.admin_save_list($1, $2) r", [list, JSON.stringify(fields)]);
   const slams = Number((await db.query("select id from public.lists where slug = 'grand-slams'")).rows[0].id);
-  await assert.rejects(save(1, { part_of_id: slams }), /can stand inside/);
-  await assert.rejects(save(slams, { part_of_id: slams }), /can stand inside/);
+  await assert.rejects(save(1, { part_of_id: slams }), /only be part of a catalogue/);
+  await assert.rejects(save(slams, { part_of_id: slams }), /only be part of a catalogue/);
   await save(slams, { part_of_id: null, famous: false });
   await save(slams, { part_of_id: 1, famous: true });
   const row = (await db.query("select part_of_id::int as p, famous from public.lists where id = $1", [slams])).rows[0];

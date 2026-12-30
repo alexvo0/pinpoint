@@ -202,6 +202,15 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .row-lit { animation: row-lit 2.4s ease-out; }
 @keyframes row-lit { 0%, 40% { background: color-mix(in srgb, var(--acc) 14%, transparent); } }
 
+/* The badge of a list that was finished just now: its pieces close, then it shines once (src/components/finished.tsx). */
+.finish-pieces { animation: finish-away .15s .6s both; }
+.finish-pieces g { animation: piece-close .6s cubic-bezier(.25, .9, .3, 1) both; }
+.finish-whole { animation: finish-in .5s .55s both; }
+@keyframes piece-close { from { opacity: 0; transform: translate(var(--x), var(--y)); } }
+@keyframes finish-away { to { opacity: 0; } }
+@keyframes finish-in { from { opacity: 0; filter: brightness(2); } 25% { opacity: 1; filter: brightness(1.7); } }
+@media (prefers-reduced-motion: reduce) { .finish-pieces { display: none; } .finish-whole { animation: none; } }
+
 /* The message stands above the pill of src/components/noted.tsx, not over it. */
 @media (max-width: 999px) { body:has([data-waiting]) .toast:not(dialog .toast) { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px); } }
 

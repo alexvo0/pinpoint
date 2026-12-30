@@ -85,20 +85,31 @@ let arrived: Waiting[] = [];
 export function settle() { if (arrived.length) { arrived = []; tell(); } }
 
 const statusOf = (w: Waiting) => w.way ?? w.log?.status ?? "logged";
-let perThing: { of: Waiting[]; by: Map<string, Waiting[]> } | null = null;
-/** What waits for one thing. What was refused is no tick: the server doesn't have it and won't. */
-export function useWaiting(entity: string, status: "logged" | "wishlisted" | Way) {
-  return useSyncExternalStore(subscribe, () => {
-    const of = visible();
-    if (!of.length && !arrived.length && !onWay.size) return NONE;
-    if (perThing?.of !== of) {
-      const by = new Map<string, Waiting[]>();
-      for (const w of new Set([...of, ...arrived, ...all().filter((x) => onWay.has(x.key) && !x.back)])) if (!w.refused) by.set(`${w.entity} ${statusOf(w)}`, [...(by.get(`${w.entity} ${statusOf(w)}`) ?? []), w]);
-      perThing = { of, by };
-    }
-    return perThing.by.get(`${entity} ${status}`) ?? NONE;
-  }, () => NONE);
+/** What was logged on this page since it opened, in order: after the plus closes, the app may offer a list with it. */
+let loggedHere: string[] = [];
+const noteLogged = (entity: string) => { loggedHere = [...loggedHere.filter((x) => x !== entity), entity]; };
+export const forgetLogged = () => { loggedHere = []; };
+/** Once what is on its way has arrived, or after four seconds. */
+export async function loggedSince(): Promise<string[]> {
+  for (let i = 0; i < 20 && (busy.size || onWay.size); i++) await new Promise((r) => setTimeout(r, 200));
+  return loggedHere;
 }
+
+let perThing: { of: Waiting[]; by: Map<string, Waiting[]> } | null = null;
+function waitsFor(entity: string, status: "logged" | "wishlisted" | Way) {
+  const of = visible();
+  if (!of.length && !arrived.length && !onWay.size) return NONE;
+  if (perThing?.of !== of) {
+    const by = new Map<string, Waiting[]>();
+    for (const w of new Set([...of, ...arrived, ...all().filter((x) => onWay.has(x.key) && !x.back)])) if (!w.refused) by.set(`${w.entity} ${statusOf(w)}`, [...(by.get(`${w.entity} ${statusOf(w)}`) ?? []), w]);
+    perThing = { of, by };
+  }
+  return perThing.by.get(`${entity} ${status}`) ?? NONE;
+}
+/** What waits for one thing. What was refused is no tick: the server doesn't have it and won't. */
+export const useWaiting = (entity: string, status: "logged" | "wishlisted" | Way) => useSyncExternalStore(subscribe, () => waitsFor(entity, status), () => NONE);
+/** How many of these the page doesn't count yet. */
+export const useHowMany = (entities: string[], status: "logged" | Way) => useSyncExternalStore(subscribe, () => entities.filter((e) => waitsFor(e, status).length).length, () => 0);
 /** The logs that waited on this page and arrived, by their key: for who goes on filling them in. */
 const became = new Map<string, string>();
 export const logOf = (key: string) => became.get(key) ?? null;
@@ -179,8 +190,7 @@ export async function keepAndSend<R extends { ok: boolean; refused?: boolean }>(
       busy.delete(key);
       // Taken back while it was on its way: then the server hears that next.
       if (all().some((w) => w.key === key && w.back)) void flush(); else drop(key);
-      // A finished list opens by itself.
-      if (r.ok && !way && (log?.status ?? "logged") === "logged" && !("finished" in r && r.finished)) onTick(entity);
+      if (r.ok && log?.status !== "wishlisted") { noteLogged(entity); onTick(entity); }
       return r;
     }
   } catch (e) {
@@ -219,7 +229,7 @@ export function tickNow({ entity, name, log, way }: { entity: string; name: stri
       drop(key);
       if (answer.state === "refused") return "refused";
       onNews({ sent: [], signIn: false, ticked: true });
-      if (statusOf(w) === "logged") onTick(entity);
+      if (statusOf(w) !== "wishlisted") { noteLogged(entity); onTick(entity); }
       return "saved";
     }
     failed.add(key);
@@ -248,8 +258,12 @@ let onNews: (n: News) => void = () => {};
 export const setOnNews = (f: (n: News) => void) => { onNews = f; };
 
 /** Something was just ticked and saved: a short list may have moved. */
-let onTick: (entity: string) => void = () => {};
-export const setOnTick = (f: (entity: string) => void) => { onTick = f; };
+let onTick: (entity: string | null) => void = () => {};
+export const setOnTick = (f: (entity: string | null) => void) => { onTick = f; };
+/** For a log that was there already, such as one that was saved for later. */
+export const ticked = (entity: string) => onTick(entity);
+/** Asks whether a list was finished in another way than by one tick. */
+export const settleFinished = () => onTick(null);
 
 let soon: ReturnType<typeof setTimeout> | undefined;
 /** Something was changed outside a server action: the page is drawn again in a moment, once for several changes in a row. */
