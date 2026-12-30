@@ -595,7 +595,7 @@ const stages = (things: WaitingThing[], extra: Partial<WaitingFile> = {}): Waiti
   key: "theatres", name: "Theatres", source: "Wikidata", credit: { attribution: "Wikidata", licence: "CC0", sourceUrl: "https://www.wikidata.org" }, builtAt: "2026-12-24",
   score: "Wikipedia pages",
   check: { part_of: null, bigger: "none", famous: false, picked_by: null, picked_url: null, changes: "Every year", missing: false },
-  category: { key: "theatre", primitive: "place", name: "Theatre", plural: "theatres", icon: "MaskHappy", hue: "films", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, themes: ["culture"] },
+  category: { key: "theatre", primitive: "place", name: "Theatre", plural: "theatres", heading: "Theatre", icon: "MaskHappy", hue: "films", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, themes: ["culture"] },
   questions: [
     { key: "pages", kind: "score", label: "Wikipedia pages, at least", options: [2, 5], start: 2 },
     { key: "music", kind: "tag", label: "Which places", on: "Music venues too", off: "Theatres", start: "off", things: "music venues", such: "the Concertgebouw" },
@@ -996,4 +996,14 @@ test("a list of countries doesn't work out again what lies inside them", options
   await steps(draft, false);
   assert.deepEqual(await inside(), before);
   await assertFresh();
+});
+
+test("a new list says what it is a category of", options, async () => {
+  const c = stages(all).category, golf = { ...c, key: "golf_course", name: "Golf course", heading: undefined };
+  await assert.rejects(handIn(db, stages(all, { category: golf })), /"Golf course" is a new kind without a category/);
+  await assert.rejects(handIn(db, stages(all, { category: golf, under: "golf_course" })), /without a category/);
+  await assert.rejects(handIn(db, stages(all, { category: { ...golf, shown_under: "golf" } })), /"golf" is no category/);
+  await db.query("update public.entity_types set used_for = 'things' where key = 'climb'");
+  await assert.rejects(handIn(db, stages(all, { category: { key: "climb" } })), /only what people tick/);
+  await handIn(db, stages(all, { category: { ...golf, heading: "Golf" } }));
 });

@@ -59,6 +59,18 @@ export function openRules(c: WaitingFile["check"]): string[] {
   return open;
 }
 
+/** What people tick is a golf course, what they are into is Golf. A new list says both, or it would stand under "Golf course". */
+async function withoutCategory(db: Client, { category: c, under }: WaitingFile): Promise<string | null> {
+  const known = (await db.query<{ used_for: string }>("select used_for from public.entity_types where key = $1 and merged_into_id is null", [c.key])).rows[0];
+  const own = under === c.key && !known;
+  if (!known && !c.heading?.trim() && !c.shown_under && (!under || own)) return `"${c.name ?? c.key}" is a new kind without a category. Say what somebody is into under "heading" ("Golf" for golf courses), or an existing one under "shown_under"`;
+  if (known?.used_for === "things" && !under) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
+  for (const key of [c.shown_under, own ? undefined : under]) {
+    if (key && !(await db.query("select 1 from public.entity_types where key = $1 and merged_into_id is null and shown_under_id is null and used_for <> 'things'", [key])).rowCount) return `"${key}" is no category`;
+  }
+  return null;
+}
+
 type Draft = { id: string; status: string; kind: string; list_id: string | null; answers: object };
 
 async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | null> {
@@ -76,6 +88,9 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
 
   const unchecked = kind === "new" && !file.yoursFirst ? openRules(file.check) : [];
   if (unchecked.length) throw new Error(`${file.name}: not checked against the rules for content yet. Fill in under "check": ${unchecked.join(", ")}`);
+
+  const homeless = kind === "new" ? await withoutCategory(db, file) : null;
+  if (homeless) throw new Error(`${file.name}: ${homeless}`);
 
   await db.query(`create temp table incoming (source text, key text, qid text, name text, place text, what text, lat float8, lng float8, countries text[], city text,
     aliases text[], attributes jsonb, rank int, score int, tags text[], grp text, hosts boolean, entity_id bigint, primary key (source, key)) on commit drop`);
