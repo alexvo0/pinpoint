@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { WIKIDATA, WIKIDATA_CREDIT, type Credit } from "../types.mts";
-import type { WaitingFile, WaitingThing } from "./types.mts";
+import type { ContentCheck, WaitingFile, WaitingThing } from "./types.mts";
 
 /**
  * Six lists Alex said yes to on 30 Dec 2026: US states, EU countries, Disney parks, Broadway theatres, English league
@@ -56,20 +56,21 @@ const MOUNTAIN: WaitingFile["category"] = {
 };
 const facts = (attribution: string, sourceUrl: string, licence: string | null = null): Credit => ({ attribution, licence, sourceUrl });
 
-type List = Pick<WaitingFile, "key" | "name" | "description" | "category" | "under" | "source" | "credit" | "order" | "things"> & { file: string; size: number };
+type List = Pick<WaitingFile, "key" | "name" | "description" | "category" | "under" | "source" | "credit" | "order" | "things" | "check"> & { file: string; size: number };
+const rules = (c: Partial<ContentCheck> & Pick<ContentCheck, "changes">): ContentCheck => ({ part_of: null, bigger: null, famous: false, picked_by: null, picked_url: null, missing: false, ...c });
 const LISTS: List[] = [
-  { file: "us-states", key: "us_states", name: "US states", description: "The 50 states of the United States.", category: { key: "state" }, under: "country", order: "az", size: 50,
+  { file: "us-states", key: "us_states", check: rules({ bigger: "none", changes: "Not since 1959" }), name: "US states", description: "The 50 states of the United States.", category: { key: "state" }, under: "country", order: "az", size: 50,
     source: "ISO 3166-2", credit: WIKIDATA_CREDIT, things: Object.entries(STATES).map(([k, name]) => thing("iso3166", `US-${k}`, name, { place: "United States" })) },
-  { file: "eu-countries", key: "eu_countries", name: "EU countries", description: "The 27 members of the European Union.", category: { key: "country" }, under: "country", order: "az", size: 27,
+  { file: "eu-countries", key: "eu_countries", check: rules({ part_of: "countries-of-the-world", changes: "When a country joins or leaves" }), name: "EU countries", description: "The 27 members of the European Union.", category: { key: "country" }, under: "country", order: "az", size: 27,
     source: "The European Union's list of members", credit: facts("European Union", "https://european-union.europa.eu/principles-countries-history/eu-countries_en"),
     things: EU.map((k) => thing("iso3166", k, countryName.of(k)!, { place: "Europe" })) },
-  { file: "disney-parks", key: "disney_parks", name: "Disney parks", description: "The twelve Disney theme parks. Water parks are not on it.", category: { key: "theme_park" }, under: "theme_park", size: 12,
+  { file: "disney-parks", key: "disney_parks", check: rules({ part_of: "theme-parks", famous: true, changes: "When a park opens, next in Abu Dhabi" }), name: "Disney parks", description: "The twelve Disney theme parks. Water parks are not on it.", category: { key: "theme_park" }, under: "theme_park", size: 12,
     source: "Wikipedia, with Wikidata", credit: WIKIDATA_CREDIT, things: from("disney") },
-  { file: "broadway-theatres", key: "broadway_theatres", name: "Broadway theatres", description: "The 41 theatres that count as Broadway.", category: { key: "stadium" }, under: "musical", order: "az", size: 41,
+  { file: "broadway-theatres", key: "broadway_theatres", check: rules({ part_of: "theatres", famous: true, changes: "Once a year, for new names" }), name: "Broadway theatres", description: "The 41 theatres that count as Broadway.", category: { key: "stadium" }, under: "musical", order: "az", size: 41,
     source: "Wikipedia's table of Broadway theatres, with Wikidata", credit: WIKIDATA_CREDIT, things: from("broadway") },
-  { file: "english-league-grounds", key: "english_league_grounds", name: "English league grounds", description: "The grounds of the 92 clubs in the Premier League and the EFL, 2026/27.", category: { key: "stadium" }, under: "football",
+  { file: "english-league-grounds", key: "english_league_grounds", check: rules({ part_of: "football-venues", famous: true, changes: "Every August, after the promotions" }), name: "English league grounds", description: "The grounds of the 92 clubs in the Premier League and the EFL, 2026/27.", category: { key: "stadium" }, under: "football",
     order: "az", size: 92, source: "Wikipedia's tables of the season 2026/27, with Wikidata", credit: WIKIDATA_CREDIT, things: from("grounds") },
-  { file: "munros", key: "munros", name: "Munros", description: "The 282 Scottish mountains over 3,000 feet, on the list of the Scottish Mountaineering Club.", category: MOUNTAIN, under: "walk", order: "rank", size: 282,
+  { file: "munros", key: "munros", check: rules({ bigger: "Mountains", picked_by: "Scottish Mountaineering Club", picked_url: "https://www.smc.org.uk/", changes: "When the club changes its list, last in 2012" }), name: "Munros", description: "The 282 Scottish mountains over 3,000 feet, on the list of the Scottish Mountaineering Club.", category: MOUNTAIN, under: "walk", order: "rank", size: 282,
     source: "Database of British and Irish Hills, October 2026", credit: facts("Database of British and Irish Hills. Names also from Wikidata", "https://www.hills-database.co.uk/", "CC BY 3.0"), things: munros },
 ];
 
