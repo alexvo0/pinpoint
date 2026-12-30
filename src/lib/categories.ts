@@ -132,9 +132,14 @@ const COUNTED: Record<string, string> = {
 export const countWord = (key: string | null | undefined, own?: string | null) =>
   own || (key && (live.get(key)?.counted || COUNTED[key] || (MAP[key] || key === "continent" ? "visited" : null))) || "done";
 
+/** Lists with one sort of a wider kind: you add a volcano there, not "a landmark". By the name in the address, which stays when somebody renames the list. */
+const ONE_SORT: Record<string, [kind: string, one: string]> = {
+  volcanoes: ["wonder", "a volcano"], waterfalls: ["wonder", "a waterfall"], lighthouses: ["wonder", "a lighthouse"], birds: ["animal", "a bird"],
+};
 /** What the button on a list of your own adds: "a car", "an airport". You add a concert, not an artist. */
-export function addWord(key: string | null, /** A list of races, whose things are events: of which sport. */ sport?: string | null): string {
+export function addWord(key: string | null, /** A list of races, whose things are events: of which sport. */ sport?: string | null, /** The name in its address: some lists hold one sort of a kind. */ list?: string): string {
   if (sport) return sportOf(sport).one;
+  if (list && ONE_SORT[list]?.[0] === key) return ONE_SORT[list][1];
   const own: Record<string, string> = { artist: "a concert", car: "a car", mcdonalds: "a McDonald\u2019s" };
   const label = category(key).label.toLowerCase();
   return own[key ?? ""] ?? `${/^[aeiou]/.test(label) ? "an" : "a"} ${label}`;
