@@ -6,11 +6,12 @@ import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { PageTop } from "@/components/page-top";
 import { LoadingRows } from "@/components/loading";
 import { AnswerButtons } from "@/components/profile/friend-button";
+import { FriendsSee } from "@/components/profile/friends-see";
 import { Round } from "@/components/profile/round";
 import { FriendsNews } from "@/components/friends-news";
-import { CopyProfileLink } from "@/components/profile/share-profile";
+import { FindFriends, InviteRow, KnownRow } from "@/components/friends-find";
 import { getMyProfile } from "@/lib/data";
-import { getFriendsNews, getMyFriends, type Friend } from "@/lib/profile";
+import { getFriendsNews, getMayKnow, getMyFriends, getMyInvite, type Friend } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Friends" };
 
@@ -41,12 +42,13 @@ function Person({ f }: { f: Friend }) {
 }
 
 async function FriendsContent() {
-  const [me, { asks, friends, failed }, news] = await Promise.all([getMyProfile(), getMyFriends(), getFriendsNews()]);
+  const [me, { asks, friends, failed }, news, maybe, code] = await Promise.all([getMyProfile(), getMyFriends(), getFriendsNews(), getMayKnow(), getMyInvite()]);
   if (!me) redirect("/login?next=/friends");
   if (failed) return <p className="px-5 py-8 text-center text-sm text-mut">This didn&rsquo;t load. Reload to try again.</p>;
   const row = "flex min-h-[64px] min-w-0 flex-1 items-center gap-3.5 px-4 py-2";
   return (
-    <>
+    <FindFriends>
+      {code && <InviteRow code={code} />}
       {asks.length > 0 && (
         <section className="mt-5" aria-labelledby="asks">
           <h2 id="asks" className={H2}>Want to be friends</h2>
@@ -58,9 +60,16 @@ async function FriendsContent() {
               </li>
             ))}
           </ul>
+          <FriendsSee className="mt-2 px-1" />
         </section>
       )}
       <FriendsNews news={news} />
+      {maybe.length > 0 && (
+        <section className="mt-5" aria-labelledby="maybe">
+          <h2 id="maybe" className={H2}>You may know</h2>
+          <ul className={ROWS}>{maybe.map((p) => <KnownRow key={p.username} p={p} />)}</ul>
+        </section>
+      )}
       {friends.length > 0 && (
         <section className="mt-5" aria-labelledby="friends">
           <h2 id="friends" className={H2}>Your friends</h2>
@@ -75,11 +84,6 @@ async function FriendsContent() {
           </ul>
         </section>
       )}
-      <section className="mt-6 rounded-card border border-edge bg-card px-5 py-6 text-center" aria-labelledby="invite">
-        <h2 id="invite" className="font-medium">{friends.length ? "Add more friends" : "Add your first friend"}</h2>
-        <p className="mx-auto mb-4 mt-1 max-w-sm text-sm text-mut">Send them the link to your profile.</p>
-        <CopyProfileLink path={`/u/${me.username}`} />
-      </section>
-    </>
+    </FindFriends>
   );
 }

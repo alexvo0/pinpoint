@@ -1,42 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useOptimistic, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { CaretDown } from "@phosphor-icons/react";
+import { setHomeLayout } from "@/app/actions";
+import { CategoryTile } from "@/components/icon";
 import { HomeRow } from "@/components/home-row";
 import { MORE } from "@/components/more-style";
 import { asCategory, headingOf } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
 import { followedName, listHref, type PartRef } from "@/lib/list-parts";
+import { showToast } from "@/components/toast";
 import { SettleFinished } from "@/components/finished";
 import { Badge } from "@/components/profile/pins";
 import { isFinished } from "@/lib/total";
-import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
+import { groupByTheme, themesAs, THEMES_FROM, type HomeLayout, type HomeTheme } from "@/lib/home-themes";
+import { themeLook } from "@/lib/theme-look";
 
 /** The menu of a row on a computer may stand out below its card, so the first and last row have the round corners too. */
 const CARD = "card [&>li:first-child>div>[data-swipe]]:rounded-t-[17px] [&>li:last-child>div:last-child>[data-swipe]]:rounded-b-[17px] has-[[aria-haspopup=menu][aria-expanded=true]]:overflow-visible";
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
-/** From how many lists on Home is in themes. Fewer are one card: they fit on a screen, and the colour of the icons groups them. */
-const THEMES_FROM = 9;
 /** What a chip narrows your lists down to. */
 type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
 
 /**
  * Your lists on Home. In several themes: a row of themes, and everything together under a heading per theme. In only one
- * theme the row shows its categories instead. Finished lists stand at the end as badges (Alex, 30 Dec 2026): Home is for what you still do.
+ * theme the row shows its categories instead. Under Arrange somebody chooses headings, folded themes or none. Finished lists stand at the end as badges (Alex, 30 Dec 2026): Home is for what you still do.
  * Without `numbers` yet, the names stand there already.
  */
-export function HomeLists({ lists: all, themes, numbers, pick, part }: {
-  lists: HomeList[]; themes: HomeTheme[]; numbers?: HomeNumbers; pick: string | undefined; part: string | null;
+export function HomeLists({ lists: all, themes, layout, numbers, pick, part }: {
+  lists: HomeList[]; themes: HomeTheme[]; layout: HomeLayout; numbers?: HomeNumbers; pick: string | undefined; part: string | null;
 }) {
   const sp = useSearchParams();
   const lists = all.filter((l) => l.onHome), off = all.length - lists.length;
   const groups = groupByTheme(lists, themes);
   const several = groups.length > 1;
+  const as = several ? themesAs(layout, lists.length) : "none";
   const only = several ? null : groups[0]?.theme ?? null;
   const kinds = [...new Set(lists.flatMap((l) => asCategory(l.category) ?? []))];
-  const chips: Chip[] = lists.length < THEMES_FROM ? [] : several
+  // Folded themes do the same as the row of themes.
+  const chips: Chip[] = lists.length < THEMES_FROM || as === "folded" ? [] : several
     ? groups.flatMap(({ theme: t, ids }) => (t ? [{ key: t.key, name: t.name, theme: t, has: (l: HomeList) => ids.includes(l.id) || l.themes.includes(t.id) }] : []))
     : kinds.length > 1
       ? kinds.map((k) => ({ key: k, name: headingOf(k), theme: only, has: (l: HomeList) => l.category === k })) : [];
@@ -52,8 +57,8 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
     && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
   const isDone = (r: Row) => { const c = count(r); return !!c && isFinished(c, r.list.rule); };
   const seen = chip ? lists.filter(chip.has) : lists;
-  // One card keeps the lists of a theme together as well.
-  const inThemes = several && !chips.length ? groups.flatMap((g) => seen.filter((l) => g.ids.includes(l.id))) : seen;
+  // One card keeps the lists of a theme together as well, until somebody chose an order without themes.
+  const inThemes = several && layout.themes === null && !chips.length ? groups.flatMap((g) => seen.filter((l) => g.ids.includes(l.id))) : seen;
   const each = inThemes.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
   const rows = (some: Row[]) => some.map((r) => (
@@ -84,7 +89,9 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
           {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? <>Your lists are all off Home. <Link href="/?edit=1" className="font-medium text-acc">Set up Home</Link></> : "Lists you follow stand here."}
         </p>
-      ) : several && chips.length > 0 && !chip ? (
+      ) : as === "folded" ? (
+        <Folded open={layout.open} groups={groups.map((g) => { const some = going.filter((r) => g.ids.includes(r.list.id)); return { theme: g.theme, n: some.length, rows: rows(some) }; }).filter((g) => g.n > 0)} />
+      ) : as === "headings" && !chip ? (
         groups.map((g) => {
           const some = going.filter((r) => g.ids.includes(r.list.id));
           return some.length > 0 && (
@@ -100,6 +107,33 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
       {/* One way to the next lists. Making one stands at the top of the page. */}
       {all.length > 0 && <Link href={theme ? `/explore?theme=${theme.key}` : "/explore"} className={MORE}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</Link>}
     </>
+  );
+}
+
+/** Every theme a row that opens; what you open stays open next time, on every device. */
+function Folded({ groups, open: now }: { groups: { theme: HomeTheme | null; n: number; rows: ReactNode }[]; open: string[] }) {
+  const [open, setOpen] = useOptimistic(now);
+  const flip = (key: string) => startTransition(async () => {
+    const next = open.includes(key) ? open.filter((k) => k !== key) : [...open, key];
+    setOpen(next);
+    if (!(await setHomeLayout({ open: next }).catch(() => ({ ok: false }))).ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+  });
+  return (
+    <div className="mt-4 grid gap-2.5">
+      {groups.map(({ theme, n, rows }) => {
+        const key = theme?.key ?? "", name = theme?.name ?? "Other lists", on = open.includes(key), [icon, hue] = themeLook(key);
+        return (
+          <section key={key} aria-label={name} className="card [&_li:last-child>div:last-child>[data-swipe]]:rounded-b-[17px] has-[[aria-haspopup=menu][aria-expanded=true]]:overflow-visible">
+            <h2><button type="button" aria-expanded={on} onClick={() => flip(key)} className="flex min-h-[66px] w-full items-center gap-3 px-4 text-left">
+              <CategoryTile categoryKey={null} look={{ icon, hue }} />
+              <span className="min-w-0 flex-1 leading-snug"><span className="block font-semibold">{name}</span><span className="block text-sm text-mut">{n} {n === 1 ? "list" : "lists"}</span></span>
+              <CaretDown size={17} className={`shrink-0 text-mut ${on ? "rotate-180" : ""}`} aria-hidden />
+            </button></h2>
+            {on && <ul className="border-t border-line">{rows}</ul>}
+          </section>
+        );
+      })}
+    </div>
   );
 }
 

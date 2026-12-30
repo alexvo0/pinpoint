@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CaretRight } from "@phosphor-icons/react";
 import { ROW } from "@/components/settings-row-style";
 import { Sheet } from "@/components/profile/sheet";
@@ -16,8 +16,14 @@ export function Rows({ title, children }: { title?: string; children: ReactNode 
 }
 
 /** One row: what it is and how it stands now. A tap opens the rest in a panel. */
-export function Row({ icon, label, now, children }: { icon: ReactNode; label: string; now?: string; children: ReactNode }) {
+export function Row({ icon, label, now, at, children }: { /** `/settings#<at>` opens it at once. */ at?: string; icon: ReactNode; label: string; now?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!at || location.hash !== `#${at}`) return;
+    window.history.replaceState(null, "", location.pathname + location.search);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- what stands behind the # is only known here
+    setOpen(true);
+  }, [at]);
   return (
     <div>
       <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={ROW}>

@@ -2,14 +2,14 @@ import "server-only";
 import { cache } from "react";
 import { getMyPlace, type Audience } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
-import type { ListLook } from "@/lib/categories";
+import { countWord, type ListLook } from "@/lib/categories";
 import { followedName } from "@/lib/list-parts";
-import { branchName, factsOf, getFollowedLists, getMyProfile, getTotalRules, getRatingOutOf, getUser } from "@/lib/data";
+import { branchName, factsOf, getFollowedLists, getMyProfile, getTotalRules, getRatingOutOf, getUser, type AskList } from "@/lib/data";
 import { photoUrl } from "@/lib/images";
 import { todayHere } from "@/lib/today";
 import { daysAgo } from "@/lib/about";
 import type { Fact, PinnedFact, RawFacts } from "@/lib/list-facts";
-import { isFinished, type TotalRule } from "@/lib/total";
+import { doneText, isFinished, type TotalRule } from "@/lib/total";
 import { partsOf, type Been, type Layout } from "@/lib/profile-layout";
 
 export const MAX_PINS = 8;
@@ -70,6 +70,8 @@ export type Profile = {
   been: Been | null;
   /** Address of the photo in the round, or null for the letter. */
   photo: string | null; friends: number;
+  /** On somebody else's: how many friends you share. */
+  common: number;
   /** Where you two stand; on your own page always "none". */
   state: FriendState;
   /** Only on your own page: people waiting for your answer. */
@@ -160,7 +162,7 @@ export const getProfile = cache(async (username: string): Promise<Profile | null
     return {
       username: me.username, name: me.display_name || me.username, bio: me.bio, mine: true, open: me.show_lists,
       layout: { parts: partsOf(layout?.parts), pins: layout?.pins ?? [], mapFor: layout?.map_for ?? "friends", pinsAsked: !!layout?.pins_asked }, been, things: diary.things, listCount: lists.filter((l) => !l.hidden).length, lists,
-      photo: photoUrl(me.avatar_url), friends: friends.friends.length, state: "none", asks: friends.asks.length,
+      photo: photoUrl(me.avatar_url), friends: friends.friends.length, common: 0, state: "none", asks: friends.asks.length,
       place: place?.countryId || place?.cityId ? place : null,
     };
   }
@@ -175,12 +177,12 @@ export async function getShownProfile(username: string, as?: "public" | "friends
   if (!data) return null;
   const p = data as {
     username: string; name: string; bio: string | null; open: boolean; things: number; lists: number; pin_order: string[] | null; parts: string[]; been: Been | null;
-    avatar: string | null; friends: number; state: FriendState; place: Profile["place"];
+    avatar: string | null; friends: number; common: number; state: FriendState; place: Profile["place"];
     rows: { id: string; name: string; slug: string; category: string | null; icon: string | null; hue: string | null; word: string | null; pin: number | null; done: number; total: number; holds: boolean; year: number | null; yours: boolean; /** As its owner chose. */ show_total: boolean | null; /** They made this list. */ made: boolean; /** Only these parts are followed. */ parts?: string[] | null; /** The name of a type that is all they follow ("Ferrari cars"). */ own?: string | null }[];
   };
   return {
     username: p.username, name: p.name || p.username, bio: p.bio, mine: false, open: p.open, layout: { parts: partsOf(p.parts), pins: p.pin_order ?? [], mapFor: "friends", pinsAsked: true }, been: p.been, things: p.things, listCount: p.lists,
-    photo: photoUrl(p.avatar), friends: p.friends, state: p.state, asks: 0, place: p.place,
+    photo: photoUrl(p.avatar), friends: p.friends, common: p.common, state: p.state, asks: 0, place: p.place,
     lists: p.rows.map((r) => ({
       id: r.id, name: r.own ?? followedName(r.name, r.parts?.map((name, _, all) => ({ name, /* Several come without saying which are types, so they stand behind a comma. */ fact: all.length > 1 ? "?" : null }))), slug: r.slug, categoryKey: r.category, look: { icon: r.icon, hue: r.hue }, word: r.word, done: r.done, total: r.total, holds: r.holds, year: r.year,
       rule: { list: r.show_total, mine: null, made: r.made },
@@ -206,6 +208,44 @@ export const getMyFriends = cache(async (): Promise<{ asks: Friend[]; friends: F
   const person = (p: Raw): Friend => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), page: p.page });
   return { asks: d.asks.map(person), friends: d.friends.map(person), failed: !!error };
 });
+
+/** Somebody you can ask: found by name, or a friend of your friends. `common`: how many friends you share. */
+export type Known = { username: string; name: string; photo: string | null; state: FriendState; common: number };
+type RawKnown = Omit<Known, "photo"> & { avatar: string | null };
+const known = ({ avatar, ...p }: RawKnown): Known => ({ ...p, name: p.name || p.username, photo: photoUrl(avatar) });
+/** Friends of your friends, without saying whose. Nothing when it can't be read. */
+export async function getMayKnow(): Promise<Known[]> {
+  const { data } = await (await createClient()).rpc("my_may_know");
+  return ((data ?? []) as RawKnown[]).map(known);
+}
+/** People with an open profile, by the start of a word of their name or of their username. Null when it didn't load. */
+export async function findPeople(q: string): Promise<Known[] | null> {
+  const { data, error } = await (await createClient()).rpc("my_find_people", { p_q: q });
+  return error ? null : ((data ?? []) as RawKnown[]).map(known);
+}
+export async function getCommonFriends(username: string): Promise<Friend[] | null> {
+  const { data, error } = await (await createClient()).rpc("my_common_friends", { p_username: username });
+  return error ? null : ((data ?? []) as { username: string; name: string; avatar: string | null; page: boolean }[]).map((p) => ({ username: p.username, name: p.name || p.username, photo: photoUrl(p.avatar), page: p.page }));
+}
+/** The code of your own invitation, made the first time. */
+export async function getMyInvite(): Promise<string | null> {
+  const { data } = await (await createClient()).rpc("my_invite");
+  return data as string | null;
+}
+export type Inviter = { username: string; name: string; photo: string | null; mine: boolean; state: FriendState; /** Their page opens for you. */ open: boolean };
+/** Who sent this invitation, also when their profile is closed. Null: no such link. */
+export const getInviter = cache(async (code: string): Promise<Inviter | null> => {
+  if (!/^[0-9a-f]{32}$/.test(code)) return null;
+  const { data, error } = await (await createClient()).rpc("invited_by", { p_code: code });
+  if (error) throw new Error("The invitation did not load.");
+  if (!data) return null;
+  const { avatar, ...p } = data as Omit<Inviter, "photo"> & { avatar: string | null };
+  return { ...p, name: p.name || p.username, photo: photoUrl(avatar) };
+});
+
+/** Up to three of their lists that you don't follow yet, as rows to follow. The count is theirs. */
+export const listsToFollow = (p: Profile): AskList[] => p.lists.filter((l) => !l.yours).slice(0, 3)
+  .map((l) => ({ id: l.id, name: l.name, slug: l.slug, categoryKey: l.categoryKey, look: l.look, count: doneText(l, l.rule, countWord(l.categoryKey, l.word)) }));
 
 export type CompareTab = "them" | "both" | "me";
 export type Comparison = {
