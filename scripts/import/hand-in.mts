@@ -3,6 +3,7 @@ import path from "node:path";
 import { Client } from "pg";
 import { connection } from "./connection.mts";
 import type { WaitingFile } from "./waiting/types.mts";
+import { addPrizes, anotherPrizeList } from "./prizes.mts";
 
 /**
  * Puts a list (scripts/import/waiting/<name>.json) in the back-end, where it waits to be looked at. It changes nothing
@@ -178,8 +179,10 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
      cross join lateral (select public.entity_fields(e.id) as ours) o
      -- A country that is not on here can't be told apart from none.
      cross join lateral (select jsonb_agg(c.natural_key order by c.natural_key) as codes from public.entities c where c.source = 'iso3166' and c.natural_key = any(i.countries)) known
+     -- Another list vouches for this thing too: it has a prize this file doesn't know, or gets its first one from it.
+     cross join lateral (select ${anotherPrizeList("e.attributes -> 'awards'", "i.attributes -> 'awards'")} as second) other
      cross join lateral (
-       select jsonb_object_agg(n.k, jsonb_build_object('was', coalesce(o.ours -> n.k, 'null'), 'now', n.v)) as fields, bool_or(e.overrides ? n.k) as own
+       select jsonb_object_agg(n.k, jsonb_build_object('was', coalesce(o.ours -> n.k, 'null'), 'now', m.v)) as fields, bool_or(e.overrides ? n.k) as own
        from (select 'name' as k, to_jsonb(i.name) as v
          union all select 'place', jsonb_build_array(i.lat, i.lng) where i.lat is not null
          union all select 'countries', known.codes where known.codes is not null and not exists (
@@ -187,7 +190,11 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
          union all select 'a.' || key, value from jsonb_each(i.attributes)
          union all select 'a.' || k, 'null'::jsonb from unnest(array['closed', 'reopens']) k where not i.attributes ? k and e.attributes ? k) n
        cross join lateral (select coalesce(e.overrides -> n.k, o.ours -> n.k, 'null') as said) s
-       where n.v is distinct from s.said
+       -- Prizes add up.
+       cross join lateral (select case when n.k = 'a.awards' then ${addPrizes("s.said", "n.v")} else n.v end as v) m
+       where m.v is distinct from s.said
+         -- A second list fills in what is empty and never changes what is there, or two files would undo each other for ever.
+         and not (other.second and n.k not in ('a.awards', 'a.closed', 'a.reopens') and s.said not in ('null', '[null, null]', '[]', '""'))
          -- A few metres is nobody's news.
          and not (n.k = 'place' and s.said ->> 0 is not null and extensions.st_dwithin(extensions.st_makepoint(i.lng, i.lat)::extensions.geography,
            extensions.st_makepoint((s.said ->> 1)::float8, (s.said ->> 0)::float8)::extensions.geography, 300))) f
