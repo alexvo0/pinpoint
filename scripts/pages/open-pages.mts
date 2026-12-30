@@ -24,6 +24,8 @@ const DB = "open_pages_test", APP = 3100, API = 3900, REST = 3901;
 const SECRET = "only-for-this-test-and-at-least-32-characters";
 /** Of the secret link to the private list. */
 const SECRET_LINK = "0123456789abcdef0123456789abcdef";
+/** A private list of the first person: everybody else has to read that it isn't here. */
+const PRIVATE = "/l/theatre-nights";
 const root = path.join(import.meta.dirname, "../..");
 /** Follows every list and is an admin; has just signed up; nobody. */
 const PEOPLE = [
@@ -280,7 +282,9 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
   await Promise.all([1, 2, 3, 4].map(async () => {
     const page = await context.newPage();
     let at = "";
-    page.on("pageerror", (e) => bad.push(`${at} (${who}): ${e.message.slice(0, 200)} [while on ${page.url()}]`));
+    // On a page that isn't here React also says that the server gave up (419), when the reason comes in a moment later than that. Nobody sees it.
+    const closed = () => at === PRIVATE && person !== PEOPLE[0];
+    page.on("pageerror", (e) => closed() && e.message.includes("#419") ? undefined : bad.push(`${at} (${who}): ${e.message.slice(0, 200)} [while on ${page.url()}]`));
     for (let next = queue.shift(); next; next = queue.shift()) {
       at = next;
       try {
@@ -290,6 +294,7 @@ async function open(browser: Browser, person: (typeof PEOPLE)[number], phone: bo
         if (!answer || answer.status() >= 400) bad.push(`${at} (${who}): status ${answer?.status()}`);
         // Sent somewhere else, such as to sign in: then the page itself was not looked at.
         else if (new URL(page.url()).pathname.split("/")[1] !== at.split(/[/?]/)[1]) bad.push(`${at} (${who}): went to ${new URL(page.url()).pathname}`);
+        else if (closed() && !(await page.getByText(/This page isn.t here/).count())) bad.push(`${at} (${who}): somebody else's private list doesn't say that it isn't here`);
         else if (await page.getByText(/This page couldn.t load/).count()) bad.push(`${at} (${who}): this page couldn't load`);
       } catch (e) {
         bad.push(`${at} (${who}): ${(e as Error).message.split("\n")[0]}`);
