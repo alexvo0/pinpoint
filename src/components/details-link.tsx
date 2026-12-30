@@ -4,25 +4,25 @@ import { useEffect, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UnlogHost } from "@/components/unlog-ask";
-import { useFresh } from "@/components/row-text";
+import { useFresh, type Off } from "@/components/row-text";
 import { loadDetails, useDetailsCode } from "@/lib/details-code";
 
-type Asked = { id: string; name: string; /** Below the name, so two of one name can be told apart. */ where: string | null; /** Closed again, after something was filled in. */ onFilled?: () => void };
+type Asked = { id: string; name: string; /** Below the name, so two of one name can be told apart. */ where: string | null; /** Closed again, after something was filled in. */ onFilled?: () => void; /** Takes the log off. */ off?: Off };
 let show: ((of: Asked) => void) | null = null;
 
 /** Opens the details of something logged: below its row while adding, else in the small pop-up. False: nothing here can show them. */
-export function useDetails(id: string, name: string) {
+export function useDetails(id: string, name: string, off?: Off) {
   const row = useFresh();
   return (el: HTMLElement) => {
     if (row?.toggle) { row.toggle(); return true; }
-    show?.({ id, name, where: el.closest<HTMLElement>("[data-where]")?.dataset.where || null, onFilled: () => row?.setFresh(false) });
+    show?.({ id, name, where: el.closest<HTMLElement>("[data-where]")?.dataset.where || null, onFilled: () => row?.setFresh(false), off: off ?? row?.off });
     return !!show;
   };
 }
 
 /** To the details of what somebody logged. It stays a link, for a new tab or before the page is awake. */
-export function DetailsLink({ entityId, name, ...rest }: Omit<ComponentProps<typeof Link>, "href" | "onClick"> & { entityId: string; name: string }) {
-  const open = useDetails(entityId, name), row = useFresh();
+export function DetailsLink({ entityId, name, off, ...rest }: Omit<ComponentProps<typeof Link>, "href" | "onClick"> & { entityId: string; name: string; /** Outside a row of a list. */ off?: Off }) {
+  const open = useDetails(entityId, name, off), row = useFresh();
   return (
     <Link {...rest} href={`/e/${entityId}?log=1`} prefetch={false} {...(row?.toggle ? { "aria-expanded": row.unfolded } : { "aria-haspopup": "dialog" })} onClick={(e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -47,5 +47,5 @@ export function DetailsHost() {
   useEffect(() => { const soon = setTimeout(() => void loadDetails().catch(() => {}), 1500); return () => clearTimeout(soon); }, []);
   // Another page: gone, also after the back button of a phone.
   if (at && at.path !== path) setAt(null);
-  return <><UnlogHost />{at && code && <code.DetailsSheet key={at.id} {...at} onClose={(filled) => { setAt(null); if (filled) at.onFilled?.(); }} />}</>;
+  return <>{at && code && <code.DetailsSheet key={at.id} {...at} onClose={(filled) => { setAt(null); if (filled) at.onFilled?.(); }} />}<UnlogHost /></>;
 }

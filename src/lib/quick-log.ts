@@ -32,6 +32,7 @@ export class QuickLog {
   constructor(private thing: { id: string; name: string; way: Way | null }, /** A visit beside the ones there are. */ private another = false,
     /** Everything filled in so far. */ private all: Details = {}, /** The log, when it is there already. */ log: string | null = null) { this.id = log; }
 
+  /** Everything asked so far is done. */ settled() { return this.line; }
   get bare() { return !Object.keys(this.all).length; }
   private then<T>(f: () => Promise<T>): Promise<T> {
     const next = this.line.then(f);

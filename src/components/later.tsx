@@ -2,12 +2,13 @@
 
 import { createContext, useContext, useEffect, useOptimistic, useRef, useTransition, type PointerEvent, type ReactNode } from "react";
 import { unstable_rethrow } from "next/navigation";
-import { Check, Heart, Trash } from "@phosphor-icons/react";
-import { askUnlog, design } from "@/components/unlog-ask";
+import { Heart, Trash } from "@phosphor-icons/react";
 import { putBack, saveLog, unlog, type TakenOff, type Unlogged } from "@/app/actions";
+import { useFresh } from "@/components/row-text";
 import { showToast } from "@/components/toast";
 import { keepAndSend, takeBack, tickNow, useWaiting } from "@/lib/waiting";
 import type { LogInput } from "@/lib/log-input";
+import type { Way } from "@/lib/ways";
 
 /** Tells the maps on this page that a thing got a heart or lost it. */
 const tellMaps = (id: string, on: boolean) => window.dispatchEvent(new CustomEvent("pp-later", { detail: { id, on } }));
@@ -49,79 +50,78 @@ function useLater(id: string, name: string, wished: boolean) {
 const Pull = createContext<{ saved: boolean; flip: () => void; name: string; quiet: boolean } | null>(null);
 /** How far a row has to be pulled before letting go saves it, and how far it goes at most. */
 const ENOUGH = 64, MOST = 92;
-/** From here a finger on the left edge goes back a page. */
+/** To take a log off somebody pulls further, as on Home, and the word fits a little before that. */
+const FAR = 104, WORD = 96;
+/** A finger that starts at the edge of the screen goes back or on a page. */
 const EDGE = 24;
 
-/** A row that can be pulled aside to save it for later, or to take that off again (Alex, 29 Dec 2026: a heart on every row is too busy). */
-export function PullRow({ id, name, wished, done, quiet = false, className, children }: {
-  id: string; name: string; wished: boolean; /** Ticked: nothing to save any more. */ done: boolean;
+/**
+ * A row that can be pulled aside (Alex, 29 and 30 Dec 2026). What isn't ticked goes to the right, to save it for later or to take that
+ * off again, because a heart on every row is too busy. What is ticked goes to the left, to take the log off, as a list on Home.
+ */
+export function PullRow({ on = true, save = true, id, name, wished, done, through = false, way = null, quiet = false, className, children }: {
+  /** Off: a plain row. */ on?: boolean; /** Off: nothing to save for later, as on what is only yours. */ save?: boolean; id: string; name: string; wished: boolean; /** Ticked: nothing to save any more. */ done: boolean;
+  /** Ticked by another log: there is none to take off, so it says why. */ through?: boolean; way?: Way | null;
   /** On For later everything has a heart, so it isn't shown on each row. */ quiet?: boolean; className: string; children: ReactNode;
 }) {
-  const { saved, flip } = useLater(id, name, wished), row = useRef<HTMLDivElement>(null), behind = useRef<HTMLDivElement>(null);
+  const { saved, flip } = useLater(id, name, wished), row = useRef<HTMLDivElement>(null), behind = useRef<HTMLDivElement>(null), fresh = useFresh();
+  // Ticked a moment ago, and the page still has to follow.
+  const ticked = useWaiting(id, way ?? "logged").length > 0 || done;
   const from = useRef<{ x: number; y: number; on: boolean; dx: number } | null>(null), pulled = useRef(false);
-  const red = useRef<HTMLDivElement>(null), stays = useRef(false);
-  /** Ticked: to the left, to take it off. */
-  const shift = (dx: number, smooth = false) => {
-    if (row.current) { row.current.style.transition = smooth ? "transform .2s ease-out" : ""; row.current.style.transform = dx ? `translateX(${dx}px)` : ""; }
-    if (red.current) { red.current.style.visibility = dx ? "visible" : "hidden"; red.current.dataset.look = design("look"); red.current.dataset.far = String(-dx >= 104); red.current.dataset.word = String(-dx >= 90); }
-  };
-  const remove = () => { shift(0, true); askUnlog({ id, name }); };
+  /** To which side it goes: 1 is right. */
+  const side = ticked ? -1 : 1;
   const move = (dx: number, smooth = false) => {
-    if (done) return shift(Math.min(0, dx), smooth);
     for (const [el, css] of [[row.current, "transform"], [behind.current, "width"]] as const) {
       if (!el) continue;
       el.style.transition = smooth ? `${css} .2s ease-out` : "";
-      el.style[css] = css === "width" ? `${dx}px` : dx ? `translateX(${dx}px)` : "";
+      el.style[css] = css === "width" ? `${Math.abs(dx)}px` : dx ? `translateX(${dx}px)` : "";
     }
-    if (behind.current) behind.current.dataset.enough = String(dx >= ENOUGH);
+    const far = Math.abs(dx);
+    if (behind.current) Object.assign(behind.current.dataset, { enough: String(far >= (side < 0 ? FAR : ENOUGH)), word: String(far >= WORD) });
   };
   const down = (e: PointerEvent<HTMLElement>) => {
     pulled.current = false;
-    if (stays.current) { stays.current = false; if (!(e.target as Element).closest("[data-red]")) shift(0, true); from.current = null; return; }
-    from.current = e.pointerType === "mouse" || !e.isPrimary || e.clientX < EDGE || (done && e.clientX > innerWidth - EDGE) || (!done && (e.target as Element).closest("button")) ? null : { x: e.clientX, y: e.clientY, on: false, dx: 0 };
+    // A thumb that goes to the left starts on the box.
+    const no = e.pointerType === "mouse" || !e.isPrimary || (side > 0 && !save) || (side < 0 ? !fresh || e.clientX > window.innerWidth - EDGE : e.clientX < EDGE || (e.target as Element).closest("button"));
+    from.current = no ? null : { x: e.clientX, y: e.clientY, on: false, dx: 0 };
   };
   const drag = (e: PointerEvent<HTMLElement>) => {
     const f = from.current;
     if (!f) return;
-    const dx = e.clientX - f.x, dy = Math.abs(e.clientY - f.y);
+    const dx = (e.clientX - f.x) * side, dy = Math.abs(e.clientY - f.y);
     if (!f.on) {
-      const way = done ? -dx : dx;
-      if (way < -8 || dy > 10) { from.current = null; return; }
-      if (way < 10 || way < dy * 1.5) return;
+      if (dx < -8 || dy > 10) { from.current = null; return; }
+      if (dx < 10 || dx < dy * 1.5) return;
       f.on = pulled.current = true;
       e.currentTarget.setPointerCapture(e.pointerId);
+      // Holding still halfway doesn't open the details.
       e.currentTarget.dataset.pulling = "";
     }
-    if (done) { f.dx = dx; move(dx); return; }
-    f.dx = Math.max(0, dx > MOST ? MOST + (dx - MOST) * 0.15 : dx);
-    move(f.dx);
+    f.dx = Math.max(0, side > 0 && dx > MOST ? MOST + (dx - MOST) * 0.15 : dx);
+    move(f.dx * side);
   };
-  const up = (go: boolean) => {
+  const up = (e: PointerEvent<HTMLElement>, go: boolean) => {
     const f = from.current;
     from.current = null;
+    delete e.currentTarget.dataset.pulling;
     if (!f?.on) return;
-    if (done) {
-      if (go && design("look") === "c" && f.dx < -50) { stays.current = true; shift(-96, true); return; }
-      if (go && f.dx <= -104) remove(); else shift(0, true);
-      return;
-    }
     move(0, true);
-    if (go && f.dx >= ENOUGH) flip();
+    if (!go) return;
+    if (side < 0) { if (f.dx >= FAR) fresh?.off(); } else if (f.dx >= ENOUGH) flip();
   };
+  if (!on) return <div className={className}>{children}</div>;
   return (
     <Pull.Provider value={{ saved: saved && !done, flip, name, quiet }}>
-      <div data-pull={done || saved ? undefined : ""} className="group/row relative touch-pan-y overflow-hidden [-webkit-touch-callout:none]" onPointerDown={down} onPointerMove={drag} onPointerUp={(e) => { delete e.currentTarget.dataset.pulling; up(true); }} onPointerCancel={(e) => { delete e.currentTarget.dataset.pulling; up(false); }}
+      <div data-pull={ticked || saved || !save ? undefined : ""} className="group/row relative touch-pan-y [-webkit-touch-callout:none]" onPointerDown={down} onPointerMove={drag} onPointerUp={(e) => up(e, true)} onPointerCancel={(e) => up(e, false)}
         // Letting go after a pull is not a tap on the name.
         onClickCapture={(e) => { if (pulled.current) { pulled.current = false; e.preventDefault(); e.stopPropagation(); } }}>
-        <div ref={behind} aria-hidden data-behind className="group/behind absolute inset-y-0 left-0 flex w-0 items-center justify-center overflow-hidden bg-acc text-card">
-          <Heart size={26} weight={saved ? "regular" : "fill"} className="shrink-0 scale-75 transition-transform group-data-[enough=true]/behind:scale-100" />
-        </div>
-        {done && (
-          <div ref={red} data-red onClick={remove} style={{ visibility: "hidden" }} className="group/red absolute inset-0 flex items-center justify-end gap-2 px-5 text-[15px] font-semibold data-[look=a]:bg-[color-mix(in_srgb,var(--bad)_16%,var(--card))] data-[look=a]:text-bad data-[look=b]:bg-rg data-[look=c]:bg-bad data-[look=c]:text-card data-[look=a]:data-[far=true]:bg-bad data-[look=a]:data-[far=true]:text-card">
-            <span className="hidden group-data-[word=true]/red:group-data-[look=a]/red:block group-data-[look=c]/red:block">Remove</span>
-            <Trash size={20} weight="bold" className="group-data-[look=b]/red:hidden group-data-[look=c]/red:hidden" />
-            <span className="hidden items-center gap-2.5 group-data-[look=b]/red:flex"><span className="hidden group-data-[word=true]/red:block">Untick</span>
-              <span className="inline-flex size-[26px] items-center justify-center rounded-tick border-2 border-ring bg-card text-acc"><Check size={16} weight="bold" className="group-data-[far=true]/red:hidden" /></span></span>
+        {ticked ? (
+          <div ref={behind} aria-hidden data-behind className="group/behind absolute inset-y-0 right-0 flex w-0 items-center justify-end overflow-hidden bg-[color-mix(in_srgb,var(--bad)_16%,var(--card))] text-[15px] font-semibold text-bad data-[enough=true]:bg-bad data-[enough=true]:text-card">
+            <span className="flex shrink-0 items-center gap-2 px-5"><span className="hidden group-data-[word=true]/behind:block">{through ? "Untick" : "Remove"}</span><Trash size={20} weight="bold" /></span>
+          </div>
+        ) : (
+          <div ref={behind} aria-hidden data-behind className="group/behind absolute inset-y-0 left-0 flex w-0 items-center justify-center overflow-hidden bg-acc text-card">
+            <Heart size={26} weight={saved ? "regular" : "fill"} className="shrink-0 scale-75 transition-transform group-data-[enough=true]/behind:scale-100" />
           </div>
         )}
         <div ref={row} data-front className={className}>{children}</div>
