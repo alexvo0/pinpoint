@@ -870,7 +870,7 @@ async function severalEdits(page: Page) {
   await box.getByRole("button", { name: /^Name/ }).click();
   await box.getByLabel("Name", { exact: true }).fill("Better name");
   await box.getByRole("button", { name: "Other names" }).click();
-  await box.getByLabel("Other names").fill("Old name");
+  await box.getByRole("textbox", { name: "Other names" }).fill("Old name");
   await page.keyboard.press("Escape");
   await open();
   await box.getByRole("button", { name: "Send 2 edits" }).click();
