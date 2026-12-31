@@ -1,0 +1,40 @@
+name: Lists in files
+
+# Keeps the lists that are mostly in files (scripts/shelves, bucket "shelves") up to date: what nobody uses goes out of the
+# database, and the files are made anew. A list comes in only when somebody starts "make" for it by hand, then "away".
+on:
+  schedule:
+    - cron: "37 2 * * 2"
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "make, away, back, check, or week for all lists that have files"
+        default: check
+      list:
+        description: "Address of the list, for instance mcdonalds"
+        default: mcdonalds
+
+permissions:
+  contents: read
+
+concurrency: shelves
+
+jobs:
+  shelves:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          WHAT: ${{ inputs.what || 'week' }}
+          LIST: ${{ inputs.list }}
+        run: npm run shelves -- "$WHAT" "$LIST"
