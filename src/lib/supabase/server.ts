@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { setCategories } from "@/lib/categories";
 import { getCategoryRows } from "@/lib/category-rows";
 import { timedFetch } from "@/lib/health";
+import { withShelves } from "@/lib/shelf";
 
 /**
  * Supabase client for Server Components, Route Handlers and Server Actions.
@@ -19,7 +20,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
-      global: { fetch: timedFetch },
+      global: { fetch: withShelves(timedFetch) },
       cookies: {
         getAll() {
           return cookieStore.getAll();

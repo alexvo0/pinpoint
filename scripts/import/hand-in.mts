@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "pg";
+import { bringBack } from "../shelves/beside.mts";
 import { connection } from "./connection.mts";
 import type { WaitingFile } from "./waiting/types.mts";
 import { addPrizes, anotherPrizeList } from "./prizes.mts";
@@ -233,6 +234,8 @@ if (process.argv[1] === import.meta.filename) {
   try {
     for (const name of names) {
       const file = JSON.parse(await readFile(path.resolve(name), "utf8")) as WaitingFile;
+      // What is only in files (scripts/shelves) has to be there to compare with.
+      await bringBack(db, file.things, file.list);
       const done = await handIn(db, file);
       console.log(done?.removed ? `${file.name}: removed in the back-end before, so it stays under Removed` : done ? `${file.name}: ${done.things} things wait in the back-end (${done.kind}), ${done.pairs} may be there twice` : `${file.name}: nothing changed`);
     }
