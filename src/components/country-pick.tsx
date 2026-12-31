@@ -3,13 +3,13 @@
 import { X } from "@phosphor-icons/react";
 
 /** One or more countries: a select to add one, and a chip for each. `value` holds ISO codes. */
-export function CountryPick({ label, countries, value, onChange }: {
-  label: string; countries: { key: string; name: string }[]; value: string[]; onChange: (codes: string[]) => void;
+export function CountryPick({ label, quiet, countries, value, onChange }: {
+  label: string; /** What it is stands above it already. */ quiet?: boolean; countries: { key: string; name: string }[]; value: string[]; onChange: (codes: string[]) => void;
 }) {
   const name = (k: string) => countries.find((c) => c.key === k)?.name ?? k;
   return (
     <div>
-      <label className="block"><span className="mb-1.5 block text-sm font-medium text-mut">{label}</span>
+      <label className="block"><span className={quiet ? "sr-only" : "mb-1.5 block text-sm font-medium text-mut"}>{label}</span>
         <select value="" onChange={(e) => onChange([...new Set([...value, e.target.value])])} className="min-h-11 w-full rounded-tabs border border-cl bg-card px-3 text-base text-ink">
           <option value="" disabled>Add a country</option>
           {countries.filter((c) => !value.includes(c.key)).map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}

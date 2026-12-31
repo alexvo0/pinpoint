@@ -45,3 +45,15 @@ export async function suggestEdit(input: { kind: string; field?: string; entityI
   if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : "That did not work. Try again." };
   return { ok: true };
 }
+
+/** Several details of one thing in one go. They stay together, for who sent them and in the back-end. */
+export async function suggestEdits(entityId: string, edits: { kind: string; field?: string; value: string }[], note: string): Promise<{ ok: boolean; error?: string }> {
+  const entity = id(entityId);
+  if (entity === null || !Array.isArray(edits) || !edits.length || edits.length > 30) return { ok: false, error: "That did not work." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("suggest_many", {
+    p_entity: entity, p_note: String(note), p_edits: edits.map((e) => ({ kind: String(e.kind), field: e.field ? String(e.field) : null, value: String(e.value) })),
+  });
+  if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : "That did not work. Try again." };
+  return { ok: true };
+}
