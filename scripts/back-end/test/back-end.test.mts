@@ -832,18 +832,23 @@ test("a load of another list leaves the cities of a reviewed list alone", option
   assert.deepEqual(await cities(), had);
 });
 
-test("a list that is live for a month is kept in short, and a next version still knows it", options, async () => {
+test("undo needs a list for a week, then it goes, and a next version still knows it", options, async () => {
   const { draft } = (await handIn(db, stages(all)))!;
   await admin("admin_draft_answer($1, 'off')", (await thing(draft, "Small one")).id);
   await steps(draft, true);
   const short = async () => (await db.query("select public.shorten_drafts() as n")).rows[0].n;
   assert.equal(await short(), 0, "not yet");
-  await db.query("update public.catalogue_edits set created_at = now() - interval '31 days'");
+  await db.query("update public.catalogue_edits set created_at = now() - interval '8 days'");
   assert.equal(await short(), 1);
   assert.equal(await short(), 0, "once");
-  assert.deepEqual([(await thing(draft, "Opera")).attributes, (await thing(draft, "Opera")).place, (await thing(draft, "Palace")).place], [{}, "", "Lyon, France"], "what is still open keeps all");
+  assert.deepEqual([await thing(draft, "Opera"), (await thing(draft, "Palace")).place], [undefined, "Lyon, France"], "what is still open keeps all");
+  const cities = async () => (await db.query("select x.child_id, x.parent_id from public.containment_edges x join public.entities e on e.id = x.child_id where e.natural_key ~ '^Q\\d$' order by 1, 2")).rows;
+  const had = await cities();
+  assert.ok(had.length > 0 && (await db.query("select 1 from public.came_by_hand")).rowCount);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("cauberg", "Cauberg"));
+  assert.deepEqual(await cities(), had, "a load leaves their city alone");
   assert.equal((await admin("admin_draft($1)", draft) as { fixed: boolean }).fixed, true);
-  await assert.rejects(admin("admin_draft_start($1, false)", draft), /more than a month/);
+  await assert.rejects(admin("admin_draft_start($1, false)", draft), /more than a week/);
   assert.equal(await handIn(db, stages(all)), null, "nothing changed, and what was left off stays off");
   await admin("admin_draft_answer($1, 'on')", (await thing(draft, "Palace")).id);
   await steps(draft, true);

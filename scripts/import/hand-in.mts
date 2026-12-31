@@ -77,7 +77,7 @@ type Draft = { id: string; status: string; kind: string; list_id: string | null;
 
 async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | null> {
   await db.query("select pg_advisory_xact_lock(hashtext('hand-in'))");
-  // Lists that are live for a month are kept in short.
+  // Of lists that are live for a week only goes on what a next version needs.
   await db.query("select public.shorten_drafts()");
   const drafts = (await db.query<Draft>("select id, status, kind, list_id, answers from public.list_drafts where key = $1 order by id for update", [file.key])).rows;
   const open = drafts.find((d) => d.status !== "live");
