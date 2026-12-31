@@ -117,3 +117,22 @@ test("going live adds the prize to what we had, and undo takes off only that", o
   for (let i = 0; i < 20; i++) if ((await answer(ALEX, "admin_draft_step($1)", second) as { ready: boolean }).ready) break;
   assert.deepEqual((await facts("Dune")).awards, [hugo]);
 });
+
+test("fixes touch only what they name, are kept from later imports, and can be undone", options, async () => {
+  const list = file("noir", "Noir winners", [film("The Third Man Long", { year: 1949 }, []), film("Laura", { year: 1944 }, [])]);
+  await live((await handIn(db, list))!.draft);
+  const slug = (await db.query("select slug from lists where name = 'Noir winners'")).rows[0].slug as string;
+  const fixes: WaitingFile = { ...file("noir_fixes", "Noir winners", [{ ...film("The Third Man Long", {}, []), name: "The Third Man", attributes: { closed: "2025" } }, film("Gilda", { year: 1946 }, [])]), list: slug, fixes: true, check: undefined };
+  const thing = async () => (await db.query("select canonical_name as name, attributes ->> 'closed' as closed, overrides, public.entity_alias_names(id) as other from entities where natural_key = 'Q-The Third Man Long'")).rows[0];
+  const before = await thing(), draft = (await handIn(db, fixes))!.draft;
+  assert.deepEqual((await db.query("select name, change from list_draft_things where draft_id = $1 order by name", [draft])).rows, [{ name: "Gilda", change: "new" }, { name: "The Third Man", change: "changed" }]);
+  await live(draft);
+  assert.deepEqual(await thing(), { name: "The Third Man", closed: "2025", overrides: { name: "The Third Man Long", "a.closed": null }, other: ["The Third Man Long"] });
+  // The source still says the old name: nothing to answer. The new thing isn't in that file, so it is looked at.
+  const again = (await handIn(db, list))!;
+  assert.deepEqual((await db.query("select name, change from list_draft_things where draft_id = $1", [again.draft])).rows, [{ name: "Gilda", change: "gone" }]);
+  await answer(ALEX, "admin_draft_start($1, false)", draft);
+  for (let i = 0; i < 20; i++) if ((await answer(ALEX, "admin_draft_step($1)", draft) as { ready: boolean }).ready) break;
+  const undone = await thing();
+  assert.deepEqual([undone.name, undone.closed, undone.overrides], [before.name, before.closed, before.overrides]);
+});
