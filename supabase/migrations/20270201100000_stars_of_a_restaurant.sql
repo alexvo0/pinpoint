@@ -33,3 +33,7 @@ from (values
   ('curated', 'restaurant/ru-yuan-hangzhou', '2 stars'),
   ('wikidata', 'Q130251358', '1 star')) s(source, natural_key, stars)
 where e.source = s.source and e.natural_key = s.natural_key and e.entity_type_id = (select id from public.entity_types where key = 'restaurant') and not e.attributes ? 'michelin';
+
+-- Picked in "Suggest an edit" and in the back-end, never typed, as every detail with set answers. The form for a missing restaurant doesn't ask it.
+insert into public.detail_answers (entity_type_id, key, kind, answers)
+  select id, 'michelin', 'pick', array['3 stars', '2 stars', '1 star', 'Bib Gourmand', 'Had a star'] from public.entity_types where key = 'restaurant' on conflict do nothing;
