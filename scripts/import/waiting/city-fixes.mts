@@ -17,6 +17,7 @@ const NAMES: Record<string, [id: string, name: string][]> = {
     ["Q1799158", "La Specola"],
   ],
   "football-venues": [["Q133566", "San Siro"]],
+  "castles-and-palaces": [],
 };
 /** `reopens` "yes": nobody says when. */
 const CLOSED: [id: string, name: string, closed: string, reopens: string][] = [
@@ -28,7 +29,6 @@ const CLOSED: [id: string, name: string, closed: string, reopens: string][] = [
   ["Q170152", "Neue Pinakothek", "2019", "2029"],
   ["Q452685", "Munich City Museum", "2024-01-08", "2031"],
   ["Q3005742", "Crypta Balbi", "2023-01", "yes"],
-  ["Q820872", "Ca' d'Oro", "2026-02-02", "2028"],
 ];
 /** Missing because Wikidata calls it only an Olympic stadium. */
 const OLYMPIASTADION: WaitingThing = {
@@ -38,9 +38,11 @@ const OLYMPIASTADION: WaitingThing = {
 
 const fix = (id: string, name: string, attributes = {}): WaitingThing =>
   ({ source: "wikidata", key: id, qid: id, name, place: "", lat: null, lng: null, countries: [], city: null, aliases: [], attributes, score: 0 });
-for (const [list, name, category] of [["museums", "Museums", "museum"], ["cathedrals", "Cathedrals", "cathedral"], ["football-venues", "Football venues", "stadium"]]) {
+for (const [list, name, category] of [["museums", "Museums", "museum"], ["cathedrals", "Cathedrals", "cathedral"], ["football-venues", "Football venues", "stadium"], ["castles-and-palaces", "Castles and palaces", "castle"]]) {
   const things = new Map(NAMES[list].map(([id, called]) => [id, fix(id, called)]));
   if (list === "museums") for (const [id, called, closed, reopens] of CLOSED) things.set(id, fix(id, things.get(id)?.name ?? called, { closed, reopens }));
+  // A museum in a palace: on that list only.
+  if (list === "castles-and-palaces") things.set("Q820872", fix("Q820872", "Ca' d'Oro", { closed: "2026-02-02", reopens: "2028" }));
   if (list === "football-venues") things.set(OLYMPIASTADION.key, OLYMPIASTADION);
   const file: WaitingFile = {
     key: `${list}_city_fixes`, list, name, fixes: true, source: "Pinpoint, for the new city lists", builtAt: "2026-12-31",
