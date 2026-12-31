@@ -1,3 +1,4 @@
+import { oneAnswer } from "./one-answer.mts";
 import type { Client } from "pg";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { CityLinks } from "./city-links.mts";
@@ -338,7 +339,7 @@ async function loadPart(db: Client, bundle: Bundle, { listId, typeId }: Targets)
             array(select jsonb_array_elements_text(x.countries)), x."trackQid"
      from jsonb_to_recordset($1::jsonb)
        as x(qid text, "importKey" text, "whsRef" text, rank int, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb, "trackQid" text)`,
-    [JSON.stringify(bundle.entities), WIKIDATA, bundle.source ?? CURATED],
+    [JSON.stringify(bundle.entities.map((e) => ({ ...e, attributes: oneAnswer(e.attributes ?? {}) }))), WIKIDATA, bundle.source ?? CURATED],
   );
   await db.query("analyze incoming");
 
