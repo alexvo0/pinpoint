@@ -28,6 +28,9 @@ const CITIES: [name: string, qid: string, office: string, url: string][] = [
   ["Venice", "Q641", "Venezia Unica", "https://www.veneziaunica.it/en/things-to-do-in-venice"],
 ];
 
+/** Shut for years, by city-fixes.mts: Pompidou, Pergamon, Neue Pinakothek, Ca' d'Oro. */
+const CLOSED = new Set(["Q1895953", "Q157298", "Q170152", "Q820872"]);
+
 const builtAt = new Date().toISOString();
 for (const [city, qid, office, url] of CITIES) for (const [list, what] of [["a", "attractions"], ["m", "museums"]]) {
   const museum = list === "m", checked = !museum || city === "Rome" || city === "Venice";
@@ -36,7 +39,11 @@ for (const [city, qid, office, url] of CITIES) for (const [list, what] of [["a",
     aliases: others ? others.split("|") : [], attributes: { wikidata: id, ...(area && { area }), ...(sort && { [museum ? "museum_type" : "landmark_type"]: sort }) },
     rank: Number(rank), score: Number(pages),
   }));
-  if (things.length < 18 || things.length > 30 || things.some((t, i) => t.rank !== i + 1)) throw new Error(`${city}, ${what}: ${things.length} things, or not in order`);
+  // The same number for every city (Alex, 31 Dec 2026). What is closed stands at the bottom and is not in the total, so it comes on top of that.
+  const want = museum ? 20 : 25, open = things.filter((t) => !CLOSED.has(t.key)).length;
+  if (open !== want || things.some((t, i) => t.rank !== i + 1)) throw new Error(`${city}, ${what}: ${open} open, not ${want}, or not in order`);
+  // Live already: city-sizes.mts brings what changes there.
+  if (city === "Barcelona" && !museum) continue;
   const out: WaitingFile = {
     key: `${what}_${city.toLowerCase()}`, name: `Top ${what} in ${city}`, category: { key: museum ? "museum" : "wonder" }, under: museum ? "museum" : "wonder", order: "rank",
     source: `Picked by hand${checked ? `, checked with ${office}` : ""}. Spots from Wikidata`, credit: WIKIDATA_CREDIT, builtAt,

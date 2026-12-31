@@ -23,12 +23,8 @@ Paris	a	21	Q151030	wikidata	Q151030	Moulin Rouge			48.884167	2.332222	FR	Q90	54	
 Paris	a	22	Q898629	wikidata	Q898629	Place des Vosges	Le Marais	Square	48.855556	2.365556	FR	Q90	40	Plaza de los Vosgos
 Paris	a	23	Q390418	wikidata	Q390418	Pont Alexandre III	Seine	Bridge	48.86361	2.31361	FR	Q90	45	Puente Alejandro III|pont Alexandre-III|ponte Alessandro III|Pont Alexandre-III
 Paris	a	24	Q138101	wikidata	Q138101	Conciergerie	Île de la Cité	Building	48.856389	2.345556	FR	Q90	44	Palais de la Concergeria|La Conciergerie|conciergerie de Paris
-Paris	a	25	Q335277	wikidata	Q335277	Pont Neuf	Île de la Cité	Bridge	48.8575	2.341667	FR	Q90	45	Pont Nou|puente Nuevo
-Paris	a	26	Q457318	wikidata	Q457318	Grand Palais			48.866111	2.3125	FR	Q90	51	Gran Palacio de París
-Paris	a	27	Q218613	wikidata	Q218613	Galeries Lafayette Haussmann	Opéra	Shop	48.87363	2.33215	FR	Q90	34	
-Paris	a	28	Q643520	wikidata	Q643520	Place Vendôme	1st arrondissement	Square	48.8675	2.329444	FR	Q90	42	Plaza Vendôme
-Paris	a	29	Q216357	wikidata	Q216357	Grande Arche de la Défense	La Défense	Building	48.8928	2.235831	FR		51	Arc de la Défense|Grande Arche|Arco de la Défense|arche de la Défense|Arco de La Défense
-Paris	a	30	Q321621	wikidata	Q321621	Latin Quarter	5th arrondissement	Neighbourhood	48.85	2.3425	FR	Q90	44	Quartiere latino|Quartier latin|Quartier Latin|Barrio Latino de París|Barri Llatí de París
+Paris	a	25	Q457318	wikidata	Q457318	Grand Palais			48.866111	2.3125	FR	Q90	51	Gran Palacio de París
+Paris	a	26	Q218613	wikidata	Q218613	Galeries Lafayette Haussmann	Opéra	Shop	48.87363	2.33215	FR	Q90	34	
 Paris	m	1	Q19675	wikidata	Q19675	Louvre			48.861111	2.335833	FR	Q90	171	Musée du Louvre|Museu del Louvre|Museo del Louvre
 Paris	m	2	Q23402	wikidata	Q23402	Musée d'Orsay			48.859972	2.326527	FR	Q90	122	Museu d'Orsay|Musée d’Orsay|Museo de Orsay|Museo d'Orsay
 Paris	m	3	Q1895953	wikidata	Q1895953	Centre Pompidou			48.860638	2.352277	FR	Q90	39	Museo Nacional de Arte Moderno|Museu Nacional d'Art Modern|Musée national d’Art moderne|Musée national d'Art moderne|Musée National d'Art Moderne
@@ -50,10 +46,6 @@ Paris	m	18	Q838691	wikidata	Q838691	Muséum national d'histoire naturelle			48.8
 Paris	m	19	Q1538826	wikidata	Q1538826	Musée des Arts et Métiers			48.866111	2.355278	FR	Q90	53	Museo de Artes y Oficios (París)|Museo delle Arti e Mestieri
 Paris	m	20	Q1319378	wikidata	Q1319378	Musée des Arts Décoratifs			48.863034	2.333716	FR	Q90	22	Museu d'Arts Decoratives|Museo de las Artes Decorativas
 Paris	m	21	Q691375	wikidata	Q691375	Bourse de Commerce	Les Halles	Modern art	48.862819	2.342834	FR	Q90	11	Bolsa de comercio de París|bourse de commerce de Paris|Borsa di commercio
-Paris	m	22	Q1535247	wikidata	Q1535247	Palais de Tokyo	Trocadéro	Modern art	48.86408	2.29713	FR	Q90	34	Palais de Tokyo|palais de Tokyo
-Paris	m	23	Q2296362	wikidata	Q2296362	Musée Gustave Moreau			48.878	2.33436	FR	Q90	17	Museu Gustave Moreau|Museo Gustave Moreau|musée Gustave-Moreau
-Paris	m	24	Q670268	wikidata	Q670268	Musée de l'Homme			48.86218	2.28741	FR	Q90	26	Museo del Hombre|Musée de l’Homme
-Paris	m	25	Q537515	wikidata	Q537515	Cité de l'Architecture	Trocadéro	Architecture	48.862822	2.288369	FR	Q90	9	Cité de l'architecture et du patrimoine|Cité de l’architecture et du patrimoine|Cité de l'Architecture et du Patrimoine|cité de l'architecture et du patrimoine
 Berlin	a	1	Q82425	wikidata	Q82425	Brandenburg Gate	Mitte	City gate	52.516272	13.377722	DE	Q64	86	Brandenburger Tor|porte de Brandebourg|Porta di Brandeburgo|Puerta de Brandeburgo|Porta de Brandenburg
 Berlin	a	2	Q151897	wikidata	Q151897	Reichstag	Mitte	Building	52.518611	13.376111	DE	Q64	75	Reichstagsgebäude|Edificio del Reichstag|palais du Reichstag|Palazzo del Reichstag|Rijksdaggebouw
 Berlin	a	3	Q151963	unesco	896	Museum Island			52.521389	13.395556	DE	Q64	58	Museumsinsel|Illa dels Museus|Isla de los Museos|île aux Musées|Isola dei musei
@@ -79,7 +71,6 @@ Berlin	a	22	Q151374	wikidata	Q151374	Olympiastadion			52.514722	13.239444	DE	Q64
 Berlin	a	23	Q686011	wikidata	Q686011	KaDeWe	Schöneberg	Shop	52.501667	13.341111	DE	Q64	24	Kaufhaus des Westens
 Berlin	a	24	Q2402748	wikidata	Q2402748	Tempelhofer Feld	Tempelhof	Park	52.4733	13.4014	DE	Q64	13	Camp de Tempelhof|champ de Tempelhof
 Berlin	a	25	Q639887	wikidata	Q639887	Mauerpark	Prenzlauer Berg	Park	52.543611	13.403333	DE	Q64	13	
-Berlin	a	26	Q736425	wikidata	Q736425	Hackesche Höfe	Mitte	Building	52.524167	13.402222	DE	Q64	19	
 Berlin	m	1	Q157298	wikidata	Q157298	Pergamon Museum			52.521	13.396	DE	Q64	61	Pergamonmuseum|Museu de Pèrgam|Museo de Pérgamo|musée de Pergame
 Berlin	m	2	Q157316	wikidata	Q157316	Neues Museum			52.5202	13.3976	DE	Q64	47	
 Berlin	m	3	Q162111	wikidata	Q162111	Alte Nationalgalerie			52.52081	13.398353	DE	Q64	38	Antigua Galería Nacional de Berlín
@@ -97,14 +88,10 @@ Berlin	m	14	Q20196262	wikidata	Q20196262	Humboldt Forum			52.5175	13.402778	DE	Q
 Berlin	m	15	Q573322	wikidata	Q573322	DDR Museum			52.51944	13.40222	DE	Q64	17	DDR-Museum Berlin|Museo de la RDA|musée de la RDA
 Berlin	m	16	Q382575	wikidata	Q382575	Wall Museum			52.5078	13.3906	DE	Q64	17	Mauermuseum|Museo del Muro del Checkpoint Charlie|musée du Mur|Museo del Muro|Museum Haus am Checkpoint Charlie
 Berlin	m	17	Q700222	wikidata	Q700222	Berlinische Galerie			52.5039	13.3981	DE	Q64	21	Galerie berlinoise|Berlijnse Galerij
-Berlin	m	18	Q641630	wikidata	Q641630	Berggruen Museum			52.5192	13.2953	DE	Q64	18	Museum Berggruen|Museo Berggruen|musée Berggruen
-Berlin	m	19	Q570472	wikidata	Q570472	Stasi Museum			52.514444	13.4875	DE	Q64	14	Stasi-Museum|Museu de la STASI|Forschungs- und Gedenkstätte Normannenstraße|Museo de la STASI|musée de la Stasi|Stasimuseum
-Berlin	m	20	Q390508	wikidata	Q390508	Berlin-Hohenschönhausen Memorial			52.5417	13.5011	DE	Q64	18	Memorial de la presó de Hohenschönhausen|Gedenkstätte Berlin-Hohenschönhausen|Memorial Berlín Hohenschönhausen|mémorial de Berlin-Hohenschönhausen
-Berlin	m	21	Q314446	wikidata	Q314446	Tränenpalast	Friedrichstraße	History	52.5208	13.3869	DE	Q64	8	
-Berlin	m	22	Q20829682	wikidata	Q20829682	Futurium	Mitte	Science	52.523879	13.374336	DE	Q64	4	
-Berlin	m	23	Q1022620	wikidata	Q1022620	C/O Berlin	Charlottenburg	Photography	52.5253	13.3928	DE	Q64	5	
-Berlin	m	24	Q833759	wikidata	Q833759	Brücke Museum			52.4669	13.2736	DE	Q64	20	Brücke-Museum|Brücke-Museum Berlin|Museo Brücke Berlin
-Berlin	m	25	Q825232	wikidata	Q825232	Computerspielemuseum Berlin			52.5175	13.4419	DE	Q64	12	
+Berlin	m	18	Q570472	wikidata	Q570472	Stasi Museum			52.514444	13.4875	DE	Q64	14	Stasi-Museum|Museu de la STASI|Forschungs- und Gedenkstätte Normannenstraße|Museo de la STASI|musée de la Stasi|Stasimuseum
+Berlin	m	19	Q390508	wikidata	Q390508	Berlin-Hohenschönhausen Memorial			52.5417	13.5011	DE	Q64	18	Memorial de la presó de Hohenschönhausen|Gedenkstätte Berlin-Hohenschönhausen|Memorial Berlín Hohenschönhausen|mémorial de Berlin-Hohenschönhausen
+Berlin	m	20	Q314446	wikidata	Q314446	Tränenpalast	Friedrichstraße	History	52.5208	13.3869	DE	Q64	8	
+Berlin	m	21	Q20829682	wikidata	Q20829682	Futurium	Mitte	Science	52.523879	13.374336	DE	Q64	4	
 Barcelona	a	1	Q48435	wikidata	Q48435	Sagrada Família			41.40369	2.17433	ES	Q1492	110	Temple Expiatori de la Sagrada Família|Templo Expiatorio de la Sagrada Familia
 Barcelona	a	2	Q212867	unesco	320-001	Park Güell			41.413611	2.152778	ES	Q1492	55	Parc Güell|parc Güell|parco Güell
 Barcelona	a	3	Q461371	unesco	320-006	Casa Batlló			41.39158	2.16492	ES	Q1492	51	
@@ -130,7 +117,6 @@ Barcelona	a	22	Q1062480	wikidata	Q1062480	Poble Espanyol	Montjuïc	Open-air muse
 Barcelona	a	23	Q746333	unesco	320-004	Casa Vicens			41.403487	2.150643	ES	Q1492	33	
 Barcelona	a	24	Q597051	unesco	320-002	Palau Güell			41.37882	2.17439	ES	Q1492	33	Palacio Güell|palais Güell|Palazzo Güell
 Barcelona	a	25	Q1519964	wikidata	Q1519964	Plaça Reial	Gothic Quarter	Square	41.38	2.175	ES	Q1492	17	place Royale|Plaza Real
-Barcelona	a	26	Q1419892	wikidata	Q1419892	Passeig de Gràcia	Eixample	Street	41.393044	2.163786	ES	Q1492	19	Paseo de Gracia
 Barcelona	m	1	Q1050032	wikidata	Q1050032	Museu Picasso			41.385216	2.180893	ES	Q1492	30	Museu Picasso de Barcelona|Museo Picasso de Barcelona|musée Picasso|Museo Picasso
 Barcelona	m	2	Q861252	wikidata	Q861252	Museu Nacional d'Art de Catalunya			41.368333	2.153306	ES	Q1492	31	Museu Nacional d’Art de Catalunya|Museo Nacional de Arte de Cataluña|musée national d'Art de Catalogne|Museo nazionale d'arte della Catalogna|Nationaal Kunstmuseum van Catalonië
 Barcelona	m	3	Q867072	wikidata	Q867072	Fundació Joan Miró			41.368611	2.16	ES	Q1492	30	Fundación Joan Miró|fondation Joan-Miró
@@ -150,6 +136,7 @@ Barcelona	m	16	Q11694517	wikidata	Q11694517	Egyptian Museum of Barcelona	Eixampl
 Barcelona	m	17	Q1872977	wikidata	Q1872977	European Museum of Modern Art	El Born	Art	41.384992	2.180458	ES	Q1492	7	Museu d'Art Modern|Museu Europeu d'Art Modern|Museu Europeu d’Art Modern|Museo Europeo de Arte Moderno|musée européen d'art moderne|Museo Europeo d'Arte Moderna
 Barcelona	m	18	Q2890127	wikidata	Q2890127	Museu de la Xocolata			41.387056	2.181818	ES	Q1492	17	Museo del Chocolate|Museo del cioccolato|Chocolademuseum|Museu de la Xocolata de Barcelona|musée du chocolat de Barcelone
 Barcelona	m	19	Q1968399	wikidata	Q1968399	Gaudi House Museum			41.414455	2.153567	ES	Q1492	15	Casa Museu Gaudí|Casa-Museu Gaudí|Casa-Museo Gaudí|maison-musée Gaudi|Casa Museu Gaudi
+Barcelona	m	20	Q1321526	wikidata	Q1321526	Monastery of Pedralbes	Pedralbes	History	41.395556	2.112222	ES	Q1492	16	Monestir de Pedralbes|Monasterio de Pedralbes
 Rome	a	1	Q10285	wikidata	Q10285	Colosseum	Centre	Archaeological site	41.890278	12.492222	IT	Q220	149	Colosseu|Kolosseum|Coliseo|Colisée|Colosseo
 Rome	a	2	Q180212	wikidata	Q180212	Roman Forum	Centre	Archaeological site	41.8922	12.4852	IT	Q220	72	Forum Romanum|Fòrum Romà|Foro Romano|Forum Romain
 Rome	a	3	Q99309	wikidata	Q99309	Pantheon	Pigna	Temple	41.898611	12.476944	IT	Q220	81	Panthéon|Panteó|Panteón de Agripa
@@ -175,11 +162,6 @@ Rome	a	22	Q729490	wikidata	Q729490	Bocca della Verità	Santa Maria in Cosmedin	S
 Rome	a	23	Q189417	wikidata	Q189417	Appian Way	Appia Antica	Archaeological site	41.841389	12.5325	IT	Q220	63	Via Appia|Via Àpia|Vía Apia|voie Appienne|via Appia
 Rome	a	24	Q207808	wikidata	Q207808	Circus Maximus	Aventine	Archaeological site	41.8859	12.4857	IT	Q220	52	Circ Màxim|Circo Máximo|Circo Massimo
 Rome	a	25	Q34921	wikidata	Q34921	Piazza del Campidoglio	Centre	Square	41.893336	12.482924	IT	Q220	22	Place du Capitole|plaça del Capitoli|Kapitolsplatz|Plaza del Campidoglio
-Rome	a	26	Q303001	wikidata	Q303001	Janiculum Hill	Trastevere	Viewpoint	41.891667	12.461111	IT	Q220	32	Janícul|Gianicolo|Janículo|Janicule|Janiculum
-Rome	a	27	Q231699	unesco	91-013	St Paul Outside the Walls	Ostiense	Church	41.858611	12.477222	IT	Q220	58	Basílica de Sant Pau Extramurs|Sankt Paul vor den Mauern|basílica de San Pablo Extramuros|basilique Saint-Paul-hors-les-Murs|basilica di San Paolo fuori le mura|Sint-Paulus buiten de Muren
-Rome	a	28	Q1541068	wikidata	Q1541068	Largo di Torre Argentina	Pigna	Archaeological site	41.89528	12.47694	IT	Q220	21	
-Rome	a	29	Q1027069	wikidata	Q1027069	Catacombs of St Callixtus	Appia Antica	Archaeological site	41.858878	12.511058	IT	Q220	25	Catacumba de Sant Cal·lixt|Calixtus-Katakombe|Catacumbas de San Calixto|catacombe de Saint-Calixte|catacombe di San Callisto|Catacombe van Sint-Calixtus
-Rome	a	30	Q1012797	wikidata	Q1012797	Ostia Antica	Ostia	Archaeological site	41.754167	12.2875	IT	Q220	49	Òstia|Ostia|Ostie
 Rome	m	1	Q182955	wikidata	Q182955	Vatican Museums			41.906389	12.454444	VA		65	Museus Vaticans|Vatikanische Museen|Museos Vaticanos|musées du Vatican|Musei Vaticani|Vaticaanse Musea
 Rome	m	2	Q841506	wikidata	Q841506	Galleria Borghese			41.91421	12.492144	IT	Q220	47	Galeria Borghese|Galería Borghese|Galerie Borghèse
 Rome	m	3	Q333906	wikidata	Q333906	Capitoline Museums			41.893056	12.482778	IT	Q220	46	Museus Capitolins|Kapitolinische Museen|Museos Capitolinos|musées du Capitole|Musei Capitolini
@@ -224,8 +206,7 @@ Munich	a	21	Q264691	wikidata	Q264691	Hellabrunn Zoo			48.097222	11.554167	DE	Q17
 Munich	a	22	Q265745	wikidata	Q265745	St. Michael's Church	Old town	Church	48.13884	11.57038	DE	Q1726	23	chiesa di San Michele|St. Michael|iglesia de San Miguel|Sint-Michaëlkerk|església de Sant Miquel de Múnic|église Saint-Michel de Munich
 Munich	a	23	Q152974	wikidata	Q152974	Karlsplatz (Stachus)	Old town	Square	48.1392	11.5658	DE	Q1726	13	Karlsplatz|Stachus
 Munich	a	24	Q707669	wikidata	Q707669	Bavaria statue	Theresienwiese	Statue	48.130694	11.545795	DE	Q1726	24	Bavaria|Estàtua de la Bavaria|Bavaria-Statue|Statua della Bavaria
-Munich	a	25	Q707679	wikidata	Q707679	National Theatre Munich			48.139722	11.578889	DE	Q1726	20	Théâtre national|Nationaltheater|Teatre Nacional de Múnic|Nationaltheater München|Teatro Nacional de Múnich
-Munich	a	26	Q1532094	wikidata	Q1532094	Dachau Concentration Camp Memorial	Dachau	Memorial	48.2703	11.4681	DE		4	KZ-Gedenkstätte Dachau|Memoriale del campo di concentramento di Dachau
+Munich	a	25	Q1532094	wikidata	Q1532094	Dachau Concentration Camp Memorial	Dachau	Memorial	48.2703	11.4681	DE		4	KZ-Gedenkstätte Dachau|Memoriale del campo di concentramento di Dachau
 Munich	m	1	Q131617	wikidata	Q131617	Deutsches Museum			48.13	11.583333	DE	Q1726	55	
 Munich	m	2	Q154568	wikidata	Q154568	Alte Pinakothek			48.148291	11.569985	DE	Q1726	47	Pinacoteca Antigua de Múnich
 Munich	m	3	Q250195	wikidata	Q250195	Pinakothek der Moderne			48.147156	11.572302	DE	Q1726	22	
@@ -243,10 +224,10 @@ Munich	m	14	Q1367890	wikidata	Q1367890	Kunsthalle München	Old town	Art	48.1401	
 Munich	m	15	Q454217	wikidata	Q454217	Museum Five Continents	Lehel	World cultures	48.137539	11.585528	DE	Q1726	7	Museu dels Cinc Continents|Museum Fünf Kontinente|Museo de los cinco continentes|musée national d'ethnologie de Munich|Museo dei Cinque Continenti
 Munich	m	16	Q264573	wikidata	Q264573	Villa Stuck	Bogenhausen	Art	48.140561	11.599344	DE	Q1726	14	
 Munich	m	17	Q320903	wikidata	Q320903	Jewish Museum Munich			48.134306	11.572333	DE	Q1726	11	Jüdisches Museum München|Museo Judío de Múnich|musée juif de Munich|Museo ebraico di Monaco di Baviera
-Munich	m	18	Q452685	wikidata	Q452685	Munich City Museum			48.135111	11.572583	DE	Q1726	9	Münchner Stadtmuseum|Stadtmuseum di Monaco di Baviera
-Munich	m	19	Q523652	wikidata	Q523652	Schack Collection			48.1423	11.5934	DE	Q1726	13	Sammlung Schack|Colección Schack|Collection Schack|Collezione Schack
-Munich	m	20	Q1372880	wikidata	Q1372880	Deutsches Museum Verkehrszentrum	Theresienhöhe	Transport	48.13273	11.542952	DE	Q1726	4	Centre des Transports|Verkeerscentrum|Verkehrszentrum
-Munich	m	21	Q29464448	wikidata	Q29464448	MUCA	Old town	Street art	48.13669	11.56993	DE	Q1726	4	Museum of Urban and Contemporary Art|Museum of Urban and Contemporary Art (MUCA)
+Munich	m	18	Q523652	wikidata	Q523652	Schack Collection			48.1423	11.5934	DE	Q1726	13	Sammlung Schack|Colección Schack|Collection Schack|Collezione Schack
+Munich	m	19	Q1372880	wikidata	Q1372880	Deutsches Museum Verkehrszentrum	Theresienhöhe	Transport	48.13273	11.542952	DE	Q1726	4	Centre des Transports|Verkeerscentrum|Verkehrszentrum
+Munich	m	20	Q29464448	wikidata	Q29464448	MUCA	Old town	Street art	48.13669	11.56993	DE	Q1726	4	Museum of Urban and Contemporary Art|Museum of Urban and Contemporary Art (MUCA)
+Munich	m	21	Q857725	wikidata	Q857725	Beer and Oktoberfest Museum	Altstadt	History	48.1353	11.5803	DE	Q1726	7	Bier- und Oktoberfestmuseum
 Madrid	a	1	Q160112	wikidata	Q160112	Museo del Prado			40.413889	-3.692222	ES	Q2807	81	Museu del Prado|musée du Prado|Museo Nacional del Prado
 Madrid	a	2	Q171517	wikidata	Q171517	Royal Palace of Madrid			40.417955	-3.714312	ES	Q2807	45	Palau Reial de Madrid|Königspalast Madrid|Palacio Real de Madrid|palais royal de Madrid|Palazzo reale di Madrid|Koninklijk Paleis van Madrid
 Madrid	a	3	Q1131807	wikidata	Q1131807	Retiro Park	Retiro	Park	40.415	-3.683889	ES	Q2807	34	Parc del Retiro|Parque del Retiro|parc du Retiro|parco del Retiro|Parque del Buen Retiro
@@ -271,6 +252,7 @@ Madrid	a	21	Q23093	wikidata	Q23093	Atocha station	Arganzuela	Building	40.4075	-3
 Madrid	a	22	Q2473884	wikidata	Q2473884	San Francisco el Grande	La Latina	Church	40.410478	-3.714391	ES	Q2807	16	basílica de San Francisco el Grande|basilique Saint-François-le-Grand|basilica Reale di San Francesco il Grande|Real Basilica de San Francisco el Grande
 Madrid	a	23	Q2268271	wikidata	Q2268271	Las Descalzas Reales	Centro	Monastery	40.418267	-3.706192	ES	Q2807	17	Convent de les Descalces Reials|Monasterio de las Descalzas Reales|monastère des Déchaussées royales|Monastero de las Descalzas Reales
 Madrid	a	24	Q2419365	wikidata	Q2419365	Sabatini Gardens	Royal Palace	Garden	40.42021	-3.71394	ES	Q2807	10	Jardins de Sabatini|Jardines de Sabatini|giardini di Sabatini
+Madrid	a	25	Q465250	wikidata	Q465250	Metropolis Building	Gran Vía	Building	40.418777	-3.697467	ES	Q2807	10	Edificio Metrópolis
 Madrid	m	1	Q160112	wikidata	Q160112	Museo del Prado			40.413889	-3.692222	ES	Q2807	81	Museu del Prado|musée du Prado|Museo Nacional del Prado
 Madrid	m	2	Q460889	wikidata	Q460889	Museo Nacional Centro de Arte Reina Sofía			40.408571	-3.693996	ES	Q2807	46	Museu Reina Sofia|Museo Reina Sofía|musée national centre d'art Reina Sofía
 Madrid	m	3	Q176251	wikidata	Q176251	Thyssen-Bornemisza Museum			40.416041	-3.694925	ES	Q2807	37	Museu Thyssen-Bornemisza|Museo Thyssen-Bornemisza|Museo Nacional Thyssen-Bornemisza|musée Thyssen-Bornemisza
@@ -291,8 +273,6 @@ Madrid	m	17	Q5361303	wikidata	Q5361303	National Museum of Decorative Arts			40.4
 Madrid	m	18	Q9047135	wikidata	Q9047135	Museo del Traje			40.44	-3.72861	ES	Q2807	12	Museu del Vestit|Museo del costume di Madrid
 Madrid	m	19	Q3109752	wikidata	Q3109752	San Antonio de la Florida	Moncloa	Goya	40.425363	-3.725597	ES	Q2807	12	Ermita de San Antonio de la Florida|ermita de Sant Antoni de la Florida|église San Antonio de la Florida de Madrid|chiesa di Sant'Antonio della Florida
 Madrid	m	20	Q6034436	wikidata	Q6034436	Railway Museum	Delicias	Trains	40.398333	-3.694167	ES	Q2807	8	Museu del Ferrocarril de Madrid|Eisenbahnmuseum Madrid|Museo del Ferrocarril de Madrid|Museo del Ferrocarril di Madrid|Spoorwegmuseum van Madrid
-Madrid	m	21	Q11057120	wikidata	Q11057120	Museo de Aeronáutica y Astronáutica			40.365945	-3.803833	ES	Q2807	11	Musée de l'aéronautique et astronautique d'Espagne
-Madrid	m	22	Q948580	wikidata	Q948580	Lope de Vega House	Barrio de las Letras	Literature	40.414366	-3.697593	ES	Q2807	8	Casa Museu Lope de Vega|Casa Museo Lope de Vega|Casa-Museo de Lope de Vega|maison-musée de Lope de Vega
 Milan	a	1	Q18068	wikidata	Q18068	Milan Cathedral (Duomo)			45.463968	9.190578	IT	Q490	78	Duomo di Milano|catedral de Milà|Mailänder Dom|Catedral de Milán|dôme de Milan|dom van Milaan
 Milan	a	2	Q51112	wikidata	Q51112	Galleria Vittorio Emanuele II	Centre	Shopping arcade	45.465639	9.19	IT	Q490	42	galeries Víctor Manuel II|Galería Víctor Manuel II|Galeries Victor-Emmanuel II|Galleria Vittorio Emanuele
 Milan	a	3	Q244952	unesco	93	The Last Supper, Santa Maria delle Grazie			45.465833	9.171111	IT	Q490	55	chiesa di Santa Maria delle Grazie|Santa Maria delle Grazie|église Santa Maria delle Grazie de Milan
@@ -317,6 +297,7 @@ Milan	a	21	Q51105	wikidata	Q51105	Royal Palace of Milan			45.463054	9.191153	IT	
 Milan	a	22	Q734371	wikidata	Q734371	San Bernardino alle Ossa	Centre	Church	45.462497	9.195554	IT	Q490	15	église San Bernardino alle Ossa|chiesa di San Bernardino alle Ossa
 Milan	a	23	Q929968	wikidata	Q929968	Piazza Mercanti	Centre	Square	45.46463	9.18768	IT	Q490	11	
 Milan	a	24	Q2444521	wikidata	Q2444521	Torre Branca	Parco Sempione	Tower	45.47329	9.17289	IT	Q490	6	
+Milan	a	25	Q1085811	wikidata	Q1085811	Pinacoteca Ambrosiana			45.46378	9.185952	IT	Q490	11	pinacothèque Ambrosienne
 Milan	m	1	Q150066	wikidata	Q150066	Pinacoteca di Brera			45.471943	9.187683	IT	Q490	37	Pinacoteca de Brera|pinacothèque de Brera
 Milan	m	2	Q1085811	wikidata	Q1085811	Pinacoteca Ambrosiana			45.46378	9.185952	IT	Q490	11	pinacothèque Ambrosienne
 Milan	m	3	Q261233	wikidata	Q261233	Museo del Novecento			45.463414	9.190261	IT	Q490	17	Museu del Novecento
@@ -334,11 +315,9 @@ Milan	m	14	Q1533416	wikidata	Q1533416	Museo Civico di Storia Naturale di Milano	
 Milan	m	15	Q604908	wikidata	Q604908	Archaeological Museum of Milan			45.465619	9.178722	IT	Q490	14	Archaeological Museum|Archäologisches Museum, Mailand|Museo Arqueológico de Milán|musée archéologique de Milan|Civico museo archeologico di Milano
 Milan	m	16	Q20008149	wikidata	Q20008149	Armani/Silos	Tortona	Fashion	45.451603	9.165155	IT	Q490	7	Armani Silos
 Milan	m	17	Q85859030	wikidata	Q85859030	ADI Design Museum			45.483333	9.180278	IT	Q490	7	ADI Design Museum - Compasso d’Oro
-Milan	m	18	Q3888740	wikidata	Q3888740	Padiglione d'Arte Contemporanea			45.47285	9.19907	IT	Q490	10	Padiglione d'Arte Contemporanea di Milano
-Milan	m	19	Q3661033	wikidata	Q3661033	Casa Museo Boschi Di Stefano	Porta Venezia	Art	45.478935	9.211667	IT	Q490	5	Casa-museo Boschi Di Stefano|casa-museo Boschi Di Stefano
-Milan	m	20	Q2525507	wikidata	Q2525507	Villa Necchi Campiglio	Porta Venezia	Historic house	45.468267	9.201854	IT	Q490	8	
-Milan	m	21	Q1851610	wikidata	Q1851610	Alfa Romeo Museum			45.5574	9.04612	IT	Q490	15	Museo storico Alfa Romeo|Museo Storico Alfa Romeo|musée historique Alfa Romeo
-Milan	m	22	Q3905124	wikidata	Q3905124	Pinacoteca del Castello Sforzesco			45.469722	9.180278	IT	Q490	13	Pinacothèque du château des Sforza|Sforza Castle Pinacoteca
+Milan	m	18	Q3661033	wikidata	Q3661033	Casa Museo Boschi Di Stefano	Porta Venezia	Art	45.478935	9.211667	IT	Q490	5	Casa-museo Boschi Di Stefano|casa-museo Boschi Di Stefano
+Milan	m	19	Q2525507	wikidata	Q2525507	Villa Necchi Campiglio	Porta Venezia	Historic house	45.468267	9.201854	IT	Q490	8	
+Milan	m	20	Q3905124	wikidata	Q3905124	Pinacoteca del Castello Sforzesco			45.469722	9.180278	IT	Q490	13	Pinacothèque du château des Sforza|Sforza Castle Pinacoteca
 Florence	a	1	Q191739	wikidata	Q191739	Florence Cathedral (Duomo)			43.773056	11.256944	IT	Q2044	71	Santa Maria del Fiore|Kathedrale von Florenz|Santa María del Fiore|cathédrale Santa Maria del Fiore|Cattedrale di Santa Maria del Fiore|Kathedraal van Florence
 Florence	a	2	Q51252	wikidata	Q51252	Uffizi Gallery			43.768333	11.255278	IT	Q2044	74	Galería Uffizi|Galleria degli Uffizi|Uffizi|Uffizien|galerie des Offices
 Florence	a	3	Q208633	wikidata	Q208633	Ponte Vecchio	Arno	Bridge	43.767989	11.253192	IT	Q2044	51	
@@ -383,10 +362,7 @@ Florence	m	16	Q38901928	wikidata	Q38901928	Museo Novecento	Santa Maria Novella	M
 Florence	m	17	Q7406653	wikidata	Q7406653	Museo Salvatore Ferragamo	Via Tornabuoni	Fashion	43.77004	11.250916	IT	Q2044	8	Salvatore Ferragamo Museum
 Florence	m	18	Q3329363	wikidata	Q3329363	Museo Stibbert			43.792917	11.255	IT	Q2044	11	Museu Stibbert|musée Stibbert|Stibbert Museum
 Florence	m	19	Q3661285	wikidata	Q3661285	Dante's House	Centre	Literature	43.77105	11.257083	IT	Q2044	7	Museo Casa di Dante|maison de Dante|casa di Dante|House of Dante|Museu Casa de Dant
-Florence	m	20	Q531218	wikidata	Q531218	Museo Horne			43.767519	11.259413	IT	Q2044	10	Museu Horne|Museum Horne|musée Horne
-Florence	m	21	Q3867573	wikidata	Q3867573	Museo Bardini	Oltrarno	Art	43.765167	11.258481	IT	Q2044	4	Museum Bardini|musée Bardini
-Florence	m	22	Q3354176	wikidata	Q3354176	Opificio delle Pietre Dure	San Marco	Art	43.776106	11.258986	IT	Q2044	8	
-Florence	m	23	Q1799158	wikidata	Q1799158	Università di Firenze Museo Zoologico "La Specola"			43.764628	11.247133	IT	Q2044	10	Museo zoologico La Specola|La Specola|Museo de Historia Natural (La Specola)|musée de la Specola|Museo di storia naturale sezione di zoologia La Specola
+Florence	m	20	Q1799158	wikidata	Q1799158	Università di Firenze Museo Zoologico "La Specola"			43.764628	11.247133	IT	Q2044	10	Museo zoologico La Specola|La Specola|Museo de Historia Natural (La Specola)|musée de la Specola|Museo di storia naturale sezione di zoologia La Specola
 Venice	a	1	Q172988	wikidata	Q172988	St Mark's Basilica			45.434444	12.339722	IT	Q641	65	basílica de San Marcos|basilique Saint-Marc|basilica di San Marco|Basiliek van San Marco|basílica de Sant Marc|Markusdom
 Venice	a	2	Q189883	wikidata	Q189883	Doge's Palace			45.433667	12.340417	IT	Q641	60	Dogenpalast|Palazzo Ducale|Palau Ducal|Palacio Ducal de Venecia|palais des Doges|Dogepaleis
 Venice	a	3	Q217527	wikidata	Q217527	St Mark's Square	San Marco	Square	45.434	12.338	IT	Q641	54	Markusplatz|piazza San Marco|place Saint-Marc|plaça de Sant Marc|Plaza de San Marcos|San Marcoplein
@@ -433,3 +409,4 @@ Venice	m	17	Q3890502	wikidata	Q3890502	Palazzo Mocenigo	Santa Croce	Fashion	45.4
 Venice	m	18	Q856400	wikidata	Q856400	Carlo Goldoni's House	San Polo	Theatre	45.436154	12.328261	IT	Q641	7	Biblioteca di Studi Teatrali di Casa Goldoni|Casa di Carlo Goldoni|maison de Carlo Goldoni
 Venice	m	19	Q3867834	wikidata	Q3867834	Museo di Storia Naturale di Venezia			45.441986	12.327918	IT	Q641	11	Museo civico di storia naturale di Venezia|Museo de Historia Natural de Venecia|Musée d'Histoire Naturelle de Venise|Museo di storia naturale di Venezia Giancarlo Ligabue
 Venice	m	20	Q1290662	wikidata	Q1290662	Scuola di San Giorgio degli Schiavoni			45.436389	12.346111	IT	Q641	11	Iglesia de San Giorgio degli Schiavoni
+Venice	m	21	Q1641449	wikidata	Q1641449	Scuola Grande dei Carmini	Dorsoduro	Art	45.433635	12.322377	IT	Q641	8	Scuola dei Carmini
