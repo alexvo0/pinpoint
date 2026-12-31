@@ -39,11 +39,16 @@ export type NameList = { id: string; name: string; type: string };
 export type NameAnswer = { list: string; things: string[]; answer: "add" | "have" | "move" | "leave"; into?: string; found?: FoundName | null };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
 export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; /** set: several edits to one thing, which count as one. */ kind: Suggestion["kind"] | "set"; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[]; missing: MissingPlace[]; names: NewName[]; /** Only when names wait. */ nameLists: NameList[] };
+/** One of all lists in the back-end, with what they can be filtered by. */
 export type AdminListRow = {
-  id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
-  imported: boolean; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;
+  id: string; name: string; type: string | null; /** Its category: the heading it stands under in the app. */ under: string | null; icon: string | null; hue: string | null; themes: string[];
+  live: boolean; review: string; /** An organisation, or the person who made it. */ by: string | null; /** Made by a person. */ people: boolean; imported: boolean;
+  /** How many can be searched by name, for a catalogue that has such names. */ names?: number; things: number; followers: number; made: string;
+  /** A catalogue. */ yours_first: boolean; /** Name of the bigger list. */ part_of: string | null; part_of_id: string | null; bigger: string | null;
+  famous: boolean; quiet: boolean; popular: boolean; picked: boolean; yearly: boolean; show_total: boolean | null; takes_missing: boolean; /** The city it is about. */ city: string | null;
 };
 export type AdminList = {
+  icon: string | null; hue: string | null;
   id: string; name: string; slug: string; description: string | null; words: string | null; default_order: string | null; tick_word: string | null; /** Somebody chose what is on it; off for everything of a kind, which carries no mark. */ picked: boolean; follow_mode: string | null; /** Its own category; null when it follows from its things. */ under: string | null; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** Opens on what somebody logged. */ yours_first: boolean; show_total: boolean | null; /** Always shown in Explore, also inside another list. */ famous: boolean; /** Of a part: what a thing on it says ("Monument"). */ said_as: string | null; /** Of a part: its name on the page of the bigger list. */ short_name: string | null; /** The bigger list it stands in. */ part_of_id: string | null; /** When it stands in none: "none", the catalogue we would have to make for it, or not decided. */ bigger: string | null; /** New ones every year, such as the winners of a prize. */ yearly: boolean; /** Only a badge: not in Explore. */ quiet: boolean; /** Ours that it can stand in; null when lists stand in this one. */ could_be_in: { id: string; name: string }[] | null; follow_parts: string[] | null; live: boolean; review: string;
   type: string | null; imported: string | null; credit: string | null; owner: string | null;
   maker_org_id: string | null; based_on_org_id: string | null; based_on_note: string | null; based_on_url: string | null; org_approved_at: string | null;

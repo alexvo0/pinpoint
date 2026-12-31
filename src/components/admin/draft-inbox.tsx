@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CaretDown, CaretRight } from "@phosphor-icons/react";
-import type { DraftRow, RemovedDraft } from "@/lib/admin-types";
+import { CaretDown, CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
+import type { DraftRow, Option, RemovedDraft } from "@/lib/admin-types";
 import { CategoryTile } from "@/components/icon";
 import { catalogueName } from "@/lib/categories";
-import { Card, Pill } from "@/components/admin/ui";
+import { FilterPick } from "@/components/admin/filter-pick";
+import { hasWords } from "@/lib/admin-lists";
+import { Card, inputClass, Pill } from "@/components/admin/ui";
 import { PutBack } from "@/components/admin/remove-draft";
 import { When } from "@/components/admin/when";
 
@@ -19,11 +21,24 @@ function line(d: DraftRow): string {
   return `${d.yours_first && catalogueName(d.type, d.name) !== d.name ? `Followed as ${d.name}, ` : ""}${num(d.on - d.aside)} ${d.yours_first ? "in it" : "on it"}${d.names ? `, ${num(d.names)} to search` : ""}, ${d.questions + 2} choices, ${d.open ? `${num(d.open)} to decide` : "nothing left to decide"}`;
 }
 
+export type ThemedDraft = DraftRow & { themes: string[] };
+/** Up to this many are read at a glance, without a search. */
+const FEW = 8;
+
 /** Lists of our own that wait, each on a page of its own. */
-export function DraftRows({ drafts }: { drafts: DraftRow[] }) {
+export function DraftRows({ drafts, themes }: { drafts: ThemedDraft[]; themes: Option[] }) {
+  const [q, setQ] = useState(""), [theme, setTheme] = useState("");
+  const called = drafts.filter((d) => hasWords(d.name, q)), shown = called.filter((d) => !theme || d.themes.includes(theme));
+  const answers = themes.map((t) => ({ ...t, n: called.filter((d) => d.themes.includes(t.key)).length })).filter((t) => t.n || t.key === theme);
   return (
+    <>
+    {drafts.length > FEW && <div className="mb-3 flex gap-2">
+      <label className="relative min-w-0 flex-1"><span className="sr-only">Find a waiting list</span><MagnifyingGlass size={18} aria-hidden className="absolute left-3 top-3.5 text-mut" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a waiting list" autoComplete="off" className={`${inputClass} pl-9`} /></label>
+      {(answers.length > 1 || theme) && <FilterPick label="Theme" value={theme} pick={setTheme} items={answers} />}
+    </div>}
     <Card className="mb-5 overflow-hidden">
-      <ul>{drafts.map((d) => (
+      <ul>{!shown.length && <li className="px-4 py-10 text-center text-mut">Nothing found</li>}{shown.map((d) => (
         <li key={d.id} className="border-b border-line last:border-b-0">
           <Link href={`/admin/drafts/${d.id}`} className="flex min-h-16 items-center gap-3 px-4 py-2.5 hover:bg-bg">
             <CategoryTile categoryKey={d.type} look={{ icon: d.icon, hue: d.hue }} />
@@ -36,6 +51,7 @@ export function DraftRows({ drafts }: { drafts: DraftRow[] }) {
         </li>
       ))}</ul>
     </Card>
+    </>
   );
 }
 

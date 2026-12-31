@@ -18,7 +18,7 @@ import { NameMatch, ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { When } from "@/components/admin/when";
 import { Card, Choose, Field, inputClass, primary, secondary } from "@/components/admin/ui";
-import { DraftRows, RemovedDrafts } from "@/components/admin/draft-inbox";
+import { DraftRows, RemovedDrafts, type ThemedDraft } from "@/components/admin/draft-inbox";
 import { MissingReview } from "@/components/admin/missing-review";
 import { AnswersReview } from "@/components/admin/answers-review";
 import { NamesReview } from "@/components/admin/names-review";
@@ -45,7 +45,7 @@ const where = (thing: boolean, kind: Suggestion["kind"] | "set"): { about: About
 /** Lists of our own that wait: each opens on its own page, above what people made. */
 const groupOf = (d: Pick<DraftRow, "kind">): Group => (d.kind === "update" ? "changes" : "new");
 
-export function ReviewQueue({ queue, drafts, removed, categories, countries, set }: { set: SetAnswers; queue: Queue; drafts: DraftRow[]; removed: RemovedDraft[]; categories: Option[]; countries: Option[] }) {
+export function ReviewQueue({ queue, drafts, themes, removed, categories, countries, set }: { set: SetAnswers; queue: Queue; drafts: ThemedDraft[]; themes: Option[]; removed: RemovedDraft[]; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
     ...queue.things.map((t): Row => ({ key: `t${t.id}`, about: "things", group: "new", change: "missing", t })),
@@ -100,7 +100,7 @@ export function ReviewQueue({ queue, drafts, removed, categories, countries, set
             </select></label>
         )}
       </div>
-      {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows drafts={ours} /></div>}
+      {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows key={group} drafts={ours} themes={themes} /></div>}
       {tab === "answers" ? <AnswersReview answers={queue.answers} /> : tab === "missing" ? <>{queue.names.length > 0 && <NamesReview start={queue.names} lists={queue.nameLists} />}{(queue.missing.length > 0 || !queue.names.length) && <MissingReview places={queue.missing} />}</> : tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? ours.length === 0 && (
         <Card className="px-4 py-14 text-center text-mut">
           {tally.length + drafts.length + missing + answers === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
