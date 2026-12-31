@@ -96,6 +96,8 @@ export type DraftRow = {
   questions: number; on: number; open: number; new: number; changed: number; gone: number; /** Only guests of the sport: off the list, or not on it from the start. */ aside: number;
 };
 export type DraftStatus = "waiting" | "going" | "live" | "leaving" | "removed";
+/** What says whether a waiting list can go live together with others. */
+export type DraftReady = { themes: string[]; check: DraftCheck | null; credit: Draft["credit"]; source: string; /** Slug of the bigger list. */ part_of: string | null; part_live: boolean; /** That bigger list, while it waits too. */ after: string | null; new_category: boolean };
 /** A waiting list or update that was removed from To review. */
 export type RemovedDraft = Pick<DraftRow, "id" | "name" | "kind" | "type" | "icon" | "hue"> & { at: string };
 export type DraftQuestion = { key: string; label: string } & (

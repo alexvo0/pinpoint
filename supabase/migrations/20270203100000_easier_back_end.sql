@@ -64,21 +64,26 @@ do $$ declare was text := pg_get_functiondef('public.admin_list(bigint, text, te
   execute is_now;
 end $$;
 
--- The themes a waiting list will stand in, to filter To review by.
-create or replace function public.admin_draft_themes() returns jsonb
+-- What To review has to know of each waiting list beside its counts: its themes to filter by, and what says whether it can go live
+-- together with others (the rules of its check, the bigger list it needs first, a category we don't have).
+create or replace function public.admin_draft_ready() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
   perform public.require_admin();
-  return (select coalesce(jsonb_object_agg(d.id::text, th.keys), '{}') from public.list_drafts d
-    cross join lateral (select c.id, c.shown_under_id from public.entity_types c
-      where c.key = coalesce(d.answers ->> 'under', d.about ->> 'under', d.answers ->> 'category', d.about -> 'category' ->> 'key') offset 0) c
-    cross join lateral (select jsonb_agg(t.key order by t.key) as keys from public.entity_type_themes et join public.themes t on t.id = et.theme_id
-      where et.entity_type_id = coalesce(c.shown_under_id, c.id)) th
-    where d.status not in ('live', 'removed') and th.keys is not null);
+  return (select coalesce(jsonb_object_agg(d.id::text, jsonb_build_object('themes', coalesce(th.keys, '[]'), 'check', public.draft_check(d), 'credit', d.about -> 'credit', 'source', d.source,
+      'part_of', d.about ->> 'part_of', 'part_live', exists (select 1 from public.lists b where b.slug = d.about ->> 'part_of' and public.can_have_parts(b)),
+      'after', (select x.id::text from public.list_drafts x where public.slugify(x.name) = d.about ->> 'part_of' and x.status in ('waiting', 'going') and x.kind = 'new' limit 1),
+      'new_category', d.answers -> 'under' ? 'name' or (d.answers ->> 'category' is null and not exists (select 1 from public.entity_types where key = d.about -> 'category' ->> 'key')))), '{}')
+    from public.list_drafts d
+    left join lateral (select c.id, c.shown_under_id from public.entity_types c
+      where c.key = coalesce(d.answers -> 'under' ->> 'key', d.about ->> 'under', d.answers ->> 'category', d.about -> 'category' ->> 'key') offset 0) c on true
+    left join lateral (select jsonb_agg(t.key order by t.key) as keys from public.entity_type_themes et join public.themes t on t.id = et.theme_id
+      where et.entity_type_id = coalesce(c.shown_under_id, c.id)) th on true
+    where d.status not in ('live', 'removed'));
 end $$;
 
 do $$ declare f text; begin
-  foreach f in array array['admin_all_lists()', 'admin_no_place()', 'admin_draft_themes()', 'admin_history(bigint, int, text, text)'] loop
+  foreach f in array array['admin_all_lists()', 'admin_no_place()', 'admin_draft_ready()', 'admin_history(bigint, int, text, text)'] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
