@@ -98,7 +98,7 @@ function listRow(v: View, r: ShelfRow, metres: number | null = null): Json {
   return {
     id: String(r.id), name: r.name, slug: r.slug, rank: null, type: v.shelf.head.type.key, done: false, logged: false, wished: false, rating: null, year: yearOf(r), logged_year: null,
     metres: metres === null ? null : Math.round(metres), moments: null, closed: null, shut: null, reopens: null, street: text(a.known) ?? text(a.address),
-    local: "known" in a ? a.address ?? null : a.artist ?? a.designer ?? a.author ?? a.director ?? null,
+    local: "known" in a ? a.address ?? null : a.artist ?? a.designer ?? a.author ?? a.director ?? a.composer ?? null,
     place: placeOf(v, r, CITY)?.[1] ?? text(a.city) ?? placeOf(v, r, LAND)?.[1] ?? null, note: null, via: null, country: codeOf(v, r),
   };
 }

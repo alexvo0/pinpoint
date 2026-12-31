@@ -270,7 +270,7 @@ const PAGE = 500;
 const VERY_LONG = 10_000;
 /** More places than this and the still map shows them in groups. */
 const MAX_POINTS = 4000;
-const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
+const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical", "opera"]);
 
 /** One row of part chips. The first belongs to the whole list, the next ones to a continent or country. */
 
