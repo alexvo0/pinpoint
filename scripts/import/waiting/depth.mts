@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { cityFinder, NOT_LINKED, perItem, readFacts, territoryOf, unknownCities, type Found } from "../catalogues/museums.mts";
+import { cityFinder, kilometres, NOT_LINKED, perItem, readFacts, territoryOf, unknownCities, type Found } from "../catalogues/museums.mts";
+import { TERRITORIES } from "./far-places.mts";
 import { CURATED, WIKIDATA, WIKIDATA_CREDIT } from "../types.mts";
 import * as wd from "../wikidata.mts";
 import type { WaitingFile, WaitingThing } from "./types.mts";
@@ -47,8 +48,10 @@ const countryName = new Intl.DisplayNames("en", { type: "region" }), found: Foun
 const things = picks.flatMap(([list, qid, chosen]): { list: string; thing: WaitingThing; spot?: Found }[] => {
   const item = facts.items.get(qid), l = LISTS[list], at = item ? wd.coordinates(item) : null, says = labels.get(qid);
   if (!item || (!at && !l.prefix)) { lost.push(`${list} ${qid}`); return []; }
-  const territory = territoryOf(item, facts.above), countries = territory ? [territory] : [...new Set(wd.values(item, "P17").flatMap((id) => facts.isoByCountry.get(id) ?? []))];
-  let name = chosen || item.name || (SPEAKS[countries[0]] ?? ["en"]).concat("mul").map((g) => says?.get(g)).find(Boolean);
+  const says17 = [...new Set(wd.values(item, "P17").flatMap((id) => facts.isoByCountry.get(id) ?? []))];
+  // Wikidata says France for Réunion; there a thing belongs to the territory.
+  const territory = territoryOf(item, facts.above) ?? (at && TERRITORIES.find(([of, , lat, lng, km]) => says17.includes(of) && kilometres(at, { lat, lng }) <= km)?.[1]), countries = territory ? [territory] : says17;
+  let name = chosen || item.name || (SPEAKS[says17[0]] ?? ["en"]).concat("mul").map((g) => says?.get(g)).find(Boolean);
   if (!name || !countries.length) { lost.push(`${list} ${qid} ${name ?? "no name"}`); return []; }
   // Italy's cathedrals are "Cathedral" or a saint there; people know them by their town.
   name = name.replace(/ ?\([^)]+\)$/, "");
