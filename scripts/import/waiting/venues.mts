@@ -36,6 +36,8 @@ const pool = await once<Pool>("pool", async () => {
   const out: Pool = {}, get = (q: string, n: string) => { const o = (out[q] ??= { n: 0, c: [], ids: [] }); o.n = Number(n); return o; };
   for (const [kind, top] of Object.entries({ venue: "Q8719053", arena: "Q641226", club: "Q622425", stadium: "Q483110" })) {
     const types = (await wd.sparql(`SELECT DISTINCT ?t WHERE { ?t wdt:P279* wd:${top} }`)).map((r) => r.t);
+    // "Olympic stadium" stands under none of these at Wikidata, and for Berlin and Barcelona it is all it says.
+    if (kind === "stadium") types.push("Q589481");
     await inParts(types, 200, async (part) => {
       for (const r of await wd.sparql(`SELECT DISTINCT ?i ?n WHERE { VALUES ?t { ${list(part)} } ?i wdt:P31 ?t ; wikibase:sitelinks ?n }`)) { const o = get(r.i, r.n); if (!o.c.includes(kind)) o.c.push(kind); }
     });

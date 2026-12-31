@@ -86,10 +86,10 @@ export const COPIED: Table[] = [
 /** Not in a copy, with the reason. A new table goes in one of the two; a test fails until it does. */
 export const LEFT_OUT: Record<string, string[]> = {
   "the catalogue, which comes from the imports, the seeds and the migrations": [
-    "catalogues", "category_facts", "category_types", "currency_rates", "entity_type_log_fields", "entity_type_themes", "entity_types",
+    "catalogues", "category_facts", "category_types", "currency_rates", "detail_answers", "entity_type_log_fields", "entity_type_themes", "entity_types",
     "name_counts", "known_things", "list_well_known", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
   ],
-  "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],
+  "lists that wait in the back-end, handed in from a file": ["came_by_hand", "list_draft_pairs", "list_draft_things", "list_drafts"],
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_pace", "health_slips"],
   "signs the names in our files; a new one goes with the next import of them": ["name_secret"],
   "how often a list was opened, kept for ninety days": ["list_days"],

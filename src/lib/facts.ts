@@ -12,11 +12,11 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   mountain: [["height_m", "Height in metres", "number"], ["area", "Area", "text"]],
   stadium: [["city", "Town", "text"], ["clubs", "Clubs that play here", "list"], ["capacity", "Seats", "number"]],
   race_track: [["town", "Town", "text"], ["length_km", "Length in km", "number"]],
-  restaurant: [["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
+  restaurant: [["michelin", "Michelin Guide", "text"], ["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
   mcdonalds: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"], ["known", "Name people know", "text"]],
-  festival: [["town", "Town", "text"], ["music", "Music", "text"], ["usual_month", "Usual month", "text"], ["first_year", "First year", "number"]],
+  festival: [["festival_type", "Sort of festival", "text"], ["town", "Town", "text"], ["music", "Music", "list"], ["usual_month", "Usual month", "text"], ["first_year", "First year", "number"]],
   event: [["town", "Town", "text"], ["venue", "Venue", "text"], ["usual_month", "Usual month", "text"], ["level", "Level (tennis)", "text"], ["distance", "Distance (runs)", "text"], ["km", "Kilometres (runs)", "number"]],
-  rail_journey: [["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"], ["opened", "Opened", "number"]],
+  rail_journey: [["journey_type", "Kind of journey", "text"], ["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"], ["opened", "Opened", "number"]],
   station: [["lines", "Lines", "list"], ["zone", "Zone", "text"], ["opened", "Opened", "number"]],
   musical: [["writer", "Writer", "text"], ["first_year", "First year", "number"], ["venues", "Theatres", "hand"], ["awards", "Prizes", "hand"]],
   museum: [["city", "Town", "text"], ["area", "Area", "text"], ["museum_type", "Kind of museum", "text"], ["awards", "Prizes", "hand"]],
@@ -27,12 +27,14 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   book: [["author", "Author", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
   album: [["artist", "Artist", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
   board_game: [["designer", "Designer", "text"], ["year", "Year", "number"], ["awards", "Prizes", "hand"]],
+  animal: [["latin_name", "Latin name", "text"], ["animal_groups", "Sort of animal", "list"]],
   car: [["make", "Make", "text"], ["generations", "Generations", "hand"]],
   lego_set: [["set_number", "Set number", "text"], ["group", "Series", "text"], ["year", "Year", "number"], ["pieces", "Pieces", "number"]],
   whs: [["category", "Cultural or natural", "text"], ["dateInscribed", "World Heritage since", "number"]],
   country: [["capital", "Capital", "text"], ["officialName", "Official name", "text"]],
 };
 Object.assign(FACTS, {
+  ski_resort: [["ski_areas", "Ski areas", "list"]],
   airport: [["city", "City served", "text"], ["iata", "Airport code", "text"]],
   airline: [["iata", "Airline code", "text"]],
   plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
@@ -42,7 +44,7 @@ Object.assign(FACTS, {
   cathedral: [["city", "Town", "text"]],
   zoo: [["city", "Town", "text"]],
   theme_park: [["city", "Town", "text"]],
-  karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["website", "Website", "text"]],
+  karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["karts", "Karts", "text"], ["website", "Website", "text"]],
 } satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */
 export const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "festival", "museum", "theatre", "wonder", "musical", "rail_journey", "station", "airport", "airline", "karting_track"];

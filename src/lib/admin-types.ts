@@ -5,7 +5,7 @@ import type { Fields, FieldValue } from "@/lib/facts";
 /** What the admin_* database functions return. Ids are strings. */
 export type Ref = { id: string; name: string; type: string; country?: string | null; draft?: boolean };
 export type Suggestion = {
-  id: string; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "category" | "other" | "report";
+  id: string; /** Sent together with the others that have this number, and answered together. */ set: string | null; kind: "name" | "place" | "fact" | "double" | "missing" | "not_here" | "text" | "category" | "other" | "report";
   /** The detail a fact is about, as in Fields, or "photo". Older ones have none. */
   field: string | null;
   value: string; note: string | null; at: string; who: string | null;
@@ -38,7 +38,7 @@ export type NewName = { list: string; list_id: string; type: string; name: strin
 export type NameList = { id: string; name: string; type: string };
 export type NameAnswer = { list: string; things: string[]; answer: "add" | "have" | "move" | "leave"; into?: string; found?: FoundName | null };
 /** Suggestions are the 100 oldest of each type; counts has them all. */
-export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; kind: Suggestion["kind"]; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[]; missing: MissingPlace[]; names: NewName[]; /** Only when names wait. */ nameLists: NameList[] };
+export type Queue = { suggestions: Suggestion[]; counts: { thing: boolean; /** set: several edits to one thing, which count as one. */ kind: Suggestion["kind"] | "set"; field: string | null; n: number }[]; lists: WaitingList[]; /** The 100 oldest. */ things: NewThing[]; /** The 100 oldest. */ answers: TypedAnswer[]; /** Things that may be on here twice, one row per case. */ doubles: DoubleCase[]; missing: MissingPlace[]; names: NewName[]; /** Only when names wait. */ nameLists: NameList[] };
 export type AdminListRow = {
   id: string; name: string; slug: string; type: string | null; live: boolean; review: string; by: string | null;
   imported: boolean; /** How many can be searched by name, for a catalogue that has such names. */ names?: number; /** A catalogue. */ yours_first: boolean; things: number; no_place: number; followers: number;
@@ -68,7 +68,7 @@ export type Option = { key: string; name: string };
 export type Detail = { key: string; place: "first" | "button"; label: string | null; options: unknown[] | null };
 export type CategoryFields = {
   name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null; /** Its name as a category: "Golf" for golf courses. */ heading: string | null; used_for: "both" | "lists" | "things"; /** What a search finds it by, with commas. */ words: string | null; logged: string; wishlisted: string;
-  repeatable: boolean; shown_under: string | null; themes: string[]; details: Detail[];
+  repeatable: boolean; shown_under: string | null; themes: string[]; details: Detail[]; /** What its details can say: "Indoor", "Outdoor". */ answers: Record<string, string[]>;
 };
 /** fixed: the app or an import relies on it, so it cannot be merged away. */
 export type AdminCategory = { key: string; fixed: boolean; things: number; lists: number; fields: CategoryFields };

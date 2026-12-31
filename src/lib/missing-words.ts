@@ -30,3 +30,6 @@ export function askMap(type: string | null, q: string): string {
 }
 /** What a branch is called: "McDonald's Amsterdam, Muntplein 9", as the import does. */
 export const branchTitle = (chain: string, city: string | null | undefined, street: string) => `${chain} ${[city, street].filter(Boolean).join(", ")}`;
+
+/** A branch (McDonald's) is known by its street; plus codes and missing streets keep the full name. */
+export const branchName = (type: string, name: string, street?: string | null) => (chainOf(type) && street && !street.includes("+") && /[a-z]/i.test(street) ? street : name);

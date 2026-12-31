@@ -1,3 +1,4 @@
+import { oneAnswer } from "./one-answer.mts";
 import type { Client } from "pg";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { CityLinks } from "./city-links.mts";
@@ -338,7 +339,7 @@ async function loadPart(db: Client, bundle: Bundle, { listId, typeId }: Targets)
             array(select jsonb_array_elements_text(x.countries)), x."trackQid"
      from jsonb_to_recordset($1::jsonb)
        as x(qid text, "importKey" text, "whsRef" text, rank int, name text, lat float8, lng float8, aliases jsonb, attributes jsonb, countries jsonb, "trackQid" text)`,
-    [JSON.stringify(bundle.entities), WIKIDATA, bundle.source ?? CURATED],
+    [JSON.stringify(bundle.entities.map((e) => ({ ...e, attributes: oneAnswer(e.attributes ?? {}) }))), WIKIDATA, bundle.source ?? CURATED],
   );
   await db.query("analyze incoming");
 
@@ -650,6 +651,7 @@ async function linkCities(db: Client, steps: Steps, { links }: CityLinks): Promi
   // Edges to a city that the file no longer has. Cities set by hand stay as they are, here and below. What came in through
   // the back-end (list_drafts) has its city from there, and is in no file here.
   const drafts = await hasTable(db, "list_draft_things");
+  const byHand = await hasTable(db, "came_by_hand");
   const gone = (table: string, child: string, parent: string) => `
     select x.${child} as place, x.${parent} as city, place.canonical_name || ' in ' || city.canonical_name as label
     from public.${table} x
@@ -659,6 +661,7 @@ async function linkCities(db: Client, steps: Steps, { links }: CityLinks): Promi
     where ${table === "containment_edges" ? "x.kind = 'geographic' and" : ""}
       not exists (select 1 from city_links l where l.place_id = x.${child} and l.city_id = x.${parent})
       ${drafts ? `and not exists (select 1 from public.list_draft_things d where d.entity_id = x.${child} and d.made)` : ""}
+      ${byHand ? `and not exists (select 1 from public.came_by_hand h where h.entity_id = x.${child})` : ""}
     order by 3`;
   type Pair = { place: string; city: string; label: string };
   const pairs = (rows: Pair[]) => [rows.map((row) => row.place), rows.map((row) => row.city)];

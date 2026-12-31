@@ -3,10 +3,13 @@
 import { SpotField } from "@/components/admin/spot-pick";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
-import { decide, mergeThings, reviewList, settleThing } from "@/app/admin/actions";
+import { ArrowRight, CaretDown, CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
+import { decide, decideSet, mergeThings, reviewList, settleThing } from "@/app/admin/actions";
 import type { DraftRow, RemovedDraft, Item, NewThing, Op, Option, Queue, Ref, Suggestion, WaitingList } from "@/lib/admin-types";
+import { answersFor, answerText, answerValue, type SetAnswers } from "@/lib/answers";
+import { AnswerPick } from "@/components/answer-pick";
 import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText } from "@/lib/facts";
+import type { Fields } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { CountryPick } from "@/components/country-pick";
 import { CategoryTile } from "@/components/icon";
@@ -26,27 +29,27 @@ const KIND: Record<Suggestion["kind"], string> = {
   not_here: "Does not belong", text: "The name or text", category: "The category", other: "Something else", report: "Reported",
 };
 const label = (s: Suggestion) => (s.kind === "fact" && s.field ? detailLabel(s.field, s.entity?.type ?? null) : KIND[s.kind]);
-type Change = Suggestion["kind"] | "countries" | "aliases" | "summary" | "photo" | "again";
-const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", again: "Changed by its maker" };
+type Change = Suggestion["kind"] | "set" | "countries" | "aliases" | "summary" | "photo" | "again";
+const CHANGE: Record<Change, string> = { ...KIND, place: "Place", name: "Name", text: "Name or text", category: "Category", countries: "Country", aliases: "Other names", summary: "Line about it", photo: "Photo", fact: "Fact", set: "Several edits", again: "Changed by its maker" };
 /** Country, photo and so on are types of their own in the filter; all other facts are one. */
-const changeOf = (kind: Suggestion["kind"], field: string | null): Change =>
+const changeOf = (kind: Suggestion["kind"] | "set", field: string | null): Change =>
   kind === "fact" && field && !field.startsWith("a.") ? (field as Change) : kind;
-type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { l: WaitingList } | { t: NewThing });
+type Row = { key: string; about: About; group: Group; change: Change } & ({ s: Suggestion } | { set: Suggestion[] } | { l: WaitingList } | { t: NewThing });
 type About = "lists" | "things";
 type Group = "new" | "changes";
 
 /** Something missing from a list is a new thing to check; every other suggestion changes what is there. */
-const where = (thing: boolean, kind: Suggestion["kind"]): { about: About; group: Group } =>
+const where = (thing: boolean, kind: Suggestion["kind"] | "set"): { about: About; group: Group } =>
   kind === "missing" ? { about: "things", group: "new" } : { about: thing ? "things" : "lists", group: "changes" };
 
 /** Lists of our own that wait: each opens on its own page, above what people made. */
 const groupOf = (d: Pick<DraftRow, "kind">): Group => (d.kind === "update" ? "changes" : "new");
 
-export function ReviewQueue({ queue, drafts, removed, categories, countries }: { queue: Queue; drafts: DraftRow[]; removed: RemovedDraft[]; categories: Option[]; countries: Option[] }) {
+export function ReviewQueue({ queue, drafts, removed, categories, countries, set }: { set: SetAnswers; queue: Queue; drafts: DraftRow[]; removed: RemovedDraft[]; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
     ...queue.things.map((t): Row => ({ key: `t${t.id}`, about: "things", group: "new", change: "missing", t })),
-    ...queue.suggestions.map((s): Row => ({ key: `s${s.id}`, ...where(!!s.entity, s.kind), change: changeOf(s.kind, s.field), s })),
+    ...queue.suggestions.filter((s, i, all) => !s.set || all.findIndex((x) => x.set === s.set) === i).map((s): Row => (s.set ? { key: `g${s.set}`, about: "things", group: "changes", change: "set", set: queue.suggestions.filter((x) => x.set === s.set) } : { key: `s${s.id}`, ...where(!!s.entity, s.kind), change: changeOf(s.kind, s.field), s })),
   ];
   const tally = [
     ...queue.lists.map((l) => ({ about: "lists" as About, group: (l.again ? "changes" : "new") as Group, change: "again" as Change, n: 1 })),
@@ -108,6 +111,7 @@ export function ReviewQueue({ queue, drafts, removed, categories, countries }: {
           <ul>
             {shown.map((r) => {
               if ("t" in r) return <QueueRow key={r.key} on={r.key === cur.key} type={r.t.type} name={r.t.name} line={`On ${r.t.list}, ${r.t.who ?? "someone"}`} open={() => { go(shown.indexOf(r)); setListed(false); }} />;
+              if ("set" in r) return <QueueRow key={r.key} on={r.key === cur.key} type={r.set[0].entity?.type ?? null} name={r.set[0].entity?.name ?? ""} line={`${r.set.length} edits, ${r.set[0].who ?? "someone"}`} open={() => { go(shown.indexOf(r)); setListed(false); }} />;
               const who = ("l" in r ? r.l.who : r.s.who) ?? "someone";
               const isNew = "s" in r && r.s.kind === "missing";
               const name = "l" in r ? r.l.name : isNew ? r.s.value : (r.s.entity?.name ?? r.s.list?.name ?? "");
@@ -129,7 +133,8 @@ export function ReviewQueue({ queue, drafts, removed, categories, countries }: {
               {shown.length > 1 && <button type="button" aria-label="Skip to the next one" onClick={() => go((nr + 1) % shown.length)} className="inline-flex size-11 items-center justify-center text-ink"><CaretRight size={18} aria-hidden /></button>}
             </span>
           </div>
-          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : "t" in cur ? <ThingAsk key={cur.key} t={cur.t} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} />}
+          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : "t" in cur ? <ThingAsk key={cur.key} t={cur.t} /> : "set" in cur ? <SetAsk key={cur.key} edits={cur.set} categories={categories} countries={countries} set={set} />
+            : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} set={set} />}
         </div>
       </div>
       )}
@@ -249,8 +254,9 @@ function Diff({ now, next }: { now: string; next: React.ReactNode }) {
   );
 }
 
-function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]; countries: Option[] }) {
-  const { act, pending } = useAct();
+type Known = { set: SetAnswers; categories: Option[]; countries: Option[] };
+/** One suggestion as an edit: what it changes, and the form to change it first. `byHand`: nothing here can do it. */
+function useEdit(s: Suggestion, { categories, countries, set }: Known) {
   const e = s.entity, l = s.list;
   const name = e?.name ?? l?.name ?? "";
   const facts = e ? factFields(e.type, { ...(s.field?.startsWith("a.") ? { [s.field]: "" } : {}), ...e.fields }).filter((f) => f.kind !== "hand") : [];
@@ -263,7 +269,6 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
   const [codes, setCodes] = useState(countries.filter((c) => s.value.split("\n").includes(c.name)).map((c) => c.key));
   const wasCities = Array.isArray(e?.fields.cities) ? e.fields.cities.map(String) : [];
   const [moved, setMoved] = useState<{ countries?: string[]; cities?: string[] }>({});
-  const [reply, setReply] = useState("");
   const names = (cc: string[]) => cc.map((k) => countries.find((c) => c.key === k)?.name ?? k).join(", ");
 
   let op: Op | null = null, form: React.ReactNode = null, byHand = false, why = "";
@@ -315,16 +320,16 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
       </>
     );
   } else if (s.kind === "fact" && e && facts.length && (!s.field || facts.some((f) => f.key === s.field))) {
-    const f = facts.find((x) => x.key === fact);
-    const next = f ? factValue(f.kind, text) : null;
+    const f = facts.find((x) => x.key === fact), picks = f && answersFor(set, e.type, f.key);
+    const next = !f ? null : picks ? answerValue(text, picks) : factValue(f.kind, text);
     if (f && next != null) op = { op: "entity", id: e.id, fields: { [f.key]: next } };
     form = (
       <>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Which fact"><select value={fact} onChange={(x) => setFact(x.target.value)} className={inputClass}><option value="" disabled>Pick one</option>{facts.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select></Field>
-          <Field label="What it should be"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
+          {picks ? <AnswerPick key={fact} label="What it should be" answers={picks} value={text} onChange={setText} /> : <Field label="What it should be"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>}
         </div>
-        {f && <Diff now={factText(e.fields[f.key])} next={next === undefined ? "This should be a number" : text} />}
+        {f && <Diff now={answerText(e.fields[f.key], picks ?? null)} next={next === undefined ? "This should be a number" : text} />}
       </>
     );
   } else if (s.kind === "missing" && l?.type) {
@@ -362,6 +367,13 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
         <Link className="font-medium underline" href={e ? `/admin/things/${e.id}` : `/admin/lists/${l?.id}`}>open {name}</Link></p>
     );
   }
+  return { op, form, byHand, text, name, codes: names(codes) };
+}
+
+function Ask({ s, ...known }: Known & { s: Suggestion }) {
+  const { act, pending } = useAct();
+  const { op, form, byHand, name } = useEdit(s, known), e = s.entity, l = s.list;
+  const [reply, setReply] = useState("");
   const sig = JSON.stringify(op);
   const ready = !pending && (byHand || op !== null);
   const send = useCallback((ok: boolean) => act(() => decide(s.id, ok, ok ? (JSON.parse(sig) as Op | null) : null, reply), ok ? `Accepted: ${name}` : `Declined: ${name}`, { suggestion: s.id }),
@@ -382,12 +394,94 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
         {s.note && <p className="mt-1 whitespace-pre-line break-words text-mut">{s.note}</p>}
       </div>}
       {form}
-      {e && <p className="text-sm text-mut">{category(e.type).label}{e.lists.length ? ` on ${e.lists.join(", ")}` : ", on no list"}. {e.logs === 0 ? "Nobody has logged it yet." : e.logs === 1 ? "1 person has logged it. The log stays." : `${e.logs} people have logged it. Their logs stay.`}</p>}
+      {e && <About e={e} />}
       <Field label={`Reply to ${s.who ?? "them"}, if you like`}><input value={reply} maxLength={500} onChange={(x) => setReply(x.target.value)} className={inputClass} /></Field>
       <div className={ANSWER}>
         <button type="button" disabled={!ready} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />{byHand ? "Done" : s.kind === "report" ? "Take it out of sight" : "Accept"} <Kbd k="A" /></button>
         <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline <Kbd k="D" /></button>
       </div>
     </Card>
+  );
+}
+
+function About({ e }: { e: NonNullable<Suggestion["entity"]> }) {
+  return <p className="text-sm text-mut">{category(e.type).label}{e.lists.length ? ` on ${e.lists.join(", ")}` : ", on no list"}. {e.logs === 0 ? "Nobody has logged it yet." : e.logs === 1 ? "1 person has logged it. The log stays." : `${e.logs} people have logged it. Their logs stay.`}</p>;
+}
+
+/** What a row of several edits says to the card around it. */
+type Said = { fields: Fields | null; ready: boolean };
+
+/** Several edits somebody sent together: untick what you don't use, and one tap answers all of them. */
+function SetAsk({ edits, ...known }: Known & { edits: Suggestion[] }) {
+  const { act, pending } = useAct();
+  const first = edits[0], e = first.entity!, id = first.set!;
+  const [off, setOff] = useState<string[]>([]), [said, setSaid] = useState<Record<string, Said>>({}), [open, setOpen] = useState<string | null>(null), [reply, setReply] = useState("");
+  const say = useCallback((key: string, what: Said) => setSaid((o) => ({ ...o, [key]: what })), []);
+  const use = edits.filter((s) => !off.includes(s.id)), stuck = use.some((s) => !said[s.id]?.ready);
+  const fields: Fields = {};
+  for (const s of use) {
+    for (const [k, v] of Object.entries(said[s.id]?.fields ?? {})) {
+      // The old name kept as another name and a new other name are both added.
+      fields[k] = k === "aliases" && Array.isArray(fields[k]) && Array.isArray(v) ? [...new Set([...(fields[k] as string[]), ...(v as string[])])] : v;
+    }
+  }
+  const sig = JSON.stringify([use.map((s) => s.id), fields]);
+  const send = useCallback((none: boolean) => {
+    const [ids, all] = none ? [[], {}] : JSON.parse(sig) as [string[], Fields];
+    act(() => decideSet(id, ids, all, reply), ids.length ? `Used ${ids.length} of ${edits.length}: ${e.name}` : `Declined: ${e.name}`, { suggestion: first.id });
+  }, [act, id, sig, reply, e.name, edits.length, first.id]);
+  const yes = useCallback(() => send(false), [send]), no = useCallback(() => { if (!pending) send(true); }, [send, pending]);
+  const ready = !pending && use.length > 0 && !stuck;
+  useKeys(ready ? yes : null, no);
+  const n = edits.length;
+  return (
+    <Card className="grid gap-4 p-4 desk:p-5">
+      <div className="flex items-center gap-3.5">
+        <CategoryTile categoryKey={e.type} size={52} />
+        <div className="min-w-0"><h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{e.name}</h2>
+          <p className="text-mut">{n} edits, from {first.who ?? "someone"}, <When at={first.at} /></p></div>
+      </div>
+      {first.note && <p className="whitespace-pre-line break-words rounded-tabs bg-bg px-3.5 py-3">{first.note}</p>}
+      <ul className="overflow-hidden rounded-card border border-cl">
+        {edits.map((s) => (
+          <SetRow key={s.id} s={s} {...known} on={!off.includes(s.id)} flip={() => setOff(off.includes(s.id) ? off.filter((x) => x !== s.id) : [...off, s.id])}
+            open={open === s.id} toggle={() => setOpen(open === s.id ? null : s.id)} say={say} />
+        ))}
+      </ul>
+      <About e={e} />
+      <Field label={`Reply to ${first.who ?? "them"}, if you like`}><input value={reply} maxLength={500} onChange={(x) => setReply(x.target.value)} className={inputClass} /></Field>
+      <div className={ANSWER}>
+        {use.length > 0 && <button type="button" disabled={!ready} onClick={yes} className={primary}><Check size={18} weight="bold" aria-hidden />{use.length === n ? `Use all ${n}` : `Use ${use.length}, decline ${n - use.length}`} <Kbd k="A" /></button>}
+        {(use.length === n || !use.length) && <button type="button" disabled={pending} onClick={no} className={secondary}><X size={18} aria-hidden />Decline all <Kbd k="D" /></button>}
+      </div>
+    </Card>
+  );
+}
+
+function SetRow({ s, on, flip, open, toggle, say, ...known }: Known & { s: Suggestion; on: boolean; flip: () => void; open: boolean; toggle: () => void; say: (id: string, what: Said) => void }) {
+  const { op, form, byHand, text, codes } = useEdit(s, known), e = s.entity!;
+  const sig = JSON.stringify(op?.op === "entity" ? op.fields : null), ready = byHand || op !== null;
+  useEffect(() => say(s.id, { fields: JSON.parse(sig) as Fields | null, ready }), [say, s.id, sig, ready]);
+  const now = s.kind === "name" ? e.name : s.kind === "place" ? "" : s.field === "category" ? category(e.type).label : s.field === "countries" ? e.countries.map((c) => c.name).join(", ")
+    : s.field ? answerText(e.fields[s.field], answersFor(known.set, e.type, s.field)) : "";
+  const next = s.field === "countries" ? codes || s.value.split("\n").join(", ") : s.kind === "place" ? s.value : text || s.value;
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <div className="flex min-h-16 items-center gap-3 pl-3.5">
+        <input type="checkbox" className="box shrink-0" checked={on} onChange={flip} aria-label={`Use ${label(s).toLowerCase()}`} />
+        <button type="button" aria-expanded={open} onClick={toggle} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-3.5 text-left">
+          <span className={`min-w-0 flex-1 ${on ? "" : "opacity-50"}`}>
+            <span className="block text-sm text-mut">{label(s)}</span>
+            <span className="flex flex-wrap items-center gap-x-1.5">
+              {s.kind !== "place" && <><span className="text-mut [overflow-wrap:anywhere]">{now || "Empty"}</span><ArrowRight size={14} className="shrink-0 text-mut" aria-label="becomes" /></>}
+              <span className="font-semibold [overflow-wrap:anywhere]">{next}</span>
+            </span>
+            {on && (byHand || !ready) && <span className="block text-sm font-medium text-[var(--cycling-deep)]">{byHand ? "You make this change yourself" : s.kind === "place" ? "Choose the spot first" : "Look at this one first"}</span>}
+          </span>
+          <CaretDown size={15} className={`shrink-0 text-mut ${open ? "rotate-180" : ""}`} aria-hidden />
+        </button>
+      </div>
+      {open && <div className="grid gap-3 border-t border-line bg-bg p-3.5">{form}</div>}
+    </li>
   );
 }

@@ -11,6 +11,9 @@ const span = (from: unknown, to: unknown, sep = " to "): string | null => {
   return a && b && a !== b ? `${a}${sep}${b}` : a;
 };
 
+/** One answer, or "Both" when it is more than one: a track that is indoor and outdoor. */
+const either = (v: unknown): string | null => (Array.isArray(v) && v.length > 1 ? "Both" : list(v)?.replace(/^./, (c) => c.toUpperCase()) ?? null);
+
 /** "First (2002), Second (2009)". */
 const generations = (v: unknown): string | null => (Array.isArray(v) ? v : [])
   .flatMap((g: { name?: string; from?: number }) => (g?.name ? [g.from ? `${g.name} (${g.from})` : g.name] : [])).join(", ") || null;
@@ -48,9 +51,9 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
   const rows: [label: string, value: string | null][] =
     key === "climb" ? [["Height", a.height_m != null ? `${num(a.height_m)} m` : null], ["Known for", text(a.known_for)]]
     : key === "mountain" ? [["Height", a.height_m != null ? `${num(a.height_m)} m` : null]]
-    : key === "stadium" ? [["What happens here", uses], ["Seats", num(a.capacity)], ["Clubs", clubs]]
+    : key === "stadium" ? [["What happens here", uses], ["Music", list(a.music)], ["Seats", num(a.capacity)], ["Clubs", clubs]]
     : key === "race_track" ? [["Length", km], ["Formula 1", span(a.f1_first_year, a.f1_last_year)]]
-    : key === "festival" ? [["Music", text(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
+    : key === "festival" ? [["Sort of festival", a.festival_type === "Music" ? null : text(a.festival_type)], ["Music", list(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
     : key === "event" ? [["What", text(a.event_type)], ["Level", text(a.level)], ["Distance", a.km != null ? `${num(a.km)} km` : text(a.distance)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
     : key === "rail_journey" ? [["Length", km], ["Kind of journey", text(a.journey_type)], ["Opened", text(a.opened)]]
     : key === "station" ? [["Lines", list(a.lines)], ["Zone", text(a.zone)], ["Opened", text(a.opened)]]
@@ -67,9 +70,9 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
     : key === "car" ? [["Generations", generations(a.generations)]]
     : key === "lego_set" ? [["Set number", text(a.set_number)], ["Year", text(a.year)], ["Pieces", num(a.pieces)]]
     : key === "plane_type" ? [["Versions", list(a.versions)]]
-    : key === "restaurant" ? [["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
+    : key === "restaurant" ? [["Michelin Guide", text(a.michelin)], ["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
     : key === "mcdonalds" || key === "other" ? [["Address", text(a.address)]]
-    : key === "karting_track" ? [["Indoor or outdoor", text(a.setting)?.replace(/^./, (c) => c.toUpperCase()) ?? null], ["Address", text(a.address)]]
+    : key === "karting_track" ? [["Indoor or outdoor", either(a.setting)], ["Karts", either(a.karts)], ["Address", text(a.address)]]
     : key === "whs" ? [["Cultural or natural", text(a.category)], ["World Heritage since", text(a.dateInscribed)]]
     : key === "country" ? [["Capital", text(a.capital)], ["Region", text(a.subregion)], ["Official name", text(a.officialName) === name ? null : text(a.officialName)]]
     : [];

@@ -61,12 +61,12 @@ export function openRules(c: WaitingFile["check"]): string[] {
 }
 
 /** What people tick is a golf course, what they are into is Golf. A new list says both, or it would stand under "Golf course". */
-async function withoutCategory(db: Client, { category: c, under, themes }: WaitingFile): Promise<string | null> {
+async function withoutCategory(db: Client, { category: c, under, newUnder, themes }: WaitingFile): Promise<string | null> {
   const known = (await db.query<{ used_for: string }>("select used_for from public.entity_types where key = $1 and merged_into_id is null", [c.key])).rows[0];
   const own = under === c.key && !known;
   if (!known && !c.heading?.trim() && !c.shown_under && (!under || own)) return `"${c.name ?? c.key}" is a new kind without a category. Say what somebody is into under "heading" ("Golf" for golf courses), or an existing one under "shown_under"`;
   // A set across several sports (Swedish Classic) is in no single category: it names its theme instead.
-  if (known?.used_for === "things" && !under && !themes?.length) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
+  if (known?.used_for === "things" && !under && !newUnder && !themes?.length) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
   for (const key of [c.shown_under, own ? undefined : under]) {
     if (key && !(await db.query("select 1 from public.entity_types where key = $1 and merged_into_id is null and shown_under_id is null and used_for <> 'things'", [key])).rowCount) return `"${key}" is no category`;
   }
@@ -77,7 +77,7 @@ type Draft = { id: string; status: string; kind: string; list_id: string | null;
 
 async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | null> {
   await db.query("select pg_advisory_xact_lock(hashtext('hand-in'))");
-  // Lists that are live for a month are kept in short.
+  // Of lists that are live for a week only goes on what a next version needs.
   await db.query("select public.shorten_drafts()");
   const drafts = (await db.query<Draft>("select id, status, kind, list_id, answers from public.list_drafts where key = $1 order by id for update", [file.key])).rows;
   const open = drafts.find((d) => d.status !== "live");
@@ -112,7 +112,11 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
 
   // A newer version takes the place of the one that waits, with the answers given so far.
   const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.fixes && { fixes: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
+<<<<<<< HEAD
   const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))) };
+=======
+  const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))), ...(file.newUnder && { under: file.newUnder }) };
+>>>>>>> 69b0c8c3b6e44e95fab11409bbda354a747add5c
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;
   if (open?.status === "removed" && open.kind === "update") await db.query("update public.list_drafts set status = 'waiting', removed_at = null where id = $1", [id]);
@@ -159,6 +163,8 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
   const answers = (last?.answers ?? {}) as { questions?: Record<string, string | number>; groups?: Record<string, string> };
   const least = file.questions.flatMap((q) => (q.kind === "score" ? [Number(answers.questions?.[q.key] ?? q.start)] : []))[0] ?? 0;
   const without = file.questions.flatMap((q) => (q.kind === "tag" && (answers.questions?.[q.key] ?? q.start) === "off" ? [q.key] : []));
+  // What the question about the score kept off an earlier version was never on it, also when its group said "Keep all": nobody chose against it.
+  const kept = `(select coalesce(max(coalesce(d.answers -> 'questions' ->> (q ->> 'key'), q ->> 'start')::int), 0) from jsonb_array_elements(d.questions) q where q ->> 'kind' = 'score')`;
   const never = file.groups.flatMap((g) => ((answers.groups?.[g.key] ?? g.start) === "off" ? [g.key] : []));
   await db.query(
     `insert into public.list_draft_things (${columns}, change, answer)
@@ -166,7 +172,7 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
      where i.score >= $3 and not i.tags && $4::text[] and (i.grp is null or not i.grp = any($5::text[]))
        and not exists (select 1 from public.list_members m where m.list_id = $2 and m.entity_id = i.entity_id and (i.hosts or not m.hosts))
        and not exists (select 1 from public.list_draft_things t join public.list_drafts d on d.id = t.draft_id
-         where (d.key = $6 or d.list_id = $2) and d.id <> $1 and t.source = i.source and t.key = i.key and not (t.answer is null and t.grp is null and not t.done and t.score < $3)
+         where (d.key = $6 or d.list_id = $2) and d.id <> $1 and t.source = i.source and t.key = i.key and not (t.answer is null and not t.done and (t.grp is null and t.score < $3 or t.grp is not null and coalesce(d.answers -> 'groups' ->> t.grp = 'on', false) and t.score < ${kept}))
            -- A guest that is a home now.
            and not exists (select 1 from public.list_members m where m.list_id = $2 and m.entity_id = i.entity_id and m.hosts and not i.hosts))
      on conflict do nothing`,
