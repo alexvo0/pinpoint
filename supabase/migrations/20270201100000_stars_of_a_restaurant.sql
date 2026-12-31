@@ -37,3 +37,7 @@ where e.source = s.source and e.natural_key = s.natural_key and e.entity_type_id
 -- Picked in "Suggest an edit" and in the back-end, never typed, as every detail with set answers. The form for a missing restaurant doesn't ask it.
 insert into public.detail_answers (entity_type_id, key, kind, answers)
   select id, 'michelin', 'pick', array['3 stars', '2 stars', '1 star', 'Bib Gourmand', 'Had a star'] from public.entity_types where key = 'restaurant' on conflict do nothing;
+
+-- Restaurants went live before this filter was there (31 Dec 2026), so its things are in no part yet.
+select public.refresh_types(array(select e.id from public.entities e where e.entity_type_id = (select id from public.entity_types where key = 'restaurant') and e.attributes ? 'michelin'
+  and not exists (select 1 from public.list_member_places p join public.category_types t on t.id = p.place_id and t.key = 'michelin' where p.entity_id = e.id)));
