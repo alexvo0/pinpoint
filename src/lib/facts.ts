@@ -14,7 +14,7 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   race_track: [["town", "Town", "text"], ["length_km", "Length in km", "number"]],
   restaurant: [["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
   mcdonalds: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"], ["known", "Name people know", "text"]],
-  festival: [["town", "Town", "text"], ["music", "Music", "text"], ["usual_month", "Usual month", "text"], ["first_year", "First year", "number"]],
+  festival: [["festival_type", "Sort of festival", "text"], ["town", "Town", "text"], ["music", "Music", "list"], ["usual_month", "Usual month", "text"], ["first_year", "First year", "number"]],
   event: [["town", "Town", "text"], ["venue", "Venue", "text"], ["usual_month", "Usual month", "text"], ["level", "Level (tennis)", "text"], ["distance", "Distance (runs)", "text"], ["km", "Kilometres (runs)", "number"]],
   rail_journey: [["journey_type", "Kind of journey", "text"], ["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"], ["opened", "Opened", "number"]],
   station: [["lines", "Lines", "list"], ["zone", "Zone", "text"], ["opened", "Opened", "number"]],

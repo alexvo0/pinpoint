@@ -61,12 +61,12 @@ export function openRules(c: WaitingFile["check"]): string[] {
 }
 
 /** What people tick is a golf course, what they are into is Golf. A new list says both, or it would stand under "Golf course". */
-async function withoutCategory(db: Client, { category: c, under, themes }: WaitingFile): Promise<string | null> {
+async function withoutCategory(db: Client, { category: c, under, newUnder, themes }: WaitingFile): Promise<string | null> {
   const known = (await db.query<{ used_for: string }>("select used_for from public.entity_types where key = $1 and merged_into_id is null", [c.key])).rows[0];
   const own = under === c.key && !known;
   if (!known && !c.heading?.trim() && !c.shown_under && (!under || own)) return `"${c.name ?? c.key}" is a new kind without a category. Say what somebody is into under "heading" ("Golf" for golf courses), or an existing one under "shown_under"`;
   // A set across several sports (Swedish Classic) is in no single category: it names its theme instead.
-  if (known?.used_for === "things" && !under && !themes?.length) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
+  if (known?.used_for === "things" && !under && !newUnder && !themes?.length) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
   for (const key of [c.shown_under, own ? undefined : under]) {
     if (key && !(await db.query("select 1 from public.entity_types where key = $1 and merged_into_id is null and shown_under_id is null and used_for <> 'things'", [key])).rowCount) return `"${key}" is no category`;
   }
@@ -110,7 +110,7 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
 
   // A newer version takes the place of the one that waits, with the answers given so far.
   const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
-  const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))) };
+  const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))), ...(file.newUnder && { under: file.newUnder }) };
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;
   if (open?.status === "removed" && open.kind === "update") await db.query("update public.list_drafts set status = 'waiting', removed_at = null where id = $1", [id]);

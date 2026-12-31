@@ -38,7 +38,7 @@ const KIND: Record<string, RegExp> = {
   stadium: /stadium|arena|venue|theat|music|concert|opera|hall|club/, national_park: /park/, airport: /airport/, station: /station/,
 };
 /** A ground for a sport is no theatre, and a racecourse no arena. */
-const fitsIn = (kind: string, under: string | null) => (kind !== "stadium" || !under || ["artist", "theatre", "musical"].includes(under) ? KIND[kind] : under === "horse_racing" ? /race|hippodrome/ : /stadium|arena|sport/);
+const fitsIn = (kind: string, under: string | null) => (kind !== "stadium" || !under || ["artist", "theatre", "musical", "clubbing"].includes(under) ? KIND[kind] : under === "horse_racing" ? /race|hippodrome/ : /stadium|arena|sport/);
 const apart = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.hypot((a.lat - b.lat) * 111_000, (a.lng - b.lng) * 111_000 * Math.cos((a.lat * Math.PI) / 180));
 
 /** What it is a list of, and its own category when it has one: a stadium for horse racing. */

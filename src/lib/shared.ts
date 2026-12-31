@@ -51,7 +51,7 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   const [{ data, error }, start] = await Promise.all([db.from("lists")
     .select(`id,name,slug,address,icon,hue,tick_word,left_at,taken_down_at,together_at,city_id,description,default_order,show_total,guide,short_since,paid,cover_id,for_friends,numbers,follow_parts,takes_missing,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
-      + "part_of:part_of_id(name,slug),own:entity_types!lists_category_id_fkey(key),list_log_fields(field_key),catalogues(attribution,licence,source_url,entity_types(key,primitive,ways,category_facts(key)))")
+      + "part_of:part_of_id(name,slug),own:entity_types!lists_category_id_fkey(key),list_log_fields(field_key),catalogues(attribution,licence,source_url,entity_types(key,primitive,ways,category_facts(key,category)))")
     .eq("slug", slug).maybeSingle(), db.rpc("list_start", { p_slug: slug })]);
   const err = error ?? start.error;
   if (err) throw new Error(err.message);
@@ -61,7 +61,9 @@ export async function readListBase(db: Client, slug: string): Promise<ListBase |
   return {
     rec, parts: partsOf(parts), byContinent: parts[0]?.part_type === "continent",
     total: f.total, ranked: !!f.ranked, years: !!f.years, placed: !!f.placed, followMode: mode,
-    factKeys: (data as unknown as { catalogues: { entity_types: { category_facts: { key: string }[] | null } | null } | null }).catalogues?.entity_types?.category_facts?.map((f) => f.key) ?? [],
+    factKeys: (data as unknown as { catalogues: { entity_types: { category_facts: { key: string; category: string | null }[] | null } | null } | null }).catalogues?.entity_types?.category_facts
+      // The music of a club says nothing about a concert hall.
+      ?.filter((f) => !f.category || f.category === (data as unknown as { own: { key: string } | null }).own?.key).map((f) => f.key) ?? [],
   };
 }
 

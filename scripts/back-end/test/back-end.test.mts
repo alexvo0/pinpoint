@@ -1060,6 +1060,10 @@ test("the category of a new list can be chosen while it waits", options, async (
   await save(third, { name: "Sailing", theme: "sports", icon: "Boat", hue: "travel" });
   await steps(third, true);
   assert.equal(await lists(third), "sailing");
+  // A file can bring that category along.
+  const diving = { name: "Diving", theme: "sports", icon: "Boat", hue: "travel" };
+  const fourth = (await handIn(db, stages([stage("Q13", "Reef")], { key: "reefs", name: "Reefs", category: { key: "climb" }, newUnder: diving as never })))!.draft;
+  assert.deepEqual((await now(fourth)).new_under, diving);
   assert.deepEqual(await type("sailing"), { heading: "Sailing", used_for: "lists", icon: "Boat", hue: "travel", under: null, themes: ["sports"] });
   assert.equal((await type("climb")).heading, "Cycling");
 });
