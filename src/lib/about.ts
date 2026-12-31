@@ -11,6 +11,9 @@ const span = (from: unknown, to: unknown, sep = " to "): string | null => {
   return a && b && a !== b ? `${a}${sep}${b}` : a;
 };
 
+/** One answer, or "Both" when it is more than one: a track that is indoor and outdoor. */
+const either = (v: unknown): string | null => (Array.isArray(v) && v.length > 1 ? "Both" : list(v)?.replace(/^./, (c) => c.toUpperCase()) ?? null);
+
 /** "First (2002), Second (2009)". */
 const generations = (v: unknown): string | null => (Array.isArray(v) ? v : [])
   .flatMap((g: { name?: string; from?: number }) => (g?.name ? [g.from ? `${g.name} (${g.from})` : g.name] : [])).join(", ") || null;
@@ -69,7 +72,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
     : key === "plane_type" ? [["Versions", list(a.versions)]]
     : key === "restaurant" ? [["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
     : key === "mcdonalds" || key === "other" ? [["Address", text(a.address)]]
-    : key === "karting_track" ? [["Indoor or outdoor", text(a.setting)?.replace(/^./, (c) => c.toUpperCase()) ?? null], ["Address", text(a.address)]]
+    : key === "karting_track" ? [["Indoor or outdoor", either(a.setting)], ["Karts", either(a.karts)], ["Address", text(a.address)]]
     : key === "whs" ? [["Cultural or natural", text(a.category)], ["World Heritage since", text(a.dateInscribed)]]
     : key === "country" ? [["Capital", text(a.capital)], ["Region", text(a.subregion)], ["Official name", text(a.officialName) === name ? null : text(a.officialName)]]
     : [];

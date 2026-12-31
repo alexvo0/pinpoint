@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowsMerge, CaretLeft, Check, Minus, PencilSimple, Plus, Question, SquaresFour, X } from "@phosphor-icons/react";
 import { loadDetails, suggestEdit } from "@/app/suggest-actions";
+import { AnswerPick } from "@/components/answer-pick";
 import { Panel } from "@/components/panel";
 import { CountryPick } from "@/components/country-pick";
 import { SuggestDouble } from "@/components/suggest-double";
@@ -136,9 +137,11 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
             if (r.ok) setSent(true); else setError(r.error ?? "That did not work.");
           });
         }}>
-          {detail && !startOf(detail) && detail.input !== "countries" && <p className="break-words text-mut">{detail.now ? `Now: ${detail.now}` : "Not filled in yet."}</p>}
+          {detail && !detail.answers && !startOf(detail) && detail.input !== "countries" && <p className="break-words text-mut">{detail.now ? `Now: ${detail.now}` : "Not filled in yet."}</p>}
           {detail?.input === "countries" ? (
             <CountryPick label={pick.ask} countries={all?.countries ?? []} value={codes} onChange={setCodes} />
+          ) : detail?.answers ? (
+            <AnswerPick start label={pick.ask} answers={detail.answers} value={value} onChange={setValue} />
           ) : (
             <label className="block"><span className="mb-1.5 block text-sm font-medium text-mut">{pick.ask}</span>
               {detail?.input === "category" ? (

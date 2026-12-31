@@ -1,4 +1,6 @@
 import "server-only";
+import { askedOn, type Asked } from "@/lib/answers";
+import { sharedAnswers } from "@/lib/shared";
 import { knownPlaces } from "@/lib/known-places";
 import { branchName, byItsName, chainOf, noStreet, type Close, type Missing } from "@/lib/missing-words";
 import type { FoundPlace } from "@/lib/places";
@@ -86,19 +88,20 @@ async function found(kind: string, under: string | null, q: string, near: { name
 }
 
 /** What we know of with these words that is not on the list. Null where nothing can be added, or signed out. */
-export async function missingFor(list: string, q: string): Promise<{ missing: Missing[]; named?: boolean; around: { lat: number; lng: number } | null } | null> {
+export async function missingFor(list: string, q: string): Promise<{ missing: Missing[]; named?: boolean; asks: Asked[]; around: { lat: number; lng: number } | null } | null> {
   if (q.length < 3) return null;
   const db = await createClient();
   const [of, { data: claims }] = await Promise.all([listOf(list), db.auth.getClaims()]), kind = of?.kind;
   if (!of || !kind || !claims?.claims?.sub) return null;
-  if (of.named) return { missing: kind === "animal" ? await speciesFor(db, list, q).catch(() => []) : [], named: true, around: null };
+  const asks = askedOn(await sharedAnswers().catch(() => ({})), kind, of.under);
+  if (of.named) return { asks, missing: kind === "animal" ? await speciesFor(db, list, q).catch(() => []) : [], named: true, around: null };
   const near = await getNearSpot().catch(() => null), all = await found(kind, of.under, q, near).catch(() => []);
   // The list may have it by now, from somebody or from a later import.
   // One question for all of them: this goes with every search.
   const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place!.lat), p_lngs: all.map((m) => m.place!.lng), p_metres: sameWithin(kind) }) : { data: [], error: null };
   // Without an answer nothing is offered, or it could come in twice.
   const there = new Set((data ?? []) as number[]);
-  return { missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };
+  return { asks, missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };
 }
 
 type Near = { id: number; name: string; type: string; attributes: Record<string, unknown>; metres: number };

@@ -1,18 +1,22 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { CaretLeft, CaretRight, Crosshair, MapPin, PencilSimple, Plus } from "@phosphor-icons/react";
+import { CaretLeft, Crosshair, MapPin, Plus, X } from "@phosphor-icons/react";
 import { setSaw, setTick } from "@/app/actions";
-import { addMissing, addressAt, closeBy, findMissing } from "@/app/missing-actions";
+import { addMissing, addressAt, closeBy, findMissing, sayDetail } from "@/app/missing-actions";
 import { findPlaces } from "@/app/place-actions";
 import { inputClass } from "@/components/admin/ui";
+import { AnswerPick } from "@/components/answer-pick";
 import { CategoryTile } from "@/components/icon";
 import type { RowList } from "@/components/list-row";
 import { PinMap } from "@/components/map/pin-map";
+import type { Asked } from "@/lib/answers";
 import type { LogInput } from "@/lib/log-input";
 import { chainOf, noStreet, type Close, type How, type Missing } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
+import type { FoundPlace } from "@/lib/places";
 import { distanceIn, sportOf } from "@/lib/runs";
+import { useLive } from "@/lib/use-live";
 import { keepAndSend, newKey, tickNow } from "@/lib/waiting";
 
 const OFFLINE = "That didn\u2019t work. Check your connection and try again.";
@@ -44,7 +48,7 @@ export function useAdd(list: RowList, onAdded: (id: string, name: string) => voi
     /** What was added just now: no longer offered. */
     gone,
     /** One key per place, so a second try after a lost answer adds it once. */
-    add: (of: string, how: How, place: Place | null, name: string | null, distance?: string | null, qid?: string) => run(of, () => addMissing((keys.current[of] ??= newKey()), list.id, how, place, name, distance, qid)),
+    add: (of: string, how: How, place: Place | null, name: string | null, distance?: string | null, qid?: string, /** What they filled in about it. */ details?: Record<string, string>) => run(of, () => addMissing((keys.current[of] ??= newKey()), list.id, how, place, name, distance, qid, details)),
     /** We have it after all. */
     have: (id: string, name: string) => run(id, async () => ({ ok: true, id, name })),
   };
@@ -80,117 +84,160 @@ export function useMapSearch(list: string) {
   return { state, look };
 }
 
-const Way = ({ icon, text, disabled, onClick }: { icon: ReactNode; text: string; disabled: boolean; onClick: () => void }) => (
-  <li className="border-b border-line last:border-b-0"><button type="button" disabled={disabled} onClick={onClick} className={`${row} text-tk`}>{icon}<span className="flex-1 font-medium text-ink">{text}</span><CaretRight size={14} className="text-mut" aria-hidden /></button></li>
+/** The one thing the map can't say about what was added just now. Saves by itself, and can stay open. */
+export function OneQuestion({ thing, ask }: { thing: string; ask: Asked }) {
+  const [value, setValue] = useState(""), [failed, setFailed] = useState(false);
+  const say = async (v: string) => {
+    const was = value;
+    setValue(v); setFailed(false);
+    if (!(await sayDetail(thing, ask.key, v).catch(() => false))) { setValue(was); setFailed(true); }
+  };
+  return <><AnswerPick late start label={ask.label} answers={ask.answers ?? []} value={value} onChange={(v) => void say(v)} />{failed && <p role="alert" className="pt-2 text-sm">{OFFLINE}</p>}</>;
+}
+
+/** Whose data the places on the map are. */
+export const MapCredit = ({ live }: { live: boolean }) => (
+  <>From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a>{live && <>, <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="underline">Powered by Geoapify</a></>}</>
 );
 
-type Step = { at: "how" } | { at: "address" } | { at: "pin"; how: How; spot: { lat: number; lng: number } | null; wide?: boolean } | { at: "close"; how: How; place: Place; near: Close[] };
+type Spot = { lat: number; lng: number };
+type At = { how: "here" | "pin" | "address"; spot: Spot | null; /** Only the city is known: the map starts further out. */ wide?: boolean };
+/** "Kerepesi út 9, Budapest" as the street of a place in Budapest. */
+const streetOf = (text: string, city: string | null | undefined) => {
+  const t = text.trim(), end = city ? `, ${city}`.toLowerCase() : "";
+  return end && t.toLowerCase().endsWith(end) ? t.slice(0, -end.length).trim() : t;
+};
 
-/** Adding it yourself: you stand there, you point to it, or you know the address (Alex, 28 Dec 2026). */
-export function AddYourself({ list, word, typed, around, onAdded, onBack }: {
-  list: RowList; /** "a McDonald's". */ word: string; /** What was typed in the search. */ typed: string; /** The city to open the map on. */ around: { lat: number; lng: number } | null; onAdded: (id: string, name: string) => void; onBack: () => void;
+/**
+ * Adding it yourself, in one form (Alex, 31 Dec 2026): its name, where it is, and at most three details that fit the list. Only the
+ * name and the place are needed. The address is found while they type, or they stand there, or they point to it. Without a place
+ * (`named`, a car) only the name is.
+ */
+export function AddYourself({ list, word, typed, around, asks = [], named, onAdded, onBack }: {
+  list: RowList; /** "a McDonald's". */ word: string; /** What was typed in the search. */ typed: string; /** The city to open the map on. */ around: Spot | null; /** The details of this list, src/lib/answers.ts. */ asks?: Asked[]; named?: boolean; onAdded: (id: string, name: string) => void; onBack: () => void;
 }) {
-  const chain = chainOf(list.categoryKey), one = word.replace(/^an? /, "");
-  const [step, setStep] = useState<Step>({ at: "how" }), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
-  const [name, setName] = useState(chain ? "" : typed), [street, setStreet] = useState(chain ? typed : ""), [city, setCity] = useState("");
+  const chain = chainOf(list.categoryKey), one = word.replace(/^an? /, ""), open = noStreet(list.categoryKey, one);
+  const [name, setName] = useState(chain ? "" : typed), [text, setText] = useState(chain ? typed : ""), [at, setAt] = useState<At | null>(null), [land, setLand] = useState<{ city: string | null; country: string | null } | null>(null);
+  const [said, setSaid] = useState<Record<string, string>>({}), [near, setNear] = useState<{ place: Place; rows: Close[] } | null>(null);
+  const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null), [found, setFound] = useState<{ q: string; rows: FoundPlace[] } | null>(null);
+  /** Typed by hand after pointing: moving the map doesn't change it then. */
+  const mine = useRef(false), auto = useRef(""), asked = useRef(0), adding = useAdd(list, onAdded);
   /** Of a run or triathlon: what the name says, until they choose. */
   const [far, setFar] = useState<string | null>(null);
   const distances = list.sport ? sportOf(list.sport).distances : null, distance = distances ? far ?? distanceIn(list.sport!, name) : null;
-  /** Typed by hand, or found by its address: moving the map doesn't change it then. */
-  const [mine, setMine] = useState(false);
-  const [spot, setSpot] = useState<{ lat: number; lng: number } | null>(null), [here, setHere] = useState<{ city: string | null; country: string | null; land: string | null } | null>(null), asked = useRef(0);
-  const adding = useAdd(list, onAdded);
+  const q = text.trim(), live = useLive<FoundPlace>(q, null, !named && !at), hits = at ? null : live.rows ?? (found?.q === q ? found.rows : null);
+  const looking = !at && q.length > 2 && !!(hits || live.busy);
 
-  const atSpot = (s: { lat: number; lng: number }) => {
-    setSpot(s);
+  const toSpot = (spot: Spot) => {
+    setAt((a) => (a ? { ...a, spot } : a));
     const n = ++asked.current;
-    void addressAt(s.lat, s.lng).then((a) => {
+    void addressAt(spot.lat, spot.lng).then((a) => {
       if (n !== asked.current || !a) return;
-      setHere(a);
-      if (!mine) setStreet(a.street ?? "");
+      setLand({ city: a.city, country: a.country });
+      if (mine.current) return;
+      const says = [a.street, a.city].filter(Boolean).join(", "), was = auto.current;
+      auto.current = says;
+      // Where the map knows no street, what they typed themselves stays.
+      setText((t) => (a.street || t === was ? says : t));
     }, () => {});
   };
-  const open = (s: Extract<Step, { at: "pin" }>, keep = false) => {
-    setError(null); setMine(keep); setHere(null); setSpot(null);
-    if (!keep) setStreet("");
-    setStep(s);
-    if (s.spot) { if (keep) { setSpot(s.spot); void addressAt(s.spot.lat, s.spot.lng).then((a) => { if (a) setHere(a); }, () => {}); } else atSpot(s.spot); }
-  };
-  const locate = (then: (s: { lat: number; lng: number }) => void) => {
-    if (!("geolocation" in navigator)) return setError("This device doesn\u2019t say where it is. Point to it on the map instead.");
+  const locate = () => {
+    if (!("geolocation" in navigator)) return setError("This device doesn\u2019t say where it is. Type the address instead.");
     setBusy(true); setError(null);
-    navigator.geolocation.getCurrentPosition(({ coords }) => { setBusy(false); then({ lat: coords.latitude, lng: coords.longitude }); },
-      () => { setBusy(false); setError("We can\u2019t see where you are. Point to it on the map instead."); }, { enableHighAccuracy: true, maximumAge: 30_000, timeout: 12_000 });
+    navigator.geolocation.getCurrentPosition(({ coords }) => { setBusy(false); mine.current = false; const spot = { lat: coords.latitude, lng: coords.longitude }; setAt({ how: "here", spot }); toSpot(spot); },
+      () => { setBusy(false); setError("We can\u2019t see where you are. Type the address instead."); }, { enableHighAccuracy: true, maximumAge: 30_000, timeout: 12_000 });
   };
+  const point = () => { setError(null); mine.current = false; auto.current = ""; setAt({ how: "pin", spot: around, wide: true }); };
+  const pick = (p: FoundPlace) => {
+    setError(null); asked.current++; mine.current = true;
+    setText([p.place.address ?? p.name, p.place.city].filter((x, i, all) => x && all.indexOf(x) === i).join(", "));
+    setLand({ city: p.place.city ?? null, country: p.place.country ?? null }); setAt({ how: "address", spot: { lat: p.place.lat, lng: p.place.lng } });
+  };
+  /** Another address means another spot; after pointing only the words change. */
+  const type = (v: string) => { setText(v); setError(null); if (at && at.how !== "address") mine.current = true; else setAt(null); };
+  const clear = () => { asked.current++; mine.current = false; setText(""); setAt(null); setLand(null); };
   const find = async () => {
     setBusy(true); setError(null);
-    const r = await findPlaces(`${street}, ${city}`).catch(() => null), first = r?.ok ? r.data[0] : null;
+    const r = await findPlaces(q).catch(() => null);
     setBusy(false);
-    if (first) return open({ at: "pin", how: "address", spot: { lat: first.place.lat, lng: first.place.lng } }, true);
-    if (r && !r.ok) return setError(r.error);
-    setError("We can\u2019t find that address. Try only the street and the city, or point to it on the map.");
+    if (!r?.ok) return setError(r?.error ?? OFFLINE);
+    if (!r.data.length) return setError("We can\u2019t find that address. Point to it on the map instead.");
+    setFound({ q, rows: r.data.slice(0, 5) });
   };
-  const add = async (how: How) => {
-    if (!spot || busy) return;
-    const place: Place = { ...spot, country: here?.country ?? undefined, city: here?.city ?? (city.trim() || undefined), address: (!noStreet(list.categoryKey, one) && street.trim()) || undefined };
+  const add = async () => {
+    if (busy || adding.busy) return;
+    if (named) return void adding.add(`name ${name.trim()}`, "name", null, name.trim(), null, undefined, said);
+    if (!at?.spot) return;
+    const place: Place = { ...at.spot, country: land?.country ?? undefined, city: land?.city ?? undefined, address: (!open && streetOf(text, land?.city)) || undefined };
     setBusy(true); setError(null);
-    const near = await closeBy(list.id, spot.lat, spot.lng).catch(() => null);
+    const rows = await closeBy(list.id, place.lat, place.lng).catch(() => null);
     setBusy(false);
-    if (!near) return setError(OFFLINE);
-    if (near.length) return setStep({ at: "close", how, place, near });
-    void adding.add(`${spot.lat} ${spot.lng}`, how, place, name.trim() || null, distance);
+    if (!rows) return setError(OFFLINE);
+    if (rows.length) return setNear({ place, rows });
+    put(at.how, place);
   };
-  const back = () => { setError(null); if (step.at === "how") onBack(); else setStep({ at: "how" }); };
-  const title = step.at === "pin" ? "Where is it?" : step.at === "close" ? "Is it one of these?" : `Add ${word}`;
-  const wait = busy || !!adding.busy, bad = error ?? adding.error, ready = !!spot && (chain ? !!street.trim() : !!name.trim()) && (!distances || !!distance);
-  const field = (label: string, value: string, set: (v: string) => void, max: number, more?: { auto?: boolean }) => (
-    <label className="mt-3 block"><span className="mb-1.5 block text-sm font-medium text-mut">{label}</span><input value={value} maxLength={max} autoFocus={more?.auto} onChange={(e) => set(e.target.value)} className={inputClass} /></label>
-  );
+  const put = (how: How, place: Place) => void adding.add(`${place.lat} ${place.lng}`, how, place, name.trim() || null, distance, undefined, said);
+  const wait = busy || !!adding.busy, bad = error ?? adding.error, ready = (named || !!at?.spot) && (chain ? !!q : !!name.trim()) && (!distances || !!distance);
+  const label = (t: string) => <span className="mb-1.5 block text-sm font-medium text-mut">{t}</span>, icon = "grid size-11 shrink-0 place-items-center";
   return (
     <div>
       <h2 className="flex min-h-11 items-center gap-1 font-display text-xl font-semibold tracking-[-0.02em]">
-        <button type="button" onClick={back} aria-label="Back" className="-ml-3 inline-flex size-11 items-center justify-center text-mut"><CaretLeft size={18} weight="bold" aria-hidden /></button>{title}</h2>
-      {step.at === "how" && (
-        <ul className={`${card} mt-2`}>
-          <Way icon={<Crosshair size={22} aria-hidden />} text={"I\u2019m here now"} disabled={wait} onClick={() => locate((s) => open({ at: "pin", how: "here", spot: s }))} />
-          <Way icon={<MapPin size={22} aria-hidden />} text="Point to it on the map" disabled={wait} onClick={() => open({ at: "pin", how: "pin", spot: around, wide: true })} />
-          <Way icon={<PencilSimple size={22} aria-hidden />} text="Type the address" disabled={wait} onClick={() => { setError(null); setStreet(chain ? typed : ""); setStep({ at: "address" }); }} />
-        </ul>
-      )}
-      {step.at === "address" && (
-        <form onSubmit={(e) => { e.preventDefault(); if (!wait && street.trim() && city.trim()) void find(); }}>
-          {field("Street and number", street, setStreet, 200, { auto: true })}{field("City", city, setCity, 100)}
-          <button type="submit" disabled={wait || !street.trim() || !city.trim()} className="btn mt-4 w-full rounded-full! disabled:opacity-50">{busy ? "Looking" : "Find it"}</button>
-        </form>
-      )}
-      {step.at === "pin" && (
-        <>
-          <PinMap at={step.spot} wide={step.wide} height={260} onSpot={atSpot}>
-            <button type="button" disabled={wait} onClick={() => locate((s) => { setStep({ ...step, spot: s, wide: false }); atSpot(s); })} aria-label="Go to where I am" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-card shadow"><Crosshair size={20} aria-hidden /></button>
-          </PinMap>
-          {!chain && field("Name", name, setName, 200)}
-          {distances && (
-            <div role="group" aria-label="Distance" className="mt-3"><span className="mb-1.5 block text-sm font-medium text-mut">Distance</span>
-              <div className="flex flex-wrap gap-2">{distances.map((d) => (
-                <button key={d} type="button" aria-pressed={d === distance} onClick={() => setFar(d)} className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3.5 text-[15px] font-medium ${d === distance ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{d}</button>
-              ))}</div>
-            </div>
-          )}
-          {!noStreet(list.categoryKey, one) && field("Street", street, (v) => { setStreet(v); setMine(true); }, 200)}
-          <p className="min-h-7 px-1 pt-2 text-sm text-mut">{[here?.city, here?.land].filter(Boolean).join(", ")}</p>
-          <button type="button" disabled={wait || !ready} onClick={() => void add(step.how)} className="btn mt-2 w-full rounded-full! disabled:opacity-50">Add this {one}</button>
-        </>
-      )}
-      {step.at === "close" && (
+        <button type="button" onClick={() => { setError(null); if (near) setNear(null); else onBack(); }} aria-label="Back" className="-ml-3 inline-flex size-11 items-center justify-center text-mut"><CaretLeft size={18} weight="bold" aria-hidden /></button>{near ? "Is it one of these?" : `Add ${word}`}</h2>
+      {near ? (
         <>
           <ul className={`${card} mt-2`}>
-            {step.near.map((n) => (
+            {near.rows.map((n) => (
               <li key={n.id} className="border-b border-line last:border-b-0"><button type="button" disabled={wait} onClick={() => void adding.have(n.id, n.name)} className={`${row} ${adding.busy === n.id ? "animate-pulse" : ""}`}>
                 <CategoryTile categoryKey={list.categoryKey ?? "other"} size={32} /><span className="min-w-0 flex-1 py-2"><span className="line-clamp-2 font-medium">{n.name}</span><span className="block truncate text-sm text-mut">{[n.line, `${n.metres} m from there`].filter(Boolean).join(" \u00b7 ")}</span></span></button></li>
             ))}
           </ul>
-          <button type="button" disabled={wait} onClick={() => void adding.add(`${step.place.lat} ${step.place.lng}`, step.how, step.place, name.trim() || null, distance)} className="btn mt-4 w-full rounded-full! disabled:opacity-50">No, it&rsquo;s another one</button>
+          <button type="button" disabled={wait} onClick={() => put(at!.how, near.place)} className="btn mt-4 w-full rounded-full! disabled:opacity-50">No, it&rsquo;s another one</button>
         </>
+      ) : (
+        <form className="mt-1 grid gap-3" onSubmit={(e) => { e.preventDefault(); if (wait) return; if (ready) void add(); else if (!at && q.length > 2 && !live.on && !named) void find(); }}>
+          {!chain && <label className="block">{label("Name")}<input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>}
+          {!named && (
+            <div>
+              <label htmlFor="add-address">{label(open ? "Where" : "Address")}</label>
+              <div className="flex items-center rounded-tabs border border-cl bg-card focus-within:border-acc">
+                <input id="add-address" value={text} maxLength={200} autoComplete="off" enterKeyHint="search" placeholder={open ? "Town or region" : "Street and city"} onChange={(e) => type(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-mut" />
+                {text ? <button type="button" aria-label="Clear address" onClick={clear} className={`${icon} text-mut`}><X size={16} aria-hidden /></button>
+                  : <button type="button" aria-label="I\u2019m here now" disabled={wait} onClick={locate} className={`${icon} text-tk ${busy ? "animate-pulse" : ""}`}><Crosshair size={20} aria-hidden /></button>}
+              </div>
+              {!at && (
+                <>
+                  <ul className={`${card} mt-2`}>
+                    {(hits ?? []).map((p) => (
+                      <li key={`${p.name} ${p.place.lat} ${p.place.lng}`} className="border-b border-line"><button type="button" onClick={() => pick(p)} className={row}><MapPin size={20} className="shrink-0 text-mut" aria-hidden />
+                        <span className="min-w-0 flex-1 py-2"><span className="block truncate font-medium">{p.name}</span>{p.line && <span className="block truncate text-sm text-mut">{p.line}</span>}</span></button></li>
+                    ))}
+                    {live.busy ? <li role="status" className="flex min-h-14 items-center border-b border-line px-4 text-sm text-mut">Searching the map</li>
+                      : hits?.length === 0 ? <li className="flex min-h-14 items-center border-b border-line px-4 text-[15px] text-mut">Nothing found</li>
+                      : !hits && q.length > 2 && !live.on && <li className="border-b border-line"><button type="submit" disabled={wait || ready} className={`${row} font-medium text-acc`}>{busy ? "Searching the map" : "Search the map"}</button></li>}
+                    <li><button type="button" disabled={wait} onClick={point} className={`${row} font-medium text-acc`}>Point to it on the map</button></li>
+                  </ul>
+                  {!!hits?.length && <p className="px-1 pt-1.5 text-sm text-mut"><MapCredit live={!!live.rows} /></p>}
+                </>
+              )}
+            </div>
+          )}
+          {at && <PinMap at={at.spot} wide={at.wide} height={at.how === "pin" ? 260 : 150} onSpot={toSpot} />}
+          {!looking && (
+            <>
+              {distances && (
+                <div role="group" aria-label="Distance">{label("Distance")}
+                  <div className="flex flex-wrap gap-2">{distances.map((d) => (
+                    <button key={d} type="button" aria-pressed={d === distance} onClick={() => setFar(d)} className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3.5 text-[15px] font-medium ${d === distance ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{d}</button>
+                  ))}</div>
+                </div>
+              )}
+              {asks.map((d) => (d.answers?.length
+                ? <AnswerPick key={d.key} label={d.label} answers={d.answers} value={said[d.key] ?? ""} onChange={(v) => setSaid((s) => ({ ...s, [d.key]: v }))} />
+                : <label key={d.key} className="block">{label(d.label)}<input value={said[d.key] ?? ""} maxLength={100} inputMode={d.kind === "number" ? "decimal" : "text"} onChange={(e) => setSaid((s) => ({ ...s, [d.key]: e.target.value }))} className={inputClass} /></label>))}
+              <button type="submit" disabled={wait || !ready} className="btn mt-1 w-full rounded-full! disabled:opacity-50">Add this {one}</button>
+            </>
+          )}
+        </form>
       )}
       {bad && <p role="alert" className="px-1 pt-3 text-sm">{bad}</p>}
     </div>

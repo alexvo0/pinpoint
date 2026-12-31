@@ -160,6 +160,7 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into list_well_known (list_id, position, entity_id) select l.id, 1, e.id from lists l, entities e where l.slug = 'mcdonalds' and e.natural_key = 'mcdonalds:7'");
   // A list with types, of which one is followed on its own by noor and stands below the list for sam.
   await db.query(`insert into category_facts (entity_type_id, key, own_name) select id, 'make', '{} cars' from entity_types where key = 'car' on conflict do nothing`);
+  await db.query(`insert into detail_answers (entity_type_id, key, kind, asked) select id, 'make', 'pick', 1 from entity_types where key = 'car' on conflict do nothing`);
   await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
   await db.query("update lists set follow_mode = 'both' where slug = 'cars'");
   // A catalogue: it opens on what they logged, with a button to add.
@@ -710,15 +711,18 @@ async function firstTicks(page: Page) {
   await page.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem("start") ?? "{}").ticks ?? {}).length === 1, null, { timeout: 10_000 });
 }
 
-/** A search without an answer offers the map and three ways to add it by hand. */
+/** A search without an answer offers the map, and one form to add it by hand. */
 async function addMissing(page: Page) {
   await page.getByRole("button", { name: /^Add a/ }).first().click();
   const box = page.locator("dialog[open]");
   await box.locator("input").first().fill("nowhere at all");
   await box.getByRole("button", { name: "Search the map" }).waitFor({ timeout: 10_000 });
   await box.getByRole("button", { name: "Add it yourself" }).click();
-  await box.getByText("Type the address").click();
-  await box.getByRole("button", { name: "Find it" }).waitFor({ timeout: 10_000 });
+  // Only the address here: the name of a branch is its street. Nothing can be added before it has a spot.
+  await box.getByLabel("Address", { exact: true }).fill("Damrak 8, Amsterdam");
+  await box.getByRole("button", { name: "Search the map" }).waitFor({ timeout: 10_000 });
+  if (await box.getByRole("button", { name: /^Add this/ }).isEnabled()) throw new Error("it can be added without a spot");
+  await box.getByRole("button", { name: "Point to it on the map" }).waitFor({ timeout: 10_000 });
 }
 
 /** A search on the page itself that finds nothing offers to add it: a village with lifts, out of our own file. */
@@ -752,6 +756,18 @@ const addNamed = (word: string, typed: string) => async (page: Page) => {
   await box.getByRole("button", { name: `Add \u201c${typed}\u201d` }).click();
   await box.getByRole("button", { name: "Done, 1 added" }).waitFor({ timeout: 10_000 });
 };
+
+/** Of a car we also ask the make, out of those we have, and never as a must. */
+async function addCar(page: Page) {
+  await page.getByRole("button", { name: "Add a car" }).first().click();
+  const box = page.locator("dialog[open]");
+  await box.locator("input[type=search]").fill("spyker C8");
+  await box.getByRole("button", { name: "Add \u201cspyker C8\u201d" }).click();
+  await box.getByRole("button", { name: "Make", exact: true }).click();
+  await box.getByRole("button", { name: /^Citroën$/i }).click();
+  await box.getByRole("button", { name: "Add this car" }).click();
+  await box.getByRole("button", { name: "Done, 1 added" }).waitFor({ timeout: 10_000 });
+}
 
 /** A list that takes nothing says why, and brings what was typed to the pop-up behind the plus: from the page, and from its own pop-up. */
 const logAnyway = (why: string | null) => async (page: Page) => {
@@ -904,7 +920,7 @@ try {
   const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await act(browser, "sliding a log off", "/l/festivals", slideOff)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "an invitation", `/i/${INVITE}`, invited, null)), ...(await act(browser, "what friends see", "/settings#friends", whoSees)), ...(await act(browser, "hiding a list", "/l/stadiums", hideOne)), ...(await act(browser, "the bell", "/", theBell)), ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
-    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding a bird", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addNamed("a car", "Spyker C8"))),
+    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding a bird", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addCar)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {

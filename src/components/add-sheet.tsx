@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { CaretRight, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { knownNames, logKnown, type KnownTitle } from "@/app/log-actions";
 import { CategoryTile } from "@/components/icon";
 import { Row, type RowList } from "@/components/list-row";
-import { AddYourself, LinkRow, MissingRows, useAdd, useMapSearch } from "@/components/missing";
+import { AddYourself, LinkRow, MapCredit, MissingRows, OneQuestion, useAdd, useMapSearch } from "@/components/missing";
 import { LogAnyway } from "@/components/log-anyway";
 import { Panel } from "@/components/panel";
 import type { AddAnswer, ListRow } from "@/lib/data";
@@ -86,9 +86,11 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
   const pressed = map.state?.q === find ? map.state : null, onMap = pressed ?? (live.rows ? { q: find, busy: false, rows: live.rows, error: null } : null);
   const isIn = (id: string, called: string) => { count(id, true); setSelf(false); setFact(null); if (called !== find) setQ(called); setAgain((a) => a + 1); };
   const adding = useAdd(list, isIn);
+  // Added with one tap from the map or our own source, which don't know whether a track is indoor: one question, that can stay open.
+  const [asking, setAsking] = useState<string | null>(null), picking = useAdd(list, (id, called) => { isIn(id, called); setAsking(id); }), question = got?.data?.asks?.[0];
   // What the map found and we have after all stands above already, or comes without the heading.
-  const listed = new Set([...(got?.data?.rows.map((r) => r.entityId) ?? []), ...adding.gone]), ours = (onMap?.rows ?? []).filter((m) => m.have && !listed.has(m.have.id));
-  const news = (onMap?.rows?.some((m) => !m.have) ? onMap.rows.filter((m) => !m.have) : got?.data?.missing ?? []).filter((m) => !adding.gone.includes(m.key) && !(m.place === null && got?.data?.rows.some((r) => r.name === m.name)));
+  const listed = new Set([...(got?.data?.rows.map((r) => r.entityId) ?? []), ...adding.gone, ...picking.gone]), ours = (onMap?.rows ?? []).filter((m) => m.have && !listed.has(m.have.id));
+  const news = (onMap?.rows?.some((m) => !m.have) ? onMap.rows.filter((m) => !m.have) : got?.data?.missing ?? []).filter((m) => !adding.gone.includes(m.key) && !picking.gone.includes(m.key) && !(m.place === null && got?.data?.rows.some((r) => r.name === m.name)));
   // A bird or a car has no spot, so what somebody typed is enough. Not when it stands above already, or while names are still looked up.
   const named = !!got?.data?.named, called = find === find.toLowerCase() ? find.charAt(0).toUpperCase() + find.slice(1) : find, same = (s: string) => s.toLowerCase() === find.toLowerCase();
   const byHand = named && !(byName && names.find !== find) && !more.some((n) => same(n.name)) && !got?.data?.rows.some((r) => same(r.name)) && !news.some((m) => same(m.name));
@@ -101,12 +103,17 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
   const guests = find ? data?.guests ?? [] : [];
   const rows = (all: ListRow[]) => (
     <ul className="overflow-hidden rounded-card border border-edge bg-card">
-      {all.map((r, i) => <Row key={r.entityId} r={r} list={{ ...list, plus: true, own: false, few: null, ranked: false }} i={i} onTicked={ticked(r.entityId)} />)}
+      {all.map((r, i) => (
+        <Fragment key={r.entityId}>
+          <Row r={r} list={{ ...list, plus: true, own: false, few: null, ranked: false }} i={i} onTicked={ticked(r.entityId)} />
+          {r.entityId === asking && question?.answers && <li className="border-b border-line px-4 pb-4 pt-3 last:border-b-0"><OneQuestion key={asking} thing={asking} ask={question} /></li>}
+        </Fragment>
+      ))}
     </ul>
   );
   return (
     <Panel shown ref={box} aria-label={`Add ${word}`} onClose={onClose}>
-      {self ? <div className="px-4 pb-4 pt-2 desk:pt-4"><AddYourself list={list} word={word} typed={find} around={data?.around ?? null} onAdded={isIn} onBack={() => setSelf(false)} /></div> : <div className="px-4 pb-4 pt-2 desk:pt-4">
+      {self ? <div className="px-4 pb-4 pt-2 desk:pt-4"><AddYourself list={list} word={word} typed={named ? called : find} around={data?.around ?? null} asks={data?.asks ?? []} named={named} onAdded={isIn} onBack={() => setSelf(false)} /></div> : <div className="px-4 pb-4 pt-2 desk:pt-4">
         <h2 className="flex min-h-11 items-center font-display text-xl font-semibold tracking-[-0.02em]">Add to {name}</h2>
         <label className="mt-1 flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc">
           <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
@@ -162,18 +169,18 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
               {ours.length > 0 && <div className="mt-3"><MissingRows rows={ours} list={list} adding={adding} /></div>}
               {news.length > 0 && (
                 <div className={data.rows.length ? "mt-4" : ""}><h3 className="px-1 pb-1.5 text-sm font-medium text-mut">Not on the list yet</h3>
-                  <MissingRows rows={news} list={list} adding={adding} /></div>
+                  <MissingRows rows={news} list={list} adding={picking} /></div>
               )}
-              {adding.error && <p role="alert" className="px-1 pt-2 text-sm">{adding.error}</p>}
+              {(adding.error ?? picking.error) && <p role="alert" className="px-1 pt-2 text-sm">{adding.error ?? picking.error}</p>}
               <div className="mt-2">
                 {/* The map knows streets and buildings, no runs. */}
                 {list.sport || named ? null : live.busy && !pressed ? <p role="status" className="flex min-h-11 items-center px-1 text-sm text-mut">Searching the map</p>
                   : !onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
-                  : <p className="px-1 py-1.5 text-sm text-mut">{ours.length || onMap.rows.some((m) => !m.have) ? <>From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a>{!pressed && <>, <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="underline">Powered by Geoapify</a></>}</> : onMap.rows.length ? "The map has no others." : "Not on the map either."}</p>}
+                  : <p className="px-1 py-1.5 text-sm text-mut">{ours.length || onMap.rows.some((m) => !m.have) ? <MapCredit live={!pressed} /> : onMap.rows.length ? "The map has no others." : "Not on the map either."}</p>}
                 {!pressed && onMap && <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} onClick={() => void map.look(find)}>Search the whole map</LinkRow>}
                 {onMap?.error && <p role="alert" className="px-1 pb-1 text-sm">{onMap.error}</p>}
                 {/* A city only by its name on the map: other things are counted in it, so nobody draws one by hand. */}
-                {byHand && <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} disabled={!!adding.busy} onClick={() => void adding.add(`name ${find}`, "name", null, called)}>Add &ldquo;{called}&rdquo;</LinkRow>}
+                {byHand && <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} disabled={!!adding.busy} onClick={() => (data.asks?.length ? setSelf(true) : void adding.add(`name ${find}`, "name", null, called))}>Add &ldquo;{called}&rdquo;</LinkRow>}
                 {list.categoryKey !== "city" && !named && <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} onClick={() => setSelf(true)}>Add it yourself</LinkRow>}
               </div>
             </>

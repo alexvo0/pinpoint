@@ -469,7 +469,7 @@ test("a category changes its name, words, themes and log details, and undo puts 
   assert.deepEqual(now.fields, {
     name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", words: "hills, cycling", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null, heading: null, used_for: "both",
     themes: ["sports", "travel"], details: [
-      { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
+      { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }], answers: {},
   });
   assert.equal(await admin("admin_save_category('climb', $1)", JSON.stringify(now.fields)), null, "the same again is no change");
   const second = await admin("admin_save_category('climb', $1)", JSON.stringify({ details: [] }));
