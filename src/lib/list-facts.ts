@@ -43,6 +43,7 @@ const FIRST: Record<string, string[]> = {
   book: ["rated", "author", "decade"],
   film: ["rated", "decade", "first"],
   musical: ["rated", "first_year", "first"],
+  opera: ["rated", "first_year", "first"],
   car: ["makes", "make", "visits"],
   country: ["continents", "far", "best_year"],
   whs: ["countries", "far", "inscribed"],
@@ -87,7 +88,7 @@ export function listFacts(raw: RawFacts, category: string | null, name: (t: Thin
     const y = known("year");
     if (y) add("oldest_set", String(y.min), "oldest set", y.min_ref);
   }
-  const since = (category === "musical" || category === "festival") && known("first_year");
+  const since = (category === "musical" || category === "opera" || category === "festival") && known("first_year");
   if (since) add("first_year", String(since.min), "oldest", since.min_ref);
   const listed = category === "whs" && known("dateInscribed");
   if (listed) add("inscribed", String(listed.min), "earliest on the list", listed.min_ref);

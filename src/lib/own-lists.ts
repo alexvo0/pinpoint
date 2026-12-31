@@ -130,7 +130,7 @@ export const KINDS: { key: string; label: string; category: string | null; theme
 /** Kinds that we know far more names of than things (src/lib/name-files.ts). */
 export const TITLES = ["film", "book", "series", "video_game"];
 export const guessKind = (name: string) => KINDS.find((k) => k.words.test(name.toLowerCase()))?.key ?? null;
-const EATEN = new Set(["restaurant", "mcdonalds", "food_chain"]);
+const EATEN = new Set(["restaurant", "mcdonalds", "pub", "food_chain"]);
 /** The other way round, for a list that is there: from its category and, without one of its own, its theme. */
 export function kindOf(category: string, themes: string[]): string {
   if (category === "festival") return "concerts";
@@ -205,15 +205,15 @@ export const ONE_KIND = new Set(["film", "book", "country", "car", "lego_set"]);
 // Pasted names (Alex, 28 Dec 2026): one becomes a thing of ours only when that fits the list. On "Birds I saw" the
 // Kingfisher is no city in the United States: it stays the words somebody typed, and nothing is asked.
 /** Kinds that go together on a list. */
-export const TOGETHER = [["country", "territory"], ["city", "capital"], ["restaurant", "mcdonalds"], ["artist", "festival"], ["whs", "wonder"], ["musical", "play"]];
-export const NO_PLACE = new Set(["artist", "film", "book", "series", "video_game", "car", "lego_set", "musical", "play", "airline", "plane_type", "food_chain", "event", "other"]);
+export const TOGETHER = [["country", "territory"], ["city", "capital"], ["restaurant", "mcdonalds", "pub"], ["artist", "festival"], ["whs", "wonder"], ["musical", "play", "opera"]];
+export const NO_PLACE = new Set(["artist", "film", "book", "series", "video_game", "car", "lego_set", "musical", "play", "opera", "airline", "plane_type", "food_chain", "event", "other"]);
 /** What the name of a list says is on it, besides the names of our categories. "Countries and cities" holds both. */
 const SAYS: [RegExp, string[]][] = [
-  [/\b(restaurants?|eten|food|pizza'?s?|pizzerias?|burgers?|dinner|lunch|brunch|coffees?|koffie|caf[eé]s?|bars?|pubs?|bakery|bakeries)\b/, ["restaurant", "mcdonalds"]],
+  [/\b(restaurants?|eten|food|pizza'?s?|pizzerias?|burgers?|dinner|lunch|brunch|coffees?|koffie|caf[eé]s?|bars?|pubs?|bakery|bakeries)\b/, ["restaurant", "mcdonalds", "pub"]],
   [/\b(fast ?food|chains?)\b/, ["food_chain"]],
   [/\b(museums?|musea|galler(y|ies))\b/, ["museum"]], [/\b(countries|country|landen)\b/, ["country", "territory"]], [/\b(cities|city ?trips?|capitals?|steden|stedentrips?)\b/, ["city", "capital"]],
   [/\b(festivals?)\b/, ["festival"]], [/\b(concert(s|en)?|gigs?|live music|bands?|artists?|artiesten|optredens?|singers?|djs?)\b/, ["artist", "festival"]],
-  [/\b(musicals?|voorstellingen|plays|(?<!tv )shows?|theatre|theater|west end|broadway)\b/, ["musical", "play"]], [/\b(films?|movies?|cinema)\b/, ["film"]], [/\b(books?|boeken|novels?|comics?|manga)\b/, ["book"]], [/\b(series|tv shows?)\b/, ["series"]], [/\bvideo ?games?\b/, ["video_game"]],
+  [/\b(musicals?|voorstellingen|plays|(?<!tv )shows?|theatre|theater|west end|broadway|operas?)\b/, ["musical", "play", "opera"]], [/\b(films?|movies?|cinema)\b/, ["film"]], [/\b(books?|boeken|novels?|comics?|manga)\b/, ["book"]], [/\b(series|tv shows?)\b/, ["series"]], [/\bvideo ?games?\b/, ["video_game"]],
   [/\b(stadi(on|ums?|a)|arenas?|venues?|theat(re|er)s?|concert halls?|football grounds?)\b/, ["stadium"]], [/\b(cars?|auto'?s)\b/, ["car"]], [/\blego\b/, ["lego_set"]], [/\b(race ?tracks?|circuits?)\b/, ["race_track"]],
   [/\b(world heritage|unesco)\b/, ["whs", "wonder"]], [/\b(national parks?|nationale parken)\b/, ["national_park"]], [/\b(climbs?|cols?|mountain passes)\b/, ["climb"]], [/\bairports?\b/, ["airport"]], [/\b(stations?|tube stops?)\b/, ["station"]], [/\b(railways?|railroads?|metros?|metro systems?|subways?|steam trains?|train (rides?|journeys?))\b/, ["rail_journey"]], [/\bairlines?\b/, ["airline"]],
 ];
