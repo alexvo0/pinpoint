@@ -1,4 +1,5 @@
 # Wetherspoon pubs (Alex, 31 Dec 2026), from the pub finder on their own site as AllThePlaces read it on 26 Dec 2026 (CC0): 828 pubs.
+# A name that is there twice in one city has its area behind it ("J.J. Moon's Wembley"; Alex, 31 Dec 2026).
 # name in the address on their site, name, Wikidata id of its city, town, street, country, lat, lng
 abraham-darby-brierley-hill	Abraham Darby	Q2734868	Brierley Hill	Merry Hill Centre, Merry Hill	GB	52.47943	-2.11141
 an-ruadh-ghleann-rutherglen	An Ruadh-Ghleann		Rutherglen	40–44 Main Street	GB	55.82822	-4.21748
@@ -23,11 +24,11 @@ harpsfield-hall-hatfield	Harpsfield Hall	Q19788	Hatfield	13a Parkhouse Court	GB	
 home-farm-hessle	Home Farm		Hessle	Ferriby Road	GB	53.72123	-0.46192
 hoylake-lights-hoylake	Hoylake Lights		Hoylake	52–54 Market Street	GB	53.39248	-3.17706
 hunters-hall-galashiels	Hunters Hall	Q1016925	Galashiels	56–58 High Street	GB	55.61789	-2.81107
-j-j-moons-hornchurch	J.J. Moon's	Q84	London	46–62 High Street, Hornchurch, Havering	GB	51.56288	0.21618
-j-j-moons-kingsbury	J.J. Moon's	Q84	London	553 Kingsbury Road, Kingsbury, Brent	GB	51.58467	-0.27992
-j-j-moons-ruislip-manor	J.J. Moon's	Q84	London	12 Victoria Road, Ruislip Manor, Hillingdon	GB	51.57332	-0.41329
-j-j-moons-tooting	J.J. Moon's	Q84	London	56a High Street, Tooting, Wandsworth	GB	51.42785	-0.16843
-j-j-moons-wembley	J.J. Moon's	Q84	London	397 High Road, Wembley, Brent	GB	51.55359	-0.29281
+j-j-moons-hornchurch	J.J. Moon's Hornchurch	Q84	London	46–62 High Street, Hornchurch, Havering	GB	51.56288	0.21618
+j-j-moons-kingsbury	J.J. Moon's Kingsbury	Q84	London	553 Kingsbury Road, Kingsbury, Brent	GB	51.58467	-0.27992
+j-j-moons-ruislip-manor	J.J. Moon's Ruislip Manor	Q84	London	12 Victoria Road, Ruislip Manor, Hillingdon	GB	51.57332	-0.41329
+j-j-moons-tooting	J.J. Moon's Tooting	Q84	London	56a High Street, Tooting, Wandsworth	GB	51.42785	-0.16843
+j-j-moons-wembley	J.J. Moon's Wembley	Q84	London	397 High Road, Wembley, Brent	GB	51.55359	-0.29281
 joes-bar-birmingham	Joe's	Q2256	Birmingham	University of Birmingham Guild of Students, Edgbaston Park Road	GB	52.44925	-1.92719
 john-the-clerk-of-cramlington-cramlington	John The Clerk of Cramlington	Q918787	Cramlington	Low Main Place	GB	55.08659	-1.58513
 jollys-hotel-broughty-ferry	Jolly's Hotel	Q123709	Dundee	43A Gray Street, Broughty Ferry, Dundee City	GB	56.46619	-2.87362
@@ -459,8 +460,8 @@ the-moon-and-sixpence-hatch-end	The Moon and Sixpence	Q84	London	250 Uxbridge Ro
 the-moon-and-spoon-slough	The Moon and Spoon	Q211907	Slough	86–88 High Street	GB	51.50957	-0.59576
 the-moon-and-stars-romford	The Moon and Stars	Q84	London	99–103 South Street, Romford, Havering	GB	51.57600	0.18289
 the-moon-in-the-square-bournemouth	The Moon in the Square	Q170478	Bournemouth	4–8 Exeter Road	GB	50.71806	-1.88049
-the-moon-on-the-hill-harrow	The Moon on the Hill	Q84	London	373–375 Station Road, Harrow	GB	51.57938	-0.33416
-the-moon-on-the-hill-sutton	The Moon on the Hill	Q84	London	5–9 Hill Road, Sutton	GB	51.36189	-0.19326
+the-moon-on-the-hill-harrow	The Moon on the Hill Harrow	Q84	London	373–375 Station Road, Harrow	GB	51.57938	-0.33416
+the-moon-on-the-hill-sutton	The Moon on the Hill Sutton	Q84	London	5–9 Hill Road, Sutton	GB	51.36189	-0.19326
 the-moon-on-the-square-feltham	The Moon on the Square	Q84	London	The Centre, High Street, Feltham, Hounslow	GB	51.44636	-0.41009
 the-moon-stars-penge	The Moon & Stars	Q84	London	164–166 High Street, Penge, Bromley	GB	51.41275	-0.05088
 the-moon-under-water-boston	The Moon Under Water, Boston	Q311975	Boston	6 High Street	GB	52.97669	-0.02440
