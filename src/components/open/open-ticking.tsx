@@ -16,11 +16,12 @@ import { hueVars, listLook, type Hue, type IconName, type ListLook } from "@/lib
 import { device } from "@/lib/install";
 import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, sayInPart, useInPart, useOpenTicks, wayOut } from "@/lib/open-ticks";
 import { copyLink, sharePath } from "@/lib/share";
+import { askList } from "@/lib/shelf/from-browser";
 import { createClient } from "@/lib/supabase/client";
 import type { TotalRule } from "@/lib/total";
 
 /** What the page needs to know of the list, for somebody without an account. */
-export type OpenInfo = { /** Closed, so only in the total once it is ticked. */ shut: string[]; /** Of its badge. */ face: { categoryKey: string | null; look: ListLook }; id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The page of a part too long to send along: the database says which ticks are in it. */ ask: { part: number | null; fact: string | null } | null; /** The total shows. */ goal: boolean } };
+export type OpenInfo = { /** Closed, so only in the total once it is ticked. */ shut: string[]; /** Of its badge. */ face: { categoryKey: string | null; look: ListLook }; id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The page of a part too long to send along: the database says which ticks are in it. */ ask: { part: number | null; fact: string | null; /** Mostly in files, see askList(). */ filed: boolean } | null; /** The total shows. */ goal: boolean } };
 
 const MapOpen = createContext<{ open: boolean; flip: () => void }>({ open: false, flip: () => {} });
 const never = () => () => {};
@@ -35,8 +36,8 @@ export function OpenTicking({ list, children }: { list: OpenInfo | null; childre
     const open = ask && list ? on.filter((id) => !inPart.has(id)).slice(0, 500) : [];
     if (!ask || !list || !key || !open.length) return;
     let gone = false;
-    void createClient().rpc("my_list_page", { p_list_id: Number(list.id), p_part: ask.part, p_filter: "all", p_sort: "az", p_limit: 500, p_offset: 0, p_only: open.map(Number), ...(ask.fact && { p_fact: ask.fact }) })
-      .then(({ data }) => { if (data && !gone) sayInPart(key, open, new Set((data as { rows: { id: string | number }[] }).rows.map((r) => String(r.id)))); }, () => {});
+    void askList(ask.filed, "my_list_page", { p_list_id: Number(list.id), p_part: ask.part, p_filter: "all", p_sort: "az", p_limit: 500, p_offset: 0, p_only: open.map(Number), ...(ask.fact && { p_fact: ask.fact }) })
+      .then((data) => { if (data && !gone) sayInPart(key, open, new Set((data as { rows: { id: string | number }[] }).rows.map((r) => String(r.id)))); }, () => {});
     return () => { gone = true; };
   }, [ask, list, key, on, inPart]);
   // Only the address comes along when they open the page in Safari.

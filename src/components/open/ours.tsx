@@ -3,6 +3,7 @@ import { countWord } from "@/lib/categories";
 import type { getList } from "@/lib/data";
 import { listHref } from "@/lib/list-parts";
 import { sharedRpc } from "@/lib/shared";
+import { filedLists } from "@/lib/shelf";
 import { showsTotal } from "@/lib/total";
 import type { OpenInfo } from "@/components/open/open-ticking";
 import { trackWord } from "@/components/open/open-view";
@@ -24,5 +25,5 @@ export async function oursInfo(list: NonNullable<Awaited<ReturnType<typeof getLi
     shut = page.rows.filter((r) => isClosed(r.closed, r.reopens)).map((r) => String(r.id));
   }
   return { shut, face: { categoryKey: list.categoryKey, look: list.look }, id: list.id, name: own?.name ?? list.name, path: own ? listHref(list.slug, own.part) : list.path, code: null, total, things: [], done: [], signedIn: false,
-    word: countWord(list.categoryKey, list.word), track: trackWord(list.categoryKey, list.word), ours: { part, only, ask: own && long ? { part: inside, fact } : null, goal: !list.catalogue && showsTotal({ done: 1, total }, list.rule) } };
+    word: countWord(list.categoryKey, list.word), track: trackWord(list.categoryKey, list.word), ours: { part, only, ask: own && long ? { part: inside, fact, filed: (await filedLists()).includes(list.id) } : null, goal: !list.catalogue && showsTotal({ done: 1, total }, list.rule) } };
 }

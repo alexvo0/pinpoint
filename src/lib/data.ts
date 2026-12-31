@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { around, listMap, longMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
+import { filedLists } from "@/lib/shelf";
 import { tickPoints, type OwnPoint, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
 import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
@@ -581,7 +582,8 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     if (!points) return null;
     const { all, own, near } = await points, mine = !partId && !byFact.p_fact;
     if (!all || all.count < 2 || all.count <= total / 2) return null;
-    return all.grouped ? longMap(all.points, own, { mine, near }) : pointsMap(all.points, 2, mine);
+    const map = all.grouped ? longMap(all.points, own, { mine, near }) : pointsMap(all.points, 2, mine);
+    return map && (await filedLists()).includes(s(l.id)) ? { ...map, filed: true } : map;
   };
 
   // A type that everything on the list has narrows nothing: "Marathon" on the World Marathon Majors. And a list that fits on one screen needs no types: "Mammals" on The Little Five.

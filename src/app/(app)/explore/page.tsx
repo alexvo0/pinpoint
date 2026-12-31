@@ -15,6 +15,7 @@ import { LocateButton, LocateQuietly } from "@/components/locate-button";
 import { ListView } from "@/components/list-view";
 import { oursInfo } from "@/components/open/ours";
 import { ExploreShell } from "@/components/explore/shell";
+import { filedLists } from "@/lib/shelf";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
 import { SearchResults } from "@/components/explore/search-results";
 import { FitName } from "@/components/fit-name";
@@ -101,7 +102,7 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
     }));
     const rows = found.best ? [...things, ...lists] : [...lists, ...things];
     // "Cars" is a list without places: then the race tracks alone would be a strange answer.
-    if (rows.length && (found.best || !found.lists[0]?.flat)) return <MapFirst key={q} rows={rows} />;
+    if (rows.length && (found.best || !found.lists[0]?.flat)) return <MapFirst key={q} rows={rows} filed={await filedLists()} />;
   }
   // On a computer the list you pick opens beside the results, or only that part of it.
   const same = (l: SearchList) => l.slug === sp.l && (l.part ? sp[l.part.fact ? "fact" : "part"] === partKey(l.part) : !sp.part && !sp.fact);
@@ -156,7 +157,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
       ? [...close.map((x) => ({ ...x, group: `Nearby in ${city?.name}` })), ...known.filter((x) => !close.some((c) => c.listId === x.listId)).slice(0, 6).map((x) => ({ ...x, group: "Popular" }))]
       : [...here.map(ofList), ...(tab && tab !== "nearby" ? [] : parts.map(ofPart)), ...yours.filter((l) => !l.flat).map(ofList),
         ...(tab === "friends" ? friends.filter((l) => !l.flat).map(ofList) : known)].slice(0, MAP_ROWS);
-    if (rows.length) return <div className="mt-2 desk:mt-4">{chips}<LocateQuietly known={city?.from === "phone"} /><MapFirst key={`${tk}-${tab}`} rows={rows} chips={!!chips} /></div>;
+    if (rows.length) return <div className="mt-2 desk:mt-4">{chips}<LocateQuietly known={city?.from === "phone"} /><MapFirst key={`${tk}-${tab}`} rows={rows} filed={await filedLists()} chips={!!chips} /></div>;
   }
   const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0] ?? yours[0])?.slug;
 

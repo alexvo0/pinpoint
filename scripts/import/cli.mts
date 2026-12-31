@@ -13,6 +13,8 @@ import { buildF1Circuits, buildRaceTracks } from "./catalogues/race-tracks.mts";
 import { buildStadiums } from "./catalogues/stadiums.mts";
 import { buildCityLinks, type CityLinks } from "./city-links.mts";
 import { allMigrations, connection } from "./connection.mts";
+import { alone, besideLoad, filesFor } from "../shelves/beside.mts";
+import { back, make } from "../shelves/shelve.mts";
 import { loadBundles } from "./load.mts";
 import { buildRestaurantCities, toCityLinks, type RestaurantCities } from "./mcdonalds-cities.mts";
 import { readFinder } from "./branch-names.mts";
@@ -101,12 +103,21 @@ if (command === "build" && name === CITY_LINKS) {
   await db.connect();
   try {
     await waitForMigrations(db, lists, bundles);
-    const reports = await loadBundles(db, bundles, {
+    const all = [...cityLinks.links, ...toCityLinks(restaurantCities), ...museumLinks(museums)], { files, saves } = filesFor(db);
+    // What is only in files and didn't change stays there (scripts/shelves).
+    if (values.apply) await alone(db);
+    const beside = values.apply ? await besideLoad(db, files, bundles, all, saves) : { bundles, links: all, lists: [] };
+    for (const b of beside.lists) {
+      console.log(`List ${b.list}: ${b.stay} things stay in the files, ${b.patch.size} of them with another name or detail, ${b.back.size} come back first`);
+      if (b.back.size) await back(db, files, b.list, (k) => b.back.has(k.id));
+    }
+    const reports = await loadBundles(db, beside.bundles, {
       apply: values.apply,
       removeStale: values["remove-stale"],
-      cityLinks: { ...cityLinks, links: [...cityLinks.links, ...toCityLinks(restaurantCities), ...museumLinks(museums)] },
+      cityLinks: { ...cityLinks, links: beside.links },
       cities: [...restaurantCities.cities, ...museums.newCities],
     });
+    for (const b of beside.lists) if (b.patch.size) console.log(`List ${b.list}: new files, ${(await make(db, files, b.list, b.patch)).things} things`);
     reports.forEach((report, i) => console.log(lists[i], JSON.stringify(report, null, 2)));
     console.log(values.apply ? "Loaded." : "Dry run: everything was rolled back. Add --apply to keep it.");
   } finally {
