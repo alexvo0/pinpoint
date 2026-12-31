@@ -104,7 +104,7 @@ export function ReviewQueue({ queue, drafts, themes, removed, categories, countr
         )}
       </div>
       {live.run?.over && tab === "lists" && <PutLiveDone run={live.run} close={live.close} />}
-      {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows key={group} drafts={ours} themes={themes} busy={live.busy} putLive={(ids) => void live.start(ids, drafts)} /></div>}
+      {ours.length > 0 && <div className={open ? "hidden desk:block" : ""}><DraftRows key={group} drafts={ours.filter((d) => d.status === "live" || !live.run?.done.some((x) => x.id === d.id))} themes={themes} busy={live.busy} putLive={(ids) => void live.start(ids, drafts)} /></div>}
       {tab === "answers" ? <AnswersReview answers={queue.answers} /> : tab === "missing" ? <>{queue.names.length > 0 && <NamesReview start={queue.names} lists={queue.nameLists} />}{(queue.missing.length > 0 || !queue.names.length) && <MissingReview places={queue.missing} />}</> : tab === "doubles" ? <DoublesTable cases={queue.doubles} /> : !cur ? ours.length === 0 && (
         <Card className="px-4 py-14 text-center text-mut">
           {tally.length + drafts.length + missing + answers === 0 ? "All done. New suggestions land here." : `No ${group === "new" ? `new ${about}` : `changes to ${about}`} to review.`}
