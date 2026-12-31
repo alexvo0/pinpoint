@@ -5,14 +5,12 @@ import { useEffect, useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowsMerge, CaretLeft, Check, Minus, PencilSimple, Plus, Question, SquaresFour, X } from "@phosphor-icons/react";
 import { loadDetails, suggestEdit } from "@/app/suggest-actions";
-import { AnswerPick } from "@/components/answer-pick";
 import { Panel } from "@/components/panel";
-import { CountryPick } from "@/components/country-pick";
 import { SuggestDouble } from "@/components/suggest-double";
-import type { Detail, ThingDetails } from "@/lib/suggest-details";
+import { SuggestDetails, type Drafts } from "@/components/suggest-details";
+import type { ThingDetails } from "@/lib/suggest-details";
 
-type Choice = { kind: string; field?: string; label: string; Icon?: typeof Plus; ask: string; more: string; detail?: Detail };
-const HOW = "How do you know? A link helps";
+type Choice = { kind: string; label: string; Icon?: typeof Plus; ask: string; more: string };
 /** What a thing always has below its details. */
 const THING: Choice[] = [
   { kind: "double", label: "It is on here twice", Icon: ArrowsMerge, ask: "What is the other one called?", more: "Anything else?" },
@@ -26,40 +24,28 @@ const LIST: Choice[] = [
   { kind: "other", label: "Something else", Icon: Question, ask: "What should change?", more: "Anything else?" },
 ];
 const REPORT: Choice = { kind: "report", label: "Report this list", ask: "What is wrong with it?", more: "Anything else?" };
-const ASK: Partial<Record<Detail["input"], string>> = {
-  alias: "What else is it called?", countries: "Which country is it in?", place: "Where is it? An address or coordinates",
-  category: "Which category fits better?", photo: "What is wrong with it, or where is a better one?", list: "What should it say? Put commas in between",
-  hand: "What should change?",
-};
-const choiceOf = (d: Detail): Choice => ({
-  // The name and the place on the map are types of their own; any other detail is a fact with its key.
-  ...(d.key === "name" || d.key === "place" ? { kind: d.key } : { kind: "fact", field: d.key }),
-  label: d.label, ask: ASK[d.input] ?? "What should it say?", more: HOW, detail: d,
-});
-/** Boxes that start with what is there, because most edits are small. */
-const startOf = (d?: Detail) => (d && ["text", "number", "line", "list"].includes(d.input) ? d.now : "");
-
 /** "Suggest an edit" for a thing or a list, opened from the menu behind the three dots. `open` makes it read a thing's details, `report` goes straight to reporting a list. */
 export function SuggestEdit({ ref, entityId, listId, signedIn, open = false, report = false, onClose }: {
   ref: React.RefObject<HTMLDialogElement | null>; entityId?: string; listId?: string; signedIn: boolean; open?: boolean; report?: boolean; onClose?: () => void;
 }) {
   const path = usePathname();
-  // A new sheet every time it closes, so it starts empty again.
+  // A new sheet every time it closes, so it starts at the top again. What they changed and didn't send yet stays.
   const [round, setRound] = useState(0);
+  const [drafts, setDrafts] = useState<Drafts>({}), [why, setWhy] = useState("");
   return (
     <Panel ref={ref} onClose={() => { setRound((n) => n + 1); onClose?.(); }} aria-labelledby="suggest-title">
-      <Sheet key={round} entityId={entityId} listId={listId} signedIn={signedIn} open={open} report={report} path={path} close={() => ref.current?.close()} />
+      <Sheet key={round} entityId={entityId} listId={listId} signedIn={signedIn} open={open} report={report} path={path} close={() => ref.current?.close()} mine={{ drafts, setDrafts, why, setWhy }} />
     </Panel>
   );
 }
 
-function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
+function Sheet({ entityId, listId, signedIn, open, report, path, close, mine }: {
   entityId?: string; listId?: string; signedIn: boolean; open: boolean; report: boolean; path: string; close: () => void;
+  mine: { drafts: Drafts; setDrafts: (d: Drafts) => void; why: string; setWhy: (v: string) => void };
 }) {
   const [thing, setThing] = useState<ThingDetails | null | "failed">(null);
   const [pick, setPick] = useState<Choice | null>(report ? REPORT : null);
   const [value, setValue] = useState("");
-  const [codes, setCodes] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,12 +63,18 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
   }, [load]);
 
   const all = thing && thing !== "failed" ? thing : null;
-  const choose = (c: Choice) => { setPick(c); setValue(startOf(c.detail)); setCodes(all?.codes ?? []); setError(null); };
-  const detail = pick?.detail;
-  const names = (all?.countries ?? []).filter((c) => codes.includes(c.key)).map((c) => c.name);
-  const answer = detail?.input === "countries" ? names.join("\n") : value.trim();
-  const same = detail?.input === "countries" ? [...codes].sort().join() === [...(all?.codes ?? [])].sort().join() : !!detail && answer === detail.now;
+  const choose = (c: Choice) => { setPick(c); setValue(""); setError(null); };
+  const answer = value.trim();
 
+  const others = (
+    <div className="grid gap-2.5 pt-1.5">
+      {(listId ? LIST : thing ? THING : []).map((c) => (
+        <button key={c.kind} type="button" onClick={() => choose(c)} className="flex min-h-[52px] items-center gap-3 rounded-tabs bg-card px-4 text-left font-medium">
+          {c.Icon && <c.Icon size={20} aria-hidden />}{c.label}
+        </button>
+      ))}
+    </div>
+  );
   if (sent) {
     return (
       <div className={`${body} justify-items-center text-center`} role="status">
@@ -109,23 +101,7 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
         <>
           {entityId && !thing && <div className="h-72 animate-pulse rounded-tabs bg-card/60" role="status" aria-label="Loading" />}
           {thing === "failed" && <p role="alert" className="text-mut">The details did not load. Close this and try again, or pick one below.</p>}
-          {all && (
-            <ul className="overflow-hidden rounded-tabs bg-card">
-              {all.details.map((d) => (
-                <li key={d.key} className="border-b border-line last:border-b-0">
-                  <button type="button" onClick={() => choose(choiceOf(d))} className="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 py-2 text-left">
-                    <span className="shrink-0 font-medium">{d.label}</span>
-                    <span className="line-clamp-2 min-w-0 break-words text-right text-sm text-mut">{d.now || "Not filled in yet"}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {(listId ? LIST : thing ? THING : []).map((c) => (
-            <button key={c.kind} type="button" onClick={() => choose(c)} className="flex min-h-[52px] items-center gap-3 rounded-tabs bg-card px-4 text-left font-medium">
-              {c.Icon && <c.Icon size={20} aria-hidden />}{c.label}
-            </button>
-          ))}
+          {all && entityId ? <SuggestDetails entityId={entityId} all={all} {...mine} onSent={() => { mine.setDrafts({}); mine.setWhy(""); setSent(true); }}>{others}</SuggestDetails> : others}
         </>
       ) : pick.kind === "double" && entityId ? (
         <SuggestDouble entityId={entityId} type={all?.type ?? null} onSent={() => setSent(true)} />
@@ -133,32 +109,16 @@ function Sheet({ entityId, listId, signedIn, open, report, path, close }: {
         <form className="grid gap-4" onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
-            const r = await suggestEdit({ kind: pick.kind, field: pick.field, entityId, listId, value: answer, note }).catch(() => ({ ok: false, error: "No connection. Try again." }));
+            const r = await suggestEdit({ kind: pick.kind, entityId, listId, value: answer, note }).catch(() => ({ ok: false, error: "No connection. Try again." }));
             if (r.ok) setSent(true); else setError(r.error ?? "That did not work.");
           });
         }}>
-          {detail && !detail.answers && !startOf(detail) && detail.input !== "countries" && <p className="break-words text-mut">{detail.now ? `Now: ${detail.now}` : "Not filled in yet."}</p>}
-          {detail?.input === "countries" ? (
-            <CountryPick label={pick.ask} countries={all?.countries ?? []} value={codes} onChange={setCodes} />
-          ) : detail?.answers ? (
-            <AnswerPick start label={pick.ask} answers={detail.answers} value={value} onChange={setValue} />
-          ) : (
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-mut">{pick.ask}</span>
-              {detail?.input === "category" ? (
-                <select autoFocus required value={value} onChange={(e) => setValue(e.target.value)} className={input}>
-                  <option value="" disabled>Pick a category</option>
-                  {all?.categories.filter((c) => c.name !== detail.now).map((c) => <option key={c.key} value={c.name}>{c.name}</option>)}
-                </select>
-              ) : detail && ["text", "number", "alias"].includes(detail.input) ? (
-                <input autoFocus required maxLength={500} inputMode={detail.input === "number" ? "decimal" : "text"} value={value} onChange={(e) => setValue(e.target.value)} className={input} />
-              ) : (
-                <textarea autoFocus required rows={2} maxLength={500} value={value} onChange={(e) => setValue(e.target.value)} className={input} />
-              )}</label>
-          )}
+          <label className="block"><span className="mb-1.5 block text-sm font-medium text-mut">{pick.ask}</span>
+            <textarea autoFocus required rows={2} maxLength={500} value={value} onChange={(e) => setValue(e.target.value)} className={input} /></label>
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-mut">{pick.more}</span>
             <textarea rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={input} /></label>
           {error && <p role="alert" className="text-sm text-[var(--motor-deep)]">{error}</p>}
-          <button type="submit" disabled={pending || !answer || same} className="btn disabled:opacity-50">{pending ? "Sending" : "Send"}</button>
+          <button type="submit" disabled={pending || !answer} className="btn disabled:opacity-50">{pending ? "Sending" : "Send"}</button>
         </form>
       )}
     </div>

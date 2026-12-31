@@ -112,11 +112,13 @@ Parks inside a World Heritage site get no edge to it. Those pairs are in the rev
 
 New content is looked at in the back-end (`/admin`, To review), not in a sheet and not in a merge.
 
-1. A builder writes `scripts/import/waiting/<name>.json` (format: `waiting/types.mts`; examples: `theatres.mts`, and `venues.mts`, which makes the lists of concert, football, rugby and other venues in one go). It asks as little as possible: a few questions about the whole list, and groups with a reason to look at them. Everything without a remark is on the list. A new list says under `check` how it does on the rules for content (`ContentCheck`; example: `six.mts`): part of what, always in Explore, picked by whom, how often it changes, whether people can add one. Without it the hand-in refuses it; a catalogue needs none.
+1. A builder writes `scripts/import/waiting/<name>.json` (format: `waiting/types.mts`; examples: `theatres.mts`, and `venues.mts`, which makes the lists of concert, football, rugby and other venues in one go). It asks as little as possible: a few questions about the whole list, and groups with a reason to look at them. Everything without a remark is on the list. A new list says under `check` how it does on the rules for content (`ContentCheck`; example: `six.mts`): part of what, always in Explore, picked by whom, how often it changes, whether people can add one. Without it the hand-in refuses it; a catalogue needs none. A list of the best in one city names that city there (`city`, its Wikidata id; example: `cities.mts`), so it stands on top of Nearby and is no part of a catalogue.
 2. Commit that file on a branch and push it. The workflow "Hand in lists to review" puts it in the database, in tables of its own (`list_drafts`, `list_draft_things`, `list_draft_pairs`), where only an admin sees it. Don't merge the file.
-3. An admin answers and taps "Put live". That goes a few hundred things at a time; Undo on the same page takes it all back, except what somebody logged or merged since. That works for a month; then what only undo needed is emptied, to save room.
+3. An admin answers and taps "Put live". That goes a few hundred things at a time; Undo on the same page takes it all back, except what somebody logged or merged since. That works for a week; then what only undo needed goes the next time a list is handed in, to save room.
 
 A later version under the same `key` (or with `list`, the slug of a list that was not made this way) comes in as an update with only what is new, changed or gone. Edits by hand stay unless an admin picks the new value. Handing in an unchanged file does nothing.
+
+A few things to put right on a list that is live (a name nobody uses, a museum that closed) come in as `fixes: true` with `list`: only those things are looked at, nothing counts as gone, the old name stays as another name, and what an admin says yes to is kept like an edit by hand. See `waiting/city-fixes.mts`.
 
 ## Pictures
 

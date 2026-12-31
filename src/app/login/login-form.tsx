@@ -1,78 +1,36 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { EmailBox } from "@/components/open/email-link";
+import { EmailBox, EmailCode, useEmailCode } from "@/components/open/email-code";
 import { createClient } from "@/lib/supabase/client";
-import { device, isInstalled } from "@/lib/install";
 import { safeNextPath } from "@/lib/safe-next";
 
-type Status =
-  | { kind: "idle" }
-  | { kind: "busy" }
-  | { kind: "sent"; email: string }
-  | { kind: "error"; message: string };
-
-export function LoginForm() {
-  const params = useSearchParams();
-  const next = safeNextPath(params.get("next"));
-  const linkFailed = params.get("error") === "link";
-  const [status, setStatus] = useState<Status>(
-    linkFailed
-      ? { kind: "error", message: "That sign-in link has expired or was already used. Try again." }
-      : { kind: "idle" },
-  );
-
-  const callbackUrl = () =>
-    `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+/** The two ways in, or the code once an email is on its way: then nothing else stands there. */
+export function LoginForm({ hello, foot }: { /** The heading of the page. */ hello: ReactNode; foot: ReactNode }) {
+  const params = useSearchParams(), next = safeNextPath(params.get("next")), mail = useEmailCode(() => next);
+  const [busy, setBusy] = useState(false), [failed, setFailed] = useState<string | null>(params.get("error") === "link" ? "Signing in didn’t work. Try again." : null);
 
   async function signInWithGoogle() {
-    setStatus({ kind: "busy" });
-    const { error } = await createClient().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: callbackUrl() },
-    });
-    if (error) {
-      setStatus({ kind: "error", message: "Google sign-in didn't start. Try again, or use your email." });
-    }
+    setBusy(true);
+    setFailed(null);
+    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
+    if (error) { setBusy(false); setFailed("Google sign-in didn’t start. Try again, or use your email."); }
   }
 
-  async function sendEmailLink(email: string) {
-    setStatus({ kind: "busy" });
-    const { error } = await createClient().auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: callbackUrl() },
-    });
-    setStatus(
-      error
-        ? { kind: "error", message: "We couldn't send the link. Check the address and try again." }
-        : { kind: "sent", email },
-    );
-  }
-
-  const busy = status.kind === "busy";
-  // An iPhone opens links from an email in Safari, and that doesn't sign in the app on the home screen.
-  const apart = useSyncExternalStore(() => () => {}, () => isInstalled() && device() === "iphone", () => false);
-
+  if (mail.sent) return <div className="pb-4"><EmailCode mail={mail} sent={mail.sent} heading={(says) => <h1 className={HELLO}>{says}</h1>} /></div>;
   return (
-    <div className="flex flex-col gap-2.5">
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        disabled={busy}
-        className="btn min-h-[54px] rounded-button px-4 text-[17px] font-semibold disabled:opacity-60"
-      >
-        Continue with Google
-      </button>
-
-      <EmailBox busy={busy} onSend={(email) => void sendEmailLink(email)} />
-      {apart && <p className="text-center text-sm text-mut">To sign in inside this app, use Google.</p>}
-
-      <p role="status" aria-live="polite" className="text-center text-sm">
-        {status.kind === "idle" && params.get("bye") === "1" && "Your account is deleted."}
-        {status.kind === "sent" && `Check ${status.email} for a sign-in link.`}
-        {status.kind === "error" && <span className="text-[var(--motor-deep)]">{status.message}</span>}
-      </p>
-    </div>
+    <>
+      <h1 className={`mb-5 ${HELLO}`}>{hello}</h1>
+      <div>
+        <button type="button" onClick={signInWithGoogle} disabled={busy || mail.busy} className="btn mb-2.5 min-h-[54px] w-full rounded-button px-4 text-[17px] font-semibold disabled:opacity-60">Continue with Google</button>
+        <EmailBox mail={mail} busy={busy || mail.busy} />
+        <p role="status" aria-live="polite" className="mt-2.5 text-center text-sm">
+          {failed && !mail.says ? <span className="text-[var(--motor-deep)]">{failed}</span> : params.get("bye") === "1" && "Your account is deleted."}
+        </p>
+      </div>
+      {foot}
+    </>
   );
 }
+const HELLO = "font-display text-[33px] font-semibold leading-[1.06] tracking-[-0.03em]";

@@ -22,7 +22,7 @@ function ThingRow({ t }: { t: SearchHit }) {
       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
         <FitName name={branchOf(t.type, t.name).name} />
         <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
-          {t.type !== "country" && <Flag code={t.country} size={16} />}{branchOf(t.type, t.name).address ?? category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
+          {t.type !== "country" && <Flag code={t.country} size={16} />}{branchOf(t.type, t.name).address ?? category(t.type).label}{t.area && ` \u00b7 ${t.area}`}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
         </span>
       </Link>
       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />
@@ -38,7 +38,7 @@ function Best({ t }: { t: SearchHit }) {
         <CategoryTile categoryKey={t.type} size={56} />
         <span className="min-w-0 flex-1">
           <span className="block font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{t.name}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.area && ` \u00b7 ${t.area}`}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}</span>
         </span>
       </Link>
       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />

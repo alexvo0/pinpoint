@@ -14,11 +14,10 @@ export default function LoginPage() {
     <main className="hue-top relative flex min-h-dvh flex-col overflow-hidden px-5 pb-3.5 desk:items-center desk:justify-center">
       <Floating />
       <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-end pt-[330px] text-center short:pt-[250px] desk:flex-none desk:rounded-[28px] desk:bg-card desk:px-7 desk:pb-4 desk:pt-8 desk:shadow-2xl">
-        <h1 className="mb-5 font-display text-[33px] font-semibold leading-[1.06] tracking-[-0.03em]"><Suspense fallback={<span className="invisible">Sign in</span>}><Hello /></Suspense></h1>
         <Suspense>
-          <LoginForm />
+          <LoginForm hello={<Suspense fallback={<span className="invisible">Sign in</span>}><Hello /></Suspense>}
+            foot={<p className="mt-1.5 flex min-h-11 items-center justify-center text-[15px] text-mut">New here?<Link href="/start" className="inline-flex min-h-11 items-center px-1.5 font-semibold text-acc">Get started</Link></p>} />
         </Suspense>
-        <p className="mt-1.5 flex min-h-11 items-center justify-center text-[15px] text-mut">New here?<Link href="/start" className="inline-flex min-h-11 items-center px-1.5 font-semibold text-acc">Get started</Link></p>
       </div>
     </main>
   );

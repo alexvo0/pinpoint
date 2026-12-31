@@ -45,8 +45,8 @@ export function DraftUpdate({ first, added, changed, gone, aside }: { first: Dra
         {error && <p role="alert" className="mb-2 text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
         {going ? <Progress going={going} back={saved || first.status === "leaving"} again={again} /> : away ? <RemovedBar draft={first} /> : (
           <div className="flex items-center justify-between gap-4">
-            <div><p className="font-semibold">{num(total)} {total === 1 ? "change" : "changes"}{saved ? " saved" : ", all filled in"}</p>
-              <p className="text-sm text-mut">{saved ? (first.fixed ? "Live for more than a month" : "You can undo all of it here") : "Nothing changes until you save"}</p></div>
+            <div><p className="font-semibold">{saved && first.fixed ? "Saved" : `${num(total)} ${total === 1 ? "change" : "changes"}${saved ? " saved" : ", all filled in"}`}</p>
+              <p className="text-sm text-mut">{saved ? (first.fixed ? "Live for more than a week" : "You can undo all of it here") : "Nothing changes until you save"}</p></div>
             {saved ? !first.fixed && <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>
               : <span className="flex shrink-0 gap-2"><RemoveDraft draft={first} /><button type="button" onClick={() => go(true)} className={button.primary}>Save</button></span>}
           </div>

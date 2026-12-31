@@ -46,6 +46,7 @@ export type Group = { key: string; label: string; on?: string; start?: "on" | "o
 export type ContentCheck = {
   /** Slug of the catalogue or list of ours it is part of. */ part_of: string | null;
   /** When it is part of nothing: "none" (nobody would log a bigger set), or the catalogue we would have to make ("Landmarks"). */ bigger: string | null;
+  /** Wikidata id of the city that the whole list is about ("Top museums in Paris"): on top of Nearby there, never a part. */ city?: string;
   /** Known by its own name, so a part that always shows in Explore. */ famous: boolean;
   /** Who chose what is on it, with a link. Null: nobody, it is all there is of something. */ picked_by: string | null; picked_url: string | null;
   /** How often it changes and when we look again: "Every August, after the promotions". */ changes: string;
@@ -75,6 +76,8 @@ export type WaitingFile = {
     counted: string; repeatable: boolean; themes: string[]; details: { key: string; place: "first" | "button"; label?: string }[];
   }>;
   /** The category of the list, when its things don't say it: "rugby" for rugby stadiums. */ under?: string;
+  /** A category that isn't there yet, for things of a kind we have ("Clubbing" for night clubs, which are venues). Can still be changed while the list waits. */
+  newUnder?: { name: string; /** Key of its theme. */ theme: string; icon: string; hue: string };
   /** Nobody ticks this one off: it opens on what somebody logged, and the rest is found by searching. */ yoursFirst?: boolean;
   /** Holds the homes of a sport. Any other venue is added by who saw it there, for themselves only. */ takesHosts?: boolean;
   /** Anybody can add what is missing here ("Add a run"). */ takesMissing?: boolean;
@@ -87,6 +90,7 @@ export type WaitingFile = {
   /** What else people type to find it, with commas: "gran fondo". */ words?: string;
   /** Only a badge, for a small set across sports: not in Explore, and it grows without anybody following it. */ quiet?: boolean;
   /** Always shown in Explore. Only says something for a list inside another. */ famous?: boolean;
+  /** Only a few things of a list that is live, put right by hand: the rest stays as it is, and a later import never undoes it. With `list`. */ fixes?: true;
   /** Needed for every new list, never for a catalogue. */ check?: ContentCheck;
   questions: Question[];
   groups: Group[];

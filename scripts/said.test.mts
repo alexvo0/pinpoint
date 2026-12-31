@@ -25,3 +25,9 @@ test("on a list itself neither that list, nor one that all of it is on", () => {
   assert.deepEqual(sayer(ALL, "464")("11", "Milan–San Remo"), ["Monument", "WorldTour"]);
   assert.deepEqual(sayer(NOTHING_SAID, "1")("11", "Milan–San Remo"), []);
 });
+test("the ski area of a resort, not on the page of that area", () => {
+  const ski: SaidRows = { ...NOTHING_SAID, facts: { 1: ["Sellaronda", "Dolomiti Superski"], 2: ["Grandvalira"] } };
+  assert.deepEqual(sayer(ski, "386")("1", "Alta Badia"), ["Sellaronda", "Dolomiti Superski"]);
+  assert.deepEqual(sayer(ski, "386", "ski_areas:sellaronda")("1", "Alta Badia"), ["Dolomiti Superski"]);
+  assert.deepEqual(sayer(ski)("2", "Grandvalira"), []);
+});
