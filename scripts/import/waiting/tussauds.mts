@@ -5,7 +5,7 @@ import type { WaitingFile, WaitingThing } from "./types.mts";
 
 /**
  * Every Madame Tussauds (Alex, 31 Dec 2026): the 20 on madametussauds.com that day and the seven that closed. Delhi and Noida are
- * two, because it moved. Seven stood in Museums already and keep their key. One that Wikidata doesn't have gets a key of ours.
+ * two, because it moved. Nine stood in Museums already and keep their key. One that Wikidata doesn't have gets a key of ours.
  *   node scripts/import/waiting/tussauds.mts
  */
 type Row = [city: string, qid: string | null, inCity: string, cityName: string, country: string, lat: number, lng: number, closed?: string, called?: string];
