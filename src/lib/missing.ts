@@ -1,6 +1,7 @@
 import "server-only";
 import { knownPlaces } from "@/lib/known-places";
-import { byItsName, chainOf, noStreet, type Missing } from "@/lib/missing-words";
+import { branchName, byItsName, chainOf, noStreet, type Close, type Missing } from "@/lib/missing-words";
+import type { FoundPlace } from "@/lib/places";
 import { getNearSpot } from "@/lib/nearby";
 import { plainWords } from "@/lib/place-files";
 import { createClient } from "@/lib/supabase/server";
@@ -98,4 +99,26 @@ export async function missingFor(list: string, q: string): Promise<{ missing: Mi
   // Without an answer nothing is offered, or it could come in twice.
   const there = new Set((data ?? []) as number[]);
   return { missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };
+}
+
+type Near = { id: number; name: string; type: string; attributes: Record<string, unknown>; metres: number };
+/** What a list has around a spot. */
+export async function closeTo(list: string, lat: number, lng: number, metres: number): Promise<Close[]> {
+  const { data } = await (await createClient()).rpc("list_close_by", { p_list: Number(list), p_lat: lat, p_lng: lng, p_metres: metres });
+  const text = (v: unknown) => (typeof v === "string" && v ? v : null);
+  return ((data ?? []) as Near[]).map((n) => ({ id: String(n.id), name: branchName(n.type, n.name, text(n.attributes.known) ?? text(n.attributes.address)), line: text(n.attributes.city), metres: n.metres }));
+}
+
+/** What the map found, as it can go on this list: with ours beside it when the list has it after all. */
+export async function asMissing(list: string, kind: string, found: FoundPlace[]): Promise<Missing[]> {
+  // "McDonald's" and a street also finds the street itself, which is no McDonald's.
+  const city = kind === "city", chain = chainOf(kind), right = found.filter((p) => (city ? p.town : !chain || p.name.search(chain.words) >= 0)).slice(0, 6);
+  // One question for all of them; what is there is only looked up for those it has.
+  const { data } = right.length && !city ? await (await createClient()).rpc("list_has_close", { p_list: Number(list), p_lats: right.map((p) => p.place.lat), p_lngs: right.map((p) => p.place.lng), p_metres: sameWithin(kind) }) : { data: null };
+  const there = data as number[] | null;
+  return Promise.all(right.map(async (p, i): Promise<Missing> => {
+    // The middle of a city is a few streets further on another map, so there the name says it.
+    const near = there && !there.includes(i + 1) ? [] : await closeTo(list, p.place.lat, p.place.lng, city ? 8000 : sameWithin(kind)), have = city ? near.find((n) => plainWords(n.name) === plainWords(p.name) || n.metres < 1000) : near[0];
+    return { key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: chain ? p.place.address ?? p.line : p.name, line: chain ? p.place.city ?? p.line : p.line, place: p.place, how: "map", have: have ? { id: have.id, name: have.name } : null };
+  }));
 }

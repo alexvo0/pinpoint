@@ -6,12 +6,13 @@ import { findPlaces } from "@/app/place-actions";
 import { inputClass } from "@/components/admin/ui";
 import type { Place } from "@/lib/own-lists";
 import type { FoundPlace } from "@/lib/places";
+import { useLive } from "@/lib/use-live";
 
 const row = "flex min-h-14 w-full items-center gap-3 px-4 text-left hover:bg-bg";
 
 /**
  * Finds a place or an address on OpenStreetMap. When the place itself is not there, its address gives the spot and the
- * name stays what you typed. One search per tap. `onPlain` adds the name without a place.
+ * name stays what you typed. It searches while you type (`/places/live`), else once per tap. `onPlain` adds the name without a place.
  */
 export function PlaceSearch({ start: first, pending, onPick, onPlain, onBack }: {
   start: string; pending: boolean; onPick: (name: string, place: Place, type?: string) => void; onPlain?: (name: string) => void; onBack: () => void;
@@ -21,7 +22,8 @@ export function PlaceSearch({ start: first, pending, onPick, onPlain, onBack }: 
   const [name, setName] = useState<string | null>(null);
   const [found, setFound] = useState<{ q: string; places: FoundPlace[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, start] = useTransition();
+  const [pressed, start] = useTransition();
+  const live = useLive<FoundPlace>(q, null, true);
   const look = () => {
     if (q.trim().length < 2) return;
     start(async () => {
@@ -31,6 +33,8 @@ export function PlaceSearch({ start: first, pending, onPick, onPlain, onBack }: 
     });
   };
   const byAddress = name !== null;
+  // A tap on the button looks further, and goes before what came while typing.
+  const shown = found && (!live.rows || found.q === q.trim()) ? found : live.rows ? { q: q.trim(), places: live.rows } : null, busy = pressed || (live.busy && !shown);
   return (
     <div className="mt-2 overflow-hidden rounded-card border border-edge bg-card">
       <div className="flex items-center gap-1 border-b border-line py-1 pl-1 pr-4">
@@ -44,13 +48,13 @@ export function PlaceSearch({ start: first, pending, onPick, onPlain, onBack }: 
             {/* No form of its own: this can stand inside one. */}
             <input key={byAddress ? "address" : "name"} autoFocus value={q} maxLength={120} enterKeyHint="search" placeholder={byAddress ? "Street and number, city" : undefined}
               onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); look(); } }} className={inputClass} />
-            <button type="button" onClick={look} disabled={busy || q.trim().length < 2} aria-label="Find" className="btn inline-flex size-11 shrink-0 items-center justify-center !p-0 disabled:opacity-50"><MagnifyingGlass size={20} aria-hidden /></button>
+            <button type="button" onClick={look} disabled={pressed || q.trim().length < 2} aria-label="Find" className="btn inline-flex size-11 shrink-0 items-center justify-center !p-0 disabled:opacity-50"><MagnifyingGlass size={20} aria-hidden /></button>
           </span></label>
         {(busy || error) && <p role={error && !busy ? "alert" : "status"} className="text-sm text-mut">{busy ? "Looking" : error}</p>}
       </div>
-      {found && !busy && (
+      {shown && !busy && (
         <ul className="border-t border-line">
-          {found.places.map((p, i) => (
+          {shown.places.map((p, i) => (
             <li key={i} className="border-b border-line last:border-b-0">
               <button type="button" disabled={pending || (byAddress && !name.trim())} className={row}
                 // By address, the building found there is not the thing itself: keep the spot, not its id.
@@ -60,7 +64,7 @@ export function PlaceSearch({ start: first, pending, onPick, onPlain, onBack }: 
               </button>
             </li>
           ))}
-          {!found.places.length && <li className="border-b border-line px-4 py-4 text-sm text-mut">Nothing found for “{found.q}”. {byAddress ? "Try it with only the street and the city." : "Try it with the city behind it."}</li>}
+          {!shown.places.length && <li className="border-b border-line px-4 py-4 text-sm text-mut">Nothing found for “{shown.q}”. {byAddress ? "Try it with only the street and the city." : "Try it with the city behind it."}</li>}
           {!byAddress && (
             <li className="border-b border-line last:border-b-0"><button type="button" onClick={() => { setName(first); setQ(""); setFound(null); }} className={`${row} font-medium text-acc`}>None of these, use an address</button></li>
           )}
@@ -69,7 +73,7 @@ export function PlaceSearch({ start: first, pending, onPick, onPlain, onBack }: 
           )}
         </ul>
       )}
-      <p className="border-t border-line px-4 py-2.5 text-xs text-mut">Places from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a></p>
+      <p className="border-t border-line px-4 py-2.5 text-xs text-mut">Places from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a>{shown && shown !== found && <>, <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="underline">Powered by Geoapify</a></>}</p>
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { currencyOf, priceOf, type Price } from "@/lib/currency";
 import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import { missingFor } from "@/lib/missing";
-import { byItsName, wordsFor } from "@/lib/missing-words";
+import { branchName, byItsName, chainOf, wordsFor } from "@/lib/missing-words";
 import type { Missing } from "@/lib/missing-words";
 import { photoUrl } from "@/lib/images";
 import type { ListIdea, Together } from "@/lib/own-lists";
@@ -276,11 +276,7 @@ const YEAR_FIRST = new Set(["film", "book", "lego_set", "car", "musical"]);
  * what counts, so total and count follow it. Sorting, filtering and search run here, so a long list
  * sends only the rows on screen.
  */
-/** A branch (McDonald's) is known by its street; plus codes and missing streets keep the full name. */
-const BRANCH_TYPES = new Set(["mcdonalds"]);
-export function branchName(type: string, name: string, street?: string | null) {
-  return BRANCH_TYPES.has(type) && street && !street.includes("+") && /[a-z]/i.test(street) ? street : name;
-}
+export { branchName };
 
 /** The facts about what you ticked on a list, or on one part of it. Nothing when it can't be read: the list itself is what counts. */
 export async function getListFacts(listId: string, part: string | null, category: string | null): Promise<{ facts: Fact[]; pinned: string[] }> {
@@ -313,7 +309,7 @@ export async function getWent(slug: string): Promise<string | null> {
 /** Facts with things named as everywhere in the app. */
 export function factsOf(raw: RawFacts, category: string | null, outOf: OutOf): Fact[] {
   // A street says little without its city: "Damrak 8, Amsterdam". Two of them on one line go by their cities.
-  const branch = (t: ThingRef) => BRANCH_TYPES.has(t.type) && t.city;
+  const branch = (t: ThingRef) => !!chainOf(t.type) && t.city;
   const name = (t: ThingRef) => {
     const short = branchName(t.type, t.name, t.street);
     return branch(t) && short !== t.name ? `${short}, ${t.city}` : short;
@@ -1216,7 +1212,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   ]) : [exact, exactLists];
   // A branch is called after its street or town, so only who seems to mean the chain gets one: "munros" isn't McDonald's at Munro Street.
   const typed = plainWords(term).split(" "), meansIt = (first: string) => typed.some((w) => comesClose(w, first) || (w.length > 2 && first.startsWith(w)));
-  const all = close ? ((like ?? []) as SearchHit[]).filter((h) => !BRANCH_TYPES.has(h.type) || meansIt(plainWords(h.name).split(" ")[0])) : like;
+  const all = close ? ((like ?? []) as SearchHit[]).filter((h) => !chainOf(h.type) || meansIt(plainWords(h.name).split(" ")[0])) : like;
   const recs = (listRecs ?? []) as unknown as ListRec[], ways = waysOf(follows);
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
   // A list about a city has no part there of its own: "Top museums in Amsterdam" is whole.
