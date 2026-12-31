@@ -76,6 +76,8 @@ export type WaitingFile = {
     counted: string; repeatable: boolean; themes: string[]; details: { key: string; place: "first" | "button"; label?: string }[];
   }>;
   /** The category of the list, when its things don't say it: "rugby" for rugby stadiums. */ under?: string;
+  /** A category that isn't there yet, for things of a kind we have ("Clubbing" for night clubs, which are venues). Can still be changed while the list waits. */
+  newUnder?: { name: string; /** Key of its theme. */ theme: string; icon: string; hue: string };
   /** Nobody ticks this one off: it opens on what somebody logged, and the rest is found by searching. */ yoursFirst?: boolean;
   /** Holds the homes of a sport. Any other venue is added by who saw it there, for themselves only. */ takesHosts?: boolean;
   /** Anybody can add what is missing here ("Add a run"). */ takesMissing?: boolean;
