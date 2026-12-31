@@ -42,8 +42,8 @@ export async function take(db: Client, folder: string): Promise<Record<string, n
       const { rows } = await db.query<{ row: unknown }>(`fetch ${AT_ONCE} from rows`);
       lines.push(...rows.map(({ row }) => JSON.stringify(row)));
       if (rows.length < AT_ONCE) break;
-      // The app uses the same machine: leave it alone for as long as this took.
-      await sleep(performance.now() - from);
+      // The app uses the same machine: leave it alone for twice as long as this took.
+      await sleep(2 * (performance.now() - from));
     }
     await db.query("close rows");
     await writeFile(path.join(folder, `${table}.jsonl.gz`), gzipSync(lines.join("\n")));

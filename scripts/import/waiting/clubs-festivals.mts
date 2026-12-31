@@ -5,7 +5,7 @@ import { WIKIDATA_CREDIT } from "../types.mts";
 import type { WaitingFile, WaitingThing } from "./types.mts";
 
 /**
- * The catalogues Night clubs and Festivals (Alex, 31 Dec 2026), to look at in the back-end. What is on them was chosen by hand and
+ * The catalogues Night clubs, Music festivals, Film festivals and Cultural festivals (Alex, 31 Dec 2026), to look at in the back-end. What is on them was chosen by hand and
  * stands in clubs.tsv and festivals.tsv, with the type of music only where a source says it. Writes a file per list for hand-in.mts.
  *   node scripts/import/waiting/clubs-festivals.mts <file with "Wikidata id|name" of the cities that are live, one a line>
  */
@@ -39,11 +39,20 @@ const festivals = (await read("festivals.tsv")).map(([source, key, name, others,
   return {
     source, key, qid: source === "wikidata" ? key : null, name, place: place(city, town, iso), what: sort, lat: Number(lat), lng: Number(lng), countries: [iso], city, aliases: others.split("|").filter(Boolean), score: Number(pages),
     attributes: { festival_type: sort, ...(town && { town }), ...(music && { music: many(music) }), ...(month && { usual_month: month }), ...(first && { first_year: Number(first) }), ...(about && { approximate_position: "yes" }), ...(closed && { closed }) },
-    tags: [...(tag ? [tag] : []), ...(closed ? ["closed"] : [])], ...(local && { group: "local" }),
+    tags: [...(tag && sort !== "Film" ? [tag] : []), ...(closed ? ["closed"] : [])], ...(local && { group: "local" }),
   };
 });
 
 const builtAt = new Date().toISOString();
+const CULTURAL = SORTS.filter(([sort]) => sort !== "Film");
+/** The catalogue of one sort of festival, or of several with a question for each. */
+function fest(key: string, name: string, description: string, themes: string[], sorts: string[], { such, ...look }: { icon?: string; hue?: string; words: string; /** One that is gone. */ such: string }): WaitingFile {
+  return {
+    key, name, description, source: "Wikidata", credit: WIKIDATA_CREDIT, builtAt, score: "Wikipedia pages", order: "near", category: { key: "festival" }, themes, ...look, yoursFirst: true, takesMissing: true,
+    questions: [...(sorts.length > 1 ? CULTURAL.map(([sort, tag, example]) => ({ key: tag, kind: "tag" as const, label: `${sort} festivals`, on: "Keep", off: "Leave off", start: "on" as const, things: `${sort.toLowerCase()} festivals`, such: example })) : []), closedAsk(such)],
+    groups: [{ key: "local", label: "No name in English", on: "Use local name", start: "on" }], cities: [], things: festivals.filter((t) => sorts.includes(t.what ?? "")),
+  };
+}
 const files: WaitingFile[] = [
   {
     key: "night-clubs", name: "Night clubs", description: "Night clubs all over the world, famous ones that closed too.", source: "Wikidata and Overture Maps",
@@ -51,12 +60,10 @@ const files: WaitingFile[] = [
     category: { key: "stadium" }, newUnder: { name: "Clubbing", theme: "music", icon: "MusicNotes", hue: "music" }, icon: "MusicNotes", hue: "music", words: "night clubs, nightclubs, clubs, clubbing, disco, nightlife, techno, house", yoursFirst: true, takesMissing: true,
     questions: [closedAsk("The Haçienda in Manchester")], groups: [{ key: "launch", label: "Smaller ones in the launch countries", on: "Keep all", start: "on" }], cities: [], things: clubs,
   },
-  {
-    key: "festivals", name: "Festivals", description: "Festivals all over the world: music first, and film, carnival, food and more.", source: "Wikidata", credit: WIKIDATA_CREDIT, builtAt, score: "Wikipedia pages", order: "near",
-    category: { key: "festival" }, themes: ["music", "culture"], words: "festivals, music festivals, film festivals, carnival, pride, fairs", yoursFirst: true, takesMissing: true,
-    questions: [...SORTS.map(([sort, key, such]) => ({ key, kind: "tag" as const, label: `${sort} festivals`, on: "Keep", off: "Leave off", start: "on" as const, things: `${sort.toLowerCase()} festivals`, such })), closedAsk("Bestival")],
-    groups: [{ key: "local", label: "No name in English", on: "Use local name", start: "on" }], cities: [], things: festivals,
-  },
+  // Three lists, because nobody follows "festivals" as one thing: who goes to Lowlands isn't ticking off Cannes (Alex, 31 Dec 2026).
+  fest("music-festivals", "Music festivals", "Music festivals all over the world, large and small.", ["music"], ["Music"], { words: "festivals, music festivals, pop festivals, dance events, jazz festivals", such: "Bestival" }),
+  fest("film-festivals", "Film festivals", "Film festivals all over the world.", ["films"], ["Film"], { icon: "FilmSlate", hue: "film", words: "festivals, film festivals, cinema, movies", such: "the Montreal World Film Festival" }),
+  fest("cultural-festivals", "Cultural festivals", "Carnivals, traditions, arts, food, light and Pride all over the world.", ["culture"], CULTURAL.map(([s]) => s), { icon: "MaskHappy", hue: "art", words: "festivals, carnival, pride, fairs, traditions, food festivals, light festivals, fringe, theatre festivals", such: "the Uitmarkt in Amsterdam" }),
 ];
 for (const file of files) {
   await writeFile(path.join(here, `${file.key}.json`), JSON.stringify(file));

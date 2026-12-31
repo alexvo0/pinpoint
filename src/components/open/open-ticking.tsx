@@ -210,7 +210,7 @@ export function SavePanel({ ref: box, title, line, faces, next, kept = "Your tic
   }, [box]);
   const iphone = app && device() === "iphone", browser = iphone ? "Safari" : "your browser";
   const steps: ReactNode[] = [<>Tap <DotsThree size={24} weight="bold" className="inline" aria-label="the three dots" /> at the top</>, <b key="b" className="font-semibold">{iphone ? "Open in external browser" : "Open in browser"}</b>, "Sign in with Google there"];
-  if (mail.sent && !app) return <Panel ref={box} aria-label="Check your email"><div className="px-5 pb-6 pt-7"><EmailCode mail={mail} sent={mail.sent} heading={(says) => <h2 className={H2}>{says}</h2>} /></div></Panel>;
+  if (mail.sent && !app) return <Panel ref={box} aria-label="Sign in with a code"><div className="px-5 pb-6 pt-7"><EmailCode mail={mail} sent={mail.sent} heading={(says) => <h2 className={H2}>{says}</h2>} /></div></Panel>;
   return (
     <Panel ref={box} aria-label={title} onClose={() => setState("idle")}>
       <div className="px-5 pb-6 pt-4">

@@ -1,5 +1,6 @@
 "use server";
 
+import { festivalSort } from "@/lib/answers";
 import { ALL_DISTANCES } from "@/lib/runs";
 import { refresh } from "next/cache";
 import { findPlaces } from "@/app/place-actions";
@@ -84,7 +85,9 @@ export async function addMissing(key: string, list: string, how: How, at: Place 
   const { data, error } = await (await createClient()).rpc("my_add_missing", { p_key: key, p_list: Number(list), p_item: { ...place, kind: undefined, name: title.slice(0, 200), ...(ALL_DISTANCES.some((d) => d === distance) && { distance }) }, p_how: how, p_ours: ours });
   // P0001 is a message written for people.
   if (error || !data) return error?.code === "P0001" ? { ok: false, error: `${error.message}.` } : FAILED;
-  await fillIn(data, details);
+  // On a list of one sort nobody is asked for it.
+  const sort = kind === "festival" ? festivalSort(of.slug) : null;
+  await fillIn(data, sort ? { ...details, festival_type: sort } : details);
   refresh();
   return { ok: true, id: String(data), name: chain ? place.address! : title };
 }

@@ -7,6 +7,8 @@ import { getHomeLists, getList, getUser, listOpts, usedThemes, type HomeNumbers 
 import { HomeFrame } from "@/components/home-frame";
 import { HomeLists } from "@/components/home-lists";
 import { HomeLeft, KeptLists, LastHome } from "@/components/last-home";
+import { Welcome } from "@/components/welcome";
+import { getWelcome } from "@/lib/welcome";
 import { FirstStepsCard } from "@/components/first-steps";
 import { getFirstSteps } from "@/lib/own-lists-data";
 import { Bell } from "@/components/bell";
@@ -48,6 +50,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
 
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
+      {user && <Suspense><Hello /></Suspense>}
       <section aria-labelledby="my-lists">
         <HomeLeft>
         <HomeFrame signedIn={!!user} bell={user && <Suspense fallback={<Bell n={0} />}><News /></Suspense>} lists={lists} themes={themes} layout={layout} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
@@ -73,6 +76,12 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
 
 /** The bell with its number, which nothing on Home waits for. */
 async function News() { return <Bell n={await getNewsCount()} />; }
+
+/** Somebody new: their photo and username, once. Outside the Home that is kept on this device. */
+async function Hello() {
+  const w = await getWelcome();
+  return w && <Welcome {...w} />;
+}
 
 /** Only for who came in through a list of somebody and is still new. */
 async function Steps() {
