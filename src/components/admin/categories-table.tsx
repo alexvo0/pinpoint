@@ -19,8 +19,8 @@ export function CategoriesTable({ cats, themes }: { cats: AdminCategory[]; theme
   const [q, setQ] = useState(""), [theme, setTheme] = useState(""), [use, setUse] = useState(""), [adding, setAdding] = useState(false);
   const parent = (c: AdminCategory) => cats.find((x) => x.key === c.fields.shown_under);
   const themesOf = (c: AdminCategory) => (parent(c) ?? c).fields.themes;
-  const useOf = (c: AdminCategory) => (c.fields.used_for === "things" ? "things" : "category");
-  const fits = (c: AdminCategory, skip?: "theme" | "use") => (skip === "theme" || !theme || themesOf(c).includes(theme)) && (skip === "use" || !use || useOf(c) === use)
+  const usedAs = (c: AdminCategory) => (c.fields.used_for === "things" ? "things" : "category");
+  const fits = (c: AdminCategory, skip?: "theme" | "use") => (skip === "theme" || !theme || themesOf(c).includes(theme)) && (skip === "use" || !use || usedAs(c) === use)
     && hasWords(`${c.fields.name} ${c.fields.plural ?? ""} ${c.fields.heading ?? ""} ${c.fields.words ?? ""}`, q);
   const sorted = [...cats].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
   // One that shows under another stands right below it, also when only one of the two is found.
@@ -39,7 +39,7 @@ export function CategoriesTable({ cats, themes }: { cats: AdminCategory[]; theme
       </label>
       <div className="mb-4 mt-3 flex flex-wrap items-center gap-2">
         <FilterPick label="Theme" value={theme} pick={setTheme} items={themes.map((t) => ({ ...t, n: cats.filter((c) => fits(c, "theme") && themesOf(c).includes(t.key)).length })).filter((t) => t.n || t.key === theme)} />
-        <FilterPick label="Used for" value={use} pick={setUse} items={USE.map((u) => ({ ...u, n: cats.filter((c) => fits(c, "use") && useOf(c) === u.key).length }))} />
+        <FilterPick label="Used for" value={use} pick={setUse} items={USE.map((u) => ({ ...u, n: cats.filter((c) => fits(c, "use") && usedAs(c) === u.key).length }))} />
         <span className="ml-auto text-sm text-mut">{rows.length === cats.length ? cats.length : `${rows.length} of ${cats.length}`}</span>
       </div>
       <Card className="overflow-hidden">
