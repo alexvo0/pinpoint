@@ -192,7 +192,8 @@ const CODES_NOT_ON_WIKIDATA = { Q55: "NL" };
 
 /** Maps country items to ISO codes. Former states and items without a code are left out. */
 export async function isoCodes(countryIds: Iterable<string>): Promise<Map<string, string>> {
-  const countries = await fetchItems(countryIds, ["P297", ...END_PROPERTIES]);
+  // "Unknown" is an answer at Wikidata too, and no item.
+  const countries = await fetchItems([...countryIds].filter((id) => /^Q\d+$/.test(id)), ["P297", ...END_PROPERTIES]);
   const codes = new Map<string, string>(Object.entries(CODES_NOT_ON_WIKIDATA));
   for (const country of countries.values()) {
     const code = values(country, "P297")[0];
