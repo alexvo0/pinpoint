@@ -68,7 +68,7 @@ export type Option = { key: string; name: string };
 export type Detail = { key: string; place: "first" | "button"; label: string | null; options: unknown[] | null };
 export type CategoryFields = {
   name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null; /** Its name as a category: "Golf" for golf courses. */ heading: string | null; used_for: "both" | "lists" | "things"; /** What a search finds it by, with commas. */ words: string | null; logged: string; wishlisted: string;
-  repeatable: boolean; shown_under: string | null; themes: string[]; details: Detail[];
+  repeatable: boolean; shown_under: string | null; themes: string[]; details: Detail[]; /** What its details can say: "Indoor", "Outdoor". */ answers: Record<string, string[]>;
 };
 /** fixed: the app or an import relies on it, so it cannot be merged away. */
 export type AdminCategory = { key: string; fixed: boolean; things: number; lists: number; fields: CategoryFields };

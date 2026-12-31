@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
+import { clearTrackNames, type TrackName } from "../track-names.mts";
 import { OVERTURE, type Bundle, type EntityInput } from "../types.mts";
 
 /**
@@ -132,7 +133,7 @@ export function setting(row: Candidate): string | undefined {
 
 const round = (n: number) => Math.round(n * 1e6) / 1e6;
 
-export function kartingBundle(rows: Candidate[], extra: Record<string, string>[], release: string): Bundle {
+export function kartingBundle(rows: Candidate[], extra: Record<string, string>[], release: string, names: TrackName[] = []): Bundle {
   const tracks = withoutDoubles(rows.filter((row) => row.confidence >= MIN_CONFIDENCE && isTrack(row)));
   const entities: EntityInput[] = sameTracks(tracks).map((same) => {
     const [row] = same;
@@ -156,7 +157,8 @@ export function kartingBundle(rows: Candidate[], extra: Record<string, string>[]
     entities.push({
       qid: null, importKey: row.Key, name: row.Name, lat: Number(row.Latitude), lng: Number(row.Longitude), aliases: [],
       attributes: {
-        city: row.Town, setting: row.Setting || undefined, closed: row.Closed || undefined,
+        city: row.Town, address: row.Address || undefined, website: row.Website || undefined,
+        setting: row.Setting || undefined, closed: row.Closed || undefined, reopens: row.Reopens || undefined,
         approximate_position: row.Approximate === "yes" || undefined,
       },
       countries: [row.Country],
@@ -172,7 +174,7 @@ export function kartingBundle(rows: Candidate[], extra: Record<string, string>[]
       licence: "CDLA-Permissive-2.0, Apache-2.0 and CC0",
       sourceUrl: "https://docs.overturemaps.org/attribution/",
     },
-    entities,
+    entities: clearTrackNames(entities, names),
     review: [`${entities.length} tracks from ${rows.length} candidates, ${extra.length} added by hand, ${merged} second entries left out`],
     keepWithoutCountry: true,
     similarNames: true,
@@ -186,6 +188,6 @@ export async function buildKartingTracks(): Promise<Bundle> {
   const { release, rows } = JSON.parse(await readFile(path.join(here, "../overture/karting-candidates.json"), "utf8")) as {
     release: string; rows: Candidate[];
   };
-  const extra = parse(await readFile(path.join(here, "../curated/karting-extra.csv"), "utf8"), { columns: true, trim: true, skip_empty_lines: true });
-  return kartingBundle(rows, extra as Record<string, string>[], release);
+  const curated = async <T,>(file: string) => parse(await readFile(path.join(here, "../curated", file), "utf8"), { columns: true, trim: true, skip_empty_lines: true }) as T[];
+  return kartingBundle(rows, await curated<Record<string, string>>("karting-extra.csv"), release, await curated<TrackName>("karting-names.csv"));
 }

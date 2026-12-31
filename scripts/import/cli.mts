@@ -15,6 +15,7 @@ import { buildCityLinks, type CityLinks } from "./city-links.mts";
 import { allMigrations, connection } from "./connection.mts";
 import { loadBundles } from "./load.mts";
 import { buildRestaurantCities, toCityLinks, type RestaurantCities } from "./mcdonalds-cities.mts";
+import { readFinder } from "./branch-names.mts";
 import { buildKnownNames } from "./mcdonalds-names.mts";
 import type { Builder, Bundle } from "./types.mts";
 import { validateBundle } from "./validate.mts";
@@ -41,7 +42,7 @@ const LOAD_ORDER = ["race-tracks", ...Object.keys(BUILDERS).filter((name) => nam
 const CITY_LINKS = "city-links";
 /** The same for McDonald's, with the cities it needs. */
 const RESTAURANT_CITIES = "mcdonalds-cities";
-/** Names people from elsewhere know: airports and stations. Build this after the two above, and then McDonald's once more. */
+/** Names people know: airports, stations, and what McDonald's calls its own restaurants. Build this after the two above, and then McDonald's once more. */
 const RESTAURANT_NAMES = "mcdonalds-names";
 const USAGE = `Usage:
   npm run import -- build <${[...Object.keys(BUILDERS), CITY_LINKS, RESTAURANT_CITIES, RESTAURANT_NAMES].join("|")}>
@@ -78,7 +79,7 @@ if (command === "build" && name === CITY_LINKS) {
       `and ${built.review.length} review notes written to ${fileOf(name)}`,
   );
 } else if (command === "build" && name === RESTAURANT_NAMES) {
-  const built = await buildKnownNames(await readBuilt<Bundle>("mcdonalds"), await readBuilt<Bundle>("airports"), await readBuilt<RestaurantCities>(RESTAURANT_CITIES));
+  const built = await buildKnownNames(await readBuilt<Bundle>("mcdonalds"), await readBuilt<Bundle>("airports"), await readBuilt<RestaurantCities>(RESTAURANT_CITIES), await readFinder());
   await writeFile(fileOf(name), JSON.stringify(built).replaceAll('],"', '],\n"') + "\n");
   console.log(`${Object.keys(built.names).length} restaurants with a name people know written to ${fileOf(name)}`);
 } else if (command === "build") {

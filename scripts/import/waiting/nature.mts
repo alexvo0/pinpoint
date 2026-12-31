@@ -114,7 +114,7 @@ for (const item of facts.items.values()) {
     thing: {
       ...(ours.get(item.id) ?? { source: WIKIDATA, key: item.id }), qid: item.id, name: name.replace(/, (?!upper|lower).*$/, "").replace(/ ?\([^)]+\)$/, "").replace(/^\p{Ll}/u, (l) => l.toUpperCase()), place: "", lat: at.lat, lng: at.lng, countries, city: null,
       aliases: item.aliases.filter((a) => a.length >= 3 && a.length <= 60).slice(0, 4), attributes: { wikidata: item.id, ...(c.what && { landmark_type: c.what }), ...(h && h > 0 && h < (which === "lighthouses" ? 150 : 8900) && { height_m: h }), ...(closed && { closed }) },
-      score, tags: closed ? ["closed"] : [], group: score < least ? "launch" : item.name ? undefined : "local",
+      score, tags: closed ? ["closed"] : [], group: score >= least && !item.name ? "local" : undefined,
     },
   });
 }
@@ -140,12 +140,12 @@ const needed = new Set(things.map((t) => t.city)), closed = things.some((t) => t
 const file: WaitingFile = {
   key: which, name: c.name, description: c.description, source: "Wikidata", credit: WIKIDATA_CREDIT, builtAt: new Date().toISOString(), score: "Wikipedia pages", order: "near", category: c.category, under: c.under,
   icon: c.icon, hue: c.hue, themes: which === "mountains" ? ["nature", "travel", "sports"] : ["nature", "travel"], words: c.words, yoursFirst: true, takesMissing: true,
-  questions: [{ key: "pages", kind: "score", label: "Wikipedia pages, at least", options: c.pages, start: least },
-    ...(closed ? [{ key: "closed", kind: "tag" as const, label: "Gone", on: "Keep, marked closed", off: "Leave off", start: "on" as const, things: "things that are gone", such: c.such }] : [])],
-  groups: [{ key: "launch", label: "Smaller ones in the UK, Belgium, South Africa and the Netherlands", on: "Keep all", start: "on" as const }, { key: "local", label: "No name in English", on: "Use local name", start: "on" as const }].filter((g) => things.some((t) => t.group === g.key)),
+  // No question about the Wikipedia pages: it hides whatever has fewer, also in a group that is kept, so the smaller ones of the launch countries never came on (31 Dec 2026).
+  questions: [...(closed ? [{ key: "closed", kind: "tag" as const, label: "Gone", on: "Keep, marked closed", off: "Leave off", start: "on" as const, things: "things that are gone", such: c.such }] : [])],
+  groups: [{ key: "local", label: "No name in English", on: "Use local name", start: "on" as const }].filter((g) => things.some((t) => t.group === g.key)),
   cities: cities.filter((x) => needed.has(x.qid)), things,
 };
 await mkdir(here, { recursive: true });
 await writeFile(path.join(here, `${which}.json`), JSON.stringify(file));
 const n = (what: (t: WaitingThing) => unknown) => things.filter(what).length;
-console.log(`${c.name}: ${things.length}; ${c.pages.map((p) => `from ${p} pages ${n((t) => t.score >= p)}`).join(", ")}; launch ${n((t) => t.group === "launch")}, GB ${n((t) => t.countries.includes("GB"))} BE ${n((t) => t.countries.includes("BE"))} NL ${n((t) => t.countries.includes("NL"))} ZA ${n((t) => t.countries.includes("ZA"))}; ${n((t) => t.group === "local")} local name, ${n((t) => t.attributes.height_m)} with height, ${n((t) => t.city)} in a city, ${n((t) => t.source !== WIKIDATA)} ours, ${n((t) => t.countries.length > 1)} on a border, ${n((t) => t.attributes.closed)} gone`);
+console.log(`${c.name}: ${things.length}; ${c.pages.map((p) => `from ${p} pages ${n((t) => t.score >= p)}`).join(", ")}; launch ${n((t) => t.score < least)}, GB ${n((t) => t.countries.includes("GB"))} BE ${n((t) => t.countries.includes("BE"))} NL ${n((t) => t.countries.includes("NL"))} ZA ${n((t) => t.countries.includes("ZA"))}; ${n((t) => t.group === "local")} local name, ${n((t) => t.attributes.height_m)} with height, ${n((t) => t.city)} in a city, ${n((t) => t.source !== WIKIDATA)} ours, ${n((t) => t.countries.length > 1)} on a border, ${n((t) => t.attributes.closed)} gone`);

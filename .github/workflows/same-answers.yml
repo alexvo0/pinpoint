@@ -1,0 +1,27 @@
+name: Same answers
+
+# Two words for one kind of museum become one (scripts/import/same-answers.mts), about 280 things. Only by hand, in a quiet
+# hour. It can stop at any moment and goes on where it was.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: same-answers
+
+jobs:
+  change:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/import/same-answers.mts --apply

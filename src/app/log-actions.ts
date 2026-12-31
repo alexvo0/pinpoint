@@ -15,6 +15,7 @@ import { readFields, shared, sharedFields, type FieldBase } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
 import { sportIn } from "@/lib/runs";
+import { askTimes } from "@/lib/times";
 import { askRun, askSaw } from "@/lib/venues";
 import { countryAt, placeFields } from "@/lib/where";
 
@@ -80,7 +81,7 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
     q.trim().length < 2 && !d.mine.length && !here ? supabase.rpc("my_log_lists") : null,
   ]);
   const thing = ({ street, closed, reopens, kind, asks, ...r }: Row): LogThing =>
-    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: askRun(askSaw(fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks), r.uses)) });
+    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: askTimes(askRun(askSaw(fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks), r.uses)), r.type, { driven: r.way === "driven" }) });
   type Own = Omit<LogList, "look" | "part"> & ListLook & { parts: Pick<PartRef, "id" | "name" | "own" | "fact">[] | null };
   return {
     here: here && thing(here), mine: d.mine.map(thing), others: d.others.map(thing), lists: d.lists.map(({ icon, hue, ...l }) => ({ ...l, look: { icon, hue } })),
@@ -105,7 +106,7 @@ export async function logInList(list: Pick<LogList, "id" | "part" | "way" | "typ
   return got.rows.map((r) => ({
     id: r.entityId, name: r.name, slug: r.slug, type: r.categoryKey, country: r.country, closed: r.closed ?? null, repeatable: !!kind.get(r.categoryKey)?.repeatable,
     own: false, what: null, city: null,
-    metres: null, done: r.done, logged: r.logged, way: list.way, list: null, uses: uses.get(r.entityId), fields: askRun(askSaw(fields(kind.get(r.categoryKey)?.id ?? 0, asks as Switches | null), uses.get(r.entityId))),
+    metres: null, done: r.done, logged: r.logged, way: list.way, list: null, uses: uses.get(r.entityId), fields: askTimes(askRun(askSaw(fields(kind.get(r.categoryKey)?.id ?? 0, asks as Switches | null), uses.get(r.entityId))), r.categoryKey, { driven: list.way === "driven" }),
   }));
 }
 
@@ -134,7 +135,7 @@ async function justLogged(supabase: Db, made: { entity: string; id?: string }, c
   return { ok: true, log: made.id ?? null, thing: {
     id: String(e.id), name: e.canonical_name, slug: e.slug, type: e.entity_types.key, country, closed: closedText(e.attributes.closed, e.attributes.reopens), repeatable: e.entity_types.repeatable,
     own, what: text("kind"), city: text("city"), metres: null, done: !made.id, logged: !made.id, way: null, list: null,
-    uses, fields: askRun(askSaw((await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null), uses), !!sportIn(e.attributes)),
+    uses, fields: askTimes(askRun(askSaw((await fieldsOf(supabase, [e.entity_types.id]))(e.entity_types.id, own ? OWN_ASKS : null), uses), !!sportIn(e.attributes)), e.entity_types.key, { attributes: e.attributes }),
   } };
 }
 
@@ -213,7 +214,7 @@ export async function visitForm(entityId: string | null, type: string, details: 
   const base = await sharedFields(t.id as number).catch(() => readFields(supabase, t.id as number));
   const first = new Set(["venue", "rating"]);
   const own = formFields([...(e ? [] : base.type), ...details.map(String).map((k, i) => ({ field_key: k, placement: first.has(k) ? "first" : "button", position: k === "venue" ? 0 : 20 + i, label_override: null, options_override: null }))], base.defs, {}, base.added);
-  const fields = e ? [...e.fields, ...own.filter((f) => !e.fields.some((x) => x.key === f.key))].sort((a, b) => a.position - b.position) : askSaw(own, null);
+  const fields = e ? [...e.fields, ...own.filter((f) => !e.fields.some((x) => x.key === f.key))].sort((a, b) => a.position - b.position) : askTimes(askSaw(own, null), type);
   return { fields, currency: e?.currency ?? "EUR", logs: e?.logs.filter((l) => l.status === "logged") ?? [] };
 }
 export type VisitForm = NonNullable<Awaited<ReturnType<typeof visitForm>>>;

@@ -1,6 +1,7 @@
 import type { PartRef } from "@/lib/list-parts";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import type { SetAnswers } from "@/lib/answers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicClient } from "@/lib/supabase/public";
 import type { AddedChoice } from "@/lib/choices";
@@ -155,6 +156,16 @@ export async function sharedNameCounts(): Promise<NameCounts> {
   cacheTag(CATALOGUE);
   cacheLife(LIFE);
   return readNameCounts(publicClient());
+}
+
+/** What the details of things can say (detail_answers): "Indoor", "Outdoor" or "Both". */
+export async function sharedAnswers(): Promise<SetAnswers> {
+  "use cache: remote";
+  cacheTag(CATALOGUE);
+  cacheLife(LIFE);
+  const { data, error } = await publicClient().rpc("set_answers");
+  if (error) throw new Error(error.message);
+  return data as SetAnswers;
 }
 
 /** Titles or artists of ours that have these words, for who has no account yet. Those we only know by name come from namesNotOurs(). */

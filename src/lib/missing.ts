@@ -1,6 +1,9 @@
 import "server-only";
+import { askedOn, type Asked } from "@/lib/answers";
+import { sharedAnswers } from "@/lib/shared";
 import { knownPlaces } from "@/lib/known-places";
-import { byItsName, chainOf, noStreet, type Missing } from "@/lib/missing-words";
+import { branchName, byItsName, chainOf, noStreet, type Close, type Missing } from "@/lib/missing-words";
+import type { FoundPlace } from "@/lib/places";
 import { getNearSpot } from "@/lib/nearby";
 import { plainWords } from "@/lib/place-files";
 import { createClient } from "@/lib/supabase/server";
@@ -17,11 +20,17 @@ type Resort = [id: string, name: string, country: string, lat: number, lng: numb
 let resorts: Promise<{ row: Resort; words: string }[]> | null = null;
 const skiing = () => (resorts ??= import("@/lib/left-out/ski-resorts.json").then((m) => (m.default as unknown as Resort[]).map((row) => ({ row, words: ` ${plainWords(row[1])} ` }))));
 
-type Bird = [qid: string, name: string, latin: string, dutch: string];
-/** Every living species with an English name (Wikidata, `birds-left.mts` in scripts/import/waiting), best known first. What the list has is taken out per search. */
-let birds: Promise<{ row: Bird; words: string }[]> | null = null;
-const species = () => (birds ??= import("@/lib/left-out/birds.json").then((m) => (m.default as unknown as Bird[]).map((row) => ({ row, words: ` ${row.slice(1).map(plainWords).join(" ")} ` }))));
-export const birdOf = async (qid: string) => (await species()).find((b) => b.row[0] === qid)?.row ?? null;
+type Animal = [qid: string, name: string, latin: string, dutch: string, /** Which of `groups` it is in, by number. */ groups: number[]];
+/** Living species with an English name (Wikidata, `animals-left.mts` in scripts/import/waiting), best known first. What the list has is taken out per search. */
+let animals: Promise<{ groups: string[]; all: { row: Animal; words: string }[] }> | null = null;
+const species = () => (animals ??= import("@/lib/left-out/animals.json").then((m) => {
+  const file = m.default as unknown as { groups: string[]; animals: Animal[] };
+  return { groups: file.groups, all: file.animals.map((row) => ({ row, words: ` ${row.slice(1, 4).map((w) => plainWords(w as string)).join(" ")} ` })) };
+}));
+export async function animalOf(qid: string): Promise<{ qid: string; name: string; latin: string; groups: string[] } | null> {
+  const { groups, all } = await species(), row = all.find((a) => a.row[0] === qid)?.row;
+  return row ? { qid, name: row[1], latin: row[2], groups: row[4].map((i) => groups[i]) } : null;
+}
 
 /** Which of the places in our own files belong on a list, by its kind. */
 const KIND: Record<string, RegExp> = {
@@ -56,8 +65,9 @@ const FEW = 5;
 /** Species with these words that the list doesn't have. */
 async function speciesFor(db: Awaited<ReturnType<typeof createClient>>, list: string, q: string): Promise<Missing[]> {
   const words = plainWords(q).split(" ").filter(Boolean);
-  // The best known come first and are on the list already, so more are asked about than are shown.
-  const hits = (await species()).filter((b) => words.every((w) => b.words.includes(` ${w}`))).slice(0, 60).map((b) => b.row);
+  // The best known come first and are on the list already, so more are asked about than are shown. Birds stand in front in the file, so what begins with the words goes before them.
+  const found = (await species()).all.filter((b) => words.every((w) => b.words.includes(` ${w}`))), begins = ` ${words.join(" ")}`;
+  const hits = [...found.filter((b) => b.words.startsWith(begins)), ...found.filter((b) => !b.words.startsWith(begins))].slice(0, 60).map((b) => b.row);
   if (!hits.length) return [];
   const { data, error } = await db.from("entities").select("natural_key,list_members!inner(list_id)").eq("source", "wikidata").in("natural_key", hits.map((h) => h[0])).eq("list_members.list_id", Number(list)).eq("list_members.excluded", false);
   if (error) return [];
@@ -85,17 +95,40 @@ async function found(kind: string, under: string | null, q: string, near: { name
 }
 
 /** What we know of with these words that is not on the list. Null where nothing can be added, or signed out. */
-export async function missingFor(list: string, q: string): Promise<{ missing: Missing[]; named?: boolean; around: { lat: number; lng: number } | null } | null> {
+export async function missingFor(list: string, q: string): Promise<{ missing: Missing[]; named?: boolean; asks: Asked[]; around: { lat: number; lng: number } | null } | null> {
   if (q.length < 3) return null;
   const db = await createClient();
   const [of, { data: claims }] = await Promise.all([listOf(list), db.auth.getClaims()]), kind = of?.kind;
   if (!of || !kind || !claims?.claims?.sub) return null;
-  if (of.named) return { missing: kind === "animal" ? await speciesFor(db, list, q).catch(() => []) : [], named: true, around: null };
+  const asks = askedOn(await sharedAnswers().catch(() => ({})), kind, of.under);
+  if (of.named) return { asks, missing: kind === "animal" ? await speciesFor(db, list, q).catch(() => []) : [], named: true, around: null };
   const near = await getNearSpot().catch(() => null), all = await found(kind, of.under, q, near).catch(() => []);
   // The list may have it by now, from somebody or from a later import.
   // One question for all of them: this goes with every search.
   const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place!.lat), p_lngs: all.map((m) => m.place!.lng), p_metres: sameWithin(kind) }) : { data: [], error: null };
   // Without an answer nothing is offered, or it could come in twice.
   const there = new Set((data ?? []) as number[]);
-  return { missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };
+  return { asks, missing: error ? [] : all.filter((_, i) => !there.has(i + 1)), around: near && { lat: near.lat, lng: near.lng } };
+}
+
+type Near = { id: number; name: string; type: string; attributes: Record<string, unknown>; metres: number };
+/** What a list has around a spot. */
+export async function closeTo(list: string, lat: number, lng: number, metres: number): Promise<Close[]> {
+  const { data } = await (await createClient()).rpc("list_close_by", { p_list: Number(list), p_lat: lat, p_lng: lng, p_metres: metres });
+  const text = (v: unknown) => (typeof v === "string" && v ? v : null);
+  return ((data ?? []) as Near[]).map((n) => ({ id: String(n.id), name: branchName(n.type, n.name, text(n.attributes.known) ?? text(n.attributes.address)), line: text(n.attributes.city), metres: n.metres }));
+}
+
+/** What the map found, as it can go on this list: with ours beside it when the list has it after all. */
+export async function asMissing(list: string, kind: string, found: FoundPlace[]): Promise<Missing[]> {
+  // "McDonald's" and a street also finds the street itself, which is no McDonald's.
+  const city = kind === "city", chain = chainOf(kind), right = found.filter((p) => (city ? p.town : !chain || p.name.search(chain.words) >= 0)).slice(0, 6);
+  // One question for all of them; what is there is only looked up for those it has.
+  const { data } = right.length && !city ? await (await createClient()).rpc("list_has_close", { p_list: Number(list), p_lats: right.map((p) => p.place.lat), p_lngs: right.map((p) => p.place.lng), p_metres: sameWithin(kind) }) : { data: null };
+  const there = data as number[] | null;
+  return Promise.all(right.map(async (p, i): Promise<Missing> => {
+    // The middle of a city is a few streets further on another map, so there the name says it.
+    const near = there && !there.includes(i + 1) ? [] : await closeTo(list, p.place.lat, p.place.lng, city ? 8000 : sameWithin(kind)), have = city ? near.find((n) => plainWords(n.name) === plainWords(p.name) || n.metres < 1000) : near[0];
+    return { key: `${p.name} ${p.place.lat} ${p.place.lng}`, name: chain ? p.place.address ?? p.line : p.name, line: chain ? p.place.city ?? p.line : p.line, place: p.place, how: "map", have: have ? { id: have.id, name: have.name } : null };
+  }));
 }

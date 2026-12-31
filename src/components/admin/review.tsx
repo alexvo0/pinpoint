@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Check, X } from "@phosphor-icons/react";
 import { decide, mergeThings, reviewList, settleThing } from "@/app/admin/actions";
 import type { DraftRow, RemovedDraft, Item, NewThing, Op, Option, Queue, Ref, Suggestion, WaitingList } from "@/lib/admin-types";
+import { answersFor, answerText, answerValue, type SetAnswers } from "@/lib/answers";
+import { AnswerPick } from "@/components/answer-pick";
 import { detailLabel, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText } from "@/lib/facts";
 import { category } from "@/lib/categories";
 import { CountryPick } from "@/components/country-pick";
@@ -42,7 +44,7 @@ const where = (thing: boolean, kind: Suggestion["kind"]): { about: About; group:
 /** Lists of our own that wait: each opens on its own page, above what people made. */
 const groupOf = (d: Pick<DraftRow, "kind">): Group => (d.kind === "update" ? "changes" : "new");
 
-export function ReviewQueue({ queue, drafts, removed, categories, countries }: { queue: Queue; drafts: DraftRow[]; removed: RemovedDraft[]; categories: Option[]; countries: Option[] }) {
+export function ReviewQueue({ queue, drafts, removed, categories, countries, set }: { set: SetAnswers; queue: Queue; drafts: DraftRow[]; removed: RemovedDraft[]; categories: Option[]; countries: Option[] }) {
   const rows: Row[] = [
     ...queue.lists.map((l): Row => ({ key: `l${l.id}`, about: "lists", group: l.again ? "changes" : "new", change: "again", l })),
     ...queue.things.map((t): Row => ({ key: `t${t.id}`, about: "things", group: "new", change: "missing", t })),
@@ -129,7 +131,7 @@ export function ReviewQueue({ queue, drafts, removed, categories, countries }: {
               {shown.length > 1 && <button type="button" aria-label="Skip to the next one" onClick={() => go((nr + 1) % shown.length)} className="inline-flex size-11 items-center justify-center text-ink"><CaretRight size={18} aria-hidden /></button>}
             </span>
           </div>
-          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : "t" in cur ? <ThingAsk key={cur.key} t={cur.t} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} />}
+          {"l" in cur ? <ListAsk key={cur.key} l={cur.l} /> : "t" in cur ? <ThingAsk key={cur.key} t={cur.t} /> : <Ask key={cur.key} s={cur.s} categories={categories} countries={countries} set={set} />}
         </div>
       </div>
       )}
@@ -249,7 +251,7 @@ function Diff({ now, next }: { now: string; next: React.ReactNode }) {
   );
 }
 
-function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]; countries: Option[] }) {
+function Ask({ s, categories, countries, set }: { set: SetAnswers; s: Suggestion; categories: Option[]; countries: Option[] }) {
   const { act, pending } = useAct();
   const e = s.entity, l = s.list;
   const name = e?.name ?? l?.name ?? "";
@@ -315,16 +317,16 @@ function Ask({ s, categories, countries }: { s: Suggestion; categories: Option[]
       </>
     );
   } else if (s.kind === "fact" && e && facts.length && (!s.field || facts.some((f) => f.key === s.field))) {
-    const f = facts.find((x) => x.key === fact);
-    const next = f ? factValue(f.kind, text) : null;
+    const f = facts.find((x) => x.key === fact), picks = f && answersFor(set, e.type, f.key);
+    const next = !f ? null : picks ? answerValue(text, picks) : factValue(f.kind, text);
     if (f && next != null) op = { op: "entity", id: e.id, fields: { [f.key]: next } };
     form = (
       <>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Which fact"><select value={fact} onChange={(x) => setFact(x.target.value)} className={inputClass}><option value="" disabled>Pick one</option>{facts.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select></Field>
-          <Field label="What it should be"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>
+          {picks ? <AnswerPick key={fact} label="What it should be" answers={picks} value={text} onChange={setText} /> : <Field label="What it should be"><input value={text} onChange={(x) => setText(x.target.value)} className={inputClass} /></Field>}
         </div>
-        {f && <Diff now={factText(e.fields[f.key])} next={next === undefined ? "This should be a number" : text} />}
+        {f && <Diff now={answerText(e.fields[f.key], picks ?? null)} next={next === undefined ? "This should be a number" : text} />}
       </>
     );
   } else if (s.kind === "missing" && l?.type) {
