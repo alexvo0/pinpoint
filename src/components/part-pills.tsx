@@ -68,8 +68,8 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   if (top1) pills.sort((a, b) => Number(b.id === part.id) - Number(a.id === part.id));
   const firstTypes = places ? [] : top.flatMap((id) => types.find((t) => t.id === id) ?? []), chosen = types.find((t) => t.fact === fact);
   const typePills = chosen && !firstTypes.includes(chosen) ? [chosen, ...firstTypes.slice(0, 2)] : firstTypes;
-  // Types that only filter stand behind one pill of their own when there are smaller lists too, or very many of them: "Distance" on Runs (Alex, 30 Dec 2026), "Ski area".
-  const filter = !part && !chosen && (inside.length > 0 || types.length > MANY) && !typePills.length && facts?.facts.length === 1 && types.length > 1 && types.every((t) => !t.own) ? facts.facts[0] : null;
+  // Types that only filter stand behind one pill of their own when there are smaller lists too, or very many of them: "Distance" on Runs (Alex, 30 Dec 2026), "Ski area". Always "Stars" on restaurants.
+  const filter = !part && !chosen && (inside.length > 0 || types.length > MANY || facts?.facts[0]?.key === "michelin") && !typePills.length && facts?.facts.length === 1 && types.length > 1 && types.every((t) => !t.own) ? facts.facts[0] : null;
   // Several series (Monuments, WorldTour) stand together behind a pill of their own, before the ones in sight (Alex, 30 Dec 2026).
   const series = !part && !fact && inside.length > 2 && inside.filter((l) => l.series).length > 1;
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
@@ -114,6 +114,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
       {known && facts && !someHaveNone(known.key) && known.known < facts.total && (
         <p className="mt-1.5 text-sm text-mut">Known for {count(known.known)} of {count(facts.total)}</p>
       )}
+      {known?.thin && !someHaveNone(known.key) && <p className="mt-1.5 text-sm text-mut">{factTitle(known.key)} is still missing for most. <button type="button" onClick={() => chooseFact(null)} className="font-medium text-acc">Show all</button></p>}
       {asks === "series" && series && <Sheet title="Series" onClose={() => setAsks(null)}><div className="pb-2"><InsideRows inside={inside} hrefOf={hrefOf} /></div></Sheet>}
       {asks === "type" && filter && (
         <Sheet title={factTitle(filter.key)} onClose={() => setAsks(null)}>
@@ -265,6 +266,7 @@ function Types({ fact: f, total, chosen, mine, press, canHold, onPick }: {
         {few && <button type="button" onClick={() => setWhole(true)} className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-acc">All {all.length}</button>}
       </div>
       {f.known < total && !someHaveNone(f.key) && <p className="mt-1.5 pl-1 text-sm text-mut">Known for {count(f.known)} of {count(total)}</p>}
+      {f.thin && !someHaveNone(f.key) && <p className="mt-1.5 pl-1 text-sm text-mut">Known for {count(f.known)} so far</p>}
     </section>
   );
 }

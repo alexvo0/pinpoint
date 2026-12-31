@@ -6,7 +6,7 @@ import { unstable_rethrow } from "next/navigation";
 import { DotsThree, Export, MapTrifold } from "@phosphor-icons/react";
 import { saveOpen } from "@/app/start-actions";
 import { AT_BOTTOM, BAR, OVER_TABS } from "@/components/open/bar";
-import { EmailLink } from "@/components/open/email-link";
+import { EmailBox, EmailCode, useEmailCode } from "@/components/open/email-code";
 import { Panel } from "@/components/panel";
 import { Bar, Count } from "@/components/progress";
 import { FinishedPanel } from "@/components/finished";
@@ -16,11 +16,12 @@ import { hueVars, listLook, type Hue, type IconName, type ListLook } from "@/lib
 import { device } from "@/lib/install";
 import { clearTicks, flipTick, inApp, OpenTicks, packTicks, readTicks, sayInPart, useInPart, useOpenTicks, wayOut } from "@/lib/open-ticks";
 import { copyLink, sharePath } from "@/lib/share";
+import { askList } from "@/lib/shelf/from-browser";
 import { createClient } from "@/lib/supabase/client";
 import type { TotalRule } from "@/lib/total";
 
 /** What the page needs to know of the list, for somebody without an account. */
-export type OpenInfo = { /** Closed, so only in the total once it is ticked. */ shut: string[]; /** Of its badge. */ face: { categoryKey: string | null; look: ListLook }; id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The page of a part too long to send along: the database says which ticks are in it. */ ask: { part: number | null; fact: string | null } | null; /** The total shows. */ goal: boolean } };
+export type OpenInfo = { /** Closed, so only in the total once it is ticked. */ shut: string[]; /** Of its badge. */ face: { categoryKey: string | null; look: ListLook }; id: string; name: string; path: string; /** The secret link they came in through. */ code: string | null; total: number; things: string[]; /** Ticked before they came here, for who has an account already. */ done: string[]; /** They only have to join. */ signedIn: boolean; /** "visited" */ word: string; /** "visits" */ track: string; /** They join a list that people do together. */ together?: boolean; /** One of ours: the usual page, where the bar comes with the first tick. */ ours?: { /** This part of it is followed, not all of it. */ part: string | null; /** Its things, on the page of a part: only those count there. */ only: string[] | null; /** The page of a part too long to send along: the database says which ticks are in it. */ ask: { part: number | null; fact: string | null; /** Mostly in files, see askList(). */ filed: boolean } | null; /** The total shows. */ goal: boolean } };
 
 const MapOpen = createContext<{ open: boolean; flip: () => void }>({ open: false, flip: () => {} });
 const never = () => () => {};
@@ -35,8 +36,8 @@ export function OpenTicking({ list, children }: { list: OpenInfo | null; childre
     const open = ask && list ? on.filter((id) => !inPart.has(id)).slice(0, 500) : [];
     if (!ask || !list || !key || !open.length) return;
     let gone = false;
-    void createClient().rpc("my_list_page", { p_list_id: Number(list.id), p_part: ask.part, p_filter: "all", p_sort: "az", p_limit: 500, p_offset: 0, p_only: open.map(Number), ...(ask.fact && { p_fact: ask.fact }) })
-      .then(({ data }) => { if (data && !gone) sayInPart(key, open, new Set((data as { rows: { id: string | number }[] }).rows.map((r) => String(r.id)))); }, () => {});
+    void askList(ask.filed, "my_list_page", { p_list_id: Number(list.id), p_part: ask.part, p_filter: "all", p_sort: "az", p_limit: 500, p_offset: 0, p_only: open.map(Number), ...(ask.fact && { p_fact: ask.fact }) })
+      .then((data) => { if (data && !gone) sayInPart(key, open, new Set((data as { rows: { id: string | number }[] }).rows.map((r) => String(r.id)))); }, () => {});
     return () => { gone = true; };
   }, [ask, list, key, on, inPart]);
   // Only the address comes along when they open the page in Safari.
@@ -179,7 +180,7 @@ function Among({ faces }: { faces: Face[] }) {
  * `next` is where they come back to, which then saves by itself. `?go=1` in the address starts Google at once, for who tapped it inside another app.
  */
 export function SavePanel({ ref: box, title, line, faces, next, kept = "Your ticks come along.", around = false }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string; /** What comes along when they have to open another browser by hand. */ kept?: string; /** Offer Explore without an account. What they ticked stays on this device. */ around?: boolean }) {
-  const app = useInApp(), [state, setState] = useState<"idle" | "busy" | "failed" | /** This app keeps them in: how to get out by hand. */ "steps">("idle");
+  const app = useInApp(), mail = useEmailCode(next), [state, setState] = useState<"idle" | "busy" | "failed" | /** This app keeps them in: how to get out by hand. */ "steps">("idle");
   const google = async () => {
     setState("busy");
     const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next())}` } });
@@ -209,6 +210,7 @@ export function SavePanel({ ref: box, title, line, faces, next, kept = "Your tic
   }, [box]);
   const iphone = app && device() === "iphone", browser = iphone ? "Safari" : "your browser";
   const steps: ReactNode[] = [<>Tap <DotsThree size={24} weight="bold" className="inline" aria-label="the three dots" /> at the top</>, <b key="b" className="font-semibold">{iphone ? "Open in external browser" : "Open in browser"}</b>, "Sign in with Google there"];
+  if (mail.sent && !app) return <Panel ref={box} aria-label="Check your email"><div className="px-5 pb-6 pt-7"><EmailCode mail={mail} sent={mail.sent} heading={(says) => <h2 className={H2}>{says}</h2>} /></div></Panel>;
   return (
     <Panel ref={box} aria-label={title} onClose={() => setState("idle")}>
       <div className="px-5 pb-6 pt-4">
@@ -224,8 +226,8 @@ export function SavePanel({ ref: box, title, line, faces, next, kept = "Your tic
             <button type="button" onClick={() => void copyLink(next(), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
           </>
         ) : <button type="button" disabled={state === "busy"} onClick={app ? out : google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
-        {/* The link in the email opens in another browser than the one inside an app, and signing in has to end where it began. */}
-        {!app && <EmailLink next={next} />}
+        {/* Inside another app they would be signed in there only, not in their own browser. */}
+        {!app && <div className="mt-2.5"><EmailBox mail={mail} /></div>}
         {around && <Link href="/explore" className="mt-1.5 flex min-h-11 items-center justify-center text-sm font-medium text-mut underline decoration-cl underline-offset-4">Look around first</Link>}
         <p className={`${around ? "" : "mt-3"} text-center text-sm text-mut`}>You choose what friends can see.</p>
         {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}

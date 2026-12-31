@@ -89,7 +89,7 @@ export const LEFT_OUT: Record<string, string[]> = {
     "catalogues", "category_facts", "category_types", "currency_rates", "detail_answers", "entity_type_log_fields", "entity_type_themes", "entity_types",
     "name_counts", "known_things", "list_well_known", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
   ],
-  "lists that wait in the back-end, handed in from a file": ["list_draft_pairs", "list_draft_things", "list_drafts"],
+  "lists that wait in the back-end, handed in from a file": ["came_by_hand", "list_draft_pairs", "list_draft_things", "list_drafts"],
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_pace", "health_slips"],
   "signs the names in our files; a new one goes with the next import of them": ["name_secret"],
   "how often a list was opened, kept for ninety days": ["list_days"],
@@ -97,6 +97,7 @@ export const LEFT_OUT: Record<string, string[]> = {
   "a list that was merged into another, for thirty days; the list itself is in the copies of before": ["list_merges"],
   "what Undo needs right after an import, gone after a day, and what Wikidata said about a name": ["imports", "new_name_looks"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
+  "which things of a list stand in the files of the bucket shelves (scripts/shelves): only things nobody did anything with": ["shelves", "shelf_counts", "shelf_places"],
   "worked out from the rest": [
     "containment_closure", "list_member_places", "list_closed", "list_place_counts", "list_sizes", "list_types", "log_links",
   ],

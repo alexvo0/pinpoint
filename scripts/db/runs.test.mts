@@ -163,3 +163,12 @@ test("a list that asks a finish time is taking part, whatever its category, and 
   await db.query("insert into logs (user_id, entity_id, status) values ($1, $2, 'logged')", [SANNE, vasa]);
   assert.deepEqual((await db.query("select fields -> 'saw' as saw from logs where entity_id = $1", [vasa])).rows[0].saw, ["took_part"]);
 });
+
+test("the best of one city belongs to that city, and a city we don't have is refused", options, async () => {
+  await db.query("insert into entity_types (key, name, primitive) values ('city', 'City', 'place') on conflict do nothing; insert into entities (entity_type_id, canonical_name, slug, source, natural_key) select id, 'Paris', 'paris-test', 'wikidata', 'Q90' from entity_types where key = 'city' on conflict do nothing");
+  const best = (key: string, city: string) => file(key, `Top runs in ${key}`, [run(`${key} Run`, "Marathon")], { check: { part_of: null, bigger: "none", city, famous: false, picked_by: null, picked_url: null, changes: "Once a year", missing: false } });
+  await live((await handIn(db, best("paris", "Q90")))!.draft);
+  const { rows } = await db.query("select c.natural_key, l.part_of_id from lists l join entities c on c.id = l.city_id where l.name = 'Top runs in paris'");
+  assert.deepEqual(rows, [{ natural_key: "Q90", part_of_id: null }]);
+  await assert.rejects(handIn(db, best("nowhere", "Q1")), /no city Q1/);
+});

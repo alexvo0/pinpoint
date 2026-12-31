@@ -13,6 +13,7 @@
     "pictures": "node scripts/import/pictures/cli.mts",
     "places": "node scripts/places/cli.mts",
     "rates": "node scripts/rates/cli.mts",
+    "shelves": "node scripts/shelves/cli.mts",
     "backup": "node scripts/backup/cli.mts",
     "test:pages": "node scripts/pages/open-pages.mts"
   },
@@ -20,6 +21,7 @@
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
+    "@vercel/analytics": "^2.0.1",
     "fflate": "^0.8.4",
     "maplibre-gl": "^6.23.1",
     "next": "16.5.3",

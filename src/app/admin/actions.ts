@@ -63,7 +63,15 @@ export async function settleDoubles(cases: Settled[]): Promise<Result> {
   return saveMany("admin_settle_doubles", { p_cases: cases });
 }
 export async function undoEdits(edits: string[]): Promise<Result> {
-  return edits.length && edits.every(idOk) ? edit("admin_undo_many", { p_edits: edits.map(Number) }) : BAD;
+  if (!edits.length || !edits.every(idOk)) return BAD;
+  // Newest first, a few at a time, because taking a hundred merges back takes longer than one question may.
+  const all = edits.map(Number).toSorted((a, b) => b - a);
+  let r: Result = BAD;
+  for (let i = 0; i < all.length; i += 10) {
+    r = await edit("admin_undo_many", { p_edits: all.slice(i, i + 10) });
+    if (!r.ok) break;
+  }
+  return r;
 }
 /** Saves many answers about names from files at once, in the same way. */
 export async function settleNames(rows: NameAnswer[]): Promise<Result> {
@@ -157,6 +165,10 @@ export async function moveOnList(id: string, entity: string, to: number | null) 
 }
 export async function decide(id: string, accept: boolean, op: Op | null, reply: string) {
   return idOk(id) ? edit("admin_decide", { p_id: Number(id), p_accept: accept, p_op: op, p_reply: reply }) : BAD;
+}
+/** Answers edits that came in together: `accept` are used and the others not. All that changes is one edit, so one undo. */
+export async function decideSet(set: string, accept: string[], fields: Fields, reply: string) {
+  return idOk(set) && Array.isArray(accept) && accept.every(idOk) ? edit("admin_decide_set", { p_set: Number(set), p_accept: accept.map(Number), p_fields: fields, p_reply: reply }) : BAD;
 }
 /** Puts an answer among those to pick when logging. `answer` is the typed one this settles. */
 export async function addChoice(entity: string, field: string, name: string, city: string, scope: ChoiceScope, answer: string | null) {

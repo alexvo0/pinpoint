@@ -145,7 +145,7 @@ async function allCities(): Promise<City[]> {
 }
 
 /** The place it is in and its office, too: some museums are only said to be in a building or a park. */
-const areasOf = (item: wd.Item) => ["P131", "P276", "P159"].flatMap((property) => wd.values(item, property));
+const areasOf = (item: wd.Item) => ["P131", "P276", "P159"].flatMap((property) => wd.values(item, property)).filter((id) => /^Q\w+$/.test(id));
 
 export function territoryOf(item: wd.Item, above: Map<string, string[]>): string | undefined {
   const areas = new Set(areasOf(item));

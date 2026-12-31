@@ -205,3 +205,19 @@ test("a place that goes takes its parts along", options, async () => {
     assert.equal((await rows(`select 1 from public.${t} where ${c} = $1`, [id])).length, 0, t);
   }
 });
+
+test("a fact of one category shows on the lists of that category only", options, async () => {
+  await db.query("reset role");
+  await db.query(`insert into public.entity_types (key, name, primitive, used_for) values ('stadium', 'Venue', 'place', 'things') on conflict (key) do nothing;
+    insert into public.category_facts (entity_type_id, key, own_name, many, category) select id, 'music', '{} clubs', true, 'clubbing' from public.entity_types where key = 'stadium' on conflict do nothing;
+    insert into public.catalogues (key, name, entity_type_id, size_class) select 'test-venues', 'Venues', id, 'finite' from public.entity_types where key = 'stadium';
+    insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility, follow_mode, category_id)
+      select c.id, v.name, v.name, 'manual', true, 'public', 'both', (select id from public.entity_types where key = v.category) from public.catalogues c, (values ('test-clubs', 'clubbing'), ('test-halls', null)) v(name, category) where c.key = 'test-venues';
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key, attributes)
+      select id, 'Club ' || n, 'club-' || n, 'clubs', 'k' || n, case when n <= 11 then '{"music":["House","Techno"]}' else '{}' end::jsonb from public.entity_types, generate_series(1, 14) n where key = 'stadium';
+    insert into public.list_members (list_id, entity_id) select l.id, e.id from public.lists l, public.entities e where l.slug in ('test-clubs', 'test-halls') and e.source = 'clubs';
+    select public.refresh_list(id) from public.lists where slug in ('test-clubs', 'test-halls');`);
+  const facts = async (slug: string) => (await rows("select public.list_facts(id) as x from public.lists where slug = $1", [slug]))[0].x.facts;
+  assert.deepEqual((await facts("test-clubs")).map((f: { key: string; known: number; values: { own: string }[] }) => [f.key, f.known, f.values.map((v) => v.own)]), [["music", 11, ["House clubs", "Techno clubs"]]]);
+  assert.deepEqual(await facts("test-halls"), []);
+});

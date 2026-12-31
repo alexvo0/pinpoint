@@ -100,7 +100,7 @@ export function DraftReview({ first, rest, hosts, categories, headings, themes }
               {newCategory(draft) && <Point>A new category: {newCategory(draft)!.name}</Point>}
               {draft.open > 0 && <Point>The {num(draft.open)} you left open stay off, and keep waiting here</Point>}
               {draft.pairs.some((p) => !p.answer) && <Point>The possible doubles you left open go to Doubles</Point>}
-              <Point>You can undo it from History for a month. What people logged by then stays.</Point>
+              <Point>You can undo it from History for a week. What people logged by then stays.</Point>
             </ul>
             <div className="grid grid-cols-2 gap-2.5">
               <button type="button" onClick={() => setAsking(false)} className={button.secondary}>Not yet</button>

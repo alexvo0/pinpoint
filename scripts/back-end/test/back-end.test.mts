@@ -341,6 +341,41 @@ test("a suggestion is private to its writer, and accepting it makes the edit", o
   await assert.rejects(admin("admin_decide($1, false, null, null)", s), /already/);
 });
 
+test("several edits to one thing go together and are answered in one go", options, async () => {
+  const huez = await id("Alpe d'Huez");
+  const send = (edits: object[], note = "Sign at the top") => as<{ s: string }>(SANNE, "select public.suggest_many($1, $2, $3) as s", [huez, JSON.stringify(edits), note]);
+  const three = [{ kind: "name", value: "L'Alpe d'Huez" }, { kind: "fact", field: "a.height_m", value: "1850" }, { kind: "fact", field: "a.area", value: "Isere" }];
+  await assert.rejects(send([]), /too short/);
+  await assert.rejects(send([three[1], three[1]]), /too short/);
+  await assert.rejects(send([{ kind: "double", value: "x" }, three[0]]), /too short/);
+  await assert.rejects(send([three[0], { kind: "fact", field: "source", value: "x" }]), /suggestions_field_check/);
+  assert.equal((await as(SANNE, "select * from public.suggestions")).length, 0, "all or nothing");
+  await assert.rejects(as(null, "select public.suggest_many(3, '[]', null)"), /permission denied/);
+  const [{ s }] = await send(three);
+  type Q = { suggestions: { id: string; set: string | null; note: string }[]; counts: { kind: string; n: number }[] };
+  const q = await admin("admin_queue()") as unknown as Q;
+  assert.deepEqual(q.suggestions.map((x) => [x.set, x.note]), [1, 2, 3].map(() => [String(s), "Sign at the top"]));
+  assert.deepEqual(q.counts.map((c) => [c.kind, c.n]), [["set", 1]], "a set is one of what waits");
+
+  const ids = q.suggestions.map((x) => x.id);
+  await assert.rejects(as(SANNE, "select public.admin_decide_set($1, null, null, null)", [s]), /Not allowed/);
+  const e = await admin("admin_decide_set($1, $2, $3, 'Thanks')", s, ids.slice(0, 2), JSON.stringify({ name: "L'Alpe d'Huez", "a.height_m": 1850 }));
+  const state = async () => (await db.query("select status from public.suggestions order by id")).rows.map((x) => x.status);
+  const thing = async () => (await db.query("select canonical_name as name, attributes ->> 'height_m' as high from public.entities where id = $1", [huez])).rows[0];
+  assert.deepEqual(await state(), ["accepted", "accepted", "declined"]);
+  assert.deepEqual(await thing(), { name: "L'Alpe d'Huez", high: "1850" });
+  await assert.rejects(admin("admin_decide_set($1, null, null, null)", s), /already/);
+  await admin("admin_undo($1)", e);
+  await admin("admin_reopen($1)", ids[0]);
+  assert.deepEqual(await state(), ["open", "open", "open"], "one undo brings all of it back");
+  assert.equal((await thing()).name, "Alpe d'Huez");
+  // One by itself is no set, and forty times is enough for a day, whatever was in them.
+  await send(three.slice(0, 1));
+  assert.equal(Number((await db.query("select count(*) n from public.suggestions where set_id is null")).rows[0].n), 1);
+  for (let i = 0; i < 38; i++) await send(three);
+  await assert.rejects(send(three), /a lot for one day/);
+});
+
 test("a suggestion can be about one detail, also an empty one", options, async () => {
   const huez = await id("Alpe d'Huez");
   const suggest = (kind: string, field: string | null) => as(SANNE, "select public.suggest($1, $2, null, 'Italy', null, $3)", [kind, huez, field]);
@@ -797,18 +832,23 @@ test("a load of another list leaves the cities of a reviewed list alone", option
   assert.deepEqual(await cities(), had);
 });
 
-test("a list that is live for a month is kept in short, and a next version still knows it", options, async () => {
+test("undo needs a list for a week, then it goes, and a next version still knows it", options, async () => {
   const { draft } = (await handIn(db, stages(all)))!;
   await admin("admin_draft_answer($1, 'off')", (await thing(draft, "Small one")).id);
   await steps(draft, true);
   const short = async () => (await db.query("select public.shorten_drafts() as n")).rows[0].n;
   assert.equal(await short(), 0, "not yet");
-  await db.query("update public.catalogue_edits set created_at = now() - interval '31 days'");
+  await db.query("update public.catalogue_edits set created_at = now() - interval '8 days'");
   assert.equal(await short(), 1);
   assert.equal(await short(), 0, "once");
-  assert.deepEqual([(await thing(draft, "Opera")).attributes, (await thing(draft, "Opera")).place, (await thing(draft, "Palace")).place], [{}, "", "Lyon, France"], "what is still open keeps all");
+  assert.deepEqual([await thing(draft, "Opera"), (await thing(draft, "Palace")).place], [undefined, "Lyon, France"], "what is still open keeps all");
+  const cities = async () => (await db.query("select x.child_id, x.parent_id from public.containment_edges x join public.entities e on e.id = x.child_id where e.natural_key ~ '^Q\\d$' order by 1, 2")).rows;
+  const had = await cities();
+  assert.ok(had.length > 0 && (await db.query("select 1 from public.came_by_hand")).rowCount);
+  await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"), climb("cauberg", "Cauberg"));
+  assert.deepEqual(await cities(), had, "a load leaves their city alone");
   assert.equal((await admin("admin_draft($1)", draft) as { fixed: boolean }).fixed, true);
-  await assert.rejects(admin("admin_draft_start($1, false)", draft), /more than a month/);
+  await assert.rejects(admin("admin_draft_start($1, false)", draft), /more than a week/);
   assert.equal(await handIn(db, stages(all)), null, "nothing changed, and what was left off stays off");
   await admin("admin_draft_answer($1, 'on')", (await thing(draft, "Palace")).id);
   await steps(draft, true);
@@ -1060,6 +1100,10 @@ test("the category of a new list can be chosen while it waits", options, async (
   await save(third, { name: "Sailing", theme: "sports", icon: "Boat", hue: "travel" });
   await steps(third, true);
   assert.equal(await lists(third), "sailing");
+  // A file can bring that category along.
+  const diving = { name: "Diving", theme: "sports", icon: "Boat", hue: "travel" };
+  const fourth = (await handIn(db, stages([stage("Q13", "Reef")], { key: "reefs", name: "Reefs", category: { key: "climb" }, newUnder: diving as never })))!.draft;
+  assert.deepEqual((await now(fourth)).new_under, diving);
   assert.deepEqual(await type("sailing"), { heading: "Sailing", used_for: "lists", icon: "Boat", hue: "travel", under: null, themes: ["sports"] });
   assert.equal((await type("climb")).heading, "Cycling");
 });

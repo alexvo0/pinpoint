@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { around, listMap, longMap, placeMap, pointOf, pointsMap, type MapData } from "@/lib/geo";
+import { filedLists } from "@/lib/shelf";
 import { tickPoints, type OwnPoint, type Points } from "@/lib/points";
 import { APP_NAME } from "@/lib/site";
 import { countsFor, inOrder, type Reach } from "@/lib/counts-for";
@@ -581,11 +582,14 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     if (!points) return null;
     const { all, own, near } = await points, mine = !partId && !byFact.p_fact;
     if (!all || all.count < 2 || all.count <= total / 2) return null;
-    return all.grouped ? longMap(all.points, own, { mine, near }) : pointsMap(all.points, 2, mine);
+    const map = all.grouped ? longMap(all.points, own, { mine, near }) : pointsMap(all.points, 2, mine);
+    return map && (await filedLists()).includes(s(l.id)) ? { ...map, filed: true } : map;
   };
 
   // A type that everything on the list has narrows nothing: "Marathon" on the World Marathon Majors. And a list that fits on one screen needs no types: "Mammals" on The Little Five.
-  const answered = ((await facts) as FactParts | null) ?? null, counted = answered && { ...answered, facts: answered.facts.filter((f) => partId || ((fact || answered.total > SHORT_UP_TO) && !f.values.some((v) => v.all >= answered.total))) }, factParts = counted && l.yours_first ? { ...counted, total: 0 } : counted;
+  const answered = ((await facts) as FactParts | null) ?? null, counted = answered && { ...answered, facts: answered.facts.filter((f) => partId || ((fact || answered.total > SHORT_UP_TO) && !f.values.some((v) => v.all >= answered.total))) }, 
+    // A catalogue doesn't say how long it is, only that a type leaves out most of it: "Techno" among clubs whose music is mostly unknown.
+    factParts = counted && l.yours_first ? { total: 0, facts: counted.facts.map((f) => ({ ...f, thin: f.known * 2 < counted.total })) } : counted;
   const types = typeItems(factParts), type = types.find((t) => t.fact === fact) ?? null;
   const partsToFollow = base.followMode !== "whole" && (parts.length > 0 || types.some((t) => t.own));
   const kinds = base.followMode !== "whole" ? followKinds(l.follow_parts) : [];

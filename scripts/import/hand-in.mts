@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "pg";
+import { bringBack } from "../shelves/beside.mts";
 import { connection } from "./connection.mts";
 import type { WaitingFile } from "./waiting/types.mts";
 import { addPrizes, anotherPrizeList } from "./prizes.mts";
@@ -61,12 +62,12 @@ export function openRules(c: WaitingFile["check"]): string[] {
 }
 
 /** What people tick is a golf course, what they are into is Golf. A new list says both, or it would stand under "Golf course". */
-async function withoutCategory(db: Client, { category: c, under, themes }: WaitingFile): Promise<string | null> {
+async function withoutCategory(db: Client, { category: c, under, newUnder, themes }: WaitingFile): Promise<string | null> {
   const known = (await db.query<{ used_for: string }>("select used_for from public.entity_types where key = $1 and merged_into_id is null", [c.key])).rows[0];
   const own = under === c.key && !known;
   if (!known && !c.heading?.trim() && !c.shown_under && (!under || own)) return `"${c.name ?? c.key}" is a new kind without a category. Say what somebody is into under "heading" ("Golf" for golf courses), or an existing one under "shown_under"`;
   // A set across several sports (Swedish Classic) is in no single category: it names its theme instead.
-  if (known?.used_for === "things" && !under && !themes?.length) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
+  if (known?.used_for === "things" && !under && !newUnder && !themes?.length) return `"${c.key}" is only what people tick. Say the category under "under" ("rugby" for rugby venues)`;
   for (const key of [c.shown_under, own ? undefined : under]) {
     if (key && !(await db.query("select 1 from public.entity_types where key = $1 and merged_into_id is null and shown_under_id is null and used_for <> 'things'", [key])).rowCount) return `"${key}" is no category`;
   }
@@ -77,7 +78,7 @@ type Draft = { id: string; status: string; kind: string; list_id: string | null;
 
 async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | null> {
   await db.query("select pg_advisory_xact_lock(hashtext('hand-in'))");
-  // Lists that are live for a month are kept in short.
+  // Of lists that are live for a week only goes on what a next version needs.
   await db.query("select public.shorten_drafts()");
   const drafts = (await db.query<Draft>("select id, status, kind, list_id, answers from public.list_drafts where key = $1 order by id for update", [file.key])).rows;
   const open = drafts.find((d) => d.status !== "live");
@@ -90,10 +91,12 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   if (file.list && !listed) throw new Error(`There is no list ${file.list}`);
   const list = live?.list_id ?? listed ?? null;
   const kind = list ? "update" : "new";
+  if (file.fixes && !list) throw new Error(`${file.name}: fixes are for a list that is live`);
 
   const unchecked = kind === "new" && !file.yoursFirst ? openRules(file.check) : [];
   if (unchecked.length) throw new Error(`${file.name}: not checked against the rules for content yet. Fill in under "check": ${unchecked.join(", ")}`);
 
+  if (file.check?.city && !(await db.query("select 1 from public.entities e join public.entity_types t on t.id = e.entity_type_id and t.key = 'city' where e.source = 'wikidata' and e.natural_key = $1", [file.check.city])).rowCount) throw new Error(`${file.name}: we have no city ${file.check.city}`);
   const homeless = kind === "new" ? await withoutCategory(db, file) : null;
   if (homeless) throw new Error(`${file.name}: ${homeless}`);
 
@@ -109,8 +112,8 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   );
 
   // A newer version takes the place of the one that waits, with the answers given so far.
-  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
-  const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))) };
+  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.fixes && { fixes: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
+  const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))), ...(file.newUnder && { under: file.newUnder }) };
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;
   if (open?.status === "removed" && open.kind === "update") await db.query("update public.list_drafts set status = 'waiting', removed_at = null where id = $1", [id]);
@@ -190,17 +193,19 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
          union all select 'countries', known.codes where known.codes is not null and not exists (
            select 1 from public.containment_edges x where x.parent_id = e.id and x.kind = 'component')
          union all select 'a.' || key, value from jsonb_each(i.attributes)
-         union all select 'a.' || k, 'null'::jsonb from unnest(array['closed', 'reopens']) k where not i.attributes ? k and e.attributes ? k) n
+         union all select 'a.' || k, 'null'::jsonb from unnest(array['closed', 'reopens']) k where not $3 and not i.attributes ? k and e.attributes ? k) n
        cross join lateral (select coalesce(e.overrides -> n.k, o.ours -> n.k, 'null') as said) s
        -- Prizes add up.
        cross join lateral (select case when n.k = 'a.awards' then ${addPrizes("s.said", "n.v")} else n.v end as v) m
        where m.v is distinct from s.said
          -- A second list fills in what is empty and never changes what is there, or two files would undo each other for ever.
-         and not (other.second and n.k not in ('a.awards', 'a.closed', 'a.reopens') and s.said not in ('null', '[null, null]', '[]', '""'))
+         and not (other.second and not $3 and n.k not in ('a.awards', 'a.closed', 'a.reopens') and s.said not in ('null', '[null, null]', '[]', '""'))
          -- A few metres is nobody's news.
          and not (n.k = 'place' and s.said ->> 0 is not null and extensions.st_dwithin(extensions.st_makepoint(i.lng, i.lat)::extensions.geography,
            extensions.st_makepoint((s.said ->> 1)::float8, (s.said ->> 0)::float8)::extensions.geography, 300))) f
-     where f.fields is not null on conflict do nothing`, [id, list]);
+     where f.fields is not null on conflict do nothing`, [id, list, !!file.fixes]);
+  // Fixes name only a few things: the rest of the list is not gone, and none of them is a guest.
+  if (file.fixes) return;
   // On the list, and only a guest there: off it, for whoever logs it there to add. Not what was looked at before.
   await db.query(
     `insert into public.list_draft_things (${columns}, change, answer, entity_id)
@@ -229,6 +234,8 @@ if (process.argv[1] === import.meta.filename) {
   try {
     for (const name of names) {
       const file = JSON.parse(await readFile(path.resolve(name), "utf8")) as WaitingFile;
+      // What is only in files (scripts/shelves) has to be there to compare with.
+      await bringBack(db, file.things, file.list);
       const done = await handIn(db, file);
       console.log(done?.removed ? `${file.name}: removed in the back-end before, so it stays under Removed` : done ? `${file.name}: ${done.things} things wait in the back-end (${done.kind}), ${done.pairs} may be there twice` : `${file.name}: nothing changed`);
     }

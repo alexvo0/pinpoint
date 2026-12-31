@@ -23,6 +23,9 @@ test("what goes against a rule is said", () => {
   assert.equal(r.badge[0], "None, over 12 things");
   assert.ok(r.picked[1] && r.source[1] && r.missing[1]);
 });
+test("the best of one city is part of nothing, and that is fine", () => {
+  assert.deepEqual(read(draft({ city: "Q90", bigger: "Landmarks", changes: "Once a year", missing: false })).part, ["Nothing, it belongs to its city", null]);
+});
 test("lists without a catalogue, by what to do", () => {
   const l = (name: string, bigger: string | null, match: LoneList["match"] = null) => ({ id: name, name, bigger, match }) as LoneList;
   const g = loneGroups([l("Capitals", null, { id: "1", name: "Cities" }), l("50 Best", "Restaurants"), l("Wonders", "Landmarks"), l("Stirling", "Landmarks"), l("Countries", "none"), l("Season", null)]);
