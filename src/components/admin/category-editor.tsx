@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, CaretLeft, Plus } from "@phosphor-icons/react";
 import { mergeCategory, newCategory, saveCategory } from "@/app/admin/actions";
 import type { AdminCategory, Detail, Option } from "@/lib/admin-types";
 import { category, countWord } from "@/lib/categories";
+import { detailLabel } from "@/lib/facts";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
 import { useAct } from "@/components/admin/shell";
@@ -56,6 +57,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
     shown_under: f.shown_under ?? "", themes: f.themes, icon: f.icon ?? look.icon as string, hue: f.hue ?? look.hue as string,
   });
   const [rows, setRows] = useState<Detail[]>(f.details);
+  const [said, setSaid] = useState(Object.fromEntries(Object.entries(f.answers).map(([k, a]) => [k, a.join("\n")])));
   const [into, setInto] = useState("");
   const [sure, setSure] = useState(false);
   const text = (k: "name" | "plural" | "heading" | "used_for" | "counted" | "words" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
@@ -91,6 +93,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
         act(() => saveCategory(cat.key, {
           name: v.name.trim(), plural: v.plural.trim() || null, heading: v.heading.trim() || null, used_for: v.used_for, words: v.words.trim() || null, logged: v.logged.trim(), wishlisted: v.wishlisted.trim(), repeatable: v.repeatable,
           shown_under: v.shown_under || null, themes: v.themes, details: rows.map((d) => ({ ...d, label: d.label?.trim() || null })),
+          answers: Object.fromEntries(Object.entries(said).map(([k, t]) => [k, t.split("\n").map((a) => a.trim()).filter(Boolean)])),
           // Left alone, the app's own icon and colour stay in charge.
           ...(v.counted.trim() !== countWord(cat.key) ? { counted: v.counted.trim() || null } : {}),
           ...(v.icon !== look.icon ? { icon: v.icon } : {}), ...(v.hue !== look.hue ? { hue: v.hue } : {}),
@@ -157,6 +160,12 @@ export function CategoryEditor({ cat, all, themes, details }: {
               ))}
             </ul>
           </Card>
+          {Object.keys(said).length > 0 && (
+            <Card className="grid gap-4 p-4">
+              <div><h2 className="font-medium">Set answers</h2><p className="text-sm text-mut">What people pick from, one per line. &ldquo;Both&rdquo; stands for all the others. Things keep the answer they have.</p></div>
+              {Object.entries(said).map(([k, t]) => <Field key={k} label={detailLabel(`a.${k}`, cat.key)}><textarea rows={Math.min(10, t.split("\n").length + 1)} value={t} onChange={(e) => setSaid({ ...said, [k]: e.target.value })} className={`${inputClass} py-2.5`} /></Field>)}
+            </Card>
+          )}
           <button type="submit" disabled={pending} className={primary}>Save</button>
         </div>
       </form>

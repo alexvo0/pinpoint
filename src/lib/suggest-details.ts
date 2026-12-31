@@ -1,16 +1,19 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { detailLabel, factFields, factText, FIXED_CATEGORIES, type FactKind, type Fields } from "@/lib/facts";
+import { answersFor, answerText, type SetAnswers } from "@/lib/answers";
+import { sharedAnswers } from "@/lib/shared";
 import { withoutSports } from "@/lib/venues";
 
 type Option = { key: string; name: string };
 /** One detail someone can suggest an edit to. `now` is what it says today, empty when it is not filled in yet. */
-export type Detail = { key: string; label: string; now: string; input: FactKind | "line" | "alias" | "countries" | "place" | "category" | "photo" };
+export type Detail = { key: string; label: string; now: string; input: FactKind | "line" | "alias" | "countries" | "place" | "category" | "photo"; /** What it can say, when that is set. */ answers?: string[] };
 export type ThingDetails = { details: Detail[]; countries: Option[]; codes: string[]; categories: Option[]; /** The key of its category. */ type: string };
 
 /** Everything there is to say about a thing, filled in or not. Read when someone opens "Suggest an edit", not with the page. */
 export async function thingDetails(id: number): Promise<ThingDetails | null> {
   const supabase = await createClient();
+  const set = sharedAnswers().catch((): SetAnswers => ({}));
   const [{ data: e }, { data: aliases }, { data: own }, { data: photo }, { data: countries }, { data: categories }, { data: usesRow }] = await Promise.all([
     supabase.from("entities").select("canonical_name,summary,lat,attributes,entity_types(key,name,primitive)").eq("id", id).maybeSingle(),
     supabase.from("entity_aliases").select("alias").eq("entity_id", id).order("alias").limit(50),
@@ -22,6 +25,7 @@ export async function thingDetails(id: number): Promise<ThingDetails | null> {
     supabase.rpc("venue_uses", { p_ids: [id] }),
   ]);
   if (!e) return null;
+  const all = await set;
   const type = (e as unknown as { entity_types: { key: string; name: string; primitive: string } }).entity_types;
   const fields: Fields = Object.fromEntries(Object.entries((e.attributes ?? {}) as Fields).map(([k, v]) => [`a.${k}`, v]));
   const at = (own ?? []) as { code: string; name: string }[];
@@ -36,7 +40,7 @@ export async function thingDetails(id: number): Promise<ThingDetails | null> {
     d("aliases", ((aliases ?? []) as { alias: string }[]).map((a) => a.alias).join(", "), "alias"),
     ...(somewhere && !["country", "continent", "territory"].includes(type.key) ? [d("countries", at.map((c) => c.name).join(", "), "countries")] : []),
     ...(somewhere ? [d("place", e.lat == null ? "" : "On the map", "place")] : []),
-    ...factFields(type.key, fields, not).map((f): Detail => ({ key: f.key, label: f.label, now: factText(fields[f.key]), input: f.kind })),
+    ...factFields(type.key, fields, not).map((f): Detail => { const answers = answersFor(all, type.key, f.key); return { key: f.key, label: f.label, now: answerText(fields[f.key], answers), input: f.kind, ...(answers && { answers }) }; }),
     ...(FIXED_CATEGORIES.includes(type.key) ? [] : [d("category", type.name, "category")]),
     d("summary", (e.summary as string | null) ?? "", "line"),
     d("photo", photo ? "There is one" : "", "photo"),

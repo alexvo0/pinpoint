@@ -157,6 +157,8 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
   const answers = (last?.answers ?? {}) as { questions?: Record<string, string | number>; groups?: Record<string, string> };
   const least = file.questions.flatMap((q) => (q.kind === "score" ? [Number(answers.questions?.[q.key] ?? q.start)] : []))[0] ?? 0;
   const without = file.questions.flatMap((q) => (q.kind === "tag" && (answers.questions?.[q.key] ?? q.start) === "off" ? [q.key] : []));
+  // What the question about the score kept off an earlier version was never on it, also when its group said "Keep all": nobody chose against it.
+  const kept = `(select coalesce(max(coalesce(d.answers -> 'questions' ->> (q ->> 'key'), q ->> 'start')::int), 0) from jsonb_array_elements(d.questions) q where q ->> 'kind' = 'score')`;
   const never = file.groups.flatMap((g) => ((answers.groups?.[g.key] ?? g.start) === "off" ? [g.key] : []));
   await db.query(
     `insert into public.list_draft_things (${columns}, change, answer)
@@ -164,7 +166,7 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
      where i.score >= $3 and not i.tags && $4::text[] and (i.grp is null or not i.grp = any($5::text[]))
        and not exists (select 1 from public.list_members m where m.list_id = $2 and m.entity_id = i.entity_id and (i.hosts or not m.hosts))
        and not exists (select 1 from public.list_draft_things t join public.list_drafts d on d.id = t.draft_id
-         where (d.key = $6 or d.list_id = $2) and d.id <> $1 and t.source = i.source and t.key = i.key and not (t.answer is null and t.grp is null and not t.done and t.score < $3)
+         where (d.key = $6 or d.list_id = $2) and d.id <> $1 and t.source = i.source and t.key = i.key and not (t.answer is null and not t.done and (t.grp is null and t.score < $3 or t.grp is not null and coalesce(d.answers -> 'groups' ->> t.grp = 'on', false) and t.score < ${kept}))
            -- A guest that is a home now.
            and not exists (select 1 from public.list_members m where m.list_id = $2 and m.entity_id = i.entity_id and m.hosts and not i.hosts))
      on conflict do nothing`,

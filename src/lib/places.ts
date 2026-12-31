@@ -72,3 +72,16 @@ export function readPhoton(json: unknown): FoundPlace[] {
     };
   }));
 }
+
+/** Reads what Geoapify answers while somebody types (format json, https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/). A country, state or postcode is no answer here. */
+export function readGeoapify(json: unknown): FoundPlace[] {
+  const rows = (json as { results?: Record<string, unknown>[] } | null)?.results;
+  return oneOfEach((Array.isArray(rows) ? rows : []).filter((r) => !["country", "state", "county", "postcode", "unknown"].includes(text(r, "result_type"))).map((r) => {
+    const kind = text(r, "result_type"), town = kind === "city", street = [text(r, "street"), text(r, "housenumber")].filter(Boolean).join(" ");
+    return {
+      name: town ? text(r, "city") || text(r, "name") : text(r, "name") === text(r, "street") ? "" : text(r, "name"), street: town ? "" : street,
+      city: town ? "" : text(r, "city") || text(r, "county"), country: text(r, "country"), code: text(r, "country_code"), osm: "", kind: "",
+      region: town ? text(r, "state") || text(r, "county") : null, lat: Number(r.lat ?? NaN), lng: Number(r.lon ?? NaN),
+    };
+  }));
+}

@@ -469,7 +469,7 @@ test("a category changes its name, words, themes and log details, and undo puts 
   assert.deepEqual(now.fields, {
     name: "Hill", plural: "hills", icon: "Tree", hue: "nature", counted: "ridden", words: "hills, cycling", logged: "Climbed", wishlisted: "Want to go", repeatable: true, shown_under: null, heading: null, used_for: "both",
     themes: ["sports", "travel"], details: [
-      { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }],
+      { key: "rating", place: "first", label: null, options: null }, { key: "stand", place: "button", label: "Where", options: ["Left", "Right"] }], answers: {},
   });
   assert.equal(await admin("admin_save_category('climb', $1)", JSON.stringify(now.fields)), null, "the same again is no change");
   const second = await admin("admin_save_category('climb', $1)", JSON.stringify({ details: [] }));
@@ -739,6 +739,20 @@ test("a newer version keeps the answers; once live only what differs comes in", 
   assert.deepEqual(await members(list), ["Celestins", "Celestins", "Odeon", "Our opera"]);
   assert.equal((await entity("Our opera")).overrides.name, "Opera");
   await assertFresh();
+});
+
+test("what the score kept off though its group said keep all comes with the next version", options, async () => {
+  const groups = [{ key: "launch", label: "Less known, from here", start: "on" as const }, { key: "ruin", label: "Ruins", start: "off" as const }];
+  const local = stage("Q7", "Small one", { score: 1, group: "launch" }), ruin = stage("Q5", "Old stones", { score: 1, group: "ruin" }), unknown = stage("Q8", "Unknown one", { score: 1 });
+  const { draft } = (await handIn(db, stages([stage("Q1", "Opera"), local, ruin, unknown], { key: "stages", name: "Stages", groups })))!;
+  await steps(draft, true);
+  const next = [stage("Q1", "Opera"), local, ruin, unknown].map((t) => ({ ...t, group: undefined }));
+  const later = (await handIn(db, stages(next, { key: "stages", name: "Stages", questions: [], groups: [] })))!;
+  // Somebody chose against ruins and against the least known, never against this one.
+  assert.deepEqual((await db.query("select name, change, answer from public.list_draft_things where draft_id = $1", [later.draft])).rows, [{ name: "Small one", change: "new", answer: "on" }]);
+  await db.query("delete from public.list_drafts where id = $1", [later.draft]);
+  await steps(draft, false);
+  await db.query("delete from public.list_drafts where id = $1", [draft]);
 });
 
 test("an update sets guests aside, a new list starts without them, and undo puts them back", options, async () => {

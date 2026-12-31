@@ -12,6 +12,7 @@ import { showToast } from "@/components/toast";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
 import { logDate } from "@/lib/log-lines";
+import { timeKind } from "@/lib/times";
 import { addPhotos } from "@/lib/own-photos";
 import type { Details, QuickLog as Saver } from "@/lib/quick-log";
 
@@ -53,13 +54,13 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
   const router = useRouter();
   const [fields, setFields] = useState(t.fields), [currency, setCurrency] = useState("EUR");
   const [v, setV] = useState(() => valuesOf(had?.log, t.fields, "EUR"));
-  // The time of a run and the venue of a concert or show are what people come to fill in, so that question is there at once (Alex, 30 Dec 2026).
-  const [open, setOpen] = useState<string | null>(() => askedNow(fields, v).find((f) => f.key === "finish_time" || (VENUE_FIRST.has(t.type ?? "") && f.key === "venue" && !isFilled(v, f.key)))?.key ?? null), [picking, setPicking] = useState(false);
+  // The time of a run, a lap and the venue of a concert or show are what people come to fill in, so that question is there at once (Alex, 30 and 31 Dec 2026).
+  const [open, setOpen] = useState<string | null>(() => askedNow(fields, v).find((f) => !!timeKind(f.key) || (VENUE_FIRST.has(t.type ?? "") && f.key === "venue" && !isFilled(v, f.key)))?.key ?? null), [picking, setPicking] = useState(false);
   const [state, setState] = useState<"" | "failed" | "price">("");
   const [people, setPeople] = useState<string[] | null>(null), [photos, setPhotos] = useState(had?.photos ?? 0), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
   const files = useRef<HTMLInputElement>(null), [asks, setAsks] = useState(0);
-  // Open by itself: the theatres of a show follow a moment later, while somebody may be typing already.
-  const [late] = useState(() => open === "venue" && t.type !== "artist" && !t.whole);
+  // Open by itself: the theatres of a show, and whether a race can take ten hours, follow a moment later, while somebody may be typing already.
+  const [late] = useState(() => !t.whole && (open === "finish_time" || (open === "venue" && t.type !== "artist")));
   useEffect(() => {
     if (!late) return;
     let gone = false;
@@ -109,7 +110,7 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
   const tapped = useRef(false);
   // By itself a search opens only with a keyboard at hand: on a phone its field stands there, and one tap brings the keyboard.
   const [search, setSearch] = useState(() => !!open && matchMedia("(pointer: fine)").matches);
-  useEffect(() => { if (open && tapped.current && !PICKED.has(open)) answer.current?.querySelector("input")?.focus(); }, [open]);
+  useEffect(() => { if (open && tapped.current && !PICKED.has(open)) (answer.current?.querySelector<HTMLElement>("[data-first]") ?? answer.current?.querySelector("input"))?.focus(); }, [open]);
 
   const rating = fields.find((f) => f.key === "rating");
   // Photo and people first and private last, for every category; what only some ask stands in between.
@@ -163,13 +164,13 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
           {rating && <div className="mt-1.5"><RatingInput alone label={rating.label} value={v.rating} onChange={(n) => set("rating", n)} /></div>}
           <div className={`${LINE} mt-1`}>
             {row.map((f) => {
-              const I = FIELD_ICON[f.key] ?? NotePencil, has = f.key === "photos" ? photos > 0 : isFilled(v, f.key), many = f.key === "photos" && photos > 1;
+              const I = FIELD_ICON[f.key] ?? NotePencil, has = f.key === "photos" ? photos > 0 : isFilled(v, f.key), many = f.key === "photos" && photos > 1, time = timeKind(f.key) && open !== f.key && has ? String(v[f.key as "lap_time"]) : null;
               return (
                 <button key={f.key} type="button" title={f.label} disabled={f.key === "photos" && busy}
                   aria-label={f.key === "photos" ? (photos ? `Add photos, ${photos} added` : "Add photos") : f.key === "visibility" ? "Private, only you see this log" : f.label}
                   {...(f.key === "visibility" ? { "aria-pressed": v.private } : f.key === "photos" ? {} : { "aria-expanded": open === f.key })} onClick={() => tap(f)}
-                  className={`tap-tall inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-full border ${many ? "px-3" : ""} ${open === f.key || has ? "border-acc bg-tint text-tk" : "border-cl text-mut"} ${f.key === "photos" && busy ? "animate-pulse" : ""}`}>
-                  <I size={19} weight={has ? "fill" : "regular"} aria-hidden />{many && <span className="text-sm font-medium tabular-nums">{photos}</span>}
+                  className={`tap-tall inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-full border ${many || time ? "px-3" : ""} ${open === f.key || has ? "border-acc bg-tint text-tk" : "border-cl text-mut"} ${f.key === "photos" && busy ? "animate-pulse" : ""}`}>
+                  <I size={19} weight={has ? "fill" : "regular"} aria-hidden />{(many || time) && <span className="text-sm font-medium tabular-nums">{time ?? photos}</span>}
                 </button>
               );
             })}
