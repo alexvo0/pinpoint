@@ -75,6 +75,8 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 
 McDonald's at an airport or a big station, and those with a street in another script, get a name people know: "Arlanda Airport", "Central Station", "Near Ōtsuka Station" (Alex, 28 Dec 2026). `npm run import -- build mcdonalds-names` works them out from our airports and the stations on Wikidata and writes `built/mcdonalds-names.json`; the build of `mcdonalds` puts them in `attributes.known`, and the app shows the address behind the city. All others get what McDonald's itself calls them in its restaurant finder, "Liverpool Street" for Unit 25 The Concourse (`branch-names.mts`; Alex, 31 Dec 2026). The finder comes from [All the Places](https://www.alltheplaces.xyz/) (CC0, each week), kept in `overture/finder/`; delete that folder for fresh files. It has only streets for the United States, Germany, Austria and Poland, and nothing for China, so the street stays there. Never fill these names from OpenStreetMap. So the order is `mcdonalds`, `mcdonalds-cities`, `mcdonalds-names`, `mcdonalds` again.
 
+A merge never loads the lists named in `at-night.txt`, because thousands of rows at once make the app slow. Start the workflow "Load catalogues" at night with their names instead (`mcdonalds karting-tracks`).
+
 `mcdonalds-names` is no list: a load accepts the name, because the workflow gives every built file that changed, and does nothing with it. That last build also writes `src/lib/left-out/mcdonalds.json`: branches our source has but we left out as uncertain. "Add a McDonald's" offers them under "Not on the list yet".
 
 ## What a load does

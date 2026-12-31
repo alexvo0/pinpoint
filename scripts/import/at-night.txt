@@ -1,0 +1,4 @@
+mcdonalds
+mcdonalds-names
+mcdonalds-cities
+karting-tracks
