@@ -11,8 +11,9 @@ import { Panel } from "@/components/panel";
 import type { AddAnswer, ListRow } from "@/lib/data";
 import type { PartItem } from "@/lib/list-parts";
 import { searchNames } from "@/lib/categories";
-import { wordsFor } from "@/lib/missing-words";
+import { wordsFor, type Missing } from "@/lib/missing-words";
 import { TITLES } from "@/lib/own-lists";
+import { useLive } from "@/lib/use-live";
 import { newKey } from "@/lib/waiting";
 
 /** Null when it didn't load. */
@@ -79,7 +80,10 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
   useEffect(() => { if (window.matchMedia("(hover: hover) and (min-width: 1000px)").matches) field.current?.focus(); }, []);
 
   // A place that isn't on the list: out of our own source, from the map after a tap, or added by hand.
-  const [self, setSelf] = useState(false), map = useMapSearch(list.id), onMap = map.state?.q === find ? map.state : null;
+  const [self, setSelf] = useState(false), map = useMapSearch(list.id), here = got?.key === key ? got.data : null;
+  // The map by itself, once we know that the list has little with these words. A tap on the button looks further.
+  const live = useLive<Missing>(find, list.id, !self && !!here?.missing && !here.named && !list.sport && here.rows.length + here.missing.length < 5);
+  const pressed = map.state?.q === find ? map.state : null, onMap = pressed ?? (live.rows ? { q: find, busy: false, rows: live.rows, error: null } : null);
   const isIn = (id: string, called: string) => { count(id, true); setSelf(false); setFact(null); if (called !== find) setQ(called); setAgain((a) => a + 1); };
   const adding = useAdd(list, isIn);
   // What the map found and we have after all stands above already, or comes without the heading.
@@ -163,8 +167,10 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
               {adding.error && <p role="alert" className="px-1 pt-2 text-sm">{adding.error}</p>}
               <div className="mt-2">
                 {/* The map knows streets and buildings, no runs. */}
-                {list.sport || named ? null : !onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
-                  : <p className="px-1 py-1.5 text-sm text-mut">{ours.length || onMap.rows.some((m) => !m.have) ? <>From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a></> : onMap.rows.length ? "The map has no others." : "Not on the map either."}</p>}
+                {list.sport || named ? null : live.busy && !pressed ? <p role="status" className="flex min-h-11 items-center px-1 text-sm text-mut">Searching the map</p>
+                  : !onMap?.rows ? <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} disabled={onMap?.busy} onClick={() => void map.look(find)}>{onMap?.busy ? "Searching the map" : "Search the map"}</LinkRow>
+                  : <p className="px-1 py-1.5 text-sm text-mut">{ours.length || onMap.rows.some((m) => !m.have) ? <>From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a>{!pressed && <>, <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="underline">Powered by Geoapify</a></>}</> : onMap.rows.length ? "The map has no others." : "Not on the map either."}</p>}
+                {!pressed && onMap && <LinkRow icon={<MapPin size={17} weight="bold" aria-hidden />} onClick={() => void map.look(find)}>Search the whole map</LinkRow>}
                 {onMap?.error && <p role="alert" className="px-1 pb-1 text-sm">{onMap.error}</p>}
                 {/* A city only by its name on the map: other things are counted in it, so nobody draws one by hand. */}
                 {byHand && <LinkRow icon={<Plus size={17} weight="bold" aria-hidden />} disabled={!!adding.busy} onClick={() => void adding.add(`name ${find}`, "name", null, called)}>Add &ldquo;{called}&rdquo;</LinkRow>}
