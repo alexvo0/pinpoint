@@ -4,7 +4,7 @@ import { CURATED, WIKIDATA, WIKIDATA_CREDIT } from "../types.mts";
 import type { WaitingFile, WaitingThing } from "./types.mts";
 
 /**
- * Two catalogues Alex said yes to on 31 Dec 2026: Operas (operas.tsv, from Wikidata) and Wetherspoon pubs (wetherspoon.tsv, from
+ * Alex said yes to these on 31 Dec 2026: the catalogue Operas (operas.tsv, from Wikidata) and the list Wetherspoon pubs (wetherspoon.tsv, from
  * the pub finder on their own site). Each tsv says at its top what is in it.
  *   node scripts/import/waiting/operas-pubs.mts
  * Pubs open and close all year: take a new run of AllThePlaces twice a year and hand it in again with the same keys.
@@ -35,7 +35,9 @@ const files: [WaitingFile, string][] = [
   }, "operas"],
   [{
     ...base, key: "wetherspoon_pubs", name: "Wetherspoon pubs", description: "All pubs of J D Wetherspoon.", source: "The pub finder of J D Wetherspoon, through AllThePlaces",
-    credit: { attribution: "AllThePlaces. Not affiliated with J D Wetherspoon", licence: "CC0 1.0", sourceUrl: "https://www.alltheplaces.xyz/" }, order: "near", yoursFirst: true, takesMissing: true,
+    credit: { attribution: "AllThePlaces. Not affiliated with J D Wetherspoon", licence: "CC0 1.0", sourceUrl: "https://www.alltheplaces.xyz/" }, order: "near", takesMissing: true,
+    // All of one chain is a part of all pubs, a catalogue still to make (Alex, 31 Dec 2026).
+    check: { part_of: null, bigger: "Pubs", famous: true, picked_by: null, picked_url: null, changes: "All year. We look again twice a year", missing: true, short_name: "Wetherspoon" },
     words: "wetherspoon, wetherspoons, spoons, jd wetherspoon, pubs", under: "restaurant",
     category: { key: "pub", primitive: "place", name: "Pub", plural: "pubs", icon: "BeerStein", hue: "food", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, shown_under: "restaurant", themes: ["food"], words: "pub, pubs, bar, beer, ale",
       details: [first("rating"), first("date"), button("photos"), button("companions"), button("note"), button("visibility")] },
