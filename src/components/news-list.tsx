@@ -2,19 +2,21 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowBendUpRight, Bell, CaretRight, ChatText, EyeSlash, ImageSquare, Lightbulb, Prohibit, SealCheck, UserPlus, UsersThree } from "@phosphor-icons/react";
+import { ArrowBendUpRight, Bell, CaretRight, ChatText, EyeSlash, ImageSquare, Lightbulb, Prohibit, SealCheck, UserCircle, UserPlus, UsersThree } from "@phosphor-icons/react";
 import { newsSeen } from "@/app/profile-actions";
 import { AnswerButtons, inCommon } from "@/components/profile/friend-button";
 import { FriendsSee } from "@/components/profile/friends-see";
 import { Round } from "@/components/profile/round";
-import type { Asks, News, Notice } from "@/lib/news";
+import type { Asks, News } from "@/lib/news";
 import type { FriendsGet } from "@/lib/who-sees";
 import { APP_NAME } from "@/lib/site";
 
 /** "McDonald's Zaandam, Ankersmidplein 17" on McDonald's is "Ankersmidplein 17". */
 const short = (thing: string | null | undefined, list: string) => !thing ? "A place" : thing.startsWith(`${list} `) && thing.includes(", ") ? thing.slice(thing.indexOf(", ") + 2) : thing;
 
-function show({ kind, n, reason, thing, list }: Notice) {
+function show(x: Exclude<News, { kind: "yes" }>) {
+  if (x.kind === "profile") return { Icon: UserCircle, title: "Add a photo and username", line: null, href: "/settings#you" };
+  const { kind, n, reason, thing, list } = x;
   const edit = `/make/${list.id}`;
   switch (kind) {
     case "approved": return { Icon: SealCheck, title: `${APP_NAME} approved ${list.name}`, line: null, href: `/l/${list.slug}` };

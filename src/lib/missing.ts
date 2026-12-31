@@ -1,5 +1,5 @@
 import "server-only";
-import { askedOn, type Asked } from "@/lib/answers";
+import { askedOfFestival, askedOn, type Asked } from "@/lib/answers";
 import { sharedAnswers } from "@/lib/shared";
 import { knownPlaces } from "@/lib/known-places";
 import { branchName, byItsName, chainOf, noStreet, type Close, type Missing } from "@/lib/missing-words";
@@ -42,11 +42,11 @@ const fitsIn = (kind: string, under: string | null) => (kind !== "stadium" || !u
 const apart = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.hypot((a.lat - b.lat) * 111_000, (a.lng - b.lng) * 111_000 * Math.cos((a.lat * Math.PI) / 180));
 
 /** What it is a list of, and its own category when it has one: a stadium for horse racing. */
-export async function listOf(list: string): Promise<{ kind: string; under: string | null; named: boolean } | null> {
-  const { data } = await (await createClient()).from("lists").select("takes_missing,yours_first,is_official,own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key,primitive))").eq("id", list).maybeSingle();
-  const l = data as unknown as { takes_missing: boolean; yours_first: boolean; is_official: boolean; own: { key: string } | null; catalogues: { entity_types: { key: string; primitive: string } | null } | null } | null;
+export async function listOf(list: string): Promise<{ kind: string; slug: string; under: string | null; named: boolean } | null> {
+  const { data } = await (await createClient()).from("lists").select("slug,takes_missing,yours_first,is_official,own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key,primitive))").eq("id", list).maybeSingle();
+  const l = data as unknown as unknown as { slug: string; takes_missing: boolean; yours_first: boolean; is_official: boolean; own: { key: string } | null; catalogues: { entity_types: { key: string; primitive: string } | null } | null } | null;
   const type = l?.catalogues?.entity_types, named = byItsName(type?.primitive), kind = l && type && l.is_official && (l.takes_missing || (named && l.yours_first)) && type.key;
-  return kind ? { kind, under: l.own?.key ?? null, named } : null;
+  return kind ? { kind, slug: l.slug, under: l.own?.key ?? null, named } : null;
 }
 /** The kind of a list where missing things can be added, or null. */
 export const kindOf = async (list: string): Promise<string | null> => (await listOf(list))?.kind ?? null;
@@ -100,7 +100,7 @@ export async function missingFor(list: string, q: string): Promise<{ missing: Mi
   const db = await createClient();
   const [of, { data: claims }] = await Promise.all([listOf(list), db.auth.getClaims()]), kind = of?.kind;
   if (!of || !kind || !claims?.claims?.sub) return null;
-  const asks = askedOn(await sharedAnswers().catch(() => ({})), kind, of.under);
+  const every = askedOn(await sharedAnswers().catch(() => ({})), kind, of.under), asks = kind === "festival" ? askedOfFestival(every, of.slug) : every;
   if (of.named) return { asks, missing: kind === "animal" ? await speciesFor(db, list, q).catch(() => []) : [], named: true, around: null };
   const near = await getNearSpot().catch(() => null), all = await found(kind, of.under, q, near).catch(() => []);
   // The list may have it by now, from somebody or from a later import.

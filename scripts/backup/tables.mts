@@ -93,7 +93,7 @@ export const LEFT_OUT: Record<string, string[]> = {
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_pace", "health_slips"],
   "signs the names in our files; a new one goes with the next import of them": ["name_secret"],
   "how often a list was opened, kept for ninety days": ["list_days"],
-  "small notes that come up again by themselves": ["first_steps", "list_photos_loose", "things_left"],
+  "small notes that come up again by themselves": ["first_steps", "first_profile", "list_photos_loose", "things_left"],
   "a list that was merged into another, for thirty days; the list itself is in the copies of before": ["list_merges"],
   "what Undo needs right after an import, gone after a day, and what Wikidata said about a name": ["imports", "new_name_looks"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],

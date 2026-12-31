@@ -405,7 +405,7 @@ wikidata	Q322144	International Filmfestival Mannheim-Heidelberg	International Fi
 wikidata	Q2038335	International World of Mugam Festival		Music	Q158903	Shusha	AZ	39.7602	46.7504	yes				2009	9	
 wikidata	Q467951	Japan Day in Düsseldorf		Traditional	Q1718	Düsseldorf	DE	51.2256	6.7767	yes					9	
 wikidata	Q2071242	Kaze no bon	Kaze-no-bon|Owara Kaze no bon|Owara Kaze-no-bon	Traditional	Q204266	Toyama	JP	36.6959	137.2137	yes			September		9	
-wikidata	Q1126527	Küstendorf Film and Music Festival	Küstendorf Film Festival	Music		Küstendorf	RS	43.7956	19.5081	yes			January	2008	9	
+wikidata	Q1126527	Küstendorf Film and Music Festival	Küstendorf Film Festival	Film		Küstendorf	RS	43.7956	19.5081	yes			January	2008	9	
 wikidata	Q1318994	La Folle Journée	La Folle Journee	Music	Q12191	Nantes	FR	47.2131	-1.5425			Classical		1995	9	
 wikidata	Q14947414	La Guarimba International Film Festival		Film		Amantea	IT	39.1332	16.0745	yes					9	
 wikidata	Q648409	La Vijanera		Carnival			ES	43.1485	-4.0197	yes					9	
@@ -565,7 +565,7 @@ wikidata	Q6106606	Resurrection Fest		Music		Viveiro	ES	43.6481	-7.59	yes		Metal,
 wikidata	Q2733686	Rock'n Coke		Music	Q406	Istanbul	TR	41.01	28.9603	yes	2013	Electronic, Rock		2003	7	
 wikidata	Q2212236	SAIL Amsterdam		Traditional	Q727	Amsterdam	NL	52.3667	4.8833	yes					7	
 wikidata	Q12859650	Seoul Lantern Festival		Light and flower	Q8684	Seoul	KR	37.569	126.9777	yes				2009	7	
-wikidata	Q1265928	Shiraz Arts Festival		Music	Q6397066	Shiraz	IR	29.6103	52.5311	yes	yes	Electronic		1967	7	
+wikidata	Q1265928	Shiraz Arts Festival		Arts and theatre	Q6397066	Shiraz	IR	29.6103	52.5311	yes	yes			1967	7	
 wikidata	Q3962454	Skanderborg Festival		Music	Q503379	Skanderborg	DK	56.0257	9.9214			Folk, Rock, Pop	August	1980	7	
 wikidata	Q477355	Slane Concert		Music			IE	53.7092	-6.5599			Rock		1981	7	
 wikidata	Q3489464	Solidays		Music	Q90	Paris	FR	48.8574	2.231				June	1999	7	
@@ -614,7 +614,7 @@ wikidata	Q2054423	Carnival of La Bañeza		Carnival		La Bañeza	ES	42.3033	-5.903
 wikidata	Q5044119	Carnival of Las Palmas	Carnaval de Las Palmas de Gran Canaria|Carnival of Las Palmas de Gran Canaria	Carnival	Q11974	Las Palmas	ES	28.1272	-15.4314				February		6	
 wikidata	Q2750225	Carnivals of Lantz		Carnival		Lantz	ES	43.0105	-1.6098	yes					6	
 wikidata	Q120403066	Cascamorras		Traditional		Guadix	ES	37.3006	-3.135	yes			September	2013	6	
-wikidata	Q16267966	Chale Wote Street Art Festival	Chale Wote	Music	Q3761	Accra	GH	5.5331	-0.2122					2011	6	
+wikidata	Q16267966	Chale Wote Street Art Festival	Chale Wote	Arts and theatre	Q3761	Accra	GH	5.5331	-0.2122					2011	6	
 wikidata	Q1071835	Chicago Blues Festival		Music	Q1297	Chicago	US	41.8819	-87.6278	yes		Blues, Folk	June	1984	6	
 wikidata	Q2973176	Cinéma du Réel	Cinema du Reel	Film	Q90	Paris	FR	48.8567	2.3522	yes				1978	6	
 wikidata	Q1036445	Cognac Festival du Film Policier		Film	Q285	Cognac	FR	45.7	-0.33		2007			1982	6	
@@ -1627,7 +1627,7 @@ wikidata	Q15836082	Münchner Klaviersommer		Music	Q1726	Munich	DE	48.1403	11.573
 wikidata	Q14544300	Nachti	Nachtdigital|Escape to Olganitz	Music			DE	51.405	13.0908			Electronic		1998	2	
 wikidata	Q55832635	Nameless Festival	Nameless|Nameless Music Festival	Music		Annone di Brianza	IT	45.8039	9.3317	yes		Electronic		2013	2	
 wikidata	Q3874082	Neapolis Festival		Music	Q2634	Naples	IT	40.8358	14.2486	yes					2	
-wikidata	Q3744014	Nervi International Ballet Festival		Music	Q1449	Genoa	IT	44.4072	8.9339	yes		Classical		1955	2	
+wikidata	Q3744014	Nervi International Ballet Festival		Arts and theatre	Q1449	Genoa	IT	44.4072	8.9339	yes				1955	2	
 wikidata	Q1508841	Neuburger Kammeroper		Music	Q125652	Neuburg an der Donau	DE	48.7333	11.1833	yes	2025			1969	2	
 wikidata	Q129677356	Nibirii	Nibirii Festival	Music			DE	50.8044	6.4403	yes		Electronic		2017	2	
 wikidata	Q95974571	Nirwana Tuinfeest		Music			NL	51.4172	5.6733						2	
