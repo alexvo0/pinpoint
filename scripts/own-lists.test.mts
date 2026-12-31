@@ -47,7 +47,7 @@ test("the best known city of a name, and only names that are nearly the same", (
   assert.deepEqual(picks([like("NEMO", "NEMO Science Museum", "museum"), like("Rijksmusem", "Rijksmuseum", "museum")], "Museums"), [null, "9"]);
 });
 test("what the name of a list says is on it", () => {
-  assert.deepEqual(sortOf("Pizza places in Rome", null), ["restaurant", "mcdonalds"]);
+  assert.deepEqual(sortOf("Pizza places in Rome", null), ["restaurant", "mcdonalds", "pub"]);
   assert.equal(sortOf("Places I've been", "other"), "places");
   assert.equal(sortOf("Whiskies", null), null);
   assert.deepEqual(sortOf("Castles of Wales", null, [["castle", ["Castle", "castles"]]]), ["castle"]);

@@ -7,7 +7,7 @@ import { readNameCounts } from "@/lib/shared";
 import { branchName } from "@/lib/data";
 import type { Health, Pace } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
-import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, LoneList, MissingPlace, NameList, NewName, Option, Queue, Ref, RemovedDraft, TypedAnswer } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftReady, DraftRow, DraftShow, Edit, LoneList, MissingPlace, NameList, NewName, Option, Queue, Ref, RemovedDraft, TypedAnswer } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -49,10 +49,10 @@ export const getQueue = cache(async (): Promise<Queue> => {
   return { ...queue, answers, names, nameLists: names.length ? await read<NameList[]>("admin_name_lists") : [], doubles: doubleCases(doubles),
     missing: missing.map((m) => ({ ...m, name: branchName(m.type, m.name, m.address), near: m.near.map((n) => ({ ...n, name: branchName(n.type, n.name, n.address) })) })) };
 });
-export async function getLists(q: string | null, filter: string, page: number) {
-  const { total, rows } = await read<{ total: number; rows: AdminListRow[] }>("admin_lists", { p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
-  return { total, rows: await withNames(rows, (l) => l.type) };
-}
+/** Every list at once: a few hundred short rows, so filtering them asks nothing more. */
+export const getLists = async () => withNames(await read<AdminListRow[]>("admin_all_lists"), (l) => l.type);
+/** Per list how many of its places have no spot. Slow, so it comes after the page. */
+export const getNoPlace = () => read<Record<string, number>>("admin_no_place");
 export async function getAdminList(id: string, q: string | null, filter: string, page: number) {
   const list = await read<AdminList | null>("admin_list", { p_id: Number(id), p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
   return list && (await withNames([list], (l) => l.type))[0];
@@ -60,7 +60,10 @@ export async function getAdminList(id: string, q: string | null, filter: string,
 export const getDoubles = (id: string) => read<Double[]>("admin_doubles", { p_list: Number(id) });
 export const getAdminEntity = (id: string) => read<AdminEntity | null>("admin_entity", { p_id: Number(id) });
 export const findThings = (q: string, type: string | null = null) => read<Ref[]>("admin_find", { p_q: q, p_type: type });
-export const getHistory = (before: string | null) => read<Edit[]>("admin_history", { p_before: before ? Number(before) : null });
+export const getHistory = (before: string | null, about: string | null = null, q: string | null = null, limit = 50) =>
+  read<Edit[]>("admin_history", { p_before: before ? Number(before) : null, p_about: about, p_q: q, p_limit: limit });
+
+export const getDraftReady = () => read<Record<string, DraftReady>>("admin_draft_ready");
 
 export const getHealth = () => read<Health>("admin_health");
 export const getPace = () => read<Pace[]>("admin_pace");

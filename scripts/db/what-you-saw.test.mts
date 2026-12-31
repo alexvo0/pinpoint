@@ -146,3 +146,20 @@ test("what happens at a venue follows from the lists it is on, and nobody settle
     [{ id: String(garden), uses: ["artist", "basketball", "ice_hockey"] }, { id: String(paradiso), uses: ["artist"] }]);
   await assert.rejects(db.query("select settle_saw($1, $2)", [SANNE, [garden]]), /permission denied/);
 });
+
+test("an opera or a play with a venue ticks it for theatre, not for the sport or concerts there", options, async () => {
+  await db.query("reset role");
+  const theatre = await one("insert into catalogues (key, name, entity_type_id, size_class) select 'theatres', 'Theatres', id, 'finite' from entity_types where key = 'stadium' returning id");
+  await db.query("insert into entity_types (key, name, primitive, repeatable) values ('musical', 'Musical', 'work', true), ('play', 'Play', 'work', true), ('opera', 'Opera', 'work', true) on conflict (key) do nothing");
+  const list = await one("insert into lists (catalogue_id, name, slug, kind, is_official, visibility, category_id) select $1, 'theatres', 'theatres', 'manual', true, 'public', id from entity_types where key = 'musical' returning id", [theatre]);
+  await db.query("insert into list_members (list_id, entity_id) values ($1, $2)", [list, garden]);
+  const works = [await thing("opera", "Carmen"), await thing("play", "Hamlet")];
+  await asSanne();
+  const done = async () => Number(await one("select coalesce(max(done), 0) from my_lists_progress_in_parts($1)", [[list]]));
+  for (const work of works) {
+    const log = await save(work, { fields: { venue: { name: "Garden", id: garden } } });
+    assert.deepEqual([await done(), await counted()], [1, []]);
+    await db.query("delete from logs where id = $1", [log.id]);
+    assert.equal(await done(), 0);
+  }
+});

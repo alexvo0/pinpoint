@@ -1,3 +1,4 @@
+import { chainIn } from "./missing-words.ts";
 import type { DiaryRow } from "@/lib/profile";
 
 const DAY = 86_400_000;
@@ -17,7 +18,7 @@ export function dayTitle(r: Pick<DiaryRow, "day" | "prec" | "year" | "date" | "s
   return r.prec !== "year" && r.year === Number(today.slice(0, 4)) ? r.shortDate! : r.date;
 }
 
-/** One log, or several of one kind on the same day. */
+/** One log, or several of one kind on the same day, or of one chain. */
 export type DiaryLine = { key: string; type: string; rows: DiaryRow[] };
 export type DiaryDay = { title: string; lines: DiaryLine[] };
 
@@ -26,13 +27,14 @@ export function diaryDays(rows: DiaryRow[], today: string, most = 6): DiaryDay[]
   const days = new Map<string, Map<string, DiaryRow[]>>();
   for (const r of rows) {
     const title = dayTitle(r, today), kinds = days.get(title) ?? new Map<string, DiaryRow[]>();
-    kinds.set(r.type, [...(kinds.get(r.type) ?? []), r]);
+    const of = chainIn(r.type, r.name)?.name ?? r.type;
+    kinds.set(of, [...(kinds.get(of) ?? []), r]);
     days.set(title, kinds);
   }
   let left = most;
   const out: DiaryDay[] = [];
   for (const [title, kinds] of days) {
-    const lines = [...kinds].flatMap(([type, of]) => (of.length >= MANY ? [{ key: of[0].id, type, rows: of }] : of.map((r) => ({ key: r.id, type, rows: [r] })))).slice(0, left);
+    const lines = [...kinds.values()].flatMap((of) => (of.length >= MANY ? [{ key: of[0].id, type: of[0].type, rows: of }] : of.map((r) => ({ key: r.id, type: r.type, rows: [r] })))).slice(0, left);
     if (lines.length) out.push({ title, lines });
     left -= lines.length;
     if (left <= 0) break;
