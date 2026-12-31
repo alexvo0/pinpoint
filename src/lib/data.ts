@@ -252,8 +252,8 @@ export const rowOf = (r: ViewRow, /** On a list of runs. */ runs = false): ListR
 
 /** The rows with the series they are in, for races and the like. `ask` goes out together with the question for the rows. */
 const askSaid = (db: Awaited<ReturnType<typeof createClient>>) => shared(sharedSaid, () => readSaid(db)).catch(() => NOTHING_SAID);
-function withSaid(rows: ListRow[], all: SaidRows, listId: string): ListRow[] {
-  const say = sayer(all, listId);
+function withSaid(rows: ListRow[], all: SaidRows, listId: string, fact: string | null = null): ListRow[] {
+  const say = sayer(all, listId, fact);
   return rows.map((r) => { const said = say(r.entityId, r.name); return said.length ? { ...r, said: said.join(", ") } : r; });
 }
 
@@ -362,7 +362,7 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
     p_list_id: Number(a.listId), p_part: a.part ? Number(a.part) : null, p_filter: a.filter, p_sort: "near", p_q: a.q || null,
     p_limit: a.limit, p_offset: a.from, ...(a.fact ? { p_fact: a.fact } : {}), p_lat: at.lat, p_lng: at.lng,
   });
-  return error || !data ? null : withSaid((data as { rows: ViewRow[] }).rows.map((r) => rowOf(r, a.runs === true)), await says, a.listId);
+  return error || !data ? null : withSaid((data as { rows: ViewRow[] }).rows.map((r) => rowOf(r, a.runs === true)), await says, a.listId, a.fact);
 }
 
 /** What can be added to a list that shows only your own. near: the city it is measured from. more: there is more than this. */
@@ -390,7 +390,7 @@ export async function getRowsToAdd(listId: string, typed: string, fact: string |
   const { data } = await ask(about.total > VERY_LONG && !fact ? "my_long_list_page" : "my_list_page");
   if (!data) return null;
   const page = data as { matched: number; rows: ViewRow[] };
-  return { rows: withSaid(page.rows.map((r) => ({ ...rowOf(r, runs), metres: null })), await says, listId), near: spot?.name ?? null, more: page.matched > page.rows.length, guests: (await guests) ?? [], ...(await missing) };
+  return { rows: withSaid(page.rows.map((r) => ({ ...rowOf(r, runs), metres: null })), await says, listId, fact), near: spot?.name ?? null, more: page.matched > page.rows.length, guests: (await guests) ?? [], ...(await missing) };
 }
 
 /** Close enough to be "near you", from the middle of the city somebody is in. */
@@ -630,7 +630,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
     const all = pg.rows.length >= matched;
     const some = all ? pg.rows : ((await supabase.rpc("my_list_page", { p_list_id: l.id, p_part: ownPage ? partId : null, p_filter: "notyet", p_sort: sort === "near" ? "az" : sort, p_q: null, p_limit: 30, p_offset: 0, ...byFact })).data as Page | null)?.rows ?? [];
     const open = some.filter((r) => !r.done && !r.closed), again = (r: ViewRow) => Number(!!badge?.again.includes(s(r.id)));
-    return withSaid((open.length ? open : some.filter((r) => !r.done && !r.shut)).sort((a, b) => again(b) - again(a)).slice(0, FEW_LEFT).map((r) => ({ ...rowOf(r, runs), metres: null })), await says, s(l.id));
+    return withSaid((open.length ? open : some.filter((r) => !r.done && !r.shut)).sort((a, b) => again(b) - again(a)).slice(0, FEW_LEFT).map((r) => ({ ...rowOf(r, runs), metres: null })), await says, s(l.id), fact);
   };
   // After one that is finished: a list like it that they are part of the way on. Never a new one to start.
   const readNext = async () => {
@@ -656,7 +656,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
 
   // From the middle of a city a distance per thing would say nothing: that needs the phone.
   const runs = catKey === "event" && !l.owner_id && l.list_log_fields.some((f) => f.field_key === "finish_time");
-  const list = withSaid(rowsIn.map((r) => ({ ...rowOf(r, runs), metres: null })), await says, s(l.id));
+  const list = withSaid(rowsIn.map((r) => ({ ...rowOf(r, runs), metres: null })), await says, s(l.id), fact);
   return {
     id: s(l.id), name: l.name, slug: l.slug, /** Where others find it: its own address when somebody made it. */ path: l.address && owner?.username ? `/${owner.username}/l/${l.address}` : `/l/${l.slug}`, makerPhoto: photoUrl(owner?.avatar_url), description: l.description, categoryKey: catKey,
     /** Beside the count, when it isn’t the word of the category. */ word: follow?.way ?? l.tick_word, way: follow?.way ?? null,
@@ -1102,7 +1102,7 @@ const myParts = cache(async () => {
   return new Set((data ?? []).map((r) => `${r.list_id}-${r.part_id}`));
 });
 
-export type SearchHit = { id: string; name: string; slug: string; type: string; category: string; done: boolean; logged: boolean; country: string | null; /** What a tick on it is, on the lists you follow; null for the ordinary one. */ way: Way | null };
+export type SearchHit = { id: string; name: string; slug: string; type: string; category: string; done: boolean; logged: boolean; country: string | null; /** The ski area of a resort: what it was found by. */ area?: string; /** What a tick on it is, on the lists you follow; null for the ordinary one. */ way: Way | null };
 /** A list found by name, or a part of one found by its place. */
 export type SearchList = {
   key: string; id: string; slug: string; name: string; href: string; part: PartRef | null; /** Nothing on it has a spot on the map. */ flat: boolean;
@@ -1149,7 +1149,7 @@ const wordyLists = cache(async () => {
   // "Ferrari cars" is found like a list, under its own name and that of its list.
   const parts = base.types.flatMap((t) => {
     const l = by.get(t.listId);
-    return l ? [{ ...l, name: t.own, words: `${t.name}, ${l.name}`, part: t.name, total: t.members, catalogue: false, type: { listId: l.id, list: l.name, id: t.id, name: t.name, fact: t.fact, can: t.can } }] : [];
+    return l ? [{ ...l, name: t.own, words: [t.name, l.name, t.also].filter(Boolean).join(", "), part: t.name, also: t.also, total: t.members, catalogue: false, type: { listId: l.id, list: l.name, id: t.id, name: t.name, fact: t.fact, can: t.can } }] : [];
   });
   return { words: base.words, themes: base.themes, lists, parts };
 });
@@ -1181,7 +1181,7 @@ export async function getIdeaList(name: string, city: string | null): Promise<{ 
 export async function search(q: string, categoryKey: string | null, /** Also say where the things are, for the map. */ spots = false) {
   const term = q.trim().slice(0, 80);
   if (term.length < 2) return { best: null, things: [] as SearchHit[], lists: [] as SearchList[], categories: [] as string[], at: new Map<string, [number, number]>(), close: false, failed: false };
-  const supabase = await createClient();
+  const supabase = await createClient(), says = askSaid(supabase);
   const user = await getUser();
   const idsOf = ({ data }: { data: unknown }) => ((data ?? []) as (number | Record<string, number>)[]).map((x) => (typeof x === "number" ? x : Object.values(x)[0]));
   const listsById = async (listIds: number[]) => {
@@ -1266,9 +1266,10 @@ export async function search(q: string, categoryKey: string | null, /** Also say
     for (const r of on ?? []) onWay.set(s(r.entity_id), onWay.get(s(r.entity_id)) === null ? null : ways.get(r.list_id as number) ?? null);
     sets.forEach(({ data }, i) => { for (const r of (data ?? []) as { entity_id: number }[]) ticked.add(`${kinds[i]} ${r.entity_id}`); });
   }
+  const areas = (await says).facts ?? {};
   const hits = ((all ?? []) as Omit<SearchHit, "logged" | "way">[]).map((h) => {
     const way = onWay.get(h.id) ?? null, logged = way ? ticked.has(`${way} ${h.id}`) : own.has(h.id);
-    return { ...h, way, logged, done: way === "driven" ? logged : h.done || logged };
+    return { ...h, way, logged, done: way === "driven" ? logged : h.done || logged, ...(areas[h.id] && { area: areas[h.id].join(", ") }) };
   });
   // Chips: the categories found, most hits first.
   const counts = new Map<string, number>();

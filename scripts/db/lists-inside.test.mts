@@ -123,7 +123,7 @@ test("a thing says which series it is in, in words from the back-end", options, 
   const slams = Number((await db.query("select id from public.lists where slug = 'grand-slams'")).rows[0].id);
   const save = (fields: object) => as(BEN, "select public.admin_save_list($1, $2) r", [slams, JSON.stringify(fields)]);
   await save({ said_as: null });
-  assert.deepEqual(await said(), { lists: [], things: {} });
+  assert.deepEqual(await said(), { facts: {}, lists: [], things: {} });
   await save({ said_as: " Grand Slam ", short_name: "Slams" });
   const now = await said();
   assert.deepEqual(now.lists, [[slams, "Grand Slam", 4]]);

@@ -139,8 +139,8 @@ export type ExploreBase = {
   /** Theme ids per list id. */
   under: Record<string, number[]>;
   lists: { rec: ExploreRec; total: number; followers: number; /** Words it is found by, besides its name. */ words: string | null; /** Its place under Popular, set in the back-end. */ featured: number | null; /** Only a badge: not in Explore. */ quiet?: boolean; /** The bigger list it stands in, by id. */ partOf: string | null; /** Known by its own name, so it always shows. */ famous: boolean; /** What is on it says so ("WorldTour"): a series. */ said?: boolean; /** Its name on the page of the bigger list ("Monuments"). */ short?: string | null; /** Nothing on it has a spot on the map. */ flat: boolean; /** Opens on what somebody logged. */ catalogue: boolean; /** Which kinds of parts can be followed: all, some, or none. */ parts: "all" | string[] | null }[];
-  /** Parts of lists by type ("Ferrari cars"), the largest first. can: they may be followed. */
-  types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean }[];
+  /** Parts of lists by type ("Ferrari cars"), the largest first. can: they may be followed. also: what else people call it. */
+  types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean; also?: string | null }[];
   /** The parts most people follow by themselves, of any kind. */
   followed: (PartRef & { listId: string; members: number; followers: number })[];
   /** The same per category (entity_types.key). */
@@ -190,7 +190,7 @@ type ExploreRow = {
   id: number; name: string; slug: string; icon?: string; hue?: string; official?: true; city?: number; visibility?: string; owner?: string; org?: number;
   show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; featured?: number; part_of?: number; famous?: true; said?: string; short?: string; quiet?: true; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
 };
-type ExploreRows = { themes: (ExploreBase["themes"][number] & { start?: number[] })[]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean][] | null;
+type ExploreRows = { themes: (ExploreBase["themes"][number] & { start?: number[] })[]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean, (string | null)?][] | null;
   followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
 async function readRows(db: Client): Promise<ExploreRows> {
   const { data, error } = await db.rpc("explore_lists");
@@ -200,7 +200,7 @@ async function readRows(db: Client): Promise<ExploreRows> {
 function unpack({ themes, lists, words, types, followed }: ExploreRows): ExploreBase {
   return {
     themes: themes.map(({ id, key, name }) => ({ id, key, name })), start: Object.fromEntries(themes.map((t) => [t.id, (t.start ?? []).map(String)])), words: words ?? {},
-    types: (types ?? []).map(([list, id, name, own, fact, members, can]) => ({ listId: String(list), id: String(id), name, own, fact, members, can })),
+    types: (types ?? []).map(([list, id, name, own, fact, members, can, also]) => ({ listId: String(list), id: String(id), name, own, fact, members, can, also: also ?? null })),
     followed: (followed ?? []).map(([list, id, name, code, fact, own, members, followers]) => ({ listId: String(list), id: String(id), name, code, fact, own, members, followers })),
     under: Object.fromEntries(lists.flatMap((l) => (l.themes ? [[l.id, l.themes]] : []))),
     lists: lists.map((l) => ({

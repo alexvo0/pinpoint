@@ -102,7 +102,7 @@ test("only the types with ten things can be followed, by a name of their own", o
   assert.deepEqual((await rows("select public.types_to_pick() as x"))[0].x[cars].map((t: { name: string }) => t.name), ["Ferrari", "Fiat"]);
   // For search and Explore: the same names and addresses. A type with one or two things is no list.
   assert.deepEqual((await rows("select public.explore_lists() as x"))[0].x.types.filter((t: unknown[]) => String(t[0]) === String(cars)).map((t: unknown[]) => t.slice(2)),
-    [["Ferrari", "Ferrari cars", "make:ferrari", 12, true], ["Fiat", "Fiat cars", "make:fiat", 11, true]]);
+    [["Ferrari", "Ferrari cars", "make:ferrari", 12, true, null], ["Fiat", "Fiat cars", "make:fiat", 11, true, null]]);
 });
 
 test("a type of a catalogue can be followed only while somebody can keep track of it", options, async () => {
