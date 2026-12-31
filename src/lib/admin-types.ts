@@ -102,7 +102,7 @@ export type DraftPair = {
   what_a: string; what_b: string; score_a: number; score_b: number; qid_a: string | null; qid_b: string | null; closed_a: boolean; closed_b: boolean;
 };
 /** What a new list was checked on. Every part can be missing, for a list from before the rules. */
-export type DraftCheck = Partial<{ /** Id of a list of ours. */ part_of: string | null; /** "none", or the catalogue we would have to make. */ bigger: string | null; famous: boolean; picked_by: string | null; picked_url: string | null; changes: string; missing: boolean; said_as: string | null; short_name: string | null }>;
+export type DraftCheck = Partial<{ /** Id of a list of ours. */ part_of: string | null; /** "none", or the catalogue we would have to make. */ bigger: string | null; /** Wikidata id of the city that all of it is about. */ city: string; famous: boolean; picked_by: string | null; picked_url: string | null; changes: string; missing: boolean; said_as: string | null; short_name: string | null }>;
 /** One of ours that is part of nothing. */
 export type LoneList = { id: string; name: string; type: string; icon: string | null; hue: string | null; things: number; bigger: string | null; /** A catalogue we have of the same kind. */ match: { id: string; name: string } | null };
 /** A category that is made when the list goes live. */

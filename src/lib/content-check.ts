@@ -12,7 +12,7 @@ export function checkLines(d: Pick<Draft, "check" | "credit" | "source" | "on" |
   const badge = n >= 2 && n <= SHORT_UP_TO;
   const mb = (n * BYTES) / 1e6;
   return [
-    { key: "part", label: "Part of", text: part ?? (c.bigger === "none" ? "Nothing, it stands by itself" : c.bigger ? `Nothing yet. ${c.bigger} is still to make` : "Not decided"), ...(!part && !c.bigger && { open: "Choose where it belongs" }) },
+    { key: "part", label: "Part of", text: part ?? (c.city ? "Nothing, it belongs to its city" : c.bigger === "none" ? "Nothing, it stands by itself" : c.bigger ? `Nothing yet. ${c.bigger} is still to make` : "Not decided"), ...(!part && !c.city && !c.bigger && { open: "Choose where it belongs" }) },
     { key: "badge", label: "Badge", text: badge ? "For who finishes it" : `None, over ${SHORT_UP_TO} things` },
     { key: "picked", label: "Picked by", text: c.picked_by ?? (c.picked_by === null ? "Nobody, only facts" : "Not filled in"), ...(c.picked_url && { href: c.picked_url }),
       ...(c.picked_by === undefined ? { open: "Say who chose what is on it" } : c.picked_by && !c.picked_url ? { open: "A link to their list is missing" } : {}) },

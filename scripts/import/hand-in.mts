@@ -94,6 +94,7 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   const unchecked = kind === "new" && !file.yoursFirst ? openRules(file.check) : [];
   if (unchecked.length) throw new Error(`${file.name}: not checked against the rules for content yet. Fill in under "check": ${unchecked.join(", ")}`);
 
+  if (file.check?.city && !(await db.query("select 1 from public.entities e join public.entity_types t on t.id = e.entity_type_id and t.key = 'city' where e.source = 'wikidata' and e.natural_key = $1", [file.check.city])).rowCount) throw new Error(`${file.name}: we have no city ${file.check.city}`);
   const homeless = kind === "new" ? await withoutCategory(db, file) : null;
   if (homeless) throw new Error(`${file.name}: ${homeless}`);
 
