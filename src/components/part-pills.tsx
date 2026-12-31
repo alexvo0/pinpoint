@@ -114,6 +114,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
       {known && facts && known.known < facts.total && (
         <p className="mt-1.5 text-sm text-mut">Known for {count(known.known)} of {count(facts.total)}</p>
       )}
+      {known?.thin && <p className="mt-1.5 text-sm text-mut">{factTitle(known.key)} is still missing for most. <button type="button" onClick={() => chooseFact(null)} className="font-medium text-acc">Show all</button></p>}
       {asks === "series" && series && <Sheet title="Series" onClose={() => setAsks(null)}><div className="pb-2"><InsideRows inside={inside} hrefOf={hrefOf} /></div></Sheet>}
       {asks === "type" && filter && (
         <Sheet title={factTitle(filter.key)} onClose={() => setAsks(null)}>
@@ -262,6 +263,7 @@ function Types({ fact: f, total, chosen, mine, press, canHold, onPick }: {
         {few && <button type="button" onClick={() => setWhole(true)} className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-acc">All {all.length}</button>}
       </div>
       {f.known < total && <p className="mt-1.5 pl-1 text-sm text-mut">Known for {count(f.known)} of {count(total)}</p>}
+      {f.thin && <p className="mt-1.5 pl-1 text-sm text-mut">Known for {count(f.known)} so far</p>}
     </section>
   );
 }
