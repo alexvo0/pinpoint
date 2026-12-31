@@ -29,9 +29,6 @@ export function SaveBar({ form, changes, back, why }: { form: string; /** Names 
     return () => { window.removeEventListener("beforeunload", away); document.removeEventListener("click", tap, true); window.removeEventListener("keydown", key); };
   }, [any, form]);
   if (!any) return null;
-  const lab = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("bar");
-  if (lab === "b") return <button type="submit" form={form} className={`${primary} !fixed bottom-6 right-6 z-30 !min-h-14 !rounded-full !px-7 shadow-xl max-desk:bottom-4 max-desk:right-4`}>Save</button>;
-  if (lab === "c") return <div className="fixed inset-x-0 top-0 z-30 border-b border-cl bg-card px-4 py-2 shadow-sm desk:left-[236px]"><div className="mx-auto flex max-w-[1080px] items-center justify-between gap-3"><p className="font-semibold">NHL arenas <span className="font-normal text-mut">{changes.length} changes</span></p><span className="flex gap-2"><button type="button" onClick={back} className={secondary}>Undo</button><button type="submit" form={form} className={primary}>Save</button></span></div></div>;
   return (
     <Bar>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

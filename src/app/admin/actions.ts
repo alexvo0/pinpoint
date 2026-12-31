@@ -109,17 +109,6 @@ export async function newList(name: string, type: string, items: Item[]) {
 export async function saveList(id: string, fields: Fields) {
   return idOk(id) ? edit("admin_save_list", { p_id: Number(id), p_fields: fields }) : BAD;
 }
-/** The same change on several lists. Each is an edit of its own, undone together. */
-export async function saveLists(ids: string[], fields: Fields): Promise<Result> {
-  if (!Array.isArray(ids) || !ids.length || ids.length > 500 || !ids.every(idOk)) return BAD;
-  const edits: string[] = [], failed: string[] = [];
-  for (const id of ids) {
-    const r = await edit("admin_save_list", { p_id: Number(id), p_fields: fields });
-    if (!r.ok) failed.push(r.error); else if (r.edit) edits.push(r.edit);
-  }
-  if (!edits.length && failed.length) return { ok: false, error: failed[0] };
-  return { ok: true, edit: null, edits: edits.length ? edits : undefined, note: failed.length ? `${failed.length} not saved: ${failed[0]}` : undefined };
-}
 /** The lists under Popular in Explore, in order. */
 export async function savePopular(ids: string[]) {
   return Array.isArray(ids) && ids.every(idOk) ? edit("admin_save_popular", { p_ids: ids.map(Number) }) : BAD;

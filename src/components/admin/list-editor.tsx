@@ -165,8 +165,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
   return (
     <>
       <form id="list" className="pb-24 desk:pb-0" onSubmit={(e) => { e.preventDefault(); act(() => saveList(list.id, fields), "Saved"); }}>
-        <div className={typeof location !== "undefined" && location.search.includes("set=b") ? "max-w-[820px]" : typeof location !== "undefined" && location.search.includes("set=c") ? "grid grid-cols-[220px_minmax(0,1fr)] gap-6 max-desk:grid-cols-1" : "grid items-start gap-x-6 desk:grid-cols-2"}>
-          {typeof location !== "undefined" && location.search.includes("set=c") && <nav className="flex gap-1 overflow-x-auto desk:flex-col">{["Name and search", "Where it stands", "On the page", "Following", "Who made it"].map((t) => <span key={t} className={`flex min-h-11 shrink-0 items-center rounded-tile px-3.5 font-medium ${t === "Where it stands" ? "bg-segb" : "text-mut"}`}>{t}</span>)}</nav>}
+        <div className="grid items-start gap-x-6 desk:grid-cols-2">
           <div className="min-w-0">
             <Group title="Name and search" first>
               <Setting name="Name"><input required aria-label="Name" value={v.name} onChange={set("name")} maxLength={120} className={inputClass} /></Setting>
@@ -247,10 +246,6 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
 }
 
 function Group({ title, first, children }: { title: string; /** Nothing above it, or only on a computer. */ first?: boolean | "desk"; children: React.ReactNode }) {
-  const lab = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("set");
-  const SUM: Record<string, string> = { "Name and search": "NHL arenas", "Where it stands": "Sports, Ice hockey", "On the page": "Sorted by the app, 32 with a total", Following: "Whole list", "Who made it": "Pinpoint" };
-  if (lab === "b") return <details open={title === "Where it stands"} className="mb-2.5 overflow-hidden rounded-card bg-card"><summary className="flex min-h-16 cursor-pointer items-center justify-between gap-3 px-4"><span className="font-semibold">{title}</span><span className="text-sm text-mut">{SUM[title]}</span></summary><div className="border-t border-line">{children}</div></details>;
-  if (lab === "c") return title === "Where it stands" ? <section><h2 className="mb-2.5 heading">{title}</h2><Card className="overflow-hidden">{children}</Card></section> : null;
   return <section className={first === true ? "" : first ? "mt-7 desk:mt-0" : "mt-7"}><h2 className="mb-2.5 heading">{title}</h2><Card className="overflow-hidden">{children}</Card></section>;
 }
 /** One setting: its name on the left, what it is on the right. */
