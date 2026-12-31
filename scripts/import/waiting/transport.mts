@@ -5,8 +5,9 @@ import type { CityInput } from "../mcdonalds-cities.mts";
 import type { WaitingFile, WaitingThing } from "./types.mts";
 
 /**
- * Three lists for the theme Transport (Alex, 30 Dec 2026): metro systems, London Underground stations and the catalogue
- * Heritage railways. What is on them is in transport.tsv: names, places and years from Wikidata (CC0), which ones there are
+ * Lists for the theme Transport (Alex, 30 Dec 2026): metro systems, London Underground stations and the catalogue
+ * Heritage railways. Miniature railways are a catalogue of their own (Alex, 31 Dec 2026): everything up to 15 inch wide. Five
+ * of those are real lines through the country as well and stand on both ("both" in the file). What is on them is in transport.tsv: names, places and years from Wikidata (CC0), which ones there are
  * from Wikipedia's lists of 30 Dec 2026, with more depth for the UK, Belgium, South Africa and the Netherlands. Never
  * filled from OpenStreetMap.
  *   node scripts/import/waiting/transport.mts
@@ -36,11 +37,16 @@ const stations = rows("tube").map((r) => {
   const [opened, zone, lines] = r.extra.split("|");
   return thing(r, "station", { place: r.city ? "London, United Kingdom" : "United Kingdom", attributes: { lines: lines.split(", "), zone, opened: Number(opened) } });
 });
-const LOOK_AT = new Set(["Reefsteamers", "Friends of the Rail", "Atlantic Rail"]);
-const heritage = rows("heritage").map((r) => {
-  const [closed, mini] = r.extra.split("|");
-  return thing(r, "rail", { attributes: closed ? { closed } : {}, tags: [...(mini ? ["mini"] : []), ...(closed ? ["closed"] : [])], ...(LOOK_AT.has(r.name) && { group: "running" }) });
-});
+const LOOK_AT = new Set(["Reefsteamers", "Friends of the Rail", "Atlantic Rail", "Knysna Society of Model Engineers", "Lions River Railway", "Queens Park Zoo Train", "Winelands Light Railway"]);
+const ofSize = (r: Row) => r.extra.split("|")[1] ?? "";
+const railway = (r: Row) => {
+  const closed = r.extra.split("|")[0];
+  return thing(r, "rail", { attributes: closed ? { closed } : {}, tags: closed ? ["closed"] : [], ...(LOOK_AT.has(r.name) && { group: "running" }) });
+};
+const heritage = rows("heritage").filter((r) => ofSize(r) !== "mini").map(railway);
+/** `closed | town` for the rows that are only here. */
+const miniature = [...rows("heritage").filter((r) => ofSize(r)).map(railway),
+  ...rows("miniature").map((r) => ({ ...railway(r), place: [r.extra.split("|")[1], countryName.of(r.country)].filter(Boolean).join(", ") }))];
 
 /** A place where trains stop. Not a landmark: nobody would say that of Cockfosters. */
 const STATION: WaitingFile["category"] = {
@@ -55,13 +61,17 @@ const LISTS: List[] = [
   { file: "london-underground-stations", size: 272, key: "london_underground_stations", name: "London Tube stations", description: "All 272 stations of the London Underground.", category: STATION, under: "transport", icon: "Train", order: "az",
     words: "tube, underground, metro, tube stations", source: "Wikipedia's list of London Underground stations, with Wikidata", credit: WIKIDATA_CREDIT, score: "Wikipedia pages", things: stations,
     check: { part_of: null, bigger: "none", famous: false, picked_by: null, picked_url: null, changes: "When a station opens or closes, last in 2021", missing: false } },
-  { file: "heritage-railways", size: 596, key: "heritage_railways", name: "Heritage railways", description: "Steam trains, old trams and museum lines.", category: { key: "rail_journey" }, under: "transport", icon: "Train",
+  { file: "heritage-railways", size: 548, key: "heritage_railways", name: "Heritage railways", description: "Steam trains, old trams and museum lines.", category: { key: "rail_journey" }, under: "transport", icon: "Train",
     yoursFirst: true, takesMissing: true, words: "steam trains, steam railway, heritage railway, museum railway, vintage trains, trams", source: "Wikidata and Wikipedia, with more by hand", credit: WIKIDATA_CREDIT, score: "Wikipedia pages", things: heritage,
     check: { part_of: null, bigger: null, famous: false, picked_by: null, picked_url: null, changes: "Once a year, in spring when the season starts", missing: true },
     questions: [
-      { key: "mini", kind: "tag", label: "Miniature railways", on: "Keep", off: "Leave off", start: "on", things: "miniature railways", such: "the Rhyl Miniature Railway" },
       { key: "closed", kind: "tag", label: "Closed railways", on: "Keep, marked closed", off: "Leave off", start: "on", things: "closed railways", such: "the Banana Express" },
     ],
+    groups: [{ key: "running", label: "Not sure that it still runs" }] },
+  { file: "miniature-railways", size: 410, key: "miniature_railways", name: "Miniature railways", description: "Small trains you can ride, up to 15 inch wide.", category: { key: "rail_journey" }, under: "transport", icon: "Train",
+    yoursFirst: true, takesMissing: true, words: "miniature trains, model engineers, live steam, park railway, garden railway, small trains", source: "Wikipedia and Wikidata, with more by hand", credit: WIKIDATA_CREDIT, score: "Wikipedia pages", things: miniature,
+    check: { part_of: null, bigger: null, famous: false, picked_by: null, picked_url: null, changes: "Once a year, in spring when the season starts", missing: true },
+    questions: [{ key: "closed", kind: "tag", label: "Closed railways", on: "Keep, marked closed", off: "Leave off", start: "on", things: "closed railways", such: "Kerr's Miniature Railway" }],
     groups: [{ key: "running", label: "Not sure that it still runs" }] },
 ];
 
