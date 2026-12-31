@@ -70,7 +70,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
     : key === "car" ? [["Generations", generations(a.generations)]]
     : key === "lego_set" ? [["Set number", text(a.set_number)], ["Year", text(a.year)], ["Pieces", num(a.pieces)]]
     : key === "plane_type" ? [["Versions", list(a.versions)]]
-    : key === "restaurant" ? [["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
+    : key === "restaurant" ? [["Michelin Guide", text(a.michelin)], ["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
     : key === "mcdonalds" || key === "other" ? [["Address", text(a.address)]]
     : key === "karting_track" ? [["Indoor or outdoor", either(a.setting)], ["Karts", either(a.karts)], ["Address", text(a.address)]]
     : key === "whs" ? [["Cultural or natural", text(a.category)], ["World Heritage since", text(a.dateInscribed)]]

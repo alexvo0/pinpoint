@@ -68,8 +68,8 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   if (top1) pills.sort((a, b) => Number(b.id === part.id) - Number(a.id === part.id));
   const firstTypes = places ? [] : top.flatMap((id) => types.find((t) => t.id === id) ?? []), chosen = types.find((t) => t.fact === fact);
   const typePills = chosen && !firstTypes.includes(chosen) ? [chosen, ...firstTypes.slice(0, 2)] : firstTypes;
-  // Types that only filter stand behind one pill of their own when there are smaller lists too: "Distance" on Runs (Alex, 30 Dec 2026).
-  const filter = !part && !chosen && inside.length > 0 && !typePills.length && facts?.facts.length === 1 && types.length > 1 && types.every((t) => !t.own) ? facts.facts[0] : null;
+  // Types that only filter stand behind one pill of their own when there are smaller lists too: "Distance" on Runs (Alex, 30 Dec 2026), and always "Stars" on restaurants.
+  const filter = !part && !chosen && (inside.length > 0 || facts?.facts[0]?.key === "michelin") && !typePills.length && facts?.facts.length === 1 && types.length > 1 && types.every((t) => !t.own) ? facts.facts[0] : null;
   // Several series (Monuments, WorldTour) stand together behind a pill of their own, before the ones in sight (Alex, 30 Dec 2026).
   const series = !part && !fact && inside.length > 2 && inside.filter((l) => l.series).length > 1;
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));

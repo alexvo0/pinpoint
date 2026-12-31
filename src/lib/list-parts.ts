@@ -60,12 +60,16 @@ export type PartKind = "continent" | "country" | "state" | "city" | "type";
 export type PartItem = { id: string; name: string; kind: PartKind; members: number; inside?: string | null; fact?: string; own?: string | null; called?: string | null };
 /** The types of a list: per fact how many things say something, and how many say each. all: on the whole list, also when you look at one place. */
 export type FactParts = { /** 0 on a catalogue. */ total: number; facts: { key: string; known: number; values: { id: string; value: string; name: string; members: number; all: number; own: string | null; called?: string | null; /** The address of the list this type is by itself: that list is shown, not the type. */ list?: string | null }[] }[] };
-const TITLE: Record<string, string> = { make: "Make", group: "Series", distance: "Distance" };
+const TITLE: Record<string, string> = { make: "Make", group: "Series", distance: "Distance", michelin: "Stars" };
+/** Answers with an order of their own: most stars first. */
+const STARS = ["3 stars", "2 stars", "1 star", "Bib Gourmand", "Had a star"];
 /** What the types of a fact are called together: "Make", "Series", or just "Type". */
 export const factTitle = (key: string) => TITLE[key] ?? "Type";
-/** The longest list first; distances from short to long. */
-const inOrder = <V extends { name: string }>(key: string, values: V[]): V[] => (key !== "distance" ? values : [...values].sort((a, b) => far(a.name) - far(b.name)));
-const far = (name: string) => ALL_DISTANCES.indexOf(name);
+/** The longest list first; distances from short to long, stars from most to least. */
+const inOrder = <V extends { name: string }>(key: string, values: V[]): V[] => {
+  const order = key === "distance" ? ALL_DISTANCES : key === "michelin" ? STARS : null;
+  return order ? [...values].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)) : values;
+};
 export const typeItems = (facts: FactParts | null): PartItem[] => (facts?.facts ?? []).flatMap((f) =>
   inOrder(f.key, f.values).filter((v) => !v.list).map((v) => ({ id: v.id, name: v.name, kind: "type" as const, members: v.members, fact: `${f.key}:${v.value}`, own: v.own, called: v.called ?? v.own })));
 /** What a page of a list is narrowed to: one part, or a type in a place. It stands there as a list of its own. name: of that list.
