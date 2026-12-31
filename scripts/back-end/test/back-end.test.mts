@@ -341,6 +341,41 @@ test("a suggestion is private to its writer, and accepting it makes the edit", o
   await assert.rejects(admin("admin_decide($1, false, null, null)", s), /already/);
 });
 
+test("several edits to one thing go together and are answered in one go", options, async () => {
+  const huez = await id("Alpe d'Huez");
+  const send = (edits: object[], note = "Sign at the top") => as<{ s: string }>(SANNE, "select public.suggest_many($1, $2, $3) as s", [huez, JSON.stringify(edits), note]);
+  const three = [{ kind: "name", value: "L'Alpe d'Huez" }, { kind: "fact", field: "a.height_m", value: "1850" }, { kind: "fact", field: "a.area", value: "Isere" }];
+  await assert.rejects(send([]), /too short/);
+  await assert.rejects(send([three[1], three[1]]), /too short/);
+  await assert.rejects(send([{ kind: "double", value: "x" }, three[0]]), /too short/);
+  await assert.rejects(send([three[0], { kind: "fact", field: "source", value: "x" }]), /suggestions_field_check/);
+  assert.equal((await as(SANNE, "select * from public.suggestions")).length, 0, "all or nothing");
+  await assert.rejects(as(null, "select public.suggest_many(3, '[]', null)"), /permission denied/);
+  const [{ s }] = await send(three);
+  type Q = { suggestions: { id: string; set: string | null; note: string }[]; counts: { kind: string; n: number }[] };
+  const q = await admin("admin_queue()") as unknown as Q;
+  assert.deepEqual(q.suggestions.map((x) => [x.set, x.note]), [1, 2, 3].map(() => [String(s), "Sign at the top"]));
+  assert.deepEqual(q.counts.map((c) => [c.kind, c.n]), [["set", 1]], "a set is one of what waits");
+
+  const ids = q.suggestions.map((x) => x.id);
+  await assert.rejects(as(SANNE, "select public.admin_decide_set($1, null, null, null)", [s]), /Not allowed/);
+  const e = await admin("admin_decide_set($1, $2, $3, 'Thanks')", s, ids.slice(0, 2), JSON.stringify({ name: "L'Alpe d'Huez", "a.height_m": 1850 }));
+  const state = async () => (await db.query("select status from public.suggestions order by id")).rows.map((x) => x.status);
+  const thing = async () => (await db.query("select canonical_name as name, attributes ->> 'height_m' as high from public.entities where id = $1", [huez])).rows[0];
+  assert.deepEqual(await state(), ["accepted", "accepted", "declined"]);
+  assert.deepEqual(await thing(), { name: "L'Alpe d'Huez", high: "1850" });
+  await assert.rejects(admin("admin_decide_set($1, null, null, null)", s), /already/);
+  await admin("admin_undo($1)", e);
+  await admin("admin_reopen($1)", ids[0]);
+  assert.deepEqual(await state(), ["open", "open", "open"], "one undo brings all of it back");
+  assert.equal((await thing()).name, "Alpe d'Huez");
+  // One by itself is no set, and forty times is enough for a day, whatever was in them.
+  await send(three.slice(0, 1));
+  assert.equal(Number((await db.query("select count(*) n from public.suggestions where set_id is null")).rows[0].n), 1);
+  for (let i = 0; i < 38; i++) await send(three);
+  await assert.rejects(send(three), /a lot for one day/);
+});
+
 test("a suggestion can be about one detail, also an empty one", options, async () => {
   const huez = await id("Alpe d'Huez");
   const suggest = (kind: string, field: string | null) => as(SANNE, "select public.suggest($1, $2, null, 'Italy', null, $3)", [kind, huez, field]);
