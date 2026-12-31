@@ -37,7 +37,7 @@ const stations = rows("tube").map((r) => {
   const [opened, zone, lines] = r.extra.split("|");
   return thing(r, "station", { place: r.city ? "London, United Kingdom" : "United Kingdom", attributes: { lines: lines.split(", "), zone, opened: Number(opened) } });
 });
-const LOOK_AT = new Set(["Reefsteamers", "Friends of the Rail", "Atlantic Rail", "Knysna Society of Model Engineers", "Lions River Railway", "Queens Park Zoo Train", "Winelands Light Railway"]);
+const LOOK_AT = new Set(["Reefsteamers", "Friends of the Rail", "Atlantic Rail", "Knysna Society of Model Engineers", "Lions River Railway", "Queens Park Zoo Train", "Winelands Light Railway", "East London Model Engineering Society"]);
 const ofSize = (r: Row) => r.extra.split("|")[1] ?? "";
 const railway = (r: Row) => {
   const closed = r.extra.split("|")[0];
@@ -68,8 +68,9 @@ const LISTS: List[] = [
       { key: "closed", kind: "tag", label: "Closed railways", on: "Keep, marked closed", off: "Leave off", start: "on", things: "closed railways", such: "the Banana Express" },
     ],
     groups: [{ key: "running", label: "Not sure that it still runs" }] },
-  { file: "miniature-railways", size: 410, key: "miniature_railways", name: "Miniature railways", description: "Small trains you can ride, up to 15 inch wide.", category: { key: "rail_journey" }, under: "transport", icon: "Train",
-    yoursFirst: true, takesMissing: true, words: "miniature trains, model engineers, live steam, park railway, garden railway, small trains", source: "Wikipedia and Wikidata, with more by hand", credit: WIKIDATA_CREDIT, score: "Wikipedia pages", things: miniature,
+  { file: "miniature-railways", size: 465, key: "miniature_railways", name: "Miniature railways", description: "Small trains you can ride, up to 15 inch wide.", category: { key: "rail_journey" }, under: "transport", icon: "Train",
+    yoursFirst: true, takesMissing: true, words: "miniature trains, model engineers, live steam, park railway, garden railway, small trains", source: "Wikipedia, Wikidata and Overture Maps, with more by hand",
+    credit: { attribution: "Wikidata and Overture Maps Foundation", licence: null, sourceUrl: "https://docs.overturemaps.org/attribution/" }, score: "Wikipedia pages", things: miniature,
     check: { part_of: null, bigger: null, famous: false, picked_by: null, picked_url: null, changes: "Once a year, in spring when the season starts", missing: true },
     questions: [{ key: "closed", kind: "tag", label: "Closed railways", on: "Keep, marked closed", off: "Leave off", start: "on", things: "closed railways", such: "Kerr's Miniature Railway" }],
     groups: [{ key: "running", label: "Not sure that it still runs" }] },
