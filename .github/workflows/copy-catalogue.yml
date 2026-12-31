@@ -1,13 +1,11 @@
 name: Copy the catalogue
 
-# Once a week a copy of the catalogue, for "Try on a copy": so a pull request needs nothing from the live database. Read a
+# Once a week, and the night after scripts/db/catalogue-copy.mts changed, a copy of the catalogue, for "Try on a copy": so a pull request needs nothing from the live database. Read a
 # little at a time, and only what is ours and public (scripts/db/catalogue-copy.mts), because everybody can see this repository.
 on:
   schedule:
-    - cron: "37 1 * * 0"
-  push:
-    branches: [main]
-    paths: ["scripts/db/catalogue-copy.mts", ".github/workflows/copy-catalogue.yml"]
+    # Never right after a merge: every page is asked anew then, and reading the whole catalogue beside it made the app slow.
+    - cron: "37 1 * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,17 +18,30 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - id: due
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 7 ]; then
+            n="$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=main&path=scripts/db/catalogue-copy.mts&since=$(date -u -d '26 hours ago' +%FT%TZ)" --jq length)"
+          else n=1; fi
+          echo "yes=$n" >> "$GITHUB_OUTPUT"
+      - if: steps.due.outputs.yes != '0'
+        uses: actions/checkout@v4
+      - if: steps.due.outputs.yes != '0'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: node scripts/db/catalogue-copy.mts take catalogue-copy
+      - if: steps.due.outputs.yes != '0'
+        run: npm ci
+      - if: steps.due.outputs.yes != '0'
+        run: node scripts/db/catalogue-copy.mts take catalogue-copy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      - uses: actions/cache/save@v4
+      - if: steps.due.outputs.yes != '0'
+        uses: actions/cache/save@v4
         with:
           path: catalogue-copy
           key: catalogue-copy-${{ github.run_id }}

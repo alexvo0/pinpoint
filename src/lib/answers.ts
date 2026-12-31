@@ -16,6 +16,14 @@ export function askedOn(all: SetAnswers, kind: string, under: string | null): As
     // "Level (tennis)" says for which list it is, which the list itself does here.
     .map(({ key, kind: input, answers }) => ({ key, kind: input, answers, label: detailLabel(`a.${key}`, kind).replace(/ \(.*\)$/, "") }));
 }
+/** The sort of festival a catalogue of them is about, by its address: "Film", or null where there are several (Alex, 31 Dec 2026). */
+export const festivalSort = (slug: string): string | null => (/^music-festivals/.test(slug) ? "Music" : /^film-festivals/.test(slug) ? "Film" : null);
+/** Film festivals never asks for the sort, nor for the music. Cultural festivals asks which of its own sorts it is. */
+export function askedOfFestival(asks: Asked[], slug: string): Asked[] {
+  const sort = festivalSort(slug), cultural = /^cultural-festivals/.test(slug);
+  return asks.filter((a) => (a.key === "festival_type" ? !sort : a.key !== "music" || (sort !== "Film" && !cultural)))
+    .map((a) => (a.key === "festival_type" && cultural ? { ...a, answers: a.answers?.filter((x) => x !== "Music" && x !== "Film") ?? null } : a));
+}
 /** The answers to pick from for a detail ("a.setting"), or null when it is typed. */
 export function answersFor(all: SetAnswers, type: string, field: string): string[] | null {
   const key = field.replace(/^a\./, ""), of = all[type]?.find((d) => d.key === key) ?? (type === "event" ? all.tennis_tournament?.find((d) => d.key === key) : undefined);

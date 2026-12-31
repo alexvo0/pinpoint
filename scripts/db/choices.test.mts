@@ -41,7 +41,7 @@ before(async () => {
     grant select on all tables in schema public to authenticated;
     truncate public.entity_types, public.catalogues, public.entities, public.lists restart identity cascade;
     insert into auth.users (id, email) values ('${ANNA}', 'anna@example.com'), ('${BEN}', 'ben@example.com');
-    insert into public.profiles (id, username, display_name) values ('${ANNA}', 'anna', 'Anna'), ('${BEN}', 'ben', 'Ben') on conflict (id) do nothing;
+    insert into public.profiles (id, username, display_name) values ('${ANNA}', 'anna', 'Anna'), ('${BEN}', 'ben', 'Ben') on conflict (id) do update set username = excluded.username, display_name = excluded.display_name;
     update public.profiles set role = 'admin' where username = 'ben';
     insert into public.entity_types (key, name, primitive, repeatable) values ('musical', 'Musical', 'work', true), ('race_track', 'Race track', 'place', true), ('play', 'Play', 'work', true), ('plane_type', 'Plane', 'product', true);
     insert into public.entity_type_log_fields (entity_type_id, field_key, options_override) values (1, 'venue', null), (1, 'stand', '["Stalls", "Dress circle", "Upper circle"]'), (2, 'stand', null), (3, 'stand', null), (4, 'stand', null);

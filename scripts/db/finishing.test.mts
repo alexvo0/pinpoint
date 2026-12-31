@@ -39,7 +39,7 @@ before(async () => {
     grant select on all tables in schema public to authenticated;
     truncate public.entity_types, public.catalogues, public.entities, public.lists, public.double_pairs restart identity cascade;
     insert into auth.users (id, email) values ('${ANNA}', 'anna@example.com'), ('${BEN}', 'ben@example.com');
-    insert into public.profiles (id, username, display_name, show_lists) values ('${ANNA}', 'anna', 'Anna', true), ('${BEN}', 'ben', 'Ben', true) on conflict (id) do update set show_lists = true;
+    insert into public.profiles (id, username, display_name, show_lists) values ('${ANNA}', 'anna', 'Anna', true), ('${BEN}', 'ben', 'Ben', true) on conflict (id) do update set username = excluded.username, display_name = excluded.display_name, show_lists = true;
     insert into public.entity_types (key, name, primitive, repeatable) values ('museum', 'Museum', 'place', true), ('city', 'City', 'place', true);
     insert into public.catalogues (key, name, entity_type_id, size_class) values ('museums', 'Museums', 1, 'large');
     insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility) values (1, 'Top museums', 'top', 'manual', true, 'public'), (1, 'Winners', 'winners', 'manual', true, 'public'), (1, 'Long', 'long', 'manual', true, 'public');
