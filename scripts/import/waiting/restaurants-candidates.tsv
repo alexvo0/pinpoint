@@ -2354,7 +2354,7 @@ wikidata Q6704272	Q6704272	Lung King Heen	Hong Kong	HK	22.28540	114.15940		2		ht
 curated restaurant/hk/sushi-shikon		Sushi Shikon	Hong Kong	HK	22.27830	114.15860		3				ours
 wikidata Q84942897	Q84942897	Sushi Shikon	Hong Kong	HK	22.28050	114.15790		3		https://sushi-shikon.com/	Q8646	
 curated restaurant/hk/t-ang-court		T'ang Court	Hong Kong	HK	22.27830	114.15860		3				ours
-wikidata Q84941791	Q84941791	T'ang Court	Hong Kong	HK	22.29630	114.16980		2			Q8646	
+wikidata Q84941791	Q84941791	T'ang Court	Hong Kong	HK	22.29630	114.16980		3			Q8646	
 curated restaurant/hk/ta-vie		Ta Vie	Hong Kong	HK	22.27830	114.15860		3				ours
 curated restaurant/the-chairman-hong-kong		The Chairman	Hong Kong	HK	22.28470	114.15250						ours
 curated restaurant/wing-hong-kong		Wing	Hong Kong	HK	22.28470	114.15250						ours
@@ -3051,7 +3051,7 @@ wikidata Q136418439	Q136418439	Kioichō Fukudaya	Tokyo	JP	35.68036	139.73591		2	
 wikidata Q85013496	Q85013496	Kohaku	Tokyo	JP	35.70070	139.74100		2		https://i1company.jp/restaurant_kohaku	Q1490	
 curated restaurant/jp/l-effervescence		L'Effervescence	Tokyo	JP	35.68940	139.69170		3				ours
 curated restaurant/jp/l-osier	Q6455842	L'Osier	Tokyo	JP	35.66970	139.76120		3		https://losier.shiseido.co.jp/		ours
-wikidata Q85016459	Q85016459	Makimura	Tokyo	JP	35.59080	139.73540		3			Q1490	
+wikidata Q85016459	Q85016459	Makimura	Tokyo	JP	35.59080	139.73540		x			Q1490	
 curated restaurant/jp/miyamaso		Miyamaso	Kyoto	JP	35.01160	135.76810		3				ours
 curated restaurant/jp/mizai	Q85234429	Mizai	Kyoto	JP	35.00300	135.78240		3		https://www.mizai.jp/		ours
 curated restaurant/jp/myojaku		Myojaku	Tokyo	JP	35.68940	139.69170		3				ours
