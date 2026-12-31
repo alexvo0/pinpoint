@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answersFor, answerText, answerValue, askedOn, type SetAnswers } from "../src/lib/answers.ts";
+import { askedOfFestival, answersFor, answerText, answerValue, askedOn, type SetAnswers } from "../src/lib/answers.ts";
 import { aboutFor } from "../src/lib/about.ts";
 import { oneAnswer } from "./import/one-answer.mts";
 
@@ -32,4 +32,11 @@ test("a source's word for a kind of museum becomes ours", () => {
   assert.deepEqual(oneAnswer({ museum_type: "War", area: "Soho" }), { museum_type: "Military", area: "Soho" });
   assert.deepEqual(oneAnswer({ museum_type: "Chocolate" }), {});
   assert.deepEqual(oneAnswer({ museum_type: "Street art" }), { museum_type: "Street art" });
+});
+
+test("a festival is asked only what its list doesn't say", () => {
+  const asks = [{ key: "festival_type", kind: "pick" as const, label: "Sort", answers: ["Carnival", "Film", "Music", "Pride"] }, { key: "music", kind: "pick" as const, label: "Music", answers: ["Jazz"] }, { key: "usual_month", kind: "pick" as const, label: "Month", answers: ["May"] }];
+  const keys = (slug: string) => askedOfFestival(asks, slug).map((a) => a.key);
+  assert.deepEqual([keys("music-festivals-2"), keys("film-festivals"), keys("cultural-festivals")], [["music", "usual_month"], ["usual_month"], ["festival_type", "usual_month"]]);
+  assert.deepEqual(askedOfFestival(asks, "cultural-festivals")[0].answers, ["Carnival", "Pride"]);
 });

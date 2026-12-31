@@ -42,7 +42,7 @@ before(async () => {
       public.list_tick_exceptions to anon, authenticated;
     truncate public.entity_types, public.catalogues, public.entities, public.lists restart identity cascade;
     insert into auth.users (id, email) values ('${ANNA}', 'anna@example.com'), ('${BEN}', 'ben@example.com');
-    insert into public.profiles (id, username, display_name) values ('${ANNA}', 'anna', 'Anna'), ('${BEN}', 'ben', 'Ben') on conflict (id) do nothing;
+    insert into public.profiles (id, username, display_name) values ('${ANNA}', 'anna', 'Anna'), ('${BEN}', 'ben', 'Ben') on conflict (id) do update set username = excluded.username, display_name = excluded.display_name;
     insert into public.entity_types (key, name, primitive) values ('country', 'Country', 'place'), ('stadium', 'Stadium', 'place');
     insert into public.catalogues (key, name, entity_type_id, size_class) values ('c', 'c', 2, 'finite');
     insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility, owner_id) values

@@ -66,7 +66,8 @@ beforeEach(async () => {
       (1, 'France', 'france', 'iso3166', 'FR'), (1, 'Italy', 'italy', 'iso3166', 'IT');
     insert into public.list_members (list_id, entity_id) values (2, 1), (2, 2);
     insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.com'), ('${SANNE}', 'sanne@example.com');
-    update public.profiles set role = 'admin' where id = '${ADMIN}';`);
+    update public.profiles set role = 'admin' where id = '${ADMIN}';
+    update public.profiles set username = 'sanne' where id = '${SANNE}';`);
   await load(climb("ventoux", "Mont Ventoux"), climb("huez", "Alpe d'Huez"));
 });
 
