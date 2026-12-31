@@ -36,7 +36,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const [part, setPart] = useOptimistic(places?.chosen ?? null);
   const [fact, setFact] = useOptimistic(factNow);
   const [onHome, setMine] = useOptimistic(now, (some, { id, on }: { id: string; on: boolean }) => (on ? [...some, id] : some.filter((x) => x !== id)));
-  const [open, setOpen] = useState(false), [asks, setAsks] = useState(false);
+  const [open, setOpen] = useState(false), [asks, setAsks] = useState<"type" | "series" | null>(null);
   const top1 = part && topLists.find((t) => t.cityId === part.id);
 
   const follow = (p: PartItem, on: boolean, position: number | null = null, way?: Way | null) => start(async () => {
@@ -70,6 +70,8 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   const typePills = chosen && !firstTypes.includes(chosen) ? [chosen, ...firstTypes.slice(0, 2)] : firstTypes;
   // Types that only filter stand behind one pill of their own when there are smaller lists too: "Distance" on Runs (Alex, 30 Dec 2026).
   const filter = !part && !chosen && inside.length > 0 && !typePills.length && facts?.facts.length === 1 && types.length > 1 && types.every((t) => !t.own) ? facts.facts[0] : null;
+  // Several series (Monuments, WorldTour) stand together behind a pill of their own, before the ones in sight (Alex, 30 Dec 2026).
+  const series = !part && !fact && inside.length > 2 && inside.filter((l) => l.series).length > 1;
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
 
   const look = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink hover:bg-segb"}`;
@@ -80,7 +82,8 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
         <div role="group" aria-label="Parts of this list" className="-my-1 -ml-4 flex min-w-0 gap-2 overflow-x-auto py-1 pl-4 pr-4 [mask-image:linear-gradient(to_left,transparent,#000_16px)] [scrollbar-width:none] desk:ml-0 desk:px-0 desk:[mask-image:none]">
           {/* With a city chosen: the best of them there, a list of its own. */}
           {top1 && !fact && <Link href={hrefOf(top1)} className={look(false)}>Top {count(top1.total)}</Link>}
-          {filter && <button type="button" aria-haspopup="dialog" onClick={() => setAsks(true)} className={look(false)}>{factTitle(filter.key)}<CaretDown size={12} weight="bold" aria-hidden /></button>}
+          {filter && <button type="button" aria-haspopup="dialog" onClick={() => setAsks("type")} className={look(false)}>{factTitle(filter.key)}<CaretDown size={12} weight="bold" aria-hidden /></button>}
+          {series && <button type="button" aria-haspopup="dialog" onClick={() => setAsks("series")} className={look(false)}>Series<CaretDown size={12} weight="bold" aria-hidden /></button>}
           {/* Up to three lists inside this one. A short one shows its badge once you began. */}
           {!part && !fact && inside.slice(0, filter ? 2 : 3).map((l) => (
             <Link key={l.id} href={hrefOf(l)} className={`${look(false)} ${l.done && isShort(l, l.rule) ? "pl-1.5" : ""}`}>
@@ -111,8 +114,9 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
       {known && facts && known.known < facts.total && (
         <p className="mt-1.5 text-sm text-mut">Known for {count(known.known)} of {count(facts.total)}</p>
       )}
-      {asks && filter && (
-        <Sheet title={factTitle(filter.key)} onClose={() => setAsks(false)}>
+      {asks === "series" && series && <Sheet title="Series" onClose={() => setAsks(null)}><div className="pb-2"><InsideRows inside={inside} hrefOf={hrefOf} /></div></Sheet>}
+      {asks === "type" && filter && (
+        <Sheet title={factTitle(filter.key)} onClose={() => setAsks(null)}>
           <OneType fact={filter} onPick={chooseFact} />
         </Sheet>
       )}
@@ -172,14 +176,7 @@ function AllParts({ inside, hrefOf, listId, places, facts, part, fact, mine, pre
         {inside.length > 0 && (
           <section aria-label="Lists">
             <h3 className={head}>Lists</h3>
-            <ul className="overflow-hidden rounded-card border border-edge bg-card">
-              {inside.map((l) => (
-                <li key={l.id} className="border-b border-line last:border-b-0">
-                  <Link href={hrefOf(l)} className="flex min-h-[52px] items-center gap-2 px-4 text-base font-medium"><span className="min-w-0 flex-1 truncate">{l.name}</span>
-                    <span className="text-sm font-normal tabular-nums text-mut">{l.done > 0 ? `${count(l.done)} of ${count(l.total)}` : count(l.total)}</span></Link>
-                </li>
-              ))}
-            </ul>
+            <InsideRows inside={inside} hrefOf={hrefOf} />
           </section>
         )}
         {facts?.facts.map((f) => <Types key={f.key} fact={f} total={facts.total} chosen={fact} mine={mine} press={press} canHold={canHold} onPick={(t) => { onFact(t); done(); }} />)}
@@ -211,6 +208,20 @@ function AllParts({ inside, hrefOf, listId, places, facts, part, fact, mine, pre
         )}
       </div>
     </Sheet>
+  );
+}
+
+/** The smaller lists inside this one as rows, each leading to its own page. */
+function InsideRows({ inside, hrefOf }: { inside: InsideList[]; hrefOf: (l: InsideList) => string }) {
+  return (
+    <ul className="overflow-hidden rounded-card border border-edge bg-card">
+      {inside.map((l) => (
+        <li key={l.id} className="border-b border-line last:border-b-0">
+          <Link href={hrefOf(l)} className="flex min-h-[52px] items-center gap-2 px-4 text-base font-medium"><span className="min-w-0 flex-1 truncate">{l.name}</span>
+            <span className="text-sm font-normal tabular-nums text-mut">{l.done > 0 ? `${count(l.done)} of ${count(l.total)}` : count(l.total)}</span></Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

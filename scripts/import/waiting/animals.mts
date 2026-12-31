@@ -6,7 +6,7 @@ import type { WaitingFile, WaitingThing } from "./types.mts";
 /**
  * The update that makes the catalogue Birds into Animals (Alex renamed it, 30 Dec 2026): the birds it has, now with their sort,
  * the birds of the launch countries that the question about Wikipedia pages kept off, and animals-candidates.tsv. No question
- * and no group: what is in the file belongs on it. What is on the list already gets its sort from a migration (20270127100000_animals.sql),
+ * and no group: what is in the file belongs on it. What is on the list already gets its sort from a migration (20270129100000_animals.sql),
  * or 2,714 changes would wait that all say "Birds".
  *   node scripts/import/waiting/animals.mts <birds.json, as handed in> <live.tsv: qid and name of what is on the list>
  */

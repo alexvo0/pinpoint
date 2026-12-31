@@ -10,7 +10,7 @@ import { LogButton } from "@/components/log-host";
 import { FIND_ID } from "@/lib/explore";
 
 const TABS = [
-  { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") },
+  { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") || p === "/notifications" },
   { href: "/explore", label: "Explore", Icon: Compass, match: (p: string) => p.startsWith("/explore") },
   { href: "/me", label: "Profile", Icon: User, match: (p: string, me: string) => p.toLowerCase() === me.toLowerCase() || ["/me", "/diary", "/later", "/friends", "/settings", "/suggestions"].includes(p) },
 ];
@@ -21,11 +21,11 @@ function toSearch(open: () => void) {
   if (field?.offsetParent) field.focus(); else open();
 }
 
-/** The page of a list somebody made, for who came through a link and has no account: nothing around it but the list. `/me`: signed out. */
-const alone = (path: string, me: string) => me === "/me" && /^\/([^/]+\/l|s)\/[^/]+$/.test(path);
+/** The page of a list somebody made, or an invitation, for who came through a link and has no account: nothing around it but the list. `/me`: signed out. */
+const alone = (path: string, me: string) => me === "/me" && /^\/([^/]+\/l|s|i)\/[^/]+$/.test(path);
 
-/** Something happened to a list you made. */
-const Dot = ({ className = "" }: { className?: string }) => <span role="img" aria-label="New message" className={`size-2 rounded-full bg-acc ${className}`} />;
+/** Something new stands behind the bell on Home. On Home itself the bell says it. */
+const Dot = ({ className = "" }: { className?: string }) => <span role="img" aria-label="New notifications" className={`size-2 rounded-full bg-acc ${className}`} />;
 
 export function TopBar({ appName, news, me }: { appName: string; news: boolean; /** Address of your profile. */ me: string }) {
   const path = usePathname();
@@ -50,7 +50,7 @@ export function TopBar({ appName, news, me }: { appName: string; news: boolean; 
           {TABS.map(({ href, label, match }) => (
             <Link key={href} href={href === "/me" ? me : href} aria-current={match(path, me) ? "page" : undefined}
               className={`rounded-tabs px-3 py-2 text-[15px] font-medium ${match(path, me) ? "bg-segb text-ink" : "text-mut hover:text-ink"}`}>
-              {label}{href === "/me" && news && <Dot className="ml-1.5 inline-block align-middle" />}
+              {label}{href === "/" && news && path !== "/" && path !== "/notifications" && <Dot className="ml-1.5 inline-block align-middle" />}
             </Link>
           ))}
         </nav>
@@ -81,7 +81,7 @@ export function TabBar({ news, me }: { news: boolean; me: string }) {
             {i === 2 && <LogButton size={24} className="size-[48px]" />}
             <Link href={href === "/me" ? me : href} aria-current={on ? "page" : undefined}
               className={`flex min-h-11 min-w-[64px] flex-col items-center justify-center rounded-full text-xs font-medium ${on ? "text-ink" : "text-mut"}`}>
-              <span className="relative"><Icon size={24} weight={on ? "fill" : "regular"} />{href === "/me" && news && <Dot className="absolute -right-1 top-0 ring-2 ring-card" />}</span>
+              <span className="relative"><Icon size={24} weight={on ? "fill" : "regular"} />{href === "/" && news && path !== "/" && path !== "/notifications" && <Dot className="absolute -right-1 top-0 ring-2 ring-card" />}</span>
               {label}
             </Link>
           </Fragment>

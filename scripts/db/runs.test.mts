@@ -84,7 +84,7 @@ test("the catalogue of runs filters by distance, and the short lists stand insid
   await db.query("update profiles set role = 'admin' where id = $1", [ALEX]);
   const big = (await handIn(db, file("runs", "Runs", all, { yoursFirst: true, takesMissing: true })))!.draft;
   const small = (await handIn(db, file("majors", "World Marathon Majors", majors, { partOf: "runs", famous: true,
-    check: { part_of: "runs", bigger: null, famous: true, picked_by: "Abbott World Marathon Majors", picked_url: "https://www.worldmarathonmajors.com/", changes: "When a marathon joins", missing: false } })))!.draft;
+    check: { part_of: "runs", bigger: null, famous: true, picked_by: "Abbott World Marathon Majors", picked_url: "https://www.worldmarathonmajors.com/", changes: "When a marathon joins", missing: false, said_as: "World Marathon Major", short_name: "Marathon Majors" } })))!.draft;
 
   await assert.rejects(answer(ALEX, "admin_draft_start($1, true)", small), /Put "Runs" live first/);
   assert.equal(await list("world-marathon-majors"), undefined);
@@ -93,6 +93,7 @@ test("the catalogue of runs filters by distance, and the short lists stand insid
   const runs = await list("runs"), short = await list("world-marathon-majors");
   assert.deepEqual([runs.yours_first, runs.takes_missing, runs.part_of_id, runs.famous], [true, true, null, false]);
   assert.deepEqual([short.yours_first, short.takes_missing, short.part_of_id, short.famous], [false, false, runs.id, true]);
+  assert.deepEqual([short.said_as, short.short_name, runs.said_as], ["World Marathon Major", "Marathon Majors", null]);
   assert.deepEqual([runs.tick_word, short.tick_word], ["finished", "finished"]);
   assert.equal((await db.query("select 1 from entities where canonical_name = 'London Marathon'")).rowCount, 1, "the one we had is used");
   assert.deepEqual((await db.query("select list_id from list_log_fields where field_key = 'finish_time' order by 1")).rows.map((r) => r.list_id), [runs.id, short.id]);

@@ -199,14 +199,6 @@ export async function putBack(id: string): Promise<OwnResult<null>> {
 export async function settleSuggestion(id: string, used: boolean): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_settle_suggestion", { p_id: Number(id), p_used: used === true }) : { ok: false, error: ERR };
 }
-/** These messages were on screen. The page you are reading keeps them until you leave. */
-export async function noticesSeen(ids: string[]): Promise<void> {
-  if (!Array.isArray(ids) || ids.length > 50 || !ids.every(idOk)) return;
-  const supabase = await createClient();
-  await supabase.from("notices").update({ seen_at: new Date().toISOString() }).in("id", ids.map(Number)).is("seen_at", null);
-  // The dot on Profile goes.
-  refresh();
-}
 export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   if (!idOk(id)) return { ok: false, error: ERR };
   // Its photos go with it, and the database can't remove files.

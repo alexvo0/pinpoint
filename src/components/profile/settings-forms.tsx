@@ -2,17 +2,19 @@
 
 import { Suspense, use, useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CaretRight } from "@phosphor-icons/react";
-import { saveProfile, setListHidden, setShowLists } from "@/app/profile-actions";
+import { CaretRight, Check, EyeSlash } from "@phosphor-icons/react";
+import { saveProfile, setListHidden, setWhoSees } from "@/app/profile-actions";
 import { CategoryTile } from "@/components/icon";
 import { Sheet } from "@/components/profile/sheet";
 import { Switch } from "@/components/switch";
 import { showToast } from "@/components/toast";
-import type { ProfileList } from "@/lib/profile";
+import { ROW } from "@/components/settings-row-style";
+import type { HideList } from "@/lib/profile";
+import { afterChoice, FRIENDS_SEE, GET_NAME, OTHERS_SEE, type FriendsGet, type OthersGet } from "@/lib/who-sees";
 
 const failed = () => showToast({ title: "That didn't save", line: "Please try again" });
 
-function HideRow({ list }: { list: ProfileList }) {
+function HideRow({ list }: { list: HideList }) {
   const [shown, setShown] = useOptimistic(!list.hidden);
   const [, start] = useTransition();
   return (
@@ -28,35 +30,52 @@ function HideRow({ list }: { list: ProfileList }) {
   );
 }
 
-export function WhoSees({ open, lists }: { open: boolean; lists: Promise<ProfileList[]> }) {
-  const [on, setOn] = useOptimistic(open);
+type Sees = { friends: FriendsGet; others: OthersGet };
+/** One of the two rows of "Who sees what": what friends see, or everybody else. Friends never see less than everybody, so a choice that takes the other one along says so. */
+export function WhoSees({ who, now }: { who: "friends" | "others"; now: Sees }) {
+  const [sees, setSees] = useOptimistic(now);
   const [, start] = useTransition();
+  const choose = (k: FriendsGet | OthersGet) => start(async () => {
+    const chosen = { [who]: k } as Partial<Sees>;
+    setSees(afterChoice(sees, chosen));
+    const r = await setWhoSees(chosen).catch(() => ({ ok: false }));
+    if (!r.ok) failed();
+  });
+  const line = (k: FriendsGet | OthersGet) => {
+    if (who === "others") return k === "nothing" ? "Nobody finds you by name" : k === "counts" && sees.friends === "pins" ? "Then your friends see them too" : null;
+    return k === "ticks" ? "What you ticked, with your stars" : k === "counts" ? "How many, not which" : sees.others === "counts" ? "Then everyone else too" : "What you put on top of your profile";
+  };
   return (
-    <div className="overflow-hidden rounded-card border border-edge bg-card">
-      <button type="button" role="switch" aria-checked={on}
-        onClick={() => start(async () => { setOn(!on); const r = await setShowLists(!on).catch(() => ({ ok: false })); if (!r.ok) failed(); })}
-        className="flex min-h-[68px] w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left">
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium">Everyone sees all my lists</span>
-          {!on && <span className="block text-sm text-mut">Now only friends do</span>}
-        </span>
-        <Switch on={on} />
-      </button>
-      <Suspense fallback={<div className="min-h-14" role="status" aria-label="Loading" />}><HiddenLists lists={lists} /></Suspense>
+    <div role="radiogroup" aria-label={who === "friends" ? "Friends see" : "Everyone else sees"} className="overflow-hidden rounded-card border border-edge bg-card">
+      {(who === "friends" ? FRIENDS_SEE : OTHERS_SEE).map((k) => (
+        <button key={k} type="button" role="radio" aria-checked={sees[who] === k} onClick={() => choose(k)}
+          className="flex min-h-[62px] w-full items-center gap-3 border-b border-line px-4 py-2 text-left leading-snug last:border-b-0">
+          <span className="min-w-0 flex-1"><span className="block font-medium">{GET_NAME[k]}</span>{line(k) && <span className="block text-sm text-mut">{line(k)}</span>}</span>
+          {sees[who] === k && <Check size={19} weight="bold" className="text-acc" aria-hidden />}
+        </button>
+      ))}
     </div>
   );
 }
 
-function HiddenLists({ lists: coming }: { lists: Promise<ProfileList[]> }) {
+/** The row of the lists you hide. They wait to be counted, so the row comes after the rest. */
+export function HiddenLists({ lists: coming }: { lists: Promise<HideList[]> }) {
+  return <Suspense fallback={<HiddenRow />}><Hidden lists={coming} /></Suspense>;
+}
+const HiddenRow = ({ now, onOpen }: { now?: string; onOpen?: () => void }) => (
+  <button type="button" aria-haspopup="dialog" disabled={!onOpen} onClick={onOpen} className={ROW}>
+    <EyeSlash size={22} weight="duotone" className="text-mut" aria-hidden />
+    <span className="flex-1 font-medium">Hidden lists</span>
+    <span className="text-[15px] text-mut">{now}</span>
+    <CaretRight size={16} className="text-mut" aria-hidden />
+  </button>
+);
+function Hidden({ lists: coming }: { lists: Promise<HideList[]> }) {
   const lists = use(coming), hidden = lists.filter((l) => l.hidden).length;
   const [sheet, setSheet] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setSheet(true)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left">
-        <span className="flex-1 font-medium">Hidden lists</span>
-        <span className="text-mut">{hidden || "None"}</span>
-        <CaretRight size={16} className="text-mut" aria-hidden />
-      </button>
+      <HiddenRow now={hidden ? String(hidden) : "None"} onOpen={() => setSheet(true)} />
       {sheet && (
         <Sheet title="Your lists" sub="Nobody else sees a list that is off" onClose={() => setSheet(false)}>
           {lists.length

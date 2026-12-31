@@ -31,11 +31,13 @@ update public.entities e set attributes = e.attributes || jsonb_build_object('an
   from (values ('Q140', 'Panthera leo'), ('Q160042', 'Syncerus caffer'), ('Q36557', 'Loxodonta africana'), ('Q95036', 'Diceros bicornis'), ('Q39153', 'Panthera pardus')) x(key, latin)
   where e.source = 'wikidata' and e.natural_key = x.key and not e.attributes ? 'animal_groups';
 
--- The rest of what is on it now is birds, but for the Dutch Big Five. Set here, so nobody has to look through 2,714 changes that all say "Birds".
+-- What was on it before the update is birds, but for the Dutch Big Five. Set here, so nobody has to look through 2,714 changes that all say "Birds".
 discard plans;
 update public.entities e set attributes = e.attributes || case when e.natural_key in ('Q79794', 'Q122069', 'Q58697', 'Q181191', 'Q25587') then '{"animal_groups": ["Mammals"]}'::jsonb else '{"animal_groups": ["Birds"]}' end
   from public.list_members m join public.lists l on l.id = m.list_id and l.slug = 'animals'
-  where e.id = m.entity_id and e.source = 'wikidata' and e.entity_type_id = (select id from public.entity_types where key = 'animal') and not e.attributes ? 'animal_groups';
+  where e.id = m.entity_id and e.source = 'wikidata' and e.entity_type_id = (select id from public.entity_types where key = 'animal') and not e.attributes ? 'animal_groups'
+    -- Snails, worms and the like are in no sort, and no birds.
+    and e.natural_key not in ('Q206070', 'Q245314', 'Q210959', 'Q131757', 'Q27935', 'Q693000', 'Q114893', 'Q427854', 'Q22019793', 'Q1300629', 'Q133568', 'Q26908', 'Q5175068', 'Q932364', 'Q1133124', 'Q21113', 'Q854808', 'Q911251');
 
 -- One that came in with its sort before today (a part of it that went live first) was in no part yet.
 select public.refresh_types(array(select e.id from public.entities e where e.entity_type_id = (select id from public.entity_types where key = 'animal') and e.attributes ? 'animal_groups'

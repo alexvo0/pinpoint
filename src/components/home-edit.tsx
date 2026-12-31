@@ -2,11 +2,11 @@
 
 import { startTransition, use, useOptimistic } from "react";
 import { ArrowDown, ArrowUp, Check, Plus } from "@phosphor-icons/react";
-import { setHomeOrder, setHomeTheme, setListOnHome } from "@/app/actions";
+import { setHomeLayout, setHomeOrder, setHomeTheme, setListOnHome } from "@/app/actions";
 import { EditRows, OffRows } from "@/components/edit-rows";
 import { showToast } from "@/components/toast";
 import type { HomeList } from "@/lib/data";
-import { groupByTheme, inOrder, type HomeTheme } from "@/lib/home-themes";
+import { groupByTheme, inOrder, themesAs, type HomeLayout, type HomeTheme, type ThemesAs } from "@/lib/home-themes";
 
 const CARD = "rounded-card border border-edge bg-card";
 const HEAD = "text-sm font-medium text-mut";
@@ -15,23 +15,34 @@ const HEAD = "text-sm font-medium text-mut";
  * Home while you rearrange it: the same lists under the same themes, now to drag, to take off Home and to put back.
  * `used`: the themes that have a public list; another one is of no use here, unless you have it already. Every change is kept at once.
  */
-export function HomeEdit({ lists: nowLists, themes: nowThemes, used }: { lists: HomeList[]; themes: HomeTheme[]; used: Promise<number[]> }) {
+const AS: [ThemesAs, string][] = [["headings", "As headings"], ["folded", "Folded"], ["none", "Not"]];
+export function HomeEdit({ lists: nowLists, themes: nowThemes, layout: nowLayout, used }: { lists: HomeList[]; themes: HomeTheme[]; layout: HomeLayout; used: Promise<number[]> }) {
   const some = use(used);
   const [lists, setLists] = useOptimistic(nowLists);
   const [themes, setThemes] = useOptimistic(nowThemes);
+  const [layout, setLayout] = useOptimistic(nowLayout);
   const save = (show: () => void, work: () => Promise<{ ok: boolean }>) => startTransition(async () => {
     show();
     const r = await work().catch(() => ({ ok: false }));
     if (!r.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
   });
   const order = (ids: string[]) => {
-    const next = inOrder(lists, ids);
-    save(() => setLists(next), () => setHomeOrder(next.map((l) => l.id)));
+    // Without a choice Home keeps the lists of a theme together, so an order that breaks them up is a choice for no themes.
+    const next = inOrder(lists, ids), loose = as === "none" && layout.themes === null && !kept(next);
+    save(() => { setLists(next); if (loose) setLayout({ ...layout, themes: "none" }); }, async () => {
+      const r = await setHomeOrder(next.map((l) => l.id));
+      return loose && r.ok ? setHomeLayout({ themes: "none" }) : r;
+    });
   };
+  const show = (to: ThemesAs) => save(() => setLayout({ ...layout, themes: to }), () => setHomeLayout({ themes: to }));
   const put = (l: HomeList, onHome: boolean) => save(() => setLists(lists.map((x) => (x.id === l.id ? { ...x, onHome } : x))), () => setListOnHome(l.id, onHome));
 
   const shown = lists.filter((l) => l.onHome), off = lists.filter((l) => !l.onHome);
-  const groups = groupByTheme(shown, themes).filter((g) => g.ids.length > 0), named = groups.filter((g) => g.theme);
+  const byTheme = groupByTheme(shown, themes).filter((g) => g.ids.length > 0), several = byTheme.length > 1, as = several ? themesAs(layout, shown.length) : "headings";
+  /** Do the lists of a theme stand together in this order? */
+  const kept = (all: HomeList[]) => { const on = all.filter((l) => l.onHome); return groupByTheme(on, themes).flatMap((g) => g.ids).join() === on.map((l) => l.id).join(); };
+  // Without themes one row of lists, in the order they stand on Home.
+  const groups = as === "none" ? [{ theme: null, ids: layout.themes === null ? byTheme.flatMap((g) => g.ids) : shown.map((l) => l.id) }] : byTheme, named = groups.filter((g) => g.theme);
   const inUse = (all: HomeTheme[]) => new Set(groupByTheme(shown, all).flatMap((g) => g.theme?.id ?? []));
   const on = inUse(themes);
   const toggle = (t: HomeTheme) => {
@@ -49,6 +60,14 @@ export function HomeEdit({ lists: nowLists, themes: nowThemes, used }: { lists: 
 
   return (
     <>
+      {several && (
+        <section aria-labelledby="themes-as" className="mt-4">
+          <h2 id="themes-as" className={`${HEAD} mb-2`}>Show themes</h2>
+          <div role="radiogroup" aria-labelledby="themes-as" className="flex rounded-full bg-segb p-1 text-[15px] font-medium">
+            {AS.map(([key, name]) => <button key={key} type="button" role="radio" aria-checked={as === key} onClick={() => show(key)} className={`flex min-h-10 flex-1 items-center justify-center rounded-full ${as === key ? "bg-sel text-ink shadow-sm" : "text-mut"}`}>{name}</button>)}
+          </div>
+        </section>
+      )}
       {!shown.length && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Your lists are all off Home. Put one back below.</p>}
       {groups.map((g, i) => {
         const name = g.theme?.name ?? (named.length ? "Other lists" : "Lists"), at = g.theme ? named.indexOf(g) : -1;
