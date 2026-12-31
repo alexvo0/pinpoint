@@ -128,11 +128,12 @@ test("a town is found by its name and its other names, linked or only written do
     update public.entities set attributes = '{"city": "K\u00f6ln"}' where id in (4, 5);
     update public.entities set attributes = '{"town": "Cologne"}', canonical_name = 'Speedy' where id = 6;
     update public.entities set attributes = '{"city": "K\u00f6ln"}', status = 'draft' where id = 7;
+    update public.entities set attributes = '{"address": "20 Nobel Road"}', canonical_name = 'Karthal' where id = 9;
     insert into public.containment_edges (child_id, parent_id, kind) select 8, id, 'geographic' from public.entities where natural_key = 'cologne';
     select public.rebuild_containment_closure(); select public.refresh_list_member_places();`);
   await as("");
   type Page = { matched: number; rows: { id: string }[] };
-  for (const [words, ids] of [["Cologne", ["4", "5", "6", "8"]], ["k\u00f6ln", ["4", "5", "6", "8"]], ["colog", ["4", "5", "6", "8"]], ["speedy koln", ["6"]], ["cologne speedy", ["6"]], ["cologne nothing", []]] as const)
+  for (const [words, ids] of [["Cologne", ["4", "5", "6", "8"]], ["k\u00f6ln", ["4", "5", "6", "8"]], ["colog", ["4", "5", "6", "8"]], ["speedy koln", ["6"]], ["cologne speedy", ["6"]], ["cologne nothing", []], ["nobel road", ["9"]], ["karthal nobel", ["9"]], ["20 nobel cologne", []]] as const)
     for (const fn of ["my_list_page", "my_long_list_page"]) {
       const page = await one<Page>(`select public.${fn}(1, p_q => $1, p_limit => 100) v`, [words]);
       assert.deepEqual([page.matched, page.rows.map((r) => r.id).sort()], [ids.length, ids], `${fn} ${words}`);

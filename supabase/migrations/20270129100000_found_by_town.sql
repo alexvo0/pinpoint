@@ -66,6 +66,7 @@ declare
 begin
   if n < 1 or n > 8 then return; end if;
   return query select t from public.list_in_town(p_list_id, p_q, p_only) t;
+  return query select t from public.address_candidates(array(select k.entity_type_id from public.list_types k where k.list_id = p_list_id), p_q) t where p_only is null or t = any (p_only);
   for k in 1 .. n - 1 loop
     foreach first_is_place in array array[true, false] loop
       place := array_to_string(case when first_is_place then w[: k] else w[k + 1 :] end, ' ');
@@ -87,3 +88,23 @@ begin
     end loop;
   end loop;
 end $$;
+
+-- "K1 Speed Vanguard St" or "Nobel Road": the street counts too, in any order with the name and the town. Not for branches of a chain
+-- like McDonald's (`brand`), whose own name has the street in it already; that keeps this index to a few thousand rows.
+create index entities_address on public.entities using gin
+  (public.f_unaccent(canonical_name || ' ' || coalesce(attributes ->> 'city', attributes ->> 'town', '') || ' ' || (attributes ->> 'address')) extensions.gin_trgm_ops)
+  where attributes ? 'address' and not attributes ? 'brand';
+
+create function public.address_candidates(p_types int[], p_q text) returns setof bigint
+language plpgsql stable security definer rows 20 set search_path = '' set plan_cache_mode = 'force_custom_plan' as $$
+declare pats text[] := public.word_patterns(p_q);
+begin
+  -- Three letters at a time is what the index knows, so without one such word it would read everything.
+  if pats is null or cardinality(pats) > 8 or not exists (select 1 from unnest(pats) x where length(x) > 4) then return; end if;
+  return query select e.id from public.entities e
+    where e.attributes ? 'address' and not e.attributes ? 'brand'
+      and public.f_unaccent(e.canonical_name || ' ' || coalesce(e.attributes ->> 'city', e.attributes ->> 'town', '') || ' ' || (e.attributes ->> 'address')) like all (pats)
+      and e.entity_type_id = any (p_types) and (e.status in ('active', 'unchecked') or e.created_by = (select auth.uid())) limit 4000;
+end $$;
+revoke all on function public.address_candidates(int[], text) from public;
+grant execute on function public.address_candidates(int[], text) to anon, authenticated;
