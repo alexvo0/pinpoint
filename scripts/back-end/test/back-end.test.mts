@@ -776,6 +776,20 @@ test("a newer version keeps the answers; once live only what differs comes in", 
   await assertFresh();
 });
 
+test("what the score kept off though its group said keep all comes with the next version", options, async () => {
+  const groups = [{ key: "launch", label: "Less known, from here", start: "on" as const }, { key: "ruin", label: "Ruins", start: "off" as const }];
+  const local = stage("Q7", "Small one", { score: 1, group: "launch" }), ruin = stage("Q5", "Old stones", { score: 1, group: "ruin" }), unknown = stage("Q8", "Unknown one", { score: 1 });
+  const { draft } = (await handIn(db, stages([stage("Q1", "Opera"), local, ruin, unknown], { key: "stages", name: "Stages", groups })))!;
+  await steps(draft, true);
+  const next = [stage("Q1", "Opera"), local, ruin, unknown].map((t) => ({ ...t, group: undefined }));
+  const later = (await handIn(db, stages(next, { key: "stages", name: "Stages", questions: [], groups: [] })))!;
+  // Somebody chose against ruins and against the least known, never against this one.
+  assert.deepEqual((await db.query("select name, change, answer from public.list_draft_things where draft_id = $1", [later.draft])).rows, [{ name: "Small one", change: "new", answer: "on" }]);
+  await db.query("delete from public.list_drafts where id = $1", [later.draft]);
+  await steps(draft, false);
+  await db.query("delete from public.list_drafts where id = $1", [draft]);
+});
+
 test("an update sets guests aside, a new list starts without them, and undo puts them back", options, async () => {
   const about = { key: "rugby", name: "Rugby venues", under: "rugby", category: { key: "stadium", primitive: "place" as const, name: "Venue", plural: "venues", icon: "MaskHappy", hue: "films", logged: "Been here", wishlisted: "Want to go", counted: "visited", repeatable: true, themes: ["culture"] }, questions: [], groups: [], takesHosts: true };
   const home = stage("Q21", "Twickenham"), guest = stage("Q22", "Old Trafford", { lat: 45.9 }), later = stage("Q23", "San Siro", { lat: 45.6 });

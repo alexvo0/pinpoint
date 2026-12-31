@@ -170,7 +170,7 @@ function Top({ p, left, right, about, friend }: { p: Profile; left: ReactNode; r
           : <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={p.name} username={p.username} photo={p.photo} /></span>}
         <div className="w-full min-w-0">
           {about ? about(name) : name}
-          {p.place && <p className={`flex items-center justify-center gap-1.5 text-[15px] text-mut ${p.mine && !p.bio ? "" : "mt-1.5"}`}><Flag code={p.place.code} size={18} />{p.place.city ?? p.place.country}</p>}
+          {p.place && <p className={`flex items-center justify-center gap-1.5 text-[15px] text-mut ${p.mine && !p.bio ? "" : "mt-1.5"}`}><Flag code={p.place.code} size={18} now />{p.place.city ?? p.place.country}</p>}
           <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-mut">
             {p.mine ? <Link href="/diary" className={count}>{things}</Link> : <span className={count}>{things}</span>}
             {p.mine || p.open ? <a href="#lists" className={count}>{lists}</a> : <span className={count}>{lists}</span>}

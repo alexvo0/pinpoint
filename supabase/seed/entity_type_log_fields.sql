@@ -45,6 +45,7 @@ with s(type_key, field_key, placement, position, label_override, options_overrid
   ('race_track', 'series',     'first',  1, null, null::jsonb),
   ('race_track', 'date',       'first',  2, null, null::jsonb),
   ('race_track', 'stand',      'first',  3, null, null::jsonb),
+  ('race_track', 'lap_time',   'first',  4, null, null::jsonb),
   ('race_track', 'companions', 'button', 4, null, null::jsonb),
   ('race_track', 'photos',     'button', 5, null, null::jsonb),
   ('race_track', 'note',       'button', 6, null, null::jsonb),

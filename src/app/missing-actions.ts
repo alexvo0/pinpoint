@@ -4,7 +4,7 @@ import { ALL_DISTANCES } from "@/lib/runs";
 import { refresh } from "next/cache";
 import { findPlaces } from "@/app/place-actions";
 import { getUser } from "@/lib/data";
-import { asMissing, birdOf, closeTo, kindOf, listOf, askWithin, sourceHas } from "@/lib/missing";
+import { animalOf, asMissing, closeTo, kindOf, listOf, askWithin, sourceHas } from "@/lib/missing";
 import { askMap, branchTitle, chainOf, type Close, type How, type Missing } from "@/lib/missing-words";
 import type { OwnResult, Place } from "@/lib/own-lists";
 import { readNominatim } from "@/lib/places";
@@ -52,9 +52,9 @@ async function fillIn(id: unknown, details: Record<string, string> | null) {
 
 /** A bird, a car or a musical is nowhere in particular: only its name, or a species out of our own file. */
 async function addByName(key: string, list: string, name: string | null, qid: string | null, details: Record<string, string> | null): Promise<{ ok: true; id: string; name: string } | { ok: false; error: string }> {
-  const known = typeof qid === "string" ? await birdOf(qid) : null, title = known?.[1] ?? (typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, 200) : "");
+  const known = typeof qid === "string" ? await animalOf(qid) : null, title = known?.name ?? (typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, 200) : "");
   if (!title || (qid && !known)) return FAILED;
-  const { data, error } = await (await createClient()).rpc("my_add_missing", { p_key: key, p_list: Number(list), p_item: { name: title, ...(known && { qid: known[0], latin: known[2] }) }, p_how: known ? "source" : "name", p_ours: !!known });
+  const { data, error } = await (await createClient()).rpc("my_add_missing", { p_key: key, p_list: Number(list), p_item: { name: title, ...(known && { qid: known.qid, latin: known.latin, groups: known.groups }) }, p_how: known ? "source" : "name", p_ours: !!known });
   if (error || !data) return error?.code === "P0001" ? { ok: false, error: `${error.message}.` } : FAILED;
   await fillIn(data, details);
   refresh();
@@ -69,7 +69,7 @@ export async function sayDetail(id: string, key: string, value: string): Promise
 }
 
 /** Puts a missing place on the list. For who adds it at once, for everybody once it is approved in the back-end. The tick comes after it. */
-export async function addMissing(key: string, list: string, how: How, at: Place | null, name: string | null, /** Of a run. */ distance: string | null = null, /** Of a bird in our own file. */ qid: string | null = null, /** Of a new thing, by the key of the detail. */ details: Record<string, string> | null = null): Promise<{ ok: true; id: string; name: string } | { ok: false; error: string }> {
+export async function addMissing(key: string, list: string, how: How, at: Place | null, name: string | null, /** Of a run. */ distance: string | null = null, /** Of an animal in our own file. */ qid: string | null = null, /** Of a new thing, by the key of the detail. */ details: Record<string, string> | null = null): Promise<{ ok: true; id: string; name: string } | { ok: false; error: string }> {
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(String(key)) || !isId(list) || !["source", "map", "name", "here", "pin", "address"].includes(how)) return FAILED;
   const of = await listOf(list), kind = of?.kind, chain = chainOf(kind ?? null);
   if (!of || !kind) return FAILED;

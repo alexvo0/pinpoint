@@ -6,6 +6,7 @@ import { DateField } from "@/components/date-field";
 import { ActsPick } from "@/components/acts-pick";
 import { ChoicePick } from "@/components/choice-pick";
 import { RatingInput } from "@/components/rating";
+import { TimeField } from "@/components/time-field";
 import { actsValue, choiceValue, readChoice, readChoices, type Choice } from "@/lib/choices";
 import { CURRENCIES, readPrice } from "@/lib/currency";
 import type { EntityLog, FieldDef } from "@/lib/data";
@@ -147,7 +148,7 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
     }
     case "lap_time": case "finish_time": {
       const key = f.key as "lap_time" | "finish_time";
-      return <div>{label}<input className={input} value={v[key]} placeholder={key === "lap_time" ? "0:45.3" : "3:58:20"} onChange={(e) => set(key, e.target.value)} /></div>;
+      return <TimeField kind={key === "lap_time" ? "lap" : "finish"} label={f.label} value={v[key]} long={f.long} start={start && !v[key]} onChange={(t) => set(key, t)} />;
     }
     case "price":
       return (

@@ -20,11 +20,17 @@ type Resort = [id: string, name: string, country: string, lat: number, lng: numb
 let resorts: Promise<{ row: Resort; words: string }[]> | null = null;
 const skiing = () => (resorts ??= import("@/lib/left-out/ski-resorts.json").then((m) => (m.default as unknown as Resort[]).map((row) => ({ row, words: ` ${plainWords(row[1])} ` }))));
 
-type Bird = [qid: string, name: string, latin: string, dutch: string];
-/** Every living species with an English name (Wikidata, `birds-left.mts` in scripts/import/waiting), best known first. What the list has is taken out per search. */
-let birds: Promise<{ row: Bird; words: string }[]> | null = null;
-const species = () => (birds ??= import("@/lib/left-out/birds.json").then((m) => (m.default as unknown as Bird[]).map((row) => ({ row, words: ` ${row.slice(1).map(plainWords).join(" ")} ` }))));
-export const birdOf = async (qid: string) => (await species()).find((b) => b.row[0] === qid)?.row ?? null;
+type Animal = [qid: string, name: string, latin: string, dutch: string, /** Which of `groups` it is in, by number. */ groups: number[]];
+/** Living species with an English name (Wikidata, `animals-left.mts` in scripts/import/waiting), best known first. What the list has is taken out per search. */
+let animals: Promise<{ groups: string[]; all: { row: Animal; words: string }[] }> | null = null;
+const species = () => (animals ??= import("@/lib/left-out/animals.json").then((m) => {
+  const file = m.default as unknown as { groups: string[]; animals: Animal[] };
+  return { groups: file.groups, all: file.animals.map((row) => ({ row, words: ` ${row.slice(1, 4).map((w) => plainWords(w as string)).join(" ")} ` })) };
+}));
+export async function animalOf(qid: string): Promise<{ qid: string; name: string; latin: string; groups: string[] } | null> {
+  const { groups, all } = await species(), row = all.find((a) => a.row[0] === qid)?.row;
+  return row ? { qid, name: row[1], latin: row[2], groups: row[4].map((i) => groups[i]) } : null;
+}
 
 /** Which of the places in our own files belong on a list, by its kind. */
 const KIND: Record<string, RegExp> = {
@@ -59,8 +65,9 @@ const FEW = 5;
 /** Species with these words that the list doesn't have. */
 async function speciesFor(db: Awaited<ReturnType<typeof createClient>>, list: string, q: string): Promise<Missing[]> {
   const words = plainWords(q).split(" ").filter(Boolean);
-  // The best known come first and are on the list already, so more are asked about than are shown.
-  const hits = (await species()).filter((b) => words.every((w) => b.words.includes(` ${w}`))).slice(0, 60).map((b) => b.row);
+  // The best known come first and are on the list already, so more are asked about than are shown. Birds stand in front in the file, so what begins with the words goes before them.
+  const found = (await species()).all.filter((b) => words.every((w) => b.words.includes(` ${w}`))), begins = ` ${words.join(" ")}`;
+  const hits = [...found.filter((b) => b.words.startsWith(begins)), ...found.filter((b) => !b.words.startsWith(begins))].slice(0, 60).map((b) => b.row);
   if (!hits.length) return [];
   const { data, error } = await db.from("entities").select("natural_key,list_members!inner(list_id)").eq("source", "wikidata").in("natural_key", hits.map((h) => h[0])).eq("list_members.list_id", Number(list)).eq("list_members.excluded", false);
   if (error) return [];

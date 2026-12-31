@@ -206,6 +206,7 @@ test("which spots the list has something at, in one question", options, async ()
 test("a bird, a car or an artist is added by its name: no spot, no country, and it waits among the names", options, async () => {
   await db.query(`reset role;
     insert into public.entity_types (key, name, primitive) values ('animal', 'Animal', 'work');
+    insert into public.category_facts (entity_type_id, key, own_name, many, follow_only) select id, 'animal_groups', '{}', true, '{birds,fish}' from public.entity_types where key = 'animal';
     insert into public.catalogues (key, name, entity_type_id, size_class) select 'birds', 'Birds', id, 'large' from public.entity_types where key = 'animal';
     insert into public.lists (name, slug, kind, is_official, catalogue_id, yours_first) select 'Birds', 'birds', 'manual', true, id, true from public.catalogues where key = 'birds';
     insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) select id, 'House sparrow', 'house-sparrow', 'wikidata', 'Q14683' from public.entity_types where key = 'animal';
@@ -219,12 +220,12 @@ test("a bird, a car or an artist is added by its name: no spot, no country, and 
     return Number(id);
   };
   const on = async (user: string) => { await as(user); return (await one<Page>("select public.my_list_page($1, p_filter => 'all', p_limit => 50) v", [list])).rows.length; };
-  const finch = { name: "Ringed warbling finch", qid: "Q54819520", latin: "Microspingus torquatus", country: "NL", lat: 52, lng: 5 };
+  const finch = { name: "Ringed warbling finch", qid: "Q54819520", latin: "Microspingus torquatus", groups: ["Birds", "Made up"], country: "NL", lat: 52, lng: 5 };
   const id = await bird(SAM, finch);
   assert.equal(await bird(SAM, finch), id, "the second time it is the same one");
   assert.deepEqual([await on(SAM), await on(NOOR)], [2, 1]);
   await db.query("reset role");
-  assert.deepEqual((await db.query("select lat, status::text, attributes from public.entities where id = $1", [id])).rows[0], { lat: null, status: "draft", attributes: { wikidata: "Q54819520", latin_name: "Microspingus torquatus" } });
+  assert.deepEqual((await db.query("select lat, status::text, attributes from public.entities where id = $1", [id])).rows[0], { lat: null, status: "draft", attributes: { wikidata: "Q54819520", latin_name: "Microspingus torquatus", animal_groups: ["Birds"] } });
   assert.equal(await one("select count(*)::int v from public.containment_edges where child_id = $1", [id]), 0);
   // One we have is that one, and a name by hand has nothing beside it.
   assert.equal(await bird(NOOR, { name: "Sparrow", qid: "Q14683" }), await one("select id::int v from public.entities where slug = 'house-sparrow'"));

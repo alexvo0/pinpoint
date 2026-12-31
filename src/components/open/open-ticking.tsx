@@ -226,8 +226,8 @@ export function SavePanel({ ref: box, title, line, faces, next, kept = "Your tic
         ) : <button type="button" disabled={state === "busy"} onClick={app ? out : google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
         {/* The link in the email opens in another browser than the one inside an app, and signing in has to end where it began. */}
         {!app && <EmailLink next={next} />}
-        {around && <Link href="/explore" className="flex min-h-11 items-center justify-center font-medium text-acc">Look around first</Link>}
-        <p className={`${around ? "mt-1" : "mt-3"} text-center text-sm text-mut`}>You choose what friends can see.</p>
+        {around && <Link href="/explore" className="mt-1.5 flex min-h-11 items-center justify-center text-sm font-medium text-mut underline decoration-cl underline-offset-4">Look around first</Link>}
+        <p className={`${around ? "" : "mt-3"} text-center text-sm text-mut`}>You choose what friends can see.</p>
         {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
       </div>
     </Panel>
