@@ -21,6 +21,6 @@ export async function POST(request: Request) {
   if (!(await mayAsk("live places", 40))) return OFF();
   const of = list ? await listOf(list) : null;
   if (list && (!of || of.named)) return NextResponse.json([], own);
-  const found = await livePlaces(of ? askMap(of.kind, q) : q, of ? (of.kind === "city" ? "city" : "amenity") : null);
-  return found ? NextResponse.json(list ? await asMissing(list, of!.kind, found) : found, own) : OFF();
+  const found = await livePlaces(of ? askMap(of.chain, q) : q, of ? (of.kind === "city" ? "city" : "amenity") : null);
+  return found ? NextResponse.json(list ? await asMissing(list, of!, found) : found, own) : OFF();
 }

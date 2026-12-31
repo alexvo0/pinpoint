@@ -253,3 +253,15 @@ test("a bird, a car or an artist is added by its name: no spot, no country, and 
   // Never on a list that somebody chose.
   await assert.rejects(bird(SAM, { name: "Another" }, "name"), /Nothing can be added/);
 });
+
+test("what somebody adds has the chain of that list", options, async () => {
+  await db.query("reset role");
+  await db.query(`insert into public.lists (name, slug, kind, is_official, catalogue_id, yours_first, takes_missing) values ('Starbucks', 'starbucks', 'manual', true, 1, true, true);
+    select public.count_list_sizes(array(select id from public.lists));`);
+  const list = await one<number>("select id::int v from public.lists where slug = 'starbucks'");
+  await as(SAM);
+  const add = async (l: number, name: string, lat: number) => one<string>("select public.my_add_missing($1, $2, $3, 'source', true) v", [randomUUID(), l, JSON.stringify({ name, lat, lng: 5.12, country: "NL" })]);
+  const ids = [await add(list, "Starbucks Utrecht", 52.09), await add(1, "McDonald's Utrecht", 52.08)];
+  await db.query("reset role");
+  assert.deepEqual((await db.query("select attributes ->> 'brand' as b from public.entities where id = any ($1) order by array_position($1, id)", [ids])).rows.map((r) => r.b), ["Starbucks", "McDonald's"]);
+});

@@ -12,7 +12,7 @@ import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import type { Asked } from "@/lib/answers";
 import { missingFor } from "@/lib/missing";
-import { branchName, byItsName, chainOf, wordsFor } from "@/lib/missing-words";
+import { branchName, byItsName, chainOf, isBranch, wordsFor } from "@/lib/missing-words";
 import type { Missing } from "@/lib/missing-words";
 import { photoUrl } from "@/lib/images";
 import type { ListIdea, Together } from "@/lib/own-lists";
@@ -312,7 +312,7 @@ export async function getWent(slug: string): Promise<string | null> {
 /** Facts with things named as everywhere in the app. */
 export function factsOf(raw: RawFacts, category: string | null, outOf: OutOf): Fact[] {
   // A street says little without its city: "Damrak 8, Amsterdam". Two of them on one line go by their cities.
-  const branch = (t: ThingRef) => !!chainOf(t.type) && t.city;
+  const branch = (t: ThingRef) => isBranch(t.type) && t.city;
   const name = (t: ThingRef) => {
     const short = branchName(t.type, t.name, t.street);
     return branch(t) && short !== t.name ? `${short}, ${t.city}` : short;
@@ -371,8 +371,8 @@ export type AddAnswer = { rows: ListRow[]; /** On a list with the homes of a spo
 const ADD_ROWS = 40;
 /** Before a search: what is around you, or else the list's own order, or from A to Z. Of all cities the best known come first, not the villages next door. With one: everything with that name, also what is on your list. */
 /** What to look for on a list. On a very long one a single letter finds thousands, so that waits for the next. */
-function searchFor(typed: string, type: string | null, total: number) {
-  const q = wordsFor(type, typed.slice(0, 80));
+function searchFor(typed: string, chain: ReturnType<typeof chainOf>, total: number) {
+  const q = wordsFor(chain, typed.slice(0, 80));
   return total > VERY_LONG && /^[a-z0-9]$/i.test(q) ? "" : q;
 }
 
@@ -453,7 +453,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const yoursFirst = !!user && l.yours_first && !wanted && !opts.fact;
   const names = l.yours_first && !wanted && !opts.fact ? shared(sharedNameCounts, () => readNameCounts(supabase)).then((n) => n[catKey ?? ""] ?? 0, () => 0) : 0;
   let filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? (yoursFirst && !opts.filter && !(opts.q ?? "").trim() && !opts.all ? "logged" : "all");
-  const q = searchFor(opts.q ?? "", catKey, base.total);
+  const q = searchFor(opts.q ?? "", chainOf(catKey, slug), base.total);
   // A part by a fact ("setting:indoor"), only on a list that has that fact: Home keeps the address when you switch lists.
   const fact = opts.fact && FACT.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
 
@@ -1220,7 +1220,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   ]) : [exact, exactLists];
   // A branch is called after its street or town, so only who seems to mean the chain gets one: "munros" isn't McDonald's at Munro Street.
   const typed = plainWords(term).split(" "), meansIt = (first: string) => typed.some((w) => comesClose(w, first) || (w.length > 2 && first.startsWith(w)));
-  const all = close ? ((like ?? []) as SearchHit[]).filter((h) => !chainOf(h.type) || meansIt(plainWords(h.name).split(" ")[0])) : like;
+  const all = close ? ((like ?? []) as SearchHit[]).filter((h) => !isBranch(h.type) || meansIt(plainWords(h.name).split(" ")[0])) : like;
   const recs = (listRecs ?? []) as unknown as ListRec[], ways = waysOf(follows);
   // Parts of lists found by their place ("mcdonalds netherlands"), below the lists themselves.
   // A list about a city has no part there of its own: "Top museums in Amsterdam" is whole.

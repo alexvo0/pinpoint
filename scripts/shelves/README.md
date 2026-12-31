@@ -42,6 +42,13 @@ Every Tuesday night `week` puts away what nobody uses any more and makes the fil
 Only for a list of ours that everybody can see, of one kind, with thousands of things that have a spot. Not for a list that is complete or
 that somebody picked, and not worth it under 5,000 things.
 
+## Straight into the files
+
+A new list of thousands (Starbucks, Alex, 31 Dec 2026) never has to fill the database. A small part of it comes in through To review, so
+that the list is there and looked at. Once it is live, `add starbucks` puts the rest straight into the files, out of
+`straight/starbucks.json.gz`, with a number, country, state and city, as if they had been in the database. Those we have already stay
+as they are, so it can run again with a newer file. At night too, and never beside a load.
+
 ## Loading and handing in
 
 A load compares with the files (`beside.mts`): what didn't change stays there, another name or detail makes new files, and what moved or

@@ -1,3 +1,4 @@
+import { chainOf } from "./missing-words.ts";
 import { sportOf } from "./runs.ts";
 
 // Category (entity_types.key) to its colour family and icon. Colours come from the guidelines' tokens.
@@ -143,7 +144,9 @@ const ONE_SORT: Record<string, [kind: string, one: string]> = {
 export function addWord(key: string | null, /** A list of races, whose things are events: of which sport. */ sport?: string | null, /** The name in its address: some lists hold one sort of a kind. */ list?: string): string {
   if (sport) return sportOf(sport).one;
   if (list && ONE_SORT[list]?.[0] === key) return ONE_SORT[list][1];
-  const own: Record<string, string> = { artist: "a concert", car: "a car", animal: "an animal", mcdonalds: "a McDonald\u2019s" };
+  const chain = chainOf(key, list);
+  if (chain) return chain.one;
+  const own: Record<string, string> = { artist: "a concert", car: "a car", animal: "an animal" };
   const label = category(key).label.toLowerCase();
   return own[key ?? ""] ?? `${/^[aeiou]/.test(label) ? "an" : "a"} ${label}`;
 }

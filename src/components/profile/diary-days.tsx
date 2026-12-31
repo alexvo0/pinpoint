@@ -7,6 +7,7 @@ import { CategoryIcon } from "@/components/icon";
 import { RatingStars } from "@/components/rating";
 import { category, headingOf, hueVars } from "@/lib/categories";
 import type { DiaryDay, DiaryLine } from "@/lib/diary-days";
+import { chainIn } from "@/lib/missing-words";
 import type { DiaryRow } from "@/lib/profile";
 
 /** How many of one line show when it opens; the diary has the rest. */
@@ -23,7 +24,7 @@ function One({ r, bare = false }: { r: DiaryRow; /** Under a line that has the i
     <Link href={`/e/${r.entityId}/${r.slug}`} className={bare ? "flex min-h-11 items-center gap-3 rounded-tile px-1 hover:bg-card focus-visible:-outline-offset-2" : LINE}>
       {!bare && <Icon type={r.type} />}
       <span className="min-w-0 flex-1">
-        <span className={`line-clamp-2 text-[15px] leading-snug ${bare ? "" : "font-medium"}`}>{r.name}</span>
+        <span className={`line-clamp-2 text-[15px] leading-snug ${bare ? "" : "font-medium"}`}>{bare ? r.name.replace(/^[^,]*, /, (c) => (chainIn(r.type, r.name) ? "" : c)) : r.name}</span>
         {r.place && <span className="block truncate text-[13px] text-mut">{r.place}</span>}
       </span>
       {r.private && <Lock size={14} role="img" aria-label="Only you see this" className="shrink-0 text-mut" />}
@@ -35,14 +36,14 @@ function One({ r, bare = false }: { r: DiaryRow; /** Under a line that has the i
 /** Several of one kind on the same day: "McDonald's, 12 places". */
 function Several({ line: { type, rows }, last }: { line: DiaryLine; /** The rows that came along end here, so there may be more. */ last: boolean }) {
   const [open, setOpen] = useState(false);
-  const chain = type === "mcdonalds", names = [...new Set(rows.flatMap((r) => (chain ? r.place : r.name) ?? []))];
+  const chain = chainIn(type, rows[0].name), names = [...new Set(rows.flatMap((r) => (chain ? r.place : r.name) ?? []))];
   const n = `${rows.length}${last ? "+" : ""}`;
   return (
     <>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={LINE}>
         <Icon type={type} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-medium leading-snug">{chain ? "McDonald’s" : headingOf(type)}<span className="font-normal text-mut">, {n}{chain && " places"}</span></span>
+          <span className="block text-[15px] font-medium leading-snug">{chain?.name.replace("'", "\u2019") ?? headingOf(type)}<span className="font-normal text-mut">, {n}{chain && " places"}</span></span>
           {!open && names.length > 0 && <span className="block truncate text-[13px] text-mut">{names.slice(0, 3).join(", ")}{names.length > 3 && " and more"}</span>}
         </span>
         <CaretDown size={15} aria-hidden className={`mr-1 shrink-0 text-mut transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
