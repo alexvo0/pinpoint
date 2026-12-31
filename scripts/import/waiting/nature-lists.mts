@@ -7,7 +7,7 @@ import type { ContentCheck, WaitingFile, WaitingThing } from "./types.mts";
 
 /**
  * The lists of the theme Nature that are no places by class (Alex, 30 Dec 2026): the catalogue Birds with a part per launch
- * country, the constellations, Seven Summits and Wainwrights as parts of Mountains (nature.mts), and two sets of five animals.
+ * country, the constellations, Seven Summits and Wainwrights as parts of Mountains (nature.mts), and two sets of five animals. What is on Animals beside the birds: animals.mts.
  * Which things: nature-candidates.tsv, and for Birds every living species that at least 30 Wikipedias write about.
  * A bird has no countries on purpose: seeing one in Belgium is not being on every place it lives.
  *   node scripts/import/waiting/nature-lists.mts <ours.tsv> [birds.json]
@@ -44,7 +44,7 @@ for (const id of ids) {
   if (!name) { nameless.push(science || id); continue; }
   const aliases = [...new Map([science, title.get(id), ...(said.get(id) ?? []), labels.get(id)?.nl, labels.get(id)?.af].filter((s): s is string => !!s && s.toLowerCase() !== name.toLowerCase()).map((s) => [s.toLowerCase(), capital(s)])).values()];
   birds.set(id, { ...(ours.get(id) ?? { source: WIKIDATA, key: id }), qid: id, name: capital(name), place: "", lat: null, lng: null, countries: [], city: null, aliases: aliases.slice(0, 5),
-    attributes: { wikidata: id, ...(science && { latin_name: science }) }, score: pages.get(id) ?? 0, ...((pages.get(id) ?? 0) < MIN_PAGES && { group: "launch" }) });
+    attributes: { wikidata: id, ...(science && { latin_name: science }), animal_groups: ["Birds"] }, score: pages.get(id) ?? 0, ...((pages.get(id) ?? 0) < MIN_PAGES && { group: "launch" }) });
 }
 console.log(`Birds: ${birds.size}, ${extinct.size} extinct left out, ${nameless.length} without an English name (${nameless.slice(0, 8).join(", ")})`);
 const birdsOf = (list: string) => inCountry.filter((r) => r.list === list && birds.has(r.qid)).sort((a, b) => Number(a.how === "rare") - Number(b.how === "rare") || a.rank - b.rank)
@@ -55,13 +55,14 @@ const others = rows.filter((r) => !r.list.startsWith("birds-"));
 const known = new Map((await perItem([...new Set(others.map((r) => r.qid).filter(Boolean))], "?i wikibase:sitelinks ?n")).map((r) => [r.i, Number(r.n)]));
 const COUNTRIES: Record<string, string[]> = { Q513: ["NP", "CN"], Q39739: ["AR"], Q130018: ["US"], Q7296: ["TZ"], Q43105: ["RU"], Q163758: [], Q1045888: ["ID"] };
 const countryName = new Intl.DisplayNames("en", { type: "region" });
+const SORTS: Record<string, string[]> = { Q9324400: ["Mammals"], Q610212: ["Birds"], Q640955: ["Reptiles"], Q231439: ["Insects"], Q641142: ["Insects"] };
 const things = (list: string, kind: string) => others.filter((r) => r.list === list).map((r): WaitingThing => {
   const countries = list === "wainwrights" ? ["GB"] : COUNTRIES[r.qid] ?? [];
   return {
     ...(ours.get(r.qid) ?? (r.qid ? { source: WIKIDATA, key: r.qid } : { source: CURATED, key: `${kind}/${slug([r.name, ...r.other].join(" "))}` })), qid: r.qid || null, name: r.name,
     place: list === "wainwrights" ? "Lake District, United Kingdom" : r.qid === "Q163758" ? "Antarctica" : countries.map((c) => countryName.of(c)).join(" and "),
     lat: r.lat, lng: r.lng, countries, city: null, aliases: r.other, rank: r.rank, score: known.get(r.qid) ?? 0,
-    attributes: { ...(r.qid && { wikidata: r.qid }), ...(r.height && { height_m: r.height }), ...(list === "wainwrights" && { area: "Lake District" }), ...(list === "constellations" && { means: r.other[0] }) },
+    attributes: { ...(r.qid && { wikidata: r.qid }), ...(r.height && { height_m: r.height }), ...(list === "wainwrights" && { area: "Lake District" }), ...(list === "constellations" && { means: r.other[0] }), ...((SORTS[r.qid] || kind === "animal") && { animal_groups: SORTS[r.qid] ?? ["Mammals"] }) },
   };
 });
 
@@ -74,10 +75,11 @@ const from = (attribution: string, sourceUrl: string, licence: string | null = n
 type List = Pick<WaitingFile, "key" | "name" | "description" | "category" | "things"> & Partial<WaitingFile> & { size?: number };
 const partOf = (slugOf: string, famous: boolean) => ({ partOf: slugOf, famous });
 const birdList = (iso: string, name: string, where: string, by: string, url: string): List => ({
-  key: `birds_${iso}`, name, description: `Every bird on the official list of ${where}. Rare visitors come last.`, category: ANIMAL, under: "animal", ...partOf("birds", false), order: "rank", source: `${by}, from Wikipedia's list`, credit: from(by, url),
-  words: `birds, birding, birdwatching, ${where}`, check: rules({ part_of: "birds", picked_by: by, picked_url: url, changes: "Once a year, after the committee's report" }), things: birdsOf(`birds-${iso}`) });
+  key: `birds_${iso}`, name, description: `Every bird on the official list of ${where}. Rare visitors come last.`, category: ANIMAL, under: "animal", ...partOf("animals", false), order: "rank", source: `${by}, from Wikipedia's list`, credit: from(by, url),
+  words: `birds, birding, birdwatching, ${where}`, check: rules({ part_of: "animals", picked_by: by, picked_url: url, changes: "Once a year, after the committee's report" }), things: birdsOf(`birds-${iso}`) });
 
 const LISTS: List[] = [
+  // Never hand this one in by itself: it is the catalogue Animals now, and animals.mts makes its file out of this one and the other animals.
   // No takesMissing, which is for places: a species is added by its name (`byItsName()` in src/lib/missing-words.ts).
   { key: "birds", name: "Birds", description: "Birds from all over the world.", category: ANIMAL, under: "animal", icon: "Bird", yoursFirst: true, score: "Wikipedia pages", source: "Wikidata", words: "birds, birding, birdwatching, ornithology, vogels",
     questions: [{ key: "pages", kind: "score", label: "Wikipedia pages, at least", options: [30, 40, 60], start: 30 }], groups: [{ key: "launch", label: "Less known, but seen in the UK, Belgium, South Africa or the Netherlands", on: "Keep all", start: "on" }],
@@ -95,10 +97,10 @@ const LISTS: List[] = [
     source: "Wikipedia's list, with Wikidata", credit: WIKIDATA_CREDIT, check: rules({ part_of: "mountains", famous: true, picked_by: "Alfred Wainwright", picked_url: "https://en.wikipedia.org/wiki/List_of_Wainwrights", changes: "Never" }), things: things("wainwrights", "mountain") },
   { key: "little_five", name: "The Little Five", description: "The small ones of a safari in South Africa, each named after one of the Big Five.", category: ANIMAL, under: "animal", order: "rank", size: 5, words: "little five, small five, safari, south africa",
     source: "South African Tourism, with Wikidata", credit: from("South African Tourism", "https://southafrica.net/gl/en/travel/article/little-5-safari"),
-    check: rules({ bigger: "Animals", picked_by: "South African Tourism", picked_url: "https://southafrica.net/gl/en/travel/article/little-5-safari", changes: "Never" }), things: things("little-five", "animal") },
+    ...partOf("animals", false), check: rules({ part_of: "animals", picked_by: "South African Tourism", picked_url: "https://southafrica.net/gl/en/travel/article/little-5-safari", changes: "Never" }), things: things("little-five", "animal") },
   { key: "dutch_big_five", name: "Dutch Big Five", description: "Red deer, roe deer, wild boar, beaver and seal.", category: ANIMAL, under: "animal", order: "rank", size: 5, words: "nederlandse big five, grote vijf, netherlands, wildlife",
     source: "NTR Schooltv, with Wikidata", credit: from("NTR Schooltv", "https://schooltv.nl/video-item/the-big-five-van-nederland-edelhert-bever-zeehond-ree-en-wild-zwijn"),
-    check: rules({ bigger: "Animals", picked_by: "NTR Schooltv", picked_url: "https://schooltv.nl/video-item/the-big-five-van-nederland-edelhert-bever-zeehond-ree-en-wild-zwijn", changes: "Never" }), things: things("dutch-big-five", "animal") },
+    ...partOf("animals", false), check: rules({ part_of: "animals", picked_by: "NTR Schooltv", picked_url: "https://schooltv.nl/video-item/the-big-five-van-nederland-edelhert-bever-zeehond-ree-en-wild-zwijn", changes: "Never" }), things: things("dutch-big-five", "animal") },
 ];
 const builtAt = new Date().toISOString();
 for (const { size, ...l } of LISTS) {
