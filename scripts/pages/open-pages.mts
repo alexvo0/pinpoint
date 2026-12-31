@@ -359,6 +359,13 @@ async function openTick(page: Page) {
   await bar.getByText(/^2 /).waitFor({ timeout: 10_000 });
   await bar.getByRole("button", { name: "Save my list" }).click();
   await page.getByRole("dialog").getByText(/your 2 ticks/).waitFor({ timeout: 10_000 });
+  // The email goes in at once, without a button that opens a field first.
+  let asked = "";
+  await page.route("**/auth/v1/otp**", (r) => { asked = `${r.request().url()} ${r.request().postData()}`; return r.fulfill({ status: 200, contentType: "application/json", body: "{}" }); });
+  await page.getByRole("dialog").getByLabel("Your email").fill("sam@example.com");
+  await page.getByRole("dialog").getByRole("button", { name: "Email me a sign-in link" }).click();
+  await page.getByRole("dialog").getByText("Check sam@example.com for a sign-in link.").waitFor({ timeout: 10_000 });
+  if (!asked.includes("sam@example.com") || !decodeURIComponent(decodeURIComponent(asked)).includes("save=1")) throw new Error(`the email link leads elsewhere: ${asked}`);
   // Explore first, and the ticks are still there afterwards.
   await page.getByRole("dialog").getByRole("link", { name: "Look around first" }).click();
   await page.waitForURL(/\/explore$/, { timeout: 15_000 });
@@ -662,8 +669,7 @@ async function signingUp(page: Page) {
   await page.getByRole("heading", { name: "What did you do before?" }).waitFor({ timeout: 10_000 });
   await next().click();
   await pop.getByRole("heading", { name: "Save my 2 lists" }).waitFor({ timeout: 10_000 });
-  await pop.getByRole("button", { name: "Use my email" }).click();
-  await pop.getByLabel("Email").waitFor({ timeout: 10_000 });
+  await pop.getByLabel("Your email").waitFor({ timeout: 10_000 });
   // Only one: that list itself, with what they ticked.
   const only = await page.evaluate(async (api) => (await (await fetch(`${api}/rest/v1/lists?slug=eq.stadiums&select=id`, { headers: { apikey: "anon" } })).json())[0].id as number, `http://localhost:${API}`);
   await page.evaluate((id) => { const d = JSON.parse(localStorage.getItem("start")!); localStorage.setItem("start", JSON.stringify({ ...d, lists: [String(id)], ticks: {} })); }, only);

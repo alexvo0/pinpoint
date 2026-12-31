@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
+import { EmailBox } from "@/components/open/email-link";
 import { createClient } from "@/lib/supabase/client";
 import { device, isInstalled } from "@/lib/install";
 import { safeNextPath } from "@/lib/safe-next";
@@ -36,10 +37,7 @@ export function LoginForm() {
     }
   }
 
-  async function sendEmailLink(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const email = String(new FormData(event.currentTarget).get("email") ?? "").trim();
-    if (!email) return;
+  async function sendEmailLink(email: string) {
     setStatus({ kind: "busy" });
     const { error } = await createClient().auth.signInWithOtp({
       email,
@@ -53,7 +51,6 @@ export function LoginForm() {
   }
 
   const busy = status.kind === "busy";
-  const [byEmail, setByEmail] = useState(false);
   // An iPhone opens links from an email in Safari, and that doesn't sign in the app on the home screen.
   const apart = useSyncExternalStore(() => () => {}, () => isInstalled() && device() === "iphone", () => false);
 
@@ -68,36 +65,8 @@ export function LoginForm() {
         Continue with Google
       </button>
 
-      {byEmail ? (
-        <form onSubmit={sendEmailLink} className="flex flex-col gap-2.5">
-          <input
-            type="email"
-            name="email"
-            required
-            autoFocus
-            autoComplete="email"
-            aria-label="Email"
-            placeholder="you@example.com"
-            className="min-h-[54px] rounded-button border border-edge bg-card px-4 text-base text-ink placeholder:text-mut"
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className="min-h-[54px] rounded-button bg-tint px-4 text-[17px] font-semibold text-tk disabled:opacity-60"
-          >
-            Email me a sign-in link
-          </button>
-          {apart && <p className="text-center text-sm text-mut">To sign in inside this app, use Google.</p>}
-        </form>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setByEmail(true)}
-          className="min-h-[54px] rounded-button border border-edge bg-card px-4 text-[17px] font-semibold"
-        >
-          Use my email
-        </button>
-      )}
+      <EmailBox busy={busy} onSend={(email) => void sendEmailLink(email)} />
+      {apart && <p className="text-center text-sm text-mut">To sign in inside this app, use Google.</p>}
 
       <p role="status" aria-live="polite" className="text-center text-sm">
         {status.kind === "idle" && params.get("bye") === "1" && "Your account is deleted."}
