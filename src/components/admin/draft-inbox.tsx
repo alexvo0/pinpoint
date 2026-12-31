@@ -28,11 +28,11 @@ const FEW = 8;
 
 /** Lists of our own that wait, each on a page of its own. Several can go live in one go. */
 export function DraftRows({ drafts, themes, busy, putLive }: { drafts: Waiting[]; themes: Option[]; /** Some are going live now. */ busy: boolean; putLive: (ids: string[]) => void }) {
-  const [q, setQ] = useState(""), [theme, setTheme] = useState(""), [ticked, setTicked] = useState<string[] | null>(null);
+  const [q, setQ] = useState(""), [theme, setTheme] = useState(""), [ticked, setTicked] = useState<string[]>([]);
   const themesOf = (d: Waiting) => d.ready?.themes ?? [];
   const called = drafts.filter((d) => hasWords(d.name, q)), shown = called.filter((d) => !theme || themesOf(d).includes(theme));
   const answers = themes.map((t) => ({ ...t, n: called.filter((d) => themesOf(d).includes(t.key)).length })).filter((t) => t.n || t.key === theme);
-  const picking = ticked !== null && !busy, can = shown.filter((d) => !needsLook(d)), chosen = drafts.filter((d) => ticked?.includes(d.id)).map((d) => d.id);
+  const boxes = drafts.length > 1 && !busy, can = shown.filter((d) => !needsLook(d)), chosen = drafts.filter((d) => ticked.includes(d.id)).map((d) => d.id);
   const { order, out } = inTurn(chosen, drafts), late = new Map(out.map((o) => [o.id, o.why]));
   return (
     <>
@@ -41,9 +41,9 @@ export function DraftRows({ drafts, themes, busy, putLive }: { drafts: Waiting[]
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a waiting list" autoComplete="off" className={`${inputClass} pl-9`} /></label>
         {(answers.length > 1 || theme) && <FilterPick label="Theme" value={theme} pick={setTheme} items={answers} />}
       </div>}
-      {drafts.length > 1 && !busy && <div className="mb-1 flex min-h-11 items-center justify-between gap-3 text-[15px]">
+      {boxes && <div className="mb-1 flex min-h-11 items-center justify-between gap-3 text-[15px]">
         <span className="text-sm text-mut">{num(can.length)} of {num(shown.length)} can go live as they are</span>
-        <button type="button" onClick={() => setTicked(picking ? null : [])} className="min-h-11 shrink-0 font-medium">{picking ? "Stop selecting" : "Select"}</button>
+        {can.length > 0 && <button type="button" onClick={() => setTicked(can.map((d) => d.id))} className="min-h-11 shrink-0 font-medium">Tick all {num(can.length)}</button>}
       </div>}
       <Card className="mb-5 overflow-hidden">
         <ul>{!shown.length && <li className="px-4 py-10 text-center text-mut">Nothing found</li>}{shown.map((d) => {
@@ -53,27 +53,26 @@ export function DraftRows({ drafts, themes, busy, putLive }: { drafts: Waiting[]
               <CategoryTile categoryKey={d.type} look={{ icon: d.icon, hue: d.hue }} />
               <span className="min-w-0 flex-1 desk:flex desk:items-center desk:justify-between desk:gap-4">
                 <span className="block min-w-0"><span className="block font-medium">{d.yours_first ? catalogueName(d.type, d.name) : d.name}</span>
-                  <span className={`block text-sm ${picking && why ? "text-[var(--motor-deep)]" : "text-mut"}`}>{picking && why ? why : line(d)}</span></span>
+                  <span className={`block text-sm ${boxes && why ? "text-[var(--motor-deep)]" : "text-mut"}`}>{boxes && why ? why : line(d)}</span></span>
                 <Pill tone={d.kind === "update" ? "amber" : d.status === "live" ? "green" : "violet"}>{d.kind === "update" ? "Update" : d.status === "live" ? "Live" : d.yours_first ? "New catalogue" : "New list"}</Pill>
               </span>
             </>
-          ), row = "flex min-h-16 flex-1 items-center gap-3 py-2.5";
+          );
           return (
             <li key={d.id} className="flex items-center border-b border-line last:border-b-0 hover:bg-bg">
-              {picking && !look ? <label className={`${row} min-w-0 cursor-pointer pl-4`}><input type="checkbox" className={check} checked={ticked.includes(d.id)} onChange={(e) => setTicked(e.target.checked ? [...ticked, d.id] : ticked.filter((x) => x !== d.id))} />{inside}</label>
-                : <Link href={`/admin/drafts/${d.id}`} className={`${row} min-w-0 pl-4 ${picking ? "" : "pr-4"}`}>{picking && <span aria-hidden className="size-5 shrink-0" />}{inside}{!picking && <CaretRight size={18} aria-hidden className="shrink-0 text-mut" />}</Link>}
-              {/* Its own page stays one tap away while choosing. */}
-              {picking && <Link href={`/admin/drafts/${d.id}`} aria-label={`Open ${d.name}`} className="inline-flex size-12 shrink-0 items-center justify-center text-mut"><CaretRight size={18} aria-hidden /></Link>}
+              {/* The box ticks, everything beside it opens the list. */}
+              {boxes && (look ? <span aria-hidden className="w-12 shrink-0" /> : <label className="flex min-h-16 w-12 shrink-0 cursor-pointer items-center justify-end pr-2"><input type="checkbox" aria-label={d.name} className={check} checked={ticked.includes(d.id)} onChange={(e) => setTicked(e.target.checked ? [...ticked, d.id] : ticked.filter((x) => x !== d.id))} /></label>)}
+              <Link href={`/admin/drafts/${d.id}`} className={`flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pr-4 ${boxes ? "pl-1" : "pl-4"}`}>{inside}<CaretRight size={18} aria-hidden className="shrink-0 text-mut" /></Link>
             </li>
           );
         })}</ul>
       </Card>
-      {picking && (
+      {boxes && chosen.length > 0 && (
         <Bar>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0"><p className="font-semibold">{chosen.length === 1 ? "1 list" : `${num(chosen.length)} lists`}{out.length > 0 && <span className="font-normal text-mut">, {num(out.length)} must wait</span>}</p>
-              <button type="button" className="min-h-8 text-[15px] font-medium text-tk underline" onClick={() => setTicked(chosen.length ? [] : can.map((d) => d.id))}>{chosen.length ? "None" : `All ${num(can.length)} that can`}</button></div>
-            <button type="button" disabled={!order.length} className={primary} onClick={() => { putLive(chosen); setTicked(null); }}>{order.length ? `Put ${num(order.length)} live` : "Put live"}</button>
+              <button type="button" className="min-h-8 text-[15px] font-medium text-tk underline" onClick={() => setTicked([])}>None</button></div>
+            <button type="button" disabled={!order.length} className={primary} onClick={() => { putLive(chosen); setTicked([]); }}>{order.length ? `Put ${num(order.length)} live` : "Put live"}</button>
           </div>
         </Bar>
       )}
