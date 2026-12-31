@@ -112,11 +112,7 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
 
   // A newer version takes the place of the one that waits, with the answers given so far.
   const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.fixes && { fixes: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
-<<<<<<< HEAD
-  const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))) };
-=======
   const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))), ...(file.newUnder && { under: file.newUnder }) };
->>>>>>> 69b0c8c3b6e44e95fab11409bbda354a747add5c
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;
   if (open?.status === "removed" && open.kind === "update") await db.query("update public.list_drafts set status = 'waiting', removed_at = null where id = $1", [id]);
