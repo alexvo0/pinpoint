@@ -1,3 +1,5 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import type { EntityInput } from "./types.mts";
 
 /**
@@ -126,4 +128,29 @@ export function officialNames(places: EntityInput[], all: Official[]): Record<st
   const same = Map.groupBy(names, ([p, name]) => `${p.countries?.[0]} ${plain(String(p.attributes?.city ?? ""))} ${plain(name)}`);
   for (const group of same.values()) if (group.length > 1) for (const [p] of group) names.delete(p);
   return Object.fromEntries([...names].map(([p, name]) => [p.importKey!, name]));
+}
+
+/** The newest files of All the Places, kept in overture/finder/ (not committed): delete that folder for fresh ones. */
+export async function readFinder(): Promise<Official[]> {
+  const dir = path.join(import.meta.dirname, "overture/finder"), get = async (url: string) => {
+    const answer = await fetch(url);
+    if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+    return answer.text();
+  };
+  await mkdir(dir, { recursive: true });
+  const kept = async (file: string, url: () => Promise<string>) => {
+    const at = path.join(dir, file), there = await readFile(at, "utf8").catch(() => null);
+    if (there !== null) return there;
+    const text = await get(await url());
+    await writeFile(at, text);
+    return text;
+  };
+  const run = JSON.parse(await kept("latest.json", async () => "https://data.alltheplaces.xyz/runs/latest.json")) as { stats_url: string };
+  const { results } = JSON.parse(await kept("results.json", async () => run.stats_url)) as { results: { spider: string; features: number }[] };
+  const spiders = results.filter((r) => /^mcdonalds(?:_|$)/.test(r.spider) && r.features > 0).map((r) => r.spider);
+  const files = await Promise.all(spiders.map(async (s) => {
+    const text = await kept(`${s}.geojson`, async () => run.stats_url.replace("stats/_results.json", `output/${s}.geojson`));
+    return { country: /_(..)$/.exec(s)?.[1].toUpperCase(), features: (JSON.parse(text) as { features: Feature[] }).features };
+  }));
+  return official(files);
 }
