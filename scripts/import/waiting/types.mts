@@ -46,6 +46,7 @@ export type Group = { key: string; label: string; on?: string; start?: "on" | "o
 export type ContentCheck = {
   /** Slug of the catalogue or list of ours it is part of. */ part_of: string | null;
   /** When it is part of nothing: "none" (nobody would log a bigger set), or the catalogue we would have to make ("Landmarks"). */ bigger: string | null;
+  /** Wikidata id of the city that the whole list is about ("Top museums in Paris"): on top of Nearby there, never a part. */ city?: string;
   /** Known by its own name, so a part that always shows in Explore. */ famous: boolean;
   /** Who chose what is on it, with a link. Null: nobody, it is all there is of something. */ picked_by: string | null; picked_url: string | null;
   /** How often it changes and when we look again: "Every August, after the promotions". */ changes: string;
