@@ -48,7 +48,8 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   // Below the name: how far, where it is (city, else country), plus the year you logged it; things without a place show their own year when sorted by it.
   const same = list.same;
   const where = isCountry ? null : same?.city ? hereLine(r, list, same) : r.place === same?.country ? null : r.place;
-  const place = [where === r.name && r.local ? null : where, r.local, !where && list.byYear && r.year ? String(r.year) : null, r.done && r.logged && r.loggedYear ? String(r.loggedYear) : null]
+  // A race says which series it is in instead; the flag and the map still tell where it is.
+  const place = [r.said ?? (where === r.name && r.local ? null : where), r.said ? null : r.local, !where && !r.said && list.byYear && r.year ? String(r.year) : null, r.done && r.logged && r.loggedYear ? String(r.loggedYear) : null]
     .filter(Boolean).join(" · ");
   // An artist or festival: where and when you saw them says more. Several times fold open below the name.
   const seen = r.moments ?? [], when = momentsLine(seen);
@@ -76,7 +77,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   const box = tick(list.plus ? "plus" : list.own ? "none" : "box");
   const row = `min-h-14 items-center gap-3 ${list.open && list.photos ? "pl-2.5 pr-4" : "px-4"}`;
   if (list.guide) {
-    const line = [r.closed, r.metres != null ? distance(r.metres) : null, list.open ? r.place : place].filter(Boolean).join(" · ");
+    const line = [r.closed, r.metres != null ? distance(r.metres) : null, list.open ? r.said ?? r.place : place].filter(Boolean).join(" · ");
     return (
       <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={phoneHidden ? "hidden desk:block" : ""}>
         <div className="relative overflow-hidden rounded-map">

@@ -46,8 +46,8 @@ export const PART_MIN = 10;
 export const canFollowPart = (allowed: "all" | string[] | null | undefined, kind: string, members: number, whole: number) =>
   !!allowed && members >= PART_MIN && members < whole && (allowed === "all" || allowed.includes(kind === "state" || kind === "territory" ? "country" : kind));
 
-/** A smaller list inside this one: Booker, in Books. name: without what the page says already ("Booker Prize"). done: of yours. */
-export type InsideList = { id: string; name: string; slug: string; total: number; done: number; categoryKey: string | null; look: ListLook; rule: TotalRule };
+/** A smaller list inside this one: Booker, in Books. name: without what the page says already ("Booker Prize"). done: of yours. series: what is on it says so ("WorldTour"). */
+export type InsideList = { id: string; name: string; series?: boolean; slug: string; total: number; done: number; categoryKey: string | null; look: ListLook; rule: TotalRule };
 /** "Booker Prize winners" stands among books, so "Booker Prize" is enough. */
 export const insideName = (name: string) => name.replace(/ winners$/, "");
 /** A list of the best of these in one city: "Top museums in London". */

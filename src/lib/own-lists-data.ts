@@ -163,21 +163,6 @@ export async function getListSuggestions(id: string): Promise<ListSuggestion[]> 
   return (data ?? []) as ListSuggestion[];
 }
 
-export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given" | "visual" | "left_off" | "moved"; n: number; /** The place that was left off. */ thing: string | null; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
-/** What happened to your lists since you last looked, newest first. */
-export const getNotices = cache(async (): Promise<Notice[]> => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("notices").select("id,kind,n,reason,thing,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
-  return ((data ?? []) as unknown as (Omit<Notice, "id" | "list"> & { id: number; lists: { id: number; name: string; slug: string } | null })[])
-    .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, reason: r.reason, thing: r.thing, list: { ...r.lists, id: String(r.lists.id) } }] : []));
-});
-/** For the dot on Profile. Once per request. */
-export const hasNotices = cache(async (): Promise<boolean> => {
-  if (!(await getUser())) return false;
-  const supabase = await createClient();
-  const { data } = await supabase.from("notices").select("id").is("seen_at", null).limit(1);
-  return !!data?.length;
-});
 /** One thing to start a new list with. */
 export async function getPick(id: string): Promise<Found | null> {
   const supabase = await createClient();

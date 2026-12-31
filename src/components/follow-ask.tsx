@@ -63,7 +63,7 @@ export function FollowAsk({ lists, onClose }: { lists: AskList[]; onClose: () =>
     </section>
   );
 }
-function AskRow({ list: l, on, onDone }: { list: AskList; on: boolean; onDone: () => void }) {
+export function AskRow({ list: l, on, onDone }: { list: AskList; on: boolean; onDone: () => void }) {
   const { busy, follow, sheet } = useFollow(l, onDone);
   return (
     <li className="flex min-h-[60px] items-center gap-3 border-b border-ink/8 last:border-b-0">

@@ -4,7 +4,7 @@ import { startTransition, useEffect, useOptimistic, useRef, useState, type React
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CaretDown, CaretRight, Check, DotsSixVertical, Eye, GearSix, SlidersHorizontal } from "@phosphor-icons/react";
-import { arrangeProfile, countriesBeen, setFactPin, setListHidden, setPins, setShowLists } from "@/app/profile-actions";
+import { arrangeProfile, countriesBeen, setFactPin, setListHidden, setPins, setWhoSees } from "@/app/profile-actions";
 import { EditRows, OffRows } from "@/components/edit-rows";
 import { CategoryTile } from "@/components/icon";
 import { shiftOf, useDrag } from "@/components/make/drag";
@@ -16,15 +16,16 @@ import { showToast } from "@/components/toast";
 import { inOrder } from "@/lib/home-themes";
 import type { PinnedFact } from "@/lib/list-facts";
 import type { Audience } from "@/lib/nearby";
-import type { ProfileList } from "@/lib/profile";
+import type { Profile, ProfileList } from "@/lib/profile";
+import { afterChoice, type FriendsGet, type OthersGet } from "@/lib/who-sees";
 import { PARTS, pinned, withPart, type Layout, type Part, type Pinned } from "@/lib/profile-layout";
 
 const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-edge bg-pill hover:bg-segb";
 const HEAD = "px-1 text-sm font-medium text-mut", CARD = "rounded-card border border-edge bg-card";
 const NAME: Record<Part, string> = { pins: "Pinned", lists: "My lists", map: "Map of where you’ve been", later: "For later", diary: "Diary" };
 const WHO: Record<Audience, string> = { private: "Only you", friends: "Friends", public: "Everyone" };
-/** Who may see the parts where somebody can choose that. Friends always see lists, as each list can be hidden by itself. */
-const CHOICES: Partial<Record<Part, Audience[]>> = { lists: ["friends", "public"], map: ["friends", "public", "private"] };
+/** Who may see the parts where somebody can choose that. For the lists it is the same choice as in Settings. */
+const CHOICES: Partial<Record<Part, Audience[]>> = { lists: ["friends", "public", "private"], map: ["friends", "public", "private"] };
 /** From so many countries a map says something. */
 const ENOUGH = 2;
 
@@ -50,7 +51,7 @@ export function NotWhileArranging({ children }: { children: ReactNode }) {
   return useEditing() ? null : children;
 }
 
-type Props = { path: string; who: Person; lists: ProfileList[]; facts: PinnedFact[]; layout: Layout; /** Everyone sees all lists. */ open: boolean; pins: ReactNode };
+type Props = { path: string; who: Person; lists: ProfileList[]; facts: PinnedFact[]; layout: Layout; sees: NonNullable<Profile["sees"]>; pins: ReactNode };
 /** Your profile while you arrange it: its parts and who sees them, then your pins and lists. Every change is kept at once. */
 export function ArrangeProfile(props: Props) {
   return useEditing() ? <Arrange {...props} /> : null;
@@ -60,7 +61,7 @@ function Arrange({ path, who, pins, ...now }: Props) {
   const [lists, setLists] = useOptimistic(now.lists);
   const [facts, setFacts] = useOptimistic(now.facts);
   const [layout, setLayout] = useOptimistic(now.layout);
-  const [open, setOpen] = useOptimistic(now.open);
+  const [sees, setSees] = useOptimistic(now.sees);
   const [asking, setAsking] = useState<Part | null>(null);
   const [countries, setCountries] = useState(0);
   const done = useRef<HTMLButtonElement>(null);
@@ -82,11 +83,20 @@ function Arrange({ path, who, pins, ...now }: Props) {
   const setParts = (parts: Part[]) => save(() => setLayout({ ...layout, parts }), () => arrangeProfile({ parts }));
   const turn = (p: Part, on: boolean) => setParts(on ? withPart(layout.parts, p) : layout.parts.filter((x) => x !== p));
   const move = (from: number, to: number) => { const next = [...layout.parts]; next.splice(to, 0, ...next.splice(from, 1)); setParts(next); };
-  const seen = (p: Part): Audience => (p === "pins" ? "public" : p === "lists" ? (open ? "public" : "friends") : p === "map" ? layout.mapFor : "private");
+  const closed = sees.others === "nothing";
+  const seen = (p: Part): Audience => {
+    if (p === "pins") return closed ? "friends" : "public";
+    if (p === "lists") return sees.others === "counts" ? "public" : sees.friends === "pins" ? "private" : "friends";
+    // The map says which countries, so friends only get it when they see which.
+    if (p === "map") return layout.mapFor === "public" ? (closed ? "friends" : "public") : layout.mapFor === "friends" && sees.friends === "ticks" ? "friends" : "private";
+    return "private";
+  };
+  const listsFor = (to: Audience): { friends?: FriendsGet; others?: OthersGet } => (to === "public" ? { others: "counts" }
+    : { friends: to === "private" ? "pins" : sees.friends === "pins" ? "counts" : sees.friends, others: closed ? "nothing" : "pins" });
   const show = (p: Part, to: Audience) => {
     setAsking(null);
     if (p === "map") save(() => setLayout({ ...layout, mapFor: to }), () => arrangeProfile({ mapFor: to }));
-    else save(() => setOpen(to === "public"), () => setShowLists(to === "public"));
+    else save(() => setSees(afterChoice(sees, listsFor(to))), () => setWhoSees(listsFor(to)));
   };
   const { drag, grab } = useDrag((from, to) => move(from, Math.min(to, layout.parts.length - 1)));
   const shown = lists.filter((l) => !l.hidden), off = lists.filter((l) => l.hidden), away = PARTS.filter((p) => p !== "map" && !layout.parts.includes(p));

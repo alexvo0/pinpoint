@@ -13,7 +13,7 @@ const MOST = 400_000;
 export function keepHome(user: string, all: Element, lists: Element) {
   const html = (el: Element) => {
     const copy = el.cloneNode(true) as Element;
-    copy.querySelectorAll("script,dialog,template").forEach((x) => x.remove());
+    copy.querySelectorAll("script,dialog,template,[data-once]").forEach((x) => x.remove());
     return copy.innerHTML;
   };
   const kept: Kept = { user, day: new Date().toDateString(), html: { all: html(all), lists: html(lists) } };

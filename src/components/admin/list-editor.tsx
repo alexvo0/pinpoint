@@ -124,7 +124,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
   const [v, setV] = useState({
     name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first, picked: list.picked,
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
-    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total), famous: list.famous, yearly: list.yearly, quiet: list.quiet,
+    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total), famous: list.famous, yearly: list.yearly, quiet: list.quiet, said_as: list.said_as ?? "", short_name: list.short_name ?? "",
   });
   const [kinds, setKinds] = useState(list.follow_parts ?? PARTS.map(([k]) => k));
   // World Heritage shares its category with the lists of its parts, so it stays.
@@ -139,7 +139,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
     name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null, tick_word: v.tick_word || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
     based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
-    part_of_id: id(place.part_of ?? ""), bigger: place.part_of ? null : place.bigger?.trim() || null, famous: !!place.part_of && v.famous, quiet: v.quiet, under: v.under || null, yours_first: v.yours_first, picked: v.picked, yearly: v.yearly, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
+    part_of_id: id(place.part_of ?? ""), bigger: place.part_of ? null : place.bigger?.trim() || null, famous: !!place.part_of && v.famous, said_as: v.said_as.trim() || null, short_name: v.short_name.trim() || null, quiet: v.quiet, under: v.under || null, yours_first: v.yours_first, picked: v.picked, yearly: v.yearly, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
     themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
@@ -166,6 +166,12 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
               <p className="mb-1.5 text-sm font-medium text-mut">Part of</p>
               <PlacePick place={place} lists={list.could_be_in} pick={setPlace} />
               {place.part_of && <label className="mt-1 flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.famous} onChange={(e) => setV((o) => ({ ...o, famous: e.target.checked }))} />Always show in Explore</label>}
+              {place.part_of && (
+                <div className="mt-2 grid gap-4">
+                  <Field label="Name on the page of that list"><input value={v.short_name} onChange={set("short_name")} maxLength={40} placeholder={v.name} className={inputClass} /></Field>
+                  <Field label="What is on it says"><input value={v.said_as} onChange={set("said_as")} maxLength={30} placeholder="Nothing. For a series: Monument, WorldTour" className={inputClass} /></Field>
+                </div>
+              )}
             </div>
           )}
           <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.quiet} onChange={(e) => setV((o) => ({ ...o, quiet: e.target.checked }))} />Only a badge, not in Explore</label>
