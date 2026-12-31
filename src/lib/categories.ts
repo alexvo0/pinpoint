@@ -36,6 +36,7 @@ const MAP: Record<string, Look> = {
   stadium: { hue: "football", icon: "Stadium", label: "Venue" },
   restaurant: { hue: "food", icon: "ForkKnife", label: "Restaurant" },
   mcdonalds: { hue: "burger", icon: "Hamburger", label: "Chain restaurant" },
+  food_chain: { hue: "burger", icon: "Hamburger", label: "Food chain" },
   car: { hue: "cars", icon: "Car", label: "Car model" },
   lego_set: { hue: "lego", icon: "Cube", label: "LEGO set" },
   musical: { hue: "music", icon: "MaskHappy", label: "Musical" },
@@ -96,7 +97,7 @@ export const hueVars = (hue: Hue) => ({
 const PLURAL: Record<string, string> = {
   country: "countries", territory: "territories", state: "states", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
   wonder: "landmarks", national_park: "national parks", climb: "climbs", ski_resort: "ski resorts", race_track: "race tracks", stadium: "venues",
-  restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
+  restaurant: "restaurants", mcdonalds: "restaurants", food_chain: "food chains", car: "car models", lego_set: "sets", musical: "musicals",
   festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "railways", station: "stations", event: "events",
 };
 export const plural = (key: string | null | undefined, n: number) =>
@@ -128,7 +129,7 @@ export const onlyLists = (key: string | null | undefined): boolean => !!key && l
 // What a tick means, as the word beside a count: "7 of 1,132 visited". Not in here: a place is visited, the rest is done.
 const COUNTED: Record<string, string> = {
   climb: "climbed", car: "driven", lego_set: "owned", musical: "seen", artist: "seen", film: "seen", book: "read",
-  rail_journey: "ridden", other: "done", airline: "flown", plane_type: "flown", karting_track: "driven",
+  rail_journey: "ridden", other: "done", airline: "flown", plane_type: "flown", karting_track: "driven", food_chain: "tried",
 };
 /** `own`: the word of the list itself, or what somebody tracks on it. Without one the category says it. */
 export const countWord = (key: string | null | undefined, own?: string | null) =>

@@ -37,6 +37,7 @@ Object.assign(FACTS, {
   ski_resort: [["ski_areas", "Ski areas", "list"]],
   airport: [["city", "City served", "text"], ["iata", "Airport code", "text"]],
   airline: [["iata", "Airline code", "text"]],
+  food_chain: [["from", "From", "text"], ["serves", "Serves", "list"]],
   plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
   series: [["year", "First year", "number"], ["creator", "Creator", "text"], ["seasons", "Seasons", "number"], ["cast", "Cast", "list"]],
   video_game: [["year", "Year", "number"], ["make", "Maker", "text"], ["platforms", "Platforms", "list"]],
@@ -47,7 +48,7 @@ Object.assign(FACTS, {
   karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["karts", "Karts", "text"], ["website", "Website", "text"]],
 } satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */
-export const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "festival", "museum", "theatre", "wonder", "musical", "rail_journey", "station", "airport", "airline", "karting_track"];
+export const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "festival", "museum", "theatre", "wonder", "musical", "rail_journey", "station", "airport", "airline", "karting_track", "food_chain"];
 for (const key of CAN_CLOSE) FACTS[key] = [...(FACTS[key] ?? []), ["closed", "Closed since", "text"], ["reopens", "Reopens", "text"]];
 FACTS.other = [["kind", "What it is", "text"], ["city", "City", "text"], ["address", "Address", "text"]];
 const HIDDEN = new Set(["wikidata", "nearby_wikidata", "whs_refs", "approximate_position", "componentOf", "componentIdSource", "cca2", "cca3", "osm", "overture"].map((k) => `a.${k}`));
