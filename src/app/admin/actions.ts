@@ -63,7 +63,15 @@ export async function settleDoubles(cases: Settled[]): Promise<Result> {
   return saveMany("admin_settle_doubles", { p_cases: cases });
 }
 export async function undoEdits(edits: string[]): Promise<Result> {
-  return edits.length && edits.every(idOk) ? edit("admin_undo_many", { p_edits: edits.map(Number) }) : BAD;
+  if (!edits.length || !edits.every(idOk)) return BAD;
+  // Newest first, a few at a time, because taking a hundred merges back takes longer than one question may.
+  const all = edits.map(Number).toSorted((a, b) => b - a);
+  let r: Result = BAD;
+  for (let i = 0; i < all.length; i += 10) {
+    r = await edit("admin_undo_many", { p_edits: all.slice(i, i + 10) });
+    if (!r.ok) break;
+  }
+  return r;
 }
 /** Saves many answers about names from files at once, in the same way. */
 export async function settleNames(rows: NameAnswer[]): Promise<Result> {
