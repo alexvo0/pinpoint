@@ -97,6 +97,7 @@ export const LEFT_OUT: Record<string, string[]> = {
   "a list that was merged into another, for thirty days; the list itself is in the copies of before": ["list_merges"],
   "what Undo needs right after an import, gone after a day, and what Wikidata said about a name": ["imports", "new_name_looks"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
+  "which things of a list stand in the files of the bucket shelves (scripts/shelves): only things nobody did anything with": ["shelves", "shelf_counts", "shelf_places"],
   "worked out from the rest": [
     "containment_closure", "list_member_places", "list_closed", "list_place_counts", "list_sizes", "list_types", "log_links",
   ],

@@ -60,4 +60,7 @@ jobs:
       - if: steps.changed.outputs.lists
         env:
           LISTS: ${{ steps.changed.outputs.lists }}
+          # For a list that is mostly in files (scripts/shelves).
+          SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: npm run import -- load $LISTS --apply
