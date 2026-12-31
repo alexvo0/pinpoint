@@ -17,7 +17,7 @@ export function QuerySearch({ label }: { label: string }) {
     if (t.current) clearTimeout(t.current);
     t.current = setTimeout(() => {
       const next = new URLSearchParams(sp.toString());
-      next.delete("p");
+      next.delete("p"); next.delete("before");
       if (val.trim()) next.set("q", val.trim()); else next.delete("q");
       router.replace(next.size ? `${path}?${next}` : path, { scroll: false });
     }, 250);
