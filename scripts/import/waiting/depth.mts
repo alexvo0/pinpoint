@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { cityFinder, kilometres, NOT_LINKED, perItem, readFacts, territoryOf, unknownCities, type Found } from "../catalogues/museums.mts";
+import { aboutOf, cityFinder, kilometres, NOT_LINKED, perItem, readFacts, territoryOf, unknownCities, type Found } from "../catalogues/museums.mts";
+import { oneAnswer } from "../one-answer.mts";
 import { REMOTE, TERRITORIES } from "./far-places.mts";
 import { CURATED, WIKIDATA, WIKIDATA_CREDIT } from "../types.mts";
 import * as wd from "../wikidata.mts";
@@ -8,6 +9,7 @@ import type { WaitingFile, WaitingThing } from "./types.mts";
 
 /**
  * More depth in lists that are live, for launch countries that came later: France, Germany, Spain and Italy (Alex, 31 Dec 2026).
+ * Castles and museums have it for all eight launch countries: what three Wikipedias write about, those that robots fill left out.
  * Writes one update per list for hand-in.mts: what is in depth-candidates.tsv, below everything that is on the list already, because
  * what an update leaves out counts as gone. Runs and the races go through runs.mts and races.mts first; this only adds what is new in them.
  *   node scripts/import/waiting/depth.mts <live.json> <ours.tsv> <cities.txt> [runs.json triathlons.json ...]
@@ -31,6 +33,8 @@ const LISTS: Record<string, Extra> = {
   lighthouses: { key: "lighthouses", name: "Lighthouses", ...place("wonder"), what: "Lighthouse", cityOf: true },
   volcanoes: { key: "volcanoes", name: "Volcanoes", ...place("wonder"), what: "Volcano" },
   mountains: { key: "mountains", name: "Mountains", ...place("mountain"), under: "walk", yoursFirst: true, takesMissing: true },
+  "castles-and-palaces": { key: "castles", name: "Castles and palaces", ...place("castle"), yoursFirst: true, takesMissing: true, cityOf: true },
+  museums: { key: "museums", list: "museums", name: "Museums", ...place("museum"), yoursFirst: true, takesMissing: true, cityOf: true },
   "basketball-venues": { key: "basketball_venues", name: "Basketball venues", ...place("stadium"), under: "basketball", takesHosts: true, cityOf: true },
 };
 /** Open, whatever Wikidata says: a commune that merged into another, and two that closed for a while. */
@@ -38,13 +42,14 @@ const NOT_CLOSED = new Set(["Q652398", "Q2839398", "Q3801699"]);
 const picks = (await readFile(path.join(here, "depth-candidates.tsv"), "utf8")).split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split("\t")).filter((p) => live[p[0]] || raceFiles.some((f) => f.includes(p[0])));
 const pages = new Map((await perItem(picks.map((p) => p[1]), "?i wikibase:sitelinks ?n")).map((r) => [r.i, Number(r.n)]));
 const all = await readFacts(pages), cityIds = new Set((await readFile(citiesFile, "utf8")).split(/\s+/)), facts = { ...all, cities: all.cities.filter((c) => cityIds.has(c.qid)) };
-const SPEAKS: Record<string, string[]> = { FR: ["fr", "en"], DE: ["de", "en"], ES: ["es", "ca", "gl", "eu", "en"], IT: ["it", "de", "en"] }, labels = new Map<string, Map<string, string>>();
-for (const { i, l, g } of await perItem([...pages.keys()], "?i rdfs:label ?l BIND(LANG(?l) AS ?g) FILTER(?g IN (\"en\", \"fr\", \"de\", \"es\", \"ca\", \"gl\", \"eu\", \"it\", \"mul\"))")) labels.set(i, (labels.get(i) ?? new Map()).set(g, l));
+const SPEAKS: Record<string, string[]> = { FR: ["fr", "en"], DE: ["de", "en"], ES: ["es", "ca", "gl", "eu", "en"], IT: ["it", "de", "en"], BE: ["nl", "fr", "de"], NL: ["nl", "fy"] }, labels = new Map<string, Map<string, string>>();
+for (const { i, l, g } of await perItem([...pages.keys()], "?i rdfs:label ?l BIND(LANG(?l) AS ?g) FILTER(?g IN (\"en\", \"fr\", \"de\", \"es\", \"ca\", \"gl\", \"eu\", \"it\", \"nl\", \"fy\", \"mul\"))")) labels.set(i, (labels.get(i) ?? new Map()).set(g, l));
 const number = async (property: string) => new Map((await perItem([...pages.keys()], `?i p:${property}/psn:${property}/wikibase:quantityAmount ?h`)).map((r) => [r.i, Number(r.h)]));
 const long = await number("P2043"), high = await number("P2048"), above = await number("P2044");
 const towns = new Map<string, string>();
 for (const { i, t } of await perItem(picks.filter((p) => p[0] === "cathedrals").map((p) => p[1]), "?i wdt:P131 ?x . ?x rdfs:label ?t FILTER(LANG(?t) = \"en\")")) towns.set(i, t);
 
+const about = (item: wd.Item) => oneAnswer({ museum_type: aboutOf(wd.values(item, "P31").map((id) => facts.names.get(id) ?? "")) }).museum_type;
 const countryName = new Intl.DisplayNames("en", { type: "region" }), found: Found[] = [], lost: string[] = [];
 const things = picks.flatMap(([list, qid, chosen]): { list: string; thing: WaitingThing; spot?: Found }[] => {
   const item = facts.items.get(qid), l = LISTS[list], at = item ? wd.coordinates(item) : null, says = labels.get(qid);
@@ -59,12 +64,12 @@ const things = picks.flatMap(([list, qid, chosen]): { list: string; thing: Waiti
   if (!chosen && list === "cathedrals" && countries[0] === "IT" && towns.has(qid) && !name.includes(towns.get(qid)!)) name = `${towns.get(qid)} Cathedral`;
   name = name.replace(/ horse ?racing venue$/, " Racecourse").replace(/^(?:Cattedrale|Cathedral) of (?=Squillace|Carini)(\S+)$/, "$1 Cathedral").replace(/ (racecourse|waterfall|cathedral|zoo|aquarium)$/, (w) => ` ${w[1].toUpperCase()}${w.slice(2)}`).replace(/^\p{Ll}/u, (c) => c.toUpperCase());
   const ends = wd.hasEnded(item) ? Math.max(0, ...wd.END_PROPERTIES.flatMap((p) => wd.values(item, p)).map((v) => Number(/^\d{4}/.exec(v)?.[0] ?? 0))) : 0, km = long.get(qid), m = high.get(qid);
-  const closed = ends && list !== "cathedrals" && list !== "mountains" && !NOT_CLOSED.has(qid) ? String(ends) : null, spot = at && countries.length === 1 ? { item, at, country: countries[0] } : undefined;
+  const closed = ends && list !== "cathedrals" && list !== "castles-and-palaces" && list !== "mountains" && !NOT_CLOSED.has(qid) ? String(ends) : null, spot = at && countries.length === 1 ? { item, at, country: countries[0] } : undefined;
   if (spot && l.cityOf) found.push(spot);
   return [{ list, spot, thing: {
     ...(l.prefix ? { source: CURATED, key: l.prefix + qid } : ours.get(qid) ?? { source: WIKIDATA, key: qid }), qid, name, place: countries.map((c) => countryName.of(c)).join(" and "), lat: at?.lat ?? null, lng: at?.lng ?? null, countries, city: null,
     aliases: [...new Set([item.name ?? "", ...(says?.values() ?? []), ...item.aliases])].filter((a) => a.length >= 3 && a.length <= 60 && a !== name).slice(0, 5),
-    attributes: { wikidata: qid, ...(l.what && { landmark_type: l.what }), ...(list === "waterfalls" && m && m > 1 && { height_m: Math.round(m) }), ...(list === "mountains" && above.get(qid)! > 0 && { height_m: Math.round(above.get(qid)!) }), ...(list === "long-distance-walks" && km && km > 3000 && { length_km: Math.round(km / 1000) }), ...(closed && { closed }) },
+    attributes: { wikidata: qid, ...(l.what && { landmark_type: l.what }), ...(list === "waterfalls" && m && m > 1 && { height_m: Math.round(m) }), ...(list === "mountains" && above.get(qid)! > 0 && { height_m: Math.round(above.get(qid)!) }), ...(list === "long-distance-walks" && km && km > 3000 && { length_km: Math.round(km / 1000) }), ...(list === "museums" && about(item) && { museum_type: about(item) }), ...(closed && { closed }) },
     score: pages.get(qid) ?? 0,
   } }];
 });
