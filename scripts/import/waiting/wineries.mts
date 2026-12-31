@@ -43,7 +43,7 @@ const catalogue: WaitingFile = {
 const best: WaitingFile = {
   ...base, key: "best_vineyards", name: "World's 50 Best Vineyards", description: "The 2026 list of wine estates to visit.",
   source: "The World's 50 Best Vineyards 2026", credit: { attribution: "The World's 50 Best Vineyards. Places from Overture Maps and OpenStreetMap", licence: null, sourceUrl: "https://www.the50.com/" },
-  order: "rank", category: { key: "winery" }, under: "winery", partOf: "wineries", famous: true, words: "best vineyards, wine", groups: [],
+  order: "rank", category: winery, under: "winery", partOf: "wineries", famous: true, words: "best vineyards, wine", groups: [],
   check: { part_of: "wineries", bigger: null, famous: true, picked_by: "The World's 50 Best", picked_url: "https://www.the50.com/stories/News/the-50-best-vineyards-2026-the-1-50-list.html", changes: "Every November", missing: false },
   things: things.filter((t) => t.best).sort((a, b) => a.best - b.best).map((t) => ({ ...t.thing, rank: t.best, score: 51 - t.best, group: undefined })),
 };
