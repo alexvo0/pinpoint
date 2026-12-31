@@ -48,7 +48,7 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["birds", "animal", 12, false], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["artists", "artist", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["birds", "animal", 12, false], ["karting", "karting_track", 9, true], ["runs", "event", 8, false], ["tracks", "race_track", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["artists", "artist", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
 async function fill(db: Client): Promise<void> {
@@ -182,6 +182,9 @@ async function fill(db: Client): Promise<void> {
   await db.query(`insert into log_choices (field_key, entity_type_id, name, weight, everywhere) select 'stand', id, 'General Admission', 0, true from entity_types where key = 'race_track' on conflict do nothing`);
   await db.query(`insert into logs (user_id, entity_id, status, visibility, fields) select $1, e.id, 'logged', 'public', jsonb_build_object('stand', x.said) from (values ('musicals:3', 'Circle'), ('musicals:4', 'Dress circel'), ('circuits:3', 'GA')) x(key, said)
     join entities e on e.natural_key = x.key`, [noor]);
+  // A lap at karting and on the tracks somebody drove, a finish time on the list of runs.
+  await db.query(`insert into entity_type_log_fields (entity_type_id, field_key, placement, position) select t.id, 'lap_time', 'first', 4 from entity_types t where t.key in ('race_track', 'karting_track') on conflict do nothing`);
+  await db.query("insert into list_log_fields (list_id, field_key) select id, 'finish_time' from lists where slug = 'runs' on conflict do nothing");
   // Shows sam put on a list before: three of ours and one we don't have, to merge into Musicals.
   await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: sam, role: "authenticated" })]);
   await db.query(`select my_new_list(p_name => 'Theatre nights', p_category => 'musical', p_public => false, p_details => '{}', p_ranked => false, p_fields => '{}', p_items =>
@@ -197,6 +200,7 @@ async function fill(db: Client): Promise<void> {
   await db.query("update entity_types set ways = case key when 'car' then '{driven,spotted}'::text[] else '{visited,driven}' end where key in ('car', 'race_track')");
   await db.query("update list_follows f set way = t.ways[2] from lists l join catalogues c on c.id = l.catalogue_id join entity_types t on t.id = c.entity_type_id where l.id = f.list_id and f.user_id = $1 and l.owner_id is null", [sam]);
   await db.query("insert into way_ticks (user_id, entity_id, way, occurred_on, occurred_precision, note) select $1, min(m.entity_id), f.way, date '2026-05-01', 'month', 'Red one' from list_follows f join list_members m using (list_id) where f.user_id = $1 and f.way is not null group by f.way", [sam]);
+  await db.query("insert into way_ticks (user_id, entity_id, way) select $1, min(m.entity_id), 'driven' from list_members m join lists l on l.id = m.list_id where l.slug = 'tracks'", [sam]);
   await db.query(`insert into list_part_choices (user_id, list_id, part_id, shown) select u, c.list_id, c.place_id, true
     from unnest($1::uuid[]) u, list_place_counts c join category_types t on t.id = c.place_id where t.value = 'citroën'`, [[sam, noor]]);
   // A short list that waits in the back-end, with what it was checked on.
@@ -410,6 +414,20 @@ async function ticksSkipStart(page: Page) {
   await page.waitForURL(`http://localhost:${APP}/`, { timeout: 15_000 });
   if (await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("open:")))) throw new Error("the ticks are still on the device");
 }
+
+/** A time in three boxes, there at once behind the pencil, and back as it was typed when that opens again. */
+const typedTime = (box: string, typed: string, whole: string) => async (page: Page) => {
+  const at = page.url(), pencil = () => page.locator('main li a[aria-label*=" details of "]:visible').first();
+  await pencil().click();
+  const field = page.locator("dialog[open]").getByLabel(box, { exact: true });
+  await field.click({ timeout: 10_000 });
+  await Promise.all([page.waitForResponse((r) => r.url().endsWith("/details/save") && r.ok()), page.keyboard.type(typed, { delay: 40 })]);
+  await page.goto(at, { waitUntil: "networkidle" });
+  await pencil().click();
+  await field.waitFor({ timeout: 10_000 });
+  const boxes = await page.locator('dialog[open] [role="group"] input[inputmode="numeric"]').evaluateAll((all) => all.map((e) => (e as HTMLInputElement).value).join(" "));
+  if (boxes !== whole) throw new Error(`typed ${typed}, and it says ${boxes}`);
+};
 
 /** On the page of a part only the ticks in it count, also when it is too long to know by heart. */
 const partTick = (inPart: string) => async (page: Page) => {
@@ -926,7 +944,7 @@ try {
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=start", "/admin/lists?f=alone", "/admin/drafts/1"];
   const outside = ["films", "stadiums", "festivals", "cars", "countries", `stadiums/${place}`];
   const bad: string[] = [...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await act(browser, "sliding a log off", "/l/festivals", slideOff)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
-    ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
+    ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "a lap time", "/l/karting", typedTime("sec", "45312", "0 45 312"))), ...(await act(browser, "a lap on a track somebody drove", "/l/tracks", typedTime("min", "83214", "8 32 14"))), ...(await act(browser, "a finish time", "/l/runs", typedTime("h", "35820", "3 58 20"))), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "an invitation", `/i/${INVITE}`, invited, null)), ...(await act(browser, "what friends see", "/settings#friends", whoSees)), ...(await act(browser, "hiding a list", "/l/stadiums", hideOne)), ...(await act(browser, "the bell", "/", theBell)), ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding an animal", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addCar)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];

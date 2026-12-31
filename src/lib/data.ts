@@ -36,6 +36,7 @@ import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby
 import type { HomeLayout, HomeTheme } from "@/lib/home-themes";
 import type { MergeOffer } from "@/lib/merge-plan";
 import { wayOptions, type Way } from "@/lib/ways";
+import { askTimes } from "@/lib/times";
 import { SHORT_UP_TO, TOTAL_UP_TO, doneText, isFinished, isNearly, showsTotal, type TotalRule } from "@/lib/total";
 import type { KeptBadge } from "@/lib/finished";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
@@ -741,6 +742,7 @@ export type FieldDef = {
   options: unknown[]; position: number;
   /** Answers to pick from: those of this thing first, then of its category. */ choices: Choice[];
   /** People may type another answer. */ own: boolean; /** We look at those, so others can pick them too. */ checked: boolean; /** More can be found among other things. */ shared: boolean;
+  /** Of a time: a lap over a minute, a race of ten hours. */ long?: boolean;
 };
 
 /** What is asked about something people added themselves, which has no category of its own to say it. */
@@ -887,7 +889,7 @@ export const getEntity = cache(async (id: string) => {
   const asksTime = new Set(((listFields ?? []) as { list_id: number; field_key: string }[]).filter((x) => x.field_key === "finish_time").map((x) => x.list_id));
   const byYou = !!user && e.created_by === user.id && e.status !== "active";
   const ofLists = ((listFields ?? []) as (FieldSwitch & { list_id: number })[]).filter((x) => formLists.has(x.list_id));
-  const fields = askRun(askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? fieldBase.added ?? []) as AddedChoice[]), uses), !!sport);
+  const asked = askRun(askSaw(formFields([...typeFields, ...ofLists, ...(byYou ? OWN_ASKS : [])], defs, (e.attributes ?? {}) as Record<string, unknown>, (added ?? fieldBase.added ?? []) as AddedChoice[]), uses), !!sport);
 
   let logs: EntityLog[] = [];
   let l0: Record<string, unknown>[] = [];
@@ -899,6 +901,7 @@ export const getEntity = cache(async (id: string) => {
   // Spotted, or driven on a track: only when you track that on a list with this thing on it. A car you drove, you have seen.
   const way = waysOf(((f ?? []) as { list_id: number; way: Way | null }[]).filter((x) => reach.some((r) => r.list_id === x.list_id && r.reach === 0))).values().next().value ?? null;
   const [wayOn, wayTick] = way ? await Promise.all([supabase.rpc("my_way_things", { p_way: way }).eq("entity_id", id).then((r) => !!r.data?.length), readWay(supabase, id, way)]) : [false, null];
+  const fields = askTimes(asked, type?.key ?? null, { attributes: attrs, driven: way === "driven" && wayOn, filled: logs.some((l) => !!l.fields.lap_time) });
 
   // Your own photos: private bucket, so short-lived signed links, made in one call.
   let photos: OwnPhoto[] = [];
