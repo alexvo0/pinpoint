@@ -6,7 +6,7 @@ import type { WaitingFile } from "./types.mts";
 /**
  * The update of Ski resorts that says which ski area each one is in (Alex, 31 Dec 2026), from ski-areas.tsv. Everything on the
  * list is in it, because what isn't shows as gone; what stands by itself only says its name, so it doesn't come up. What
- * people call an area besides its name is in the migration 20270131100000_ski_areas.sql: change both together.
+ * people call an area besides its name is in the migration 20270201120000_ski_areas.sql: change both together.
  *   node scripts/import/waiting/ski-areas.mts <live.json: source, key, qid, name, closed and reopens of what is on the list>
  */
 type Live = { source: string; key: string; qid: string; name: string; closed: string; reopens: string };
