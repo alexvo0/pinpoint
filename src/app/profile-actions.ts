@@ -131,19 +131,32 @@ export async function setListHidden(listId: string, hidden: boolean): Promise<Re
   return { ok: true };
 }
 
+const USERNAME = /^[a-z0-9][a-z0-9_]{2,29}$/, BAD_USERNAME = "A username has 3 to 30 letters, numbers or underscores.";
 /** `moves`: saved on the profile itself with another username, so the page goes there by itself. */
 export async function saveProfile(input: { name: string; username: string; bio: string; moves?: boolean }): Promise<Result> {
   const name = String(input.name ?? "").trim().slice(0, 60);
   const username = String(input.username ?? "").trim().toLowerCase();
   const bio = String(input.bio ?? "").trim().slice(0, 160);
   if (!name) return { ok: false, error: "Fill in a name." };
-  if (!/^[a-z0-9][a-z0-9_]{2,29}$/.test(username)) return { ok: false, error: "A username has 3 to 30 letters, numbers or underscores." };
+  if (!USERNAME.test(username)) return { ok: false, error: BAD_USERNAME };
   const { supabase, user } = await requireUser("/settings");
   const { data, error } = await supabase.from("profiles")
     .update({ display_name: name, username, bio: bio || null, updated_at: new Date().toISOString() }).eq("id", user.id).select("id");
   if (error?.code === "23505") return { ok: false, error: "That username is taken." };
   if (error || !data?.length) return { ok: false, error: "That didn't save. Please try again." };
   if (!input.moves) refresh();
+  return { ok: true };
+}
+
+/** Only another username, from the pop-up for somebody new. */
+export async function setUsername(typed: string): Promise<Result> {
+  const username = String(typed ?? "").trim().toLowerCase();
+  if (!USERNAME.test(username)) return { ok: false, error: BAD_USERNAME };
+  const { supabase, user } = await requireUser("/settings");
+  const { data, error } = await supabase.from("profiles").update({ username, updated_at: new Date().toISOString() }).eq("id", user.id).select("id");
+  if (error?.code === "23505") return { ok: false, error: "That username is taken." };
+  if (error || !data?.length) return { ok: false, error: "That didn't save. Please try again." };
+  refresh();
   return { ok: true };
 }
 
