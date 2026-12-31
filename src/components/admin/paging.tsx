@@ -18,6 +18,18 @@ export function Chips({ base, keep, name, items, on }: { base: string; keep: Kee
   );
 }
 
+/** Pages beside each other under one name of the menu. */
+export function Tabs({ label, items, on }: { label: string; items: { key: string; name: string; href: string; n?: number }[]; on: string }) {
+  return (
+    <nav aria-label={label} className="-mx-4 mb-5 flex gap-5 overflow-x-auto border-b border-cl px-4 [scrollbar-width:none] desk:mx-0 desk:gap-6 desk:px-0">
+      {items.map((i) => (
+        <Link key={i.key} replace scroll={false} href={i.href} aria-current={i.key === on ? "page" : undefined}
+          className={`-mb-px inline-flex min-h-12 shrink-0 items-center gap-1.5 border-b-2 text-[15px] font-medium ${i.key === on ? "border-ink text-ink" : "border-transparent text-mut hover:text-ink"}`}>{i.name}{i.n !== undefined && <span className="font-normal tabular-nums">{i.n.toLocaleString("en")}</span>}</Link>
+      ))}
+    </nav>
+  );
+}
+
 export function Pager({ base, keep, page, size, total }: { base: string; keep: Keep; page: number; size: number; total: number }) {
   if (total <= size) return null;
   const at = (p: number) => to(base, { ...keep, p: p ? String(p) : null });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { category } from "@/lib/categories";
-import { branchName, getRatingOutOf, getUser } from "@/lib/data";
+import { getRatingOutOf, getUser } from "@/lib/data";
+import { branchOut } from "@/lib/missing-words";
 import type { Way } from "@/lib/ways";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,6 +20,6 @@ export async function GET() {
   return NextResponse.json({
     user: user.id, outOf, left: d.left,
     types: Object.fromEntries(Object.entries(d.types).map(([key, t]) => [key, { ...t, label: category(key).label }])),
-    things: d.things.map(([id, name, type, done, lat, lng, street, way]) => [id, branchName(type, name, street), type, done, lat, lng, ...(way ? [way] : [])]),
+    things: d.things.map(([id, name, type, done, lat, lng, street, way]) => [id, branchOut(type, name, street), type, done, lat, lng, ...(way ? [way] : [])]),
   }, { headers: { "Cache-Control": "private, no-store" } });
 }

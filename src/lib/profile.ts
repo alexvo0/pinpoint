@@ -4,7 +4,8 @@ import { getMyPlace, type Audience } from "@/lib/nearby";
 import { createClient } from "@/lib/supabase/server";
 import { countWord, type ListLook } from "@/lib/categories";
 import { followedName } from "@/lib/list-parts";
-import { branchName, factsOf, getFollowedLists, getMyProfile, getTotalRules, getRatingOutOf, getUser, type AskList } from "@/lib/data";
+import { factsOf, getFollowedLists, getMyProfile, getTotalRules, getRatingOutOf, getUser, type AskList } from "@/lib/data";
+import { branchOut } from "@/lib/missing-words";
 import { photoUrl } from "@/lib/images";
 import { todayHere } from "@/lib/today";
 import type { Fact, PinnedFact, RawFacts } from "@/lib/list-facts";
@@ -109,7 +110,7 @@ export async function getDiary(opts: { status?: "logged" | "wishlisted"; categor
       const month = r.day && r.prec !== "year" ? MONTHS[m - 1] : null;
       const shortDate = month && (r.prec === "day" ? `${d} ${month}` : month);
       return {
-        id: r.id, entityId: r.entity, name: branchName(r.type, r.name, r.street), slug: r.slug, type: r.type,
+        id: r.id, entityId: r.entity, name: branchOut(r.type, r.name, r.street), slug: r.slug, type: r.type,
         year: r.day ? y : null, day: r.day, prec: r.day ? r.prec : "unknown", date: r.day ? [shortDate, y].filter(Boolean).join(" ") : null, shortDate,
         place: r.place, rating: r.rating, private: r.private,
       };
@@ -288,7 +289,7 @@ export async function getComparison(username: string, slug: string, tab: Compare
   const { avatar, rows, ...c } = data as Omit<Comparison, "photo" | "rows" | "rule" | "word"> & { avatar: string | null; rows: (Comparison["rows"][number] & { street: string | null })[] };
   return {
     ...c, word: list?.tick_word ?? null, rule: ruleOf(list ?? { id: 0, show_total: null, owner_id: null }), name: c.name || c.username, photo: photoUrl(avatar),
-    rows: rows.map(({ street, ...r }) => ({ ...r, name: branchName(r.type, r.name, street) })),
+    rows: rows.map(({ street, ...r }) => ({ ...r, name: branchOut(r.type, r.name, street) })),
   };
 }
 
@@ -300,5 +301,5 @@ export const getThisDay = cache(async (): Promise<ThisDay[]> => {
   const [supabase, today] = await Promise.all([createClient(), todayHere()]);
   const { data } = await supabase.rpc("my_this_day", { p_day: today });
   type Row = Omit<ThisDay, "entityId"> & { entity: string; street: string | null };
-  return ((data ?? []) as Row[]).map(({ entity, street, ...r }) => ({ ...r, entityId: entity, name: branchName(r.type, r.name, street) }));
+  return ((data ?? []) as Row[]).map(({ entity, street, ...r }) => ({ ...r, entityId: entity, name: branchOut(r.type, r.name, street) }));
 });

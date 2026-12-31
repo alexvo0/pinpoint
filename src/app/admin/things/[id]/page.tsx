@@ -14,6 +14,6 @@ export default function EditThingPage({ params }: PageProps<"/admin/things/[id]"
     const [thing, countries, categories, set] = await Promise.all([getAdminEntity(id), getCountries(), getCategories(), sharedAnswers()]);
     if (!thing) notFound();
     const [details, uses] = await Promise.all([getThingChoices(id, thing.type), getVenueUses(id)]);
-    return <ThingEditor key={JSON.stringify(thing.fields)} thing={thing} uses={uses} details={details} countries={countries} categories={categories} set={set} />;
+    return <ThingEditor key={JSON.stringify([thing.type, thing.fields])} thing={thing} uses={uses} details={details} countries={countries} categories={categories} set={set} />;
   }} />;
 }

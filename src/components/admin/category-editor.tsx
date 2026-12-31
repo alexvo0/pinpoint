@@ -11,6 +11,7 @@ import { detailLabel } from "@/lib/facts";
 import { CategoryTile } from "@/components/icon";
 import { LookPicks } from "@/components/look-picks";
 import { useAct } from "@/components/admin/shell";
+import { SaveBar } from "@/components/admin/save-bar";
 import { Card, check, Field, inputClass, primary, secondary } from "@/components/admin/ui";
 
 
@@ -46,23 +47,37 @@ export function NewCategory() {
   );
 }
 
+/** What each field is called in the bar with what isn't saved yet. */
+const CALLED: Record<string, string> = {
+  name: "Name", plural: "More than one", heading: "Name as a category", used_for: "What it is for", counted: "Word beside a count", words: "Found in search by", logged: "Word for done", wishlisted: "Word for later",
+  repeatable: "More than once", shown_under: "Shown under", themes: "Themes", icon: "Icon", hue: "Colour",
+};
+
 export function CategoryEditor({ cat, all, themes, details }: {
   cat: AdminCategory; all: AdminCategory[]; themes: Option[]; details: { key: string; label: string }[];
 }) {
   const { act, pending } = useAct();
   const router = useRouter();
   const f = cat.fields, look = category(cat.key);
-  const [v, setV] = useState({
+  const start = {
     name: f.name, plural: f.plural ?? "", heading: f.heading ?? "", used_for: f.used_for, counted: f.counted ?? countWord(cat.key), words: f.words ?? "", logged: f.logged, wishlisted: f.wishlisted, repeatable: f.repeatable,
     shown_under: f.shown_under ?? "", themes: f.themes, icon: f.icon ?? look.icon as string, hue: f.hue ?? look.hue as string,
-  });
+  };
+  const startSaid = Object.fromEntries(Object.entries(f.answers).map(([k, a]) => [k, a.join("\n")]));
+  const [v, setV] = useState(start);
   const [rows, setRows] = useState<Detail[]>(f.details);
-  const [said, setSaid] = useState(Object.fromEntries(Object.entries(f.answers).map(([k, a]) => [k, a.join("\n")])));
+  const [said, setSaid] = useState<Record<string, string>>(startSaid);
+  const same = (a: unknown, b: unknown) => (typeof a === "string" && typeof b === "string" ? a.trim() === b.trim() : JSON.stringify(a) === JSON.stringify(b));
+  const changes = [
+    ...(Object.keys(start) as (keyof typeof start)[]).filter((k) => !same(v[k], start[k])).map((k) => CALLED[k]),
+    ...(same(rows.map((d) => ({ ...d, label: d.label?.trim() || null })), f.details.map((d) => ({ ...d, label: d.label?.trim() || null }))) ? [] : ["Log details"]), ...(same(said, startSaid) ? [] : ["Set answers"]),
+  ];
   const [into, setInto] = useState("");
   const [sure, setSure] = useState(false);
   const text = (k: "name" | "plural" | "heading" | "used_for" | "counted" | "words" | "logged" | "wishlisted" | "shown_under") => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const label = (k: string) => details.find((d) => d.key === k)?.label ?? k;
   const target = all.find((c) => c.key === into);
+  const free = details.filter((d) => !rows.some((r) => r.key === d.key));
   const hasUnder = all.some((c) => c.fields.shown_under === cat.key);
 
   /** First ones stay above the ones behind a button, as the log form draws them. */
@@ -88,7 +103,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
           <p className="text-[15px] text-mut">{cat.things.toLocaleString("en")} {cat.things === 1 ? "thing" : "things"}, {cat.lists} {cat.lists === 1 ? "list" : "lists"}</p>
         </div>
       </div>
-      <form className="grid items-start gap-5 desk:grid-cols-2" onSubmit={(e) => {
+      <form id="category" className="grid items-start gap-5 desk:grid-cols-2" onSubmit={(e) => {
         e.preventDefault();
         act(() => saveCategory(cat.key, {
           name: v.name.trim(), plural: v.plural.trim() || null, heading: v.heading.trim() || null, used_for: v.used_for, words: v.words.trim() || null, logged: v.logged.trim(), wishlisted: v.wishlisted.trim(), repeatable: v.repeatable,
@@ -151,14 +166,11 @@ export function CategoryEditor({ cat, all, themes, details }: {
                   </span>
                 </li>
               ))}
-              {details.filter((d) => !rows.some((r) => r.key === d.key)).map((d) => (
-                <li key={d.key} className="flex flex-wrap items-center gap-2 border-t border-line py-2 pl-4 pr-2 text-mut">
-                  <span className="min-w-0 flex-[1_1_120px]">{d.label}</span>
-                  <Where of={d.label} value="off" set={(to) => place(d.key, to)} />
-                  <span className="w-[88px]" />
-                </li>
-              ))}
             </ul>
+            {free.length > 0 && <div className="border-t border-line p-4">
+              <select aria-label="Add a detail" value="" onChange={(e) => place(e.target.value, "button")} className={inputClass}>
+                <option value="">Add a detail</option>{free.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
+              </select></div>}
           </Card>
           {Object.keys(said).length > 0 && (
             <Card className="grid gap-4 p-4">
@@ -166,7 +178,6 @@ export function CategoryEditor({ cat, all, themes, details }: {
               {Object.entries(said).map(([k, t]) => <Field key={k} label={detailLabel(`a.${k}`, cat.key)}><textarea rows={Math.min(10, t.split("\n").length + 1)} value={t} onChange={(e) => setSaid({ ...said, [k]: e.target.value })} className={`${inputClass} py-2.5`} /></Field>)}
             </Card>
           )}
-          <button type="submit" disabled={pending} className={primary}>Save</button>
         </div>
       </form>
       {!cat.fixed && (
@@ -185,6 +196,7 @@ export function CategoryEditor({ cat, all, themes, details }: {
           </div>
         </Card>
       )}
+      <SaveBar form="category" changes={[...new Set(changes)]} back={() => { setV(start); setRows(f.details); setSaid(startSaid); }} />
     </>
   );
 }

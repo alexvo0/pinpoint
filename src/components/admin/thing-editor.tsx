@@ -19,6 +19,7 @@ import { PhotoCard } from "@/components/admin/photo-pick";
 import { SpotField } from "@/components/admin/spot-pick";
 import { ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
+import { SaveBar } from "@/components/admin/save-bar";
 import { Card, Field, inputClass, Pill, primary, secondary } from "@/components/admin/ui";
 
 const SOURCE: Record<string, string> = {
@@ -29,6 +30,8 @@ const show = (v: FieldValue | undefined, countries: Option[]): string =>
   v == null ? "empty" : Array.isArray(v)
     ? typeof v[0] === "number" ? placeText(v) : list(v).map((x) => countries.find((c) => c.key === x)?.name ?? x).join(", ") || "empty"
     : String(v);
+
+const CALLED = { name: "Name", category: "Category", aliases: "Other names", countries: "Countries", place: "Place", cities: "City", summary: "A line about it" };
 
 export function ThingEditor({ thing, uses, details, countries, categories, set }: { set: SetAnswers; thing: AdminEntity; /** What happens there, for a venue. */ uses: string[]; details: ThingChoices[]; countries: Option[]; categories: Option[] }) {
   const { act, pending } = useAct();
@@ -43,7 +46,8 @@ export function ThingEditor({ thing, uses, details, countries, categories, set }
   const [cc, setCc] = useState(list(thing.fields.countries));
   const wasCities = list(thing.fields.cities);
   const [cities, setCities] = useState(wasCities);
-  const [f, setF] = useState<Record<string, string>>(Object.fromEntries(facts.map((x) => [x.key, now(x.key)])));
+  const startFacts = Object.fromEntries(facts.map((x) => [x.key, now(x.key)]));
+  const [f, setF] = useState<Record<string, string>>(startFacts);
   const [twin, setTwin] = useState<Ref | null>(null);
   const place = parsePlace(v.place);
   const title = String(thing.fields.name);
@@ -68,6 +72,13 @@ export function ThingEditor({ thing, uses, details, countries, categories, set }
     return out;
   };
   const badNumber = facts.some((x) => factValue(x.kind, f[x.key]) === undefined);
+
+  // By name, in the bar with what isn't saved yet: also what can't be saved as it stands.
+  const edits = Object.keys(changed());
+  const changes = [
+    ...(["name", "category", "aliases", "countries", "place", "cities", "summary"] as const).filter((k) => edits.includes(k) || (k === "place" && v.place !== start.place)).map((k) => CALLED[k]),
+    ...facts.filter((x) => f[x.key].trim() !== startFacts[x.key].trim()).map((x) => x.label),
+  ];
 
   const kept = (key: string) => key in thing.overrides && (
     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-tk">
@@ -99,7 +110,7 @@ export function ThingEditor({ thing, uses, details, countries, categories, set }
       )}
       <div className="grid items-start gap-5 desk:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="p-4">
-          <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveEntity(thing.id, changed()), "Saved"); }}>
+          <form id="thing" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveEntity(thing.id, changed()), "Saved"); }}>
             <div><Field label="Name"><input required maxLength={200} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={inputClass} /></Field>{kept("name")}</div>
             {!FIXED_CATEGORIES.includes(thing.type) && (
               <Field label="Category">
@@ -129,8 +140,6 @@ export function ThingEditor({ thing, uses, details, countries, categories, set }
               </div>
             )}
             <Field label="A line about it"><textarea rows={2} value={v.summary} onChange={(e) => setV({ ...v, summary: e.target.value })} className={`${inputClass} py-2.5`} /></Field>
-            {badNumber && <p className="text-sm text-[var(--motor-deep)]">One of the facts should be a number.</p>}
-            <button type="submit" disabled={pending || place === undefined || badNumber || gone} className={`${primary} justify-self-start`}>Save</button>
           </form>
         </Card>
         <div className="grid gap-5">
@@ -189,6 +198,8 @@ export function ThingEditor({ thing, uses, details, countries, categories, set }
           )}
         </div>
       </div>
+      <SaveBar form="thing" changes={changes} back={() => { setV(start); setCc(list(thing.fields.countries)); setCities(wasCities); setF(startFacts); }}
+        why={gone ? "This one is gone, so it can’t change" : place === undefined ? "The place isn’t right" : badNumber ? `${facts.find((x) => factValue(x.kind, f[x.key]) === undefined)?.label} should be a number` : null} />
     </>
   );
 }

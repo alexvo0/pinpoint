@@ -116,7 +116,7 @@ const streetOf = (text: string, city: string | null | undefined) => {
 export function AddYourself({ list, word, typed, around, asks = [], named, onAdded, onBack }: {
   list: RowList; /** "a McDonald's". */ word: string; /** What was typed in the search. */ typed: string; /** The city to open the map on. */ around: Spot | null; /** The details of this list, src/lib/answers.ts. */ asks?: Asked[]; named?: boolean; onAdded: (id: string, name: string) => void; onBack: () => void;
 }) {
-  const chain = chainOf(list.categoryKey), one = word.replace(/^an? /, ""), open = noStreet(list.categoryKey, one);
+  const chain = chainOf(list.categoryKey, list.slug), one = word.replace(/^an? /, ""), open = noStreet(list.categoryKey, one);
   const [name, setName] = useState(chain ? "" : typed), [text, setText] = useState(chain ? typed : ""), [at, setAt] = useState<At | null>(null), [land, setLand] = useState<{ city: string | null; country: string | null } | null>(null);
   const [said, setSaid] = useState<Record<string, string>>({}), [near, setNear] = useState<{ place: Place; rows: Close[] } | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null), [found, setFound] = useState<{ q: string; rows: FoundPlace[] } | null>(null);

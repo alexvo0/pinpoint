@@ -47,7 +47,7 @@ export function LogSheet({ find: typed = "", onClose }: { /** What to look for a
   useEffect(() => {
     let gone = false;
     const t = setTimeout(async () => {
-      const data = await (list ? logInList({ id: list.id, part: list.part, way: list.way, type: list.type }, find).then((mine) => mine && { ...NOTHING, mine }) : logThings(find, at, city)).catch(() => null);
+      const data = await (list ? logInList({ id: list.id, name: list.name, part: list.part, way: list.way, type: list.type }, find).then((mine) => mine && { ...NOTHING, mine }) : logThings(find, at, city)).catch(() => null);
       if (!gone) setGot({ key, data });
     }, find ? 220 : 0);
     return () => { gone = true; clearTimeout(t); };

@@ -18,7 +18,11 @@ import { NameMatch } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
 import { ThemePicks } from "@/components/admin/category-editor";
 import { PlacePick, type Place } from "@/components/admin/content-check";
-import { Card, Field, inputClass, ListState, Pill, primary, secondary } from "@/components/admin/ui";
+import { Name, Small } from "@/components/admin/draft-parts";
+import { SETTING } from "@/lib/admin-lists";
+import { SaveBar } from "@/components/admin/save-bar";
+import { Switch } from "@/components/switch";
+import { Card, check, Field, inputClass, ListState, Pill, primary, secondary } from "@/components/admin/ui";
 
 export function ListHead({ list }: { list: AdminList }) {
   const { act, pending } = useAct();
@@ -27,9 +31,14 @@ export function ListHead({ list }: { list: AdminList }) {
   const mine = !list.owner;
   return (
     <>
-      <Link href="/admin/lists" className={secondary}><CaretLeft size={16} aria-hidden />Lists</Link>
+      <Link href="/admin/lists" className={secondary} onClick={(e) => {
+        // Back to the lists as they were filtered.
+        let was: string | null = null;
+        try { was = sessionStorage.getItem("admin-lists"); } catch {}
+        if (was && !e.metaKey && !e.ctrlKey) { e.preventDefault(); router.push(`/admin/lists${was}`); }
+      }}><CaretLeft size={16} aria-hidden />Lists</Link>
       <div className="mb-5 mt-4 flex flex-wrap items-center gap-3">
-        <CategoryTile categoryKey={list.under ?? list.type} size={52} />
+        <CategoryTile categoryKey={list.under ?? list.type} look={list} size={52} />
         <div className="min-w-0 flex-[1_1_220px]">
           <h1 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{list.name}</h1>
           <p className="text-[15px] text-mut">{list.things.toLocaleString("en")} things{list.names ? `, ${list.names.toLocaleString("en")} to search` : ""}, by {list.owner ?? APP_NAME}</p>
@@ -117,150 +126,133 @@ const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest firs
 
 const PARTS: [string, string][] = [["continent", "Continents"], ["country", "Countries"], ["city", "Cities"]];
 
-export function ListDetails({ list, categories, headings, orgs, themes, ownThemes }: {
-  list: AdminList; categories: Option[]; headings: Option[]; orgs: { id: string; name: string }[]; themes: Option[]; ownThemes: string[] | null;
+const same = (a: unknown, b: unknown) => typeof a === "string" && typeof b === "string" ? a.trim() === b.trim() : JSON.stringify(a) === JSON.stringify(b);
+
+/** Everything about a list, in groups. Nothing is saved until Save, which floats at the bottom. */
+export function ListDetails({ list, categories, headings, orgs, themes, ownThemes, checks }: {
+  list: AdminList; categories: Option[]; headings: Option[]; orgs: { id: string; name: string }[]; themes: Option[]; ownThemes: string[] | null; /** What may be wrong with the things on it. */ checks: React.ReactNode;
 }) {
   const { act, pending } = useAct();
-  const [v, setV] = useState({
+  const start = {
     name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first, picked: list.picked,
-    maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "",
-    based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "", follow_mode: list.follow_mode ?? "", show_total: list.show_total === null ? "" : String(list.show_total), famous: list.famous, yearly: list.yearly, quiet: list.quiet, said_as: list.said_as ?? "", short_name: list.short_name ?? "",
-  });
-  const [kinds, setKinds] = useState(list.follow_parts ?? PARTS.map(([k]) => k));
+    maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "", based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "",
+    follow_mode: list.follow_mode ?? "", follow_parts: list.follow_parts ?? PARTS.map(([k]) => k), show_total: list.show_total === null ? "" : String(list.show_total), yearly: list.yearly, said_as: list.said_as ?? "", short_name: list.short_name ?? "",
+    shown: (list.quiet ? "badge" : list.famous ? "always" : "") as "" | "always" | "badge", place: { part_of: list.part_of_id, bigger: list.bigger } as Place, themes: ownThemes,
+  };
+  type V = typeof start;
+  const [v, setV] = useState(start);
+  const put = <K extends keyof V>(k: K, x: V[K]) => setV((o) => ({ ...o, [k]: x }));
+  const set = (k: keyof V) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
+  const [org, setOrg] = useState({ name: "", website: "" }), [note, setNote] = useState("");
   // World Heritage shares its category with the lists of its parts, so it stays.
-  const fixed = list.type === "whs";
-  const [place, setPlace] = useState<Place>({ part_of: list.part_of_id, bigger: list.bigger });
-  const [picked, setPicked] = useState<string[] | null>(ownThemes);
-  const [org, setOrg] = useState({ name: "", website: "" });
-  const [note, setNote] = useState("");
-  const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
+  const fixed = list.type === "whs", part = list.could_be_in?.find((l) => l.id === v.place.part_of);
   const id = (s: string) => (s ? Number(s) : null);
+  const changed = (Object.keys(start) as (keyof V)[]).filter((k) => !same(v[k], start[k]));
   const fields: Fields = {
     name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null, tick_word: v.tick_word || null,
-    maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id),
-    based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
-    part_of_id: id(place.part_of ?? ""), bigger: place.part_of ? null : place.bigger?.trim() || null, famous: !!place.part_of && v.famous, said_as: v.said_as.trim() || null, short_name: v.short_name.trim() || null, quiet: v.quiet, under: v.under || null, yours_first: v.yours_first, picked: v.picked, yearly: v.yearly, follow_mode: v.follow_mode || null, show_total: v.show_total ? v.show_total === "true" : null, follow_parts: kinds.length % PARTS.length ? kinds : null,
-    themes: picked?.length ? picked : null, ...(fixed || !v.category ? {} : { category: v.category }),
+    maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id), based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
+    part_of_id: id(v.place.part_of ?? ""), bigger: v.place.part_of ? null : v.place.bigger?.trim() || null, famous: !!v.place.part_of && v.shown === "always", quiet: v.shown === "badge",
+    said_as: v.said_as.trim() || null, short_name: v.short_name.trim() || null, under: v.under || null, yours_first: v.yours_first, picked: v.picked, yearly: v.yearly, follow_mode: v.follow_mode || null,
+    show_total: v.show_total ? v.show_total === "true" : null, follow_parts: v.follow_parts.length % PARTS.length ? v.follow_parts : null, themes: v.themes?.length ? v.themes : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
+  const pick = (k: keyof V, name: string, options: React.ReactNode, small?: React.ReactNode) => (
+    <Setting name={name} small={small}><select aria-label={name} value={String(v[k])} onChange={set(k)} className={inputClass}>{options}</select></Setting>
+  );
+  const turn = (name: string, small: string, on: boolean, go: (on: boolean) => void) => (
+    <button type="button" role="switch" aria-checked={on} onClick={() => go(!on)} className="flex min-h-16 w-full items-center justify-between gap-4 border-b border-line px-4 py-2.5 text-left last:border-b-0"><span className="min-w-0"><Name>{name}</Name><Small>{small}</Small></span><Switch on={on} /></button>
+  );
   return (
     <>
-      <Card className="p-4">
-        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveList(list.id, fields), "Saved"); }}>
-          <Field label="Name"><input required value={v.name} onChange={set("name")} maxLength={120} className={inputClass} /></Field>
-          <Field label="One line about it"><textarea rows={2} value={v.description} onChange={set("description")} className={`${inputClass} py-2.5`} /></Field>
-          <Field label="Also found by, with commas"><textarea rows={2} maxLength={300} value={v.words} onChange={set("words")} placeholder="Besides its name and category: oscars, academy awards" className={`${inputClass} py-2.5`} /></Field>
-          {!fixed && (
-            <Field label="What is on it">
-              <select value={v.category} onChange={set("category")} className={inputClass}>{categories.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select>
-            </Field>
-          )}
-          <Field label="Category">
-            <select value={v.under} onChange={set("under")} className={inputClass}>
-              <option value="">Follows from what is on it</option>
-              {headings.map((h) => <option key={h.key} value={h.key}>{h.name}</option>)}
-            </select>
-          </Field>
-          {!!list.could_be_in?.length && (
-            <div>
-              <p className="mb-1.5 text-sm font-medium text-mut">Part of</p>
-              <PlacePick place={place} lists={list.could_be_in} pick={setPlace} />
-              {place.part_of && <label className="mt-1 flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.famous} onChange={(e) => setV((o) => ({ ...o, famous: e.target.checked }))} />Always show in Explore</label>}
-              {place.part_of && (
-                <div className="mt-2 grid gap-4">
-                  <Field label="Name on the page of that list"><input value={v.short_name} onChange={set("short_name")} maxLength={40} placeholder={v.name} className={inputClass} /></Field>
-                  <Field label="What is on it says"><input value={v.said_as} onChange={set("said_as")} maxLength={30} placeholder="Nothing. For a series: Monument, WorldTour" className={inputClass} /></Field>
+      <form id="list" className="pb-24 desk:pb-0" onSubmit={(e) => { e.preventDefault(); act(() => saveList(list.id, fields), "Saved"); }}>
+        <div className="grid items-start gap-x-6 desk:grid-cols-2">
+          <div className="min-w-0">
+            <Group title="Name and search" first>
+              <Setting name="Name"><input required aria-label="Name" value={v.name} onChange={set("name")} maxLength={120} className={inputClass} /></Setting>
+              <Setting name="One line about it" tall><textarea aria-label="One line about it" rows={2} value={v.description} onChange={set("description")} className={`${inputClass} py-2.5`} /></Setting>
+              <Setting name="Also found by" small="With commas" tall><textarea aria-label="Also found by" rows={2} maxLength={300} value={v.words} onChange={set("words")} placeholder="oscars, academy awards" className={`${inputClass} py-2.5`} /></Setting>
+            </Group>
+            <Group title="Where it stands">
+              {!fixed && pick("category", "What is on it", categories.map((c) => <option key={c.key} value={c.key}>{c.name}</option>))}
+              {pick("under", "Category", <><option value="">Follows from what is on it</option>{headings.map((h) => <option key={h.key} value={h.key}>{h.name}</option>)}</>)}
+              <Setting name="Themes" tall={v.themes !== null}>
+                <div>
+                  <select aria-label="Themes" value={v.themes === null ? "" : "own"} onChange={(e) => put("themes", e.target.value ? ownThemes ?? [] : null)} className={inputClass}><option value="">The same as its category</option><option value="own">{v.themes?.length ? themes.filter((t) => v.themes?.includes(t.key)).map((t) => t.name).join(", ") : "Choose others"}</option></select>
+                  {v.themes !== null && <ThemePicks themes={themes} on={v.themes} set={(t) => put("themes", t)} />}
                 </div>
-              )}
-            </div>
-          )}
-          <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.quiet} onChange={(e) => setV((o) => ({ ...o, quiet: e.target.checked }))} />Only a badge, not in Explore</label>
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-mut">Theme</legend>
-            <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={picked === null} onChange={(e) => setPicked(e.target.checked ? null : [])} />The same as its category</label>
-            {picked !== null && <ThemePicks themes={themes} on={picked} set={setPicked} />}
-          </fieldset>
-          <Field label="Opens sorted by">
-            <select value={v.default_order} onChange={set("default_order")} className={inputClass}>
-              <option value="">The app chooses</option>
-              {ORDERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-          </Field>
-          <Field label="A tick means">
-            <select value={v.tick_word} onChange={set("tick_word")} className={inputClass}>
-              <option value="">The word of its category: {countWord(v.category)}</option>
-              {TICK_WORDS.map((w) => <option key={w} value={w}>{w[0].toUpperCase() + w.slice(1)}</option>)}
-            </select>
-          </Field>
-          <div>
-            <Field label="Total beside the count">
-              <select value={v.show_total} onChange={set("show_total")} className={inputClass}>
-                <option value="">The app chooses: a total up to {TOTAL_UP_TO} things</option>
-                <option value="true">Always a total, &ldquo;9 of {list.things.toLocaleString("en")}&rdquo;</option>
-                <option value="false">Only the number, &ldquo;9&rdquo;</option>
-              </select>
-            </Field>
-            <p className="mt-1.5 text-sm text-mut">Only with a total can somebody finish it and get a badge. Its parts do the same. People can switch it for themselves under Following.</p>
+              </Setting>
+              {!!list.could_be_in?.length && <Setting name="Part of"><PlacePick place={v.place} lists={list.could_be_in} pick={(p) => put("place", p)} /></Setting>}
+              {pick("shown", "In Explore", <><option value="">{part ? `Only on ${part.name}` : "With its theme"}</option>{(part || v.shown === "always") && <option value="always">Always, under Well known</option>}<option value="badge">Only a badge, not in Explore</option></>)}
+              {v.place.part_of && <>
+                <Setting name="Short name" small={`On the page of ${part?.name ?? "that list"}`}><input aria-label="Short name" value={v.short_name} onChange={set("short_name")} maxLength={40} placeholder={v.name} className={inputClass} /></Setting>
+                <Setting name="What is on it says" small="For a series: Monument, WorldTour"><input aria-label="What is on it says" value={v.said_as} onChange={set("said_as")} maxLength={30} placeholder="Nothing" className={inputClass} /></Setting>
+              </>}
+            </Group>
           </div>
-          <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.yours_first} onChange={(e) => setV((o) => ({ ...o, yours_first: e.target.checked }))} />A catalogue: opens on what you logged, the rest is found by searching</label>
-          {!v.yours_first && <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={v.yearly} onChange={(e) => setV((o) => ({ ...o, yearly: e.target.checked }))} />New ones every year: a finished one says up to which year</label>}
-          {!v.yours_first && <label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" className="size-5 accent-[var(--acc)]" checked={!v.picked} onChange={(e) => setV((o) => ({ ...o, picked: !e.target.checked }))} />Only facts: nobody chose what is on it, so it carries no mark</label>}
-          <Field label="What people can follow">
-            <select value={v.follow_mode} onChange={set("follow_mode")} className={inputClass}>
-              <option value="">The app chooses, by how long it is</option>
-              <option value="whole">Only the whole list</option>
-              <option value="both">The whole list, or a part</option>
-              <option value="part">Ask which part first</option>
-            </select>
-          </Field>
-          {v.follow_mode !== "whole" && (
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-medium text-mut">Parts people can follow</legend>
-              <div className="flex flex-wrap gap-x-5">
-                {PARTS.map(([k, l]) => (
-                  <label key={k} className="flex min-h-11 items-center gap-2.5">
-                    <input type="checkbox" className="size-5 accent-[var(--acc)]" checked={kinds.includes(k)} disabled={kinds.length === 1 && kinds.includes(k)}
-                      onChange={(e) => setKinds(PARTS.map(([x]) => x).filter((x) => (x === k ? e.target.checked : kinds.includes(x))))} />{l}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-          <Field label="By">
-            <select value={v.maker_org_id} onChange={set("maker_org_id")} className={inputClass}><option value="">{list.owner ?? APP_NAME}</option>{orgOptions}</select>
-          </Field>
-          <Field label="Follows a list of">
-            <select value={v.based_on_org_id} onChange={set("based_on_org_id")} className={inputClass}><option value="">Nobody</option>{orgOptions}</select>
-          </Field>
-          {(v.based_on_org_id || v.based_on_note || v.based_on_url) && (
-            <>
-              <Field label="Which list, and from when"><input value={v.based_on_note} onChange={set("based_on_note")} className={inputClass} /></Field>
-              <Field label="Link to it"><input type="url" value={v.based_on_url} onChange={set("based_on_url")} placeholder="https://" className={inputClass} /></Field>
-            </>
-          )}
-          <button type="submit" disabled={pending} className={primary}>Save</button>
-        </form>
-        {list.credit && <p className="mt-4 text-sm text-mut">Credit: {list.credit}</p>}
-        {list.imported && <p className="mt-2 text-sm text-mut">Loaded by an import. What you change here stays when it loads again.</p>}
-      </Card>
-      <Card className="p-4">
-        <details>
-          <summary className="min-h-8 cursor-pointer font-medium">Organisation</summary>
-          <form className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); act(() => saveOrganisation(org.name, org.website), "Added. Pick it above", { noUndo: true, then: () => setOrg({ name: "", website: "" }) }); }}>
-            <Field label="Add an organisation"><input required value={org.name} onChange={(e) => setOrg({ ...org, name: e.target.value })} className={inputClass} /></Field>
-            <Field label="Website"><input type="url" value={org.website} onChange={(e) => setOrg({ ...org, website: e.target.value })} placeholder="https://" className={inputClass} /></Field>
-            <button type="submit" disabled={pending} className={secondary}>Add</button>
-          </form>
-          {(list.maker_org_id || list.based_on_org_id) && (list.org_approved_at ? (
-            <button type="button" disabled={pending} className={`${secondary} mt-4 w-full`} onClick={() => act(() => setOrgApproval(list.id, false, ""), "Gold mark taken away")}>Take the gold mark away</button>
-          ) : (
-            <form className="mt-4 grid gap-3 border-t border-line pt-4" onSubmit={(e) => { e.preventDefault(); act(() => setOrgApproval(list.id, true, note), "Gold mark given"); }}>
-              <Field label="They approved this list: who, and how do you know?"><input required value={note} onChange={(e) => setNote(e.target.value)} className={inputClass} /></Field>
-              <button type="submit" disabled={pending} className={secondary}>Give the gold mark</button>
+          <div className="min-w-0">
+            <Group title="On the page" first="desk">
+              {pick("default_order", "Opens sorted by", <><option value="">The app chooses</option>{ORDERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</>)}
+              {pick("tick_word", "A tick means", <><option value="">As its category: {countWord(v.category)}</option>{TICK_WORDS.map((w) => <option key={w} value={w}>{w[0].toUpperCase() + w.slice(1)}</option>)}</>)}
+              {pick("show_total", "Total beside the count", <><option value="">The app chooses, up to {TOTAL_UP_TO}</option><option value="true">Always, &ldquo;9 of {list.things.toLocaleString("en")}&rdquo;</option><option value="false">Only the number, &ldquo;9&rdquo;</option></>, "Needed to finish it")}
+              {turn("Catalogue", "Opens on what you logged", v.yours_first, (on) => put("yours_first", on))}
+              {!v.yours_first && turn("New ones every year", "A finished one says up to which year", v.yearly, (on) => put("yearly", on))}
+              {!v.yours_first && turn("Only facts", "Nobody chose what is on it, so no mark", !v.picked, (on) => put("picked", !on))}
+            </Group>
+            <Group title="Following">
+              {pick("follow_mode", "What people can follow", <><option value="">The app chooses, by length</option><option value="whole">Only the whole list</option><option value="both">The whole list, or a part</option><option value="part">Ask which part first</option></>)}
+              {v.follow_mode !== "whole" && <Setting name="Parts">
+                <span className="flex flex-wrap gap-x-4">{PARTS.map(([k, l]) => (
+                  <label key={k} className="flex min-h-11 items-center gap-2"><input type="checkbox" className={check} checked={v.follow_parts.includes(k)} disabled={v.follow_parts.length === 1 && v.follow_parts.includes(k)}
+                    onChange={(e) => put("follow_parts", PARTS.map(([x]) => x).filter((x) => (x === k ? e.target.checked : v.follow_parts.includes(x))))} />{l}</label>
+                ))}</span></Setting>}
+            </Group>
+            <Group title="Who made it">
+              {pick("maker_org_id", "By", <><option value="">{list.owner ?? APP_NAME}</option>{orgOptions}</>)}
+              {pick("based_on_org_id", "Follows a list of", <><option value="">Nobody</option>{orgOptions}</>)}
+              {(v.based_on_org_id || v.based_on_note || v.based_on_url) && <>
+                <Setting name="Which list" small="And from when"><input aria-label="Which list, and from when" value={v.based_on_note} onChange={set("based_on_note")} className={inputClass} /></Setting>
+                <Setting name="Link to it"><input aria-label="Link to it" type="url" value={v.based_on_url} onChange={set("based_on_url")} placeholder="https://" className={inputClass} /></Setting>
+              </>}
+            </Group>
+          </div>
+        </div>
+      </form>
+      <div className="mt-7 grid items-start gap-5 desk:grid-cols-2 desk:gap-6">
+        <Card className="p-4">
+          <details>
+            <summary className="min-h-8 cursor-pointer font-medium">Another organisation, or the gold mark</summary>
+            <form className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); act(() => saveOrganisation(org.name, org.website), "Added. Pick it above", { noUndo: true, then: () => setOrg({ name: "", website: "" }) }); }}>
+              <Field label="Add an organisation"><input required value={org.name} onChange={(e) => setOrg({ ...org, name: e.target.value })} className={inputClass} /></Field>
+              <Field label="Website"><input type="url" value={org.website} onChange={(e) => setOrg({ ...org, website: e.target.value })} placeholder="https://" className={inputClass} /></Field>
+              <button type="submit" disabled={pending} className={secondary}>Add</button>
             </form>
-          ))}
-        </details>
-      </Card>
+            {(list.maker_org_id || list.based_on_org_id) && (list.org_approved_at ? (
+              <button type="button" disabled={pending} className={`${secondary} mt-4 w-full`} onClick={() => act(() => setOrgApproval(list.id, false, ""), "Gold mark taken away")}>Take the gold mark away</button>
+            ) : (
+              <form className="mt-4 grid gap-3 border-t border-line pt-4" onSubmit={(e) => { e.preventDefault(); act(() => setOrgApproval(list.id, true, note), "Gold mark given"); }}>
+                <Field label="They approved this list: who, and how do you know?"><input required value={note} onChange={(e) => setNote(e.target.value)} className={inputClass} /></Field>
+                <button type="submit" disabled={pending} className={secondary}>Give the gold mark</button>
+              </form>
+            ))}
+          </details>
+          {list.credit && <p className="mt-3 text-sm text-mut">Credit: {list.credit}</p>}
+          {list.imported && <p className="mt-2 text-sm text-mut">Loaded by an import. What you change here stays when it loads again.</p>}
+        </Card>
+        {checks}
+      </div>
+      <SaveBar form="list" changes={changed.map((k) => SETTING[k] ?? k)} back={() => setV(start)} />
     </>
+  );
+}
+
+function Group({ title, first, children }: { title: string; /** Nothing above it, or only on a computer. */ first?: boolean | "desk"; children: React.ReactNode }) {
+  return <section className={first === true ? "" : first ? "mt-7 desk:mt-0" : "mt-7"}><h2 className="mb-2.5 heading">{title}</h2><Card className="overflow-hidden">{children}</Card></section>;
+}
+/** One setting: its name on the left, what it is on the right. */
+function Setting({ name, small, tall, children }: { name: string; small?: React.ReactNode; tall?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`grid gap-x-4 gap-y-1.5 border-b border-line px-4 py-2.5 last:border-b-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] ${tall ? "" : "sm:items-center"}`}>
+      <div className={`min-w-0 ${tall ? "sm:pt-2.5" : ""}`}><Name>{name}</Name>{small && <Small>{small}</Small>}</div>{children}
+    </div>
   );
 }

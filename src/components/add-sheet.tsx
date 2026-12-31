@@ -11,7 +11,7 @@ import { Panel } from "@/components/panel";
 import type { AddAnswer, ListRow } from "@/lib/data";
 import type { PartItem } from "@/lib/list-parts";
 import { searchNames } from "@/lib/categories";
-import { wordsFor, type Missing } from "@/lib/missing-words";
+import { chainOf, wordsFor, type Missing } from "@/lib/missing-words";
 import { TITLES } from "@/lib/own-lists";
 import { useLive } from "@/lib/use-live";
 import { newKey } from "@/lib/waiting";
@@ -42,7 +42,7 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
   /** What was added while this is open, for the button at the bottom. */
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
   const count = (id: string, on: boolean) => setAdded((was) => { const now = new Set(was); if (on) now.add(id); else now.delete(id); return now; });
-  const find = wordsFor(list.categoryKey, q), key = `${find}|${fact}|${again}`;
+  const find = wordsFor(chainOf(list.categoryKey, list.slug), q), key = `${find}|${fact}|${again}`;
   // One search at a time: a half word that is on its way keeps the database busy, also when nobody waits for it any more.
   const turn = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
