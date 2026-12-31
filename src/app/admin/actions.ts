@@ -158,6 +158,10 @@ export async function moveOnList(id: string, entity: string, to: number | null) 
 export async function decide(id: string, accept: boolean, op: Op | null, reply: string) {
   return idOk(id) ? edit("admin_decide", { p_id: Number(id), p_accept: accept, p_op: op, p_reply: reply }) : BAD;
 }
+/** Answers edits that came in together: `accept` are used and the others not. All that changes is one edit, so one undo. */
+export async function decideSet(set: string, accept: string[], fields: Fields, reply: string) {
+  return idOk(set) && Array.isArray(accept) && accept.every(idOk) ? edit("admin_decide_set", { p_set: Number(set), p_accept: accept.map(Number), p_fields: fields, p_reply: reply }) : BAD;
+}
 /** Puts an answer among those to pick when logging. `answer` is the typed one this settles. */
 export async function addChoice(entity: string, field: string, name: string, city: string, scope: ChoiceScope, answer: string | null) {
   return idOk(entity) ? edit("admin_add_choice", { p_entity: Number(entity), p_field: field, p_name: name, p_city: city, p_scope: scope, p_answer: answer }) : BAD;

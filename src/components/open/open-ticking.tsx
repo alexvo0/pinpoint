@@ -6,7 +6,7 @@ import { unstable_rethrow } from "next/navigation";
 import { DotsThree, Export, MapTrifold } from "@phosphor-icons/react";
 import { saveOpen } from "@/app/start-actions";
 import { AT_BOTTOM, BAR, OVER_TABS } from "@/components/open/bar";
-import { EmailLink } from "@/components/open/email-link";
+import { EmailBox, EmailCode, useEmailCode } from "@/components/open/email-code";
 import { Panel } from "@/components/panel";
 import { Bar, Count } from "@/components/progress";
 import { FinishedPanel } from "@/components/finished";
@@ -180,7 +180,7 @@ function Among({ faces }: { faces: Face[] }) {
  * `next` is where they come back to, which then saves by itself. `?go=1` in the address starts Google at once, for who tapped it inside another app.
  */
 export function SavePanel({ ref: box, title, line, faces, next, kept = "Your ticks come along.", around = false }: { ref: RefObject<HTMLDialogElement | null>; title: string; line: string; faces: Face[]; next: () => string; /** What comes along when they have to open another browser by hand. */ kept?: string; /** Offer Explore without an account. What they ticked stays on this device. */ around?: boolean }) {
-  const app = useInApp(), [state, setState] = useState<"idle" | "busy" | "failed" | /** This app keeps them in: how to get out by hand. */ "steps">("idle");
+  const app = useInApp(), mail = useEmailCode(next), [state, setState] = useState<"idle" | "busy" | "failed" | /** This app keeps them in: how to get out by hand. */ "steps">("idle");
   const google = async () => {
     setState("busy");
     const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next())}` } });
@@ -210,6 +210,7 @@ export function SavePanel({ ref: box, title, line, faces, next, kept = "Your tic
   }, [box]);
   const iphone = app && device() === "iphone", browser = iphone ? "Safari" : "your browser";
   const steps: ReactNode[] = [<>Tap <DotsThree size={24} weight="bold" className="inline" aria-label="the three dots" /> at the top</>, <b key="b" className="font-semibold">{iphone ? "Open in external browser" : "Open in browser"}</b>, "Sign in with Google there"];
+  if (mail.sent && !app) return <Panel ref={box} aria-label="Check your email"><div className="px-5 pb-6 pt-7"><EmailCode mail={mail} sent={mail.sent} heading={(says) => <h2 className={H2}>{says}</h2>} /></div></Panel>;
   return (
     <Panel ref={box} aria-label={title} onClose={() => setState("idle")}>
       <div className="px-5 pb-6 pt-4">
@@ -225,8 +226,8 @@ export function SavePanel({ ref: box, title, line, faces, next, kept = "Your tic
             <button type="button" onClick={() => void copyLink(next(), `Paste it in ${browser}`)} className="mt-2 min-h-11 w-full font-semibold text-acc">Or copy the link</button>
           </>
         ) : <button type="button" disabled={state === "busy"} onClick={app ? out : google} className="btn mt-5 w-full px-5 disabled:opacity-60">Continue with Google</button>}
-        {/* The link in the email opens in another browser than the one inside an app, and signing in has to end where it began. */}
-        {!app && <EmailLink next={next} />}
+        {/* Inside another app they would be signed in there only, not in their own browser. */}
+        {!app && <div className="mt-2.5"><EmailBox mail={mail} /></div>}
         {around && <Link href="/explore" className="mt-1.5 flex min-h-11 items-center justify-center text-sm font-medium text-mut underline decoration-cl underline-offset-4">Look around first</Link>}
         <p className={`${around ? "" : "mt-3"} text-center text-sm text-mut`}>You choose what friends can see.</p>
         {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}

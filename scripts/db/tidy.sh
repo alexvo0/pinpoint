@@ -7,7 +7,7 @@
 set -euo pipefail
 if [[ -z "${DATABASE_URL:-}" ]]; then echo "::error::Add the repository secret DATABASE_URL (Supabase, Connect, Session pooler)."; exit 1; fi
 
-TABLES="containment_closure containment_edges list_member_places list_members entities entity_aliases"
+TABLES="containment_closure containment_edges list_member_places list_members list_place_counts entities entity_aliases"
 MAX_MB="${MAX_MB:-475}"
 SIZE="select pg_size_pretty(pg_database_size(current_database()))"
 INDEXES="select format('%I.%I', n.nspname, c.relname) from pg_index i join pg_class c on c.oid = i.indexrelid join pg_namespace n on n.oid = c.relnamespace
@@ -33,5 +33,10 @@ echo "Before: $(psql "$DATABASE_URL" -X -At -c "$SIZE")"
     echo "\\endif"
     echo "\\echo :line"
   done < <(psql "$DATABASE_URL" -X -At -c "$INDEXES")
+  # Rows of lists that went live are removed after a week (shorten_drafts()), and only this gives their room back. Just the
+  # back-end reads this table, so a moment without it is fine; when somebody is busy there it is for the next time.
+  echo "\\set ON_ERROR_STOP off"
+  echo "set lock_timeout = '5s';"
+  echo "vacuum (full, analyze) public.list_draft_things;"
 } | psql "$DATABASE_URL" -X -q
 echo "After: $(psql "$DATABASE_URL" -X -At -c "$SIZE")"

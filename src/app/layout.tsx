@@ -4,6 +4,7 @@ import "./globals.css";
 import { Suspense } from "react";
 import { AppSetup } from "@/components/app-setup";
 import { Trail } from "@/components/back-button";
+import { Visits } from "@/components/visits";
 import { CategoryRows } from "@/components/category-rows";
 import { getCategoryRows } from "@/lib/category-rows";
 import { LOOK_SCRIPT } from "@/lib/look";
@@ -27,7 +28,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* The look chosen in Settings, or dark on a phone, set before the first paint so the page never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col bg-bg text-ink"><CategoryRows rows={await getCategoryRows()}>{children}</CategoryRows><AppSetup /><Suspense><Trail /></Suspense></body>
+      <body className="flex min-h-full flex-col bg-bg text-ink"><CategoryRows rows={await getCategoryRows()}>{children}</CategoryRows><AppSetup /><Suspense><Trail />{process.env.VERCEL_ENV === "production" && <Visits />}</Suspense></body>
     </html>
   );
 }
