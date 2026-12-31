@@ -54,7 +54,8 @@ async function save(file: string, name: string, slug: string, things: WaitingThi
 for (const [file, name, want, extra] of LISTS) {
   let left = want - extra.length;
   const things = (parse(await readFile(path.join(here, `../curated/${file}.csv`), "utf8"), { columns: true, bom: true, skip_empty_lines: true, trim: true }) as Record<string, string>[]).filter((r) => r.Decision === "Keep").flatMap((r) => {
-    const whs = r["Import key"].match(/^whs (.+)$/)?.[1], key = whs ?? r["Import key"];
+    // The sheet still has the Tower as a museum of ours; here it is the World Heritage Site.
+    const whs = r["Import key"].match(/^whs (.+)$/)?.[1] ?? (r["Import key"] === "museum/london/tower-of-london" ? "488" : undefined), key = whs ?? r["Import key"];
     if (!CLOSED[key] && left-- <= 0) return [];
     return [known(whs ? "unesco" : "curated", key, r.Name, Number(r["No."]))];
   });
