@@ -116,6 +116,8 @@ New content is looked at in the back-end (`/admin`, To review), not in a sheet a
 
 A later version under the same `key` (or with `list`, the slug of a list that was not made this way) comes in as an update with only what is new, changed or gone. Edits by hand stay unless an admin picks the new value. Handing in an unchanged file does nothing.
 
+A few things to put right on a list that is live (a name nobody uses, a museum that closed) come in as `fixes: true` with `list`: only those things are looked at, nothing counts as gone, the old name stays as another name, and what an admin says yes to is kept like an edit by hand. See `waiting/city-fixes.mts`.
+
 ## Pictures
 
 `pictures/pictures.json` names the picture of each thing that has one, with its credit. A photo is either a file in `pictures/files` or a `download` address on Wikimedia, which the load fetches, turns into one webp of at most 1280 pixels wide and uploads; the repository holds no copy. `focus` is the point the crop keeps. A photo already loaded from the same page is not fetched again. Country shapes come from Natural Earth 1:50m, simplified; countries that end up as specks or a few corners are left out and keep the category icon.

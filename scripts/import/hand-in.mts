@@ -90,6 +90,7 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   if (file.list && !listed) throw new Error(`There is no list ${file.list}`);
   const list = live?.list_id ?? listed ?? null;
   const kind = list ? "update" : "new";
+  if (file.fixes && !list) throw new Error(`${file.name}: fixes are for a list that is live`);
 
   const unchecked = kind === "new" && !file.yoursFirst ? openRules(file.check) : [];
   if (unchecked.length) throw new Error(`${file.name}: not checked against the rules for content yet. Fill in under "check": ${unchecked.join(", ")}`);
@@ -110,7 +111,7 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   );
 
   // A newer version takes the place of the one that waits, with the answers given so far.
-  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
+  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.fixes && { fixes: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
   const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))) };
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;
@@ -189,17 +190,19 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
          union all select 'countries', known.codes where known.codes is not null and not exists (
            select 1 from public.containment_edges x where x.parent_id = e.id and x.kind = 'component')
          union all select 'a.' || key, value from jsonb_each(i.attributes)
-         union all select 'a.' || k, 'null'::jsonb from unnest(array['closed', 'reopens']) k where not i.attributes ? k and e.attributes ? k) n
+         union all select 'a.' || k, 'null'::jsonb from unnest(array['closed', 'reopens']) k where not $3 and not i.attributes ? k and e.attributes ? k) n
        cross join lateral (select coalesce(e.overrides -> n.k, o.ours -> n.k, 'null') as said) s
        -- Prizes add up.
        cross join lateral (select case when n.k = 'a.awards' then ${addPrizes("s.said", "n.v")} else n.v end as v) m
        where m.v is distinct from s.said
          -- A second list fills in what is empty and never changes what is there, or two files would undo each other for ever.
-         and not (other.second and n.k not in ('a.awards', 'a.closed', 'a.reopens') and s.said not in ('null', '[null, null]', '[]', '""'))
+         and not (other.second and not $3 and n.k not in ('a.awards', 'a.closed', 'a.reopens') and s.said not in ('null', '[null, null]', '[]', '""'))
          -- A few metres is nobody's news.
          and not (n.k = 'place' and s.said ->> 0 is not null and extensions.st_dwithin(extensions.st_makepoint(i.lng, i.lat)::extensions.geography,
            extensions.st_makepoint((s.said ->> 1)::float8, (s.said ->> 0)::float8)::extensions.geography, 300))) f
-     where f.fields is not null on conflict do nothing`, [id, list]);
+     where f.fields is not null on conflict do nothing`, [id, list, !!file.fixes]);
+  // Fixes name only a few things: the rest of the list is not gone, and none of them is a guest.
+  if (file.fixes) return;
   // On the list, and only a guest there: off it, for whoever logs it there to add. Not what was looked at before.
   await db.query(
     `insert into public.list_draft_things (${columns}, change, answer, entity_id)

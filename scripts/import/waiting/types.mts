@@ -88,6 +88,7 @@ export type WaitingFile = {
   /** What else people type to find it, with commas: "gran fondo". */ words?: string;
   /** Only a badge, for a small set across sports: not in Explore, and it grows without anybody following it. */ quiet?: boolean;
   /** Always shown in Explore. Only says something for a list inside another. */ famous?: boolean;
+  /** Only a few things of a list that is live, put right by hand: the rest stays as it is, and a later import never undoes it. With `list`. */ fixes?: true;
   /** Needed for every new list, never for a catalogue. */ check?: ContentCheck;
   questions: Question[];
   groups: Group[];
