@@ -142,9 +142,12 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into friend_links (user_id, code) values ($1, $2)", [PEOPLE[0]!.id, INVITE]);
   // Noor added a place that wasn't on a list, which waits for the back-end.
   await db.query("update lists set takes_missing = true where slug in ('mcdonalds', 'ski-resorts')");
+  // Ten ski areas of six resorts: enough for the one pill that opens them.
+  await db.query(`update entities set attributes = attributes || jsonb_build_object('ski_areas', jsonb_build_array('Made-up area ' || id % 10)) where entity_type_id = (select id from entity_types where key = 'ski_resort')`);
   // Birds go by their name: the two we have are not offered again.
   await db.query(`update lists set name = 'Animals', yours_first = true where slug = 'birds';
     insert into category_facts (entity_type_id, key, own_name, many, follow_only) select id, 'animal_groups', '{}', true, '{birds,fish}' from entity_types where key = 'animal' on conflict do nothing;
+    insert into category_facts (entity_type_id, key, own_name, many, follow_only, said) select id, 'ski_areas', '{}', true, '{}', true from entity_types where key = 'ski_resort' on conflict do nothing;
     update entities set attributes = attributes || '{"animal_groups": ["Birds"]}' where natural_key ~ '^birds:([1-9]|10)$';
     update entities e set canonical_name = x.name, source = 'wikidata', natural_key = x.key from (values ('birds:1', 'Common kingfisher', 'Q79915'), ('birds:3', 'House sparrow', 'Q14683')) x(old, name, key) where e.source = 'test' and e.natural_key = x.old`);
   await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: noor, role: "authenticated" })]);
@@ -935,7 +938,7 @@ try {
   await until(`http://localhost:${APP}/login`);
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 
-  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login",
+  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=made-up+area+4", "/l/ski-resorts?fact=ski_areas:made-up%20area%204", "/l/ski-resorts/ski_areas:made-up%20area%204", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login",
     ...lists.filter((l) => !l.startsWith("own")).map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
     `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/i/nothing", "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",

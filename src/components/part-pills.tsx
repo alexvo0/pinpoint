@@ -13,7 +13,7 @@ import { Sheet } from "@/components/profile/sheet";
 import { showToast } from "@/components/toast";
 import { followPart } from "@/components/way-sheet";
 import type { Way } from "@/lib/ways";
-import { factTitle, followedName, listHref, typeItems, type FactParts, type InsideList, type PartChoices, type PartItem, type TopList } from "@/lib/list-parts";
+import { factTitle, followedName, listHref, someHaveNone, typeItems, type FactParts, type InsideList, type PartChoices, type PartItem, type TopList } from "@/lib/list-parts";
 
 const HOLD = 450, MANY = 8;
 const count = (n: number) => n.toLocaleString("en");
@@ -68,8 +68,8 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
   if (top1) pills.sort((a, b) => Number(b.id === part.id) - Number(a.id === part.id));
   const firstTypes = places ? [] : top.flatMap((id) => types.find((t) => t.id === id) ?? []), chosen = types.find((t) => t.fact === fact);
   const typePills = chosen && !firstTypes.includes(chosen) ? [chosen, ...firstTypes.slice(0, 2)] : firstTypes;
-  // Types that only filter stand behind one pill of their own when there are smaller lists too: "Distance" on Runs (Alex, 30 Dec 2026).
-  const filter = !part && !chosen && inside.length > 0 && !typePills.length && facts?.facts.length === 1 && types.length > 1 && types.every((t) => !t.own) ? facts.facts[0] : null;
+  // Types that only filter stand behind one pill of their own when there are smaller lists too, or very many of them: "Distance" on Runs (Alex, 30 Dec 2026), "Ski area".
+  const filter = !part && !chosen && (inside.length > 0 || types.length > MANY) && !typePills.length && facts?.facts.length === 1 && types.length > 1 && types.every((t) => !t.own) ? facts.facts[0] : null;
   // Several series (Monuments, WorldTour) stand together behind a pill of their own, before the ones in sight (Alex, 30 Dec 2026).
   const series = !part && !fact && inside.length > 2 && inside.filter((l) => l.series).length > 1;
   const known = facts?.facts.find((f) => fact?.startsWith(`${f.key}:`));
@@ -111,7 +111,7 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={`${look(false)} ml-auto desk:ml-0`}><SlidersHorizontal size={16} aria-hidden className="hidden desk:block" />More</button>
         )}
       </div>
-      {known && facts && known.known < facts.total && (
+      {known && facts && !someHaveNone(known.key) && known.known < facts.total && (
         <p className="mt-1.5 text-sm text-mut">Known for {count(known.known)} of {count(facts.total)}</p>
       )}
       {asks === "series" && series && <Sheet title="Series" onClose={() => setAsks(null)}><div className="pb-2"><InsideRows inside={inside} hrefOf={hrefOf} /></div></Sheet>}
@@ -225,14 +225,17 @@ function InsideRows({ inside, hrefOf }: { inside: InsideList[]; hrefOf: (l: Insi
   );
 }
 
+/** What there is to choose. An area with one resort narrows nothing, but its name is still found by the search. */
+const offered = (f: FactParts["facts"][number], total = 0) => typeItems({ total, facts: [f] }).filter((t) => t.members > 1 || !someHaveNone(f.key));
+
 /** The types of one fact as rows; a tap filters and closes. */
 function OneType({ fact, onPick }: { fact: FactParts["facts"][number]; onPick: (fact: string) => void }) {
   const box = useRef<HTMLUListElement>(null);
   return (
     <ul ref={box} className="mb-2 overflow-hidden rounded-card border border-edge bg-card">
-      {typeItems({ total: 0, facts: [fact] }).map((t) => (
+      {[...offered(fact)].sort((a, b) => (someHaveNone(fact.key) ? a.name.localeCompare(b.name, "en", { numeric: true }) : 0)).map((t) => (
         <li key={t.id} className="border-b border-line last:border-b-0">
-          <button type="button" onClick={() => { onPick(t.fact!); box.current?.closest("dialog")?.close(); }} className="flex min-h-[52px] w-full items-center px-4 text-left text-base font-medium">{t.name}</button>
+          <button type="button" onClick={() => { onPick(t.fact!); box.current?.closest("dialog")?.close(); }} className="flex min-h-[52px] w-full items-center px-4 text-left text-base font-medium"><span className="min-w-0 flex-1 truncate">{t.name}</span>{someHaveNone(fact.key) && <span className="text-sm font-normal tabular-nums text-mut">{count(t.members)}</span>}</button>
         </li>
       ))}
     </ul>
@@ -245,7 +248,7 @@ function Types({ fact: f, total, chosen, mine, press, canHold, onPick }: {
   mine: (p: PartItem) => boolean; press: Press; canHold: (p: PartItem) => boolean; onPick: (fact: string | null) => void;
 }) {
   const [whole, setWhole] = useState(false);
-  const all = typeItems({ total, facts: [f] }), few = all.length > MANY + 1 && !whole;
+  const all = offered(f, total), few = all.length > MANY + 1 && !whole;
   return (
     <section aria-label={factTitle(f.key)}>
       <h3 className="mb-2 pl-1 text-sm font-semibold text-mut">{factTitle(f.key)}</h3>
@@ -261,7 +264,7 @@ function Types({ fact: f, total, chosen, mine, press, canHold, onPick }: {
         })}
         {few && <button type="button" onClick={() => setWhole(true)} className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-acc">All {all.length}</button>}
       </div>
-      {f.known < total && <p className="mt-1.5 pl-1 text-sm text-mut">Known for {count(f.known)} of {count(total)}</p>}
+      {f.known < total && !someHaveNone(f.key) && <p className="mt-1.5 pl-1 text-sm text-mut">Known for {count(f.known)} of {count(total)}</p>}
     </section>
   );
 }

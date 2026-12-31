@@ -60,7 +60,9 @@ export type PartKind = "continent" | "country" | "state" | "city" | "type";
 export type PartItem = { id: string; name: string; kind: PartKind; members: number; inside?: string | null; fact?: string; own?: string | null; called?: string | null };
 /** The types of a list: per fact how many things say something, and how many say each. all: on the whole list, also when you look at one place. */
 export type FactParts = { /** 0 on a catalogue. */ total: number; facts: { key: string; known: number; values: { id: string; value: string; name: string; members: number; all: number; own: string | null; called?: string | null; /** The address of the list this type is by itself: that list is shown, not the type. */ list?: string | null }[] }[] };
-const TITLE: Record<string, string> = { make: "Make", group: "Series", distance: "Distance" };
+const TITLE: Record<string, string> = { make: "Make", group: "Series", distance: "Distance", ski_areas: "Ski area" };
+/** Not every thing has one, so what has none isn’t unknown: many ski resorts stand by themselves. */
+export const someHaveNone = (key: string) => key === "ski_areas";
 /** What the types of a fact are called together: "Make", "Series", or just "Type". */
 export const factTitle = (key: string) => TITLE[key] ?? "Type";
 /** The longest list first; distances from short to long. */

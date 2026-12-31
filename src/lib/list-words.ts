@@ -6,7 +6,7 @@
 export type Wordy = {
   id: string; name: string; /** Category, and the one it shows under. */ keys: string[]; themes: string[];
   /** Words of its own. */ words: string | null; /** The city the whole list is about. */ cityId: string | null;
-  /** Set for a part of a list ("Ferrari" of Cars): only found by its own name, so "cars" doesn't give every make. */ part?: string;
+  /** Set for a part of a list ("Ferrari" of Cars): only found by its own name, so "cars" doesn't give every make. */ part?: string; /** What else that part is called ("Three Valleys"), with commas. */ also?: string | null;
 };
 export type Indexed<T extends Wordy> = { l: T; name: string; /** The words of which one has to be typed. */ must: Set<string> | null; words: [phrase: string, weight: number, /** Says what the list is about, so more than its name. */ about: boolean][] };
 
@@ -28,7 +28,7 @@ export function indexLists<T extends Wordy>(lists: T[], byCategory: Record<strin
     for (const k of l.keys) byCategory[k]?.split(",").forEach((p) => add(p, CATEGORY));
     l.themes.forEach((t) => add(t, THEME));
     // Longest first: "things to do" before "do".
-    const must = l.part ? new Set([name, fold(l.part), ...fold(l.part).split(" ").filter((x) => !SMALL.has(x))]) : null;
+    const must = l.part ? new Set([name, fold(l.part), ...(l.also?.split(",").map(fold) ?? []), ...fold(l.part).split(" ").filter((x) => !SMALL.has(x))]) : null;
     return { l, name, must, words: [...w].map(([p, [n, a]]) => [p, n, a] as [string, number, boolean]).sort((a, b) => b[0].length - a[0].length) };
   });
 }

@@ -34,6 +34,7 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   country: [["capital", "Capital", "text"], ["officialName", "Official name", "text"]],
 };
 Object.assign(FACTS, {
+  ski_resort: [["ski_areas", "Ski areas", "list"]],
   airport: [["city", "City served", "text"], ["iata", "Airport code", "text"]],
   airline: [["iata", "Airline code", "text"]],
   plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
