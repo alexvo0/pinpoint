@@ -25,9 +25,10 @@ export function isRanked(cells: string[][], heading: boolean): boolean {
   return cells[0].some((h, i) => (RANK.test(h) || (NUMBER.test(h) && rows.length <= 25)) && rows.length > 0 && rows.every((r) => /^\d+$/.test(r[i] ?? "")));
 }
 
-export type FileSays = { /** What it is called: the name of the list somebody is making, then that of the file. */ names: string[]; /** Its headings, that of the names first. */ heads: string[]; ranked: boolean };
+export type FileSays = { /** What it is called: the name of the list somebody is making, then that of the file. */ names: string[]; /** Its headings, that of the names first. */ heads: string[]; ranked: boolean; /** What it is of, for a file of an app we know. */ kind?: string };
 /** The kinds a file is of, or null when it is a list of its own: mixed, a pick, or nothing we know. */
-export function recognise({ names, heads, ranked }: FileSays, rows: NameMatch[], ours: [string, string[]][] = []): string[] | null {
+export function recognise({ names, heads, ranked, kind }: FileSays, rows: NameMatch[], ours: [string, string[]][] = []): string[] | null {
+  if (kind) return groupOf(kind);
   if (ranked || names.some((n) => PICKED.test(n) || ANYWHERE.test(n.toLowerCase()))) return null;
   const hits = new Map<string[], number>();
   let known = 0;
@@ -82,10 +83,29 @@ export function bestRow(rows: NameRow[], year?: number): NameRow | null {
   return a && (!b || a[5] >= b[5] * 4) ? a : null;
 }
 
+const surname = (who: string) => plain(who.split(/[,;&]| and /)[0]).replace(/ (jr|sr|ii|iii|iv)$/, "").split(" ").pop() ?? "";
+/** "J.R.R. Tolkien" and "John Ronald Reuel Tolkien" made the same. */
+export const sameMaker = (a: string, b: string): boolean => { const x = surname(a), y = surname(b); return !!x && !!y && (plain(b).split(" ").includes(x) || plain(a).split(" ").includes(y)); };
+/** What the file of another app says of a name: from which year it is and who made it. */
+export type Told = { year?: number; by?: string };
+/** Of rows with one name: the one that fits what the file says. "ask": there are some, and none of them fits. */
+export function toldRow(rows: NameRow[], { year, by }: Told): NameRow | "ask" | null {
+  if (!rows.length) return null;
+  const near = (r: NameRow) => !!year && !!r[3] && Math.abs(r[3] - year) <= 1, best = (all: NameRow[]) => all.toSorted((x, y) => Number(near(y)) - Number(near(x)) || y[5] - x[5])[0];
+  const made = by ? rows.filter((r) => r[2] && sameMaker(by, r[2])) : [];
+  if (made.length) return best(made);
+  // The year of a book is often that of the edition, so it says less than who wrote it.
+  const open = rows.filter((r) => near(r) && !(by && r[2]));
+  return open.length ? best(open) : year || by ? "ask" : bestRow(rows);
+}
+
 /** What each name is, and which ones to ask about. `files`: what our name files have, by name. */
-export function sortOut(rows: NameMatch[], fit: Fit, files: Map<string, NameRow[]> = new Map(), years: Map<string, number> = new Map()): { sure: Map<string, Option>; near: Near[]; fresh: string[] } {
+export function sortOut(rows: NameMatch[], fit: Fit, files: Map<string, NameRow[]> = new Map(), years: Map<string, number> = new Map(), told: Map<string, Told> | null = null): { sure: Map<string, Option>; near: Near[]; fresh: string[] } {
   const sure = new Map<string, Option>(), near: Near[] = [], fresh: string[] = [];
   for (const r of rows) {
+    const says = told?.get(r.name), out = says && toldRow(files.get(r.name) ?? [], says);
+    if (out && out !== "ask") { sure.set(r.name, rowOption(out)); continue; }
+    if (out) { near.push({ name: r.name, options: files.get(r.name)!.toSorted((x, y) => y[5] - x[5]).slice(0, 6).map(rowOption), on: false }); continue; }
     // Typed by themselves before, and ours by now: ours it is, and my_import() puts the two together. What only comes close is
     // asked, as it is of somebody who never typed it.
     const theirs = { ...r, exact: (r.exact ?? []).filter((x) => !x.mine) }, of = Array.isArray(fit.sort) ? fit.sort : [];
@@ -116,4 +136,16 @@ const TOPIC = /^(all )?(the |my |mijn )?(.+?)( (that )?(i|i.ve|i have|we|we.ve|w
 export function plainTopic(name: string): string | null {
   const t = name.trim().replace(/[’‘]/g, "'").replace(/\s+/g, " "), m = PICKED.test(t) ? null : TOPIC.exec(t);
   return m && t.length <= 60 ? m[3].toLowerCase() : null;
+}
+
+/** The same out of the file of another app (lib/history.ts), which says who made it as well. */
+export function toldOf(cells: string[][], name = 0, year = 1, by = 2): Map<string, Told> {
+  return new Map(cells.slice(1).map((r) => [r[name].slice(0, 200), { ...(/^\d{4}$/.test(r[year]) && { year: Number(r[year]) }), ...(r[by] && { by: r[by] }) }]));
+}
+/** Shorter ways to write a title that nobody knows in full: "Dune (1984)", "Atomic Habits: An Easy & Proven Way". A shorter one only counts with the right maker. */
+export function shorter(name: string, { year, by }: Told): { name: string; maker: boolean } | null {
+  const m = /^(.+) \((\d{4})\)$/.exec(name);
+  if (m && Number(m[2]) === year) return { name: m[1], maker: false };
+  const cut = by ? /^(.{3,}?)(?:: | [-\u2013\u2014] |, or,? | \()/.exec(name) : null;
+  return cut ? { name: cut[1], maker: true } : null;
 }

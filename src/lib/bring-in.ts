@@ -1,12 +1,13 @@
 // Reads names out of a file somebody has: a spreadsheet, or the places they saved in Google Maps. Runs in the browser,
 // so the file itself never leaves the phone or computer; only the rows somebody adds do.
+import { historyOf } from "./history.ts";
 import { toHalf } from "./rating.ts";
 
 export type Day = { year: number; month?: number; day?: number };
 /** One line of a file. `place` when the file says where it is, `address` when it only has the words of it. `done` with the day and the rating (1 to 10, half points too), when it says those. */
 export type FileRow = { name: string; note?: string; address?: string; place?: { lat: number; lng: number; address?: string; country?: string }; done?: Day | true; rating?: number; /** Where they saw it, in the words of the file. */ venue?: { name: string; city?: string }; /** Who came along. */ with?: string[] };
 /** `name`: what to call it when a file holds more than one. */
-export type FileTable = { name: string; cells: string[][] };
+export type FileTable = { name: string; cells: string[][]; /** Out of the file of another app: its columns are known, and what it is of. */ app?: string; kind?: string; is?: Columns };
 export type FileRead = { rows: FileRow[]; tables: FileTable[] };
 /** Which column is what. -1: none. */
 export type Columns = {
@@ -15,6 +16,7 @@ export type Columns = {
   stars: number; outOf: number;
   /** Which lines are done: a column that says `is` ("" is anything at all), every line, no line, or (null) only those with a date or stars. */ done: { at: number; is: string } | "all" | "none" | null;
   /** Where they saw it (a theatre), its city when that has a column of its own, and who came along. */ where: number; city: number; with: number;
+  /** A review somebody wrote elsewhere is longer than a remark in a sheet. */ longNotes?: boolean;
 };
 type Plain = "name" | "note" | "lat" | "lng" | "address" | "url";
 
@@ -52,7 +54,7 @@ const spot = (lat: unknown, lng: unknown) => {
 export function parseTable(text: string): string[][] {
   const t = text.replace(/^\uFEFF/, "");
   const first = t.slice(0, t.search(/\r?\n|$/)).replace(/"[^"]*"/g, "");
-  const sep = ["\t", ";", ","].map((c) => [c, first.split(c).length] as const).sort((a, b) => b[1] - a[1])[0][0];
+  const sep = /^letterboxd list/i.test(first) ? "," : ["\t", ";", ","].map((c) => [c, first.split(c).length] as const).sort((a, b) => b[1] - a[1])[0][0];
   const rows: string[][] = [];
   let row: string[] = [], cell = "", quoted = false;
   const end = () => { row.push(cell); cell = ""; };
@@ -181,7 +183,7 @@ export function rowsOf(cells: string[][], c: Columns, today = new Date()): FileR
   const get = (r: string[], i: number) => (i >= 0 ? r[i] ?? "" : ""), now = [today.getFullYear(), today.getMonth() + 1, today.getDate()];
   const later = (d: Day) => d.year > now[0] || (d.year === now[0] && ((d.month ?? 1) > now[1] || (d.month === now[1] && (d.day ?? 1) > now[2])));
   return body(cells, c).flatMap((r): FileRow[] => {
-    const name = get(r, c.name).slice(0, 200), note = get(r, c.note).slice(0, 200), address = get(r, c.address).slice(0, 200), venue = get(r, c.where).slice(0, 120), city = c.where >= 0 ? get(r, c.city).split(",")[0].trim().slice(0, 80) : "", people = peopleIn(get(r, c.with));
+    const name = get(r, c.name).slice(0, 200), note = get(r, c.note).slice(0, c.longNotes ? 2000 : 200), address = get(r, c.address).slice(0, 200), venue = get(r, c.where).slice(0, 120), city = c.where >= 0 ? get(r, c.city).split(",")[0].trim().slice(0, 80) : "", people = peopleIn(get(r, c.with));
     if (!name) return [];
     const at = (get(r, c.lat) && get(r, c.lng) ? spot(get(r, c.lat), get(r, c.lng)) : null) ?? spotInLink(get(r, c.url));
     const read = readDay(get(r, c.date), c.order), day = read && !later(read) ? read : null, score = scoreOf(get(r, c.stars));
@@ -254,15 +256,16 @@ function sheetOf(files: Record<string, string>): string[][] {
   }).filter((r) => r.some(Boolean));
 }
 
+export const columnsOf = (t: FileTable): Columns => t.is ?? guessColumns(t.cells);
 const base = (path: string) => (path.split("/").pop() ?? path).replace(/\.[^.]+$/, "");
 /** Reads Excel, CSV, GeoJSON, KML, or a zip with those in it (what Google sends). Throws a message for people. */
 export async function readFile(file: File): Promise<FileRead> {
   if (file.size > MAX_FILE) throw new Error("This file is too large. Up to 15 MB works.");
-  const out: FileRead = { rows: [], tables: [] };
+  const out: FileRead = { rows: [], tables: [] }, read: { path: string; cells: string[][] }[] = [];
   const one = (path: string, text: string) => {
     if (/\.(geo)?json$/i.test(path)) { try { out.rows.push(...rowsOfGeo(JSON.parse(text))); } catch { /* Not a file with places. */ } }
     else if (/\.kml$/i.test(path)) out.rows.push(...rowsOfKml(text));
-    else { const cells = parseTable(text); if (cells.length) out.tables.push({ name: base(path), cells }); }
+    else { const cells = parseTable(text); if (cells.length) read.push({ path, cells }); }
   };
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
@@ -273,13 +276,13 @@ export async function readFile(file: File): Promise<FileRead> {
     try {
       files = Object.fromEntries(Object.entries(unzipSync(bytes, { filter: (f) => wanted.test(f.name) && (room -= f.originalSize) > 0 })).map(([k, v]) => [k, strFromU8(v)]));
     } catch { throw new Error("This file does not open. Try saving it as CSV."); }
-    if (Object.keys(files).some((f) => f.startsWith("xl/"))) { const cells = sheetOf(files); if (cells.length) out.tables.push({ name: base(file.name), cells }); }
+    if (Object.keys(files).some((f) => f.startsWith("xl/"))) { const cells = sheetOf(files); if (cells.length) read.push({ path: file.name, cells }); }
     else for (const [path, text] of Object.entries(files)) one(path, text);
   } else if (/\.xls$/i.test(file.name)) throw new Error("This is an old Excel file. Save it as .xlsx or CSV first.");
   else if (!/\.(csv|tsv|txt|(geo)?json|kml)$/i.test(file.name)) throw new Error("We can't read this kind of file. Excel, CSV, KML and what Google sends work.");
   else one(file.name, new TextDecoder().decode(bytes));
   // A header without anything below it is no list.
-  out.tables = out.tables.filter((t) => rowsOf(t.cells, guessColumns(t.cells)).length > 0);
+  out.tables = (historyOf(read) ?? read.map(({ path, cells }) => ({ name: base(path), cells }))).filter((t) => rowsOf(t.cells, columnsOf(t)).length > 0);
   if (!out.rows.length && !out.tables.length) throw new Error("We found no names in this file.");
   return out;
 }

@@ -3,11 +3,11 @@
 import { useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CaretDown, CaretLeft, CaretRight, Check, FileArrowUp, GoogleLogo, MapTrifold, type Icon } from "@phosphor-icons/react";
-import { answersOf, guessColumns, orderOf, readFile, rowsOf, scalesOf, togetherByName, type Columns, type FileRow, type FileTable } from "@/lib/bring-in";
+import { answersOf, columnsOf, orderOf, readFile, rowsOf, scalesOf, togetherByName, type Columns, type FileRow, type FileTable } from "@/lib/bring-in";
 import { undoImport } from "@/app/import-actions";
 import { answersFor, ChangeSheet, GoesCard, intoOurs, intoOwn, SameSheet, useGoes, type Answers } from "@/components/make/goes-to";
 import { countWord } from "@/lib/categories";
-import { isRanked, yearsOf } from "@/lib/import-goes";
+import { isRanked, toldOf, yearsOf } from "@/lib/import-goes";
 import { newKey } from "@/lib/waiting";
 import { wayOptions, type Way } from "@/lib/ways";
 import { showToast } from "@/components/toast";
@@ -89,7 +89,7 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes }: { goe
   /** The column that says which are done. It stays an answer after somebody picked another. */
   const [byColumn, setByColumn] = useState<{ at: number; is: string } | null>(null);
   const show = (all: FileTable[], i: number) => {
-    const guess = guessColumns(all[i].cells);
+    const guess = columnsOf(all[i]);
     // With only a name found, what each column is stands open by itself.
     setWide(guess.date < 0 && guess.stars < 0 && guess.where < 0 && guess.with < 0 && guess.note < 0 && !guess.done);
     setByColumn(typeof guess.done === "object" ? guess.done : null);
@@ -110,9 +110,10 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes }: { goe
   const width = table ? Math.max(0, ...table.cells.slice(0, 200).map((r) => r.length)) : 0, columns = Array.from({ length: width }, (_, i) => i);
   const things = togetherByName(rows).slice(0, MOST);
   // Where they go: a list of ours when we recognise it.
-  const called = goes?.typed?.trim() || table?.name || "", says = { names: [goes?.typed?.trim() ?? "", table?.name ?? ""].filter(Boolean), ranked: !!table && !!cols && isRanked(table.cells, cols.heading), heads: !table || !cols?.heading ? [] : [table.cells[0][cols.name] ?? "", ...table.cells[0].filter((_, i) => i !== cols.name)] };
+  const called = goes?.typed?.trim() || table?.name || "", says = { names: [goes?.typed?.trim() ?? "", table?.name ?? ""].filter(Boolean), ranked: !!table && !!cols && isRanked(table.cells, cols.heading), heads: !table || !cols?.heading ? [] : [table.cells[0][cols.name] ?? "", ...table.cells[0].filter((_, i) => i !== cols.name)], kind: table?.kind };
   const years = useMemo(() => (table && cols ? yearsOf(table.cells, cols.heading, cols.name) : new Map<string, number>()), [table, cols]);
-  const to = useGoes(things.map((t) => t.name), says, years, !!goes?.own, !!goes && things.length > 0), ours = to.plan?.target.to === "ours" ? to.plan.target.list : null;
+  const byApp = useMemo(() => (table?.app ? toldOf(table.cells) : null), [table]);
+  const to = useGoes(things.map((t) => t.name), says, years, !!goes?.own, !!goes && things.length > 0, byApp), ours = to.plan?.target.to === "ours" ? to.plan.target.list : null;
   const word = ours ? countWord(ours.type) : to.plan?.target.to === "new" || !goes ? wordFor?.(table?.name ?? "") ?? "done" : "done", ways = ours && !ours.followed ? wayOptions(ours.ways) : null;
   const [picked, setPicked] = useState<Way | null>(null), way = ours?.followed ? ((ours.way ?? null) as Way | null) : ways ? picked : null;
   const [sheet, setSheet] = useState<"change" | "same" | null>(null), again = useRef({ key: "", of: "" }), router = useRouter();

@@ -9,7 +9,7 @@ import { Flag } from "@/components/flag";
 import { inParts, visitsOf, type Thing } from "@/components/make/to-picks";
 import { Sheet } from "@/components/profile/sheet";
 import { asCategory, category, categoryNames, type ListLook } from "@/lib/categories";
-import { goesTo, groupOf, recognise, sortOut, type FileSays, type Near, type Option, type OurList } from "@/lib/import-goes";
+import { goesTo, groupOf, recognise, sortOut, type FileSays, type Near, type Option, type OurList, type Told } from "@/lib/import-goes";
 import { plain } from "@/lib/list-words";
 import { NAME_KINDS } from "@/lib/name-files";
 import { guessDetails, guessLook, guessWord, MAX_NAMES, NO_PLACE, type NameMatch, type Pick, type Place } from "@/lib/own-lists";
@@ -25,22 +25,22 @@ type Sorted = ReturnType<typeof sortOut>;
 export type Plan = { target: Target; sorted: Sorted | null };
 
 /** What each name is on a list of these kinds, and how many of them stand on each of our lists. */
-async function sortFor(types: string[], found: Found, years: Map<string, number>): Promise<{ sorted: Sorted; ids: string[] }> {
-  const sorted = await sortNames(types, found, years, namesInFiles);
+async function sortFor(types: string[], found: Found, years: Map<string, number>, told: Map<string, Told> | null): Promise<{ sorted: Sorted; ids: string[] }> {
+  const sorted = await sortNames(types, found, years, namesInFiles, told);
   return { sorted, ids: [...sorted.sure.values()].filter((x) => !x.row).map((x) => x.id) };
 }
 
 /** Looks the names of a file up as soon as it is picked, and says where they go. */
-export function useGoes(names: string[], says: FileSays, years: Map<string, number>, own: boolean, on: boolean) {
+export function useGoes(names: string[], says: FileSays, years: Map<string, number>, own: boolean, on: boolean, /** What the file of another app says of each name. */ told: Map<string, Told> | null = null) {
   const key = on ? names.join("\n") : "";
   const [got, setGot] = useState<{ key: string; found: Found | null; plan: Plan; first: Plan | null; error: string | null } | null>(null), [busy, setBusy] = useState(false);
-  const now = useRef({ says, years, own });
-  useEffect(() => { now.current = { says, years, own }; });
+  const now = useRef({ says, years, own, told });
+  useEffect(() => { now.current = { says, years, own, told }; });
   useEffect(() => {
     if (!key) return;
     let live = true;
     const t = setTimeout(async () => {
-      const all = key.split("\n"), { says: s, years: y, own: mine } = now.current, NEW: Plan = { target: { to: "new" }, sorted: null };
+      const all = key.split("\n"), { says: s, years: y, own: mine, told: t } = now.current, NEW: Plan = { target: { to: "new" }, sorted: null };
       const done = (g: Omit<NonNullable<typeof got>, "key">) => { if (live) setGot({ key, ...g }); };
       try {
         const found: Found = { rows: [], country: null };
@@ -51,7 +51,7 @@ export function useGoes(names: string[], says: FileSays, years: Map<string, numb
         }
         const types = live ? recognise(s, found.rows, categoryNames()) : null;
         if (!types) return done({ found, plan: NEW, first: null, error: null });
-        const { sorted, ids } = await sortFor(types, found, y), lists = await importLists(ids, types), to = lists.ok ? goesTo(lists.data, types, all.length) : null;
+        const { sorted, ids } = await sortFor(types, found, y, t), lists = await importLists(ids, types), to = lists.ok ? goesTo(lists.data, types, all.length) : null;
         const plan: Plan | null = to && { target: { to: "ours", ...to }, sorted };
         done({ found, plan: plan && !mine ? plan : NEW, first: plan, error: null });
       } catch { done({ found: null, plan: NEW, first: null, error: NO }); }
@@ -67,7 +67,7 @@ export function useGoes(names: string[], says: FileSays, years: Map<string, numb
     if (!ready.found) return;
     setBusy(true);
     try {
-      const types = groupOf(target.list.type), { sorted, ids } = await sortFor(types, ready.found, years), lists = await importLists(ids, types);
+      const types = groupOf(target.list.type), { sorted, ids } = await sortFor(types, ready.found, years, told), lists = await importLists(ids, types);
       setGot({ ...ready, plan: { target: { ...target, list: (lists.ok && lists.data.find((l) => l.id === target.list.id)) || target.list }, sorted } });
     } catch { setGot({ ...ready, error: NO }); }
     setBusy(false);
