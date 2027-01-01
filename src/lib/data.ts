@@ -12,7 +12,7 @@ import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import type { Asked } from "@/lib/answers";
 import { missingFor } from "@/lib/missing";
-import { branchName, byItsName, chainOf, isBranch, wordsFor } from "@/lib/missing-words";
+import { branchCalled, branchName, byItsName, chainOf, isBranch, wordsFor } from "@/lib/missing-words";
 import type { Missing } from "@/lib/missing-words";
 import { photoUrl } from "@/lib/images";
 import type { ListIdea, Together } from "@/lib/own-lists";
@@ -1104,7 +1104,7 @@ const myParts = cache(async () => {
   return new Set((data ?? []).map((r) => `${r.list_id}-${r.part_id}`));
 });
 
-export type SearchHit = { id: string; name: string; slug: string; type: string; category: string; done: boolean; logged: boolean; country: string | null; /** The ski area of a resort: what it was found by. */ area?: string; /** What a tick on it is, on the lists you follow; null for the ordinary one. */ way: Way | null };
+export type SearchHit = { id: string; name: string; slug: string; type: string; category: string; done: boolean; logged: boolean; country: string | null; /** The ski area of a resort: what it was found by. */ area?: string; /** What a tick on it is, on the lists you follow; null for the ordinary one. */ way: Way | null; /** A branch of a chain by the name people know it by. */ called?: { title: string; line: string | null } };
 /** A list found by name, or a part of one found by its place. */
 export type SearchList = {
   key: string; id: string; slug: string; name: string; href: string; part: PartRef | null; /** Nothing on it has a spot on the map. */ flat: boolean;
@@ -1246,7 +1246,8 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const words = plain(term).split(/\s+/);
   const near = ((all ?? []) as SearchHit[]).slice(0, 20).filter((h) => words.every((w) => plain(h.name).includes(w)));
   const mineToo = ((follows ?? []) as { list_id: number }[]).map((r) => r.list_id);
-  const [{ data: mine }, prog, { data: partLists }, { data: partProg }, { data: onMine }, ruleOf] = await Promise.all([
+  const branches = ((all ?? []) as SearchHit[]).filter((h) => isBranch(h.type)).map((h) => Number(h.id));
+  const [{ data: mine }, prog, { data: partLists }, { data: partProg }, { data: onMine }, ruleOf, { data: branchFacts }] = await Promise.all([
     user && ids.length ? supabase.from("logs").select("entity_id").eq("user_id", user.id).eq("status", "logged").in("entity_id", ids) : nothing,
     progressFor(recs.map((r) => r.id)),
     allParts.length ? supabase.from("lists").select(LIST_COLS).in("id", [...new Set(allParts.map((p) => p.list_id))]) : nothing,
@@ -1255,7 +1256,9 @@ export async function search(q: string, categoryKey: string | null, /** Also say
     near.length && mineToo.length
       ? supabase.from("list_members").select("entity_id").in("entity_id", near.map((h) => Number(h.id))).in("list_id", mineToo).eq("excluded", false) : nothing,
     getTotalRules(),
+    branches.length ? supabase.from("entities").select("id,attributes").in("id", branches) : nothing,
   ]);
+  const facts = new Map(((branchFacts ?? []) as { id: number; attributes: Record<string, unknown> | null }[]).map((e) => [s(e.id), e.attributes]));
   const own = new Set(((mine ?? []) as { entity_id: number }[]).map((r) => s(r.entity_id)));
   // Something that is only on lists where you track spotted (or driven, on a track) is ticked as that, as behind the plus.
   const onWay = new Map<string, Way | null>(), ticked = new Set<string>();
@@ -1271,7 +1274,8 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const areas = (await says).facts ?? {};
   const hits = ((all ?? []) as Omit<SearchHit, "logged" | "way">[]).map((h) => {
     const way = onWay.get(h.id) ?? null, logged = way ? ticked.has(`${way} ${h.id}`) : own.has(h.id);
-    return { ...h, way, logged, done: way === "driven" ? logged : h.done || logged, ...(areas[h.id] && { area: areas[h.id].join(", ") }) };
+    const called = branchCalled(h.type, h.name, facts.get(h.id));
+    return { ...h, ...(called && { called }), way, logged, done: way === "driven" ? logged : h.done || logged, ...(areas[h.id] && { area: areas[h.id].join(", ") }) };
   });
   // Chips: the categories found, most hits first.
   const counts = new Map<string, number>();
