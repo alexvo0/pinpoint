@@ -1,0 +1,221 @@
+# list	source	key	wikidata	name	where	country	lat	lng
+park	wikidata	Q337396	Q337396	Acadia National Park	Maine	US	44.3500	-68.2100
+park	wikidata	Q843075	Q843075	National Park of American Samoa	American Samoa	AS	-14.2500	-170.6800
+park	wikidata	Q223969	Q223969	Arches National Park	Utah	US	38.6800	-109.5700
+park	wikidata	Q306216	Q306216	Badlands National Park	South Dakota	US	43.7500	-102.5000
+park	wikidata	Q1427197	Q1427197	Big Bend National Park	Texas	US	29.2500	-103.2500
+park	wikidata	Q866080	Q866080	Biscayne National Park	Florida	US	25.6500	-80.0800
+park	wikidata	Q305880	Q305880	Black Canyon of the Gunnison National Park	Colorado	US	38.5700	-107.7200
+park	wikidata	Q219562	Q219562	Bryce Canyon National Park	Utah	US	37.5700	-112.1800
+park	wikidata	Q541856	Q541856	Canyonlands National Park	Utah	US	38.2000	-109.9300
+park	wikidata	Q129902	Q129902	Capitol Reef National Park	Utah	US	38.2000	-111.1700
+park	unesco	721	Q273195	Carlsbad Caverns National Park	New Mexico	US	32.1700	-104.4400
+park	wikidata	Q306193	Q306193	Channel Islands National Park	California	US	34.0100	-119.4200
+park	wikidata	Q175688	Q175688	Congaree National Park	South Carolina	US	33.7800	-80.7800
+park	wikidata	Q239304	Q239304	Crater Lake National Park	Oregon	US	42.9400	-122.1000
+park	wikidata	Q152820	Q152820	Cuyahoga Valley National Park	Ohio	US	41.2400	-81.5500
+park	wikidata	Q242111	Q242111	Death Valley National Park	California, Nevada	US	36.2400	-116.8200
+park	wikidata	Q217136	Q217136	Denali National Park and Preserve	Alaska	US	63.3300	-150.5000
+park	wikidata	Q1143655	Q1143655	Dry Tortugas National Park	Florida	US	24.6300	-82.8700
+park	unesco	76	Q274131	Everglades National Park	Florida	US	25.3200	-80.9300
+park	wikidata	Q605657	Q605657	Gates of the Arctic National Park and Preserve	Alaska	US	67.7800	-153.3000
+park	wikidata	Q45234	Q45234	Gateway Arch National Park	Missouri	US	38.6300	-90.1900
+park	wikidata	Q373567	Q373567	Glacier National Park	Montana	US	48.8000	-114.0000
+park	wikidata	Q261577	Q261577	Glacier Bay National Park and Preserve	Alaska	US	58.5000	-137.0000
+park	unesco	75	Q220289	Grand Canyon National Park	Arizona	US	36.0600	-112.1400
+park	wikidata	Q222695	Q222695	Grand Teton National Park	Wyoming	US	43.7300	-110.8000
+park	wikidata	Q1137657	Q1137657	Great Basin National Park	Nevada	US	38.9800	-114.3000
+park	wikidata	Q609097	Q609097	Great Sand Dunes National Park and Preserve	Colorado	US	37.7300	-105.5100
+park	unesco	259	Q464004	Great Smoky Mountains National Park	North Carolina, Tennessee	US	35.6800	-83.5300
+park	wikidata	Q370501	Q370501	Guadalupe Mountains National Park	Texas	US	31.9200	-104.8700
+park	wikidata	Q1137640	Q1137640	Haleakalā National Park	Hawaii	US	20.7200	-156.1700
+park	unesco	409	Q205952	Hawaiʻi Volcanoes National Park	Hawaii	US	19.3800	-155.2000
+park	wikidata	Q1143416	Q1143416	Hot Springs National Park	Arkansas	US	34.5100	-93.0500
+park	wikidata	Q6023179	Q6023179	Indiana Dunes National Park	Indiana	US	41.6533	-87.0524
+park	wikidata	Q163515	Q163515	Isle Royale National Park	Michigan	US	48.1000	-88.5500
+park	wikidata	Q735202	Q735202	Joshua Tree National Park	California	US	33.7900	-115.9000
+park	wikidata	Q609902	Q609902	Katmai National Park and Preserve	Alaska	US	58.5000	-155.0000
+park	wikidata	Q841503	Q841503	Kenai Fjords National Park	Alaska	US	59.9200	-149.6500
+park	wikidata	Q936623	Q936623	Kings Canyon National Park	California	US	36.8000	-118.5500
+park	wikidata	Q836264	Q836264	Kobuk Valley National Park	Alaska	US	67.5500	-159.2800
+park	wikidata	Q139487743	Q139487743	Lake Clark National Park and Preserve	Alaska	US	60.9700	-153.4200
+park	wikidata	Q1163542	Q1163542	Lassen Volcanic National Park	California	US	40.4900	-121.5100
+park	unesco	150	Q242681	Mammoth Cave National Park	Kentucky	US	37.1800	-86.1000
+park	unesco	27	Q237128	Mesa Verde National Park	Colorado	US	37.1800	-108.4900
+park	wikidata	Q944329	Q944329	Mount Rainier National Park	Washington	US	46.8500	-121.7500
+park	wikidata	Q131274238	Q131274238	New River Gorge National Park and Preserve	West Virginia	US	38.0700	-81.0800
+park	wikidata	Q1163799	Q1163799	North Cascades National Park	Washington	US	48.7000	-121.2000
+park	wikidata	Q1517500	Q1517500	Ocmulgee Mounds National Park	Georgia	US	32.8370	-83.6080
+park	unesco	151	Q372093	Olympic National Park	Washington	US	47.9700	-123.5000
+park	wikidata	Q305949	Q305949	Petrified Forest National Park	Arizona	US	35.0700	-109.7800
+park	wikidata	Q1783768	Q1783768	Pinnacles National Park	California	US	36.4800	-121.1600
+park	wikidata	Q191824	Q191824	Redwood National and State Parks	California	US	41.3000	-124.0000
+park	wikidata	Q777183	Q777183	Rocky Mountain National Park	Colorado	US	40.4000	-105.5800
+park	wikidata	Q676206	Q676206	Saguaro National Park	Arizona	US	32.2500	-110.5000
+park	wikidata	Q152660	Q152660	Sequoia National Park	California	US	36.4300	-118.6800
+park	wikidata	Q1137401	Q1137401	Shenandoah National Park	Virginia	US	38.5300	-78.3500
+park	wikidata	Q1137669	Q1137669	Theodore Roosevelt National Park	North Dakota	US	46.9700	-103.4500
+park	wikidata	Q491005	Q491005	Virgin Islands National Park	U.S. Virgin Islands	VI	18.3300	-64.7300
+park	wikidata	Q1368788	Q1368788	Voyageurs National Park	Minnesota	US	48.5000	-92.8800
+park	wikidata	Q1200164	Q1200164	White Sands National Park	New Mexico	US	32.7800	-106.1700
+park	wikidata	Q1334313	Q1334313	Wind Cave National Park	South Dakota	US	43.5700	-103.4800
+park	wikidata	Q748597	Q748597	Wrangell–St. Elias National Park and Preserve	Alaska	US	61.0000	-142.0000
+park	unesco	28	Q351	Yellowstone National Park	Wyoming, Montana, Idaho	US	44.6000	-110.5000
+park	unesco	308	Q180402	Yosemite National Park	California	US	37.8300	-119.5000
+park	wikidata	Q205325	Q205325	Zion National Park	Utah	US	37.3000	-113.0500
+monument	wikidata	Q2824660	Q2824660	Admiralty Island National Monument	Alaska	US	57.6400	-134.3500
+monument	wikidata	Q383996	Q383996	African Burial Ground National Monument	New York	US	40.7144	-74.0042
+monument	wikidata	Q390945	Q390945	Agate Fossil Beds National Monument	Nebraska	US	42.4160	-103.7280
+monument	wikidata	Q397726	Q397726	Agua Fria National Monument	Arizona	US	34.1500	-112.0800
+monument	wikidata	Q64396123	Q64396123	Aleutian Islands World War II National Monument	Alaska	US	52.8700	-173.1600
+monument	wikidata	Q188412	Q188412	Alibates Flint Quarries National Monument	Texas	US	35.5700	-101.6700
+monument	wikidata	Q488569	Q488569	Aniakchak National Monument and Preserve	Alaska	US	56.9000	-158.1500
+monument	wikidata	Q117210134	Q117210134	Avi Kwa Ame National Monument	Nevada	US	35.4000	-115.0000
+monument	unesco	353-005	Q786814	Aztec Ruins National Monument	New Mexico	US	36.8300	-107.0000
+monument	wikidata	Q121323959	Q121323959	Baaj Nwaavjo I'tah Kukveni – Ancestral Footprints of the Grand Canyon National Monument	Arizona	US	35.5400	-112.0000
+monument	wikidata	Q806279	Q806279	Bandelier National Monument	New Mexico	US	35.7800	-106.2700
+monument	wikidata	Q20710562	Q20710562	Basin and Range National Monument	Nevada	US	37.9000	-115.4000
+monument	wikidata	Q28065771	Q28065771	Bears Ears National Monument	Utah	US	37.6300	-109.8600
+monument	wikidata	Q7458146	Q7458146	Belmont–Paul Women's Equality National Monument	District of Columbia	US	38.8900	-77.0000
+monument	wikidata	Q20667768	Q20667768	Berryessa Snow Mountain National Monument	California	US	39.2200	-122.7700
+monument	wikidata	Q28336825	Q28336825	Birmingham Civil Rights National Monument	Alabama	US	33.5130	-86.8150
+monument	wikidata	Q628746	Q628746	Booker T. Washington National Monument	Virginia	US	37.1230	-79.7660
+monument	wikidata	Q19460700	Q19460700	Browns Canyon National Monument	Colorado	US	38.6150	-106.0590
+monument	wikidata	Q999352	Q999352	Buck Island Reef National Monument	U.S. Virgin Islands	VI	17.7900	-64.6200
+monument	wikidata	Q1024971	Q1024971	Cabrillo National Monument	California	US	32.6700	-117.2400
+monument	wikidata	Q177587	Q177587	California Coastal National Monument	California	US	36.8900	-122.1800
+monument	wikidata	Q2935217	Q2935217	Camp Hale	Colorado	US	39.4400	-106.3700
+monument	wikidata	Q5027451	Q5027451	Camp Nelson Heritage National Monument	Kentucky	US	37.7800	-84.6000
+monument	wikidata	Q1034039	Q1034039	Canyon de Chelly National Monument	Arizona	US	36.1300	-109.4700
+monument	wikidata	Q183185	Q183185	Canyons of the Ancients National Monument	Colorado	US	37.3700	-109.0000
+monument	wikidata	Q2937254	Q2937254	Cape Krusenstern National Monument	Alaska	US	67.4100	-163.5000
+monument	wikidata	Q1035203	Q1035203	Capulin Volcano National Monument	New Mexico	US	36.7900	-103.9600
+monument	wikidata	Q5041396	Q5041396	Carlisle Indian Industrial School	Pennsylvania	US	40.2100	-77.1800
+monument	wikidata	Q1045112	Q1045112	Carrizo Plain National Monument	California	US	35.1600	-119.7500
+monument	wikidata	Q1435779	Q1435779	Casa Grande Ruins National Monument	Arizona	US	32.9900	-111.5400
+monument	wikidata	Q942676	Q942676	Cascade–Siskiyou National Monument	Oregon, California	US	42.0800	-122.4600
+monument	wikidata	Q101094405	Q101094405	Castillo de San Marcos	Florida	US	29.8980	-81.3110
+monument	wikidata	Q1049423	Q1049423	Castle Clinton	New York	US	40.7036	-74.0169
+monument	wikidata	Q22927906	Q22927906	Castle Mountains National Monument	California	US	35.2500	-115.1100
+monument	wikidata	Q117321420	Q117321420	Castner Range National Monument	Texas	US	31.9000	-106.5000
+monument	wikidata	Q374879	Q374879	Cedar Breaks National Monument	Utah	US	37.6300	-112.8500
+monument	wikidata	Q2811238	Q2811238	César E. Chávez National Monument	California	US	35.2273	-118.5614
+monument	wikidata	Q5148107	Q5148107	Charles Young Buffalo Soldiers National Monument	Ohio	US	39.7072	-83.8903
+monument	wikidata	Q5099407	Q5099407	Chimney Rock National Monument	Colorado	US	37.1917	-107.3064
+monument	wikidata	Q125745870	Q125745870	Chuckwalla National Monument	California	US	33.6000	-115.3000
+monument	wikidata	Q1111312	Q1111312	Colorado National Monument	Colorado	US	39.0400	-108.6900
+monument	wikidata	Q1139053	Q1139053	Craters of the Moon National Monument and Preserve	Idaho	US	43.4200	-113.5200
+monument	wikidata	Q729965	Q729965	Devils Postpile National Monument	California	US	37.5000	-119.0800
+monument	wikidata	Q306201	Q306201	Devils Tower National Monument	Wyoming	US	44.5900	-104.7200
+monument	wikidata	Q1226698	Q1226698	Dinosaur National Monument	Colorado, Utah	US	40.5300	-108.9800
+monument	wikidata	Q1296201	Q1296201	Effigy Mounds National Monument	Iowa	US	43.0900	-91.1900
+monument	wikidata	Q1324315	Q1324315	El Malpais National Monument	New Mexico	US	34.8800	-108.0500
+monument	wikidata	Q1324397	Q1324397	El Morro National Monument	New Mexico	US	35.0400	-108.3500
+monument	wikidata	Q121087198	Q121087198	Emmett Till and Mamie Till-Mobley National Monument	Illinois Mississippi	US	33.8600	-90.2700
+monument	wikidata	Q1430179	Q1430179	Florissant Fossil Beds National Monument	Colorado	US	38.9200	-105.2700
+monument	wikidata	Q1438527	Q1438527	Fort Frederica National Monument	Georgia	US	31.2240	-81.3930
+monument	wikidata	Q1438624	Q1438624	Fort Matanzas National Monument	Florida	US	29.7150	-81.2390
+monument	wikidata	Q1438634	Q1438634	Fort McHenry	Maryland	US	39.2630	-76.5790
+monument	wikidata	Q1438639	Q1438639	Fort Monroe	Virginia	US	37.0040	-76.3080
+monument	wikidata	Q140978252	Q140978252	Fort Ord National Monument	California	US	36.6392	-121.7353
+monument	wikidata	Q1438683	Q1438683	Fort Pulaski National Monument	Georgia	US	32.0270	-80.8900
+monument	wikidata	Q566356	Q566356	Fort Stanwix	New York	US	43.2180	-75.4590
+monument	wikidata	Q623124	Q623124	Fort Union National Monument	New Mexico	US	35.9250	-105.0090
+monument	wikidata	Q1439427	Q1439427	Fossil Butte National Monument	Wyoming	US	41.8600	-110.7700
+monument	wikidata	Q20858200	Q20858200	Frances Perkins National Monument	Maine	US	44.0050	-69.5560
+monument	wikidata	Q28336657	Q28336657	Freedom Riders National Monument	Alabama	US	33.6580	-85.8310
+monument	wikidata	Q1476974	Q1476974	George Washington Birthplace National Monument	Virginia	US	38.1861	-76.9305
+monument	wikidata	Q967224	Q967224	George Washington Carver National Monument	Missouri	US	36.9860	-94.3540
+monument	wikidata	Q1522734	Q1522734	Giant Sequoia National Monument	California	US	36.0400	-118.5000
+monument	wikidata	Q1313033	Q1313033	Gila Cliff Dwellings National Monument	New Mexico	US	33.2400	-108.2800
+monument	wikidata	Q28065774	Q28065774	Gold Butte National Monument	Nevada	US	36.2810	-114.2010
+monument	wikidata	Q5589777	Q5589777	Governors Island National Monument	New York	US	40.6910	-74.0160
+monument	wikidata	Q1542529	Q1542529	Grand Canyon–Parashant National Monument	Arizona	US	36.4000	-113.7000
+monument	wikidata	Q1516547	Q1516547	Grand Portage National Monument	Minnesota	US	47.9600	-89.6800
+monument	wikidata	Q1474446	Q1474446	Grand Staircase–Escalante National Monument	Utah	US	37.4000	-111.6800
+monument	wikidata	Q692370	Q692370	Hagerman Fossil Beds National Monument	Idaho	US	42.7900	-114.9500
+monument	wikidata	Q694454	Q694454	Hanford Reach National Monument	Washington	US	46.4800	-119.5300
+monument	wikidata	Q14691942	Q14691942	Harriet Tubman Underground Railroad National Monument	Maryland	US	38.4483	-76.1387
+monument	wikidata	Q1476988	Q1476988	Hohokam Pima National Monument	Arizona	US	33.1900	-111.9100
+monument	wikidata	Q614423	Q614423	Hovenweep National Monument	Colorado, Utah	US	37.3800	-109.0800
+monument	wikidata	Q1673152	Q1673152	Ironwood Forest National Monument	Arizona	US	32.4600	-111.5700
+monument	wikidata	Q386178	Q386178	Jewel Cave National Monument	South Dakota	US	43.7300	-103.8300
+monument	wikidata	Q33762	Q33762	John Day Fossil Beds National Monument	Oregon	US	44.6700	-120.0500
+monument	wikidata	Q63434023	Q63434023	Jurassic National Monument	Utah	US	39.3200	-110.6900
+monument	wikidata	Q666664	Q666664	Kasha-Katuwe Tent Rocks National Monument	New Mexico	US	35.6700	-106.4200
+monument	wikidata	Q26695669	Q26695669	Katahdin Woods and Waters National Monument	Maine	US	45.9700	-68.6200
+monument	wikidata	Q1476014	Q1476014	Lava Beds National Monument	California	US	41.7100	-121.5100
+monument	wikidata	Q1865583	Q1865583	Little Bighorn Battlefield National Monument	Montana	US	45.5700	-107.4300
+monument	wikidata	Q6612760	Q6612760	Marianas Trench Marine National Monument	Northern Mariana Islands, Guam	MP	20.0000	145.0000
+monument	wikidata	Q29641897	Q29641897	Medgar and Myrlie Evers Home National Monument	Mississippi	US	32.3410	-90.2130
+monument	wikidata	Q20714648	Q20714648	Military Working Dog Teams National Monument	Texas	US	29.3900	-98.6170
+monument	wikidata	Q6858416	Q6858416	Mill Springs Battlefield National Monument	Kentucky	US	37.0700	-84.7400
+monument	wikidata	Q578439	Q578439	Misty Fjords National Monument	Alaska	US	55.6200	-130.6100
+monument	wikidata	Q23017248	Q23017248	Mojave Trails National Monument	California	US	34.6000	-116.0000
+monument	wikidata	Q1946228	Q1946228	Montezuma Castle National Monument	Arizona	US	34.6100	-111.8400
+monument	wikidata	Q3326044	Q3326044	Mount St. Helens National Volcanic Monument	Washington	US	46.2300	-122.1800
+monument	wikidata	Q1195839	Q1195839	Muir Woods National Monument	California	US	37.8900	-122.5800
+monument	wikidata	Q1936970	Q1936970	Natural Bridges National Monument	Utah	US	37.5800	-110.0000
+monument	wikidata	Q1972239	Q1972239	Navajo National Monument	Arizona	US	36.6800	-110.5300
+monument	wikidata	Q1983417	Q1983417	Newberry National Volcanic Monument	Oregon	US	43.6900	-121.2500
+monument	wikidata	Q26898114	Q26898114	Northeast Canyons and Seamounts Marine National Monument	Atlantic Ocean	US	40.4000	-68.0000
+monument	wikidata	Q1187702	Q1187702	Oregon Caves National Monument and Preserve	Oregon	US	42.1000	-123.4100
+monument	wikidata	Q17060316	Q17060316	Organ Mountains–Desert Peaks National Monument	New Mexico	US	32.3000	-106.5500
+monument	wikidata	Q1276829	Q1276829	Organ Pipe Cactus National Monument	Arizona	US	32.0400	-112.8600
+monument	wikidata	Q338067	Q338067	Oval Office National Monument	District of Columbia	US	38.8974	-77.0374
+monument	wikidata	Q2403172	Q2403172	Pacific Islands Heritage Marine National Monument	U.S. Minor Outlying Islands	UM	16.7500	-169.5200
+monument	unesco	1326	Q787425	Papahānaumokuākea Marine National Monument	Hawaii	US	25.7000	-171.7300
+monument	wikidata	Q264753	Q264753	Petroglyph National Monument	New Mexico	US	35.1600	-106.7600
+monument	wikidata	Q1343833	Q1343833	Pipe Spring National Monument	Arizona	US	36.8600	-112.7300
+monument	wikidata	Q1332397	Q1332397	Pipestone National Monument	Minnesota	US	44.0100	-96.3300
+monument	wikidata	Q1483462	Q1483462	Pompeys Pillar National Monument	Montana	US	45.9900	-108.0010
+monument	unesco	1435	Q964745	Poverty Point National Monument	Louisiana	US	32.6300	-91.4100
+monument	wikidata	Q7239949	Q7239949	Prehistoric Trackways National Monument	New Mexico	US	32.3500	-106.9000
+monument	wikidata	Q1420909	Q1420909	President Lincoln and Soldiers’ Home National Monument	District of Columbia	US	38.9416	-77.0117
+monument	wikidata	Q1894724	Q1894724	Rainbow Bridge National Monument	Utah	US	37.0800	-110.9600
+monument	wikidata	Q14706093	Q14706093	Río Grande del Norte National Monument	New Mexico	US	36.6667	-105.7000
+monument	wikidata	Q1636779	Q1636779	Rose Atoll Marine National Monument	American Samoa	AS	-14.5500	-168.5400
+monument	wikidata	Q661092	Q661092	Russell Cave National Monument	Alabama	US	34.9700	-85.8000
+monument	wikidata	Q64337812	Q64337812	Saint Francis Dam Disaster National Monument	California	US	34.5500	-118.5100
+monument	wikidata	Q1477930	Q1477930	Salinas Pueblo Missions National Monument	New Mexico	US	34.2600	-106.0600
+monument	wikidata	Q18217228	Q18217228	San Gabriel Mountains National Monument	California	US	34.2200	-118.0600
+monument	wikidata	Q8774216	Q8774216	San Juan Islands National Monument	Washington	US	48.5300	-123.0300
+monument	wikidata	Q22829057	Q22829057	Sand to Snow National Monument	California	US	34.0800	-116.6800
+monument	wikidata	Q2223242	Q2223242	Santa Rosa and San Jacinto Mountains National Monument	California	US	33.8000	-116.7000
+monument	wikidata	Q131750570	Q131750570	Sáttítla Highlands National Monument	California	US	41.5000	-121.5000
+monument	wikidata	Q635209	Q635209	Scotts Bluff National Monument	Nebraska	US	41.8300	-103.7000
+monument	nps	springfield-1908-race-riot		Springfield 1908 Race Riot National Monument	Illinois	US	39.8040	-89.6410
+monument	wikidata	Q2302359	Q2302359	Sonoran Desert National Monument	Arizona	US	33.0000	-112.4600
+monument	wikidata	Q9202	Q9202	Statue of Liberty National Monument	New York, New Jersey	US	40.6900	-74.0400
+monument	wikidata	Q24799699	Q24799699	Stonewall National Monument	New York	US	40.7336	-74.0021
+monument	wikidata	Q8554430	Q8554430	Sunset Crater Volcano National Monument	Arizona	US	35.3600	-111.5000
+monument	wikidata	Q1456525	Q1456525	Timpanogos Cave National Monument	Utah	US	40.4400	-111.7100
+monument	wikidata	Q1780335	Q1780335	Tonto National Monument	Arizona	US	33.6500	-111.0900
+monument	wikidata	Q5944942	Q5944942	Tule Lake National Monument	California	US	41.8900	-121.3700
+monument	wikidata	Q18712585	Q18712585	Tule Springs Fossil Beds National Monument	Nevada	US	36.3200	-115.2700
+monument	wikidata	Q1476823	Q1476823	Tuzigoot National Monument	Arizona	US	34.7900	-112.0400
+monument	wikidata	Q2499751	Q2499751	Upper Missouri River Breaks National Monument	Montana	US	47.7800	-109.0200
+monument	wikidata	Q653233	Q653233	Vermilion Cliffs National Monument	Arizona	US	36.8100	-111.7400
+monument	wikidata	Q386154	Q386154	Virgin Islands Coral Reef National Monument	U.S. Virgin Islands	VI	18.3100	-64.7200
+monument	wikidata	Q7958854	Q7958854	Waco Mammoth National Monument	Texas	US	31.6060	-97.1740
+monument	wikidata	Q1934145	Q1934145	Walnut Canyon National Monument	Arizona	US	35.1700	-111.5100
+monument	wikidata	Q639000	Q639000	Wupatki National Monument	Arizona	US	35.5200	-111.3700
+monument	wikidata	Q602414	Q602414	Yucca House National Monument	Colorado	US	37.2500	-108.6900
+norway	nasjonaleturistveger	varanger		Varanger	Finnmark	NO	70.3700	31.1100
+norway	nasjonaleturistveger	havoysund		Havøysund	Finnmark	NO	70.9961	24.6620
+norway	nasjonaleturistveger	senja		Senja	Troms	NO	69.3333	17.5000
+norway	nasjonaleturistveger	andoya		Andøya	Nordland	NO	69.2726	15.9554
+norway	nasjonaleturistveger	lofoten		Lofoten	Nordland	NO	67.9322	13.0894
+norway	nasjonaleturistveger	helgelandskysten		Helgelandskysten	Nordland	NO	66.6333	14.0000
+norway	nasjonaleturistveger	atlantic-ocean-road		Atlantic Ocean Road	Møre og Romsdal	NO	63.0167	7.3545
+norway	nasjonaleturistveger	geirangertrollstigen		Geiranger–Trollstigen	Møre og Romsdal	NO	62.4569	7.6733
+norway	nasjonaleturistveger	gamle-strynefjellsvegen		Gamle Strynefjellsvegen	Innlandet	NO	62.0100	7.6300
+norway	nasjonaleturistveger	rondane		Rondane	Innlandet	NO	61.5500	10.0620
+norway	nasjonaleturistveger	sognefjellet		Sognefjellet	Innlandet	NO	61.5600	7.9900
+norway	nasjonaleturistveger	valdresflye		Valdresflye	Innlandet	NO	61.3860	8.8165
+norway	nasjonaleturistveger	gaularfjellet		Gaularfjellet	Vestland	NO	61.3541	6.4788
+norway	nasjonaleturistveger	aurlandsfjellet		Aurlandsfjellet	Vestland	NO	60.9083	7.2125
+norway	nasjonaleturistveger	hardanger		Hardanger	Vestland	NO	60.3708	6.1028
+norway	nasjonaleturistveger	hardangervidda		Hardangervidda	Vestland	NO	60.4260	7.2510
+norway	nasjonaleturistveger	ryfylke		Ryfylke	Rogaland	NO	59.4867	6.2511
+norway	nasjonaleturistveger	jaeren		Jæren	Rogaland	NO	58.5167	5.8000
