@@ -121,11 +121,31 @@ test("every word counts, in any order, and the place may stand before or behind 
     }
 });
 
+test("a town is found by its name and its other names, linked or only written down, and never a draft of somebody else", options, async () => {
+  await db.query(`insert into public.entity_types (key, name, primitive) values ('city', 'City', 'place') on conflict (key) do nothing;
+    insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) select id, 'Cologne', 'cologne', 't', 'cologne' from public.entity_types where key = 'city';
+    insert into public.entity_aliases (entity_id, alias) select id, 'K\u00f6ln' from public.entities where natural_key = 'cologne';
+    update public.entities set attributes = '{"city": "K\u00f6ln"}' where id in (4, 5);
+    update public.entities set attributes = '{"town": "Cologne"}', canonical_name = 'Speedy' where id = 6;
+    update public.entities set attributes = '{"city": "K\u00f6ln"}', status = 'draft' where id = 7;
+    update public.entities set attributes = '{"address": "20 Nobel Road"}', canonical_name = 'Karthal' where id = 9;
+    insert into public.containment_edges (child_id, parent_id, kind) select 8, id, 'geographic' from public.entities where natural_key = 'cologne';
+    select public.rebuild_containment_closure(); select public.refresh_list_member_places();`);
+  await as("");
+  type Page = { matched: number; rows: { id: string }[] };
+  for (const [words, ids] of [["Cologne", ["4", "5", "6", "8"]], ["k\u00f6ln", ["4", "5", "6", "8"]], ["colog", ["4", "5", "6", "8"]], ["speedy koln", ["6"]], ["cologne speedy", ["6"]], ["cologne nothing", []], ["nobel road", ["9"]], ["karthal nobel", ["9"]], ["20 nobel cologne", []]] as const)
+    for (const fn of ["my_list_page", "my_long_list_page"]) {
+      const page = await one<Page>(`select public.${fn}(1, p_q => $1, p_limit => 100) v`, [words]);
+      assert.deepEqual([page.matched, page.rows.map((r) => r.id).sort()], [ids.length, ids], `${fn} ${words}`);
+    }
+  assert.deepEqual(await one("select coalesce(array_agg(id order by id), '{}') v from public.town_candidates(array[2, 3], 'koln') where not is_place"), ["4", "5", "6"]);
+});
+
 test("what the page of a list asks first is the same as reading the whole list", options, async () => {
   await db.query("update public.list_members set rank = 3 where entity_id = 5");
   await as("");
   const { total, ranked, years } = await one<Record<string, unknown>>("select public.my_list_page(1, null, 'all', 'az', null, 1, 0) v");
-  assert.deepEqual(await one("select public.list_basics(1) v"), { total, ranked, years, placed: true });
+  assert.deepEqual(await one("select public.list_basics(1) v"), { total, ranked, years, placed: true, hosts: false });
   // And in one go, by the name in the address.
   const slug = await one<string>("select slug v from public.lists where id = 1");
   assert.deepEqual(await one("select public.list_start($1) v", [slug]), await one(`select jsonb_build_object('basics', public.list_basics(1), 'mode', public.list_follow_mode(1),
@@ -164,7 +184,8 @@ test("what is closed is not among the nearest, but is found by its name", option
   for (const fn of ["my_list_page", "my_long_list_page"]) for (const spot of [", p_lat => 52, p_lng => 5", ""]) {
     const page = await one<Page>(`select public.${fn}(1, p_sort => 'near', p_limit => 500${spot}) v`);
     const ids = page.rows.map((r) => r.id);
-    assert.deepEqual([page.total, page.matched, ids.length], [60, 57, 57]);
+    // What is closed is out of the total too.
+    assert.deepEqual([page.total, page.matched, ids.length], [57, 57, 57]);
     assert.ok(!["21", "22", "23"].some((id) => ids.includes(id)) && ids.includes("24") && ids.includes("25"));
     const found = await one<Page>(`select public.${fn}(1, p_sort => 'near', p_q => '${name.replaceAll("'", "''")}'${spot}) v`);
     assert.ok(found.rows.some((r) => r.id === "21"));

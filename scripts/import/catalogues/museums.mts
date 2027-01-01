@@ -145,7 +145,7 @@ async function allCities(): Promise<City[]> {
 }
 
 /** The place it is in and its office, too: some museums are only said to be in a building or a park. */
-const areasOf = (item: wd.Item) => ["P131", "P276", "P159"].flatMap((property) => wd.values(item, property));
+const areasOf = (item: wd.Item) => ["P131", "P276", "P159"].flatMap((property) => wd.values(item, property)).filter((id) => /^Q\w+$/.test(id));
 
 export function territoryOf(item: wd.Item, above: Map<string, string[]>): string | undefined {
   const areas = new Set(areasOf(item));
@@ -184,7 +184,7 @@ export function museumsBundle(facts: MuseumFacts): Museums {
     if (countries.length !== 1 || !at) { review.push(`${name} [${item.id}]: ${at ? "not in one country" : "no place on the map"}, left out`); continue; }
     entities.push({
       qid: item.id, name, ...at, aliases: item.aliases, countries, rank,
-      attributes: { museum_type: ABOUT.find(([is]) => classes.some((c) => /museum|gallery/i.test(c) && is.test(c)))?.[1] },
+      attributes: { museum_type: aboutOf(classes) },
     });
     found.push({ item, at, country: countries[0] });
   }
@@ -205,6 +205,9 @@ export function museumLinks({ entities, cityOf }: Museums): CityLink[] {
   const names = new Map(entities.map((e) => [e.qid, e.name]));
   return Object.entries(cityOf).map(([qid, city]) => ({ source: WIKIDATA, key: qid, qid, name: names.get(qid) ?? qid, cities: [city] }));
 }
+
+/** What a museum is about, by its classes. */
+export const aboutOf = (classes: string[]) => ABOUT.find(([is]) => classes.some((c) => /museum|gallery/i.test(c) && is.test(c)))?.[1];
 
 export function isMuseum(name: string, classes: string[]): boolean {
   return SAYS_MUSEUM.test(name) || !classes.some((c) => !/museum/i.test(c) && OTHER_PLACE.test(c));

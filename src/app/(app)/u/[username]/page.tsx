@@ -10,6 +10,7 @@ import { AboutTap } from "@/components/profile/about-tap";
 import { ArrangeProfile, NotWhileArranging, ProfileButtons } from "@/components/profile/arrange";
 import { BadgeOffer } from "@/components/profile/badge-offer";
 import { DiaryDays } from "@/components/profile/diary-days";
+import { CommonFriends } from "@/components/profile/common-friends";
 import { FriendButton } from "@/components/profile/friend-button";
 import { ListRows } from "@/components/profile/list-rows";
 import { LookBar } from "@/components/profile/look";
@@ -18,15 +19,14 @@ import { PinPicker, type Ready } from "@/components/profile/pin-picker";
 import { Badge, PinRow } from "@/components/profile/pins";
 import { Round, type Person } from "@/components/profile/round";
 import { ShareProfile, ShareTheirs } from "@/components/profile/share-profile";
-import { Notices } from "@/components/profile/notices";
 import { MakerProfile } from "@/components/profile/maker-page";
 import { getMyProfile, getUser } from "@/lib/data";
 import { photoUrl } from "@/lib/images";
 import { diaryDays } from "@/lib/diary-days";
 import { listMap } from "@/lib/geo";
 import { getMyPlace } from "@/lib/nearby";
-import { getListsToLook, getMakerPage, getNotices } from "@/lib/own-lists-data";
-import { badgeToOffer, getDiaryTop, getLaterTop, getPinnedFacts, getProfile, getShownProfile, getStatIdeas, MAX_PINS, type Profile } from "@/lib/profile";
+import { getListsToLook, getMakerPage } from "@/lib/own-lists-data";
+import { badgeToOffer, getDiaryTop, getFriendsGet, getLaterTop, getPinnedFacts, getProfile, getShownProfile, getStatIdeas, listsToFollow, MAX_PINS, type Profile } from "@/lib/profile";
 import { pinned, readyPins, type Been, type Part, type Pinned } from "@/lib/profile-layout";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 import { todayHere } from "@/lib/today";
@@ -66,7 +66,7 @@ async function Soon({ params, children }: { params: PageProps<"/u/[username]">["
   const me = await mineOf(params);
   if (!me) return children;
   // All of it at once, instead of the second half after the first.
-  void getProfile(me.username); void getPinnedFacts(me.username); void getNotices(); void getListsToLook(); void getLaterTop();
+  void getProfile(me.username); void getPinnedFacts(me.username); void getListsToLook(); void getLaterTop();
   const name = me.display_name || me.username;
   return (
     <Suspense fallback={(
@@ -170,7 +170,7 @@ function Top({ p, left, right, about, friend }: { p: Profile; left: ReactNode; r
           : <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={p.name} username={p.username} photo={p.photo} /></span>}
         <div className="w-full min-w-0">
           {about ? about(name) : name}
-          {p.place && <p className={`flex items-center justify-center gap-1.5 text-[15px] text-mut ${p.mine && !p.bio ? "" : "mt-1.5"}`}><Flag code={p.place.code} size={18} />{p.place.city ?? p.place.country}</p>}
+          {p.place && <p className={`flex items-center justify-center gap-1.5 text-[15px] text-mut ${p.mine && !p.bio ? "" : "mt-1.5"}`}><Flag code={p.place.code} size={18} now />{p.place.city ?? p.place.country}</p>}
           <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-mut">
             {p.mine ? <Link href="/diary" className={count}>{things}</Link> : <span className={count}>{things}</span>}
             {p.mine || p.open ? <a href="#lists" className={count}>{lists}</a> : <span className={count}>{lists}</span>}
@@ -180,7 +180,7 @@ function Top({ p, left, right, about, friend }: { p: Profile; left: ReactNode; r
                   {p.asks > 0 && <span className="ml-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--b2)] px-1.5 text-xs font-semibold text-white"
                     aria-label={`${p.asks} waiting for your answer`}>{p.asks}</span>}
                 </Link>
-              : p.friends > 0 && <span className={count}>{friends}</span>}
+              : p.friends > 0 && <span className={count}>{friends}{p.common > 0 && <CommonFriends username={p.username} n={p.common} className="ml-1.5 min-h-11" />}</span>}
           </p>
           {friend}
         </div>
@@ -196,7 +196,7 @@ async function Mine({ p }: { p: Profile }) {
   // Nothing pinned yet and something to choose from: five stand ready, once (Alex, 28 Dec 2026).
   const offer = !p.layout.pinsAsked && p.things >= SOME && p.layout.parts.includes("pins") && lists.every((l) => l.pin == null) ? readyPins(lists, 4) : [];
   const ideasOf = offer.length ? lists.filter((l) => l.done > 1 && l.open !== false).slice(0, 8).map((l) => l.id) : [];
-  const [facts, notices, diary, later, place, today, ideas] = await Promise.all([getPinnedFacts(p.username), getNotices(), getDiaryTop(), getLaterTop(), getMyPlace(), todayHere(),
+  const [facts, diary, later, place, today, ideas] = await Promise.all([getPinnedFacts(p.username), getDiaryTop(), getLaterTop(), getMyPlace(), todayHere(),
     ideasOf.length ? getStatIdeas(ideasOf, []).catch(() => []) : []]);
   const pins = pinned(p.lists, facts, p.layout.pins), any = pins.length > 0, some = p.things >= SOME;
   const ready: Ready | null = offer.length && !any ? { lists: offer.map((l) => l.id), stats: ideas, asked: ideasOf.length } : null;
@@ -245,22 +245,22 @@ async function Mine({ p }: { p: Profile }) {
   return (
     <>
       <NotWhileArranging>
-        <Columns top={<>{top}{badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>}<Notices items={notices} /></>} side={p.layout.parts.includes("later") && laterRow} parts={parts} order={p.layout.parts} />
+        <Columns top={<>{top}{badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>}</>} side={p.layout.parts.includes("later") && laterRow} parts={parts} order={p.layout.parts} />
       </NotWhileArranging>
-      <ArrangeProfile path={path} who={who} lists={p.lists} facts={facts} layout={p.layout} open={p.open} pins={picker} />
+      <ArrangeProfile path={path} who={who} lists={p.lists} facts={facts} layout={p.layout} sees={p.sees!} pins={picker} />
     </>
   );
 }
 
 /** Somebody else's profile, or your own the way they see it (`mine`). */
 async function Theirs({ p, mine = false }: { p: Profile; mine?: boolean }) {
-  const [facts, maker, user] = await Promise.all([mine ? getPinnedFacts(p.username, true) : getPinnedFacts(p.username), getMakerPage(p.username), getUser()]);
-  const signedIn = !!user, friends = p.state === "friends", first = p.name.split(" ")[0], who = whoIs(p), pins = pinned(p.lists, facts, p.layout.pins);
-  const friend = <FriendButton username={p.username} name={p.name} state={p.state} />;
+  const [facts, maker, user, see] = await Promise.all([mine ? getPinnedFacts(p.username, true) : getPinnedFacts(p.username), getMakerPage(p.username), getUser(), getFriendsGet()]);
+  const signedIn = !!user, first = p.name.split(" ")[0], who = whoIs(p), pins = pinned(p.lists, facts, p.layout.pins);
+  const friend = <FriendButton username={p.username} name={p.name} photo={p.photo} state={p.state} signedIn={signedIn || mine} see={see} lists={listsToFollow(p)} />;
   const lists = p.open && p.lists.length > 0 && (
     <section aria-labelledby="lists">
-      <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>{friends ? "Lists, tap one to compare" : "Follows"}</h2>
-      <ListRows lists={p.lists} who={who} others compareWith={friends ? p.username : undefined} />
+      <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>{p.ticks ? "Lists, tap one to compare" : "Follows"}</h2>
+      <ListRows lists={p.lists} who={who} others compareWith={p.ticks ? p.username : undefined} />
     </section>
   );
   // Whoever makes lists for others: their covers first.
@@ -268,7 +268,7 @@ async function Theirs({ p, mine = false }: { p: Profile; mine?: boolean }) {
   const parts: Partial<Record<Part, ReactNode>> = {
     pins: pins.length > 0 && <PinsPart pins={pins} line={!p.layout.pins.length} who={who} />,
     lists,
-    map: p.been && p.been.codes.length > 0 && <MapPart been={p.been} title={`Where ${first} has been`} href={p.been.slug && (friends && p.lists.some((l) => l.slug === p.been!.slug) ? `/u/${p.username}/l/${p.been.slug}` : `/l/${p.been.slug}`)} />,
+    map: p.been && p.been.codes.length > 0 && <MapPart been={p.been} title={`Where ${first} has been`} href={p.been.slug && (p.ticks && p.lists.some((l) => l.slug === p.been!.slug) ? `/u/${p.username}/l/${p.been.slug}` : `/l/${p.been.slug}`)} />,
   };
   const top = (
     <Top p={p} friend={friend} right={<ShareTheirs path={`/u/${p.username}`} name={p.name} />}

@@ -1,4 +1,26 @@
-Key,Name,Town,Country,Latitude,Longitude,Setting,Closed,Approximate,Source
-karting/race-planet-amsterdam,Race Planet Amsterdam,Amsterdam,NL,52.3953,4.8137,Indoor,2026-11,yes,https://www.racexpress.nl/formule-1/iconische-race-planet-amsterdam-sluit-op-1-november-2026-na-ruim-30-jaar-bleekemolens-geven-tekst-en-uitleg/n/155345
-karting/silverstone-zwanenburg,Silverstone Party Center,Zwanenburg,NL,52.383541,4.734255,Indoor,,,https://kartkings.eu/blogs/karting/all-the-go-kart-tracks-netherlands-overview
-karting/killarney-cape-town,Killarney Kart Circuit,Cape Town,ZA,-33.823713,18.529089,Outdoor,,yes,https://www.motorsport.co.za/venue/killarney-kart-circuit/
+Key,Name,Town,Country,Latitude,Longitude,Setting,Closed,Reopens,Approximate,Address,Website,Source
+karting/race-planet-amsterdam,Race Planet Amsterdam,Amsterdam,NL,52.3953,4.8137,Indoor,2026-11,,yes,,,https://www.racexpress.nl/formule-1/iconische-race-planet-amsterdam-sluit-op-1-november-2026-na-ruim-30-jaar-bleekemolens-geven-tekst-en-uitleg/n/155345
+karting/silverstone-zwanenburg,Silverstone Party Center,Zwanenburg,NL,52.383541,4.734255,Indoor,,,,,,https://kartkings.eu/blogs/karting/all-the-go-kart-tracks-netherlands-overview
+karting/killarney-cape-town,Killarney Kart Circuit,Cape Town,ZA,-33.823713,18.529089,Outdoor,,,yes,,,https://www.motorsport.co.za/venue/killarney-kart-circuit/
+karting/k1-speed-rogers,K1 Speed Rogers,Rogers,US,36.336375,-94.147992,Indoor,,,,2107 W Walnut St,https://www.k1speed.com/rogers-location.html,https://www.k1speed.com/rogers-location.html
+karting/k1-speed-chula-vista,K1 Speed Chula Vista,Chula Vista,US,32.652588,-116.955077,Indoor,,,,881 District Pl,https://www.k1speed.com/chula-vista-location.html,https://www.k1speed.com/chula-vista-location.html
+karting/k1-speed-clovis,K1 Speed Clovis,Clovis,US,36.805972,-119.69319,Indoor,,,,1200 Shaw Ave Suite 101,https://www.k1speed.com/clovis-location.html,https://www.k1speed.com/clovis-location.html
+karting/k1-speed-corona,K1 Speed Corona,Corona,US,33.876075,-117.534274,Indoor,,,,1594 E Bentley Dr,https://www.k1speed.com/corona-location.html,https://www.k1speed.com/corona-location.html
+karting/k1-speed-culver-city,K1 Speed Culver City,Culver City,US,34.027348,-118.386555,Indoor,,,,3960 Landmark St,https://www.k1speed.com/culver-city-location.html,https://www.k1speed.com/culver-city-location.html
+karting/k1-speed-daytona,K1 Speed Daytona Beach,Daytona Beach,US,29.178678,-81.077986,Indoor,,,,"2455 W International Speedway Blvd, Suite 300",https://www.k1speed.com/daytona-location.html,https://www.k1speed.com/daytona-location.html
+karting/k1-speed-tampa-bay,K1 Speed Tampa Bay,Tampa,US,27.976033,-82.341822,Indoor,,,,3404 Cragmont Dr,https://www.k1speed.com/tampa-bay-location.html,https://www.k1speed.com/tampa-bay-location.html
+karting/k1-speed-kansas-city,K1 Speed Kansas City,Kansas City,US,39.117066,-94.805958,Indoor,,,,1110 N 98th St,https://www.k1speed.com/kansas-city-location.html,https://www.k1speed.com/kansas-city-location.html
+karting/k1-speed-traverse-city,K1 Speed Traverse City,Traverse City,US,44.734983,-85.59918,Indoor,yes,yes,,1212 W South Airport Rd,https://www.k1speed.com/traverse-city-location.html,https://www.k1speed.com/traverse-city-location.html
+karting/k1-speed-lees-summit,K1 Speed Lee's Summit,Lee's Summit,US,38.965737,-94.360283,Indoor,,,,2911 NE Independence Ave,https://www.k1speed.com/lees-summit-location.html,https://www.k1speed.com/lees-summit-location.html
+karting/k1-speed-cinnaminson,K1 Speed Cinnaminson,Cinnaminson,US,39.99714,-74.991911,Indoor,,,,1103 US Route 130 South,https://www.k1speed.com/cinnaminson-location.html,https://www.k1speed.com/cinnaminson-location.html
+karting/k1-speed-cleveland,K1 Speed Cleveland Avon,Avon,US,41.469051,-81.989959,Indoor,,,,1500 Nagel Rd,https://www.k1speed.com/cleveland-location.html,https://www.k1speed.com/cleveland-location.html
+karting/k1-speed-columbus,K1 Speed Columbus,Hilliard,US,40.029512,-83.116658,Indoor,,,,3700 Fishinger Blvd,https://www.k1speed.com/columbus-location.html,https://www.k1speed.com/columbus-location.html
+karting/k1-speed-harrisburg,K1 Speed Harrisburg,Lemoyne,US,40.240413,-76.90139,Indoor,,,,1001 Bosler Ave,https://www.k1speed.com/harrisburg-location.html,https://www.k1speed.com/harrisburg-location.html
+karting/k1-speed-knoxville,K1 Speed Knoxville,Knoxville,US,35.913198,-84.099471,Indoor,,,,297 N Seven Oaks Dr,https://www.k1speed.com/knoxville-location.html,https://www.k1speed.com/knoxville-location.html
+karting/k1-speed-nashville,K1 Speed Nashville,Nashville,US,36.161092,-86.760051,Indoor,,,,404 Davidson St,https://www.k1speed.com/nashville-location.html,https://www.k1speed.com/nashville-location.html
+karting/k1-speed-the-woodlands,K1 Speed The Woodlands Conroe,Conroe,US,30.20913,-95.454253,Indoor,,,,15 S Trade Center Pkwy,https://www.k1speed.com/the-woodlands-location.html,https://www.k1speed.com/the-woodlands-location.html
+karting/k1-speed-caguas,K1 Speed Caguas,Caguas,PR,18.237067,-66.040629,Indoor,,,,"400 Calle Betances, Las Catalinas Mall",https://www.k1speed.com/caguas-location.html,https://www.k1speed.com/caguas-location.html
+karting/k1-speed-canovanas,K1 Speed Canóvanas,Canóvanas,PR,18.375386,-65.882791,Indoor,,,,"18400 State Road 3, Suite 205",https://www.k1speed.com/canovanas-location.html,https://www.k1speed.com/canovanas-location.html
+karting/k1-speed-cambridge,K1 Speed Cambridge,Cambridge,CA,43.393686,-80.32046,Indoor,,,,355 Hespeler Rd Unit 320,https://www.k1speed.ca/cambridge.html,https://www.k1speed.ca/cambridge.html
+karting/k1-speed-artz-pedregal,K1 Speed Artz Pedregal,Mexico City,MX,19.313736,-99.219206,Indoor,,,,Periférico Sur 3720,https://www.k1speed.mx/artz.html,https://www.k1speed.mx/artz.html
+karting/k1-speed-coapa,K1 Speed Coapa,Mexico City,MX,19.299219,-99.137166,Indoor,,,,Calz. Acoxpa 610,https://www.k1speed.mx/coapa.html,https://www.k1speed.mx/coapa.html

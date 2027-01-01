@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 import {
-  AirplaneTilt, Armchair, CalendarBlank, Camera, Car, Coffee, Hash, Lock, MicrophoneStage, NotePencil, Receipt, Star, Ticket, Timer, Trophy, Users,
+  AirplaneTilt, Armchair, Barbell, CalendarBlank, Camera, Car, Coffee, Hash, Lock, MicrophoneStage, NotePencil, Receipt, Star, Ticket, Timer, Trophy, Users,
 } from "@phosphor-icons/react";
 import { DateField } from "@/components/date-field";
 import { ActsPick } from "@/components/acts-pick";
 import { ChoicePick } from "@/components/choice-pick";
 import { RatingInput } from "@/components/rating";
+import { TimeField } from "@/components/time-field";
 import { actsValue, choiceValue, readChoice, readChoices, type Choice } from "@/lib/choices";
 import { CURRENCIES, readPrice } from "@/lib/currency";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
-import { isAsked, readSaw, sawText } from "@/lib/venues";
+import { isAsked, readSaw, sawText, WATCHED } from "@/lib/venues";
 import { MODE_LABEL } from "@/lib/log-lines";
 
 // The questions of a log, one by one: for the form (log-form.tsx) and for the row of icons right after a tick (quick-log.tsx).
@@ -18,7 +19,7 @@ import { MODE_LABEL } from "@/lib/log-lines";
 export const FIELD_ICON: Record<string, typeof Star> = {
   rating: Star, note: NotePencil, companions: Users, visibility: Lock, photos: Camera, date: CalendarBlank,
   stand: Armchair, series: Trophy, venue: Ticket, acts: MicrophoneStage, best_dish: Coffee, generation: Car, progress: Hash, mode: Car,
-  flight: AirplaneTilt, cabin: Armchair, version: AirplaneTilt, lap_time: Timer, price: Receipt,
+  flight: AirplaneTilt, cabin: Armchair, division: Barbell, version: AirplaneTilt, lap_time: Timer, finish_time: Timer, price: Receipt,
 };
 
 
@@ -38,7 +39,7 @@ export function valuesOf(edit: EntityLog | null | undefined, fields: FieldDef[],
     rating: edit?.rating ?? 0, note: edit?.note ?? "", private: edit?.private ?? false, mode: edit?.mode ?? "",
     companions: (edit?.companions ?? []).join(", "), best_dish: str("best_dish"),
     series: picked("series"), stand: picked("stand"), venue: picked("venue"), acts: readChoices(ef.acts), generation: picked("generation"), version: picked("version"),
-    flight: str("flight"), cabin: str("cabin"), lap_time: str("lap_time"), saw: readSaw(ef.saw),
+    flight: str("flight"), cabin: str("cabin"), division: str("division"), lap_time: str("lap_time"), finish_time: str("finish_time"), saw: readSaw(ef.saw),
     price: edit?.price ? String(edit.price.amount) : "", currency: edit?.price?.currency ?? currency,
     progressDone: (prog.done ?? "") as number | "", progressTotal: (prog.total ?? "") as number | "",
   };
@@ -58,7 +59,7 @@ export function toInput(entityId: string, v: LogValues): LogInput | null {
   if (v.saw.length) fieldsOut.saw = v.saw;
   if (v.acts.length) fieldsOut.acts = actsValue(v.acts);
   if (v.best_dish) fieldsOut.best_dish = v.best_dish;
-  for (const k of ["flight", "cabin", "lap_time"] as const) if (v[k]) fieldsOut[k] = v[k];
+  for (const k of ["flight", "cabin", "division", "lap_time", "finish_time"] as const) if (v[k]) fieldsOut[k] = v[k];
   if (v.progressDone !== "" || v.progressTotal !== "") fieldsOut.progress = { done: v.progressDone || 0, total: v.progressTotal || null };
   const paid = readPrice(v.price);
   if (v.price.trim() && !paid) return null;
@@ -104,7 +105,7 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
       );
     case "series": case "stand": case "venue": case "generation": case "version": {
       const key = f.key as "series" | "stand" | "venue" | "generation" | "version";
-      return <ChoicePick label={f.label} field={f.key} entityId={entityId} choices={f.choices} shared={f.shared} own={f.own} isPrivate={v.private} start={start && !isFilled(v, f.key)} value={v[key]} onChange={(c) => set(key, c)} />;
+      return <ChoicePick label={f.label} field={f.key} entityId={entityId} choices={f.choices} shared={f.shared} own={f.own} checked={f.checked} isPrivate={v.private} start={start && !isFilled(v, f.key)} value={v[key]} onChange={(c) => set(key, c)} />;
     }
     case "saw":
       return (
@@ -113,7 +114,7 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
             {f.choices.map(({ name }) => {
               const on = v.saw.includes(name);
               return (
-                <button key={name} type="button" aria-pressed={on} onClick={() => set("saw", on ? v.saw.filter((x) => x !== name) : [...v.saw, name])}
+                <button key={name} type="button" aria-pressed={on} onClick={() => set("saw", f.choices.some((c) => c.name === WATCHED) ? [name] : on ? v.saw.filter((x) => x !== name) : [...v.saw, name])}
                   className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3.5 text-[15px] font-medium ${on ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{sawText(name)}</button>
               );
             })}
@@ -122,6 +123,18 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
       );
     case "acts":
       return <ActsPick label={f.label} value={v.acts} onChange={(all) => set("acts", all)} />;
+    // A few short answers: all in sight (Alex, 30 Dec 2026).
+    case "division":
+      return (
+        <div role="group" aria-label={f.label}>{label}
+          <div className="flex flex-wrap gap-2">
+            {(f.options as string[]).map((o) => (
+              <button key={o} type="button" aria-pressed={v.division === o} onClick={() => set("division", v.division === o ? "" : o)}
+                className={`tap-tall inline-flex min-h-10 items-center rounded-full border px-3 text-[15px] font-medium ${v.division === o ? "border-acc bg-tint text-tk" : "border-cl bg-card text-ink"}`}>{o}</button>
+            ))}
+          </div>
+        </div>
+      );
     case "flight": case "cabin": {
       const key = f.key as "flight" | "cabin";
       return (
@@ -133,8 +146,10 @@ export function LogField({ f, v, set, entityId, start }: { f: FieldDef; v: LogVa
         </div>
       );
     }
-    case "lap_time":
-      return <div>{label}<input className={input} value={v.lap_time} placeholder="0:45.3" onChange={(e) => set("lap_time", e.target.value)} /></div>;
+    case "lap_time": case "finish_time": {
+      const key = f.key as "lap_time" | "finish_time";
+      return <TimeField kind={key === "lap_time" ? "lap" : "finish"} label={f.label} value={v[key]} long={f.long} start={start && !v[key]} onChange={(t) => set(key, t)} />;
+    }
     case "price":
       return (
         <div>{label}

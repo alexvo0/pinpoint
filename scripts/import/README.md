@@ -22,6 +22,8 @@ Builds lists from open data and loads them into Supabase.
 
 The theatres that a log of a musical can name are no list. `node scripts/import/theatres.mts` reads them from Wikidata (CC0), takes the city from Natural Earth (public domain) and writes the migration that adds them.
 
+How well known the things on our long lists are, for the first minutes, comes from `node scripts/import/well-known.mts --apply` (Wikidata, CC0): in how many languages Wikipedia writes about each. The workflow "Well known" runs it each month.
+
 To update a hand-picked list, edit the sheet, download that tab as CSV and replace the file in `curated/`. Only rows marked "Keep" are loaded.
 
 F1DB may be used commercially if it is credited. The load stores the credit in `catalogues`, and the app has to show it with both race track lists. Do not switch to Jolpica or Ergast: they only allow non-commercial use.
@@ -30,7 +32,7 @@ LEGO box photos belong to the LEGO Group, so they are not used, and the credit s
 
 McDonald's comes from Overture and not from OpenStreetMap, whose licence would require sharing our own branch data under the same terms. Do not mix the two. To update it, run `python scripts/import/overture/mcdonalds.py <release>` and then the build. The build compares the result with McDonald's own count per country in `review`: update `OWN_COUNTS` once a year. China has under a quarter of its branches, and many Asian and Arabic addresses are only in the local script.
 
-Karting comes from Overture for the same reason as McDonald's: OpenStreetMap's licence would require sharing our data under the same terms. Run `python scripts/import/overture/karting.py <release>` and then the build. Overture has no indoor or outdoor field, so it is filled only where the name says it, and people suggest the rest. It misses some tracks, which go in `curated/karting-extra.csv`.
+Karting comes from Overture for the same reason as McDonald's: OpenStreetMap's licence would require sharing our data under the same terms. Run `python scripts/import/overture/karting.py <release>` and then the build. Overture has no indoor or outdoor field, so it is filled only where the name says it, and people suggest the rest. It misses some tracks, which go in `curated/karting-extra.csv`. Dozens of tracks of a chain have one name, so `curated/karting-names.csv` says what the chain calls each of them ("TeamSport Go Karting West London Acton"), and any other name in several towns gets its town behind it (`track-names.mts`; Alex, 31 Dec 2026). A name we replaced stays findable.
 
 A closed airport, airline or track stays on its list with `attributes.closed`.
 
@@ -71,7 +73,9 @@ It needs the repository secret `DATABASE_URL`: Supabase's "Session pooler" addre
 
 ## Names people know
 
-McDonald's at an airport or a big station, and those with a street in another script, get a name people know: "Arlanda Airport", "Central Station", "Near Ōtsuka Station" (Alex, 28 Dec 2026). `npm run import -- build mcdonalds-names` works them out from our airports and the stations on Wikidata and writes `built/mcdonalds-names.json`; the build of `mcdonalds` puts them in `attributes.known`, and the app shows the address behind the city. So the order is `mcdonalds`, `mcdonalds-cities`, `mcdonalds-names`, `mcdonalds` again.
+McDonald's at an airport or a big station, and those with a street in another script, get a name people know: "Arlanda Airport", "Central Station", "Near Ōtsuka Station" (Alex, 28 Dec 2026). `npm run import -- build mcdonalds-names` works them out from our airports and the stations on Wikidata and writes `built/mcdonalds-names.json`; the build of `mcdonalds` puts them in `attributes.known`, and the app shows the address behind the city. All others get what McDonald's itself calls them in its restaurant finder, "Liverpool Street" for Unit 25 The Concourse (`branch-names.mts`; Alex, 31 Dec 2026). The finder comes from [All the Places](https://www.alltheplaces.xyz/) (CC0, each week), kept in `overture/finder/`; delete that folder for fresh files. It has only streets for the United States, Germany, Austria and Poland, and nothing for China, so the street stays there. Never fill these names from OpenStreetMap. So the order is `mcdonalds`, `mcdonalds-cities`, `mcdonalds-names`, `mcdonalds` again.
+
+A merge never loads the lists named in `at-night.txt`, because thousands of rows at once make the app slow. Start the workflow "Load catalogues" at night with their names instead (`mcdonalds karting-tracks`).
 
 `mcdonalds-names` is no list: a load accepts the name, because the workflow gives every built file that changed, and does nothing with it. That last build also writes `src/lib/left-out/mcdonalds.json`: branches our source has but we left out as uncertain. "Add a McDonald's" offers them under "Not on the list yet".
 
@@ -108,11 +112,13 @@ Parks inside a World Heritage site get no edge to it. Those pairs are in the rev
 
 New content is looked at in the back-end (`/admin`, To review), not in a sheet and not in a merge.
 
-1. A builder writes `scripts/import/waiting/<name>.json` (format: `waiting/types.mts`; examples: `theatres.mts`, and `venues.mts`, which makes the lists of concert, football, rugby and other venues in one go). It asks as little as possible: a few questions about the whole list, and groups with a reason to look at them. Everything without a remark is on the list.
+1. A builder writes `scripts/import/waiting/<name>.json` (format: `waiting/types.mts`; examples: `theatres.mts`, and `venues.mts`, which makes the lists of concert, football, rugby and other venues in one go). It asks as little as possible: a few questions about the whole list, and groups with a reason to look at them. Everything without a remark is on the list. A new list says under `check` how it does on the rules for content (`ContentCheck`; example: `six.mts`): part of what, always in Explore, picked by whom, how often it changes, whether people can add one. Without it the hand-in refuses it; a catalogue needs none. A list of the best in one city names that city there (`city`, its Wikidata id; example: `cities.mts`), so it stands on top of Nearby and is no part of a catalogue.
 2. Commit that file on a branch and push it. The workflow "Hand in lists to review" puts it in the database, in tables of its own (`list_drafts`, `list_draft_things`, `list_draft_pairs`), where only an admin sees it. Don't merge the file.
-3. An admin answers and taps "Put live". That goes a few hundred things at a time; Undo on the same page takes it all back, except what somebody logged or merged since. That works for a month; then what only undo needed is emptied, to save room.
+3. An admin answers and taps "Put live". That goes a few hundred things at a time; Undo on the same page takes it all back, except what somebody logged or merged since. That works for a week; then what only undo needed goes the next time a list is handed in, to save room.
 
 A later version under the same `key` (or with `list`, the slug of a list that was not made this way) comes in as an update with only what is new, changed or gone. Edits by hand stay unless an admin picks the new value. Handing in an unchanged file does nothing.
+
+A few things to put right on a list that is live (a name nobody uses, a museum that closed) come in as `fixes: true` with `list`: only those things are looked at, nothing counts as gone, the old name stays as another name, and what an admin says yes to is kept like an edit by hand. See `waiting/city-fixes.mts`.
 
 ## Pictures
 

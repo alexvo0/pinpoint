@@ -26,14 +26,15 @@ export function keepPage(path: string, box: Element) {
     // The map you can move is a drawing that can't be copied: the still one below it takes its place.
     copy.querySelectorAll("dialog[data-map]").forEach((map) => {
       const still = document.createElement("div");
-      still.className = map.className;
+      // Small, also when it was large at that moment.
+      still.className = map.getAttribute("data-small") ?? map.className;
       if (map.firstElementChild) { map.firstElementChild.classList.remove("invisible"); still.append(map.firstElementChild); }
       map.replaceWith(still);
     });
     // What is shown once (data-once) has been seen by the next time.
     copy.querySelectorAll("script,dialog,template,option:nth-child(n+3),[data-once]").forEach((x) => x.remove());
     copy.querySelectorAll("input,textarea").forEach((x) => x.setAttribute("readonly", ""));
-    const kept: Kept = { user, day: new Date().toDateString(), html: copy.innerHTML, main: box.closest("main")?.className }, text = JSON.stringify(kept);
+    const kept: Kept = { user, day: new Date().toDateString(), html: copy.innerHTML, main: box.closest("main")?.className || box.parentElement?.className }, text = JSON.stringify(kept);
     const rest = index().filter((e) => e.path !== path);
     drop(path);
     const next = text.length > MOST ? rest : [{ path, size: text.length }, ...rest];

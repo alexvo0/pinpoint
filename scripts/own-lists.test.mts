@@ -47,7 +47,7 @@ test("the best known city of a name, and only names that are nearly the same", (
   assert.deepEqual(picks([like("NEMO", "NEMO Science Museum", "museum"), like("Rijksmusem", "Rijksmuseum", "museum")], "Museums"), [null, "9"]);
 });
 test("what the name of a list says is on it", () => {
-  assert.deepEqual(sortOf("Pizza places in Rome", null), ["restaurant", "mcdonalds"]);
+  assert.deepEqual(sortOf("Pizza places in Rome", null), ["restaurant", "mcdonalds", "pub"]);
   assert.equal(sortOf("Places I've been", "other"), "places");
   assert.equal(sortOf("Whiskies", null), null);
   assert.deepEqual(sortOf("Castles of Wales", null, [["castle", ["Castle", "castles"]]]), ["castle"]);
@@ -63,6 +63,11 @@ test("clearly the same needs no question, two that can be it do (Alex, 29 Dec 20
   assert.deepEqual(picks([like("Lion King", m("1", "The Lion King"), m("2", "Lion King, The"))], "Musicals"), ["1"]);
   assert.deepEqual(picks([like("Lion King", m("1", "The Lion King"), m("2", "A Lion King"))], "Musicals"), [null]);
   assert.deepEqual(picks([like("Phantom", m("1", "The Phantom of the Opera"))], "Musicals"), [null]);
+  // The film has "Lion King" as another name. On a list of films it is that one.
+  const both: NameMatch = { name: "Lion King", exact: [m("9", "The Lion King", "film")], like: [m("1", "The Lion King"), m("9", "The Lion King", "film")] };
+  assert.deepEqual([picks([both], "Musicals"), picks([both], "Films")], [["1"], ["9"]]);
+  assert.deepEqual(picks([{ ...both, like: null }], "Musicals"), ["new"]);
+  assert.deepEqual(picks([{ name: "The Mousetrap", exact: [m("2", "The Mousetrap", "play")], like: null }], "Musicals"), ["2"]);
 });
 test("a theatre is the one in that city, however it was typed", () => {
   const f = (id: string, name: string) => ({ id, name, city: "London", type: "stadium" });

@@ -6,13 +6,27 @@ const SLOW = 1000;
 type Why = "time" | "refused" | "away" | "broke";
 const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/`;
 
-/** Writes down that an answer was slow or failed: which part of the app, never whose or what was asked. */
-export async function noteSlip(what: string, ms: number, why: Why | null = null): Promise<void> {
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-  await fetch(`${base}rpc/note_slip`, {
-    method: "POST", signal: AbortSignal.timeout(2000), headers: { apikey: key, "content-type": "application/json" },
-    body: JSON.stringify({ p_what: what, p_ms: Math.round(ms), p_why: why }),
-  }).catch(() => {});
+/** How long notes wait for each other. */
+const TOGETHER = 1500;
+type Note = { what: string; ms: number; why: Why | null };
+let waiting: Note[] = [], sending: Promise<void> | null = null;
+
+/**
+ * Writes down that an answer was slow or failed: which part of the app, never whose or what was asked. Notes go together,
+ * because they come just when the database has a hard time: one question for all of them, not one each.
+ */
+export function noteSlip(what: string, ms: number, why: Why | null = null): Promise<void> {
+  waiting.push({ what, ms: Math.round(ms), why });
+  return sending ??= (async () => {
+    await new Promise((r) => setTimeout(r, TOGETHER));
+    const notes = waiting.splice(0, 50);
+    sending = null;
+    waiting = [];
+    await fetch(`${base}rpc/note_slips`, {
+      method: "POST", signal: AbortSignal.timeout(2000), headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, "content-type": "application/json" },
+      body: JSON.stringify({ p_notes: notes }),
+    }).catch(() => {});
+  })();
 }
 
 async function whyOf(res: Response): Promise<Why> {
@@ -29,8 +43,8 @@ export const timedFetch: typeof fetch = async (input, init) => {
   const note = async (why: Why | null) => {
     const ms = performance.now() - start;
     if (!why && ms < SLOW) return;
-    // After the page is sent. In the cache everybody shares there is no page to wait for, so it goes along right away.
-    try { after(() => noteSlip(what, ms, why)); } catch { await noteSlip(what, ms, why); }
+    // After the page is sent. In the cache everybody shares there is no page to wait for, and nobody waits for the note.
+    try { after(() => noteSlip(what, ms, why)); } catch { void noteSlip(what, ms, why); }
   };
   try {
     const res = await fetch(input, init);

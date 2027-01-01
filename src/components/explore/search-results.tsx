@@ -22,7 +22,7 @@ function ThingRow({ t }: { t: SearchHit }) {
       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
         <FitName name={branchOf(t.type, t.name).name} />
         <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
-          {t.type !== "country" && <Flag code={t.country} size={16} />}{branchOf(t.type, t.name).address ?? category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
+          {t.type !== "country" && <Flag code={t.country} size={16} />}{branchOf(t.type, t.name).address ?? category(t.type).label}{t.area && ` \u00b7 ${t.area}`}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
         </span>
       </Link>
       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />
@@ -38,7 +38,7 @@ function Best({ t }: { t: SearchHit }) {
         <CategoryTile categoryKey={t.type} size={56} />
         <span className="min-w-0 flex-1">
           <span className="block font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{t.name}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.area && ` \u00b7 ${t.area}`}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}</span>
         </span>
       </Link>
       <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />
@@ -54,6 +54,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
   const { best, things, lists, categories, close, failed } = found;
   const single = things.filter((t) => !BRANCHES.has(t.type)), branches = things.filter((t) => BRANCHES.has(t.type));
   const chip = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-edge bg-pill text-ink"}`;
+  const line = (l: SearchList) => { const name = sizeText(l, place(l)?.name); return name ? { id: l.key, name, code: place(l)?.code ?? null } : null; };
   const place = (l: SearchList) => (l.part?.own ? null : l.part ?? (l.scope ? { ...l.scope, id: l.id } : null));
   // What you follow shows how far you are; anything else how large it is, with a plus to follow it, as in Explore.
   const inside = (l: SearchList) => (
@@ -61,7 +62,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
       <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
       <span className="min-w-0 flex-1 py-2">
         {l.mine ? <ListName name={l.name} part={place(l)} total={<OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} />} />
-          : <ListName name={l.name} part={{ id: l.key, name: sizeText(l, place(l)?.name), code: place(l)?.code ?? null }} />}
+          : <ListName name={l.name} part={line(l)} />}
       </span>
       {l.mine && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
     </>

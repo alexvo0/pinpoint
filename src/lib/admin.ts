@@ -1,4 +1,5 @@
 import "server-only";
+import type { ListLook } from "@/lib/categories";
 import { cache } from "react";
 import { readChoices, uniqueChoices, type AddedChoice, type Choice } from "@/lib/choices";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +7,7 @@ import { readNameCounts } from "@/lib/shared";
 import { branchName } from "@/lib/data";
 import type { Health, Pace } from "@/lib/health-text";
 import { doubleCases, type DoublesQueue } from "@/lib/doubles";
-import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftRow, DraftShow, Edit, MissingPlace, Option, Queue, Ref, TypedAnswer } from "@/lib/admin-types";
+import type { AdminCategory, AdminEntity, AdminList, AdminListRow, Double, Draft, DraftReady, DraftRow, DraftShow, Edit, LoneList, MissingPlace, NameList, NewName, Option, Queue, Ref, RemovedDraft, TypedAnswer } from "@/lib/admin-types";
 
 /**
  * Whether the signed-in person may use the back-end. This only decides what to draw: every admin_*
@@ -28,7 +29,7 @@ async function read<T>(fn: string, args: Record<string, unknown> = {}): Promise<
 }
 
 /** fixed: from the source or for the whole category, so not to take off here. */
-export type ThingChoices = { field: string; label: string; shared: boolean; fixed: Choice[]; added: AddedChoice[] };
+export type ThingChoices = { field: string; label: string; shared: boolean; /** The same everywhere, such as seat areas. */ wide: boolean; fixed: Choice[]; added: AddedChoice[] };
 
 export const PAGE = 100;
 const getNames = cache(async () => readNameCounts(await createClient()));
@@ -39,18 +40,19 @@ async function withNames<T extends { yours_first: boolean; names?: number }>(row
   return rows.map((r) => (r.yours_first ? { ...r, names: names[kind(r) ?? ""] } : r));
 }
 type RawMissing = Omit<MissingPlace, "near"> & { address: string | null; near: (MissingPlace["near"][number] & { type: string; address: string | null })[] };
+export const getNewNames = () => read<NewName[]>("admin_new_names");
 export const getQueue = cache(async (): Promise<Queue> => {
-  const [queue, answers, doubles, missing] = await Promise.all([
-    read<Omit<Queue, "answers" | "doubles" | "missing">>("admin_queue"), read<TypedAnswer[]>("admin_answers"), read<DoublesQueue>("admin_doubles_queue"),
-    read<RawMissing[]>("admin_missing"),
+  const [queue, answers, doubles, missing, names] = await Promise.all([
+    read<Omit<Queue, "answers" | "doubles" | "missing" | "names" | "nameLists">>("admin_queue"), read<TypedAnswer[]>("admin_answers"), read<DoublesQueue>("admin_doubles_queue"),
+    read<RawMissing[]>("admin_missing"), getNewNames(),
   ]);
-  return { ...queue, answers, doubles: doubleCases(doubles),
+  return { ...queue, answers, names, nameLists: names.length ? await read<NameList[]>("admin_name_lists") : [], doubles: doubleCases(doubles),
     missing: missing.map((m) => ({ ...m, name: branchName(m.type, m.name, m.address), near: m.near.map((n) => ({ ...n, name: branchName(n.type, n.name, n.address) })) })) };
 });
-export async function getLists(q: string | null, filter: string, page: number) {
-  const { total, rows } = await read<{ total: number; rows: AdminListRow[] }>("admin_lists", { p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
-  return { total, rows: await withNames(rows, (l) => l.type) };
-}
+/** Every list at once: a few hundred short rows, so filtering them asks nothing more. */
+export const getLists = async () => withNames(await read<AdminListRow[]>("admin_all_lists"), (l) => l.type);
+/** Per list how many of its places have no spot. Slow, so it comes after the page. */
+export const getNoPlace = () => read<Record<string, number>>("admin_no_place");
 export async function getAdminList(id: string, q: string | null, filter: string, page: number) {
   const list = await read<AdminList | null>("admin_list", { p_id: Number(id), p_q: q, p_filter: filter, p_limit: PAGE, p_offset: page * PAGE });
   return list && (await withNames([list], (l) => l.type))[0];
@@ -58,7 +60,10 @@ export async function getAdminList(id: string, q: string | null, filter: string,
 export const getDoubles = (id: string) => read<Double[]>("admin_doubles", { p_list: Number(id) });
 export const getAdminEntity = (id: string) => read<AdminEntity | null>("admin_entity", { p_id: Number(id) });
 export const findThings = (q: string, type: string | null = null) => read<Ref[]>("admin_find", { p_q: q, p_type: type });
-export const getHistory = (before: string | null) => read<Edit[]>("admin_history", { p_before: before ? Number(before) : null });
+export const getHistory = (before: string | null, about: string | null = null, q: string | null = null, limit = 50) =>
+  read<Edit[]>("admin_history", { p_before: before ? Number(before) : null, p_about: about, p_q: q, p_limit: limit });
+
+export const getDraftReady = () => read<Record<string, DraftReady>>("admin_draft_ready");
 
 export const getHealth = () => read<Health>("admin_health");
 export const getPace = () => read<Pace[]>("admin_pace");
@@ -66,16 +71,23 @@ export const getPace = () => read<Pace[]>("admin_pace");
 export const getHealthOff = () => read<number>("admin_health_off").catch(() => 0);
 export const getLacking = (type: string, detail: string, page: number) =>
   read<{ total: number; rows: Ref[] } | null>("admin_lacking", { p_type: type, p_detail: detail, p_limit: PAGE, p_offset: page * PAGE });
+/** Lists of ours that are part of nothing. */
+export const getLone = () => read<LoneList[]>("admin_no_catalogue");
 /** Lists of ours for Popular in Explore, the chosen ones first and in order. */
 export const getPopular = async () => (await read<{ id: string; name: string; type: string | null; icon: string | null; hue: string | null; on: boolean; themes: string[] }[]>("admin_popular"))
   .map(({ type, icon, hue, themes, ...l }) => ({ ...l, /** The small line below the name. */ parts: themes.map((name) => ({ name })), categoryKey: type, look: { icon, hue } }));
+export type StartRow = { id: string; name: string; categoryKey: string | null; category: string | null; look: ListLook; followers: number; /** It has a place in the order. */ placed: boolean };
+/** Per theme the lists somebody can pick from in the first minutes, in their order. */
+export const getStartLists = async () => (await read<{ id: number; key: string; name: string; lists: (Omit<StartRow, "look" | "categoryKey"> & { type: string | null; icon: string | null; hue: string | null })[] }[]>("admin_start_lists"))
+  .map((t) => ({ ...t, lists: t.lists.map(({ type, icon, hue, ...l }): StartRow => ({ ...l, categoryKey: type, look: { icon, hue } })) }));
 /** Words at least two people searched for and found nothing. */
 export const getMissed = () => read<{ words: string; people: number; at: string }[]>("admin_missed");
 
 /** How much waits for an answer: the number beside "To review". */
 export const waitingIn = (q: Queue, drafts: DraftRow[]) =>
-  q.counts.reduce((n, c) => n + c.n, q.lists.length + q.things.length + q.answers.length + q.doubles.length + q.missing.length + drafts.length);
+  q.counts.reduce((n, c) => n + c.n, q.lists.length + q.things.length + q.answers.length + q.doubles.length + q.missing.length + q.names.length + drafts.length);
 export const getDrafts = cache(async () => withNames(await read<DraftRow[]>("admin_drafts"), (d) => d.type));
+export const getRemovedDrafts = () => read<RemovedDraft[]>("admin_removed_drafts");
 export async function getDraft(id: string) {
   const draft = await read<Draft | null>("admin_draft", { p_id: Number(id) });
   return draft && (await withNames([draft], (d) => d.category))[0];
@@ -106,7 +118,7 @@ export async function getThingChoices(id: string, type: string): Promise<ThingCh
   const supabase = await createClient();
   const [{ data: on }, { data: defs }, { data: added }, { data: thing }] = await Promise.all([
     supabase.from("entity_type_log_fields").select("field_key,label_override,options_override,entity_types!inner(key)").eq("entity_types.key", type).order("position"),
-    supabase.from("log_field_defs").select("key,label,options,choices_from,shared_choices").eq("own_answer", true),
+    supabase.from("log_field_defs").select("key,label,options,choices_from,shared_choices,together").eq("own_answer", true),
     supabase.rpc("log_choices_of", { p_entity: Number(id) }),
     supabase.from("entities").select("attributes").eq("id", Number(id)).maybeSingle(),
   ]);
@@ -114,9 +126,9 @@ export async function getThingChoices(id: string, type: string): Promise<ThingCh
     const d = (defs ?? []).find((x) => x.key === f.field_key);
     if (!d) return [];
     const attributes = (thing?.attributes ?? {}) as Record<string, unknown>;
-    return [{ field: d.key as string, label: f.label_override ?? (d.label as string), shared: d.shared_choices as boolean,
+    return [{ field: d.key as string, label: f.label_override ?? (d.label as string), shared: d.shared_choices as boolean, wide: ((d.together ?? []) as string[]).includes(type),
       fixed: uniqueChoices([...readChoices(d.choices_from ? attributes[d.choices_from as string] : null), ...readChoices(f.options_override ?? d.options)]),
-      added: ((added ?? []) as AddedChoice[]).filter((c) => c.field === d.key) }];
+      added: ((added ?? []) as AddedChoice[]).filter((c) => c.field === d.key && !c.typed) }];
   });
 }
 /** Every log detail there is. A new one goes into the register first, never through the back-end. */

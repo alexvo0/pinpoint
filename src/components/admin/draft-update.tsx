@@ -8,23 +8,25 @@ import type { Draft, DraftResult, DraftShow, DraftThing } from "@/lib/admin-type
 import { closedText } from "@/lib/closed";
 import { detailLabel, factText, placeText, type FieldValue } from "@/lib/facts";
 import { Answers, Bar, button, Line, LookUp, Name, num, Part, Progress, Small, useSteps } from "@/components/admin/draft-parts";
+import { RemoveDraft, RemovedBar } from "@/components/admin/remove-draft";
 import { BackToReview, DraftHead } from "@/components/admin/draft-head";
 import { Pill } from "@/components/admin/ui";
 
 type Answer = "on" | "off" | "closed";
-type Kind = "new" | "changed" | "gone";
+type Kind = "new" | "changed" | "gone" | "aside";
 const ITEMS: Record<Kind, readonly (readonly [Answer, string])[]> = {
   new: [["on", "Add"], ["off", "Skip"]],
   changed: [["on", "Use the new"], ["off", "Keep ours"]],
   gone: [["on", "Keep"], ["closed", "Mark closed"], ["off", "Take off"]],
+  aside: [["on", "Only when added"], ["off", "Keep on the list"]],
 };
 
 /** What a source says differently about a list that is live already. Every row has an answer from the start. */
-export function DraftUpdate({ first, added, changed, gone }: { first: Draft; added: DraftShow; changed: DraftShow; gone: DraftShow }) {
+export function DraftUpdate({ first, added, changed, gone, aside }: { first: Draft; added: DraftShow; changed: DraftShow; gone: DraftShow; aside: DraftShow }) {
   const { going, start, again } = useSteps(first);
   const [error, setError] = useState<string | null>(null);
-  const saved = first.status === "live";
-  const total = first.changes.new + first.changes.changed + first.changes.gone;
+  const saved = first.status === "live", away = first.status === "removed";
+  const total = first.changes.new + first.changes.changed + first.changes.gone + first.changes.aside;
   const go = async (yes: boolean) => setError(await start(yes));
   return (
     <div className="pb-24 desk:pb-0">
@@ -33,19 +35,20 @@ export function DraftUpdate({ first, added, changed, gone }: { first: Draft; add
         {first.slug && <Link href={`/l/${first.slug}`} className={button.secondary}><Eye size={20} aria-hidden />Open the list</Link>}
       </DraftHead>
       <p className="mt-3 text-mut">Only what differs is here. Everything else stays as it is.</p>
-      <fieldset disabled={!!going || saved} className="min-w-0">
+      <fieldset disabled={!!going || saved || away} className="min-w-0">
         <Rows draft={first} kind="new" title="New" first={added} tell={setError} />
         <Rows draft={first} kind="changed" title="Changed" first={changed} tell={setError} />
         <Rows draft={first} kind="gone" title="No longer in the source" note="They stay on the list unless you take them off" first={gone} tell={setError} />
+        <Rows draft={first} kind="aside" title="No home of this sport" note="Off the list. Who saw it there can still add it, and who logged it keeps it" first={aside} tell={setError} />
       </fieldset>
       <Bar>
         {error && <p role="alert" className="mb-2 text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
-        {going ? <Progress going={going} back={saved || first.status === "leaving"} again={again} /> : (
+        {going ? <Progress going={going} back={saved || first.status === "leaving"} again={again} /> : away ? <RemovedBar draft={first} /> : (
           <div className="flex items-center justify-between gap-4">
-            <div><p className="font-semibold">{num(total)} {total === 1 ? "change" : "changes"}{saved ? " saved" : ", all filled in"}</p>
-              <p className="text-sm text-mut">{saved ? (first.fixed ? "Live for more than a month" : "You can undo all of it here") : "Nothing changes until you save"}</p></div>
+            <div><p className="font-semibold">{saved && first.fixed ? "Saved" : `${num(total)} ${total === 1 ? "change" : "changes"}${saved ? " saved" : ", all filled in"}`}</p>
+              <p className="text-sm text-mut">{saved ? (first.fixed ? "Live for more than a week" : "You can undo all of it here") : "Nothing changes until you save"}</p></div>
             {saved ? !first.fixed && <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>
-              : <button type="button" onClick={() => go(true)} className={button.primary}>Save</button>}
+              : <span className="flex shrink-0 gap-2"><RemoveDraft draft={first} /><button type="button" onClick={() => go(true)} className={button.primary}>Save</button></span>}
           </div>
         )}
       </Bar>

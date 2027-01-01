@@ -24,6 +24,8 @@ export type MapData = {
   viewBox: string; r: number;
   /** The same view as west, south, east, north, for the map you can explore. */
   bounds: [number, number, number, number];
+  /** Its things are mostly in files, see askList(). */
+  filed?: boolean;
   /** When it opens on what you logged: the view with everything on it. */
   all?: [number, number, number, number];
   /** Countries to fill in (ISO codes); the rest of the land is one shape. */

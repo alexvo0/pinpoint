@@ -2,12 +2,17 @@ name: Load catalogues
 
 # Loads the files of scripts/import/built that changed into the live database, not all of them: writing every list again
 # keeps the database busy for minutes. Only on main: a pull request is tried on a copy ("Try on a copy"). Start it by hand
-# for all lists, for instance after changing the loader. See scripts/import/README.md.
+# for all lists, for instance after changing the loader, or for some by name. The lists in scripts/import/at-night.txt are
+# never loaded by a merge, so that can be done at any time: start those by hand at night. See scripts/import/README.md.
 on:
   push:
     branches: [main]
     paths: ["scripts/import/built/**"]
   workflow_dispatch:
+    inputs:
+      lists:
+        description: "Which lists, with spaces between them (all, or mcdonalds karting-tracks)"
+        default: all
 
 permissions:
   contents: read
@@ -36,11 +41,12 @@ jobs:
         id: changed
         env:
           BEFORE: ${{ github.event.before }}
+          ASKED: ${{ inputs.lists }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            lists=all
+            lists="${ASKED:-all}"
           else
-            lists="$(git diff --name-only --diff-filter=d "$BEFORE" HEAD -- scripts/import/built | xargs -r -n1 basename -s .json | xargs)"
+            lists="$(git diff --name-only --diff-filter=d "$BEFORE" HEAD -- scripts/import/built | xargs -r -n1 basename -s .json | { grep -vxFf scripts/import/at-night.txt || true; } | xargs)"
           fi
           echo "lists=$lists" >> "$GITHUB_OUTPUT"
           echo "To load: ${lists:-nothing}"
@@ -54,4 +60,7 @@ jobs:
       - if: steps.changed.outputs.lists
         env:
           LISTS: ${{ steps.changed.outputs.lists }}
+          # For a list that is mostly in files (scripts/shelves).
+          SUPABASE_URL: https://sxqaoithdivwygfomkjy.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: npm run import -- load $LISTS --apply

@@ -1,3 +1,6 @@
+import { ALL_DISTANCES } from "./runs.ts";
+import type { ListLook } from "@/lib/categories";
+import type { TotalRule } from "@/lib/total";
 import type { Way } from "@/lib/ways";
 /** A part of a list: a continent, country, US state or city, or a type. Code is the flag of a country.
  *  Only a type has these two. fact: how the address says it ("make:ferrari"); own: its name without the list ("Ferrari cars"). */
@@ -43,6 +46,10 @@ export const PART_MIN = 10;
 export const canFollowPart = (allowed: "all" | string[] | null | undefined, kind: string, members: number, whole: number) =>
   !!allowed && members >= PART_MIN && members < whole && (allowed === "all" || allowed.includes(kind === "state" || kind === "territory" ? "country" : kind));
 
+/** A smaller list inside this one: Booker, in Books. name: without what the page says already ("Booker Prize"). done: of yours. series: what is on it says so ("WorldTour"). */
+export type InsideList = { id: string; name: string; series?: boolean; slug: string; total: number; done: number; categoryKey: string | null; look: ListLook; rule: TotalRule };
+/** "Booker Prize winners" stands among books, so "Booker Prize" is enough. */
+export const insideName = (name: string) => name.replace(/ winners$/, "");
 /** A list of the best of these in one city: "Top museums in London". */
 export type TopList = { id: string; name: string; slug: string; total: number; cityId: string };
 
@@ -52,12 +59,21 @@ export type PartKind = "continent" | "country" | "state" | "city" | "type";
  *  called: its name as a list, also when it can't be followed ("Tennis Grand Slam"). */
 export type PartItem = { id: string; name: string; kind: PartKind; members: number; inside?: string | null; fact?: string; own?: string | null; called?: string | null };
 /** The types of a list: per fact how many things say something, and how many say each. all: on the whole list, also when you look at one place. */
-export type FactParts = { /** 0 on a catalogue. */ total: number; facts: { key: string; known: number; values: { id: string; value: string; name: string; members: number; all: number; own: string | null; called?: string | null }[] }[] };
-const TITLE: Record<string, string> = { make: "Make", group: "Series" };
+export type FactParts = { /** 0 on a catalogue. */ total: number; facts: { key: string; known: number; /** On a catalogue: known for less than half of it. */ thin?: boolean; values: { id: string; value: string; name: string; members: number; all: number; own: string | null; called?: string | null; /** The address of the list this type is by itself: that list is shown, not the type. */ list?: string | null }[] }[] };
+const TITLE: Record<string, string> = { make: "Make", group: "Series", distance: "Distance", michelin: "Stars", music: "Music", ski_areas: "Ski area", from: "Country", serves: "Type of food" };
+/** Answers with an order of their own: most stars first. */
+const STARS = ["3 stars", "2 stars", "1 star", "Bib Gourmand", "Had a star"];
+/** Not every thing has one, so what has none isn’t unknown: many ski resorts stand by themselves. */
+export const someHaveNone = (key: string) => key === "ski_areas";
 /** What the types of a fact are called together: "Make", "Series", or just "Type". */
 export const factTitle = (key: string) => TITLE[key] ?? "Type";
+/** The longest list first; distances from short to long, stars from most to least. */
+const inOrder = <V extends { name: string }>(key: string, values: V[]): V[] => {
+  const order = key === "distance" ? ALL_DISTANCES : key === "michelin" ? STARS : null;
+  return order ? [...values].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)) : values;
+};
 export const typeItems = (facts: FactParts | null): PartItem[] => (facts?.facts ?? []).flatMap((f) =>
-  f.values.map((v) => ({ id: v.id, name: v.name, kind: "type" as const, members: v.members, fact: `${f.key}:${v.value}`, own: v.own, called: v.called ?? v.own })));
+  inOrder(f.key, f.values).filter((v) => !v.list).map((v) => ({ id: v.id, name: v.name, kind: "type" as const, members: v.members, fact: `${f.key}:${v.value}`, own: v.own, called: v.called ?? v.own })));
 /** What a page of a list is narrowed to: one part, or a type in a place. It stands there as a list of its own. name: of that list.
  *  part: null when it can't be followed. can: it may be followed. on: you do. */
 export type OnScreen = { name: string; done: number; total: number; /** Too large to keep track of ("Pop artists"): it doesn't say how large. */ large: boolean; part: (PartRef & { can: boolean; on: boolean }) | null };
@@ -69,3 +85,6 @@ export const partItems = (rows: unknown, kind?: PartKind): PartItem[] =>
     id: String(r.entity_id), name: r.name, members: r.members, inside: r.inside ?? null,
     kind: kind ?? (r.part_type === "territory" ? "country" : r.part_type as PartKind),
   }));
+
+/** How somebody followed a list, to put it back after Undo. */
+export type Followed = { whole: boolean; position: number; way: Way | null; parts: string[] };

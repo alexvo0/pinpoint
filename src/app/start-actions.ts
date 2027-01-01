@@ -1,5 +1,6 @@
 "use server";
 
+import { TOOK_PART, WATCHED } from "@/lib/venues";
 import { refresh } from "next/cache";
 import { branchName } from "@/lib/data";
 import { matchNames } from "@/app/own-list-actions";
@@ -9,7 +10,8 @@ import { namesNotOurs } from "@/lib/known-names";
 import { mayAsk } from "@/lib/limit";
 import { autoPick, candidates, fitOf, guessCategory, guessDetails, guessKind, guessLook, guessWord, KINDS, MAX_NAMES, sortOf, type StartList } from "@/lib/own-lists";
 import { getCategoryOptions } from "@/lib/own-lists-data";
-import { shared, sharedListBase, sharedNames, sharedRpc } from "@/lib/shared";
+import { placeOf } from "@/lib/place-line";
+import { readFirstTicks, shared, sharedFirstTicks, sharedListBase, sharedNames, sharedRpc } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 
 export type StartThing = { id: string; name: string; place: string | null; country: string | null; year: number | null };
@@ -35,9 +37,27 @@ export async function startThings(slug: string, q = ""): Promise<StartThings | n
     if (!page) return null;
     return {
       total: base.total, whole,
-      rows: page.rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: r.place ?? null, country: r.country, year: r.year })),
+      rows: page.rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: placeOf(r.type, r.place, r.country), country: r.country, year: r.year })),
     };
   } catch { return null; }
+}
+
+export type StartPlace = { /** Null: what is closest around the city. */ name: string | null; city: boolean; rows: StartThing[] };
+export type StartFirst = { /** Things on it have a spot, so a city says something. */ places: boolean; near: StartPlace | null; wider: StartPlace | null; known: StartThing[] };
+/** What stands on a long list before somebody types: what is in the city they are in, and what is well known. The same for everybody there. */
+export async function startFirst(slug: string, city: string | null): Promise<StartFirst | null> {
+  if (typeof slug !== "string" || (city !== null && !/^\d{1,18}$/.test(String(city))) || !(await mayAsk("first", 120))) return null;
+  try {
+    const base = await sharedListBase(slug);
+    if (!base) return null;
+    const at = base.placed ? city : null;
+    const got = await shared(() => sharedFirstTicks(base.rec.id, at), async () => readFirstTicks(await createClient(), base.rec.id, at));
+    if (!got) return null;
+    type Got = NonNullable<typeof got>;
+    const things = (rows: Got["known"]) => rows.map((r) => ({ id: String(r.id), name: branchName(r.type, r.name, r.street), place: placeOf(r.type, r.place, r.country), country: r.country, year: r.year }));
+    const place = (p: Got["near"]) => p && { name: p.name, city: p.kind === "city", rows: things(p.rows) };
+    return { places: base.placed, near: place(got.near), wider: place(got.wider), known: things(got.known) };
+  } catch (e) { console.error(e); return null; }
 }
 
 /** id: a thing of ours, or "q123" (a title) and "a123" (an artist) for what we only know by name. */
@@ -98,6 +118,16 @@ async function keepOwn(own: StartList): Promise<{ slug: string; ticked: string[]
 const ids = (v: unknown, most: number): v is string[] => Array.isArray(v) && v.length <= most && v.every((x) => typeof x === "string" && /^\d{1,18}$/.test(x));
 const some = <T,>(all: T[], n: number) => Array.from({ length: Math.ceil(all.length / n) }, (_, i) => all.slice(i * n, (i + 1) * n));
 
+/** What is on our runs too, but was ticked on a list about watching (the London Marathon on The Modern Season). */
+async function watchedFrom(db: Awaited<ReturnType<typeof createClient>>, lists: string[], things: string[]): Promise<Set<string>> {
+  if (!lists.length || !things.length) return new Set();
+  const { data: about } = await db.rpc("venue_lists");
+  const chosen = new Set(((about ?? []) as { list_id: number; category: string }[]).filter((l) => lists.includes(String(l.list_id))).map((l) => l.category));
+  if (!chosen.has(WATCHED) || chosen.has(TOOK_PART)) return new Set();
+  const { data: uses } = await db.rpc("venue_uses", { p_ids: things.map(Number) });
+  return new Set(((uses ?? []) as { entity_id: number; uses: string[] }[]).filter((u) => u.uses.includes(WATCHED) && u.uses.includes(TOOK_PART)).map((u) => String(u.entity_id)));
+}
+
 /** Keeps what somebody chose and ticked in the first minutes. Can run again: what is there already stays as it is. */
 export async function finishStart(input: { themes: number[]; lists: string[]; /** Only these types of a list, by list id. */ types?: Record<string, string[]>; things: string[]; /** What those we only know by name are called, by the id in `things`. */ names?: Record<string, string>; /** A list they made there. */ own?: StartList | null }): Promise<{ ok: boolean; signIn?: boolean; /** That list. */ slug?: string }> {
   const { themes, lists, types = {}, own = null } = input ?? {};
@@ -141,7 +171,8 @@ export async function finishStart(input: { themes: number[]; lists: string[]; /*
     const { data: have, error } = await supabase.from("logs").select("entity_id").eq("user_id", me).eq("status", "logged").in("entity_id", part.map(Number));
     if (error) return { ok: false };
     const known = new Set((have ?? []).map((r) => String(r.entity_id)));
-    const fresh = part.filter((id) => !known.has(id)).map((id) => ({ user_id: me, entity_id: Number(id), status: "logged", visibility: "friends" }));
+    const logs = part.filter((id) => !known.has(id)), watched = await watchedFrom(supabase, lists, logs);
+    const fresh = logs.map((id) => ({ user_id: me, entity_id: Number(id), status: "logged", visibility: "friends", fields: watched.has(id) ? { saw: [WATCHED] } : {} }));
     if (fresh.length && (await supabase.from("logs").insert(fresh)).error) return { ok: false };
   }
   refresh();

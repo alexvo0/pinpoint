@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ClockCounterClockwise, Cube, Heartbeat, ListBullets, SquaresFour, Tray } from "@phosphor-icons/react";
 import { undoEdit, undoEdits } from "@/app/admin/actions";
+import { TimeTaps } from "@/components/going";
 import type { Result } from "@/lib/admin-types";
 
 const NAV = [
@@ -33,14 +34,17 @@ export function SetWaiting({ n }: { n: number }) {
 export function AdminShell({ appName, drawn, off, children }: { appName: string; /** Another object each time the server draws this, which it does after every edit. */ drawn: object; /** Parts of Health that need a look. */ off: number; children: React.ReactNode }) {
   const path = usePathname();
   const [waiting, setWaiting] = useState(0);
-  // Any other page asks for the number once it stands there, and again after an edit.
+  // Any other page asks for the number once it stands there, and again after an edit. Not at once: it takes the whole
+  // queue, and after an edit people often go straight to To review, which would ask all of it a second time.
   const review = path === "/admin", onReview = useRef(review);
   useEffect(() => { onReview.current = review; }, [review]);
   useEffect(() => {
-    if (onReview.current) return;
     const stop = new AbortController();
-    fetch("/admin/waiting", { signal: stop.signal }).then((r) => (r.ok ? r.json() : null)).then((r: { n: number } | null) => { if (r) setWaiting(r.n); }).catch(() => {});
-    return () => stop.abort();
+    const later = setTimeout(() => {
+      if (onReview.current) return;
+      fetch("/admin/waiting", { signal: stop.signal }).then((r) => (r.ok ? r.json() : null)).then((r: { n: number } | null) => { if (r) setWaiting(r.n); }).catch(() => {});
+    }, 5000);
+    return () => { clearTimeout(later); stop.abort(); };
   }, [drawn]);
   const [toast, setToast] = useState<Toast | null>(null);
   const [pending, start] = useTransition();
@@ -64,6 +68,7 @@ export function AdminShell({ appName, drawn, off, children }: { appName: string;
 
   return (
     <Ctx value={{ act, pending }}>
+      <TimeTaps />
       <div className="flex-1 desk:grid desk:grid-cols-[232px_minmax(0,1fr)]">
         <header className="sticky top-0 z-20 border-b border-cl bg-bg desk:h-dvh desk:border-b-0 desk:border-r">
           <nav aria-label="Back-end" className="flex gap-1 overflow-x-auto px-2 py-2 [scrollbar-width:none] desk:h-full desk:flex-col desk:px-3.5 desk:py-6">

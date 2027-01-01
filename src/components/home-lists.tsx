@@ -1,39 +1,47 @@
 "use client";
 
+import { startTransition, useOptimistic, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CaretDown, Trophy } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react";
+import { setHomeLayout } from "@/app/actions";
+import { CategoryTile } from "@/components/icon";
 import { HomeRow } from "@/components/home-row";
 import { MORE } from "@/components/more-style";
 import { asCategory, headingOf } from "@/lib/categories";
 import type { HomeList, HomeNumbers } from "@/lib/data";
-import type { PartRef } from "@/lib/list-parts";
+import { followedName, listHref, type PartRef } from "@/lib/list-parts";
+import { showToast } from "@/components/toast";
+import { SettleFinished } from "@/components/finished";
+import { Badge } from "@/components/profile/pins";
 import { isFinished } from "@/lib/total";
-import { groupByTheme, type HomeTheme } from "@/lib/home-themes";
+import { groupByTheme, themesAs, THEMES_FROM, type HomeLayout, type HomeTheme } from "@/lib/home-themes";
+import { themeLook } from "@/lib/theme-look";
 
-const CARD = "card";
+/** The menu of a row on a computer may stand out below its card, so the first and last row have the round corners too. */
+const CARD = "card [&>li:first-child>div>[data-swipe]]:rounded-t-[17px] [&>li:last-child>div:last-child>[data-swipe]]:rounded-b-[17px] has-[[aria-haspopup=menu][aria-expanded=true]]:overflow-visible";
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
-/** From how many lists on Home is in themes. Fewer are one card: they fit on a screen, and the colour of the icons groups them. */
-const THEMES_FROM = 9;
 /** What a chip narrows your lists down to. */
 type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
 
 /**
  * Your lists on Home. In several themes: a row of themes, and everything together under a heading per theme. In only one
- * theme the row shows its categories instead. Finished lists are folded away at the end: Home is for what you still do.
+ * theme the row shows its categories instead. Under Arrange somebody chooses headings, folded themes or none. Finished lists stand at the end as badges (Alex, 30 Dec 2026): Home is for what you still do.
  * Without `numbers` yet, the names stand there already.
  */
-export function HomeLists({ lists: all, themes, numbers, pick, part }: {
-  lists: HomeList[]; themes: HomeTheme[]; numbers?: HomeNumbers; pick: string | undefined; part: string | null;
+export function HomeLists({ lists: all, themes, layout, numbers, pick, part }: {
+  lists: HomeList[]; themes: HomeTheme[]; layout: HomeLayout; numbers?: HomeNumbers; pick: string | undefined; part: string | null;
 }) {
   const sp = useSearchParams();
   const lists = all.filter((l) => l.onHome), off = all.length - lists.length;
   const groups = groupByTheme(lists, themes);
   const several = groups.length > 1;
+  const as = several ? themesAs(layout, lists.length) : "none";
   const only = several ? null : groups[0]?.theme ?? null;
   const kinds = [...new Set(lists.flatMap((l) => asCategory(l.category) ?? []))];
-  const chips: Chip[] = lists.length < THEMES_FROM ? [] : several
+  // Folded themes do the same as the row of themes.
+  const chips: Chip[] = lists.length < THEMES_FROM || as === "folded" ? [] : several
     ? groups.flatMap(({ theme: t, ids }) => (t ? [{ key: t.key, name: t.name, theme: t, has: (l: HomeList) => ids.includes(l.id) || l.themes.includes(t.id) }] : []))
     : kinds.length > 1
       ? kinds.map((k) => ({ key: k, name: headingOf(k), theme: only, has: (l: HomeList) => l.category === k })) : [];
@@ -49,14 +57,16 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
     && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
   const isDone = (r: Row) => { const c = count(r); return !!c && isFinished(c, r.list.rule); };
   const seen = chip ? lists.filter(chip.has) : lists;
-  // One card keeps the lists of a theme together as well.
-  const inThemes = several && !chips.length ? groups.flatMap((g) => seen.filter((l) => g.ids.includes(l.id))) : seen;
+  // One card keeps the lists of a theme together as well, until somebody chose an order without themes.
+  const inThemes = several && layout.themes === null && !chips.length ? groups.flatMap((g) => seen.filter((l) => g.ids.includes(l.id))) : seen;
   const each = inThemes.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
   const rows = (some: Row[]) => some.map((r) => (
     <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} scope={r.list.parts ? undefined : numbers?.scopes.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
   ));
   const theme = chip?.theme ?? only;
+  // Full, and nobody said so yet. Several parts together have no badge of their own.
+  const unsaid = numbers ? all.filter((l) => { const c = numbers.counts.get(l.id); return !!c && !c.settled && c.done >= c.total && (l.parts?.length ?? 1) === 1 && isFinished(c, l.rule); }).map((l) => l.id) : [];
 
   return (
     <>
@@ -79,7 +89,9 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
         <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>
           {chip ? `Lists in ${chip.name} that you follow stand here.` : off ? <>Your lists are all off Home. <Link href="/?edit=1" className="font-medium text-acc">Set up Home</Link></> : "Lists you follow stand here."}
         </p>
-      ) : several && chips.length > 0 && !chip ? (
+      ) : as === "folded" ? (
+        <Folded open={layout.open} groups={groups.map((g) => { const some = going.filter((r) => g.ids.includes(r.list.id)); return { theme: g.theme, n: some.length, rows: rows(some) }; }).filter((g) => g.n > 0)} />
+      ) : as === "headings" && !chip ? (
         groups.map((g) => {
           const some = going.filter((r) => g.ids.includes(r.list.id));
           return some.length > 0 && (
@@ -90,19 +102,57 @@ export function HomeLists({ lists: all, themes, numbers, pick, part }: {
           );
         })
       ) : going.length > 0 && <ul className={`${CARD} mt-4`}>{rows(going)}</ul>}
-      {finished.length > 0 && (
-        <details key={chip?.key} className={`group ${CARD} ${going.length ? "mt-3" : "mt-4"}`} open={!going.length || finished.some((r) => r.list.slug === pick)}>
-          <summary className="flex min-h-[58px] cursor-pointer list-none items-center gap-3.5 px-4 [&::-webkit-details-marker]:hidden">
-            <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile bg-tint text-tk"><Trophy size={22} weight="duotone" /></span>
-            <span className="flex-1 text-base font-medium">Finished</span>
-            <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{finished.length}</span>
-            <CaretDown size={16} weight="bold" className="text-mut transition-transform group-open:rotate-180" aria-hidden />
-          </summary>
-          <ul className="border-t border-line">{rows(finished)}</ul>
-        </details>
-      )}
+      {finished.length > 0 && <FinishedCard key={chip?.key} rows={finished.map((r) => ({ key: r.key, href: r.part ? listHref(r.list.slug, r.part) : `/l/${r.list.slug}`, name: followedName(r.list.name, r.list.parts), list: r.list, year: numbers?.counts.get(r.list.id)?.year }))} first={!going.length} />}
+      {unsaid.length > 0 && <SettleFinished ids={unsaid} />}
       {/* One way to the next lists. Making one stands at the top of the page. */}
       {all.length > 0 && <Link href={theme ? `/explore?theme=${theme.key}` : "/explore"} className={MORE}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</Link>}
     </>
+  );
+}
+
+/** Every theme a row that opens; what you open stays open next time, on every device. */
+function Folded({ groups, open: now }: { groups: { theme: HomeTheme | null; n: number; rows: ReactNode }[]; open: string[] }) {
+  const [open, setOpen] = useOptimistic(now);
+  const flip = (key: string) => startTransition(async () => {
+    const next = open.includes(key) ? open.filter((k) => k !== key) : [...open, key];
+    setOpen(next);
+    if (!(await setHomeLayout({ open: next }).catch(() => ({ ok: false }))).ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+  });
+  return (
+    <div className="mt-4 grid gap-2.5">
+      {groups.map(({ theme, n, rows }) => {
+        const key = theme?.key ?? "", name = theme?.name ?? "Other lists", on = open.includes(key), [icon, hue] = themeLook(key);
+        return (
+          <section key={key} aria-label={name} className="card [&_li:last-child>div:last-child>[data-swipe]]:rounded-b-[17px] has-[[aria-haspopup=menu][aria-expanded=true]]:overflow-visible">
+            <h2><button type="button" aria-expanded={on} onClick={() => flip(key)} className="flex min-h-[66px] w-full items-center gap-3 px-4 text-left">
+              <CategoryTile categoryKey={null} look={{ icon, hue }} />
+              <span className="min-w-0 flex-1 leading-snug"><span className="block font-semibold">{name}</span><span className="block text-sm text-mut">{n} {n === 1 ? "list" : "lists"}</span></span>
+              <CaretDown size={17} className={`shrink-0 text-mut ${on ? "rotate-180" : ""}`} aria-hidden />
+            </button></h2>
+            {on && <ul className="border-t border-line">{rows}</ul>}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** So many badges stand on Home before "See all". */
+const BADGES = 6;
+function FinishedCard({ rows, first }: { rows: { key: string; href: string; name: string; list: HomeList; year?: number | null }[]; /** Nothing above it. */ first: boolean }) {
+  const [all, setAll] = useState(false);
+  return (
+    <section aria-label="Finished" className={`card ${first ? "mt-4" : "mt-3"} px-4 pb-4 pt-3.5`}>
+      <p className="flex items-center justify-between font-medium">Finished<span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{rows.length}</span></p>
+      <ul className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-4">
+        {(all ? rows : rows.slice(0, BADGES)).map((r) => (
+          <li key={r.key}><Link href={r.href} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight">
+            <Badge categoryKey={r.list.categoryKey} look={r.list.look} size={58} year={r.year} />
+            <span className="mt-2 line-clamp-2 max-w-full font-medium break-words">{r.name}</span>
+          </Link></li>
+        ))}
+      </ul>
+      {rows.length > BADGES && !all && <button type="button" onClick={() => setAll(true)} className="-mb-2 mt-2 min-h-11 w-full text-[15px] font-medium text-acc">See all</button>}
+    </section>
   );
 }

@@ -81,6 +81,17 @@ test("slow and failed answers are written down, quick ones and nonsense aren't",
   assert.equal(await as<number>(ADMIN, "select admin_health_off()"), 2, "errors, and no copy");
 });
 
+test("several notes come in together, and nonsense among them does no harm", options, async () => {
+  const slow = async () => Number((await db.query("select count(*) n from health_slips")).rows[0].n), before = await slow();
+  const send = (notes: unknown) => as(null, `select note_slips('${JSON.stringify(notes)}')`);
+  await send([{ what: "search_things", ms: 1500, why: null }, { what: "my_list_page", ms: 2000, why: null }, { what: "lists", ms: 20, why: null }, { what: "lists", ms: "long" }, { ms: 4000 }, 7]);
+  assert.equal(await slow(), before + 2);
+  await send({ what: "search_things", ms: 1500 });
+  await send(Array.from({ length: 80 }, () => ({ what: "lists", ms: 1200, why: null })));
+  assert.equal(await slow(), before + 52, "at most fifty at once");
+  await db.query("delete from health_slips where ms = 1200 or ms = 2000");
+});
+
 test("nobody can fill the table", options, async () => {
   await db.query("insert into health_slips (area, ms) select 'rest', 1200 from generate_series(1, 300)");
   await as(null, "select note_slip('search_things', 1500)");
@@ -141,13 +152,13 @@ test("a search that found nothing shows once two people typed it, without who", 
 });
 
 test("times after a tap are kept as numbers per step, and nonsense isn't", options, async () => {
-  const taps = [["list", 90, 480], ["list", 95, 900], ["list", 120, 4200], ["thing", 150, null], ["secret", 1, 2], ["list", "x", 5], ["home", -4, 99999999], 7];
+  const taps = [["list", 90, 480], ["list", 95, 900], ["list", 120, 4200], ["thing", 150, null], ["secret", 1, 2], ["list", "x", 5], ["home", -4, 99999999], ["tick", 240, 240], ["admin", 90, 700], 7];
   await as(null, `select note_pace('${JSON.stringify(taps)}')`);
   await as(SANNE, `select note_pace('{"list": 3}')`);
   const pace = await as<{ area: string }[]>(ADMIN, "select admin_pace()");
   assert.deepEqual(pace.sort((a, b) => a.area.localeCompare(b.area)), [
-    { area: "list", n: 3, shown: 100, ready: 1000, most: 5000 }, { area: "thing", n: 1, shown: 200, ready: null, most: null }]);
+    { area: "admin", n: 1, shown: 100, ready: 750, most: 750 }, { area: "list", n: 3, shown: 100, ready: 1000, most: 5000 }, { area: "thing", n: 1, shown: 200, ready: null, most: null }, { area: "tick", n: 1, shown: 300, ready: 300, most: 300 }]);
   await db.query("update health_pace set n = 20000");
   await as(null, `select note_pace('[["home", 5, 5]]')`);
-  assert.equal((await as<unknown[]>(ADMIN, "select admin_pace()")).length, 2, "it stops for the day");
+  assert.equal((await as<unknown[]>(ADMIN, "select admin_pace()")).length, 4, "it stops for the day");
 });

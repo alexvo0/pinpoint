@@ -7,9 +7,12 @@ import { getHomeLists, getList, getUser, listOpts, usedThemes, type HomeNumbers 
 import { HomeFrame } from "@/components/home-frame";
 import { HomeLists } from "@/components/home-lists";
 import { HomeLeft, KeptLists, LastHome } from "@/components/last-home";
+import { Welcome } from "@/components/welcome";
+import { getWelcome } from "@/lib/welcome";
 import { FirstStepsCard } from "@/components/first-steps";
 import { getFirstSteps } from "@/lib/own-lists-data";
-import { SearchLink } from "@/components/search-link";
+import { Bell } from "@/components/bell";
+import { getNewsCount } from "@/lib/news";
 import { LoadingList, LoadingRows } from "@/components/loading";
 import { ListView } from "@/components/list-view";
 import { oursInfo } from "@/components/open/ours";
@@ -38,19 +41,19 @@ function HomeLoading() {
 }
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const [user, { lists, themes, numbers }, sp, phone, day] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone(), getThisDay()]);
+  const [user, { lists, themes, layout, numbers }, sp, phone, day] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone(), getThisDay()]);
   const top = lists.find((l) => l.onHome);
   const pick = typeof sp.l === "string" ? sp.l : top?.slug;
   // The part you look at, if any: its line below the list is lit then.
   const part = typeof sp.part === "string" ? sp.part : typeof sp.fact === "string" ? sp.fact : typeof sp.l === "string" ? null : (top?.parts?.length === 1 ? partKey(top.parts[0]) : null);
-  const home = { lists, themes, pick, part };
+  const home = { lists, themes, layout, pick, part };
 
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
+      {user && <Suspense><Hello /></Suspense>}
       <section aria-labelledby="my-lists">
         <HomeLeft>
-        <HomeFrame signedIn={!!user} lists={lists} themes={themes} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
-          <SearchLink />
+        <HomeFrame signedIn={!!user} bell={user && <Suspense fallback={<Bell n={0} />}><News /></Suspense>} lists={lists} themes={themes} layout={layout} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
           <Suspense><Steps /></Suspense>
           {day.length > 0 && <div data-day-only><ThisDayLine rows={day} /></div>}
           {!user && (
@@ -69,6 +72,15 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </section>
     </div>
   );
+}
+
+/** The bell with its number, which nothing on Home waits for. */
+async function News() { return <Bell n={await getNewsCount()} />; }
+
+/** Somebody new: their photo and username, once. Outside the Home that is kept on this device. */
+async function Hello() {
+  const w = await getWelcome();
+  return w && <Welcome {...w} />;
 }
 
 /** Only for who came in through a list of somebody and is still new. */

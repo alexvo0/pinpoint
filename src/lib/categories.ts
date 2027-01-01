@@ -1,3 +1,6 @@
+import { chainOf } from "./missing-words.ts";
+import { sportOf } from "./runs.ts";
+
 // Category (entity_types.key) to its colour family and icon. Colours come from the guidelines' tokens.
 export type Hue =
   | "cycling" | "lego" | "burger" | "cars" | "travel" | "nature" | "motor"
@@ -10,7 +13,7 @@ export type IconName =
   | "Shapes" | "Wine" | "Coffee" | "Bed" | "PersonSimpleHike" | "PersonSimpleRun" | "Bird" | "PersonSimpleTaiChi" | "Waves" | "GameController" | "Television"
   | "MicrophoneStage" | "PaintBrush" | "AirplaneTilt" | "Boat" | "Bicycle" | "Barbell" | "Flower" | "PawPrint" | "Guitar" | "Medal"
   | "BeerStein" | "Martini" | "IceCream" | "Pizza" | "Tent" | "Lighthouse" | "Bridge" | "CastleTurret" | "Church" | "Footprints" | "Camera" | "DiceFive" | "Dog" | "Fish" | "Star" | "Heart"
-  | "Golf" | "PersonSimpleSki" | "TennisBall" | "Horse" | "Cricket" | "Football" | "Basketball" | "Baseball" | "Hockey" | "SteeringWheel" | "PersonSimpleBike" | "Stadium";
+  | "Golf" | "PersonSimpleSki" | "TennisBall" | "Horse" | "Cricket" | "Football" | "Basketball" | "Baseball" | "Hockey" | "SteeringWheel" | "PersonSimpleBike" | "PersonSimpleSwim" | "Stadium";
 
 /** Name, plural, icon, colour and the word beside a count of a category as set in the back-end (/admin/categories). Empty ones fall back to MAP. */
 export type CategoryRow = { key: string; name: string; plural: string | null; icon: string | null; hue: string | null; counted: string | null;
@@ -28,11 +31,13 @@ const MAP: Record<string, Look> = {
   whs_component: { hue: "travel", icon: "Bank", label: "World Heritage Site part" },
   wonder: { hue: "travel", icon: "Bank", label: "Landmark" },
   national_park: { hue: "nature", icon: "Tree", label: "National park" },
+  ski_resort: { hue: "travel", icon: "PersonSimpleSki", label: "Ski resort" },
   climb: { hue: "cycling", icon: "Mountains", label: "Climb" },
   race_track: { hue: "motor", icon: "FlagCheckered", label: "Race track" },
   stadium: { hue: "football", icon: "Stadium", label: "Venue" },
   restaurant: { hue: "food", icon: "ForkKnife", label: "Restaurant" },
   mcdonalds: { hue: "burger", icon: "Hamburger", label: "Chain restaurant" },
+  food_chain: { hue: "burger", icon: "Hamburger", label: "Food chain" },
   car: { hue: "cars", icon: "Car", label: "Car model" },
   lego_set: { hue: "lego", icon: "Cube", label: "LEGO set" },
   musical: { hue: "music", icon: "MaskHappy", label: "Musical" },
@@ -41,19 +46,21 @@ const MAP: Record<string, Look> = {
   film: { hue: "film", icon: "FilmSlate", label: "Film" },
   book: { hue: "book", icon: "BookOpen", label: "Book" },
   museum: { hue: "art", icon: "Bank", label: "Museum" },
-  rail_journey: { hue: "travel", icon: "Train", label: "Rail journey" },
+  rail_journey: { hue: "cycling", icon: "Train", label: "Railway" },
+  station: { hue: "cycling", icon: "Train", label: "Station" },
   event: { hue: "any", icon: "Trophy", label: "Event" },
-  transport: { hue: "travel", icon: "AirplaneTilt", label: "Transport" },
-  airport: { hue: "travel", icon: "AirplaneTilt", label: "Airport" },
-  airline: { hue: "travel", icon: "AirplaneTilt", label: "Airline" },
-  plane_type: { hue: "travel", icon: "AirplaneTilt", label: "Plane type" },
+  transport: { hue: "cycling", icon: "Train", label: "Trains" },
+  flying: { hue: "cycling", icon: "AirplaneTilt", label: "Flying" },
+  airport: { hue: "cycling", icon: "AirplaneTilt", label: "Airport" },
+  airline: { hue: "cycling", icon: "AirplaneTilt", label: "Airline" },
+  plane_type: { hue: "cycling", icon: "AirplaneTilt", label: "Plane type" },
   karting_track: { hue: "motor", icon: "FlagCheckered", label: "Karting track" },
 };
 
 export const HUES: Hue[] = ["travel", "nature", "cycling", "lego", "burger", "food", "motor", "film", "music", "book", "football", "cars", "art", "any"];
 export const ICON_NAMES: IconName[] = [
   "Globe", "Buildings", "Bank", "MapPin", "Mountains", "Tree", "Flower", "Waves", "PawPrint", "PersonSimpleHike", "PersonSimpleRun", "Bird", "PersonSimpleTaiChi", "Bicycle", "Barbell",
-  "Golf", "PersonSimpleSki", "TennisBall", "Horse", "Cricket", "Football", "Basketball", "Baseball", "Hockey", "SteeringWheel", "PersonSimpleBike",
+  "Golf", "PersonSimpleSki", "TennisBall", "Horse", "Cricket", "Football", "Basketball", "Baseball", "Hockey", "SteeringWheel", "PersonSimpleBike", "PersonSimpleSwim",
   "FlagCheckered", "Stadium", "SoccerBall", "Trophy", "Medal", "Car", "Train", "AirplaneTilt", "Boat", "Bed", "ForkKnife", "Hamburger", "Wine", "Coffee",
   "FilmSlate", "Television", "BookOpen", "MusicNotes", "MicrophoneStage", "Guitar", "MaskHappy", "PaintBrush", "GameController", "Cube", "Shapes",
   "BeerStein", "Martini", "IceCream", "Pizza", "Tent", "Lighthouse", "Bridge", "CastleTurret", "Church", "Footprints", "Camera", "DiceFive", "Dog", "Fish", "Star", "Heart",
@@ -90,9 +97,9 @@ export const hueVars = (hue: Hue) => ({
 
 const PLURAL: Record<string, string> = {
   country: "countries", territory: "territories", state: "states", continent: "continents", city: "cities", capital: "capitals", whs: "World Heritage Sites", whs_component: "parts",
-  wonder: "landmarks", national_park: "national parks", climb: "climbs", race_track: "race tracks", stadium: "venues",
-  restaurant: "restaurants", mcdonalds: "restaurants", car: "car models", lego_set: "sets", musical: "musicals",
-  festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "journeys", event: "events",
+  wonder: "landmarks", national_park: "national parks", climb: "climbs", ski_resort: "ski resorts", race_track: "race tracks", stadium: "venues",
+  restaurant: "restaurants", mcdonalds: "restaurants", food_chain: "food chains", car: "car models", lego_set: "sets", musical: "musicals",
+  festival: "festivals", artist: "artists", film: "films", book: "books", museum: "museums", rail_journey: "railways", station: "stations", event: "events",
 };
 export const plural = (key: string | null | undefined, n: number) =>
   n === 1 ? category(key).label.toLowerCase() : (key && (live.get(key)?.plural || PLURAL[key])) || "things";
@@ -123,15 +130,23 @@ export const onlyLists = (key: string | null | undefined): boolean => !!key && l
 // What a tick means, as the word beside a count: "7 of 1,132 visited". Not in here: a place is visited, the rest is done.
 const COUNTED: Record<string, string> = {
   climb: "climbed", car: "driven", lego_set: "owned", musical: "seen", artist: "seen", film: "seen", book: "read",
-  rail_journey: "done", other: "done", airline: "flown", plane_type: "flown", karting_track: "driven",
+  rail_journey: "ridden", other: "done", airline: "flown", plane_type: "flown", karting_track: "driven", food_chain: "tried",
 };
 /** `own`: the word of the list itself, or what somebody tracks on it. Without one the category says it. */
 export const countWord = (key: string | null | undefined, own?: string | null) =>
   own || (key && (live.get(key)?.counted || COUNTED[key] || (MAP[key] || key === "continent" ? "visited" : null))) || "done";
 
+/** Lists with one sort of a wider kind: you add a volcano there, not "a landmark". By the name in the address, which stays when somebody renames the list. */
+const ONE_SORT: Record<string, [kind: string, one: string]> = {
+  volcanoes: ["wonder", "a volcano"], waterfalls: ["wonder", "a waterfall"], lighthouses: ["wonder", "a lighthouse"], "night-clubs": ["stadium", "a night club"],
+};
 /** What the button on a list of your own adds: "a car", "an airport". You add a concert, not an artist. */
-export function addWord(key: string | null): string {
-  const own: Record<string, string> = { artist: "a concert", car: "a car", mcdonalds: "a McDonald\u2019s" };
+export function addWord(key: string | null, /** A list of races, whose things are events: of which sport. */ sport?: string | null, /** The name in its address: some lists hold one sort of a kind. */ list?: string): string {
+  if (sport) return sportOf(sport).one;
+  if (list && ONE_SORT[list]?.[0] === key) return ONE_SORT[list][1];
+  const chain = chainOf(key, list);
+  if (chain) return chain.one;
+  const own: Record<string, string> = { artist: "a concert", car: "a car", animal: "an animal" };
   const label = category(key).label.toLowerCase();
   return own[key ?? ""] ?? `${/^[aeiou]/.test(label) ? "an" : "a"} ${label}`;
 }

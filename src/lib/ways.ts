@@ -14,7 +14,7 @@ export const wayOptions = (ways: string[] | null | undefined): WayOption[] | nul
 export const isWay = (v: unknown): v is Way => v === "spotted" || v === "driven";
 
 /** The words a list can use for a tick (lists.tick_word). Only the word beside the count: it counts the same. */
-export const TICK_WORDS = ["visited", "seen", "done", "read", "tried", "climbed", "driven", "spotted", "flown", "owned", "played"] as const;
+export const TICK_WORDS = ["visited", "seen", "done", "finished", "read", "tried", "climbed", "driven", "spotted", "flown", "owned", "played", "ridden"] as const;
 
 /** What somebody can fill in for something spotted (Alex, 26 Dec 2026). */
 export const spottedFields = <F extends { key: string }>(fields: F[]): F[] => fields.filter((f) => ["date", "photos", "note"].includes(f.key));

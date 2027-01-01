@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore, useTransition } from "react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CaretDown, Check, DotsSixVertical, ListNumbers, Plus, SlidersHorizontal, X } from "@phosphor-icons/react";
+import { catalogueNamed, importTo, undoImport } from "@/app/import-actions";
 import { bringIn, makeList, sameList, typeNamed } from "@/app/own-list-actions";
 import { askLine, guessCategory, guessDetails, guessKind, guessLook, guessWord, kindLook, kindOf, KINDS, MAX_NAMES, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
@@ -21,7 +22,10 @@ import { momentsLine } from "@/lib/log-lines";
 import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
 import { showToast } from "@/components/toast";
-import { followPart } from "@/components/way-sheet";
+import { askWay, followList, followPart } from "@/components/way-sheet";
+import type { OurList } from "@/lib/import-goes";
+import { newKey } from "@/lib/waiting";
+import { wayOptions, type Way } from "@/lib/ways";
 
 /** What we have already, when these things are nearly the same as a list of ours or a part of one. */
 function useSame(ids: string[]): SameList | null {
@@ -63,6 +67,43 @@ function HaveIt({ type: t }: { type: NamedType }) {
       <Link href={listHref(t.slug, { id: t.part, fact: t.fact })} className="min-w-0 flex-1"><b className="block font-semibold">We have this already</b>
         <span className="text-sm">{t.name}, all {t.total.toLocaleString("en")}</span></Link>
       <button type="button" disabled={busy || on} onClick={follow} className="min-h-11 shrink-0 rounded-full bg-card px-4 text-sm font-semibold text-ink">{on ? "Following" : "Follow"}</button>
+    </div>
+  );
+}
+/** "Musicals I've seen": that is our catalogue of them. */
+function useCatalogue(name: string): OurList | null {
+  const key = name.trim();
+  const [got, setGot] = useState<{ key: string; list: OurList | null }>({ key: "", list: null });
+  useEffect(() => {
+    if (key.length < 4) return;
+    let live = true;
+    const t = setTimeout(() => catalogueNamed(key).then((list) => { if (live) setGot({ key, list }); }, () => {}), 500);
+    return () => { live = false; clearTimeout(t); };
+  }, [key]);
+  return key && got.key === key ? got.list : null;
+}
+/** No list of your own is needed then: what stands here is logged there (Alex, 29 Dec 2026). */
+function LogThere({ list, picks, onDone }: { list: OurList; picks: Pick[]; onDone: () => void }) {
+  const router = useRouter(), [busy, start] = useTransition(), [key] = useState(newKey);
+  const go = () => start(async () => {
+    const ask = list.followed ? undefined : wayOptions(list.ways), way = list.followed ? ((list.way ?? null) as Way | null) : ask ? await askWay(list.ways!) : null;
+    if (way === undefined) return;
+    if (!picks.length) {
+      const r = await followList(list.id, null, "/make").catch(() => ({ ok: false }));
+      if (!r.ok) return showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
+    }
+    for (let i = 0; i < picks.length; i += MAX_NAMES) {
+      const r = await importTo(key, list.id, picks.slice(i, i + MAX_NAMES).map((p) => ({ id: p.id, name: p.name, type: p.type, place: p.id === undefined ? p.place : undefined, note: p.note, logs: p.visits?.length ? p.visits : [{ entityId: "", status: "logged" as const }] })), way, [], i + MAX_NAMES >= picks.length).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+      if (!r.ok) return showToast({ title: "That didn\u2019t work", line: r.error });
+    }
+    router.push(`/l/${list.slug}`);
+    if (picks.length) showToast({ title: `${picks.length.toLocaleString("en")} added`, stay: 12_000, action: { label: "Undo", run: () => void undoImport(key).then((u) => showToast({ title: u.ok ? "All of it is taken back" : "That didn\u2019t work" }), () => showToast({ title: "No connection", line: "Try again" })) } });
+    onDone();
+  });
+  return (
+    <div className={`mt-4 ${LINE} pr-3`}>
+      <span className="min-w-0 flex-1"><b className="block font-semibold">Log these in {list.name}</b><span className="text-sm">No list of your own needed</span></span>
+      <button type="button" disabled={busy} onClick={go} className="min-h-11 shrink-0 rounded-full bg-card px-4 text-sm font-semibold text-ink disabled:opacity-60">{busy ? "Adding" : "Yes"}</button>
     </div>
   );
 }
@@ -127,7 +168,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const open = picks.find((p) => pickKey(p) === filling);
   const guess = guessLook(name, category), look = set.look.icon ? set.look : guess;
   const same = useSame(picks.flatMap((p) => p.id ?? []));
-  const named = useNamed(source ? "" : name);
+  const named = useNamed(source ? "" : name), there = useCatalogue(source ? "" : name);
   const on = new Set(picks.map(pickKey)), numbers = ranked === true, has = (p: Pick) => on.has(pickKey(p));
   // Nothing says what it is of: asked once, and it stays after an answer.
   const asks = !source && !pasting && (said !== null || (!kind && !guess.icon && blank !== null && blank === name.trim()));
@@ -196,6 +237,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
           className="min-w-0 flex-1 resize-none rounded-none border-b border-cl bg-transparent pb-1 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] outline-none [field-sizing:content] placeholder:text-mut focus-visible:border-acc focus-visible:outline-none" />
       </div>
+      {there && !typing && !pasting && <LogThere key={there.id} list={there} picks={picks} onDone={again} />}
       {tops && (
         <div className="mt-4 flex items-center gap-2.5 rounded-tabs bg-tint py-1.5 pl-3.5 pr-1.5 text-tk">
           <ListNumbers size={21} className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 text-[15px] font-medium">Number them, as a top list?</span>
@@ -206,10 +248,10 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       )}
       {asks && <div className="mt-4"><KindPills kind={kind} onKind={setSaid} /></div>}
       <div className="mt-4">
-        <AddThings list={name} kind={category} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={has} pending={pending} onPaste={setPasting} onTyping={setTyping} onAdd={add} onBring={bring} />
+        <AddThings list={name} kind={category} hint={what?.add} from={from} onLeave={() => setFrom(null)} has={has} pending={pending} onPaste={setPasting} onTyping={setTyping} onAdd={add} onBring={bring} goes={source ? undefined : { typed: name, onOwn: true, own: picks.length > 0, onDone: again }} />
       </div>
       {named && !same && !from && (PICKED.test(name) ? <PickFrom type={named} onPick={() => { setFrom({ list: named.list, slug: named.slug, name: named.name, part: null, fact: named.fact, some: false }); setRanked(true); }} /> : <HaveIt key={named.part} type={named} />)}
-      {same && !source && (
+      {same && !source && !there && (
         <Link href={listHref(same.slug, same.part ? { id: same.part, fact: same.fact } : null)} className={`mt-4 ${LINE} pr-4`}>
           <span className="min-w-0 flex-1"><b className="block font-semibold">We have this already</b>
             <span className="text-sm">{same.own ?? <>{same.name}{same.part_name && ` in ${same.part_name}`}</>}, all {same.total.toLocaleString("en")}</span></span>

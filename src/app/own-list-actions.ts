@@ -2,12 +2,14 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { branchName, getIdeaList, getUser } from "@/lib/data";
+import { getIdeaList, getUser } from "@/lib/data";
+import { branchOut } from "@/lib/missing-words";
 import { cityNamed, knownPlaces, placeCities, placesNamed } from "@/lib/known-places";
 import { plain } from "@/lib/list-words";
 import { EXPLORE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { getNearSpot } from "@/lib/nearby";
+import { getHeld } from "@/lib/own-lists-data";
 import { countryAt, placeFields as where } from "@/lib/where";
 import { cleanLog } from "@/lib/log-input";
 import { FACT } from "@/lib/list-parts";
@@ -198,14 +200,6 @@ export async function putBack(id: string): Promise<OwnResult<null>> {
 export async function settleSuggestion(id: string, used: boolean): Promise<OwnResult<null>> {
   return idOk(id) ? call("my_settle_suggestion", { p_id: Number(id), p_used: used === true }) : { ok: false, error: ERR };
 }
-/** These messages were on screen. The page you are reading keeps them until you leave. */
-export async function noticesSeen(ids: string[]): Promise<void> {
-  if (!Array.isArray(ids) || ids.length > 50 || !ids.every(idOk)) return;
-  const supabase = await createClient();
-  await supabase.from("notices").update({ seen_at: new Date().toISOString() }).in("id", ids.map(Number)).is("seen_at", null);
-  // The dot on Profile goes.
-  refresh();
-}
 export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   if (!idOk(id)) return { ok: false, error: ERR };
   // Its photos go with it, and the database can't remove files.
@@ -219,6 +213,13 @@ export async function removeOwnList(id: string): Promise<OwnResult<null>> {
   const r = await call<null>("my_delete_list", { p_id: Number(id) });
   if (r.ok && paths.length) await dropFiles(paths);
   return r;
+}
+/** Deletes your list after a swipe, only while nobody else has it. `held`: somebody follows it by now, so it stayed. */
+export async function removeUnheld(id: string): Promise<{ ok: boolean; held?: boolean }> {
+  if (!idOk(id)) return { ok: false };
+  const held = await getHeld(id);
+  if (!held) return { ok: false };
+  return held.followers || held.helpers ? { ok: false, held: true } : { ok: (await removeOwnList(id)).ok };
 }
 export async function saveOwnThing(id: string, fields: { name: string; countries: string[]; place?: Place }): Promise<OwnResult<null>> {
   if (!idOk(id)) return { ok: false, error: ERR };
@@ -268,10 +269,10 @@ async function countryIn(list: string): Promise<string | null> {
   return city && countryAt(city.lat, city.lng);
 }
 /** Looks pasted names up, a hundred at a time. `list`: the name of the list they are for. */
-export async function matchNames(names: string[], list = ""): Promise<OwnResult<{ rows: NameMatch[]; country: string | null }>> {
+export async function matchNames(names: string[], list = "", /** What they typed themselves before doesn't count. */ ours = false): Promise<OwnResult<{ rows: NameMatch[]; country: string | null }>> {
   const all = names.slice(0, MAX_NAMES).map(String);
   const parts = Array.from({ length: Math.ceil(all.length / 100) }, (_, i) => all.slice(i * 100, i * 100 + 100));
-  const [country, ...got] = await Promise.all([countryIn(String(list).slice(0, 120)), ...parts.map((p) => call<NameMatch[]>("my_match", { p_names: p }, false))]);
+  const [country, ...got] = await Promise.all([countryIn(String(list).slice(0, 120)), ...parts.map((p) => call<NameMatch[]>(ours === true ? "my_match_ours" : "my_match", { p_names: p }, false))]);
   const bad = got.find((g) => !g.ok);
   return bad && !bad.ok ? bad : { ok: true, data: { rows: got.flatMap((g) => (g.ok ? g.data : [])), country } };
 }
@@ -287,7 +288,7 @@ export async function thingsOn(from: Source, q: string, all = false): Promise<Ow
   if (!r.ok) return r;
   if (!r.data) return { ok: false, error: ERR };
   return { ok: true, data: { found: r.data.matched, rows: r.data.rows.map((x) => ({
-    id: String(x.id), name: branchName(x.type, x.name, x.street), type: x.type, country: x.country, place: x.place ?? null, done: x.done })) } };
+    id: String(x.id), name: branchOut(x.type, x.name, x.street), type: x.type, country: x.country, place: x.place ?? null, done: x.done })) } };
 }
 
 /** What a list with this name could have on it: things of the list of ours that fits it best, else places in the city it names. */

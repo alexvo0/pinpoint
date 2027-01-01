@@ -67,6 +67,8 @@ jobs:
       - name: Migrations
         run: scripts/db/migrate.sh --apply
         env:
+          # A migration of five seconds here takes minutes on the live database: stop the pull request.
+          TOO_LONG: error
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/trial
       - name: Catalogues that changed
         run: |

@@ -11,6 +11,9 @@ const span = (from: unknown, to: unknown, sep = " to "): string | null => {
   return a && b && a !== b ? `${a}${sep}${b}` : a;
 };
 
+/** One answer, or "Both" when it is more than one: a track that is indoor and outdoor. */
+const either = (v: unknown): string | null => (Array.isArray(v) && v.length > 1 ? "Both" : list(v)?.replace(/^./, (c) => c.toUpperCase()) ?? null);
+
 /** "First (2002), Second (2009)". */
 const generations = (v: unknown): string | null => (Array.isArray(v) ? v : [])
   .flatMap((g: { name?: string; from?: number }) => (g?.name ? [g.from ? `${g.name} (${g.from})` : g.name] : [])).join(", ") || null;
@@ -18,19 +21,23 @@ const generations = (v: unknown): string | null => (Array.isArray(v) ? v : [])
 /** What tells you which one it is, beside the country: the line below the name. */
 export function lineFor(key: string | null, a: Attrs, name: string): string[] {
   const out =
-    key === "climb" || key === "museum" ? [text(a.area)]
+    key === "climb" || key === "mountain" || key === "museum" ? [text(a.area)]
     : key === "wonder" ? [text(a.architect), text(a.area)]
     : key === "stadium" ? [Array.isArray(a.clubs) ? text(a.clubs[0]) : null]
     : key === "book" ? [text(a.author)]
+    : key === "album" ? [text(a.artist)]
+    : key === "board_game" ? [text(a.designer)]
     : key === "musical" || key === "play" ? [text(a.writer)]
+    : key === "opera" ? [text(a.composer)]
     : key === "film" ? [text(a.released ?? a.year)]
     : key === "series" ? [text(a.year)]
     : key === "video_game" ? [text(a.make)]
     : key === "festival" || key === "event" || key === "race_track" ? [text(a.town)]
     : key === "rail_journey" ? [text(a.from) && text(a.to) ? `${text(a.from)} to ${text(a.to)}` : null]
-    : key === "restaurant" || key === "mcdonalds" || key === "karting_track" ? [text(a.city)]
+    : key === "restaurant" || key === "mcdonalds" || key === "pub" || key === "karting_track" ? [text(a.city)]
     : key === "airport" ? [text(a.city), text(a.iata)]
     : key === "airline" ? [text(a.iata)]
+    : key === "food_chain" ? [text(a.from)]
     : key === "plane_type" ? [text(a.maker)]
     : key === "car" ? [text(a.make)]
     : key === "other" ? [text(a.kind)?.replace(/^./, (c) => c.toUpperCase()) ?? null, text(a.city)]
@@ -45,26 +52,30 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
   const clubs = Array.isArray(a.clubs) && a.clubs.length > 1 ? list(a.clubs.slice(0, 4)) : null;
   const rows: [label: string, value: string | null][] =
     key === "climb" ? [["Height", a.height_m != null ? `${num(a.height_m)} m` : null], ["Known for", text(a.known_for)]]
-    : key === "stadium" ? [["What happens here", uses], ["Seats", num(a.capacity)], ["Clubs", clubs]]
+    : key === "mountain" ? [["Height", a.height_m != null ? `${num(a.height_m)} m` : null]]
+    : key === "stadium" ? [["What happens here", uses], ["Music", list(a.music)], ["Seats", num(a.capacity)], ["Clubs", clubs]]
     : key === "race_track" ? [["Length", km], ["Formula 1", span(a.f1_first_year, a.f1_last_year)]]
-    : key === "festival" ? [["Music", text(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
-    : key === "event" ? [["What", text(a.event_type)], ["Level", text(a.level)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
-    : key === "rail_journey" ? [["Length", km], ["Kind of journey", text(a.journey_type)]]
+    : key === "festival" ? [["Sort of festival", a.festival_type === "Music" ? null : text(a.festival_type)], ["Music", list(a.music)], ["Usually in", text(a.usual_month)], ["First year", text(a.first_year)]]
+    : key === "event" ? [["What", text(a.event_type)], ["Level", text(a.level)], ["Distance", a.km != null ? `${num(a.km)} km` : text(a.distance)], ["Where", text(a.venue)], ["Usually in", text(a.usual_month)]]
+    : key === "rail_journey" ? [["Length", km], ["Kind of journey", text(a.journey_type)], ["Opened", text(a.opened)]]
+    : key === "station" ? [["Lines", list(a.lines)], ["Zone", text(a.zone)], ["Opened", text(a.opened)]]
     : key === "musical" ? [["First year", text(a.first_year)], ["Prizes", list(a.awards)]]
     : key === "museum" ? [["Kind of museum", text(a.museum_type)], ["Prizes", list(a.awards)]]
     : key === "wonder" ? [["What it is", text(a.landmark_type)], ["What happens here", uses], ["Today", text(a.today)], ["Prizes", list(a.awards)]]
-    : key === "play" ? [["Prizes", list(a.awards)]]
+    : key === "play" || key === "opera" ? [["First year", text(a.first_year)], ["Prizes", list(a.awards)]]
     : key === "artist" ? [["Genres", list(a.genres)], ["Prizes", list(a.awards)]]
     : key === "film" ? [["Director", text(a.director)], ["Length", a.length_min != null ? `${num(a.length_min)} min` : null], ["Cast", list(a.cast)], ["Prizes", list(a.awards)]]
     : key === "series" ? [["Creator", text(a.creator)], ["Seasons", num(a.seasons)], ["Cast", list(a.cast)]]
     : key === "video_game" ? [["Year", text(a.year)], ["Platforms", list(a.platforms)]]
+    : key === "album" || key === "board_game" ? [["Year", text(a.year)], ["Prizes", list(a.awards)]]
     : key === "book" ? [["First published", a.awards ? null : text(a.year)], ["Prizes", list(a.awards)]]
     : key === "car" ? [["Generations", generations(a.generations)]]
     : key === "lego_set" ? [["Set number", text(a.set_number)], ["Year", text(a.year)], ["Pieces", num(a.pieces)]]
+    : key === "food_chain" ? [["Serves", list(a.serves)]]
     : key === "plane_type" ? [["Versions", list(a.versions)]]
-    : key === "restaurant" ? [["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
-    : key === "mcdonalds" || key === "other" ? [["Address", text(a.address)]]
-    : key === "karting_track" ? [["Indoor or outdoor", text(a.setting)?.replace(/^./, (c) => c.toUpperCase()) ?? null], ["Address", text(a.address)]]
+    : key === "restaurant" ? [["Michelin Guide", text(a.michelin)], ["Three Michelin stars since", text(a.michelin_three_stars_since)], ["Address", text(a.address)]]
+    : key === "mcdonalds" || key === "pub" || key === "other" ? [["Address", text(a.address)]]
+    : key === "karting_track" ? [["Indoor or outdoor", either(a.setting)], ["Karts", either(a.karts)], ["Address", text(a.address)]]
     : key === "whs" ? [["Cultural or natural", text(a.category)], ["World Heritage since", text(a.dateInscribed)]]
     : key === "country" ? [["Capital", text(a.capital)], ["Region", text(a.subregion)], ["Official name", text(a.officialName) === name ? null : text(a.officialName)]]
     : [];
@@ -87,7 +98,7 @@ function siteOf(v: unknown): AboutRow | null {
 const DID: Record<string, [one: string, more: string]> = {
   "Been here": ["was here", "were here"], "Eaten here": ["ate here", "ate here"], Been: ["was there", "were there"], Seen: ["saw this", "saw this"],
   Read: ["read this", "read this"], Driven: ["drove this", "drove this"], Climbed: ["climbed this", "climbed this"], Own: ["has this", "have this"],
-  "Been in": ["was in one", "were in one"], Done: ["did this", "did this"],
+  "Been in": ["was in one", "were in one"], Done: ["did this", "did this"], Finished: ["finished this", "finished this"],
 };
 export const didThis = (label: string | undefined, n: number): string => (DID[label ?? ""] ?? ["logged this", "logged this"])[n === 1 ? 0 : 1];
 

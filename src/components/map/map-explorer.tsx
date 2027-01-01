@@ -6,6 +6,8 @@ import { ArrowsIn, ArrowsOut, CornersOut, Minus, Plus, X } from "@phosphor-icons
 import { CategoryTile } from "@/components/icon";
 import { Tick } from "@/components/tick";
 import { category } from "@/lib/categories";
+import { placeOnMap } from "@/lib/place-line";
+import { askList } from "@/lib/shelf/from-browser";
 import { createClient } from "@/lib/supabase/client";
 import type { Via } from "@/lib/data";
 import type { OwnPoint } from "@/lib/points";
@@ -42,7 +44,7 @@ function unpark(engine: Engine) { if (parked?.engine !== engine) return false; c
  * A map you can move, zoom and tap. `children` is the still drawing that comes with the page: it shows until the
  * map is ready, and stays when the map can't load (no WebGL, no connection, someone saving data).
  */
-export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, label, className, way = null, saw = null, own = null, given = null, hearts = null, roam = false, children }: {
+export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, label, className, way = null, saw = null, own = null, given = null, hearts = null, roam = false, filed = false, children }: {
   /** Empty when the things are given. */ listId: string; part: string | null; fact: string | null;
   /** Changes when a tick changes, so the dots are read again. */
   rev: number;
@@ -52,6 +54,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   /** Saved for later, when the page knows it. Otherwise the map asks for yours. */ hearts?: string[] | null;
   /** The map in Explore: it goes from one list to the next, as close as its places allow. */
   roam?: boolean;
+  /** Its things are mostly in files, see askList(). */ filed?: boolean;
   children: ReactNode;
 }) {
   const box = useRef<HTMLDialogElement>(null), canvas = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null);
@@ -78,10 +81,8 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   const long = useRef<(Long & { of: string }) | null>(null), last = useRef<{ west: number; south: number; east: number; north: number; points: MapPoint[] } | null>(null);
   const mineOnly = useCallback(async (): Promise<{ whole: boolean; points: MapPoint[] }> => {
     if (own) return { whole: false, points: own.map(([, , lng, lat, id]) => [lng, lat, 1, 1, id, null]) };
-    const { data, error } = await createClient().rpc("my_list_map", { p_list_id: Number(listId), p_part: part ? Number(part) : null, ...(fact ? { p_fact: fact } : {}) });
-    if (error) throw new Error(error.message);
-    return data as { whole: boolean; points: MapPoint[] };
-  }, [own, listId, part, fact]);
+    return await askList(filed, "my_list_map", { p_list_id: Number(listId), p_part: part ? Number(part) : null, ...(fact ? { p_fact: fact } : {}) }) as { whole: boolean; points: MapPoint[] };
+  }, [own, listId, part, fact, filed]);
 
   /**
    * Reads what the map needs. A list of up to 4,000 places comes whole, so moving around asks nothing more. Of a longer one
@@ -114,18 +115,17 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
     const read = last.current;
     if (read && v.west >= read.west && v.east <= read.east && v.south >= read.south && v.north <= read.north) { draw(read.points); return; }
     const mx = (v.east - v.west) * 0.25, my = (v.north - v.south) * 0.25, box = { west: v.west - mx, south: v.south - my, east: v.east + mx, north: v.north + my };
-    const { data, error } = await createClient().rpc("list_map_view", {
+    const data = await askList(filed, "list_map_view", {
       p_list_id: Number(listId), p_part: part ? Number(part) : null, ...(fact ? { p_fact: fact } : {}),
       p_west: box.west, p_south: box.south, p_east: box.east, p_north: box.north,
       // Too many to tell apart: then they wait until you are closer.
       p_most: Math.round(Math.max(300, Math.min(1500, v.area / 700))),
     });
-    if (error) throw new Error(error.message);
     if (mine !== call.current) return;
     const points = (data as [number, number, string][] | null)?.map(([lng, lat, id]): MapPoint => [lng, lat, 0, 1, id, null]);
     last.current = points ? { ...box, points } : null;
     draw(points ?? []);
-  }, [listId, part, fact, given, mineOnly]);
+  }, [listId, part, fact, given, mineOnly, filed]);
   // What the map asks for while it moves is about the list of now.
   const reader = useRef(read);
   useEffect(() => { reader.current = read; }, [read]);
@@ -256,12 +256,11 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
     engine.current?.setPicked(hit?.ids ?? []);
     if (!hit) return;
     let on = true;
-    (given ? Promise.resolve({ data: given.things.filter((t) => hit.ids.includes(t.id)), error: null }) : createClient().rpc("my_list_things", { p_list_id: Number(listId), p_ids: hit.ids.map(Number) })).then(({ data, error }) => {
-      if (!on) return;
-      if (error) setFailed(true); else setThings(data as MapThing[]);
-    });
+    (given ? Promise.resolve(given.things.filter((t) => hit.ids.includes(t.id))) : askList(filed, "my_list_things", { p_list_id: Number(listId), p_ids: hit.ids.map(Number) })).then((data) => {
+      if (on) setThings((data as MapThing[]).map((t) => ({ ...t, place: placeOnMap(t.type, t.place) })));
+    }, () => { if (on) setFailed(true); });
     return () => { on = false; setThings(null); setFailed(false); };
-  }, [hit, listId, given]);
+  }, [hit, listId, given, filed]);
 
   // Kept beside its place while the map moves: above it, or below when there is no room.
   useLayoutEffect(() => {
@@ -298,14 +297,23 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
       if (big) setTimeout(() => { if (el?.isConnected && el.matches(":modal") && !el.getClientRects().length) { el.close(); el.show(); setBig(false); } });
     };
   }, [big]);
+  // Large and on the browser's top layer always go together, also on a page that comes back: else the list shows through the map.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el?.isConnected || el.matches(":modal") === big) return;
+    el.close();
+    if (big) el.showModal(); else el.show();
+  });
 
+  const small = `relative m-0 block w-full max-w-none overflow-hidden border-edge bg-[var(--sea)] p-0 text-ink rounded-map border ${className}`;
   return (
-    <dialog ref={box} open data-map role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
+    <dialog ref={box} open data-map data-small={small} role={big ? "dialog" : "group"} aria-label={`Map of ${label}`}
       onCancel={(e) => { if (e.target !== box.current) return; e.preventDefault(); if (hit) setHit(null); else grow(false); }}
       onKeyDown={(e) => { if (e.key === "Escape" && !big && hit) setHit(null); }}
       className={big
-        ? "fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[var(--sea)] p-0 text-ink"
-        : `relative m-0 block w-full max-w-none overflow-hidden border-edge bg-[var(--sea)] p-0 text-ink rounded-map border ${className}`}>
+        // The layer is for a phone that takes it off the top layer by itself (Alex saw that, 29 Dec 2026).
+        ? "fixed inset-0 z-50 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-[var(--sea)] p-0 text-ink"
+        : small}>
       <div className={`absolute inset-0 ${ready ? "invisible" : ""}`}>{children}</div>
       <div ref={canvas} className={`absolute! inset-0 transition-opacity duration-300 ${ready ? "" : "pointer-events-none opacity-0"}`} />
       {ready && (

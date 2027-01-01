@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { knownArtists, knownTitles, takeArtist, takeTitle } from "@/app/log-actions";
-import { findThings, matchNames, matchVenues, thingsOn } from "@/app/own-list-actions";
+import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
 import { category, categoryNames, countWord } from "@/lib/categories";
-import { autoPick, candidates, fitOf, kindLook, knownPlaces, MAX_NAMES, pickVenue, sortOf, sourceName, splitNames, TITLES, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
+import { autoPick, candidates, fitOf, kindLook, knownPlaces, MAX_NAMES, sortOf, sourceName, splitNames, TITLES, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
 import { togetherByName, type FileRow } from "@/lib/bring-in";
-import { BringIn } from "@/components/make/bring-in";
+import { BringIn, type Goes } from "@/components/make/bring-in";
+import { inParts } from "@/components/make/to-picks";
 import { PlaceSearch } from "@/components/make/place-search";
 import { plainWords } from "@/lib/place-files";
 import { CategoryTile } from "@/components/icon";
@@ -46,7 +47,7 @@ const row = "flex min-h-14 w-full items-center gap-3 px-4 text-left";
  * With `from` it offers the things on that list, until they tap it away (`onLeave`).
  * `has` says what is on the list already; `onPaste` tells when pasted names still wait to be added.
  */
-export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from = null, onLeave, hint, list, kind = null, stay = false, one = false, sends = false, onBring, onBrought }: { /** All lines of the spreadsheet are on it. */ onBrought?: () => void; /** Lines of a spreadsheet, at most 500 at a time, with what they did. Says what went wrong. Without it they are looked up and added like pasted names. */ onBring?: (picks: Pick[]) => Promise<string | null>; /** It goes to the maker as an idea, so it is sent and not added. */ sends?: boolean; /** Looking for one thing: no pasting and no files. */ one?: boolean; /** What is on the list: that is looked for first. */ kind?: string | null; /** What you added stays on screen with your words, for the next one. */ stay?: boolean; /** Words are in the field. */ onTyping?: (typing: boolean) => void; /** The name of the list: "Yoga in Amsterdam" says where to look. */ list?: string; /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
+export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from = null, onLeave, hint, list, kind = null, stay = false, one = false, sends = false, onBring, onBrought, goes }: { /** A file may go to a list of ours instead. */ goes?: Goes; /** All lines of the spreadsheet are on it. */ onBrought?: () => void; /** Lines of a spreadsheet, at most 500 at a time, with what they did. Says what went wrong. Without it they are looked up and added like pasted names. */ onBring?: (picks: Pick[]) => Promise<string | null>; /** It goes to the maker as an idea, so it is sent and not added. */ sends?: boolean; /** Looking for one thing: no pasting and no files. */ one?: boolean; /** What is on the list: that is looked for first. */ kind?: string | null; /** What you added stays on screen with your words, for the next one. */ stay?: boolean; /** Words are in the field. */ onTyping?: (typing: boolean) => void; /** The name of the list: "Yoga in Amsterdam" says where to look. */ list?: string; /** What the field says before you type. */ hint?: string; has: (p: Pick) => boolean; onAdd: (picks: Pick[]) => void; onPaste?: (waiting: boolean) => void; pending?: boolean; from?: Source | null; onLeave?: () => void }) {
   const [text, setBare] = useState("");
   // Rows from a file wait below the field, like pasted names do.
   const [file, setFile] = useState<FileRow[] | null>(null);
@@ -56,30 +57,10 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
   const term = !many && text.trim().length >= 2 ? text.trim() : "";
   const add = (picks: Pick[]) => { onAdd(picks); setText(""); };
   const bringRows = async (rows: FileRow[], say: (done: number) => void, called: string): Promise<string | null> => {
+    const things = togetherByName(rows);
     // Without a name yet, the file says what it is: musicals.xlsx.
-    const things = togetherByName(rows), about = list?.trim() || called;
-    for (let i = 0; i < things.length; i += MAX_NAMES) {
-      say(i);
-      const part = things.slice(i, i + MAX_NAMES), key = (v: { name: string; city?: string }) => `${v.name}|${v.city ?? ""}`;
-      const where = [...new Map(part.flatMap((t) => t.done.flatMap((d) => (d.venue ? [[key(d.venue), d.venue] as const] : [])))).values()];
-      const [r, venues] = await Promise.all([
-        matchNames(part.map((t) => t.name), about).catch(() => ({ ok: false as const, error: "No connection. Try again." })),
-        where.length ? matchVenues(where).catch(() => []) : [],
-      ]);
-      // A theatre we don't know stays the words of the file.
-      const at = new Map(venues.flatMap((v) => { const hit = pickVenue(v); return hit ? [[key(v), { name: hit.name, ...(hit.city && { city: hit.city }), id: hit.id }] as const] : []; }));
-      if (!r.ok) return r.error;
-      const fit = fitOf(r.data.rows, sortOf(about, kind, categoryNames()), r.data.country), found = new Map(r.data.rows.map((m) => [m.name, m]));
-      const error = await onBring!(part.map((t): Pick => {
-        const m = found.get(t.name), sure = m ? autoPick(m, fit) : "new", thing = [...(m?.exact ?? []), ...(m?.like ?? [])].find((x) => x.id === sure);
-        const visits = t.done.map((d) => ({ entityId: thing?.id ?? "", status: "logged" as const, year: d.day?.year, month: d.day?.month, day: d.day?.day, rating: d.rating,
-          ...(d.with.length && { companions: d.with }), ...(d.venue && { fields: { venue: at.get(key(d.venue)) ?? d.venue } }) }));
-        const more = { note: t.note, ...(visits.length && { visits }) };
-        if (thing) return { ...thing, ...more };
-        return { name: t.name, place: t.place as Place | undefined, address: t.address, ...more, ...(!sure && m && { which: true, options: candidates(m, fit) }) };
-      }));
-      if (error) return error;
-    }
+    const error = await inParts(things, list?.trim() || called, kind, say, onBring!);
+    if (error) return error;
     showToast({ title: `${things.length.toLocaleString("en")} brought in` });
     onBrought?.();
     return null;
@@ -104,7 +85,7 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
       {term && !from && <Hits key="one" term={term} has={has} add={stay ? onAdd : add} onAdd={onAdd} pending={pending} list={list} kind={kind} sends={sends} />}
       {many && !file && <Pasted key="many" list={list} kind={kind} rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
       {file && <Pasted key="file" list={list} kind={kind} rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
-      {bring && <BringIn word={(file) => { const sort = sortOf(list?.trim() || file, kind, categoryNames()); return sort === "places" ? "visited" : countWord(sort?.[0]); }} onClose={() => setBring(false)} onSheet={onBring && bringRows} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
+      {bring && <BringIn goes={goes} word={(file) => { const sort = sortOf(list?.trim() || file, kind, categoryNames()); return sort === "places" ? "visited" : countWord(sort?.[0]); }} onClose={() => setBring(false)} onSheet={onBring && bringRows} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
     </div>
   );
 }

@@ -7,7 +7,9 @@ import { ArrowCounterClockwise, ArrowSquareOut, CaretLeft, Lock, Prohibit, Trash
 import { applySourceValue, mergeThings, removeThing, saveEntity, undoEdit } from "@/app/admin/actions";
 import type { ThingChoices } from "@/lib/admin";
 import type { AdminEntity, Option, Ref } from "@/lib/admin-types";
-import { CAN_CLOSE, factFields, factText, factValue, FIXED_CATEGORIES, parsePlace, placeText, type Fields, type FieldValue } from "@/lib/facts";
+import { CAN_CLOSE, factFields, factValue, FIXED_CATEGORIES, parsePlace, placeText, type Fields, type FieldValue } from "@/lib/facts";
+import { answersFor, answerText, answerValue, type SetAnswers } from "@/lib/answers";
+import { AnswerPick } from "@/components/answer-pick";
 import { category } from "@/lib/categories";
 import { withoutSports } from "@/lib/venues";
 import { CountryPick } from "@/components/country-pick";
@@ -17,6 +19,7 @@ import { PhotoCard } from "@/components/admin/photo-pick";
 import { SpotField } from "@/components/admin/spot-pick";
 import { ThingPicker } from "@/components/admin/pick";
 import { useAct } from "@/components/admin/shell";
+import { SaveBar } from "@/components/admin/save-bar";
 import { Card, Field, inputClass, Pill, primary, secondary } from "@/components/admin/ui";
 
 const SOURCE: Record<string, string> = {
@@ -28,10 +31,13 @@ const show = (v: FieldValue | undefined, countries: Option[]): string =>
     ? typeof v[0] === "number" ? placeText(v) : list(v).map((x) => countries.find((c) => c.key === x)?.name ?? x).join(", ") || "empty"
     : String(v);
 
-export function ThingEditor({ thing, uses, details, countries, categories }: { thing: AdminEntity; /** What happens there, for a venue. */ uses: string[]; details: ThingChoices[]; countries: Option[]; categories: Option[] }) {
+const CALLED = { name: "Name", category: "Category", aliases: "Other names", countries: "Countries", place: "Place", cities: "City", summary: "A line about it" };
+
+export function ThingEditor({ thing, uses, details, countries, categories, set }: { set: SetAnswers; thing: AdminEntity; /** What happens there, for a venue. */ uses: string[]; details: ThingChoices[]; countries: Option[]; categories: Option[] }) {
   const { act, pending } = useAct();
   const router = useRouter();
   const facts = factFields(thing.type, thing.fields, withoutSports(uses) ? ["clubs"] : []).filter((x) => x.kind !== "hand");
+  const picks = (key: string) => answersFor(set, thing.type, key), now = (key: string) => answerText(thing.fields[key], picks(key));
   const start = {
     name: String(thing.fields.name ?? ""), aliases: list(thing.fields.aliases).join("\n"), place: placeText(thing.fields.place),
     summary: String(thing.fields.summary ?? ""), category: thing.type,
@@ -40,7 +46,8 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
   const [cc, setCc] = useState(list(thing.fields.countries));
   const wasCities = list(thing.fields.cities);
   const [cities, setCities] = useState(wasCities);
-  const [f, setF] = useState<Record<string, string>>(Object.fromEntries(facts.map((x) => [x.key, factText(thing.fields[x.key])])));
+  const startFacts = Object.fromEntries(facts.map((x) => [x.key, now(x.key)]));
+  const [f, setF] = useState<Record<string, string>>(startFacts);
   const [twin, setTwin] = useState<Ref | null>(null);
   const place = parsePlace(v.place);
   const title = String(thing.fields.name);
@@ -59,12 +66,19 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
     // The question about the city is only there while the place is another one.
     if (out.place && [...cities].sort().join() !== [...wasCities].sort().join()) out.cities = cities;
     for (const x of facts) {
-      const next = factValue(x.kind, f[x.key]);
-      if (f[x.key] !== factText(thing.fields[x.key]) && next !== undefined) out[x.key] = next;
+      const answers = picks(x.key), next = answers ? answerValue(f[x.key], answers) : factValue(x.kind, f[x.key]);
+      if (f[x.key] !== now(x.key) && next !== undefined) out[x.key] = next;
     }
     return out;
   };
   const badNumber = facts.some((x) => factValue(x.kind, f[x.key]) === undefined);
+
+  // By name, in the bar with what isn't saved yet: also what can't be saved as it stands.
+  const edits = Object.keys(changed());
+  const changes = [
+    ...(["name", "category", "aliases", "countries", "place", "cities", "summary"] as const).filter((k) => edits.includes(k) || (k === "place" && v.place !== start.place)).map((k) => CALLED[k]),
+    ...facts.filter((x) => f[x.key].trim() !== startFacts[x.key].trim()).map((x) => x.label),
+  ];
 
   const kept = (key: string) => key in thing.overrides && (
     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-tk">
@@ -96,7 +110,7 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
       )}
       <div className="grid items-start gap-5 desk:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="p-4">
-          <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveEntity(thing.id, changed()), "Saved"); }}>
+          <form id="thing" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); act(() => saveEntity(thing.id, changed()), "Saved"); }}>
             <div><Field label="Name"><input required maxLength={200} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={inputClass} /></Field>{kept("name")}</div>
             {!FIXED_CATEGORIES.includes(thing.type) && (
               <Field label="Category">
@@ -121,13 +135,11 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
             {facts.length > 0 && (
               <div className="grid items-start gap-4 sm:grid-cols-2">
                 {facts.map((x) => (
-                  <div key={x.key}><Field label={x.kind === "list" ? `${x.label}, with commas` : x.label}><input inputMode={x.kind === "number" ? "decimal" : "text"} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} className={inputClass} /></Field>{kept(x.key)}</div>
+                  <div key={x.key}>{picks(x.key) ? <AnswerPick label={x.label} answers={picks(x.key)!} value={f[x.key]} onChange={(v) => setF((o) => ({ ...o, [x.key]: v }))} /> : <Field label={x.kind === "list" ? `${x.label}, with commas` : x.label}><input inputMode={x.kind === "number" ? "decimal" : "text"} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} className={inputClass} /></Field>}{kept(x.key)}</div>
                 ))}
               </div>
             )}
             <Field label="A line about it"><textarea rows={2} value={v.summary} onChange={(e) => setV({ ...v, summary: e.target.value })} className={`${inputClass} py-2.5`} /></Field>
-            {badNumber && <p className="text-sm text-[var(--motor-deep)]">One of the facts should be a number.</p>}
-            <button type="submit" disabled={pending || place === undefined || badNumber || gone} className={`${primary} justify-self-start`}>Save</button>
           </form>
         </Card>
         <div className="grid gap-5">
@@ -186,6 +198,8 @@ export function ThingEditor({ thing, uses, details, countries, categories }: { t
           )}
         </div>
       </div>
+      <SaveBar form="thing" changes={changes} back={() => { setV(start); setCc(list(thing.fields.countries)); setCities(wasCities); setF(startFacts); }}
+        why={gone ? "This one is gone, so it can’t change" : place === undefined ? "The place isn’t right" : badNumber ? `${facts.find((x) => factValue(x.kind, f[x.key]) === undefined)?.label} should be a number` : null} />
     </>
   );
 }

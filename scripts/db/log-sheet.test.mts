@@ -39,7 +39,7 @@ before(async () => {
     grant select on all tables in schema public to authenticated;
     truncate public.entity_types, public.catalogues, public.entities, public.lists restart identity cascade;
     insert into auth.users (id, email) values ('${ANNA}', 'anna@example.com');
-    insert into public.profiles (id, username, display_name) values ('${ANNA}', 'anna', 'Anna') on conflict (id) do nothing;
+    insert into public.profiles (id, username, display_name) values ('${ANNA}', 'anna', 'Anna') on conflict (id) do update set username = excluded.username, display_name = excluded.display_name;
     insert into public.entity_types (key, name, primitive) values ('country', 'Country', 'place'), ('museum', 'Museum', 'place'), ('stadium', 'Stadium', 'place'), ('mcdonalds', 'McDonald''s', 'place');
     insert into public.catalogues (key, name, entity_type_id, size_class) values ('m', 'm', 2, 'finite'), ('s', 's', 3, 'finite');
     insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility) values
@@ -188,7 +188,7 @@ test("your lists, the one you last logged on first", options, async () => {
 test("something we don't have: logged at once, only theirs, found again, and kept on a list or not", options, async () => {
   const BEN = "00000000-0000-0000-0000-00000000000b", KEY = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
   await db.query(`insert into auth.users (id, email) values ('${BEN}', 'ben@example.com');
-    insert into public.profiles (id, username, display_name) values ('${BEN}', 'ben', 'Ben') on conflict (id) do nothing;
+    insert into public.profiles (id, username, display_name) values ('${BEN}', 'ben', 'Ben') on conflict (id) do update set username = excluded.username, display_name = excluded.display_name;
     insert into public.entity_types (key, name, primitive, repeatable) values ('other', 'Other', 'place', true) on conflict (key) do nothing`);
   const as = async <T,>(who: string, sql: string, values: unknown[] = []): Promise<T> => {
     await db.query("begin");

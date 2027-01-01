@@ -10,7 +10,7 @@ import { CATALOGUE, EXPLORE, shared } from "@/lib/shared";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
-import { EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Unplaced, type Visual } from "@/lib/own-lists";
+import { type Held, EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Unplaced, type Visual } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -105,6 +105,14 @@ export async function getListChanges(id: string): Promise<ListChange[]> {
   const { data } = await supabase.rpc("my_list_changes", { p_list: Number(id) });
   return ((data ?? []) as (Omit<ListChange, "when"> & { at: string })[]).map(({ at, ...c }) => ({ ...c, when: daysAgo(at.slice(0, 10), today) }));
 }
+/** Who else has your list: how many follow it, and how many help with it. */
+export async function getHeld(id: string): Promise<Held | null> {
+  const supabase = await createClient();
+  const [f, l] = await Promise.all([supabase.rpc("list_follower_counts", { p_list_ids: [Number(id)] }), supabase.rpc("my_list_links", { p_list: Number(id) })]);
+  // No links at all: it isn't yours.
+  if (f.error || l.error || !l.data) return null;
+  return { followers: Number((f.data as { followers: number }[])[0]?.followers ?? 0), helpers: (l.data as { people: unknown[] }).people.length };
+}
 /** The links to your list and who joined. Null when it is somebody else's. */
 export async function getListLinks(id: string): Promise<ListLinks | null> {
   const supabase = await createClient();
@@ -155,21 +163,6 @@ export async function getListSuggestions(id: string): Promise<ListSuggestion[]> 
   return (data ?? []) as ListSuggestion[];
 }
 
-export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given" | "visual" | "left_off"; n: number; /** The place that was left off. */ thing: string | null; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
-/** What happened to your lists since you last looked, newest first. */
-export const getNotices = cache(async (): Promise<Notice[]> => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("notices").select("id,kind,n,reason,thing,lists(id,name,slug)").is("seen_at", null).order("created_at", { ascending: false }).limit(10);
-  return ((data ?? []) as unknown as (Omit<Notice, "id" | "list"> & { id: number; lists: { id: number; name: string; slug: string } | null })[])
-    .flatMap((r) => (r.lists ? [{ id: String(r.id), kind: r.kind, n: r.n, reason: r.reason, thing: r.thing, list: { ...r.lists, id: String(r.lists.id) } }] : []));
-});
-/** For the dot on Profile. Once per request. */
-export const hasNotices = cache(async (): Promise<boolean> => {
-  if (!(await getUser())) return false;
-  const supabase = await createClient();
-  const { data } = await supabase.from("notices").select("id").is("seen_at", null).limit(1);
-  return !!data?.length;
-});
 /** One thing to start a new list with. */
 export async function getPick(id: string): Promise<Found | null> {
   const supabase = await createClient();

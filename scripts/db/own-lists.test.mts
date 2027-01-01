@@ -366,6 +366,11 @@ test("names are found by other names and by what looks like them, in any categor
   assert.deepEqual(got.map((g) => [g.exact?.[0].name ?? null, g.like?.[0].name ?? null]), [["Stelvio", null], ["Jaws", null], [null, "Mont Ventoux"], [null, null]]);
   assert.deepEqual([got[0].exact![0].type, got[0].exact![0].country], ["climb", "IT"]);
   await assert.rejects(call(null, "my_match($1)", ["x"]), /permission denied/);
+  // Found by another name, and a second one that only has "The" in front.
+  await db.query(`insert into public.entities (entity_type_id, canonical_name, slug, source, natural_key) values (3, 'The Lion King', 'lk', 'x', 'lk'), (2, 'The Lion King', 'lk2', 'x', 'lk2');
+    insert into public.entity_aliases (entity_id, alias) select id, 'Lion King' from public.entities where natural_key = 'lk'`);
+  const [king] = await call<{ exact: { type: string }[]; like: { type: string }[] }[]>(SANNE, "my_match($1)", ["lion king"]);
+  assert.deepEqual([king.exact.map((x) => x.type), king.like.map((x) => x.type)], [["film"], ["film", "climb"]]);
 });
 
 test("the maker is not one of the followers in Explore", options, async () => {

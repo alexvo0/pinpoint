@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { CaretDown, ChatCircleDots, Check, MagnifyingGlass, Prohibit, Trash } from "@phosphor-icons/react";
 import { doubleThing, settleDoubles } from "@/app/admin/actions";
-import type { Settled } from "@/lib/admin-types";
+import type { Result, Settled } from "@/lib/admin-types";
 import { plural } from "@/lib/categories";
 import { CAN_CLOSE } from "@/lib/facts";
 import { caseOf, metresApart, type Answer, type DoubleCase, type DoubleThing, type Know } from "@/lib/doubles";
+import { advised } from "@/lib/doubles-advice";
 import { distance } from "@/lib/spot";
 import { CategoryTile } from "@/components/icon";
 import { CaseMap, Pin } from "@/components/admin/case-map";
@@ -40,6 +41,20 @@ const settled = ({ c, answer, gone, stays, ticked, reply, other }: Row): Settled
   into: answer === "merge" ? stays : null, from: answer === "merge" ? [...ticked].filter((id) => id !== stays) : [],
   pairs: c.pairs.map((p) => p.id), reports: c.reports.map((r) => r.id), ...(other ? { other: other.id } : {}), reply,
 });
+
+/** A few at a time, because the database gives one question only some seconds. Undo takes all of them back. */
+async function inPortions(cases: Settled[]): Promise<Result> {
+  const edits: string[] = [];
+  let note: string | undefined;
+  for (let i = 0; i < cases.length; i += 10) {
+    const r = await settleDoubles(cases.slice(i, i + 10)).catch((): Result => ({ ok: false, error: "No connection. Try again." }));
+    if (r.ok) { edits.push(...(r.edits ?? [])); note ??= r.note; continue; }
+    if (!edits.length) return r;
+    note = `The rest is not saved: ${r.error}`;
+    break;
+  }
+  return { ok: true, edit: null, edits, note };
+}
 
 /** "Akiba Kart Shibuya / Shinjuku": two names, without saying twice what they share. */
 function title(things: DoubleThing[]): string {
@@ -78,14 +93,14 @@ export function DoublesTable({ cases }: { cases: DoubleCase[] }) {
   const [held, setHeld] = useState<string[]>([]);
   const change = (key: string, to: Mine) => { setMine((m) => ({ ...m, [key]: { ...m[key], ...to } })); setHeld((h) => (h.includes(key) ? h : [...h, key])); };
 
-  const rows = cases.map((c) => rowOf(c, mine[c.key]));
+  const rows = cases.map((c) => rowOf(c, { ...advised(c), ...mine[c.key] }));
   const fits = (r: Row, f: Filter) => f === "all" || (f === "reported" ? r.c.reports.length > 0 : f === "open" ? !r.ready : r.answer === f);
   const n = (f: Filter) => rows.filter((r) => fits(r, f)).length;
   const shown = rows.filter((r) => fits(r, filter) || held.includes(r.c.key));
   const reported = shown.filter((r) => r.c.reports.length), found = shown.filter((r) => !r.c.reports.length);
   const types = [...new Set(found.map((r) => r.c.type))];
   const ready = rows.filter((r) => r.ready);
-  const save = () => act(() => settleDoubles(ready.map(settled)), ready.length === 1 ? "Saved" : `${ready.length} saved`, { then: () => { setHeld([]); setOpen(null); } });
+  const save = () => act(() => inPortions(ready.map(settled)), ready.length === 1 ? "Saved" : `${ready.length} saved`, { then: () => { setHeld([]); setOpen(null); } });
 
   if (!cases.length) return <Card className="px-4 py-14 text-center text-mut">Nothing is on here twice, as far as we know. New ones come from imports and from what people report.</Card>;
   const draw = (r: Row) => (

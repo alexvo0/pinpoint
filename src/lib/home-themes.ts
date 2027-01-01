@@ -1,5 +1,11 @@
 /** A theme as Home knows it. shown: your own choice; null when it follows from your lists. */
 export type HomeTheme = { id: number; key: string; name: string; shown: boolean | null };
+/** How themes show on Home, chosen under Arrange. Not chosen (null): as headings from nine lists on (Alex, 30 Dec 2026). `open`: the folded themes that are open, by key ("" is Other lists). */
+export type ThemesAs = "headings" | "folded" | "none";
+export type HomeLayout = { themes: ThemesAs | null; open: string[] };
+/** From how many lists on Home is in themes by itself. Fewer are one card: they fit on a screen, and the colour of the icons groups them. */
+export const THEMES_FROM = 9;
+export const themesAs = (layout: HomeLayout, lists: number): ThemesAs => layout.themes ?? (lists < THEMES_FROM ? "none" : "headings");
 type Listed = { id: string; themes: number[] };
 export type ThemeGroup = { theme: HomeTheme | null; ids: string[] };
 

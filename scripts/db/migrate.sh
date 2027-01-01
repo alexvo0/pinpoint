@@ -82,5 +82,10 @@ for f in "${pending[@]}"; do
     echo "commit;"; } | run
   took=$((SECONDS - from)); echo "  done in $took seconds"
   # The live database is a few times slower than the machine of a workflow, and people wait for a table that is being changed.
-  if (( took >= 5 )); then echo "::warning::$name took $took seconds. Make it lighter, or do the work in small steps after the merge."; fi
+  # So on the copy of a pull request (TOO_LONG) that is an error: 6 seconds there were more than five minutes live, and the
+  # new version of the app never got there (30 Dec 2026).
+  if (( took >= 5 )); then
+    echo "::${TOO_LONG:-warning}::$name took $took seconds. Make it lighter, or do the work in small steps after the merge."
+    if [[ "${TOO_LONG:-}" == error ]]; then exit 1; fi
+  fi
 done

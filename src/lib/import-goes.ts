@@ -1,0 +1,119 @@
+// Where a file goes (Alex, 29 Dec 2026): into one of our lists when we recognise what it is of, else to a list of their own.
+// Only works things out; what is asked and shown stands in components/make/goes-to.tsx.
+import { ANYWHERE, autoPick, candidates, LITTLE, sameWords, sortOf, TOGETHER, type Fit, type Found, type NameMatch } from "./own-lists.ts";
+import { plain } from "./list-words.ts";
+import { NAME_KINDS, type NameRow } from "./name-files.ts";
+
+/** A list of ours, as `my_import_lists()` gives it. n: how many of the names stand on it. all: a catalogue. takes: it takes names we don't know. */
+export type OurList = { id: string; name: string; slug: string; icon?: string; hue?: string; type: string; under?: string; all?: boolean; city?: boolean; takes?: boolean; ways?: string[]; n: number; size: number; followed?: boolean; way?: string };
+
+const alone = new Map<string, string[]>();
+/** The kinds that go together with this one: always the same array, so it can be counted by. */
+export const groupOf = (type: string) => { const g = TOGETHER.find((t) => t.includes(type)) ?? alone.get(type) ?? [type]; if (g.length === 1) alone.set(type, g); return g; };
+/** Numbered or a pick of the best: that is somebody's own list. */
+const PICKED = /\b(top|best|beste|favou?rites?|favoriete?n?|ranking|ranked|\d+ (best|greatest))\b/i;
+/** "Best musicals" and "Trips" are never offered to go into one of ours by themselves. */
+export const isPick = (name: string): boolean => PICKED.test(name) || ANYWHERE.test(name.toLowerCase());
+const RANK = /^(rank(ing)?|position|pos|positie|plek|plaats nr)\.?$/i, NUMBER = /^(#|nr|no|number|nummer)\.?$/i;
+/** Headings that only one kind of file has: Letterboxd, Goodreads. */
+const SAID_BY: [RegExp, string][] = [[/^(letterboxd uri|director|regisseur|directors)$/i, "film"], [/^(isbn(13)?|author|auteur|schrijver|authors)$/i, "book"]];
+
+/** A column that numbers the lines. "#" is also how a long file counts its lines, so only a short one is a ranking. */
+export function isRanked(cells: string[][], heading: boolean): boolean {
+  if (!heading) return false;
+  const rows = cells.slice(1);
+  return cells[0].some((h, i) => (RANK.test(h) || (NUMBER.test(h) && rows.length <= 25)) && rows.length > 0 && rows.every((r) => /^\d+$/.test(r[i] ?? "")));
+}
+
+export type FileSays = { /** What it is called: the name of the list somebody is making, then that of the file. */ names: string[]; /** Its headings, that of the names first. */ heads: string[]; ranked: boolean };
+/** The kinds a file is of, or null when it is a list of its own: mixed, a pick, or nothing we know. */
+export function recognise({ names, heads, ranked }: FileSays, rows: NameMatch[], ours: [string, string[]][] = []): string[] | null {
+  if (ranked || names.some((n) => PICKED.test(n) || ANYWHERE.test(n.toLowerCase()))) return null;
+  const hits = new Map<string[], number>();
+  let known = 0;
+  for (const r of rows) {
+    const of = new Set([...(r.exact ?? []).filter((x) => !x.mine), ...(r.like ?? []).filter((x) => sameWords(r.name, x.name))].filter((x) => x.type !== "other" && x.type !== "event").map((x) => groupOf(x.type)));
+    for (const g of of) hits.set(g, (hits.get(g) ?? 0) + 1);
+    if (of.size) known++;
+  }
+  const n = (g: string[]) => hits.get(g) ?? 0, all = [...hits.keys()].sort((a, b) => n(b) - n(a));
+  // The name says it, the heading above the names, or a heading that only such a file has.
+  const by = heads.flatMap((h) => SAID_BY.filter(([w]) => w.test(h)).map(([, k]) => k))[0];
+  const said = [...names, heads[0] ?? ""].map((w) => (w ? sortOf(w, null, ours) : null)).find((s) => s && s !== "places") ?? (by ? [by] : null);
+  if (said && said !== "places") {
+    // "Theatre" can be a show or a building: the names decide. Museums and restaurants together are a list of its own.
+    const groups = [...new Set(said.map(groupOf))].sort((a, b) => n(b) - n(a)), [lead, next] = groups;
+    if (next && n(next) * 5 >= n(lead) && n(next) > 0) return null;
+    // Nearly all of it is something else than it is called.
+    return all[0] && all[0] !== lead && n(all[0]) * 2 > rows.length && n(all[0]) > n(lead) ? null : lead;
+  }
+  return rows.length >= 3 && known * 2 >= rows.length && n(all[0]) >= known * 0.8 ? all[0] : null;
+}
+
+/** Which of our lists of those kinds, and others that some of them stand on (plays in a file of musicals). Null: none fits. */
+export function goesTo(lists: OurList[], types: string[], names: number): { list: OurList; also: OurList[] } | null {
+  const fit = lists.filter((l) => !l.city && types.includes(l.type)).sort((a, b) => b.n - a.n || Number(b.all ?? false) - Number(a.all ?? false) || types.indexOf(a.type) - types.indexOf(b.type));
+  const open = fit.filter((l) => l.takes), [best] = open;
+  // Venues have a catalogue per sort, and only the names say which.
+  if (best && (types[0] !== "stadium" || best.n * 2 >= names)) return { list: best, also: open.filter((l) => l !== best && l.n > 0) };
+  // One that takes nothing new only when nearly all of it is there.
+  const full = [...fit.filter((l) => l.all), ...fit.filter((l) => !l.all)].find((l) => l.n > 0 && l.n >= names * 0.8);
+  return full ? { list: full, also: [] } : null;
+}
+
+/** Something a name can be: a thing of ours, or a row of our name files. */
+export type Option = Found & { line?: string; row?: NameRow };
+/** out: it isn't on a list that takes nothing new. */
+export type Choice = Option | "new" | "out";
+/** "Are these the same?" on: we think so. */
+export type Near = { name: string; options: Option[]; on: boolean };
+
+const words = (s: string) => plain(s).split(" ").filter((w) => !LITTLE.has(w) && w !== "of" && w !== "van");
+/** "Les Mis" is the beginning of each word of "Les Misérables". */
+const begins = (typed: string, name: string) => { const all = words(name), own = words(typed); return own.length > 0 && own.join("").length >= 3 && own.every((w) => all.some((x) => x.startsWith(w))); };
+/** How much of the name was typed: "Phantom" is half of "The Phantom of the Opera", "Rocky" a third of "The Rocky Horror Show". */
+const share = (typed: string, name: string) => words(typed).length / Math.max(1, words(name).length);
+
+export const rowOption = (r: NameRow): Option => ({ id: `q${r[0]}`, name: r[1], type: NAME_KINDS[r[4] - 1], country: null, line: [r[2], r[3]].filter(Boolean).join(", ") || undefined, row: r });
+/** Of names that are the same: the one of that year, else one that is far better known than the next. */
+export function bestRow(rows: NameRow[], year?: number): NameRow | null {
+  const same = year ? rows.filter((r) => r[3] && Math.abs(r[3] - year) <= 1) : [];
+  const [a, b] = (same.length ? same : rows).toSorted((x, y) => y[5] - x[5]);
+  return a && (!b || a[5] >= b[5] * 4) ? a : null;
+}
+
+/** What each name is, and which ones to ask about. `files`: what our name files have, by name. */
+export function sortOut(rows: NameMatch[], fit: Fit, files: Map<string, NameRow[]> = new Map(), years: Map<string, number> = new Map()): { sure: Map<string, Option>; near: Near[]; fresh: string[] } {
+  const sure = new Map<string, Option>(), near: Near[] = [], fresh: string[] = [];
+  for (const r of rows) {
+    // Typed by themselves before, and ours by now: ours it is, and my_import() puts the two together. What only comes close is
+    // asked, as it is of somebody who never typed it.
+    const theirs = { ...r, exact: (r.exact ?? []).filter((x) => !x.mine) }, of = Array.isArray(fit.sort) ? fit.sort : [];
+    const m = candidates(theirs, fit).length || (r.like ?? []).some((x) => !x.mine && of.includes(x.type) && begins(r.name, x.name)) ? theirs : r;
+    const auto = autoPick(m, fit), all = [...(m.exact ?? []), ...(m.like ?? [])], hit = all.find((x) => x.id === auto);
+    if (hit) { sure.set(m.name, hit); continue; }
+    const known = files.get(m.name) ?? [], row = bestRow(known, years.get(m.name));
+    if (row) { sure.set(m.name, rowOption(row)); continue; }
+    if (known.length) { near.push({ name: m.name, options: known.toSorted((x, y) => y[5] - x[5]).slice(0, 6).map(rowOption), on: true }); continue; }
+    const found = candidates(m, fit);
+    const options = found.length ? found : (m.like ?? []).filter((x) => of.includes(x.type) && begins(m.name, x.name)), [first, second] = options;
+    if (!first) { fresh.push(m.name); continue; }
+    const exact = (m.exact ?? []).some((x) => x.id === first.id), close = share(m.name, first.name);
+    near.push({ name: m.name, options, on: exact || (close >= 0.5 && (!second || share(m.name, second.name) < close)) });
+  }
+  return { sure, near, fresh };
+}
+
+const YEAR = /^(year|jaar|released?|release year|year released|publication year|original publication year|premiere)$/i;
+/** The year of the work itself, for "Dune, 1984". */
+export function yearsOf(cells: string[][], heading: boolean, name: number): Map<string, number> {
+  const at = heading ? cells[0].findIndex((h) => YEAR.test(h)) : -1;
+  return new Map(at < 0 ? [] : cells.slice(1).flatMap((r) => (/^\d{4}$/.test(r[at] ?? "") && r[name] ? [[r[name].slice(0, 200), Number(r[at])] as [string, number]] : [])));
+}
+
+const TOPIC = /^(all )?(the |my |mijn )?(.+?)( (that )?(i|i.ve|i have|we|we.ve|we have|ik)( heb)? (ever )?(seen|been to|visited|read|watched|driven|spotted|played|climbed|been|done|flown( with)?|saw|gezien|bezocht|gelezen)( heb)?| (seen|visited|read|watched|driven|played|log|list))?$/i;
+/** What a name is about when it says nothing more than what somebody saw: "Musicals I've seen" is "musicals". Null: a list of its own. */
+export function plainTopic(name: string): string | null {
+  const t = name.trim().replace(/[’‘]/g, "'").replace(/\s+/g, " "), m = PICKED.test(t) ? null : TOPIC.exec(t);
+  return m && t.length <= 60 ? m[3].toLowerCase() : null;
+}

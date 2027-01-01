@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { CaretLeft, ClockCounterClockwise, MagnifyingGlass, MapTrifold, X } from "@phosphor-icons/react";
 import { CategoryIcon, CategoryTile } from "@/components/icon";
 import { ListName } from "@/components/list-name";
+import { FollowRow } from "@/components/follow-plus";
 import { NewListIcon } from "@/components/new-list-icon";
 import { hueVars } from "@/lib/categories";
 import type { QuickList } from "@/lib/data";
 import { listHref } from "@/lib/list-parts";
 import { FIND_ID, sizeText } from "@/lib/explore";
 import { findLists, indexLists } from "@/lib/list-words";
+import { followedOpened, keptOpened, readOpened } from "@/lib/opened";
 import { themeLook } from "@/lib/theme-look";
 
 const RECENT = "searches", MOST = 5;
@@ -36,6 +38,28 @@ function Lately({ pick }: { pick: (s: string) => void }) {
             className="tap-tall inline-flex min-h-10 max-w-[70vw] shrink-0 items-center gap-1.5 rounded-full border border-edge bg-pill px-3.5 text-[15px] font-medium"><ClockCounterClockwise size={16} className="shrink-0 text-mut" aria-hidden /><span className="truncate">{s}</span></button>
         ))}
       </div>
+    </section>
+  ) : null;
+}
+
+/** The lists you opened last, from this device: how you find one again that you ticked on without following it (Alex, 30 Dec 2026). */
+function OpenedLast() {
+  const lists = readOpened(useSyncExternalStore(() => () => {}, keptOpened, () => ""));
+  return lists.length ? (
+    <section className="mt-4" aria-labelledby="x-opened">
+      <h2 id="x-opened" className="mb-2 heading">Opened last</h2>
+      <ul className="overflow-hidden rounded-card border border-edge bg-card">
+        {lists.map((l) => {
+          const row = (
+            <Link href={l.href} className="flex min-w-0 flex-1 items-center gap-3.5 py-2">
+              <CategoryTile categoryKey={l.categoryKey} look={l.look} />
+              <span className="min-w-0 flex-1 leading-snug"><b className="block truncate font-medium">{l.name}</b>{l.line && <span className="block truncate text-sm text-mut">{l.line}</span>}</span>
+            </Link>
+          );
+          return l.follow ? <FollowRow key={l.href} listId={l.follow.list} name={l.name} part={l.follow.part} long stay onDone={() => followedOpened(l.href)}>{row}</FollowRow>
+            : <li key={l.href} className="flex min-h-[62px] items-center border-b border-line px-4 last:border-b-0">{row}</li>;
+        })}
+      </ul>
     </section>
   ) : null;
 }
@@ -131,6 +155,7 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, pla
       {open && typed.length < 2 && !category ? (
         <div className="desk:max-w-[760px]">
           <Lately pick={(x) => { field.current?.blur(); go(x, 0); }} />
+          <OpenedLast />
           <section className="mt-4" aria-labelledby="x-themes">
             <h2 id="x-themes" className="mb-2 heading">Browse</h2>
             <ul className="grid grid-cols-3 gap-2.5 desk:grid-cols-5">

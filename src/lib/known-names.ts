@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import { noteSlip } from "@/lib/health";
 import { createClient } from "@/lib/supabase/server";
-import { filesFor, NAME_INDEX, NAME_KINDS, namePath, plainName, searchNames, type FoundRow, type NameIndex, type NameRow, type NameSet } from "@/lib/name-files";
+import { filesFor, NAME_INDEX, NAME_KINDS, namePath, plainName, searchNames, setOf, type FoundRow, type NameIndex, type NameRow, type NameSet } from "@/lib/name-files";
 
 const FILES = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/names`;
 const open = promisify(gunzip);
@@ -89,4 +89,28 @@ export async function namesNotOurs(q: string, set: NameSet, kind: string | null 
 /** The row of one name, found by the name itself. */
 export async function nameRow(qid: number, name: string, set: NameSet): Promise<NameRow | null> {
   return (await rowsFor(set, plainName(name, set)))?.find((r) => r.row[0] === qid)?.row ?? null;
+}
+
+/** For many names at once, from a file: the rows that are called exactly that, of these kinds. A name without any is left out. */
+export async function rowsNamed(names: string[], kinds: string[]): Promise<Record<string, NameRow[]>> {
+  const out: Record<string, NameRow[]> = {}, only = new Set(kinds.map((k) => NAME_KINDS.indexOf(k as (typeof NAME_KINDS)[number]) + 1));
+  for (const set of new Set(kinds.flatMap((k) => setOf(k) ?? []))) {
+    const index = await readIndex(set);
+    if (!index) continue;
+    const at = new Map<number, [name: string, plain: string][]>();
+    for (const name of names) {
+      const plain = plainName(name, set);
+      if (plain) for (const n of filesFor(index, plain)) if (n in index.starts && index.starts[n] <= plain) at.set(n, [...(at.get(n) ?? []), [name, plain]]);
+    }
+    // Each file is opened once, a few at a time.
+    const todo = [...at];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let one = todo.pop(); one; one = todo.pop()) {
+        const by = new Map<string, NameRow[]>();
+        for (const r of await file(set, namePath(index.release, one[0]))) if (only.has(r.row[4])) by.set(r.plain, [...(by.get(r.plain) ?? []), r.row]);
+        for (const [name, plain] of one[1]) { const hit = by.get(plain); if (hit) out[name] = [...(out[name] ?? []), ...hit]; }
+      }
+    }));
+  }
+  return out;
 }

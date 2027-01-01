@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { unstable_rethrow, useRouter } from "next/navigation";
+import { unstable_rethrow } from "next/navigation";
 import { Check, NotePencil } from "@phosphor-icons/react";
 import { removeLog, saveLog, type SaveResult } from "@/app/actions";
 import { askedNow, FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
 import type { Progress } from "@/lib/moved";
-import { keepAndSend } from "@/lib/waiting";
+import { keepAndSend, ticked } from "@/lib/waiting";
 
 type Props = {
   entityId: string; name: string; fields: FieldDef[];
@@ -20,15 +20,14 @@ type Props = {
   standing?: boolean;
   /** Removing is offered elsewhere. */ keep?: boolean;
   /** Something is filled in that isn't saved yet, or no longer. */ onChanged?: (changed: boolean) => void;
-  onSaved: (removed: boolean, moved: Progress[]) => void; /** It finished a list, which opens now. */ onLeave?: () => void;
-  /** Beside a list you make or change: a wide Save, no date filled in, and a finished list doesn't open. `more` stands above Save. */
+  onSaved: (removed: boolean, moved: Progress[]) => void;
+  /** Beside a list you make or change: a wide Save, no date filled in. `more` stands above Save. */
   beside?: { more?: (submit: () => void) => ReactNode };
   /** The list isn't there yet, so its logs wait: this gets them instead of the server. */ hold?: { save: (input: LogInput) => void; remove: () => void };
 };
 
 /** The questions of a log, with its save button. It is ticked already, so it never asks been or want to go. */
-export function LogForm({ entityId, name, fields, currency, edit, another = false, standing = false, keep = false, onChanged, onSaved, onLeave, beside, hold }: Props) {
-  const router = useRouter();
+export function LogForm({ entityId, name, fields, currency, edit, another = false, standing = false, keep = false, onChanged, onSaved, beside, hold }: Props) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   // A new log starts at this year; an edited one keeps its own date, or none.
@@ -62,8 +61,8 @@ export function LogForm({ entityId, name, fields, currency, edit, another = fals
       if (res === "waiting") { setWas(v); onSaved(false, []); return; }
       if (!res.ok) { setError(res.error ?? "Could not save."); return; }
       setWas(v);
-      // Finishing a list you follow opens it, with its badge and this row lit; no message.
-      if (res.finished && !beside) { onLeave?.(); router.push(`/l/${res.finished}?finished=1&lit=${entityId}`); return; }
+      // Saved for later until now.
+      if (edit && input.status === "logged") ticked(entityId);
       onSaved(false, res.moved ?? []);
     });
   }

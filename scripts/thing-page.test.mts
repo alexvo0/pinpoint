@@ -13,9 +13,12 @@ test("near to far, and never a continent on a bar", () => {
   assert.deepEqual(ids(countsFor([r(1, 4, 7), r(2, 0, 195)], new Set(["1", "2"]), "country", true).mine), [2, 1]);
 });
 
-test("the largest few you don't follow, without its city and country", () => {
+test("every list it is on that you don't follow, without its city and country", () => {
   const c = countsFor([...BAR, r(7, 0, 300), r(8, 0, 5000, false)], new Set(["2"]), "restaurant", true);
-  assert.deepEqual([ids(c.mine), ids(c.others)], [[2], [3, 7, 4]]);
+  assert.deepEqual([ids(c.mine), ids(c.others)], [[2], [6, 3, 7, 4]]);
+  const race = [r(464, 0, 257), r(479, 0, 36), r(478, 0, 21), r(465, 0, 5), r(1, 1, 90), r(9, 1, 30)];
+  assert.deepEqual(ids(countsFor(race, new Set(), "event", true).others), [465, 478, 479, 464], "the shortest is what it is known for");
+  assert.deepEqual(ids(countsFor([r(464, 0, 257), r(1, 1, 90), r(9, 1, 30), r(8, 1, 7)], new Set(), "event", true).others), [464, 9, 1]);
   assert.deepEqual(ids(countsFor([r(2, 3, 195)], new Set(), "stadium", false).others), [2]);
   assert.deepEqual(ids(countsFor([r(2, 3, 195)], new Set(), "stadium", true).others), []);
 });
@@ -28,12 +31,13 @@ test("the list it is on stands above its country, followed or not; in one step y
   assert.deepEqual(order([l("9", 1, true, 1275), l("8", 0, false, 3425)]), ["8", "9"]);
 });
 
-test("asks for the largest list it is on, unless you follow one with it", () => {
-  assert.equal(countsFor(BAR, new Set(["2"]), "restaurant", true).ask?.list_id, 3);
-  assert.equal(countsFor(BAR, new Set(["6"]), "restaurant", true).ask, null);
-  assert.equal(countsFor([r(4, 0, 9000)], new Set(), "restaurant", true).ask?.list_id, 4);
-  assert.equal(countsFor([r(2, 3, 195)], new Set(), "stadium", true).ask, null);
-  assert.equal(countsFor(BAR, new Set(), "restaurant", false).ask, null);
+test("offers up to three lists it is on, the shortest first, unless you follow one with it", () => {
+  assert.equal(countsFor(BAR, new Set(["2"]), "restaurant", true).asks[0].list_id, 6);
+  assert.equal(countsFor(BAR, new Set(["6"]), "restaurant", true).asks.length, 0);
+  assert.equal(countsFor([r(4, 0, 9000)], new Set(), "restaurant", true).asks[0].list_id, 4);
+  assert.deepEqual(ids(countsFor([...BAR, r(7, 0, 8), r(8, 0, 5, false)], new Set(), "restaurant", true).asks).slice(0, 3), [7, 6, 3]);
+  assert.equal(countsFor([r(2, 3, 195)], new Set(), "stadium", true).asks.length, 0);
+  assert.equal(countsFor(BAR, new Set(), "restaurant", false).asks.length, 0);
 });
 
 test("a log in a few words", () => {

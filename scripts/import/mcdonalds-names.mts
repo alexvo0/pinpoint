@@ -1,3 +1,4 @@
+import { officialNames, type Official } from "./branch-names.mts";
 import type { Bundle, EntityInput } from "./types.mts";
 import type { RestaurantCities } from "./mcdonalds-cities.mts";
 import { sparql } from "./wikidata.mts";
@@ -6,7 +7,7 @@ import { sparql } from "./wikidata.mts";
  * Names people from elsewhere know for a McDonald's whose sign or address they can't read (Alex, 28 Dec 2026): "Arlanda Airport"
  * for Arlanda Flygplats, "Central Station" for Bahnhofplatz 2, "Near Ōtsuka Station" for 北大塚 2-13-1. An ordinary street stays
  * as it is. The local address stands below it in the app, so nothing gets lost. Airports come from our own list, stations from
- * Wikidata (CC0).
+ * Wikidata (CC0). Everywhere else the name is what McDonald's itself calls the restaurant (./branch-names.mts): "Liverpool Street".
  */
 export type KnownNames = { builtAt: string; /** Overture id to the name, and the code of the airport. */ names: Record<string, [name: string, code?: string]> };
 export type Station = { name: string; lat: number; lng: number };
@@ -116,8 +117,11 @@ async function allStations(): Promise<Station[]> {
   return all;
 }
 
-export async function buildKnownNames(mcdonalds: Bundle, airports: Bundle, cities: RestaurantCities, stations?: Station[]): Promise<KnownNames> {
+export async function buildKnownNames(mcdonalds: Bundle, airports: Bundle, cities: RestaurantCities, all: Official[], stations?: Station[]): Promise<KnownNames> {
   const byId = new Map(cities.cities.map((c) => [c.qid, c.name]));
-  const names = knownNames(mcdonalds.entities, airports.entities, stations ?? (await allStations()), (id) => byId.get(cities.restaurants[id]) ?? null);
+  const ours = Object.entries(officialNames(mcdonalds.entities, all)).map(([key, name]): [string, [string]] => [key, [name]]);
+  const known = knownNames(mcdonalds.entities, airports.entities, stations ?? (await allStations()), (id) => byId.get(cities.restaurants[id]) ?? null);
+  // An airport or central station goes first: people look for those by that word.
+  const names = { ...Object.fromEntries(ours), ...known };
   return { builtAt: new Date().toISOString(), names: Object.fromEntries(Object.entries(names).sort(([a], [b]) => (a < b ? -1 : 1))) };
 }

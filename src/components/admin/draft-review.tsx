@@ -5,18 +5,21 @@ import { useEffect, useRef, useState } from "react";
 import { CaretRight, Check, Eye } from "@phosphor-icons/react";
 import { answerDraft, answerPair, draftThings, saveDraft } from "@/app/admin/draft-actions";
 import type { Draft, DraftGroup, DraftPair, DraftQuestion, DraftResult, DraftShow, DraftThing, Option } from "@/lib/admin-types";
-import { asCategory, catalogueName, category, headingOf, plural } from "@/lib/categories";
-
+import { catalogueName, category, plural } from "@/lib/categories";
+import type { Heading } from "@/lib/own-lists";
 import { Answers, Bar, button, Line, LookUp, Name, num, Part, Progress, Small, useSteps } from "@/components/admin/draft-parts";
 import { inputClass } from "@/components/admin/ui";
 import { Panel } from "@/components/panel";
+import { RemoveDraft, RemovedBar } from "@/components/admin/remove-draft";
+import { CategoryLine, newCategory } from "@/components/admin/category-pick";
+import { ContentCheck } from "@/components/admin/content-check";
 import { BackToReview, DraftHead } from "@/components/admin/draft-head";
 
 type Answer = "on" | "off";
 type Tell = (run: () => Promise<DraftResult>) => Promise<boolean>;
 
 /** A new list of ours that nobody sees yet: choices for the whole list, what needs a look, and all the rest. */
-export function DraftReview({ first, rest, categories }: { first: Draft; rest: DraftShow; categories: Option[] }) {
+export function DraftReview({ first, rest, hosts, categories, headings, themes }: { first: Draft; rest: DraftShow; hosts: DraftShow; categories: Option[]; headings: Heading[]; themes: Option[] }) {
   const [draft, setDraft] = useState(first), [seen, setSeen] = useState(first);
   // What the server sends after going live or being taken back wins.
   if (first !== seen) { setSeen(first); setDraft(first); }
@@ -37,7 +40,7 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
 
   const look = draft.new_category, key = draft.category;
   const things = (n: number) => (look ? (n === 1 ? look.name?.toLowerCase() : look.plural) : plural(key, n)) ?? "things";
-  const live = draft.status === "live";
+  const live = draft.status === "live", away = first.status === "removed";
   const flagged = draft.groups.reduce((n, g) => n + g.n, 0), groups = draft.groups.filter((g) => g.n > 0 || !live);
   const pages = (n: number) => `${num(n)} ${(draft.score ?? "").replace(/^Wikipedia /, "") || "points"}`;
   const title = draft.yours_first ? (look?.plural ? look.plural[0].toUpperCase() + look.plural.slice(1) : catalogueName(key, draft.name)) : draft.name;
@@ -46,16 +49,18 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
   return (
     <div className="pb-24 desk:pb-0">
       <BackToReview />
-      <DraftHead icon={look?.icon ?? null} hue={look?.hue ?? null} type={key} name={title} at={draft.prepared} line={live ? "Live since you checked it. From " : draft.yours_first ? "New catalogue, prepared from " : "New list, prepared from "} source={draft.source}>
+      <DraftHead icon={draft.new_under?.icon ?? look?.icon ?? null} hue={draft.new_under?.hue ?? look?.hue ?? null} type={key} name={title} at={draft.prepared} line={live ? "Live since you checked it. From " : draft.yours_first ? "New catalogue, prepared from " : "New list, prepared from "} source={draft.source}>
         {live ? draft.slug && <Link href={`/l/${draft.slug}`} className={button.secondary}><Eye size={20} aria-hidden />Open the list</Link>
           : <Link href={`/admin/drafts/${draft.id}/preview`} className={button.secondary}><Eye size={20} aria-hidden />See it in the app</Link>}
       </DraftHead>
-      <fieldset disabled={!!going} className="min-w-0">
+      <fieldset disabled={!!going || away} className="min-w-0">
+        {!live && !draft.yours_first && <ContentCheck draft={draft} things={(n) => things(n) ?? "things"} save={(check) => save({ check })} />}
         {!live && (
           <Part title="Your choices">
             {draft.questions.map((q) => <Ask key={q.key} q={q} things={things} pick={(v) => save({ questions: { [q.key]: v } })} />)}
             <Line side={<NameField key={first.name} name={first.name} save={(name) => save({ name })} />}><Name>{draft.yours_first ? "People follow it as" : "Name of the list"}</Name></Line>
-            <CategoryLine draft={draft} categories={categories} pick={(c) => save({ category: c })} />
+            <CategoryLine draft={draft} headings={headings} themes={themes} pick={(under) => save({ under })} />
+            <KindLine draft={draft} categories={categories} pick={(c) => save({ category: c })} />
           </Part>
         )}
         {(groups.length > 0 || draft.pairs.length > 0) && (
@@ -65,18 +70,20 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
           </Part>
         )}
         {!live && <Rest draft={draft} first={rest} pages={pages} word={things(1)} tell={tell} />}
+        {!live && hosts.total > 0 && <Rest hosts draft={draft} first={hosts} pages={pages} word={things(1)} tell={tell} />}
       </fieldset>
       <Bar>
         {error && <p role="alert" className="mb-2 text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
-        {going ? <Progress going={going} back={first.status === "leaving" || live} again={again} /> : (
+        {going ? <Progress going={going} back={first.status === "leaving" || live} again={again} /> : away ? <RemovedBar draft={first} /> : (
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0" aria-live="polite">
-              <p className="font-semibold">{live && !draft.todo ? `${draft.name} is live` : `${num(live ? draft.todo : draft.on)} ${things(live ? draft.todo : draft.on)}`}{live && draft.todo ? " to add" : !live && <span className="hidden desk:inline"> {draft.yours_first ? "in the catalogue" : "on the list"}</span>}</p>
+              <p className="font-semibold">{live && !draft.todo ? `${draft.name} is live` : `${num(live ? draft.todo : draft.on - draft.hosts)} ${things(live ? draft.todo : draft.on - draft.hosts)}`}{live && draft.todo ? " to add" : !live && <span className="hidden desk:inline"> {draft.yours_first ? "in the catalogue" : "on the list"}</span>}</p>
               {first.names ? <p className="text-sm text-mut">{num(first.names)} to search by name</p> : null}
               <p className="text-sm text-mut">{draft.open ? <>{num(draft.open)} to decide. <span className="desk:hidden">Those stay off</span><span className="hidden desk:inline">What you leave open stays off</span></> : "Everything is decided"}</p>
             </div>
             <span className="flex shrink-0 gap-2">
               {live && !draft.fixed && <button type="button" onClick={() => go(false)} className={button.secondary}>Undo</button>}
+              {first.status === "waiting" && <RemoveDraft draft={draft} />}
               {(!live || draft.todo > 0) && <button type="button" onClick={() => (live ? go(true) : setAsking(true))} disabled={!draft.todo} className={button.primary}>{live ? "Add them" : "Put live"}</button>}
             </span>
           </div>
@@ -87,13 +94,13 @@ export function DraftReview({ first, rest, categories }: { first: Draft; rest: D
           <div className="p-5 pt-2 desk:pt-5">
             <h2 id="live-q" className="mb-4 font-display text-[22px] font-semibold tracking-[-0.02em]">Put {title} live?</h2>
             <ul className="mb-5 grid gap-2.5">
-              <Point>{num(draft.on)} {things(draft.on)}{draft.countries > 0 && ` in ${num(draft.countries)} ${draft.countries === 1 ? "country" : "countries"}`}, for everybody to see</Point>
+              <Point>{num(draft.on - draft.hosts)} {things(draft.on - draft.hosts)}{draft.countries > 0 && ` in ${num(draft.countries)} ${draft.countries === 1 ? "country" : "countries"}`}, for everybody to see</Point>
               {draft.yours_first && <Point>A catalogue: people follow {draft.name}, which opens on what they logged. The rest shows when they search or make a list</Point>}
               {first.names ? <Point>{num(first.names)} {things(first.names)} can be found by name. Each joins the catalogue when somebody picks it</Point> : null}
-              {look && <Point>A new category: {look.heading ?? look.name}</Point>}
+              {newCategory(draft) && <Point>A new category: {newCategory(draft)!.name}</Point>}
               {draft.open > 0 && <Point>The {num(draft.open)} you left open stay off, and keep waiting here</Point>}
               {draft.pairs.some((p) => !p.answer) && <Point>The possible doubles you left open go to Doubles</Point>}
-              <Point>You can undo it from History for a month. What people logged by then stays.</Point>
+              <Point>You can undo it from History for a week. What people logged by then stays.</Point>
             </ul>
             <div className="grid grid-cols-2 gap-2.5">
               <button type="button" onClick={() => setAsking(false)} className={button.secondary}>Not yet</button>
@@ -130,15 +137,11 @@ function NameField({ name, save }: { name: string; save: (n: string) => void }) 
   );
 }
 
-/** What it goes under and what people tick are two things: Golf, and a golf course. Only the second is chosen here. */
-function CategoryLine({ draft, categories, pick }: { draft: Draft; categories: Option[]; pick: (key: string | null) => void }) {
+/** What people tick: a golf course. The category, Golf, is chosen above it. */
+function KindLine({ draft, categories, pick }: { draft: Draft; categories: Option[]; pick: (key: string | null) => void }) {
   const [open, setOpen] = useState(false);
   const fresh = draft.new_category;
-  const themes = fresh?.themes?.map((t) => t[0].toUpperCase() + t.slice(1)).join(" and ");
-  const sport = draft.under ?? (fresh ? null : asCategory(draft.category));
-  const under = sport ? headingOf(sport) : fresh ? `${fresh.heading ?? fresh.name}, a new one` : null;
-  return (<>
-    <Line side={null}><Name>Category</Name><Small>{under ? `${under}${fresh && themes ? ` under the theme ${themes}` : ""}` : "None. Choose one on the page of the list once it is live"}</Small></Line>
+  return (
     <Line side={open ? (
       <select autoFocus aria-label="What people tick" value={fresh ? "" : (draft.category ?? "")} onChange={(e) => { pick(e.target.value || null); setOpen(false); }} className={`${inputClass} desk:max-w-[320px]`}>
         {(fresh || !categories.some((c) => c.key === draft.category)) && <option value="">{fresh?.name ?? "As it came"}, a new one</option>}
@@ -149,7 +152,7 @@ function CategoryLine({ draft, categories, pick }: { draft: Draft; categories: O
       <Name>What people tick</Name>
       <Small>{fresh ? `${fresh.name}, a new kind` : category(draft.category).label}</Small>
     </Line>
-  </>);
+  );
 }
 
 function Group({ draft, g, pages, pick, tell }: { draft: Draft; g: DraftGroup; pages: (n: number) => string; pick: (v: string) => void; tell: Tell }) {
@@ -215,15 +218,15 @@ function Things({ draft, show, q, first, pages, tell, inside }: { draft: Draft; 
   );
 }
 
-function Rest({ draft, first, pages, word, tell }: { draft: Draft; first: DraftShow; pages: (n: number) => string; word?: string; tell: Tell }) {
+function Rest({ draft, first, pages, word, tell, hosts = false }: { /** Those that are only there when somebody adds them. */ hosts?: boolean; draft: Draft; first: DraftShow; pages: (n: number) => string; word?: string; tell: Tell }) {
   const [text, setText] = useState(""), [q, setQ] = useState("");
   useEffect(() => { const t = setTimeout(() => setQ(text.trim()), 250); return () => clearTimeout(t); }, [text]);
   const choices = JSON.stringify(draft.questions.map((x) => x.answer));
   const [opened] = useState(choices);
   return (
-    <Part title="The rest of the list" note="Best known first">
+    <Part title={hosts ? "Only when somebody adds it" : "The rest of the list"} note={hosts ? "No home of this sport, so not on the list. Who saw it there can add it" : "Best known first"}>
       <div className="border-b border-line p-3"><input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={`Find a ${word ?? "thing"}, city or country`} aria-label="Find on this list" className={inputClass} /></div>
-      <Things key={q + choices} draft={draft} show="rest" q={q} first={!q && choices === opened ? first : undefined} pages={pages} tell={tell} />
+      <Things key={q + choices} draft={draft} show={hosts ? "hosts" : "rest"} q={q} first={!q && choices === opened ? first : undefined} pages={pages} tell={tell} />
     </Part>
   );
 }

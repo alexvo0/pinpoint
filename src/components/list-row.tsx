@@ -16,7 +16,7 @@ import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
 
 /** What every row of one list needs to know about it. */
-export type RowList = { id: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** A visual list: large photos. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** What a tick means on this list, "visited", when its category doesn’t say it. */ word?: string | null; /** Signed in, so a row can be pulled aside to save it for later. */ later?: boolean; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
+export type RowList = { /** The list is finished: a thin glow around the rows, in this colour. */ glow?: string; id: string; /** The name in its address: which chain it is about. */ slug?: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** A list of races people take part in: of which sport. */ sport?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** A visual list: large photos. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** What a tick means on this list, "visited", when its category doesn’t say it. */ word?: string | null; /** Signed in, so a row can be pulled aside to save it for later. */ later?: boolean; /** Signed in, so a ticked row can be pulled aside to take the log off. */ pull?: boolean; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
 
 /** On a list about one city: what the thing is and its area. A thing outside the city says its own place. */
 function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
@@ -33,6 +33,8 @@ function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
 /** The box around the rows: one card, or on a visual list loose large ones, in columns where there is room. */
 export const rowsClass = (guide?: boolean) => (guide ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-x-5 gap-y-8" : "overflow-hidden rounded-card border border-edge bg-card");
 
+export const rowsStyle = (glow?: string) => (glow ? { borderWidth: 1.5, borderColor: `color-mix(in srgb, ${glow} 75%, transparent)`, boxShadow: `0 0 26px color-mix(in srgb, ${glow} 34%, transparent)` } : undefined);
+
 /** The name on one line: a long one gets a little smaller, and only then is it cut off. */
 function Name({ name }: { name: string }) {
   const short = shortName(name);
@@ -46,7 +48,8 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   // Below the name: how far, where it is (city, else country), plus the year you logged it; things without a place show their own year when sorted by it.
   const same = list.same;
   const where = isCountry ? null : same?.city ? hereLine(r, list, same) : r.place === same?.country ? null : r.place;
-  const place = [where === r.name && r.local ? null : where ?? (list.byYear && r.year ? String(r.year) : null), r.local, r.logged && r.loggedYear ? String(r.loggedYear) : null]
+  // A race says which series it is in instead; the flag and the map still tell where it is.
+  const place = [r.said ?? (where === r.name && r.local ? null : where), r.said ? null : r.local, !where && !r.said && list.byYear && r.year ? String(r.year) : null, r.done && r.logged && r.loggedYear ? String(r.loggedYear) : null]
     .filter(Boolean).join(" · ");
   // An artist or festival: where and when you saw them says more. Several times fold open below the name.
   const seen = r.moments ?? [], when = momentsLine(seen);
@@ -68,13 +71,13 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
         below={(long || ask) && <>{long && <Tip text={r.note!} />}{ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />}</>} />
     </>
   );
-  const tick = (look: "pill" | "box" | "plus" | "none") => <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={look} pill={countWord(list.categoryKey ?? r.categoryKey, list.word)} onTicked={onTicked} />;
+  const tick = (look: "pill" | "box" | "plus" | "none") => <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} full={!!r.loggedYear || seen.length > 1} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={look} pill={countWord(list.categoryKey ?? r.categoryKey, list.word)} onTicked={onTicked} />;
   // Adding happens in a pop-up, so the details unfold there.
   const below = list.plus ? { id: r.entityId, name: r.name } : undefined;
   const box = tick(list.plus ? "plus" : list.own ? "none" : "box");
   const row = `min-h-14 items-center gap-3 ${list.open && list.photos ? "pl-2.5 pr-4" : "px-4"}`;
   if (list.guide) {
-    const line = [r.closed, r.metres != null ? distance(r.metres) : null, list.open ? r.place : place].filter(Boolean).join(" · ");
+    const line = [r.closed, r.metres != null ? distance(r.metres) : null, list.open ? r.said ?? r.place : place].filter(Boolean).join(" · ");
     return (
       <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={phoneHidden ? "hidden desk:block" : ""}>
         <div className="relative overflow-hidden rounded-map">
@@ -88,9 +91,12 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
       </li></FreshRow>
     );
   }
+  // Pulled aside: to the right for later, to the left to take your log off.
+  const pull = { on: !!list.pull && !list.plus, save: !!list.later, id: r.entityId, name: r.name, wished: r.wished, done: r.done, through: r.done && !r.logged, way: list.way ?? null };
   if (seen.length > 1) {
     return (
       <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
+        <PullRow {...pull} className="">
         <Unfold className={`flex ${row}`} label={`Each time you logged ${r.name}`} head={inside} tail={<><RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></>}>
           <ul className="border-t border-line bg-bg py-1.5 pl-[60px] pr-4 text-[15px]">
             {seen.map((m) => (
@@ -103,14 +109,13 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
             ))}
           </ul>
         </Unfold>
+        </PullRow>
       </li></FreshRow>
     );
   }
   return (
     <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
-      {list.later && !list.plus && !list.own ? (
-        <PullRow id={r.entityId} name={r.name} wished={r.wished} done={r.done} className={`flex ${row}`}>{inside}<RowPeople id={r.entityId} /><MyColumn><RowHeart id={r.entityId} done={r.done} />{box}</MyColumn></PullRow>
-      ) : <div className={`flex ${row}`}>{inside}<RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></div>}
+      <PullRow {...pull} className={`flex ${row}`}>{inside}<RowPeople id={r.entityId} /><MyColumn>{pull.on && pull.save && !list.own && <RowHeart id={r.entityId} done={r.done} />}{box}</MyColumn></PullRow>
     </li></FreshRow>
   );
 }

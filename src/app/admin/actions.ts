@@ -4,7 +4,9 @@ import { revalidatePath, updateTag } from "next/cache";
 import { CATALOGUE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import type { DoubleThing } from "@/lib/doubles";
-import type { CategoryFields, ChoiceScope, Item, ListChanges, Match, Op, Ref, Result, Settled } from "@/lib/admin-types";
+import { getNewNames, isAdmin } from "@/lib/admin";
+import { lookUp } from "@/lib/wikidata-look";
+import type { AnswerRow, CategoryFields, ChoiceScope, FoundName, Item, ListChanges, Match, NameAnswer, NewName, Op, Ref, Result, Settled } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
 
 // Each database function checks that the caller is an admin, so these actions only pass things on.
@@ -44,12 +46,9 @@ export async function removeThing(id: string) {
 export async function keepApart(a: string, b: string) {
   return idOk(a) && idOk(b) ? edit("admin_keep_apart", { p_a: Number(a), p_b: Number(b) }) : BAD;
 }
-/** Saves many answers from the table of doubles at once. What can't be done is said, and doesn't hold up the rest. */
-export async function settleDoubles(cases: Settled[]): Promise<Result> {
-  const ids = (v: unknown) => Array.isArray(v) && v.every(idOk);
-  if (!Array.isArray(cases) || !cases.length || !cases.every((c) => (c.into === null || idOk(c.into)) && (c.other === undefined || idOk(c.other)) && ids(c.from) && ids(c.remove) && ids(c.closed) && ids(c.pairs) && ids(c.reports))) return BAD;
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("admin_settle_doubles", { p_cases: cases });
+/** What can't be done is said, and doesn't hold up the rest. */
+async function saveMany(fn: string, args: Record<string, unknown>): Promise<Result> {
+  const { data, error } = await (await createClient()).rpc(fn, args);
   if (error) return { ok: false, error: error.code === "P0001" ? `${error.message}.` : ERR };
   const { edits, failed } = data as { edits: string[]; failed: { i: number; error: string }[] };
   if (!edits.length) return { ok: false, error: failed[0] ? `${failed[0].error}.` : ERR };
@@ -57,8 +56,45 @@ export async function settleDoubles(cases: Settled[]): Promise<Result> {
   revalidatePath("/", "layout");
   return { ok: true, edit: null, edits, note: failed.length ? `${failed.length} not saved: ${failed[0].error}` : undefined };
 }
+/** Saves many answers from the table of doubles at once. */
+export async function settleDoubles(cases: Settled[]): Promise<Result> {
+  const ids = (v: unknown) => Array.isArray(v) && v.every(idOk);
+  if (!Array.isArray(cases) || !cases.length || !cases.every((c) => (c.into === null || idOk(c.into)) && (c.other === undefined || idOk(c.other)) && ids(c.from) && ids(c.remove) && ids(c.closed) && ids(c.pairs) && ids(c.reports))) return BAD;
+  return saveMany("admin_settle_doubles", { p_cases: cases });
+}
 export async function undoEdits(edits: string[]): Promise<Result> {
-  return edits.length && edits.every(idOk) ? edit("admin_undo_many", { p_edits: edits.map(Number) }) : BAD;
+  if (!edits.length || !edits.every(idOk)) return BAD;
+  // Newest first, a few at a time, because taking a hundred merges back takes longer than one question may.
+  const all = edits.map(Number).toSorted((a, b) => b - a);
+  let r: Result = BAD;
+  for (let i = 0; i < all.length; i += 10) {
+    r = await edit("admin_undo_many", { p_edits: all.slice(i, i + 10) });
+    if (!r.ok) break;
+  }
+  return r;
+}
+/** Saves many answers about names from files at once, in the same way. */
+export async function settleNames(rows: NameAnswer[]): Promise<Result> {
+  if (!Array.isArray(rows) || !rows.length || !rows.every((r) => idOk(r.list) && Array.isArray(r.things) && r.things.length > 0 && r.things.every(idOk) && (r.into === undefined || idOk(r.into)))) return BAD;
+  return saveMany("admin_settle_names", { p_rows: rows });
+}
+/** Saves many answers people typed at once, in the same way. */
+export async function settleAnswers(rows: AnswerRow[]): Promise<Result> {
+  if (!Array.isArray(rows) || !rows.length || !rows.every((r) => idOk(r.entity) && [r.field, r.key, r.typed].every((x) => typeof x === "string"))) return BAD;
+  return saveMany("admin_settle_answers", { p_rows: rows });
+}
+/** Looks some of the names that wait up on Wikidata, two at a time, because it is free for few questions. Gives all of them back as they are now; more: there are others to look up. */
+export async function lookNamesUp(): Promise<{ names: NewName[]; more: boolean } | null> {
+  if (!(await isAdmin())) return null;
+  const todo = (await getNewNames()).filter((n) => !n.looked).slice(0, 8), found: { type: string; name: string; found: FoundName | null }[] = [];
+  await Promise.all([0, 1].map(async (odd) => {
+    for (const n of todo.filter((_, i) => i % 2 === odd)) {
+      try { found.push({ type: n.type, name: n.name, found: await lookUp(n.name, n.type) }); } catch (e) { console.error(e); return; }
+    }
+  }));
+  if (found.length) await (await createClient()).rpc("admin_note_looks", { p_rows: found });
+  const names = await getNewNames();
+  return { names, more: found.length > 0 && names.some((n) => !n.looked) };
 }
 /** One thing, for a row that somebody finds the other one for. */
 export async function doubleThing(id: string): Promise<DoubleThing | null> {
@@ -76,6 +112,10 @@ export async function saveList(id: string, fields: Fields) {
 /** The lists under Popular in Explore, in order. */
 export async function savePopular(ids: string[]) {
   return Array.isArray(ids) && ids.every(idOk) ? edit("admin_save_popular", { p_ids: ids.map(Number) }) : BAD;
+}
+/** The lists of a theme in the first minutes, in order. */
+export async function saveStartLists(theme: number, ids: string[]) {
+  return Number.isInteger(theme) && Array.isArray(ids) && ids.every(idOk) ? edit("admin_save_start_lists", { p_theme: theme, p_ids: ids.map(Number) }) : BAD;
 }
 export async function setLive(id: string, live: boolean) {
   return idOk(id) ? edit("admin_set_live", { p_id: Number(id), p_live: live }) : BAD;
@@ -126,12 +166,13 @@ export async function moveOnList(id: string, entity: string, to: number | null) 
 export async function decide(id: string, accept: boolean, op: Op | null, reply: string) {
   return idOk(id) ? edit("admin_decide", { p_id: Number(id), p_accept: accept, p_op: op, p_reply: reply }) : BAD;
 }
+/** Answers edits that came in together: `accept` are used and the others not. All that changes is one edit, so one undo. */
+export async function decideSet(set: string, accept: string[], fields: Fields, reply: string) {
+  return idOk(set) && Array.isArray(accept) && accept.every(idOk) ? edit("admin_decide_set", { p_set: Number(set), p_accept: accept.map(Number), p_fields: fields, p_reply: reply }) : BAD;
+}
 /** Puts an answer among those to pick when logging. `answer` is the typed one this settles. */
 export async function addChoice(entity: string, field: string, name: string, city: string, scope: ChoiceScope, answer: string | null) {
   return idOk(entity) ? edit("admin_add_choice", { p_entity: Number(entity), p_field: field, p_name: name, p_city: city, p_scope: scope, p_answer: answer }) : BAD;
-}
-export async function declineAnswer(entity: string, field: string, answer: string) {
-  return idOk(entity) ? edit("admin_decline_answer", { p_entity: Number(entity), p_field: field, p_answer: answer }) : BAD;
 }
 export async function removeChoice(entity: string, choice: string) {
   return idOk(entity) && idOk(choice) ? edit("admin_remove_choice", { p_entity: Number(entity), p_choice: Number(choice) }) : BAD;

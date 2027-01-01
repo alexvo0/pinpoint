@@ -14,16 +14,19 @@ type Shown = {
   fresh: boolean; setFresh: (on: boolean) => void;
   /** While adding: folds the details below the row out and in. Elsewhere they open in a pop-up. */ toggle?: () => void; unfolded: boolean; kept: Kept | null;
   /** While adding: what a tap on the row does, set by its tick. Adds it, or folds out the details of what is yours. */ tap: () => void; onTap: (run: () => void) => void;
+  /** Takes your log off, set by the tick: a slide to the left and the pencil do the same as the box. `log`: the visit it was about. */ off: Off; onOff: (run: Off) => void;
 };
+export type Off = (how?: { log?: string; /** There is something to lose, so ask at once. */ full?: boolean }) => void;
 const Fresh = createContext<Shown | null>(null);
 /** Was this row ticked a moment ago? Null outside a row of a list. */
 export const useFresh = () => useContext(Fresh);
 /** One row is unfolded at a time. */
 let foldLast: (() => void) | null = null;
 export function FreshRow({ below, children }: { /** The thing in it, when its details unfold here. */ below?: { id: string; name: string }; children: ReactNode }) {
-  const [fresh, setFresh] = useState(false), [unfolded, setUnfolded] = useState(false), [kept, setKept] = useState<Kept | null>(null), act = useRef<(() => void) | null>(null);
+  const [fresh, setFresh] = useState(false), [unfolded, setUnfolded] = useState(false), [kept, setKept] = useState<Kept | null>(null), act = useRef<(() => void) | null>(null), away = useRef<Off | null>(null);
   const code = useDetailsCode(!!below && unfolded);
   const tap = useCallback(() => act.current?.(), []), onTap = useCallback((run: () => void) => { act.current = run; }, []);
+  const off = useCallback<Off>((how) => away.current?.(how), []), onOff = useCallback((run: Off) => { away.current = run; }, []);
   const fold = useCallback(() => setUnfolded(false), []);
   useEffect(() => () => { if (foldLast === fold) foldLast = null; }, [fold]);
   const toggle = () => {
@@ -33,7 +36,7 @@ export function FreshRow({ below, children }: { /** The thing in it, when its de
   // Not ticked any more: what was filled in went with it.
   const now = (on: boolean) => { setFresh(on); if (!on) { setUnfolded(false); setKept(null); } };
   return (
-    <Fresh.Provider value={{ fresh, setFresh: now, unfolded, kept, tap, onTap, ...(below && { toggle }) }}>
+    <Fresh.Provider value={{ fresh, setFresh: now, unfolded, kept, tap, onTap, off, onOff, ...(below && { toggle }) }}>
       {children}
       {below && unfolded && code && <code.DetailsBelow {...below} onFilled={(more, last) => setKept((had) => ({ ...(had ?? { year: last?.year, month: last?.month, day: last?.day }), ...more, filled: true }))} />}
     </Fresh.Provider>

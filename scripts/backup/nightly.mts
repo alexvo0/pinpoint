@@ -46,6 +46,13 @@ export async function nightly(db: Client, store: Store, now = new Date()): Promi
     }
   }
 
+  // A list that was merged into another a month ago can't come back any more: its photos go, once each has its copy elsewhere.
+  const { rows: gone } = await db.query(`select path from (select distinct p ->> 'storage_path' as path, m.photos from public.list_merges m, jsonb_array_elements(m.saved -> 'rows' -> 'list_photos') p
+      where m.merged_at < $1::timestamptz - interval '${KEEP_DAYS} days') x
+    where not exists (select 1 from public.list_photos l where l.storage_path = x.path) and not exists (select 1 from jsonb_array_elements(x.photos) c where c ->> 'path' = x.path and c ->> 'to' is null)`, [now]);
+  if (gone.length) await store.remove(gone.flatMap(({ path }) => [path, path.replace(/\/([0-9a-f-]{36})\./, "/small-$1.")]).map((f) => `list-photos/${f}`));
+  await db.query(`update public.list_merges set saved = null where saved is not null and merged_at < $1::timestamptz - interval '${KEEP_DAYS} days'`, [now]);
+
   const oldest = new Date(now.getTime() - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
   const old = [...await files(db, BUCKET, "rows/"), ...await files(db, BUCKET, "gone/")].filter((f) => f.split("/")[1].slice(0, 10) <= oldest);
   if (old.length) await store.remove(old.map((f) => `${BUCKET}/${f}`));

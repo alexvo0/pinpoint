@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CaretDown, NotePencil } from "@phosphor-icons/react";
-import { logForm, logPeople, type LogThing } from "@/app/log-actions";
+import { logForm, logPeople, type LogFormData, type LogThing } from "@/app/log-actions";
+import { chip } from "@/components/chip";
 import { DatePick, sameWhen, today, type When } from "@/components/date-pick";
 import { askedNow, FIELD_ICON, isFilled, LogField, toInput, valuesOf, type LogValues } from "@/components/log-fields";
 import { RatingInput } from "@/components/rating";
@@ -11,19 +12,24 @@ import { showToast } from "@/components/toast";
 import type { EntityLog, FieldDef } from "@/lib/data";
 import type { LogInput } from "@/lib/log-input";
 import { logDate } from "@/lib/log-lines";
+import { timeKind } from "@/lib/times";
 import { addPhotos } from "@/lib/own-photos";
 import type { Details, QuickLog as Saver } from "@/lib/quick-log";
 
 /** Read while somebody types: these wait for a pause. */
-const TYPED = new Set<keyof LogValues>(["note", "best_dish", "price", "lap_time", "progressDone", "progressTotal", "companions"]);
+const TYPED = new Set<keyof LogValues>(["note", "best_dish", "price", "lap_time", "finish_time", "progressDone", "progressTotal", "companions"]);
 /** Their answers can belong to the thing itself (its stands), which the row doesn't know yet. */
 const PICKED = new Set(["series", "stand", "venue", "generation", "version"]);
 const ORDER = ["photos", "companions", "", "note", "visibility"];
 const place = (key: string) => { const i = ORDER.indexOf(key); return i < 0 ? 2 : i; };
-const CHIP = "tap-tall inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium";
-export const chip = (on: boolean) => `${CHIP} ${on ? "border-ink bg-ink text-bg" : "border-edge bg-pill text-ink"}`;
 /** One line of buttons that slides sideways, to the edge of the panel. */
 export const LINE = "-mr-5 flex gap-2 overflow-x-auto py-1 pr-5 [scrollbar-width:none]";
+
+/** What the details of one thing ask, from a plain address: an action would wait until the page is drawn again. */
+export const formOf = (id: string): Promise<LogFormData | null> =>
+  fetch("/details", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).then((r) => (r.ok ? r.json() as Promise<LogFormData> : null));
+/** Where the venue is what people come to fill in: a concert, a musical and a play. Of a show we often know the theatres. */
+const VENUE_FIRST = new Set(["artist", "musical", "play", "opera"]);
 
 /** What changed between two forms, as the server takes it. A field that was emptied is null. */
 function difference(was: LogInput, now: LogInput): Details {
@@ -41,17 +47,26 @@ function difference(was: LogInput, now: LogInput): Details {
  * icons for everything else, of which one is open at a time. All of it saves by itself.
  */
 export function QuickLog({ t, saver, had, last = null, fresh = false, flat = false, onDate, onFilled, onPhotos }: {
-  t: Pick<LogThing, "id" | "fields">; saver: Saver; /** What was filled in before. */ had?: { log: EntityLog; photos: number }; /** The date picked for the thing before this one. */ last?: When | null;
+  t: Pick<LogThing, "id" | "fields"> & { type?: string | null; /** Its answers to pick from are in there already. */ whole?: boolean }; saver: Saver; /** What was filled in before. */ had?: { log: EntityLog; photos: number }; /** The date picked for the thing before this one. */ last?: When | null;
   /** Another visit: nothing is logged before there is a date. */ fresh?: boolean; /** Not below a row with an icon. */ flat?: boolean;
   onDate?: (w: When) => void; /** What was filled in just now; nothing in it for a photo. */ onFilled?: (more: Details) => void; onPhotos?: (n: number) => void;
 }) {
   const router = useRouter();
   const [fields, setFields] = useState(t.fields), [currency, setCurrency] = useState("EUR");
   const [v, setV] = useState(() => valuesOf(had?.log, t.fields, "EUR"));
-  const [open, setOpen] = useState<string | null>(null), [picking, setPicking] = useState(false);
+  // The time of a run, a lap and the venue of a concert or show are what people come to fill in, so that question is there at once (Alex, 30 and 31 Dec 2026).
+  const [open, setOpen] = useState<string | null>(() => askedNow(fields, v).find((f) => !!timeKind(f.key) || (VENUE_FIRST.has(t.type ?? "") && f.key === "venue" && !isFilled(v, f.key)))?.key ?? null), [picking, setPicking] = useState(false);
   const [state, setState] = useState<"" | "failed" | "price">("");
   const [people, setPeople] = useState<string[] | null>(null), [photos, setPhotos] = useState(had?.photos ?? 0), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
-  const files = useRef<HTMLInputElement>(null);
+  const files = useRef<HTMLInputElement>(null), [asks, setAsks] = useState(0);
+  // Open by itself: the theatres of a show, and whether a race can take ten hours, follow a moment later, while somebody may be typing already.
+  const [late] = useState(() => !t.whole && (open === "finish_time" || (open === "venue" && t.type !== "artist")));
+  useEffect(() => {
+    if (!late) return;
+    let gone = false;
+    void formOf(t.id).then((x) => { if (!gone && x) setFields(x.fields); }).catch(() => {});
+    return () => { gone = true; };
+  }, [late, t.id]);
 
   // What is filled in goes at once; words after a pause, or when this goes away.
   const seen = useRef(v), sent = useRef(v), timer = useRef<ReturnType<typeof setTimeout>>(undefined), closed = useRef(false);
@@ -92,12 +107,16 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
 
   // The cursor goes to what was just asked for.
   const answer = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (open && !PICKED.has(open)) answer.current?.querySelector("input")?.focus(); }, [open]);
+  const tapped = useRef(false);
+  // By itself a search opens only with a keyboard at hand: on a phone its field stands there, and one tap brings the keyboard.
+  const [search, setSearch] = useState(() => !!open && matchMedia("(pointer: fine)").matches);
+  useEffect(() => { if (open && tapped.current && !PICKED.has(open)) (answer.current?.querySelector<HTMLElement>("[data-first]") ?? answer.current?.querySelector("input"))?.focus(); }, [open]);
 
   const rating = fields.find((f) => f.key === "rating");
   // Photo and people first and private last, for every category; what only some ask stands in between.
   const venue = fields.some((f) => f.key === "saw");
-  const row = fields.filter((f) => !["date", "status", "rating", "saw"].includes(f.key) && !(venue && f.key === "acts")).sort((a, b) => place(a.key) - place(b.key));
+  const row = askedNow(fields, v).filter((f) => !["date", "status", "rating", "saw", "division"].includes(f.key) && !(venue && f.key === "acts")).sort((a, b) => place(a.key) - place(b.key));
+  const division = askedNow(fields, v).find((f) => f.key === "division");
   const asked = row.find((f) => f.key === open);
   const tap = (f: FieldDef) => {
     if (f.key === "photos") { setSaid(null); files.current?.click(); return; }
@@ -107,10 +126,11 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
     if (open !== f.key && (PICKED.has(f.key) || f.key === "price") && fields === t.fields) {
       void logForm(t.id).then((x) => {
         if (!x) return;
-        setFields(x.fields); setCurrency(x.currency);
+        setFields(x.fields); setCurrency(x.currency); setAsks((n) => n + 1);
         if (!seen.current.price) { seen.current = { ...seen.current, currency: x.currency }; sent.current = { ...sent.current, currency: x.currency }; setV(seen.current); }
       }).catch(() => {});
     }
+    tapped.current = true; setSearch(true);
     setOpen(open === f.key ? null : f.key);
   };
   const addFiles = async (some: File[]) => {
@@ -144,22 +164,23 @@ export function QuickLog({ t, saver, had, last = null, fresh = false, flat = fal
           {rating && <div className="mt-1.5"><RatingInput alone label={rating.label} value={v.rating} onChange={(n) => set("rating", n)} /></div>}
           <div className={`${LINE} mt-1`}>
             {row.map((f) => {
-              const I = FIELD_ICON[f.key] ?? NotePencil, has = f.key === "photos" ? photos > 0 : isFilled(v, f.key), many = f.key === "photos" && photos > 1;
+              const I = FIELD_ICON[f.key] ?? NotePencil, has = f.key === "photos" ? photos > 0 : isFilled(v, f.key), many = f.key === "photos" && photos > 1, time = timeKind(f.key) && open !== f.key && has ? String(v[f.key as "lap_time"]) : null;
               return (
                 <button key={f.key} type="button" title={f.label} disabled={f.key === "photos" && busy}
                   aria-label={f.key === "photos" ? (photos ? `Add photos, ${photos} added` : "Add photos") : f.key === "visibility" ? "Private, only you see this log" : f.label}
                   {...(f.key === "visibility" ? { "aria-pressed": v.private } : f.key === "photos" ? {} : { "aria-expanded": open === f.key })} onClick={() => tap(f)}
-                  className={`tap-tall inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-full border ${many ? "px-3" : ""} ${open === f.key || has ? "border-acc bg-tint text-tk" : "border-cl text-mut"} ${f.key === "photos" && busy ? "animate-pulse" : ""}`}>
-                  <I size={19} weight={has ? "fill" : "regular"} aria-hidden />{many && <span className="text-sm font-medium tabular-nums">{photos}</span>}
+                  className={`tap-tall inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-full border ${many || time ? "px-3" : ""} ${open === f.key || has ? "border-acc bg-tint text-tk" : "border-cl text-mut"} ${f.key === "photos" && busy ? "animate-pulse" : ""}`}>
+                  <I size={19} weight={has ? "fill" : "regular"} aria-hidden />{(many || time) && <span className="text-sm font-medium tabular-nums">{time ?? photos}</span>}
                 </button>
               );
             })}
           </div>
           <input ref={files} type="file" accept="image/*" multiple hidden onChange={(e) => { void addFiles([...e.target.files ?? []]); e.target.value = ""; }} />
+          {division && <div className="mt-1.5"><LogField f={division} v={v} set={set} entityId={t.id} start={false} /></div>}
           {asked && (
             <div ref={answer} className="mt-1.5">
               {asked.key === "companions" ? <People known={people} value={v.companions} onChange={(names) => set("companions", names)} />
-                : <LogField key={`${asked.key}${currency}${PICKED.has(asked.key) && fields !== t.fields}`} f={asked} v={v} set={set} entityId={t.id} start />}
+                : <LogField key={`${asked.key}${currency}${PICKED.has(asked.key) ? asks : ""}`} f={asked} v={v} set={set} entityId={t.id} start={search} />}
             </div>
           )}
         </>

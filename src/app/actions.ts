@@ -4,15 +4,16 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { withFlags } from "@/lib/countries";
-import type { FollowChoices } from "@/lib/list-parts";
+import type { Followed, FollowChoices } from "@/lib/list-parts";
+import type { ThemesAs } from "@/lib/home-themes";
 import { createClient } from "@/lib/supabase/server";
 import { readSaw } from "@/lib/venues";
 import { isWay, type Way } from "@/lib/ways";
 import { priceOf, type Price } from "@/lib/currency";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { readWay, type EntityLog } from "@/lib/data";
+import { LOG_COLS, readLog, readWay, type EntityLog } from "@/lib/data";
 import { isBare } from "@/lib/log-lines";
-import { asFollowed, finishedBy, type Progress } from "@/lib/moved";
+import { asFollowed, type Progress } from "@/lib/moved";
 
 // After a change of your own, `refresh()` draws the page again and forgets the pages your browser kept. Not
 // `revalidatePath`: that also empties the cache everybody shares (src/lib/shared.ts), so each tick would slow the app down.
@@ -76,6 +77,29 @@ export async function setFollow(listId: string, whole: boolean, parts: string[],
   return { ok: !error && !set?.error };
 }
 
+/** Stops following a list from Home. What comes back puts all of it back: the place, the parts and what they track. */
+export async function unfollow(listId: string): Promise<{ ok: boolean; was?: Followed }> {
+  if (!idOk(listId)) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const [{ data: f }, { data: parts, error: noParts }] = await Promise.all([
+    supabase.from("list_follows").select("whole, position, way").eq("user_id", user.id).eq("list_id", Number(listId)).maybeSingle(),
+    supabase.from("list_part_choices").select("part_id").eq("user_id", user.id).eq("list_id", Number(listId)).eq("shown", true),
+  ]);
+  if (!f || noParts) return { ok: false };
+  const { error } = await supabase.rpc("my_follow", { p_list: Number(listId), p_whole: false, p_parts: [] });
+  refresh();
+  return error ? { ok: false } : { ok: true, was: { ...(f as Pick<Followed, "whole" | "position" | "way">), parts: parts.map((p) => String(p.part_id)) } };
+}
+/** Undo of that. */
+export async function followAgain(listId: string, was: Followed): Promise<{ ok: boolean }> {
+  if (!idOk(listId) || !wayOk(was?.way) || !Number.isInteger(was.position) || !Array.isArray(was.parts) || was.parts.length > 1000 || !was.parts.every((p) => typeof p === "string" && idOk(p))) return { ok: false };
+  const { supabase } = await requireUser("/");
+  const { error } = await supabase.rpc("my_follow", { p_list: Number(listId), p_whole: was.whole === true, p_parts: was.whole === true ? [] : was.parts.map(Number), p_position: was.position });
+  const set = !error && was.way ? await supabase.rpc("my_set_way", { p_list: Number(listId), p_way: was.way }) : null;
+  refresh();
+  return { ok: !error && !set?.error };
+}
+
 /** One part on or off: a line below a list you follow whole, or else what you follow. `position` puts it back where it was, and
  *  `way` what they tracked; both come back when a part goes off. `ways`: ask that first, nothing happened yet. */
 export async function setPartFollow(listId: string, partId: string, on: boolean, from: string, position: number | null = null, way?: Way | null): Promise<{ ok: boolean; position: number | null; way?: Way | null; ways?: string[] }> {
@@ -124,6 +148,16 @@ export async function setHomeTheme(themeId: number, shown: boolean, byLists: boo
   const { error } = byLists
     ? await supabase.from("user_themes").delete().eq("user_id", user.id).eq("theme_id", themeId)
     : await supabase.from("user_themes").upsert({ user_id: user.id, theme_id: themeId, shown, chosen_at: new Date().toISOString() }, { onConflict: "user_id,theme_id" });
+  refresh();
+  return { ok: !error };
+}
+
+/** How themes show on Home, or which folded ones are open. Only what you give changes. */
+export async function setHomeLayout(input: { themes?: ThemesAs; open?: string[] }): Promise<{ ok: boolean }> {
+  const { themes, open } = input ?? {};
+  if ((themes !== undefined && !["headings", "folded", "none"].includes(themes)) || (open !== undefined && !(Array.isArray(open) && open.length <= 50 && open.every((k) => typeof k === "string" && /^[a-z0-9_-]{0,40}$/.test(k))))) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const { error } = await supabase.from("home_layouts").upsert({ user_id: user.id, ...(themes && { themes }), ...(open && { open: [...new Set(open)] }), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   refresh();
   return { ok: !error };
 }
@@ -216,7 +250,7 @@ export async function explained(subject: "list" | "entity" | "share", id: string
   );
 }
 
-export type SaveResult = { ok: boolean; /** The log it is in now. */ id?: string; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[]; finished?: string | null };
+export type SaveResult = { ok: boolean; /** The log it is in now. */ id?: string; error?: string; /** Sending it again won't help. */ refused?: boolean; moved?: Progress[] };
 
 /** Saves a log. `my_save_log()` does it in one step and says which lists moved; this only cleans what the form sent. `key`: see `setTick()`. */
 export async function saveLog(input: LogInput, key?: string): Promise<SaveResult> {
@@ -233,7 +267,7 @@ export async function saveLog(input: LogInput, key?: string): Promise<SaveResult
   if (saved.error) return { ok: false, refused: true, error: saved.error === "logged" ? "You have logged this already." : "This log is gone." };
   refresh();
   const moved = await asFollowed(supabase, user.id, saved.moved ?? []);
-  return { ok: true, id: saved.id, moved, finished: finishedBy(moved) };
+  return { ok: true, id: saved.id, moved };
 }
 
 /** Whether your counts of a list and its parts show a total. Null: what the list does by itself. */
@@ -244,6 +278,16 @@ export async function setShowTotal(listId: string, on: boolean | null, from: str
     { user_id: user.id, list_id: Number(listId), show_total: on, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" },
   );
   refresh();
+  return { ok: !error };
+}
+
+/** Said no to following these lists after a tick: never asked again. Nothing on the page changes, so it isn't drawn again. */
+export async function noFollowAsk(listIds: string[]): Promise<{ ok: boolean }> {
+  if (!Array.isArray(listIds) || !listIds.length || listIds.length > 5 || !listIds.every(idOk)) return { ok: false };
+  const { supabase, user } = await requireUser("/");
+  const { error } = await supabase.from("user_list_settings").upsert(
+    listIds.map((id) => ({ user_id: user.id, list_id: Number(id), no_follow_ask: true, updated_at: new Date().toISOString() })), { onConflict: "user_id,list_id" },
+  );
   return { ok: !error };
 }
 
@@ -319,23 +363,75 @@ export async function unlog(entityId: string, status: "logged" | "wishlisted", s
   const photos = data.reduce((n, l) => n + (l.log_photos?.length ?? 0), 0);
   if (!sure && (data.length > 1 || photos > 0)) return { ok: true, ask: { visits: data.length, photos } };
   if (!(await deleteLogs(supabase, user.id, data as LogRow[]))) return { ok: false };
-  const l = data[0];
-  return data.length > 1 || photos > 0 ? { ok: true } : {
-    ok: true, back: {
-      entityId, status, on: l.occurred_on, precision: l.occurred_precision, rating: l.rating, note: l.note, visibility: l.visibility, mode: l.mode,
-      fields: l.fields ?? {}, with: (l.log_companions ?? []).map((c: { companion_name: string }) => c.companion_name),
-      price: priceOf(l.log_prices), createdAt: l.created_at,
-    },
-  };
+  return data.length > 1 || photos > 0 ? { ok: true } : { ok: true, back: takenOff(entityId, status, data[0] as unknown as OffRow) };
 }
 
-/** Undo of `unlog()`: the same log again, also in its old place among logs without a date. */
-export async function putBack(b: TakenOff): Promise<{ ok: boolean }> {
+type OffRow = LogRow & {
+  occurred_on: string | null; occurred_precision: string; rating: number | null; note: string | null; visibility: string; mode: string;
+  fields: Record<string, unknown> | null; created_at: string; log_companions: { companion_name: string }[] | null; log_prices: Parameters<typeof priceOf>[0];
+};
+const takenOff = (entityId: string, status: TakenOff["status"], l: OffRow): TakenOff => ({
+  entityId, status, on: l.occurred_on, precision: l.occurred_precision, rating: l.rating, note: l.note, visibility: l.visibility, mode: l.mode,
+  fields: l.fields ?? {}, with: (l.log_companions ?? []).map((c) => c.companion_name), price: priceOf(l.log_prices), createdAt: l.created_at,
+});
+
+/** What a row gave up, to put back: whole logs, and what a visit said you saw there. */
+export type RowOff = { logs: TakenOff[]; /** Other visits stay, so these are visits of their own again. */ beside: boolean; saw: { log: string; keys: string[] }[] };
+export type TookOff = { ok: boolean; /** There is something to lose, or a choice to make: ask first. */ ask?: boolean; back?: RowOff };
+
+/**
+ * Takes logs of one thing off from a list. Without `ids` only a bare tick goes; anything else comes back as `ask`. `light`: while adding,
+ * one log goes with its details too, as long as Undo can bring it back. `saw`: on a list of venues only visits for that count, and a visit
+ * for something else as well stays, without it.
+ */
+export async function takeLogsOff(entityId: string, { ids = null, saw = null, light = false }: { ids?: string[] | null; saw?: string | null; light?: boolean } = {}): Promise<TookOff> {
+  if (!idOk(entityId) || (saw !== null && !readSaw([saw]).length) || (ids !== null && (!Array.isArray(ids) || !ids.length || ids.length > 1000 || !ids.every(idOk)))) return { ok: false };
+  const { supabase, user } = await requireUser(`/e/${entityId}`);
+  const { data, error } = await supabase.from("logs").select(`${LOG_COLS},log_photos(storage_path)`)
+    .eq("user_id", user.id).eq("entity_id", Number(entityId)).eq("status", "logged").order("id", { referencedTable: "log_companions" });
+  if (error) return { ok: false };
+  const all = data as unknown as OffRow[], sawOf = (l: OffRow) => readSaw(l.fields?.saw);
+  const here = all.filter((l) => !saw || !sawOf(l).length || sawOf(l).includes(saw)), photos = (l: OffRow) => l.log_photos?.length ?? 0;
+  if (!here.length) { refresh(); return { ok: true }; }
+  if (!ids) {
+    const log = readLog(here[0] as unknown as Record<string, unknown>), bare = isBare({ ...log, private: false, fields: { ...log.fields, saw: null } });
+    if (here.length > 1 || photos(here[0]) || !(bare || light)) return { ok: true, ask: true };
+  }
+  const go = ids ? here.filter((l) => ids.includes(String(l.id))) : here, stays = saw ? go.filter((l) => sawOf(l).length > 1) : [], gone = go.filter((l) => !stays.includes(l));
+  for (const l of stays) {
+    const { error: no } = await supabase.from("logs").update({ fields: { ...l.fields, saw: sawOf(l).filter((k) => k !== saw) }, updated_at: new Date().toISOString() }).eq("id", l.id).eq("user_id", user.id);
+    if (no) { refresh(); return { ok: false }; }
+  }
+  if (gone.length && !(await deleteLogs(supabase, user.id, gone))) { refresh(); return { ok: false }; }
+  refresh();
+  const lost = gone.some(photos);
+  return { ok: true, ...(!lost && { back: { logs: gone.map((l) => takenOff(entityId, "logged", l)), beside: all.length > 1, saw: stays.map((l) => ({ log: String(l.id), keys: sawOf(l) })) } }) };
+}
+
+/** Undo of `takeLogsOff()`. */
+export async function putRowBack(b: RowOff): Promise<{ ok: boolean }> {
+  if (!b || !Array.isArray(b.logs) || !Array.isArray(b.saw) || b.logs.length + b.saw.length > 1000) return { ok: false };
+  let ok = true;
+  for (const l of b.logs) ok = (await putBack(l, b.beside === true)).ok && ok;
+  if (b.saw.length) {
+    const { supabase, user } = await requireUser("/");
+    for (const { log, keys } of b.saw) {
+      const { data } = idOk(log) ? await supabase.from("logs").select("fields").eq("id", Number(log)).eq("user_id", user.id).maybeSingle() : { data: null };
+      const { error } = data ? await supabase.from("logs").update({ fields: { ...(data.fields as object), saw: readSaw(keys) }, updated_at: new Date().toISOString() }).eq("id", Number(log)).eq("user_id", user.id) : { error: true };
+      ok = !error && ok;
+    }
+    refresh();
+  }
+  return { ok };
+}
+
+/** Undo of `unlog()`: the same log again, also in its old place among logs without a date. `beside`: never into a tick that is there. */
+export async function putBack(b: TakenOff, beside = false): Promise<{ ok: boolean }> {
   if (!b || !idOk(b.entityId)) return { ok: false };
   const { supabase, user } = await requireUser(`/e/${b.entityId}`);
   const { data, error } = await supabase.rpc("my_save_log", { p: {
     entity: b.entityId, log: null, status: b.status, on: b.on, precision: b.precision, rating: b.rating, note: b.note, visibility: b.visibility, mode: b.mode,
-    fields: b.fields, with: b.with, price: b.price,
+    fields: b.fields, with: b.with, price: b.price, another: beside === true,
   } });
   const id = (data as { id?: string } | null)?.id;
   if (error || !id) return { ok: false };

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { getList, getUser, listOpts } from "@/lib/data";
+import { getList, getUser, getWent, listOpts } from "@/lib/data";
 import { getOpen, type OpenList } from "@/lib/own-lists-data";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 import { ListView } from "@/components/list-view";
@@ -24,7 +24,12 @@ export async function ListPage({ slug, sp, at }: { slug: string; sp: SP; /** The
     if (open) return <OpenView list={open} />;
   }
   const list = await getList(slug, { ...listOpts(sp), soon: true });
-  if (!list) notFound();
+  if (!list) {
+    // Merged into another one: old links lead there.
+    const went = await getWent(slug);
+    if (went) redirect(`/l/${went}`);
+    notFound();
+  }
   const theirs = list.about.by.kind === "person" && !list.mine && !list.left;
   if (user && theirs && sp.save === "1" && !list.onlyMe) return <SaveNow list={{ id: list.id, name: list.name, code: null }} />;
   if (user && theirs && plain && !list.followed && !list.onlyMe && !list.cut && list.more == null && !list.failed && list.total > 0) return <OpenForMe list={list} />;

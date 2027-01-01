@@ -36,6 +36,8 @@ const pool = await once<Pool>("pool", async () => {
   const out: Pool = {}, get = (q: string, n: string) => { const o = (out[q] ??= { n: 0, c: [], ids: [] }); o.n = Number(n); return o; };
   for (const [kind, top] of Object.entries({ venue: "Q8719053", arena: "Q641226", club: "Q622425", stadium: "Q483110" })) {
     const types = (await wd.sparql(`SELECT DISTINCT ?t WHERE { ?t wdt:P279* wd:${top} }`)).map((r) => r.t);
+    // "Olympic stadium" stands under none of these at Wikidata, and for Berlin and Barcelona it is all it says.
+    if (kind === "stadium") types.push("Q589481");
     await inParts(types, 200, async (part) => {
       for (const r of await wd.sparql(`SELECT DISTINCT ?i ?n WHERE { VALUES ?t { ${list(part)} } ?i wdt:P31 ?t ; wikibase:sitelinks ?n }`)) { const o = get(r.i, r.n); if (!o.c.includes(kind)) o.c.push(kind); }
     });
@@ -133,6 +135,14 @@ for (const line of (await readFile(path.join(here, "venue-extras.tsv"), "utf8"))
   const [lat, lng] = (spot ?? "").split(",").map(Number);
   if (country || spot) byHand.set(q, { country, ...(spot && { at: { lat, lng } }) });
 }
+// Who has a home there (venue-homes.tsv): a list has the homes of its sport, a guest only comes on it for who saw it there.
+const guests = new Map<string, Set<string>>();
+for (const line of (await readFile(path.join(here, "venue-homes.tsv"), "utf8")).split("\n")) {
+  const [q, key, how] = line.split("\t");
+  if (!/^Q\d+$/.test(q)) continue;
+  addUse(q, key);
+  if (how === "guest") guests.set(q, (guests.get(q) ?? new Set()).add(key));
+}
 // A city or a festival is no venue, though a music site has it as one.
 for (const q of ["Q1345", "Q10285"]) uses.delete(q);
 
@@ -182,22 +192,22 @@ for (const { thing, found: spot } of rows) {
 rows.sort((a, b) => b.thing.score - a.thing.score || a.thing.key.localeCompare(b.thing.key));
 
 const FILES: { use: string; file: string; key: string; name: string; description: string; such: string; /** Thousands, so it opens on what somebody logged. */ yoursFirst?: true }[] = [
-  { use: "artist", file: "concert-venues", key: "concert_venues", name: "Concert venues", description: "Concert halls, clubs, arenas and stadiums with regular concerts.", such: "CBGB", yoursFirst: true },
-  { use: "football", file: "football-venues", key: "football_venues", name: "Football venues", description: "Stadiums where football is played, all over the world.", such: "Highbury", yoursFirst: true },
+  { use: "artist", file: "concert-venues", key: "concert_venues", name: "Concert venues", description: "Concert halls, clubs and arenas.", such: "CBGB", yoursFirst: true },
+  { use: "football", file: "football-venues", key: "football_venues", name: "Football venues", description: "Where football clubs and countries play at home.", such: "Highbury", yoursFirst: true },
   // The key of the hand-picked list it takes the place of.
-  { use: "rugby", file: "rugby-venues", key: "rugby_stadiums", name: "Rugby venues", description: "Grounds of rugby union and rugby league, also those that share with football.", such: "Lansdowne Road" },
-  { use: "cricket", file: "cricket-venues", key: "cricket_venues", name: "Cricket venues", description: "Cricket grounds all over the world.", such: "an old ground" },
-  { use: "basketball", file: "basketball-venues", key: "basketball_venues", name: "Basketball venues", description: "Arenas where basketball is played.", such: "the Boston Garden" },
-  { use: "ice_hockey", file: "ice-hockey-venues", key: "ice_hockey_venues", name: "Ice hockey venues", description: "Arenas where ice hockey is played.", such: "the Boston Garden" },
-  { use: "american_football", file: "american-football-venues", key: "american_football_venues", name: "American football venues", description: "Stadiums where American football is played.", such: "the Astrodome" },
-  { use: "baseball", file: "baseball-venues", key: "baseball_venues", name: "Baseball venues", description: "Ballparks all over the world.", such: "Ebbets Field" },
+  { use: "rugby", file: "rugby-venues", key: "rugby_stadiums", name: "Rugby venues", description: "Where rugby clubs and countries play at home.", such: "Lansdowne Road" },
+  { use: "cricket", file: "cricket-venues", key: "cricket_venues", name: "Cricket venues", description: "Where cricket clubs and countries play at home.", such: "an old ground" },
+  { use: "basketball", file: "basketball-venues", key: "basketball_venues", name: "Basketball venues", description: "Where basketball teams play at home.", such: "the Boston Garden" },
+  { use: "ice_hockey", file: "ice-hockey-venues", key: "ice_hockey_venues", name: "Ice hockey venues", description: "Where ice hockey teams play at home.", such: "the Boston Garden" },
+  { use: "american_football", file: "american-football-venues", key: "american_football_venues", name: "American football venues", description: "Where American football teams play at home.", such: "the Astrodome" },
+  { use: "baseball", file: "baseball-venues", key: "baseball_venues", name: "Baseball venues", description: "Where baseball teams play at home.", such: "Ebbets Field" },
 ];
 const builtAt = new Date().toISOString();
 const write = (name: string, file: WaitingFile) => writeFile(path.join(here, `${name}.json`), JSON.stringify(file));
 for (const f of FILES) {
-  const things = rows.filter(({ thing }) => uses.get(thing.qid!)?.has(f.use)).map(({ thing }) => thing), needed = new Set(things.map((t) => t.city));
+  const things = rows.filter(({ thing }) => uses.get(thing.qid!)?.has(f.use)).map(({ thing }): WaitingThing => (guests.get(thing.qid!)?.has(f.use) ? { ...thing, hosts: true } : thing)), needed = new Set(things.map((t) => t.city));
   await write(f.file, {
-    key: f.key, name: f.name, source: "Wikidata and Wikipedia", credit: WIKIDATA_CREDIT, builtAt, score: "Wikipedia pages", order: "near", description: f.description, category: { key: "stadium" }, under: f.use, yoursFirst: f.yoursFirst,
+    key: f.key, name: f.name, source: "Wikidata and Wikipedia", credit: WIKIDATA_CREDIT, builtAt, score: "Wikipedia pages", order: "near", description: f.description, category: { key: "stadium" }, under: f.use, yoursFirst: f.yoursFirst, takesHosts: true,
     questions: [
       { key: "pages", kind: "score", label: "Wikipedia pages, at least", options: [2, 3, 5], start: 2 },
       { key: "closed", kind: "tag", label: "Closed venues", on: "Keep, marked closed", off: "Leave off", start: "on", things: "closed venues", such: f.such },
@@ -205,7 +215,7 @@ for (const f of FILES) {
     groups: [{ key: "local", label: "No name in English", on: "Use local name", start: "on" }],
     cities: cities.filter((c) => needed.has(c.qid)), things,
   });
-  console.log(`${f.name}: ${things.length}, ${things.filter((t) => t.tags?.length).length} closed, ${things.filter((t) => t.group).length} without an English name`);
+  console.log(`${f.name}: ${things.length}, ${things.filter((t) => t.hosts).length} only for who saw it there, ${things.filter((t) => t.tags?.length).length} closed, ${things.filter((t) => t.group).length} without an English name`);
 }
 // Theatres are venues too: the same kind of thing, on a list under Theatre.
 await write("theatres", { ...theatres, builtAt: theatres.builtAt, order: "near", category: { key: "stadium" }, under: "musical", yoursFirst: true, things: theatres.things.map((t) => (t.qid && known.has(t.qid) ? { ...t, ...known.get(t.qid)! } : t)) });

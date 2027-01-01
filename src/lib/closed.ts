@@ -13,6 +13,9 @@ function when(text: string): string | null {
   return [m[3] && month ? Number(m[3]) : null, month, m[1]].filter(Boolean).join(" ");
 }
 
+/** Closed by now, so it doesn't count on a list for who hasn't been there: the same as is_closed() in the database. */
+export const isClosed = (closed: unknown, reopens: unknown) => /^Closed/.test(closedText(closed, reopens) ?? "");
+
 /** The words to show, or null when it is open. `today` is "YYYY-MM-DD". */
 export function closedText(closed: unknown, reopens: unknown, today = new Date().toISOString().slice(0, 10)): string | null {
   const c = typeof closed === "number" ? String(closed) : typeof closed === "string" ? closed.trim() : "";

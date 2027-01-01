@@ -14,7 +14,7 @@ import type { Mark } from "@/lib/list-mark";
 
 /** One list, or part of it, that the map can show; or what a search found (`given`). */
 export type MapRow = {
-  /** The heading it stands under. */ group?: string; key: string; listId: string; part: string | null; name: string; sub: string; code: string | null; href: string | null;
+  /** The heading it stands under. */ group?: string; key: string; listId: string; part: string | null; name: string; sub: string | null; code: string | null; href: string | null;
   categoryKey: string | null; look: ListLook | null; mark: Mark | null; shapes: boolean; done: number; /** What you track on it. */ way?: Way | null;
   given: { points: MapPoint[]; things: MapThing[] } | null;
 };
@@ -25,7 +25,7 @@ const Row = ({ r }: { r: MapRow }) => (
     <CategoryTile categoryKey={r.categoryKey} look={r.look} mark={r.mark} />
     <span className="min-w-0 flex-1 text-left">
       <FitName name={r.name} />
-      <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">{r.code && <Flag code={r.code} size={16} />}<span className="truncate">{r.sub}</span></span>
+      {(r.code || r.sub) && <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">{r.code && <Flag code={r.code} size={16} />}<span className="truncate">{r.sub}</span></span>}
     </span>
   </>
 );
@@ -34,14 +34,14 @@ const Row = ({ r }: { r: MapRow }) => (
  * Explore with the map first (Alex, 25 Dec 2026): the map on top and the lists below it, or beside it on a computer. It shows
  * one list at a time: a tap on a row puts that list on the map, the arrow behind it opens the list.
  */
-export function MapFirst({ rows, chips = false }: { rows: MapRow[]; /** A row of themes stands above it. */ chips?: boolean }) {
+export function MapFirst({ rows, filed, chips = false }: { rows: MapRow[]; /** Lists that are mostly in files, see askList(). */ filed: string[]; /** A row of themes stands above it. */ chips?: boolean }) {
   const [key, setKey] = useState(rows[0]?.key);
   const r = rows.find((x) => x.key === key) ?? rows[0];
   if (!r) return null;
   return (
     <div className="mt-3 desk:mt-4 desk:grid desk:grid-cols-[minmax(320px,400px)_1fr] desk:gap-6">
       <div className="desk:order-2">
-        <MapExplorer listId={r.listId} part={r.part} fact={null} rev={r.done} shapes={r.shapes} bounds={WORLD} label={r.name} given={r.given} way={r.way} roam
+        <MapExplorer listId={r.listId} part={r.part} fact={null} rev={r.done} shapes={r.shapes} bounds={WORLD} label={r.name} given={r.given} way={r.way} roam filed={filed.includes(r.listId)}
           className={`h-[38svh] min-h-[260px] desk:min-h-[420px] ${chips ? "desk:h-[calc(100dvh-222px)]" : "desk:h-[calc(100dvh-176px)]"}`}>
           <span className="block h-full animate-pulse bg-[var(--sea)]" />
         </MapExplorer>

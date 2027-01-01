@@ -16,10 +16,12 @@ const SEEN = "status <> 'draft' and created_by is null";
 /** Everything a load, a migration or a trigger looks at, with the rows that are ours. What follows from these is worked out by `fill`. */
 export const COPIED: Record<string, string> = {
   entity_types: "true", themes: "true", entity_type_themes: "true", organisations: "true", catalogues: "true",
-  lists: OURS, list_themes: OUR_LIST, list_types: OUR_LIST, list_log_fields: OUR_LIST, list_sizes: OUR_LIST,
+  lists: OURS, list_themes: OUR_LIST, list_types: OUR_LIST, list_log_fields: OUR_LIST, list_sizes: OUR_LIST, list_closed: OUR_LIST,
   entities: SEEN, entity_aliases: `entity_id in (select id from public.entities where ${SEEN})`, entity_merges: "true", entity_images: "true", entity_locations: "true",
-  containment_edges: "true", list_members: OUR_LIST, category_facts: "true", category_types: "true",
-  log_field_defs: "true", entity_type_log_fields: "true", log_choices: "true", log_choice_things: "true", currency_rates: "true",
+  containment_edges: "true", list_members: OUR_LIST, category_facts: "true", category_types: "true", detail_answers: "true",
+  shelves: "true", shelf_counts: "true", shelf_places: "true",
+  log_field_defs: "true", known_things: `entity_id in (select id from public.entities where ${SEEN})`, list_well_known: `${OUR_LIST} and entity_id in (select id from public.entities where ${SEEN})`, entity_type_log_fields: "true", log_choices: "true", log_choice_things: "true", log_choice_names: "true", currency_rates: "true",
+  came_by_hand: `entity_id in (select id from public.entities where ${SEEN})`,
 };
 /** Which things came in through the back-end, because a load leaves their city alone. Only that, of things that are live. */
 const DRAFT_THINGS = "list_draft_things";
@@ -40,8 +42,8 @@ export async function take(db: Client, folder: string): Promise<Record<string, n
       const { rows } = await db.query<{ row: unknown }>(`fetch ${AT_ONCE} from rows`);
       lines.push(...rows.map(({ row }) => JSON.stringify(row)));
       if (rows.length < AT_ONCE) break;
-      // The app uses the same machine: leave it alone for as long as this took.
-      await sleep(performance.now() - from);
+      // The app uses the same machine: leave it alone for twice as long as this took.
+      await sleep(2 * (performance.now() - from));
     }
     await db.query("close rows");
     await writeFile(path.join(folder, `${table}.jsonl.gz`), gzipSync(lines.join("\n")));
@@ -50,7 +52,11 @@ export async function take(db: Client, folder: string): Promise<Record<string, n
   try {
     await db.query("set local statement_timeout = '30s'");
     await read(DRAFT_THINGS, DRAFT_COLUMNS, DRAFTS_LIVE);
-    for (const [table, ours] of Object.entries(COPIED)) await read(table, await columnsOf(db, table), ours);
+    for (const [table, ours] of Object.entries(COPIED)) {
+      // A table can be newer than the live database.
+      const columns = await columnsOf(db, table);
+      if (columns.length) await read(table, columns, ours);
+    }
     return counts;
   } finally {
     await db.query("rollback");

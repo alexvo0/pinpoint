@@ -30,6 +30,7 @@ function ListFace({ list, done, size, look }: { list: ProfileList; done: boolean
         </svg>
       )}
       <div style={{ display: "flex", color: done ? "#fff" : look === "dark" ? mid : deep }}><CategoryIcon name={c.icon} size={Math.round(size * 0.42)} weight={done ? "fill" : "duotone"} /></div>
+      {done && list.year && <div style={{ display: "flex", position: "absolute", left: 0, bottom: -size * 0.03, width: size, justifyContent: "center" }}><div style={{ display: "flex", padding: `${size * 0.03}px ${size * 0.08}px`, borderRadius: size, backgroundColor: ink.ink, color: ink.back, fontSize: size * 0.14, fontWeight: 600, lineHeight: 1.1 }}>{String(list.year)}</div></div>}
     </div>
   );
 }
@@ -55,7 +56,7 @@ function StampFace({ fact: f, size }: { fact: PinnedFact; size: number }) {
 
 function Pin({ pin: p, size, look }: { pin: Pinned; size: number; look: Look }) {
   const l = p.list, ink = INKS[look], label = l ? l.name : p.fact.label.charAt(0).toUpperCase() + p.fact.label.slice(1);
-  const sub = !l ? p.fact.list.name : p.done ? `All ${n(l.total)}` : !l.total ? `${n(l.done)} so far` : showsTotal(l, l.rule) ? `${n(l.done)} of ${n(l.total)}` : `${n(l.done)} ${countWord(l.categoryKey, l.word)}`;
+  const sub = !l ? p.fact.list.name : p.done && l.done >= l.total ? `All ${n(l.total)}` : !l.total ? `${n(l.done)} so far` : showsTotal(l, l.rule) ? `${n(l.done)} of ${n(l.total)}` : `${n(l.done)} ${countWord(l.categoryKey, l.word)}`;
   const line = (text: string, lines: number, style: object) => <div style={{ display: "flex", justifyContent: "center", width: size * 1.5, ...style }}><div style={{ display: "block", lineClamp: lines, textAlign: "center" }}>{text}</div></div>;
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: size * 1.6 }}>
