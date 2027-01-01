@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { CaretRight, ClipboardText } from "@phosphor-icons/react";
 
 const BringIn = lazy(() => import("@/components/make/bring-in").then((m) => ({ default: m.BringIn })));
@@ -16,11 +16,20 @@ export function BringCard({ onClick, className = "" }: { onClick: () => void; cl
   );
 }
 
-/** On a catalogue where somebody logged nothing yet: what they kept elsewhere comes straight in here. */
+const SEEN = "paste-seen";
+const seenOn = (): string[] => { try { const v: unknown = JSON.parse(localStorage.getItem(SEEN) || "[]"); return Array.isArray(v) ? v.map(String) : []; } catch { return []; } };
+/** On a catalogue where somebody logged nothing yet: what they kept elsewhere comes straight in here. Only the first time they
+    open it on this device (Alex, 1 Jan 2027); after that it is behind "Add a film". */
 export function BringHere({ id, kind }: { id: string; kind: string }) {
-  const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(false), [open, setOpen] = useState(false);
+  // Coming back to the page is a second time as well. What was open for less than a second nobody saw.
+  useEffect(() => {
+    const first = !seenOn().includes(id), frame = requestAnimationFrame(() => setShown(first));
+    const timer = first ? setTimeout(() => { try { localStorage.setItem(SEEN, JSON.stringify([...new Set([...seenOn(), id])])); } catch { /* then it shows again */ } }, 1000) : undefined;
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, [id]);
   return <>
-    <BringCard onClick={() => setOpen(true)} className="mb-3 mt-3" />
+    {shown && <div data-once><BringCard onClick={() => setOpen(true)} className="mb-3 mt-3" /></div>}
     {open && <Suspense><BringIn goes={{ here: { id, kind }, onDone: () => setOpen(false) }} onClose={() => setOpen(false)} /></Suspense>}
   </>;
 }
