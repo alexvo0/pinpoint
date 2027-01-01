@@ -28,12 +28,12 @@ type List = Pick<WaitingFile, "key" | "name" | "description" | "category" | "sou
 
 const LISTS: List[] = [
   { key: "us_national_parks", name: "US national parks", description: "The national parks of the United States.", category: { key: "national_park" }, size: 64, partOf: "national-parks", famous: true,
-    source: "Wikipedia and the National Park Service", credit: WIKIDATA_CREDIT, words: "national parks, usa, america, nps",
+    source: "Wikipedia and Wikidata", credit: WIKIDATA_CREDIT, words: "national parks, usa, america, nps",
     check: rules({ part_of: "national-parks", famous: true, changes: "When one is added: check every January" }), things: things("park") },
   { key: "us_national_monuments", name: "US national monuments", description: "The national monuments of the United States.", category: { key: "wonder" }, size: 138, partOf: "landmarks", famous: true,
     source: "Wikipedia", credit: WIKIDATA_CREDIT, words: "national monuments, usa, america",
     check: rules({ part_of: "landmarks", famous: true, changes: "When one is named or changes: check every January" }), things: things("monument") },
-  { key: "norway_scenic_routes", name: "Norway's Scenic Routes", description: "Eighteen drives picked by Norway's road authority.", category: ROAD, size: 18,
+  { key: "norway_scenic_routes", name: "Norway's scenic routes", description: "Eighteen drives picked by Norway's road authority.", category: ROAD, size: 18,
     source: "Norwegian Scenic Routes", credit: NORWAY_CREDIT, words: "scenic routes, road trip, driving, norway, turistveger, nasjonale turistveger",
     check: rules({ bigger: "Scenic roads", picked_by: "Norwegian Public Roads Administration", picked_url: NSR, changes: "Rarely: check every spring" }), things: things("norway") },
 ];
