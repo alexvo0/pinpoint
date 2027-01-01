@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "make, away, back, check, or week for all lists that have files"
+        description: "make, add, away, back, check, or week for all lists that have files"
         default: check
       list:
         description: "Address of the list, for instance mcdonalds"

@@ -2,7 +2,8 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { branchName, getIdeaList, getUser } from "@/lib/data";
+import { getIdeaList, getUser } from "@/lib/data";
+import { branchOut } from "@/lib/missing-words";
 import { cityNamed, knownPlaces, placeCities, placesNamed } from "@/lib/known-places";
 import { plain } from "@/lib/list-words";
 import { EXPLORE } from "@/lib/shared";
@@ -287,7 +288,7 @@ export async function thingsOn(from: Source, q: string, all = false): Promise<Ow
   if (!r.ok) return r;
   if (!r.data) return { ok: false, error: ERR };
   return { ok: true, data: { found: r.data.matched, rows: r.data.rows.map((x) => ({
-    id: String(x.id), name: branchName(x.type, x.name, x.street), type: x.type, country: x.country, place: x.place ?? null, done: x.done })) } };
+    id: String(x.id), name: branchOut(x.type, x.name, x.street), type: x.type, country: x.country, place: x.place ?? null, done: x.done })) } };
 }
 
 /** What a list with this name could have on it: things of the list of ours that fits it best, else places in the city it names. */

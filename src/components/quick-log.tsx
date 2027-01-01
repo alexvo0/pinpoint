@@ -29,7 +29,7 @@ export const LINE = "-mr-5 flex gap-2 overflow-x-auto py-1 pr-5 [scrollbar-width
 export const formOf = (id: string): Promise<LogFormData | null> =>
   fetch("/details", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).then((r) => (r.ok ? r.json() as Promise<LogFormData> : null));
 /** Where the venue is what people come to fill in: a concert, a musical and a play. Of a show we often know the theatres. */
-const VENUE_FIRST = new Set(["artist", "musical", "play"]);
+const VENUE_FIRST = new Set(["artist", "musical", "play", "opera"]);
 
 /** What changed between two forms, as the server takes it. A field that was emptied is null. */
 function difference(was: LogInput, now: LogInput): Details {

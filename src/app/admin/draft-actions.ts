@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, revalidatePath, updateTag } from "next/cache";
+import { isAdmin } from "@/lib/admin";
 import { CATALOGUE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import type { Draft, DraftCheck, DraftResult, DraftShow, DraftStep, NewUnder } from "@/lib/admin-types";
@@ -51,15 +52,20 @@ export async function startDraft(id: string, go: boolean): Promise<{ error: stri
   if (!error && !go) updateTag(CATALOGUE);
   return { error };
 }
-export async function draftStep(id: string): Promise<DraftStep> {
+/** `quiet`: one of several lists. clearDrafts() then clears what the app keeps, once for all of them. */
+export async function draftStep(id: string, quiet = false): Promise<DraftStep> {
   if (!idOk(id)) return { ok: false, error: ERR };
   const { data, error } = await call("admin_draft_step", { p_id: Number(id) });
   if (error) return { ok: false, error };
   const now = data as { ready: boolean; done: number; left: number };
-  if (now.ready) {
-    updateTag("categories");
-    updateTag(CATALOGUE);
-    revalidatePath("/", "layout");
-  }
+  if (now.ready && !quiet) clear();
   return { ok: true, ...now };
+}
+function clear() {
+  updateTag("categories");
+  updateTag(CATALOGUE);
+  revalidatePath("/", "layout");
+}
+export async function clearDrafts() {
+  if (await isAdmin()) clear();
 }

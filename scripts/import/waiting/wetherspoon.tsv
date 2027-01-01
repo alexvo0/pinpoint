@@ -1,0 +1,831 @@
+# Wetherspoon pubs (Alex, 31 Dec 2026), from the pub finder on their own site as AllThePlaces read it on 26 Dec 2026 (CC0): 828 pubs.
+# A name that is there twice in one city has its area behind it ("J.J. Moon's Wembley"; Alex, 31 Dec 2026).
+# name in the address on their site, name, Wikidata id of its city, town, street, country, lat, lng
+abraham-darby-brierley-hill	Abraham Darby	Q2734868	Brierley Hill	Merry Hill Centre, Merry Hill	GB	52.47943	-2.11141
+an-ruadh-ghleann-rutherglen	An Ruadh-Ghleann		Rutherglen	40–44 Main Street	GB	55.82822	-4.21748
+becketts-bank-leeds	Beckett's Bank	Q39121	Leeds	28–30 Park Row	GB	53.79858	-1.54729
+black-bear-glasgow	Black Bear	Q4093	Glasgow	2 Calderpark, Uddingston	GB	55.83698	-4.11022
+cabot-court-hotel-weston-super-mare	Cabot Court Hotel	Q845623	Weston-super-Mare	Knightstone Road	GB	51.35052	-2.98255
+captain-ridleys-shooting-party-milton-keynes	Captain Ridley's Shooting Party	Q204234	Milton Keynes	183–185 Queensway, Bletchley	GB	51.99578	-0.72631
+castell-de-santa-barbera-alicante	Castell de Santa Bàrbara	Q11959	Alicante	Alicante–Elche Miguel Hernández Airport (after security), Av. de l'Altet	ES	38.28651	-0.55311
+castle-in-the-air-manchester	Castle in the Air	Q18125	Manchester	The Snow Centre, 7 Trafford Way	GB	53.46867	-2.36110
+charles-henry-roe-leeds	The Charles Henry Roe	Q39121	Leeds	39/41 Austhorpe Road, Cross Gates	GB	53.80731	-1.44693
+coombe-lodge-croydon	Coombe Lodge	Q84	London	104 Coombe Road, Croydon	GB	51.36253	-0.07156
+cornfield-garage-eastbourne	Cornfield Garage	Q208262	Eastbourne	21–23 Cornfield Road	GB	50.76760	0.28456
+emersons-green-bristol	Emersons Green	Q23154	Bristol	200–202 Westerleigh Road, Emersons Green	GB	51.49841	-2.48055
+george-hotel-bewdley	George Hotel		Bewdley	Load Street	GB	52.37577	-2.31543
+georges-meeting-house-exeter	George's Meeting House	Q134672	Exeter	38 South Street	GB	50.72057	-3.53004
+globe-hotel-kings-lynn	Globe Hotel	Q157341	King's Lynn	King Street	GB	52.75578	0.39369
+golden-cross-hotel-bromsgrove	Golden Cross Hotel		Bromsgrove	20 High Street	GB	52.33392	-2.06179
+goldengrove-stratford	Goldengrove	Q84	London	146–148 The Grove, Stratford, Newham	GB	51.54375	0.00400
+grover-allen-sudbury	Grover & Allen	Q1021319	Sudbury	68–69 North Street	GB	52.04078	0.73015
+hamilton-hall-city-of-london	Hamilton Hall	Q84	London	Liverpool Street station, Street-level Concourse, City of London	GB	51.51764	-0.08096
+harpsfield-hall-hatfield	Harpsfield Hall	Q19788	Hatfield	13a Parkhouse Court	GB	51.76295	-0.24063
+home-farm-hessle	Home Farm		Hessle	Ferriby Road	GB	53.72123	-0.46192
+hoylake-lights-hoylake	Hoylake Lights		Hoylake	52–54 Market Street	GB	53.39248	-3.17706
+hunters-hall-galashiels	Hunters Hall	Q1016925	Galashiels	56–58 High Street	GB	55.61789	-2.81107
+j-j-moons-hornchurch	J.J. Moon's Hornchurch	Q84	London	46–62 High Street, Hornchurch, Havering	GB	51.56288	0.21618
+j-j-moons-kingsbury	J.J. Moon's Kingsbury	Q84	London	553 Kingsbury Road, Kingsbury, Brent	GB	51.58467	-0.27992
+j-j-moons-ruislip-manor	J.J. Moon's Ruislip Manor	Q84	London	12 Victoria Road, Ruislip Manor, Hillingdon	GB	51.57332	-0.41329
+j-j-moons-tooting	J.J. Moon's Tooting	Q84	London	56a High Street, Tooting, Wandsworth	GB	51.42785	-0.16843
+j-j-moons-wembley	J.J. Moon's Wembley	Q84	London	397 High Road, Wembley, Brent	GB	51.55359	-0.29281
+joes-bar-birmingham	Joe's	Q2256	Birmingham	University of Birmingham Guild of Students, Edgbaston Park Road	GB	52.44925	-1.92719
+john-the-clerk-of-cramlington-cramlington	John The Clerk of Cramlington	Q918787	Cramlington	Low Main Place	GB	55.08659	-1.58513
+jollys-hotel-broughty-ferry	Jolly's Hotel	Q123709	Dundee	43A Gray Street, Broughty Ferry, Dundee City	GB	56.46619	-2.87362
+keavans-port-dublin	Keavan's Port	Q1761	Dublin	1 Camden Street Upper	IE	53.33346	-6.26533
+lloyds-no-1-bar-nottingham	Lloyds No.1 Bar	Q41262	Nottingham	1 Carlton Street, Hockley	GB	52.95360	-1.14519
+luthers-bar-newcastle-upon-tyne	Luther's Bar	Q1425428	Newcastle upon Tyne	Students' Union, Newcastle University, Kings Road	GB	54.97889	-1.61520
+montgomerys-tower-shrewsbury	Montgomery's Tower	Q201970	Shrewsbury	Lower Claremont Bank	GB	52.70926	-2.75865
+moon-and-starfish-clacton-on-sea	Moon and Starfish	Q985833	Clacton-on-Sea	1 Marine Parade East	GB	51.78761	1.15422
+opera-house-royal-tunbridge-wells	Opera House	Q665489	Royal Tunbridge Wells	88 Mount Pleasant Road	GB	51.13372	0.26378
+palladium-electric-radstock	Palladium Electric		Midsomer Norton	110 High Street	GB	51.28608	-2.48152
+parsons-barn-shoeburyness	Parsons' Barn	Q203995	Southend-on-Sea	Frobisher Way, Shoeburyness	GB	51.54077	0.78231
+pen-cob-pwllheli	Pen Cob		Pwllheli	Station Square	GB	52.88786	-4.41753
+penderels-oak-holborn	Penderel's Oak	Q84	London	283–288 High Holborn, Holborn, Camden	GB	51.51797	-0.11548
+ritz-lincoln	Ritz	Q180057	Lincoln	143–147 High Street	GB	53.22437	-0.54324
+robert-fitzharding-bristol	Robert Fitzharding	Q23154	Bristol	24 Cannon Street, Bedminster	GB	51.44113	-2.60094
+robert-the-bruce-dumfries	Robert the Bruce	Q652035	Dumfries	81–83 Buccleuch Street	GB	55.07030	-3.61341
+rose-crown-maldon	Rose & Crown	Q1011062	Maldon	109 High Street	GB	51.73154	0.67770
+royal-victoria-pavilion-ramsgate	Royal Victoria Pavilion	Q736439	Ramsgate	Harbour Parade	GB	51.33183	1.42365
+s-fowler-co-ryde	S. Fowler & Co.	Q776556	Ryde	41–43 Union Street	GB	50.73036	-1.16267
+sanctuary-bar-kingston-upon-hull	Sanctuary Bar	Q128147	Kingston upon Hull	Students' Union, Student Central, University of Hull, Cottingham Road	GB	53.77187	-0.36577
+sandford-house-huntingdon	Sandford House	Q685640	Huntingdon	George Street	GB	52.33043	-0.18713
+sant-jordi-barcelona	Sant Jordi	Q1492	Barcelona	La Place, Aeropuerto de Barcelona, Terminal 1 Planta 1, Salidas	ES	41.28833	2.07333
+shakespeares-head-holborn	Shakespeare's Head	Q84	London	Africa House, 64–68 Kingsway, Holborn, Camden	GB	51.51682	-0.11969
+sheffield-water-works-company-sheffield	Sheffield Water Works Company	Q42448	Sheffield	Cambridge House, 2–12 Division Street	GB	53.38027	-1.47297
+sigered-king-of-essex-basildon	Sigered, King of Essex	Q216649	Basildon	8–10 East Walk, Eastgate Shopping Centre	GB	51.57015	0.45908
+sir-richard-owen-lancaster	Sir Richard Owen	Q205905	Lancaster	4 Spring Garden Street	GB	54.04689	-2.80032
+spa-lane-vaults-chesterfield	Spa Lane Vaults	Q823600	Chesterfield	34 St Mary's Gate	GB	53.23522	-1.42415
+spouters-corner-wood-green	Spouter's Corner	Q84	London	180 High Road, Wood Green, Haringey	GB	51.59697	-0.10871
+st-matthews-hall-walsall	St. Matthew's Hall	Q504530	Walsall	Old Court House, Lichfield Street	GB	52.58519	-1.97981
+star-light-hounslow	Star Light	Q84	London	Heathrow Airport, Terminal 4 (after security), Hounslow, Middlesex	GB	51.46148	-0.44538
+stick-or-twist-leeds	Stick or Twist	Q39121	Leeds	Merrion Way	GB	53.80270	-1.54325
+tafarn-y-porth-caernarfon	Tafarn Y Porth	Q428829	Caernarfon	5–9 Eastgate Street	GB	53.14071	-4.27480
+the-acorn-inn-lichfield	The Acorn Inn	Q207371	Lichfield	16–18 Tamworth Street	GB	52.68373	-1.82594
+the-admiral-byng-potters-bar	The Admiral Byng	Q19775	Potters Bar	186–192 Darkes Lane	GB	51.69960	-0.19023
+the-admiral-collingwood-ilfracombe	The Admiral Collingwood		Ilfracombe	Wilder Road	GB	51.21019	-4.11923
+the-admiral-of-the-humber-kingston-upon-hull	The Admiral of the Humber	Q128147	Kingston upon Hull	1 Anlaby Road	GB	53.74320	-0.34375
+the-admiral-sir-john-borlase-warren-nottingham	The Admiral Sir John Borlase Warren	Q41262	Nottingham	97 Derby Road, Stapleford	GB	52.92762	-1.27825
+the-albany-palace-trowbridge	The Albany Palace		Trowbridge	1 Park Road	GB	51.32000	-2.20641
+the-albert-and-the-lion-blackpool	The Albert and The Lion	Q170377	Blackpool	Bank Hey Street	GB	53.81692	-3.05506
+the-alexander-graham-bell-edinburgh	The Alexander Graham Bell	Q23436	Edinburgh	128 George Street	GB	55.95199	-3.20533
+the-alfred-wainwright-grange-over-sands	The Alfred Wainwright		Grange-over-Sands	Lakeland Leisure Park, Moor Lane, Flookburgh	GB	54.15765	-2.96637
+the-amber-rooms-loughborough	The Amber Rooms	Q537323	Loughborough	15 The Rushes	GB	52.77373	-1.20935
+the-aneurin-bevan-cardiff	The Aneurin Bevan	Q10690	Cardiff	Caerphilly Road	GB	51.50761	-3.19985
+the-angel-basingstoke	The Angel	Q810196	Basingstoke	Lower Ground, Festival Place	GB	51.26557	-1.08547
+the-angel-hotel-whitby	The Angel Hotel		Whitby	1 New Quay Road	GB	54.48602	-0.61378
+the-angel-inn-wetherby	The Angel Inn		Wetherby	30 High Street	GB	53.92826	-1.38534
+the-angel-vaults-inn-hitchin	The Angel Vaults Inn	Q19798	Hitchin	5 Sun Street	GB	51.94658	-0.27866
+the-archibald-simpson-aberdeen	The Archibald Simpson	Q36405	Aberdeen	5 Castle Street	GB	57.14812	-2.09364
+the-arnold-machin-newcastle-under-lyme	The Arnold Machin		Newcastle-under-Lyme	37 Ironmarket	GB	53.01219	-2.22534
+the-art-picture-house-bury	The Art Picture House	Q47822	Bury	36 Haymarket Street	GB	53.59145	-2.29826
+the-arthur-robertson-birmingham	The Arthur Robertson	Q2256	Birmingham	Walsall Road, Perry Barr	GB	52.51692	-1.90260
+the-ash-tree-ashton-under-lyne	The Ash Tree	Q659803	Ashton-under-Lyne	9–11 Wellington Road	GB	53.48989	-2.09236
+the-assembly-rooms-epsom	The Assembly Rooms	Q993164	Epsom	147–153 High Street	GB	51.33276	-0.27001
+the-auld-brig-irvine	The Auld Brig	Q1774629	Irvine	Rivergate Shopping Centre	GB	55.61244	-4.67299
+the-avion-aldridge	The Avion		Aldridge	19 Anchor Road	GB	52.60343	-1.91970
+the-back-of-beyond-reading	The Back of Beyond	Q161491	Reading	104–108 Kings Road	GB	51.45483	-0.96342
+the-bank-house-cheltenham	The Bank House	Q206988	Cheltenham	15–21 Clarence Street	GB	51.90089	-2.07586
+the-bank-statement-swansea	The Bank Statement	Q23051	Swansea	57–58 Wind Street	GB	51.61937	-3.94049
+the-bankers-draft-sheffield	The Bankers Draft	Q42448	Sheffield	1–3 Market Place	GB	53.38318	-1.46647
+the-barkers-brewery-liverpool	The Barker's Brewery	Q24826	Liverpool	Archway Road, Huyton	GB	53.41338	-2.84006
+the-barrel-vault-camden	The Barrel Vault	Q84	London	St Pancras International station, Pancras Road, Camden	GB	51.53255	-0.12637
+the-barum-top-inn-halifax	The Barum Top Inn	Q826561	Halifax	17 Rawson Street	GB	53.72168	-1.86274
+the-bath-arms-warminster	The Bath Arms	Q732745	Warminster	41 Market Place	GB	51.20476	-2.18007
+the-battesford-court-witham	The Battesford Court	Q1861278	Witham	100–102 Newland Street	GB	51.79823	0.63787
+the-bear-maidenhead	The Bear	Q238803	Maidenhead	8–10 High Street	GB	51.52304	-0.71784
+the-bear-melksham	The Bear	Q1235894	Melksham	3 Bath Road	GB	51.37493	-2.13862
+the-bear-ragged-staff-bedworth	The Bear & Ragged Staff		Bedworth	50 King Street	GB	52.47961	-1.47107
+the-beaten-docket-cricklewood	The Beaten Docket	Q84	London	50–56 Cricklewood Broadway, Cricklewood, Barnet	GB	51.55353	-0.21152
+the-beehive-brixton	The Beehive	Q84	London	407–409 Brixton Road, Brixton, Lambeth	GB	51.46375	-0.11451
+the-beehive-crawley	The Beehive	Q844908	Crawley	Gatwick Airport, South Terminal (before security)	GB	51.15599	-0.16305
+the-bell-amesbury	The Bell		Amesbury	13–15 Salisbury Street	GB	51.17211	-1.78096
+the-bell-hanger-chepstow	The Bell Hanger		Chepstow	9–10 St Mary Street	GB	51.64259	-2.67366
+the-bell-hotel-norwich	The Bell Hotel	Q130191	Norwich	5 Orford Hill	GB	52.62735	1.29548
+the-belle-and-lion-sheerness	The Belle and Lion	Q1003196	Sheerness	22–24 High Street	GB	51.44080	0.76029
+the-belle-vue-manchester	The Belle Vue	Q18125	Manchester	Terminal 2 (after security), Manchester Airport	GB	53.36646	-2.28000
+the-bellwether-wednesbury	The Bellwether		Wednesbury	3–4 Walsall Street	GB	52.55325	-2.01900
+the-benjamin-fawcett-driffield	The Benjamin Fawcett		Driffield	Middle Street North	GB	54.00633	-0.44034
+the-benjamin-franklin-london	The Benjamin Franklin	Q84	London	11 Strand, Charing Cross	GB	51.50817	-0.12584
+the-benjamin-huntsman-sheffield	The Benjamin Huntsman	Q42448	Sheffield	12–18 Cambridge Street	GB	53.37997	-1.47238
+the-benjamin-satchwell-royal-leamington-spa	The Benjamin Satchwell	Q546635	Leamington Spa	112–114 The Parade, Royal Leamington Spa	GB	52.28972	-1.53558
+the-berkeley-bristol	The Berkeley	Q23154	Bristol	15–19 Queens Road, Clifton	GB	51.45587	-2.60521
+the-bishop-blaize-stretford	The Bishop Blaize	Q18125	Manchester	708 Chester Road, Stretford	GB	53.46119	-2.28912
+the-bishop-vesey-sutton-coldfield	The Bishop Vesey	Q868196	Sutton Coldfield	63 Boldmere Road, Boldmere	GB	52.54853	-1.84109
+the-bishops-mill-durham	The Bishops' Mill	Q179815	Durham	Walkergate Leisure	GB	54.77795	-1.57529
+the-black-boy-newtown	The Black Boy	Q669171	Newtown	31/32 Broad Street	GB	52.51640	-3.31601
+the-black-bull-inn-bangor	The Black Bull Inn	Q234178	Bangor	107 High Street	GB	53.22437	-4.12906
+the-black-horse-birmingham	The Black Horse	Q2256	Birmingham	Bristol Road South, Northfield	GB	52.41192	-1.97342
+the-blackwater-stream-broadstone	The Blackwater Stream		Broadstone	180 Lower Blandford Road	GB	50.75936	-1.99343
+the-bloxwich-showman-bloxwich	The Bloxwich Showman		Bloxwich	156A High Street	GB	52.61478	-2.00417
+the-blue-bell-inn-scunthorpe	The Blue Bell Inn	Q913386	Scunthorpe	1–7 Oswald Road	GB	53.59043	-0.65424
+the-blue-bell-newcastle	The Blue Bell	Q1425428	Newcastle upon Tyne	Edmund Road, Holystone	GB	55.02763	-1.52321
+the-blue-bell-pontefract	The Blue Bell	Q1009235	Pontefract	8 Cross Hill, Hemsworth	GB	53.61355	-1.35426
+the-blue-boar-billericay	The Blue Boar	Q862832	Billericay	39 High Street	GB	51.62691	0.41852
+the-bluecoat-rotherham	The Bluecoat	Q217039	Rotherham	The Crofts	GB	53.42886	-1.35491
+the-bluff-inn-hayle	The Bluff Inn	Q1010221	Hayle	18 Riviere Towans, Phillack	GB	50.19690	-5.42931
+the-bobbing-john-alloa	The Bobbing John	Q1009331	Alloa	46 Drysdale Street	GB	56.11587	-3.79125
+the-bole-bridge-tamworth	The Bole Bridge	Q704864	Tamworth	8 Bolebridge Street	GB	52.63314	-1.69154
+the-booking-office-edinburgh	The Booking Office	Q23436	Edinburgh	17 Waverley Bridge	GB	55.95263	-3.19129
+the-boot-inn-burnley	The Boot Inn	Q209096	Burnley	18 St James' Street	GB	53.78898	-2.24076
+the-bottle-kiln-harwich	The Bottle Kiln		Harwich	60 Kingsway, Dovercourt	GB	51.93669	1.28095
+the-bottle-of-sack-sutton-coldfield	The Bottle of Sack	Q868196	Sutton Coldfield	2 Birmingham Road	GB	52.56025	-1.82551
+the-botwell-inn-hayes	The Botwell Inn	Q84	London	25–29 Coldharbour Lane, Hayes, Hillingdon	GB	51.50813	-0.41662
+the-bourtree-hawick	The Bourtree		Hawick	22 Bourtree Place	GB	55.42527	-2.78362
+the-bowling-green-otley	The Bowling Green		Otley	18 Bondgate	GB	53.90421	-1.69290
+the-bradley-green-biddulph	The Bradley Green		Biddulph	68 High Street	GB	53.11572	-2.17633
+the-brandon-works-motherwell	The Brandon Works	Q737547	Motherwell	45–61 Merry Street	GB	55.79162	-3.99026
+the-bransty-arch-whitehaven	The Bransty Arch	Q1012481	Whitehaven	Bransty Row	GB	54.55094	-3.58717
+the-brass-balance-birkenhead	The Brass Balance	Q746718	Birkenhead	39–47 Argyle Street	GB	53.39238	-3.01809
+the-briar-rose-birmingham	The Briar Rose	Q2256	Birmingham	25 Bennetts Hill	GB	52.47992	-1.90019
+the-bridge-house-belfast	The Bridge House	Q10686	Belfast	35–43 Bedford Street	GB	54.59301	-5.93181
+the-bridge-house-chippenham	The Bridge House	Q775299	Chippenham	Borough Parade	GB	51.45839	-2.11789
+the-briggate-leeds	The Briggate	Q39121	Leeds	37 Main Street, Garforth	GB	53.79345	-1.39112
+the-bright-helm-brighton	The Bright Helm	Q131491	Brighton	20–22a West Street	GB	50.82281	-0.14442
+the-bright-water-inn-shirley	The Bright Water Inn	Q79848	Southampton	370–372 Shirley Road, Shirley	GB	50.91980	-1.43044
+the-britannia-inn-plymouth	The Britannia Inn	Q43382	Plymouth	1 Wolseley Road, Milehouse	GB	50.38563	-4.15730
+the-britannia-rowley-regis	The Britannia		Rowley Regis	124 Halesowen Street	GB	52.47373	-2.04180
+the-brocket-arms-wigan	The Brocket Arms	Q208143	Wigan	38 Mesnes Road	GB	53.55693	-2.63442
+the-brockley-barge-brockley	The Brockley Barge	Q84	London	184 Brockley Road, Brockley, Lewisham	GB	51.46414	-0.03642
+the-broken-bridge-pontefract	The Broken Bridge	Q1009235	Pontefract	5 Horsefair	GB	53.69256	-1.30940
+the-buck-inn-northallerton	The Buck Inn		Northallerton	237–238 High Street	GB	54.34155	-1.43701
+the-bull-and-stirrup-hotel-chester	The Bull and Stirrup Hotel	Q170263	Chester	8 Upper Northgate Street	GB	53.19440	-2.89543
+the-bulls-head-hotel-manchester	The Bull's Head Hotel	Q18125	Manchester	12 High Street, Walkden	GB	53.52403	-2.39961
+the-butter-cross-bingham	The Butter Cross		Bingham	Market Place	GB	52.95265	-0.95166
+the-caley-picture-house-edinburgh	The Caley Picture House	Q23436	Edinburgh	31 Lothian Road	GB	55.94823	-3.20838
+the-calverts-court-stockport	The Calverts Court	Q18655	Stockport	13 St Petersgate	GB	53.41033	-2.15765
+the-capital-asset-perth	The Capital Asset	Q203000	Perth	26 Tay Street	GB	56.39632	-3.42590
+the-captain-alexander-liverpool	The Captain Alexander	Q24826	Liverpool	Victoria House, James Street	GB	53.40486	-2.99142
+the-captain-flinders-euston	The Captain Flinders	Q84	London	34–38 Eversholt Street, Euston, Camden	GB	51.52897	-0.13243
+the-captain-james-lang-dumbarton	The Captain James Lang	Q34779	Dumbarton	97–99 High Street	GB	55.94323	-4.57143
+the-captain-noel-newton-oakham	The Captain Noel Newton	Q1001942	Oakham	55 High Street	GB	52.67009	-0.73118
+the-carnival-inn-bridgwater	The Carnival Inn	Q914015	Bridgwater	37 St Mary Street	GB	51.12746	-3.00408
+the-carron-works-falkirk	The Carron Works	Q623687	Falkirk	18–20 Bank Street	GB	56.00013	-3.78307
+the-castle-hotel-ruthin	The Castle Hotel		Ruthin	St Peters Square	GB	53.11459	-3.31040
+the-catherine-wheel-henley-on-thames	The Catherine Wheel		Henley-on-Thames	7–15 Hart Street	GB	51.53771	-0.90408
+the-central-bar-cardiff	The Central Bar	Q10690	Cardiff	39 Windsor Place	GB	51.48334	-3.17295
+the-central-bar-carrickfergus	The Central Bar	Q1020354	Carrickfergus	13–15 High Street	GB	54.71459	-5.80640
+the-central-bar-shepherds-bush	The Central Bar	Q84	London	West 12 Shopping Centre, Shepherd's Bush Green, Shepherd's Bush, Hammersmith & Fulham	GB	51.50387	-0.21940
+the-central-hotel-shotton	The Central Hotel	Q2355142	Shotton	2–4 Chester Road West	GB	53.21222	-3.03909
+the-cerdic-chard	The Cerdic		Chard	47 Fore Street	GB	50.87311	-2.96261
+the-charlie-hall-birmingham	The Charlie Hall	Q2256	Birmingham	49 Barnabas Road, Erdington	GB	52.52425	-1.83997
+the-chequers-inn-stourbridge	The Chequers Inn	Q661707	Stourbridge	96 High Street	GB	52.45498	-2.14376
+the-cherry-tree-huddersfield	The Cherry Tree	Q201812	Huddersfield	Pearl Assurance House, 14–18 John William Street	GB	53.64740	-1.78240
+the-chevalier-inn-exeter	The Chevalier Inn	Q134672	Exeter	81–82 Fore Street	GB	50.72220	-3.53290
+the-chief-justice-of-the-common-pleas-keswick	The Chief Justice of the Common Pleas		Keswick	2 Bank Street	GB	54.60191	-3.13790
+the-childwall-fiveways-hotel-liverpool	The Childwall Fiveways Hotel	Q24826	Liverpool	179 Queens Drive	GB	53.39682	-2.89666
+the-chiltern-beaconsfield	The Chiltern	Q812906	Beaconsfield	12 Station Road	GB	51.61098	-0.64577
+the-church-house-wath-upon-dearne	The Church House		Wath-upon-Dearne	Montgomery Square	GB	53.50219	-1.34541
+the-city-and-county-goole	The City and County	Q1000740	Goole	Market Square	GB	53.70353	-0.87118
+the-city-arms-coventry	The City Arms	Q6225	Coventry	1 Earlsdon Street, Earlsdon	GB	52.39965	-1.53072
+the-clairville-wallasey	The Clairville	Q780923	Wallasey	48 Wallasey Road	GB	53.41973	-3.04712
+the-claude-du-vall-camberley	The Claude du Vall	Q741400	Camberley	77–81 High Street	GB	51.33719	-0.74369
+the-clifton-sedgley	The Clifton		Sedgley	Bull Ring	GB	52.54140	-2.12246
+the-clothiers-arms-leeds	The Clothier's Arms	Q39121	Leeds	56 High Street, Yeadon	GB	53.86611	-1.68159
+the-coinage-hall-helston	The Coinage Hall	Q1012535	Helston	9–11 Coinagehall Street	GB	50.10082	-5.27521
+the-coliseum-abergavenny	The Coliseum	Q609161	Abergavenny	Lion Street	GB	51.82323	-3.01921
+the-coliseum-picture-theatre-cleethorpes	The Coliseum Picture Theatre	Q587765	Cleethorpes	26–28 High Street	GB	53.56077	-0.03109
+the-college-arms-peterborough	The College Arms	Q172438	Peterborough	40 The Broadway	GB	52.57538	-0.24167
+the-colley-rowe-inn-collier-row	The Colley Rowe Inn	Q84	London	54–56 Collier Row Road, Collier Row, Havering	GB	51.59888	0.16090
+the-commercial-hotel-accrington	The Commercial Hotel	Q1622949	Accrington	1 Church Street	GB	53.75271	-2.36389
+the-commercial-inn-sowerby-bridge	The Commercial Inn		Sowerby Bridge	The Wharf, 31 Wharf Street	GB	53.70954	-1.90780
+the-commercial-rooms-bristol	The Commercial Rooms	Q23154	Bristol	43–45 Corn Street	GB	51.45445	-2.59443
+the-company-of-weavers-witney	The Company of Weavers	Q990166	Witney	31 Market Square	GB	51.78360	-1.48491
+the-company-row-consett	The Company Row	Q2080364	Consett	The Victoria Centre, Victoria Road	GB	54.85204	-1.83079
+the-conister-arms-douglas	The Conister Arms	Q18569	Douglas	6 Regent Street	IM	54.15111	-4.47480
+the-cooper-rose-sunderland	The Cooper Rose	Q188304	Sunderland	2–4 Albion Place	GB	54.90341	-1.38790
+the-cordwainer-northampton	The Cordwainer	Q192240	Northampton	The Ridings	GB	52.23795	-0.89270
+the-corn-exchange-arbroath	The Corn Exchange	Q630668	Arbroath	Market Place	GB	56.55884	-2.58233
+the-corn-exchange-bury-st-edmunds	The Corn Exchange	Q764754	Bury St Edmunds	Abbeygate Street	GB	52.24472	0.71228
+the-corn-exchange-leicester	The Corn Exchange	Q83065	Leicester	1 Corn Exchange, Market Place	GB	52.63459	-1.13331
+the-coronation-hall-surbiton	The Coronation Hall	Q84	London	St Mark's Hill, Surbiton, Kingston upon Thames	GB	51.39352	-0.30371
+the-corryvreckan-oban	The Corryvreckan		Oban	The Waterfront Centre, Railway Pier	GB	56.41280	-5.47463
+the-counting-house-congleton	The Counting House	Q1125738	Congleton	18 Swan Bank	GB	53.16378	-2.21467
+the-counting-house-dundee	The Counting House	Q123709	Dundee	67–71 Reform Street	GB	56.46207	-2.97184
+the-counting-house-glasgow	The Counting House	Q4093	Glasgow	2 St Vincent Place	GB	55.86102	-4.25180
+the-county-hotel-ashford	The County Hotel	Q725261	Ashford	10 High Street	GB	51.14903	0.87515
+the-court-leet-ormskirk	The Court Leet	Q1020958	Ormskirk	4 Wheatsheaf Walk	GB	53.56840	-2.88523
+the-court-of-requests-oldbury	The Court of Requests	Q1857563	Oldbury	Church Street	GB	52.50469	-2.01585
+the-cranborne-hundred-ferndown	The Cranborne Hundred	Q1406936	Ferndown	Ringwood Road	GB	50.81092	-1.87461
+the-cricketers-ipswich	The Cricketers		Ipswich	51 Crown Street	GB	52.05952	1.15464
+the-cross-inn-kingswinford	The Cross Inn	Q6413749	Kingswinford	High Street	GB	52.49742	-2.16848
+the-cross-keys-beverley	The Cross Keys	Q851718	Beverley	6–8 Lairgate	GB	53.84292	-0.43335
+the-cross-keys-peterhead	The Cross Keys	Q1016944	Peterhead	Back Street	GB	57.50578	-1.77906
+the-crosse-keys-city-of-london	The Crosse Keys	Q84	London	9 Gracechurch Street, City of London	GB	51.51267	-0.08471
+the-crossed-peels-stirling	The Crossed Peels	Q182923	Stirling	8 Spittal Street	GB	56.11853	-3.93915
+the-crossed-shuttle-leeds	The Crossed Shuttle	Q1009290	Pudsey	11 Manor House Street	GB	53.79650	-1.66186
+the-crowborough-cross-crowborough	The Crowborough Cross		Crowborough	Beacon Road	GB	51.06050	0.16161
+the-crown-berkhamsted	The Crown		Berkhamsted	145 High Street	GB	51.75979	-0.56315
+the-crown-hotel-biggleswade	The Crown Hotel		Biggleswade	23 High Street	GB	52.08691	-0.26491
+the-crown-inn-fareham	The Crown Inn	Q1017943	Fareham	40 West Street	GB	50.85233	-1.17695
+the-crown-inn-knaresborough	The Crown Inn	Q535902	Knaresborough	71–75 High Street	GB	54.00913	-1.46851
+the-crown-rivers-hounslow	The Crown Rivers	Q84	London	Heathrow Airport, Terminal 5 (after security), Hounslow, Hillingdon	GB	51.47319	-0.48755
+the-crown-worcester	The Crown	Q1646181	Worcester	Crown Passage	GB	52.19286	-2.22212
+the-crystal-palace-glasgow	The Crystal Palace	Q4093	Glasgow	36 Jamaica Street	GB	55.85752	-4.25731
+the-cuthbert-brodrick-leeds	The Cuthbert Brodrick	Q39121	Leeds	99 Portland Crescent	GB	53.80175	-1.54789
+the-dairyman-brentwood	The Dairyman	Q909993	Brentwood	16–18 High Street	GB	51.62081	0.30449
+the-david-macbeth-moir-musselburgh	The David Macbeth Moir		Musselburgh	Bridge Street	GB	55.94361	-3.05799
+the-david-protheroe-neath	The David Protheroe	Q2003342	Neath	7 Windsor Road	GB	51.66191	-3.80634
+the-dee-hotel-west-kirby	The Dee Hotel		West Kirby	44 Grange Road	GB	53.37282	-3.18245
+the-denmead-queen-waterlooville	The Denmead Queen	Q937631	Waterlooville	8–9 Queens Parade, 121–123 London Road	GB	50.88077	-1.03063
+the-devonshire-inn-skipton	The Devonshire Inn	Q516131	Skipton	22 Newmarket Street	GB	53.96036	-2.01560
+the-dictum-of-kenilworth-kenilworth	The Dictum of Kenilworth		Kenilworth	18–24 The Square	GB	52.34298	-1.57963
+the-dockle-farmhouse-swindon	The Dockle Farmhouse	Q200942	Swindon	2 Bridge End Road	GB	51.57486	-1.75428
+the-dog-beck-penrith	The Dog Beck	Q798906	Penrith	21–22 Southend Road	GB	54.66184	-2.75030
+the-dolphin-anchor-chichester	The Dolphin & Anchor	Q207639	Chichester	West Street	GB	50.83668	-0.77997
+the-dominie-cross-retford	The Dominie Cross	Q2462685	Retford	38 Grove Street	GB	53.32239	-0.93993
+the-drabbet-smock-haverhill	The Drabbet Smock	Q262092	Haverhill	5–6 Peas Hill, Market Square	GB	52.08272	0.43753
+the-dragon-inn-birmingham	The Dragon Inn	Q2256	Birmingham	Hurst Street	GB	52.47427	-1.89665
+the-drapers-arms-peterborough	The Draper's Arms	Q172438	Peterborough	29–31 Cowgate	GB	52.57297	-0.24651
+the-duke-of-wellington-minehead	The Duke of Wellington	Q1020217	Minehead	Wellington Square	GB	51.20530	-3.47934
+the-dukes-head-leominster	The Duke's Head		Leominster	Corn Square	GB	52.22717	-2.73797
+the-earl-of-dalkeith-kettering	The Earl of Dalkeith	Q984613	Kettering	13–15 Dalkeith Place	GB	52.39939	-0.72582
+the-earl-of-mercia-coventry	The Earl of Mercia	Q6225	Coventry	18 High Street	GB	52.40713	-1.50857
+the-eccles-cross-eccles	The Eccles Cross	Q18125	Manchester	13 Regent Street, Eccles	GB	53.48323	-2.33466
+the-edmund-tylney-leatherhead	The Edmund Tylney	Q1810766	Leatherhead	30–34 High Street	GB	51.29535	-0.32746
+the-edwin-waugh-heywood	The Edwin Waugh	Q18125	Manchester	10–12 Market Street, Heywood	GB	53.59373	-2.22136
+the-eight-bells-dover	The Eight Bells	Q179224	Dover	19 Cannon Street	GB	51.12580	1.31259
+the-electrical-wizard-morpeth	The Electrical Wizard		Morpeth	11 New Market	GB	55.16677	-1.69083
+the-elihu-yale-wrexham	The Elihu Yale	Q496368	Wrexham	44–46 Regent Street	GB	53.04707	-2.99705
+the-elizabeth-of-york-moseley	The Elizabeth of York	Q2256	Birmingham	12a St Mary's Row, Moseley	GB	52.44631	-1.88753
+the-elms-leigh-on-sea	The Elms		Leigh-on-Sea	1060 London Road	GB	51.54770	0.65646
+the-eric-bartholomew-morecambe	The Eric Bartholomew	Q985279	Morecambe	10–18 Euston Road	GB	54.07250	-2.86621
+the-ernest-willows-cardiff	The Ernest Willows	Q10690	Cardiff	2–12 City Road, Roath	GB	51.48568	-3.16562
+the-esquire-house-glasgow	The Esquire House	Q4093	Glasgow	Esquire House, 1487 Great Western Road	GB	55.88847	-4.32172
+the-eva-hart-chadwell-heath	The Eva Hart	Q84	London	1128 High Road, Chadwell Heath, Redbridge	GB	51.57042	0.13027
+the-exchange-banbury	The Exchange	Q806160	Banbury	49–50 High Street	GB	52.06056	-1.33877
+the-fair-oblair-blairgowrie	The Fair O'Blair		Blairgowrie	25–29 Allan Street	GB	56.59261	-3.33840
+the-falcon-high-wycombe	The Falcon	Q64116	High Wycombe	9 Cornmarket	GB	51.62933	-0.75134
+the-fall-well-liverpool	The Fall Well	Q24826	Liverpool	St John's Way	GB	53.40698	-2.98239
+the-felix-holt-nuneaton	The Felix Holt	Q175632	Nuneaton	3 Stratford Street	GB	52.52301	-1.46952
+the-ferry-boat-runcorn	The Ferry Boat	Q1009316	Runcorn	10 Church Street	GB	53.34215	-2.73159
+the-figure-of-eight-birmingham	The Figure of Eight	Q2256	Birmingham	236–239 Broad Street	GB	52.47657	-1.91231
+the-fire-station-whitley-bay	The Fire Station		Whitley Bay	18 York Road	GB	55.04252	-1.44508
+the-first-post-cosham	The First Post	Q72259	Portsmouth	42 High Street, Cosham	GB	50.84488	-1.06716
+the-five-quarter-peterlee	The Five Quarter	Q2079502	Peterlee	Hailsham Place	GB	54.75824	-1.33272
+the-five-stones-filey	The Five Stones		Filey	Haven, Primrose Valley Holiday Park, Primrose Valley	GB	54.18971	-0.28230
+the-five-swans-newcastle-upon-tyne	The Five Swans	Q1425428	Newcastle upon Tyne	14 St Marys Place	GB	54.97780	-1.61177
+the-fletton-brick-bedford	The Fletton Brick	Q208257	Bedford	Fletcher Road, Kempston	GB	52.10480	-0.50718
+the-flying-boat-dartford	The Flying Boat	Q858775	Dartford	36–42 Spital Street	GB	51.44474	0.21479
+the-flying-horse-crawley	The Flying Horse	Q844908	Crawley	Gatwick Airport, South Terminal (after security)	GB	51.15599	-0.16305
+the-flying-standard-coventry	The Flying Standard	Q6225	Coventry	2–10 Trinity Street	GB	52.40907	-1.50949
+the-foley-arms-hotel-great-malvern	The Foley Arms Hotel	Q1004173	Great Malvern	14 Worcester Road	GB	52.11248	-2.33004
+the-ford-madox-brown-manchester	The Ford Madox Brown	Q18125	Manchester	Wilmslow Park, Oxford Road	GB	53.45808	-2.22670
+the-forty-foot-dun-laoghaire	The Forty Foot	Q745989	Dún Laoghaire	The Pavilion Centre, Marine Road	IE	53.29414	-6.13364
+the-forum-hexham	The Forum		Hexham	Market Place	GB	54.97187	-2.10104
+the-four-candles-oxford	The Four Candles	Q34217	Oxford	51–53 George Street	GB	51.75344	-1.26211
+the-fox-on-the-hill-camberwell	The Fox on the Hill	Q84	London	149 Denmark Hill, Camberwell, Southwark	GB	51.46487	-0.09002
+the-francis-newton-sheffield	The Francis Newton	Q42448	Sheffield	Clarkehouse Road, Broomfield	GB	53.37683	-1.49216
+the-frank-hornby-liverpool	The Frank Hornby	Q24826	Liverpool	38 Eastway, Maghull	GB	53.51531	-2.93674
+the-free-man-nottingham	The Free Man	Q41262	Nottingham	334–336 Carlton Hill	GB	52.96607	-1.10923
+the-friar-penketh-warrington	The Friar Penketh	Q215733	Warrington	4 Barbauld Street, Friars Gate	GB	53.38716	-2.59344
+the-full-house-hemel-hempstead	The Full House	Q3532	Hemel Hempstead	128 Marlowes	GB	51.75349	-0.47261
+the-full-moon-dudley	The Full Moon	Q213832	Dudley	58–60 High Street	GB	52.50943	-2.08446
+the-furness-railway-barrow-in-furness	The Furness Railway	Q671892	Barrow-in-Furness	76–80 Abbey Road	GB	54.11578	-3.22795
+the-furze-wren-bexleyheath	The Furze Wren	Q84	London	1 Mayplace Road West, Bexleyheath, Bexley	GB	51.45661	0.14767
+the-gary-cooper-dunstable	The Gary Cooper	Q919778	Dunstable	Grove Park, Court Drive	GB	51.88970	-0.52119
+the-gate-clock-greenwich	The Gate Clock	Q84	London	Cutty Sark for Maritime Greenwich, 210 Creek Road, Greenwich	GB	51.48149	-0.01113
+the-gate-house-doncaster	The Gate House	Q58900	Doncaster	Priory Walk, High Street	GB	53.52247	-1.13400
+the-gatekeeper-cardiff	The Gatekeeper	Q10690	Cardiff	9–10 Westgate Street	GB	51.48015	-3.18193
+the-gateway-east-didsbury	The Gateway	Q18125	Manchester	882 Wilmslow Road, East Didsbury	GB	53.40802	-2.22042
+the-george-croydon	The George	Q84	London	17–21 George Street, Croydon	GB	51.37405	-0.09844
+the-george-hotel-brecon	The George Hotel		Brecon	George Street	GB	51.94873	-3.39342
+the-george-hotel-hailsham	The George Hotel	Q1017052	Hailsham	3 George Street	GB	50.86212	0.25960
+the-george-hotel-peterborough	The George Hotel	Q172438	Peterborough	10 Market Place, Whittlesey	GB	52.55616	-0.12743
+the-george-inn-littlehampton	The George Inn	Q990112	Littlehampton	14–18 Surrey Street	GB	50.80913	-0.54373
+the-george-inn-sandbach	The George Inn	Q2321266	Sandbach	39 High Street	GB	53.14334	-2.36218
+the-george-staines-upon-thames	The George	Q285323	Staines-upon-Thames	2–8 High Street	GB	51.43366	-0.51337
+the-giant-bellflower-selby	The Giant Bellflower	Q527846	Selby	47a Gowthorpe	GB	53.78357	-1.07217
+the-giddy-bridge-southampton	The Giddy Bridge	Q79848	Southampton	10–16 London Road	GB	50.91103	-1.40449
+the-glass-blower-castleford	The Glass Blower	Q546485	Castleford	15 Bank Street	GB	53.72694	-1.35385
+the-glass-house-norwich	The Glass House	Q130191	Norwich	11–13 Wensum Street	GB	52.63230	1.29782
+the-glass-house-st-helens	The Glass House	Q153647	St Helens	5 Market Street	GB	53.45133	-2.73586
+the-glassmaker-nailsea	The Glassmaker		Nailsea	12 Crown Glass Place	GB	51.43215	-2.75841
+the-godfrey-morgan-newport	The Godfrey Morgan	Q101254	Newport	158 Chepstow Road	GB	51.58978	-2.97843
+the-gog-and-magog-plymouth	The Gog and Magog	Q43382	Plymouth	57–59 Southside Street	GB	50.36752	-4.13752
+the-gold-cape-mold	The Gold Cape	Q1191195	Mold	8–8a Wrexham Street	GB	53.16643	-3.14121
+the-golden-acorn-glenrothes	The Golden Acorn	Q943351	Glenrothes	1 North Street	GB	56.19586	-3.16763
+the-golden-beam-leeds	The Golden Beam	Q39121	Leeds	Headingley Lane	GB	53.81693	-1.57093
+the-golden-bee-stratford-upon-avon	The Golden Bee	Q189288	Stratford-upon-Avon	41–42 Sheep Street	GB	52.19160	-1.70568
+the-golden-hope-sittingbourne	The Golden Hope	Q1626044	Sittingbourne	1 Park Road	GB	51.34042	0.73216
+the-golden-lion-newmarket	The Golden Lion		Newmarket	44 High Street	GB	52.24478	0.40739
+the-golden-lion-rochester	The Golden Lion	Q507517	Rochester	147–151 High Street	GB	51.38657	0.50679
+the-good-yarn-uxbridge	The Good Yarn	Q84	London	132 High Street, Uxbridge, Hillingdon	GB	51.54778	-0.48084
+the-goodmans-field-tower-hamlets	The Goodman's Field	Q84	London	87–91 Mansell Street, Tower Hamlets	GB	51.51149	-0.07286
+the-gooseberry-bush-nottingham	The Gooseberry Bush	Q41262	Nottingham	Peel Street	GB	52.95969	-1.15578
+the-gordon-highlander-inverurie	The Gordon Highlander		Inverurie	West High Street	GB	57.28482	-2.37967
+the-grand-assembly-marlow	The Grand Assembly		Marlow	2–3 Market Square	GB	51.57185	-0.77686
+the-grand-electric-hall-spennymoor	The Grand Electric Hall	Q2219517	Spennymoor	2 Cheapside	GB	54.69962	-1.60024
+the-great-central-manchester	The Great Central	Q18125	Manchester	Wilmslow Road, Fallowfield	GB	53.44101	-2.21930
+the-great-glen-fort-william	The Great Glen	Q848909	Fort William	104 High Street	GB	56.81644	-5.11381
+the-great-harry-woolwich	The Great Harry	Q84	London	7–9 Wellington Street, Woolwich, Greenwich	GB	51.48998	0.06692
+the-great-spoon-of-ilford-ilford	The Great Spoon of Ilford	Q84	London	114–116 Cranbrook Road, Ilford, Redbridge	GB	51.56188	0.06883
+the-great-western-cardiff	The Great Western	Q10690	Cardiff	64 St Mary Street	GB	51.47660	-3.17689
+the-great-wood-dublin	The Great Wood	Q1761	Dublin	Westend Commercial Village, Blanchardstown	IE	53.38917	-6.38894
+the-green-dragon-leek	The Green Dragon		Leek	2 St Edward Street	GB	53.10653	-2.02696
+the-green-ginger-torquay	The Green Ginger	Q209055	Torquay	Lower Ground Floor, Winter Garden, Fleet Walk	GB	50.46215	-3.52553
+the-green-parrot-perranporth	The Green Parrot		Perranporth	St George's Hill	GB	50.34436	-5.15605
+the-greenwood-hotel-northolt	The Greenwood Hotel	Q84	London	674 Whitton Avenue West, Northolt, Ealing	GB	51.55279	-0.35142
+the-greyhound-bridport	The Greyhound		Bridport	2 East Street	GB	50.73350	-2.75790
+the-greyhound-bromley	The Greyhound	Q84	London	205 High Street, Bromley	GB	51.40637	0.01323
+the-guildhall-linen-exchange-dunfermline	The Guildhall & Linen Exchange	Q211950	Dunfermline	79–83 High Street	GB	56.07134	-3.46137
+the-half-moon-inn-billingham	The Half Moon Inn	Q862891	Billingham	11–21 West Precinct	GB	54.60738	-1.29410
+the-half-moon-mile-end	The Half Moon	Q84	London	213–223 Mile End Road, Mile End, Tower Hamlets	GB	51.52220	-0.04532
+the-harbord-harbord-middleton	The Harbord Harbord	Q18125	Manchester	17–21 Long Street, Middleton	GB	53.55016	-2.19805
+the-harry-clasper-whickham	The Harry Clasper		Whickham	Front Street	GB	54.94586	-1.67336
+the-hat-and-feathers-seaham	The Hat and Feathers	Q2345990	Seaham	57–59 Church Street	GB	54.83706	-1.33361
+the-hatchet-inn-newbury	The Hatchet Inn	Q655874	Newbury	12 Market Place	GB	51.40092	-1.32214
+the-hatters-inn-bognor-regis	The Hatter's Inn	Q890621	Bognor Regis	2–10 Queensway	GB	50.78317	-0.67554
+the-hay-stook-east-kilbride	The Hay Stook		East Kilbride	26–36 Princes Mall	GB	55.76110	-4.17677
+the-heath-hotel-southampton	The Heath Hotel	Q79848	Southampton	Beaulieu Road, Dibden Purlieu	GB	50.85144	-1.41707
+the-hedgeford-lodge-hednesford	The Hedgeford Lodge		Hednesford	Anglesey Lodge, Anglesey Street	GB	52.70920	-2.00038
+the-hedley-verity-leeds	The Hedley Verity	Q39121	Leeds	43a Woodhouse Lane	GB	53.80201	-1.54568
+the-henglers-circus-glasgow	The Hengler's Circus	Q4093	Glasgow	351–363 Sauchiehall Street	GB	55.86569	-4.26670
+the-henry-bell-helensburgh	The Henry Bell		Helensburgh	19–29 James Street	GB	56.00406	-4.73755
+the-henry-bessemer-workington	The Henry Bessemer	Q1538358	Workington	New Oxford Street	GB	54.64308	-3.54805
+the-herbert-wells-woking	The Herbert Wells	Q646225	Woking	51–57 Chertsey Road	GB	51.32057	-0.55547
+the-high-cross-leicester	The High Cross	Q83065	Leicester	103–105 High Street	GB	52.63534	-1.13858
+the-high-main-newcastle-upon-tyne	The High Main	Q1425428	Newcastle upon Tyne	63 Shields Road, Byker	GB	54.97674	-1.58426
+the-highland-laddie-norton	The Highland Laddie	Q989418	Stockton-on-Tees	59 High Street, Norton	GB	54.58778	-1.31072
+the-hippodrome-march	The Hippodrome		March	Dartford Road	GB	52.55150	0.08733
+the-hippodrome-market-drayton	The Hippodrome		Market Drayton	Queen Street	GB	52.90613	-2.48583
+the-holland-tringham-streatham	The Holland Tringham	Q84	London	107–109 Streatham High Road, Streatham, Lambeth	GB	51.43017	-0.12982
+the-hope-tap-reading	The Hope Tap	Q161491	Reading	99–105 Friar Street	GB	51.45654	-0.97539
+the-hornet-birmingham	The Hornet	Q2256	Birmingham	991 Alum Rock Road, Ward End	GB	52.49272	-1.81949
+the-horse-shoe-inn-crook	The Horse Shoe Inn		Crook	4 Church Street	GB	54.71502	-1.74310
+the-horseshoe-wombwell	The Horseshoe		Wombwell	30 High Street	GB	53.52257	-1.39863
+the-humber-stone-cleethorpes	The Humber Stone	Q587765	Cleethorpes	Haven, Cleethorpes Beach	GB	53.53385	0.00436
+the-humphrey-bean-tonbridge	The Humphrey Bean	Q936183	Tonbridge	94 High Street	GB	51.19513	0.27451
+the-hykeham-manor-lincoln	The Hykeham Manor	Q180057	Lincoln	Gateway Park, Roman Way, South Hykeham	GB	53.17700	-0.62128
+the-ice-wharf-camden	The Ice Wharf	Q84	London	28A/28B Jamestown Road, Camden	GB	51.54087	-0.14566
+the-imperial-exeter	The Imperial	Q134672	Exeter	New North Road	GB	50.73021	-3.53967
+the-iron-duke-wellington	The Iron Duke		Wellington	Town Hall Buildings, Fore Street	GB	50.97876	-3.22755
+the-ironstone-miner-guisborough	The Ironstone Miner		Guisborough	88 Westgate	GB	54.53451	-1.05662
+the-isambard-kingdom-brunel-portsmouth	The Isambard Kingdom Brunel	Q72259	Portsmouth	2 Guildhall Walk	GB	50.79703	-1.09260
+the-ivor-davies-cardiff	The Ivor Davies	Q10690	Cardiff	243–249 Cowbridge Road East	GB	51.48133	-3.20032
+the-ivory-peg-chelmsford	The Ivory Peg	Q210985	Chelmsford	3–7 New London Road	GB	51.73253	0.47330
+the-ivy-house-alton	The Ivy House		Alton	Draymans Way	GB	51.14656	-0.97807
+the-ivy-wall-spalding	The Ivy Wall	Q1185203	Spalding	18–19 New Road	GB	52.78855	-0.15138
+the-j-p-joule-sale	The J. P. Joule		Sale	2a Northenden Road	GB	53.42408	-2.31755
+the-jack-fairman-horley	The Jack Fairman		Horley	30 Victoria Road	GB	51.17035	-0.16176
+the-jack-phillips-godalming	The Jack Phillips		Godalming	48–56 High Street	GB	51.18571	-0.61222
+the-james-watt-greenock	The James Watt	Q217831	Greenock	80–92 Cathcart Street	GB	55.94681	-4.75363
+the-jewel-of-the-severn-bridgnorth	The Jewel of the Severn	Q914000	Bridgnorth	80–81 High Street	GB	52.53672	-2.42022
+the-job-bulman-newcastle-upon-tyne	The Job Bulman	Q1425428	Newcastle upon Tyne	St Nicholas Avenue, Gosforth	GB	55.00477	-1.61937
+the-john-fairweather-cambuslang	The John Fairweather		Cambuslang	52–58 Main Street	GB	55.81873	-4.16577
+the-john-fielding-cwmbran	The John Fielding	Q990153	Cwmbrân	1 Caradoc Road, Cwmbran	GB	51.65540	-3.02057
+the-john-francis-basset-camborne	The John Francis Basset	Q1774403	Camborne	Commercial Street	GB	50.21362	-5.30104
+the-john-jacques-portsmouth	The John Jacques	Q72259	Portsmouth	78–82 Fratton Road, Fratton	GB	50.79832	-1.07679
+the-john-logie-baird-hastings	The John Logie Baird	Q29245	Hastings	29–31 Havelock Road	GB	50.85586	0.57963
+the-john-russell-fox-andover	The John Russell Fox	Q492805	Andover	10 High Street	GB	51.20687	-1.47896
+the-john-wallace-linton-newport	The John Wallace Linton	Q101254	Newport	The Cambrian Centre, Cambrian Road	GB	51.58896	-2.99806
+the-jolie-brise-teignmouth	The Jolie Brise		Teignmouth	9–15 Station Road	GB	50.54707	-3.49449
+the-jolly-tars-thornton-cleveleys	The Jolly Tars		Thornton-Cleveleys	154–158 Victoria Road West	GB	53.87636	-3.03727
+the-joseph-bramah-barnsley	The Joseph Bramah	Q54212	Barnsley	15 Market Hill	GB	53.55290	-1.48174
+the-joseph-conrad-lowestoft	The Joseph Conrad	Q986007	Lowestoft	18–32 Station Square	GB	52.47429	1.75099
+the-joseph-else-nottingham	The Joseph Else	Q41262	Nottingham	11–12 South Parade, Market Square	GB	52.95304	-1.14972
+the-joseph-morton-louth	The Joseph Morton		Louth	Pawnshop Passage, Kidgate	GB	53.36520	-0.00511
+the-jubilee-oak-crawley	The Jubilee Oak	Q844908	Crawley	6 Grand Parade, High Street	GB	51.11538	-0.19037
+the-justice-mill-aberdeen	The Justice Mill	Q36405	Aberdeen	423–425 Union Street	GB	57.14337	-2.10967
+the-keel-row-newcastle-upon-tyne	The Keel Row	Q1425428	Newcastle upon Tyne	The Gate Cinema Complex, Newgate Street	GB	54.97252	-1.61761
+the-kettleby-cross-melton-mowbray	The Kettleby Cross	Q1018423	Melton Mowbray	Wilton Road	GB	52.76571	-0.88928
+the-king-and-castle-windsor	The King and Castle	Q464955	Windsor	15–16 Thames Street	GB	51.48366	-0.60868
+the-king-doniert-liskeard	The King Doniert		Liskeard	Barras Street	GB	50.45397	-4.46495
+the-king-of-wessex-bath	The King of Wessex	Q22889	Bath	5–10 James Street West	GB	51.38098	-2.36458
+the-kingfisher-poynton	The Kingfisher		Poynton	London Road South	GB	53.34648	-2.12403
+the-kings-fee-hereford	The Kings Fee	Q204720	Hereford	49–51 Commercial Road	GB	52.05830	-2.71056
+the-kings-ford-chingford	The Kings Ford	Q84	London	250–252 Chingford Mount Road, Chingford, Waltham Forest	GB	51.61635	-0.01728
+the-kings-head-hotel-beccles	The Kings Head Hotel	Q813574	Beccles	4–6 New Market	GB	52.45756	1.56315
+the-kings-head-inn-salisbury	The King's Head Inn	Q160642	Salisbury	1 Bridge Street	GB	51.06862	-1.79818
+the-kings-head-monmouth	The Kings Head		Monmouth	8 Agincourt Square	GB	51.81180	-2.71568
+the-kings-highway-inverness	The Kings Highway	Q160493	Inverness	72–74 Church Street	GB	57.47958	-4.22748
+the-kings-tun-kingston-upon-thames	The Kings Tun	Q84	London	153–157 Clarence Street, Kingston upon Thames	GB	51.41147	-0.30059
+the-kingswood-colliers-bristol	The Kingswood Colliers	Q23154	Bristol	94–96 Regent Street, Kingswood	GB	51.46239	-2.50689
+the-kirky-puffer-glasgow	The Kirky Puffer	Q4093	Glasgow	1–11 Townhead, Kirkintilloch	GB	55.93818	-4.15459
+the-knights-templar-bristol	The Knights Templar	Q23154	Bristol	1 The Square, Temple Quay	GB	51.45083	-2.58206
+the-lady-chatterley-nottingham	The Lady Chatterley	Q41262	Nottingham	59 Nottingham Road, Eastwood	GB	53.01796	-1.30496
+the-lantokay-street	The Lantokay	Q1249656	Street	111–113 High Street	GB	51.12584	-2.74146
+the-last-post-beeston	The Last Post		Beeston	Chilwell Road	GB	52.92635	-1.21682
+the-last-post-paisley	The Last Post	Q211870	Paisley		GB	55.84660	-4.42453
+the-last-post-southend-on-sea	The Last Post	Q203995	Southend-on-Sea	Weston Road	GB	51.53648	0.71300
+the-layton-rakes-blackpool	The Layton Rakes	Q170377	Blackpool	17–25 Market Street	GB	53.81826	-3.05512
+the-leading-light-faversham	The Leading Light		Faversham	20–22 Preston Street	GB	51.31376	0.89108
+the-ledger-building-docklands	The Ledger Building	Q84	London	4 Hertsmere Road, West India Quay, Docklands	GB	51.50756	-0.02454
+the-leyland-lion-leyland	The Leyland Lion	Q2569138	Leyland	60 Hough Lane	GB	53.69549	-2.69265
+the-liberty-bounds-city-of-london	The Liberty Bounds	Q84	London	15 Trinity Square, Tower Hill, City of London	GB	51.50970	-0.07856
+the-lifeboat-liverpool	The Lifeboat	Q24826	Liverpool	41A Three Tuns Lane, Formby	GB	53.55629	-3.05954
+the-lime-kiln-liverpool	The Lime Kiln	Q24826	Liverpool	Fleet Street/Concert Square	GB	53.40297	-2.98028
+the-limes-fakenham	The Limes	Q237650	Fakenham	30 Bridge Street	GB	52.82867	0.84852
+the-linford-arms-cannock	The Linford Arms	Q992665	Cannock	79 Market Place	GB	52.68947	-2.03222
+the-lion-the-unicorn-waterloo	The Lion & The Unicorn	Q84	London	Upper-Ground Floor, The Sidings (under platforms 20–24), Waterloo station, Waterloo, Lambeth	GB	51.50374	-0.11274
+the-liquorice-gardens-worksop	The Liquorice Gardens	Q2281091	Worksop	1a Newcastle Street	GB	53.30427	-1.12361
+the-lister-arms-ilkley	The Lister Arms	Q1020951	Ilkley	14 The Moors Shopping Centre, South Hawksworth Street	GB	53.92574	-1.82569
+the-livery-rooms-keighley	The Livery Rooms	Q990168	Keighley	89–97 North Street	GB	53.86873	-1.91000
+the-london-and-north-western-birmingham	The London and North Western	Q2256	Birmingham	Birmingham New Street station, Smallbrook Queensway	GB	52.47800	-1.89900
+the-london-and-south-western-battersea	The London and South Western	Q84	London	276–288 Lavender Hill, Clapham Junction, Battersea, Wandsworth	GB	51.46403	-0.16748
+the-london-county-eastbourne	The London & County	Q208262	Eastbourne	46 Terminus Road	GB	50.76883	0.28155
+the-london-stone-rochester	The London Stone	Q507517	Rochester	Haven, Kent Coast, Allhallows-on-Sea	GB	51.47734	0.64472
+the-lord-burton-burton-upon-trent	The Lord Burton	Q1000597	Burton upon Trent	154 High Street	GB	52.80299	-1.62950
+the-lord-caradoc-port-talbot	The Lord Caradoc	Q1072019	Port Talbot	69–73 Station Road	GB	51.59438	-3.78207
+the-lord-high-constable-of-england-gloucester	The Lord High Constable of England	Q170497	Gloucester	Llanthony Warehouse, Llanthony Road, Gloucester Docks	GB	51.86171	-2.25315
+the-lord-john-stroud	The Lord John	Q281749	Stroud	15–17 Russell Street	GB	51.74479	-2.21813
+the-lord-keeper-of-the-great-seal-oadby	The Lord Keeper of the Great Seal		Oadby	96–100 The Parade	GB	52.60085	-1.08408
+the-lord-of-the-isles-renfrew	The Lord of the Isles		Renfrew	King's Inch Road	GB	55.87832	-4.37140
+the-lord-palmerston-southsea	The Lord Palmerston	Q541348	Southsea	84–90 Palmerston Road	GB	50.78420	-1.08896
+the-lord-rosebery-scarborough	The Lord Rosebery	Q743521	Scarborough	85–87 Westborough	GB	54.28092	-0.40424
+the-lord-wilson-huddersfield	The Lord Wilson	Q201812	Huddersfield	Kingsgate Centre, King Street	GB	53.64565	-1.77914
+the-lord-wimborne-poole	The Lord Wimborne	Q203349	Poole	59 Lagland Street	GB	50.71653	-1.98263
+the-lynd-cross-horsham	The Lynd Cross	Q177544	Horsham	St John's House, 1 Springfield Road	GB	51.06363	-0.33229
+the-maidenhead-inn-basingstoke	The Maidenhead Inn	Q810196	Basingstoke	17 Winchester Street	GB	51.26236	-1.08757
+the-mail-rooms-ross-on-wye	The Mail Rooms		Ross-on-Wye	Gloucester Road	GB	51.91382	-2.58207
+the-malcolm-uphill-caerphilly	The Malcolm Uphill	Q909119	Caerphilly	87–91 Cardiff Road	GB	51.57221	-3.21979
+the-man-in-the-moon-newport	The Man in the Moon	Q985594	Newport	16–17 St James Street	GB	50.70014	-1.29588
+the-man-in-the-wall-wimborne	The Man in the Wall		Wimborne	10 West Borough	GB	50.80083	-1.98835
+the-mannamead-plymouth	The Mannamead	Q43382	Plymouth	61–63 Mutley Plain	GB	50.38240	-4.13374
+the-manor-house-royston	The Manor House	Q19804	Royston	14 Melbourn Street	GB	52.04827	-0.02303
+the-mardi-gras-manchester	The Mardi Gras	Q18125	Manchester	The Orient, The Trafford Centre	GB	53.46618	-2.34901
+the-mardy-inn-swansea	The Mardy Inn	Q23051	Swansea	117 High Street, Gorseinon	GB	51.66900	-4.03765
+the-mare-pool-mere-green	The Mare Pool	Q2256	Birmingham	294 Lichfield Road, Mere Green	GB	52.58654	-1.82842
+the-marshfield-bank-farm-house-crewe	The Marshfield Bank Farm House	Q648810	Crewe	Coppenhall Lane, Woolstanwood	GB	53.09580	-2.48443
+the-mary-shelley-bournemouth	The Mary Shelley	Q170478	Bournemouth	St Peters Quarter	GB	50.72064	-1.87610
+the-masque-haunt-old-street	The Masque Haunt	Q84	London	168–172 Old Street, Old Street, Islington	GB	51.52520	-0.09064
+the-mechanical-elephant-margate	The Mechanical Elephant	Q618045	Margate	28–30 Marine Terrace	GB	51.38671	1.37783
+the-metropolitan-bar-marylebone	The Metropolitan Bar	Q84	London	7 Station Approach, Marylebone Road, Marylebone, Westminster	GB	51.52252	-0.15687
+the-mile-castle-newcastle-upon-tyne	The Mile Castle	Q1425428	Newcastle upon Tyne	19–25 Grainger Street	GB	54.97007	-1.61652
+the-miles-thompson-kendal	The Miles Thompson	Q994575	Kendal	Council Offices, Allhallows Lane	GB	54.32675	-2.74855
+the-monkey-walk-coalville	The Monkey Walk	Q955589	Coalville	1 Marlborough Square	GB	52.72350	-1.37433
+the-montagu-pyke-westminster	The Montagu Pyke	Q84	London	105–107 Charing Cross Road, also at: 20 Greek Street, Westminster	GB	51.51405	-0.12974
+the-moon-and-cross-waltham-cross	The Moon and Cross		Waltham Cross	104–106 High Street	GB	51.68494	-0.03277
+the-moon-and-sixpence-hatch-end	The Moon and Sixpence	Q84	London	250 Uxbridge Road, Hatch End, Harrow	GB	51.60831	-0.37271
+the-moon-and-spoon-slough	The Moon and Spoon	Q211907	Slough	86–88 High Street	GB	51.50957	-0.59576
+the-moon-and-stars-romford	The Moon and Stars	Q84	London	99–103 South Street, Romford, Havering	GB	51.57600	0.18289
+the-moon-in-the-square-bournemouth	The Moon in the Square	Q170478	Bournemouth	4–8 Exeter Road	GB	50.71806	-1.88049
+the-moon-on-the-hill-harrow	The Moon on the Hill Harrow	Q84	London	373–375 Station Road, Harrow	GB	51.57938	-0.33416
+the-moon-on-the-hill-sutton	The Moon on the Hill Sutton	Q84	London	5–9 Hill Road, Sutton	GB	51.36189	-0.19326
+the-moon-on-the-square-feltham	The Moon on the Square	Q84	London	The Centre, High Street, Feltham, Hounslow	GB	51.44636	-0.41009
+the-moon-stars-penge	The Moon & Stars	Q84	London	164–166 High Street, Penge, Bromley	GB	51.41275	-0.05088
+the-moon-under-water-boston	The Moon Under Water, Boston	Q311975	Boston	6 High Street	GB	52.97669	-0.02440
+the-moon-under-water-cheltenham	The Moon Under Water, Cheltenham	Q206988	Cheltenham	16–28 Bath Road	GB	51.89752	-2.07248
+the-moon-under-water-colindale	The Moon Under Water, Colindale	Q84	London	10 Varley Parade, Colindale, Barnet	GB	51.58735	-0.25105
+the-moon-under-water-cradley-heath	The Moon Under Water, Cradley Heath		Cradley Heath	164–166 High Street	GB	52.47210	-2.08247
+the-moon-under-water-enfield	The Moon Under Water, Enfield	Q84	London	115–117 Chase Side, Enfield	GB	51.65878	-0.08776
+the-moon-under-water-hounslow	The Moon Under Water, Hounslow	Q84	London	84–86 Staines Road, Hounslow	GB	51.46708	-0.36940
+the-moon-under-water-manchester	The Moon Under Water, Manchester	Q18125	Manchester	68–74 Deansgate	GB	53.48275	-2.24691
+the-moon-under-water-milton-keynes	The Moon Under Water, Milton Keynes	Q204234	Milton Keynes	Xscape, 10 Avebury Boulevard	GB	52.04192	-0.74893
+the-moon-under-water-norbury	The Moon Under Water, Croydon	Q84	London	1327 London Road, Norbury, Croydon	GB	51.40710	-0.12138
+the-moon-under-water-watford	The Moon Under Water, Watford	Q2598	Watford	44 High Street	GB	51.65648	-0.39783
+the-moon-under-water-westminster	The Moon Under Water, Westminster	Q84	London	28 Leicester Square, Westminster	GB	51.51027	-0.12942
+the-moon-under-water-wigan	The Moon Under Water, Wigan	Q208143	Wigan	5–7a Market Place	GB	53.54590	-2.63171
+the-moon-under-water-wolverhampton	The Moon Under Water, Wolverhampton	Q126269	Wolverhampton	53–55 Lichfield Street	GB	52.58675	-2.12417
+the-mossy-well-muswell-hill	The Mossy Well	Q84	London	258 Muswell Hill Broadway, Muswell Hill, Haringey	GB	51.59087	-0.14164
+the-mount-stuart-cardiff	The Mount Stuart	Q10690	Cardiff	Landsea House, Stuart Place	GB	51.46272	-3.16665
+the-muckle-cross-elgin	The Muckle Cross	Q841074	Elgin	34 High Street	GB	57.64890	-3.31247
+the-muggleton-inn-maidstone	The Muggleton Inn	Q213180	Maidstone	8–9 High Street	GB	51.27369	0.52226
+the-myrtle-grove-bingley	The Myrtle Grove		Bingley	141 Main Street	GB	53.84726	-1.83736
+the-narrows-abingdon-on-thames	The Narrows	Q321381	Abingdon-on-Thames	25 High Street	GB	51.67018	-1.28344
+the-navigation-inn-birmingham	The Navigation Inn	Q2256	Birmingham	1 Wharf Road, Kings Norton	GB	52.40783	-1.92662
+the-navigator-liverpool	The Navigator	Q24826	Liverpool	694 Queen's Drive, Stoneycroft	GB	53.41513	-2.90568
+the-new-cross-turnpike-welling	The New Cross Turnpike	Q84	London	55 Bellegrove Road, Welling, Bexley	GB	51.46295	0.10391
+the-new-crown-southgate	The New Crown	Q84	London	80–84 Chase Side, Southgate, Enfield	GB	51.63332	-0.13059
+the-new-fairlop-oak-fairlop	The New Fairlop Oak	Q84	London	Fencepiece Road, Fairlop, Redbridge	GB	51.59412	0.08514
+the-new-moor-farm-cramlington	The New Moor Farm	Q918787	Cramlington	Moor Farm, Annitsford	GB	55.06538	-1.58132
+the-newyearfield-livingston	The NewYearField	Q848287	Livingston	Livingston Designer Outlet, Almondvale Avenue	GB	55.88254	-3.51776
+the-nine-arches-newton-le-willows	The Nine Arches	Q750000	Newton-le-Willows	3 Legh Street	GB	53.45226	-2.64399
+the-nonsuch-inn-north-cheam	The Nonsuch Inn	Q84	London	552–556 London Road, North Cheam, Sutton	GB	51.37247	-0.22612
+the-north-western-liverpool	The North Western	Q24826	Liverpool	Liverpool Lime Street station, 7 Lime Street	GB	53.40726	-2.97700
+the-obediah-brooke-cleckheaton	The Obediah Brooke		Cleckheaton	19 Bradford Road	GB	53.72462	-1.71240
+the-observatory-ilkeston	The Observatory	Q2061067	Ilkeston	14a Market Place	GB	52.97152	-1.30817
+the-old-borough-swords	The Old Borough	Q987745	Swords	72 Main Street	IE	53.45639	-6.22207
+the-old-chapel-darwen	The Old Chapel	Q1166842	Darwen	Railway Road	GB	53.69601	-2.46544
+the-old-gaolhouse-winchester	The Old Gaolhouse	Q172157	Winchester	11a Jewry Street	GB	51.06382	-1.31629
+the-old-manor-bracknell	The Old Manor	Q783210	Bracknell	Grenville Place	GB	51.41657	-0.74537
+the-old-market-hall-mexborough	The Old Market Hall		Mexborough	Market Street	GB	53.49277	-1.28753
+the-old-post-office-bath	The Old Post Office	Q22889	Bath	2 York Buildings	GB	51.38496	-2.36125
+the-old-swan-uttoxeter	The Old Swan	Q2086137	Uttoxeter	Market Place	GB	52.89796	-1.86327
+the-old-swanne-inne-evesham	The Old Swanne Inne	Q585963	Evesham	66 High Street	GB	52.09427	-1.94646
+the-old-unicorn-leeds	The Old Unicorn	Q39121	Leeds	165 Town Street, Bramley	GB	53.81092	-1.62730
+the-olympia-tredegar	The Olympia		Tredegar	Morgan Street	GB	51.77117	-3.24515
+the-ounce-ivy-bush-east-grinstead	The Ounce & Ivy Bush	Q1277887	East Grinstead	The Atrium, Little King Street	GB	51.12648	-0.00877
+the-oxted-inn-oxted	The Oxted Inn		Oxted	Hoskins Walk, Station Road West	GB	51.25747	-0.00475
+the-packet-station-falmouth	The Packet Station	Q478029	Falmouth	4 The Moor	GB	50.15479	-5.07307
+the-packhorse-inn-sleaford	The Packhorse Inn	Q1891939	Sleaford	7 Northgate	GB	52.99984	-0.41051
+the-paddle-steamer-largs	The Paddle Steamer		Largs	Gallowgate Street	GB	55.79520	-4.87005
+the-palladium-llandudno	The Palladium	Q996492	Llandudno	7 Gloddaeth Street	GB	53.32517	-3.83236
+the-panniers-barnstaple	The Panniers	Q808532	Barnstaple	33–34 Boutport Street	GB	51.08076	-4.05812
+the-paramount-manchester	The Paramount	Q18125	Manchester	33–35 Oxford Street	GB	53.47645	-2.24255
+the-parchment-makers-havant	The Parchment Makers	Q1234712	Havant	1 Park Road North	GB	50.85192	-0.98459
+the-parkstone-and-heatherlands-bournemouth	The Parkstone and Heatherlands	Q170478	Bournemouth	433–437 Wimborne Road, Winton	GB	50.74335	-1.87857
+the-pennsylvanian-rickmansworth	The Pennsylvanian	Q9611	Rickmansworth	115–117 High Street	GB	51.63887	-0.46979
+the-penny-black-bicester	The Penny Black	Q251903	Bicester	58 Sheep Street	GB	51.89882	-1.15171
+the-penny-black-northwich	The Penny Black	Q2009813	Northwich	110 Witton Street	GB	53.26220	-2.50854
+the-perkin-warbeck-taunton	The Perkin Warbeck	Q845619	Taunton	22–23 East Street	GB	51.01472	-3.09949
+the-peter-cushing-whitstable	The Peter Cushing	Q964785	Whitstable	16–18 Oxford Street	GB	51.35654	1.02423
+the-piccadilly-hall-london	Piccadilly Hall	Q84	London	Piccadilly Hall, 30 Shaftesbury Avenue	GB	51.51121	-0.13328
+the-picture-house-colwyn-bay	The Picture House	Q634054	Conwy	24–26 Prince's Drive, Colwyn Bay	GB	53.29671	-3.72780
+the-picture-house-ebbw-vale	The Picture House	Q2297559	Ebbw Vale	Market Street	GB	51.77965	-3.20762
+the-picture-house-leeds	The Picture House	Q39121	Leeds	117/117a Queen Street, Morley	GB	53.74417	-1.60006
+the-picture-house-stafford	The Picture House		Stafford	Bridge Street	GB	52.80444	-2.11592
+the-picture-house-sutton-in-ashfield	The Picture House	Q2119187	Sutton in Ashfield	Fox Street, Sutton-in-Ashfield	GB	53.12617	-1.26133
+the-picture-palace-braintree	The Picture Palace	Q676067	Braintree	Fairfield Road	GB	51.87717	0.55356
+the-picture-playhouse-bexhill-on-sea	The Picture Playhouse	Q853012	Bexhill-on-Sea	36/38 Western Road	GB	50.84022	0.46910
+the-pilgrim-oak-hucknall	The Pilgrim Oak		Hucknall	44–46 High Street	GB	53.03805	-1.20249
+the-pilgrims-progress-bedford	The Pilgrim's Progress	Q208257	Bedford	42 Midland Road	GB	52.13602	-0.47172
+the-pillar-of-rock-chesterfield	The Pillar of Rock	Q823600	Chesterfield	15 Castle Street, Bolsover	GB	53.22988	-1.29382
+the-playfair-edinburgh	The Playfair	Q23436	Edinburgh	Omni Centre, Leith Walk	GB	55.95646	-3.18587
+the-playhouse-colchester	The Playhouse	Q184163	Colchester	4 St Johns Street	GB	51.88762	0.89692
+the-plaza-rugeley	The Plaza	Q1816620	Rugeley	Horsefair	GB	52.75744	-1.93489
+the-plimsoll-line-redcar	The Plimsoll Line	Q1193749	Redcar	138–142 High Street East	GB	54.61726	-1.06048
+the-pommelers-rest-tower-bridge	The Pommelers Rest	Q84	London	196–198 Tower Bridge Road, Tower Bridge, Southwark	GB	51.50237	-0.07733
+the-pontlottyn-abertillery	The Pontlottyn		Abertillery	14 Somerset Street	GB	51.72984	-3.13454
+the-port-jackson-bishops-stortford	The Port Jackson		Bishop's Stortford	Riverside Wharf, Riverside	GB	51.86917	0.16210
+the-portland-hotel-chesterfield	The Portland Hotel	Q823600	Chesterfield	West Bars	GB	53.23520	-1.43117
+the-posset-cup-bristol	The Posset Cup	Q23154	Bristol	Mustad Way, Portishead	GB	51.48591	-2.76591
+the-post-telegraph-brighton	The Post & Telegraph	Q131491	Brighton	155–158 North Street	GB	50.82299	-0.14045
+the-postal-order-blackburn	The Postal Order	Q188313	Blackburn	15–19 Darwen Street	GB	53.74671	-2.48247
+the-poste-of-stone-stone	The Poste of Stone	Q2449737	Stone	1 Granville Square	GB	52.90349	-2.14855
+the-postern-gate-york	The Postern Gate	Q42462	York	90 Piccadilly	GB	53.95449	-1.07719
+the-potters-wheel-swansea	The Potters Wheel	Q23051	Swansea	85–86 The Kingsway	GB	51.61924	-3.94949
+the-poulton-elk-poulton-le-fylde	The Poulton Elk		Poulton-le-Fylde	22 Hardhorn Road	GB	53.84536	-2.99239
+the-powder-monkey-exmouth	The Powder Monkey	Q1007093	Exmouth	2–2a The Parade	GB	50.62033	-3.41370
+the-premier-widnes	The Premier	Q1022741	Widnes	93–99 Albert Road	GB	53.37040	-2.72438
+the-prense-well-heswall	The Prense Well		Heswall	5 The Mount	GB	53.32768	-3.09928
+the-prestwick-pioneer-prestwick	The Prestwick Pioneer		Prestwick	87 Main Street	GB	55.49954	-4.61079
+the-prince-arthur-fleet	The Prince Arthur	Q734696	Fleet	238 Fleet Road	GB	51.27886	-0.84503
+the-prince-of-wales-cardiff	The Prince of Wales	Q10690	Cardiff	81–83 St Mary Street	GB	51.47766	-3.17790
+the-prior-john-bridlington	The Prior John	Q527391	Bridlington	34–36 Promenade	GB	54.08365	-0.18800
+the-pump-house-solihull	The Pump House	Q397343	Solihull	Parkgate Development, Stratford Road, Shirley	GB	52.41286	-1.82776
+the-punch-bowl-york	The Punch Bowl	Q42462	York	5–9 Blossom Street	GB	53.95562	-1.09100
+the-quarter-jack-wells	The Quarter Jack	Q212283	Wells	18 Priory Road	GB	51.20705	-2.64911
+the-quayside-newcastle-upon-tyne	The Quayside	Q1425428	Newcastle upon Tyne	35–37 The Close, Quayside	GB	54.96766	-1.61053
+the-queen-hotel-aldershot	The Queen Hotel	Q646980	Aldershot	1 High Street	GB	51.24983	-0.76764
+the-queen-of-iceni-norwich	The Queen of Iceni	Q130191	Norwich	Riverside Development	GB	52.62505	1.30360
+the-queens-arms-winsford	The Queens Arms	Q2011679	Winsford	Dene Drive	GB	53.19131	-2.53020
+the-queens-head-hotel-tavistock	The Queen's Head Hotel		Tavistock	79–80 West Street	GB	50.54968	-4.14677
+the-queens-hotel-rotherham	The Queens Hotel	Q217039	Rotherham	Tickhill Road, Maltby	GB	53.42330	-1.19669
+the-queens-picture-house-liverpool	The Queen's Picture House	Q24826	Liverpool	47–49 South Road, Waterloo	GB	53.47418	-3.02731
+the-railway-bell-barnet	The Railway Bell	Q84	London	13 East Barnet Road, Barnet	GB	51.65038	-0.17301
+the-railway-hotel-lytham-st-annes	The Railway Hotel	Q1757473	Lytham St Annes	Station Road	GB	53.73805	-2.95679
+the-railway-inn-rushden	The Railway Inn		Rushden	143 High Street	GB	52.29307	-0.59904
+the-railway-rainham	The Railway	Q610238	Gillingham	113 Station Road, Rainham	GB	51.36571	0.61175
+the-ralph-fitz-randal-richmond	The Ralph Fitz Randal		Richmond	6 Queens Road	GB	54.40467	-1.73672
+the-rann-wartha-st-austell	The Rann Wartha	Q772614	St Austell	Biddicks Court	GB	50.33875	-4.79341
+the-raven-liverpool	The Raven	Q24826	Liverpool	72–74 Walton Vale	GB	53.46380	-2.95867
+the-rawson-spring-sheffield	The Rawson Spring	Q42448	Sheffield	Langsett Road, Hillsborough	GB	53.40201	-1.50017
+the-raymond-mays-bourne	The Raymond Mays	Q2223229	Bourne	44–48 North Street	GB	52.76957	-0.37678
+the-red-anchor-stockton-on-tees	The Red Anchor	Q989418	Stockton-on-Tees	Preston Farm, Yarm Road	GB	54.54614	-1.33206
+the-red-gown-st-andrews	The Red Gown		St Andrews	Students' Association, University of St Andrews, 2 St Marys Place	GB	56.34037	-2.80012
+the-red-lion-bedlington	The Red Lion		Bedlington	Front Street West	GB	55.13135	-1.60048
+the-red-lion-crawley	The Red Lion	Q844908	Crawley	Gatwick Airport, North Terminal (after security)	GB	51.16130	-0.17912
+the-red-lion-doncaster	The Red Lion	Q58900	Doncaster	37–38 Market Place	GB	53.52396	-1.13255
+the-red-lion-inn-swansea	The Red Lion Inn	Q23051	Swansea	49 Sway Road, Morriston	GB	51.66864	-3.92265
+the-red-lion-petersfield	The Red Lion	Q1247815	Petersfield	3 College Street	GB	51.00384	-0.93424
+the-red-lion-pineapple-acton	The Red Lion & Pineapple	Q84	London	281 High Street, Acton, Ealing	GB	51.50827	-0.27657
+the-red-lion-ripley	The Red Lion	Q936514	Ripley	Market Place	GB	53.05078	-1.40736
+the-red-lion-skegness	The Red Lion	Q977991	Skegness	2–4 Roman Bank, Lumley Road	GB	53.14396	0.33631
+the-red-lion-southampton	The Red Lion	Q79848	Southampton	448 Bitterne Road, Bitterne Village	GB	50.91060	-1.36030
+the-red-lion-thetford	The Red Lion	Q237250	Thetford	Market Place	GB	52.41343	0.75049
+the-red-rocks-exmouth	The Red Rocks	Q1007093	Exmouth	Haven, Devon Cliffs Holiday Park, Sandy Bay	GB	50.61493	-3.36674
+the-red-well-wellingborough	The Red Well	Q913499	Wellingborough	16 Silver Street	GB	52.30167	-0.69529
+the-reeds-arms-burnham-on-sea	The Reeds Arms		Burnham-on-Sea	1 Pier Street	GB	51.23429	-2.99876
+the-regal-cambridge	The Regal	Q350	Cambridge	38–39 St Andrews Street	GB	52.20294	0.12387
+the-regal-gloucester	The Regal	Q170497	Gloucester	33 St Aldate Street, Kings Square	GB	51.86581	-2.24272
+the-regal-moon-rochdale	The Regal Moon	Q474605	Rochdale	The Butts	GB	53.61731	-2.15681
+the-reginald-mitchell-hanley	The Reginald Mitchell	Q134902	Stoke-on-Trent	The Tontine, 20 Parliament Row, Hanley	GB	53.02532	-2.17416
+the-richard-hopkins-newton-abbot	The Richard Hopkins	Q660484	Newton Abbot	34–42 Queen Street	GB	50.53071	-3.60781
+the-richard-john-blackler-liverpool	The Richard John Blackler	Q24826	Liverpool	Charlotte Row, Great Charlotte Street	GB	53.40608	-2.97993
+the-richard-oastler-brighouse	The Richard Oastler	Q183296	Brighouse	Bethel Street	GB	53.70140	-1.77993
+the-richmal-crompton-bromley	The Richmal Crompton	Q84	London	23 Westmoreland Place, Bromley	GB	51.39967	0.01674
+the-ritz-wallsend	The Ritz	Q1248150	Wallsend	87–93 High Street West	GB	54.99050	-1.53700
+the-robert-nairn-kirkcaldy	The Robert Nairn	Q691685	Kirkcaldy	6 Kirk Wynd	GB	56.11198	-3.15805
+the-robert-pocock-gravesend	The Robert Pocock	Q676689	Gravesend	181–183 Windmill Street	GB	51.44233	0.36923
+the-robert-shaw-westhoughton	The Robert Shaw		Westhoughton	34–40 Market Street	GB	53.54887	-2.52238
+the-rochester-castle-stoke-newington	The Rochester Castle	Q84	London	143–145 Stoke Newington High Street, Stoke Newington, Hackney	GB	51.56096	-0.07398
+the-rocket-putney	The Rocket	Q84	London	Putney Wharf Tower, Brewhouse Lane, Putney, Wandsworth	GB	51.46560	-0.21294
+the-rockingham-arms-elephant-and-castle	The Rockingham Arms	Q84	London	Metro Central Heights, 119 Newington Causeway, Elephant and Castle, Southwark	GB	51.49608	-0.09973
+the-rodboro-buildings-guildford	The Rodboro Buildings	Q213465	Guildford	1–10 Bridge Street	GB	51.23673	-0.57761
+the-roebuck-inn-nottingham	The Roebuck Inn	Q41262	Nottingham	9–11 St James's Street	GB	52.95300	-1.15229
+the-roebuck-rayleigh	The Roebuck		Rayleigh	138 High Street	GB	51.58489	0.60352
+the-rohan-kanhai-ashington	The Rohan Kanhai	Q202348	Ashington	1–4 Woodhorn Road	GB	55.18341	-1.56759
+the-romany-rye-dereham	The Romany Rye	Q302893	Dereham	Church Street	GB	52.68098	0.93935
+the-rose-salterne-bideford	The Rose Salterne		Bideford	9–10 Bridgeland Street	GB	51.01990	-4.20585
+the-round-coppice-fareham	The Round Coppice	Q2612365	Whiteley	Whiteley Shopping Centre	GB	50.88618	-1.24795
+the-royal-enfield-redditch	The Royal Enfield	Q865716	Redditch	The Old Cinema, Unicorn Hill	GB	52.30704	-1.94318
+the-royal-hop-pole-tewkesbury	The Royal Hop Pole		Tewkesbury	94 Church Street	GB	51.99195	-2.15859
+the-royal-oak-dorchester	The Royal Oak		Dorchester	21–22 High West Street	GB	50.71519	-2.43914
+the-royal-tiger-wednesfield	The Royal Tiger	Q126269	Wolverhampton	41–43 The High Street, Wednesfield	GB	52.60029	-2.08189
+the-rupert-brooke-rugby	The Rupert Brooke	Q623765	Rugby	8–10 Castle Street	GB	52.37303	-1.25935
+the-salt-cot-saltcoats	The Salt Cot		Saltcoats	7 Hamilton Street	GB	55.63376	-4.78951
+the-samuel-hall-nottingham	The Samuel Hall	Q41262	Nottingham	The Old Bus Depot, Mansfield Road, Sherwood	GB	52.98137	-1.14640
+the-samuel-lloyd-corby	The Samuel Lloyd	Q994925	Corby	Rockingham Leisure Park, Princewood Road	GB	52.50754	-0.70602
+the-samuel-peto-folkestone	The Samuel Peto	Q375314	Folkestone	23 Rendezvous Street, Baptist Galleries	GB	51.08060	1.18142
+the-saracens-head-inn-daventry	The Saracens Head Inn	Q641756	Daventry	1 Brook Street	GB	52.25767	-1.16451
+the-sawyers-arms-exeter	The Sawyer's Arms	Q134672	Exeter	121 Cowick Street	GB	50.71534	-3.54412
+the-sawyers-arms-maesteg	The Sawyer's Arms	Q6497774	Bridgend	3–6 Commercial Street, Maesteg	GB	51.60843	-3.65995
+the-saxon-crown-corby	The Saxon Crown	Q994925	Corby	100 Elizabeth Street	GB	52.48706	-0.69932
+the-saxon-shore-herne-bay	The Saxon Shore	Q929286	Herne Bay	78–80 Central Parade	GB	51.37273	1.12599
+the-scarsdale-hundred-sheffield	The Scarsdale Hundred	Q42448	Sheffield	2 Sevenairs Road, Beighton	GB	53.34399	-1.34953
+the-scribbling-mill-leeds	The Scribbling Mill	Q39121	Leeds	White Rose Shopping Centre, Dewsbury Road	GB	53.75778	-1.57429
+the-sedge-lynn-chorlton-cum-hardy	The Sedge Lynn	Q18125	Manchester	21a Manchester Road, Chorlton-cum-Hardy	GB	53.44424	-2.27864
+the-sennockian-sevenoaks	The Sennockian	Q939838	Sevenoaks	139–141 High Street	GB	51.27254	0.19256
+the-seven-stars-manchester	The Seven Stars	Q18125	Manchester	6–8 Dantzic Street	GB	53.48503	-2.24004
+the-shay-wake-oldham	The Shay Wake	Q202628	Oldham	2–10 Milnrow Road, Shaw	GB	53.57784	-2.09306
+the-sheaf-island-sheffield	The Sheaf Island	Q42448	Sheffield	Wards Brewery, Ecclesall Road	GB	53.37283	-1.48198
+the-shoulder-of-mutton-ashby-de-la-zouch	The Shoulder of Mutton	Q2046537	Ashby-de-la-Zouch	2 Market Street	GB	52.74671	-1.47358
+the-shrewsbury-hotel-shrewsbury	The Shrewsbury Hotel	Q201970	Shrewsbury	Bridge Place	GB	52.70948	-2.75712
+the-silk-mercer-devizes	The Silk Mercer		Devizes	St Johns Street	GB	51.35176	-1.99535
+the-silver-penny-dublin	The Silver Penny	Q1761	Dublin	12A/12C Abbey Street Lower	IE	53.34907	-6.25617
+the-sir-alec-rose-portsmouth	Sir Alec Rose	Q72259	Portsmouth	32–33 The Boardwalk, Port Solent	GB	50.84093	-1.09768
+the-sir-alexander-fleming-paddington	The Sir Alexander Fleming	Q84	London	5 Merchant Square, Paddington Basin, Paddington, Westminster	GB	51.51864	-0.17346
+the-sir-daniel-arms-swindon	The Sir Daniel Arms	Q200942	Swindon	Fleet Street	GB	51.56232	-1.78764
+the-sir-frank-whittle-hounslow	The Sir Frank Whittle	Q84	London	Terminal 2, after security, lower level, gates A19–26, Heathrow Airport, Hounslow	GB	51.46912	-0.44844
+the-sir-henry-newbolt-bilston	The Sir Henry Newbolt	Q1015967	Bilston	45–47 High Street	GB	52.56405	-2.08031
+the-sir-henry-segrave-southport	The Sir Henry Segrave	Q868647	Southport	93–97 Lord Street	GB	53.64586	-3.01049
+the-sir-henry-tate-chorley	The Sir Henry Tate	Q2078535	Chorley	New Market Street	GB	53.65395	-2.63057
+the-sir-john-baker-portsmouth	The Sir John Baker	Q72259	Portsmouth	80 London Road, North End	GB	50.81545	-1.07954
+the-sir-john-hawkshaw-city-of-london	The Sir John Hawkshaw	Q84	London	Cannon Street station, Cannon Street, City of London	GB	51.51136	-0.09025
+the-sir-john-moore-glasgow	The Sir John Moore	Q4093	Glasgow	260–292 Argyle Street	GB	55.85875	-4.25988
+the-sir-john-oldcastle-farringdon	The Sir John Oldcastle	Q84	London	29–35 Farringdon Road, Farringdon	GB	51.51982	-0.10588
+the-sir-julian-huxley-selsdon	The Sir Julian Huxley	Q84	London	152–154 Addington Road, Selsdon, Croydon	GB	51.34345	-0.06252
+the-sir-michael-balcon-ealing	The Sir Michael Balcon	Q84	London	46–47 The Mall, Ealing	GB	51.51360	-0.29877
+the-sir-nigel-gresley-swadlincote	The Sir Nigel Gresley	Q2569065	Swadlincote	Market Street	GB	52.77431	-1.55781
+the-sir-norman-wisdom-deal	The Sir Norman Wisdom		Deal	18–20 Queens Street	GB	51.22309	1.40175
+the-sir-ronald-wates-guildford	The Sir Ronald Wates	Q213465	Guildford	Wates House, University of Surrey, Stag Hill	GB	51.24201	-0.59066
+the-sir-samuel-romilly-barry	The Sir Samuel Romilly	Q809009	Barry	Romilly Buildings	GB	51.39850	-3.28439
+the-sir-thomas-gerard-ashton-in-makerfield	The Sir Thomas Gerard		Ashton-in-Makerfield	2 Gerard Street	GB	53.48682	-2.63707
+the-sir-thomas-haggerston-berwick-upon-tweed	The Sir Thomas Haggerston	Q504678	Berwick-upon-Tweed	Haven, Haggerston Castle Holiday Park, Haggerston	GB	55.68629	-1.93405
+the-sir-walter-scott-edinburgh	The Sir Walter Scott	Q23436	Edinburgh	Edinburgh Airport (after security), Unit C170	GB	55.94886	-3.36294
+the-sir-william-de-wessyngton-washington	The Sir William de Wessyngton	Q1018448	Washington	2–3 Victoria Road, Concord	GB	54.91266	-1.52299
+the-sirhowy-blackwood	The Sirhowy	Q880986	Blackwood	61–63 High Street	GB	51.66932	-3.19553
+the-six-bells-lymington	The Six Bells		Lymington	47–48 St Thomas Street	GB	50.75749	-1.54554
+the-six-chimneys-wakefield	The Six Chimneys	Q216638	Wakefield	41–43 Kirkgate	GB	53.68292	-1.49435
+the-six-gold-martlets-burgess-hill	The Six Gold Martlets	Q1014934	Burgess Hill	49–51 Church Walk	GB	50.95620	-0.13176
+the-six-templars-hertford	The Six Templars		Hertford	1 The Wash	GB	51.79603	-0.07914
+the-smithy-fold-glossop	The Smithy Fold		Glossop	Howard Town Shopping Park, Victoria Street	GB	53.44265	-1.94895
+the-society-room-glasgow	The Society Room	Q4093	Glasgow	151 West George Street	GB	55.86229	-4.25709
+the-society-rooms-macclesfield	The Society Rooms	Q868637	Macclesfield	Park Green	GB	53.25646	-2.12436
+the-society-rooms-maidstone	The Society Rooms	Q213180	Maidstone	Brenchley House, Week Street	GB	51.27760	0.52181
+the-society-rooms-stalybridge	The Society Rooms		Stalybridge	49–51 Grosvenor Street	GB	53.48128	-2.05767
+the-soloman-cutler-birmingham	The Soloman Cutler	Q2256	Birmingham	Regency Wharf, Broad Street	GB	52.47812	-1.91008
+the-south-strand-dublin	The South Strand	Q1761	Dublin	1 Hanover Quay	IE	53.34427	-6.23801
+the-sovereign-of-the-seas-petts-wood	The Sovereign of the Seas	Q84	London	109–111 Queensway, Petts Wood, Bromley	GB	51.38933	0.07214
+the-spinning-mule-bolton	The Spinning Mule	Q184579	Bolton	Nelson Square	GB	53.57747	-2.42683
+the-spirit-merchant-newtownards	The Spirit Merchant	Q2192709	Newtownards	54–56 Regent Street	GB	54.59434	-5.70127
+the-spread-eagle-birmingham	The Spread Eagle	Q2256	Birmingham	1146a Warwick Road, Acocks Green	GB	52.44673	-1.81967
+the-springfield-fleetwood	The Springfield	Q1012507	Fleetwood	Cala Gran Holiday Park, Fleetwood Road	GB	53.89814	-3.01980
+the-square-bottle-chester	The Square Bottle	Q170263	Chester	78–92 Foregate Street	GB	53.19147	-2.88427
+the-square-peg-birmingham	The Square Peg	Q2256	Birmingham	115 Corporation Street	GB	52.48187	-1.89495
+the-square-sail-lincoln	The Square Sail	Q180057	Lincoln	Brayford Wharf North	GB	53.22982	-0.54657
+the-stag-pheasant-mansfield	The Stag & Pheasant	Q841979	Mansfield	Clumber Street	GB	53.14577	-1.19550
+the-stamford-post-stamford	The Stamford Post	Q1000662	Stamford	7 Sheep Market	GB	52.65115	-0.48079
+the-standing-order-derby	The Standing Order	Q43475	Derby	28–32 Iron Gate	GB	52.92416	-1.47816
+the-standing-order-edinburgh	The Standing Order	Q23436	Edinburgh	62–66 George Street	GB	55.95298	-3.19970
+the-standing-order-southampton	The Standing Order	Q79848	Southampton	30 High Street	GB	50.90051	-1.40377
+the-standing-order-stevenage	The Standing Order	Q19795	Stevenage	33 High Street	GB	51.91207	-0.20808
+the-stanley-jefferson-bishop-auckland	The Stanley Jefferson	Q866339	Bishop Auckland	5 Market Place	GB	54.66530	-1.67309
+the-stannary-court-plympton	The Stannary Court	Q43382	Plymouth	95–99 Ridgeway, Plympton	GB	50.38780	-4.05173
+the-staple-hill-oak-bristol	The Staple Hill Oak	Q23154	Bristol	84–86 High Street, Staple Hill	GB	51.48119	-2.51012
+the-star-gosport	The Star	Q936263	Gosport	28–29 High Street	GB	50.79537	-1.12113
+the-star-hoddesdon	The Star		Hoddesdon	105 High Street	GB	51.76161	-0.01179
+the-star-inn-honiton	The Star Inn		Honiton	33 New Street	GB	50.79843	-3.18809
+the-stargazer-greenwich	The Stargazer	Q84	London	The O2, Peninsula Square, Greenwich	GB	51.50384	0.00251
+the-steel-foundry-sheffield	The Steel Foundry	Q42448	Sheffield	The Oasis, Meadowhall Centre, Meadowhall	GB	53.41304	-1.41246
+the-sugar-loaf-market-harborough	The Sugar Loaf	Q783570	Market Harborough	18 High Street	GB	52.47899	-0.92240
+the-sun-redhill	The Sun	Q1851095	Redhill	17–21 London Road	GB	51.24122	-0.16792
+the-sun-wharf-london-bridge	The Sun Wharf	Q84	London	50 Tooley Street, London Bridge, Southwark	GB	51.50564	-0.08570
+the-surrey-docks-rotherhithe	The Surrey Docks	Q84	London	185 Lower Road, Rotherhithe, Southwark	GB	51.49305	-0.04659
+the-sussex-rhyl	The Sussex	Q2020203	Rhyl	20–26 Sussex Street	GB	53.32105	-3.49162
+the-swan-angel-st-ives	The Swan & Angel	Q2569095	St Ives	8/9 Market Hill	GB	52.32322	-0.07496
+the-swan-castle-oxford	The Swan & Castle	Q34217	Oxford	Castle Street	GB	51.75110	-1.26157
+the-swan-hotel-leighton-buzzard	The Swan Hotel	Q2462645	Leighton Buzzard	50 High Street	GB	51.91584	-0.66327
+the-swan-weymouth	The Swan	Q661619	Weymouth	41–43 St Thomas Street	GB	50.60813	-2.45511
+the-swatters-carr-middlesbrough	The Swatters Carr	Q171866	Middlesbrough	228 Linthorpe Road	GB	54.56986	-1.23865
+the-sweyn-forkbeard-gainsborough	The Sweyn Forkbeard	Q288082	Gainsborough	22–24 Silver Street	GB	53.39845	-0.77703
+the-tailors-chalk-sidcup	The Tailor's Chalk	Q84	London	47–49 Sidcup High Street, Sidcup, Bexley	GB	51.42616	0.10351
+the-talk-of-the-town-paignton	The Talk of the Town	Q776662	Paignton	46–52 Torbay Road	GB	50.43516	-3.56150
+the-tanners-hall-darlington	The Tanners Hall	Q213181	Darlington	63–64 Skinnergate	GB	54.52558	-1.55723
+the-temeraire-saffron-walden	The Temeraire		Saffron Walden	55 High Street	GB	52.02218	0.23911
+the-ten-yard-seam-west-bromwich	The Ten-Yard Seam	Q212826	West Bromwich	Congregation Way	GB	52.52265	-1.99322
+the-thomas-botfield-telford	The Thomas Botfield	Q576938	Telford	Central Square, Telford Shopping Centre	GB	52.67562	-2.44566
+the-thomas-burke-leigh	The Thomas Burke	Q2588021	Leigh	20a Leigh Road	GB	53.49934	-2.51897
+the-thomas-drummond-fleetwood	The Thomas Drummond	Q1012507	Fleetwood	London Street	GB	53.92191	-3.01161
+the-thomas-frost-liverpool	The Thomas Frost	Q24826	Liverpool	177–187 Walton Road	GB	53.43586	-2.97267
+the-thomas-ingoldsby-canterbury	The Thomas Ingoldsby	Q29303	Canterbury	5–9 Burgate	GB	51.27843	1.08350
+the-thomas-lloyd-warwick	The Thomas Lloyd		Warwick	3–7 Market Place	GB	52.28228	-1.59025
+the-thomas-sheraton-stockton-on-tees	The Thomas Sheraton	Q989418	Stockton-on-Tees	4 Bridge Road	GB	54.56139	-1.31291
+the-thomas-waghorn-chatham	The Thomas Waghorn	Q729006	Chatham	14 Railway Street	GB	51.38216	0.52270
+the-three-fishes-worthing	The Three Fishes	Q671348	Worthing	56 Chapel Road	GB	50.81329	-0.37071
+the-three-hulats-leeds	The Three Hulats	Q39121	Leeds	13 Harrogate Road, Chapel Allerton	GB	53.82608	-1.53532
+the-three-john-scotts-kingston-upon-hull	The Three John Scotts	Q128147	Kingston upon Hull	City Exchange, Alfred Gelder Street, Lowgate	GB	53.74398	-0.33275
+the-three-magnets-letchworth	The Three Magnets	Q19801	Letchworth Garden City	18–20 Leys Avenue, Letchworth	GB	51.97925	-0.22694
+the-three-tuns-thirsk	The Three Tuns	Q641274	Thirsk	54 Market Place	GB	54.23258	-1.34139
+the-tilley-stone-gateshead	The Tilley Stone	Q216372	Gateshead	Jackson Street	GB	54.96174	-1.60219
+the-tilly-shilling-farnborough	The Tilly Shilling	Q547071	Farnborough	The Meads, Victoria Road	GB	51.29344	-0.75671
+the-tim-bobbin-urmston	The Tim Bobbin	Q18125	Manchester	41 Flixton Road, Urmston	GB	53.44821	-2.35720
+the-tollemache-inn-grantham	The Tollemache Inn	Q846683	Grantham	17 St Peter's Hill	GB	52.90984	-0.63982
+the-towan-blystra-newquay	The Towan Blystra	Q943517	Newquay	12–16 Cliff Road	GB	50.41439	-5.07744
+the-trawl-boat-inn-lytham-st-annes	The Trawl Boat Inn	Q1757473	Lytham St Annes	36–38 Wood Street	GB	53.75094	-3.02998
+the-tremenheere-penzance	The Tremenheere	Q208209	Penzance	4–8 Market Place	GB	50.11859	-5.53673
+the-troll-cart-great-yarmouth	The Troll Cart	Q237253	Great Yarmouth	7–9 Regent Road	GB	52.60722	1.72945
+the-tumble-inn-pontypridd	The Tumble Inn	Q1024900	Pontypridd	4–9 Broadway/Sardis Road	GB	51.59948	-3.34082
+the-turls-green-bradford	The Turls Green	Q22905	Bradford	Centenary Square	GB	53.79303	-1.75484
+the-twelve-tellers-preston	The Twelve Tellers	Q184090	Preston	14–15 Church Street	GB	53.75872	-2.69687
+the-unicorn-altrincham	The Unicorn	Q445058	Altrincham	1–7 Ashley Road	GB	53.38416	-2.35203
+the-unicorn-hotel-ripon	The Unicorn Hotel	Q661529	Ripon	Market Place East	GB	54.13602	-1.52321
+the-union-rooms-batley	The Union Rooms	Q810847	Batley	4 Hick Lane	GB	53.71264	-1.62859
+the-union-rooms-plymouth	The Union Rooms	Q43382	Plymouth	19 Union Street	GB	50.36971	-4.14801
+the-up-steps-inn-oldham	The Up Steps Inn	Q202628	Oldham	17–23 High Street	GB	53.54223	-2.11283
+the-van-dyck-forum-bristol	The Van Dyck Forum	Q23154	Bristol	748–756 Fishponds Road	GB	51.47966	-2.53029
+the-velvet-coaster-blackpool	The Velvet Coaster	Q170377	Blackpool	501–507 Promenade	GB	53.79485	-3.05607
+the-vigilance-brixham	The Vigilance		Brixham	5 Bolton Street	GB	50.39370	-3.51598
+the-village-inn-rayners-lane	The Village Inn	Q84	London	402–408 Rayners Lane, Rayners Lane, Harrow	GB	51.57690	-0.37099
+the-w-g-grace-bristol	The W. G. Grace	Q23154	Bristol	71–73 Whiteladies Road	GB	51.46286	-2.60875
+the-wagon-horses-sheffield	The Wagon & Horses	Q42448	Sheffield	2 Market Place, Chapeltown	GB	53.46168	-1.46556
+the-wagon-works-eastleigh	The Wagon Works	Q731069	Eastleigh	28 Southampton Road	GB	50.96944	-1.35060
+the-wallace-hartley-colne	The Wallace Hartley	Q2374484	Colne	35–37 Church Street	GB	53.85671	-2.17044
+the-wallaw-blyth	The Wallaw	Q886899	Blyth	14 Union Street	GB	55.12657	-1.50804
+the-walnut-tree-leytonstone	The Walnut Tree	Q84	London	857–861 High Road, Leytonstone, Waltham Forest	GB	51.56979	0.01288
+the-ward-jackson-hartlepool	The Ward Jackson	Q215752	Hartlepool	3–9 Church Square	GB	54.68567	-1.20862
+the-watch-house-lewisham	The Watch House	Q84	London	198–204 High Street, Lewisham	GB	51.45994	-0.01164
+the-watch-maker-prescot	The Watch Maker	Q1976655	Prescot	60–62 Eccleston Street	GB	53.42963	-2.80226
+the-watchman-new-malden	The Watchman	Q84	London	184 High Street, New Malden, Kingston upon Thames	GB	51.39887	-0.25533
+the-water-gate-barnstaple	The Water Gate	Q808532	Barnstaple	7 The Strand	GB	51.07885	-4.06028
+the-waterfront-inn-brierley-hill	The Waterfront Inn	Q2734868	Brierley Hill	6–7 Waterfront East, Level Street	GB	52.48569	-2.11441
+the-waterhouse-manchester	The Waterhouse	Q18125	Manchester	67–71 Princess Street	GB	53.47917	-2.24310
+the-weeping-ash-st-neots	The Weeping Ash		St Neots	15 New Street	GB	52.22873	-0.26914
+the-welkin-liverpool	The Welkin	Q24826	Liverpool	7 Whitechapel	GB	53.40578	-2.98582
+the-west-gate-inn-canterbury	The West Gate Inn	Q29303	Canterbury	1–3 North Lane	GB	51.28197	1.07567
+the-west-kirk-ayr	The West Kirk	Q654216	Ayr	58a Sandgate	GB	55.46292	-4.63394
+the-west-quay-brighton	The West Quay	Q131491	Brighton	Brighton Marina Village	GB	50.81215	-0.10522
+the-whalebone-downham-market	The Whalebone	Q1253266	Downham Market	58–64 Bridge Street	GB	52.60295	0.37382
+the-wheatsheaf-cheadle	The Wheatsheaf		Cheadle	53 High Street	GB	52.98678	-1.98975
+the-wheatsheaf-ellesmere-port	The Wheatsheaf	Q1011600	Ellesmere Port	43 Overpool Road	GB	53.28285	-2.92321
+the-wheatsheaf-inn-kilmarnock	The Wheatsheaf Inn	Q576562	Kilmarnock	70 Portland Street	GB	55.61114	-4.49701
+the-wheatsheaf-inn-wisbech	The Wheatsheaf Inn	Q1012031	Wisbech	18–22 Church Terrace	GB	52.66323	0.16296
+the-wheatsheaf-stoke-on-trent	The Wheatsheaf	Q134902	Stoke-on-Trent	84–92 Church Street	GB	53.00406	-2.18528
+the-whiffler-norwich	The Whiffler	Q130191	Norwich	Boundary Road	GB	52.65432	1.26856
+the-whispering-moon-wallington	The Whispering Moon	Q84	London	25 Ross Parade, Wallington, Croydon	GB	51.36007	-0.14961
+the-white-ball-inn-tiverton	The White Ball Inn	Q637298	Tiverton	8 Bridge Street	GB	50.90294	-3.49082
+the-white-clover-great-yarmouth	The White Clover	Q237253	Great Yarmouth	Hopton Holiday Village, Hopton	GB	52.54158	1.73356
+the-white-hart-aylesbury	The White Hart	Q213474	Aylesbury	Exchange Street	GB	51.81540	-0.80984
+the-white-hart-hotel-okehampton	The White Hart Hotel		Okehampton	Fore Street	GB	50.73915	-4.00317
+the-white-horse-brigg	The White Horse		Brigg	Wrawby Street	GB	53.55240	-0.48876
+the-white-house-leicester	The White House	Q83065	Leicester	375 Scraptoft Lane	GB	52.64298	-1.04683
+the-white-house-luton	The White House	Q203889	Luton	1 Bridge Street	GB	51.88170	-0.41847
+the-white-lady-edinburgh	The White Lady	Q23436	Edinburgh	98 St John's Road, Corstorphine	GB	55.94290	-3.28252
+the-white-swan-islington	The White Swan	Q84	London	255–256 Upper Street, Islington	GB	51.54574	-0.10341
+the-white-swan-solihull	The White Swan	Q397343	Solihull	32–34 Station Road	GB	52.41446	-1.78106
+the-wibbas-down-inn-wimbledon	The Wibbas Down Inn	Q84	London	6–12 Gladstone Road, Wimbledon, Merton	GB	51.41917	-0.20266
+the-wicket-gate-chester-le-street	The Wicket Gate		Chester-le-Street	193 Front Street	GB	54.85214	-1.57339
+the-wild-boar-houghton-le-spring	The Wild Boar		Houghton-le-Spring	Frederick Place	GB	54.84341	-1.46920
+the-wilfred-owen-oswestry	The Wilfred Owen	Q1009221	Oswestry	17 Willow Street	GB	52.85955	-3.05645
+the-wilfred-wood-stockport	The Wilfred Wood	Q18655	Stockport	204 London Road, Hazel Grove	GB	53.37945	-2.12047
+the-william-adams-great-yarmouth	The William Adams	Q237253	Great Yarmouth	176 High Street, Gorleston-on-Sea	GB	52.58049	1.72820
+the-william-aylmer-harlow	The William Aylmer	Q852729	Harlow	Aylmer House, Kitson Way	GB	51.77117	0.09203
+the-william-chambers-edinburgh	The William Chambers	Q23436	Edinburgh	30a Chambers Street	GB	55.94743	-3.19083
+the-william-dampier-yeovil	The William Dampier	Q550110	Yeovil	97 Middle Street	GB	50.94162	-2.62627
+the-william-henry-weymouth	The William Henry	Q661619	Weymouth	1 Frederick Place	GB	50.61157	-2.45426
+the-william-morris-hammersmith	The William Morris	Q84	London	Swan Island, 2–4 King Street, Hammersmith, Hammersmith & Fulham	GB	51.49301	-0.22515
+the-william-morris-oxford	The William Morris	Q34217	Oxford	59a Between Towns Road, Cowley	GB	51.73235	-1.21760
+the-william-owen-haverfordwest	The William Owen	Q990103	Haverfordwest	6 Quay Street	GB	51.80155	-4.96823
+the-william-peverel-nottingham	The William Peverel	Q41262	Nottingham	259 Main Street, Bulwell	GB	53.00257	-1.19637
+the-william-rufus-carlisle	The William Rufus	Q192896	Carlisle	10–16 Botchergate	GB	54.89132	-2.93192
+the-william-shenstone-halesowen	The William Shenstone	Q612260	Halesowen	1–5 Queensway	GB	52.44970	-2.05082
+the-william-stead-darlington	The William Stead	Q213181	Darlington	8 Crown Street	GB	54.52558	-1.55261
+the-william-tyler-birmingham	The William Tyler	Q2256	Birmingham	140 Church Road, Yardley	GB	52.46744	-1.80855
+the-william-webb-ellis-twickenham	The William Webb Ellis	Q84	London	24 London Road, Twickenham, Richmond upon Thames	GB	51.44759	-0.32853
+the-william-withering-wellington	The William Withering		Wellington	43–45 New Street	GB	52.70059	-2.51704
+the-william-wygston-wigston	The William Wygston	Q2223506	Wigston	84 Leicester Road	GB	52.58774	-1.10556
+the-willow-tree-stowmarket	The Willow Tree	Q2454255	Stowmarket	101 Ipswich Street	GB	52.18549	0.99903
+the-willow-walk-victoria	The Willow Walk	Q84	London	25 Wilton Road, Victoria, Westminster	GB	51.49502	-0.14253
+the-windmill-stansted	The Windmill	Q126579	Stansted Mountfitchet	Stansted Airport (after security), Stansted	GB	51.89053	0.26075
+the-winter-gardens-harrogate	The Winter Gardens	Q215829	Harrogate	Royal Baths, Parliament Street	GB	53.99426	-1.54377
+the-winter-seam-castleford	The Winter Seam	Q546485	Castleford	Xscape, Colorado Way	GB	53.71017	-1.34190
+the-wishaw-malt-wishaw	The Wishaw Malt	Q2305226	Wishaw	62–66 Kirk Road	GB	55.77417	-3.91806
+the-woodseats-palace-sheffield	The Woodseats Palace	Q42448	Sheffield	692 Chesterfield Road, Woodseats	GB	53.34415	-1.47836
+the-woodthorpe-top-nottingham	The Woodthorpe Top	Q41262	Nottingham	151A Woodthorpe Drive, Mapperley	GB	52.98365	-1.12328
+the-wouldhave-south-shields	The Wouldhave	Q279000	South Shields	16 Mile End Road	GB	54.99994	-1.43338
+the-wrong-un-bexleyheath	The Wrong 'Un	Q84	London	234–236 The Broadway, Bexleyheath, Bexley	GB	51.45775	0.13745
+the-wye-bridge-house-buxton	The Wye Bridge House	Q971223	Buxton	Fairfield Road	GB	53.25941	-1.90530
+the-wyndham-arms-hotel-bridgend	The Wyndham Arms Hotel	Q6497774	Bridgend	Dunraven Place	GB	51.50664	-3.57927
+the-yarborough-hotel-grimsby	Yarborough Hotel	Q179406	Grimsby	29 Bethlehem Street	GB	53.56393	-0.08740
+the-york-palace-llanelli	The York Palace	Q990125	Llanelli	51 Stepney Street	GB	51.68091	-4.16324
+thorns-farm-yate	Thorn's Farm		Yate	11–17 South Parade	GB	51.53926	-2.41326
+trent-bridge-inn-nottingham	Trent Bridge Inn	Q41262	Nottingham	2 Radcliffe Road, West Bridgford	GB	52.93718	-1.13417
+try-dowr-truro	Try Dowr	Q180803	Truro	Lemon Quay	GB	50.26219	-5.05031
+v-shed-bristol	V-Shed	Q23154	Bristol	The Waterfront, Canons Road	GB	51.44984	-2.59875
+waggon-and-horses-alfreton	Waggon and Horses	Q2462661	Alfreton	9 King Street	GB	53.09712	-1.39028
+walham-green-fulham	Walham Green	Q84	London	472 Fulham Road, Fulham, Hammersmith & Fulham	GB	51.48040	-0.19488
+waterend-barn-st-albans	Waterend Barn	Q6226	St Albans	St Peters Street	GB	51.75262	-0.33733
+wellers-entire-amersham	Weller's Entire		Amersham	16 Hill Avenue	GB	51.67592	-0.60792
+wetherspoon-birmingham	Wetherspoon, Birmingham Airport	Q2256	Birmingham	Birmingham Airport (after security)	GB	52.45334	-1.73262
+wetherspoons-birmingham-2	Wetherspoons	Q2256	Birmingham	Birmingham NEC	GB	52.45153	-1.72188
+wetherspoons-gateshead	Wetherspoons	Q216372	Gateshead	85 Russell Way, Metrocentre	GB	54.95764	-1.66856
+wetherspoons-leeds	Wetherspoons	Q39121	Leeds	North Concourse, Leeds City station	GB	53.79417	-1.54759
+wetherspoons-manchester	Wetherspoons	Q18125	Manchester	49 Piccadilly	GB	53.48122	-2.23509
+wetherspoons-milton-keynes	Wetherspoons	Q204234	Milton Keynes	201 Midsummer Boulevard, Bouverie Square	GB	52.03755	-0.76756
+wetherspoons-victoria	Wetherspoons	Q84	London	Victoria station concourse, (1st floor above WHSmith), Victoria, Westminster	GB	51.49529	-0.14441
+woodrow-wilson-carlisle	Woodrow Wilson	Q192896	Carlisle	48 Botchergate	GB	54.89076	-2.93071
+y-dic-penderyn-merthyr-tydfil	Y Dic Penderyn	Q752762	Merthyr Tydfil	102–103 High Street	GB	51.74738	-3.37814
+yr-hen-dderwen-carmarthen	Yr Hen Dderwen	Q835835	Carmarthen	47–48 King Street	GB	51.85705	-4.30500
+yr-hen-orsaf-aberystwyth	Yr Hen Orsaf	Q213154	Aberystwyth	Alexandra Road	GB	52.41409	-4.08183
+yr-ieuan-ap-iago-aberdare	Yr Ieuan Ap Iago	Q319369	Aberdare	6 High Street	GB	51.71274	-3.44632
