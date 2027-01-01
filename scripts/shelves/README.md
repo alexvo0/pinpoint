@@ -47,7 +47,7 @@ that somebody picked, and not worth it under 5,000 things.
 A new list of thousands (Starbucks, Alex, 31 Dec 2026) never has to fill the database. A small part of it comes in through To review, so
 that the list is there and looked at. Once it is live, `add starbucks` puts the rest straight into the files, out of
 `straight/starbucks.json.gz`, with a number, country, state and city, as if they had been in the database. Those we have already stay
-as they are, so it can run again with a newer file. At night too, and never beside a load.
+as they are, so it can run again with a newer file: that only gives those in the files their newer name and details. At night too, and never beside a load.
 
 ## Loading and handing in
 
