@@ -7,6 +7,7 @@ import { readChoices, type Choice } from "@/lib/choices";
 import { category, type ListLook } from "@/lib/categories";
 import { followedName, type PartRef } from "@/lib/list-parts";
 import { nameRow, namesNotOurs } from "@/lib/known-names";
+import { spelled } from "@/lib/short-names";
 import { setOf, type NameSet } from "@/lib/name-files";
 import { getNearSpot, spotOf } from "@/lib/nearby";
 import { branchOut, chainIn, wordsFor } from "@/lib/missing-words";
@@ -70,7 +71,7 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
   const phone = !city && at && [at.lat, at.lng].every((v) => typeof v === "number" && Number.isFinite(v)) && Math.abs(at.lat) <= 90 && Math.abs(at.lng) <= 180 ? at : null;
   const guess = phone || city ? null : await getNearSpot().catch(() => null);
   const spot = phone ?? chosen ?? guess, supabase = await createClient();
-  const { data, error } = await supabase.rpc("my_log_things", { p_q: q.trim().slice(0, 80) || null, p_lat: spot?.lat ?? null, p_lng: spot?.lng ?? null });
+  const { data, error } = await supabase.rpc("my_log_things", { p_q: spelled(q.trim()).slice(0, 80) || null, p_lat: spot?.lat ?? null, p_lng: spot?.lng ?? null });
   if (error || !data) return null;
   type Row = Omit<LogThing, "closed" | "fields"> & { street: string | null; closed: unknown; reopens: unknown; kind: number; asks: Switches | null; uses: string[] | null };
   const d = data as { here: Row | null; mine: Row[]; others: Row[]; lists: (Omit<LogThings["lists"][number], "look"> & ListLook)[]; close: boolean };
@@ -259,7 +260,7 @@ export async function knownTitles(q: string, kind: string | null = null): Promis
   const only = typeof kind === "string" ? kind : null;
   // A category without such names.
   if (only && setOf(only) !== "titles") return [];
-  return (await namesInFiles(q.trim().slice(0, 120), "titles", only)) ?? [];
+  return (await namesInFiles(spelled(q.trim()).slice(0, 120), "titles", only)) ?? [];
 }
 /** Names of this category that are no thing of ours yet. None for a category without such names. */
 export async function knownNames(q: string, type: string): Promise<KnownTitle[]> {

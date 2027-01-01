@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import { noteSlip } from "@/lib/health";
+import { fullTitles } from "@/lib/short-names";
 import { createClient } from "@/lib/supabase/server";
 import { comesClose } from "@/lib/import-goes";
 import { filesFor, foundBy, NAME_INDEX, NAME_KINDS, namePath, plainName, searchNames, setOf, type FoundRow, type NameIndex, type NameRow, type NameSet } from "@/lib/name-files";
@@ -121,19 +122,20 @@ export async function rowsNamed(names: string[], kinds: string[]): Promise<Recor
 /** For names that nothing is called exactly: the rows that are written a little differently ("Play time", "Anchorman 2"), the best known first. */
 export async function rowsNear(names: string[], kinds: string[]): Promise<Record<string, NameRow[]>> {
   const out: Record<string, NameRow[]> = {}, only = new Set(kinds.map((k) => NAME_KINDS.indexOf(k as (typeof NAME_KINDS)[number]) + 1));
+  const full = new Map(names.map((n) => [n, fullTitles(n, kinds)]));
   for (const set of new Set(kinds.flatMap((k) => setOf(k) ?? []))) {
     const index = await readIndex(set);
     if (!index) continue;
     const at = new Map<number, string[]>();
     // The beginning is nearly always right, so only the files with that are opened.
-    for (const name of names) { const start = plainName(name, set).slice(0, 4); if (start.length > 2) for (const n of filesFor(index, start)) at.set(n, [...(at.get(n) ?? []), name]); }
+    for (const name of names) { const starts = [plainName(name, set).slice(0, 4), ...full.get(name)!.map((t) => plainName(t, set))].filter((s) => s.length > 2); for (const n of new Set(starts.flatMap((s) => filesFor(index, s)))) at.set(n, [...(at.get(n) ?? []), name]); }
     const todo = [...at];
     await Promise.all(Array.from({ length: 4 }, async () => {
       for (let one = todo.pop(); one; one = todo.pop()) for (const r of await file(set, namePath(index.release, one[0]))) {
-        if (only.has(r.row[4])) for (const name of one[1]) if (r.plain[0] === plainName(name, set)[0] && comesClose(name, foundBy(r.row))) (out[name] ??= []).push(r.row);
+        if (only.has(r.row[4])) for (const name of one[1]) if (full.get(name)!.includes(r.row[1]) || (r.plain[0] === plainName(name, set)[0] && comesClose(name, foundBy(r.row)))) (out[name] ??= []).push(r.row);
       }
     }));
   }
-  for (const [name, rows] of Object.entries(out)) out[name] = [...new Map(rows.map((r) => [r[0], r])).values()].sort((a, b) => b[5] - a[5]).slice(0, 6);
+  for (const [name, rows] of Object.entries(out)) out[name] = [...new Map(rows.map((r) => [r[0], r])).values()].sort((a, b) => Number(full.get(name)!.includes(b[1])) - Number(full.get(name)!.includes(a[1])) || b[5] - a[5]).slice(0, 6);
   return out;
 }

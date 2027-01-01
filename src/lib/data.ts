@@ -40,6 +40,7 @@ import { wayOptions, type Way } from "@/lib/ways";
 import { askTimes } from "@/lib/times";
 import { SHORT_UP_TO, TOTAL_UP_TO, doneText, isFinished, isNearly, showsTotal, type TotalRule } from "@/lib/total";
 import type { KeptBadge } from "@/lib/finished";
+import { spelled } from "@/lib/short-names";
 import { MARK_COLS, markOf, webUrl, type MakerFacts, type Mark } from "@/lib/list-mark";
 
 // bigint ids go to the client as strings.
@@ -381,7 +382,7 @@ export async function getRowsToAdd(listId: string, typed: string, fact: string |
   const own = async () => (await db.rpc("list_basics", { p_list: id })).data as Basics | null;
   const [about, here] = await Promise.all([shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then((b) => b ?? own()), typed.length > 1 || fact ? null : getNearSpot().catch(() => null)]);
   if (!about) return null;
-  const q = searchFor(typed, null, about.total);
+  const q = searchFor(spelled(typed), null, about.total);
   const spot = about.placed && !(about.ranked && about.total > VERY_LONG) ? here : null;
   const missing = part ? null : missingFor(listId, q).catch(() => null);
   const guests = about.hosts && !part && q.length > 2 ? db.rpc("my_hosts_to_add", { p_list: id, p_q: q }).then((r) => ((r.data ?? []) as ViewRow[]).map((r) => rowOf(r))) : null;
@@ -1200,7 +1201,7 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   /** What fits, best first: whole lists by id, and parts by type. */
   let fits = about.slice(0, MOST_LISTS);
   const [exact, exactLists, { data: partHits }, { data: follows }, chosen] = await Promise.all([
-    supabase.rpc("search_things", { p_q: term, p_category: inCategory, p_limit: 60 }),
+    supabase.rpc("search_things", { p_q: spelled(term), p_category: inCategory, p_limit: 60 }),
     supabase.rpc("search_lists", { p_q: term, p_limit: 6 }).then((r) => {
       const named = idsOf(r), known = about.filter((x) => !x.l.type).map((x) => Number(x.l.id));
       // Your own private lists are never among everybody's, so only the name finds them: first. Then what fits best.

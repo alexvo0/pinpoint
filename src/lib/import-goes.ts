@@ -3,6 +3,7 @@
 import { ANYWHERE, autoPick, candidates, LITTLE, sameWords, sortOf, TOGETHER, type Fit, type Found, type NameMatch } from "./own-lists.ts";
 import { close, plain } from "./list-words.ts";
 import { foundBy, NAME_KINDS, type NameRow } from "./name-files.ts";
+import { counted, fullTitles } from "./short-names.ts";
 
 /** A list of ours, as `my_import_lists()` gives it. n: how many of the names stand on it. all: a catalogue. takes: it takes names we don't know. */
 export type OurList = { id: string; name: string; slug: string; icon?: string; hue?: string; type: string; under?: string; all?: boolean; city?: boolean; takes?: boolean; ways?: string[]; n: number; size: number; followed?: boolean; way?: string };
@@ -101,6 +102,9 @@ export function comesClose(typed: string, name: string): "same" | "like" | null 
   const a = bare(typed), b = bare(name);
   if (!a.length || a.join("").length < 4) return null;
   if (a.join("") === b.join("") || sameWords(typed, name)) return "same";
+  // "Godfather 2" is "The Godfather Part II", "Toy Story 1" the one without a number.
+  const x = counted(a), one = x.length > 1 && x.at(-1) === "1" ? x.slice(0, -1).join(" ") : null, cuts = [...name.matchAll(/[:\u2013\u2014]| - /g)].slice(1).map((m) => name.slice(0, m.index));
+  if (/^\d+$/.test(x.at(-1)!) && x.length > 1 && [name, ...cuts].some((n) => [x.join(" "), one].includes(counted(bare(n)).join(" ")))) return "same";
   // "Anchorman 2" is "Anchorman 2: The Legend Continues".
   if (/[:\u2013\u2014]| - /.test(name) && bare(name.split(/[:\u2013\u2014]| - /)[0]).join(" ") === a.join(" ")) return "like";
   if (a.length !== b.length || a.length < 2) return null;
@@ -124,11 +128,15 @@ export function sortOut(rows: NameMatch[], fit: Fit, files: Map<string, NameRow[
     if (hit) { sure.set(m.name, hit); continue; }
     // "The ladybird" is a film of 1927, but "Lady Bird" is meant: of little known ones, those with only other spaces or signs count too.
     const named = files.get(m.name) ?? [], joined = bare(m.name).join("");
+    // "LOTR 1": a short name that everybody writes.
+    const full = fullTitles(m.name, of), short = littleKnown(named) ? bestRow((beside.get(m.name) ?? []).filter((x) => full.includes(x[1])), years.get(m.name)) : null;
+    if (short) { sure.set(m.name, rowOption(short)); continue; }
     const known = named.length && littleKnown(named) ? [...new Map([...named, ...(beside.get(m.name) ?? []).filter((x) => bare(foundBy(x)).join("") === joined)].map((x) => [x[0], x])).values()] : named, row = bestRow(known, years.get(m.name), m.name);
     if (row) { sure.set(m.name, rowOption(row)); continue; }
     if (known.length) { near.push({ name: m.name, options: known.toSorted((x, y) => y[5] - x[5]).slice(0, 6).map(rowOption), on: true }); continue; }
     const almost = beside.get(m.name) ?? [], one = bestRow(almost.filter((x) => comesClose(m.name, foundBy(x)) === "same"), years.get(m.name));
-    if (one) { sure.set(m.name, rowOption(one)); continue; }
+    // "Terminator 2" is no little film of 1990: what is far better known is asked first.
+    if (one && !almost.some((x) => x[5] > one[5] * 2)) { sure.set(m.name, rowOption(one)); continue; }
     if (almost.length) { near.push({ name: m.name, options: almost.map(rowOption), on: true }); continue; }
     const found = candidates(m, fit);
     const options = found.length ? found : (m.like ?? []).filter((x) => of.includes(x.type) && begins(m.name, x.name)), [first, second] = options;

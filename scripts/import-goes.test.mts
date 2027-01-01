@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bestRow, comesClose, goesTo, isRanked, kindOfNames, plainTopic, recognise, sortOut, yearsOf, type OurList } from "../src/lib/import-goes.ts";
+import { fullTitles, spelled } from "../src/lib/short-names.ts";
 import { fitOf, type NameMatch } from "../src/lib/own-lists.ts";
 import type { NameRow } from "../src/lib/name-files.ts";
 
@@ -107,6 +108,18 @@ test("a title that is written a little differently", () => {
   for (const [typed, name] of [["Anchorman 2", "Anchorman 2: The Legend Continues"], ["The left-hand girl", "Left-Handed Girl"], ["Oslo, 31 August", "Oslo, August 31st"]]) assert.equal(comesClose(typed, name), "like", typed);
   for (const [typed, name] of [["Rocky 2", "Rocky 3"], ["Heat", "Hearts"], ["Paris", "Paris, Texas"]]) assert.equal(comesClose(typed, name), null, typed);
 });
+test("a short name or a number leads to the full title", () => {
+  const films: [number, string, number, number][] = [[1, "The Lord of the Rings: The Fellowship of the Ring", 2001, 97], [2, "The Lord of the Rings: The Return of the King", 2003, 93], [3, "The Godfather Part II", 1974, 86], [4, "Toy Story", 1995, 117], [5, "John Wick: Chapter 3 – Parabellum", 2019, 48], [6, "Terminator II", 1990, 9], [7, "Terminator 2: Judgment Day", 1991, 92], [8, "The Dark Knight", 2008, 107]];
+  const rows = films.map(([id, name, year, pages]) => [id, name, null, year, 1, pages, ""] as unknown as NameRow);
+  const sort = (name: string) => sortOut([{ name, exact: [], like: [] }], { sort: ["film"], country: null } as unknown as Parameters<typeof sortOut>[1], new Map(), new Map(), new Map([[name, rows.filter((r) => fullTitles(name, ["film"]).includes(r[1]) || comesClose(name, r[1])).sort((a, b) => b[5] - a[5])]]));
+  for (const [typed, id] of [["LOTR 1", 1], ["Lord of the Rings 3", 2], ["LOTR return of the king", 2], ["Godfather 2", 3], ["Toy Story 1", 4], ["John Wick 3", 5], ["T2", 7], ["TDK", 8]] as const) assert.equal(sort(typed).sure.get(typed)?.id, `q${id}`, typed);
+  // A little film of that very name is not picked without asking.
+  assert.equal(sort("Terminator 2").near[0].options[0].id, "q7");
+  for (const typed of ["LOTR", "LOTR 9", "HP", "Lord of the Flies"]) assert.deepEqual(fullTitles(typed, ["film"]), [], typed);
+  assert.deepEqual(fullTitles("LOTR 1", ["book"]), ["The Fellowship of the Ring"]);
+  assert.deepEqual(["lotr", "LOTR 2", "hp", "Paris"].map(spelled), ["lord of the rings", "The Lord of the Rings: The Two Towers", "hp", "Paris"]);
+});
+
 test("something little known by exactly that name gives way to what is meant", () => {
   const row = (qid: number, name: string, year: number, pages: number): NameRow => [qid, name, "", year, 1, pages, ""], fit = { sort: ["film"], country: null } as unknown as Parameters<typeof sortOut>[1];
   const pick = (typed: string, named: NameRow[], beside: NameRow[]) => sortOut([{ name: typed, exact: null, like: null }], fit, new Map([[typed, named]]), new Map(), new Map([[typed, beside]]));
