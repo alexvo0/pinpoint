@@ -18,6 +18,9 @@ import { ListView } from "@/components/list-view";
 import { oursInfo } from "@/components/open/ours";
 import { partKey, partQuery } from "@/lib/list-parts";
 
+/** On a computer your lists scroll apart from the list beside them, or one you click far down opens out of sight (1 Jan 2027). */
+const LEFT = "desk:sticky desk:top-16 desk:-mx-3 desk:-mt-6 desk:h-[calc(100dvh-4rem)] desk:self-start desk:overflow-y-auto desk:overscroll-contain desk:px-3 desk:pb-10 desk:pt-6 desk:[scrollbar-width:thin]";
+
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main>
@@ -34,7 +37,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 function HomeLoading() {
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
-      <section aria-label="Your lists"><LastHome piece="all"><LoadingRows /></LastHome></section>
+      <section aria-label="Your lists" className={LEFT}><LastHome piece="all"><LoadingRows /></LastHome></section>
       <div className="hidden desk:block"><LoadingList /></div>
     </div>
   );
@@ -51,7 +54,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   return (
     <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
       {user && <Suspense><Hello /></Suspense>}
-      <section aria-labelledby="my-lists">
+      <section aria-labelledby="my-lists" data-left className={LEFT}>
         <HomeLeft>
         <HomeFrame signedIn={!!user} bell={user && <Suspense fallback={<Bell n={0} />}><News /></Suspense>} lists={lists} themes={themes} layout={layout} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
           <Suspense><Steps /></Suspense>
