@@ -8,6 +8,8 @@ import { undoImport } from "@/app/import-actions";
 import { answersFor, ChangeSheet, GoesCard, intoOurs, intoOwn, SameSheet, useGoes, type Answers } from "@/components/make/goes-to";
 import { countWord } from "@/lib/categories";
 import { isRanked, yearsOf } from "@/lib/import-goes";
+import { pastedTable } from "@/lib/paste";
+import { TITLES } from "@/lib/own-lists";
 import { newKey } from "@/lib/waiting";
 import { wayOptions, type Way } from "@/lib/ways";
 import { showToast } from "@/components/toast";
@@ -72,22 +74,26 @@ const partOf = (c: Columns, by: { at: number; is: string } | null, i: number): s
   const part = PARTS.find((k) => c[k] === i);
   return part === "stars" ? `stars ${c.outOf}` : part ?? "";
 };
+/** What somebody calls a list of things that are still to come. */
+const LATER = /\b(to (see|watch|read|do|visit|try|play)|watch ?list|wish ?list|want|bucket|later|nog)\b/i;
 const MOST = 5000, EXAMPLE = /^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/;
 
 /** A file that may go to a list of ours. typed: the name of the list in the making. onOwn: the lines go to that one, as onSheet does; without it a new list gets the name of the file. */
-export type Goes = { typed?: string; /** They were making a list of their own already, so that stays the first choice. */ own?: boolean; onOwn?: boolean; /** It is all in, just before its list opens. */ onDone: () => void };
+export type Goes = { typed?: string; /** They were making a list of their own already, so that stays the first choice. */ own?: boolean; onOwn?: boolean; /** The list of ours they are on, and its kind: everything goes there. */ here?: { id: string; kind: string }; /** It is all in, just before its list opens. */ onDone: () => void };
 
 /** Brings names in from a file: a spreadsheet, or one step further, a file from another app. */
-export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes }: { goes?: Goes; /** What a tick means there: "seen" for musicals. Gets what the file is called. */ word?: (file: string) => string; /** Lines to look up and check first. */ onRows?: (rows: FileRow[]) => void; /** Puts the lines of a spreadsheet on the list and says how far it is. Gives back what went wrong. */ onSheet?: (rows: FileRow[], say: (done: number) => void, /** What the file is called. */ name: string) => Promise<string | null>; onClose: () => void }) {
-  const [tables, setTables] = useState<FileTable[] | null>(null);
+export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes, pasted }: { /** What they pasted already (lib/paste.ts). */ pasted?: FileTable; goes?: Goes; /** What a tick means there: "seen" for musicals. Gets what the file is called. */ word?: (file: string) => string; /** Lines to look up and check first. */ onRows?: (rows: FileRow[]) => void; /** Puts the lines of a spreadsheet on the list and says how far it is. Gives back what went wrong. */ onSheet?: (rows: FileRow[], say: (done: number) => void, /** What the file is called. */ name: string) => Promise<string | null>; onClose: () => void }) {
+  const [tables, setTables] = useState<FileTable[] | null>(pasted ? [pasted] : null);
   const [at, setAt] = useState(0);
-  const [cols, setCols] = useState<Columns | null>(null);
+  const [cols, setCols] = useState<Columns | null>(() => (pasted ? guessColumns(pasted.cells) : null));
+  /** What stands in the field to paste in, and whether that is what is on screen now. */
+  const [text, setText] = useState(""), [isText, setIsText] = useState(!!pasted);
   /** Past the spreadsheets: the choice of other files, or one of them. */
   const [other, setOther] = useState<"all" | (typeof SOURCES)[number] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
   /** The column that says which are done. It stays an answer after somebody picked another. */
-  const [byColumn, setByColumn] = useState<{ at: number; is: string } | null>(null);
+  const [byColumn, setByColumn] = useState<{ at: number; is: string } | null>(() => (typeof cols?.done === "object" ? cols.done : null));
   const show = (all: FileTable[], i: number) => {
     const guess = guessColumns(all[i].cells);
     // With only a name found, what each column is stands open by itself.
@@ -95,8 +101,9 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes }: { goe
     setByColumn(typeof guess.done === "object" ? guess.done : null);
     setTables(all); setAt(i); setCols(guess);
   };
+  const paste = (words: string) => { const got = pastedTable(words); if (got) { setError(null); setIsText(true); show([got.table], 0); } return !!got; };
   const pick = (file: File | undefined) => file && start(async () => {
-    setError(null);
+    setError(null); setIsText(false);
     try {
       const { rows, tables: all } = await readFile(file);
       // Several lists in one file: starred places come as one of them.
@@ -106,21 +113,26 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes }: { goe
   });
   const [starred, setStarred] = useState<FileRow[]>([]);
   const table = tables?.[at];
-  const rows = !table || !cols ? [] : table.cells.length ? rowsOf(table.cells, cols) : starred;
+  const names = useMemo(() => (!table || !cols ? [] : togetherByName(table.cells.length ? rowsOf(table.cells, cols) : starred).slice(0, MOST)), [table, cols, starred]);
   const width = table ? Math.max(0, ...table.cells.slice(0, 200).map((r) => r.length)) : 0, columns = Array.from({ length: width }, (_, i) => i);
-  const things = togetherByName(rows).slice(0, MOST);
   // Where they go: a list of ours when we recognise it.
-  const called = goes?.typed?.trim() || table?.name || "", says = { names: [goes?.typed?.trim() ?? "", table?.name ?? ""].filter(Boolean), ranked: !!table && !!cols && isRanked(table.cells, cols.heading), heads: !table || !cols?.heading ? [] : [table.cells[0][cols.name] ?? "", ...table.cells[0].filter((_, i) => i !== cols.name)] };
+  const called = goes?.typed?.trim() || table?.name || "", says = { names: [goes?.typed?.trim() ?? "", table?.name ?? ""].filter(Boolean), ranked: !!table && !!cols && isRanked(table.cells, cols.heading), heads: !table || !cols?.heading ? [] : [table.cells[0][cols.name] ?? "", ...table.cells[0].filter((_, i) => i !== cols.name)], kind: goes?.here?.kind };
   const years = useMemo(() => (table && cols ? yearsOf(table.cells, cols.heading, cols.name) : new Map<string, number>()), [table, cols]);
-  const to = useGoes(things.map((t) => t.name), says, years, !!goes?.own, !!goes && things.length > 0), ours = to.plan?.target.to === "ours" ? to.plan.target.list : null;
-  const word = ours ? countWord(ours.type) : to.plan?.target.to === "new" || !goes ? wordFor?.(table?.name ?? "") ?? "done" : "done", ways = ours && !ours.followed ? wayOptions(ours.ways) : null;
+  const to = useGoes(names.map((t) => t.name), says, years, !!goes?.own, !!goes && names.length > 0, goes?.here?.id), ours = to.plan?.target.to === "ours" ? to.plan.target.list : null;
+  const word = ours ? countWord(ours.type) : to.plan?.target.to === "new" || !goes ? wordFor?.(table?.name ?? "") ?? "done" : goes?.here ? countWord(goes.here.kind) : "done", ways = ours && !ours.followed ? wayOptions(ours.ways) : null;
   const [picked, setPicked] = useState<Way | null>(null), way = ours?.followed ? ((ours.way ?? null) as Way | null) : ways ? picked : null;
+  // The year behind a pasted name is that of the film, or when they saw the band. On a list of their own it stays as a note.
+  const yearAt = isText && table && cols?.heading ? table.cells[0].indexOf("Year") : -1, asYear: Partial<Columns> = !cols || yearAt < 0 || PARTS.some((k) => cols[k] === yearAt) ? {} : ours ? (!TITLES.includes(ours.type) && cols.date < 0 ? { date: yearAt } : {}) : cols.note < 0 ? { note: yearAt } : {};
+  // Only names, for a list of ours: then it is what they have done. They see it asked, and can say otherwise.
+  const bareDone = !!ours && !!table?.cells.length && cols?.done === null && !names.some((t) => t.done.length) && !LATER.test(called);
+  const rows = !table || !cols ? [] : table.cells.length ? rowsOf(table.cells, { ...cols, ...asYear, ...(bareDone && !("date" in asYear) && { done: "all" as const }) }) : starred;
+  const things = togetherByName(rows).slice(0, MOST);
   const [sheet, setSheet] = useState<"change" | "same" | null>(null), again = useRef({ key: "", of: "" }), router = useRouter();
   // Lines that show what comes along best: the first with a date or stars, and one that is not done.
   const full = (t: (typeof things)[number]) => t.done.reduce((n, d) => Math.max(n, (d.day ? 2 : 0) + (d.rating ? 2 : 0) + (d.venue ? 1 : 0) + (d.with.length ? 1 : 0) + 1), 0);
   const some = [...things].sort((x, y) => full(y) - full(x)).slice(0, 2), open = things.find((t) => !t.done.length && !some.includes(t));
   const shown = things.filter((t) => some.includes(t) || t === open || (!open && t === things.find((x) => !some.includes(x))));
-  const both = !!onSheet || !!goes, asks = both && width > 1, now = cols as Columns;
+  const both = !!onSheet || !!goes, asks = both && !!table?.cells.length, now = { ...cols, ...asYear } as Columns;
   // What we recognised is one line; what each column is stands under "Advanced set-up".
   const said = !cols ? [] : ["name", cols.date >= 0 && "date", cols.stars >= 0 && "stars", cols.where >= 0 && "where", cols.where >= 0 && cols.city >= 0 && cols.city !== cols.where && "city", cols.with >= 0 && "who with", byColumn && word, cols.note >= 0 && "note"].filter(Boolean);
   const [wide, setWide] = useState(false);
@@ -134,7 +146,7 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes }: { goe
     { key: sure === all ? "file" : "all", label: all === 1 ? "This one" : `All ${all.toLocaleString("en")}`, line: sure < all ? undefined : byColumn ? `\u201c${heads}\u201d ${byColumn.is ? `says ${byColumn.is}` : "is filled in"} everywhere` : all === 1 ? undefined : `They all have ${why}` },
     { key: "none", label: "None yet", line: dated > 0 ? "Dates and stars stay out" : undefined },
   ];
-  const answer = !cols || cols.done === "none" ? "none" : cols.done === "all" ? "all" : sure > 0 ? "file" : "none";
+  const answer = bareDone && !sure ? "all" : !cols || cols.done === "none" ? "none" : cols.done === "all" ? "all" : sure > 0 ? "file" : "none";
   // What a column can become. What only a file of places has (a spot, a link) shows, but isn't offered.
   const partsFor = (i: number): [string, string][] => {
     const is = partOf(now, byColumn, i), scales = both ? scalesOf(table!.cells, now.heading, i) : [];
@@ -200,17 +212,20 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes }: { goe
   const go = (to: typeof other) => { setError(null); setOther(to); };
   const back = (to: typeof other) => <button type="button" onClick={() => go(to)} className="-my-2 inline-flex min-h-11 items-center gap-1 justify-self-start font-medium text-mut"><CaretLeft size={16} aria-hidden />Back</button>;
   return (<>
-    <Sheet title={table ? (table.cells.length ? "Bring in a spreadsheet" : "Bring in a file") : !other ? "Bring in a spreadsheet" : other === "all" ? "Import other files" : other.name} onClose={onClose} foot={table && cols ? () => (
+    <Sheet title={table ? (isText ? "Bring in your list" : table.cells.length ? "Bring in a spreadsheet" : "Bring in a file") : !other ? "Bring in a lot at once" : other === "all" ? "Import other files" : other.name} onClose={onClose} foot={table && cols ? () => (
       <>
-        <button type="button" disabled={busy} onClick={() => setTables(null)} className="min-h-12 rounded-button bg-segb px-5 font-medium">Other file</button>
+        <button type="button" disabled={busy} onClick={() => (pasted && isText ? onClose() : setTables(null))} className="min-h-12 rounded-button bg-segb px-5 font-medium">{isText ? (pasted ? "Cancel" : "Back") : "Other file"}</button>
         <button type="button" disabled={!things.length || busy || (!!goes && !to.plan) || to.looking || (both && now.order === null)} onClick={bring} className="btn min-w-0 flex-1 px-5 disabled:opacity-50">
           {busy ? (done ? `${done.toLocaleString("en")} of ${things.length.toLocaleString("en")}` : goes ? "Adding" : "Bringing them in") : `${goes ? "Add" : "Bring in"} ${things.length.toLocaleString("en")}`}</button>
       </>
     ) : null}>
       {(!table || !cols) && !other ? (
         <div className="grid gap-4 px-1 pb-1">
-          <p className="text-mut">Excel or CSV, with one thing on each line. From Google Sheets: File, Download, CSV.</p>
-          {upload(".csv,.tsv,.txt,.xlsx")}
+          <label className="grid gap-1.5"><span className="font-medium">Paste your list</span>
+            <textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} onPaste={(e) => { const words = e.clipboardData.getData("text/plain"); if (!text.trim() && paste(words)) { e.preventDefault(); setText(words); } }}
+              placeholder={"One on each line, such as\nParasite 9\nPast Lives 8.5"} autoComplete="off" className={`${inputClass} py-2.5`} /></label>
+          {text.trim().includes("\n") && <button type="button" onClick={() => paste(text)} className="btn min-h-12 px-5">Next</button>}
+          <div className="grid gap-1.5"><span className="font-medium">Or a spreadsheet</span>{upload(".csv,.tsv,.txt,.xlsx")}</div>
           <button type="button" onClick={() => go("all")} className="-my-1 min-h-11 text-sm font-medium text-mut">Import other files (e.g. Google Maps)</button>
         </div>
       ) : (!table || !cols) && other === "all" ? (
@@ -276,7 +291,7 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes }: { goe
           {width > 1 && table && (
             <details open={wide} onToggle={(e) => setWide(e.currentTarget.open)} className="group">
               <summary className="flex min-h-11 cursor-pointer list-none items-center px-1 font-medium [&::-webkit-details-marker]:hidden"><span className="flex-1">Advanced set-up</span><CaretDown size={16} className="text-mut group-open:rotate-180" aria-hidden /></summary>
-              <p className="mb-2 px-1 text-sm text-mut">The first line of your file, and what each part becomes</p>
+              <p className="mb-2 px-1 text-sm text-mut">The first line, and what each part becomes</p>
               <ul className="overflow-hidden rounded-card border border-edge bg-card">
                 {columns.map((i) => <ColumnLine key={i} head={(now.heading && table.cells[0][i]) || `Column ${i + 1}`} value={table.cells[now.heading ? 1 : 0]?.[i] ?? ""} now={partOf(now, byColumn, i)} options={partsFor(i)} onPick={(v) => become(i, v)} />)}
               </ul>

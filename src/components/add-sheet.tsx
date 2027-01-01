@@ -1,7 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
-import { CaretRight, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { CaretRight, ClipboardText, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { knownNames, logKnown, type KnownTitle } from "@/app/log-actions";
 import { CategoryTile } from "@/components/icon";
 import { Row, type RowList } from "@/components/list-row";
@@ -9,6 +9,8 @@ import { AddYourself, LinkRow, MapCredit, MissingRows, OneQuestion, useAdd, useM
 import { LogAnyway } from "@/components/log-anyway";
 import { Panel } from "@/components/panel";
 import type { AddAnswer, ListRow } from "@/lib/data";
+import type { FileTable } from "@/lib/bring-in";
+import { pastedTable } from "@/lib/paste";
 import type { PartItem } from "@/lib/list-parts";
 import { searchNames } from "@/lib/categories";
 import { chainOf, wordsFor, type Missing } from "@/lib/missing-words";
@@ -16,6 +18,7 @@ import { TITLES } from "@/lib/own-lists";
 import { useLive } from "@/lib/use-live";
 import { newKey } from "@/lib/waiting";
 
+const BringIn = lazy(() => import("@/components/make/bring-in").then((m) => ({ default: m.BringIn })));
 /** Null when it didn't load. */
 const rowsToAdd = (list: string, q: string, fact: string | null, runs: boolean): Promise<AddAnswer | null> =>
   fetch("/places/to-add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ list, q, fact, runs }) })
@@ -111,16 +114,21 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
       ))}
     </ul>
   );
+  // Many at once: a list out of Notes or a file, which goes to this list.
+  const [bring, setBring] = useState<FileTable | boolean>(false), many = !closed && !!kind;
   return (
     <Panel shown ref={box} aria-label={`Add ${word}`} onClose={onClose}>
       {self ? <div className="px-4 pb-4 pt-2 desk:pt-4"><AddYourself list={list} word={word} typed={named ? called : find} around={data?.around ?? null} asks={data?.asks ?? []} named={named} onAdded={isIn} onBack={() => setSelf(false)} /></div> : <div className="px-4 pb-4 pt-2 desk:pt-4">
         <h2 className="flex min-h-11 items-center font-display text-xl font-semibold tracking-[-0.02em]">Add to {name}</h2>
         <label className="mt-1 flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc">
           <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
-          <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={known ? searchNames(known) : byName ? "Search by name" : `Search all ${total.toLocaleString("en")}`} aria-label={`Search ${word} to add`}
+          <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" onPaste={(e) => { const got = many ? pastedTable(e.clipboardData.getData("text/plain")) : null; if (got) { e.preventDefault(); setBring(got.table); } }} autoComplete="off" enterKeyHint="search" placeholder={known ? searchNames(known) : byName ? "Search by name" : `Search all ${total.toLocaleString("en")}`} aria-label={`Search ${word} to add`}
             className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
           {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="relative -mr-1.5 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
         </label>
+        {many && !q && !chosen && (
+          <button type="button" onClick={() => setBring(true)} className="mt-1 flex min-h-11 items-center gap-2 px-1 text-[15px] font-medium text-acc"><ClipboardText size={19} aria-hidden />Paste a list</button>
+        )}
         {chosen && (
           <button type="button" aria-label={`${chosen.name}, show all again`} onClick={() => setFact(null)}
             className="tap-tall mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-ink bg-ink px-3.5 text-sm font-medium text-bg">{chosen.name}<X size={13} weight="bold" aria-hidden /></button>
@@ -190,6 +198,7 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
         {/* Every tick is saved already; this only says so, and closes. */}
         <button type="button" onClick={() => box.current?.close()} className="btn mt-3 w-full rounded-full!">Done{added.size > 0 && `, ${added.size} added`}</button>
       </div>}
+      {bring && <Suspense><BringIn pasted={bring === true ? undefined : bring} goes={{ here: { id: list.id, kind }, onDone: () => box.current?.close() }} onClose={() => setBring(false)} /></Suspense>}
     </Panel>
   );
 }

@@ -7,6 +7,7 @@ import { matchNames } from "@/app/own-list-actions";
 import { takeArtist, takeTitle } from "@/app/log-actions";
 import { categoryNames } from "@/lib/categories";
 import { namesNotOurs } from "@/lib/known-names";
+import { spelled } from "@/lib/short-names";
 import { mayAsk } from "@/lib/limit";
 import { autoPick, candidates, fitOf, guessCategory, guessDetails, guessKind, guessLook, guessWord, KINDS, MAX_NAMES, sortOf, type StartList } from "@/lib/own-lists";
 import { getCategoryOptions } from "@/lib/own-lists-data";
@@ -64,7 +65,7 @@ export async function startFirst(slug: string, city: string | null): Promise<Sta
 export type StartTitle = { name: string; type: string; about: string | null };
 /** Every film, book, series and game we know that begins with these words, or every artist: also for who has no account yet. */
 export async function startTitles(q: string, artists: boolean): Promise<(StartTitle & { id: string })[] | null> {
-  const find = typeof q === "string" ? q.trim().replace(/\s+/g, " ").toLowerCase().slice(0, 60) : "";
+  const find = typeof q === "string" ? (artists === true ? q : spelled(q)).trim().replace(/\s+/g, " ").toLowerCase().slice(0, 60) : "";
   if (find.length < 3) return [];
   if (!(await mayAsk("titles", 60))) return null;
   try {

@@ -3,6 +3,7 @@ import path from "node:path";
 import { Client } from "pg";
 import { perItem } from "./catalogues/museums.mts";
 import { allMigrations, connection } from "./connection.mts";
+import { plainName } from "../../src/lib/name-files.ts";
 import { saveNames } from "../names/save.mts";
 import * as wd from "./wikidata.mts";
 
@@ -41,7 +42,7 @@ async function inParts<T>(all: T[], size: number, one: (part: T[]) => Promise<vo
   await Promise.all([1, 2].map(async () => { for (let p = parts.shift(); p; p = parts.shift()) await one(p); }));
 }
 
-type Row = { qid: number; kind: number; name: string; maker: string | null; year: number | null; pages: number };
+type Row = { qid: number; kind: number; name: string; maker: string | null; year: number | null; pages: number; original?: string };
 const rows: Row[] = [], seen = new Set<string>();
 for (const k of KINDS) {
   const pages = new Map(await once(`${k.key}-ids`, async () => {
@@ -55,11 +56,12 @@ for (const k of KINDS) {
   for (const id of ids) seen.add(id);
   // The English name, else the one for all languages; when it came out; and who made it, by id.
   const facts = await once(`${k.key}-facts`, async () => {
-    const out: Record<string, { en?: string; mul?: string; year?: number; by: string[] }> = {};
+    const out: Record<string, { en?: string; mul?: string; year?: number; by: string[]; /** Titles in its own language. */ own?: string[] }> = {};
     await inParts(ids, 1500, async (part) => {
-      for (const r of await perItem(part, `{ ?i rdfs:label ?t FILTER(LANG(?t) IN ("en", "mul")) BIND(LANG(?t) AS ?g) } UNION { ?i wdt:P577|wdt:P580|wdt:P571 ?d BIND(YEAR(?d) AS ?y) } UNION { ?i wdt:${k.by} ?p }`)) {
+      for (const r of await perItem(part, `{ ?i rdfs:label ?t FILTER(LANG(?t) IN ("en", "mul")) BIND(LANG(?t) AS ?g) } UNION { ?i wdt:P577|wdt:P580|wdt:P571 ?d BIND(YEAR(?d) AS ?y) } UNION { ?i wdt:${k.by} ?p } UNION { ?i wdt:P1476 ?o }`)) {
         const o = (out[r.i] ??= { by: [] });
         if (r.t) o[r.g as "en" | "mul"] = r.t;
+        if (r.o && !o.own?.includes(r.o)) (o.own ??= []).push(r.o);
         if (r.y) o.year = Math.min(o.year ?? 9999, Number(r.y));
         if (r.p && /^Q\d+$/.test(r.p) && !o.by.includes(r.p)) o.by.push(r.p);
       }
@@ -82,10 +84,12 @@ for (const k of KINDS) {
     // The best known two: Wikidata keeps no order of its own.
     const by = f.by.flatMap((p) => people.get(p) ?? []).sort((a, b) => b.pages - a.pages).slice(0, 2).map((p) => p.name).join(", ");
     const year = f.year && f.year > 0 && f.year < 2100 ? f.year : null;
-    rows.push({ qid: Number(id.slice(1)), kind: k.id, name, maker: by ? by.slice(0, 80) : null, year, pages: pages.get(id)! });
+    // Found by its own title as well: "Il conformista" is The Conformist. Only in letters that people type here.
+    const original = f.own?.find((t) => t.length <= 160 && /\p{Script=Latin}/u.test(t) && plainName(t, "titles") !== plainName(name, "titles"));
+    rows.push({ qid: Number(id.slice(1)), kind: k.id, name, maker: by ? by.slice(0, 80) : null, year, pages: pages.get(id)!, ...(original && { original }) });
   }
   const mine = rows.filter((r) => r.kind === k.id);
-  console.log(`${k.key}: ${mine.length}, ${nameless} without a name in English, ${mine.filter((r) => r.maker).length} with a maker, ${mine.filter((r) => r.year).length} with a year`);
+  console.log(`${k.key}: ${mine.length}, ${nameless} without a name in English, ${mine.filter((r) => r.maker).length} with a maker, ${mine.filter((r) => r.year).length} with a year, ${mine.filter((r) => r.original).length} with another title of its own`);
 }
 if (KEEP) await writeFile(path.join(KEEP, "rows.json"), JSON.stringify(rows));
 
