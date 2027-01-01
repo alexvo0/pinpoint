@@ -4,7 +4,8 @@ import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import { noteSlip } from "@/lib/health";
 import { createClient } from "@/lib/supabase/server";
-import { filesFor, NAME_INDEX, NAME_KINDS, namePath, plainName, searchNames, setOf, type FoundRow, type NameIndex, type NameRow, type NameSet } from "@/lib/name-files";
+import { comesClose } from "@/lib/import-goes";
+import { filesFor, foundBy, NAME_INDEX, NAME_KINDS, namePath, plainName, searchNames, setOf, type FoundRow, type NameIndex, type NameRow, type NameSet } from "@/lib/name-files";
 
 const FILES = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/names`;
 const open = promisify(gunzip);
@@ -22,12 +23,14 @@ const ROOM = 60;
 const kept = new Map<string, Promise<FoundRow[]>>();
 async function packed(set: NameSet, path: string): Promise<Buffer> {
   // A file never changes under its name, so the cache all servers share may keep it.
-  const res = await fetch(`${FILES}/${set}/${path}`, { next: { revalidate: 30 * 86_400 }, signal: AbortSignal.timeout(4000) });
+  const get = () => fetch(`${FILES}/${set}/${path}`, { next: { revalidate: 30 * 86_400 }, signal: AbortSignal.timeout(4000) });
+  // A list of a hundred names opens a good sixty files, and one that fails would leave all of them unfound.
+  const res = await get().then((r) => (r.status >= 500 ? get() : r), get);
   if (!res.ok) throw new Error(`names: ${res.status} for ${path}`);
   return Buffer.from(await res.arrayBuffer());
 }
 async function read(set: NameSet, path: string): Promise<FoundRow[]> {
-  return (JSON.parse((await open(await packed(set, path))).toString()) as NameRow[]).map((row) => ({ row, plain: plainName(row[1], set) }));
+  return (JSON.parse((await open(await packed(set, path))).toString()) as NameRow[]).map((row) => ({ row, plain: plainName(foundBy(row), set) }));
 }
 function file(set: NameSet, path: string): Promise<FoundRow[]> {
   const key = `${set}/${path}`, have = kept.get(key) ?? read(set, path);
@@ -108,9 +111,29 @@ export async function rowsNamed(names: string[], kinds: string[]): Promise<Recor
       for (let one = todo.pop(); one; one = todo.pop()) {
         const by = new Map<string, NameRow[]>();
         for (const r of await file(set, namePath(index.release, one[0]))) if (only.has(r.row[4])) by.set(r.plain, [...(by.get(r.plain) ?? []), r.row]);
-        for (const [name, plain] of one[1]) { const hit = by.get(plain); if (hit) out[name] = [...(out[name] ?? []), ...hit]; }
+        for (const [name, plain] of one[1]) { const hit = by.get(plain); if (hit) out[name] = [...new Map([...(out[name] ?? []), ...hit].map((r) => [r[0], r])).values()]; }
       }
     }));
   }
+  return out;
+}
+
+/** For names that nothing is called exactly: the rows that are written a little differently ("Play time", "Anchorman 2"), the best known first. */
+export async function rowsNear(names: string[], kinds: string[]): Promise<Record<string, NameRow[]>> {
+  const out: Record<string, NameRow[]> = {}, only = new Set(kinds.map((k) => NAME_KINDS.indexOf(k as (typeof NAME_KINDS)[number]) + 1));
+  for (const set of new Set(kinds.flatMap((k) => setOf(k) ?? []))) {
+    const index = await readIndex(set);
+    if (!index) continue;
+    const at = new Map<number, string[]>();
+    // The beginning is nearly always right, so only the files with that are opened.
+    for (const name of names) { const start = plainName(name, set).slice(0, 4); if (start.length > 2) for (const n of filesFor(index, start)) at.set(n, [...(at.get(n) ?? []), name]); }
+    const todo = [...at];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let one = todo.pop(); one; one = todo.pop()) for (const r of await file(set, namePath(index.release, one[0]))) {
+        if (only.has(r.row[4])) for (const name of one[1]) if (r.plain[0] === plainName(name, set)[0] && comesClose(name, foundBy(r.row))) (out[name] ??= []).push(r.row);
+      }
+    }));
+  }
+  for (const [name, rows] of Object.entries(out)) out[name] = [...new Map(rows.map((r) => [r[0], r])).values()].sort((a, b) => b[5] - a[5]).slice(0, 6);
   return out;
 }
