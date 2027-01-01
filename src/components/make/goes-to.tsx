@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Check } from "@phosphor-icons/react";
-import { importLists, importTo, listsYouMade, namesInFiles, type ImportItem, type OwnOne } from "@/app/import-actions";
+import { importLists, importTo, listsYouMade, namesCloseInFiles, namesInFiles, type ImportItem, type OwnOne } from "@/app/import-actions";
 import { bringIn, findAddresses, makeList, matchNames } from "@/app/own-list-actions";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
 import { inParts, visitsOf, type Thing } from "@/components/make/to-picks";
 import { Sheet } from "@/components/profile/sheet";
 import { asCategory, category, categoryNames, type ListLook } from "@/lib/categories";
-import { goesTo, groupOf, recognise, sortOut, type FileSays, type Near, type Option, type OurList } from "@/lib/import-goes";
+import { goesTo, groupOf, isPick, kindOfNames, recognise, sortOut, type FileSays, type Near, type Option, type OurList } from "@/lib/import-goes";
 import { plain } from "@/lib/list-words";
 import { NAME_KINDS } from "@/lib/name-files";
 import { guessDetails, guessLook, guessWord, MAX_NAMES, NO_PLACE, type NameMatch, type Pick, type Place } from "@/lib/own-lists";
@@ -24,23 +24,25 @@ type Found = { rows: NameMatch[]; country: string | null };
 type Sorted = ReturnType<typeof sortOut>;
 export type Plan = { target: Target; sorted: Sorted | null };
 
+/** Without an answer a hundred films we know would go in as new, so then it says to try again. */
+const inFiles = async (names: string[], kinds: string[]) => { const got = await namesInFiles(names, kinds); if (!got) throw new Error("names"); return got; };
 /** What each name is on a list of these kinds, and how many of them stand on each of our lists. */
 async function sortFor(types: string[], found: Found, years: Map<string, number>): Promise<{ sorted: Sorted; ids: string[] }> {
-  const sorted = await sortNames(types, found, years, namesInFiles);
+  const sorted = await sortNames(types, found, years, inFiles, namesCloseInFiles);
   return { sorted, ids: [...sorted.sure.values()].filter((x) => !x.row).map((x) => x.id) };
 }
 
 /** Looks the names of a file up as soon as it is picked, and says where they go. */
-export function useGoes(names: string[], says: FileSays, years: Map<string, number>, own: boolean, on: boolean) {
+export function useGoes(names: string[], says: FileSays, years: Map<string, number>, own: boolean, on: boolean, /** The list of ours they are on: everything goes there. */ here?: string) {
   const key = on ? names.join("\n") : "";
   const [got, setGot] = useState<{ key: string; found: Found | null; plan: Plan; first: Plan | null; error: string | null } | null>(null), [busy, setBusy] = useState(false);
-  const now = useRef({ says, years, own });
-  useEffect(() => { now.current = { says, years, own }; });
+  const now = useRef({ says, years, own, here });
+  useEffect(() => { now.current = { says, years, own, here }; });
   useEffect(() => {
     if (!key) return;
     let live = true;
     const t = setTimeout(async () => {
-      const all = key.split("\n"), { says: s, years: y, own: mine } = now.current, NEW: Plan = { target: { to: "new" }, sorted: null };
+      const all = key.split("\n"), { says: s, years: y, own: mine, here: at } = now.current, NEW: Plan = { target: { to: "new" }, sorted: null };
       const done = (g: Omit<NonNullable<typeof got>, "key">) => { if (live) setGot({ key, ...g }); };
       try {
         const found: Found = { rows: [], country: null };
@@ -49,9 +51,11 @@ export function useGoes(names: string[], says: FileSays, years: Map<string, numb
           if (!r.ok) return done({ found: null, plan: NEW, first: null, error: r.error });
           found.rows.push(...r.data.rows); found.country ??= r.data.country;
         }
-        const types = live ? recognise(s, found.rows, categoryNames()) : null;
+        let types = live ? recognise(s, found.rows, categoryNames()) : null;
+        // Most films are no thing of ours yet, so a few of the names are looked up among all titles we know.
+        if (!types && live && !s.ranked && !s.names.some(isPick)) { const few = all.slice(0, 40); types = kindOfNames(few, await inFiles(few, [...NAME_KINDS])); }
         if (!types) return done({ found, plan: NEW, first: null, error: null });
-        const { sorted, ids } = await sortFor(types, found, y), lists = await importLists(ids, types), to = lists.ok ? goesTo(lists.data, types, all.length) : null;
+        const { sorted, ids } = await sortFor(types, found, y), lists = await importLists(ids, types), to = lists.ok ? goesTo(lists.data, types, all.length, at) : null;
         const plan: Plan | null = to && { target: { to: "ours", ...to }, sorted };
         done({ found, plan: plan && !mine ? plan : NEW, first: plan, error: null });
       } catch { done({ found: null, plan: NEW, first: null, error: NO }); }

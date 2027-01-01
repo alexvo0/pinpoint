@@ -17,6 +17,7 @@ import { listHref, partKey, partQuery, typeItems } from "@/lib/list-parts";
 import { PartPills } from "@/components/part-pills";
 import { ListSearch, SeeWhole, ShowAll, ShowMore, SortFilter, StayOnTop } from "@/components/list-controls";
 import { AddButton } from "@/components/add-sheet";
+import { BringHere } from "@/components/make/bring-card";
 import { LogAnyway } from "@/components/log-anyway";
 import { AfterTick, NoteOpened } from "@/components/after-tick";
 import { NearYou } from "@/components/near-you";
@@ -186,6 +187,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
         </StayOnTop>
       )}
 
+      {list.yoursFirst && list.signedIn && !ours && !own && !closed && !list.failed && !list.allDone && !list.q && !list.part && !list.fact && !compact && !list.way && list.categoryKey && <BringHere id={list.id} kind={list.categoryKey} />}
       {!own && list.ideas.length > 0 && <Waiting key={list.ideas.map((i) => i.id).join()} items={list.ideas} by={list.about.by.name} />}
       <TogetherHead />
       <div className="mt-1.5">

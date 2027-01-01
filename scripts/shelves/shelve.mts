@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Client } from "pg";
 import { inSpans } from "../../src/lib/shelf/files.ts";
@@ -51,6 +52,12 @@ async function asKept(db: Client, list: string, places: Straight[], before: Kept
 export async function make(db: Client, to: Bucket, list: string, patch: Patch = new Map(), release = newRelease(), straight: Straight[] = []): Promise<{ things: number; bytes: number; added: number }> {
   await to.ready();
   const old = await stateOf(db, list), before = old ? (await filed(to, old)).map((f) => f.kept) : [];
+  // A newer file of places can know the name of one that is in the files already.
+  const newer = new Map(straight.map((p) => [`${p.source} ${p.key}`, p]));
+  for (const k of before) {
+    const p = newer.get(`${k.source} ${k.key}`);
+    if (p && !(p.name === k.name && isDeepStrictEqual(p.attributes, k.attributes))) patch.set(k.id, { name: p.name, attributes: p.attributes });
+  }
   if (patch.size) {
     const { rows } = await db.query<{ id: string; slug: string }>("select id, public.slugify(name) as slug from unnest($1::bigint[], $2::text[]) x(id, name)", [[...patch.keys()], [...patch.values()].map((p) => p.name)]);
     const slugs = new Map(rows.map((r) => [Number(r.id), r.slug]));

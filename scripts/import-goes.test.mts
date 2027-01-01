@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bestRow, goesTo, isRanked, plainTopic, recognise, sortOut, yearsOf, type OurList } from "../src/lib/import-goes.ts";
+import { bestRow, comesClose, goesTo, isRanked, kindOfNames, plainTopic, recognise, sortOut, yearsOf, type OurList } from "../src/lib/import-goes.ts";
+import { fullTitles, spelled } from "../src/lib/short-names.ts";
 import { fitOf, type NameMatch } from "../src/lib/own-lists.ts";
 import type { NameRow } from "../src/lib/name-files.ts";
 
@@ -100,4 +101,36 @@ test("typed by themselves before and ours by now: ours, without a question", () 
   assert.deepEqual(sorted([typed]), ["70", 0]);
   const mis = sortOut([{ name: "Les Mis", exact: [{ ...typed, name: "Les Mis" }], like: [{ ...ours, name: "Les Misérables" }] }], { sort: ["musical"], country: null, mostly: null });
   assert.deepEqual([mis.sure.size, mis.near[0]?.on], [0, true], "one of ours that comes close is asked, also when they typed it before");
+});
+
+test("a title that is written a little differently", () => {
+  for (const [typed, name] of [["Play time", "Playtime"], ["Memories of murders", "Memories of Murder"], ["Project hail-Mary", "Project Hail Mary"]]) assert.equal(comesClose(typed, name), "same", typed);
+  for (const [typed, name] of [["Anchorman 2", "Anchorman 2: The Legend Continues"], ["The left-hand girl", "Left-Handed Girl"], ["Oslo, 31 August", "Oslo, August 31st"]]) assert.equal(comesClose(typed, name), "like", typed);
+  for (const [typed, name] of [["Rocky 2", "Rocky 3"], ["Heat", "Hearts"], ["Paris", "Paris, Texas"]]) assert.equal(comesClose(typed, name), null, typed);
+});
+test("a short name or a number leads to the full title", () => {
+  const films: [number, string, number, number][] = [[1, "The Lord of the Rings: The Fellowship of the Ring", 2001, 97], [2, "The Lord of the Rings: The Return of the King", 2003, 93], [3, "The Godfather Part II", 1974, 86], [4, "Toy Story", 1995, 117], [5, "John Wick: Chapter 3 – Parabellum", 2019, 48], [6, "Terminator II", 1990, 9], [7, "Terminator 2: Judgment Day", 1991, 92], [8, "The Dark Knight", 2008, 107]];
+  const rows = films.map(([id, name, year, pages]) => [id, name, null, year, 1, pages, ""] as unknown as NameRow);
+  const sort = (name: string) => sortOut([{ name, exact: [], like: [] }], { sort: ["film"], country: null } as unknown as Parameters<typeof sortOut>[1], new Map(), new Map(), new Map([[name, rows.filter((r) => fullTitles(name, ["film"]).includes(r[1]) || comesClose(name, r[1])).sort((a, b) => b[5] - a[5])]]));
+  for (const [typed, id] of [["LOTR 1", 1], ["Lord of the Rings 3", 2], ["LOTR return of the king", 2], ["Godfather 2", 3], ["Toy Story 1", 4], ["John Wick 3", 5], ["T2", 7], ["TDK", 8]] as const) assert.equal(sort(typed).sure.get(typed)?.id, `q${id}`, typed);
+  // A little film of that very name is not picked without asking.
+  assert.equal(sort("Terminator 2").near[0].options[0].id, "q7");
+  for (const typed of ["LOTR", "LOTR 9", "HP", "Lord of the Flies"]) assert.deepEqual(fullTitles(typed, ["film"]), [], typed);
+  assert.deepEqual(fullTitles("LOTR 1", ["book"]), ["The Fellowship of the Ring"]);
+  assert.deepEqual(["lotr", "LOTR 2", "hp", "Paris"].map(spelled), ["lord of the rings", "The Lord of the Rings: The Two Towers", "hp", "Paris"]);
+});
+
+test("something little known by exactly that name gives way to what is meant", () => {
+  const row = (qid: number, name: string, year: number, pages: number): NameRow => [qid, name, "", year, 1, pages, ""], fit = { sort: ["film"], country: null } as unknown as Parameters<typeof sortOut>[1];
+  const pick = (typed: string, named: NameRow[], beside: NameRow[]) => sortOut([{ name: typed, exact: null, like: null }], fit, new Map([[typed, named]]), new Map(), new Map([[typed, beside]]));
+  assert.equal(pick("Ladybird", [row(1, "The Ladybird", 1927, 2)], [row(2, "Lady Bird", 2017, 60)]).sure.get("Ladybird")?.id, "q2");
+  // Equally known: asked. Well known by that name: nothing else is looked at.
+  assert.equal(pick("Shall we dance", [row(1, "Shall We Dance", 1937, 18)], [row(2, "Shall We Dance?", 2004, 24)]).near.length, 1);
+  assert.equal(pick("Ladybird", [row(1, "The Ladybird", 1927, 40)], [row(2, "Lady Bird", 2017, 90)]).sure.get("Ladybird")?.id, "q1");
+});
+test("the names tell what a list is of, when nearly all are of one kind", () => {
+  const files = (kinds: number[]) => Object.fromEntries(kinds.map((k, i) => [`n${i}`, [[i, `n${i}`, null, null, k, 9, ""] as NameRow]])), names = Array.from({ length: 10 }, (_, i) => `n${i}`);
+  assert.ok(kindOfNames(names, files([1, 1, 1, 1, 1, 1, 1, 1]))?.includes("film"));
+  assert.equal(kindOfNames(names, files([1, 1, 1, 1, 2, 2, 2, 3])), null);
+  assert.equal(kindOfNames(names, files([1, 1, 1])), null);
 });
