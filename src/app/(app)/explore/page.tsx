@@ -88,12 +88,12 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
   if (map) {
     const hits = [...(found.best ? [found.best] : []), ...found.things], placed = hits.filter((h) => found.at.has(h.id));
     const things: MapRow[] = placed.length ? [{
-      key: "things", listId: "", part: null, name: found.best?.name ?? `${placed.length} ${plural(cat, placed.length)}`,
+      key: "things", listId: "", part: null, name: found.best?.called?.title ?? found.best?.name ?? `${placed.length} ${plural(cat, placed.length)}`,
       sub: found.best ? (placed.length > 1 ? `${category(found.best.type).label}, and ${placed.length - 1} more` : category(found.best.type).label) : `with \u201c${q.trim()}\u201d in the name`,
       code: null, href: found.best ? `/e/${found.best.id}/${found.best.slug}` : null, categoryKey: placed[0].type, look: null, mark: null, shapes: false, done: 0,
       given: {
         points: placed.map((h) => [...found.at.get(h.id)!, h.done ? 1 : 0, 1, h.id, null]),
-        things: placed.map((h) => ({ id: h.id, name: h.name, slug: h.slug, type: h.type, year: null, place: null, done: h.done, logged: h.logged, rating: null, via: null, way: h.way })),
+        things: placed.map((h) => ({ id: h.id, name: h.called?.title ?? h.name, slug: h.slug, type: h.type, year: null, place: null, done: h.done, logged: h.logged, rating: null, via: null, way: h.way })),
       },
     }] : [];
     const lists: MapRow[] = found.lists.filter((l) => !l.flat).map((l) => ({
