@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { findThings, getLacking, PAGE } from "@/lib/admin";
+import { findThings, getHistory, getLacking, PAGE } from "@/lib/admin";
 import { category } from "@/lib/categories";
 import { AdminPage } from "@/components/admin/wait";
 import { QuerySearch } from "@/components/admin/query-search";
+import { HistoryRows } from "@/components/admin/history-rows";
 import { Pager } from "@/components/admin/paging";
 import { Card, Pill } from "@/components/admin/ui";
 import { CategoryTile } from "@/components/icon";
@@ -22,6 +23,8 @@ export default function ThingsPage({ searchParams }: PageProps<"/admin/things">)
     const type = missing?.slice(0, dot) ?? "", detail = missing?.slice(dot + 1) ?? "";
     const lack = dot > 0 ? await getLacking(type, detail, page) : null;
     const hits = lack ? lack.rows : q.length >= 2 ? await findThings(q) : [];
+    // Nothing typed yet: what was changed last is often what somebody comes back for.
+    const last = !lack && q.length < 2 ? (await getHistory(null, "things", null, 12)).filter((e) => e.entity) : [];
     return (
       <>
         {lack ? (
@@ -38,7 +41,7 @@ export default function ThingsPage({ searchParams }: PageProps<"/admin/things">)
             <QuerySearch label="Find a place, a race track, a film" />
           </>
         )}
-        <Card className="mt-4 overflow-hidden">
+        {last.length > 0 ? <><h2 className="mb-2.5 mt-6 heading">Changed last</h2><HistoryRows edits={last} /></> : <Card className="mt-4 overflow-hidden">
           <ul>
             {hits.map((h) => (
               <li key={h.id} className="border-b border-line last:border-b-0">
@@ -51,7 +54,7 @@ export default function ThingsPage({ searchParams }: PageProps<"/admin/things">)
             ))}
             {!hits.length && <li className="px-4 py-10 text-center text-mut">{lack ? "Nothing is missing here any more." : q.length >= 2 ? "Nothing found with that name." : "Type a name to edit it."}</li>}
           </ul>
-        </Card>
+        </Card>}
         {lack && <Pager base="/admin/things" keep={{ missing }} page={page} size={PAGE} total={lack.total} />}
       </>
     );

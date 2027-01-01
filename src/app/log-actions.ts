@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { branchName, formFields, getEntity, getRowsToAdd, getUser, OWN_ASKS, type FieldDef } from "@/lib/data";
+import { formFields, getEntity, getRowsToAdd, getUser, OWN_ASKS, type FieldDef } from "@/lib/data";
 import { closedText } from "@/lib/closed";
 import { readChoices, type Choice } from "@/lib/choices";
 import { category, type ListLook } from "@/lib/categories";
@@ -9,7 +9,7 @@ import { followedName, type PartRef } from "@/lib/list-parts";
 import { nameRow, namesNotOurs } from "@/lib/known-names";
 import { setOf, type NameSet } from "@/lib/name-files";
 import { getNearSpot, spotOf } from "@/lib/nearby";
-import { wordsFor } from "@/lib/missing-words";
+import { branchOut, chainIn, wordsFor } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields, type FieldBase } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
@@ -81,7 +81,7 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
     q.trim().length < 2 && !d.mine.length && !here ? supabase.rpc("my_log_lists") : null,
   ]);
   const thing = ({ street, closed, reopens, kind, asks, ...r }: Row): LogThing =>
-    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchName(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: askTimes(askRun(askSaw(fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks), r.uses)), r.type, { driven: r.way === "driven" }) });
+    ({ ...r, own: !!r.own, way: r.way ?? null, name: branchOut(r.type, r.name, street), closed: closedText(closed, reopens), metres: phone ? r.metres : null, fields: askTimes(askRun(askSaw(fields(kind, r.own ? [...(asks ?? []), ...OWN_ASKS] : asks), r.uses)), r.type, { driven: r.way === "driven" }) });
   type Own = Omit<LogList, "look" | "part"> & ListLook & { parts: Pick<PartRef, "id" | "name" | "own" | "fact">[] | null };
   return {
     here: here && thing(here), mine: d.mine.map(thing), others: d.others.map(thing), lists: d.lists.map(({ icon, hue, ...l }) => ({ ...l, look: { icon, hue } })),
@@ -91,11 +91,11 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
 }
 
 /** The same rows for one of your lists: what is still open on it, or what has these words. */
-export async function logInList(list: Pick<LogList, "id" | "part" | "way" | "type">, q: string): Promise<LogThing[] | null> {
+export async function logInList(list: Pick<LogList, "id" | "name" | "part" | "way" | "type">, q: string): Promise<LogThing[] | null> {
   if (!list || !idOk(list.id) || (list.part !== null && !idOk(list.part)) || (list.way !== null && !isWay(list.way)) || typeof q !== "string") return null;
   const supabase = await createClient();
   const [got, { data: types }, { data: asks }] = await Promise.all([
-    getRowsToAdd(list.id, wordsFor(typeof list.type === "string" ? list.type : null, q.slice(0, 80)), null, list.part).catch(() => null),
+    getRowsToAdd(list.id, wordsFor(typeof list.type === "string" && typeof list.name === "string" ? chainIn(list.type, list.name) : null, q.slice(0, 80)), null, list.part).catch(() => null),
     supabase.from("entity_types").select("id,key,repeatable"),
     supabase.from("list_log_fields").select("field_key,placement,position,label_override,options_override").eq("list_id", Number(list.id)),
   ]);

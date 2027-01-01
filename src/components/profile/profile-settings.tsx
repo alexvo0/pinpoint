@@ -19,7 +19,7 @@ export async function ProfileSettings({ me }: { me: MyProfile }) {
   return (
     <>
     <Rows title="You">
-      <Row icon={<User size={22} weight="duotone" />} label="Name and photo" now={me.display_name}>
+      <Row icon={<User size={22} weight="duotone" />} at="you" label="Name and photo" now={me.display_name}>
         <div className="mb-3 flex rounded-card border border-edge bg-card p-4">
           <PhotoPicker name={me.display_name || me.username} photo={photo} size={60}>
             <span className="font-medium">{photo ? "Change your photo" : "Add a photo"}</span>

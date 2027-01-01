@@ -8,7 +8,7 @@ import { NO_NEWS, numbersIn, shelves } from "../../src/lib/shelf/ask.ts";
 import type { Bundle } from "../import/types.mts";
 import type { Bucket } from "../places/bucket.mts";
 import { besideLoad, bringBack } from "./beside.mts";
-import { away, back, check, make } from "./shelve.mts";
+import { add, away, back, check, make } from "./shelve.mts";
 
 // A list that is mostly in files has to answer exactly as when all of it stood in the database: every question is asked
 // before and after. Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
@@ -149,6 +149,28 @@ test("a load leaves alone what is in the files and didn't change", options, asyn
   // Handed in with another list: it has to be there to be found.
   assert.equal(await bringBack(db, [{ source: "overture", key: "k101" }], undefined, memory), 1);
   assert.deepEqual(await check(db, memory, "1"), []);
+});
+
+test("a list of thousands goes straight into the files, without filling the database", options, async () => {
+  const count = async () => (await db.query("select count(*)::int as n from public.entities")).rows[0].n as number;
+  const app = wrapped(), page = async (args: object) => await ask(app, "", "my_long_list_page", { p_list_id: L, p_limit: 5, ...args }) as { total: number; rows: { id: string }[] };
+  const were = await count(), had = await db.query("select members from public.list_sizes where list_id = 1"), paris = await db.query("select members from public.part_sizes where list_id = 1 and place_id = 4");
+  const places = Array.from({ length: 30 }, (_, i) => ({ source: "overture", key: `new${i}`, name: `Starbucks Paris, Rue ${i}`, lat: 48.85 + i / 1000, lng: 2.35, country: "FR", city: "Q90", attributes: { address: `Rue ${i}`, city: "Paris" } }));
+  assert.equal((await add(db, memory, "1", places)).added, 30);
+  assert.deepEqual(await check(db, memory, "1"), []);
+  assert.equal(await count(), were, "nothing more in the database");
+  assert.equal((await db.query("select members from public.list_sizes where list_id = 1")).rows[0].members, had.rows[0].members + 30);
+  assert.equal((await db.query("select members from public.part_sizes where list_id = 1 and place_id = 4")).rows[0].members, paris.rows[0].members + 30);
+  // A second time nothing is new, and one that somebody ticks comes into the database as any other.
+  assert.equal((await add(db, memory, "1", places)).added, 0);
+  const { rows } = await page({ p_q: "starbucks 29", p_sort: "az" }) as { rows: { id: string }[] };
+  assert.equal(rows.length, 1);
+  await ask(app, SAM, "my_tick", { p_entity: Number(rows[0].id), p_on: true });
+  assert.equal(await count(), were + 1);
+  assert.deepEqual((await db.query("select p.canonical_name as n from public.containment_edges g join public.entities p on p.id = g.parent_id where g.child_id = $1 order by 1", [rows[0].id])).rows.map((r) => r.n), ["France", "Paris"]);
+  assert.deepEqual(await check(db, memory, "1"), []);
+  // One that somebody has in the database already isn't made again.
+  assert.equal((await add(db, memory, "1", places)).added, 0);
 });
 
 test("the numbers of things are found in a question, and those of lists aren't", () => {

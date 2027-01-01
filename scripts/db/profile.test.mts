@@ -77,6 +77,7 @@ beforeEach(async () => {
     select public.refresh_list_member_places();
     insert into auth.users (id, email, raw_user_meta_data) values
       ('${ALEX}', 'a@example.com', '{"name":"Alex"}'), ('${NOOR}', 'n@example.com', '{"name":"Noor"}');
+    update public.profiles set username = lower(display_name);
     insert into public.list_follows (user_id, list_id, position)
       select '${ALEX}', x, x from unnest(array[${CITIES}, ${COUNTRIES}, ${STADIUMS}, ${SECRET}]) x;`);
 });

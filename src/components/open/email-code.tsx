@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, EnvelopeSimple } from "@phosphor-icons/react";
 import { afterAsking, afterCode, clock, CODE_LENGTH, digits, keepSent, parseSent, readSent, waitLeft, type Sent } from "@/lib/email-code";
+import { YourName } from "@/components/open/your-name";
 import { createClient } from "@/lib/supabase/client";
 
 /** Signing in by email, for the pop-up and the sign-in page: `sent` is there once an email is on its way, and then `<EmailCode>` takes the place of everything else. */
@@ -48,12 +49,15 @@ export function EmailBox({ mail, busy = mail.busy }: { mail: EmailSignIn; busy?:
 /** After sending: six boxes for the code, and in as soon as the last digit is there. The heading comes from where it stands. */
 export function EmailCode({ mail, sent, heading }: { mail: EmailSignIn; sent: Sent; heading: (says: string) => ReactNode }) {
   const [code, setCode] = useState(""), [state, setState] = useState<"idle" | "busy">("idle"), [no, setNo] = useState<ReturnType<typeof afterCode> | null>(null), [again, setAgain] = useState(false);
+  const [nameless, setNameless] = useState(false);
   const [left, setLeft] = useState(() => waitLeft(sent, Date.now())), trying = useRef(false);
   useEffect(() => {
     const look = () => setLeft(waitLeft(sent, Date.now())), t = setInterval(look, 500);
     return () => clearInterval(t);
   }, [sent]);
 
+  // Through the same door as Google, which knows where somebody new begins.
+  const on = () => location.assign(callback(mail.next()));
   const check = async (token: string) => {
     if (trying.current) return;
     trying.current = true;
@@ -62,8 +66,10 @@ export function EmailCode({ mail, sent, heading }: { mail: EmailSignIn; sent: Se
     trying.current = false;
     if (error) { setState("idle"); return setNo(afterCode(error)); }
     keepSent(null);
-    // Through the same door as Google, which knows where somebody new begins.
-    location.assign(callback(mail.next()));
+    // An email says no name, so who never gave one is asked for it here (Alex, 31 Dec 2026). When this can't be read, Home asks.
+    const { data } = await createClient().rpc("my_home_welcome");
+    if (data && !data.named) return setNameless(true);
+    on();
   };
   const type = (typed: string) => {
     if (trying.current) return;
@@ -75,6 +81,7 @@ export function EmailCode({ mail, sent, heading }: { mail: EmailSignIn; sent: Se
   };
   const resend = async () => { if (await mail.send(sent.email)) { setCode(""); setNo(null); setAgain(true); } };
 
+  if (nameless) return <YourName heading={heading} onDone={on} onClose={on} />;
   const wrong = !!no?.wrong, says = no?.says ?? mail.says;
   return (
     <div className="text-center">

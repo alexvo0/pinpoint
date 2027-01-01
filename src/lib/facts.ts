@@ -19,6 +19,7 @@ const FACTS: Record<string, [key: string, label: string, kind: FactKind][]> = {
   rail_journey: [["journey_type", "Kind of journey", "text"], ["from", "From", "text"], ["to", "To", "text"], ["length_km", "Length in km", "number"], ["opened", "Opened", "number"]],
   station: [["lines", "Lines", "list"], ["zone", "Zone", "text"], ["opened", "Opened", "number"]],
   musical: [["writer", "Writer", "text"], ["first_year", "First year", "number"], ["venues", "Theatres", "hand"], ["awards", "Prizes", "hand"]],
+  opera: [["composer", "Composer", "text"], ["first_year", "First year", "number"], ["venues", "Theatres", "hand"], ["awards", "Prizes", "hand"]],
   museum: [["city", "Town", "text"], ["area", "Area", "text"], ["museum_type", "Kind of museum", "text"], ["awards", "Prizes", "hand"]],
   play: [["writer", "Writer", "text"], ["first_year", "First year", "number"], ["venues", "Theatres", "hand"], ["awards", "Prizes", "hand"]],
   wonder: [["city", "Town", "text"], ["architect", "Architect", "text"], ["area", "Area", "text"], ["landmark_type", "What it is", "text"], ["awards", "Prizes", "hand"]],
@@ -37,9 +38,11 @@ Object.assign(FACTS, {
   ski_resort: [["ski_areas", "Ski areas", "list"]],
   airport: [["city", "City served", "text"], ["iata", "Airport code", "text"]],
   airline: [["iata", "Airline code", "text"]],
+  food_chain: [["from", "From", "text"], ["serves", "Serves", "list"]],
   plane_type: [["maker", "Maker", "text"], ["versions", "Versions", "list"]],
   series: [["year", "First year", "number"], ["creator", "Creator", "text"], ["seasons", "Seasons", "number"], ["cast", "Cast", "list"]],
   video_game: [["year", "Year", "number"], ["make", "Maker", "text"], ["platforms", "Platforms", "list"]],
+  pub: [["brand", "Chain", "text"], ["city", "City", "text"], ["address", "Address", "text"], ["website", "Website", "text"]],
   castle: [["city", "Town", "text"]],
   cathedral: [["city", "Town", "text"]],
   zoo: [["city", "Town", "text"]],
@@ -47,7 +50,7 @@ Object.assign(FACTS, {
   karting_track: [["city", "Town", "text"], ["setting", "Indoor or outdoor", "text"], ["karts", "Karts", "text"], ["website", "Website", "text"]],
 } satisfies typeof FACTS);
 /** Every place can close (src/lib/closed.ts). Empty rows are offered to the back-end and to whoever suggests. */
-export const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "festival", "museum", "theatre", "wonder", "musical", "rail_journey", "station", "airport", "airline", "karting_track"];
+export const CAN_CLOSE = ["stadium", "race_track", "restaurant", "mcdonalds", "pub", "festival", "museum", "theatre", "wonder", "musical", "rail_journey", "station", "airport", "airline", "karting_track", "food_chain"];
 for (const key of CAN_CLOSE) FACTS[key] = [...(FACTS[key] ?? []), ["closed", "Closed since", "text"], ["reopens", "Reopens", "text"]];
 FACTS.other = [["kind", "What it is", "text"], ["city", "City", "text"], ["address", "Address", "text"]];
 const HIDDEN = new Set(["wikidata", "nearby_wikidata", "whs_refs", "approximate_position", "componentOf", "componentIdSource", "cca2", "cca3", "osm", "overture"].map((k) => `a.${k}`));

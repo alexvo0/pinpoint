@@ -1,0 +1,2653 @@
+# Food chains of the world, for food-chains.mts: chosen by hand out of Wikidata and the name suggestion index of OpenStreetMap (BSD),
+# with where a chain comes from and what it is known for (at most three, the main one first). Those without a Wikidata id were
+# found among the places of the eight launch countries (Overture Maps). Closed is a year or "yes". The last column is the place in the QSR 50 of 2026.
+# source	key	name	also called	from	serves	closed	Wikipedias	QSR 50
+wikidata	Q38076	McDonald's	McDo|Maccies|Macca's|McD	US	Burgers		139	1
+wikidata	Q584601	Baskin-Robbins	Burton's Ice Cream Shop|Baskin Robins	US	Ice cream		116	
+wikidata	Q177054	Burger King	Insta-Burger King	US	Burgers		112	8
+wikidata	Q524757	KFC	Kentucky Fried Chicken	US	Chicken		99	19
+wikidata	Q191615	Pizza Hut	Pizza Hut Express	US	Pizza		96	17
+wikidata	Q37158	Starbucks	Starbucks Coffee	US	Coffee		93	2
+wikidata	Q1538507	Jack in the Box	JITB	US	Burgers		63	23
+wikidata	Q1043486	Carl's Jr.	Carl's Junior	US	Burgers		60	37
+wikidata	Q244457	Subway	Doctor's Associates	US	Sandwiches		59	10
+wikidata	Q839466	Domino's	Domino's Pizza	US	Pizza		57	9
+wikidata	Q847743	Dunkin'	Dunkin Donuts|Dunkin D|Dunkin Donuts Coffee|Dunkin' Coffee	US	Bakery, Coffee		55	5
+wikidata	Q277641	A&W	A&w all-american food	US	Burgers		51	
+wikidata	Q752941	Taco Bell		US	Tacos and burritos		49	4
+wikidata	Q1585088	Hardee's		US	Burgers		48	32
+wikidata	Q37614	Jollibee	Jolibe|Jolibee	PH	Burgers, Chicken		48	
+wikidata	Q550258	Wendy's		US	Burgers		48	6
+wikidata	Q1205312	In-N-Out Burger	In-N-Out|In and Out burger	US	Burgers		45	29
+wikidata	Q376627	Whataburger		US	Burgers		45	20
+wikidata	Q816412	Ben & Jerry's	Ben and Jerry’s Ice Cream|Ben en Jerry's	US	Ice cream		39	
+wikidata	Q491516	Chick-fil-A		US	Chicken		39	3
+wikidata	Q324679	Wienerschnitzel		US	Hot dogs and fries		39	
+wikidata	Q918151	Hard Rock Cafe		US	Burgers, Steak and grill		38	
+wikidata	Q1330910	Popeyes	Popeyes Louisiana Kitchen|Popeye's Chicken & Biscuits|Popeyes Famous Fried Chicken	US	Chicken		38	13
+wikidata	Q1143333	Häagen-Dazs	Haagen-Dasz|Haeagen-Dazs	US	Ice cream		36	
+wikidata	Q175106	Tim Hortons		CA	Coffee, Bakery		36	
+wikidata	Q17061332	Smashburger		US	Burgers		35	
+wikidata	Q1141226	Dairy Queen	DQ Grill & Chill	US	Ice cream, Burgers		32	18
+wikidata	Q608845	Costa Coffee	Costa	GB	Coffee		30	
+wikidata	Q1131810	Five Guys	Five Guys Burgers & Fries	US	Burgers		30	30
+wikidata	Q1192805	Krispy Kreme	Krispy Krem|Krispy Kreme Doughnuts	US	Bakery		30	
+wikidata	Q2759586	Papa John's	Papa John's Pizza	US	Pizza		29	25
+wikidata	Q112406961	Vkusno i Tochka	Tasty - period|Tasty and dot|Tasty and that's it|Tasty Russia	RU	Burgers		29	
+wikidata	Q630866	Arby's		US	Sandwiches		28	21
+wikidata	Q1025921	Hooters		US	Chicken, Burgers		28	
+wikidata	Q1276832	Hesburger		FI	Burgers		27	
+wikidata	Q1092539	Cinnabon		US	Bakery		26	
+wikidata	Q107406476	Mixue Ice Cream & Tea	Mixue|Mixue Bingcheng	CN	Ice cream, Bubble tea		26	
+wikidata	Q3472954	Nando's	Nando's Chicken	ZA	Chicken		25	
+wikidata	Q1358690	Panda Express	Panda Express Chinese Kitchen	US	Asian		25	11
+wikidata	Q1393809	Little Caesars		US	Pizza		24	26
+wikidata	Q1244034	White Castle		US	Burgers		24	
+wikidata	Q776272	Yoshinoya		JP	Asian		24	
+wikidata	Q2438391	Chuck E. Cheese	Chuck E. Cheese's|Chuck E. Cheese's Pizza|Chuck E. Cheese's Pizza Time Theatre	US	Pizza		23	
+wikidata	Q3114287	McCafé		US	Coffee		23	
+wikidata	Q4386779	Big Boy		US	Burgers, Diners		22	
+wikidata	Q1204169	MOS Burger	MOS Food Services	JP	Burgers		22	
+wikidata	Q911367	BrewDog		GB	Pubs		21	
+wikidata	Q465751	Chipotle	Chipotle Mexican Grill	US	Tacos and burritos		21	7
+wikidata	Q1058722	Shake Shack		US	Burgers		21	34
+wikidata	Q564213	Tchibo		DE	Coffee		21	
+wikidata	Q2589409	Sbarro		US	Pizza		20	
+wikidata	Q621532	Applebee's	Applebee's Neighborhood Grill & Bar	US	Steak and grill		19	
+wikidata	Q3403981	Greggs		GB	Sandwiches, Bakery		19	
+wikidata	Q1535221	Long John Silver's		US	Fish		19	
+wikidata	Q1524184	TGI Fridays	Fridays	US	Steak and grill, Burgers		19	
+wikidata	Q1185675	IHOP	IHOB	US	Diners		18	
+wikidata	Q3088784	Jamba	Jamba Juice	US	Salads and juice		18	
+wikidata	Q249525	Lotteria		JP	Burgers		18	
+wikidata	Q56811344	Luckin Coffee		CN	Coffee		18	
+wikidata	Q3045312	Olive Garden		US	Pasta		18	
+wikidata	Q2109109	Pret A Manger	Pret	GB	Sandwiches		18	
+wikidata	Q1045842	The Cheesecake Factory		US	Diners		18	
+wikidata	Q1189695	Denny's	Danny's Coffee Shops|Danny's Donuts|Denny's Coffee Shops|Denny's Diner	US	Diners		17	
+wikidata	Q2666365	Gloria Jean's	Gloria Jean's Coffees	US	Coffee		17	
+wikidata	Q5638920	Haidilao	Haidilao Hot Pot	CN	Asian		17	
+wikidata	Q106013567	MrBeast Burger	Beast Burger	US	Burgers		17	
+wikidata	Q74866	Nordsee		DE	Fish		17	
+wikidata	Q286494	Quick		BE	Burgers		17	
+wikidata	Q6137375	Sukiya		JP	Asian		17	
+wikidata	Q1701206	Waffle House		US	Diners		17	
+wikidata	Q50024	Bubba Gump Shrimp Company	Bubba Gump Shrimp	US	Fish		16	
+wikidata	Q1912172	Max		SE	Burgers		16	
+wikidata	Q1065819	Mister Donut		JP	Bakery		16	
+wikidata	Q1094101	Peet's Coffee	Peet's Coffee & Tea	US	Coffee		16	
+wikidata	Q509255	Buffalo Wild Wings	BW3|B-Dubs|Buffalo Wild Wings & Weck	US	Chicken		15	
+wikidata	Q1089932	Church's Texas Chicken	Church's Chicken|Texas Chicken	US	Chicken		15	49
+wikidata	Q699142	Din Tai Fung		TW	Asian		15	
+wikidata	Q1936229	Quiznos	Quiznos Sub	US	Sandwiches		15	
+wikidata	Q846301	Red Lobster		US	Fish		15	
+wikidata	Q7561808	Sonic	Sonic Drive-In	US	Burgers		15	16
+wikidata	Q1141384	The Coffee Bean & Tea Leaf	The Coffee Bean	US	Coffee		15	
+wikidata	Q503715	Wagamama		GB	Asian		15	
+wikidata	Q2811992	Wimpy	WimpyUK	ZA	Burgers, Diners		15	
+wikidata	Q950269	Burgeranch		IL	Burgers		14	
+wikidata	Q1072948	Chili's	Chili's Grill & Bar|It's Just Wings	US	Tacos and burritos, Steak and grill		14	
+wikidata	Q1094923	Cold Stone Creamery		US	Ice cream		14	
+wikidata	Q4492609	Cracker Barrel		US	Diners		14	
+wikidata	Q3595301	Indian Coffee House		IN	Coffee, Asian		14	
+wikidata	Q1319505	Nathan's	Nathan's Famous	US	Hot dogs and fries		14	
+wikidata	Q3370417	Paul	Paul bakery|Paul Coffee Shop	FR	Bakery, Sandwiches		14	
+wikidata	Q3036373	Hungry Jack's	HJ’s	AU	Burgers		13	
+wikidata	Q1051593	Johnny Rockets		US	Burgers		13	
+wikidata	Q670154	Julius Meinl		AT	Coffee		13	
+wikidata	Q886564	Saizeriya		JP	Pasta		13	
+wikidata	Q2699863	Telepizza		ES	Pizza		13	
+wikidata	Q675808	Caffè Nero		GB	Coffee		12	
+wikidata	Q61949318	Dodo Pizza		RU	Pizza		12	
+wikidata	Q10489162	Espresso House		SE	Coffee		12	
+wikidata	Q5581670	Gong Cha		TW	Bubble tea		12	
+wikidata	Q7130852	Panera Bread		US	Sandwiches, Bakery		12	12
+wikidata	Q1194143	Pizza Pizza		CA	Pizza		12	
+wikidata	Q3391111	Rainforest Cafe		US	Burgers, Steak and grill		12	
+wikidata	Q28042608	Simit Sarayı		TR	Bakery		12	
+wikidata	Q7707945	Texas Roadhouse		US	Steak and grill		12	
+wikidata	Q891163	Bojangles	Bojangles' Famous Chicken 'n Biscuits	US	Chicken		11	33
+wikidata	Q1076816	Chowking		PH	Asian		11	
+wikidata	Q1143589	Culver's		US	Burgers		11	24
+wikidata	Q1183818	Del Taco		US	Tacos and burritos		11	48
+wikidata	Q629326	Flunch		FR	Diners		11	
+wikidata	Q5507056	Fuddruckers		US	Burgers		11	
+wikidata	Q2691308	Greenwich	Greenwich Pizza	PH	Pizza		11	
+wikidata	Q1689380	Jimmy John's	Jimmy John's Gourmet Sandwiches|Jimmy John's Sandwiches	US	Sandwiches		11	28
+wikidata	Q1942024	Modern Toilet		TW	Asian		11	
+wikidata	Q3355059	Orange Julius		US	Salads and juice		11	
+wikidata	Q1064893	Outback Steakhouse		US	Steak and grill		11	
+wikidata	Q1016072	Pepper Lunch		JP	Asian		11	
+wikidata	Q662845	PizzaExpress		GB	Pizza		11	
+wikidata	Q7263145	Pyongyang		KP	Asian		11	
+wikidata	Q7304886	Red Robin		US	Burgers		11	
+wikidata	Q506252	Vapiano	Vapiano SE	DE	Pasta		11	
+wikidata	Q4644852	85°C Bakery Cafe	85 Degrees Bakery|85 Degrees Cafe	TW	Coffee, Asian		10	
+wikidata	Q4699761	Ajisen Ramen		JP	Asian		10	
+wikidata	Q11257037	Akindo Sushiro	Sushiro|Sushiro Global|Sushiro Japan	JP	Asian		10	
+wikidata	Q4703536	Albaik		SA	Chicken		10	
+wikidata	Q4822010	Auntie Anne's		US	Bakery		10	
+wikidata	Q786790	Autogrill		IT	Sandwiches, Coffee		10	
+wikidata	Q4887996	Benihana	Benihana's|Benihana's Steakhouse	US	Asian, Steak and grill		10	
+wikidata	Q894578	Boston Pizza		CA	Pizza		10	
+wikidata	Q5017235	Cafe Coffee Day	CCD	IN	Coffee		10	
+wikidata	Q16829306	Chatime		TW	Bubble tea		10	
+wikidata	Q5986105	CoCo Ichibanya	Ichibanya|CoCoICHI	JP	Asian		10	
+wikidata	Q5302338	Doutor Coffee		JP	Coffee		10	
+wikidata	Q1397976	Fatburger		US	Burgers		10	
+wikidata	Q472195	Krystal		US	Burgers		10	
+wikidata	Q5360181	P.F. Chang's	P. F. Chang's China Bistro	US	Asian		10	
+wikidata	Q12621461	Paris Croissant		KR	Bakery		10	
+wikidata	Q942741	Pollo Campero		GT	Chicken		10	
+wikidata	Q7285144	Raising Cane's	Raising Cane's Chicken Fingers|Raising Cane's Chicken	US	Chicken		10	14
+wikidata	Q766329	Seattle's Best Coffee		US	Coffee		10	
+wikidata	Q1848822	Sizzler		US	Steak and grill		10	
+wikidata	Q7605233	Steak 'n Shake		US	Burgers		10	
+wikidata	Q15939607	Wallace	CNHLS	CN	Burgers, Chicken		10	
+wikidata	Q2637272	Wayne's Coffee		SE	Coffee		10	
+wikidata	Q6109362	Wetherspoons	JD Wetherspoon|Spoons	GB	Pubs		10	
+wikidata	Q8025339	Wingstop		US	Chicken		10	15
+wikidata	Q4818942	Au Bon Pain		US	Sandwiches		9	
+wikidata	Q4958263	Braum's		US	Ice cream, Burgers		9	
+wikidata	Q1106640	BreadTalk		SG	Bakery		9	
+wikidata	Q43247503	Café Amazon		TH	Coffee		9	
+wikidata	Q15109854	California Pizza Kitchen		US	Pizza		9	
+wikidata	Q5036616	Captain D's		US	Fish		9	
+wikidata	Q4164819	Chicken Licken		ZA	Chicken		9	
+wikidata	Q106924414	Crumbl	Crumbl Cookies	US	Bakery		9	36
+wikidata	Q3029195	Dippin' Dots		US	Ice cream		9	
+wikidata	Q5349788	Einstein Bros. Bagels		US	Sandwiches		9	
+wikidata	Q582245	FEBO		NL	Hot dogs and fries		9	
+wikidata	Q5451873	Firehouse Subs	firehouse|Firehouse sandwiches|Firehouse sub shop	US	Sandwiches		9	39
+wikidata	Q17054442	Haldiram's		IN	Asian		9	
+wikidata	Q5759361	Highlands Coffee		VN	Coffee, Asian		9	
+wikidata	Q11266830	Ichiran		JP	Asian		9	
+wikidata	Q4236456	Kofe Khauz		RU	Coffee		9	
+wikidata	Q1628625	Kotipizza		FI	Pizza		9	
+wikidata	Q3380773	Marrybrown		MY	Asian, Chicken, Burgers		9	
+wikidata	Q10877253	Marugame Seimen	Marugame Udon|Marukame Udon	JP	Asian		9	
+wikidata	Q7085308	OldTown White Coffee		MY	Coffee, Asian		9	
+wikidata	Q911973	Peppes Pizza	Peppes	NO	Pizza		9	
+wikidata	Q2904053	Pinkberry		US	Ice cream		9	
+wikidata	Q376466	Red Rooster		AU	Chicken		9	
+wikidata	Q3528082	Saravanaa Bhavan	Hotel Saravana Bhavan	IN	Asian		9	
+wikidata	Q21282762	Segafredo	Segafredo Zanetti	IT	Coffee		9	
+wikidata	Q10846129	The Halal Guys		US	Kebab		9	
+wikidata	Q11153709	Tim Ho Wan		HK	Asian		9	
+wikidata	Q8046237	Ya Kun Kaya Toast		SG	Coffee		9	
+wikidata	Q644735	Barista		IN	Coffee		8	
+wikidata	Q4928917	Blue Bottle Coffee		US	Coffee		8	
+wikidata	Q1392113	Bob's		BR	Burgers		8	
+wikidata	Q603617	Boston Market	Boston Chicken	US	Chicken		8	
+wikidata	Q5017191	Caffè Pascucci		IT	Coffee		8	
+wikidata	Q2933012	Café du Monde		US	Coffee		8	
+wikidata	Q5039494	Caribou Coffee		US	Coffee		8	
+wikidata	Q125052867	Chagee		CN	Bubble tea		8	
+wikidata	Q11088820	Chun Shui Tang	Chun Shui Tang Cultral Tea House	TW	Bubble tea		8	
+wikidata	Q5168667	Coppelia		CU	Ice cream		8	
+wikidata	Q123370986	Cotti Coffee	Kùdí Kāfēi	CN	Coffee		8	
+wikidata	Q1399195	Fazoli's		US	Pasta		8	
+wikidata	Q5533323	Genki Sushi	Genki Global Dining Concepts	JP	Asian		8	
+wikidata	Q11666805	Gyoza no Ohsho		JP	Asian		8	
+wikidata	Q1466184	Harvey's		CA	Burgers		8	
+wikidata	Q60875376	Heytea		CN	Bubble tea		8	
+wikidata	Q6445491	Kura Sushi	Kura	JP	Asian		8	
+wikidata	Q3491655	Loving Hut		US	Asian		8	
+wikidata	Q848773	Matsuya Foods	Matsuya Foods Co.|Matsuya	JP	Asian		8	
+wikidata	Q3866841	Mrs. Fields	Mrs. Fields Cookies	US	Bakery		8	
+wikidata	Q4412342	Oporto		AU	Burgers, Chicken		8	
+wikidata	Q7122398	Pacific Coffee		HK	Coffee		8	
+wikidata	Q7160898	Pei Wei	Pei Wei Asian Diner|Pei Wei Asian Kitchen	US	Asian		8	
+wikidata	Q3269017	Quanjude		CN	Asian		8	
+wikidata	Q7304789	Red Ribbon		PH	Bakery		8	
+wikidata	Q7376400	Ruby Tuesday		US	Burgers, Steak and grill		8	
+wikidata	Q7424243	Sarku Japan		US	Asian		8	
+wikidata	Q18636413	Sweetgreen		US	Salads and juice		8	
+wikidata	Q2413520	The Pizza Company		TH	Pizza		8	
+wikidata	Q3535609	Tous les Jours	TLJ	KR	Bakery		8	
+wikidata	Q7928249	Vie de France		JP	Bakery		8	
+wikidata	Q8355805	100 Montaditos	Cervecería 100 Montaditos	ES	Sandwiches		7	
+wikidata	Q2818848	A&W	A&W Canada|A&W Food Services of Canada	CA	Burgers		7	
+wikidata	Q12606781	Angel-in-us	Angel-in-us Coffee	KR	Coffee		7	
+wikidata	Q4787501	Arctic Circle		US	Burgers		7	
+wikidata	Q2878376	Back Yard Burgers		US	Burgers		7	
+wikidata	Q1049599	Bianyifang		CN	Asian		7	
+wikidata	Q4966509	Bridgehead	Bridgehead Coffee	CA	Coffee		7	
+wikidata	Q5017149	Caffebene		KR	Coffee		7	
+wikidata	Q5047520	Carvel		US	Ice cream		7	
+wikidata	Q12236500	Cook Door		EG	Sandwiches		7	
+wikidata	Q5166992	Cook Out		US	Burgers		7	
+wikidata	Q5171598	Corner Bakery	Corner Bakery Cafe	US	Coffee		7	
+wikidata	Q5320229	Délifrance		FR	Bakery		7	
+wikidata	Q5430935	Fairwood		HK	Asian		7	
+wikidata	Q1003020	Fornetti		HU	Bakery		7	
+wikidata	Q5503087	Freshness Burger		JP	Burgers		7	
+wikidata	Q4039560	Golden Corral	Golden Corral Buffet	US	Diners		7	
+wikidata	Q2504930	Habib's		BR	Kebab		7	
+wikidata	Q5877948	HokBen		ID	Asian		7	
+wikidata	Q6184897	Jersey Mike's	Jersey Mike's Subs|Jersey Mike Subs	US	Sandwiches		7	22
+wikidata	Q26221514	Joe & The Juice		DK	Coffee		7	
+wikidata	Q315539	Kochlöffel	Kochloeffel	DE	Chicken, Burgers		7	
+wikidata	Q97221992	Kopi Kenangan	Kenangan Coffee	ID	Coffee		7	
+wikidata	Q6455441	L&L Drive-Inn	L&L Hawaiian Barbecue|L&L|L&L Hawaiian BBQ	US	Asian		7	
+wikidata	Q2046903	Le Pain Quotidien	The Daily Bread	BE	Bakery, Coffee		7	
+wikidata	Q6512823	Lee's Sandwiches	Saigon Gourmet	US	Asian, Sandwiches		7	
+wikidata	Q5976467	Little Sheep	Xiao fei yang	CN	Asian		7	
+wikidata	Q955687	Max Brenner		IL	Coffee		7	
+wikidata	Q4118850	Pizza Inn		US	Pizza		7	
+wikidata	Q3395356	Pollo Tropical		US	Chicken		7	
+wikidata	Q7234777	Potbelly	Potbelly Sandwich Shop|Potbelly Sandwich Works	US	Sandwiches		7	
+wikidata	Q2244796	Schlotzsky's		US	Sandwiches		7	
+wikidata	Q862180	Second Cup		CA	Coffee		7	
+wikidata	Q6134929	Shakey's	Shakey's Pizza|Shakey's Super Delivery|Shakey's Pizza Parlor	PH	Pizza		7	
+wikidata	Q7502907	ShowBiz Pizza Place		US	Pizza	1992	7	
+wikidata	Q5491421	Smoothie King		US	Salads and juice		7	
+wikidata	Q3541983	Tully's Coffee		US	Coffee		7	
+wikidata	Q7990205	Wetzel's Pretzels		US	Bakery		7	
+wikidata	Q3105441	YO! Sushi		GB	Asian		7	
+wikidata	Q8051689	Yellow Cab Pizza	Yellow Cab Pizza Co.	PH	Pizza		7	
+wikidata	Q8067525	Zaxbys	Zaxby's Chicken Fingers & Buffalo Wings	US	Chicken		7	27
+wikidata	Q4704878	Al Tazaj		SA	Chicken		6	
+wikidata	Q2843884	Amorino		FR	Ice cream		6	
+wikidata	Q2909872	Aroma Espresso Bar		IL	Coffee		6	
+wikidata	Q28417381	Bafang Dumpling		TW	Asian		6	
+wikidata	Q466971	Bembos		PE	Burgers		6	
+wikidata	Q4926090	Blenz Coffee		CA	Coffee		6	
+wikidata	Q320430	Block House		DE	Steak and grill		6	
+wikidata	Q4941248	Bonchon Chicken		KR	Chicken, Asian		6	
+wikidata	Q2925606	Brioche Dorée		FR	Bakery, Sandwiches		6	
+wikidata	Q4979810	Bruster's Ice Cream	Bruster's Real Ice Cream	US	Ice cream		6	
+wikidata	Q39045496	BurgerFi		US	Burgers		6	
+wikidata	Q5020502	California Fried Chicken	CFC	ID	Chicken		6	
+wikidata	Q108165952	ChaPanda	chabaidao	CN	Bubble tea		6	
+wikidata	Q5089525	Chefette		BB	Chicken		6	
+wikidata	Q2972189	Cicis	Cici's Pizza	US	Pizza, Diners		6	
+wikidata	Q16132717	Cofix		IL	Coffee		6	
+wikidata	Q63864181	Cộng Cà Phê	Cong	VN	Coffee, Asian		6	
+wikidata	Q5203166	D'Onofrio		PE	Ice cream		6	
+wikidata	Q5228205	Dave & Buster's	D&B	US	Steak and grill		6	
+wikidata	Q5273883	Dicos		CN	Burgers, Chicken		6	
+wikidata	Q11322819	Dom Dom		JP	Burgers		6	
+wikidata	Q5296921	Donut King		AU	Bakery, Coffee		6	
+wikidata	Q5317253	Dutch Bros	Dutch Bros. Coffee	US	Coffee		6	31
+wikidata	Q12611298	Ediya Coffee		KR	Coffee		6	
+wikidata	Q15900479	Formosa Chang		TW	Asian		6	
+wikidata	Q5864366	Foster's Hollywood		ES	Burgers, Steak and grill		6	
+wikidata	Q5496837	Freddy's	Freddy's Frozen Custard & Steakburgers	US	Ice cream, Burgers		6	44
+wikidata	Q1464513	Friendly's		US	Diners, Ice cream		6	
+wikidata	Q3776892	Grom	Grom gelato	IT	Ice cream		6	
+wikidata	Q23019759	Guzman y Gomez	GYG	AU	Tacos and burritos		6	
+wikidata	Q10850949	Hotto Motto		JP	Asian		6	
+wikidata	Q5934913	Hui Lau Shan		HK	Asian		6	
+wikidata	Q16985303	Hungry Howie's	Hungry Howie's Pizza	US	Pizza		6	
+wikidata	Q16997024	Insomnia Cookies		US	Bakery		6	
+wikidata	Q6065417	Ippudo	Hakata Ippūdō	JP	Asian		6	
+wikidata	Q4260444	J.Co Donuts'	J.CO Donuts & Coffee|JCO	ID	Bakery, Coffee		6	
+wikidata	Q4992257	Jensens Bøfhus		DK	Steak and grill		6	
+wikidata	Q11264072	Kani Dōraku		JP	Fish		6	
+wikidata	Q6382658	Kee Wah Bakery		HK	Bakery		6	
+wikidata	Q6391200	Kenny Rogers Roasters		MY	Chicken		6	
+wikidata	Q28453128	Kilimanjaro		NG	Chicken		6	
+wikidata	Q11302679	Komeda Coffee	Komeda|Komeda's Coffee Shop|Komeda's Coffee|Komeda Coffee Shop	JP	Coffee		6	
+wikidata	Q4241838	Kroshka Kartoshka		RU	Hot dogs and fries		6	
+wikidata	Q6441777	Kudu		SA	Sandwiches		6	
+wikidata	Q15909765	Kungfu		CN	Asian		6	
+wikidata	Q6451885	Kyochon		KR	Chicken		6	
+wikidata	Q458295	Little Chef		GB	Diners	2018	6	
+wikidata	Q12163048	Llaollao	llaollao frozen yogurt	ES	Ice cream		6	
+wikidata	Q3259007	LongHorn Steakhouse		US	Steak and grill		6	
+wikidata	Q6695701	Luby's		US	Diners		6	
+wikidata	Q11347085	Lucky Pierrot		JP	Burgers		6	
+wikidata	Q6747622	Manchu Wok		CA	Asian		6	
+wikidata	Q6748573	Mang Inasal		PH	Steak and grill		6	
+wikidata	Q2437379	Maoz Vegetarian		NL	Kebab		6	
+wikidata	Q62082410	Marie Blachère		FR	Bakery		6	
+wikidata	Q23044856	Mom's Touch		KR	Burgers		6	
+wikidata	Q955488	Mr Bigg's		NG	Bakery, Chicken		6	
+wikidata	Q24896406	Nene Chicken		KR	Chicken		6	
+wikidata	Q28563529	New York Pizza		RU	Pizza		6	
+wikidata	Q7049673	Noodles & Company	Noodles World Kitchen	US	Pasta		6	
+wikidata	Q7163311	Penn Station East Coast Subs	Penn Station	US	Sandwiches		6	
+wikidata	Q7199948	Pizza-La		JP	Pizza		6	
+wikidata	Q1363885	Qdoba	Qdoba Mexican Eats|Qdoba Grill|Qdoba Mexican Grill	US	Tacos and burritos		6	38
+wikidata	Q7304565	Red Mango		US	Ice cream, Asian, Salads and juice		6	
+wikidata	Q3442874	Rostic's		RU	Chicken		6	
+wikidata	Q2168802	Rotiboy		MY	Bakery		6	
+wikidata	Q7373311	Roy Rogers		US	Burgers, Sandwiches, Chicken		6	
+wikidata	Q7444079	Secret Recipe		MY	Bakery, Asian		6	
+wikidata	Q488643	Sibylla		SE	Burgers		6	
+wikidata	Q151224	Skyline Chili		US	Hot dogs and fries		6	
+wikidata	Q7643750	Supermac's		IE	Burgers		6	
+wikidata	Q2372909	Swiss Chalet		CA	Chicken		6	
+wikidata	Q7669631	TCBY	The Country's Best Yogurt	US	Ice cream		6	
+wikidata	Q12070488	Taco Cabana		US	Tacos and burritos		6	
+wikidata	Q95722097	Tealive		MY	Coffee		6	
+wikidata	Q4455593	Teremok		RU	Bakery		6	
+wikidata	Q18158741	The Habit Burger Grill	Habit Burger & Grill	US	Burgers		6	
+wikidata	Q2213883	Tony Roma's		US	Steak and grill		6	
+wikidata	Q4051716	Traveler's Coffee		RU	Coffee		6	
+wikidata	Q7858255	Twin Peaks		US	Steak and grill		6	
+wikidata	Q23891278	Wasabi		GB	Asian		6	
+wikidata	Q16997570	Wayback Burgers		US	Burgers		6	
+wikidata	Q7993556	Which Wich?		US	Sandwiches		6	
+wikidata	Q946630	WingStreet		US	Chicken		6	
+wikidata	Q4538474	Yar		RU			6	
+wikidata	Q110811473	ZUS Coffee		MY	Coffee		6	
+wikidata	Q107639197	% Arabica	Percentage Arabica	JP	Coffee		5	
+wikidata	Q2880019	Baja Fresh		US	Tacos and burritos		5	
+wikidata	Q112871189	Big Mamma		FR	Pizza, Pasta		5	
+wikidata	Q4906876	Biggby Coffee	Biggby	US	Coffee		5	
+wikidata	Q4926479	Blimpie	Blimpie Subs & Salads	US	Sandwiches		5	
+wikidata	Q11334905	Blue Seal		JP	Ice cream		5	
+wikidata	Q4978656	Bruegger's Bagels	Bruegger's|Michel's Bakery Café	US	Sandwiches		5	
+wikidata	Q944655	Buffalo Grill		FR	Steak and grill		5	
+wikidata	Q5016149	Cactus Club Cafe		CA	Steak and grill		5	
+wikidata	Q3649598	Caffè Vergnano 1882	Caffè Vergnano|Vergnano	IT	Coffee		5	
+wikidata	Q5017233	Café Café		IL	Coffee		5	
+wikidata	Q1066777	Charleys Philly Steaks	Charleys Cheesesteaks|Charley's Grilled Subs	US	Sandwiches		5	
+wikidata	Q5094466	Chevys Fresh Mex		US	Tacos and burritos		5	
+wikidata	Q2963156	Chez Ashton	Ashton	CA	Hot dogs and fries		5	
+wikidata	Q5096233	Chicken Cottage		GB	Chicken		5	
+wikidata	Q23461416	Chicken Republic		NG	Chicken		5	
+wikidata	Q19720749	Chicken Salad Chick		US	Chicken		5	
+wikidata	Q5125081	Claim Jumper		US	Steak and grill		5	
+wikidata	Q65084369	CoCo	CoCo Fresh Tea & Juice	TW	Bubble tea		5	
+wikidata	Q873767	Coffeeshop Company		AT	Coffee		5	
+wikidata	Q5175243	Così		US	Sandwiches		5	
+wikidata	Q5178843	Cousins Subs		US	Sandwiches		5	
+wikidata	Q4131558	Coyote Ugly Saloon		US	Pubs		5	
+wikidata	Q30948118	Dan Dan Burger		TW	Burgers		5	
+wikidata	Q108292298	Dave's Hot Chicken		US	Chicken		5	47
+wikidata	Q5272578	Dick's Last Resort		US	Pubs		5	
+wikidata	Q5285003	Dixy Chicken		GB	Chicken		5	
+wikidata	Q54958282	Duck Donuts		US	Bakery		5	
+wikidata	Q5315537	Dunn Brothers Coffee	Dunn Bros. Cofee	US	Coffee		5	
+wikidata	Q5329375	East Side Mario's		CA	Pasta		5	
+wikidata	Q1007312	Eddie Rocket's		IE	Burgers, Diners		5	
+wikidata	Q17239262	Eggslut		GB	Sandwiches		5	
+wikidata	Q1298438	Egon		NO	Pizza, Burgers, Pasta		5	
+wikidata	Q4703422	El Corral	Hamburguesas El Corral	CO	Burgers		5	
+wikidata	Q5368759	Emack & Bolio's		US	Ice cream		5	
+wikidata	Q5433448	Famous Dave's		US	Steak and grill		5	
+wikidata	Q5453133	First Kitchen		JP	Burgers		5	
+wikidata	Q5464133	Fogo de Chão		US	Steak and grill		5	
+wikidata	Q112913418	German Doner Kebab	GDK	GB	Kebab		5	
+wikidata	Q5580198	Goldilocks	Goldilocks Bakeshop	PH	Bakery		5	
+wikidata	Q5592430	Graeter's	Graeter's Ice Cream	US	Ice cream, Bakery		5	
+wikidata	Q564256	Grimaldi's Pizzeria		US	Pizza		5	
+wikidata	Q11349387	Gyu-Kaku		JP	Asian, Steak and grill		5	
+wikidata	Q5640540	Hakkasan		GB	Asian		5	
+wikidata	Q2900869	Havanna	Havanna Argentina|Alfajores Havanna	AR	Coffee		5	
+wikidata	Q5738371	Herfy		SA	Burgers		5	
+wikidata	Q3136174	Hippopotamus		FR	Steak and grill		5	
+wikidata	Q6093003	Italian Tomato		JP	Asian, Pasta		5	
+wikidata	Q113758075	Karen's Diner		AU	Diners		5	
+wikidata	Q2855257	Katsuya		JP	Asian		5	
+wikidata	Q4234505	Korchma Taras Bulba		RU			5	
+wikidata	Q48947300	Kuzina		RU	Bakery		5	
+wikidata	Q17118857	La Michoacana	Paletería La Michoacana|Helados La Michoacana|La Nueva Michoacana|Paleterías La Michoacana	MX	Ice cream		5	
+wikidata	Q6666872	Logan's Roadhouse		US	Steak and grill		5	
+wikidata	Q19903469	MOD Pizza	Made on Demand	US	Pizza		5	
+wikidata	Q17116336	Mado		TR	Coffee		5	
+wikidata	Q118149500	Mak.by		BY	Burgers		5	
+wikidata	Q17020087	Marble Slab Creamery		US	Ice cream		5	
+wikidata	Q6757382	Marco's Pizza		US	Pizza		5	43
+wikidata	Q6800562	McCormick & Schmick's		US	Fish, Steak and grill		5	
+wikidata	Q120998343	Mega MGC Coffee	MGC|Mega Coffee	KR	Coffee		5	
+wikidata	Q10865579	Mercuries Food Chain	Mercuries Food	TW	Asian		5	
+wikidata	Q111995141	Mie Gacoan	Gacoan	ID	Asian		5	
+wikidata	Q5361801	Mr. Pizza		KR	Pizza		5	
+wikidata	Q6929225	Mr. Sub		CA	Sandwiches		5	
+wikidata	Q107351710	Naixue	Nayuki|NaiSnow	CN	Bubble tea		5	
+wikidata	Q24702031	Noble Family Steak House	Noble Steak	TW	Steak and grill		5	
+wikidata	Q17005286	Old Chang Kee		SG	Asian		5	
+wikidata	Q7102588	Original Tommy's		US	Burgers		5	
+wikidata	Q48743717	Osaka Ohsho		JP	Asian		5	
+wikidata	Q110428053	Pasibus		PL	Burgers		5	
+wikidata	Q55629932	Phở Hòa		US	Asian		5	
+wikidata	Q7757289	Pita Pit		CA	Sandwiches		5	
+wikidata	Q7199972	Pizza Patrón		US	Pizza		5	
+wikidata	Q11995777	Pizzabakeren		NO	Pizza		5	
+wikidata	Q3399307	Portillo's	Portillo's Hot Dogs	US	Hot dogs and fries, Burgers		5	
+wikidata	Q7242489	Prezzo		GB	Pizza, Pasta		5	
+wikidata	Q11347765	Ramen Jirō		JP	Asian		5	
+wikidata	Q7334856	Ringer Hut		JP	Asian		5	
+wikidata	Q1445337	Robert's Coffee		FI	Coffee		5	
+wikidata	Q7362714	Romano's Macaroni Grill		US	Pasta		5	
+wikidata	Q7376154	Rubio's	Rubio's Coastal Grill|Rubio's Fresh Mexican Grill	US	Tacos and burritos		5	
+wikidata	Q110127908	Salad and Go		US	Salads and juice		5	
+wikidata	Q7500392	Shoney's		US	Diners		5	
+wikidata	Q3056765	Steers		ZA	Burgers		5	
+wikidata	Q2695932	Stumptown Coffee Roasters		US	Coffee		5	
+wikidata	Q12337737	Sunset Boulevard	Sunset	DK	Burgers, Sandwiches		5	
+wikidata	Q15920674	Sushi Express		TW	Asian		5	
+wikidata	Q6640658	Swensen's		US	Ice cream		5	
+wikidata	Q15715284	TKK Fried Chicken		TW	Chicken		5	
+wikidata	Q7673962	Taco John's		US	Tacos and burritos		5	
+wikidata	Q7673969	Taco Time		US	Tacos and burritos		5	
+wikidata	Q3144504	Tai Ping Koon Restaurant		HK	Asian		5	
+wikidata	Q7722411	The Chicken Rice Shop		MY	Asian, Chicken		5	
+wikidata	Q7744066	The Keg	The Keg Steakhouse and Bar	CA	Steak and grill		5	
+wikidata	Q3530375	Togo's	Togo's Sandwiches	US	Sandwiches		5	
+wikidata	Q18142418	Tom N Toms		KR	Coffee, Bakery, Salads and juice		5	
+wikidata	Q11675129	Torikizoku		JP	Pubs, Asian		5	
+wikidata	Q7845817	Tropical Smoothie Cafe	Tropical Smoothie	US	Salads and juice		5	35
+wikidata	Q3541154	Trung Nguyên	Trung Nguyên Coffee	VN	Coffee, Asian		5	
+wikidata	Q10921591	Watami		JP	Pubs		5	
+wikidata	Q2567016	White Tower		US	Burgers	2004	5	
+wikidata	Q8023756	Winchell's Donut House	Winchell's Donuts	US	Bakery		5	
+wikidata	Q8015841	Wing Wah	Wing Wah Cake Shop	HK	Bakery		5	
+wikidata	Q95720330	Xing Fu Tang		TW	Bubble tea		5	
+wikidata	Q66196395	Yi Fang Tea	Yifang	TW	Bubble tea		5	
+wikidata	Q8054358	Yogen Früz		CA	Ice cream		5	
+wikidata	Q28417394	YuLoong	EA Dumpling	TW	Asian		5	
+wikidata	Q8072944	Zizzi		GB	Pizza, Pasta		5	
+wikidata	Q12621301	A Twosome Place		KR	Coffee		4	
+wikidata	Q80229	AMT Coffee		GB	Coffee		4	
+wikidata	Q794636	Aida		AT	Coffee, Bakery		4	
+wikidata	Q95691125	Aloha Poké		ES	Asian		4	
+wikidata	Q3632409	Aoki's Pizza	AOKI'S	JP	Pizza		4	
+wikidata	Q2897147	Arcaffe		IL	Coffee		4	
+wikidata	Q1305627	Arome Bakery		HK	Bakery		4	
+wikidata	Q108165945	Auntea Jenny		CN	Bubble tea		4	
+wikidata	Q10859823	Bageterie Boulevard		CZ	Sandwiches		4	
+wikidata	Q4842316	Bahama Breeze		US	Steak and grill		4	
+wikidata	Q131301972	Bakehouse		HK	Bakery		4	
+wikidata	Q25464984	Bakmi GM		ID	Asian		4	
+wikidata	Q4879766	Beefeater	Beefeater Grill	GB	Steak and grill, Pubs		4	
+wikidata	Q8246508	Bennigan's		US	Steak and grill		4	
+wikidata	Q19873411	Big Smoke Burger		CA	Burgers		4	
+wikidata	Q4920343	Black Bear Diner		US	Diners		4	
+wikidata	Q4924308	Blake's Lotaburger	Blake's|Blake's Burger|Blakes Lotta Burger|Lota Burger	US	Burgers		4	
+wikidata	Q114792509	Blank Street Coffee		US	Coffee		4	
+wikidata	Q23016666	Blaze Pizza	Blaze Pizza - Fast Fire'd Pizzas	US	Pizza		4	
+wikidata	Q4943796	Booster Juice		CA	Salads and juice		4	
+wikidata	Q12062676	Burger Club		UA	Burgers		4	
+wikidata	Q4998537	BurgerFuel		NZ	Burgers		4	
+wikidata	Q61473337	BurgerIM		US	Burgers		4	
+wikidata	Q4998570	Burgerville		US	Burgers		4	
+wikidata	Q4869466	Bâton Rouge	Baton Rouge Steakhouse & Bar	CA	Steak and grill		4	
+wikidata	Q5036283	Capriotti's	Capriotti’s Sandwich Shop	US	Sandwiches		4	
+wikidata	Q5096235	Chicken Express		US	Chicken		4	
+wikidata	Q11301951	Coco’s Japan	Coco's	JP	Diners		4	
+wikidata	Q23461429	Coffee Fellows		DE	Coffee		4	
+wikidata	Q5140923	Coffee Republic		GB	Coffee		4	
+wikidata	Q5140932	Coffee Time		CA	Coffee		4	
+wikidata	Q5177435	Country Style		CA	Coffee		4	
+wikidata	Q16510256	Country Style Cooking	CSC	CN	Chicken		4	
+wikidata	Q5203069	D'Angelo Grilled Sandwiches	D'Angelo Sandwich Shops	US	Sandwiches		4	
+wikidata	Q10934751	Da Niang Dumpling		CN	Asian		4	
+wikidata	Q65122897	Daikiya		CN			4	
+wikidata	Q3032604	Dixie Lee Fried Chicken		CA	Chicken		4	
+wikidata	Q1240741	Donatos Pizza	Donatos	US	Pizza		4	
+wikidata	Q10870490	Dong Lai Shun		CN	Asian		4	
+wikidata	Q11323428	Donq		JP	Bakery		4	
+wikidata	Q17069332	Esquires	Esquires Coffee|Esquires The Organic Coffee Co	CA	Coffee		4	
+wikidata	Q11289828	Excelsior Caffé	EXCELSIOR CAFE	JP	Coffee		4	
+wikidata	Q251760	Exki		BE	Salads and juice, Sandwiches, Bakery		4	
+wikidata	Q5422367	Extreme Pita		CA	Sandwiches		4	
+wikidata	Q104861204	Five Daughters Bakery		US	Bakery		4	
+wikidata	Q5458552	Fleming's	Fleming's Prime Steakhouse & Wine Bar	US	Steak and grill		4	
+wikidata	Q5473851	Fosters Freeze		US	Burgers, Ice cream		4	
+wikidata	Q5490892	Frankie & Benny's	Frankie 'n' Benny's	GB	Pasta, Diners		4	
+wikidata	Q5503051	Freshii		CA	Salads and juice		4	
+wikidata	Q65232204	Friends & Brgrs		FI	Burgers		4	
+wikidata	Q11603490	Gindaco	Gindako|Hotland|Tsukiji Gindaco|Tsukiji Gindako	JP	Asian		4	
+wikidata	Q5564100	Giraffas		BR	Burgers		4	
+wikidata	Q5576353	Godfather's Pizza		US	Pizza		4	
+wikidata	Q3772930	Golden Chick		US	Chicken		4	
+wikidata	Q5583024	Good Times	Good Times Burgers & Frozen Custard	US	Burgers, Ice cream		4	
+wikidata	Q6048146	Goralı		TR	Sandwiches		4	
+wikidata	Q5598629	Great American Cookies	Great American Cookie Co	US	Bakery		4	
+wikidata	Q62273834	Gregory's	Gregory's Micromeals|Gregory's Micromeals & Coffeeright	GR	Sandwiches		4	
+wikidata	Q17220385	Hama-Sushi	Hamazushi	JP	Asian		4	
+wikidata	Q5671849	Harry Ramsden's		GB	Fish		4	
+wikidata	Q5742641	Hero Certified Burgers		CA	Burgers		4	
+wikidata	Q12624386	Hollys Coffee	Hollys	KR	Coffee		4	
+wikidata	Q5893524	Honey Dew Donuts		US	Bakery, Coffee		4	
+wikidata	Q11326608	Honeymoon Dessert		HK	Asian		4	
+wikidata	Q5909922	Hot Dog on a Stick		US	Hot dogs and fries		4	
+wikidata	Q5943909	Hunt Brothers Pizza		US	Pizza		4	
+wikidata	Q36164828	Indira Canteen	Indira Canteens	IN	Asian		4	
+wikidata	Q6110826	Jack's		US	Burgers		4	
+wikidata	Q6208210	Joe's Crab Shack		US	Fish		4	
+wikidata	Q11271464	Jojoen		JP	Steak and grill		4	
+wikidata	Q17064086	Karim's	Karim Hotel|Karim Jama Masjid|Karim’s Hotel	IN	Asian		4	
+wikidata	Q6428706	Kona Grill		US	Asian		4	
+wikidata	Q65087447	Krispy Krunchy Chicken		US	Chicken		4	
+wikidata	Q6439558	Kruzhka		RU	Pubs		4	
+wikidata	Q17323478	L'Osteria		DE	Pasta		4	
+wikidata	Q2041183	La Place		NL	Diners, Sandwiches		4	
+wikidata	Q6512810	Lee's Famous Recipe Chicken	Lee's	US	Chicken		4	
+wikidata	Q21041507	Léon de Bruxelles		FR	Fish		4	
+wikidata	Q6730160	MaggieMoo's Ice Cream and Treatery		US	Ice cream		4	
+wikidata	Q6747864	Mandarin Restaurant		CA	Asian, Diners		4	
+wikidata	Q1564637	Maredo		DE	Steak and grill		4	
+wikidata	Q6779125	Mary Brown's		CA	Chicken		4	
+wikidata	Q15924792	Maxim's Cakes	Meixin Cakes	HK	Bakery		4	
+wikidata	Q7213063	Maxim's MX		HK	Asian		4	
+wikidata	Q17020829	McAlister's Deli		US	Sandwiches		4	45
+wikidata	Q11172707	Meet Fresh		TW	Asian, Ice cream		4	
+wikidata	Q67934215	Milksha	Milkshop	TW	Bubble tea		4	
+wikidata	Q1935533	Millie's Cookies	Millie's	GB	Bakery		4	
+wikidata	Q85785905	Mission BBQ		US	Steak and grill		4	
+wikidata	Q3317535	Mo'men		EG	Sandwiches		4	
+wikidata	Q6889938	Moe's Southwest Grill		US	Tacos and burritos		4	
+wikidata	Q16609167	Mostaza	Mostaza Argentina	AR	Burgers		4	
+wikidata	Q6928843	Mr. Lee		CN	Asian		4	
+wikidata	Q16964876	Muffin Break		AU	Bakery, Coffee		4	
+wikidata	Q6944483	Muzz Buzz		AU	Coffee		4	
+wikidata	Q7013558	New York Fries		CA	Hot dogs and fries		4	
+wikidata	Q104840749	Nobu	Nobu Hospitality|Nobu Hotels	US	Asian		4	
+wikidata	Q10605590	O'Learys		SE	Pubs, Burgers		4	
+wikidata	Q28494040	O'Tacos		FR	Tacos and burritos		4	
+wikidata	Q12323572	Ole & Steen	Lagkagehuset|Ole & Steen Lagkagehuset	DK	Bakery		4	
+wikidata	Q7091305	On The Border	On the Border Mexican Grill & Cantina	US	Tacos and burritos		4	
+wikidata	Q17575847	Pelicana	Pelicana Chicken	KR	Asian, Chicken		4	
+wikidata	Q7190707	Pick Up Stix		US	Asian		4	
+wikidata	Q17021875	Pizza Capers		AU	Pizza		4	
+wikidata	Q7201170	Planet Smoothie		US	Salads and juice		4	
+wikidata	Q3276265	Pomme de Pain		FR	Sandwiches		4	
+wikidata	Q7231273	Port of Subs		US	Sandwiches		4	
+wikidata	Q11832009	Puzata Hata		UA	Diners		4	
+wikidata	Q7297089	Rax		US	Sandwiches		4	
+wikidata	Q20427355	Restoran Sederhana		ID	Asian		4	
+wikidata	Q22915087	Richeese Factory		ID	Chicken		4	
+wikidata	Q7339591	Roadhouse	Roadhouse Grill	IT	Steak and grill		4	
+wikidata	Q17029777	Robeks		US	Salads and juice		4	
+wikidata	Q7356777	Rodilla		ES	Sandwiches		4	
+wikidata	Q16598843	Rossopomodoro	Rossopomodoro Pizza	IT	Pizza		4	
+wikidata	Q7371139	Round Table Pizza		US	Pizza		4	
+wikidata	Q3461079	Sadaharu Aoki	Aoki Sadaharu	JP	Asian, Bakery		4	
+wikidata	Q7401373	Saint Honore Cake Shop		HK	Bakery		4	
+wikidata	Q85799275	Salsarita's Fresh Mexican Grill	Salsarita's	US	Tacos and burritos		4	
+wikidata	Q7489612	Shari's		US	Diners		4	
+wikidata	Q7498017	Shipley Do-Nuts		US	Bakery		4	
+wikidata	Q30891188	Shokoladnitsa	Chocolate girl|Chocolate	RU	Coffee		4	
+wikidata	Q30647224	Slim Chickens		US	Chicken		4	
+wikidata	Q17061785	Souplantation	Sweet Tomatos	US	Diners, Salads and juice		4	
+wikidata	Q7573095	Spangles		US	Burgers, Ice cream		4	
+wikidata	Q7581546	Spur		ZA	Steak and grill, Burgers		4	
+wikidata	Q125955871	Tad's Steaks	tad's steakhouse	US	Steak and grill		4	
+wikidata	Q113365184	TamJai Yunnan Mixian	Tam Jai|Tam Jai Noodle	HK	Asian		4	
+wikidata	Q7683795	Tantalizers		NG	Chicken, Bakery		4	
+wikidata	Q7687722	Tastee Fried Chicken		NG	Chicken		4	
+wikidata	Q10939065	TenRen's Tea		TW	Bubble tea		4	
+wikidata	Q11442172	Tenkaippin		JP	Asian		4	
+wikidata	Q60775742	The Coffee House		VN	Coffee, Asian		4	
+wikidata	Q7755384	The Original Pancake House	TOPH	US	Diners, Bakery		4	
+wikidata	Q7801833	Tijuana Flats		US	Tacos and burritos		4	
+wikidata	Q7803012	Tilted Kilt Pub & Eatery	Tilted Kilt	US	Pubs		4	
+wikidata	Q7850018	Tsui Wah Restaurant		HK	Asian		4	
+wikidata	Q7851262	Tudor's Biscuit World		US	Diners		4	
+wikidata	Q28153939	Uncle Tetsu's Cheesecake		JP	Bakery		4	
+wikidata	Q7897209	Uno Pizzeria & Grill	Uno Chicago Grill	US	Pizza		4	
+wikidata	Q12599540	VIPS		KR	Salads and juice, Steak and grill		4	
+wikidata	Q3553635	Valentine		CA	Burgers		4	
+wikidata	Q7930659	Village Inn		US	Diners		4	
+wikidata	Q10866036	Xiabu Xiabu	xiabu.com	CN	Asian		4	
+wikidata	Q108210209	YGF Malatang	Yangguofu Spicy Hot Pot	CN	Asian		4	
+wikidata	Q11280577	Yayoi	Yayoiken|Meshiyadon	JP	Asian		4	
+wikidata	Q8055004	Yonghe King	Yonghe Dawang	CN	Asian		4	
+wikidata	Q11131335	Yonghe Soy Milk		TW	Asian, Diners		4	
+wikidata	Q8066239	Zankou Chicken		US	Chicken		4	
+wikidata	Q21189222	&pizza		US	Pizza		3	
+wikidata	Q28416350	21Plus	21 Century	TW	Chicken		3	
+wikidata	Q4631768	241 Pizza		CA	Pizza		3	
+wikidata	Q16249965	A Hereford Beefstouw		DK	Steak and grill		3	
+wikidata	Q117270360	A-1 Bakery		JP	Bakery		3	
+wikidata	Q4669331	Abrakebabra		IE	Kebab		3	
+wikidata	Q109237427	Afuri		JP	Asian		3	
+wikidata	Q4740614	Amato's		US	Sandwiches, Pasta		3	
+wikidata	Q557116	Anker	Ankerbrot	AT	Bakery		3	
+wikidata	Q22031794	Apache Pizza		IE	Pizza		3	
+wikidata	Q756154	Atlanta Bread Company		US	Bakery		3	
+wikidata	Q24439157	Azzip Pizza		US	Pizza		3	
+wikidata	Q4835755	BJ's	BJ's Brewhouse	US	Pizza		3	
+wikidata	Q798298	BackWerk		DE	Bakery		3	
+wikidata	Q11960022	Baker Hansen		NO	Bakery, Coffee		3	
+wikidata	Q4849261	Bakers Delight	COBS Bread	AU	Bakery		3	
+wikidata	Q4849266	Bakers Oven		GB	Bakery	2008	3	
+wikidata	Q4849272	Bakers Square		US	Bakery		3	
+wikidata	Q11328598	Bamiyan		JP	Asian		3	
+wikidata	Q4887212	Benedetti's Pizza		MX	Pizza		3	
+wikidata	Q109406096	Betty's Burgers		AU	Burgers		3	
+wikidata	Q13564042	Bikinis Sports Bar & Grill		US	Pubs		3	
+wikidata	Q109745011	Black Sheep Coffee		GB	Coffee		3	
+wikidata	Q4923061	Blackjack Pizza	Blackjack Pizza & Salads	US	Pizza		3	
+wikidata	Q114448902	Blue Frog Bar & Grill	Blue Frog	CN	Pubs, Steak and grill		3	
+wikidata	Q30591352	Bo's Coffee		PH	Coffee		3	
+wikidata	Q4932386	Bob Evans		US	Diners		3	
+wikidata	Q9661352	Bone's		DK	Steak and grill		3	
+wikidata	Q4941599	Bonefish Grill		US	Fish		3	
+wikidata	Q4943789	Boost Juice		AU	Salads and juice		3	
+wikidata	Q110984949	Bread Ahead	Bakery & School|Bakery Bread Ahead|Bread Ahead Bakery|Bread Ahead Bakery & School	GB	Bakery		3	
+wikidata	Q4959217	Breadtop		AU	Asian, Bakery		3	
+wikidata	Q4962678	Brewers Fayre		GB	Pubs		3	
+wikidata	Q4975925	Brown's Chicken	Brown's Chicken & Pasta	US	Chicken		3	
+wikidata	Q4978794	Brumby's Bakeries	Brumby's Bakery|Brumby's	AU	Bakery		3	
+wikidata	Q4982340	Buca di Beppo		US	Pasta		3	
+wikidata	Q4985900	Buffalo Wings & Rings		US	Chicken		3	
+wikidata	Q16828673	Byron	Byron Burgers	GB	Burgers		3	
+wikidata	Q85751038	CAVA	Cava Grill	US	Salads and juice		3	41
+wikidata	Q1025499	Cafe & Bar Celona		DE	Diners		3	
+wikidata	Q1025505	Cafe Extrablatt		DE	Coffee		3	
+wikidata	Q5017108	Cafe Rio		US	Tacos and burritos		3	
+wikidata	Q5017193	Caffè Ritazza		GB	Coffee		3	
+wikidata	Q11294597	Caffè Veloce	Café Veloce	JP	Coffee		3	
+wikidata	Q5017261	Café Rouge	Cafe Rouge AA	GB	Diners		3	
+wikidata	Q5041645	Carlos'n Charlie's		MX	Tacos and burritos		3	
+wikidata	Q25111797	Carluccio's		GB	Pasta		3	
+wikidata	Q5045999	Carrabba's Italian Grill		US	Pasta		3	
+wikidata	Q5089187	Cheddar's	Cheddar's Scratch Kitchen|Cheddar's Casual Café	US	Steak and grill		3	
+wikidata	Q5089247	Cheeburger Cheeburger		US	Burgers		3	
+wikidata	Q5093401	Chester's		US	Chicken		3	
+wikidata	Q104857618	ChicKing		AE	Chicken		3	
+wikidata	Q5096274	Chicken Treat		AU	Chicken		3	
+wikidata	Q18463999	China in Box		BR	Asian		3	
+wikidata	Q10391229	Ching-Shin Fu-Chuan	Ching-Shin	TW	Bubble tea		3	
+wikidata	Q17065023	Chooks to Go		PH	Chicken		3	
+wikidata	Q5118415	Chuy's		US	Tacos and burritos		3	
+wikidata	Q11855379	Classic Pizza		FI	Pizza		3	
+wikidata	Q5136557	Cluck-U Chicken	Cluck University	US	Chicken		3	
+wikidata	Q5139723	Coco's Bakery		US	Bakery		3	
+wikidata	Q60867333	Coffee Island		GR	Coffee		3	
+wikidata	Q55662627	Coffee Like		RU	Coffee		3	
+wikidata	Q22032058	Coffee#1	Coffee one	GB	Coffee		3	
+wikidata	Q97253116	Comebuy	COMEBUYTEA	TW	Bubble tea		3	
+wikidata	Q120997937	Compose Coffee		KR	Coffee		3	
+wikidata	Q2996960	Cora		CA	Diners		3	
+wikidata	Q5184238	Crepes & Waffles		CO	Bakery, Ice cream		3	
+wikidata	Q5189316	Crown Burgers		US	Burgers		3	
+wikidata	Q5221014	Dans le Noir		FR			3	
+wikidata	Q36700804	Dante Coffee		TW	Coffee		3	
+wikidata	Q48970508	Daylight Donuts		US	Bakery		3	
+wikidata	Q65079407	Debonairs Pizza		ZA	Pizza		3	
+wikidata	Q1192443	Der Beck		DE	Bakery		3	
+wikidata	Q19880747	Dickey's Barbecue Pit	Wing Boss	US	Steak and grill		3	
+wikidata	Q16312263	Dindigul Thalappakatti Restaurant		IN	Asian		3	
+wikidata	Q5278624	Dinosaur Bar-B-Que	Dinosaur Barbecue|Dinosaur Barbeque|Dinosaur BBQ	US	Pubs		3	
+wikidata	Q911573	Ditsch		DE	Bakery		3	
+wikidata	Q96376525	Dominó		CL	Hot dogs and fries		3	
+wikidata	Q5289995	Dôme	Dôme Café	AU	Coffee		3	
+wikidata	Q17492665	Edo Japan		CA	Asian		3	
+wikidata	Q65090628	El Pollo Loco		US	Chicken		3	42
+wikidata	Q5385097	Erbert & Gerbert's		US	Sandwiches		3	
+wikidata	Q5396630	Es Teler 77		ID	Asian		3	
+wikidata	Q42903972	Fafa's		FI	Kebab		3	
+wikidata	Q5459945	Flocafé		GR	Coffee		3	
+wikidata	Q28404417	Franco Manca		GB	Pizza		3	
+wikidata	Q3374476	Frasses	Frasses Hamburgare	SE	Burgers		3	
+wikidata	Q5503082	Freshslice Pizza	Freshslice	CA	Pizza		3	
+wikidata	Q7225732	Frisby		CO	Chicken		3	
+wikidata	Q5506218	Frostop		US	Burgers		3	
+wikidata	Q85762348	Fuzzy's Taco Shop		US	Tacos and burritos		3	
+wikidata	Q83870795	GOSCH Sylt	GOSCH	DE	Fish		3	
+wikidata	Q5527509	Gatti's Pizza	Mr Gatti's Pizza	US	Pizza		3	
+wikidata	Q5546987	Georgetown Cupcake		US	Bakery		3	
+wikidata	Q96276741	Geprek Bensu		ID	Chicken		3	
+wikidata	Q11303801	Go Go Curry		JP	Asian		3	
+wikidata	Q16994254	Gold Star Chili	Gold Star	US	Hot dogs and fries		3	
+wikidata	Q5579805	Golden Spoon		US	Ice cream		3	
+wikidata	Q101500324	Good me		CN	Bubble tea		3	
+wikidata	Q5588445	Gourmet Burger Kitchen	GBK	GB	Burgers		3	
+wikidata	Q5885724	Grido	Grido Helado	AR	Ice cream		3	
+wikidata	Q18165852	Grill'd		AU	Burgers		3	
+wikidata	Q11062214	Guangzhou Restaurant		CN	Asian		3	
+wikidata	Q5621751	Guthrie's		US	Chicken		3	
+wikidata	Q5644335	Hamburger Mary's		US	Burgers		3	
+wikidata	Q16983222	Handel's Homemade Ice Cream	Handel's Homemade Ice Cream & Yogurt	US	Ice cream		3	
+wikidata	Q22569868	Hans im Glück		DE	Burgers		3	
+wikidata	Q5652885	Happy Joe's		US	Pizza		3	
+wikidata	Q5652393	Happy's Pizza		US	Pizza		3	
+wikidata	Q16841092	Harald		FI	Steak and grill		3	
+wikidata	Q5659832	Harold's Chicken Shack	Harold's|Harold's Chicken|The Fried Chicken King	US	Chicken		3	
+wikidata	Q5676915	Harvester	Harvester UK	GB	Steak and grill		3	
+wikidata	Q17500669	Hawksmoor		GB	Steak and grill		3	
+wikidata	Q1602607	Hell Pizza		NZ	Pizza		3	
+wikidata	Q85766232	Henry's Tavern		US	Pubs		3	
+wikidata	Q19880790	Hodad's	Hodadies	US	Burgers		3	
+wikidata	Q1623217	Hofpfisterei		DE	Bakery		3	
+wikidata	Q5878035	Hokka Hokka Tei		JP	Asian		3	
+wikidata	Q19726345	Holland Bakery		ID	Bakery		3	
+wikidata	Q15950134	Home Original Chicken		CN	Asian		3	
+wikidata	Q5928324	Huddle House		US	Diners		3	
+wikidata	Q17183098	Hwy55		US	Burgers, Hot dogs and fries, Ice cream		3	
+wikidata	Q21652405	Ikinari Steak		JP	Steak and grill		3	
+wikidata	Q6083699	Islands	Islands Fine Burgers & Drinks	US	Burgers		3	
+wikidata	Q110256533	J&G Fried Chicken		TW	Chicken		3	
+wikidata	Q16997495	J. Alexander's		US	Steak and grill		3	
+wikidata	Q6111066	Jack Astor's	Jack Astor's Bar & Grill	CA	Steak and grill		3	
+wikidata	Q124030785	Janji Jiwa		ID	Coffee		3	
+wikidata	Q16997641	Jason's Deli		US	Sandwiches		3	
+wikidata	Q6199715	Jimmy Buffett's Margaritaville		US	Diners		3	
+wikidata	Q10852718	Jolly-Pasta	Sunday's Sun	JP	Pasta		3	
+wikidata	Q11310628	Jonathan's		JP	Pasta, Asian		3	
+wikidata	Q11310517	Joyfull		JP	Diners		3	
+wikidata	Q6301102	Juan Valdez Café	Juan Valdez	CO	Coffee		3	
+wikidata	Q17573681	Juewei Duck Neck		CN	Asian		3	
+wikidata	Q6305173	Juice It Up!		US	Salads and juice		3	
+wikidata	Q56393853	KOI Thé		SG	Bubble tea		3	
+wikidata	Q6346093	Kaffebrenneriet		NO	Coffee		3	
+wikidata	Q1723381	Kamps		DE	Bakery		3	
+wikidata	Q11263916	Kappa Sushi		JP	Asian		3	
+wikidata	Q6386459	Kelsey's	Kelseys Original Roadhouse	CA	Steak and grill		3	
+wikidata	Q6412104	King Taco		US	Tacos and burritos		3	
+wikidata	Q6418087	Kitcho		JP			3	
+wikidata	Q108919263	Komagene		TR	Kebab		3	
+wikidata	Q27017115	Kushikatsu Tanaka		JP	Pubs		3	
+wikidata	Q6524851	LEON	Feed NHS	GB	Salads and juice		3	
+wikidata	Q3206579	La Belle Province		CA	Burgers, Sandwiches		3	
+wikidata	Q3206980	La Cage		CA	Burgers, Chicken, Sandwiches		3	
+wikidata	Q125259119	La Casa de Toño		MX	Tacos and burritos		3	
+wikidata	Q6464528	La Porchetta		AU	Pasta, Pizza		3	
+wikidata	Q3216107	Lafleur Restaurant		CA	Hot dogs and fries, Burgers		3	
+wikidata	Q6485288	Landwer coffee	Landwer	IL	Coffee		3	
+wikidata	Q6489839	Larry's Giant Subs		US	Sandwiches		3	
+wikidata	Q6504870	Lawry's	Lawry's The Prime Rib	US	Steak and grill		3	
+wikidata	Q67933743	Laya Burger		TW	Burgers, Diners		3	
+wikidata	Q1558025	Le Crobag		DE	Bakery		3	
+wikidata	Q6512734	Ledo Pizza		US	Pizza, Pasta		3	
+wikidata	Q104088629	Lord of the Fries		AU	Burgers		3	
+wikidata	Q96390921	Louisa Coffee		TW	Coffee		3	
+wikidata	Q6689122	Louisiana Famous Fried Chicken	Louisiana Fried Chicken	US	Chicken		3	
+wikidata	Q2491217	Lunch Garden		BE	Diners		3	
+wikidata	Q19589766	Mad Mex Fresh Mexican Grill	Mad Mex|Mad Mex Fresh Mexican	AU	Tacos and burritos		3	
+wikidata	Q6730149	Maggiano's Little Italy	Maggiano's	US	Pasta		3	
+wikidata	Q6792337	Mauds Ice Cream		GB	Ice cream		3	
+wikidata	Q6794508	Max & Erma's		US	Burgers		3	
+wikidata	Q6794477	Max's Restaurant	Max's|Max's of Manila	PH	Asian		3	
+wikidata	Q3853292	Mazzio's		US	Pizza		3	
+wikidata	Q17021323	Mel's Drive-In		US	Diners, Burgers		3	
+wikidata	Q56277798	Mellower Coffee		CN	Coffee		3	
+wikidata	Q6816528	Menchie's	Menchie's Frozen Yogurt	US	Ice cream		3	
+wikidata	Q6827420	Miami Grill	Miami Subs Pizza and Grill	US	Steak and grill		3	
+wikidata	Q6836235	Michel's Patisserie	Michels Coffee	AU	Coffee		3	
+wikidata	Q16952021	Mikel		GR	Coffee		3	
+wikidata	Q3313615	Mikes		CA	Pizza, Pasta, Sandwiches		3	
+wikidata	Q19877025	Milk Bar	Momofuku Milk Bar	US	Bakery, Ice cream		3	
+wikidata	Q138500903	Mister York		SE	Burgers		3	
+wikidata	Q6887425	Moby Dick	Moby Dick House of Kabob	US	Kebab		3	
+wikidata	Q112757409	Mochinut		US	Bakery, Bubble tea		3	
+wikidata	Q6899504	Monginis		IN	Bakery		3	
+wikidata	Q17022490	Montana's	Montana's BBQ & Bar|Montana's Cookhouse	CA	Steak and grill		3	
+wikidata	Q6907053	Moo Moo Restaurant	Mu-Mu	RU	Diners		3	
+wikidata	Q6908759	Mooyah		US	Burgers		3	
+wikidata	Q17022759	Morton's The Steakhouse	Morton's	US	Steak and grill		3	
+wikidata	Q6927497	Moxie's	Moxie's Grill & Bar	CA	Steak and grill, Diners		3	
+wikidata	Q6932113	Mugg & Bean		ZA	Coffee		3	
+wikidata	Q108830023	My Warm Day	My Warm Day Cafe & Brunch	TW	Diners		3	
+wikidata	Q28682440	Nana's Green Tea		JP	Coffee		3	
+wikidata	Q24439154	Naturals	Natural Ice Cream|Naturals Ice Cream	IN	Ice cream		3	
+wikidata	Q2639128	New York Pizza		NL	Pizza		3	
+wikidata	Q96395962	No Brand Burger		KR	Burgers		3	
+wikidata	Q7049671	Noodle Box		AU	Asian		3	
+wikidata	Q25402475	Old Wild West		IT	Steak and grill, Burgers		3	
+wikidata	Q21274949	Origus	Origus Pizza Buffet	CN	Pizza		3	
+wikidata	Q7126094	Pal's	Pal's Sudden Service	US	Burgers		3	
+wikidata	Q17111672	Panago		CA	Pizza		3	
+wikidata	Q7130313	Pancheros	Pancheros Mexican Grill	US	Tacos and burritos		3	
+wikidata	Q18586412	Pancho Villa		FI	Tacos and burritos		3	
+wikidata	Q7130348	Pancho's Mexican Buffet		US	Tacos and burritos		3	
+wikidata	Q11697586	Pans & Company	Pans	ES	Sandwiches		3	
+wikidata	Q7132333	Papa Gino's		US	Pizza		3	
+wikidata	Q7132349	Papa Murphy's		US	Pizza		3	
+wikidata	Q95721282	PappaRich		MY	Asian		3	
+wikidata	Q22101966	Patisserie Valerie		GB	Bakery, Coffee		3	
+wikidata	Q30674569	Paul Bassett		KR	Coffee		3	
+wikidata	Q7169056	Perkins		US	Diners		3	
+wikidata	Q7176401	Peter Piper Pizza		US	Pizza		3	
+wikidata	Q7190564	Piccadilly		US	Diners		3	
+wikidata	Q18166370	Pie Face		AU	Coffee		3	
+wikidata	Q42298558	Pinchos	Pincho Nation	SE	Burgers		3	
+wikidata	Q75324	Pizza California		JP	Pizza		3	
+wikidata	Q12146410	Pizza Celentano		UA	Pizza		3	
+wikidata	Q3389502	Pizza Delight		CA	Pizza		3	
+wikidata	Q10987872	Pizza Haven		AU	Pizza	2008	3	
+wikidata	Q7199971	Pizza Nova		CA	Pizza		3	
+wikidata	Q7199978	Pizza Ranch		US	Pizza		3	
+wikidata	Q20006920	Pizzaiolo		CA	Pizza		3	
+wikidata	Q130216194	Plato Coffee		ZA	Coffee		3	
+wikidata	Q7242321	Pretzelmaker		US	Bakery		3	
+wikidata	Q54953929	PrimoHoagies		US	Sandwiches		3	
+wikidata	Q24841010	Qingfeng Steamed Stuffed Bun Shop	Qingfeng Steamed Dumpling Shop	CN	Asian		3	
+wikidata	Q7268570	Quaker Steak & Lube	the Lube	US	Chicken		3	
+wikidata	Q3771463	Quickly		US	Bubble tea		3	
+wikidata	Q7309875	Rei do Mate		BR	Coffee		3	
+wikidata	Q7336456	Rita's Italian Ice		US	Ice cream		3	
+wikidata	Q7352199	Robin's Donuts		CA	Bakery		3	
+wikidata	Q18390972	Roladin	Roladin Bakery & Café	IL	Coffee		3	
+wikidata	Q3195068	Rolls		FI	Burgers		3	
+wikidata	Q15994199	Rosso		FI	Diners		3	
+wikidata	Q11120884	Royal Host		JP	Diners		3	
+wikidata	Q7376227	Ruby's Diner		US	Diners, Burgers		3	
+wikidata	Q7377556	Rudy's Country Store and Bar-B-Q		US	Steak and grill		3	
+wikidata	Q7382829	Ruth's Chris Steak House		US	Steak and grill		3	
+wikidata	Q7403411	Saladworks		US	Salads and juice		3	
+wikidata	Q18157659	Salt & Straw		US	Ice cream		3	
+wikidata	Q7406113	Saltgrass Steak House		US	Steak and grill		3	
+wikidata	Q2227783	Sausalitos		DE	Tacos and burritos		3	
+wikidata	Q7438891	Scream Pubs	It's A Scream	GB	Pubs		3	
+wikidata	Q140689604	Sede Café		MX	Coffee		3	
+wikidata	Q60992994	Sexytea	Cha Yan Yue Se	CN	Bubble tea		3	
+wikidata	Q7459653	Señor Frog's		MX	Tacos and burritos		3	
+wikidata	Q29509653	Shawarmer		SA	Kebab		3	
+wikidata	Q108056247	Shi Erguo	12 Hot Pot|12 Sabu	TW	Asian		3	
+wikidata	Q7535803	Skippers Seafood & Chowder House		US	Fish		3	
+wikidata	Q7542224	Slug and Lettuce		GB	Pubs		3	
+wikidata	Q7545474	Smithfield's Chicken 'N Bar-B-Q		US	Steak and grill, Chicken		3	
+wikidata	Q7545962	Smokey Bones		US	Steak and grill		3	
+wikidata	Q17020163	Sofra Restaurant	Sofra	GB	Kebab		3	
+wikidata	Q17026438	Songhelou	SongheMianGuan	CN	Asian		3	
+wikidata	Q7565059	Souper Salad		US	Salads and juice		3	
+wikidata	Q7569934	Southern Fried Chicken	SFC|SFC Plus	GB	Chicken		3	
+wikidata	Q7572816	Spaghetti Warehouse		US	Pasta		3	
+wikidata	Q1419041	Spizzico		IT	Pizza		3	
+wikidata	Q7578935	Spoleto		BR	Pasta		3	
+wikidata	Q7581489	Spudulike		GB	Hot dogs and fries		3	
+wikidata	Q3495225	St-Hubert		CA	Chicken, Steak and grill		3	
+wikidata	Q7605235	Steak Escape		US	Sandwiches		3	
+wikidata	Q57516278	Steinecke		DE	Bakery		3	
+wikidata	Q12337197	Sticks'n'Sushi	Sticks & Sushi	DK	Asian		3	
+wikidata	Q7622368	Straw Hat Pizza		US	Pizza		3	
+wikidata	Q18156373	Sulbing		KR	Coffee		3	
+wikidata	Q11173942	Super Star Seafood Restaurant		HK	Fish	2025	3	
+wikidata	Q20687979	Super Super Congee & Noodles		HK	Asian		3	
+wikidata	Q108117854	Sweet7		CN	Bubble tea		3	
+wikidata	Q10936779	Taipan Bread & Cakes		HK	Bakery		3	
+wikidata	Q9012420	Tao Tao Ju	To To Kui	CN	Asian		3	
+wikidata	Q117191831	Tastien Burger	TASITING|Tastien	CN	Burgers		3	
+wikidata	Q15918601	Tasty	Tasty Steak|tasty.com.tw	TW	Steak and grill		3	
+wikidata	Q19849840	Taziki's Mediterranean Cafe		US	Kebab		3	
+wikidata	Q124282698	Tendon Tenya	Tenya	JP	Asian		3	
+wikidata	Q7711610	Thaï Express		CA	Asian		3	
+wikidata	Q126456355	The Alley		TW	Bubble tea		3	
+wikidata	Q7750948	The Melting Pot		US	Diners		3	
+wikidata	Q4051345	The Varsity		US	Hot dogs and fries, Burgers		3	
+wikidata	Q76099070	Tiger Sugar		TW	Bubble tea		3	
+wikidata	Q7807011	Timothy's	Timothy's World Coffee	CA	Coffee		3	
+wikidata	Q48835586	Toks	Tok's Restaurantes	MX	Diners		3	
+wikidata	Q7814003	Tokyo Tokyo		PH	Asian		3	
+wikidata	Q7824587	Top Pot Doughnuts		US	Bakery, Coffee		3	
+wikidata	Q21006828	Tortilla		GB	Tacos and burritos		3	
+wikidata	Q7850742	Tubby's		US	Sandwiches		3	
+wikidata	Q18062004	Twisters		US	Burgers		3	
+wikidata	Q17039666	Uncle Maddio's Pizza Joint		US	Pizza		3	
+wikidata	Q113632545	Van Leeuwen Ice Cream		US	Ice cream		3	
+wikidata	Q48783378	Vips		MX	Diners		3	
+wikidata	Q7939247	Vocelli Pizza		US	Pizza		3	
+wikidata	Q7941645	Voodoo Doughnut		US	Bakery		3	
+wikidata	Q11998794	Výtopna		CZ	Pubs		3	
+wikidata	Q104668297	Wagas		CN	Coffee		3	
+wikidata	Q17032457	Wahlburgers		US	Burgers, Steak and grill, Diners		3	
+wikidata	Q125405428	We, the Pizza		US	Pizza		3	
+wikidata	Q7978323	Weathervane Seafood Restaurants	Weathervane	US	Fish		3	
+wikidata	Q99357750	Wenzel's	Wenzel's the Bakers	GB	Bakery		3	
+wikidata	Q7995414	White Spot		CA	Burgers, Diners		3	
+wikidata	Q8000869	Wild Wing		CA	Chicken		3	
+wikidata	Q8025122	Wing Zone		US	Chicken		3	
+wikidata	Q4020634	Wok to Walk		NL	Asian		3	
+wikidata	Q105051786	WonderWaffel		DE	Bakery		3	
+wikidata	Q106926258	Wushiland Boba	50 Lan|Fifty Lan|Wushi Lan	TW	Bubble tea		3	
+wikidata	Q110927515	Yakiniku Like		JP	Steak and grill		3	
+wikidata	Q8054428	Yogurtland		US	Ice cream		3	
+wikidata	Q4053736	Yolki-palki		RU	Diners		3	
+wikidata	Q8061011	Yum Yum Donuts		US	Bakery		3	
+wikidata	Q17071617	Zaatar w Zeit		LB	Sandwiches		3	
+wikidata	Q8069694	Zesto Drive-In	Zesto	US	Burgers, Ice cream		3	
+wikidata	Q6094914	itsu		GB	Asian		3	
+wikidata	Q16952110	sweetFrog		US	Ice cream		3	
+wikidata	Q8079780	Čili		LT	Pizza		3	
+wikidata	Q135921692	365 Café	365	ES	Coffee, Bakery		2	
+wikidata	Q23043391	4Fingers Crispy Chicken	4 Fingers	SG	Chicken		2	
+wikidata	Q115684369	5 to go		RO	Coffee		2	
+wikidata	Q131838275	7 Brew	7 Brew Coffee|Seven Brew Coffee|Seven Brew Drive-Through Coffee	US	Coffee		2	40
+wikidata	Q118480682	7 Leaves Cafe	7 Leaves	US	Coffee, Asian		2	
+wikidata	Q113951278	A Padaria Portuguesa	The Portuguese Bakery	PT	Bakery		2	
+wikidata	Q18018122	ALEX		DE	Pubs, Diners		2	
+wikidata	Q4807056	ASK Italian	ASK	GB	Pizza, Pasta		2	
+wikidata	Q21006819	Abokado		GB	Asian		2	
+wikidata	Q20312234	Addlove		CN	Bakery		2	
+wikidata	Q4705482	Aladdin's Eatery		US	Kebab		2	
+wikidata	Q115656547	Aladin Foods		BG			2	
+wikidata	Q4728624	All Bar One		GB	Pubs		2	
+wikidata	Q4760327	Andy's Frozen Custard		US	Ice cream		2	
+wikidata	Q4666881	Angus Steakhouse	Aberdeen Angus Steak Houses|Aberdeen Steak Houses|Angus Steak Houses	GB	Steak and grill		2	
+wikidata	Q4765786	Anjappar Chettinad Restaurant		IN	Asian		2	
+wikidata	Q11450866	Anrakutei		JP	Steak and grill		2	
+wikidata	Q11257174	Asakuma		JP	Steak and grill		2	
+wikidata	Q108483950	BJNCX	Nanchengxiang	CN	Asian		2	
+wikidata	Q109413209	Babi		CN	Asian		2	
+wikidata	Q21200483	Back-Factory		DE	Bakery		2	
+wikidata	Q13433690	Bagels & Beans		NL	Coffee		2	
+wikidata	Q2177445	Bakker Bart		NL	Bakery		2	
+wikidata	Q4850765	Balfours	Balfours Bakery	AU	Bakery		2	
+wikidata	Q127781407	Bamboo Sushi		US	Asian		2	
+wikidata	Q2882405	Banette		FR	Bakery		2	
+wikidata	Q115000221	Bao's Pastry		CN	Bakery		2	
+wikidata	Q28445474	Bar Pacific		HK	Pubs		2	
+wikidata	Q4859568	Barbeque Nation		IN	Steak and grill		2	
+wikidata	Q76873807	Bastard Burgers		SE	Burgers		2	
+wikidata	Q131864367	Bayne's	Baynes’s The Family Bakers	GB	Bakery		2	
+wikidata	Q11191008	Beck's Coffee Shop		JP	Coffee		2	
+wikidata	Q4879745	Beef O'Brady's		US	Pubs		2	
+wikidata	Q2894144	Bel Canto		FR			2	
+wikidata	Q139504961	Belchicken	Chitir Chicken	BE	Chicken		2	
+wikidata	Q4883362	Bella Italia	Bella Pasta	GB	Pizza, Pasta		2	
+wikidata	Q17985834	Belushi's	Belushi's Bars	GB	Pubs		2	
+wikidata	Q4895917	Bertucci's		US	Pizza, Pasta		2	
+wikidata	Q11960977	Big Bite	Big Bite Submarines|Big Bite Subs	NO	Sandwiches		2	
+wikidata	Q11276815	Bikkuri Donkey		JP	Burgers		2	
+wikidata	Q4910194	Bill Miller Bar-B-Q		US	Steak and grill		2	
+wikidata	Q47012702	Bill's		GB	Diners		2	
+wikidata	Q63001935	Birds	Birds Bakery	GB	Bakery		2	
+wikidata	Q4917274	Biscuitville		US	Diners		2	
+wikidata	Q131450266	Bisquets Obregón		MX	Tacos and burritos		2	
+wikidata	Q114180329	Black & White Burger		FR	Hot dogs and fries, Burgers		2	
+wikidata	Q64760158	Black Bar Burger	Black Bar 'n' Burger|Black Burger|Black	IL	Burgers		2	
+wikidata	Q96373725	Blue Star Donuts		US	Bakery		2	
+wikidata	Q125537779	Boba Guys		US	Bubble tea		2	
+wikidata	Q62122746	Bonafide		AR	Coffee		2	
+wikidata	Q116646503	Bootlegger Coffee Company		ZA	Coffee		2	
+wikidata	Q23461358	Boston Tea Party		GB	Coffee		2	
+wikidata	Q11278035	Botejyu		JP	Asian		2	
+wikidata	Q2216467	Bram Ladage		NL	Hot dogs and fries		2	
+wikidata	Q11335154	Bronco Billy		JP	Steak and grill		2	
+wikidata	Q100142778	Brownies&downies		NL	Coffee		2	
+wikidata	Q4976672	Browns	Browns Brasserie|Browns Brasserie & Bar	GB	Diners		2	
+wikidata	Q131369998	Bröd & Salt		SE	Bakery, Coffee		2	
+wikidata	Q18208286	Bucking Bull		AU	Steak and grill		2	
+wikidata	Q23461372	Buona	Buona Beef|Chicago's Original Beef|Chicago's Better Beef	US	Sandwiches		2	
+wikidata	Q4998549	Burger Machine		PH	Burgers		2	
+wikidata	Q4998556	Burger Street		US	Burgers, Sandwiches		2	
+wikidata	Q19589751	Burger Urge		AU	Burgers		2	
+wikidata	Q137430497	Burgermeister		DE	Burgers		2	
+wikidata	Q64760337	Burgers Bar		IL	Burgers		2	
+wikidata	Q5001349	Bush's Chicken		US	Chicken		2	
+wikidata	Q48771218	Cabalen		PH	Asian, Diners		2	
+wikidata	Q28035391	Caffè Concerto		GB	Coffee		2	
+wikidata	Q97392256	Café Joyeux		FR	Coffee		2	
+wikidata	Q16540032	Café Martínez		AR	Coffee		2	
+wikidata	Q48816450	Café Yumm!		US	Salads and juice		2	
+wikidata	Q16241484	Café de Coral		HK	Asian		2	
+wikidata	Q131692144	Café de Crié		JP	Coffee		2	
+wikidata	Q110057905	Cake Box		GB	Bakery		2	
+wikidata	Q124374596	California Burrito		IN	Tacos and burritos		2	
+wikidata	Q55606435	California Fish Grill		US	Fish		2	
+wikidata	Q16972129	California Tortilla		US	Tacos and burritos		2	
+wikidata	Q9698946	Casa do Pão de Queijo		BR	Coffee		2	
+wikidata	Q5089491	Chef & Brewer	Chef Brewer	GB	Pubs		2	
+wikidata	Q133872934	Chicken Spot		FR	Chicken		2	
+wikidata	Q109344533	Chien Tu Hot Pot		TW	Asian		2	
+wikidata	Q5766542	China Wok	China Wok Buffet	PE	Asian		2	
+wikidata	Q5101775	Chiquito		GB	Tacos and burritos		2	
+wikidata	Q17509305	Chopt		US	Salads and juice		2	
+wikidata	Q11650214	Choushimaru		JP	Asian		2	
+wikidata	Q115803477	Chungchun Rice Dog	Chungchun	KR	Hot dogs and fries, Asian		2	
+wikidata	Q5119230	Cibo Espresso		AU	Coffee		2	
+wikidata	Q133530537	Classic Savory		PH	Chicken, Asian		2	
+wikidata	Q11855430	Coffee House		FI	Coffee		2	
+wikidata	Q2982390	Cold Rock Ice Creamery		AU	Ice cream		2	
+wikidata	Q2984582	Columbus Café	Columbus Café & Co.	FR	Coffee		2	
+wikidata	Q91025096	Comptoir Libanais		GB	Kebab		2	
+wikidata	Q5167971	Cooplands	Coopland & Son|Cooplands Bakery	GB	Bakery		2	
+wikidata	Q124030035	Cornish Bakery	Pasty Presto	GB	Bakery		2	
+wikidata	Q3116688	Courtepaille	Grill Courtepaille	FR	Steak and grill		2	
+wikidata	Q48699908	Côte Brasserie	Côte|Cote Brasseries	GB	Diners		2	
+wikidata	Q22008973	D.P. Dough		US	Pizza		2	
+wikidata	Q11692586	Da Grasso		PL	Pizza		2	
+wikidata	Q67934123	DaYung's		TW	Bubble tea		2	
+wikidata	Q57076079	De Beren		NL	Steak and grill		2	
+wikidata	Q16920716	De Echte Bakker	The Real Baker|het Echte Bakkersgilde|Echte Bakker	NL	Bakery		2	
+wikidata	Q11320661	Denny's		JP	Diners		2	
+wikidata	Q5269976	DiBella's Subs	DiBella's|DiBella's Old Fashioned Submarines	US	Sandwiches		2	
+wikidata	Q112123475	Ding Tea		TW	Bubble tea		2	
+wikidata	Q48699762	Dishoom		GB	Asian		2	
+wikidata	Q26237090	District Taco		US	Tacos and burritos		2	
+wikidata	Q11640595	Dohtonbori		JP	Asian		2	
+wikidata	Q110239795	Dough Zone		US	Asian		2	
+wikidata	Q1018923	Dreißig	Bäckerei Dreißig	DE	Bakery		2	
+wikidata	Q5326525	Earls		CA	Steak and grill		2	
+wikidata	Q5331211	Eat'n Park		US	Diners		2	
+wikidata	Q21008523	Ed's Easy Diner		GB	Diners		2	
+wikidata	Q5347035	Eegee's		US	Sandwiches		2	
+wikidata	Q96377069	El Jannah		AU	Chicken		2	
+wikidata	Q5359302	Elephant Bar		US	Pubs		2	
+wikidata	Q15291092	Elevation Burger		US	Burgers		2	
+wikidata	Q116272278	Ember Inns		GB	Pubs		2	
+wikidata	Q99231745	Eric Kayser	Maison Kayser|Kayser bakery|Maison Éric Kayser	FR	Bakery		2	
+wikidata	Q15854357	Erster Wiener	Heberer|Wiener Feinbäckerei Heberer|Wiener Feinbäcker Heberer	DE	Bakery		2	
+wikidata	Q97599059	Espressolab		TR	Coffee		2	
+wikidata	Q5435711	Farmer Boys		US	Burgers		2	
+wikidata	Q66768745	Fat Daddy American Fried Chicken		TW	Chicken		2	
+wikidata	Q16980603	Feng Sushi		GB	Asian		2	
+wikidata	Q17069806	Figaro		PH	Coffee		2	
+wikidata	Q5454064	First Watch		US	Diners		2	
+wikidata	Q106623578	Ford's Garage		US	Burgers		2	
+wikidata	Q28823999	Freddo	Freddo Helados|Helados Freddo	AR	Ice cream		2	
+wikidata	Q5504660	Frisch's Big Boy	Frisch's	US	Burgers, Diners		2	
+wikidata	Q102226697	Fruitisimo		CZ	Salads and juice		2	
+wikidata	Q22129759	Furaibo		JP	Pubs		2	
+wikidata	Q121816862	G La Dalle		FR	Burgers		2	
+wikidata	Q5515791	Gabriel Pizza		CA	Pizza		2	
+wikidata	Q110662562	Gail's	GAIL's Bakery	GB	Bakery		2	
+wikidata	Q22101908	Garfunkel's Restaurant	Garfunkel's	GB	Diners		2	
+wikidata	Q124294849	Gen Korean BBQ		US	Asian, Steak and grill		2	
+wikidata	Q5546110	George Webb Restaurant		US	Diners		2	
+wikidata	Q5552625	Gerry's	Gerry's Grill	PH	Asian		2	
+wikidata	Q12587435	Gimbap Cheonguk	Gimbap Heaven	KR	Asian		2	
+wikidata	Q5563202	Gino's East		US	Pizza		2	
+wikidata	Q11649991	Ginza Renoir	Renoir	JP	Coffee		2	
+wikidata	Q5563393	Giordano's Pizzeria	Giordano's	US	Pizza		2	
+wikidata	Q5564102	Giraffe	Giraffe World Kitchen	GB	Diners, Burgers		2	
+wikidata	Q5579615	Golden Krust Caribbean Bakery & Grill		US	Bakery, Steak and grill		2	
+wikidata	Q30941219	Good Morning MACC		TW	Diners		2	
+wikidata	Q5595601	Grandy's		US	Chicken		2	
+wikidata	Q5599297	Great Harvest Bread Company		US	Bakery		2	
+wikidata	Q5600272	Great Wraps		US	Tacos and burritos		2	
+wikidata	Q111363155	Green Tea		CN	Asian		2	
+wikidata	Q43295499	Greg Cafe		IL	Coffee		2	
+wikidata	Q133825859	Gringo		PH	Tacos and burritos		2	
+wikidata	Q20709024	Grotto Pizza		US	Pizza		2	
+wikidata	Q97372889	Grycan		PL	Ice cream		2	
+wikidata	Q87724117	Gusto	Cafe Gusto	JP	Diners		2	
+wikidata	Q11265292	Gyoza no Manshu	Gyoza no Mansyu	JP	Asian		2	
+wikidata	Q11326388	Hachiban Ramen		JP	Asian		2	
+wikidata	Q11275674	Hanamarūdon		JP	Asian		2	
+wikidata	Q11620063	Hanaya Yohei		JP	Asian		2	
+wikidata	Q107669916	Happy Italy		NL	Pasta		2	
+wikidata	Q19903306	Harris + Hoole		GB	Coffee		2	
+wikidata	Q3129230	Hector Chicken		BE	Chicken		2	
+wikidata	Q24567006	Heine Brothers'		US	Coffee		2	
+wikidata	Q11326050	Hiday Hidaka	Hidakaya	JP	Asian		2	
+wikidata	Q5876920	Hog's Breath Cafe	Hog's Australia's Steakhouse|Hog's Breath Saloon	AU	Steak and grill		2	
+wikidata	Q17210103	Hokkaido Ramen Santouka	Ramen Santōka|ab-out|Ramen Santouka	JP	Asian		2	
+wikidata	Q97862657	Holiland		CN	Bakery		2	
+wikidata	Q110061173	Honest Burgers		GB	Burgers		2	
+wikidata	Q5893363	Honey Baked Ham	HoneyBaked|The Honey Baked Ham Co.	US	Sandwiches		2	
+wikidata	Q11520140	Honke Kamadoya		JP	Asian		2	
+wikidata	Q88396880	Hoshino Coffee		JP	Coffee		2	
+wikidata	Q5908897	Hoss's Steak & Sea House	Hoss's|Hoss's Family Steak and Sea	US	Fish, Steak and grill		2	
+wikidata	Q5913100	Houlihan's		US	Steak and grill		2	
+wikidata	Q5929076	Hudsons Coffee		AU	Coffee		2	
+wikidata	Q5943510	Hungry Horse		GB	Pubs		2	
+wikidata	Q1626371	Ihle	Landbäckerei Ihle	DE	Bakery		2	
+wikidata	Q5996553	Il Fornaio		US	Pasta		2	
+wikidata	Q6005623	Imo's Pizza		US	Pizza		2	
+wikidata	Q6038271	Insomnia		IE	Coffee		2	
+wikidata	Q119951349	It's Boba Time	It's Boba Time Cafe	US	Bubble tea		2	
+wikidata	Q24965819	Jamaica Blue		AU	Coffee		2	
+wikidata	Q1229703	Janny's Eis		DE	Ice cream		2	
+wikidata	Q6959786	Java House	Java|Java House Cafe	RW	Coffee		2	
+wikidata	Q16851196	Jeni's Splendid Ice Creams	Jeni's	US	Ice cream		2	
+wikidata	Q4269128	Jeno's Pizza		CO	Pizza		2	
+wikidata	Q16997713	Jet's Pizza		US	Pizza		2	
+wikidata	Q17077817	Jimmy the Greek		CA	Kebab		2	
+wikidata	Q16988127	Jimmy's Restaurants	Jimmy’s World|Jimmy Spices|Jimmy's World Grill & Bar|Jimmy’s Bar	GB	Diners		2	
+wikidata	Q24191943	Joey		CA	Steak and grill		2	
+wikidata	Q6217292	John's Incredible Pizza		US	Pizza		2	
+wikidata	Q6310895	Jumbo King	Jk Burger|mumbai burger	IN	Burgers		2	
+wikidata	Q133863594	Junbi		US	Coffee		2	
+wikidata	Q1561751	Junge	Konditorei Junge|Junge Die Bäckerei.	DE	Bakery		2	
+wikidata	Q6382370	KBTR	Kebab Turki Baba Rafi	ID	Kebab		2	
+wikidata	Q15116031	Kaisers Gute Backstube		DE	Bakery		2	
+wikidata	Q96145071	Karayama		JP	Asian, Chicken		2	
+wikidata	Q24439133	Kaspa's	Kaspa's Desserts	GB	Ice cream		2	
+wikidata	Q6412223	King of Donair		CA	Kebab, Pizza		2	
+wikidata	Q65970311	Kippie	Krijgsman Poeliers	NL	Chicken		2	
+wikidata	Q11518589	Kisoji		JP	Asian		2	
+wikidata	Q124249667	Kitanda		US	Coffee		2	
+wikidata	Q11477145	Kiyoken		JP	Asian		2	
+wikidata	Q134459634	Knead Bakery	Knead	ZA	Bakery, Coffee		2	
+wikidata	Q11484003	Kourakuen		JP	Asian		2	
+wikidata	Q11265679	Kurumaya Ramen		JP	Asian		2	
+wikidata	Q6455616	L'Atelier de Joël Robuchon		FR			2	
+wikidata	Q23461663	La Colombe Coffee Roasters	La Colombe Torrefaction	US	Coffee		2	
+wikidata	Q3207961	La Croissanterie		FR	Sandwiches		2	
+wikidata	Q111903592	La Lucha Sangucheria Criolla	La Lucha	PE	Sandwiches		2	
+wikidata	Q3210704	La Mie Câline		FR	Bakery		2	
+wikidata	Q48835190	La Salsa		US	Tacos and burritos		2	
+wikidata	Q113426257	La Tagliatella		ES	Pasta, Pizza		2	
+wikidata	Q16995804	La Tasca	La Tasca Kitchens	GB	Pubs		2	
+wikidata	Q6460833	LaRosa's Pizzeria	LaRosa's|LaRosa's Family Pizzeria	US	Pizza		2	
+wikidata	Q19875012	Las Iguanas		GB	Tacos and burritos		2	
+wikidata	Q61603998	Laughing Planet		US	Tacos and burritos		2	
+wikidata	Q126684807	Le 129		FR	Sandwiches		2	
+wikidata	Q6517417	Legal Sea Foods		US	Fish		2	
+wikidata	Q63874404	Little Big Burger		US	Burgers		2	
+wikidata	Q6664920	Loch Fyne Restaurants	loch fyne|Loch Fyne Seafood & Grill	GB	Fish		2	
+wikidata	Q60729740	Loetje		NL	Steak and grill		2	
+wikidata	Q6685628	Lou Malnati's Pizzeria		US	Pizza		2	
+wikidata	Q23978250	Luciano	IJssalon Luciano|Luciano IJssalon	NL	Ice cream		2	
+wikidata	Q126346007	Lupe Tortilla		US	Tacos and burritos		2	
+wikidata	Q116871093	Lviv Croissants		UA	Bakery, Sandwiches		2	
+wikidata	Q116056845	M Stand		CN	Coffee		2	
+wikidata	Q97300375	Macu	macutea|Magu Tea House	TW	Bubble tea		2	
+wikidata	Q6735277	Maid-Rite		US	Sandwiches		2	
+wikidata	Q89430707	Maison Landemaine		FR	Bakery		2	
+wikidata	Q19278095	Malzers	Malzers Backstube	DE	Bakery		2	
+wikidata	Q111338344	Manner Coffee		CN	Coffee		2	
+wikidata	Q6762784	Marie Callender's	Perkins & Marie Callender's|PMCI	US	Diners, Bakery		2	
+wikidata	Q55523880	Martin Auer	Auer	AT	Bakery		2	
+wikidata	Q99735903	Marugen Ramen		JP	Asian		2	
+wikidata	Q121141145	Maryland Fried Chicken	MFC|Maryland Chicken	US	Chicken, Fish		2	
+wikidata	Q139504926	Master Poulet		FR	Chicken		2	
+wikidata	Q88183443	Matsunoya		JP	Asian		2	
+wikidata	Q17021360	Mellow Mushroom		US	Pizza		2	
+wikidata	Q110671982	Mendocino Farms	Mendocino Farms Sandwich Market	US	Sandwiches, Salads and juice		2	
+wikidata	Q1926453	Mezzo di Pasta		FR	Pasta		2	
+wikidata	Q6844210	Mighty Taco		US	Tacos and burritos		2	
+wikidata	Q6851623	Milestones	Milestones Grill and Bar	CA	Steak and grill, Diners		2	
+wikidata	Q6858987	Miller's Ale House		US	Pubs		2	
+wikidata	Q6860268	Milo's Hamburgers		US	Burgers		2	
+wikidata	Q17022303	Mo's		US	Fish		2	
+wikidata	Q6889933	Moe's Italian Sandwiches		US	Sandwiches		2	
+wikidata	Q21008528	Morley's	Morley's Chicken	GB	Chicken		2	
+wikidata	Q6925120	Mountain Mike's	Mountain Mike's Pizza	US	Pizza		2	
+wikidata	Q139964965	Mowgli Street Food		GB	Asian		2	
+wikidata	Q21016949	Mr. Brown Café		TW	Coffee		2	
+wikidata	Q5439846	MultiVlaai		NL	Bakery		2	
+wikidata	Q113694089	Muwu BBQ		CN	Asian		2	
+wikidata	Q96384226	Mystic South Yunnan Ethnic Cuisine		CN	Asian		2	
+wikidata	Q64140618	Müller & Egerer		DE	Bakery		2	
+wikidata	Q133247254	Nach!		FR	Hot dogs and fries, Sandwiches, Chicken		2	
+wikidata	Q11414722	Nadai Fuji Soba	Fuji Soba	JP	Asian		2	
+wikidata	Q11274132	Nakau		JP	Asian		2	
+wikidata	Q48898937	Nanjing Impressions	njdapaidang	CN	Asian		2	
+wikidata	Q48927936	Napoli Pizza	Napoli|Napoli Fried Chicken	TW	Pizza, Chicken		2	
+wikidata	Q17061887	Nation's Giant Hamburgers		US	Burgers		2	
+wikidata	Q110687861	New Deli		IL	Sandwiches		2	
+wikidata	Q1994827	Nobis	Nobis Printen	DE	Bakery		2	
+wikidata	Q75563038	Nogami		JP	Bakery		2	
+wikidata	Q109378465	Norky's		PE	Chicken		2	
+wikidata	Q7071686	O'Briens	O'Briens Cafe|O'Briens Irish Sandwich Bars	IE	Sandwiches		2	
+wikidata	Q7071703	O'Charley's		US	Steak and grill		2	
+wikidata	Q7071905	O'Neill's		GB	Pubs		2	
+wikidata	Q7072626	OK Diner		GB	Diners		2	
+wikidata	Q54871286	Ojos Locos Sports Cantina	Ojos Locos	US	Pubs		2	
+wikidata	Q106634645	Oliver's Super Sandwiches		HK	Sandwiches		2	
+wikidata	Q108215010	One Price Coffee	OPC	RU	Coffee		2	
+wikidata	Q11435522	Ootoya		JP	Asian		2	
+wikidata	Q18155467	Orange Leaf Frozen Yogurt	Orange Leaf	US	Ice cream		2	
+wikidata	Q11292632	Origin Toshu	Origin Bento	JP	Asian		2	
+wikidata	Q115048716	Osmow's	Osmow's Shawarma|Osmow's Mediterranean	CA	Kebab		2	
+wikidata	Q7119454	PJ's Coffee of New Orleans	PJ's Coffee	US	Coffee		2	
+wikidata	Q55730575	Paik's Coffee		KR	Coffee		2	
+wikidata	Q3384496	Panos		BE	Sandwiches		2	
+wikidata	Q30594855	Papa's	Papa's Fish and Chips	GB	Fish		2	
+wikidata	Q17624435	Pardos Chicken		PE	Chicken		2	
+wikidata	Q18156812	Philz Coffee		US	Coffee		2	
+wikidata	Q108443630	Pho	Pho Cafe	GB	Asian		2	
+wikidata	Q7191325	Pie Five		US	Pizza		2	
+wikidata	Q60746053	Pieology Pizzeria	Pieology	US	Pizza		2	
+wikidata	Q86681898	Pijalnia Wódki i Piwa		PL	Pubs		2	
+wikidata	Q65930663	Pitcher & Piano		GB	Pubs		2	
+wikidata	Q105882930	Pizza Boli's		US	Pizza		2	
+wikidata	Q7199970	Pizza My Heart		US	Pizza		2	
+wikidata	Q12397697	Pizza Móvil		ES	Pizza		2	
+wikidata	Q7199979	Pizza Schmizza		US	Pubs, Pizza		2	
+wikidata	Q7199992	Pizzaland		GB	Pizza	yes	2	
+wikidata	Q123097576	Pizzaman Chickenman		GH	Pizza, Chicken		2	
+wikidata	Q7316076	Poivre Rouge	Restaumarche	FR	Steak and grill		2	
+wikidata	Q11339403	Pompadour		JP	Bakery		2	
+wikidata	Q60741625	Potato Corner		PH	Hot dogs and fries		2	
+wikidata	Q21061591	Poundbakery		GB	Bakery		2	
+wikidata	Q7243049	Primanti Bros.	Primanti Brothers	US	Sandwiches		2	
+wikidata	Q11336224	Pronto		JP	Coffee		2	
+wikidata	Q111943399	Prost		DE	Pubs		2	
+wikidata	Q27825961	Pumpkin	Café Local	GB	Coffee		2	
+wikidata	Q97453277	Purezza		GB	Pizza		2	
+wikidata	Q11523703	Rairaitei		JP	Asian		2	
+wikidata	Q130221273	Ramen Danbo	Danbo	JP	Asian		2	
+wikidata	Q11347773	Ramen Kairikiya	Kairikiya	JP	Asian		2	
+wikidata	Q2154631	Rischart		DE	Bakery		2	
+wikidata	Q101109953	Roberto's Taco Shop		US	Tacos and burritos		2	
+wikidata	Q113114631	Roll'd	Roll'd Vietnamese	AU	Asian		2	
+wikidata	Q65052579	Rosati's	Rosati's Authentic Chicago Pizza	US	Pizza		2	
+wikidata	Q108795782	Runza		US	Sandwiches, Burgers		2	
+wikidata	Q11305988	Saint Marc Café	St. Marc Café	JP	Coffee		2	
+wikidata	Q14955169	Sakae Sushi		SG	Asian		2	
+wikidata	Q48792277	Schnitz		AU	Chicken		2	
+wikidata	Q127417068	Schäfer Dein Bäcker		DE	Bakery		2	
+wikidata	Q1464562	Schäfer's	Schäfers Brot	DE	Bakery		2	
+wikidata	Q117280308	Scooter's Coffee	Scooter's Java Express	US	Coffee		2	50
+wikidata	Q3476059	Scores		CA	Chicken, Steak and grill		2	
+wikidata	Q7441933	Seasons 52		US			2	
+wikidata	Q116646221	Seattle Coffee Company		ZA	Coffee		2	
+wikidata	Q24884997	Serenitea		PH	Bubble tea		2	
+wikidata	Q7497463	Shingle Inn		AU	Bakery		2	
+wikidata	Q489746	Shirokiya		JP	Pubs, Asian		2	
+wikidata	Q107729359	Shuyi Tealicious		CN	Bubble tea		2	
+wikidata	Q7516006	Silver Diner		US	Diners		2	
+wikidata	Q52459868	Sizzle Pie		US	Pizza		2	
+wikidata	Q7546011	Smokin' Joe's		IN	Pizza		2	
+wikidata	Q21573945	Smöoy		ES	Ice cream		2	
+wikidata	Q7547352	Snappy Tomato Pizza	Snappy Tomato	US	Pizza		2	
+wikidata	Q7561989	Sonny's BBQ		US	Steak and grill		2	
+wikidata	Q136432024	Spaghetti House		GB	Pasta		2	
+wikidata	Q25467338	Spartan		RO	Kebab		2	
+wikidata	Q19589778	Spudbar		AU	Hot dogs and fries		2	
+wikidata	Q111018464	St Pierre's Sushi	St Pierre's|St Pierre's presents Sushi of Japan	NZ	Asian		2	
+wikidata	Q11269733	Stamina Taro	Suta Taro	JP	Steak and grill		2	
+wikidata	Q4439856	Stardog!s		RU	Hot dogs and fries		2	
+wikidata	Q7620883	Strada		GB	Pasta, Pizza		2	
+wikidata	Q2357607	Ströck		AT	Bakery		2	
+wikidata	Q11634979	Sukesan Udon		JP	Asian		2	
+wikidata	Q101084415	SunDongbao Beef Steak		TW	Steak and grill		2	
+wikidata	Q62112489	Sunset Grill		CA	Steak and grill		2	
+wikidata	Q3505657	Sushi Shop		FR	Asian		2	
+wikidata	Q25444754	Sushi Wok		RU	Asian		2	
+wikidata	Q114152842	Swig		US	Salads and juice		2	
+wikidata	Q67710247	Syabuyo		JP	Diners		2	
+wikidata	Q20022286	Sándwich Qbano		CO	Sandwiches		2	
+wikidata	Q20962086	TGB (The Good Burger)	TGB|The Good Burger	ES	Burgers		2	
+wikidata	Q126326801	TOMORO Coffee	PT Kopi Bintang Indonesia	ID	Coffee		2	
+wikidata	Q7673958	Taco Bueno		US	Tacos and burritos		2	
+wikidata	Q2386946	Taco Mayo		US	Tacos and burritos		2	
+wikidata	Q135185035	Tasty Crousty		FR	Chicken		2	
+wikidata	Q125856217	Tasty Treat		BD	Bakery		2	
+wikidata	Q16953170	Ted's Montana Grill		US	Steak and grill		2	
+wikidata	Q16956985	Terkenlis		GR	Bakery		2	
+wikidata	Q7714669	The Ashvale		GB	Fish		2	
+wikidata	Q7726599	The Coffee Club		AU	Coffee		2	
+wikidata	Q7727763	The Counter		US	Burgers		2	
+wikidata	Q124366383	The Kickin' Crab		US	Fish		2	
+wikidata	Q7754912	The Old Spaghetti Factory		US	Pasta		2	
+wikidata	Q7811777	Toby Carvery		GB	Pubs, Steak and grill		2	
+wikidata	Q7825113	Toppers Pizza		US	Pizza		2	
+wikidata	Q24439136	Tops Pizza		GB	Pizza		2	
+wikidata	Q106769573	Torchy's Tacos	Torchy’s	US	Tacos and burritos		2	
+wikidata	Q111812481	Trinitea3		TW	Bubble tea		2	
+wikidata	Q113488682	True Food Kitchen		US	Salads and juice		2	
+wikidata	Q67933431	Truedan	Jen Chu Dan|Jenjudan	TW	Bubble tea		2	
+wikidata	Q11272459	Tsubohachi		JP	Pubs, Asian		2	
+wikidata	Q108126892	UGO	Ugo Freshbar|Ugo trade s.r.o.	CZ	Salads and juice		2	
+wikidata	Q7898585	Upper Crust		GB	Sandwiches		2	
+wikidata	Q7911049	Valentino's		US	Pasta		2	
+wikidata	Q18636427	Veggie Grill		US	Salads and juice, Burgers		2	
+wikidata	Q7927650	Vida e Caffè	Vida a caffè	ZA	Coffee		2	
+wikidata	Q87067899	Vintage Inns		GB	Pubs		2	
+wikidata	Q113163467	WaBa Grill		US	Asian		2	
+wikidata	Q21006829	Wahaca		GB	Tacos and burritos		2	
+wikidata	Q7959827	Wahoo's Fish Taco	Wahoo's	US	Tacos and burritos		2	
+wikidata	Q7962149	Walkabout	Walkabout bar|Walkabout pub	GB	Pubs		2	
+wikidata	Q7970646	Warrens Bakery	Warrens	GB	Bakery		2	
+wikidata	Q11418245	Washoku Sato		JP	Asian		2	
+wikidata	Q96323645	Wedomé	Wedome bakery	CN	Bakery		2	
+wikidata	Q7982571	Wendy's Milk Bar	Wendy's Supa Sundaes	AU	Ice cream		2	
+wikidata	Q7774268	West Cornwall Pasty Co.	West Cornwall Pasty	GB	Bakery		2	
+wikidata	Q7988295	Western Sizzlin'		US	Steak and grill		2	
+wikidata	Q39056605	Wetherby Whaler		GB	Fish		2	
+wikidata	Q16909504	Wimpy's Diner		CA	Diners		2	
+wikidata	Q8044020	Xi'an Famous Foods		US	Asian		2	
+wikidata	Q108212427	XiaoLongKan	Xiaolongkan Hot Pot|SHOO LOONG KAN	CN	Asian		2	
+wikidata	Q99735922	Yakiniku King		JP	Steak and grill		2	
+wikidata	Q109598132	Yappari Steak		JP	Steak and grill		2	
+wikidata	Q21189156	Yard House		US	Pubs		2	
+wikidata	Q17059146	Yates's	Yates Wine Lodge	GB	Pubs		2	
+wikidata	Q138569799	Yo-Chi		AU	Ice cream		2	
+wikidata	Q11666874	Yoronotaki		JP	Pubs		2	
+wikidata	Q11280824	Yudetaro		JP	Asian		2	
+wikidata	Q123027117	Yuen Kee Dumpling	Yuen Kee Food|Yuanji Dumpling|Yuanjiyunjiao	CN	Asian		2	
+wikidata	Q67175730	Za Za Bazaar		GB	Diners		2	
+wikidata	Q18636431	Zambrero		AU	Tacos and burritos		2	
+wikidata	Q136796344	Zetteria		JP	Burgers		2	
+wikidata	Q28373904	Zip's	Zip's Drive-in	US	Burgers		2	
+wikidata	Q8072671	Zippy's		US	Asian		2	
+wikidata	Q8075216	Zuma		GB	Asian		2	
+wikidata	Q123655626	hana-musubi		HK	Asian		2	
+wikidata	Q106597459	Çiğköftem		TR	Kebab		2	
+wikidata	Q126542037	231 East Street		FR	Burgers		1	
+wikidata	Q3230326	3 Brasseurs	3 Brewers	FR	Pubs		1	
+wikidata	Q104844785	49th Parallel Coffee Roasters		CA	Coffee		1	
+wikidata	Q136345714	ALittle Tea	yidiandian	CN	Bubble tea		1	
+wikidata	Q108213039	AXIANG Rice Noodles		CN	Asian		1	
+wikidata	Q4664334	Abbott's Frozen Custard		US	Ice cream		1	
+wikidata	Q133859088	Afrik'N'Fusion		FR	Chicken		1	
+wikidata	Q110609570	Al's Beef		US	Sandwiches		1	
+wikidata	Q104878696	Amigos		US	Tacos and burritos		1	
+wikidata	Q4749045	Amy's Ice Creams		US	Ice cream		1	
+wikidata	Q17192637	Andersen		JP	Bakery		1	
+wikidata	Q62267166	Andok's		PH	Chicken		1	
+wikidata	Q98383422	Ange	Boulangerie Ange	FR	Bakery, Sandwiches		1	
+wikidata	Q62267228	Angel's Burger		PH	Burgers		1	
+wikidata	Q96475501	Aroma Joe's	Aroma Joe's Coffee	US	Coffee		1	
+wikidata	Q100701566	Au Bureau		FR	Pubs		1	
+wikidata	Q4822251	Aurelio's Pizza		US	Pizza		1	
+wikidata	Q4833669	B-Bop's		US	Burgers		1	
+wikidata	Q106823498	Bachmeier	Bäcker Bachmeier	DE	Bakery		1	
+wikidata	Q798438	Backhaus Nahrstedt		DE	Bakery		1	
+wikidata	Q66085325	Backstube Wünsche		DE	Bakery		1	
+wikidata	Q4839906	Bacolod Chicken Inasal		PH	Asian, Chicken		1	
+wikidata	Q24354342	Bagelstein		FR	Sandwiches		1	
+wikidata	Q107801364	Baker's Cottage		MY	Bakery		1	
+wikidata	Q123435188	Bakker van Maanen	Van Maanen	NL	Bakery, Coffee		1	
+wikidata	Q123013837	Banana Tree		GB	Asian		1	
+wikidata	Q11276024	BandoTaro Co., Ltd.	Bando Taro	JP	Asian		1	
+wikidata	Q16935493	Bar Louie		US	Pubs		1	
+wikidata	Q807766	Barbarossa Bäckerei		DE	Bakery		1	
+wikidata	Q4859607	Barberitos		US	Tacos and burritos		1	
+wikidata	Q16983668	Barburrito		GB	Tacos and burritos		1	
+wikidata	Q112871922	Bartaco		US	Tacos and burritos		1	
+wikidata	Q135934497	Bavet		BE	Pasta		1	
+wikidata	Q28183324	Beechworth Bakery		AU	Bakery		1	
+wikidata	Q106963815	Benny & Co.		CA	Chicken, Steak and grill		1	
+wikidata	Q136393793	Berberè		IT	Pizza		1	
+wikidata	Q4894265	Berni Inn		GB	Steak and grill	yes	1	
+wikidata	Q4904937	Big Apple Bagels		US	Sandwiches		1	
+wikidata	Q19521346	Big Fernand		FR	Burgers		1	
+wikidata	Q97832915	BigChefs		TR	Diners		1	
+wikidata	Q139679401	Bioburger		FR	Burgers		1	
+wikidata	Q98967977	Bistro Régent	Régent	FR	Steak and grill		1	
+wikidata	Q4920269	Black Angus	Black Angus Steakhouse	US	Steak and grill		1	
+wikidata	Q9174325	Blikle		PL	Bakery		1	
+wikidata	Q137711807	Blue Tokai Coffee Roasters		IN	Coffee		1	
+wikidata	Q131375113	BonJuk		KR	Asian		1	
+wikidata	Q111204601	Bone Daddies		GB	Asian		1	
+wikidata	Q111973095	Boojum		IE	Tacos and burritos		1	
+wikidata	Q113549370	Bouillon Chartier		FR	Diners		1	
+wikidata	Q109229060	Brammibal's Donuts	Brammibal's	DE	Bakery		1	
+wikidata	Q12477245	BreadLife		ID	Bakery		1	
+wikidata	Q110420544	Brewhouse & Kitchen		GB	Pubs		1	
+wikidata	Q111728604	Brezelkönig		CH	Bakery		1	
+wikidata	Q26951425	BrotHaus		DE	Bakery		1	
+wikidata	Q4984775	Buddy's Pizza		US	Pizza		1	
+wikidata	Q108523527	Bumpers	Bumpers Drive-In	US	Burgers		1	
+wikidata	Q113547162	Burger & Lobster		GB	Burgers, Fish		1	
+wikidata	Q114958215	Burrito Company		DE	Tacos and burritos		1	
+wikidata	Q97572517	Bäcker Görtz		DE	Bakery		1	
+wikidata	Q42825993	Bäckerei Fuchs		DE	Bakery		1	
+wikidata	Q106823533	Bäckerei Grimminger	Grimminger	DE	Bakery		1	
+wikidata	Q60303275	Bäckerei Happ		DE	Bakery		1	
+wikidata	Q17310688	Cafe Del Sol		DE	Coffee		1	
+wikidata	Q105210995	Cafe Frei		HU	Coffee		1	
+wikidata	Q6774425	Cafe Joe		IL	Coffee		1	
+wikidata	Q28699799	Café Droptop		KR	Coffee		1	
+wikidata	Q5739148	Café Punta del Cielo		MX	Coffee		1	
+wikidata	Q130549729	Café Quindío		CO	Coffee		1	
+wikidata	Q1027107	Call a Pizza		DE	Pizza		1	
+wikidata	Q11294660	Capricciosa		JP	Pasta		1	
+wikidata	Q5049258	Cassano's Pizza King		US	Pizza		1	
+wikidata	Q5049629	Castaño		CL	Bakery		1	
+wikidata	Q28173415	Chai Point		IN	Coffee		1	
+wikidata	Q124478909	Chaiiwala		GB	Coffee		1	
+wikidata	Q127411207	Chamas Tacos		FR	Tacos and burritos		1	
+wikidata	Q63919315	Checkers	Checkers Drive-In	US	Burgers		1	
+wikidata	Q124669862	Chicken Street	Chicken Street Naan & Fried Chicken	FR	Chicken		1	
+wikidata	Q75336172	Chidóz		NL	Tacos and burritos		1	
+wikidata	Q67936077	Chien Yen Shabu Shabu	Chien Yen Hot Pot	TW	Asian		1	
+wikidata	Q107610595	Chilango		GB	Tacos and burritos		1	
+wikidata	Q65164356	Chiquinho Sorvetes	Chiquinho Ice Cream	BR	Ice cream		1	
+wikidata	Q11272065	Chiyoda Sushi		JP	Asian		1	
+wikidata	Q104631081	ChopChop	ChopChop Asian Express	SE	Asian		1	
+wikidata	Q48965480	Cinnaholic		US	Bakery		1	
+wikidata	Q2975695	Class'croute		FR	Sandwiches, Salads and juice		1	
+wikidata	Q60775550	Clean Juice		US	Salads and juice		1	
+wikidata	Q22000729	Coast to Coast		GB	Steak and grill		1	
+wikidata	Q142194734	Coffee Project		PH	Coffee		1	
+wikidata	Q61092211	Coffeebay		KR	Coffee		1	
+wikidata	Q25613087	Col'Cacchio	Col'Cacchio Pizzeria	ZA	Pizza		1	
+wikidata	Q141595200	Conti's	Conti's Take Out Nook|Conti's Bakeshop	PH	Bakery		1	
+wikidata	Q5167112	Cookies by Design	Cookie Bouquet|Crumb Corps	US	Bakery		1	
+wikidata	Q17511079	Cooper's Hawk		US	Steak and grill		1	
+wikidata	Q5168346	Copeland's		US	Fish		1	
+wikidata	Q140147306	Copenhagen Coffee Lab		DK	Coffee		1	
+wikidata	Q5174239	Cosmo	Cosmo buffet|Cosmo World Buffet	GB	Diners, Asian		1	
+wikidata	Q16988753	Cottage Inn Pizza		US	Pizza		1	
+wikidata	Q5175713	Cotton Patch Cafe		US	Diners		1	
+wikidata	Q111811895	Creams	Creams Cafe	GB	Ice cream, Bakery		1	
+wikidata	Q28226241	DIG	Dig Inn	US	Salads and juice		1	
+wikidata	Q10466019	Daisy's		SE	Burgers		1	
+wikidata	Q122209839	Dallas BBQ		US	Steak and grill		1	
+wikidata	Q121742239	De IJswinckel	IJswinckel	NL	Ice cream		1	
+wikidata	Q136334881	De Pannekoekenbakker		NL	Diners		1	
+wikidata	Q23461481	Del Frisco's Double Eagle Steakhouse		US	Steak and grill		1	
+wikidata	Q74356398	Der Mann		AT	Bakery		1	
+wikidata	Q97780269	Diandoude		HK	Asian		1	
+wikidata	Q105688772	Die Lohner's		DE	Bakery		1	
+wikidata	Q5299628	DoubleDave's Pizzaworks		US	Pizza		1	
+wikidata	Q5329751	East of Chicago Pizza		US	Pizza		1	
+wikidata	Q123412939	Eazie		NL	Asian		1	
+wikidata	Q131838287	Ellianos Coffee		US	Coffee		1	
+wikidata	Q15110332	Emil Reimann		DE	Bakery		1	
+wikidata	Q66088028	Eurasia		UA	Asian		1	
+wikidata	Q5422364	Extreme Pizza		US	Pizza		1	
+wikidata	Q5423177	Ezell's Chicken		US	Chicken		1	
+wikidata	Q114677883	FCB Coffee	The Flying Coffee Bean	GB	Coffee		1	
+wikidata	Q141550541	Famous Belgian Waffles		PH	Bakery		1	
+wikidata	Q112185943	Fatto a Mano	Fatto a Mano Pizzeria	GB	Pizza		1	
+wikidata	Q5444249	Ferguson Plarre's Bakehouse	Ferguson Plarre Bakehouses|Fergusson Plarre's Bakehouse	AU	Bakery		1	
+wikidata	Q3070334	Festival des Pains		FR	Bakery		1	
+wikidata	Q48802600	Figaro's Pizza		US	Pizza		1	
+wikidata	Q110484131	Fireaway		GB	Pizza		1	
+wikidata	Q118627777	Flash Coffee		SG	Coffee		1	
+wikidata	Q110680166	Flat Iron		GB	Steak and grill		1	
+wikidata	Q141592639	Foam Coffee		PH	Coffee		1	
+wikidata	Q5475559	Four Star Pizza		IE	Pizza		1	
+wikidata	Q5476498	Fox's Pizza Den	Fox's Pizza	US	Pizza		1	
+wikidata	Q142190909	Frank Burger		KR	Burgers		1	
+wikidata	Q139820904	French Coffee Shop		FR	Coffee		1	
+wikidata	Q129256375	Fresh Corner		HU	Coffee		1	
+wikidata	Q136881493	Frite Alors!		FR	Hot dogs and fries		1	
+wikidata	Q121094275	Frittenwerk		DE	Hot dogs and fries		1	
+wikidata	Q13018411	Fuji		TH	Asian		1	
+wikidata	Q116619555	Galito's		ZA	Chicken		1	
+wikidata	Q5527467	Gator's Dockside		US	Steak and grill, Diners, Chicken		1	
+wikidata	Q29470710	Genghis Grill		US	Steak and grill		1	
+wikidata	Q113127471	Giggling Squid		GB	Asian		1	
+wikidata	Q1524314	Gilgen's		DE	Bakery		1	
+wikidata	Q5563205	Gino's Pizza & Spaghetti House	Gino's Pizza & Spaghetti	US	Pizza		1	
+wikidata	Q1531851	Glocken Bäckerei		DE	Bakery		1	
+wikidata	Q5580697	Goli Vada Pav		IN	Asian		1	
+wikidata	Q85765387	HNT	HNT Chicken|Hot 'n Tender Chicken	BR	Chicken		1	
+wikidata	Q129814206	HTeaO		US	Coffee		1	
+wikidata	Q130360667	Hachiyo Tea	8yotea	TW	Bubble tea		1	
+wikidata	Q11603345	Hakone Soba		JP	Asian		1	
+wikidata	Q1571798	Hallo Pizza		DE	Pizza		1	
+wikidata	Q56154673	Handmade Burger Co.		GB	Burgers		1	
+wikidata	Q141596772	Hap Chan		PH	Asian		1	
+wikidata	Q109968422	Happy Lemon		TW	Bubble tea		1	
+wikidata	Q131416955	Hawaiian Poké Bowl		BE	Asian		1	
+wikidata	Q24024010	Herman ze German		GB	Hot dogs and fries		1	
+wikidata	Q139806684	Hickory's Smokehouse		GB	Steak and grill		1	
+wikidata	Q102276225	Hinoya curry		JP	Asian		1	
+wikidata	Q16995746	Home Run Inn		US	Pizza		1	
+wikidata	Q123689179	Hopdoddy Burger Bar		US	Burgers		1	
+wikidata	Q5910008	Hot Head Burritos		US	Tacos and burritos		1	
+wikidata	Q5924606	HuHot	HuHot Mongolian Grill	US	Steak and grill		1	
+wikidata	Q11326653	Hub	British Pub Hub|HUB British Pub|Pub Hub	JP	Pubs		1	
+wikidata	Q110694826	Island Poké		GB	Asian		1	
+wikidata	Q127388763	Italianni's		US	Pasta		1	
+wikidata	Q16997755	JINYA Ramen Bar		US	Asian		1	
+wikidata	Q111937483	JJ Bean		CA	Coffee		1	
+wikidata	Q5451169	Jack Stack Barbecue	Fiorella's Jack Stack Barbecue|Jack Stack|Jack Stack BBQ	US	Steak and grill		1	
+wikidata	Q12204153	Java Time		SA	Coffee		1	
+wikidata	Q122583483	Jeremiah's Italian Ice		US	Ice cream		1	
+wikidata	Q80214451	Jhujian shabu		TW	Asian		1	
+wikidata	Q108166285	Jia Wen Cing		TW	Bubble tea		1	
+wikidata	Q122955601	Jim 'N Nick's	Jim 'N Nick's Bar-B-Q	US	Steak and grill		1	
+wikidata	Q6199176	Jimboy's Tacos		US	Tacos and burritos		1	
+wikidata	Q5039637	Johnny Carino's	Carino's Italian|Carino's Italian Grill|Johnny Carino's Country Italian|Johnny Carino's Italian	US	Pasta		1	
+wikidata	Q6300799	Juan Pollo		US	Chicken, Tacos and burritos		1	
+wikidata	Q120020522	Julie's	Julie's Bakeshop	PH	Bakery		1	
+wikidata	Q70613310	Jureskogs		SE	Burgers		1	
+wikidata	Q23091823	Just Salad		US	Salads and juice		1	
+wikidata	Q141544508	Kambal Pandesal		PH	Bakery		1	
+wikidata	Q115008407	Karayoshi		JP	Asian		1	
+wikidata	Q113093758	Kebab King		PL	Kebab		1	
+wikidata	Q21585361	Kerbisher & Malt		GB	Fish		1	
+wikidata	Q64876684	Kernels Popcorn		CA			1	
+wikidata	Q15859675	Klein's Backstube		DE	Bakery		1	
+wikidata	Q11573290	Kohikan	Coffee-kan	JP	Coffee		1	
+wikidata	Q99433560	Kokoriko		CO	Chicken		1	
+wikidata	Q117050264	Kokoro	KOKORO UK	GB	Asian		1	
+wikidata	Q107151170	Kolls	Bäckerei Kolls	DE	Bakery, Coffee, Sandwiches		1	
+wikidata	Q11459064	Kozosushi		JP	Asian		1	
+wikidata	Q137054195	Krousty Sabaïdi		FR	Asian		1	
+wikidata	Q107299031	Krowarzywa		PL	Burgers		1	
+wikidata	Q141598286	Kuya J Restaurant	Kuya J	PH	Asian		1	
+wikidata	Q108923597	Kwalitaria		NL	Hot dogs and fries		1	
+wikidata	Q12110306	Kyivkhlib		UA	Bakery		1	
+wikidata	Q126125081	Köfteci Yusuf		TR	Steak and grill		1	
+wikidata	Q21427479	La Boucherie		FR	Steak and grill		1	
+wikidata	Q3206840	La Boîte à Pizza		FR	Pizza		1	
+wikidata	Q20899937	La Pataterie		FR	Steak and grill		1	
+wikidata	Q5763573	La Sureña	La Sureña Brewery	ES	Pubs		1	
+wikidata	Q3223839	Le Kiosque à Pizzas		FR	Pizza		1	
+wikidata	Q109315292	Le Paradis du Fruit		FR	Salads and juice		1	
+wikidata	Q6515716	Leeann Chin		US	Asian		1	
+wikidata	Q57516591	Lila Bäcker		DE	Bakery		1	
+wikidata	Q6555311	Lion's Choice		US	Sandwiches		1	
+wikidata	Q1866620	Lizarran		ES	Pubs		1	
+wikidata	Q16961135	Lollicup	Lollicup Coffee & Tea	US	Bubble tea		1	
+wikidata	Q17019306	Lucille's Smokehouse BBQ	Lucille's Smokehouse Bar-B-Que	US	Steak and grill		1	
+wikidata	Q130335986	MOTO Pizza	XOXOMOTO	US	Pizza		1	
+wikidata	Q116898012	Ma'loa		DE	Asian		1	
+wikidata	Q137921377	Macao Imperial Tea		MO	Bubble tea		1	
+wikidata	Q121133743	Maestro Pizza	MAESTRO	AE	Pizza		1	
+wikidata	Q6760185	Margaritas		US	Tacos and burritos		1	
+wikidata	Q1719433	Markt-Bäckerei	K & U Bäckerei|K&U	DE	Bakery		1	
+wikidata	Q6774779	Martin's BBQ		US	Steak and grill, Chicken		1	
+wikidata	Q123196663	Mary Grace	Cafe Mary Grace|Mary Grace Cafe|Mary Grace kiosk	PH	Bakery, Sandwiches		1	
+wikidata	Q6802345	McMenamins		US	Pubs		1	
+wikidata	Q99850395	Meama	Meama Collect	GE	Coffee		1	
+wikidata	Q122811191	Megamatte		BR	Salads and juice		1	
+wikidata	Q110455846	Merzenich	Bäckerei Merzenich	DE	Bakery		1	
+wikidata	Q141554959	Mesa		PH	Asian		1	
+wikidata	Q5351585	Meson Sandwiches	El Meson Sandwiches|Meson|El Meson	US	Sandwiches		1	
+wikidata	Q104870732	Metro Diner		US	Diners		1	
+wikidata	Q6851893	Milio's	Milio's Sandwiches|Big Mike's Super Subs	US	Sandwiches		1	
+wikidata	Q17022081	Mimi's Cafe		US	Diners		1	
+wikidata	Q62273503	Minute Burger		PH	Burgers		1	
+wikidata	Q117856745	Miss Millie's	Miss Millie's Fried Chicken	GB	Chicken		1	
+wikidata	Q6900121	Monical's Pizza		US	Pizza		1	
+wikidata	Q6928929	Mr. Mike's		CA	Steak and grill		1	
+wikidata	Q19382082	Musmanni		CR	Bakery		1	
+wikidata	Q141591931	Nanyang		PH	Asian		1	
+wikidata	Q108166651	Nap Tea		TW	Bubble tea		1	
+wikidata	Q113130666	Nicholson's		GB	Pubs		1	
+wikidata	Q64358371	Ninety Nine Restaurant & Pub		US	Pubs		1	
+wikidata	Q136334059	Ningji		CN	Bubble tea		1	
+wikidata	Q64517373	Noah's Bagels	Noah's New York Bagels|Noah's NY Bagels	US	Sandwiches		1	
+wikidata	Q3343885	Normandin		CA	Pizza		1	
+wikidata	Q104870840	Oakberry	Oakberry Açaí bowls	BR	Salads and juice		1	
+wikidata	Q62075311	Ocean Basket		ZA	Fish		1	
+wikidata	Q75243208	Old Country Buffet		US	Diners		1	
+wikidata	Q113654309	Olive Hill		JP	Pasta		1	
+wikidata	Q99526964	Ono Hawaiian BBQ		US	Steak and grill		1	
+wikidata	Q111358494	Oowee Vegan	Oowee	GB	Burgers		1	
+wikidata	Q115587987	Original Roadhouse Grill		US	Steak and grill		1	
+wikidata	Q19903521	P. Terry's		US	Burgers		1	
+wikidata	Q141597377	Padi's Point		PH	Pubs		1	
+wikidata	Q7124370	Pagliacci Pizza		US	Pizza		1	
+wikidata	Q130382308	Pan de Manila		PH	Bakery		1	
+wikidata	Q135436059	Pannenkoe		NL	Diners		1	
+wikidata	Q28549952	Pappert	Bäckerei Pappert|papperts	DE	Bakery		1	
+wikidata	Q62605260	Paris Baguette	Paris Baguette Café	KR	Bakery		1	
+wikidata	Q6057390	Pasaport Pizza		TR	Pizza		1	
+wikidata	Q105081476	Pastini		US	Pasta		1	
+wikidata	Q123524360	Patisserie Limburgia	Limburgia	NL	Bakery		1	
+wikidata	Q110103854	Patty & Bun		GB	Burgers		1	
+wikidata	Q55598947	Patàpain		FR	Bakery, Sandwiches		1	
+wikidata	Q121360236	Pausa		GB	Coffee		1	
+wikidata	Q120645662	Pepe's	Pepe's Piri Piri	GB	Chicken		1	
+wikidata	Q66084419	Peter Pane		DE	Burgers		1	
+wikidata	Q7190020	Piada Italian Street Food		US	Pasta		1	
+wikidata	Q16967078	Pieminister		GB	Bakery		1	
+wikidata	Q7199950	Pizza 73		CA	Pizza		1	
+wikidata	Q39054369	Pizza Factory		US	Pizza		1	
+wikidata	Q3389501	Pizza Paï		FR	Pizza		1	
+wikidata	Q110454959	Pizza Pilgrims		GB	Pizza		1	
+wikidata	Q11331462	Pizza Pocket	Pizza Pocket's	JP	Pizza		1	
+wikidata	Q121738133	Pizza Salvatoré	Salvatoré	CA	Pizza		1	
+wikidata	Q114618507	Playa Bowls		US	Salads and juice		1	
+wikidata	Q123399421	Poke House	POKE HOUSE S.R.L.	IT	Asian		1	
+wikidata	Q125489462	Poutineville		CA	Hot dogs and fries		1	
+wikidata	Q134366319	Puccino's	Puccino's Coffee	GB	Coffee		1	
+wikidata	Q30599327	Pure		GB	Salads and juice, Sandwiches		1	
+wikidata	Q63919323	Rally's	Rally's Drive-In	US	Burgers		1	
+wikidata	Q7322197	RibCrib		US	Steak and grill		1	
+wikidata	Q129166075	Rock N Roll Sushi		US	Asian		1	
+wikidata	Q7356002	Rocky Rococo		US	Pizza		1	
+wikidata	Q127592554	Roka		GB	Asian		1	
+wikidata	Q116374108	Roky's		PE	Chicken		1	
+wikidata	Q65079427	Roman's Pizza		ZA	Pizza		1	
+wikidata	Q3441707	Ronde des Pains		FR	Bakery		1	
+wikidata	Q110413602	Rosa's Thai Cafe	Rosa's Thai	GB	Asian		1	
+wikidata	Q137217049	Roti	Rōti Modern Mediterranean	US	Kebab		1	
+wikidata	Q124354233	Roti'O		ID	Bakery		1	
+wikidata	Q121907792	STK	STK Steakhouse	US	Steak and grill		1	
+wikidata	Q11304417	Sagami		JP	Asian		1	
+wikidata	Q11305612	Saint-Germain		JP	Bakery		1	
+wikidata	Q7403249	Sal's Pizza		US	Pizza		1	
+wikidata	Q24439129	Sam's Chicken		GB	Chicken		1	
+wikidata	Q28229116	Sarpino's Pizzeria		US	Pizza		1	
+wikidata	Q1314761	Sehne	Sehne Backwaren	DE	Bakery		1	
+wikidata	Q123466802	Shabu Shabu		NL	Asian		1	
+wikidata	Q17032842	Shake's	Shake's Frozen Custard	US	Ice cream		1	
+wikidata	Q106195639	Shoeless Joe's		CA	Steak and grill		1	
+wikidata	Q7503275	Showmars		US	Burgers		1	
+wikidata	Q60785140	Slapfish		US	Fish		1	
+wikidata	Q62384749	Smallcakes	SmallCakes Cupcakery	US	Bakery		1	
+wikidata	Q7545728	Smitty's		CA	Bakery, Diners		1	
+wikidata	Q7545801	Smoke's Poutinerie		CA	Hot dogs and fries		1	
+wikidata	Q92552501	Smullers		NL	Hot dogs and fries		1	
+wikidata	Q7547507	Sneaky Pete's	Sneaky Pete's Hotdogs	US	Hot dogs and fries		1	
+wikidata	Q118136107	Solaria		ID	Asian		1	
+wikidata	Q104879354	SomiSomi	SomiSomi Soft Serve & Taiyaki	US	Ice cream		1	
+wikidata	Q110473093	Soul Origin		AU	Coffee, Salads and juice, Sandwiches		1	
+wikidata	Q123566273	Sourdough & Co.		US	Sandwiches		1	
+wikidata	Q117236699	Stars Coffee		RU	Coffee		1	
+wikidata	Q118744509	State & Main		CA			1	
+wikidata	Q92599119	Steak Gusto		JP	Steak and grill		1	
+wikidata	Q71619992	Steak Miya		JP	Steak and grill		1	
+wikidata	Q60478280	Stinges	Landbäckerei Stinges|Bäckerei Stinges	DE	Bakery		1	
+wikidata	Q7619422	Stoney River	Stoney River Legendary Steaks	US	Steak and grill		1	
+wikidata	Q121089223	Sushi King		MY	Asian		1	
+wikidata	Q120268393	Sushi Market		RU	Asian		1	
+wikidata	Q110702340	Sushi Roll		MX	Asian		1	
+wikidata	Q122915060	Sushi Sushi		AU	Asian		1	
+wikidata	Q130214155	Sushi Take Out		TW	Asian		1	
+wikidata	Q31897009	Sushi Yama		SE	Asian		1	
+wikidata	Q16952586	Table Table		GB	Pubs		1	
+wikidata	Q10689652	Taco Bar		SE	Tacos and burritos		1	
+wikidata	Q7673972	Taco Del Mar		US	Tacos and burritos		1	
+wikidata	Q108923671	Taco Mundo		NL	Tacos and burritos		1	
+wikidata	Q7673965	Taco Palenque		US	Tacos and burritos		1	
+wikidata	Q7673970	Taco Time Northwest		US	Tacos and burritos		1	
+wikidata	Q16992316	Tacotote	El Taco Tote	US	Tacos and burritos		1	
+wikidata	Q108541437	Tai Po Teppanyaki		TW	Asian		1	
+wikidata	Q141592887	Tapa King		PH	Asian		1	
+wikidata	Q23462008	Tapioca Express	TapEx	US	Bubble tea		1	
+wikidata	Q117422851	Taro		GB	Asian		1	
+wikidata	Q116671479	Tatte Bakery & Cafe		US	Bakery, Coffee		1	
+wikidata	Q24298945	Taylor St Baristas		GB	Coffee		1	
+wikidata	Q67933727	Tea & Magic Hand		TW	Bubble tea		1	
+wikidata	Q7692930	Ted's Hot Dogs		US	Hot dogs and fries		1	
+wikidata	Q21188859	Teddy's Bigger Burgers		US	Burgers		1	
+wikidata	Q7702453	Teriyaki Experience		CA	Asian		1	
+wikidata	Q107303396	Tex's Chicken & Burgers	Texas Chicken & Burgers	US	Burgers, Chicken		1	
+wikidata	Q7709119	Thai Express		SG	Asian		1	
+wikidata	Q10430084	The Bishops Arms		SE	Pubs		1	
+wikidata	Q24890814	The Blues Kitchen		GB	Pubs, Steak and grill		1	
+wikidata	Q56045915	The Breakfast Club	The Breakfast Club Cafes|The Brekky Club	GB	Diners		1	
+wikidata	Q118752853	The Cod's Scallops		GB	Fish		1	
+wikidata	Q7740821	The Human Bean		US	Coffee		1	
+wikidata	Q108197462	The Ivy Collection		GB	Diners		1	
+wikidata	Q110465528	The Real Greek		GB	Kebab		1	
+wikidata	Q117069628	The Vurger Co.		GB	Burgers		1	
+wikidata	Q122209740	Think Coffee		US	Coffee		1	
+wikidata	Q135652058	Tianlala	Tea Land	CN	Bubble tea, Ice cream		1	
+wikidata	Q16966488	Tierra Mia Coffee		US	Coffee		1	
+wikidata	Q110236926	Tokyo-City		RU	Asian, Pizza		1	
+wikidata	Q11273585	Tonden		JP	Asian		1	
+wikidata	Q97349712	Tong Kee Bao Dim		CN	Asian		1	
+wikidata	Q109859392	Tonkotsu		GB	Asian		1	
+wikidata	Q7822843	Tony Macaroni		GB	Pasta, Pizza		1	
+wikidata	Q7825105	Topper's Pizza		CA	Pizza		1	
+wikidata	Q127601863	Turtle Bay		GB	Steak and grill		1	
+wikidata	Q7858562	Twistee Treat	Twistee Treat USA	US	Ice cream		1	
+wikidata	Q112157842	Türkis		AT	Kebab		1	
+wikidata	Q96152143	Ueshima Coffee House	Ueshima Coffee Lounge|Ueshima Coffee Ten	JP	Coffee		1	
+wikidata	Q11673981	Uotami		JP	Pubs, Asian		1	
+wikidata	Q96413021	Urban Plates		US	Salads and juice		1	
+wikidata	Q109458170	Vanada Coffee	Coffee Vandaha|Coffee Bandaha|Coffee Banhada|Coffee Vanada	KR	Coffee		1	
+wikidata	Q27169843	Verhage		NL	Hot dogs and fries		1	
+wikidata	Q136825432	Vero Cafe	Vero|UAB Ex Prompto	LT	Coffee		1	
+wikidata	Q7932710	Vino Volo		US	Pubs		1	
+wikidata	Q7936765	Vital Ingredient		GB	Salads and juice		1	
+wikidata	Q124340776	Vlaamsch Broodhuys		NL	Bakery, Coffee		1	
+wikidata	Q105426923	Waffle Factory	Waffle	BE	Bakery		1	
+wikidata	Q87214327	Warawara		JP	Pubs, Asian		1	
+wikidata	Q119716752	Ward's Restaurant	Ward's	US	Burgers, Hot dogs and fries		1	
+wikidata	Q120122145	What the Pitta		GB	Kebab		1	
+wikidata	Q106195633	Williams Fresh Cafe	Williams Coffee Pub	CA	Sandwiches, Salads and juice		1	
+wikidata	Q61056698	With Wheat		CN	Bakery		1	
+wikidata	Q8037446	Wow! Momo		IN	Asian		1	
+wikidata	Q20539361	Wrapchic		GB	Asian, Tacos and burritos		1	
+wikidata	Q127693178	Yakiniku Smile		TW	Asian		1	
+wikidata	Q99574019	Yataizushi		JP	Pubs		1	
+wikidata	Q28699804	Yogerpresso		KR	Coffee		1	
+wikidata	Q8054427	Yogurt Mountain		US	Ice cream		1	
+wikidata	Q8061133	Yumilicious		US	Ice cream		1	
+wikidata	Q8066878	Zarraffa's Coffee		AU	Coffee		1	
+wikidata	Q115598077	Zeppelin Hot Dog	Zeppelin Hot Dog Shop	CN	Hot dogs and fries		1	
+wikidata	Q104093084	Zhengxin Chicken Steak		CN	Chicken, Steak and grill		1	
+wikidata	Q8074747	Zoës Kitchen		US	Kebab		1	
+wikidata	Q87716489	bb.q Chicken	BBQ|bb.q Olive Chicken Cafe	KR	Asian, Chicken		1	
+wikidata	Q105714225	dr.cafe Coffee	dr cafe|drcafeksa	SA	Coffee		1	
+wikidata	Q119082407	omusubi gonbei		US	Asian		1	
+wikidata	Q60411349	von Allwörden		DE	Bakery		1	
+wikidata	Q20472928	Özsüt		TR	Coffee		1	
+wikidata	Q6073041	İstanbul Halk Ekmek	ihe	TR	Bakery		1	
+wikidata	Q108920510	't Zusje		NL	Diners		0	
+wikidata	Q121292194	110 Grill		US	Steak and grill		0	
+curated	food-chain/12oz-coffee-joint	12oz Coffee Joint	12oz	IT	Coffee		0	
+curated	food-chain/1burger	1Burger		DE	Burgers		0	
+curated	food-chain/200-degrees	200 Degrees	200 Degrees Coffee	GB	Coffee		0	
+wikidata	Q130214438	33 Fried Chicken	Napoli Fried Chicken	TW	Chicken		0	
+wikidata	Q110147993	33 pingvina		RU	Ice cream		0	
+wikidata	Q131290500	54th Street Grill and Bar		US	Steak and grill, Diners		0	
+wikidata	Q122831972	60 seconds to napoli		DE	Pizza		0	
+wikidata	Q131688921	6owl door		TW	Asian		0	
+wikidata	Q108683743	72 Street		HK	Asian		0	
+wikidata	Q132858554	A&W	A&W Malaysia	MY	Burgers		0	
+wikidata	Q112648278	Abby's Pizza	Abby's Legendary Pizza	US	Pizza		0	
+wikidata	Q64760165	Ad HaEtzem Express	Ad HaEtzem	IL	Burgers		0	
+wikidata	Q111811913	Afters	Afters Original	GB	Ice cream		0	
+wikidata	Q64760070	Agadir	Agadir Burger	IL	Burgers		0	
+wikidata	Q105398745	Ali Baba's		CA	Kebab		0	
+wikidata	Q113973272	Alice Pizza	Alice	IT	Pizza		0	
+wikidata	Q136350648	All'Antico Vinaio		IT	Sandwiches		0	
+wikidata	Q111231031	Aloha Pokē Co		US	Asian		0	
+curated	food-chain/america-graffiti	America Graffiti		IT	Diners, Burgers		0	
+wikidata	Q119993570	American Deli		US	Sandwiches		0	
+wikidata	Q66133409	Amici	Amici's East Coast Pizzeria|Amici's|Amici's Pizzeria	US	Pizza		0	
+curated	food-chain/anat	Anat		ZA	Kebab		0	
+curated	food-chain/andiccio24	Andiccio24		ZA	Pizza		0	
+wikidata	Q123420280	Anne&Max	Anne en Max	NL	Coffee, Sandwiches		0	
+wikidata	Q117536208	Anthony's Coal Fired Pizza		US	Pizza, Chicken		0	
+wikidata	Q116172805	AnyTyme		NL	Hot dogs and fries		0	
+wikidata	Q129740663	Aposto		DE	Pasta		0	
+wikidata	Q133502046	Arabiata	Arabyata	EG	Sandwiches		0	
+curated	food-chain/archie-s	Archie's		GB	Burgers		0	
+wikidata	Q125421682	Arepa & Co		VE			0	
+wikidata	Q102175745	Aroma Kava		UA	Coffee		0	
+wikidata	Q72963322	Arooga's	Arooga's Grille House & Sports Bar	US	Pubs		0	
+wikidata	Q138317516	Art Lunch		AM			0	
+curated	food-chain/asia-gourmet	Asia Gourmet		DE	Asian		0	
+wikidata	Q100406310	Asiahung		DE	Asian		0	
+wikidata	Q113990151	Attendant		GB	Coffee		0	
+wikidata	Q128837687	Au Pain de mon Grand-Père		FR	Bakery, Sandwiches		0	
+wikidata	Q130232585	Augustin		FR	Bakery		0	
+wikidata	Q65598593	Australian Home Made Ice Cream	Australian	BE	Ice cream		0	
+wikidata	Q110138105	Açaí Concept		BR	Salads and juice		0	
+wikidata	Q117600284	B.C. Pizza		US	Pizza		0	
+wikidata	Q125537897	BCD Tofu House		US	Asian		0	
+wikidata	Q114830599	BEAT		GR	Sandwiches		0	
+wikidata	Q118558950	BMS Bŭlgarska kukhnya		BG			0	
+wikidata	Q140044684	BOK	BOK Korean Fried Chicken	PH	Chicken		0	
+wikidata	Q110249379	Bacio di Latte		BR	Ice cream		0	
+curated	food-chain/bacoa	Bacoa		ES	Burgers		0	
+wikidata	Q130582122	Bafra Kebab		PL	Kebab		0	
+wikidata	Q131383106	Bag O' Crab	Bag of Crab	US	Fish		0	
+wikidata	Q104649272	Bagel Corner		FR	Sandwiches		0	
+wikidata	Q100272631	Baggins Coffee		RU	Coffee		0	
+wikidata	Q109726861	Baguette & Baguette	Baguette	TN	Burgers		0	
+wikidata	Q85199581	Bakers + Baristas		GB	Coffee		0	
+wikidata	Q120755696	Baliwag		PH	Steak and grill, Asian, Chicken		0	
+curated	food-chain/balls-glory	Balls & Glory		BE	Diners		0	
+wikidata	Q140090087	Baluard Barceloneta		ES	Bakery		0	
+wikidata	Q83437245	Bambu		US	Bubble tea		0	
+wikidata	Q120998331	Banapresso		KR	Coffee		0	
+wikidata	Q117599706	Bar + Block	Bar and Block	GB	Steak and grill, Diners		0	
+wikidata	Q125861684	Bar-B-Q Plaza	BBQ Plaza	TH	Steak and grill, Asian		0	
+wikidata	Q104844862	BarBurrito	BarBurrito Canada	CA	Tacos and burritos		0	
+wikidata	Q128096859	Barcelos		ZA	Chicken		0	
+curated	food-chain/barista-cafe	Barista Cafe		NL	Coffee		0	
+wikidata	Q130525295	Barista Coffee		TW	Coffee		0	
+wikidata	Q99959844	Baristi	Café Baristi	MX	Coffee		0	
+wikidata	Q109849169	Baron Rozi Restaurant		CN	Asian, Kebab		0	
+wikidata	Q29583246	Barro's Pizza	Barro's Pizza & Wings	US	Pizza		0	
+wikidata	Q112966056	Basil Box		CA	Asian		0	
+wikidata	Q130248490	Basilic & Co		FR	Pizza		0	
+wikidata	Q123397327	Basilico		GB	Pizza		0	
+wikidata	Q28940521	Baydöner		TR	Kebab		0	
+curated	food-chain/bbrood	Bbrood		NL	Bakery		0	
+curated	food-chain/bchef	Bchef		FR	Burgers		0	
+curated	food-chain/be-at-one	Be At One		GB	Pubs		0	
+curated	food-chain/be-burger	Be Burger		BE	Burgers		0	
+curated	food-chain/bean-tree-cafe	Bean Tree Cafe		ZA	Coffee		0	
+wikidata	Q121094668	Beets & Roots		DE	Salads and juice		0	
+wikidata	Q113946029	Beggars Pizza		US	Pizza		0	
+wikidata	Q124374289	Beijing Bites		IN	Asian		0	
+wikidata	Q124799096	BenGong's Tea	Bengong de Cha	CN	Bubble tea		0	
+wikidata	Q111018588	Bento Bowl	Bento Bowl by St Pierre's	NZ	Asian		0	
+wikidata	Q134445293	Bento Sushi		CA	Asian		0	
+curated	food-chain/benugo	Benugo		GB	Coffee, Sandwiches		0	
+curated	food-chain/berlin-doner	Berlin Döner		DE	Kebab		0	
+wikidata	Q126195313	Berlin Döner Kebap		PL	Kebab		0	
+curated	food-chain/berliner-das-original	Berliner Das Original		FR	Kebab		0	
+curated	food-chain/best-worscht-in-town	Best Worscht in Town		DE	Hot dogs and fries		0	
+wikidata	Q113138187	Better Buzz Coffee	Better Buzz Coffee Roasters	US	Coffee		0	
+wikidata	Q124374711	Bhartiya Jalpan		IN	Asian		0	
+wikidata	Q130214352	Bheart Noodles		TW	Asian		0	
+wikidata	Q94575629	Bico de Xeado		ES	Ice cream		0	
+wikidata	Q108937986	Biesiadowo		PL	Pizza		0	
+curated	food-chain/big-bread-kitchen	Big Bread Kitchen		NL	Sandwiches		0	
+wikidata	Q125537935	Big Orange		CA	Bubble tea		0	
+wikidata	Q108167598	Bigpizza		CN	Pizza		0	
+wikidata	Q122167398	Billy Tacos		IT	Tacos and burritos		0	
+wikidata	Q125870828	Black Canyon	Black Canyon Coffee	TH	Coffee		0	
+wikidata	Q64225934	Black Rock Coffee		US	Coffee		0	
+wikidata	Q119158787	Black Rooster Peri Peri		GB	Chicken		0	
+curated	food-chain/black-steer	Black Steer		ZA	Steak and grill		0	
+curated	food-chain/blacklock	Blacklock		GB	Steak and grill		0	
+wikidata	Q132773729	BloomsYard		GB	Coffee		0	
+curated	food-chain/bo-mie	Bo&Mie		FR	Bakery		0	
+wikidata	Q110648005	Board & Brew		US	Sandwiches		0	
+wikidata	Q113494662	Bob & Berts		GB	Coffee		0	
+wikidata	Q108499280	Bobablastic		US	Bubble tea		0	
+wikidata	Q140089658	Boheme		ES	Coffee		0	
+wikidata	Q134985138	Bollywood Kebab		PL	Kebab		0	
+curated	food-chain/bomaki	Bomaki		IT	Asian		0	
+wikidata	Q132113367	Bombay Cutting Chai		IN	Coffee		0	
+curated	food-chain/bon-ap	Bon'Ap		BE	Sandwiches		0	
+wikidata	Q64045992	Bonanza Steakhouse	Bonanza	US	Steak and grill, Diners		0	
+wikidata	Q130376269	Bossa		ZA	Burgers, Pizza		0	
+wikidata	Q127591514	Boulangerie Louise	Boulangerie Louise France	FR	Bakery		0	
+wikidata	Q123409942	Bourbon St. Grill		CA	Steak and grill		0	
+wikidata	Q108410740	Braganza Tea		US	Bubble tea		0	
+curated	food-chain/brasa-y-lena	Brasa y Leña		ES	Steak and grill		0	
+wikidata	Q64055574	Bravo! Italian Kitchen	Bravo|Bravo Cucina Italiana	US	Pasta		0	
+wikidata	Q123022531	BreWingZ		US	Chicken		0	
+wikidata	Q141342904	Breizh Café		FR	Bakery		0	
+wikidata	Q124374702	Brik Oven		IN	Pizza		0	
+wikidata	Q64055835	Brio Italian Grille	Brio|Brio Tuscan Grille	US	Pasta		0	
+wikidata	Q110236478	British Bakery		RU	Bakery, Diners, Coffee		0	
+wikidata	Q130324220	Bronson's Burgers		GB	Burgers		0	
+curated	food-chain/bruno-foodcorner	Bruno Foodcorner		BE	Pizza, Sandwiches		0	
+wikidata	Q100324445	Brut Butcher		FR	Steak and grill, Burgers, Chicken		0	
+wikidata	Q110278626	Brynza		RU	Coffee		0	
+wikidata	Q136644088	Brödernas		SE	Burgers		0	
+wikidata	Q119359352	Bubba's 33		US	Pizza, Burgers, Steak and grill		0	
+wikidata	Q114619751	Bubbakoo's Burritos		US	Tacos and burritos		0	
+curated	food-chain/bubble-citea	Bubble CiTea		GB	Bubble tea		0	
+wikidata	Q114914529	Bubble Waffle Cafe		CA	Bakery		0	
+curated	food-chain/bubbleology	Bubbleology		GB	Bubble tea		0	
+wikidata	Q115258266	Buenas Migas		ES	Coffee		0	
+wikidata	Q124348748	Bufkes		NL	Sandwiches		0	
+curated	food-chain/bun-burgers	Bun Burgers		IT	Burgers		0	
+curated	food-chain/bundobust	Bundobust		GB	Asian		0	
+wikidata	Q132891459	Buns From Home		GB	Bakery		0	
+wikidata	Q64760057	Burger Saloon		IL	Burgers		0	
+wikidata	Q110810807	Burgerheart		DE	Burgers		0	
+curated	food-chain/burgez	Burgez		IT	Burgers		0	
+wikidata	Q64760094	Burgus Burger Bar	BBB	IL	Burgers		0	
+wikidata	Q102003578	Burns the Bread		GB	Bakery		0	
+wikidata	Q123409967	Burrito Boyz		CA	Tacos and burritos		0	
+wikidata	Q141191958	Burrito Madre		RS	Tacos and burritos		0	
+wikidata	Q114507658	Busaba		GB	Asian		0	
+wikidata	Q111015134	Butchies		GB	Chicken		0	
+curated	food-chain/c-e-pizza-per-te	C'è Pizza Per Te		IT	Pizza		0	
+wikidata	Q64606192	Cafe Nimrod		IL	Coffee		0	
+wikidata	Q124374751	Cafe Noir		IN	Coffee		0	
+wikidata	Q115548758	Caffeine	Caffeine LT	LT	Coffee		0	
+wikidata	Q111728781	Caffè Spettacolo		CH	Coffee		0	
+wikidata	Q136735524	Caffé Trieste		SK	Coffee		0	
+curated	food-chain/cafe-te	Café & Té		ES	Coffee		0	
+wikidata	Q117317760	Café Cappuccino		AT	Coffee		0	
+wikidata	Q64924449	Café Dépôt		CA	Coffee, Bakery, Sandwiches		0	
+wikidata	Q108929487	Café OMA	OMA	CO	Coffee		0	
+wikidata	Q123687995	Café Zupas		US	Sandwiches, Salads and juice		0	
+wikidata	Q112672158	Café de Nata		GB	Bakery		0	
+curated	food-chain/calavera	Calavera		IT	Tacos and burritos		0	
+wikidata	Q110910956	Cali Press		AU	Coffee		0	
+wikidata	Q113001391	California Sandwiches		CA	Sandwiches		0	
+wikidata	Q88085399	Campaillette		FR	Bakery		0	
+wikidata	Q111205702	Campus Suite		DE	Coffee, Sandwiches		0	
+curated	food-chain/cantina-mariachi	Cantina Mariachi		ES	Tacos and burritos		0	
+curated	food-chain/cape-town-fish-market	Cape Town Fish Market		ZA	Fish, Asian		0	
+curated	food-chain/cappuccinos	Cappuccinos		ZA	Pizza, Coffee		0	
+wikidata	Q125623745	Caprinos	Caprinos Pizza	GB	Pizza		0	
+curated	food-chain/captain-doregos	Captain DoRegos		ZA	Fish, Chicken		0	
+wikidata	Q114771226	Caravan		GB	Coffee		0	
+wikidata	Q141806783	Cartofisserie		RO	Hot dogs and fries		0	
+curated	food-chain/canas-y-tapas	Cañas y Tapas		ES	Pubs		0	
+curated	food-chain/cerveceria-gambrinus	Cervecería Gambrinus	Gambrinus	ES	Pubs		0	
+curated	food-chain/cha-cha	Cha Chà		DE	Asian		0	
+wikidata	Q119154445	ChaTraMue		TH	Coffee		0	
+wikidata	Q117235235	Chaayos	Chaayos Café	IN	Coffee		0	
+wikidata	Q135167309	Champion Pizza		CN	Pizza		0	
+wikidata	Q120122669	Champs Chicken		US	Chicken		0	
+wikidata	Q111964713	Change Please		GB	Coffee		0	
+wikidata	Q118608511	Chao Doi		TH	Coffee		0	
+curated	food-chain/chaophraya	Chaophraya		GB	Asian		0	
+wikidata	Q110221371	Chaoyixing		CN	Asian		0	
+curated	food-chain/chateau-gateaux	Chateau Gateaux		ZA	Bakery		0	
+wikidata	Q129419587	CheburekMe		RU	Coffee		0	
+wikidata	Q125895139	Cheezzy Pizza		GH	Pizza		0	
+curated	food-chain/chef-express	Chef Express		IT	Sandwiches, Coffee		0	
+wikidata	Q140672648	Cheirin Bão		BR	Coffee		0	
+wikidata	Q130216395	Chez l'Ancien		FR	Burgers		0	
+wikidata	Q133042869	Chicha San Chen		TW	Bubble tea		0	
+wikidata	Q124528731	Chicken Shop		GB	Chicken		0	
+curated	food-chain/chicky-chick	Chicky Chick		DE	Chicken		0	
+wikidata	Q118515768	Chigo x Flip	Chigo	ID	Chicken		0	
+wikidata	Q126519625	Chimcking		KR	Asian, Chicken		0	
+wikidata	Q124374771	Chinita		IN	Tacos and burritos		0	
+wikidata	Q108926938	Chocolate Company	CHCO café	NL	Coffee		0	
+wikidata	Q115327253	Chopstix	Chopstix Noodle Bar	GB	Asian		0	
+wikidata	Q141806802	Chopstix		RO	Asian		0	
+wikidata	Q132856003	Chuck's Roadhouse	Chuck's Roadhouse Bar and Grill	CA	Burgers, Steak and grill		0	
+curated	food-chain/cioccolatitaliani	Cioccolatitaliani		IT	Ice cream, Bakery		0	
+curated	food-chain/clevers	Clevers		NL	Ice cream		0	
+wikidata	Q118672704	Club Mexicana		GB	Tacos and burritos		0	
+wikidata	Q117324078	Club Milanesa	El Club de la Milanesa	AR	Sandwiches		0	
+curated	food-chain/coa	Coa		DE	Asian		0	
+wikidata	Q118146052	Coco di Mama		GB	Pasta		0	
+wikidata	Q115323784	Coffee Berry		GR	Coffee		0	
+wikidata	Q108927063	Coffee Company		NL	Coffee		0	
+wikidata	Q130545230	Coffee Culture	Coffee Culture Café & Eatery	CA	Coffee		0	
+wikidata	Q100272682	Coffee Culture		NZ	Coffee		0	
+wikidata	Q109568497	Coffee Lab		GR	Coffee		0	
+wikidata	Q120998545	Coffeesmith		KR	Coffee		0	
+wikidata	Q64606270	Cofizz		IL	Coffee		0	
+wikidata	Q2981929	Cojean		FR	Salads and juice, Sandwiches		0	
+wikidata	Q110057606	Colicci		GB	Coffee		0	
+curated	food-chain/colmar	Colmar		BE	Steak and grill		0	
+wikidata	Q135655177	Come Wonka		CN	Bubble tea		0	
+wikidata	Q118640152	Condado Tacos		US	Tacos and burritos		0	
+wikidata	Q124374322	Corner House	Corner House Ice Creams	IN	Ice cream		0	
+wikidata	Q128305751	Cosechas		CR	Salads and juice		0	
+wikidata	Q108403192	Costa Vida		US	Tacos and burritos		0	
+wikidata	Q108443521	Cosy Club		GB	Pubs, Diners		0	
+curated	food-chain/cotidiano	Cotidiano		DE	Diners, Coffee		0	
+wikidata	Q121434650	Country Kitchen		US	Diners		0	
+wikidata	Q64051992	Country Pride		US	Diners		0	
+wikidata	Q86151490	Country Waffles		US	Diners		0	
+curated	food-chain/crema-cioccolato	Crema & Cioccolato	Crema e Cioccolato	IT	Ice cream		0	
+curated	food-chain/crescendo	Crescendo		FR	Diners		0	
+wikidata	Q109943342	Crosstown		GB	Bakery		0	
+wikidata	Q141144016	Crousty Game		FR	Chicken		0	
+curated	food-chain/crussh	Crussh		GB	Salads and juice		0	
+wikidata	Q100792715	Crust	Crust Pizza	AU	Pizza		0	
+wikidata	Q64876898	Cultures		CA	Sandwiches		0	
+curated	food-chain/curry-36	Curry 36		DE	Hot dogs and fries		0	
+wikidata	Q108212568	Cygnet	Chongqing Xiaotiane Hot Pot|Xiaotiane hotpot	CN	Asian		0	
+wikidata	Q130731390	Côté Sushi		FR	Asian		0	
+wikidata	Q95745666	Cœur de Blé	Coeur de Blé	FR	Sandwiches		0	
+wikidata	Q119134832	D'Oro		TH	Coffee		0	
+wikidata	Q141447618	DIGG Pizza	Digg	NO	Pizza		0	
+wikidata	Q131300484	DaPro Teppanyaki		TW	Asian		0	
+wikidata	Q124374644	Daily Sushi		IN	Asian		0	
+wikidata	Q120997961	Dal.komm Coffee		KR	Coffee		0	
+wikidata	Q131300307	Daming		TW	Bubble tea		0	
+wikidata	Q116147181	Daniel's Donuts		AU	Bakery		0	
+wikidata	Q118583574	Davanni's	Davanni's Pizza & Hot Hoagies	US	Pizza		0	
+curated	food-chain/de-huismeesters	De Huismeesters		NL	Coffee		0	
+wikidata	Q124218622	De Pizzabakkers		NL	Pizza		0	
+wikidata	Q120645741	Dee Dee's Family Café		GB	Coffee		0	
+wikidata	Q131469960	Degusto		GE			0	
+curated	food-chain/dehesa-santa-maria	Dehesa Santa María		ES	Sandwiches		0	
+wikidata	Q89208262	Del Arte	Ristorante Del Arte	FR	Pizza, Pasta		0	
+curated	food-chain/del-forno	Del Forno		ZA	Pasta, Pizza		0	
+wikidata	Q114794842	Delicious Pho		CA	Asian		0	
+wikidata	Q126195408	Deliway		BE	Sandwiches, Bakery		0	
+curated	food-chain/deluxe-coffeeworks	Deluxe Coffeeworks		ZA	Coffee		0	
+wikidata	Q130525358	Der Life		TW	Diners		0	
+wikidata	Q131469959	Di Roma		GE	Pizza, Pasta		0	
+curated	food-chain/dispensa-emilia	Dispensa Emilia		IT	Sandwiches		0	
+wikidata	Q105529843	Dog Haus		US	Hot dogs and fries		0	
+wikidata	Q139597698	Domino Pizza		RU	Pizza		0	
+wikidata	Q120755724	Don.C		PH	Steak and grill, Asian		0	
+wikidata	Q96101856	Dondontei		JP	Asian		0	
+wikidata	Q108485529	Dongfanggong		CN	Asian		0	
+wikidata	Q132010304	Donutes Coffee		TW	Coffee		0	
+wikidata	Q108927102	Doppio Espresso		NL	Coffee		0	
+wikidata	Q125285187	Doppio Malto		IT	Pubs, Burgers		0	
+wikidata	Q130214537	Doppio Zero		ZA	Pizza, Bakery		0	
+wikidata	Q62501686	Double B		RU	Coffee		0	
+wikidata	Q117286917	Doughnut Time		GB	Bakery		0	
+wikidata	Q114796363	Drake & Morgan		GB	Pubs		0	
+wikidata	Q139554667	Drinkit		RU	Coffee		0	
+curated	food-chain/dros	Dros		ZA	Steak and grill		0	
+wikidata	Q110015928	DuckBill Cookies & Coffee		BR	Coffee		0	
+wikidata	Q5313316	Dulcé Café		ZA	Coffee		0	
+wikidata	Q123027082	Duofujiao		CN	Asian		0	
+wikidata	Q119437091	Döner Market		UA	Kebab		0	
+wikidata	Q123025082	E-Weke		CN	Asian		0	
+wikidata	Q116188631	E.Tea		CN	Bubble tea		0	
+curated	food-chain/eat	EAT.		GB	Sandwiches	2020	0	
+wikidata	Q131470289	EL&N	EL&N London	GB	Coffee		0	
+wikidata	Q125578025	Eat Happy		DE	Asian		0	
+wikidata	Q141214255	Eat Salad		FR	Salads and juice		0	
+wikidata	Q130213889	Eatogether		TW	Diners		0	
+wikidata	Q109726974	Echemi	Echemi House	TN	Steak and grill, Sandwiches		0	
+wikidata	Q115571642	Eddys Pizza		GH	Pizza		0	
+wikidata	Q133044923	Eggdrop		KR	Sandwiches		0	
+wikidata	Q131319129	Eggs Up Grill		US	Steak and grill		0	
+wikidata	Q113001388	Eggsmart		CA	Diners		0	
+wikidata	Q133279746	Ego	Ego Mediterranean	GB	Steak and grill		0	
+wikidata	Q107987401	Einstein Kaffee		DE	Coffee		0	
+curated	food-chain/el-fornet	El Fornet		ES	Bakery, Coffee		0	
+wikidata	Q114187652	El Rinconsito		US	Tacos and burritos		0	
+curated	food-chain/ellis-gourmet-burger	Ellis Gourmet Burger		BE	Burgers		0	
+wikidata	Q109877196	Empanadas Malvón	Malvón	ES	Bakery		0	
+wikidata	Q124374511	Empire		IN	Asian		0	
+wikidata	Q129741684	Enchilada		DE	Tacos and burritos		0	
+wikidata	Q141242529	Enjoy Tacos		FR	Tacos and burritos		0	
+curated	food-chain/enrique-tomas	Enrique Tomás		ES	Sandwiches		0	
+wikidata	Q113292980	Epic Wings N' Things	Epic Wings|Wings N' Things	US	Chicken		0	
+wikidata	Q130074908	Equatorial Coffee		ZA	Coffee		0	
+wikidata	Q116922917	Erik's DeliCafé	Erik's	US	Sandwiches		0	
+wikidata	Q136088046	Etiler Marmaris		TR	Kebab		0	
+wikidata	Q66087936	Eurasia	Yevraziya	RU	Asian		0	
+wikidata	Q113826845	Euro Café		US	Coffee, Sandwiches		0	
+wikidata	Q109943635	Euro Kebab		RU	Kebab		0	
+wikidata	Q108194281	Everbowl		US	Salads and juice		0	
+wikidata	Q62273299	Everest		GR	Sandwiches		0	
+wikidata	Q109328830	Evergreens	Evergreens Salad	US	Salads and juice		0	
+wikidata	Q109443803	Extrawurst		DE	Hot dogs and fries		0	
+wikidata	Q130458837	FJ Veggie		TW	Asian		0	
+curated	food-chain/fabel-friet	Fabel Friet		NL	Hot dogs and fries		0	
+wikidata	Q134499716	Faborit		ES	Salads and juice		0	
+curated	food-chain/family	Family	Cafetaria Family	NL	Hot dogs and fries		0	
+wikidata	Q118611346	Farmer J		GB	Salads and juice		0	
+wikidata	Q105504972	Farmhouse Inns		GB	Pubs		0	
+wikidata	Q123865546	Fat Bastard Burrito	Fat Bastard Burrito Co.	CA	Tacos and burritos		0	
+wikidata	Q135116671	Fat Phill's	Fat Phill's Diner	NL	Burgers		0	
+wikidata	Q5424504	Fatz	Fatz Cafe	US	Steak and grill		0	
+wikidata	Q120070660	Favorite Chicken & Ribs	Favorite Chicken	GB	Chicken		0	
+curated	food-chain/fego-caffe	Fego Caffe		ZA	Coffee		0	
+wikidata	Q136205449	Feuillette	Boulangerie Feuillette	FR	Bakery		0	
+wikidata	Q116618989	Fishaways		ZA	Fish		0	
+wikidata	Q110785465	Fishbowl	Thisbowl	AU	Salads and juice		0	
+curated	food-chain/five-elephant	Five Elephant		DE	Coffee		0	
+wikidata	Q127784422	Five Star Chicken		IN	Chicken		0	
+wikidata	Q113138241	Flippin' Pizza		US	Pizza		0	
+wikidata	Q67168925	Flower Burger		IT	Burgers		0	
+wikidata	Q123578208	Flying Horse Coffee		GB	Coffee		0	
+wikidata	Q133859069	Foodmaker		BE	Salads and juice		0	
+wikidata	Q108920789	Foodmaster		NL	Hot dogs and fries		0	
+wikidata	Q66424373	Fore Coffee	Fore	ID	Coffee		0	
+wikidata	Q140089594	Forn de Cabrianes		ES	Bakery		0	
+wikidata	Q136558265	Foster's Grille		US	Burgers		0	
+wikidata	Q116740976	Fournos Bakery		ZA	Bakery		0	
+wikidata	Q62075645	Fran's Café		BR	Coffee		0	
+curated	food-chain/francesca	Francesca		FR	Pasta		0	
+wikidata	Q120722614	Franks n' Burgers		PH	Burgers		0	
+curated	food-chain/fratelli-la-bufala	Fratelli La Bufala		IT	Pizza		0	
+wikidata	Q124255344	Freddy Fresh		DE	Pizza		0	
+wikidata	Q5500367	Freebirds	Freebirds World Burrito	US	Tacos and burritos		0	
+wikidata	Q124035170	Freshly Squeezed		CA	Salads and juice		0	
+wikidata	Q88353412	Freshëns		US	Salads and juice		0	
+curated	food-chain/frit-autentic	Frit Autentic		BE	Hot dogs and fries		0	
+curated	food-chain/fritapapa	Fritapapa		BE	Hot dogs and fries		0	
+wikidata	Q96203860	Froots		US	Salads and juice		0	
+wikidata	Q141807354	Fryday	Fry	RO	Burgers		0	
+wikidata	Q137165486	GO Grill		BG	Steak and grill		0	
+wikidata	Q132156132	Gagawa		ES	Kebab		0	
+wikidata	Q108443313	Gaucho		GB	Steak and grill		0	
+wikidata	Q111714021	Gelateria di Berna		CH	Ice cream		0	
+wikidata	Q105270111	Gelatissimo		AU	Ice cream		0	
+wikidata	Q132745627	Gelato Borelli	Borelli Gelato	BR	Ice cream		0	
+wikidata	Q84029134	Gino's Pizza		CA	Pizza		0	
+wikidata	Q98503664	Ginos		ES	Pasta, Pizza		0	
+wikidata	Q115238201	Gionino's Pizzeria	Gionino’s|Gionino’s Pizza	US	Pizza		0	
+wikidata	Q141609716	Giovanni L.		DE	Ice cream		0	
+wikidata	Q112202767	Glaces Moustache		FR	Ice cream		0	
+wikidata	Q130293405	Go Coffee		BR	Coffee		0	
+curated	food-chain/goiko	Goiko	Goiko Grill	ES	Burgers		0	
+wikidata	Q122978001	Good Lood		PL	Ice cream		0	
+wikidata	Q140792140	Grab&Go		BG	Pizza		0	
+wikidata	Q102311169	Granier		ES	Bakery		0	
+wikidata	Q99939079	Greenhalgh's		GB	Bakery		0	
+curated	food-chain/greenway	Greenway		BE	Salads and juice, Burgers		0	
+wikidata	Q113687389	Grind		GB	Coffee		0	
+wikidata	Q116952793	Gringo's Mexican Kitchen	Gringo's Tex-Mex	US	Tacos and burritos		0	
+wikidata	Q137299820	Grosso Napoletano		ES	Pizza		0	
+wikidata	Q119252512	Grão Espresso		BR	Coffee		0	
+wikidata	Q123865514	Guac Mexi Grill		CA	Tacos and burritos		0	
+wikidata	Q66087781	Gusto		GB	Pasta		0	
+curated	food-chain/hd-diner	HD Diner		FR	Diners, Burgers		0	
+wikidata	Q28940587	HD İskender		TR	Kebab		0	
+wikidata	Q124374610	Habibi Falafel		IN	Kebab		0	
+wikidata	Q117306689	Haferkater		DE	Coffee		0	
+wikidata	Q108133913	Halal Fried Chicken	HFC	NL	Chicken		0	
+wikidata	Q108537438	Half Million	1/2 M|1/2M Half Million	SA	Coffee		0	
+wikidata	Q133255010	Halibut House	Halibut House Fish & Chips	CA	Fish		0	
+curated	food-chain/ham-holy-burger	Ham Holy Burger		IT	Burgers		0	
+curated	food-chain/hamburguesa-nostra	Hamburguesa Nostra		ES	Burgers		0	
+wikidata	Q131378216	Hangry Joe's Hot Chicken & Wings	Hangry Joe's Hot Chicken|Hangry Joe's	US	Chicken		0	
+wikidata	Q112056203	Happy Bar & Grill		BG	Pubs, Steak and grill		0	
+wikidata	Q123091978	Happy Lamb Hot Pot	Happy Lamb|Mongolian Hot Pot	CN	Asian		0	
+curated	food-chain/has-doner-kebab	Has Döner Kebab		NL	Kebab		0	
+wikidata	Q133461235	Haus des Döners		DE	Kebab		0	
+wikidata	Q114824757	Haus!		ID	Bubble tea		0	
+wikidata	Q108485111	HeHeGu	HHG	CN	Asian		0	
+curated	food-chain/heavenly-desserts	Heavenly Desserts		GB	Bakery, Ice cream		0	
+wikidata	Q108168889	Hechalou Tea	He Cha Lou	TW	Bubble tea		0	
+wikidata	Q110408643	Hermanos Colombian Coffee Roasters		GB	Coffee		0	
+curated	food-chain/holly-s-diner	Holly's Diner		FR	Diners, Burgers		0	
+wikidata	Q130614312	Holy Cow!		CH	Burgers		0	
+wikidata	Q124048681	Holy Greens		SE	Salads and juice		0	
+wikidata	Q133522137	Home Burgers		CO	Burgers		0	
+wikidata	Q111528716	Homeslice		GB	Pizza		0	
+wikidata	Q116859710	Honest Greens		ES	Salads and juice		0	
+wikidata	Q140091870	Honeygrow		US	Asian, Salads and juice		0	
+wikidata	Q105377817	Hong Ya	Hong Ya Hambuger	TW	Diners		0	
+wikidata	Q130711093	Hopper Coffee	Hopper Coffee House	GB	Coffee		0	
+wikidata	Q130344931	Hotshots Sports Bar and Grill		US	Burgers, Pizza		0	
+wikidata	Q85297493	Hubbox		GB	Burgers		0	
+wikidata	Q130400275	Hudsons	Hudsons The Burger Joint	ZA	Burgers		0	
+curated	food-chain/humphrey-s	Humphrey's		NL	Diners		0	
+wikidata	Q115636930	Hungry Lion		ZA	Chicken		0	
+wikidata	Q132147397	I Love Poke		IT	Asian		0	
+curated	food-chain/ijscuypje	IJscuypje		NL	Ice cream		0	
+wikidata	Q126909850	Iceberry		RU	Ice cream		0	
+wikidata	Q112028897	Ike's Love and Sandwiches	Ike's|Ike's Sandwiches	US	Sandwiches		0	
+curated	food-chain/il-caffe-di-roma	Il Caffè di Roma		ES	Coffee		0	
+curated	food-chain/il-ristorante	Il Ristorante		FR	Pasta, Pizza		0	
+wikidata	Q109315295	Indiana Café		FR	Burgers, Tacos and burritos		0	
+wikidata	Q64052855	Iron Skillet		US	Diners		0	
+wikidata	Q124358963	IzyCoffee		BE	Coffee		0	
+wikidata	Q110780418	Izzo's Illegal Burrito	Izzo's	MX	Tacos and burritos		0	
+wikidata	Q109996570	JSP	TWJSP	TW	Burgers		0	
+wikidata	Q141441162	Jack Le Coq		CA	Chicken		0	
+curated	food-chain/jamaica-coffee-experience	Jamaica Coffee Experience	Cafeterías Jamaica	ES	Coffee		0	
+wikidata	Q114989479	Jazen Tea	Jazen	US	Bubble tea		0	
+wikidata	Q127693383	Jhu Jian Suan Cai Yu		TW			0	
+curated	food-chain/jim-block	Jim Block		DE	Burgers		0	
+curated	food-chain/jimmy-s-killer-fish-chips	Jimmy's Killer Fish & Chips	Jimmy's Killer Prawns	ZA	Fish		0	
+wikidata	Q122209788	Joe's Pizza		US	Pizza		0	
+wikidata	Q130140080	John Dory's		ZA	Fish		0	
+wikidata	Q108920805	Johnny's Burger Company		NL	Burgers		0	
+wikidata	Q127692591	Johnnybro		TW	Chicken		0	
+wikidata	Q127411825	Joys Tacos		FR	Tacos and burritos		0	
+wikidata	Q119705456	Jugo Juice		CA	Salads and juice		0	
+wikidata	Q27150131	Juice Press		US	Salads and juice		0	
+wikidata	Q123022671	JuiceLand		US	Salads and juice		0	
+wikidata	Q123421877	Julia's		NL	Pasta		0	
+wikidata	Q118139675	Jump Juice	Jump Juice Bars|Jump Juice Direct	IE	Salads and juice		0	
+wikidata	Q105722219	Jyulin Mei & Mei		TW	Diners		0	
+wikidata	Q135678114	KCOFFEE		CN	Coffee		0	
+wikidata	Q6343638	KaatiZone		IN	Asian		0	
+wikidata	Q131823194	Kafeteria		RS	Coffee		0	
+wikidata	Q28008050	Kahve Dünyası		TR	Coffee		0	
+wikidata	Q116498799	Kauai		ZA	Salads and juice		0	
+wikidata	Q130465663	Kebhouze		IT	Kebab		0	
+wikidata	Q45572389	Kebuke	KEBUKE Tea|KEBUKE Tea Co.	TW	Bubble tea		0	
+wikidata	Q115930150	Keke's Breakfast Cafe	Keke's	US	Diners		0	
+wikidata	Q108412784	Kelly's Cajun Grill		US	Steak and grill		0	
+wikidata	Q116547357	Keva Juice		US	Salads and juice		0	
+wikidata	Q117213524	Kineya Mugimaru		JP	Asian		0	
+curated	food-chain/king-doner-kebab	King Doner Kebab		ES	Kebab		0	
+wikidata	Q116619039	King Pie		ZA	Bakery		0	
+curated	food-chain/kingribs	KingRibs		BE	Steak and grill		0	
+wikidata	Q92658990	Kitchen Origin		JP	Asian		0	
+wikidata	Q137644118	Kizuki Ramen & Izakaya		US	Asian		0	
+curated	food-chain/knees-to-chin	Knees to Chin		BE	Asian		0	
+wikidata	Q113363083	Kreation Organic		US	Salads and juice		0	
+wikidata	Q136402151	Kuafood	Kuafood Fried Chuan|Kwafood|Kwafood Fried Skewers	CN	Asian		0	
+wikidata	Q66023886	Kung Fu Tea		US	Bubble tea		0	
+curated	food-chain/kung-fu-kitchen	Kung-Fu Kitchen		ZA	Asian		0	
+wikidata	Q137571344	L'Antica Pizzeria da Michele		IT	Pizza		0	
+wikidata	Q141954857	L'Atelier Artisan Crêpier		FR	Bakery		0	
+wikidata	Q130232695	L'Atelier Papilles		FR	Bakery		0	
+curated	food-chain/l-entrepotes	L'Entrepotes		FR	Pubs		0	
+wikidata	Q136005591	LAP Coffee	Lap|Life Among People	DE	Coffee		0	
+curated	food-chain/la-andaluza	La Andaluza		ES	Pubs		0	
+curated	food-chain/la-bottega-del-caffe	La Bottega del Caffè		IT	Coffee		0	
+wikidata	Q141177771	La Criée		FR	Fish		0	
+wikidata	Q108920601	La Cubanita		NL	Steak and grill		0	
+curated	food-chain/la-cote-et-l-arete	La Côte et l'Arête		FR	Steak and grill		0	
+wikidata	Q136734522	La Donuteria		SK	Bakery, Coffee		0	
+wikidata	Q139505101	La Fabrique Cookies		FR	Bakery		0	
+wikidata	Q109332228	La Jijonenca	Jijonenca	ES	Ice cream		0	
+curated	food-chain/la-mafia-se-sienta-a-la-mesa	La Mafia se sienta a la mesa	La Mafia	ES	Pasta, Pizza		0	
+curated	food-chain/la-mar-de-gambas	La Mar de Gambas		ES	Fish		0	
+wikidata	Q100712234	La Panetière		FR	Bakery		0	
+wikidata	Q108195414	La Piadineria		IT	Sandwiches		0	
+wikidata	Q139917217	La Pizza de Nico	Pizza de Nico	FR	Pizza		0	
+wikidata	Q136465428	La Romana		IT	Ice cream		0	
+wikidata	Q130214384	La Talemelerie		FR	Bakery		0	
+wikidata	Q141215923	La Taverne - Table de caractère	La Taverne	FR	Steak and grill		0	
+curated	food-chain/la-tour-de-pizz	La Tour de Pizz		FR	Pizza		0	
+curated	food-chain/la-yogurteria	La Yogurteria		IT	Ice cream		0	
+wikidata	Q109968333	Lan Fong Yuen		HK	Bubble tea		0	
+wikidata	Q119812680	Lantana		AU	Coffee		0	
+wikidata	Q125886007	Las Palmas Food Centre		GH			0	
+wikidata	Q138313277	Laura Todd		FR	Bakery		0	
+wikidata	Q138970746	Layne's Chicken Fingers		US	Chicken		0	
+wikidata	Q111304278	Lazy Dog		US	Steak and grill		0	
+wikidata	Q114432625	Le Pain du Jour		FR	Bakery		0	
+wikidata	Q89209633	Le Pétrin Ribeïrou		FR	Bakery		0	
+wikidata	Q127412004	Le Tacos de Lyon		FR	Tacos and burritos		0	
+wikidata	Q115411660	LemonShark Poké		US	Asian		0	
+wikidata	Q111059493	Les Burgers de Papa		FR	Burgers		0	
+wikidata	Q104649900	Les Fournils de France		FR	Bakery		0	
+curated	food-chain/les-tartes-de-francoise	Les Tartes de Françoise		BE	Bakery		0	
+wikidata	Q134515949	Levaduramadre		ES	Bakery		0	
+wikidata	Q108204804	Liang She Han Buy Food		TW	Asian		0	
+wikidata	Q134825906	Lina Stores		GB	Pasta		0	
+curated	food-chain/little-dessert-shop	Little Dessert Shop		GB	Ice cream, Bakery		0	
+wikidata	Q125545750	Loco Burrito		MX	Tacos and burritos		0	
+wikidata	Q126195991	Lody Bonano		PL	Ice cream		0	
+wikidata	Q120142295	Lola Nena's		PH	Bakery, Asian		0	
+wikidata	Q114853535	Lola's Cupcakes		GB	Bakery		0	
+wikidata	Q133255608	Lone Star Texas Grill		CA	Tacos and burritos		0	
+wikidata	Q120070592	Long Time Ago		CN	Asian		0	
+wikidata	Q121090232	Lots'a Pizza		PH	Pizza		0	
+curated	food-chain/louisiana	Louisiana		DE	Steak and grill		0	
+wikidata	Q114313933	Lounges		GB	Diners, Pubs		0	
+wikidata	Q131469957	Luca Polare		GE	Ice cream		0	
+wikidata	Q135657515	Lucky Cup		CN	Coffee		0	
+wikidata	Q128742144	Lucky Sushi		MX	Asian		0	
+wikidata	Q110254113	Ludi love		RU	Bakery, Coffee		0	
+wikidata	Q122241258	Lviv Handmade Chocolate		AZ	Coffee		0	
+curated	food-chain/lowengrube	Löwengrube		IT	Pubs		0	
+wikidata	Q141130578	MACS Macaroni and Cheese Shop	MACS|Macaroni and Cheese Shop	US			0	
+wikidata	Q62075359	MK Restaurants		TH	Asian		0	
+wikidata	Q133254906	Mac's Sushi		CA	Asian		0	
+wikidata	Q131469956	MacShaurma		GE	Kebab		0	
+wikidata	Q88318612	Machida Shouten	E.A.K. Ramen	JP	Asian		0	
+wikidata	Q140089625	Macxipa		ES	Bakery		0	
+wikidata	Q115206711	Madero		BR	Burgers		0	
+wikidata	Q135652045	Magritta Pizza		CN	Pizza		0	
+wikidata	Q120041488	Mais1 Café		BR	Coffee		0	
+wikidata	Q130232721	Maison Bécam		FR	Bakery		0	
+wikidata	Q139255278	Maison Dandoy		BE	Bakery		0	
+wikidata	Q140760383	Maison Herenger	MH FINANCES	FR	Bakery		0	
+wikidata	Q117814025	Maison Planchot		FR	Bakery		0	
+wikidata	Q138685542	Maki & Ramen		GB	Asian		0	
+wikidata	Q120865030	Malcolm Barnecutt		GB	Bakery		0	
+wikidata	Q109947151	Mama Roma		RU	Pasta, Pizza		0	
+wikidata	Q120998386	Mammoth Coffee		KR	Coffee		0	
+wikidata	Q140672679	Mana Poke		BR	Asian		0	
+wikidata	Q117811257	Mango Mango Dessert		US	Asian		0	
+wikidata	Q64517333	Manhattan Bagel	Manhattan Bagels	US	Sandwiches		0	
+wikidata	Q115864953	Manhattn's Burgers	Manhattn's	BE	Burgers		0	
+wikidata	Q131742432	Manolo Bakes		ES	Bakery, Coffee		0	
+wikidata	Q97104481	Maple Street Biscuit Company		US	Diners		0	
+wikidata	Q130232600	Mariette		FR	Bakery		0	
+wikidata	Q132736386	Mark's Pizzeria		US	Pizza		0	
+wikidata	Q113528897	Matcha Cafe Maiko		US	Coffee		0	
+wikidata	Q122209496	Matto Espresso		US	Coffee		0	
+wikidata	Q116619188	Maxi's		ZA	Diners		0	
+wikidata	Q124651563	Maxx Coffee		ID	Coffee		0	
+wikidata	Q119856954	MealTime Malatang		CN	Asian		0	
+wikidata	Q115267761	Meat Liquor		GB	Burgers		0	
+wikidata	Q116374013	Mediterráneo		PE			0	
+wikidata	Q96384368	Meizhou Dongpo		CN	Asian		0	
+wikidata	Q101641106	Memphis		FR	Burgers, Diners		0	
+wikidata	Q130717694	Mesopotamia	Meso|Mesopotamia Romania	RO	Kebab		0	
+wikidata	Q120668671	Messina	Gelato Messina	AU	Ice cream		0	
+wikidata	Q122958629	Meuh!		FR	Steak and grill		0	
+wikidata	Q130470118	Mezeh	Mezeh Mediterranean Grill	US	Kebab		0	
+wikidata	Q135677988	Micun Bibimbap		CN	Asian		0	
+wikidata	Q122209813	Mighty Quinn's		US	Steak and grill		0	
+curated	food-chain/mignon	Mignon		IT	Bakery		0	
+curated	food-chain/mike-s-kitchen	Mike's Kitchen		ZA	Steak and grill		0	
+wikidata	Q118640408	Mikucha		TH	Coffee		0	
+wikidata	Q133228353	Milano Pizzeria		CA	Pizza		0	
+wikidata	Q110694603	Mildreds		GB	Salads and juice		0	
+wikidata	Q128223693	Milky Lane		ZA	Ice cream, Bakery		0	
+wikidata	Q134983307	Milky Moo		BR	Ice cream		0	
+wikidata	Q87067401	Miller & Carter		GB	Steak and grill		0	
+curated	food-chain/mimmos	Mimmos		ZA	Pizza, Pasta		0	
+wikidata	Q139505114	Miss Cookies Coffee		FR	Bakery		0	
+wikidata	Q131554250	Miss Energy		TW	Asian		0	
+wikidata	Q138312953	Mister Garden		FR	Salads and juice		0	
+wikidata	Q113637632	Mizzoni's Pizza		IE	Pizza		0	
+wikidata	Q108585732	Mleczarnia Jerozolimska		PL	Diners		0	
+wikidata	Q126369578	Mo-Mo Paradise		JP	Asian		0	
+wikidata	Q116619117	Mochachos		ZA	Tacos and burritos, Chicken		0	
+wikidata	Q123370165	Modern Market		US	Salads and juice		0	
+wikidata	Q124257369	Momen'Tea		FR	Bubble tea		0	
+wikidata	Q140773492	Mongelli		FR	Pizza		0	
+wikidata	Q130378128	Moo Moo Meet & Whine	Moo Moo	ZA	Burgers, Steak and grill		0	
+wikidata	Q130244003	Mooboo		GB	Bubble tea		0	
+wikidata	Q110265756	Morton's Grille		US	Steak and grill		0	
+curated	food-chain/moschmosch	MoschMosch		DE	Asian		0	
+wikidata	Q64760150	Moses	Moses Shop	IL	Burgers		0	
+curated	food-chain/motherland-coffee-company	Motherland Coffee Company		ZA	Coffee		0	
+wikidata	Q108443388	Mowgli		IN	Asian		0	
+curated	food-chain/mozambik	Mozambik		ZA	Fish, Chicken		0	
+wikidata	Q6928719	Mr. Greek		CA	Kebab		0	
+wikidata	Q123341537	Mr. Hero		US	Sandwiches, Burgers		0	
+wikidata	Q121090282	Mr. Liempo		PH	Steak and grill		0	
+wikidata	Q115728208	Mr. Pretzels		BR	Bakery		0	
+wikidata	Q123859714	Mr. Wish		TW	Bubble tea		0	
+wikidata	Q115412808	Muchas Gracias Mexican Food		US	Tacos and burritos		0	
+wikidata	Q65148332	Mucho Burrito		CA	Tacos and burritos		0	
+curated	food-chain/muerde-la-pasta	Muerde la Pasta		ES	Pasta, Pizza		0	
+wikidata	Q116758676	Musashi No Mori Coffee		JP	Coffee		0	
+wikidata	Q111744761	My-Teaice		CN	Ice cream		0	
+curated	food-chain/mythos	Mythos		ZA	Kebab		0	
+wikidata	Q130527587	Myungrang Hotdog		KR	Hot dogs and fries		0	
+wikidata	Q126369437	Mövenpick Café		TW	Coffee		0	
+wikidata	Q141119389	Nachos		FR	Tacos and burritos		0	
+wikidata	Q111901442	Naf Naf Grill		US	Kebab		0	
+wikidata	Q69599983	Native Grill & Wings		US	Chicken, Pizza, Burgers		0	
+wikidata	Q114006169	Neat	Neat Burger	GB	Burgers		0	
+wikidata	Q133249464	New Orleans Pizza		CA	Pizza		0	
+wikidata	Q127412152	New School Tacos		FR	Tacos and burritos		0	
+curated	food-chain/news-cafe	News Cafe		ZA	Pubs		0	
+wikidata	Q124039629	Next Level Burger		US	Burgers		0	
+wikidata	Q123093094	Nice To Meet You Hot Pot	Nice to Meet You|Nice 2 Meet U	US	Asian		0	
+wikidata	Q117222612	Nick The Greek		US	Kebab		0	
+wikidata	Q115565791	Noodle Canteen		NZ	Asian		0	
+wikidata	Q112571654	Noodle King		AT	Asian		0	
+wikidata	Q141806816	Noodle Pack		RO	Asian		0	
+curated	food-chain/nooi	Nooi		FR	Pasta		0	
+wikidata	Q140197733	North Italia		US	Pasta		0	
+wikidata	Q111656694	Notes		GB	Coffee		0	
+wikidata	Q62082526	Nothing Bundt Cakes		US	Bakery		0	46
+wikidata	Q125747982	Nravizza		BY	Pizza		0	
+wikidata	Q62079702	Num Pang		US	Sandwiches		0	
+wikidata	Q113204689	Nutrisa		MX	Ice cream		0	
+wikidata	Q111313216	Nuttea		TW	Coffee		0	
+wikidata	Q112826281	Nékter Juice Bar		US	Salads and juice		0	
+wikidata	Q130400175	Nü	Nü Health Food|NuFood	ZA	Salads and juice		0	
+wikidata	Q138388838	OMG! Decadent Donuts	OMG	AU	Bakery		0	
+wikidata	Q127596609	OPA! of Greece		GR	Kebab		0	
+wikidata	Q118835881	Ochaya	Ochaya Tea	TH	Bubble tea		0	
+wikidata	Q118946030	Oggi Sorvetes		BR	Ice cream		0	
+wikidata	Q116009401	Ogi Berri		ES	Bakery		0	
+wikidata	Q125870474	Oishi Ramen	Oishi Ramen The Noodle Bar	TH	Asian		0	
+wikidata	Q64411347	Old Chicago	Old Chicago Piizza & Taproom	US	Pizza		0	
+wikidata	Q111537052	OneZo Tapioca	OneZo|OneZo Tea	TW	Bubble tea		0	
+wikidata	Q118744382	Original Joe's		CA	Steak and grill, Diners		0	
+wikidata	Q124744871	Osama Sushi		UA	Asian		0	
+wikidata	Q141112617	Oscar's Frozen Custard	Oscar's|Oscar's Frozen Custard & Sandwiches	US	Ice cream		0	
+wikidata	Q124066804	Otto Pizza	OTTO Portland|OTTO	US	Pizza		0	
+wikidata	Q130218949	PB Poulet Braisé		FR	Chicken		0	
+wikidata	Q87675367	PDQ	People Dedicated to Quality	US	Chicken		0	
+curated	food-chain/padthaiwok	Padthaiwok		ES	Asian		0	
+wikidata	Q130220087	Panarottis		ZA	Pasta, Pizza		0	
+wikidata	Q138635080	Pancake House		PH	Asian, Bakery, Diners		0	
+curated	food-chain/panino-giusto	Panino Giusto		IT	Sandwiches		0	
+wikidata	Q108472015	Panishop		ES	Bakery		0	
+wikidata	Q114805636	Panku Streetfood		GB	Asian		0	
+wikidata	Q125895068	Papa's Pizza		GH	Pizza		0	
+wikidata	Q96104325	Papaye Fast Food		GH	Chicken		0	
+curated	food-chain/papizza	Papizza		ES	Pizza		0	
+wikidata	Q124374583	Paris Panini		IN	Sandwiches		0	
+wikidata	Q131742395	Pastelería Manolo	Manolo Artisanal Pastry	ES	Bakery, Coffee		0	
+wikidata	Q117467086	Patroni	Don Patroni	BR	Pizza		0	
+curated	food-chain/paul-s-homemade-ice-cream	Paul's Homemade Ice Cream		ZA	Ice cream		0	
+wikidata	Q109329113	Peachwave	Peachwave Self Serve Frozen Yogurt|Peachwave Frozen Yogurt & Gelato|Peachwave Yogurt	US	Ice cream		0	
+wikidata	Q124382243	Pedros	Pedros Chicken	ZA	Chicken		0	
+curated	food-chain/peggy-sue-s	Peggy Sue's	Peggy Sue's American Diner	ES	Diners, Burgers		0	
+wikidata	Q119560268	Pellini		TR	Coffee		0	
+wikidata	Q117229592	Pepperoni's		US	Pizza		0	
+curated	food-chain/perfect-pizza	Perfect Pizza		GB	Pizza		0	
+wikidata	Q123003976	Perky Blenders		GB	Coffee		0	
+wikidata	Q111448708	Petit Pret		GB	Coffee		0	
+wikidata	Q60097339	Philly Pretzel Factory		US	Bakery		0	
+wikidata	Q63863118	Phở 24		VN	Asian		0	
+wikidata	Q116619195	Pie City		ZA	Bakery		0	
+wikidata	Q62273613	Pinulito	Pinulito Chicken|Pollo Pinulito	GT	Chicken		0	
+wikidata	Q110240743	Pirogoviy Dvorik		RU	Bakery, Coffee		0	
+wikidata	Q133249489	Pita Land		CA	Kebab		0	
+wikidata	Q114970230	Pitaya		FR	Asian		0	
+curated	food-chain/piza-e-vino	Piza e Vino		ZA	Pizza		0	
+curated	food-chain/pizza-beppe	Pizza Beppe		NL	Pizza		0	
+wikidata	Q102115246	Pizza Cosy		FR	Pizza		0	
+wikidata	Q122869046	Pizza Day		UA	Pizza		0	
+wikidata	Q133254934	Pizza Depot		CA	Pizza		0	
+wikidata	Q118121277	Pizza GoGo		GB	Pizza		0	
+wikidata	Q139555224	Pizza Heart	ex. Pizza Hut Russia	RU	Pizza		0	
+wikidata	Q118558924	Pizza Lab		BG	Pizza		0	
+wikidata	Q113637535	Pizza Max		IE	Pizza		0	
+wikidata	Q114189329	Pizza Max		DE	Pizza		0	
+wikidata	Q116619227	Pizza Perfect		ZA	Pizza		0	
+wikidata	Q99769214	Pizza Prego		IL	Pizza		0	
+wikidata	Q99769124	Pizza Shemesh	Shemesh Pizza	IL	Pizza		0	
+curated	food-chain/pizza-talia	Pizza Talia		BE	Pizza		0	
+wikidata	Q134879021	Pizza Time		FR	Pizza		0	
+wikidata	Q72115627	Pizza Tutto		ES	Pizza		0	
+wikidata	Q110473017	Pizza Union		GB	Pizza		0	
+wikidata	Q116537147	Pizza Vito		ES	Pizza		0	
+wikidata	Q113001369	Pizzaville		CA	Pizza		0	
+wikidata	Q123090276	Pizzeria 105		PL	Pizza		0	
+curated	food-chain/pizzerias-carlos	Pizzerías Carlos	Pizzería Carlos	ES	Pizza		0	
+curated	food-chain/pizzikotto	Pizzikotto		IT	Pizza		0	
+curated	food-chain/pizzium	Pizzium		IT	Pizza		0	
+wikidata	Q62739250	Planet Sushi		RU	Asian		0	
+curated	food-chain/planet-sushi	Planet Sushi		FR	Asian		0	
+curated	food-chain/plaza-food-for-all	Plaza Food For All		NL	Hot dogs and fries, Sandwiches		0	
+curated	food-chain/point-chaud	Point Chaud		BE	Bakery, Sandwiches		0	
+wikidata	Q124651558	Point Coffee	Indomaret Point	ID	Coffee		0	
+wikidata	Q123018553	Pokawa		FR	Asian		0	
+wikidata	Q113640421	Poke Bros.		US	Asian		0	
+curated	food-chain/poke-perfect	Poké Perfect		NL	Asian		0	
+wikidata	Q124374249	Polar Bear		IN	Ice cream		0	
+wikidata	Q88788024	Pollo Feliz		MX	Chicken		0	
+wikidata	Q62273652	Pollo Granjero	Pollo Granjero Guatemala	GT	Chicken		0	
+wikidata	Q62273665	Pollo Granjero	Pollo Granjero Costa Rica	CR	Chicken		0	
+wikidata	Q134611065	Pollolandia		GT	Chicken		0	
+wikidata	Q117083946	Pommesfreunde		DE	Hot dogs and fries		0	
+wikidata	Q119104800	Pomodoro		ES	Pasta, Pizza, Burgers		0	
+wikidata	Q64038204	Ponderosa Steakhouse	Ponderosa	US	Steak and grill, Diners		0	
+wikidata	Q119104181	Pops		CR	Ice cream		0	
+wikidata	Q100156171	Popsy	Helados Gourmet Popsy|Helados Popsy	CO	Ice cream		0	
+wikidata	Q108483822	Porridge Jiahe	JiaHeYiPin	CN	Asian		0	
+wikidata	Q7235450	Potzollcalli		MX	Tacos and burritos		0	
+curated	food-chain/poule-poulette	Poule & Poulette		BE	Chicken		0	
+wikidata	Q142144603	Poulet Rouge		CA	Chicken		0	
+wikidata	Q139555237	Pravda Coffee		RU	Coffee		0	
+wikidata	Q108166223	Presotea		TW	Bubble tea		0	
+wikidata	Q123005477	Pressed	PRESSED JUICERY	US	Salads and juice		0	
+wikidata	Q116935976	Presto		CO	Burgers		0	
+wikidata	Q62122839	Prime	Prime Star|Prime Star Cafe	RU	Coffee		0	
+curated	food-chain/primi-piatti	Primi Piatti	Primi	ZA	Pasta, Pizza		0	
+wikidata	Q124374761	Punjab Grill		IN	Asian		0	
+wikidata	Q140377250	Punthai Coffee		TH	Coffee		0	
+curated	food-chain/purino	Purino		DE	Pizza, Pasta		0	
+wikidata	Q118558630	Pür & Simple		CA	Diners		0	
+wikidata	Q131858964	Qburger		TW	Diners		0	
+wikidata	Q66070360	Quesada		CA	Tacos and burritos		0	
+wikidata	Q117400401	RA Sushi		US	Asian		0	
+wikidata	Q62576909	Ralph's Italian Ices	Ralph's Famous Italian Ices|Ralph's Famous Italian Ices & Ice Cream	US	Ice cream		0	
+wikidata	Q135989251	Ramen Kagetsu Arashi		JP	Asian		0	
+curated	food-chain/ramen-shifu	Ramen Shifu		ES	Asian		0	
+wikidata	Q115113303	Ramen Yamaokaya	Yamaokaya	JP	Asian		0	
+wikidata	Q66072331	Real Fruit Bubble Tea		CA	Bubble tea		0	
+wikidata	Q111657079	Redemption Roasters		GB	Coffee		0	
+wikidata	Q108135319	Regma		ES	Ice cream		0	
+wikidata	Q92662226	Renge Shokudo Toshu		JP	Asian		0	
+curated	food-chain/revolution	Revolution	Revolution Bar	GB	Pubs		0	
+wikidata	Q141257141	Ribs		ES	Steak and grill		0	
+wikidata	Q115374573	Risa Chicken	RISA	DE	Chicken		0	
+wikidata	Q121652432	Robert Harris		NZ	Coffee		0	
+wikidata	Q62273880	Robins Dobin		RU	Burgers		0	
+wikidata	Q123034964	RocoMamas		ZA	Burgers		0	
+wikidata	Q140723445	Rodeo Doughnuts		GB	Bakery		0	
+curated	food-chain/rola-wala	Rola Wala		GB	Asian		0	
+curated	food-chain/rooster-s	Rooster's		NL	Chicken		0	
+wikidata	Q132950967	Rosslyn	Rosslyn Coffee	GB	Coffee		0	
+curated	food-chain/rossosapore	Rossosapore		IT	Pizza		0	
+wikidata	Q112186115	Royal Donuts		DE	Bakery		0	
+wikidata	Q112778483	Royaltea		CN	Bubble tea		0	
+wikidata	Q123171933	Rudy's Pizza Napoletana	Rudy's Neapolitan Pizza	GB	Pizza		0	
+wikidata	Q105722191	Rueilin Mei & Mei		TW	Diners		0	
+curated	food-chain/ruff-s-burger	Ruff's Burger		DE	Burgers		0	
+wikidata	Q112765292	Rush Bowls		US	Salads and juice		0	
+wikidata	Q62086063	Russkiy Appetit	Rusapp	RU	Sandwiches, Salads and juice		0	
+wikidata	Q125872113	S&P		TH	Coffee		0	
+wikidata	Q138635110	S&R New York Style Pizza	S&R Pizza	PH	Pizza		0	
+wikidata	Q124246770	SHABU to go		NL	Asian		0	
+curated	food-chain/sla	SLA		NL	Salads and juice		0	
+wikidata	Q64760081	SUSU & Sons		IL	Burgers		0	
+wikidata	Q125918109	Sabushi	Sabushi by Oishi|Shabushi	TH	Diners, Asian		0	
+wikidata	Q111430035	Saint Espresso		GB	Coffee		0	
+wikidata	Q115566078	Sal's Pizza	Sal's Authentic New York Pizza|Sal's New York Pizza|Sal's NY Pizza	NZ	Pizza		0	
+curated	food-chain/salsa-mexican-grill	Salsa Mexican Grill		ZA	Tacos and burritos		0	
+curated	food-chain/salsa-shop	Salsa Shop		NL	Tacos and burritos		0	
+wikidata	Q132736322	Salvatore's Old Fashioned Pizzeria	Salvatore's	US	Pizza		0	
+wikidata	Q131554286	San Gu Mao Lu	3good	TW	Asian		0	
+wikidata	Q108212222	San Ma	Gold Seight	TW	Asian		0	
+wikidata	Q132745494	San Paolo Gelato & Café	San Paolo Gelato	BR	Ice cream		0	
+curated	food-chain/sandwich-baron	Sandwich Baron		ZA	Sandwiches		0	
+wikidata	Q128664857	Sankalp		US	Asian		0	
+wikidata	Q110419156	Santa Lucia		CH	Pizza, Pasta		0	
+wikidata	Q54606497	Santagloria		ES	Bakery, Coffee		0	
+wikidata	Q116619342	Sausage Saloon		ZA	Hot dogs and fries		0	
+wikidata	Q137363894	Scaddabush		CA	Pasta		0	
+curated	food-chain/schwartz-s-deli	Schwartz's Deli		FR	Sandwiches, Burgers		0	
+wikidata	Q110482774	Schweinske		DE	Steak and grill		0	
+wikidata	Q117475549	Shabu Shabu On-Yasai		JP	Asian		0	
+wikidata	Q135009954	Shah's Halal Food		GB	Kebab		0	
+wikidata	Q108443709	ShakeAway		GB	Ice cream		0	
+wikidata	Q119561507	Shakespeare Coffee & Bistro		TR	Coffee		0	
+wikidata	Q112966568	Shanghai 360		CA	Asian		0	
+wikidata	Q64827032	Sharetea		TW	Bubble tea		0	
+wikidata	Q126369046	Shengbo Palace		JP	Asian		0	
+curated	food-chain/shi-s	Shi's		IT	Asian		0	
+curated	food-chain/shift-espresso-bar	Shift Espresso Bar		ZA	Coffee		0	
+wikidata	Q132807422	Shiso Burger		DE	Burgers		0	
+wikidata	Q110423710	Shoryu	Shoryu Ramen	GB	Asian		0	
+wikidata	Q64606227	Si Cafe	Si Espresso	IT	Coffee		0	
+wikidata	Q139770153	Sibuya		ES	Asian		0	
+wikidata	Q101603846	Signorizza		FR	Pizza		0	
+wikidata	Q130348829	Simitçi Dünyası		TR	Coffee		0	
+curated	food-chain/simon-levelt	Simon Lévelt		NL	Coffee		0	
+wikidata	Q134599642	Simon's Burger		HU	Burgers		0	
+wikidata	Q116737866	Simple Simon's Pizza		US	Pizza		0	
+wikidata	Q130358521	Simply Asia		ZA	Asian		0	
+wikidata	Q118314187	Sizzling Pubs		GB	Pubs		0	
+wikidata	Q131469954	Ska Juice Bar		GE	Salads and juice, Sandwiches		0	
+wikidata	Q116619140	Skippers		ZA	Fish		0	
+wikidata	Q98642885	Skuratov Coffee	Skuratov|Skuratov Coffee Roasters	RU	Coffee		0	
+wikidata	Q60998945	Smiley's	smileys.de	DE	Pizza		0	
+wikidata	Q113900887	Snarf's Sandwiches		US	Sandwiches		0	
+wikidata	Q111304345	Snooze		US	Diners		0	
+wikidata	Q113494588	Sodo Pizza		GB	Pizza		0	
+curated	food-chain/sojubar	Sojubar		NL	Asian		0	
+wikidata	Q131143706	Somerset Bakehouse		GB	Bakery		0	
+wikidata	Q66372229	Sophie Lebreuilly		FR	Bakery		0	
+wikidata	Q123410175	South Street Burger		CA	Burgers		0	
+curated	food-chain/spaghetteria	Spaghetteria		NL	Pasta		0	
+wikidata	Q108923605	Spare Rib Express		NL	Steak and grill		0	
+curated	food-chain/speed-rabbit-pizza	Speed Rabbit Pizza		FR	Pizza		0	
+wikidata	Q108938013	Sphinx		PL	Steak and grill		0	
+curated	food-chain/spontini	Spontini	Pizzeria Spontini	IT	Pizza		0	
+wikidata	Q65567668	St. Louis Bar & Grill		CA	Chicken		0	
+wikidata	Q124807442	Stach	Stach Food	NL	Sandwiches, Coffee		0	
+wikidata	Q120985884	Stan's Donuts & Coffee	Stan's Donuts	US	Coffee		0	
+wikidata	Q92770815	Steak Don		JP	Steak and grill		0	
+wikidata	Q62502236	Stolle		RU	Bakery		0	
+wikidata	Q78192049	Stonehouse Pizza & Carvery		GB	Pizza		0	
+wikidata	Q114008554	Store Street Espresso		GB	Coffee		0	
+wikidata	Q110397553	Streamer Coffee Company		JP	Coffee		0	
+wikidata	Q111510068	Street Burger		GB	Burgers		0	
+wikidata	Q111510518	Street Pizza		US	Pizza		0	
+wikidata	Q108413623	Sub Zero		US	Ice cream		0	
+wikidata	Q108413837	Suki Hana		US	Asian		0	
+curated	food-chain/sumo	Sumo		NL	Asian		0	
+wikidata	Q140197755	Sunright Tea Studio		US	Bubble tea		0	
+wikidata	Q131281252	Super Chix	Super Chix Chicken & Custard	US	Chicken		0	
+wikidata	Q136334472	Supertea		CN	Bubble tea		0	
+wikidata	Q110278756	Surf Coffee		RU	Coffee		0	
+wikidata	Q124301611	Sushi Daily		FR	Asian		0	
+wikidata	Q119213347	Sushi Story		PL	Asian		0	
+wikidata	Q118464914	SushiDog		GB	Asian		0	
+wikidata	Q108923610	SushiPoint		NL	Asian		0	
+wikidata	Q135399093	Sushiko		IT	Asian		0	
+wikidata	Q104003006	Sushishop		RU	Asian		0	
+wikidata	Q136679960	Sushisom		ES	Asian		0	
+wikidata	Q135969904	Sweet Jesus		CA	Ice cream		0	
+wikidata	Q122329263	Sweethoney Dessert		US	Asian		0	
+wikidata	Q116943226	Swing Kitchen		AT	Burgers		0	
+curated	food-chain/swirl-s	Swirl's		NL	Ice cream		0	
+curated	food-chain/syra-coffee	Syra Coffee		ES	Coffee		0	
+wikidata	Q112123535	T4	Tea For U	TW	Bubble tea		0	
+wikidata	Q108166023	TP Tea		TW	Bubble tea		0	
+curated	food-chain/tablapizza	Tablapizza		FR	Pizza		0	
+wikidata	Q123307075	Taco Casa		US	Tacos and burritos		0	
+wikidata	Q123165959	Tacombi		US	Tacos and burritos		0	
+wikidata	Q127412294	Tacos Avenue		FR	Tacos and burritos		0	
+wikidata	Q135991974	Tahini's	Tahini's Mediterranean Fusion|Tahini's Mediterranean Fusion Cuisine	CA	Kebab		0	
+wikidata	Q127412429	Takos King		FR	Tacos and burritos		0	
+wikidata	Q113365214	TamJai SamGor Mixian	Tam Jai Sam Gor	HK	Asian		0	
+curated	food-chain/tampopo	Tampopo		GB	Asian		0	
+wikidata	Q62758690	Tanuki		RU	Asian		0	
+wikidata	Q126456282	Tao-Tao Tea		TW	Bubble tea		0	
+curated	food-chain/tapas-revolution	Tapas Revolution		GB	Pubs		0	
+wikidata	Q120985955	Taquieria Los Comales	Los Comales	AM	Tacos and burritos		0	
+wikidata	Q118347431	Tashir Pizza		AM	Pizza		0	
+wikidata	Q122328236	Tastea		US	Bubble tea		0	
+wikidata	Q134500927	Tasty Poke		ES	Asian		0	
+wikidata	Q126924105	Tavuk Dünyası		TR	Chicken		0	
+wikidata	Q127692990	Tea-Workstation		TW	Bubble tea		0	
+wikidata	Q140383803	Teapresso Bar	Teapresso	US	Coffee		0	
+wikidata	Q137035177	Ted's Coffee Co.		RO	Coffee		0	
+wikidata	Q111923135	Teeamo		DE	Bubble tea		0	
+wikidata	Q130214157	Teishoku 8		TW	Asian		0	
+wikidata	Q110086323	Temple of Seitan		GB	Burgers, Chicken		0	
+wikidata	Q131469961	Tempo		GE	Coffee, Sandwiches		0	
+wikidata	Q119118794	Ten Seconds Yunnan Rice Noodle	Shimiaodao Yunnan Rice Noodle|Yuan Shi Miao Dao Yunnan Rice Noodle	CN	Asian		0	
+wikidata	Q113585516	Tender Greens		US	Salads and juice		0	
+wikidata	Q124309804	Tenpercent Coffee		KR	Coffee		0	
+wikidata	Q107692862	Teriyaki Madness		US	Asian		0	
+wikidata	Q115865032	Thai Cafe		BE	Asian		0	
+wikidata	Q130214321	Thai Town		TW	Asian		0	
+curated	food-chain/thaikhun	Thaikhun		GB	Asian		0	
+wikidata	Q110714390	The Baked Bear		US	Ice cream		0	
+wikidata	Q110545264	The Barn		DE	Coffee		0	
+wikidata	Q122209700	The Bean		US	Coffee		0	
+wikidata	Q100255453	The Burger's Priest		CA	Burgers		0	
+wikidata	Q116904982	The Chopped Leaf		CA	Salads and juice		0	
+wikidata	Q112042753	The Coffee		BR	Coffee		0	
+curated	food-chain/the-daily-coffee-cafe	The Daily Coffee Cafe		ZA	Coffee		0	
+wikidata	Q108923682	The Döner Company		NL	Kebab		0	
+wikidata	Q126916268	The Fish & Chip Co		ZA	Fish		0	
+wikidata	Q30593122	The Flame Broiler		US	Asian		0	
+wikidata	Q111658743	The Gentlemen Baristas		GB	Coffee		0	
+wikidata	Q117710890	The Groove Train		AU	Diners, Pizza		0	
+wikidata	Q117772090	The Grumpy Baker		AU	Bakery		0	
+wikidata	Q130232305	The Hussar Grill		ZA	Steak and grill		0	
+wikidata	Q126896645	The Italian Coffee Company		MX	Coffee		0	
+wikidata	Q113553600	The Jalapeno Tree		US	Tacos and burritos		0	
+wikidata	Q114437254	The Japanese Canteen		GB	Asian		0	
+wikidata	Q124374570	The Pizza Bakery		IN	Pizza		0	
+wikidata	Q124374630	The Rameshwaram Cafe		IN	Asian		0	
+wikidata	Q133042499	The Stand		US	Burgers		0	
+wikidata	Q120998398	The Venti		KR	Coffee		0	
+wikidata	Q123410138	The Works	The WORKS Craft Burgers & Beer	CA	Burgers		0	
+wikidata	Q116737896	The Yard Milkshake Bar		US	Ice cream		0	
+wikidata	Q109682756	Theh85		RU	Coffee, Bakery		0	
+wikidata	Q124048792	Thelins konditori		SE	Coffee		0	
+wikidata	Q137711794	Third Wave Coffee Roasters		IN	Coffee		0	
+wikidata	Q120645568	Thyme		GB			0	
+curated	food-chain/tialini	Tialini		DE	Pasta, Pizza		0	
+curated	food-chain/tierra-burrito-bar	Tierra Burrito Bar		ES	Tacos and burritos		0	
+curated	food-chain/tiger-s-milk	Tiger's Milk		ZA	Pizza, Burgers		0	
+wikidata	Q112946935	Tinseltown		GB	Burgers		0	
+wikidata	Q108485521	Tián lǎoshī		CN	Asian		0	
+wikidata	Q100285490	Toast Box		SG	Coffee		0	
+wikidata	Q117006060	Toby's Estate		AU	Coffee		0	
+wikidata	Q131469955	Tolia		GE	Ice cream		0	
+wikidata	Q126741276	Tommi's Burger Joint		IS	Burgers		0	
+curated	food-chain/tommy-s-diner	Tommy's Diner		FR	Diners, Burgers		0	
+wikidata	Q116645762	Torrador		ZA	Coffee		0	
+wikidata	Q92555442	Toscana		NL	Ice cream		0	
+wikidata	Q25183519	Tossed		GB	Salads and juice		0	
+wikidata	Q60632476	Tostao'		CO	Coffee		0	
+curated	food-chain/tres-tapasbar	Tres Tapasbar		NL	Pubs		0	
+wikidata	Q120482795	Truffle Burger		GB	Burgers		0	
+wikidata	Q141299641	Tucano Coffee		MD	Coffee		0	
+curated	food-chain/turn-n-tender	Turn 'n Tender		ZA	Steak and grill		0	
+wikidata	Q130248532	Tutti Pizza		FR	Pizza		0	
+wikidata	Q116817465	Two Hands Corn Dog	Two Hands|Two Hands Seoul Fresh Corn Dogs	US	Hot dogs and fries		0	
+wikidata	Q115679798	Udon		ES	Asian		0	
+wikidata	Q121090320	Uling Roasters		PH	Chicken		0	
+wikidata	Q115008809	Uobei		JP	Asian		0	
+wikidata	Q111262189	Urban Baristas		GB	Coffee		0	
+wikidata	Q126723224	Usta Dönerci		TR	Kebab		0	
+curated	food-chain/v-and-b	V and B		FR	Pubs		0	
+wikidata	Q140089514	Valero	Forn Valero	ES	Bakery		0	
+curated	food-chain/vascobelo	Vascobelo		BE	Coffee		0	
+wikidata	Q106351886	Veganista		AT	Ice cream, Salads and juice		0	
+wikidata	Q136400358	Velvet Taco		US	Tacos and burritos		0	
+wikidata	Q130214351	Very Thai		TW	Asian		0	
+curated	food-chain/vicio	Vicio		ES	Burgers		0	
+wikidata	Q110998916	Victorico's		US	Tacos and burritos		0	
+wikidata	Q64876884	Villa Madina		CA	Kebab		0	
+wikidata	Q66087862	Vips		ES	Diners		0	
+wikidata	Q139549831	Vivari		ES	Coffee		0	
+curated	food-chain/volapie	Volapié		ES	Pubs		0	
+wikidata	Q135725721	Volfoni		FR	Pasta		0	
+wikidata	Q132455388	Waffle Cabin	Waffle Haus	US	Bakery		0	
+wikidata	Q18394333	Wakaberry		ZA	Ice cream		0	
+curated	food-chain/wakuli	Wakuli		NL	Coffee		0	
+curated	food-chain/wasbar	Wasbar		BE	Coffee		0	
+wikidata	Q121339538	WatchHouse		GB	Coffee		0	
+wikidata	Q114096538	Waves Coffee House		CA	Coffee		0	
+wikidata	Q108485295	Western Mahua		CN	Asian		0	
+curated	food-chain/wiener-haus	Wiener Haus		IT	Pubs		0	
+curated	food-chain/wiesenhof	Wiesenhof		ZA	Coffee		0	
+wikidata	Q123098436	Wild & The Moon		FR	Coffee, Salads and juice		0	
+wikidata	Q85300869	Wildwood		GB	Pizza, Steak and grill		0	
+wikidata	Q129742265	Wilma Wunder		DE	Diners		0	
+wikidata	Q137363876	Wing Machine		CA	Chicken		0	
+curated	food-chain/wingers	Wingers		GB	Chicken		0	
+wikidata	Q137477009	Wok Hey		SG	Asian		0	
+wikidata	Q125169083	Wok To Go		NL	Asian		0	
+wikidata	Q108413797	Wok a Holic		US	Asian		0	
+wikidata	Q126455337	WooTea		TW	Bubble tea		0	
+curated	food-chain/world-of-pizza	World of Pizza		DE	Pizza		0	
+curated	food-chain/woyton	Woyton		DE	Coffee		0	
+wikidata	Q137537572	Wraps & Wings	W&W	GB	Chicken, Burgers		0	
+wikidata	Q110287075	YH.Tang		CN	Bubble tea		0	
+wikidata	Q108803097	Yakiniku Toraji		JP	Steak and grill		0	
+wikidata	Q66088063	Yakitoriya	Yakitoria	RU	Asian		0	
+wikidata	Q110066789	Yard Sale Pizza		GB	Pizza		0	
+curated	food-chain/yoyo-fresh-tea-bar	YoYo Fresh Tea Bar		NL	Bubble tea		0	
+wikidata	Q141105451	Yogis Grill	Yogis Grill Teriyaki & Roll	US	Asian		0	
+wikidata	Q131604994	Yogorino		IT	Ice cream		0	
+wikidata	Q104600544	Yogurt Factory		FR	Ice cream		0	
+curated	food-chain/yoko-sushi	Yoko Sushi		DE	Asian		0	
+wikidata	Q118611156	Yolk		GB	Coffee, Sandwiches, Salads and juice		0	
+wikidata	Q125604759	You Me Sushi		GB	Asian		0	
+wikidata	Q109381268	Yunshang Rice Noodle		CA	Asian		0	
+wikidata	Q108606713	Z!Eats	Zoup!	US	Salads and juice, Sandwiches		0	
+wikidata	Q116148750	Zahir Kebab		PL	Kebab		0	
+wikidata	Q139554652	Zdraste		RU	Coffee		0	
+wikidata	Q116619443	Zebro's		ZA	Chicken		0	
+wikidata	Q139585447	Zeeks Pizza		US	Pizza		0	
+wikidata	Q113412940	Zero Degrees		US	Asian		0	
+wikidata	Q108210279	Zhangliang Malatang	ZHANGLIANG|Zhangliang Spicy Hot Pot	CN	Asian		0	
+wikidata	Q110351138	Zi Guang Yuan		CN	Asian		0	
+wikidata	Q113486901	Zia Lucia		GB	Pizza		0	
+wikidata	Q69890408	bd's Mongolian Grill	bd Mongolian Grill	US	Steak and grill		0	
+wikidata	Q108866856	burgerme		DE	Burgers		0	
+wikidata	Q133001964	coffeedream		RS	Coffee, Bakery		0	
+wikidata	Q66132404	dean&david		DE	Salads and juice, Sandwiches		0	
+wikidata	Q62589254	immergrün		DE	Sandwiches, Salads and juice		0	
+wikidata	Q115145931	l'artigiano		GR	Pizza		0	
+wikidata	Q114828290	machi machi		TW	Bubble tea		0	
+curated	food-chain/tashas	tashas		ZA	Diners, Coffee		0	
+wikidata	Q141190900	tinyfish		CH	Asian		0	
