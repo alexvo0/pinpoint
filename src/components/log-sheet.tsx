@@ -3,17 +3,20 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { CaretDown, CaretRight, Check, FileArrowUp, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Check, MagnifyingGlass, MapPin, NavigationArrow, NotePencil, Plus, X } from "@phosphor-icons/react";
 import { wayDetails } from "@/app/actions";
 import { logForm, logInList, logOwn, logThings, logKnown, knownTitles, type LogFormData, type LogList, type KnownTitle, type LogThing, type LogThings } from "@/app/log-actions";
 import { addToOwnList, listsFor, makeList, removeFromOwnList } from "@/app/own-list-actions";
 import { chip } from "@/components/chip";
 import { Cities, type City } from "@/components/city-pick";
+import type { FileTable } from "@/lib/bring-in";
+import { pastedTable } from "@/lib/paste";
 import type { When } from "@/components/date-pick";
 import { branchOf, FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
 import { CategoryTile } from "@/components/icon";
 import { LogForm } from "@/components/log-form";
+import { BringCard } from "@/components/make/bring-card";
 import { Panel } from "@/components/panel";
 import { LINE, QuickLog as QuickLogLine } from "@/components/quick-log";
 import { PlaceSearch } from "@/components/make/place-search";
@@ -54,7 +57,7 @@ export function LogSheet({ find: typed = "", onClose }: { /** What to look for a
   }, [key, find, at, city, list]);
 
   // On a computer you type at once. On a phone the keyboard would cover what is close by, so it waits for a tap.
-  const field = useRef<HTMLInputElement>(null), [file, setFile] = useState(false);
+  const field = useRef<HTMLInputElement>(null), [file, setFile] = useState<FileTable | boolean>(false);
   useEffect(() => { if (window.matchMedia("(hover: hover) and (min-width: 1000px)").matches) field.current?.focus(); }, []);
 
   // About a hundred metres: enough to put what is near first. It goes along with the question and is not kept.
@@ -101,7 +104,7 @@ export function LogSheet({ find: typed = "", onClose }: { /** What to look for a
         <div className="flex items-center gap-1.5">
           <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-edge bg-pill px-3.5 text-mut focus-within:border-acc">
             <MagnifyingGlass size={20} className="shrink-0" aria-hidden />
-            <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" autoComplete="off" enterKeyHint="search" placeholder={list ? `Search ${list.name}` : "What do you want to log?"} aria-label="Search something to log"
+            <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} type="search" onPaste={(e) => { const got = pastedTable(e.clipboardData.getData("text/plain")); if (got) { e.preventDefault(); setFile(got.table); } }} autoComplete="off" enterKeyHint="search" placeholder={list ? `Search ${list.name}` : "What do you want to log?"} aria-label="Search something to log"
               className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mut [&::-webkit-search-cancel-button]:hidden" />
             {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="relative -mr-1.5 inline-flex size-9 items-center justify-center after:absolute after:-inset-1"><X size={16} /></button>}
           </label>
@@ -171,17 +174,13 @@ export function LogSheet({ find: typed = "", onClose }: { /** What to look for a
                 )}
                 {find && !list && !stale && !empty && !data.close && <Unlisted key={find} q={find} has={[...data.mine, ...data.others]} open={false} last={last} onDate={setLast} onLeave={() => box.current?.close()} />}
                 {!find && !list && (
-                  <button type="button" onClick={() => setFile(true)} className="mt-4 flex min-h-[60px] w-full items-center gap-3 rounded-card border border-edge bg-card px-4 text-left">
-                    <FileArrowUp size={22} className="shrink-0 text-acc" aria-hidden />
-                    <span className="min-w-0 flex-1 py-2 leading-snug"><span className="block font-medium">Bring in a lot at once</span><span className="block text-sm text-mut">Excel, CSV or Google Maps</span></span>
-                    <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
-                  </button>
+                  <BringCard onClick={() => setFile(true)} className="mt-4" />
                 )}
               </>
             )}
         </div>
       </div>
-      {file && <Suspense><BringIn goes={{ onDone: () => box.current?.close() }} onClose={() => setFile(false)} /></Suspense>}
+      {file && <Suspense><BringIn pasted={file === true ? undefined : file} goes={{ onDone: () => box.current?.close() }} onClose={() => setFile(false)} /></Suspense>}
     </Panel>
   );
 }

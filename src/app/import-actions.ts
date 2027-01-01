@@ -4,10 +4,11 @@ import { refresh } from "next/cache";
 import { getUser } from "@/lib/data";
 import { plain } from "@/lib/list-words";
 import { cleanLog, type LogInput } from "@/lib/log-input";
-import { rowsNamed } from "@/lib/known-names";
+import { rowsNamed, rowsNear } from "@/lib/known-names";
 import { NAME_KINDS, type NameRow } from "@/lib/name-files";
 import { MAX_NAMES, type OwnResult, type Place } from "@/lib/own-lists";
-import { plainTopic, type OurList } from "@/lib/import-goes";
+import { kindOfNames, plainTopic, type OurList } from "@/lib/import-goes";
+import { sortNames } from "@/lib/sort-names";
 import { sharedExplore } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import { isWay, type Way } from "@/lib/ways";
@@ -25,10 +26,31 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<OwnRe
 export async function importLists(ids: string[], types: string[] | null): Promise<OwnResult<OurList[]>> {
   return Array.isArray(ids) && ids.every(idOk) && (types === null || Array.isArray(types)) ? call("my_import_lists", { p_ids: ids.slice(0, 5000).map(Number), p_types: types && types.slice(0, 10).map(String) }) : { ok: false, error: ERR };
 }
-/** Films, books and artists we only know by name, called exactly this. None when the files can't be read. */
-export async function namesInFiles(names: string[], kinds: string[]): Promise<Record<string, NameRow[]>> {
+/** Films, books and artists we only know by name, called exactly this. Null when the files can't be read. */
+export async function namesInFiles(names: string[], kinds: string[]): Promise<Record<string, NameRow[]> | null> {
   if (!Array.isArray(names) || !Array.isArray(kinds) || !(await getUser())) return {};
-  return rowsNamed(names.slice(0, MAX_NAMES).map((n) => String(n).slice(0, 200)), kinds.filter((k) => (NAME_KINDS as readonly string[]).includes(k))).catch((e) => { console.error(e); return {}; });
+  return rowsNamed(names.slice(0, MAX_NAMES).map((n) => String(n).slice(0, 200)), kinds.filter((k) => (NAME_KINDS as readonly string[]).includes(k))).catch((e) => { console.error(e); return null; });
+}
+/** The same for names that are written a little differently there. */
+export async function namesCloseInFiles(names: string[], kinds: string[]): Promise<Record<string, NameRow[]>> {
+  if (!Array.isArray(names) || !Array.isArray(kinds) || !(await getUser())) return {};
+  return rowsNear(names.slice(0, 100).map((n) => String(n).slice(0, 200)), kinds.filter((k) => (NAME_KINDS as readonly string[]).includes(k))).catch((e) => { console.error(e); return {}; });
+}
+/** For a list of their own: which names of a pasted list are a film, book or artist that we only knew by name. Those become a thing of ours, so a tick there counts on our list as well. What could be several stays their words. */
+export async function takeKnown(names: string[], sort: string[] | null, years: Record<string, number> = {}): Promise<Record<string, { id: string; name: string; type: string }>> {
+  if (!Array.isArray(names) || !(sort === null || Array.isArray(sort)) || !(await getUser())) return {};
+  const all = names.slice(0, MAX_NAMES).map((n) => String(n).slice(0, 200)), known = (k: string) => (NAME_KINDS as readonly string[]).includes(k);
+  try {
+    const kinds = (sort ?? kindOfNames(all.slice(0, 40), await rowsNamed(all.slice(0, 40), [...NAME_KINDS])) ?? []).map(String).filter(known);
+    if (!kinds.length) return {};
+    const rows = all.map((name) => ({ name, exact: null, like: null })), { sure } = await sortNames(kinds, { rows, country: null }, new Map(Object.entries(years ?? {}).map(([n, y]) => [n, Number(y)])), rowsNamed, rowsNear);
+    const found = [...sure].flatMap(([name, o]) => (o.row ? [{ name, row: o.row }] : [])), out: Record<string, { id: string; name: string; type: string }> = {};
+    for (let i = 0; i < found.length; i += 100) {
+      const part = found.slice(i, i + 100), got = await call<(string | null)[]>("my_take_names", { p_rows: part.map((f) => f.row) });
+      if (got.ok) got.data.forEach((id, n) => { const { name, row } = part[n]; if (id) out[name] = { id, name: row[1], type: NAME_KINDS[row[4] - 1] }; });
+    }
+    return out;
+  } catch (e) { console.error(e); return {}; }
 }
 export type OwnOne = { id: string; name: string; slug: string; icon: string | null; hue: string | null; things: number; /** Others can see it. */ open: boolean };
 /** The lists somebody made, the last one first. */

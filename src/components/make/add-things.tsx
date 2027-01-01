@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, FileArrowUp, MagnifyingGlass, MapPin, Plus, X } from "@phosphor-icons/react";
 import { knownArtists, knownTitles, takeArtist, takeTitle } from "@/app/log-actions";
 import { findThings, matchNames, thingsOn } from "@/app/own-list-actions";
 import { category, categoryNames, countWord } from "@/lib/categories";
-import { autoPick, candidates, fitOf, kindLook, knownPlaces, MAX_NAMES, sortOf, sourceName, splitNames, TITLES, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
-import { togetherByName, type FileRow } from "@/lib/bring-in";
+import { autoPick, candidates, fitOf, kindLook, knownPlaces, MAX_NAMES, sortOf, sourceName, TITLES, type Found, type KnownPlace, type NameMatch, type OwnResult, type Pick, type Place, type Source, type SourceThing } from "@/lib/own-lists";
+import { togetherByName, type FileRow, type FileTable } from "@/lib/bring-in";
+import { pastedNames, pastedTable } from "@/lib/paste";
 import { BringIn, type Goes } from "@/components/make/bring-in";
-import { inParts } from "@/components/make/to-picks";
+import { inParts, withKnown } from "@/components/make/to-picks";
 import { PlaceSearch } from "@/components/make/place-search";
 import { plainWords } from "@/lib/place-files";
 import { CategoryTile } from "@/components/icon";
@@ -51,7 +52,7 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
   const [text, setBare] = useState("");
   // Rows from a file wait below the field, like pasted names do.
   const [file, setFile] = useState<FileRow[] | null>(null);
-  const [bring, setBring] = useState(false);
+  const [bring, setBring] = useState<FileTable | boolean>(false);
   const setText = (t: string) => { setBare(t); setFile(null); onPaste?.(t.trim().includes("\n")); onTyping?.(t.trim().length > 1); };
   const many = text.trim().includes("\n");
   const term = !many && text.trim().length >= 2 ? text.trim() : "";
@@ -76,6 +77,8 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
       <label className={`flex min-h-12 items-start gap-2 ${many ? "rounded-card" : "rounded-full"} border border-edge bg-pill px-3.5 text-mut focus-within:border-acc`}>
         <MagnifyingGlass size={20} aria-hidden className="mt-3.5 shrink-0" />
         <textarea value={text} onChange={(e) => setText(one ? e.target.value.replace(/\n/g, " ") : e.target.value)} rows={many ? 6 : 1} placeholder={from ? "Search these" : one ? "Search" : hint ?? "Add anything, or paste names"} aria-label="Add things to the list: type a name, or paste names, one per line"
+          // With scores or dates behind the names, or a whole list of them, it comes in like a spreadsheet: that says where it goes and what is done.
+          onPaste={(e) => { const got = onBring && !from && !text.trim() ? pastedTable(e.clipboardData.getData("text/plain")) : null; if (got && (got.extra || (goes && got.names >= 5))) { e.preventDefault(); setBring(got.table); } }}
           autoComplete="off" enterKeyHint="search"
           className="min-w-0 flex-1 resize-none bg-transparent py-3 text-base text-ink outline-none placeholder:text-mut focus-visible:outline-none" />
         {text && <button type="button" onClick={() => setText("")} aria-label="Clear" className="-mr-2.5 inline-flex size-11 shrink-0 items-center justify-center"><X size={16} aria-hidden /></button>}
@@ -83,9 +86,9 @@ export function AddThings({ has, onAdd, onPaste, onTyping, pending = false, from
       </label>
       {from && !many && !file && <FromList from={from} term={term} has={has} add={onAdd} pending={pending} />}
       {term && !from && <Hits key="one" term={term} has={has} add={stay ? onAdd : add} onAdd={onAdd} pending={pending} list={list} kind={kind} sends={sends} />}
-      {many && !file && <Pasted key="many" list={list} kind={kind} rows={splitNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
+      {many && !file && <Pasted key="many" list={list} kind={kind} rows={pastedNames(text).map((name) => ({ name }))} has={has} add={add} pending={pending} />}
       {file && <Pasted key="file" list={list} kind={kind} rows={file} has={has} add={add} pending={pending} cancel={() => setText("")} />}
-      {bring && <BringIn goes={goes} word={(file) => { const sort = sortOf(list?.trim() || file, kind, categoryNames()); return sort === "places" ? "visited" : countWord(sort?.[0]); }} onClose={() => setBring(false)} onSheet={onBring && bringRows} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
+      {bring && <BringIn pasted={bring === true ? undefined : bring} goes={goes} word={(file) => { const sort = sortOf(list?.trim() || file, kind, categoryNames()); return sort === "places" ? "visited" : countWord(sort?.[0]); }} onClose={() => setBring(false)} onSheet={onBring && bringRows} onRows={(rows) => { setText(""); setFile(rows); setBring(false); onPaste?.(true); onTyping?.(true); }} />}
     </div>
   );
 }
@@ -226,7 +229,8 @@ function Pasted({ list = "", kind, rows: all, has, add, pending, cancel }: { kin
   const { value, error, busy } = useLookup<{ rows: NameMatch[]; country: string | null }>(names.join("\n"), () => matchNames(names, list));
   const [picked, setPicked] = useState<Record<string, string>>({});
   const rows = value?.rows ?? [];
-  const fit = fitOf(rows, sortOf(list, kind, categoryNames()), value?.country ?? null);
+  const sort = sortOf(list, kind, categoryNames()), [taking, take] = useTransition();
+  const fit = fitOf(rows, sort, value?.country ?? null);
   const choice = (m: NameMatch) => picked[m.name] ?? autoPick(m, fit);
   const open = rows.filter((m) => !choice(m)).length;
   const picks = rows.flatMap((m): Pick[] => {
@@ -267,7 +271,7 @@ function Pasted({ list = "", kind, rows: all, has, add, pending, cancel }: { kin
       </ul>
       <div className="flex gap-2 border-t border-line p-3">
         {cancel && <button type="button" onClick={cancel} className="min-h-12 rounded-button bg-segb px-5 font-medium">Cancel</button>}
-        <button type="button" disabled={busy || pending || !fresh.length} onClick={() => add(fresh)} className="btn min-w-0 flex-1 px-5 disabled:opacity-50">
+        <button type="button" disabled={busy || pending || taking || !fresh.length} onClick={() => take(async () => add(await withKnown(fresh, sort)))} className="btn min-w-0 flex-1 px-5 disabled:opacity-50">
           Add {fresh.length || ""}
         </button>
       </div>
