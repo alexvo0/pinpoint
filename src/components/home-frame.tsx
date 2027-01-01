@@ -10,6 +10,8 @@ import type { HomeList } from "@/lib/data";
 import type { HomeLayout, HomeTheme } from "@/lib/home-themes";
 import { partQuery } from "@/lib/list-parts";
 
+/** The page, and on a computer your lists, which scroll by themselves there. */
+const toTop = () => { window.scrollTo(0, 0); document.querySelector("[data-left]")?.scrollTo(0, 0); };
 const ROUND = "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill text-ink hover:bg-segb";
 /**
  * The top of Home and what stands below it: your lists, or the same lists while you rearrange them. That is `?edit=1` in the
@@ -31,9 +33,9 @@ export function HomeFrame({ signedIn, bell, lists, themes, layout, used, chosen,
     q.set("edit", "1");
     setPressed(true);
     window.history.pushState(null, "", `/?${q}`);
-    window.scrollTo(0, 0);
+    toTop();
   };
-  const stop = () => { setPressed(true); window.history.replaceState(null, "", before.current); window.scrollTo(0, 0); };
+  const stop = () => { setPressed(true); window.history.replaceState(null, "", before.current); toTop(); };
 
   const buttons = (
     <>
