@@ -106,7 +106,7 @@ export function orderOf(cells: string[][], heading: boolean, at: number): Column
 const isDates = (values: string[], year: boolean) => values.length > 0 && values.filter((v) => (readDay(v) ?? readDay(v, "mdy")) && (year || !/^\d{4}$/.test(v))).length >= values.length * 0.8;
 
 /** What a score says and out of how much: "8/10", "★★★★", "4,5". */
-function scoreOf(text: string): { n: number; of: number | null } | null {
+export function scoreOf(text: string): { n: number; of: number | null } | null {
   const t = text.trim(), drawn = /^([★⭐*]+)(½?)[☆✩]*$/u.exec(t.replace(/\uFE0F/g, ""));
   if (drawn) return { n: [...drawn[1]].length + (drawn[2] ? 0.5 : 0), of: 5 };
   const m = /^(\d+(?:[.,]\d+)?)(?:\s*(?:\/|out of|van|van de|uit)\s*(5|10|100)|\s*(%))?(?:\s*(?:stars?|sterren|points?|punten|pts))?$/i.exec(t);

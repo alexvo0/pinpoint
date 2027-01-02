@@ -48,3 +48,10 @@ export function branchOut(type: string, name: string, street?: string | null): s
   const short = branchName(type, name, street), chain = short === name ? null : chainIn(type, name);
   return chain ? `${chain.name}, ${short}` : short;
 }
+/** In Explore, where a branch stands among everything else: "McDonald's Liverpool Street", with its town and street below it. Only for one whose own name we know. */
+export function branchCalled(type: string, name: string, a: { known?: unknown; city?: unknown; address?: unknown } | null | undefined): { title: string; line: string | null } | null {
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : ""), chain = chainIn(type, name);
+  // Costa Rica writes the chain in front of it as well, with an accent of its own.
+  const known = text(a?.known).replace(/^mc ?donald\P{L}{0,3}s?\s+/iu, "");
+  return chain && !chain.whole && known ? { title: `${chain.name} ${known}`, line: [text(a?.city), text(a?.address)].filter((x) => x && x !== known).join(" \u00b7 ") || null } : null;
+}

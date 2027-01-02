@@ -45,7 +45,7 @@ export async function lookMerge(id: string, to?: string): Promise<OwnResult<Merg
     found.push(...r.data.rows); country ??= r.data.country;
   }
   const rows = rowsOf(look.things, found), picked = to && ours?.ok ? ours.data.find((l) => l.id === to) : undefined, types = picked ? groupOf(picked.type) : kindsOf(look.name, rows, words);
-  const sorted = types ? await sortNames(types, { rows: rows.filter((_, i) => look.things[i].mine), country }, new Map(), namesInFiles) : none;
+  const sorted = types ? await sortNames(types, { rows: rows.filter((_, i) => look.things[i].mine), country }, new Map(), async (n, k) => (await namesInFiles(n, k)) ?? {}) : none;
   const all = [...new Set([...ids, ...[...sorted.sure.values(), ...sorted.near.flatMap((x) => x.options)].filter((o) => !o.row).map((o) => o.id)])];
   const kinds = [...new Set([...(types ?? []), ...look.things.filter((t) => t.type !== "other").map((t) => t.type)])];
   const lists = await importLists(all, kinds);

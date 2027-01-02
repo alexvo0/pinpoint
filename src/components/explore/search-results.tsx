@@ -16,16 +16,17 @@ import { Flag } from "@/components/flag";
 const BRANCHES = new Set(["mcdonalds"]);
 
 function ThingRow({ t }: { t: SearchHit }) {
+  const { name, address } = t.called ? { name: t.called.title, address: t.called.line } : branchOf(t.type, t.name);
   return (
     <li className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-b-0">
       <CategoryTile categoryKey={t.type} size={32} />
       <Link href={`/e/${t.id}/${t.slug}`} className="min-w-0 flex-1 py-2.5">
-        <FitName name={branchOf(t.type, t.name).name} />
+        <FitName name={name} />
         <span className="mt-0.5 flex items-center gap-1.5 text-sm text-mut">
-          {t.type !== "country" && <Flag code={t.country} size={16} />}{branchOf(t.type, t.name).address ?? category(t.type).label}{t.area && ` \u00b7 ${t.area}`}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
+          {t.type !== "country" && <Flag code={t.country} size={16} />}{address ?? category(t.type).label}{t.area && ` \u00b7 ${t.area}`}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}
         </span>
       </Link>
-      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />
+      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.called?.title ?? t.name} way={t.way} />
     </li>
   );
 }
@@ -37,11 +38,11 @@ function Best({ t }: { t: SearchHit }) {
       <Link href={`/e/${t.id}/${t.slug}`} className="flex min-w-0 flex-1 items-center gap-3.5">
         <CategoryTile categoryKey={t.type} size={56} />
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{t.name}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{category(t.type).label}{t.area && ` \u00b7 ${t.area}`}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}</span>
+          <span className="block font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">{t.called?.title ?? t.name}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-sm text-mut">{t.type !== "country" && <Flag code={t.country} size={16} />}{t.called?.line ?? category(t.type).label}{t.area && ` \u00b7 ${t.area}`}{t.way && ` \u00b7 ${t.way[0].toUpperCase()}${t.way.slice(1)}`}</span>
         </span>
       </Link>
-      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.name} way={t.way} />
+      <Tick entityId={t.id} done={t.done} logged={t.logged} name={t.called?.title ?? t.name} way={t.way} />
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addWord } from "../src/lib/categories.ts";
-import { askMap, branchName, branchOut, chainIn, chainOf, wordsFor } from "../src/lib/missing-words.ts";
+import { askMap, branchCalled, branchName, branchOut, chainIn, chainOf, wordsFor } from "../src/lib/missing-words.ts";
 
 const on = (list: string) => chainOf("mcdonalds", list);
 test("the name of the chain is left out of a search on its own list, also half typed", () => {
@@ -36,4 +36,15 @@ test("a branch by its street on its own list, with its chain elsewhere", () => {
   for (const f of [branchName, branchOut]) assert.equal(f("mcdonalds", "Hard Rock Cafe Amsterdam", "Max Euweplein 57"), "Hard Rock Cafe Amsterdam");
   assert.equal(branchOut("museum", "Rijksmuseum", "Museumstraat 1"), "Rijksmuseum");
   assert.equal(chainIn("museum", "Starbucks Museum"), null);
+});
+test("a branch in Explore by the name people know", () => {
+  const at = { known: "Liverpool Street", city: "London", address: "Unit 25 The Concourse" };
+  assert.deepEqual(branchCalled("mcdonalds", "McDonald's London, Liverpool Street, Unit 25 The Concourse", at), { title: "McDonald's Liverpool Street", line: "London \u00b7 Unit 25 The Concourse" });
+  assert.deepEqual(branchCalled("mcdonalds", "McDonald's Quesada", { known: "McDonald \u0301s San Carlos", city: "Quesada" }), { title: "McDonald's San Carlos", line: "Quesada" });
+  // The town isn't said twice.
+  assert.deepEqual(branchCalled("mcdonalds", "McDonald's Olivos, Av. 1", { known: "Olivos", city: "Olivos", address: "Av. 1" }), { title: "McDonald's Olivos", line: "Av. 1" });
+  // Without a name of its own it stays as it was, and so does what people call by the whole name.
+  assert.equal(branchCalled("mcdonalds", "McDonald's Amsterdam, Damrak 8", { city: "Amsterdam", address: "Damrak 8" }), null);
+  assert.equal(branchCalled("mcdonalds", "Hard Rock Cafe Amsterdam", { known: "Leidseplein" }), null);
+  assert.equal(branchCalled("museum", "Rijksmuseum", { known: "Rijks" }), null);
 });

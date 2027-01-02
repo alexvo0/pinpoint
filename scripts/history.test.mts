@@ -100,7 +100,7 @@ test("which one it is: by who made it, then by its year, and else it is asked", 
   // One of ours with that name is no reason to take the wrong film.
   const ours = [{ name: "Nosferatu", exact: [{ id: "7", name: "Nosferatu", type: "film", country: null }], like: null }];
   const fit = { sort: ["film"], country: null } as unknown as Parameters<typeof sortOut>[1];
-  assert.equal(sortOut(ours, fit, new Map([["Nosferatu", films]]), new Map(), new Map([["Nosferatu", { year: 2024 }]])).sure.get("Nosferatu")?.row?.[0], 2);
+  assert.equal(sortOut(ours, fit, new Map([["Nosferatu", films]]), new Map(), new Map(), new Map([["Nosferatu", { year: 2024 }]])).sure.get("Nosferatu")?.row?.[0], 2);
 });
 test("a shorter way to write a long title", () => {
   assert.deepEqual(shorter("Atomic Habits: An Easy & Proven Way", { by: "James Clear" }), { name: "Atomic Habits", maker: true });

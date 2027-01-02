@@ -2,8 +2,10 @@
 // the database: they stand in alphabetical order in small files, that scripts/names makes. A search opens one or a few.
 
 export const NAME_KINDS = ["film", "book", "series", "video_game", "artist"] as const;
-/** kind: its place in NAME_KINDS, from 1. by: who made it, for an artist what they are. mark: proof that it comes from our file (my_take_name()). */
-export type NameRow = [qid: number, name: string, by: string | null, year: number | null, kind: number, pages: number, mark: string];
+/** kind: its place in NAME_KINDS, from 1. by: who made it, for an artist what they are. mark: proof that it comes from our file (my_take_name()). also: this row stands where its original title belongs ("Il conformista"); what it is called stays `name`. */
+export type NameRow = [qid: number, name: string, by: string | null, year: number | null, kind: number, pages: number, mark: string, also?: string];
+/** What a row is found by. */
+export const foundBy = (r: NameRow): string => r[7] ?? r[1];
 export const SETS = ["artists", "titles"] as const;
 export type NameSet = (typeof SETS)[number];
 /** The file that says what there is. The others stand under the name of their release and never change. starts: with what each file begins. */
@@ -35,6 +37,9 @@ export function searchNames(rows: Iterable<FoundRow>, start: string, kind: strin
   const only = kind ? NAME_KINDS.indexOf(kind as (typeof NAME_KINDS)[number]) + 1 : 0;
   const hits: FoundRow[] = [];
   for (const r of rows) if (r.plain.startsWith(start) && (!only || r.row[4] === only)) hits.push(r);
+  const shown = new Set<number>();
   return hits.sort((a, b) => Number(b.plain === start) - Number(a.plain === start) || b.row[5] - a.row[5] || (a.row[1] < b.row[1] ? -1 : a.row[1] > b.row[1] ? 1 : a.row[0] - b.row[0]))
-    .slice(0, limit).map((h) => h.row);
+    .map((h) => h.row)
+    // Its original title can begin with the same words.
+    .filter((r) => !shown.has(r[0]) && shown.add(r[0])).slice(0, limit);
 }

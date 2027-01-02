@@ -531,7 +531,7 @@ heritage	Q4412566	Upsala-Lenna Jernväg	SE		59.85688	17.65662	12
 heritage	Q1456614	Snaefell Mountain Railway	IM		54.2502	-4.4317	11		
 heritage	Q459204	Čierny Hron Railway	SK		48.7461	19.6578	10		
 heritage	Q1069340	Chemin de fer du Montenvers	FR		45.92271	6.87538	9		
-heritage	Q2090360	Romney, Hythe and Dymchurch Railway	GB		51.03333	1.0	9		
+heritage	Q2090360	Romney, Hythe and Dymchurch Railway	GB		51.03333	1.0	9	|both	
 heritage	Q1476395	Alderney Railway	GG		49.718	-2.2	9		
 heritage	Q3048580	Kuranda Scenic Railway	AU	rail/kuranda-scenic-railway	-16.8849	145.702	9		
 heritage	Q471828	Pelion railway	GR		39.32531	23.0544	9		
@@ -590,7 +590,7 @@ heritage	Q2388438	Taieri Gorge Railway	NZ		-45.654	170.28	5
 heritage	Q7901186	Urskog–Høland Line	NO				5		
 heritage	Q6750257	The Broadmoor Manitou and Pikes Peak Cog Railway	US		38.856	-104.931	5		
 heritage	Q1143763	Cumbres and Toltec Scenic Railroad	US		36.9	-106.58333	5		
-heritage	Q3459356	Shuzenji Romney Railway	JP		34.97457	138.91092	5		Shuzenji Niji no Sato
+heritage	Q3459356	Shuzenji Romney Railway	JP		34.97457	138.91092	5	|mini	Shuzenji Niji no Sato
 heritage	Q3536530	Train 1900	LU		49.5536	5.87798	5		
 heritage	Q7622174	Strathspey Railway	GB		57.26	-3.73833	5		
 heritage	Q6269792	Jokioinen Museum Railway	FI		60.86278	23.43806	5		
@@ -651,12 +651,12 @@ heritage	Q3507956	Oravská lesná železnica	SK		49.3854	19.1614	4
 heritage	Q1734523	North Yorkshire Moors Railway	GB		54.251	-0.7773	4		
 heritage	Q14774666	Gotland Hesselby railway	SE		57.54492	18.53282	4		
 heritage	Q5572122	Gloucestershire Warwickshire Railway	GB		51.9891	-1.92813	4		
-heritage	Q2133644	Ravenglass and Eskdale Railway	GB		54.355	-3.408	4		
+heritage	Q2133644	Ravenglass and Eskdale Railway	GB		54.355	-3.408	4	|both	
 heritage	Q2071322	Nora Bergslags veteran railway	SE		59.51658	15.04233	4		
 heritage	Q3537236	Tramway du Cap-Ferret	FR		44.65666	-1.23996	4		
 heritage	Q4960132	Bredgar and Wormshill Light Railway	GB		51.29496	0.68575	4		
 heritage	Q7374227	Royal Gorge Route Railroad	US		38.438	-105.241	4		
-heritage	Q4998335	Bure Valley Railway	GB		52.7168	1.4084	4		
+heritage	Q4998335	Bure Valley Railway	GB		52.7168	1.4084	4	|both	
 heritage	Q1435806	Isle of Mull Railway	GB		56.46361	-5.68778	4	|mini	
 heritage	Q5623612	Gwili Railway	GB		51.8915	-4.30077	4		
 heritage	Q11368387	Hokkaido Maruseppu Recreation Forest Park Railway	JP		43.93142	143.33614	4		
@@ -759,7 +759,7 @@ heritage	Q7568501	South Simcoe Railway	CA		44.02286	-79.80806	3
 heritage	Q4929740	Blue Ridge Scenic Railway	US		34.86547	-84.32478	3		
 heritage	Q1954805	Museumsbanen Maribo-Bandholm	DK		54.80605	11.48543	3		
 heritage	Q5016343	Cadeby Light Railway	GB		52.61059	-1.37309	3	2005	
-heritage	Q6415760	Whistlestop Valley	GB		53.597	-1.612	3		
+heritage	Q6415760	Whistlestop Valley	GB		53.597	-1.612	3	|both	
 heritage	Q7687490	Tasmanian Transport Museum	AU		-42.8312	147.275	3		
 heritage	Q5477131	Foxfield Railway	GB		52.9757	-2.06454	3		
 heritage	Q5332216	Ecclesbourne Valley Railway	GB		53.0832	-1.569	3		
@@ -777,7 +777,7 @@ heritage	Q5246154	Dean Forest Railway	GB		51.748	-2.544	3
 heritage	Q7914153	Vancouver Downtown Historic Railway	CA		49.26614	-123.12525	3	2011	
 heritage	Q868803	Colne Valley Railway	GB		51.9966	0.5798	3		
 heritage	Q16927454	Savannahlander	AU				3		
-heritage	Q650576	Sonoma TrainTown Railroad	US		38.2775	-122.46	3		
+heritage	Q650576	Sonoma TrainTown Railroad	US		38.2775	-122.46	3	|mini	
 heritage	Q798769	Bad Schwalbacher Kurbahn	DE		50.1327	8.06071	3		
 heritage	Q1724095	Walhalla Goldfields Railway	AU		-37.9522	146.436	3		
 heritage	Q4931028	Bo'ness and Kinneil Railway	GB		56.01815	-3.6031	3		
@@ -815,7 +815,7 @@ heritage	Q4920959	Black Hills Central Railroad	US		43.9322	-103.573	2
 heritage	Q5034677	Cape Cod Central Railroad	US		41.70694	-70.37417	2		
 heritage	Q28503292	Tren del Recuerdo	CL				2		
 heritage	Q6840763	Mid-Norfolk Railway	GB		52.6173	1.0134	2		
-heritage	Q15261796	Ness Islands Railway	GB		57.46089	-4.23714	2		
+heritage	Q15261796	Ness Islands Railway	GB		57.46089	-4.23714	2	|mini	
 heritage	Q107585406	Tren de Arganda	ES				2		
 heritage	Q19865467	Colebrookdale Railroad	US				2		
 heritage	Q2001668	NBiK	AT				2		
@@ -838,7 +838,7 @@ heritage	Q5306807	Dreamworld Railway	AU		-27.863	153.317	2
 heritage	Q2819185	Train touristique du Livradois-Forez	FR				2		
 heritage	Q5263351	Derwent Valley Light Railway	GB		53.9629	-1.0096	2		
 heritage	Q63481300	Feldbahn am Technoseum Mannheim	DE		49.47541	8.50047	2		
-heritage	Q7169990	Perrygrove Railway	GB		51.7825	-2.61111	2		
+heritage	Q7169990	Perrygrove Railway	GB		51.7825	-2.61111	2	|both	
 heritage	Q7056196	North Norfolk Railway	GB		52.9345	1.1545	2		
 heritage	Q6703107	Lumberjack Steam Train	US		45.5615	-88.68292	2		
 heritage	Q125569712	Festungsbahn Hanstholm	DK		57.1206	8.6142	2		
@@ -859,10 +859,10 @@ heritage	Q5263355	Derwent Valley Railway	AU				2
 heritage	Q4892293	Berkshire Scenic Railway Museum	US		42.62523	-73.11706	2		
 heritage	Q5328579	East Herts Miniature Railway	GB		51.7935	-0.0218	2	|mini	
 heritage	Q15825866	Train Touristique de Puisaye-Forterre	FR				2		
-heritage	Q6770603	Markeaton Park Light Railway	GB		52.9312	-1.50426	2	yes	
+heritage	Q6770603	Markeaton Park Light Railway	GB		52.9312	-1.50426	2	yes|mini	
 heritage	Q5118309	Churnet Valley Railway	GB		53.06444	-2.02639	2		
 heritage	Q5598945	Great Central Railway (Nottingham)	GB		52.887	-1.162	2		
-heritage	Q7320723	Rhiw Valley Light Railway	GB		52.6165	-3.2679	2		
+heritage	Q7320723	Rhiw Valley Light Railway	GB		52.6165	-3.2679	2	|mini	
 heritage	Q10428538	Bergslagernas Railway Society	SE		57.73035	12.00447	2		
 heritage	Q10556891	Lemvig Mountain Railway	DK		56.5501	8.2989	2		
 heritage	Q19921963	Zolder Tourist Train	BE				2		Toeristische Trein Zolder
@@ -878,14 +878,14 @@ heritage	Q5694230	Heatherslaw Light Railway	GB		55.639	-2.121	2	|mini
 heritage	Q15069096	Railway Museum in Soos	CZ		50.1479	12.3983	2		
 heritage	Q15943550	Twee Bruggen Steam Railway	BE				2		Museum Stoomtrein der Twee Bruggen
 heritage	Q4852179	Ballyhooley Steam Railway	AU		-16.4964	145.457	2		
-heritage	Q7374977	Royal Victoria Railway	GB		50.8673	-1.34048	2		
+heritage	Q7374977	Royal Victoria Railway	GB		50.8673	-1.34048	2	|mini	
 heritage	Q12326015	Mariager-Handest Veteranjernbane	DK		56.59956	9.9193	2		
 heritage	Q47483211	Eden Valley Railway	GB		54.53596	-2.38324	2		Eden Valley Railway (heritage railway)
 heritage	Q5600230	Great Whipsnade Railway	GB		51.849	-0.545	2		
 heritage	Q123393803	Panoramabahn Emosson	CH		46.0632	6.9448	2		
 heritage	Q7406051	Saltburn Miniature Railway	GB		54.5826	-0.96873	2	|mini	
 heritage	Q15256285	Mornington Tourist Railway	AU		-38.2298	145.0502	2		
-heritage	Q5438580	Faversham miniature railway	GB		51.3	0.877	2		
+heritage	Q5438580	Faversham miniature railway	GB		51.3	0.877	2	|mini	
 heritage	Q5104397	Cholsey and Wallingford Railway	GB		51.5977	-1.13472	2		
 heritage	Q7374101	Royal Deeside Railway	GB		57.0564	-2.4292	2		
 heritage	Q23926690	Avellaneda Park Historic Train	AR		-34.66031	-58.50288	2		
@@ -955,7 +955,7 @@ heritage	Q137455861	Wuppertal-Kohlfurth heritage tramway	DE		51.19376	7.1185	2
 heritage	Q803521	Dampfkleinbahn Bad Orb	DE		50.2392	9.295	2		
 heritage	Q4734073	Aln Valley Railway	GB		55.4006	-1.67139	2		
 heritage	Q6479123	Lakeside Miniature Railway	GB		53.6522	-3.0117	2	|mini	
-heritage	Q4926049	Blenheim Park Railway	GB		51.8389	-1.3505	2		
+heritage	Q4926049	Blenheim Park Railway	GB		51.8389	-1.3505	2	|mini	
 heritage	Q16988620	Kamloops Heritage Railway	CA		50.6787	-120.3297	2		
 heritage	Q5101196	Chinnor and Princes Risborough Railway	GB		51.698	-0.9063	2		
 heritage	Q74428761	Mining railway of Solvay Quarries	CZ				2		
@@ -964,11 +964,11 @@ heritage	Q1615784	Hessencourrier	DE		51.30542	9.45042	2
 heritage	Q5335725	Edaville Railroad	US		41.8459	-70.7728	2		
 heritage	Q136483864	Gunpowder Railway	GB		51.6991	-0.0124	2		
 heritage	Q53223645	Riverside Miniature Railway	GB		52.22488	-0.2749	2	|mini	
-heritage	Q6908474	Moors Valley Railway	GB		50.853	-1.85283	2		
+heritage	Q6908474	Moors Valley Railway	GB		50.853	-1.85283	2	|mini	
 heritage	Q4667780	Abilene and Smoky Valley Railroad	US		38.9108	-97.2122	1		
 heritage	Q22032074	DownsSteam Tourist Railway & Museum	AU		-27.59302	151.91704	1		
 heritage	Q3536587	Train touristique de l'Albret	FR				1		
-heritage	Q7416001	Sanday Light Railway	GB		59.21957	-2.69367	1	2006	
+heritage	Q7416001	Sanday Light Railway	GB		59.21957	-2.69367	1	2006|mini	
 heritage	Q108286265	Schönberg - Schönberger Strand railway line	DE				1		
 heritage	Q5332430	Echills Wood Railway	GB		52.5622	-1.69928	1	|mini	
 heritage	Q8032742	Woodhorn Narrow Gauge Railway	GB		55.1898	-1.5496	1		
@@ -1000,7 +1000,7 @@ heritage	Q7567358	South Gippsland Railway	AU		-38.4219	145.794	1	2016
 heritage	Q5303262	Downs Light Railway	GB		52.0873	-2.35288	1	|mini	
 heritage	Q135466933	Austin Steam Train Association	US				1		
 heritage	Q5087259	Chasewater Railway	GB		52.6761	-1.9467	1		
-heritage	Q4939138	Bolebroke Castle Miniature Railway	GB		51.11944	0.10667	1	yes	
+heritage	Q4939138	Bolebroke Castle Miniature Railway	GB		51.11944	0.10667	1	yes|mini	
 heritage	Q106839037	Museumseisenbahn Ammerland-Barßel-Saterland	DE		53.20102	7.89428	1		
 heritage	Q120550015	Historische Appenzeller Bahnen	CH				1		
 heritage	Q6487925	Laona and Northern Railway	US				1		
@@ -1106,3 +1106,415 @@ heritage	Q616970	Jungfrau Railway	CH	rail/jungfrau-railway			10
 heritage	Q402957	Flåm Railway	NO	rail/flam-railway			10		
 heritage	Q568716	Jacobite steam train	GB	rail/jacobite-steam-train			10		
 heritage	Q803162	Tren a las Nubes	AR	rail/tren-a-las-nubes			10		
+miniature	Q690223	Swiss Vapeur Parc	CH		46.38467	6.85732	10	|Le Bouveret	
+miniature	Q872275	Prater Liliputbahn	AT		48.2101	16.4066	5	|Vienna	
+miniature	Q267008	Dresden Park Railway	DE		51.0428	13.7531	5	|Dresden	
+miniature	Q1575453	Leipzig Park Railway	DE		51.3703	12.3192	4	|Leipzig	
+miniature	Q11538215	Sakuradani Light Railway	JP				4	|Toyonaka	
+miniature	Q5001395	Bush Mill Railway	AU				3	yes|Port Arthur	
+miniature	Q2962403	Petit train d'Anse	FR				3	|Anse	
+miniature	Q6487196	Lankelz Railway	LU		49.51028	6.97917	3	|Esch-sur-Alzette	
+miniature	Q7306532	Redwood Valley Railway	US		37.8805	-122.223	3	|Berkeley	
+miniature	Q14935089	Diamond Valley Railway	AU		-37.7335	145.1419	2	|Eltham	
+miniature	Q8003342	Willans Hill Miniature Railway	AU		-35.1309	147.367	2	|Wagga Wagga	
+miniature	Q4808918	Assiniboine Valley Railway	CA		49.8703	-97.2505	2	|Winnipeg	
+miniature	Q1741371	Killesberg Railway	DE		48.8061	9.16679	2	|Stuttgart	
+miniature	Q4879948	Beer Heights Light Railway	GB		50.6969	-3.10215	2	|Beer	
+miniature	Q5138040	Coalyard Miniature Railway	GB		52.3813	-2.24081	2	|Kidderminster	
+miniature	Q137886792	Littlehampton Miniature Railway	GB		50.803	-0.53113	2	|Littlehampton	
+miniature	Q6884618	Mizens Railway	GB		51.3263	-0.6131	2	|Woking	
+miniature	Q28407847	Poole Park Railway	GB		50.72031	-1.96469	2	|Poole	
+miniature	Q138937444	Rainsbrook Valley Railway	GB		52.35086	-1.24842	2	|Rugby	
+miniature	Q7406231	Saltwood Miniature Railway	GB		51.0792	1.07972	2	yes|Kent	
+miniature	Q7567077	South Downs Light Railway	GB		50.95482	-0.53037	2	|Pulborough	
+miniature	Q7622452	Strawberry Line Miniature Railway	GB		51.4171	-2.4749	2	|Keynsham	
+miniature	Q30674704	Wythall Miniature Railway	GB		52.37312	-1.89569	2	|Worcestershire	
+miniature	Q6682258	Los Angeles Live Steamers Railroad Museum	US		34.15501	-118.30213	2	|Los Angeles	
+miniature	Q7769809	Toy Train Depot	US		32.9141	-105.961	2	|Alamogordo	
+miniature	Q7832865	Train Mountain Railroad	US		42.55	-121.89	2	|Chiloquin	
+miniature	Q107158326	Castledare Miniature Railway	AU		-32.0228	115.91518	1	|Wilson	
+miniature	Q6811884	Melbourne Steam Traction Engine Club	AU				1	|Scoresby	
+miniature	Q7660020	Sydney Live Steam Locomotive Society	AU		-33.80491	151.08723	1	|West Ryde	
+miniature	Q140647065	Burnaby Central Railway	CA		49.28644	-123.00177	1	|Burnaby	
+miniature	Q24882948	Iron Horse Park	CA				1	|Airdrie	
+miniature	Q134487171	Park Railway Olympia	CZ		49.13965	16.62845	1	|Brno	
+miniature	Q50300516	Dampf-Bahn-Club Sprockhövel	DE		51.3447	7.28939	1	|Sprockhövel	
+miniature	Q21999853	Abbeydale Miniature Railway	GB		53.32988	-1.51782	1	|Sheffield	
+miniature	Q137917750	Barking Park Light Railway	GB		51.54328	0.08315	1	|Barking	
+miniature	Q4865648	Barton House Railway	GB		52.7081	1.40908	1	|Wroxham	
+miniature	Q137886763	Bekonscot Light Railway	GB		51.61374	-0.64495	1	|Beaconsfield	
+miniature	Q141520864	Bridgend Miniature Railway	GB		51.54644	-3.61325	1	|Bridgend	
+miniature	Q28224817	Caldecotte Miniature Railway	GB		52.0105	-0.7087	1	|Milton Keynes	
+miniature	Q142842358	Cutteslowe Park Miniature Railway	GB		51.791	-1.26222	1	|Oxford	
+miniature	Q137972872	Eastbourne Miniature Steam Railway	GB		50.78829	0.28741	1	|Eastbourne	
+miniature	Q18160364	Haigh Hall Miniature Railway	GB		53.568	-2.603	1	|Wigan	
+miniature	Q7205189	Plowman's Railroad	GB		50.7798	-1.8715	1	|Dorset	
+miniature	Q7281799	Radwell Manor Railway	GB		52.2105	-0.529	1	yes|Radwell	
+miniature	Q90838087	Roxbourne Railway	GB		51.57006	-0.38886	1	|Ruislip	
+miniature	Q18163276	Wotton Light Railway	GB				1	|Wotton Underwood	
+miniature	Q65217213	Gödöllő Garden Railway	HU		47.58848	19.38631	1	|Gödöllő	
+miniature	Q4878658	Becker Farm Railroad	US		40.6876	-75.1942	1	|Phillipsburg	
+miniature	Q6762591	Maricopa Live Steamers	US		33.6959	-112.1564	1	|Phoenix	
+miniature	Q7103002	Orland, Newville and Pacific Railroad	US		39.7421	-122.1808	1	|Orland	
+miniature	Q16984356	Sandy Ridge & Clear Lake Railway	US				1	|Battle Creek	
+miniature	Q7982287	Wenatchee Riverfront Railway	US		47.42788	-120.3092	1	|Wenatchee	
+miniature		Ferrocarril Económico Sud	AR				0	|Province of Buenos Aires	
+miniature		Ferrocarril Piedra Baya	AR				0	|Province of San Luis	
+miniature		Altona Miniature Railway	AU		-37.84737	144.86298	0	|Victoria	
+miniature		Box Hill Miniature Steam Railway	AU		-37.79975	145.11734	0	|Victoria	
+miniature		Campbelltown Miniature Passenger Railway	AU		-37.97294	145.31778	0	|Victoria	
+miniature		Canberra Miniature Railway	AU		-35.3535	149.1631	0	|Canberra	
+miniature		Central Coast Miniature Railway	AU		-33.40355	151.34583	0	|Narara	
+miniature	Q125635974	Cohunu Park Railway	AU		-32.22972	116.01361	0	|Byford	
+miniature		Highfields Pioneer Village Miniature Railway	AU				0	|Highfields	
+miniature		Illawarra Live Steamers	AU		-34.41086	150.89633	0	|North Wollongong	
+miniature		Morphett Vale Railway	AU		-35.12384	138.53998	0	|Morphett Vale	
+miniature	Q125641355	Northern Districts Model Engineering Society	AU		-31.86444	115.82444	0	|Balcatta	
+miniature		Penwood Railroad	AU		-34.79469	150.67719	0	|Jaspers Brush	
+miniature		Pine Valley Miniature Railway	AU		-27.32017	152.95236	0	|Warner	
+miniature		Portarlington Miniature Railway	AU		-38.1084	144.63197	0	|Victoria	
+miniature		SASMEE Park Miniature Railway	AU				0	|Adelaide	
+miniature		ATMSL Bertrix	BE				0	|Bertrix	
+miniature		Petit Train d'Houdeng	BE				0	|Houdeng	
+miniature		Petit Train à Vapeur de Forest	BE		50.80442	4.31723	0	|Brussels	
+miniature		Stoomgroep Turnhout	BE		51.31076	4.94503	0	|Turnhout	
+miniature		Golden Horseshoe Live Steamers	CA		43.25643	-79.77171	0	|Hamilton	
+miniature		Paradise Valley Railway	CA		49.83599	-124.4842	0	|Powell River	
+miniature		Roundhouse Park Miniature Railway	CA		43.6411	-79.3853	0	|Toronto	
+miniature		Vancouver Island Model Engineers	CA		48.58147	-123.39918	0	|Saanichton	
+miniature		Pully Miniature Railway	CH		46.50558	6.6612	0	|Pully	
+miniature		Steiner Liliputbahn	CH				0	|Stein am Rhein	
+miniature		Fenglin Miniature Railway	CN				0	|Yingde	
+miniature		Nábřeží paromilů dětská železnice	CZ				0	|Hradec Králové	
+miniature		Dampfbahn Leverkusen	DE		51.03494	6.99557	0	|Leverkusen	
+miniature		Dampfbahn-Club Holstein	DE				0	|Schackendorf	
+miniature		Dampfbahnclub Vellmar	DE				0	|Vellmar	
+miniature		Dampfbahner Plochingen	DE		48.70436	9.41879	0	|Plochingen	
+miniature		Dampfbahnfreunde Friedrichsruhe	DE		49.23994	9.5269	0	|Friedrichsruhe	
+miniature		Dampfbahnfreunde Sindelfingen	DE		48.71495	9.00752	0	|Sindelfingen	
+miniature		Dampfbahnfreunde Ötisheim	DE		48.96537	8.80283	0	|Ötisheim	
+miniature		Eisenbahnfreunde Bad Schönborn	DE				0	|Bad Schönborn	
+miniature		Hornburger Kleinbahn	DE				0	|Hornburg	
+miniature		Parkbahn Schmiden	DE		48.83183	9.252	0	|Fellbach	
+miniature		Brandhøjbanen	DK		55.6308	12.1773	0	|Hedehusene	
+miniature		Model Park Denmark	DK				0	|Viby	
+miniature		Carrilet de Vilamanyà	ES		41.1285	0.93257	0	|Riudecanyes	
+miniature		Circuit Ferroviari Cal Gavatx	ES		41.62952	2.29001	0	|Les Franqueses del Vallès	
+miniature		El Tren de Gimileo	ES				0	|Gimileo	
+miniature		El Tren del Llano	ES				0	|Ventas de Zafarraya	
+miniature		Ferrocarril Alicante-Torrellano	ES		38.2896	-0.58193	0	|Alicante	
+miniature		Ferrocarril Camp de Túria	ES				0	|Valencia province	
+miniature		Ferrocarril Central de Galicia	ES				0	|Ourense	
+miniature		Ferrocarril de Can Guarino	ES				0	|El Masnou	
+miniature		Ferrocarril de Can Mercader	ES		41.35697	2.08547	0	|Cornellà de Llobregat	
+miniature		Ferrocarril de Farja	ES				0	|Castellón	
+miniature		Ferrocarril de La Granja	ES		39.5052	-0.41252	0	|Valencia province	
+miniature		Ferrocarril de Vallparadís	ES		41.56422	2.01852	0	|Terrassa	
+miniature		Ferrocarril de l'Oreneta	ES		41.39909	2.11109	0	|Barcelona	
+miniature		Ferrocarril de las Delicias	ES		40.3992	-3.69192	0	|Madrid	
+miniature		Ferrocarril del Alamillo	ES		37.4173	-5.99723	0	|Seville	
+miniature		Ferrocarril del Parc de Catalunya	ES		41.55204	2.09417	0	|Sabadell	
+miniature		Ferrocarril del Parc de Ribes Roges	ES		41.21369	1.72442	0	|Vilanova i la Geltrú	
+miniature		Ferrocarril del Parc de l'Estació	ES				0	|Fornells de la Selva	
+miniature		Iraetako Trena	ES		43.25618	-2.26129	0	|Gipuzkoa	
+miniature		Parc Ferroviari de Martorell	ES		41.47871	1.92847	0	|Martorell	
+miniature		Parc Ferroviari de Misericòrdia	ES		41.14455	1.09905	0	|Reus	
+miniature		Parque ferroviario de Los Trinitarios	ES				0	|Navarre	
+miniature		Parque ferroviario de Marratxí	ES				0	|Marratxí	
+miniature		Parque ferroviario de Venta de Baños	ES				0	|Venta de Baños	
+miniature		Tren Tripulat d'en Bas	ES				0	2017|Vall d'en Bas	
+miniature		Tren de Palau	ES				0	|Palau-solità i Plegamans	
+miniature		Tren de Vallesequillo	ES				0	|Cádiz province	
+miniature		Tren de la Ciudad de los Niños	ES		37.87031	-4.78975	0	yes|Córdoba	
+miniature		Trenet de la Vall d'Aro	ES				0	|Castell d'Aro	
+miniature		Finnish Railway Museum Miniature Railway	FI		60.62639	24.85056	0	|Hyvinkää	
+miniature		Amateur Vapeur Club France	FR				0	|Condé-Sainte-Libiaire	
+miniature		Circuit Vapeur Denis Papin	FR		47.50797	1.37705	0	|Chitenay	
+miniature		Grésivaudan Vapeur Club	FR		45.42942	6.00824	0	|Pontcharra	
+miniature		Le Tortillard	FR		48.41244	7.14172	0	|Plaine	
+miniature		Mini-train des Marais	FR				0	|Saint-Martin-d'Aubigny	
+miniature		Mini-train des Monts du Lyonnais	FR		45.70815	4.46652	0	|Sainte-Foy-l'Argentière	
+miniature		Mon'ti Train	FR		47.49984	1.30356	0	|Les Montils	
+miniature		Petit train de Grenade	FR				0	|Grenade	
+miniature		Petit train de fer des Ribières	FR		45.61422	1.03191	0	|Bussière-Galant	
+miniature		Petit train des Templiers	FR		48.67553	2.31388	0	|Épinay-sur-Orge	
+miniature		Petit train à vapeur de Corgirnon	FR				0	|Corgirnon	
+miniature		Vaporistes Amateurs de Provence	FR				0	|Fuveau	
+miniature		Acton Miniature Railway	GB		51.50401	-0.28083	0	|London	
+miniature		Alexandra Park Miniature Railway	GB		50.86653	0.56782	0	|Hastings	
+miniature		Ascot Locomotive Society	GB				0	|Ascot	
+miniature		Ashton Court Railway	GB		51.4479	-2.6446	0	|Bristol	
+miniature		Avonvale Miniature Railway	GB		52.18387	-1.90394	0	|Alcester	
+miniature		Ayton Castle Railway	GB		55.84557	-2.11504	0	|Ayton	
+miniature		Bankside Miniature Railway	GB				0	|Eastleigh	
+miniature		Barnards Miniature Railway	GB		51.56568	0.35694	0	|West Horndon	
+miniature		Basingstoke Miniature Railway	GB		51.24777	-1.09652	0	|Basingstoke	
+miniature		Beale Park Miniature Railway	GB		51.5	-1.10833	0	|Pangbourne	
+miniature		Beamish Cog Railway	GB		54.88194	-1.65833	0	|Beamish	
+miniature		Beech Hurst Park Miniature Railway	GB		50.99818	-0.11312	0	|Haywards Heath	
+miniature		Bentley Miniature Railway	GB		50.92366	0.1102	0	|	
+miniature		Bents Miniature Railway	GB				0	1988|Warrington	
+miniature		Berkeley Light Railway	GB				0	|Gloucestershire	
+miniature		Beveridge Park Miniature Railway	GB		56.13466	-3.14513	0	|Kirkcaldy	
+miniature		Bosworth Line	GB				0	|Funtington	
+miniature		Brechin Castle Centre Railway	GB				0	yes|Haughmuir	
+miniature		Bressingham Garden Railway	GB		52.3846	1.0571	0	|Norfolk	
+miniature		Brockwell Park Miniature Railway	GB		51.4508	-0.1075	0	|London	
+miniature		Bromsgrove Society of Model Engineers	GB		52.31493	-2.07084	0	|Bromsgrove	
+miniature		Brooklands Miniature Railway	GB		50.81835	-0.33764	0	2018|Worthing	
+miniature		Brookside Miniature Railway	GB		53.3406	-2.12792	0	|Poynton	
+miniature		Burghclere Miniature Railway	GB		51.34708	-1.32518	0	|Newbury	
+miniature		Burton upon Trent Model Engineering Society	GB				0	|Burton upon Trent	
+miniature		Bushey Miniature Railway	GB				0	|Hertfordshire	
+miniature		Canvey Railway and Model Engineering Club	GB		51.56176	0.55079	0	|Canvey Island	
+miniature		Cedarbarn Miniature Railway	GB		54.2382	-0.75671	0	|Pickering	
+miniature		Celyn Wood Miniature Railway	GB		53.21035	-3.14314	0	|Northop	
+miniature		Chappel Miniature Railway	GB		51.97252	0.77851	0	|Colchester	
+miniature		Chelmsford City Miniature Railway	GB				0	|Chelmsford	
+miniature		Chichester & District Society of Model Engineers	GB		50.83549	-0.76457	0	|Chichester	
+miniature		Cinderbarrow Miniature Railway	GB		54.17584	-2.74601	0	|Yealand Redmayne	
+miniature		Clevedon Miniature Railway	GB				0	2013|Clevedon	
+miniature		Coate Water Miniature Railway	GB		51.54107	-1.74594	0	|Swindon	
+miniature		Conwy Valley Railway Museum Miniature Railway	GB		53.0929	-3.80021	0	|Betws-y-Coed	
+miniature		Copsewood Miniature Railway	GB				0	|Coventry	
+miniature		Crowborough Miniature Railway	GB		51.06173	0.16837	0	|East Sussex	
+miniature		Cyfarthfa Miniature Railway	GB		51.75479	-3.39139	0	|Merthyr Tydfil	
+miniature		Damhead Miniature Railway	GB		55.11166	-6.59731	0	|Coleraine	
+miniature		Derwen Fawr Miniature Railway	GB		51.60231	-3.99801	0	|Swansea	
+miniature		Dobwalls Forest Railroad	GB		50.4655	-4.51882	0	yes|Cornwall	
+miniature		Dragon Miniature Railway	GB		53.40197	-2.09632	0	|Marple	
+miniature		Drayton Manor Miniature Railway	GB		52.6108	-1.71333	0	yes|Tamworth	
+miniature		Eastleigh Lakeside Railway	GB		50.95539	-1.3643	0	|Hampshire	
+miniature		Edinburgh Society of Model Engineers	GB		55.91628	-3.46565	0	|Broxburn	
+miniature		Evergreens Miniature Railway	GB		53.12461	0.04358	0	|Keal Cotes	
+miniature		Exbury Gardens Steam Railway	GB		50.7986	-1.4005	0	|Beaulieu	
+miniature		Exeter Miniature Railway	GB		50.73426	-3.50171	0	|Exeter	
+miniature		Exmouth Express	GB				0	|Exmouth	
+miniature		Fareham & District Society of Model Engineers	GB		50.86135	-1.23351	0	|Fareham	
+miniature		Fenn Bell Zoo Railway	GB				0	|St. Mary Hoo	
+miniature		Ferry Meadows Miniature Railway	GB		52.56166	-0.30618	0	|Peterborough	
+miniature		Foxfield Miniature Railway	GB		52.97566	-2.06546	0	|Stoke-on-Trent	
+miniature		Gilling Railway	GB		54.18475	-1.06157	0	|Gilling East	
+miniature		Glebelands Miniature Railway	GB		51.60566	-2.98423	0	|Newport	
+miniature		Goffs Park Light Railway	GB		51.11439	-0.19606	0	|Crawley	
+miniature	Q131632145	Grantchester Woodland Railway	GB				0	|Grantchester	
+miniature		Gresford Miniature Railway	GB		53.07323	-2.97878	0	|Wrexham	
+miniature		Grosvenor Park Miniature Railway	GB		53.19094	-2.88068	0	|Chester	
+miniature		Guildford Model Engineering Society	GB		51.24731	-0.55593	0	|Surrey	
+miniature		Hall Leys Park Miniature Railway	GB		53.13717	-1.55362	0	|Matlock	
+miniature		Halton Miniature Railway Society	GB		53.32439	-2.67887	0	|Runcorn	
+miniature		Handforth Miniature Railway	GB		53.35025	-2.21764	0	|Wilmslow	
+miniature		Happy Mount Park Miniature Railway	GB		54.0808	-2.83329	0	|Morecambe	
+miniature		Heath Park Miniature Railway	GB		51.51204	-3.18663	0	|Cardiff	
+miniature		High Legh Railway	GB		53.34889	-2.45201	0	|High Legh	
+miniature		High Wycombe Model Engineering Club	GB		51.66677	-0.70394	0	|High Wycombe	
+miniature		Holly Tree Railway	GB				0	|Leytonstone	
+miniature		Hotham Park Miniature Railway	GB		50.7875	-0.66836	0	|Bognor Regis	
+miniature		Ickenham Miniature Railway	GB		51.56409	-0.44222	0	|London	
+miniature		Ilford & West Essex Model Railway Club	GB		51.56829	0.12967	0	|Chadwell Heath	
+miniature		Ipswich Model Engineering Society	GB		52.05257	1.19436	0	|Ipswich	
+miniature		Isle of Wight Model Engineering Society	GB		50.75424	-1.30997	0	|Cowes	
+miniature		Jocks Lane Miniature Railway	GB		51.42766	-0.76899	0	|Bracknell	
+miniature		Kinver Miniature Railway	GB		52.45222	-2.22728	0	|Kinver	
+miniature		Kirkby Green Light Railway	GB		53.10822	-0.37408	0	|Sleaford	
+miniature		Knebworth Park Miniature Railway	GB		51.8728	-0.2148	0	|Hertfordshire	
+miniature		Lakeshore Railroad	GB		55.0007	-1.41672	0	|South Shields	
+miniature		Leatherhead Miniature Railway	GB		51.29388	-0.336	0	|Leatherhead	
+miniature		Leyland Society of Model Engineers	GB		53.68287	-2.70056	0	|Lancashire	
+miniature		Lincoln & District Model Engineering Society	GB		53.19276	-0.72879	0	|Lincoln	
+miniature		Little Hay Miniature Railway	GB		52.62384	-1.82018	0	|Shenstone	
+miniature		Little Orchard Railway	GB				0	|Suffolk	
+miniature		Little Western Railway	GB		50.41154	-5.07043	0	|Newquay	
+miniature		Littledown Miniature Railway	GB		50.7438	-1.828	0	|Bournemouth	
+miniature		Lodge Farm Park Miniature Railway	GB		51.58158	0.19182	0	|Romford	
+miniature		Longleat Railway	GB		51.19	-2.261	0	|Warminster	
+miniature		Malden and District Society of Model Engineers	GB		51.38335	-0.33224	0	|Thames Ditton	
+miniature		Manor Railway	GB				0	|Billingshurst	
+miniature		Marley Railway	GB		53.87349	-1.88328	0	|Keighley	
+miniature		Melton Mowbray Miniature Railway	GB		52.71394	-0.72689	0	|Melton Mowbray	
+miniature		Merseyside Live Steam & Model Engineers	GB		53.38305	-2.90055	0	|Liverpool	
+miniature		Mid Cheshire Society of Model Engineers	GB		53.22808	-2.6027	0	|Sandiway	
+miniature		Millerbeck Light Railway	GB		54.26727	-2.95618	0	|Staveley-in-Cartmel	
+miniature		Mortocombe Railway	GB				0	|Chilton	
+miniature		Mote Park Miniature Railway	GB		51.2645	0.54631	0	|Maidstone	
+miniature		Mount Edgcumbe House Railway	GB		50.3544	-4.17639	0	|Cremyll	
+miniature		Museum of Power Miniature Railway	GB		51.7509	0.6549	0	|Langford	
+miniature		National Railway Museum Miniature Railway	GB		53.9598	-1.09771	0	|York	
+miniature		Newby Hall Miniature Railway	GB		54.1017	-1.46953	0	|Ripon	
+miniature		Newchapel, Horne & Burstow Grand Junction Railway	GB				0	|Horne	
+miniature		Newnham Miniature Railway	GB		52.19475	0.09609	0	|Cambridge	
+miniature		North London Society of Model Engineers	GB		51.73656	-0.26642	0	|Colney Heath	
+miniature		North Weald & District Miniature Railway	GB		51.73981	0.13909	0	|Harlow	
+miniature		Northampton Society of Model Engineers	GB		52.22705	-0.89587	0	|Northampton	
+miniature		Northcliff Miniature Railway	GB		53.82486	-1.78322	0	|Shipley	
+miniature		Paignton Zoo Miniature Railway	GB		50.4289	-3.58444	0	2021|Paignton	
+miniature		Paisley Society of Model Engineers	GB		55.84896	-4.39689	0	|Paisley	
+miniature		Paradise Wildlife Park Miniature Railway	GB		51.7421	-0.05399	0	|Broxbourne	
+miniature		Parkland Miniature Railway	GB				0	|Hemsby	
+miniature		Pembrey Miniature Railway	GB		51.6812	-4.3051	0	|Pembrey	
+miniature		Pettitts Animal Adventure Park Railway	GB		52.56674	1.5789	0	|Reedham	
+miniature		Pinewood Miniature Railway	GB		51.38743	-0.79566	0	|Wokingham	
+miniature		Polegate & District Model Engineering Club	GB		50.81991	0.25131	0	|Polegate	
+miniature		Poplar Miniature Railway	GB		51.877	0.75569	0	|Colchester	
+miniature		Porterswick Junction Light Railway	GB		50.6369	-4.43533	0	|Launceston	
+miniature		Prospect Park Miniature Railway	GB		51.44693	-1.00437	0	|Reading	
+miniature		Pugneys Light Railway	GB		53.65667	-1.51162	0	|Wakefield	
+miniature		Ribble Valley Live Steamers	GB		53.86662	-2.41623	0	|Clitheroe	
+miniature		Ridgeway Park Light Railway	GB		51.6247	-0.0098	0	|Chingford	
+miniature		Rio Grande Miniature Railway	GB				0	|Garforth	
+miniature		Ropley Miniature Railway	GB		51.08577	-1.10253	0	|New Alresford	
+miniature		Ruswarp Miniature Railway	GB		54.46725	-0.63617	0	|Whitby	
+miniature		Ryton Pools Miniature Railway	GB		52.3493	-1.45383	0	|Coventry	
+miniature		Sheppey Miniature Railway	GB		51.44011	0.78222	0	|Sheerness	
+miniature		Smokey Oak Railway	GB				0	|Westbury	
+miniature		South Lakeland Model Engineering Society	GB		54.19196	-3.09031	0	|Ulverston	
+miniature		Southport Model Engineering Club	GB		53.64008	-3.02412	0	|Southport	
+miniature		Southsea Miniature Railway	GB				0	1989|Southsea	
+miniature		Spenborough Model & Experimental Engineers	GB				0	|Cleckheaton	
+miniature		St. Anne's Miniature Railway	GB		53.74911	-3.03325	0	|St. Annes-on-Sea	
+miniature		Staines Society of Model Engineers	GB		51.42799	-0.49824	0	|Staines	
+miniature		Strand Miniature Railway	GB		51.39496	0.5633	0	|Gillingham	
+miniature		Stratford Park Miniature Railway	GB		51.74994	-2.22229	0	|Stroud	
+miniature		Strathaven Miniature Railway	GB		55.68089	-4.0691	0	|Strathaven	
+miniature		Summerfields Miniature Railway	GB		52.07354	-0.39761	0	|Bedford	
+miniature		Sutton Hall Railway	GB		51.5696	0.72511	0	|Rochford	
+miniature		Sutton Model Engineering Club	GB		51.38428	-0.20986	0	|Sutton	
+miniature		Taunton Model Engineers	GB		51.01068	-3.09991	0	|Taunton	
+miniature		Tees Cottage Miniature Railway	GB		54.52025	-1.60633	0	|Darlington	
+miniature		Thompson Park Railway	GB		53.79596	-2.23602	0	|Burnley	
+miniature		Thorne Memorial Park Miniature Railway	GB		53.60862	-0.96344	0	|Doncaster	
+miniature		Thornes Park Miniature Railway	GB		53.6725	-1.51	0	|Wakefield	
+miniature		Tingley Miniature Railway	GB		53.73006	-1.56091	0	|Wakefield	
+miniature		Tonbridge Model Engineering Society	GB		51.19687	0.27156	0	|Kent	
+miniature		Tyneside Society of Model & Experimental Engineers	GB		54.985	-1.6163	0	|Newcastle upon Tyne	
+miniature		Vanstone Woodland Railway	GB				0	|Codicote	
+miniature		Vogrie Park Miniature Railway	GB		55.85677	-2.99517	0	|Gorebridge	
+miniature		Wansford Miniature Railway	GB		52.56828	-0.38874	0	|Peterborough	
+miniature		Wat Tyler Miniature Railway	GB		51.54853	0.50353	0	|Basildon	
+miniature		Welling and District Model Engineering Society	GB				0	|Bexley	
+miniature		Wellington Country Park Railway	GB		51.35945	-0.95399	0	|Berkshire	
+miniature		Welsh Highland Heritage Miniature Railway	GB		52.93088	-4.13262	0	|Porthmadog	
+miniature		West Wiltshire Society of Model Engineers	GB		51.27083	-2.16528	0	|Westbury	
+miniature		Weston Park Railway	GB		52.69209	-2.29211	0	|Shropshire	
+miniature		Weymouth Bay Miniature Railway	GB				0	|Weymouth	
+miniature		Willen Miniature Railway	GB		52.05101	-0.71832	0	|Milton Keynes	
+miniature		Willow Wood Railway	GB				0	|Stowupland	
+miniature		Wimborne District Society of Model Engineers	GB				0	|Dorset	
+miniature		Wirral Model Engineering Society	GB		53.36389	-3.13333	0	|Wirral	
+miniature		Wolds Way Lavender Narrow Gauge Railway	GB		54.15772	-0.66657	0	|Wintringham	
+miniature		Woodseaves Miniature Railway	GB		52.87152	-2.46604	0	|Shropshire	
+miniature		Worcester & District Model Engineers	GB		52.17752	-2.21748	0	|Worcester	
+miniature		Worthing & District Society of Model Engineers	GB		50.82205	-0.41066	0	|Worthing	
+miniature		York City & District Society of Model Engineers	GB		53.94363	-1.11097	0	|York	
+miniature		Hungarian Railway Museum Miniature Railway	HU		47.54194	19.09778	0	|Budapest	
+miniature		John F. Kennedy Arboretum Miniature Railway	IE		52.31769	-6.93297	0	|New Ross	
+miniature		Ferrovia Willy	IT				0	|Gemona del Friuli	
+miniature		Ferrovia del Parco Fienga	IT		40.74298	14.65032	0	|Nocera Inferiore	
+miniature		Ferrovie dello Stella	IT		45.87592	13.04319	0	|Rivignano Teor	
+miniature		Anyoji Garden Railway	JP				0	|Toyoura	
+miniature		Hakuba Mini Train Park	JP				0	|Hakuba	
+miniature		Hitoyoshi Live Steam Club	JP				0	|Hitoyoshi	
+miniature		Ichikawa Live Steamers	JP				0	|Ichikawa	
+miniature		Matsudayama Herb Garden Railway	JP				0	|Matsuda	
+miniature		Sakuragi Railway	JP				0	|Kumamoto City	
+miniature		DierenPark Amersfoort Zoo Train	NL		52.15056	5.345	0	|Amersfoort	
+miniature		Maasoeverspoorweg	NL				0	|Barendrecht	
+miniature		Nienoord Spoorwegen	NL		53.1666	6.39627	0	|Leek	
+miniature		Stoomgroep Kerkwerve	NL		51.68797	3.89971	0	|Kerkwerve	
+miniature		Stoomgroep Limburg	NL		50.94605	5.98504	0	|Brunssum	
+miniature		Stoomgroep RadingSpoor	NL		52.17208	5.19555	0	|Hollandse Rading	
+miniature		Stoomgroep West Zuiderpark	NL		52.05431	4.29043	0	|The Hague	
+miniature		Stoomgroep Zuid	NL				0	|Breda	
+miniature		Stoomtrein Goes-Borsele Junior	NL				0	|Hoedekenskerke	
+miniature		Stormpolderrail	NL		51.90503	4.57569	0	|Krimpen aan den IJssel	
+miniature		Cambridge Model Engineering Society	NZ		-37.90349	175.48048	0	|Cambridge	
+miniature		Canterbury Society of Model and Experimental Engineers	NZ		-43.57935	172.57027	0	|Christchurch	
+miniature		Eastern Bay of Plenty Model Engineering Society	NZ				0	|Whakatane	
+miniature		Featherston Miniature Fell Society	NZ				0	|Featherston	
+miniature		Hamilton Model Engineers	NZ		-37.77141	175.2471	0	|Hamilton	
+miniature		Havelock North Live Steamers	NZ				0	|Havelock North	
+miniature		Hawkes Bay Model Engineering Society	NZ		-39.5212	176.8666	0	|Napier	
+miniature		Hutt Valley Model Engineering Society	NZ		-41.23249	174.89026	0	|Lower Hutt	
+miniature		Kapiti Miniature Railway	NZ		-40.9183	174.98	0	|Paraparaumu	
+miniature		Keirunga Park Railway	NZ				0	|Havelock North	
+miniature		Maidstone Model Engineering Society	NZ		-41.12605	175.07627	0	|Upper Hutt	
+miniature		Mana Ariki Railway	NZ				0	|Taumaranui	
+miniature		Manukau Live Steamers	NZ		-36.96538	174.80574	0	|Manukau	
+miniature		Masterton Miniature Train Society	NZ		-40.94992	175.66656	0	|Masterton	
+miniature		Nelson Society of Modellers	NZ				0	|Nelson	
+miniature		New Plymouth Society of Model and Experimental Engineers	NZ		-39.06128	174.07825	0	|New Plymouth	
+miniature		Palmerston North Esplanade Scenic Railway	NZ		-40.37144	175.61102	0	|Palmerston North	
+miniature		Palmerston North Model Engineering Club	NZ				0	|Palmerston North	
+miniature		Tauranga Model Marine and Engineering Club	NZ		-37.69872	176.16425	0	|Tauranga	
+miniature		Thames Small Gauge Railway Society	NZ		-37.13522	175.53735	0	|Thames	
+miniature		Whangarei Model Engineering Club	NZ		-35.74213	174.27057	0	|Whangarei	
+miniature		Adventure City Express Train	US				0	|Anaheim	
+miniature		Alaska Live Steamers	US				0	|Wasilla	
+miniature		Annetta Valley & Western Railroad	US		32.7151	-97.67779	0	|Annetta	
+miniature		Argyle & Eastern Railroad	US				0	|Argyle	
+miniature		Atchison & Western Railroad	US				0	|Atchison	
+miniature		C&H Railroad	US				0	|Tecumseh	
+miniature		Carillon Park Rail & Steam Society	US		39.73083	-84.1975	0	|Dayton	
+miniature		Casey's Silver Streak	US				0	|Estes Park	
+miniature		Central Pasco & Gulf Railroad	US		28.3769	-82.5341	0	|Shady Hills	
+miniature		Colorado Live Steamers	US		39.82953	-104.18987	0	|Byers	
+miniature		Descanso Railroad	US		34.20107	-118.20974	0	|La Cañada Flintridge	
+miniature		Emerald Hills Railway	US		37.46068	-122.2747	0	|Emerald Hills	
+miniature		Folsom Valley Railway	US		38.682	-121.165	0	|Folsom	
+miniature		Goleta Short Line	US		34.4422	-119.853	0	|Goleta	
+miniature		Grand Concourse Railroad	US		28.33227	-82.56207	0	|Shady Hills	
+miniature		Great Lakes Live Steamers	US				0	|Royal Oak and Southgate	
+miniature		Great Northern & Cascade Railway	US		47.70853	-121.36033	0	|Skykomish	
+miniature		Hesston Steam Museum Railway	US		41.75404	-86.67795	0	|Hesston	
+miniature		Houston Area Live Steamers	US		30.03183	-95.81268	0	|Hockley	
+miniature		Illinois Live Steamers	US		41.62824	-87.97695	0	|Chicago	
+miniature		Key Western Railroad	US				0	1986|Key West	
+miniature		Kiddieland Limited	US		41.9094	-87.8364	0	2009|Melrose Park	
+miniature		Kitsap Live Steamers	US		47.52377	-122.61166	0	|Port Orchard	
+miniature		Lakes Park & Gulf Railroad	US				0	|Fort Myers	
+miniature		Largo Central Railroad	US		27.9153	-82.78534	0	|Largo	
+miniature		Midway Shortline Railroad	US				0	|Birmingham, Alabama	
+miniature		Milwaukee County Zoo Railroad	US		43.03078	-88.04041	0	|Milwaukee	
+miniature	Q96625586	North Georgia Live Steamers	US		33.67173	-83.94128	0	|Conyers	
+miniature		Orange County Model Engineers	US		33.66249	-117.93631	0	|Costa Mesa	
+miniature		Poco Loco Railroad	US				0	|LaPorte	
+miniature		Riverside Express	US		33.9028	-117.468	0	|Riverside	
+miniature		Riverside Live Steamers	US		34.00094	-117.34356	0	|Riverside	
+miniature		Sacramento Valley Live Steamers	US		38.60504	-121.30674	0	|Rancho Cordova	
+miniature		Sagebrush Short Line Railroad	US				0	|Ridgecrest	
+miniature		San Mateo Mini Train	US		37.56183	-122.32267	0	|San Mateo	
+miniature		Scottsdale Live Steamers	US		33.53746	-111.92271	0	|Scottsdale	
+miniature		Shady Dell Pacific	US		45.13674	-122.60114	0	|Molalla	
+miniature		South Weber Railroad Club	US		41.14262	-111.96446	0	|South Weber	
+miniature		Southern California Live Steamers	US		33.82524	-118.32148	0	|Torrance	
+miniature		Southernmost Southern Railroad	US				0	1970|Key West	
+miniature		Tiny Town Railroad	US		39.6036	-105.224	0	|Morrison	
+miniature		Tradewinds & Atlantic Railroad	US		26.28322	-80.17599	0	|Coconut Creek	
+miniature		Triad Live Steamers	US				0	|Farmington	
+miniature		Wabash Frisco & Pacific Railway	US		38.54228	-90.62431	0	|Missouri	
+miniature		Watson Steam Train & Depot	US				0	|Missouri Valley	
+miniature		White Creek Railroad	US		43.25265	-85.57944	0	|Michigan	
+miniature		Willow Creek Railroad	US				0	|Brooks	
+miniature		Zilker Zephyr	US		30.26838	-97.77315	0	|Austin	
+miniature		Albert Falls Miniature Railway	ZA		-29.44089	30.43626	0	2020|Albert Falls	
+miniature		Bloemfontein Society of Model Engineers	ZA		-29.08747	26.23602	0	|Bloemfontein	
+miniature		Blue Train Park Miniature Railway	ZA		-33.90245	18.39875	0	|Cape Town	
+miniature		Cedar Junction Miniature Railway	ZA		-25.83641	28.39437	0	|Pretoria	
+miniature		Centurion Society of Model Engineers	ZA		-25.85056	28.18272	0	|Centurion	
+miniature		Christ Church Miniature Railway	ZA				0	2012|Makhanda	
+miniature		Durban Society of Model Engineers	ZA		-29.77195	31.05273	0	|Durban	
+miniature		East London Model Engineering Society	ZA		-32.90465	27.98793	0	|East London	
+miniature		Knysna Society of Model Engineers	ZA				0	|Knysna	
+miniature		Lions River Railway	ZA		-29.45934	30.13925	0	|Howick	
+miniature		Pietermaritzburg Model Engineering Society	ZA		-29.64103	30.38758	0	|Pietermaritzburg	
+miniature		Pinecreek Express	ZA				0	|East London	
+miniature		Plettenberg Bay Miniature Railway	ZA				0	|Plettenberg Bay	
+miniature		Port Elizabeth Model Locomotive Society	ZA		-33.94966	25.53758	0	|Gqeberha	
+miniature		Queens Park Zoo Train	ZA				0	|East London	
+miniature		Rand Society of Model Engineers	ZA		-26.16087	27.90614	0	|Roodepoort	
+miniature		Red Berry Farm Railway	ZA				0	|George	
+miniature		Secunda Steamers	ZA		-26.51713	29.20962	0	|Secunda	
+miniature		Stimela Mini Train	ZA		-25.34028	27.09083	0	|Sun City	
+miniature		Toti Fun Train	ZA				0	2007|Amanzimtoti	
+miniature		Western Province Live Steamers	ZA		-33.89449	18.57665	0	|Cape Town	
+miniature		Winelands Light Railway	ZA		-33.83796	18.79802	0	|Stellenbosch	

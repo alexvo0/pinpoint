@@ -171,6 +171,13 @@ test("a list of thousands goes straight into the files, without filling the data
   assert.deepEqual(await check(db, memory, "1"), []);
   // One that somebody has in the database already isn't made again.
   assert.equal((await add(db, memory, "1", places)).added, 0);
+  // A newer file gives one in the files another name, and leaves the one in the database as it is.
+  assert.equal((await add(db, memory, "1", places.map((p) => ({ ...p, name: p.name.replace("Rue", "Quai") })))).added, 0);
+  // A server notices new files after a moment; a new one at once.
+  const fresh = wrapped(), found = async (q: string) => (await ask(fresh, "", "my_long_list_page", { p_list_id: L, p_limit: 5, p_q: q, p_sort: "az" }) as { rows: object[] }).rows.length;
+  assert.equal(await found("quai 28"), 1);
+  assert.equal(await found("quai 29"), 0);
+  assert.deepEqual(await check(db, memory, "1"), []);
 });
 
 test("the numbers of things are found in a question, and those of lists aren't", () => {

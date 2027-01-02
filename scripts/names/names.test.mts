@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
-import { filesFor, NAME_INDEX, namePath, plainName, searchNames, type NameIndex, type NameRow } from "../../src/lib/name-files.ts";
+import { filesFor, foundBy, NAME_INDEX, namePath, plainName, searchNames, type NameIndex, type NameRow } from "../../src/lib/name-files.ts";
 import { type Bucket } from "../places/bucket.mts";
 import { toNameFiles, type Name } from "./build.mts";
 import { saveNames } from "./save.mts";
@@ -38,6 +38,14 @@ test("every name is in the files that a search for its beginning opens", () => {
     assert.equal(filesFor(index, q).flatMap((i) => all[i]).filter((r) => r.plain.startsWith(q)).length, names.filter((x) => plainName(x.name, "titles").startsWith(q)).length, q);
   }
   assert.ok(filesFor(index, "name 4999").length <= 2);
+});
+
+test("a title is found by what it is called where it comes from, and once", () => {
+  const { index, files } = toNameFiles("2027-01-01", "titles", [n(1, "The Conformist", { original: "Il conformista", by: "Bernardo Bertolucci" }), n(2, "Akira", { original: "AKIRA" }), n(3, "Amour", { original: "Amour fou" })], "s");
+  const rows = read(files, index, 0).map(({ row }) => ({ row, plain: plainName(foundBy(row), "titles") })), find = (q: string) => searchNames(rows, q, null).map((r) => r[1]);
+  assert.equal(rows.length, 5);
+  assert.deepEqual([find("il con"), find("akira"), find("amour")], [["The Conformist"], ["Akira"], ["Amour"]]);
+  assert.deepEqual(index.names, { film: 3 });
 });
 
 test("an import saves its own folder, leaves the other alone and stops when a kind is suddenly gone", async () => {
