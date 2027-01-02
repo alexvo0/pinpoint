@@ -39,9 +39,9 @@ export function FreshRow({ below, opens, children }: { /** The thing in it, when
   useEffect(() => (list && id ? canOpen(list, id, show) : undefined), [list, id, show]);
   useEffect(() => {
     if (!unfolded || !list || !id) return;
-    tellRow({ listId: list, id, name: name ?? "" });
+    tellRow({ listId: list, id, name: name ?? "", close: fold });
     return () => tellRow(null);
-  }, [unfolded, list, id, name]);
+  }, [unfolded, list, id, name, fold]);
   const open = () => { if (!opens || !isComputer()) return false; if (unfolded) fold(); else show(); return true; };
   const toggle = () => {
     if (unfolded) fold(); else show();
