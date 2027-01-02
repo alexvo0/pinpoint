@@ -20,14 +20,14 @@ export function heldOf(id: string): Promise<Held | null> {
 const heldBy = ({ followers: f, helpers: h }: Held) => f ? `${f.toLocaleString("en")} ${f === 1 ? "person follows" : "people follow"} it` : h ? `${h.toLocaleString("en")} ${h === 1 ? "person helps" : "people help"} with it` : null;
 
 /** Your own list, swiped away: delete it, or say that it stays because others have it (Alex, 29 Dec 2026). */
-export function AskDelete({ name, held, onDelete, onHome, onClose }: { name: string; held: Promise<Held | null>; onDelete: () => void; onHome: () => void; onClose: () => void }) {
+export function AskDelete({ name, held, onDelete, onOther, onClose }: { name: string; held: Promise<Held | null>; onDelete: () => void; /** Not when it stands there already. */ onOther?: () => void; onClose: () => void }) {
   const [now, setNow] = useState<Held | null | undefined>();
   useEffect(() => { let on = true; void held.then((h) => { if (on) setNow(h); }); return () => { on = false; }; }, [held]);
   const why = now && heldBy(now);
   if (now === null) return <Sheet title={name} sub="Check your connection and try again" onClose={onClose}>{null}</Sheet>;
   if (!now) return <Sheet title={name} sub={"\u00a0"} onClose={onClose}><div className="mt-2 pb-1"><span className="block h-12 animate-pulse rounded-button bg-off" /></div></Sheet>;
   return why
-    ? <Ask title="This list stays" sub={`${why}, so it won\u2019t be deleted`} yes="Take it off my Home" onYes={onHome} onClose={onClose} />
+    ? <Ask title="This list stays" sub={`${why}, so it won\u2019t be deleted`} yes={onOther ? "Move to Other lists" : "OK"} onYes={onOther ?? (() => {})} onClose={onClose} />
     : <Ask title={`Delete ${name}?`} sub="What you logged stays" yes="Delete list" goes onYes={onDelete} onClose={onClose} />;
 }
 

@@ -155,13 +155,13 @@ function linesOf(rows: LineRow[] | null): Map<string, PartCount[]> {
 type ChosenRow = Omit<LineRow, "done" | "total">;
 export type Count = { done: number; total: number; /** Finished once, see Counted. */ holds?: boolean; year?: number | null; /** That it is finished was written down: its pop-up has been. */ settled?: boolean };
 export type Counts = Map<string, Count>;
-/** folded: the parts below it are hidden on Home. onHome: off means you follow it, but Home leaves it out. themes: ids. */
+/** folded: the parts below it are hidden on Home. onHome: off means it stands under Other lists at the bottom. themes: ids. */
 export type HomeList = Omit<FollowedList, "done" | "total" | "lines" | "parts"> & { folded: boolean; onHome: boolean; themes: number[]; /** What swiping it away on Home does: it is yours, or somebody else's that you wouldn't get back as it was. */ away: "unfollow" | "delete" | Leaves; /** Only these parts of it are followed; null when it is the whole list. */ parts: PartRef[] | null; /** Its own category (Rugby), or the one its things show under (McDonald's under Restaurants). */ category: string | null };
 /** Why leaving asks first: no way back at all, only by the link, or you no longer help with it. */
 export type Leaves = "gone" | "link" | "help";
 /** By list id. */
 export type HomeNumbers = { counts: Counts; lines: Map<string, PartCount[]>; /** What a list with lines below it says of itself. */ scopes: Map<string, Scope> };
-/** The lists you follow, also those that are not on Home, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted.
+/** The lists you follow, also those under Other lists, and the themes. The names don't wait for the numbers: those come together, as soon as they are counted.
  *  countsOnly: for the profile, without what only Home shows (the lines below a list, themes, what is folded). */
 export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeList[]; themes: HomeTheme[]; layout: HomeLayout; numbers: Promise<HomeNumbers> }> {
   const supabase = await createClient();

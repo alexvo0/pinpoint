@@ -46,7 +46,7 @@ export function PartPills({ listId, listName, followed, whole, signedIn, places,
     if (position !== null || ("stopped" in r && r.stopped)) return;
     const said = followedName(listName, [p]);
     showToast({
-      title: on ? (followed && whole ? `${said} is on Home` : `You follow ${said}`) : followed && whole ? `${said} is off Home` : `You don\u2019t follow ${said} any more`,
+      title: on ? (followed && whole ? `${said} is on Home` : `You follow ${said}`) : followed && whole ? `${said} is hidden on Home` : `You don\u2019t follow ${said} any more`,
       action: { label: "Undo", run: () => follow(p, !on, r.position ?? -1, r.way) },
     });
   });

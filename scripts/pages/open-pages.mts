@@ -780,22 +780,38 @@ async function theBell(page: Page) {
   await page.getByText(/^You and .* are friends$/).waitFor({ timeout: 10_000 });
 }
 
-/** On Home: a list to the left is unfollowed and comes back with Undo, and your own list that somebody helps with stays. */
+/** On Home: a list to the left is unfollowed and comes back with Undo, to the right it goes to Other lists and back up, and your own list that somebody helps with stays. */
 async function swipeAway(page: Page) {
   const phone = await page.context().newCDPSession(page);
   const row = (slug: string) => page.locator(`main li:has(a[href="/l/${slug}"]) [data-swipe]:visible`).first();
-  const left = async (slug: string) => {
-    await row(slug).scrollIntoViewIfNeeded();
-    const at = (await row(slug).boundingBox())!, y = at.y + at.height / 2, from = at.x + at.width - 60;
+  const swipe = async (slug: string, way: 1 | -1) => {
+    await row(slug).evaluate((e) => e.scrollIntoView({ block: "center" }));
+    const at = (await row(slug).boundingBox())!, y = at.y + at.height / 2, from = way < 0 ? at.x + at.width - 60 : at.x + 60;
     const touch = (type: string, x?: number) => phone.send("Input.dispatchTouchEvent" as never, { type, touchPoints: x === undefined ? [] : [{ x, y }] } as never);
     await touch("touchStart", from);
-    for (let dx = 10; dx <= 150; dx += 10) await touch("touchMove", from - dx);
+    for (let dx = 10; dx <= 150; dx += 10) await touch("touchMove", from + way * dx);
     await touch("touchEnd");
   };
+  const left = (slug: string) => swipe(slug, -1), right = (slug: string) => swipe(slug, 1);
   await left("books");
   await page.getByText("Unfollowed").waitFor({ timeout: 10_000 });
   await row("books").waitFor({ state: "detached", timeout: 10_000 });
   await page.getByRole("button", { name: "Undo" }).click();
+  await row("books").waitFor({ timeout: 10_000 });
+  // To the right it goes under Other lists, folded at the bottom. Unfollowed there and back with Undo it is there still, and to the right again it moves up.
+  await right("books");
+  await page.getByText("books moved to Other lists").waitFor({ timeout: 10_000 });
+  await row("books").waitFor({ state: "detached", timeout: 10_000 });
+  await page.getByRole("button", { name: /^Other lists/ }).click();
+  const other = page.getByRole("region", { name: "Other lists" }).locator("a[href='/l/books']");
+  await other.waitFor({ timeout: 10_000 });
+  await left("books");
+  await page.getByText("Unfollowed").waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await other.waitFor({ timeout: 10_000 });
+  await right("books");
+  await page.getByText("books moved up").waitFor({ timeout: 10_000 });
+  await other.waitFor({ state: "detached", timeout: 10_000 });
   await row("books").waitFor({ timeout: 10_000 });
   await left("own-public");
   await page.getByRole("heading", { name: "This list stays" }).waitFor({ timeout: 10_000 });
