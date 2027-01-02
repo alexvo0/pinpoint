@@ -4,10 +4,7 @@ import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { type SearchHit, type SearchList, type search } from "@/lib/data";
 import { category, plural, headingOf } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
-import { ListName } from "@/components/list-name";
-import { CountRing, OfTotal } from "@/components/progress";
-import { FollowRow } from "@/components/follow-plus";
-import { sizeText } from "@/lib/explore";
+import { ListGroups } from "@/components/explore/list-groups";
 import { Tick } from "@/components/tick";
 import { branchOf, FitName } from "@/components/fit-name";
 import { Flag } from "@/components/flag";
@@ -52,28 +49,10 @@ export function SearchResults({ q, cat, found, href, pick }: {
   q: string; cat: string | null; found: Awaited<ReturnType<typeof search>>; href: (cat: string | null) => string;
   /** On a computer a list opens beside the results. */ pick: { chosen: string | null; href: (l: SearchList) => string };
 }) {
-  const { best, things, lists, categories, close, failed } = found;
+  const { best, things, groups, few, categories, close, failed } = found;
   const single = things.filter((t) => !BRANCHES.has(t.type)), branches = things.filter((t) => BRANCHES.has(t.type));
   const chip = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-edge bg-pill text-ink"}`;
-  const line = (l: SearchList) => { const name = sizeText(l, place(l)?.name); return name ? { id: l.key, name, code: place(l)?.code ?? null } : null; };
-  const place = (l: SearchList) => (l.part?.own ? null : l.part ?? (l.scope ? { ...l.scope, id: l.id } : null));
-  // What you follow shows how far you are; anything else how large it is, with a plus to follow it, as in Explore.
-  const inside = (l: SearchList) => (
-    <>
-      <CategoryTile categoryKey={l.categoryKey} look={l.look} size={32} mark={l.mark} />
-      <span className="min-w-0 flex-1 py-2">
-        {l.mine ? <ListName name={l.name} part={place(l)} total={<OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} />} />
-          : <ListName name={l.name} part={line(l)} />}
-      </span>
-      {l.mine && <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />}
-    </>
-  );
-  const links = (l: SearchList, pad: string) => (
-    <>
-      <Link href={l.href} className={`flex min-h-[58px] min-w-0 flex-1 items-center gap-3 ${pad} desk:hidden`}>{inside(l)}</Link>
-      <Link href={pick.href(l)} scroll={false} aria-current={pick.chosen === l.key ? "true" : undefined} className={`hidden min-h-[58px] min-w-0 flex-1 items-center gap-3 ${pad} desk:flex`}>{inside(l)}</Link>
-    </>
-  );
+  const row = (l: SearchList) => ({ ...l, beside: pick.href(l), on: pick.chosen === l.key });
   return (
     <>
       {(categories.length > 1 || cat) && (
@@ -84,28 +63,21 @@ export function SearchResults({ q, cat, found, href, pick }: {
           ))}
         </div>
       )}
-      {!failed && !cat && (close || (!best && !things.length && !lists.length)) && <Missed q={q.trim()} />}
+      {!failed && !cat && (close || (!best && !things.length && !groups.length)) && <Missed q={q.trim()} />}
       {close && (
         <p role="status" className="mt-5 px-1 text-[15px] [overflow-wrap:anywhere]">
           Nothing is called &ldquo;{q.trim()}&rdquo;. <span className="text-mut">Did you mean one of these?</span>
         </p>
       )}
       {best && <Best t={best} />}
-      {lists.length > 0 && !cat && (
+      {groups.length > 0 && !cat && (
         <section className="mt-5" aria-labelledby="s-lists">
           <h2 id="s-lists" className="mb-2 heading">Lists</h2>
-          <ul className="overflow-hidden rounded-card border border-edge bg-card">
-            {lists.map((l) => {
-              const on = pick.chosen === l.key ? "desk:bg-tint" : "";
-              return l.can && !l.mine
-                ? <FollowRow key={l.key} listId={l.id} part={l.part?.id} name={l.part && !l.part.own ? `${l.name} in ${l.part.name}` : l.name} long={!l.part && !l.catalogue && l.total > 4000} stay className={on}>{links(l, "")}</FollowRow>
-                : <li key={l.key} className={`border-b border-line last:border-b-0 hover:bg-bg ${on}`}>{links(l, "px-4")}</li>;
-            })}
-          </ul>
+          <ListGroups key={q} groups={groups.map((g) => ({ ...g, lead: row(g.lead), parts: g.parts.map(row) }))} few={few} />
         </section>
       )}
       {/* "mcdonalds france" finds a part of a list and no thing: that is an answer, not a miss. */}
-      {(things.length > 0 || (!close && lists.length === 0 && !best)) && <section className="mt-5" aria-labelledby="s-things">
+      {(things.length > 0 || (!close && groups.length === 0 && !best)) && <section className="mt-5" aria-labelledby="s-things">
         <h2 id="s-things" className="mb-2 heading">
           {things.length ? `${things.length}${things.length === 40 ? "+" : ""} ${plural(cat, things.length)}` : "Things"}
         </h2>

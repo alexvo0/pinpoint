@@ -80,6 +80,8 @@ export type StartRow = { id: string; name: string; categoryKey: string | null; c
 /** Per theme the lists somebody can pick from in the first minutes, in their order. */
 export const getStartLists = async () => (await read<{ id: number; key: string; name: string; lists: (Omit<StartRow, "look" | "categoryKey"> & { type: string | null; icon: string | null; hue: string | null })[] }[]>("admin_start_lists"))
   .map((t) => ({ ...t, lists: t.lists.map(({ type, icon, hue, ...l }): StartRow => ({ ...l, categoryKey: type, look: { icon, hue } })) }));
+/** What is chosen per search: a list that goes first, lists that stay away, and the one we watch for. */
+export const getSearches = () => read<{ words: string; rows: { id: string; name: string; says: "first" | "not" | "watch" }[] }[]>("admin_searches");
 /** Words at least two people searched for and found nothing. */
 export const getMissed = () => read<{ words: string; people: number; at: string }[]>("admin_missed");
 

@@ -7,8 +7,8 @@ import type { createClient } from "@/lib/supabase/server";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 export type Country = { id: number; code: string; name: string };
-/** Where a whole list is, said when a part of it stands below. No code: worldwide. */
-export type Scope = { name: string; code: string | null };
+/** The country a whole list is in, said when a part of it stands below. */
+export type Scope = { name: string; code: string };
 
 /** The same for everybody and it hardly ever changes, so no page waits for it twice. */
 async function sharedCountries(placeIds: number[]): Promise<[number, Country][]> {
@@ -43,7 +43,7 @@ export async function withFlags<T extends { id: string | number; code?: string |
   return parts.map((p) => ({ ...p, code: p.code || (found.get(Number(p.id))?.code ?? null) }));
 }
 
-/** "Worldwide" for each list, or its country when all of it is in the country of the parts shown below it. */
+/** The country of each list, when all of it is in the country of the parts shown below it. All over the world goes without saying (Alex, 2 Jan 2027). */
 export async function scopesOf(db: Db, lists: { id: number; total: number; parts: number[] }[]): Promise<Map<number, Scope>> {
   const shown = lists.filter((l) => l.parts.length);
   if (!shown.length) return new Map();
@@ -52,8 +52,8 @@ export async function scopesOf(db: Db, lists: { id: number; total: number; parts
   const { data } = homes.length
     ? await db.from("list_place_counts").select("list_id,place_id,members").in("list_id", shown.map((l) => l.id)).in("place_id", homes) : { data: [] };
   const counts = (data ?? []) as { list_id: number; place_id: number; members: number }[];
-  return new Map(shown.map((l) => {
+  return new Map(shown.flatMap((l) => {
     const home = l.parts.map((p) => countries.get(p)).find((c) => c && counts.some((r) => r.list_id === l.id && r.place_id === c.id && r.members >= l.total));
-    return [l.id, home ? { name: home.name, code: home.code } : { name: "Worldwide", code: null }];
+    return home ? [[l.id, { name: home.name, code: home.code }] as const] : [];
   }));
 }

@@ -126,3 +126,32 @@ test("ten followers go first, then the chosen ones, then one per theme in turn",
   const rows = [row("many", 30, null, 1), row("ten", 10, 2, 1), row("nine", 9, null, 1), row("travel 2", 1, null, 1), row("second", 0, 2, 2), row("first", 0, 1, 1), row("food 1", 0, null, 2), row("food 2", 0, null, 2)];
   assert.deepEqual(popularOrder(rows).map((r) => r.name), ["many", "ten", "first", "second", "nine", "food 1", "travel 2", "food 2"]);
 });
+
+test("per search: one list first, some left out, one to watch, with undo", options, async () => {
+  const say = (words: string, list: number, says: string, on = true, who = BEN) => as<string | null>(who, "select public.admin_save_search($1, $2, $3, $4)::text as r", [words, list, says, on]);
+  const now = async (words: string) => (await db.query("select list_id::int as id, says from public.list_searches where words = $1 order by says, id", [words])).rows.map((r) => `${r.says} ${r.id}`);
+  await say("Cinema ", 1, "first");
+  const second = await say("cinema", 2, "first");
+  assert.deepEqual(await now("cinema"), ["first 2"]);
+  assert.equal(await say("cinema", 2, "first"), null);
+  await say("cinema", 3, "not"); await say("cinema", 1, "not"); await say("cinema", 2, "watch");
+  assert.deepEqual(await now("cinema"), ["first 2", "not 1", "not 3", "watch 2"]);
+  await assert.rejects(undo(second!), /newer/);
+  // What goes first isn't left out any more, and the other way round.
+  const swap = await say("cinema", 3, "first");
+  assert.deepEqual(await now("cinema"), ["first 3", "not 1", "watch 2"]);
+  await undo(swap!);
+  assert.deepEqual(await now("cinema"), ["first 2", "not 1", "not 3", "watch 2"]);
+  // Another search has a history of its own.
+  const other = await say("film", 1, "watch");
+  await say("cinema", 1, "not", false);
+  await undo(other!);
+  assert.deepEqual([await now("film"), await now("cinema")], [[], ["first 2", "not 3", "watch 2"]]);
+  const rows = await as<{ words: string; rows: { name: string; says: string }[] }[]>(BEN, "select public.admin_searches() as r");
+  assert.deepEqual(rows.map((r) => [r.words, r.rows.length]), [["cinema", 3]]);
+  const cached = (await db.query("select public.explore_lists() -> 'searches' as s")).rows[0].s;
+  assert.ok(JSON.stringify(cached).includes("cinema"));
+  for (const bad of [["a", 1, "first"], ["cinema", 4, "first"], ["cinema", 5, "first"], ["cinema", 99, "not"], ["cinema", 1, "best"]] as const) await assert.rejects(say(bad[0], bad[1], bad[2]));
+  await assert.rejects(say("cinema", 1, "first", true, ANNA));
+  await assert.rejects(as(ANNA, "insert into public.list_searches values ('x y', 1, 'first') returning 1 as r"), /permission denied/);
+});

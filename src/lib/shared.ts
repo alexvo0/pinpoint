@@ -8,6 +8,7 @@ import type { AddedChoice } from "@/lib/choices";
 import type { ListLook } from "@/lib/categories";
 import { MARK_COLS, type MakerFacts } from "@/lib/list-mark";
 import { NOTHING_SAID, type SaidRows } from "@/lib/said";
+import type { SearchRules } from "@/lib/search-order";
 
 /**
  * What is the same for everybody (lists, their parts, the map somebody without ticks sees), kept in the cache that all
@@ -143,6 +144,8 @@ export type ExploreBase = {
   types: { listId: string; id: string; name: string; own: string; fact: string; members: number; can: boolean; also?: string | null }[];
   /** The parts most people follow by themselves, of any kind. */
   followed: (PartRef & { listId: string; members: number; followers: number })[];
+  /** What the back-end says about one search. */
+  searches: SearchRules;
   /** The same per category (entity_types.key). */
   words: Record<string, string>;
 };
@@ -191,15 +194,16 @@ type ExploreRow = {
   show_total?: boolean; review?: string; approved?: string; type?: string; under?: string; themes?: number[]; total?: number; followers?: number; word?: string; words?: string; featured?: number; part_of?: number; famous?: true; said?: string; short?: string; quiet?: true; flat?: true; yours_first?: true; /** Everything there is, chosen by nobody. */ facts?: true; parts?: "all" | string[];
 };
 type ExploreRows = { themes: (ExploreBase["themes"][number] & { start?: number[] })[]; lists: ExploreRow[]; words: Record<string, string> | null; types: [number, number, string, string, string, number, boolean, (string | null)?][] | null;
-  followed: [number, number, string, string | null, string | null, string | null, number, number][] | null };
+  followed: [number, number, string, string | null, string | null, string | null, number, number][] | null; searches?: Record<string, { first?: number; not?: number[] }> | null };
 async function readRows(db: Client): Promise<ExploreRows> {
   const { data, error } = await db.rpc("explore_lists");
   if (error) throw new Error(error.message);
   return data as ExploreRows;
 }
-function unpack({ themes, lists, words, types, followed }: ExploreRows): ExploreBase {
+function unpack({ themes, lists, words, types, followed, searches }: ExploreRows): ExploreBase {
   return {
     themes: themes.map(({ id, key, name }) => ({ id, key, name })), start: Object.fromEntries(themes.map((t) => [t.id, (t.start ?? []).map(String)])), words: words ?? {},
+    searches: Object.fromEntries(Object.entries(searches ?? {}).map(([k, r]) => [k, { ...(r.first && { first: String(r.first) }), ...(r.not && { not: r.not.map(String) }) }])),
     types: (types ?? []).map(([list, id, name, own, fact, members, can, also]) => ({ listId: String(list), id: String(id), name, own, fact, members, can, also: also ?? null })),
     followed: (followed ?? []).map(([list, id, name, code, fact, own, members, followers]) => ({ listId: String(list), id: String(id), name, code, fact, own, members, followers })),
     under: Object.fromEntries(lists.flatMap((l) => (l.themes ? [[l.id, l.themes]] : []))),
@@ -214,7 +218,7 @@ function unpack({ themes, lists, words, types, followed }: ExploreRows): Explore
     })),
   };
 }
-export const NO_LISTS: ExploreBase = { themes: [], start: {}, under: {}, lists: [], words: {}, types: [], followed: [] };
+export const NO_LISTS: ExploreBase = { themes: [], start: {}, under: {}, lists: [], words: {}, types: [], followed: [], searches: {} };
 /** Explore without anything personal: themes, lists, how many things they have and how many people follow them. */
 export const readExplore = async (db: Client): Promise<ExploreBase> => unpack(await readRows(db));
 async function sharedRows(): Promise<ExploreRows> {

@@ -33,5 +33,4 @@ test("a small line only when a list can be finished, or for where it is", () => 
   assert.equal(sizeText(list("Tennis tournaments", 92, "event", { under: "tennis_tournament" })), "92 tournaments");
   assert.equal(sizeText(list("World Marathon Majors", 8, "event", { under: "running", word: "finished" })), "8 runs");
   assert.equal(sizeText(list("Museums", 6710, "museum", { catalogue: true }), "Amsterdam"), "In Amsterdam");
-  assert.equal(sizeText(list("Countries", 197, "country"), "Worldwide"), "Worldwide");
 });

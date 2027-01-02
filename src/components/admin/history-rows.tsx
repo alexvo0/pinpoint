@@ -14,6 +14,7 @@ const ACTION: Record<string, string> = {
   list_order: "Order", list_note: "Line", take_down: "Taken out of sight", live: "Put live", offline: "Taken offline", approve: "Approved", decline: "Not approved",
   popular: "Order",
   start_lists: "Order",
+  search: "Search",
   missing_yes: "Missing thing added", missing_no: "Missing thing left off", missing_moved: "Put on another list",
   org_approve: "Gold mark given", org_unapprove: "Gold mark taken away", delete_draft: "Draft deleted",
   draft_live: "Put live", draft_update: "Updated",

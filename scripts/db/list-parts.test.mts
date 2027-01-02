@@ -295,6 +295,15 @@ test("what can be followed goes by the length of a list, or by what the back-end
   assert.equal(await mode(), "both");
   await db.query("update public.lists set yours_first = false where id = $1", [CHAIN]);
   await db.query("select public.refresh_list($1)", [CHAIN]);
+  // A short catalogue or list of venues has its places too; a short pick goes as a whole.
+  const { members } = (await db.query("update public.list_sizes s set members = (select count(*) from public.list_members m where m.list_id = s.list_id) where s.list_id = $1 returning members", [CHAIN])).rows[0];
+  assert.ok(members <= 250);
+  for (const what of ["yours_first", "takes_hosts"]) {
+    await db.query(`update public.lists set ${what} = true where id = $1`, [CHAIN]);
+    assert.equal(await mode(), "both", what);
+    await db.query(`update public.lists set ${what} = false where id = $1`, [CHAIN]);
+  }
+  assert.equal(await mode(), "whole");
   await db.query("update public.lists set follow_mode = 'part', visibility = 'private' where id = $1", [CHAIN]);
   assert.equal(await mode(), "whole");
 });

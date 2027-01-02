@@ -18,8 +18,8 @@ const named = (l: { name: string; categoryKey: string | null }) => (VAGUE.includ
  */
 export function sizeText(l: { name: string; total: number; categoryKey: string | null; /** The category it stands under. */ under?: string | null; word?: string | null; catalogue?: boolean }, place?: string | null): string | null {
   if (!l.catalogue && l.total <= TOTAL_UP_TO) return place ? countText(l.total, l.categoryKey, place) : `${l.total.toLocaleString("en")} ${races(l, l.total) ?? (l.total === 1 ? null : named(l)) ?? plural(l.categoryKey, l.total)}`;
-  return !place ? null : place === "Worldwide" ? place : `In ${inPlace(place)}`;
+  return !place ? null : `In ${inPlace(place)}`;
 }
 /** "34 car models", or with a place "33 in Amsterdam": how large a list is that you don't follow. What you have of it already stands on the list itself. */
 export const countText = (total: number, categoryKey: string | null, place?: string | null) =>
-  `${total.toLocaleString("en")} ${!place ? plural(categoryKey, total) : place === "Worldwide" ? "worldwide" : `in ${inPlace(place)}`}`;
+  `${total.toLocaleString("en")} ${!place ? plural(categoryKey, total) : `in ${inPlace(place)}`}`;

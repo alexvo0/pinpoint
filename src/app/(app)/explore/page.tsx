@@ -106,7 +106,7 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
   }
   // On a computer the list you pick opens beside the results, or only that part of it.
   const same = (l: SearchList) => l.slug === sp.l && (l.part ? sp[l.part.fact ? "fact" : "part"] === partKey(l.part) : !sp.part && !sp.fact);
-  const open = typeof sp.l === "string" ? found.lists.find(same) ?? null : found.lists[0] ?? null;
+  const open = typeof sp.l === "string" ? found.groups.flatMap((g) => [g.lead, ...g.parts]).find(same) ?? null : found.groups[0]?.onlyPart ? found.groups[0].parts[0] : found.groups[0]?.lead ?? null;
   const chosen = typeof sp.l === "string" ? sp.l : open?.slug ?? null;
   const beside: SP = typeof sp.l === "string" || !open?.part ? sp : { ...sp, ...partQuery(partKey(open.part)), own: "1" };
   return (

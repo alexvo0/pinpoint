@@ -5,6 +5,8 @@ import { getLists, getLone, getMissed, getNoPlace, getPopular, getStartLists, ge
 import { AdminPage } from "@/components/admin/wait";
 import { LoneLists } from "@/components/admin/lone-lists";
 import { PopularEdit } from "@/components/admin/popular-edit";
+import { getSearchPage } from "@/lib/admin-search";
+import { SearchEdit } from "@/components/admin/search-edit";
 import { StartEdit } from "@/components/admin/start-edit";
 import { ListsTable } from "@/components/admin/lists-table";
 import { Card, primary } from "@/components/admin/ui";
@@ -13,7 +15,7 @@ import { When } from "@/components/admin/when";
 
 export const metadata: Metadata = { title: "Lists" };
 /** What else there is about lists, each a page of its own beside the lists themselves. */
-const TABS = [["all", "All lists"], ["popular", "Popular in Explore"], ["start", "When signing up"], ["alone", "Without a catalogue"], ["missed", "Searched, not found"]] as const;
+const TABS = [["all", "All lists"], ["popular", "Popular in Explore"], ["start", "When signing up"], ["search", "Search"], ["alone", "Without a catalogue"], ["missed", "Searched, not found"]] as const;
 
 export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
   return <AdminPage load={async () => {
@@ -27,10 +29,14 @@ export default function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
         </div>
         <Tabs label="Lists" items={TABS.map(([k, name]) => ({ key: k, name, href: k === "all" ? "/admin/lists" : `/admin/lists?f=${k}` }))} on={tab} />
         {tab === "missed" ? <Missed rows={await getMissed()} /> : tab === "popular" ? <PopularEdit lists={await getPopular()} /> : tab === "start" ? <StartEdit themes={await getStartLists()} on={typeof sp.t === "string" ? sp.t : null} />
-          : tab === "alone" ? <LoneLists lists={await getLone()} /> : <All />}
+          : tab === "search" ? <SearchPage q={typeof sp.q === "string" ? sp.q : ""} /> : tab === "alone" ? <LoneLists lists={await getLone()} /> : <All />}
       </>
     );
   }} />;
+}
+async function SearchPage({ q }: { q: string }) {
+  const page = await getSearchPage(q);
+  return <SearchEdit key={page.words} {...page} />;
 }
 async function All() {
   const noPlace = getNoPlace(), [lists, themes] = await Promise.all([getLists(), getThemes()]);
