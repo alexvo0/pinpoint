@@ -68,3 +68,11 @@ test("a part by type is found by its own name, never by that of its list alone",
   assert.deepEqual(find("museums"), ["Museums"]);
   assert.deepEqual(find("indoor karting"), ["Indoor karting tracks"]);
 });
+
+test("the name of somebody's own list is not read as a typing mistake", () => {
+  const planes = indexLists([list("Plane types", "plane_type"), list("Capital cities", "city")], { plane_type: "planes, aircraft", city: "capitals" });
+  const find = (q: string, o = {}) => findLists(planes, q, { loose: true, ...o }).map((x) => x.l.name);
+  assert.deepEqual(find("50 famous places"), ["Plane types"]);
+  assert.deepEqual(find("50 famous places", { mistakes: false }), []);
+  assert.deepEqual(find("european capitals", { mistakes: false }), ["Capital cities"]);
+});

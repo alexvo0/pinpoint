@@ -1223,7 +1223,7 @@ const TRIP = /\b(trip|travel|holiday|vacation|weekend|week|days?|visit|city ?tri
 export async function getIdeaList(name: string, city: string | null): Promise<{ id: string; name: string; slug: string } | null> {
   const index = (await listIndex()).filter((x) => !x.l.type && x.l.mark !== "unapproved");
   const own = name.replace(/\b(my|our|mijn|onze|best|favou?rites?|beste|favoriete?)\b/gi, " ");
-  if (!city) return (findLists(index, own)[0] ?? findLists(index, own, { loose: true })[0])?.l ?? null;
+  if (!city) return (findLists(index, own)[0] ?? findLists(index, own, { loose: true, mistakes: false })[0])?.l ?? null;
   const there = index.filter((x) => x.l.cityId && x.l.name.includes(city)), rest = own.replace(new RegExp(city, "i"), " ");
   if (rest.replace(TRIP, " ").trim()) return findLists(there, rest)[0]?.l ?? null;
   return (there.find((x) => /attraction|sight|things to/i.test(x.l.name)) ?? there[0])?.l ?? null;
