@@ -1,0 +1,3253 @@
+{
+ "key": "prize-book-years",
+ "name": "Books: the year of the book",
+ "list": "books",
+ "fixes": true,
+ "source": "Wikidata and Wikipedia",
+ "credit": {
+  "attribution": "Years from Wikidata",
+  "licence": "CC0-1.0",
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "builtAt": "2027-01-02",
+ "category": {
+  "key": "book"
+ },
+ "questions": [],
+ "groups": [],
+ "cities": [],
+ "things": [
+  {
+   "source": "curated",
+   "key": "book/the-end-of-everything-harrison",
+   "qid": "Q140751909",
+   "name": "The End of Everything",
+   "place": "M. John Harrison",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2026
+   },
+   "score": 2026
+  },
+  {
+   "source": "curated",
+   "key": "book/the-correspondent-evans",
+   "qid": "Q138964814",
+   "name": "The Correspondent",
+   "place": "Virginia Evans",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2025
+   },
+   "score": 2026
+  },
+  {
+   "source": "curated",
+   "key": "book/angel-down-kraus",
+   "qid": "Q138002921",
+   "name": "Angel Down",
+   "place": "Daniel Kraus",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2025
+   },
+   "score": 2026
+  },
+  {
+   "source": "curated",
+   "key": "book/taiwan-travelogue-shuang-zi",
+   "qid": "Q134810743",
+   "name": "Taiwan Travelogue",
+   "place": "Yang Shuang-zi",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2020
+   },
+   "score": 2026
+  },
+  {
+   "source": "curated",
+   "key": "book/flesh-szalay",
+   "qid": "Q134600232",
+   "name": "Flesh",
+   "place": "David Szalay",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2025
+   },
+   "score": 2025
+  },
+  {
+   "source": "curated",
+   "key": "book/the-safekeep-wouden",
+   "qid": "Q130749180",
+   "name": "The Safekeep",
+   "place": "Yael van der Wouden",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2024
+   },
+   "score": 2025
+  },
+  {
+   "source": "curated",
+   "key": "book/james-everett",
+   "qid": "Q126679110",
+   "name": "James",
+   "place": "Percival Everett",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2024
+   },
+   "score": 2025
+  },
+  {
+   "source": "curated",
+   "key": "book/heart-lamp-selected-stories-mushtaq",
+   "qid": "Q134547019",
+   "name": "Heart Lamp: Selected Stories",
+   "place": "Banu Mushtaq",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2025
+   },
+   "score": 2025
+  },
+  {
+   "source": "curated",
+   "key": "book/orbital-harvey",
+   "qid": "Q130581281",
+   "name": "Orbital",
+   "place": "Samantha Harvey",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2024
+   },
+   "score": 2024
+  },
+  {
+   "source": "curated",
+   "key": "book/brotherless-night-ganeshananthan",
+   "qid": "Q131727485",
+   "name": "Brotherless Night",
+   "place": "V. V. Ganeshananthan",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2023
+   },
+   "score": 2024
+  },
+  {
+   "source": "curated",
+   "key": "book/night-watch-phillips",
+   "qid": "Q126009535",
+   "name": "Night Watch",
+   "place": "Jayne Anne Phillips",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2023
+   },
+   "score": 2024
+  },
+  {
+   "source": "curated",
+   "key": "book/kairos-erpenbeck",
+   "qid": "Q126367283",
+   "name": "Kairos",
+   "place": "Jenny Erpenbeck",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2021
+   },
+   "score": 2024
+  },
+  {
+   "source": "curated",
+   "key": "book/prophet-song-lynch",
+   "qid": "Q123347158",
+   "name": "Prophet Song",
+   "place": "Paul Lynch",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2023
+   },
+   "score": 2023
+  },
+  {
+   "source": "curated",
+   "key": "book/demon-copperhead-kingsolver",
+   "qid": "Q115526836",
+   "name": "Demon Copperhead",
+   "place": "Barbara Kingsolver",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2022
+   },
+   "score": 2023
+  },
+  {
+   "source": "curated",
+   "key": "book/trust-diaz",
+   "qid": "Q114761914",
+   "name": "Trust",
+   "place": "Hernan Diaz",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2022
+   },
+   "score": 2023
+  },
+  {
+   "source": "curated",
+   "key": "book/time-shelter-gospodinov",
+   "qid": "Q118799669",
+   "name": "Time Shelter",
+   "place": "Georgi Gospodinov",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2020
+   },
+   "score": 2023
+  },
+  {
+   "source": "curated",
+   "key": "book/the-seven-moons-of-maali-almeida-karunatilaka",
+   "qid": "Q114732705",
+   "name": "The Seven Moons of Maali Almeida",
+   "place": "Shehan Karunatilaka",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2022
+   },
+   "score": 2022
+  },
+  {
+   "source": "curated",
+   "key": "book/the-book-of-form-and-emptiness-ozeki",
+   "qid": null,
+   "name": "The Book of Form and Emptiness",
+   "place": "Ruth Ozeki",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2021
+   },
+   "score": 2022
+  },
+  {
+   "source": "curated",
+   "key": "book/the-netanyahus-an-account-of-a-minor-and-ultimately-even-negligible-episode-in-the-history-of-a-very-famous-family-cohen",
+   "qid": null,
+   "name": "The Netanyahus: An Account of a Minor and Ultimately Even Negligible Episode in the History of a Very Famous Family",
+   "place": "Joshua Cohen",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2021
+   },
+   "score": 2022
+  },
+  {
+   "source": "curated",
+   "key": "book/tomb-of-sand-shree",
+   "qid": "Q111914387",
+   "name": "Tomb of Sand",
+   "place": "Geetanjali Shree",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2018
+   },
+   "score": 2022
+  },
+  {
+   "source": "curated",
+   "key": "book/the-promise-galgut",
+   "qid": "Q108687101",
+   "name": "The Promise",
+   "place": "Damon Galgut",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2021
+   },
+   "score": 2021
+  },
+  {
+   "source": "curated",
+   "key": "book/piranesi-clarke",
+   "qid": "Q99434216",
+   "name": "Piranesi",
+   "place": "Susanna Clarke",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2020
+   },
+   "score": 2021
+  },
+  {
+   "source": "curated",
+   "key": "book/the-night-watchman-erdrich",
+   "qid": "Q108907129",
+   "name": "The Night Watchman",
+   "place": "Louise Erdrich",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2020
+   },
+   "score": 2021
+  },
+  {
+   "source": "curated",
+   "key": "book/at-night-all-blood-is-black-diop",
+   "qid": "Q58798753",
+   "name": "At Night All Blood Is Black",
+   "place": "David Diop",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2018
+   },
+   "score": 2021
+  },
+  {
+   "source": "curated",
+   "key": "book/shuggie-bain-stuart",
+   "qid": "Q100997892",
+   "name": "Shuggie Bain",
+   "place": "Douglas Stuart",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2020
+   },
+   "score": 2020
+  },
+  {
+   "source": "curated",
+   "key": "book/hamnet-o-farrell",
+   "qid": "Q96380258",
+   "name": "Hamnet",
+   "place": "Maggie O'Farrell",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2020
+   },
+   "score": 2020
+  },
+  {
+   "source": "curated",
+   "key": "book/the-nickel-boys-whitehead",
+   "qid": "Q85808003",
+   "name": "The Nickel Boys",
+   "place": "Colson Whitehead",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2019
+   },
+   "score": 2020
+  },
+  {
+   "source": "curated",
+   "key": "book/the-discomfort-of-evening-rijneveld",
+   "qid": "Q107140953",
+   "name": "The Discomfort of Evening",
+   "place": "Lucas Rijneveld",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2018
+   },
+   "score": 2020
+  },
+  {
+   "source": "curated",
+   "key": "book/the-testaments-atwood",
+   "qid": "Q60786692",
+   "name": "The Testaments",
+   "place": "Margaret Atwood",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2019
+   },
+   "score": 2019
+  },
+  {
+   "source": "curated",
+   "key": "book/girl-woman-other-evaristo",
+   "qid": "Q70929843",
+   "name": "Girl, Woman, Other",
+   "place": "Bernardine Evaristo",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2019
+   },
+   "score": 2019
+  },
+  {
+   "source": "curated",
+   "key": "book/an-american-marriage-jones",
+   "qid": null,
+   "name": "An American Marriage",
+   "place": "Tayari Jones",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2018
+   },
+   "score": 2019
+  },
+  {
+   "source": "curated",
+   "key": "book/the-overstory-powers",
+   "qid": "Q56277009",
+   "name": "The Overstory",
+   "place": "Richard Powers",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2018
+   },
+   "score": 2019
+  },
+  {
+   "source": "curated",
+   "key": "book/celestial-bodies-al-harthi",
+   "qid": "Q97655720",
+   "name": "Celestial Bodies",
+   "place": "Jokha al-Harthi",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2010
+   },
+   "score": 2019
+  },
+  {
+   "source": "curated",
+   "key": "book/milkman-burns",
+   "qid": "Q57417096",
+   "name": "Milkman",
+   "place": "Anna Burns",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2018
+   },
+   "score": 2018
+  },
+  {
+   "source": "curated",
+   "key": "book/home-fire-shamsie",
+   "qid": "Q39073748",
+   "name": "Home Fire",
+   "place": "Kamila Shamsie",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2017
+   },
+   "score": 2018
+  },
+  {
+   "source": "curated",
+   "key": "book/less-greer",
+   "qid": "Q56276683",
+   "name": "Less",
+   "place": "Andrew Sean Greer",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2017
+   },
+   "score": 2018
+  },
+  {
+   "source": "curated",
+   "key": "book/flights-tokarczuk",
+   "qid": "Q9171173",
+   "name": "Flights",
+   "place": "Olga Tokarczuk",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2007
+   },
+   "score": 2018
+  },
+  {
+   "source": "curated",
+   "key": "book/lincoln-in-the-bardo-saunders",
+   "qid": "Q28841909",
+   "name": "Lincoln in the Bardo",
+   "place": "George Saunders",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2017
+   },
+   "score": 2017
+  },
+  {
+   "source": "curated",
+   "key": "book/the-power-alderman",
+   "qid": null,
+   "name": "The Power",
+   "place": "Naomi Alderman",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2016
+   },
+   "score": 2017
+  },
+  {
+   "source": "curated",
+   "key": "book/the-underground-railroad-whitehead",
+   "qid": "Q27957817",
+   "name": "The Underground Railroad",
+   "place": "Colson Whitehead",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2016
+   },
+   "score": 2017
+  },
+  {
+   "source": "curated",
+   "key": "book/a-horse-walks-into-a-bar-grossman",
+   "qid": "Q20502377",
+   "name": "A Horse Walks into a Bar",
+   "place": "David Grossman",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2014
+   },
+   "score": 2017
+  },
+  {
+   "source": "curated",
+   "key": "book/the-sellout-beatty",
+   "qid": "Q22075195",
+   "name": "The Sellout",
+   "place": "Paul Beatty",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2015
+   },
+   "score": 2016
+  },
+  {
+   "source": "curated",
+   "key": "book/the-glorious-heresies-mcinerney",
+   "qid": null,
+   "name": "The Glorious Heresies",
+   "place": "Lisa McInerney",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2015
+   },
+   "score": 2016
+  },
+  {
+   "source": "curated",
+   "key": "book/the-sympathizer-nguyen",
+   "qid": "Q21162257",
+   "name": "The Sympathizer",
+   "place": "Viet Thanh Nguyen",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2015
+   },
+   "score": 2016
+  },
+  {
+   "source": "curated",
+   "key": "book/the-vegetarian-kang",
+   "qid": "Q24082770",
+   "name": "The Vegetarian",
+   "place": "Han Kang",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2007
+   },
+   "score": 2016
+  },
+  {
+   "source": "curated",
+   "key": "book/a-brief-history-of-seven-killings-james",
+   "qid": "Q19874028",
+   "name": "A Brief History of Seven Killings",
+   "place": "Marlon James",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2014
+   },
+   "score": 2015
+  },
+  {
+   "source": "curated",
+   "key": "book/how-to-be-both-smith",
+   "qid": "Q19364465",
+   "name": "How to Be Both",
+   "place": "Ali Smith",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2014
+   },
+   "score": 2015
+  },
+  {
+   "source": "curated",
+   "key": "book/all-the-light-we-cannot-see-doerr",
+   "qid": "Q18109559",
+   "name": "All the Light We Cannot See",
+   "place": "Anthony Doerr",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2014
+   },
+   "score": 2015
+  },
+  {
+   "source": "curated",
+   "key": "book/the-narrow-road-to-the-deep-north-flanagan",
+   "qid": "Q17056599",
+   "name": "The Narrow Road to the Deep North",
+   "place": "Richard Flanagan",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2014
+   },
+   "score": 2014
+  },
+  {
+   "source": "curated",
+   "key": "book/a-girl-is-a-half-formed-thing-mcbride",
+   "qid": null,
+   "name": "A Girl Is a Half-formed Thing",
+   "place": "Eimear McBride",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2013
+   },
+   "score": 2014
+  },
+  {
+   "source": "curated",
+   "key": "book/the-goldfinch-tartt",
+   "qid": "Q15080194",
+   "name": "The Goldfinch",
+   "place": "Donna Tartt",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2013
+   },
+   "score": 2014
+  },
+  {
+   "source": "curated",
+   "key": "book/the-luminaries-catton",
+   "qid": "Q15076530",
+   "name": "The Luminaries",
+   "place": "Eleanor Catton",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2013
+   },
+   "score": 2013
+  },
+  {
+   "source": "curated",
+   "key": "book/may-we-be-forgiven-homes",
+   "qid": "Q16997453",
+   "name": "May We Be Forgiven",
+   "place": "A. M. Homes",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2012
+   },
+   "score": 2013
+  },
+  {
+   "source": "curated",
+   "key": "book/the-orphan-master-s-son-johnson",
+   "qid": "Q7755424",
+   "name": "The Orphan Master's Son",
+   "place": "Adam Johnson",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2012
+   },
+   "score": 2013
+  },
+  {
+   "source": "curated",
+   "key": "book/bring-up-the-bodies-mantel",
+   "qid": "Q3644822",
+   "name": "Bring Up the Bodies",
+   "place": "Hilary Mantel",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2012
+   },
+   "score": 2012
+  },
+  {
+   "source": "curated",
+   "key": "book/the-song-of-achilles-miller",
+   "qid": null,
+   "name": "The Song of Achilles",
+   "place": "Madeline Miller",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2011
+   },
+   "score": 2012
+  },
+  {
+   "source": "curated",
+   "key": "book/the-sense-of-an-ending-barnes",
+   "qid": "Q1331310",
+   "name": "The Sense of an Ending",
+   "place": "Julian Barnes",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2011
+   },
+   "score": 2011
+  },
+  {
+   "source": "curated",
+   "key": "book/the-tiger-s-wife-obreht",
+   "qid": null,
+   "name": "The Tiger's Wife",
+   "place": "Téa Obreht",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2011
+   },
+   "score": 2011
+  },
+  {
+   "source": "curated",
+   "key": "book/a-visit-from-the-goon-squad-egan",
+   "qid": "Q213300",
+   "name": "A Visit from the Goon Squad",
+   "place": "Jennifer Egan",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2010
+   },
+   "score": 2011
+  },
+  {
+   "source": "curated",
+   "key": "book/the-finkler-question-jacobson",
+   "qid": "Q1992396",
+   "name": "The Finkler Question",
+   "place": "Howard Jacobson",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2010
+   },
+   "score": 2010
+  },
+  {
+   "source": "curated",
+   "key": "book/the-lacuna-kingsolver",
+   "qid": null,
+   "name": "The Lacuna",
+   "place": "Barbara Kingsolver",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2009
+   },
+   "score": 2010
+  },
+  {
+   "source": "curated",
+   "key": "book/tinkers-harding",
+   "qid": "Q2435823",
+   "name": "Tinkers",
+   "place": "Paul Harding",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2009
+   },
+   "score": 2010
+  },
+  {
+   "source": "curated",
+   "key": "book/wolf-hall-mantel",
+   "qid": "Q2657795",
+   "name": "Wolf Hall",
+   "place": "Hilary Mantel",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2009
+   },
+   "score": 2009
+  },
+  {
+   "source": "curated",
+   "key": "book/home-robinson",
+   "qid": "Q13636457",
+   "name": "Home",
+   "place": "Marilynne Robinson",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2008
+   },
+   "score": 2009
+  },
+  {
+   "source": "curated",
+   "key": "book/olive-kitteridge-strout",
+   "qid": "Q7087170",
+   "name": "Olive Kitteridge",
+   "place": "Elizabeth Strout",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2008
+   },
+   "score": 2009
+  },
+  {
+   "source": "curated",
+   "key": "book/the-white-tiger-adiga",
+   "qid": "Q2301826",
+   "name": "The White Tiger",
+   "place": "Aravind Adiga",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2008
+   },
+   "score": 2008
+  },
+  {
+   "source": "curated",
+   "key": "book/the-road-home-tremain",
+   "qid": null,
+   "name": "The Road Home",
+   "place": "Rose Tremain",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2007
+   },
+   "score": 2008
+  },
+  {
+   "source": "curated",
+   "key": "book/the-brief-wondrous-life-of-oscar-wao-diaz",
+   "qid": "Q2551789",
+   "name": "The Brief Wondrous Life of Oscar Wao",
+   "place": "Junot Díaz",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2007
+   },
+   "score": 2008
+  },
+  {
+   "source": "curated",
+   "key": "book/the-gathering-enright",
+   "qid": "Q3824774",
+   "name": "The Gathering",
+   "place": "Anne Enright",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2007
+   },
+   "score": 2007
+  },
+  {
+   "source": "curated",
+   "key": "book/half-of-a-yellow-sun-adichie",
+   "qid": "Q3235393",
+   "name": "Half of a Yellow Sun",
+   "place": "Chimamanda Ngozi Adichie",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2006
+   },
+   "score": 2007
+  },
+  {
+   "source": "curated",
+   "key": "book/the-road-mccarthy",
+   "qid": "Q1140295",
+   "name": "The Road",
+   "place": "Cormac McCarthy",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2006
+   },
+   "score": 2007
+  },
+  {
+   "source": "curated",
+   "key": "book/the-inheritance-of-loss-desai",
+   "qid": "Q2657435",
+   "name": "The Inheritance of Loss",
+   "place": "Kiran Desai",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2006
+   },
+   "score": 2006
+  },
+  {
+   "source": "curated",
+   "key": "book/on-beauty-smith",
+   "qid": "Q1994900",
+   "name": "On Beauty",
+   "place": "Zadie Smith",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2005
+   },
+   "score": 2006
+  },
+  {
+   "source": "curated",
+   "key": "book/march-brooks",
+   "qid": "Q6756693",
+   "name": "March",
+   "place": "Geraldine Brooks",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2005
+   },
+   "score": 2006
+  },
+  {
+   "source": "curated",
+   "key": "book/the-sea-banville",
+   "qid": "Q1216210",
+   "name": "The Sea",
+   "place": "John Banville",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2005
+   },
+   "score": 2005
+  },
+  {
+   "source": "curated",
+   "key": "book/we-need-to-talk-about-kevin-shriver",
+   "qid": "Q2107910",
+   "name": "We Need to Talk About Kevin",
+   "place": "Lionel Shriver",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2003
+   },
+   "score": 2005
+  },
+  {
+   "source": "curated",
+   "key": "book/gilead-robinson",
+   "qid": "Q5561577",
+   "name": "Gilead",
+   "place": "Marilynne Robinson",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2004
+   },
+   "score": 2005
+  },
+  {
+   "source": "curated",
+   "key": "book/the-line-of-beauty-hollinghurst",
+   "qid": "Q2448434",
+   "name": "The Line of Beauty",
+   "place": "Alan Hollinghurst",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2004
+   },
+   "score": 2004
+  },
+  {
+   "source": "curated",
+   "key": "book/small-island-levy",
+   "qid": "Q1285279",
+   "name": "Small Island",
+   "place": "Andrea Levy",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2004
+   },
+   "score": 2004
+  },
+  {
+   "source": "curated",
+   "key": "book/the-known-world-jones",
+   "qid": "Q7744892",
+   "name": "The Known World",
+   "place": "Edward P. Jones",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2003
+   },
+   "score": 2004
+  },
+  {
+   "source": "curated",
+   "key": "book/vernon-god-little-pierre",
+   "qid": "Q475459",
+   "name": "Vernon God Little",
+   "place": "DBC Pierre",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2003
+   },
+   "score": 2003
+  },
+  {
+   "source": "curated",
+   "key": "book/property-martin",
+   "qid": "Q7250211",
+   "name": "Property",
+   "place": "Valerie Martin",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2003
+   },
+   "score": 2003
+  },
+  {
+   "source": "curated",
+   "key": "book/middlesex-eugenides",
+   "qid": "Q1609780",
+   "name": "Middlesex",
+   "place": "Jeffrey Eugenides",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2002
+   },
+   "score": 2003
+  },
+  {
+   "source": "curated",
+   "key": "book/life-of-pi-martel",
+   "qid": "Q374204",
+   "name": "Life of Pi",
+   "place": "Yann Martel",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2001
+   },
+   "score": 2002
+  },
+  {
+   "source": "curated",
+   "key": "book/bel-canto-patchett",
+   "qid": "Q4881733",
+   "name": "Bel Canto",
+   "place": "Ann Patchett",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2001
+   },
+   "score": 2002
+  },
+  {
+   "source": "curated",
+   "key": "book/empire-falls-russo",
+   "qid": "Q1621457",
+   "name": "Empire Falls",
+   "place": "Richard Russo",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2001
+   },
+   "score": 2002
+  },
+  {
+   "source": "curated",
+   "key": "book/true-history-of-the-kelly-gang-carey",
+   "qid": "Q3821351",
+   "name": "True History of the Kelly Gang",
+   "place": "Peter Carey",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2000
+   },
+   "score": 2001
+  },
+  {
+   "source": "curated",
+   "key": "book/the-idea-of-perfection-grenville",
+   "qid": null,
+   "name": "The Idea of Perfection",
+   "place": "Kate Grenville",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1999
+   },
+   "score": 2001
+  },
+  {
+   "source": "curated",
+   "key": "book/the-amazing-adventures-of-kavalier-and-clay-chabon",
+   "qid": "Q2705230",
+   "name": "The Amazing Adventures of Kavalier and Clay",
+   "place": "Michael Chabon",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2000
+   },
+   "score": 2001
+  },
+  {
+   "source": "curated",
+   "key": "book/the-blind-assassin-atwood",
+   "qid": "Q1198405",
+   "name": "The Blind Assassin",
+   "place": "Margaret Atwood",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2000
+   },
+   "score": 2000
+  },
+  {
+   "source": "curated",
+   "key": "book/when-i-lived-in-modern-times-grant",
+   "qid": "Q16963195",
+   "name": "When I Lived in Modern Times",
+   "place": "Linda Grant",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2000
+   },
+   "score": 2000
+  },
+  {
+   "source": "curated",
+   "key": "book/interpreter-of-maladies-lahiri",
+   "qid": "Q6056523",
+   "name": "Interpreter of Maladies",
+   "place": "Jhumpa Lahiri",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1999
+   },
+   "score": 2000
+  },
+  {
+   "source": "curated",
+   "key": "book/disgrace-coetzee",
+   "qid": null,
+   "name": "Disgrace",
+   "place": "J. M. Coetzee",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1999
+   },
+   "score": 1999
+  },
+  {
+   "source": "curated",
+   "key": "book/a-crime-in-the-neighborhood-berne",
+   "qid": null,
+   "name": "A Crime in the Neighborhood",
+   "place": "Suzanne Berne",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1997
+   },
+   "score": 1999
+  },
+  {
+   "source": "curated",
+   "key": "book/the-hours-cunningham",
+   "qid": "Q2610868",
+   "name": "The Hours",
+   "place": "Michael Cunningham",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1998
+   },
+   "score": 1999
+  },
+  {
+   "source": "curated",
+   "key": "book/amsterdam-mcewan",
+   "qid": "Q478433",
+   "name": "Amsterdam",
+   "place": "Ian McEwan",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1998
+   },
+   "score": 1998
+  },
+  {
+   "source": "curated",
+   "key": "book/larry-s-party-shields",
+   "qid": "Q6489841",
+   "name": "Larry's Party",
+   "place": "Carol Shields",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1997
+   },
+   "score": 1998
+  },
+  {
+   "source": "curated",
+   "key": "book/american-pastoral-roth",
+   "qid": "Q470057",
+   "name": "American Pastoral",
+   "place": "Philip Roth",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1997
+   },
+   "score": 1998
+  },
+  {
+   "source": "curated",
+   "key": "book/the-god-of-small-things-roy",
+   "qid": "Q378786",
+   "name": "The God of Small Things",
+   "place": "Arundhati Roy",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1997
+   },
+   "score": 1997
+  },
+  {
+   "source": "curated",
+   "key": "book/fugitive-pieces-michaels",
+   "qid": "Q5507274",
+   "name": "Fugitive Pieces",
+   "place": "Anne Michaels",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1996
+   },
+   "score": 1997
+  },
+  {
+   "source": "curated",
+   "key": "book/martin-dressler-the-tale-of-an-american-dreamer-millhauser",
+   "qid": "Q6775331",
+   "name": "Martin Dressler: The Tale of an American Dreamer",
+   "place": "Steven Millhauser",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1996
+   },
+   "score": 1997
+  },
+  {
+   "source": "curated",
+   "key": "book/last-orders-swift",
+   "qid": "Q380831",
+   "name": "Last Orders",
+   "place": "Graham Swift",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1996
+   },
+   "score": 1996
+  },
+  {
+   "source": "curated",
+   "key": "book/a-spell-of-winter-dunmore",
+   "qid": null,
+   "name": "A Spell of Winter",
+   "place": "Helen Dunmore",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1995
+   },
+   "score": 1996
+  },
+  {
+   "source": "curated",
+   "key": "book/independence-day-ford",
+   "qid": "Q387961",
+   "name": "Independence Day",
+   "place": "Richard Ford",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1995
+   },
+   "score": 1996
+  },
+  {
+   "source": "curated",
+   "key": "book/the-ghost-road-barker",
+   "qid": "Q3987215",
+   "name": "The Ghost Road",
+   "place": "Pat Barker",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1995
+   },
+   "score": 1995
+  },
+  {
+   "source": "curated",
+   "key": "book/the-stone-diaries-shields",
+   "qid": "Q3797249",
+   "name": "The Stone Diaries",
+   "place": "Carol Shields",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1993
+   },
+   "score": 1995
+  },
+  {
+   "source": "curated",
+   "key": "book/how-late-it-was-how-late-kelman",
+   "qid": "Q2076441",
+   "name": "How Late It Was, How Late",
+   "place": "James Kelman",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1994
+   },
+   "score": 1994
+  },
+  {
+   "source": "curated",
+   "key": "book/the-shipping-news-proulx",
+   "qid": "Q11009630",
+   "name": "The Shipping News",
+   "place": "E. Annie Proulx",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1993
+   },
+   "score": 1994
+  },
+  {
+   "source": "curated",
+   "key": "book/paddy-clarke-ha-ha-ha-doyle",
+   "qid": "Q3888716",
+   "name": "Paddy Clarke Ha Ha Ha",
+   "place": "Roddy Doyle",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1993
+   },
+   "score": 1993
+  },
+  {
+   "source": "curated",
+   "key": "book/a-good-scent-from-a-strange-mountain-butler",
+   "qid": "Q4657131",
+   "name": "A Good Scent from a Strange Mountain",
+   "place": "Robert Olen Butler",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1992
+   },
+   "score": 1993
+  },
+  {
+   "source": "curated",
+   "key": "book/the-english-patient-ondaatje",
+   "qid": "Q1292533",
+   "name": "The English Patient",
+   "place": "Michael Ondaatje",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1992
+   },
+   "score": 1992
+  },
+  {
+   "source": "curated",
+   "key": "book/sacred-hunger-unsworth",
+   "qid": "Q3944629",
+   "name": "Sacred Hunger",
+   "place": "Barry Unsworth",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1992
+   },
+   "score": 1992
+  },
+  {
+   "source": "curated",
+   "key": "book/a-thousand-acres-smiley",
+   "qid": "Q17098771",
+   "name": "A Thousand Acres",
+   "place": "Jane Smiley",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1991
+   },
+   "score": 1992
+  },
+  {
+   "source": "curated",
+   "key": "book/the-famished-road-okri",
+   "qid": "Q2086419",
+   "name": "The Famished Road",
+   "place": "Ben Okri",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1991
+   },
+   "score": 1991
+  },
+  {
+   "source": "curated",
+   "key": "book/rabbit-at-rest-updike",
+   "qid": "Q1649823",
+   "name": "Rabbit at Rest",
+   "place": "John Updike",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1990
+   },
+   "score": 1991
+  },
+  {
+   "source": "curated",
+   "key": "book/possession-byatt",
+   "qid": "Q428581",
+   "name": "Possession",
+   "place": "A. S. Byatt",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1990
+   },
+   "score": 1990
+  },
+  {
+   "source": "curated",
+   "key": "book/the-mambo-kings-play-songs-of-love-hijuelos",
+   "qid": "Q7749825",
+   "name": "The Mambo Kings Play Songs of Love",
+   "place": "Oscar Hijuelos",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1989
+   },
+   "score": 1990
+  },
+  {
+   "source": "curated",
+   "key": "book/the-remains-of-the-day-ishiguro",
+   "qid": "Q829934",
+   "name": "The Remains of the Day",
+   "place": "Kazuo Ishiguro",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1989
+   },
+   "score": 1989
+  },
+  {
+   "source": "curated",
+   "key": "book/breathing-lessons-tyler",
+   "qid": "Q754464",
+   "name": "Breathing Lessons",
+   "place": "Anne Tyler",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1988
+   },
+   "score": 1989
+  },
+  {
+   "source": "curated",
+   "key": "book/oscar-and-lucinda-carey",
+   "qid": "Q1060522",
+   "name": "Oscar and Lucinda",
+   "place": "Peter Carey",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1988
+   },
+   "score": 1988
+  },
+  {
+   "source": "curated",
+   "key": "book/beloved-morrison",
+   "qid": "Q971767",
+   "name": "Beloved",
+   "place": "Toni Morrison",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1987
+   },
+   "score": 1988
+  },
+  {
+   "source": "curated",
+   "key": "book/moon-tiger-lively",
+   "qid": "Q3797754",
+   "name": "Moon Tiger",
+   "place": "Penelope Lively",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1987
+   },
+   "score": 1987
+  },
+  {
+   "source": "curated",
+   "key": "book/a-summons-to-memphis-taylor",
+   "qid": "Q4659903",
+   "name": "A Summons to Memphis",
+   "place": "Peter Taylor",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1986
+   },
+   "score": 1987
+  },
+  {
+   "source": "curated",
+   "key": "book/the-old-devils-amis",
+   "qid": "Q4009164",
+   "name": "The Old Devils",
+   "place": "Kingsley Amis",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1986
+   },
+   "score": 1986
+  },
+  {
+   "source": "curated",
+   "key": "book/lonesome-dove-mcmurtry",
+   "qid": "Q973883",
+   "name": "Lonesome Dove",
+   "place": "Larry McMurtry",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1985
+   },
+   "score": 1986
+  },
+  {
+   "source": "curated",
+   "key": "book/the-bone-people-hulme",
+   "qid": "Q1247962",
+   "name": "The Bone People",
+   "place": "Keri Hulme",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1984
+   },
+   "score": 1985
+  },
+  {
+   "source": "curated",
+   "key": "book/foreign-affairs-lurie",
+   "qid": "Q5468212",
+   "name": "Foreign Affairs",
+   "place": "Alison Lurie",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1984
+   },
+   "score": 1985
+  },
+  {
+   "source": "curated",
+   "key": "book/hotel-du-lac-brookner",
+   "qid": "Q3786968",
+   "name": "Hotel du Lac",
+   "place": "Anita Brookner",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1984
+   },
+   "score": 1984
+  },
+  {
+   "source": "curated",
+   "key": "book/ironweed-kennedy",
+   "qid": "Q6073321",
+   "name": "Ironweed",
+   "place": "William Kennedy",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1983
+   },
+   "score": 1984
+  },
+  {
+   "source": "curated",
+   "key": "book/life-times-of-michael-k-coetzee",
+   "qid": "Q761474",
+   "name": "Life & Times of Michael K",
+   "place": "J. M. Coetzee",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1983
+   },
+   "score": 1983
+  },
+  {
+   "source": "curated",
+   "key": "book/the-color-purple-walker",
+   "qid": "Q1897870",
+   "name": "The Color Purple",
+   "place": "Alice Walker",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1982
+   },
+   "score": 1983
+  },
+  {
+   "source": "curated",
+   "key": "book/schindler-s-ark-keneally",
+   "qid": "Q1975638",
+   "name": "Schindler's Ark",
+   "place": "Thomas Keneally",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1982
+   },
+   "score": 1982
+  },
+  {
+   "source": "curated",
+   "key": "book/rabbit-is-rich-updike",
+   "qid": "Q549152",
+   "name": "Rabbit Is Rich",
+   "place": "John Updike",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1981
+   },
+   "score": 1982
+  },
+  {
+   "source": "curated",
+   "key": "book/midnight-s-children-rushdie",
+   "qid": "Q625764",
+   "name": "Midnight's Children",
+   "place": "Salman Rushdie",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1981
+   },
+   "score": 1981
+  },
+  {
+   "source": "curated",
+   "key": "book/a-confederacy-of-dunces-toole",
+   "qid": "Q627749",
+   "name": "A Confederacy of Dunces",
+   "place": "John Kennedy Toole",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1980
+   },
+   "score": 1981
+  },
+  {
+   "source": "curated",
+   "key": "book/rites-of-passage-golding",
+   "qid": null,
+   "name": "Rites of Passage",
+   "place": "William Golding",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1980
+   },
+   "score": 1980
+  },
+  {
+   "source": "curated",
+   "key": "book/the-executioner-s-song-mailer",
+   "qid": "Q3068515",
+   "name": "The Executioner's Song",
+   "place": "Norman Mailer",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1979
+   },
+   "score": 1980
+  },
+  {
+   "source": "curated",
+   "key": "book/offshore-fitzgerald",
+   "qid": "Q3821704",
+   "name": "Offshore",
+   "place": "Penelope Fitzgerald",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1979
+   },
+   "score": 1979
+  },
+  {
+   "source": "curated",
+   "key": "book/the-stories-of-john-cheever-cheever",
+   "qid": "Q7766676",
+   "name": "The Stories of John Cheever",
+   "place": "John Cheever",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1978
+   },
+   "score": 1979
+  },
+  {
+   "source": "curated",
+   "key": "book/the-sea-the-sea-murdoch",
+   "qid": "Q3794562",
+   "name": "The Sea, the Sea",
+   "place": "Iris Murdoch",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1978
+   },
+   "score": 1978
+  },
+  {
+   "source": "curated",
+   "key": "book/elbow-room-mcpherson",
+   "qid": "Q5353790",
+   "name": "Elbow Room",
+   "place": "James Alan McPherson",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1977
+   },
+   "score": 1978
+  },
+  {
+   "source": "curated",
+   "key": "book/staying-on-scott",
+   "qid": "Q3968768",
+   "name": "Staying On",
+   "place": "Paul Scott",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1977
+   },
+   "score": 1977
+  },
+  {
+   "source": "curated",
+   "key": "book/saville-storey",
+   "qid": "Q3951088",
+   "name": "Saville",
+   "place": "David Storey",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1976
+   },
+   "score": 1976
+  },
+  {
+   "source": "curated",
+   "key": "book/humboldt-s-gift-bellow",
+   "qid": "Q3793856",
+   "name": "Humboldt's Gift",
+   "place": "Saul Bellow",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1975
+   },
+   "score": 1976
+  },
+  {
+   "source": "curated",
+   "key": "book/heat-and-dust-jhabvala",
+   "qid": "Q673521",
+   "name": "Heat and Dust",
+   "place": "Ruth Prawer Jhabvala",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1975
+   },
+   "score": 1975
+  },
+  {
+   "source": "curated",
+   "key": "book/the-killer-angels-shaara",
+   "qid": "Q3521472",
+   "name": "The Killer Angels",
+   "place": "Michael Shaara",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1974
+   },
+   "score": 1975
+  },
+  {
+   "source": "curated",
+   "key": "book/the-conservationist-gordimer",
+   "qid": "Q3793576",
+   "name": "The Conservationist",
+   "place": "Nadine Gordimer",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1974
+   },
+   "score": 1974
+  },
+  {
+   "source": "curated",
+   "key": "book/holiday-middleton",
+   "qid": "Q3786288",
+   "name": "Holiday",
+   "place": "Stanley Middleton",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1974
+   },
+   "score": 1974
+  },
+  {
+   "source": "curated",
+   "key": "book/the-siege-of-krishnapur-farrell",
+   "qid": "Q3818819",
+   "name": "The Siege of Krishnapur",
+   "place": "J. G. Farrell",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1973
+   },
+   "score": 1973
+  },
+  {
+   "source": "curated",
+   "key": "book/the-optimist-s-daughter-welty",
+   "qid": "Q7755231",
+   "name": "The Optimist's Daughter",
+   "place": "Eudora Welty",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1972
+   },
+   "score": 1973
+  },
+  {
+   "source": "curated",
+   "key": "book/g-berger",
+   "qid": "Q3755540",
+   "name": "G.",
+   "place": "John Berger",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1972
+   },
+   "score": 1972
+  },
+  {
+   "source": "curated",
+   "key": "book/angle-of-repose-stegner",
+   "qid": "Q4763360",
+   "name": "Angle of Repose",
+   "place": "Wallace Stegner",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1971
+   },
+   "score": 1972
+  },
+  {
+   "source": "curated",
+   "key": "book/in-a-free-state-naipaul",
+   "qid": "Q3797477",
+   "name": "In a Free State",
+   "place": "V. S. Naipaul",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1971
+   },
+   "score": 1971
+  },
+  {
+   "source": "curated",
+   "key": "book/the-elected-member-rubens",
+   "qid": "Q2411049",
+   "name": "The Elected Member",
+   "place": "Bernice Rubens",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1969
+   },
+   "score": 1970
+  },
+  {
+   "source": "curated",
+   "key": "book/collected-stories-stafford",
+   "qid": "Q7726671",
+   "name": "Collected Stories",
+   "place": "Jean Stafford",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1969
+   },
+   "score": 1970
+  },
+  {
+   "source": "curated",
+   "key": "book/something-to-answer-for-newby",
+   "qid": "Q371192",
+   "name": "Something to Answer For",
+   "place": "P. H. Newby",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1968
+   },
+   "score": 1969
+  },
+  {
+   "source": "curated",
+   "key": "book/house-made-of-dawn-momaday",
+   "qid": "Q5913691",
+   "name": "House Made of Dawn",
+   "place": "N. Scott Momaday",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1968
+   },
+   "score": 1969
+  },
+  {
+   "source": "curated",
+   "key": "book/the-confessions-of-nat-turner-styron",
+   "qid": "Q7727343",
+   "name": "The Confessions of Nat Turner",
+   "place": "William Styron",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1967
+   },
+   "score": 1968
+  },
+  {
+   "source": "curated",
+   "key": "book/the-fixer-malamud",
+   "qid": "Q7734317",
+   "name": "The Fixer",
+   "place": "Bernard Malamud",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1966
+   },
+   "score": 1967
+  },
+  {
+   "source": "curated",
+   "key": "book/the-collected-stories-porter",
+   "qid": "Q7726672",
+   "name": "The Collected Stories",
+   "place": "Katherine Anne Porter",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1965
+   },
+   "score": 1966
+  },
+  {
+   "source": "curated",
+   "key": "book/the-keepers-of-the-house-grau",
+   "qid": "Q7744061",
+   "name": "The Keepers of the House",
+   "place": "Shirley Ann Grau",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1964
+   },
+   "score": 1965
+  },
+  {
+   "source": "curated",
+   "key": "book/the-reivers-faulkner",
+   "qid": "Q3233504",
+   "name": "The Reivers",
+   "place": "William Faulkner",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1962
+   },
+   "score": 1963
+  },
+  {
+   "source": "curated",
+   "key": "book/the-edge-of-sadness-o-connor",
+   "qid": "Q7731569",
+   "name": "The Edge of Sadness",
+   "place": "Edwin O'Connor",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1961
+   },
+   "score": 1962
+  },
+  {
+   "source": "curated",
+   "key": "book/to-kill-a-mockingbird-lee",
+   "qid": "Q212340",
+   "name": "To Kill a Mockingbird",
+   "place": "Harper Lee",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1960
+   },
+   "score": 1961
+  },
+  {
+   "source": "curated",
+   "key": "book/advise-and-consent-drury",
+   "qid": "Q4686819",
+   "name": "Advise and Consent",
+   "place": "Allen Drury",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1959
+   },
+   "score": 1960
+  },
+  {
+   "source": "curated",
+   "key": "book/the-travels-of-jaimie-mcpheeters-taylor",
+   "qid": "Q17099240",
+   "name": "The Travels of Jaimie McPheeters",
+   "place": "Robert Lewis Taylor",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1958
+   },
+   "score": 1959
+  },
+  {
+   "source": "curated",
+   "key": "book/a-death-in-the-family-agee",
+   "qid": "Q4656363",
+   "name": "A Death in the Family",
+   "place": "James Agee",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1957
+   },
+   "score": 1958
+  },
+  {
+   "source": "curated",
+   "key": "book/andersonville-kantor",
+   "qid": "Q4754260",
+   "name": "Andersonville",
+   "place": "MacKinlay Kantor",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1955
+   },
+   "score": 1956
+  },
+  {
+   "source": "curated",
+   "key": "book/a-fable-faulkner",
+   "qid": "Q3363072",
+   "name": "A Fable",
+   "place": "William Faulkner",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1954
+   },
+   "score": 1955
+  },
+  {
+   "source": "curated",
+   "key": "book/the-old-man-and-the-sea-hemingway",
+   "qid": "Q26505",
+   "name": "The Old Man and the Sea",
+   "place": "Ernest Hemingway",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1952
+   },
+   "score": 1953
+  },
+  {
+   "source": "curated",
+   "key": "book/the-caine-mutiny-wouk",
+   "qid": "Q305415",
+   "name": "The Caine Mutiny",
+   "place": "Herman Wouk",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1951
+   },
+   "score": 1952
+  },
+  {
+   "source": "curated",
+   "key": "book/the-town-richter",
+   "qid": "Q7769769",
+   "name": "The Town",
+   "place": "Conrad Richter",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1950
+   },
+   "score": 1951
+  },
+  {
+   "source": "curated",
+   "key": "book/the-way-west-guthrie",
+   "qid": "Q11244045",
+   "name": "The Way West",
+   "place": "A. B. Guthrie",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1949
+   },
+   "score": 1950
+  },
+  {
+   "source": "curated",
+   "key": "book/guard-of-honor-cozzens",
+   "qid": "Q5613980",
+   "name": "Guard of Honor",
+   "place": "James Gould Cozzens",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1948
+   },
+   "score": 1949
+  },
+  {
+   "source": "curated",
+   "key": "book/tales-of-the-south-pacific-michener",
+   "qid": "Q7679410",
+   "name": "Tales of the South Pacific",
+   "place": "James A. Michener",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1947
+   },
+   "score": 1948
+  },
+  {
+   "source": "curated",
+   "key": "book/all-the-king-s-men-warren",
+   "qid": "Q1978467",
+   "name": "All the King's Men",
+   "place": "Robert Penn Warren",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1946
+   },
+   "score": 1947
+  },
+  {
+   "source": "curated",
+   "key": "book/a-bell-for-adano-hersey",
+   "qid": "Q4655421",
+   "name": "A Bell for Adano",
+   "place": "John Hersey",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1944
+   },
+   "score": 1945
+  },
+  {
+   "source": "curated",
+   "key": "book/journey-in-the-dark-flavin",
+   "qid": "Q16889388",
+   "name": "Journey in the Dark",
+   "place": "Martin Flavin",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1943
+   },
+   "score": 1944
+  },
+  {
+   "source": "curated",
+   "key": "book/dragon-s-teeth-sinclair",
+   "qid": "Q5305069",
+   "name": "Dragon's Teeth",
+   "place": "Upton Sinclair",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1942
+   },
+   "score": 1943
+  },
+  {
+   "source": "curated",
+   "key": "book/in-this-our-life-glasgow",
+   "qid": "Q6010966",
+   "name": "In This Our Life",
+   "place": "Ellen Glasgow",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1941
+   },
+   "score": 1942
+  },
+  {
+   "source": "curated",
+   "key": "book/the-grapes-of-wrath-steinbeck",
+   "qid": "Q215983",
+   "name": "The Grapes of Wrath",
+   "place": "John Steinbeck",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1939
+   },
+   "score": 1940
+  },
+  {
+   "source": "curated",
+   "key": "book/the-yearling-rawlings",
+   "qid": "Q429806",
+   "name": "The Yearling",
+   "place": "Marjorie Kinnan Rawlings",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1938
+   },
+   "score": 1939
+  },
+  {
+   "source": "curated",
+   "key": "book/the-late-george-apley-marquand",
+   "qid": "Q7746279",
+   "name": "The Late George Apley",
+   "place": "John Phillips Marquand",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1937
+   },
+   "score": 1938
+  },
+  {
+   "source": "curated",
+   "key": "book/gone-with-the-wind-mitchell",
+   "qid": "Q2870",
+   "name": "Gone with the Wind",
+   "place": "Margaret Mitchell",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1936
+   },
+   "score": 1937
+  },
+  {
+   "source": "curated",
+   "key": "book/honey-in-the-horn-davis",
+   "qid": "Q16995798",
+   "name": "Honey in the Horn",
+   "place": "Harold L. Davis",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1935
+   },
+   "score": 1936
+  },
+  {
+   "source": "curated",
+   "key": "book/now-in-november-johnson",
+   "qid": "Q7065920",
+   "name": "Now in November",
+   "place": "Josephine Winslow Johnson",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1934
+   },
+   "score": 1935
+  },
+  {
+   "source": "curated",
+   "key": "book/lamb-in-his-bosom-miller",
+   "qid": "Q6449891",
+   "name": "Lamb in His Bosom",
+   "place": "Caroline Miller",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1933
+   },
+   "score": 1934
+  },
+  {
+   "source": "curated",
+   "key": "book/the-store-stribling",
+   "qid": "Q7766667",
+   "name": "The Store",
+   "place": "T. S. Stribling",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1932
+   },
+   "score": 1933
+  },
+  {
+   "source": "curated",
+   "key": "book/the-good-earth-buck",
+   "qid": "Q1218608",
+   "name": "The Good Earth",
+   "place": "Pearl S. Buck",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1931
+   },
+   "score": 1932
+  },
+  {
+   "source": "curated",
+   "key": "book/years-of-grace-barnes",
+   "qid": "Q8050991",
+   "name": "Years of Grace",
+   "place": "Margaret Ayer Barnes",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1930
+   },
+   "score": 1931
+  },
+  {
+   "source": "curated",
+   "key": "book/laughing-boy-farge",
+   "qid": "Q6498095",
+   "name": "Laughing Boy",
+   "place": "Oliver La Farge",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1929
+   },
+   "score": 1930
+  },
+  {
+   "source": "curated",
+   "key": "book/scarlet-sister-mary-peterkin",
+   "qid": "Q7430452",
+   "name": "Scarlet Sister Mary",
+   "place": "Julia Peterkin",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1928
+   },
+   "score": 1929
+  },
+  {
+   "source": "curated",
+   "key": "book/the-bridge-of-san-luis-rey-wilder",
+   "qid": "Q941462",
+   "name": "The Bridge of San Luis Rey",
+   "place": "Thornton Wilder",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1927
+   },
+   "score": 1928
+  },
+  {
+   "source": "curated",
+   "key": "book/early-autumn-bromfield",
+   "qid": "Q5326592",
+   "name": "Early Autumn",
+   "place": "Louis Bromfield",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1926
+   },
+   "score": 1927
+  },
+  {
+   "source": "curated",
+   "key": "book/arrowsmith-lewis",
+   "qid": "Q743777",
+   "name": "Arrowsmith",
+   "place": "Sinclair Lewis",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1925
+   },
+   "score": 1926
+  },
+  {
+   "source": "curated",
+   "key": "book/so-big-ferber",
+   "qid": "Q7549047",
+   "name": "So Big",
+   "place": "Edna Ferber",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1924
+   },
+   "score": 1925
+  },
+  {
+   "source": "curated",
+   "key": "book/the-able-mclaughlins-wilson",
+   "qid": "Q7712123",
+   "name": "The Able McLaughlins",
+   "place": "Margaret Wilson",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1923
+   },
+   "score": 1924
+  },
+  {
+   "source": "curated",
+   "key": "book/one-of-ours-cather",
+   "qid": "Q7093535",
+   "name": "One of Ours",
+   "place": "Willa Cather",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1922
+   },
+   "score": 1923
+  },
+  {
+   "source": "curated",
+   "key": "book/alice-adams-tarkington",
+   "qid": "Q4725707",
+   "name": "Alice Adams",
+   "place": "Booth Tarkington",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1921
+   },
+   "score": 1922
+  },
+  {
+   "source": "curated",
+   "key": "book/the-age-of-innocence-wharton",
+   "qid": "Q1045464",
+   "name": "The Age of Innocence",
+   "place": "Edith Wharton",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1920
+   },
+   "score": 1921
+  },
+  {
+   "source": "curated",
+   "key": "book/the-magnificent-ambersons-tarkington",
+   "qid": "Q5239187",
+   "name": "The Magnificent Ambersons",
+   "place": "Booth Tarkington",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1918
+   },
+   "score": 1919
+  },
+  {
+   "source": "curated",
+   "key": "book/his-family-poole",
+   "qid": "Q5771986",
+   "name": "His Family",
+   "place": "Ernest Poole",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1917
+   },
+   "score": 1918
+  }
+ ]
+}
