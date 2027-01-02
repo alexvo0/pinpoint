@@ -245,9 +245,9 @@ const LISTS: Record<string, CuratedList> = {
     catalogueKey: "best_picture",
     entityTypeKey: "film",
     credit: { ...HAND_PICKED, attribution: "Winners of the Academy Award for Best Picture. Identifiers from Wikidata" },
-    // The app sorts films by "year", here the year of the award. The release can span two, as in "1927/28".
+    // "year" is the year of the film, as on every list of films; that of the award stands with the prize. The release can span two, as in "1927/28".
     attributes: (row) => ({
-      year: number(row["Award year"]),
+      year: number(row["Film released"]?.slice(0, 4)),
       released: row["Film released"],
       awards: [{ name: "Academy Award for Best Picture", year: number(row["Award year"]) }],
     }),
