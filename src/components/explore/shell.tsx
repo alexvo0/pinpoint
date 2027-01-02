@@ -130,12 +130,12 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, pla
 
   return (
     <>
-      <div className={`${open ? "max-desk:sr-only" : ""} flex items-center justify-between gap-3 desk:float-left desk:mr-6 desk:min-h-12`}>
+      <div className={`${open ? "max-desk:sr-only" : ""} flex items-center justify-between gap-3 desk:float-left desk:min-h-12`}>
         <h1 className="page-title">Explore</h1>
         <Link href="/make" aria-label="New list" title="New list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill desk:hidden"><NewListIcon size={23} /></Link>
       </div>
-      <div className={`flex items-center gap-2 ${open ? "" : "max-desk:mt-4"}`}>
-        <form role="search" className="min-w-0 flex-1 desk:max-w-[560px]" onSubmit={(e) => { e.preventDefault(); remember(v); field.current?.blur(); go(v, 0); }}>
+      <div className={`flex items-center gap-2 desk:justify-end ${open ? "" : "max-desk:mt-4"}`}>
+        <form role="search" className="min-w-0 flex-1 desk:max-w-[420px]" onSubmit={(e) => { e.preventDefault(); remember(v); field.current?.blur(); go(v, 0); }}>
           <label className="flex min-h-12 items-center gap-2 rounded-full border border-edge bg-pill pl-3.5 pr-2 text-mut focus-within:border-acc">
             {open ? <button type="button" onClick={close} aria-label="Close search" className="relative -ml-1.5 inline-flex size-8 shrink-0 items-center justify-center text-ink after:absolute after:-inset-1.5"><CaretLeft size={20} aria-hidden /></button>
               : <MagnifyingGlass size={20} className="shrink-0" aria-hidden />}
@@ -150,10 +150,9 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, pla
           className={`inline-flex size-12 shrink-0 items-center justify-center rounded-tabs ${mapOn ? "bg-ink text-bg" : "border border-edge bg-pill text-ink"}`}>
           <MapTrifold size={22} weight={mapOn ? "fill" : "regular"} aria-hidden />
         </button>}
-        <Link href="/make" aria-label="New list" title="New list" className="ml-auto hidden size-12 shrink-0 items-center justify-center rounded-full border border-edge bg-pill desk:inline-flex"><NewListIcon size={23} /></Link>
       </div>
       {open && typed.length < 2 && !category ? (
-        <div className="desk:max-w-[760px]">
+        <div className="desk:mx-auto desk:mt-7 desk:max-w-[760px]">
           <Lately pick={(x) => { field.current?.blur(); go(x, 0); }} />
           <OpenedLast />
           <section className="mt-4" aria-labelledby="x-themes">
@@ -170,7 +169,7 @@ export function ExploreShell({ q, category, base, lists, words, themes, map, pla
           </section>
         </div>
       ) : open && !ready && !(category && typed.length < 2) ? (
-        <div aria-busy className="desk:max-w-[620px]">
+        <div aria-busy className="desk:mx-auto desk:mt-7 desk:max-w-[760px]">
           {quick.length > 0 && (
             <section className="mt-4" aria-labelledby="x-quick">
               <h2 id="x-quick" className="mb-2 heading">Lists</h2>

@@ -112,9 +112,10 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   .cards-of-three > :last-child { border-bottom: 0; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
 }
 @media (min-width: 1000px) {
-  .cards-of-three { margin-top: 6px; overflow: hidden; border: 1px solid var(--edge); border-radius: 18px; background: var(--card); }
-  .cards-of-three > :nth-child(4) { border-bottom: 0; }
-  .cards-of-three > :nth-child(n + 5) { display: none; }
+  /* Explore: loose rows in two columns, with a line below each. */
+  .cards-of-three, .explore-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; margin-top: 6px; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .cards-of-three > *, .explore-rows > * { min-height: 68px; padding-inline: 0; border-bottom: 1px solid var(--line) !important; }
+  .cards-of-three[data-most="4"] > :nth-child(n + 5) { display: none; }
 }
 
 /* The heading of a part of a page. On Home, and in a panel, headings are small and grey: text-sm font-medium text-mut. */

@@ -1,19 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
-import { LoadingList, LoadingRows } from "@/components/loading";
+import { LoadingRows } from "@/components/loading";
 import { Peek } from "@/components/peek";
 import { fitName } from "@/lib/name-width";
-import { getExplore, getList, getQuickLists, getUser, listOpts, search, type ExploreList, type ExploreTab, type PartRow, type SearchList } from "@/lib/data";
-import { onPhone } from "@/lib/phone";
+import { getExplore, getQuickLists, getUser, search, type ExploreList, type ExploreTab, type PartRow } from "@/lib/data";
 import { asCategory, category, headingOf, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
-import { partKey, partQuery } from "@/lib/list-parts";
 import { FollowRow } from "@/components/follow-plus";
 import { LocateButton, LocateQuietly } from "@/components/locate-button";
-import { ListView } from "@/components/list-view";
-import { oursInfo } from "@/components/open/ours";
 import { ExploreShell } from "@/components/explore/shell";
 import { filedLists } from "@/lib/shelf";
 import { MapFirst, type MapRow } from "@/components/explore/map-first";
@@ -28,9 +24,10 @@ const TABS: { key: ExploreTab; label: string }[] = [
   { key: "nearby", label: "Nearby" }, { key: "popular", label: "Popular" }, { key: "friends", label: "Friends" },
 ];
 
-const CARD = "card";
-/** How many rows of each the overview shows on a computer. A phone has them three to a card, in cards to swipe through. */
-const FEW = 4, SWIPE = 9;
+/** A card on a phone; on a computer loose rows in two columns. */
+const CARD = "card", ROWS = `${CARD} explore-rows`;
+/** How many rows of each the overview shows on a computer, in two columns. A phone has nine of them, three to a card, in cards to swipe through. */
+const FEW = 10, NEAR = 4, SWIPE = 10;
 /** So many cards on the map are still easy to swipe through. */
 const MAP_ROWS = 14;
 const H2 = "mt-5 heading";
@@ -40,7 +37,7 @@ const chip = (on: boolean) => `tap-tall inline-flex min-h-10 items-center whites
 
 export default function Explore({ searchParams }: PageProps<"/explore">) {
   return (
-    <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
+    <main className="mx-auto max-w-[1180px] px-4 pt-6 desk:px-9 desk:pt-7 desk:has-[[data-map]]:max-w-none">
       <Suspense fallback={(
         <LastPage>
           <h1 className="page-title flex min-h-11 items-center">Explore</h1>
@@ -76,14 +73,14 @@ async function Shell({ searchParams }: { searchParams: PageProps<"/explore">["se
   return (
     <ExploreShell q={q} category={cat ? { key: cat, label: headingOf(cat) } : null} base={href(theme, tab, undefined, asked)} {...quick} map={map} placed={placed} now={`${theme}-${tab}-${map}`}>
       <Suspense key={q === null ? `${theme}-${tab}-${map}` : "search"} fallback={<LastPage piece="rows"><LoadingRows className="mt-5" /></LastPage>}><Piece name="rows">
-        {q !== null && (q.trim().length >= 2 || cat) ? <Found q={q} cat={cat} sp={sp} map={map} /> : q === null ? <ExploreContent sp={sp} map={map} asked={asked} /> : null}
+        {q !== null && (q.trim().length >= 2 || cat) ? <Found q={q} cat={cat} map={map} /> : q === null ? <ExploreContent sp={sp} map={map} asked={asked} /> : null}
       </Piece></Suspense>
     </ExploreShell>
   );
 }
 
-async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: SP; map: boolean }) {
-  const [found, phone] = await Promise.all([search(q, cat, map), onPhone()]);
+async function Found({ q, cat, map }: { q: string; cat: string | null; map: boolean }) {
+  const found = await search(q, cat, map);
   const to = (more: Record<string, string | null>) => `/explore?${new URLSearchParams(Object.entries({ find: q, c: cat, map: map ? "1" : null, ...more }).filter((x): x is [string, string] => !!x[1]))}`;
   if (map) {
     const hits = [...(found.best ? [found.best] : []), ...found.things], placed = hits.filter((h) => found.at.has(h.id));
@@ -104,20 +101,10 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
     // "Cars" is a list without places: then the race tracks alone would be a strange answer.
     if (rows.length && (found.best || !found.lists[0]?.flat)) return <MapFirst key={q} rows={rows} filed={await filedLists()} />;
   }
-  // On a computer the list you pick opens beside the results, or only that part of it.
-  const same = (l: SearchList) => l.slug === sp.l && (l.part ? sp[l.part.fact ? "fact" : "part"] === partKey(l.part) : !sp.part && !sp.fact);
-  const open = typeof sp.l === "string" ? found.lists.find(same) ?? null : found.lists[0] ?? null;
-  const chosen = typeof sp.l === "string" ? sp.l : open?.slug ?? null;
-  const beside: SP = typeof sp.l === "string" || !open?.part ? sp : { ...sp, ...partQuery(partKey(open.part)), own: "1" };
   return (
-    <div className="desk:mt-5 desk:grid desk:grid-cols-[minmax(320px,560px)_1fr] desk:gap-6">
-      <div className="[&>:first-child]:mt-4 desk:[&>:first-child]:mt-0">
-        {map && <p className="text-sm text-mut">This has no spot on the map, so you see lists.</p>}
-        <SearchResults q={q} cat={cat} found={found} href={(c) => to({ c })} pick={{ chosen: open?.key ?? null, href: (l) => to({ l: l.slug, ...(l.part && { ...partQuery(partKey(l.part)), own: "1" }) }) }} />
-      </div>
-      <section className="hidden desk:block" aria-label="Chosen list">
-        {chosen && !phone && <Suspense key={`${chosen}-${beside.part}-${beside.fact}`} fallback={<LoadingList />}><OpenList slug={chosen} sp={beside} /></Suspense>}
-      </section>
+    <div className="desk:mx-auto desk:mt-7 desk:max-w-[760px] [&>:first-child]:mt-4 desk:[&>:first-child]:mt-0">
+      {map && <p className="text-sm text-mut">This has no spot on the map, so you see lists.</p>}
+      <SearchResults q={q} cat={cat} found={found} href={(c) => to({ c })} />
     </div>
   );
 }
@@ -125,14 +112,16 @@ async function Found({ q, cat, sp, map }: { q: string; cat: string | null; sp: S
 async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked: boolean }) {
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
-  const [{ themes, theme, city, here, parts, popular, friends, yours }, phone, user, quick] = await Promise.all([getExplore(themeKey, tab, map), onPhone(), getUser(), getQuickLists()]);
+  const [{ themes, theme, city, here, parts, popular, friends, yours }, user, quick] = await Promise.all([getExplore(themeKey, tab, map), getUser(), getQuickLists()]);
   const isList = (l: (typeof popular)[number]): l is ExploreList => !("partId" in l);
   const tk = theme?.key ?? null;
+  // On a computer the themes are large words at the left, and the lists stand beside them (Alex, 2 Jan 2027).
+  const word = (on: boolean) => (map ? chip(on) : `${chip(on)} desk:min-h-9 desk:bg-transparent! desk:px-0 desk:font-display desk:text-[22px] desk:font-bold! desk:tracking-[-0.03em] ${on ? "" : "desk:text-mut/70"}`);
   const chips = themes.length > 0 && (
-    <nav aria-label="Themes" className={`-mx-4 flex gap-0.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0 ${map ? "" : "-mt-1 desk:flex-col"}`}>
-      <Link href={href(null, null, undefined, asked)} className={chip(!tk)} aria-current={!tk ? "page" : undefined}>All</Link>
+    <nav aria-label="Themes" className={`-mx-4 flex gap-0.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:px-0 ${map ? "desk:flex-wrap" : "-mt-1 desk:sticky desk:top-6 desk:flex-col desk:self-start desk:py-0"}`}>
+      <Link href={href(null, null, undefined, asked)} className={word(!tk)} aria-current={!tk ? "page" : undefined}>{map ? "All" : <><span className="desk:hidden">All</span><span className="hidden desk:inline">For you</span></>}</Link>
       {themes.map((t) => (
-        <Link key={t.key} href={href(t.key, null, undefined, asked)} className={chip(tk === t.key)} aria-current={tk === t.key ? "page" : undefined}>{t.name}</Link>
+        <Link key={t.key} href={href(t.key, null, undefined, asked)} className={word(tk === t.key)} aria-current={tk === t.key ? "page" : undefined}>{t.name}</Link>
       ))}
     </nav>
   );
@@ -159,7 +148,6 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
         ...(tab === "friends" ? friends.filter((l) => !l.flat).map(ofList) : known)].slice(0, MAP_ROWS);
     if (rows.length) return <div className="mt-2 desk:mt-4">{chips}<LocateQuietly known={city?.from === "phone"} /><MapFirst key={`${tk}-${tab}`} rows={rows} filed={await filedLists()} chips={!!chips} /></div>;
   }
-  const pick = typeof sp.l === "string" ? sp.l : (here[0] ?? popular[0] ?? friends[0] ?? yours[0])?.slug;
 
   // The overview on a phone: names on one line, so every card is as high.
   const over = !tab && !theme;
@@ -179,7 +167,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
         {over ? <FitName name={short(l)} /> : <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>}
         <span className={`text-sm text-mut ${over ? "block truncate" : ""}`}>{small(l, alone)}</span>
       </Peek>
-      <Link href={href(tk, tab, l.slug)} scroll={false} className={`hidden min-w-0 flex-1 py-3 [container-type:inline-size] desk:block ${pick === l.slug ? "text-acc" : ""}`}>
+      <Link href={`/l/${l.slug}`} className="hidden min-w-0 flex-1 py-3 [container-type:inline-size] desk:block">
         <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>
         <span className="text-sm text-mut">{small(l, alone)}</span>
       </Link>
@@ -204,8 +192,8 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
   };
   // The overview shows a list once: near you first, then popular, then among friends.
   const either = (l: ExploreList | PartRow) => ("partId" in l ? part(l) : row(l));
-  const popularNow = popular.slice(0, SWIPE), seen = popular.slice(0, FEW);
-  const amongFriends = friends.filter((l) => !here.includes(l) && !seen.includes(l)).slice(0, SWIPE);
+  const popularNow = popular.slice(0, SWIPE);
+  const amongFriends = friends.filter((l) => !here.includes(l) && !popularNow.includes(l)).slice(0, SWIPE);
   // What you can still follow; what you follow already stands under "See all".
   const nearby = [...here, ...parts.filter((l) => l.open)], nearbyNow = (nearby.length ? nearby : parts).slice(0, SWIPE);
   const whole = tab === "friends" ? friends : popular;
@@ -221,16 +209,16 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
   const nothing = <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Nothing new to follow here.</p>;
 
   return (
-    <div className="mt-3 desk:mt-5 desk:grid desk:grid-cols-[150px_minmax(320px,440px)_1fr] desk:gap-6">
+    <div className="mt-3 desk:mt-9 desk:grid desk:grid-cols-[170px_minmax(0,1fr)] desk:gap-10 wide:grid-cols-[190px_minmax(0,1fr)] wide:gap-14">
       {chips}
-      <section className="desk:[&>:first-child]:mt-0">
+      <section className="loose desk:[&>:first-child]:mt-0 desk:[&>:first-child>h2]:mt-0">
         {map && <p className="mt-3 text-sm text-mut">This has no spot on the map, so you see lists.</p>}
         {!tab && !theme && (
           <>
-            {city && nearbyNow.length > 0 && <Few title={`Nearby in ${city.name}`} all={href(null, "nearby")}>{nearbyNow.map(either)}</Few>}
+            {city && nearbyNow.length > 0 && <Few title={`Nearby in ${city.name}`} all={href(null, "nearby")} most={NEAR}>{nearbyNow.map(either)}</Few>}
             {!city && <p className="mt-3"><LocateButton known={false}>See what&rsquo;s near you</LocateButton></p>}
             {popularNow.length > 0 && <Few title="Popular" all={href(null, "popular")}>{popularNow.map(either)}</Few>}
-            {amongFriends.length > 0 && <Few title="Friends" all={href(null, "friends")}>{amongFriends.map((l) => row(l))}</Few>}
+            {amongFriends.length > 0 && <Few title="Friends" all={href(null, "friends")} most={NEAR}>{amongFriends.map((l) => row(l))}</Few>}
             <LocateQuietly known={city?.from === "phone"} />
             {here.length + parts.length + popular.length + friends.length === 0 && nothing}
           </>
@@ -241,14 +229,14 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
             {/* A heading for a category with several lists; those with one stand together. With one category the theme says it already: "Films" under Films. */}
             {apart.map(([k, lists]) => (
               <section key={k} aria-label={headingOf(k)} className={groups.size > 1 ? "" : "mt-4"}>
-                {groups.size > 1 && <h2 className="mb-2 mt-4 heading">{headingOf(k)}</h2>}
-                <ul className={CARD}>{lists.map((l) => row(l))}</ul>
+                {groups.size > 1 && <h2 className="mb-2 mt-4 heading desk:mt-9">{headingOf(k)}</h2>}
+                <ul className={ROWS}>{lists.map((l) => row(l))}</ul>
               </section>
             ))}
             {rest.length > 0 && (
               <section aria-label="More lists" className={apart.length || wellKnown.length ? "" : "mt-4"}>
-                {(apart.length > 0 || wellKnown.length > 0) && <h2 className="mb-2 mt-4 heading">More in {theme.name}</h2>}
-                <ul className={CARD}>{rest.map((l) => row(l, true))}</ul>
+                {(apart.length > 0 || wellKnown.length > 0) && <h2 className="mb-2 mt-4 heading desk:mt-9">More in {theme.name}</h2>}
+                <ul className={ROWS}>{rest.map((l) => row(l, true))}</ul>
               </section>
             )}
             {!groups.size && !wellKnown.length && nothing}
@@ -256,7 +244,7 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
               <details className={`${CARD} group mt-4`} open={!groups.size}>
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium [&::-webkit-details-marker]:hidden">
                   You follow {yours.length} {yours.length === 1 ? "list" : "lists"} here<CaretDown size={16} className="text-mut transition-transform group-open:rotate-180" aria-hidden /></summary>
-                <ul className="border-t border-line">
+                <ul className="explore-rows border-t border-line">
                   {yours.map((l) => (
                     <li key={l.id} className="border-b border-line last:border-b-0">
                       <Link href={`/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 hover:bg-bg">
@@ -288,20 +276,17 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
         )}
         {tab === "nearby" && city && (
           <>
-            {here.length > 0 && <ul className={`${CARD} mt-1.5`}>{here.map((l) => row(l))}</ul>}
+            {here.length > 0 && <ul className={`${ROWS} mt-1.5`}>{here.map((l) => row(l))}</ul>}
             {here.length > 0 && parts.length > 0 && <h2 className={H2}>From bigger lists</h2>}
-            {parts.length > 0 && <ul className={`${CARD} ${here.length ? "mt-2" : "mt-1.5"}`}>{parts.map((l) => part(l))}</ul>}
+            {parts.length > 0 && <ul className={`${ROWS} ${here.length ? "mt-2" : "mt-1.5"}`}>{parts.map((l) => part(l))}</ul>}
             {!here.length && !parts.length && <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>{theme ? `Nothing in ${theme.name} here yet.` : "No lists here yet."}</p>}
           </>
         )}
-        {(tab === "popular" || tab === "friends") && (whole.length > 0 ? <ul className={`${CARD} mt-1.5`}>{whole.map(either)}</ul> : (
+        {(tab === "popular" || tab === "friends") && (whole.length > 0 ? <ul className={`${ROWS} mt-1.5`}>{whole.map(either)}</ul> : (
           <p className={`${CARD} mt-1.5 px-4 py-4 text-sm text-mut`}>
             {tab === "friends" ? "Nothing new from friends" : "Nothing new to follow here."}
           </p>
         ))}
-      </section>
-      <section className="hidden desk:block" aria-label="Chosen list">
-        {pick && !phone && <Suspense key={pick} fallback={<LoadingList />}><OpenList slug={pick} sp={sp} /></Suspense>}
       </section>
     </div>
   );
@@ -311,20 +296,14 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
  * One part of the overview, and a heading that opens it whole. A computer shows the first rows as one card. On a phone every
  * three rows are a card, and the edge of the next one says that there is more to swipe to (Alex, 29 Dec 2026).
  */
-function Few({ title, all, children }: { title: string; /** Without it these are all there are. */ all?: string; children: React.ReactNode }) {
+function Few({ title, all, most = FEW, children }: { title: string; /** So many on a computer. */ most?: number; /** Without it these are all there are. */ all?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="mt-1.5 desk:mt-4">
-      {!all ? <h2 className="mb-2 mt-4 heading">{title}</h2> : <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3">
+    <section aria-label={title} className="mt-1.5 desk:mt-9">
+      {!all ? <h2 className="mb-2 mt-4 heading desk:mt-9">{title}</h2> : <Link href={all} aria-label={`${title}, see all`} className="flex min-h-11 items-center justify-between gap-3">
         <h2 className="min-w-0 truncate heading desk:text-[22px]">{title}</h2>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-acc">See all<CaretRight size={14} weight="bold" aria-hidden /></span>
       </Link>}
-      <ul className="cards-of-three">{children}</ul>
+      <ul className="cards-of-three" data-most={most}>{children}</ul>
     </section>
   );
-}
-
-/** The list looked inside on a computer. Streams on its own so the lists show at once. */
-async function OpenList({ slug, sp }: { slug: string; sp: SP }) {
-  const list = await getList(slug, listOpts(sp));
-  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} ours={await oursInfo(list)} compact /></div> : null;
 }

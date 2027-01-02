@@ -48,9 +48,8 @@ function Best({ t }: { t: SearchHit }) {
 }
 
 /** What a search found: categories to narrow it down, the best one, lists, then things. */
-export function SearchResults({ q, cat, found, href, pick }: {
+export function SearchResults({ q, cat, found, href }: {
   q: string; cat: string | null; found: Awaited<ReturnType<typeof search>>; href: (cat: string | null) => string;
-  /** On a computer a list opens beside the results. */ pick: { chosen: string | null; href: (l: SearchList) => string };
 }) {
   const { best, things, lists, categories, close, failed } = found;
   const single = things.filter((t) => !BRANCHES.has(t.type)), branches = things.filter((t) => BRANCHES.has(t.type));
@@ -69,10 +68,7 @@ export function SearchResults({ q, cat, found, href, pick }: {
     </>
   );
   const links = (l: SearchList, pad: string) => (
-    <>
-      <Link href={l.href} className={`flex min-h-[58px] min-w-0 flex-1 items-center gap-3 ${pad} desk:hidden`}>{inside(l)}</Link>
-      <Link href={pick.href(l)} scroll={false} aria-current={pick.chosen === l.key ? "true" : undefined} className={`hidden min-h-[58px] min-w-0 flex-1 items-center gap-3 ${pad} desk:flex`}>{inside(l)}</Link>
-    </>
+    <Link href={l.href} className={`flex min-h-[58px] min-w-0 flex-1 items-center gap-3 ${pad}`}>{inside(l)}</Link>
   );
   return (
     <>
@@ -96,10 +92,9 @@ export function SearchResults({ q, cat, found, href, pick }: {
           <h2 id="s-lists" className="mb-2 heading">Lists</h2>
           <ul className="overflow-hidden rounded-card border border-edge bg-card">
             {lists.map((l) => {
-              const on = pick.chosen === l.key ? "desk:bg-tint" : "";
               return l.can && !l.mine
-                ? <FollowRow key={l.key} listId={l.id} part={l.part?.id} name={l.part && !l.part.own ? `${l.name} in ${l.part.name}` : l.name} long={!l.part && !l.catalogue && l.total > 4000} stay className={on}>{links(l, "")}</FollowRow>
-                : <li key={l.key} className={`border-b border-line last:border-b-0 hover:bg-bg ${on}`}>{links(l, "px-4")}</li>;
+                ? <FollowRow key={l.key} listId={l.id} part={l.part?.id} name={l.part && !l.part.own ? `${l.name} in ${l.part.name}` : l.name} long={!l.part && !l.catalogue && l.total > 4000} stay>{links(l, "")}</FollowRow>
+                : <li key={l.key} className="border-b border-line last:border-b-0 hover:bg-bg">{links(l, "px-4")}</li>;
             })}
           </ul>
         </section>
