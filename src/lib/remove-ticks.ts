@@ -16,6 +16,6 @@ export function withThem(t: ListTicks): string[] {
   return [
     ...(details.length ? [`With ${and(details)}`] : []),
     ...(first ? [`Also off ${first.name}${rest.length ? ` and ${rest.length} more` : ""}`] : []),
-    ...(t.stay ? [t.stay === 1 ? "1 stays, ticked through another log" : `${num(t.stay)} stay, ticked through other logs`] : []),
+    ...(t.stay ? [t.stay === 1 ? "1 stays ticked, through another log" : `${num(t.stay)} stay ticked, through other logs`] : []),
   ];
 }
