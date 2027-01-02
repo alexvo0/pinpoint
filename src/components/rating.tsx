@@ -1,10 +1,10 @@
 "use client";
 
-import { createContext, use, useOptimistic, useRef, useState, useTransition } from "react";
+import { createContext, use, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { Star, StarHalf, X } from "@phosphor-icons/react";
 import { setRatingOutOf } from "@/app/profile-actions";
 import { showToast } from "@/components/toast";
-import { inStars, ratingText, ratingWords, type OutOf } from "@/lib/rating";
+import { inStars, leftStars, ratingText, ratingWords, scrollsPage, slideGives, slideTo, type OutOf } from "@/lib/rating";
 
 const Scale = createContext<Promise<OutOf> | OutOf>(5);
 
@@ -44,10 +44,10 @@ export function RatingStars({ value, outline = false }: { value: number; outline
   );
 }
 
-/** One of five stars: full, half or empty. `n` is what a full one stands for: 2, 4, 6, 8 or 10. */
-function StarShape({ n, value, size }: { n: number; value: number; size: number }) {
+/** One of five stars: full, half or empty. `n` is what a full one stands for: 2, 4, 6, 8 or 10. `big`: the finger is on it. */
+function StarShape({ n, value, size, big = false }: { n: number; value: number; size: number; big?: boolean }) {
   return (
-    <span className="relative grid place-items-center" aria-hidden>
+    <span className={`relative grid place-items-center motion-safe:transition-transform motion-safe:duration-100 ${big ? "scale-125" : ""}`} aria-hidden>
       <Star size={size} weight={value >= n ? "fill" : "regular"} className={value >= n - 1 ? "text-acc" : "text-ring"} />
       {value === n - 1 && <span className="absolute inset-0 grid place-items-center text-acc [clip-path:inset(0_50%_0_0)]"><Star size={size} weight="fill" /></span>}
     </span>
@@ -64,23 +64,40 @@ const stepped = (value: number, by: number, outOf: OutOf) => {
 /**
  * Giving a rating, 1 to 10 with 0 for none: tap, or slide along the row and let go. The left half of a star is a half
  * star. Out of 10 a tap is a whole point and the button beside the rating makes it a half more (Alex, 29 Dec 2026).
- * Scrolling the page that starts on the row leaves the rating as it was.
+ * While a finger slides the star below it is larger. A slide is never straight, and the browser took a crooked one for
+ * scrolling, so the row keeps the finger unless its first move is clearly up or down (Alex, 2 Jan 2027).
  * `alone`: only the stars, for right after a tick.
  */
 export function RatingInput({ label, value, onChange, alone = false }: { label: string; value: number; onChange: (v: number) => void; alone?: boolean }) {
   const outOf = useOutOf();
+  /** Where the finger is, 0 to 10. */
   const [sliding, setSliding] = useState<number | null>(null);
-  const row = useRef<HTMLDivElement>(null);
-  const shown = sliding ?? value;
-  const at = (x: number) => {
-    const r = row.current!.getBoundingClientRect();
-    return Math.min(10, Math.max(1, Math.ceil(((x - r.left) / r.width) * 10)));
+  const row = useRef<HTMLDivElement>(null), from = useRef<{ x: number; y: number } | null>(null);
+  const shown = sliding === null ? value : slideGives(sliding);
+  const follow = (e: React.PointerEvent) => {
+    const f = from.current, r = row.current!.getBoundingClientRect();
+    return !f || leftStars(e.clientX - f.x, e.clientY - f.y) ? null : slideTo(e.clientX, r.left, r.width);
   };
+  const letGo = () => { from.current = null; setSliding(null); };
+  // React listens to touches without being able to stop the scrolling, so this one is ours.
+  useEffect(() => {
+    const el = row.current!;
+    let start: { x: number; y: number } | null = null, ours: boolean | null = null;
+    const down = (e: TouchEvent) => { start = { x: e.touches[0].clientX, y: e.touches[0].clientY }; ours = e.touches.length > 1 ? false : null; };
+    const move = (e: TouchEvent) => {
+      const t = e.touches[0];
+      ours ??= !!start && !scrollsPage(t.clientX - start.x, t.clientY - start.y);
+      if (ours && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener("touchstart", down, { passive: true });
+    el.addEventListener("touchmove", move, { passive: false });
+    return () => { el.removeEventListener("touchstart", down); el.removeEventListener("touchmove", move); };
+  }, []);
   // Out of 10 needs the whole width for its numbers, so there the rating stands above them once it is given.
   const beside = alone && outOf === 5;
   return (
     <div className={beside ? "flex items-center gap-2" : undefined}>
-      <div className={beside ? "order-last flex items-center gap-2 text-sm" : alone && !shown ? "hidden" : "flex min-h-11 items-center gap-2 text-sm"}>
+      <div className={beside ? "order-last flex items-center gap-2 text-sm" : alone && !value ? "hidden" : "flex min-h-11 items-center gap-2 text-sm"}>
         <span className={beside ? "hidden" : "flex-1 font-medium text-mut"}>{label}</span>
         {shown ? (
           <>
@@ -96,17 +113,17 @@ export function RatingInput({ label, value, onChange, alone = false }: { label: 
       </div>
       <div ref={row} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={outOf} aria-valuenow={outOf === 5 ? inStars(shown) : shown}
         aria-valuetext={shown ? ratingWords(shown, outOf) : "No rating"}
-        onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setSliding(at(e.clientX)); }}
-        onPointerMove={(e) => { if (sliding !== null) setSliding(at(e.clientX)); }}
-        onPointerUp={(e) => { if (sliding !== null) { setSliding(null); onChange(at(e.clientX)); } }}
-        onPointerCancel={() => setSliding(null)}
+        onPointerDown={(e) => { if (e.button || !e.isPrimary) return; e.currentTarget.setPointerCapture(e.pointerId); from.current = { x: e.clientX, y: e.clientY }; setSliding(follow(e)); }}
+        onPointerMove={(e) => { if (from.current && e.isPrimary) setSliding(follow(e)); }}
+        onPointerUp={(e) => { if (!from.current || !e.isPrimary) return; const at = follow(e); letGo(); if (at !== null) onChange(slideGives(at)); }}
+        onPointerCancel={letGo}
         onKeyDown={(e) => {
           const to = e.key === "Home" ? 0 : e.key === "End" ? 10 : e.key in STEP ? stepped(value, STEP[e.key], outOf) : null;
           if (to !== null) { e.preventDefault(); onChange(to); }
         }}
         className={`cursor-pointer touch-pan-y select-none rounded-tabs ${outOf === 5 ? `-ml-1 flex ${alone ? "w-[200px]" : "w-[230px]"}` : `grid grid-cols-10 border border-cl bg-segb p-1`}`}>
         {outOf === 5 ? [2, 4, 6, 8, 10].map((n) => (
-          <span key={n} className="grid h-11 flex-1 place-items-center"><StarShape n={n} value={Math.round(shown)} size={alone ? 32 : 38} /></span>
+          <span key={n} className="grid h-11 flex-1 place-items-center"><StarShape n={n} value={Math.round(shown)} size={alone ? 32 : 38} big={sliding !== null && Math.ceil(shown / 2) * 2 === n} /></span>
         )) : Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
           <span key={n} aria-hidden className={`grid h-10 place-items-center text-[15px] font-medium tabular-nums ${n === 1 ? "rounded-l-[11px]" : ""} ${n === Math.floor(shown) ? "rounded-r-[11px] bg-acc text-bg" : n < shown ? "bg-tint text-tk" : "text-mut"}`}>{n}</span>
         ))}

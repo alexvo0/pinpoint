@@ -41,7 +41,7 @@ before(async () => {
     create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth, public, extensions to anon, authenticated;
     grant select, insert, update, delete on public.logs, public.list_follows, public.user_list_settings to authenticated;
-    grant select on public.logs, public.list_follows, public.user_list_settings to anon, authenticated;
+    grant select on public.logs, public.list_follows, public.user_list_settings, public.log_photos, public.log_companions to anon, authenticated;
     grant select on public.entity_merges, public.containment_closure, public.entities, public.entity_types,
       public.lists, public.list_members, public.list_member_places, public.profiles, public.list_tick_exceptions, public.list_browse_themes, public.themes, public.list_themes, public.entity_type_themes, public.entity_types, public.catalogues to anon, authenticated;`);
 });
@@ -422,6 +422,38 @@ test("on this day: your own logs of earlier years, only with a whole date", opti
   assert.deepEqual(await day(), [[String(PARIS), 1, true], [String(ARENA), 3, false]]);
   await as(NOOR);
   assert.deepEqual(await day(), []);
+});
+
+test("on this day: never a McDonald's, a restaurant only when it was special, and not where you live", options, async () => {
+  const day = async () => (await db.query<{ v: { entity: string }[] }>("select public.my_this_day('2026-12-24') v")).rows[0].v.map((r) => Number(r.entity));
+  const both = async (on: number) => { await admin("delete from public.logs"); await log(on, { day: "2024-12-24" }); };
+  const change = async (type: string, sql: string) => {
+    await admin(`update public.entities set entity_type_id = (select id from public.entity_types where key = '${type}') where id = ${BURGER}`);
+    await admin(sql); await as(ALEX);
+  };
+  await both(BURGER);
+  try {
+    await change("mcdonalds", "update public.logs set rating = 10");
+    assert.deepEqual(await day(), [], "never, however good");
+    await change("restaurant", "update public.logs set rating = 8.5, note = 'Nice'");
+    assert.deepEqual(await day(), [], "a note is not enough");
+    await change("restaurant", "update public.logs set rating = 9");
+    assert.deepEqual(await day(), [BURGER]);
+    await change("restaurant", "update public.logs set rating = null");
+    assert.deepEqual(await day(), []);
+    await change("restaurant", "insert into public.log_companions (log_id, companion_name) select id, 'Sam' from public.logs");
+    assert.deepEqual(await day(), [BURGER]);
+    await change("restaurant", "delete from public.log_companions");
+    await change("restaurant", `insert into public.log_photos (log_id, storage_path) select id, user_id || '/a.jpg' from public.logs`);
+    assert.deepEqual(await day(), [BURGER]);
+  } finally { await change("mcdonalds", "select 1"); }
+  await both(AMS);
+  await as(ALEX);
+  assert.deepEqual(await day(), [AMS]);
+  await admin(`insert into public.profile_places (user_id, city_id, country_id) values ('${ALEX}', ${AMS}, ${NL}) on conflict (user_id) do update set city_id = ${AMS}`);
+  await as(ALEX);
+  assert.deepEqual(await day(), []);
+  await admin("delete from public.profile_places");
 });
 
 test("a profile shows lists and pins in the order of its owner, and says nothing about a hidden or private one", options, async () => {

@@ -2,7 +2,7 @@
  * A row that stands open in a list, and the map beside it (Alex, 2 Jan 2027). On a computer a tap on a row opens it in its place,
  * never over the map; the map shows which one it is, and a dot on the map opens its row.
  */
-export type AtRow = { listId: string; id: string; name: string } | null;
+export type AtRow = { listId: string; id: string; name: string; /** From the map: closes the row. */ close: () => void } | null;
 
 /** Only where the list and its map stand beside each other. */
 export const isComputer = () => window.matchMedia("(min-width: 1000px)").matches;

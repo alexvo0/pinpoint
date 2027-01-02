@@ -100,7 +100,7 @@ export async function createMap(el: HTMLElement, o: {
   twoFingers: boolean;
   /** Always as close as its places allow. For the map in Explore, which shows one list after the other. */
   close?: boolean;
-  onMove: () => void; onView: (v: View) => void; onHit: (h: Hit | null) => void; onTiles: () => void;
+  onMove: () => void; onView: (v: View) => void; /** `empty`: the tap was beside everything. */ onHit: (h: Hit | null, empty?: boolean) => void; onTiles: () => void;
 }) {
   const land = await loadShapes();
   let c = colours(), points: MapPoint[] = [], picked: string[] = [], hearts = new Set<string>(), far: MapPoint[] = [], tiles = false, whole = false;
@@ -295,7 +295,7 @@ export async function createMap(el: HTMLElement, o: {
       return;
     }
     const country = countryAt(ev.point);
-    o.onHit(country ? { ids: [country[4]!], lng: ev.lngLat.lng, lat: ev.lngLat.lat } : null);
+    o.onHit(country ? { ids: [country[4]!], lng: ev.lngLat.lng, lat: ev.lngLat.lat } : null, !country);
   });
   map.on("mousemove", (ev) => {
     map.getCanvas().style.cursor = at(ev.point, 6).length || countryAt(ev.point) ? "pointer" : "";

@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { LoadingRows } from "@/components/loading";
-import { Peek } from "@/components/peek";
 import { fitName } from "@/lib/name-width";
-import { getExplore, getQuickLists, getUser, search, type ExploreList, type ExploreTab, type PartRow } from "@/lib/data";
+import { getExplore, getQuickLists, search, type ExploreList, type ExploreTab, type PartRow } from "@/lib/data";
 import { asCategory, category, headingOf, plural } from "@/lib/categories";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
@@ -112,7 +111,7 @@ async function Found({ q, cat, map }: { q: string; cat: string | null; map: bool
 async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked: boolean }) {
   const themeKey = typeof sp.theme === "string" ? sp.theme : null;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? null;
-  const [{ themes, theme, city, here, parts, popular, friends, yours }, user, quick] = await Promise.all([getExplore(themeKey, tab, map), getUser(), getQuickLists()]);
+  const [{ themes, theme, city, here, parts, popular, friends, yours }, quick] = await Promise.all([getExplore(themeKey, tab, map), getQuickLists()]);
   const isList = (l: (typeof popular)[number]): l is ExploreList => !("partId" in l);
   const tk = theme?.key ?? null;
   // On a computer the themes are large words at the left, and the lists stand beside them (Alex, 2 Jan 2027).
@@ -160,16 +159,9 @@ async function ExploreContent({ sp, map, asked }: { sp: SP; map: boolean; asked:
   const row = (l: ExploreList, alone = false) => (
     <FollowRow key={l.id} listId={l.id} name={l.name} long={!l.catalogue && l.total > 4000}>
       <CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} />
-      <Peek listId={l.id} slug={l.slug} name={l.name} categoryKey={l.categoryKey} look={l.look} signedIn={!!user}
-        sub={sizeText(l)}
-        tile={<CategoryTile categoryKey={l.categoryKey} look={l.look} mark={l.mark} size={44} />}
-        className={`min-w-0 flex-1 [container-type:inline-size] ${pad} desk:hidden`}>
+      <Link href={`/l/${l.slug}`} className={`min-w-0 flex-1 [container-type:inline-size] ${pad}`}>
         {over ? <FitName name={short(l)} /> : <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>}
         <span className={`text-sm text-mut ${over ? "block truncate" : ""}`}>{small(l, alone)}</span>
-      </Peek>
-      <Link href={`/l/${l.slug}`} className="hidden min-w-0 flex-1 py-3 [container-type:inline-size] desk:block">
-        <span className="line-clamp-2 font-medium leading-5" style={{ fontSize: fitName(short(l)) }}>{short(l)}</span>
-        <span className="text-sm text-mut">{small(l, alone)}</span>
       </Link>
     </FollowRow>
   );
